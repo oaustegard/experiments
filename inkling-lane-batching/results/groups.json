@@ -1,0 +1,18 @@
+{
+ "note": "The 16-sample original-prompt arms were compiled once per behaviour group, not once per sample. Group members differ only in variable names, blank lines or an equivalent index idiom; several representatives per large group were compiled and agreed. Sample indices are positions in the seed-11 batch_samples run.",
+ "orig_off_n16": {
+  "A_toggle_on_any_quote": {"samples": [0,2,3,4,11,12,13,14,15], "representatives": ["off_A0","off_A3"]},
+  "B_toggle_on_any_quote_per_branch_increment": {"samples": [1,5,6,7,9,10], "representatives": ["off_B1","off_B5"]},
+  "C_compile_error_string_index_vs_int": {"samples": [8], "representatives": ["off_C8"]}},
+ "orig_low_n16_cap2000": {
+  "L1_quote_opens_only_when_field_empty": {"samples": [1,2,3,4,5,6,7,9,10,11], "representatives": ["low_L1a","low_L1b","low_L1c"]},
+  "A_toggle_on_any_quote": {"samples": [13,15], "representatives": ["low_A13","low_A15"]},
+  "D0_compile_error_limitedBy": {"samples": [0], "representatives": ["low_D0"]},
+  "D8_field_by_field_passes": {"samples": [8], "representatives": ["low_D8"]},
+  "D12_loses_trailing_empty_fields": {"samples": [12], "representatives": ["low_D12"]},
+  "empty_all_tokens_in_reasoning": {"samples": [14]}},
+ "rule_low_n16_cap4000": {
+  "note": "Nine of the sixteen are the same lanes as in rule_low_n16_cap2000 (per-lane generated-token counts are identical under the same seed; text was not diffed). The seven that had no complete code at the 2,000 cap are in this set.",
+  "shared_with_cap2000": ["q02","q03","q04","q06","q10","q11","q13","q14","q15"],
+  "new_at_cap4000": ["r00","r01","r05","r07","r08","r09","r12"]}
+}

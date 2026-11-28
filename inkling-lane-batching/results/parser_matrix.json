@@ -1,0 +1,90 @@
+{
+ "tests": {
+  "core": 26,
+  "edge": 4,
+  "edge_meaning": "a double quote inside an unquoted field is literal (RFC 4180)"
+ },
+ "off_orig": {
+  "samples": 16,
+  "thinking": "off",
+  "cap": 1000,
+  "prompt": "orig",
+  "compiled": 15,
+  "core_all": 15,
+  "edge_all": 0,
+  "all_pass": 0,
+  "gen_tokens": 5157,
+  "wall_s": 30.15,
+  "server_flagged_contention": true,
+  "tokens_per_all_pass": null
+ },
+ "low_orig": {
+  "samples": 16,
+  "thinking": "low",
+  "cap": 2000,
+  "prompt": "orig",
+  "compiled": 14,
+  "core_all": 13,
+  "edge_all": 12,
+  "all_pass": 11,
+  "gen_tokens": 19607,
+  "wall_s": 93.38,
+  "server_flagged_contention": false,
+  "empty": 1,
+  "tokens_per_all_pass": 1782
+ },
+ "off_rule": {
+  "samples": 16,
+  "thinking": "off",
+  "cap": 1000,
+  "prompt": "rule",
+  "compiled": 13,
+  "core_all": 8,
+  "edge_all": 13,
+  "all_pass": 8,
+  "gen_tokens": 6855,
+  "wall_s": 26.17,
+  "server_flagged_contention": false,
+  "tokens_per_all_pass": 857
+ },
+ "low_rule_cap2000": {
+  "samples": 16,
+  "thinking": "low",
+  "cap": 2000,
+  "prompt": "rule",
+  "complete_code": 9,
+  "compiled": 9,
+  "core_all": 6,
+  "edge_all": 9,
+  "all_pass": 6,
+  "gen_tokens": 29173,
+  "wall_s": 172.73,
+  "server_flagged_contention": false,
+  "tokens_per_all_pass": 4862
+ },
+ "low_rule_cap4000": {
+  "samples": 16,
+  "thinking": "low",
+  "cap": 4000,
+  "prompt": "rule",
+  "compiled": 16,
+  "core_all": 12,
+  "edge_all": 15,
+  "all_pass": 12,
+  "gen_tokens": 32215,
+  "wall_s": 182.74,
+  "server_flagged_contention": true,
+  "tokens_per_all_pass": 2685
+ },
+ "first_run_n4": {
+  "off": {
+   "samples": 4,
+   "edge_pass_of_2": 0
+  },
+  "low": {
+   "samples": 4,
+   "edge_pass_of_2_for_two_samples": 2
+  },
+  "note": "first 4-sample look with 16 core and 2 edge cases; prompted the 16-sample runs"
+ }
+}

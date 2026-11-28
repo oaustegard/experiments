@@ -1,0 +1,13 @@
+{
+ "tests": 41,
+ "tests_by_file": {
+  "CSVParserTests": 18,
+  "StatsTests": 14,
+  "FormatterTests": 9
+ },
+ "mutants": 11,
+ "mutants_killed_first_run": 9,
+ "mutants_killed_final": 11,
+ "test_gaps_found_by_mutation": 2,
+ "first_draft_bug": "CRLF input parsed as one field: Swift treats \"\\r\\n\" as a single Character"
+}
