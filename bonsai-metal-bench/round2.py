@@ -86,7 +86,7 @@ def start(task, args):
     return env, out
 
 
-def bench_run(bindir, model, extra, name, raw, env_extra=None, cooldown=20, timeout=7200):
+def _bench_run(bindir, model, extra, name, raw, env_extra=None, cooldown=20, timeout=7200):
     """One llama-bench invocation. Keeps stdout json and the full stderr in raw/. Returns rows."""
     cmd = [str(bindir / "llama-bench"), "-m", str(model), "-ngl", "99", "-fa", "1", "-o", "json"] + extra
     gate = wait_idle(name)
@@ -110,6 +110,17 @@ def bench_run(bindir, model, extra, name, raw, env_extra=None, cooldown=20, time
             "stddev_ts", "build_commit")
     return {"rows": [{k: r.get(k) for k in keep} for r in rows],
             "stderr_notes": stderr_notes(err), "gpu": gpu}
+
+
+def bench_run(bindir, model, extra, name, raw, env_extra=None, cooldown=20, timeout=7200):
+    """_bench_run under the shared GPU lease (_lib/gpulease.py): exclusive for the run, released for the
+    cooldown, so other sessions' leased GPU jobs wait only a few minutes at a time."""
+    with bench.gpu_lease(f"bonsai-round2:{name}", exclusive=True) as held:
+        r = _bench_run(bindir, model, extra, name, raw, env_extra, 0, timeout)
+    if isinstance(r, dict):
+        r.setdefault("gpu", {})["lease"] = held
+    time.sleep(cooldown)
+    return r
 
 
 def stderr_notes(err):
@@ -421,6 +432,14 @@ def summarize_tiles(S):
 # ---------------------------------------------------------------- Task 3: MTP verify cost
 
 def serve_setting(bindir, model, port, spec_args, envx, name, raw, rounds):
+    with bench.gpu_lease(f"bonsai-round2:{name}", exclusive=True) as held:
+        r = _serve_setting(bindir, model, port, spec_args, envx, name, raw, rounds)
+    if isinstance(r, dict):
+        r.setdefault("gpu", {})["lease"] = held
+    return r
+
+
+def _serve_setting(bindir, model, port, spec_args, envx, name, raw, rounds):
     gate = wait_idle(name)
     cmd = [str(bindir / "llama-server"), "-m", str(model), "--port", str(port), "--host", "127.0.0.1"] \
         + bench.SERVER_ARGS + spec_args
