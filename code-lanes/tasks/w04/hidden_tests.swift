@@ -1,0 +1,37 @@
+import Foundation
+var passed = 0
+var total = 0
+func check(_ s: String, _ e: Bool) { total += 1; if isBalanced(s) == e { passed += 1 } }
+
+check("", true)
+check("()", true)
+check("([]{})", true)
+check("(]", false)
+check("(", false)
+check(")", false)
+check("([)]", false)
+check("a(b)c", true)
+check("{[()]}", true)
+check("((", false)
+check("()()", true)
+check("\\(", true)
+check("\\()", false)
+check("(\\))", true)
+check("(\\)", false)
+check("\\\\", true)
+check("(\\\\)", true)
+check("(\\", false)
+check("\\", true)
+check("<>", true)
+check("(<)", true)
+check("(é)", true)
+check("()))", false)
+check("[({})]", true)
+check("]", false)
+check(")(", false)
+check("(😀[x]😀)", true)
+check("{(})", false)
+check("\\\\(", false)
+check("a\r\n(b)\r\n", true)
+
+print("PASS \(passed)/\(total)")

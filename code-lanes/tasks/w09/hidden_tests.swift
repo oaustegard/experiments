@@ -1,0 +1,37 @@
+import Foundation
+var passed = 0
+var total = 0
+func check(_ s: String, _ e: Int?) { total += 1; if parseRoman(s) == e { passed += 1 } }
+
+check("I", 1)
+check("IV", 4)
+check("IX", 9)
+check("XL", 40)
+check("XC", 90)
+check("CD", 400)
+check("CM", 900)
+check("MCMXCIV", 1994)
+check("MMMCMXCIX", 3999)
+check("MMXXIV", 2024)
+check("XIV", 14)
+check("LVIII", 58)
+check("III", 3)
+check("CCCXCIX", 399)
+check("DCCCXC", 890)
+check("", nil)
+check("IIII", nil)
+check("VX", nil)
+check("IC", nil)
+check("IL", nil)
+check("VV", nil)
+check("MMMM", nil)
+check("iv", nil)
+check("XM", nil)
+check("IIV", nil)
+check("CMC", nil)
+check("XXXX", nil)
+check("DD", nil)
+check("ABC", nil)
+check("I V", nil)
+
+print("PASS \(passed)/\(total)")

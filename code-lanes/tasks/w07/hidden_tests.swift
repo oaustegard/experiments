@@ -1,0 +1,37 @@
+import Foundation
+var passed = 0
+var total = 0
+func check(_ s: String, _ e: Bool) { total += 1; if isValidISODate(s) == e { passed += 1 } }
+
+check("2024-02-29", true)
+check("2023-02-29", false)
+check("1900-02-29", false)
+check("2000-02-29", true)
+check("2100-02-29", false)
+check("2400-02-29", true)
+check("2024-04-30", true)
+check("2024-04-31", false)
+check("2024-01-31", true)
+check("2024-06-31", false)
+check("2024-09-30", true)
+check("2024-02-30", false)
+check("2024-13-01", false)
+check("2024-00-10", false)
+check("2024-12-00", false)
+check("0000-01-01", false)
+check("0001-01-01", true)
+check("9999-12-31", true)
+check("2024-1-01", false)
+check("2024-01-1", false)
+check("24-01-01", false)
+check("2024/01/01", false)
+check("", false)
+check(" 2024-01-01", false)
+check("2024-01-01 ", false)
+check("2024-01-01\n", false)
+check("20240101", false)
+check("abcd-ef-gh", false)
+check("٢٠٢٤-٠١-٠١", false)
+check("２０２４-01-01", false)
+
+print("PASS \(passed)/\(total)")
