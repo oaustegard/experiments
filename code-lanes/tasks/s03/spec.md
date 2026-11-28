@@ -13,7 +13,7 @@ Pattern syntax:
 - Outside a set, a backslash makes the next character literal (`\*`, `\?`, `\[`, `\\`). A trailing lone backslash is a literal backslash.
 - Everything else matches itself, case-sensitively.
 
-An empty pattern matches only the empty string.
+An empty pattern matches only the empty string. Matching must not take exponential time: `glob_match("*a" * 20 + "b", "a" * 200)` must return False almost instantly.
 
 Examples:
 ```

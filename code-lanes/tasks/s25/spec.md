@@ -7,7 +7,7 @@ Write `top_k_frequent(items, k)`.
 - Ties in frequency are broken by the value itself, ascending (smaller value first).
 - If `k` is larger than the number of distinct values, return all distinct values (still in that order).
 - `k == 0` or empty `items` returns `[]`.
-- A negative `k` or a non-int `k` (including bool) raises `ValueError`.
+- A negative `k` or a non-int `k` (including bool) raises `ValueError`; `k` is checked first, even when `items` is empty.
 - `items` is not modified.
 
 Examples:

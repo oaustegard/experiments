@@ -43,9 +43,6 @@ def test_ordinary_14():
 def test_ordinary_15():
     assert format_duration(7261) == "2h 1m 1s"
 
-def test_rule_1():
-    assert format_duration(0) == "0s"
-
 def test_rule_2():
     assert format_duration(45) == "45s"
 

@@ -2,7 +2,7 @@
 
 `parse_int_list(s: str) -> list[int]`
 
-Parse a string of comma-separated integers into a list of `int`s, in order. Spaces around each number are
+Parse a string of comma-separated integers into a list of `int`s, in order. Whitespace around each number is
 allowed and ignored. Numbers may carry a leading `-` or `+`.
 
 Examples:

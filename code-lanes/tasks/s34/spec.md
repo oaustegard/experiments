@@ -7,7 +7,7 @@ For every window of `k` consecutive elements of the list `nums` (numbers), compu
 - A list of length `n` has `n - k + 1` windows when `k <= n`; if `k > n` (or `nums` is empty) return `[]`.
 - `k` must be an int >= 1 (bool invalid), otherwise `ValueError` (this check comes first, even for an empty list).
 - `nums` is not modified.
-- Must run in roughly linear time: lists of 100000 numbers with `k` around 1000 are tested.
+- Must run in roughly linear time: a list of 100000 numbers with `k` = 1000 must finish in under 2 seconds.
 
 Examples:
 ```

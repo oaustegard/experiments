@@ -7,7 +7,7 @@ Write `floor_ceil(a, x)`.
 - `floor` is the largest element of `a` that is `<= x`, or `None` if every element is greater than `x`.
 - `ceil` is the smallest element of `a` that is `>= x`, or `None` if every element is smaller than `x`.
 
-If `x` is itself in `a`, both are `x`. An empty list gives `(None, None)`. The list is not modified. It should be fast for lists of a million elements, called many times (a linear scan per call is too slow).
+If `x` is itself in `a`, both are `x`. An empty list gives `(None, None)`. The list is not modified. It must be fast: the tests call it about 13,000 times on a list of 10**6 elements and the whole run must finish in under 2 seconds (a linear scan per call is too slow).
 
 Examples:
 ```

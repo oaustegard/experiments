@@ -5,7 +5,7 @@ Write `split_table_row(line: str) -> list[str]` that splits one Markdown table r
 Rules, applied in order:
 
 1. Strip leading and trailing whitespace from `line`. If nothing remains, return `[]`.
-2. A pipe is *escaped* when it is immediately preceded by a backslash that is itself part of the left-to-right scan as an escape: scanning left to right, the two-character sequence `\|` is an escaped pipe; every other `|` is a separator. (A backslash before any other character is just a character.)
+2. Scanning left to right, the two-character sequence `\|` is an *escaped pipe*; every other `|` is a *separator*. (A backslash before any other character is just a character, so in `\\|` the first backslash is plain and the second escapes the pipe.)
 3. If the line starts with `|`, remove that first pipe. Then, if the remaining text ends with a separator pipe (not an escaped one), remove that last pipe.
 4. Split what is left at the separator pipes. In each cell, replace every `\|` with `|`, then strip whitespace.
 
