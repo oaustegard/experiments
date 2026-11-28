@@ -35,6 +35,7 @@ Environment (all optional):
 """
 from __future__ import annotations
 
+import glob
 import json
 import math
 import os
@@ -720,6 +721,295 @@ def batch_status(_args: dict) -> tuple[Any, dict]:
     return info, {}
 
 
+# --------------------------------------------------------------------------- transcript_ask
+# Path-in, summary-out questions about a long session transcript, answered in local lanes.
+# Design and benchmark: transcript-lanes/PLAN.md. Claude passes a path and task text, never transcript text.
+
+TA_SECRET_PATTERNS = [re.compile(p) for p in (   # the patterns of subagent-context-filter/chunking.py
+    r"ghp_[A-Za-z0-9]{36}", r"github_pat_[A-Za-z0-9_]{20,}", r"gh[osu]_[A-Za-z0-9]{36}",
+    r"sk-[A-Za-z0-9_\-]{20,}", r"AKIA[0-9A-Z]{16}", r"eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}",
+    r"xox[abp]-[A-Za-z0-9-]{10,}")]
+TA_SUMMARY_TOKEN_CAP = 1500          # tokens returned to the caller, at the CHARS_PER_TOKEN the server assumes
+TA_CLIP_RESULT, TA_CLIP_INPUT = 1200, 600
+TA_MAX_TRANSCRIPT_BYTES = 200_000_000
+TA_MAX_TASKS = 20
+TA_LANE_GROUP = 64
+
+
+def _ta_scrub(text: str) -> str:
+    for p in TA_SECRET_PATTERNS:
+        text = p.sub("[REDACTED]", text)
+    return text
+
+
+def _ta_norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _ta_key(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+
+def _ta_clip(s: str, n: int) -> str:
+    return s if len(s) <= n else s[:n] + f"...[clipped {len(s) - n} chars]"
+
+
+def _ta_render_turns(path: str) -> list[str]:
+    """Render a Claude Code transcript (jsonl) as one text block per user or assistant turn (as inkling-lane-batching/transcript-map/prep.py)."""
+    turns: list[str] = []
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            role = rec.get("type")
+            if role not in ("user", "assistant"):
+                continue
+            msg = rec.get("message", {})
+            c = msg.get("content") if isinstance(msg, dict) else None
+            parts: list[str] = []
+            if isinstance(c, str):
+                parts.append(c)
+            elif isinstance(c, list):
+                for b in c:
+                    if not isinstance(b, dict):
+                        continue
+                    t = b.get("type")
+                    if t == "text":
+                        parts.append(b.get("text", ""))
+                    elif t == "tool_use":
+                        parts.append(f"[tool_use {b.get('name')}] " + _ta_clip(json.dumps(b.get("input", {}), ensure_ascii=False), TA_CLIP_INPUT))
+                    elif t == "tool_result":
+                        r = b.get("content")
+                        r = r if isinstance(r, str) else json.dumps(r, ensure_ascii=False)
+                        parts.append("[tool_result] " + _ta_clip(r, TA_CLIP_RESULT))
+            text = "\n".join(p for p in parts if p).strip()
+            if text:
+                turns.append(f"### turn {len(turns)} ({role})\n{_ta_scrub(text)}\n")
+    return turns
+
+
+def _ta_sections(blocks: list[str], chunk_tokens: int) -> list[dict]:
+    """Cut blocks (whole turns or whole source chunks) into sections of about chunk_tokens, never inside a block."""
+    limit = int(chunk_tokens * CHARS_PER_TOKEN)
+    out, cur, size, first = [], [], 0, 0
+    for i, b in enumerate(blocks):
+        if cur and size + len(b) > limit:
+            out.append({"id": len(out), "first": first, "last": i - 1, "text": "".join(cur)})
+            cur, size, first = [], 0, i
+        cur.append(b)
+        size += len(b)
+    if cur:
+        out.append({"id": len(out), "first": first, "last": len(blocks) - 1, "text": "".join(cur)})
+    return out
+
+
+def _ta_map_system(tasks: list[str]) -> str:
+    return ("You read one section of a coding-session transcript and answer tasks about THIS SECTION ONLY.\n"
+            "For each task below output exactly one JSON object per line, no other text, no code fences:\n"
+            '{"q":"<id>","answer":"<short answer>","quote":"<verbatim text copied from the section, at most 200 characters>"}\n'
+            'If the section does not contain what the task asks for, output {"q":"<id>","answer":"NOT IN THIS SECTION","quote":""}.\n'
+            "Never guess. The quote must be copied exactly from the section as one contiguous stretch: do not use '...' or '…' to skip text.\n\nTasks:\n"
+            + "\n".join(f"t{i + 1}: {t}" for i, t in enumerate(tasks)))
+
+
+def _ta_quote_ok(quote: str, section_text: str) -> bool:
+    """A quote is verbatim if it occurs in the section; if the model elided text with '...' or '…', every fragment must
+    occur verbatim and in order (the small model abbreviates long tool output even when told not to)."""
+    parts = [p.strip() for p in re.split(r"\.\.\.|…", quote) if p.strip()]
+    if not parts or max(len(p) for p in parts) < 8:
+        return False
+    pos = 0
+    for p in parts:
+        if len(p) < 3:
+            continue
+        i = section_text.find(p, pos)
+        if i < 0:
+            return False
+        pos = i + len(p)
+    return True
+
+
+TA_VERIFY_SYSTEM = "You check whether a quote gives a fact a task needs. Reply with exactly one word: YES or NO."
+
+
+def _ta_verify_prompt(task: str, answer: str, quote: str) -> str:
+    # Worded for tasks that need several facts each: the quote has to supply one of them, not answer the whole task.
+    # (The first wording, "state what the task asks for", said NO to 9 of 10 correct items in the pilot session.)
+    return (f"Task: {task}\nCandidate fact: {answer}\nQuote from the transcript: {quote}\n\n"
+            "Does the quote, as written, state a specific fact that this task needs (a value, decision, name or event, not just the same topic), "
+            "as it stood at the moment the task is about? A related number, an estimate in place of a measurement, or a different occasion counts as NO. Reply YES or NO.")
+
+
+def _ta_run_groups(prompts: list[str], sp: dict, system: str, tally: dict) -> list[dict]:
+    """run_engine in groups of at most TA_LANE_GROUP prompts; sums the engine counters into tally."""
+    rows: list[dict] = []
+    for g in range(0, len(prompts), TA_LANE_GROUP):
+        part = prompts[g:g + TA_LANE_GROUP]
+        r, _s, meta = run_engine(part, sp, system=system, lanes=len(part))
+        for x in r:
+            x = dict(x)
+            x["i"] = g + x["i"]
+            rows.append(x)
+        tally["engine_calls"] += 1
+        tally["wall_s"] += meta.get("wall_s") or 0
+        tally["prompt_tokens"] += meta.get("prompt_tokens") or 0
+        tally["gen_tokens"] += meta.get("gen_tokens") or 0
+        if meta.get("warnings"):
+            tally["warnings"] = sorted(set(tally.get("warnings", []) + meta["warnings"]))
+    return rows
+
+
+def _ta_cap_summary(tasks_out: list[dict], paths: dict, stats: dict) -> dict:
+    """Return the summary dict, shrunk until it fits TA_SUMMARY_TOKEN_CAP tokens."""
+    def build(per_task: int, quote_chars: int) -> dict:
+        t = []
+        for e in tasks_out:
+            cands = []
+            for c in e["candidates"][:per_task]:
+                c = dict(c)
+                c["quote"] = c["quote"][:quote_chars]
+                cands.append(c)
+            t.append({"task": e["task"], "candidates": cands})
+        return {"tasks": t, "files": paths, "stats": stats}
+    s: dict = {}
+    for per_task, quote_chars in ((3, 200), (3, 120), (2, 120), (2, 80), (1, 80), (1, 40)):
+        s = build(per_task, quote_chars)
+        if len(json.dumps(s, ensure_ascii=False)) / CHARS_PER_TOKEN <= TA_SUMMARY_TOKEN_CAP:
+            return s
+    return s
+
+
+def ask_sections(sections: list[dict], tasks: list[str], *, thinking: str = "off", verify: bool = True,
+                 out_dir: str | None = None, deadline_s: float = 900.0) -> tuple[dict, list[dict]]:
+    """Map every section with every task, keep verbatim quotes, pre-screen with Inkling, rank, write files, return (capped summary, items)."""
+    sp = _sampling({"thinking": thinking, "deadline_s": deadline_s})
+    tally: dict[str, Any] = {"engine_calls": 0, "wall_s": 0.0, "prompt_tokens": 0, "gen_tokens": 0}
+    system = _ta_map_system(tasks)
+    prompts = [f"SECTION {s['id']} (turns {s['first']}-{s['last']}):\n{s['text']}\n\nAnswer every task now." for s in sections]
+    rows = _ta_run_groups(prompts, sp, system, tally)
+    items: list[dict] = []
+    not_in = unverified = truncated = 0
+    norm_sections = [_ta_norm(s["text"]) for s in sections]
+    for r in rows:
+        if r.get("finish") not in (None, "stop"):
+            truncated += 1
+        for line in (r.get("content") or "").splitlines():
+            line = line.strip().strip("`")
+            if not line.startswith("{"):
+                continue
+            try:
+                o = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            qid = str(o.get("q", "")) if isinstance(o, dict) else ""
+            if not re.fullmatch(r"t\d+", qid) or not 1 <= int(qid[1:]) <= len(tasks):
+                continue
+            ans, quote = str(o.get("answer", "")).strip(), _ta_norm(str(o.get("quote", "")))
+            if not ans or "NOT IN THIS SECTION" in ans.upper():
+                not_in += 1
+                continue
+            sec = sections[r["i"]]
+            ok = _ta_quote_ok(quote, norm_sections[r["i"]])
+            unverified += 0 if ok else 1
+            items.append({"task": int(qid[1:]) - 1, "section": sec["id"], "turns": [sec["first"], sec["last"]],
+                          "answer": ans[:300], "quote": quote[:200], "quote_ok": ok, "verdict": None})
+    good = [it for it in items if it["quote_ok"]]
+    if verify and good:
+        keyof = lambda it: (it["task"], _ta_key(it["answer"]), _ta_norm(it["quote"]))
+        uniq: dict[tuple, dict] = {}
+        for it in good:
+            uniq.setdefault(keyof(it), it)
+        keys = list(uniq)
+        vsp = _sampling({"thinking": thinking, "max_tokens": 16 if thinking == "off" else 4000, "deadline_s": deadline_s, "temperature": 0.7})
+        vprompts = [_ta_verify_prompt(tasks[k[0]], uniq[k]["answer"], uniq[k]["quote"]) for k in keys]
+        vrows = _ta_run_groups(vprompts, vsp, TA_VERIFY_SYSTEM, tally)
+        verdict: dict[tuple, str] = {}
+        for r in vrows:
+            txt = (r.get("content") or "").strip().upper()
+            verdict[keys[r["i"]]] = "YES" if txt.startswith("YES") else "NO" if txt.startswith("NO") else "NONE"
+        for it in good:
+            it["verdict"] = verdict.get(keyof(it), "NONE")
+    tasks_out = []
+    for ti, task in enumerate(tasks):
+        groups: dict[str, list[dict]] = {}
+        for it in good:
+            if it["task"] == ti:
+                groups.setdefault(_ta_key(it["answer"]), []).append(it)
+        cands = []
+        for its in groups.values():
+            yes = [i for i in its if i["verdict"] == "YES"]
+            best = max(yes or its, key=lambda i: i["section"])          # later statements supersede earlier ones
+            cands.append({"answer": best["answer"], "quote": best["quote"], "section": best["section"], "turns": best["turns"],
+                          "verdict": "YES" if yes else (best["verdict"] or "NOT CHECKED"),
+                          "support": len({i["section"] for i in its})})
+        cands.sort(key=lambda c: (c["verdict"] == "YES", c["support"], c["section"]), reverse=True)
+        tasks_out.append({"task": task, "candidates": cands[:3]})
+    stats = {"sections": len(sections), "items": len(items), "not_in_section": not_in, "dropped_unverified_quote": unverified,
+             "truncated_lanes": truncated, "thinking": thinking, "verify": verify,
+             **{k: (round(v, 1) if isinstance(v, float) else v) for k, v in tally.items()}}
+    paths: dict[str, str] = {}
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+        paths = {"items": os.path.join(out_dir, "items.jsonl"), "summary": os.path.join(out_dir, "summary.json")}
+        with open(paths["items"], "w", encoding="utf-8") as f:
+            for it in items:
+                f.write(json.dumps(it, ensure_ascii=False) + "\n")
+    summary = _ta_cap_summary(tasks_out, paths, stats)
+    if out_dir:
+        with open(paths["summary"], "w", encoding="utf-8") as f:
+            json.dump({"full": tasks_out, "returned": summary}, f, ensure_ascii=False, indent=1)
+    return summary, items
+
+
+def _ta_resolve_transcript(arg: str) -> str:
+    ws = _workspace()
+    if arg == "current":
+        proj = os.path.join(os.path.expanduser("~"), ".claude", "projects", ws.replace("/", "-").replace(".", "-"))
+        files = sorted(glob.glob(os.path.join(proj, "*.jsonl")), key=os.path.getmtime)
+        if not files:
+            raise ToolInputError(f"no transcript under {proj}")
+        return files[-1]
+    path = os.path.realpath(os.path.join(ws, arg))
+    if path != ws and not path.startswith(ws + os.sep):
+        raise ToolInputError("transcript must be inside the workspace, or be \"current\"")
+    if not os.path.isfile(path):
+        raise ToolInputError(f"no such file: {arg}")
+    if os.path.getsize(path) > TA_MAX_TRANSCRIPT_BYTES:
+        raise ToolInputError("transcript is too large")
+    return path
+
+
+def transcript_ask(args: dict) -> tuple[Any, dict]:
+    path = _ta_resolve_transcript(_str(args, "transcript", 1000, required=True) or "")
+    tasks = args.get("tasks")
+    if tasks is None and args.get("tasks_file"):
+        raw = _read_workspace_file(_str(args, "tasks_file", 1000) or "")
+        try:
+            tasks = json.loads(raw)
+        except json.JSONDecodeError:
+            tasks = [l.strip() for l in raw.splitlines() if l.strip()]
+    if not isinstance(tasks, list) or not tasks or not all(isinstance(t, str) and t.strip() for t in tasks):
+        raise ToolInputError("give tasks (a list of strings) or tasks_file")
+    if len(tasks) > TA_MAX_TASKS:
+        raise ToolInputError(f"at most {TA_MAX_TASKS} tasks per call")
+    chunk_tokens = _int(args, "chunk_tokens", 6000, 1000, 20000)
+    thinking = args.get("thinking", "off")
+    if thinking not in ("off", "low"):
+        raise ToolInputError("thinking must be off or low")
+    ws = _workspace()
+    out_dir = os.path.realpath(os.path.join(ws, _str(args, "out_dir", 1000) or
+                                            os.path.join(".inkling-out", "transcript_ask", time.strftime("%Y%m%d-%H%M%S"))))
+    if not (out_dir == ws or out_dir.startswith(ws + os.sep)):
+        raise ToolInputError("out_dir must be inside the workspace")
+    sections = _ta_sections(_ta_render_turns(path), chunk_tokens)
+    if not sections:
+        raise ToolInputError("the transcript has no user or assistant text")
+    summary, _items = ask_sections(sections, [t.strip() for t in tasks], thinking=thinking, verify=bool(args.get("verify", True)), out_dir=out_dir)
+    return summary, {"sections": len(sections), "note": "candidates are unverified model output; open files.items for every item"}
+
+
 TOOLS = [
     {
         "name": "batch_map",
@@ -790,13 +1080,32 @@ TOOLS = [
             "max_output_chars": {"type": "integer", "default": 6000}, "deadline_s": {"type": "number", "default": DEFAULT_DEADLINE_S, "description": "Per round."}}},
     },
     {
+        "name": "transcript_ask",
+        "description": (
+            "Ask tasks about a long Claude Code session transcript by PATH, without reading it yourself. The transcript is cut into "
+            "sections of about chunk_tokens, one local lane reads each section for every task and answers with a verbatim quote, quotes "
+            "that are not verbatim are dropped, a second lane per item pre-screens YES/NO whether the quote answers the task as asked, "
+            "and candidates are ranked (YES first, then how many sections agree, then the latest). Returns at most 3 candidates per task "
+            "within about 1,500 tokens, plus the paths of items.jsonl (every item) and summary.json. Candidates are model output; a quote "
+            "can be real and answer a different question, so open files.items when the summary is not enough. Needs the GPU for minutes on a long transcript."),
+        "inputSchema": {"type": "object", "additionalProperties": False, "required": ["transcript"], "properties": {
+            "transcript": {"type": "string", "description": "Path inside the workspace, or \"current\" for the newest transcript of this working directory."},
+            "tasks": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": TA_MAX_TASKS},
+            "tasks_file": {"type": "string", "description": "Workspace path of a JSON list or one task per line, instead of tasks."},
+            "chunk_tokens": {"type": "integer", "default": 6000, "description": "Section size, 1000..20000."},
+            "thinking": {"type": "string", "enum": ["off", "low"], "default": "off"},
+            "verify": {"type": "boolean", "default": True},
+            "out_dir": {"type": "string", "description": "Workspace folder for items.jsonl and summary.json (default .inkling-out/transcript_ask/<time>)."}}},
+    },
+    {
         "name": "batch_status",
         "description": "Engine binary, model, patch support, power state (Low Power Mode refuses runs) and other GPU-heavy processes. Read-only.",
         "inputSchema": {"type": "object", "additionalProperties": False, "properties": {}},
     },
 ]
 
-HANDLERS = {"batch_map": batch_map, "batch_samples": batch_samples, "batch_split_ask": batch_split_ask, "batch_status": batch_status}
+HANDLERS = {"batch_map": batch_map, "batch_samples": batch_samples, "batch_split_ask": batch_split_ask, "batch_status": batch_status,
+            "transcript_ask": transcript_ask}
 
 
 def _text_result(blocks: list[str], is_error: bool = False) -> dict:
