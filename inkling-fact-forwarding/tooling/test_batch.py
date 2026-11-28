@@ -38,10 +38,19 @@ class Client:
         self.n += 1
         self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.n, "method": method, "params": params or {}}) + "\n")
         self.p.stdin.flush()
-        return json.loads(self.p.stdout.readline())
+        self.notes: list[dict] = []
+        while True:
+            msg = json.loads(self.p.stdout.readline())
+            if "method" in msg:                # a notification, e.g. notifications/progress
+                self.notes.append(msg)
+                continue
+            return msg
 
-    def call(self, name: str, **args) -> tuple[object, dict | None, bool, str]:
-        r = self.rpc("tools/call", {"name": name, "arguments": args})["result"]
+    def call(self, name: str, _token=None, **args) -> tuple[object, dict | None, bool, str]:
+        params = {"name": name, "arguments": args}
+        if _token is not None:
+            params["_meta"] = {"progressToken": _token}
+        r = self.rpc("tools/call", params)["result"]
         blocks = [b["text"] for b in r["content"]]
         is_err = bool(r.get("isError"))
         if is_err:
@@ -183,6 +192,32 @@ def main() -> int:
         check("secret-named file refused", err and "secret" in msg, msg[:150])
         _, _, err, msg = c.call("batch_split_ask", question="q", file="notes.txt")
         check("tiny file reaches the 'too short' check", err and "too short" in msg, msg[:150])
+
+        print("progress")
+        status_file = os.path.join(ws, ".inkling-out", "batch-progress.json")
+        body, meta, err, raw = c.call("batch_map", _token="tok-1", max_tokens=150, lanes=2,
+                                      prompts=[f"Write four sentences about {x}." for x in ("rivers", "clocks", "moss", "kites")])
+        notes = [n for n in c.notes if n["method"] == "notifications/progress"]
+        check("batch_map ok with a progress token", not err, raw[:200])
+        check("progress notifications arrived", len(notes) >= 2, f"{len(notes)} notes")
+        vals = [n["params"]["progress"] for n in notes]
+        check("progress values strictly increase", all(b > a for a, b in zip(vals, vals[1:])), str(vals[:8]))
+        check("notifications carry the client's token", all(n["params"]["progressToken"] == "tok-1" for n in notes))
+        msgs = " | ".join(n["params"]["message"] for n in notes)
+        check("messages show prefill/decode and counts", "decoding:" in msgs and "tokens" in msgs, msgs[:300])
+        print(f"  info  {len(notes)} notifications; first: {notes[0]['params']['message']!r}; last: {notes[-1]['params']['message']!r}")
+        st = json.load(open(status_file)) if os.path.isfile(status_file) else {}
+        check("status file written and marked finished", st.get("finished") is True and st.get("ok") is True, str(st))
+        _, _, err, _ = c.call("batch_map", prompts=["Say hi."], max_tokens=10)
+        check("no notifications without a progress token", not [n for n in c.notes if n["method"] == "notifications/progress"])
+        body, meta, err, raw = c.call("batch_split_ask", _token=7, question="What is the vault code?", shards=2, answers=2,
+                                      text=("Routine note about maintenance. " * 40 + "\n\n") * 3 + "The vault code is 1234.\n\n" + ("Routine note. " * 60 + "\n\n") * 3,
+                                      thinking="off", max_tokens=80, fact_tokens=60)
+        notes = [n for n in c.notes if n["method"] == "notifications/progress"]
+        stages = " | ".join(n["params"]["message"] for n in notes)
+        vals = [n["params"]["progress"] for n in notes]
+        check("split_ask labels both rounds", "round 1 of 2" in stages and "round 2 of 2" in stages, stages[:300])
+        check("split_ask progress keeps rising across rounds", all(b > a for a, b in zip(vals, vals[1:])), str(vals))
 
         print("deadline")
         t0 = time.time()

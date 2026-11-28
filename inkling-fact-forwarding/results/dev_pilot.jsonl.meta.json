@@ -1,0 +1,22 @@
+{
+ "started": "2026-11-27T23:06:36",
+ "split": "dev",
+ "engine": "~/Documents/projects/inkling/tools/erisinky-batch/exp-inkling",
+ "engine_sha256": "c37c029b039da64cf03a98f94acb83b618a76033d338883f66cd15b76925027b",
+ "model": "~/.lmstudio/models/lmstudio-community/Inkling-2-Mini-GGUF/Inkling-2-Mini-Q4_K_M.gguf",
+ "tasks_sha256": "d47bd5249bfd222e1ea80bea448da8105b6dc7e8157ce8fa4fd52e8885a3b61d",
+ "gen_tasks_sha256": "6afd861a7267c30e3bd8aeff645c0fdc15933b4435fe7f87bd1b2531e24e8437",
+ "prompts_sha256": "83bee84d94a0aee3d052af6e32ebb0b06b0e6ce4a90c44bb98be12b41ae13dae",
+ "sampler": {
+  "temp": 0.7,
+  "top_p": 0.95,
+  "top_k": 64,
+  "thinking": "off"
+ },
+ "vote_samples": 16,
+ "power": {
+  "known": true,
+  "low_power": false
+ },
+ "out": "dev_pilot.jsonl"
+}

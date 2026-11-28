@@ -1,0 +1,91 @@
+[1/150] task  50 solo     ok  pred=Pelham votes={'Pelham': 1} tokens=17829+314 wall=14.09s
+[1/150] task  50 vote     ok  pred=Pelham votes={'Pelham': 15, 'Ember': 1} tokens=285264+6733 wall=41.21s
+[1/150] task  50 fwd      BAD pred=Ember votes={'Ember': 2, 'Pelham': 2} tokens=25166+3221 wall=52.29s
+[1/150] task  50 fwd-hub  BAD pred=Ember votes={'Ember': 1} tokens=20198+2309 wall=46.24s
+[1/150] task  50 ctx-fwd  ok  pred=Pelham votes={'Pelham': 4} tokens=26462+3269 wall=46.29s
+[1/150] task  50 fwd8     ok  pred=Pelham votes={'Pelham': 8} tokens=32758+1435 wall=19.15s
+[2/150] task  51 solo     ok  pred=Garrick votes={'Garrick': 1} tokens=17830+435 wall=19.11s
+[2/150] task  51 vote     ok  pred=Garrick votes={'Garrick': 10, 'Wexley': 1, 'Harbor': 1, 'Quillon': 1, 'Valden': 1} tokens=285280+7143 wall=52.25s
+[2/150] task  51 fwd      ok  pred=Garrick votes={'Garrick': 4} tokens=24992+1391 wall=21.13s
+[2/150] task  51 fwd-hub  ok  pred=Garrick votes={'Garrick': 1} tokens=20153+1373 wall=21.12s
+[2/150] task  51 ctx-fwd  BAD pred=Quillon votes={'Quillon': 3, 'Garrick': 1} tokens=25916+1599 wall=25.17s
+[2/150] task  51 fwd8     BAD pred=Quillon votes={'Quillon': 5, 'Wexley': 3} tokens=32616+1422 wall=17.12s
+[3/150] task  52 solo     ok  pred=Hollis votes={'Hollis': 1} tokens=17536+360 wall=15.09s
+[3/150] task  52 vote     ok  pred=Hollis votes={'Hollis': 16} tokens=280576+7544 wall=48.24s
+[3/150] task  52 fwd      BAD pred=Orrin votes={'Orrin': 3, 'Ivory': 1} tokens=24655+1383 wall=20.14s
+[3/150] task  52 fwd-hub  BAD pred=Vesper votes={'Vesper': 1} tokens=19846+1364 wall=20.13s
+[3/150] task  52 ctx-fwd  ok  pred=Hollis votes={'Hollis': 4} tokens=25679+2439 wall=38.22s
+[3/150] task  52 fwd8     BAD pred=Orrin votes={'Orrin': 4, 'Vesper': 4} tokens=32235+1410 wall=15.12s
+[4/150] task  53 solo     ok  pred=Orrin votes={'Orrin': 1} tokens=17802+401 wall=17.09s
+[4/150] task  53 vote     ok  pred=Orrin votes={'Orrin': 16} tokens=284832+6477 wall=30.17s
+[4/150] task  53 fwd      BAD pred=Valden votes={'Valden': 2, 'Orrin': 1, 'Oswin': 1} tokens=24940+1392 wall=22.13s
+[4/150] task  53 fwd-hub  ok  pred=Orrin votes={'Orrin': 1} tokens=20110+1374 wall=22.13s
+[4/150] task  53 ctx-fwd  BAD pred=Oswin votes={'Oswin': 3, 'Orrin': 1} tokens=26072+2132 wall=39.22s
+[4/150] task  53 fwd8     BAD pred=Oswin votes={'Oswin': 6, 'Valden': 1, 'Orrin': 1} tokens=32584+3122 wall=48.24s
+[5/150] task  54 solo     BAD pred=Vesper votes={'Vesper': 1} tokens=17960+382 wall=16.08s
+[5/150] task  54 vote     ok  pred=Thorne votes={'Thorne': 15, 'Vesper': 1} tokens=287360+6362 wall=32.17s
+[5/150] task  54 fwd      BAD pred=Lorne votes={'Lorne': 1, 'Ivory': 1} tokens=24837+4007 wall=52.25s
+[5/150] task  54 fwd-hub  BAD pred=Ivory votes={'Ivory': 1} tokens=20205+2201 wall=44.2s
+[5/150] task  54 ctx-fwd  ok  pred=Thorne votes={'Thorne': 4} tokens=25973+5162 wall=57.32s
+[5/150] task  54 fwd8     BAD pred=Vesper votes={'Vesper': 8} tokens=32173+1353 wall=15.1s
+[6/150] task  55 solo     ok  pred=Thorne votes={'Thorne': 1} tokens=18426+413 wall=17.09s
+[6/150] task  55 vote     ok  pred=Thorne votes={'Thorne': 15, 'Norwick': 1} tokens=294816+6105 wall=31.16s
+[6/150] task  55 fwd      ok  pred=Thorne votes={'Thorne': 4} tokens=25673+3790 wall=54.32s
+[6/150] task  55 fwd-hub  BAD pred=Harbor votes={'Harbor': 1} tokens=20768+2290 wall=46.37s
+[6/150] task  55 ctx-fwd  ok  pred=Thorne votes={'Thorne': 4} tokens=26909+2251 wall=41.35s
+[6/150] task  55 fwd8     BAD pred=Harbor votes={'Harbor': 7, 'Thorne': 1} tokens=33381+6806 wall=55.52s
+[7/150] task  56 solo     ok  pred=Zephyr votes={'Zephyr': 1} tokens=18038+388 wall=16.11s
+[7/150] task  56 vote     ok  pred=Zephyr votes={'Zephyr': 13, 'Wexley': 3} tokens=288608+6059 wall=28.25s
+[7/150] task  56 fwd      BAD pred=Quillon votes={'Quillon': 3, 'Wexley': 1} tokens=25652+1505 wall=21.24s
+[7/150] task  56 fwd-hub  BAD pred=Wexley votes={'Wexley': 1} tokens=20474+1487 wall=21.24s
+[7/150] task  56 ctx-fwd  BAD pred=Quillon votes={'Quillon': 4} tokens=28632+2573 wall=47.47s
+[7/150] task  56 fwd8     BAD pred=Wexley votes={'Wexley': 6, 'Quillon': 2} tokens=33064+1455 wall=16.22s
+[8/150] task  57 solo     BAD pred=Yarrow votes={'Yarrow': 1} tokens=18059+410 wall=17.17s
+[8/150] task  57 vote     ok  pred=Pelham votes={'Pelham': 3, 'Yarrow': 3, 'Sutter': 1, 'Brandt': 1} tokens=288944+7549 wall=39.36s
+[8/150] task  57 fwd      BAD pred=Ulric votes={'Ulric': 4} tokens=25893+1559 wall=23.22s
+[8/150] task  57 fwd-hub  BAD pred=Ulric votes={'Ulric': 1} tokens=20550+1541 wall=23.23s
+[8/150] task  57 ctx-fwd  BAD pred=Ulric votes={'Ulric': 4} tokens=26653+1728 wall=24.32s
+[8/150] task  57 fwd8     BAD pred=Ulric votes={'Ulric': 4, 'Pelham': 4} tokens=33301+1476 wall=17.21s
+[9/150] task  58 solo     BAD pred=Wexley votes={'Wexley': 1} tokens=17731+395 wall=16.19s
+[9/150] task  58 vote     BAD pred=Wexley votes={'Wexley': 12} tokens=283696+6359 wall=31.24s
+[9/150] task  58 fwd      BAD pred=Ulric votes={'Ulric': 3, 'Wexley': 1} tokens=25021+1424 wall=21.25s
+[9/150] task  58 fwd-hub  BAD pred=Wexley votes={'Wexley': 1} tokens=20086+1406 wall=21.25s
+[9/150] task  58 ctx-fwd  BAD pred=Ulric votes={'Ulric': 4} tokens=26201+1695 wall=24.28s
+[9/150] task  58 fwd8     BAD pred=Ulric votes={'Ulric': 6, 'Wexley': 2} tokens=33133+1498 wall=18.21s
+[10/150] task  59 solo     ok  pred=Ivory votes={'Ivory': 1} tokens=17547+376 wall=16.17s
+[10/150] task  59 vote     ok  pred=Ivory votes={'Ivory': 16} tokens=280752+5841 wall=29.26s
+[10/150] task  59 fwd      BAD pred=Orrin votes={'Orrin': 4} tokens=24723+1398 wall=20.2s
+[10/150] task  59 fwd-hub  BAD pred=Orrin votes={'Orrin': 1} tokens=19869+1380 wall=20.2s
+[10/150] task  59 ctx-fwd  ok  pred=Ivory votes={'Ivory': 4} tokens=25823+1653 wall=24.27s
+[10/150] task  59 fwd8     ok  pred=Ivory votes={'Ivory': 8} tokens=32359+8328 wall=56.53s
+[11/150] task  60 solo     ok  pred=Zephyr votes={'Zephyr': 1} tokens=18226+347 wall=15.16s
+[11/150] task  60 vote     ok  pred=Zephyr votes={'Zephyr': 15, 'Oswin': 1} tokens=291616+5977 wall=30.35s
+[11/150] task  60 fwd      BAD pred=Oswin votes={'Oswin': 2, 'Thorne': 1, 'Zephyr': 1} tokens=25536+2950 wall=50.46s
+[11/150] task  60 fwd-hub  BAD pred=Oswin votes={'Oswin': 1} tokens=20586+1410 wall=20.22s
+[11/150] task  60 ctx-fwd  ok  pred=Zephyr votes={'Zephyr': 4} tokens=26900+3280 wall=38.35s
+[11/150] task  60 fwd8     BAD pred=Oswin votes={'Oswin': 8} tokens=33308+1456 wall=15.16s
+[12/150] task  61 solo     ok  pred=Orrin votes={'Orrin': 1} tokens=17577+365 wall=15.15s
+[12/150] task  61 vote     ok  pred=Orrin votes={'Orrin': 16} tokens=281232+6277 wall=35.31s
+[12/150] task  61 fwd      ok  pred=Orrin votes={'Orrin': 2, 'Wexley': 1, 'Rowan': 1} tokens=24603+2252 wall=48.4s
+[12/150] task  61 fwd-hub  BAD pred=Wexley votes={'Wexley': 1} tokens=19866+1340 wall=20.21s
+[12/150] task  61 ctx-fwd  BAD pred=Kestrel votes={'Kestrel': 2, 'Orrin': 1, 'Rowan': 1} tokens=25659+1601 wall=23.23s
+[12/150] task  61 fwd8     ok  pred=Orrin votes={'Orrin': 6, 'Kestrel': 1} tokens=32099+7644 wall=55.52s
+[13/150] task  62 solo     ok  pred=Brandt votes={'Brandt': 1} tokens=17739+497 wall=19.19s
+[13/150] task  62 vote     ok  pred=Brandt votes={'Brandt': 14} tokens=283824+7470 wall=37.32s
+[13/150] task  62 fwd      BAD pred=Sutter votes={'Sutter': 3, 'Ulric': 1} tokens=24774+3150 wall=51.49s
+[13/150] task  62 fwd-hub  BAD pred=Sutter votes={'Sutter': 1} tokens=20028+2237 wall=45.45s
+[13/150] task  62 ctx-fwd  BAD pred=Aldous votes={'Aldous': 4} tokens=26166+1686 wall=23.3s
+[13/150] task  62 fwd8     BAD pred=Sutter votes={'Sutter': 4} tokens=32630+8586 wall=57.53s
+[14/150] task  63 solo     ok  pred=Yarrow votes={'Yarrow': 1} tokens=17239+520 wall=20.23s
+[14/150] task  63 vote     ok  pred=Yarrow votes={'Yarrow': 16} tokens=275824+6569 wall=31.31s
+[14/150] task  63 fwd      BAD pred=Valden votes={'Valden': 4} tokens=24427+1401 wall=20.27s
+[14/150] task  63 fwd-hub  BAD pred=Valden votes={'Valden': 1} tokens=19564+1383 wall=20.27s
+[14/150] task  63 ctx-fwd  ok  pred=Yarrow votes={'Yarrow': 2, 'Valden': 2} tokens=25583+1667 wall=23.26s
+[14/150] task  63 fwd8     BAD pred=Valden votes={'Valden': 8} tokens=32195+1444 wall=15.14s
+[15/150] task  64 solo     ok  pred=Harbor votes={'Harbor': 1} tokens=17348+330 wall=15.17s
+[15/150] task  64 vote     ok  pred=Harbor votes={'Harbor': 16} tokens=277568+6106 wall=31.32s
+[15/150] task  64 fwd      ok  pred=Harbor votes={'Harbor': 4} tokens=24427+4948 wall=55.48s
+[15/150] task  64 fwd-hub  ok  pred=Harbor votes={'Harbor': 1} tokens=19648+2248 wall=45.49s
+[15/150] task  64 ctx-fwd  ok  pred=Harbor votes={'Harbor': 4} tokens=25535+5202 wall=58.51s
+[15/150] task  64 fwd8     ok  pred=Harbor votes={'Harbor': 6, 'Ulric': 2} tokens=31967+1402 wall=15.18s
+[16/150] task  65 solo     ok  pred=Pryor votes={'Pryor': 1} tokens=17640+388 wall=16.15s

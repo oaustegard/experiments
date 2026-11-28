@@ -1,0 +1,84 @@
+{
+ "source": "dev_L3.jsonl",
+ "arms_present": {
+  "solo": 8,
+  "vote": 8
+ },
+ "tasks_scored": 8,
+ "accuracy": {
+  "solo": 0.875,
+  "vote": 1.0,
+  "vote@16": 1.0,
+  "pass@16": 1.0
+ },
+ "vote_curve": {
+  "1": 0.375,
+  "2": 0.75,
+  "4": 1.0,
+  "8": 1.0,
+  "12": 1.0,
+  "16": 1.0
+ },
+ "pass_curve": {
+  "1": 0.375,
+  "2": 0.875,
+  "4": 1.0,
+  "8": 1.0,
+  "12": 1.0,
+  "16": 1.0
+ },
+ "mean_tokens": {
+  "solo": {
+   "raw": 17174,
+   "computed": 17174,
+   "prompt_raw": 16926,
+   "gen": 248
+  },
+  "vote": {
+   "raw": 275074,
+   "computed": 21176,
+   "prompt_raw": 270824,
+   "gen": 4250
+  }
+ },
+ "wall": {
+  "solo": {
+   "mean_s": 21.99,
+   "median_s": 21.63,
+   "uncontended_tasks": 8,
+   "mean_s_uncontended": 21.99,
+   "tasks_per_hour_sequential": 163.7
+  },
+  "vote": {
+   "mean_s": 38.71,
+   "median_s": 38.25,
+   "uncontended_tasks": 7,
+   "mean_s_uncontended": 37.65,
+   "tasks_per_hour_sequential": 95.6
+  }
+ },
+ "vs_solo": {},
+ "budget": {},
+ "ladder": {},
+ "solo_vs_vote_sample1": {
+  "diff": 0.5,
+  "ci_lo": 0.125,
+  "ci_hi": 0.875,
+  "n": 8,
+  "beats": true,
+  "loses": false
+ },
+ "extraction": {},
+ "unparsed_answers": {
+  "solo": 1,
+  "vote": 10
+ },
+ "length_finishes": {
+  "solo": 0,
+  "vote": 1
+ },
+ "contended_tasks": {
+  "solo": 0,
+  "vote": 1
+ }
+}

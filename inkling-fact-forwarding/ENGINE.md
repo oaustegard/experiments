@@ -221,8 +221,8 @@ C. ~~Prefill and wall-clock on the real shape~~ **Done** (section 8). Not run: 6
 D. ~~Newline-safe prompt input and per-sequence stats~~ **Done** (2026-11-28): `inkling batch-json` on upstream `4be5bed`
    takes escaped one-line prompts (`--prompts-esc`), hard-disables thinking (`--think-off`), and writes per-prompt JSONL with
    prompt and generation token counts, a finish reason (`stop | length | context`), reasoning and content, plus a summary
-   line. It also covers `--shared` for N samples of one prompt. The patch (`erisinky-batch-json.patch`, 203 lines, applies to
-   the pristine `4be5bed` `src/main.rs`) and an MCP server on top of it are in [`tooling/`](tooling/README.md). Checked against plain `batch`:
+   line. It also covers `--shared` for N samples of one prompt. The patch (`erisinky-batch-json.patch`, 326 lines, touches `src/main.rs` and
+   `src/batch.rs`, applies to the pristine `4be5bed` files) and an MCP server on top of it are in [`tooling/`](tooling/README.md). Checked against plain `batch`:
    prompt-token counts match exactly (2,506 for the eight-prompt set), generated-token counts match for `-b 8`, and an
    escaped multi-line prompt tokenises the same as `-p` with real newlines. Per-prompt wall-clock is still not reported
    (only batch totals), so per-task time has to come from running a task's lanes in one call.

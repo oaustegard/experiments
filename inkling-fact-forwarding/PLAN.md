@@ -1,6 +1,6 @@
 # inkling-fact-forwarding: split-context lanes on Inkling 2 Mini
 
-**Status: planned, unrun.** This plan was written in a cloud session with no Mac GPU. A Claude Code session on the M5 Max (128 GB) carries it out, with the lane-batched ErisInky build of Inkling 2 Mini that Oskar runs there (up to 64 concurrent lanes, more than 500 tok/s aggregate).
+**Status: run on 2026-11-28 and stopped at 124 of 150 held-out tasks; results in [`RESULTS.md`](RESULTS.md).** The plan below is kept as written, with the P5 revision. It was written in a cloud session with no Mac GPU. A Claude Code session on the M5 Max (128 GB) carries it out, with the lane-batched ErisInky build of Inkling 2 Mini that Oskar runs there (up to 64 concurrent lanes, more than 500 tok/s aggregate).
 
 ## Question
 

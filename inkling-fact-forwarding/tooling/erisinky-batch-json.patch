@@ -1,5 +1,5 @@
---- a/src/main.rs	2026-11-27 22:28:30
-+++ b/src/main.rs	2026-11-27 22:28:30
+--- a/src/main.rs
++++ b/src/main.rs
 @@ -24,6 +24,7 @@
    persona-serve     launch single-stream Dual-Persona (Eris <-> Ziz) Option B LoRA Chat WebUI
    persona-check     verify Option B Dual-Persona prefill/decode parity and sample speed
@@ -12,7 +12,7 @@
      interrupt: String, interrupt_at: u32, peer_kv: String, temp_set: bool,
      eris: String, ziz: String, webui: String, contexts: String, policy: String, subtest: String,
      kv_bits: u32, topk_pages: usize,
-+    prompts_esc: String, think_off: bool, out_path: String,
++    prompts_esc: String, think_off: bool, out_path: String, progress_path: String,
  }
  
  fn parse() -> (String, Opts) {
@@ -22,21 +22,22 @@
                         contexts: "/Users/eris/Documents/Programming/Projects/ErisLLM/data/dataset/contexts.json".into(),
 -                       policy: "sweep".into(), subtest: "all".into(), kv_bits: 4, topk_pages: 64 };
 +                       policy: "sweep".into(), subtest: "all".into(), kv_bits: 4, topk_pages: 64,
-+                       prompts_esc: String::new(), think_off: false, out_path: String::new() };
++                       prompts_esc: String::new(), think_off: false, out_path: String::new(), progress_path: String::new() };
      while let Some(a) = args.next() {
          let mut v = || args.next().unwrap_or_else(|| { eprintln!("missing value for {a}"); std::process::exit(2) });
          match a.as_str() {
-@@ -106,6 +109,9 @@
+@@ -106,6 +109,10 @@
              "-p" | "--prompt" => o.prompt = v(),
              "-f" | "--file" => o.prompt = std::fs::read_to_string(v()).expect("read prompt file"),
              "--prompts" => o.prompts_file = v(),
 +            "--prompts-esc" => o.prompts_esc = v(),   // LOCAL ADDITION (batch-json): one escaped prompt per line
 +            "--think-off" => o.think_off = true,      // LOCAL ADDITION: hard-disable thinking (batch-json)
 +            "--out" => o.out_path = v(),              // LOCAL ADDITION: JSONL result file (batch-json)
++            "--progress" => o.progress_path = v(),    // LOCAL ADDITION: one JSON progress line per second (batch-json)
              "-b" | "--batch" => o.batch = v(),
              "--shared" => o.shared = true,
              "--independent" => o.independent = true,
-@@ -685,6 +691,7 @@
+@@ -685,6 +692,7 @@
          "persona-check" => persona::run_persona_check(&o.model, &o.eris, &o.ziz, o.ctx),
          "bench" => bench(&o),
          "batch" => run_batch(&o),
@@ -44,10 +45,12 @@
          "bench-batch" => bench_batch(&o),
          "check-batch" => check_batch(&o),
          "prof-batch" => prof_batch(&o),
-@@ -779,6 +786,156 @@
+@@ -777,8 +785,179 @@
+         stats.kv_bytes as f64 / 1048576.0, stats.cs_bytes as f64 / 1048576.0, stats.act_bytes as f64 / 1048576.0,
+         max_mem as f64 / (1u64 << 30) as f64,
      );
- }
- 
++}
++
 +// ----------------------------------------------------------------------------- LOCAL ADDITION: batch-json
 +// `inkling batch-json --prompts-esc FILE --out FILE [-b N] [-n N] [--temp T --top-p P --top-k K --seed S]
 +//                     [--system TEXT] [--effort E] [--think-off] [--shared] [-c CTX] [--max-mem GB]`
@@ -91,8 +94,8 @@
 +        }
 +    }
 +    out
-+}
-+
+ }
+ 
 +fn push_msg(tk: &Tokenizer, toks: &mut Vec<u32>, role: &str, text: &str) {
 +    toks.extend(tk.encode(&format!("<|message_{role}|><|content_text|>"), true));
 +    toks.extend(tk.encode(text, false));
@@ -104,6 +107,25 @@
 +    let raw = std::fs::read_to_string(&o.prompts_esc).unwrap_or_else(|e| { eprintln!("error: read {}: {e}", o.prompts_esc); std::process::exit(2) });
 +    let texts: Vec<String> = raw.lines().map(unescape_prompt).collect();
 +    if texts.is_empty() { eprintln!("error: --prompts-esc file has no prompts"); std::process::exit(2); }
++    // --progress FILE: a watcher thread appends {"t","phase","prefilled","done","of","gen_tokens"} once a second
++    // (phase 0 loading, 1 prefilling, 2 decoding) from the counters in batch.rs; a last line is written at the end.
++    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
++    let watcher = if o.progress_path.is_empty() { None } else {
++        let lanes_req: usize = o.batch.split(',').next().unwrap().parse().unwrap_or(1);
++        let (path, stop2, total) = (o.progress_path.clone(), stop.clone(), if o.shared { lanes_req } else { texts.len() });
++        Some(std::thread::spawn(move || {
++            use std::sync::atomic::Ordering::Relaxed;
++            let mut f = std::fs::File::create(&path).ok();
++            loop {
++                let line = format!("{{\"t\":{:.1},\"phase\":{},\"prefilled\":{},\"done\":{},\"of\":{total},\"gen_tokens\":{}}}\n",
++                    t_wall.elapsed().as_secs_f64(), batch::PROG_PHASE.load(Relaxed), batch::PROG_PREFILLED.load(Relaxed),
++                    batch::PROG_DONE.load(Relaxed), batch::PROG_GEN.load(Relaxed));
++                if let Some(f) = f.as_mut() { let _ = f.write_all(line.as_bytes()); let _ = f.flush(); }
++                if stop2.load(Relaxed) { break; }
++                std::thread::sleep(std::time::Duration::from_millis(1000));
++            }
++        }))
++    };
 +    let mut out: Box<dyn Write> = if o.out_path.is_empty() { Box::new(std::io::stdout()) }
 +        else { Box::new(std::fs::File::create(&o.out_path).unwrap_or_else(|e| { eprintln!("error: create {}: {e}", o.out_path); std::process::exit(2) })) };
 +    let fatal = |out: &mut Box<dyn Write>, msg: &str| -> ! {
@@ -196,8 +218,109 @@
 +                     stats.gen_tokens, stats.gen_time.as_secs_f64() * 1e3, stats.decode_steps, stats.kv_bytes as f64 / 1048576.0,
 +                     t_wall.elapsed().as_secs_f64() * 1e3, o.ctx, max_mem as f64 / (1u64 << 30) as f64);
 +    let _ = out.flush();
++    stop.store(true, std::sync::atomic::Ordering::Relaxed);
++    if let Some(w) = watcher { let _ = w.join(); }
 +}
 +
  fn bench_batch(o: &Opts) {
      let eng = Engine::load(&o.model, o.ctx);
      let tk = Tokenizer::load(&eng.g);
+--- a/src/batch.rs
++++ b/src/batch.rs
+@@ -103,6 +103,13 @@
+     q_off: u32, norm_off: u32, hout_off: u32, last_idx_off: u32,
+     eps: f32, pad0: u32, pad1: u32, pad2: u32,
+ }
++
++// ----------------------------------------------------------------------------- LOCAL ADDITION: progress counters
++// Read by a watcher thread in main.rs (batch-json --progress FILE). phase: 0 idle, 1 prefilling, 2 decoding.
++pub static PROG_PHASE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++pub static PROG_PREFILLED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++pub static PROG_DONE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++pub static PROG_GEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+ 
+ // ----------------------------------------------------------------------------- Sampling & stats
+ #[derive(Clone, Copy)]
+@@ -1553,7 +1560,9 @@
+     ) -> (Vec<Vec<u32>>, BatchStats) {
+         assert!(batch_size >= 1 && batch_size <= self.max_batch && max_new >= 1);
+         let mut stats = BatchStats { peak_batch: batch_size, ..Default::default() };
++        PROG_PHASE.store(1, std::sync::atomic::Ordering::Relaxed);
+         let (first_tok, pt) = self.set_prefix(prefix_toks);
++        PROG_PHASE.store(2, std::sync::atomic::Ordering::Relaxed); PROG_PREFILLED.fetch_add(batch_size, std::sync::atomic::Ordering::Relaxed);
+         stats.prompt_tokens = prefix_toks.len();
+         stats.prompt_time = pt;
+ 
+@@ -1594,10 +1603,12 @@
+         let mut results = vec![Vec::new(); batch_size];
+         let t_gen = Instant::now();
+         let mut gen_tokens = batch_size; // first token already produced by prefix prefill
++        PROG_GEN.fetch_add(batch_size, std::sync::atomic::Ordering::Relaxed);
+         let mut active: Vec<SeqSlot> = Vec::with_capacity(batch_size);
+         for mut s in seqs {
+             if s.done || max_new <= 1 {
+                 results[s.id] = std::mem::take(&mut s.generated);
++                PROG_DONE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                 s.free_pages(&mut self.pool);
+                 self.free_cs(s.cs_slot);
+             } else {
+@@ -1613,6 +1624,7 @@
+         }
+         for mut s in active {
+             results[s.id] = std::mem::take(&mut s.generated);
++            PROG_DONE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+             s.free_pages(&mut self.pool);
+             self.free_cs(s.cs_slot);
+         }
+@@ -1648,15 +1660,19 @@
+                     if let Some(id) = queue.pop_front() { admit.push((id, prompts[id].as_slice(), max_new)); }
+                     else { break; }
+                 }
++                PROG_PHASE.store(1, std::sync::atomic::Ordering::Relaxed);
+                 let (mut new_slots, ptoks, pt) = self.prefill_packed(&admit, sample);
++                PROG_PHASE.store(2, std::sync::atomic::Ordering::Relaxed); PROG_PREFILLED.fetch_add(new_slots.len(), std::sync::atomic::Ordering::Relaxed);
+                 stats.prompt_tokens += ptoks;
+                 stats.prompt_time += pt;
+                 for mut s in new_slots.drain(..) {
+                     let tok0 = s.next_tok;
+                     s.generated.push(tok0);
+                     stats.gen_tokens += 1;
++                    PROG_GEN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                     if (stop_on_eos && tok0 == eos) || max_new <= 1 {
+                         results[s.id] = std::mem::take(&mut s.generated);
++                        PROG_DONE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                         s.free_pages(&mut self.pool);
+                         self.free_cs(s.cs_slot);
+                     } else {
+@@ -1750,6 +1766,7 @@
+                 for mut s in active.drain(..) {
+                     if s.generated.len() >= s.max_new || s.pos + 1 >= self.max_ctx {
+                         results[s.id] = std::mem::take(&mut s.generated);
++                        PROG_DONE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                         s.free_pages(&mut self.pool);
+                         self.free_cs(s.cs_slot);
+                         retired_count += 1;
+@@ -1779,6 +1796,7 @@
+                     s.generated.push(tok);
+                     s.next_tok = tok;
+                     gen_tokens += 1;
++                    PROG_GEN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                     if (stop_on_eos && tok == eos) || s.generated.len() >= s.max_new || s.pos + 1 >= self.max_ctx {
+                         s.done = true;
+                         any_done = true;
+@@ -1798,6 +1816,7 @@
+                                 s.generated.push(tok);
+                                 s.next_tok = tok;
+                                 gen_tokens += 1;
++                                PROG_GEN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                                 if (stop_on_eos && tok == eos) || s.generated.len() >= s.max_new || s.pos + 1 >= self.max_ctx {
+                                     s.done = true;
+                                 }
+@@ -1808,6 +1827,7 @@
+                     for mut s in active.drain(..) {
+                         if s.done {
+                             results[s.id] = std::mem::take(&mut s.generated);
++                            PROG_DONE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                             s.free_pages(&mut self.pool);
+                             self.free_cs(s.cs_slot);
+                             retired_count += 1;

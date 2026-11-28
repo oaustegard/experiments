@@ -33,6 +33,20 @@ and leave a one-line pointer here.
 
 ## Cross-cutting principles
 
+- **Set the task difficulty on a dev split before comparing methods, or every arm scores 100%.** Inkling 2 Mini answered "which candidate meets all the
+  requirements" correctly in 100% of samples at 17K tokens when the requirements were stated as sentences, however many (4 or 8) and however many decoys. It
+  dropped to 90.6% and then 68.0% only when each candidate's facts were scattered across the document (8 then 12 candidates, 48 then 96 facts). Pick the
+  lowest level with clear headroom, on dev, before the registered run. (`inkling-fact-forwarding/RESULTS.md` Finding 6)
+- **A strategy comparison is only as good as each arm's answer prompt; read tokens per answer lane before the registered run.** With an answer prompt that was
+  developed for one arm only, 42 of 60 forwarding lanes answered in under 60 tokens with no reasoning, and that arm scored 26.7% against 80.0% for the baseline on 15
+  tasks. One shared answer format (profile each candidate, then name the match, then `ANSWER:`) for every arm removed it. Check the share of lanes under a few
+  tokens and the share hitting the cap on dev. (`inkling-fact-forwarding/RESULTS.md` Finding 4)
+- **Estimate vote@n by averaging over random n-subsets of the samples, not by taking the first n.** On 79 tasks lane 0 scored 75.9% against 64.5% for the other 15
+  lanes, by chance, and `vote@2` built from lanes 0 and 1 inflated the equal-budget baseline. Average pass@n in closed form (1 - C(m-k, n) / C(m, n)) and
+  vote@n over seeded random subsets, and report first-n beside it. (`inkling-fact-forwarding/score.py`)
+- **A benchmark from another session can cut GPU decode tenfold while using almost no CPU, so a CPU threshold misses it.** Decode fell from 105 to 10-13 tok/s
+  while a `llama-bench` from a neighbouring project ran. Detect by process name (benchmarks flagged always, servers only when busy), check before every
+  timed call, and skip shell wrappers whose command line merely mentions the name. (`inkling-fact-forwarding/tooling/inkling_batch_mcp.py`)
 - **Min-over-k of noisy similarity scores is an order statistic — null it with
   random probes before believing it.** `bts-coordinates` ranked a cross-field
   target 5th of 1101 using the single best of 12 LLM-named semantic axes, and
