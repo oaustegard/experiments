@@ -1,0 +1,84 @@
+{
+ "thinking_low_cap4000": {
+  "reasoning_tokens": [
+   2005,
+   1762,
+   1239,
+   1224,
+   1205,
+   2867,
+   841,
+   1763,
+   2059,
+   1898,
+   1522,
+   1604,
+   1731,
+   1521,
+   1501,
+   1035
+  ],
+  "answer_tokens": [
+   461,
+   348,
+   445,
+   473,
+   320,
+   442,
+   379,
+   370,
+   380,
+   561,
+   470,
+   397,
+   394,
+   355,
+   324,
+   319
+  ],
+  "total_tokens": [
+   2466,
+   2110,
+   1684,
+   1697,
+   1525,
+   3309,
+   1220,
+   2133,
+   2439,
+   2459,
+   1992,
+   2001,
+   2125,
+   1876,
+   1825,
+   1354
+  ],
+  "reasoning_min": 841,
+  "reasoning_median": 1563.0,
+  "reasoning_max": 2867,
+  "answer_min": 319,
+  "answer_max": 561,
+  "total_max": 3309,
+  "reasoning_share_pct": 80.0,
+  "lanes_finished": 16,
+  "total_min": 1220
+ },
+ "thinking_low_cap2000": {
+  "samples": 16,
+  "complete_code": 9,
+  "empty_all_tokens_in_reasoning": 3,
+  "truncated_mid_code": 4,
+  "no_complete_code": 7
+ },
+ "thinking_low_orig_prompt_cap2000": {
+  "samples": 16,
+  "empty": 1
+ },
+ "thinking_off_answer_tokens": {
+  "min": 242,
+  "max": 400,
+  "note": "from the 4-lane and 16-lane CSV-splitter runs"
+ },
+ "headroom_pct_of_cap4000_at_worst_lane": 17.3
+}

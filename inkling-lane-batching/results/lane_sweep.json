@@ -1,0 +1,61 @@
+{
+ "conditions": {
+  "machine": "Apple M5 Max",
+  "model": "Inkling-2-Mini Q4_K_M",
+  "thinking": "off",
+  "max_tokens": 300,
+  "prompt": "long story about a lighthouse keeper (batch_map for 1 lane, batch_samples for the rest)",
+  "gpu": "idle between runs (1 Hz ioreg log); no server-flagged contention",
+  "date": "2026-11-28"
+ },
+ "wall_s": {
+  "1": 9.07,
+  "4": 11.09,
+  "8": 13.08,
+  "16": 15.1,
+  "32": 19.11,
+  "64": 24.14
+ },
+ "agg_tok_s": {
+  "1": 38,
+  "4": 115,
+  "8": 195,
+  "16": 331,
+  "32": 525,
+  "64": 827
+ },
+ "per_lane_tok_s": {
+  "1": 38.0,
+  "4": 28.8,
+  "8": 24.4,
+  "16": 20.7,
+  "32": 16.4,
+  "64": 12.9
+ },
+ "doubling_gain": {
+  "4_to_8": 1.7,
+  "8_to_16": 1.7,
+  "16_to_32": 1.59,
+  "32_to_64": 1.58
+ },
+ "seconds_for_64_tasks": {
+  "1": 580.5,
+  "4": 177.4,
+  "8": 104.6,
+  "16": 60.4,
+  "32": 38.2,
+  "64": 24.1
+ },
+ "false_refusals_of_harmless_story_prompt": {
+  "16": 1,
+  "32": 3,
+  "64": 3
+ },
+ "csv_prompt_series_tok_s": {
+  "1": 38,
+  "4": 104,
+  "8": 184,
+  "16": 298,
+  "note": "first benchmark, CSV-splitter prompt, 400-token cap, lanes finish at different times"
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "transcript": {
+  "chunks": 17,
+  "chunk_tokens_approx": 6000,
+  "total_tokens_approx": 92000,
+  "source": "the session that produced this experiment"
+ },
+ "questions": {
+  "real": 18,
+  "distractors": 3,
+  "items_per_arm": 357
+ },
+ "grading": "answers hand-graded by the author against the question as asked; regex column is the automatic check in run_bench.py",
+ "off": {
+  "wall_s": 83.4,
+  "prefill_tok_s": 3707,
+  "decode_tok_s": 218,
+  "gen_tokens": 11652,
+  "not_in_section": 294,
+  "dropped_unverified": 2,
+  "truncated_lanes": 0,
+  "distractor_leaks": 0,
+  "verified_real_items": 61,
+  "regex_recall": 17,
+  "regex_precision_correct": 37,
+  "hand_correct": 44,
+  "hand_wrong": 17,
+  "hand_precision_pct": 72.1,
+  "hand_recall": 18,
+  "correct_answer_among_q08_items": "1 of 8",
+  "correct_answer_among_q17_items": "1 of 7"
+ },
+ "low": {
+  "wall_s": 188.8,
+  "prefill_tok_s": 3612,
+  "decode_tok_s": 181,
+  "gen_tokens": 28578,
+  "not_in_section": 307,
+  "dropped_unverified": 0,
+  "truncated_lanes": 0,
+  "distractor_leaks": 0,
+  "verified_real_items": 50,
+  "regex_recall": 17,
+  "regex_precision_correct": 33,
+  "hand_correct": 44,
+  "hand_wrong": 6,
+  "hand_precision_pct": 88.0,
+  "hand_recall": 18,
+  "correct_answer_among_q08_items": "1 of 5",
+  "correct_answer_among_q17_items": "1 of 3"
+ },
+ "wrong_answer_kinds": [
+  "the server's published 830-910 tok/s estimate given for the measured 827",
+  "GPU readings from other moments in the session",
+  "a different blocker for the same symptom (XCBuild manifest vs module cache)",
+  "the exit code for an empty file instead of a parse error"
+ ]
+}

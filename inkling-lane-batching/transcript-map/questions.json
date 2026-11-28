@@ -1,0 +1,173 @@
+[
+ {
+  "id": "q01",
+  "question": "How many XCTest tests does the csvstat suite contain?",
+  "must_match": "41 (XCTest )?tests",
+  "evidence_chunks": [
+   2,
+   3
+  ]
+ },
+ {
+  "id": "q02",
+  "question": "Which mutant crashed the test binary and was misreported as SURVIVED by the mutation script?",
+  "must_match": "M08",
+  "evidence_chunks": [
+   3,
+   6
+  ]
+ },
+ {
+  "id": "q03",
+  "question": "Why did CRLF input make the first csvstat draft find no numeric columns?",
+  "must_match": "\\\"\\\\\\\\r\\\\\\\\n\\\" is (a )?single Character|treats \\\"\\\\\\\\r\\\\\\\\n\\\" as one Character|single Character",
+  "evidence_chunks": [
+   6
+  ]
+ },
+ {
+  "id": "q04",
+  "question": "Which shell startup file ended up with an export glued onto the end of a source line?",
+  "must_match": "\\.zshrc",
+  "evidence_chunks": [
+   4,
+   6,
+   16
+  ]
+ },
+ {
+  "id": "q05",
+  "question": "Why did mutant M09 survive the first mutation run?",
+  "must_match": "mean and median were both 2\\.5",
+  "evidence_chunks": [
+   6
+  ]
+ },
+ {
+  "id": "q06",
+  "question": "What standard deviation does csvstat print for the age column of sample.csv?",
+  "must_match": "8\\.631",
+  "evidence_chunks": [
+   3,
+   4,
+   5,
+   6
+  ]
+ },
+ {
+  "id": "q07",
+  "question": "What standard deviation does csvstat print for the salary column of sample.csv?",
+  "must_match": "11860\\.298",
+  "evidence_chunks": [
+   3,
+   4,
+   6
+  ]
+ },
+ {
+  "id": "q08",
+  "question": "What aggregate decode speed (tok/s) did the 64-lane sweep reach?",
+  "must_match": "\\b827\\b",
+  "evidence_chunks": [
+   14
+  ]
+ },
+ {
+  "id": "q09",
+  "question": "How many of 16 thinking-low samples fully passed with the new prompt at a 4000-token cap?",
+  "must_match": "12 passed everything|12/16|12 of 16",
+  "evidence_chunks": [
+   12,
+   14,
+   16
+  ]
+ },
+ {
+  "id": "q10",
+  "question": "Which tool compiled the AppleScript into the Finder app?",
+  "must_match": "osacompile",
+  "evidence_chunks": [
+   5,
+   6
+  ]
+ },
+ {
+  "id": "q11",
+  "question": "What name does the installed Finder app have?",
+  "must_match": "CSV Stats",
+  "evidence_chunks": [
+   4,
+   5,
+   6
+  ]
+ },
+ {
+  "id": "q12",
+  "question": "What was the original default max_tokens in the batch MCP server before it was changed?",
+  "must_match": "DEFAULT_MAX_TOKENS = 512|from 512",
+  "evidence_chunks": [
+   14,
+   15,
+   17
+  ]
+ },
+ {
+  "id": "q13",
+  "question": "What new default max_tokens applies when thinking is on?",
+  "must_match": "6000",
+  "evidence_chunks": [
+   2,
+   3,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17
+  ]
+ },
+ {
+  "id": "q14",
+  "question": "What blocked swiftc in the sandbox when compiling the benchmark candidates?",
+  "must_match": "module cache|ModuleCache",
+  "evidence_chunks": [
+   1,
+   11
+  ]
+ },
+ {
+  "id": "q15",
+  "question": "What exit code does csvstat return for a CSV parse error?",
+  "must_match": "\\| 2 \\| CSV parse error|parse error exit 2|exit 2",
+  "evidence_chunks": [
+   6
+  ]
+ },
+ {
+  "id": "q16",
+  "question": "What was the final mutation score after the two test-gap fixes?",
+  "must_match": "11/11",
+  "evidence_chunks": [
+   3,
+   6,
+   16
+  ]
+ },
+ {
+  "id": "q17",
+  "question": "What GPU utilization reading made the benchmark get stopped the first time?",
+  "must_match": "100% utilization|at 100%",
+  "evidence_chunks": [
+   7
+  ]
+ },
+ {
+  "id": "q18",
+  "question": "Which model option did the user switch the session to with /model?",
+  "must_match": "claude-sonnet-5-5",
+  "evidence_chunks": [
+   6
+  ]
+ }
+]
