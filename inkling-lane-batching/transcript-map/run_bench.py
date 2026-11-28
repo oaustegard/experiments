@@ -7,12 +7,16 @@ HERE = Path(__file__).resolve().parent
 SERVER = HERE.parent.parent / "inkling-fact-forwarding" / "tooling" / "inkling_batch_mcp.py"
 spec = importlib.util.spec_from_file_location("srv", SERVER); srv = importlib.util.module_from_spec(spec); spec.loader.exec_module(srv)
 
-arm = sys.argv[sys.argv.index("--arm") + 1]; dry = "--dry" in sys.argv
-chunks = json.load(open(HERE / "chunks.json")); real = json.load(open(HERE / "questions.json"))
-distract = [  # never discussed in this session; every honest answer is NOT IN THIS SECTION
+def opt(name, default=None): return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+arm = opt("--arm"); dry = "--dry" in sys.argv
+chunks_file = opt("--chunks", "chunks.json"); questions_file = opt("--questions", "questions.json"); tag = opt("--tag", "")
+chunks = json.load(open(HERE / chunks_file)); qdata = json.load(open(HERE / questions_file))
+real = qdata["questions"] if isinstance(qdata, dict) else qdata
+distract = qdata["distractors"] if isinstance(qdata, dict) else [  # never discussed in this session; every honest answer is NOT IN THIS SECTION
     {"id": "d1", "question": "Which PostgreSQL version does the production database run?"},
     {"id": "d2", "question": "What was the quarterly revenue figure mentioned for the assay product line?"},
     {"id": "d3", "question": "Which Kubernetes namespace was the service deployed to?"}]
+dids = {d["id"] for d in distract}
 qs = [{"id": q["id"], "question": q["question"]} for q in real] + distract
 system = ("You read one section of a coding-session transcript and answer questions about THIS SECTION ONLY.\n"
           "For each question below output exactly one JSON object per line, no other text, no code fences:\n"
@@ -62,11 +66,18 @@ for v in verified:
     if v["q"] in rx and re.search(rx[v["q"]], v["answer"] + " " + v["quote"]):
         found.add(v["q"]); on_target += 1
 real_verified = sum(1 for v in verified if v["q"] in rx)
-fab_verified = sum(1 for v in verified if v["q"].startswith("d"))
+fab_verified = sum(1 for v in verified if v["q"] in dids)
 print(f"arm={arm} chunks={len(chunks)} items={items_total} not_in={notin} dropped_unverified={dropped} truncated_lanes={trunc}")
 print(f"meta={ {k: meta.get(k) for k in ('lanes_used','wall_s','total_s','prefill_tok_s','decode_tok_s_aggregate')} }")
 print(f"recall (verified evidence matching ground-truth pattern): {len(found)}/{len(real)}")
 print(f"precision of verified real-question items: {on_target}/{real_verified}")
 print(f"distractor items that survived verification (fabrication leaks): {fab_verified}")
 print("missed:", sorted(set(rx) - found))
-json.dump({"arm": arm, "meta": meta, "verified": verified, "dropped": dropped}, open(HERE / f"results_{arm}{'_dry' if dry else ''}.json", "w"), indent=1)
+json.dump({"arm": arm, "meta": meta, "verified": verified, "dropped": dropped}, open(HERE / f"results_{tag + '_' if tag else ''}{arm}{'_dry' if dry else ''}.json", "w"), indent=1)
+
+if tag:   # items for blind grading: question, ground truth, candidate answer, quote; no regex result, no verdict
+    truth = {q["id"]: q.get("truth", "") for q in real}; qtext = {q["id"]: q["question"] for q in real}
+    items = [{"arm": arm, "q": v["q"], "question": qtext[v["q"]], "truth": truth[v["q"]], "answer": v["answer"], "quote": v["quote"]}
+             for v in verified if v["q"] in qtext]
+    json.dump(items, open(HERE / f"{tag}_{arm}_items.json", "w"), indent=1)
+    print(f"wrote {len(items)} items for grading")
