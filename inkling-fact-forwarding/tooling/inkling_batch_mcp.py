@@ -70,9 +70,14 @@ MAX_PROMPT_CHARS = 400_000
 MAX_TOTAL_CHARS = 4_000_000
 MAX_SYSTEM_CHARS = 20_000
 MAX_TOKENS_CAP = 8192
-DEFAULT_MAX_TOKENS = 512
+# Measured 2026-11-28 on the CSV-splitter task (inkling-lane-batching): with thinking=low, reasoning took
+# 841-2,867 tokens (median ~1,600) and the answer 319-561, so a 2,000 cap truncated 7 of 16 lanes and 4,000 left
+# only ~17% margin. Without thinking the answers were 250-400 tokens. A short default silently loses lanes.
+DEFAULT_MAX_TOKENS = 2048              # thinking off
+DEFAULT_MAX_TOKENS_THINKING = 6000     # thinking low/medium/high
 MAX_DEADLINE_S = 900.0
-DEFAULT_DEADLINE_S = 300.0
+DEFAULT_DEADLINE_S = 300.0             # thinking off
+DEFAULT_DEADLINE_THINKING_S = 600.0    # a 6,000-token lane at 64 lanes (~13 tok/s each) needs ~460 s
 CHARS_PER_TOKEN = 3.0          # deliberately pessimistic for code and markdown
 SWA_MIB_PER_LANE = 160.0       # sliding-window layers: 1,024 tokens x 160 KiB (erisinky README)
 FULL_KIB_PER_TOKEN = 32.0      # global layers (erisinky README)
@@ -153,10 +158,14 @@ def _str(args: dict, name: str, limit: int, required: bool = False) -> str | Non
     return v
 
 
-def _sampling(args: dict, default_max_tokens: int = DEFAULT_MAX_TOKENS, default_thinking: str = "off") -> dict:
+def _sampling(args: dict, default_max_tokens: int | None = None, default_thinking: str = "off") -> dict:
     thinking = args.get("thinking", default_thinking)
     if thinking not in THINKING:
         raise ToolInputError(f"thinking must be one of {', '.join(THINKING)}")
+    # Reasoning tokens count against max_tokens, so the default cap and deadline depend on the thinking level.
+    if default_max_tokens is None:
+        default_max_tokens = DEFAULT_MAX_TOKENS if thinking == "off" else DEFAULT_MAX_TOKENS_THINKING
+    default_deadline = DEFAULT_DEADLINE_S if thinking == "off" else DEFAULT_DEADLINE_THINKING_S
     temp = args.get("temperature", 1.0)
     if isinstance(temp, bool) or not isinstance(temp, (int, float)) or not 0 < temp <= 2:
         raise ToolInputError("temperature must be in (0, 2]; greedy decoding loops on this model, so 0 is refused")
@@ -170,7 +179,7 @@ def _sampling(args: dict, default_max_tokens: int = DEFAULT_MAX_TOKENS, default_
         "top_p": _num(args, "top_p", 0.95, 0.0, 1.0, lo_open=True),
         "top_k": _int(args, "top_k", 64, 1, 64),   # the engine's GPU sampler clamps top-k to 64
         "seed": seed,
-        "deadline_s": _num(args, "deadline_s", DEFAULT_DEADLINE_S, 1.0, MAX_DEADLINE_S),
+        "deadline_s": _num(args, "deadline_s", default_deadline, 1.0, MAX_DEADLINE_S),
         "include_reasoning": bool(args.get("include_reasoning", False)),
         "max_output_chars": _int(args, "max_output_chars", 6000, 200, 100_000),
     }
@@ -645,7 +654,7 @@ def batch_split_ask(args: dict) -> tuple[Any, dict]:
     assert text is not None
     shards_n = _int(args, "shards", 4, 2, 16)
     answers_n = _int(args, "answers", 4, 1, MAX_LANES)
-    sp = _sampling(args, default_max_tokens=900, default_thinking="low")
+    sp = _sampling(args, default_thinking="low")   # round 2 thinks, so it gets the thinking cap and deadline
     sp_r1 = dict(sp, max_tokens=_int(args, "fact_tokens", 400, 50, 2000), thinking="off", include_reasoning=False)
     shards_n = min(shards_n, len(text.strip()) // MIN_SHARD_CHARS)
     if shards_n < 2:
@@ -723,7 +732,10 @@ TOOLS = [
             "prompts": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": MAX_PROMPTS,
                         "description": "Independent user prompts."},
             "system": {"type": "string", "description": "Optional system prompt shared by every prompt."},
-            "max_tokens": {"type": "integer", "default": DEFAULT_MAX_TOKENS, "description": f"Per-prompt cap, 1..{MAX_TOKENS_CAP}."},
+            "max_tokens": {"type": "integer", "default": DEFAULT_MAX_TOKENS, "description": (
+                f"Per-prompt cap, 1..{MAX_TOKENS_CAP}. Default {DEFAULT_MAX_TOKENS} with thinking off, "
+                f"{DEFAULT_MAX_TOKENS_THINKING} with thinking on (reasoning tokens count against the cap and "
+                f"typically run 800-2,900 on code tasks; a lane that hits the cap while reasoning returns no answer).")},
             "thinking": {"type": "string", "enum": list(THINKING), "default": "off"},
             "temperature": {"type": "number", "default": 1.0, "description": "In (0, 2]; greedy is refused (it loops)."},
             "top_p": {"type": "number", "default": 0.95}, "top_k": {"type": "integer", "default": 64, "description": "1..64."},
@@ -731,7 +743,9 @@ TOOLS = [
             "lanes": {"type": "integer", "description": f"Concurrent lanes, 1..{MAX_LANES}. Default min(prompts, 16); lowered automatically to fit GPU memory."},
             "include_reasoning": {"type": "boolean", "default": False},
             "max_output_chars": {"type": "integer", "default": 6000},
-            "deadline_s": {"type": "number", "default": DEFAULT_DEADLINE_S, "description": f"Wall-clock limit, up to {MAX_DEADLINE_S:g}."}}},
+            "deadline_s": {"type": "number", "default": DEFAULT_DEADLINE_S, "description": (
+                f"Wall-clock limit, up to {MAX_DEADLINE_S:g}. Default {DEFAULT_DEADLINE_S:g} with thinking off, "
+                f"{DEFAULT_DEADLINE_THINKING_S:g} with thinking on.")}}},
     },
     {
         "name": "batch_samples",
@@ -745,12 +759,15 @@ TOOLS = [
             "n": {"type": "integer", "default": 8, "description": f"Samples, 2..{MAX_LANES}."},
             "answer_regex": {"type": "string", "description": "Python regex; group 1 (or the whole match) is the answer; the last match wins."},
             "tally": {"type": "boolean", "default": False, "description": "Tally the final `ANSWER:` lines."},
-            "max_tokens": {"type": "integer", "default": DEFAULT_MAX_TOKENS},
+            "max_tokens": {"type": "integer", "default": DEFAULT_MAX_TOKENS, "description": (
+                f"Per-sample cap. Default {DEFAULT_MAX_TOKENS} with thinking off, {DEFAULT_MAX_TOKENS_THINKING} with thinking on.")},
             "thinking": {"type": "string", "enum": list(THINKING), "default": "off"},
             "temperature": {"type": "number", "default": 1.0}, "top_p": {"type": "number", "default": 0.95},
             "top_k": {"type": "integer", "default": 64}, "seed": {"type": "integer"},
             "include_reasoning": {"type": "boolean", "default": False},
-            "max_output_chars": {"type": "integer", "default": 6000}, "deadline_s": {"type": "number", "default": DEFAULT_DEADLINE_S}}},
+            "max_output_chars": {"type": "integer", "default": 6000},
+            "deadline_s": {"type": "number", "default": DEFAULT_DEADLINE_S, "description": (
+                f"Default {DEFAULT_DEADLINE_S:g} with thinking off, {DEFAULT_DEADLINE_THINKING_S:g} with thinking on.")}}},
     },
     {
         "name": "batch_split_ask",
@@ -766,7 +783,7 @@ TOOLS = [
             "shards": {"type": "integer", "default": 4, "description": "2..16 paragraph-aligned shards."},
             "answers": {"type": "integer", "default": 4, "description": f"Round-2 lanes that vote, 1..{MAX_LANES}."},
             "fact_tokens": {"type": "integer", "default": 400, "description": "Round-1 cap per shard."},
-            "max_tokens": {"type": "integer", "default": 900, "description": "Round-2 cap per answer."},
+            "max_tokens": {"type": "integer", "default": DEFAULT_MAX_TOKENS_THINKING, "description": "Round-2 cap per answer (reasoning counts against it)."},
             "thinking": {"type": "string", "enum": list(THINKING), "default": "low", "description": "Round 2 only; round 1 is always off."},
             "temperature": {"type": "number", "default": 1.0}, "top_p": {"type": "number", "default": 0.95},
             "top_k": {"type": "integer", "default": 64}, "seed": {"type": "integer"},
