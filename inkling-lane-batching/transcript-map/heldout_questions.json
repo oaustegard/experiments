@@ -1,0 +1,187 @@
+{
+ "questions": [
+  {
+   "id": "h01",
+   "question": "What is the number of the pull request opened for the lane-batching branch?",
+   "truth": "116",
+   "must_match": "pull/116",
+   "evidence_chunks": [
+    21
+   ]
+  },
+  {
+   "id": "h02",
+   "question": "In the lighthouse-prompt lane sweep, what aggregate decode speed (tok/s) did 16 lanes reach?",
+   "truth": "331 tok/s",
+   "must_match": "\\b331\\b",
+   "evidence_chunks": [
+    10,
+    14,
+    16,
+    18
+   ]
+  },
+  {
+   "id": "h03",
+   "question": "How long (wall time in seconds) did the thinking-low relevance verifier take over the 111 items?",
+   "truth": "65.4 s",
+   "must_match": "65\\.4",
+   "evidence_chunks": [
+    21
+   ]
+  },
+  {
+   "id": "h04",
+   "question": "What share of the wrong items did the thinking-low relevance verifier reject across both arms?",
+   "truth": "47.8%",
+   "must_match": "47\\.8",
+   "evidence_chunks": [
+    21
+   ]
+  },
+  {
+   "id": "h05",
+   "question": "What was the wall time of the thinking-off arm of the transcript-map benchmark?",
+   "truth": "83.4 s (about 83 s)",
+   "must_match": "83\\.4",
+   "evidence_chunks": [
+    20,
+    21
+   ]
+  },
+  {
+   "id": "h06",
+   "question": "What hand-graded precision did the thinking-low arm of the transcript-map benchmark reach?",
+   "truth": "88% (44 of 50 items)",
+   "must_match": "44 of 50|88%",
+   "evidence_chunks": [
+    21
+   ]
+  },
+  {
+   "id": "h07",
+   "question": "How many tokens did the 16-sample thinking-low run at the 4,000-token cap generate in total?",
+   "truth": "32,215",
+   "must_match": "32,215|32215",
+   "evidence_chunks": [
+    14
+   ]
+  },
+  {
+   "id": "h08",
+   "question": "How many of the 16 thinking-off samples with the literal-quote rule passed everything?",
+   "truth": "8 of 16",
+   "must_match": "8 of 16|8/16",
+   "evidence_chunks": [
+    7,
+    12,
+    13
+   ]
+  },
+  {
+   "id": "h09",
+   "question": "What share of the generated tokens was reasoning in the thinking-low runs?",
+   "truth": "80%",
+   "must_match": "80%|80\\.0",
+   "evidence_chunks": [
+    14,
+    18,
+    19,
+    21
+   ]
+  },
+  {
+   "id": "h10",
+   "question": "What three GPU utilization readings did the 10:34 check record?",
+   "truth": "97, 96, 96",
+   "must_match": "97, 96, 96",
+   "evidence_chunks": [
+    19
+   ]
+  },
+  {
+   "id": "h11",
+   "question": "What did the GPU utilization readings show at the 10:56 check?",
+   "truth": "0, 0, 0",
+   "must_match": "10:56:03",
+   "evidence_chunks": [
+    20
+   ]
+  },
+  {
+   "id": "h12",
+   "question": "Which commit does the branch point to after the first push to GitHub?",
+   "truth": "71ee4212 (71ee421)",
+   "must_match": "71ee421",
+   "evidence_chunks": [
+    19,
+    20,
+    21
+   ]
+  },
+  {
+   "id": "h13",
+   "question": "What was the median number of reasoning tokens per lane in the thinking-low run at the 4,000-token cap?",
+   "truth": "1,563",
+   "must_match": "1,563|1563",
+   "evidence_chunks": [
+    18
+   ]
+  },
+  {
+   "id": "h15",
+   "question": "What default deadline_s now applies when thinking is on?",
+   "truth": "600 s",
+   "must_match": "600 s|600\\.0",
+   "evidence_chunks": [
+    17,
+    19
+   ]
+  },
+  {
+   "id": "h16",
+   "question": "How many chunks did the first run of prep.py on the transcript produce?",
+   "truth": "17",
+   "must_match": "chunks=17",
+   "evidence_chunks": [
+    16,
+    20
+   ]
+  },
+  {
+   "id": "h17",
+   "question": "What prefill speed (tok/s) did the thinking-off arm of the transcript-map benchmark report?",
+   "truth": "3707 tok/s",
+   "must_match": "3707|3,707",
+   "evidence_chunks": [
+    20,
+    21
+   ]
+  },
+  {
+   "id": "h18",
+   "question": "How many JSON items did the workers of each transcript-map arm produce in total?",
+   "truth": "357",
+   "must_match": "\\b357\\b",
+   "evidence_chunks": [
+    10,
+    20,
+    21
+   ]
+  }
+ ],
+ "distractors": [
+  {
+   "id": "hd1",
+   "question": "Which Redis version does the cache cluster run?"
+  },
+  {
+   "id": "hd2",
+   "question": "What was the invoice total in the vendor contract that was discussed?"
+  },
+  {
+   "id": "hd3",
+   "question": "Which Terraform module provisions the load balancer?"
+  }
+ ]
+}

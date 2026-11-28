@@ -38,6 +38,12 @@ for i, t in enumerate(turns):
     cur.append(t); size += len(t)
 if cur: chunks.append({"first_turn": start, "last_turn": len(turns) - 1, "text": "".join(cur)})
 HERE = __import__("pathlib").Path(__file__).resolve().parent
+if "--chunks-out" in sys.argv:   # snapshot only: write the chunks to the named file and stop (does not touch questions.json)
+    out = sys.argv[sys.argv.index("--chunks-out") + 1]
+    json.dump(chunks, open(HERE / out, "w"))
+    tot = sum(len(c["text"]) for c in chunks)
+    print(f"snapshot {out}: turns={len(turns)} chunks={len(chunks)} total_chars={tot} ~tokens={tot//3}")
+    sys.exit(0)
 json.dump(chunks, open(HERE / "chunks.json", "w"))
 tot = sum(len(c["text"]) for c in chunks)
 print(f"turns={len(turns)} chunks={len(chunks)} total_chars={tot} ~tokens={tot//3} max_chunk_chars={max(len(c['text']) for c in chunks)}")
