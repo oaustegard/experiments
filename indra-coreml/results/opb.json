@@ -1,0 +1,834 @@
+{
+ "pages": 250,
+ "summaries": {
+  "vision-text": {
+   "score": 0.2608924001555792,
+   "families": {
+    "text": {
+     "score": 0.2547584187408492,
+     "tests": 683
+    },
+    "tables": {
+     "score": 0.0,
+     "tests": 557
+    },
+    "layout": {
+     "score": 0.5279187817258884,
+     "tests": 197
+    }
+   },
+   "per_suite": {
+    "docparsing_images": 0.5,
+    "forms_documentcloud": 1.0,
+    "forms_federal": 0.5,
+    "forms_filled": 0.9286,
+    "frbench_handwriting": 0.0769,
+    "handwriting_samples": 0.2381,
+    "large_format": 0.5,
+    "multiling_finepdfs": 0.2222,
+    "multilingual": 0.7143,
+    "olmo_arxiv_math": 0.1254,
+    "olmo_long_tiny_text": 0.8125,
+    "olmo_multi_column": 0.6296,
+    "olmo_old_scans": 0.0294,
+    "olmo_old_scans_math": 0.0,
+    "olmo_table_tests": 0.0612,
+    "parsebench_docs": 0.5789,
+    "realdoc_pages": 0.5312,
+    "realdoc_pdfs": 0.4737,
+    "rotation_skew": 0.6087,
+    "synth_copies": 0.4717,
+    "tables_derived": 0.0415,
+    "tiny_plans": 0.3462
+   },
+   "failed_pages": 0,
+   "ms_median": 185.56,
+   "ms_mean": 202.7
+  },
+  "vision-docs": {
+   "score": 0.4084484620149038,
+   "families": {
+    "text": {
+     "score": 0.2225475841874085,
+     "tests": 683
+    },
+    "tables": {
+     "score": 0.19569120287253142,
+     "tests": 557
+    },
+    "layout": {
+     "score": 0.8071065989847716,
+     "tests": 197
+    }
+   },
+   "per_suite": {
+    "docparsing_images": 0.5,
+    "forms_documentcloud": 1.0,
+    "forms_federal": 0.4615,
+    "forms_filled": 0.7857,
+    "frbench_handwriting": 0.2308,
+    "handwriting_samples": 0.2857,
+    "large_format": 0.0,
+    "multiling_finepdfs": 0.2222,
+    "multilingual": 0.7143,
+    "olmo_arxiv_math": 0.1224,
+    "olmo_long_tiny_text": 0.5625,
+    "olmo_multi_column": 0.5185,
+    "olmo_old_scans": 0.0294,
+    "olmo_old_scans_math": 0.0,
+    "olmo_table_tests": 0.3265,
+    "parsebench_docs": 0.7368,
+    "realdoc_pages": 0.5625,
+    "realdoc_pdfs": 0.2632,
+    "rotation_skew": 0.5217,
+    "synth_copies": 0.5189,
+    "tables_derived": 0.2699,
+    "tiny_plans": 0.3462
+   },
+   "failed_pages": 0,
+   "ms_median": 309.508791,
+   "ms_mean": 331.5
+  },
+  "indra-ort": {
+   "score": 0.6089862828615337,
+   "families": {
+    "text": {
+     "score": 0.3103953147877013,
+     "tests": 683
+    },
+    "tables": {
+     "score": 0.5673249551166966,
+     "tests": 557
+    },
+    "layout": {
+     "score": 0.949238578680203,
+     "tests": 197
+    }
+   },
+   "per_suite": {
+    "docparsing_images": 0.7778,
+    "forms_documentcloud": 0.0,
+    "forms_federal": 0.6538,
+    "forms_filled": 0.8571,
+    "frbench_handwriting": 0.0,
+    "handwriting_samples": 0.0952,
+    "large_format": 0.5,
+    "multiling_finepdfs": 0.6667,
+    "multilingual": 0.4286,
+    "olmo_arxiv_math": 0.1312,
+    "olmo_long_tiny_text": 0.9375,
+    "olmo_multi_column": 0.8519,
+    "olmo_old_scans": 0.1176,
+    "olmo_old_scans_math": 0.0,
+    "olmo_table_tests": 0.5306,
+    "parsebench_docs": 0.8947,
+    "realdoc_pages": 0.6562,
+    "realdoc_pdfs": 0.5789,
+    "rotation_skew": 0.5652,
+    "synth_copies": 0.566,
+    "tables_derived": 0.6367,
+    "tiny_plans": 0.8462
+   },
+   "failed_pages": 0,
+   "ms_median": 499.3,
+   "ms_mean": 555.8
+  },
+  "indra-coreml": {
+   "score": 0.6088758817638312,
+   "families": {
+    "text": {
+     "score": 0.3118594436310395,
+     "tests": 683
+    },
+    "tables": {
+     "score": 0.5655296229802513,
+     "tests": 557
+    },
+    "layout": {
+     "score": 0.949238578680203,
+     "tests": 197
+    }
+   },
+   "per_suite": {
+    "docparsing_images": 0.7778,
+    "forms_documentcloud": 0.0,
+    "forms_federal": 0.6538,
+    "forms_filled": 0.8571,
+    "frbench_handwriting": 0.0,
+    "handwriting_samples": 0.0952,
+    "large_format": 0.5,
+    "multiling_finepdfs": 0.6667,
+    "multilingual": 0.4286,
+    "olmo_arxiv_math": 0.1283,
+    "olmo_long_tiny_text": 0.9375,
+    "olmo_multi_column": 0.8519,
+    "olmo_old_scans": 0.1176,
+    "olmo_old_scans_math": 0.0,
+    "olmo_table_tests": 0.5306,
+    "parsebench_docs": 0.8947,
+    "realdoc_pages": 0.6562,
+    "realdoc_pdfs": 0.5789,
+    "rotation_skew": 0.5652,
+    "synth_copies": 0.5755,
+    "tables_derived": 0.6349,
+    "tiny_plans": 0.8846
+   },
+   "failed_pages": 0,
+   "ms_median": 1016.1,
+   "ms_mean": 1075.0
+  },
+  "indra-coreml-hybrid": {
+   "score": 0.609474325809313,
+   "families": {
+    "text": {
+     "score": 0.3118594436310395,
+     "tests": 683
+    },
+    "tables": {
+     "score": 0.5673249551166966,
+     "tests": 557
+    },
+    "layout": {
+     "score": 0.949238578680203,
+     "tests": 197
+    }
+   },
+   "per_suite": {
+    "docparsing_images": 0.7778,
+    "forms_documentcloud": 0.0,
+    "forms_federal": 0.6538,
+    "forms_filled": 0.8571,
+    "frbench_handwriting": 0.0,
+    "handwriting_samples": 0.0952,
+    "large_format": 0.5,
+    "multiling_finepdfs": 0.6667,
+    "multilingual": 0.4286,
+    "olmo_arxiv_math": 0.1283,
+    "olmo_long_tiny_text": 0.9375,
+    "olmo_multi_column": 0.8519,
+    "olmo_old_scans": 0.1176,
+    "olmo_old_scans_math": 0.0,
+    "olmo_table_tests": 0.5306,
+    "parsebench_docs": 0.8947,
+    "realdoc_pages": 0.6562,
+    "realdoc_pdfs": 0.5789,
+    "rotation_skew": 0.5652,
+    "synth_copies": 0.5755,
+    "tables_derived": 0.6367,
+    "tiny_plans": 0.8846
+   },
+   "failed_pages": 0,
+   "ms_median": 226.0,
+   "ms_mean": 249.7
+  },
+  "Indra OCR": {
+   "score": 0.7953612867471657,
+   "families": {
+    "text": {
+     "score": 0.6427525622254758,
+     "tests": 683
+    },
+    "tables": {
+     "score": 0.7737881508078994,
+     "tests": 557
+    },
+    "layout": {
+     "score": 0.9695431472081218,
+     "tests": 197
+    }
+   },
+   "per_suite": {
+    "docparsing_images": 0.7778,
+    "forms_documentcloud": 1.0,
+    "forms_federal": 0.6538,
+    "forms_filled": 1.0,
+    "frbench_handwriting": 0.0,
+    "handwriting_samples": 0.1905,
+    "large_format": 0.5,
+    "multiling_finepdfs": 0.8333,
+    "multilingual": 0.4286,
+    "olmo_arxiv_math": 0.7143,
+    "olmo_long_tiny_text": 0.875,
+    "olmo_multi_column": 0.8519,
+    "olmo_old_scans": 0.0882,
+    "olmo_old_scans_math": 0.375,
+    "olmo_table_tests": 0.8163,
+    "parsebench_docs": 0.9211,
+    "realdoc_pages": 0.6875,
+    "realdoc_pdfs": 0.5789,
+    "rotation_skew": 0.6087,
+    "synth_copies": 0.6887,
+    "tables_derived": 0.8131,
+    "tiny_plans": 0.9231
+   }
+  },
+  "Tesseract": {
+   "score": 0.05514885309907272,
+   "families": {
+    "text": {
+     "score": 0.16544655929721816,
+     "tests": 683
+    },
+    "tables": {
+     "score": 0.0,
+     "tests": 557
+    },
+    "layout": {
+     "score": 0.0,
+     "tests": 197
+    }
+   },
+   "per_suite": {
+    "docparsing_images": 0.0,
+    "forms_documentcloud": 1.0,
+    "forms_federal": 0.1538,
+    "forms_filled": 0.7143,
+    "frbench_handwriting": 0.0,
+    "handwriting_samples": 0.0,
+    "large_format": 1.0,
+    "multiling_finepdfs": 0.3611,
+    "multilingual": 0.5714,
+    "olmo_arxiv_math": 0.0146,
+    "olmo_long_tiny_text": 0.4375,
+    "olmo_multi_column": 0.3704,
+    "olmo_old_scans": 0.0,
+    "olmo_old_scans_math": 0.0,
+    "olmo_table_tests": 0.0,
+    "parsebench_docs": 0.1316,
+    "realdoc_pages": 0.0312,
+    "realdoc_pdfs": 0.3684,
+    "rotation_skew": 0.0435,
+    "synth_copies": 0.1604,
+    "tables_derived": 0.0138,
+    "tiny_plans": 0.6923
+   }
+  }
+ },
+ "paired": {
+  "vision-text vs vision-docs": {
+   "a": 0.2608924001555792,
+   "b": 0.4084484620149038,
+   "gap": -0.14755606185932463,
+   "low": -0.1929848856394826,
+   "high": -0.0986409876795483,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": 0.032210834553440704,
+     "low": 0.009645529309918393,
+     "high": 0.056719398399706564
+    },
+    "tables": {
+     "gap": -0.19569120287253142,
+     "low": -0.27482347268881424,
+     "high": -0.1149544807534034
+    },
+    "layout": {
+     "gap": -0.2791878172588832,
+     "low": -0.3868972278304084,
+     "high": -0.16577114343131577
+    }
+   }
+  },
+  "vision-text vs indra-ort": {
+   "a": 0.2608924001555792,
+   "b": 0.6089862828615337,
+   "gap": -0.3480938827059545,
+   "low": -0.40511262214393673,
+   "high": -0.29304293651592206,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.055636896046852125,
+     "low": -0.09887446132197555,
+     "high": -0.014428271902162271
+    },
+    "tables": {
+     "gap": -0.5673249551166966,
+     "low": -0.6830319515529494,
+     "high": -0.4603315773238609
+    },
+    "layout": {
+     "gap": -0.42131979695431465,
+     "low": -0.5454545454545454,
+     "high": -0.3010483870967743
+    }
+   }
+  },
+  "vision-text vs indra-coreml": {
+   "a": 0.2608924001555792,
+   "b": 0.6088758817638312,
+   "gap": -0.34798348160825204,
+   "low": -0.4042790285183973,
+   "high": -0.2926296662651845,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.05710102489019031,
+     "low": -0.10078513946668485,
+     "high": -0.014881586773164727
+    },
+    "tables": {
+     "gap": -0.5655296229802513,
+     "low": -0.6796177621009989,
+     "high": -0.4563242890575683
+    },
+    "layout": {
+     "gap": -0.42131979695431465,
+     "low": -0.545504313205043,
+     "high": -0.29797077922077925
+    }
+   }
+  },
+  "vision-text vs indra-coreml-hybrid": {
+   "a": 0.2608924001555792,
+   "b": 0.609474325809313,
+   "gap": -0.34858192565373386,
+   "low": -0.4050060978696278,
+   "high": -0.29313123508095773,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.05710102489019031,
+     "low": -0.10078513946668485,
+     "high": -0.014881586773164727
+    },
+    "tables": {
+     "gap": -0.5673249551166966,
+     "low": -0.6816656232358178,
+     "high": -0.4583315587734242
+    },
+    "layout": {
+     "gap": -0.42131979695431465,
+     "low": -0.545504313205043,
+     "high": -0.29797077922077925
+    }
+   }
+  },
+  "vision-text vs Indra OCR": {
+   "a": 0.2608924001555792,
+   "b": 0.7953612867471657,
+   "gap": -0.5344688865915865,
+   "low": -0.5831760887707245,
+   "high": -0.48350847411548725,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.38799414348462663,
+     "low": -0.455222701011228,
+     "high": -0.31311574268562065
+    },
+    "tables": {
+     "gap": -0.7737881508078994,
+     "low": -0.8592916007709795,
+     "high": -0.6778943085162239
+    },
+    "layout": {
+     "gap": -0.4416243654822335,
+     "low": -0.5586633256654617,
+     "high": -0.3285642135642136
+    }
+   }
+  },
+  "vision-text vs Tesseract": {
+   "a": 0.2608924001555792,
+   "b": 0.05514885309907272,
+   "gap": 0.20574354705650647,
+   "low": 0.1662813655075196,
+   "high": 0.243724436426658,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": 0.08931185944363104,
+     "low": 0.03612150292778145,
+     "high": 0.15054278830116316
+    },
+    "tables": {
+     "gap": 0.0,
+     "low": 0.0,
+     "high": 0.0
+    },
+    "layout": {
+     "gap": 0.5279187817258884,
+     "low": 0.41480713874496256,
+     "high": 0.636960403726708
+    }
+   }
+  },
+  "vision-docs vs indra-ort": {
+   "a": 0.4084484620149038,
+   "b": 0.6089862828615337,
+   "gap": -0.20053782084662986,
+   "low": -0.24946441699980554,
+   "high": -0.15118152966059706,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.08784773060029283,
+     "low": -0.13429988637356868,
+     "high": -0.04524588246303577
+    },
+    "tables": {
+     "gap": -0.37163375224416517,
+     "low": -0.4822872340425532,
+     "high": -0.2625049592678799
+    },
+    "layout": {
+     "gap": -0.14213197969543145,
+     "low": -0.23402255639097733,
+     "high": -0.058509860644519046
+    }
+   }
+  },
+  "vision-docs vs indra-coreml": {
+   "a": 0.4084484620149038,
+   "b": 0.6088758817638312,
+   "gap": -0.20042741974892742,
+   "low": -0.2491544931239797,
+   "high": -0.15243474026946888,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.08931185944363101,
+     "low": -0.1364302573473427,
+     "high": -0.0459843695912138
+    },
+    "tables": {
+     "gap": -0.36983842010771995,
+     "low": -0.48041714806256663,
+     "high": -0.2587897001212574
+    },
+    "layout": {
+     "gap": -0.14213197969543145,
+     "low": -0.23270438885993858,
+     "high": -0.06058173477898246
+    }
+   }
+  },
+  "vision-docs vs indra-coreml-hybrid": {
+   "a": 0.4084484620149038,
+   "b": 0.609474325809313,
+   "gap": -0.20102586379440923,
+   "low": -0.24970223914811293,
+   "high": -0.15299897638058002,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.08931185944363101,
+     "low": -0.1364302573473427,
+     "high": -0.0459843695912138
+    },
+    "tables": {
+     "gap": -0.37163375224416517,
+     "low": -0.4810618098572582,
+     "high": -0.26100202084144913
+    },
+    "layout": {
+     "gap": -0.14213197969543145,
+     "low": -0.23270438885993858,
+     "high": -0.06058173477898246
+    }
+   }
+  },
+  "vision-docs vs Indra OCR": {
+   "a": 0.4084484620149038,
+   "b": 0.7953612867471657,
+   "gap": -0.38691282473226185,
+   "low": -0.4321010577505301,
+   "high": -0.3405072928224471,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.42020497803806733,
+     "low": -0.4886470018003046,
+     "high": -0.34857413930235204
+    },
+    "tables": {
+     "gap": -0.578096947935368,
+     "low": -0.6775161791131831,
+     "high": -0.4777004214357551
+    },
+    "layout": {
+     "gap": -0.1624365482233503,
+     "low": -0.24837637494022,
+     "high": -0.08826953227070818
+    }
+   }
+  },
+  "vision-docs vs Tesseract": {
+   "a": 0.4084484620149038,
+   "b": 0.05514885309907272,
+   "gap": 0.3532996089158311,
+   "low": 0.3078051346288442,
+   "high": 0.39649613893618524,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": 0.05710102489019034,
+     "low": 0.0015357653791130267,
+     "high": 0.11892849447792211
+    },
+    "tables": {
+     "gap": 0.19569120287253142,
+     "low": 0.1149544807534034,
+     "high": 0.27482347268881424
+    },
+    "layout": {
+     "gap": 0.8071065989847716,
+     "low": 0.7163855045298345,
+     "high": 0.8839409099066762
+    }
+   }
+  },
+  "indra-ort vs indra-coreml": {
+   "a": 0.6089862828615337,
+   "b": 0.6088758817638312,
+   "gap": 0.00011040109770243944,
+   "low": -0.005028911485713288,
+   "high": 0.005177791796843706,
+   "excludes_zero": false,
+   "families": {
+    "text": {
+     "gap": -0.001464128843338186,
+     "low": -0.004967507245099252,
+     "high": 0.0
+    },
+    "tables": {
+     "gap": 0.0017953321364452268,
+     "low": -0.003953158519240265,
+     "high": 0.00800032051282052
+    },
+    "layout": {
+     "gap": 0.0,
+     "low": -0.014779237365444352,
+     "high": 0.013891317016316965
+    }
+   }
+  },
+  "indra-ort vs indra-coreml-hybrid": {
+   "a": 0.6089862828615337,
+   "b": 0.609474325809313,
+   "gap": -0.00048804294777937685,
+   "low": -0.005526111545144951,
+   "high": 0.004624884740301249,
+   "excludes_zero": false,
+   "families": {
+    "text": {
+     "gap": -0.001464128843338186,
+     "low": -0.004967507245099252,
+     "high": 0.0
+    },
+    "tables": {
+     "gap": 0.0,
+     "low": -0.004870129870129913,
+     "high": 0.005096240663219277
+    },
+    "layout": {
+     "gap": 0.0,
+     "low": -0.014779237365444352,
+     "high": 0.013891317016316965
+    }
+   }
+  },
+  "indra-ort vs Indra OCR": {
+   "a": 0.6089862828615337,
+   "b": 0.7953612867471657,
+   "gap": -0.186375003885632,
+   "low": -0.23481625533765926,
+   "high": -0.13593704536065665,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.3323572474377745,
+     "low": -0.40180723371243054,
+     "high": -0.2642024799994439
+    },
+    "tables": {
+     "gap": -0.20646319569120286,
+     "low": -0.3305390319426336,
+     "high": -0.07675396088593255
+    },
+    "layout": {
+     "gap": -0.020304568527918843,
+     "low": -0.052178465740951537,
+     "high": 0.005128865979381425
+    }
+   }
+  },
+  "indra-ort vs Tesseract": {
+   "a": 0.6089862828615337,
+   "b": 0.05514885309907272,
+   "gap": 0.553837429762461,
+   "low": 0.5092826880454324,
+   "high": 0.5983817659508381,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": 0.14494875549048317,
+     "low": 0.08768658766015298,
+     "high": 0.20827268218876777
+    },
+    "tables": {
+     "gap": 0.5673249551166966,
+     "low": 0.4603315773238609,
+     "high": 0.6830319515529494
+    },
+    "layout": {
+     "gap": 0.949238578680203,
+     "low": 0.9068281573498965,
+     "high": 0.9795959679418326
+    }
+   }
+  },
+  "indra-coreml vs indra-coreml-hybrid": {
+   "a": 0.6088758817638312,
+   "b": 0.609474325809313,
+   "gap": -0.0005984440454818163,
+   "low": -0.0018941194262011183,
+   "high": 0.0,
+   "excludes_zero": false,
+   "families": {
+    "text": {
+     "gap": 0.0,
+     "low": 0.0,
+     "high": 0.0
+    },
+    "tables": {
+     "gap": -0.0017953321364452268,
+     "low": -0.00568235827860352,
+     "high": 0.0
+    },
+    "layout": {
+     "gap": 0.0,
+     "low": 0.0,
+     "high": 0.0
+    }
+   }
+  },
+  "indra-coreml vs Indra OCR": {
+   "a": 0.6088758817638312,
+   "b": 0.7953612867471657,
+   "gap": -0.18648540498333444,
+   "low": -0.2334777945211818,
+   "high": -0.13544527672060155,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.3308931185944363,
+     "low": -0.39868864389458364,
+     "high": -0.2631073651871615
+    },
+    "tables": {
+     "gap": -0.2082585278276481,
+     "low": -0.3313363783773592,
+     "high": -0.07894412756028003
+    },
+    "layout": {
+     "gap": -0.020304568527918843,
+     "low": -0.053336898395721935,
+     "high": 0.005155306874632747
+    }
+   }
+  },
+  "indra-coreml vs Tesseract": {
+   "a": 0.6088758817638312,
+   "b": 0.05514885309907272,
+   "gap": 0.5537270286647585,
+   "low": 0.5088135124745399,
+   "high": 0.5993606157063732,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": 0.14641288433382135,
+     "low": 0.08892009418694508,
+     "high": 0.21019349181417846
+    },
+    "tables": {
+     "gap": 0.5655296229802513,
+     "low": 0.4563242890575683,
+     "high": 0.6796177621009989
+    },
+    "layout": {
+     "gap": 0.949238578680203,
+     "low": 0.9066562499999999,
+     "high": 0.98026396810993
+    }
+   }
+  },
+  "indra-coreml-hybrid vs Indra OCR": {
+   "a": 0.609474325809313,
+   "b": 0.7953612867471657,
+   "gap": -0.18588696093785262,
+   "low": -0.23326885491171354,
+   "high": -0.13491345105464198,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": -0.3308931185944363,
+     "low": -0.39868864389458364,
+     "high": -0.2631073651871615
+    },
+    "tables": {
+     "gap": -0.20646319569120286,
+     "low": -0.331210876369327,
+     "high": -0.07651280607936954
+    },
+    "layout": {
+     "gap": -0.020304568527918843,
+     "low": -0.053336898395721935,
+     "high": 0.005155306874632747
+    }
+   }
+  },
+  "indra-coreml-hybrid vs Tesseract": {
+   "a": 0.609474325809313,
+   "b": 0.05514885309907272,
+   "gap": 0.5543254727102404,
+   "low": 0.5097095265462201,
+   "high": 0.6003889466123534,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": 0.14641288433382135,
+     "low": 0.08892009418694508,
+     "high": 0.21019349181417846
+    },
+    "tables": {
+     "gap": 0.5673249551166966,
+     "low": 0.4583315587734242,
+     "high": 0.6816656232358178
+    },
+    "layout": {
+     "gap": 0.949238578680203,
+     "low": 0.9066562499999999,
+     "high": 0.98026396810993
+    }
+   }
+  },
+  "Indra OCR vs Tesseract": {
+   "a": 0.7953612867471657,
+   "b": 0.05514885309907272,
+   "gap": 0.740212433648093,
+   "low": 0.7004844587151586,
+   "high": 0.7767638896470317,
+   "excludes_zero": true,
+   "families": {
+    "text": {
+     "gap": 0.47730600292825764,
+     "low": 0.4095186593772284,
+     "high": 0.5370089606655027
+    },
+    "tables": {
+     "gap": 0.7737881508078994,
+     "low": 0.6778943085162239,
+     "high": 0.8592916007709795
+    },
+    "layout": {
+     "gap": 0.9695431472081218,
+     "low": 0.9342822384428223,
+     "high": 0.993904275639142
+    }
+   }
+  }
+ }
+}

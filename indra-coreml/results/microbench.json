@@ -1,0 +1,44 @@
+{
+ "det 1024x768": {
+  "coreml_CPU_AND_NE_ms": [
+   1.52,
+   1.47
+  ],
+  "coreml_CPU_ONLY_ms": [
+   7.59,
+   7.17
+  ],
+  "onnxruntime_cpu_1thread_ms": [
+   7.88,
+   7.48
+  ]
+ },
+ "rec 16x512": {
+  "coreml_CPU_AND_NE_ms": [
+   68.9,
+   68.5
+  ],
+  "coreml_CPU_ONLY_ms": [
+   7.82,
+   7.32
+  ],
+  "onnxruntime_cpu_1thread_ms": [
+   10.62,
+   10.35
+  ]
+ },
+ "order 128": {
+  "coreml_CPU_AND_NE_ms": [
+   0.38,
+   0.35
+  ],
+  "coreml_CPU_ONLY_ms": [
+   0.41,
+   0.39
+  ],
+  "onnxruntime_cpu_1thread_ms": [
+   0.95,
+   0.82
+  ]
+ }
+}
