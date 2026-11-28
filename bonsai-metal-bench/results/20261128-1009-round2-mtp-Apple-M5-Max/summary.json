@@ -1,0 +1,283 @@
+{
+ "env": {
+  "timestamp": "2026-11-28T10:09:47",
+  "chip": "Apple M5 Max",
+  "model": "Mac17,6",
+  "memsize_bytes": "137438953472",
+  "macos": "27.2.1",
+  "iogpu_wired_limit_mb": "0",
+  "pmset_batt": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24182883)\t79%; charging; 9:57 remaining present: true",
+  "pmset_therm": "Note: No thermal warning level has been recorded\nNote: No performance warning level has been recorded\nNote: No CPU power status has been recorded",
+  "python": "3.15.0",
+  "low_power_mode": false,
+  "powermode": "2",
+  "gpu_cores": "40",
+  "on_ac_power": true
+ },
+ "args": {
+  "task": "mtp",
+  "into": null,
+  "reps": 3,
+  "rounds": 2,
+  "depths": "0,8192,32768,65536",
+  "upstream_tag": "b12823",
+  "port": 18931,
+  "cooldown": 20,
+  "cases": "n1-p0.6,n1-p0.6+GGML_METAL_PQ2_COEF,n3-p0.6,n3-p0.6+GGML_METAL_PQ2_COEF,n3-p0.6+all,n1-p0.6",
+  "variants": "nk4,nk8",
+  "pairs": 2,
+  "ab_cooldown": 45,
+  "force": false
+ },
+ "fork_commit": "43f31f400c66dd44ce52a044119db77c271fed06",
+ "env_vars_in_fork": {
+  "GGML_METAL_PQ2_COEF": true,
+  "LLAMA_MTP_PREFILL_LEAN": true,
+  "GGML_METAL_SSM_CONV_ROWS": true
+ },
+ "settings": {
+  "off-0": {
+   "spec_args": [],
+   "env": {},
+   "decode_tok_s_median": 44.86,
+   "prefill_8k_tok_s_median": 672.4,
+   "tokens": 3918,
+   "draft_n": 0,
+   "draft_n_accepted": 0,
+   "acceptance": null,
+   "tokens_per_step": 1.0,
+   "errors": 0,
+   "gpu_shared_after": false
+  },
+  "n1-p0.6": {
+   "spec_args": [
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-min",
+    "0",
+    "--spec-draft-n-max",
+    "1",
+    "--spec-draft-p-min",
+    "0.6"
+   ],
+   "env": {},
+   "decode_tok_s_median": 54.77,
+   "prefill_8k_tok_s_median": 684.8,
+   "tokens": 3918,
+   "draft_n": 1834,
+   "draft_n_accepted": 1678,
+   "acceptance": 0.915,
+   "tokens_per_step": 1.749,
+   "errors": 0,
+   "gpu_shared_after": false,
+   "speedup": 1.2261025296619656,
+   "verify_cost": 1.426471243381413
+  },
+  "off-1": {
+   "spec_args": [],
+   "env": {},
+   "decode_tok_s_median": 44.48,
+   "prefill_8k_tok_s_median": 619.8,
+   "tokens": 3918,
+   "draft_n": 0,
+   "draft_n_accepted": 0,
+   "acceptance": null,
+   "tokens_per_step": 1.0,
+   "errors": 0,
+   "gpu_shared_after": true
+  },
+  "n1-p0.6+GGML_METAL_PQ2_COEF": {
+   "spec_args": [
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-min",
+    "0",
+    "--spec-draft-n-max",
+    "1",
+    "--spec-draft-p-min",
+    "0.6"
+   ],
+   "env": {
+    "GGML_METAL_PQ2_COEF": "1"
+   },
+   "decode_tok_s_median": 61.59,
+   "prefill_8k_tok_s_median": 668.1,
+   "tokens": 3918,
+   "draft_n": 1834,
+   "draft_n_accepted": 1678,
+   "acceptance": 0.915,
+   "tokens_per_step": 1.749,
+   "errors": 0,
+   "gpu_shared_after": false,
+   "speedup": 1.376005361930295,
+   "verify_cost": 1.2710706283487578
+  },
+  "off-2": {
+   "spec_args": [],
+   "env": {},
+   "decode_tok_s_median": 45.04,
+   "prefill_8k_tok_s_median": 636.2,
+   "tokens": 3918,
+   "draft_n": 0,
+   "draft_n_accepted": 0,
+   "acceptance": null,
+   "tokens_per_step": 1.0,
+   "errors": 0,
+   "gpu_shared_after": false
+  },
+  "n3-p0.6": {
+   "spec_args": [
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-min",
+    "0",
+    "--spec-draft-n-max",
+    "3",
+    "--spec-draft-p-min",
+    "0.6"
+   ],
+   "env": {},
+   "decode_tok_s_median": 67.55,
+   "prefill_8k_tok_s_median": 672.6,
+   "tokens": 3918,
+   "draft_n": 2840,
+   "draft_n_accepted": 2362,
+   "acceptance": 0.832,
+   "tokens_per_step": 2.518,
+   "errors": 0,
+   "gpu_shared_after": true,
+   "speedup": 1.5009443395178315,
+   "verify_cost": 1.6776105107327903
+  },
+  "off-3": {
+   "spec_args": [],
+   "env": {},
+   "decode_tok_s_median": 44.97,
+   "prefill_8k_tok_s_median": 644.6,
+   "tokens": 3918,
+   "draft_n": 0,
+   "draft_n_accepted": 0,
+   "acceptance": null,
+   "tokens_per_step": 1.0,
+   "errors": 0,
+   "gpu_shared_after": false
+  },
+  "n3-p0.6+GGML_METAL_PQ2_COEF": {
+   "spec_args": [
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-min",
+    "0",
+    "--spec-draft-n-max",
+    "3",
+    "--spec-draft-p-min",
+    "0.6"
+   ],
+   "env": {
+    "GGML_METAL_PQ2_COEF": "1"
+   },
+   "decode_tok_s_median": 57.63,
+   "prefill_8k_tok_s_median": 688.1,
+   "tokens": 3918,
+   "draft_n": 2842,
+   "draft_n_accepted": 2362,
+   "acceptance": 0.831,
+   "tokens_per_step": 2.518,
+   "errors": 0,
+   "gpu_shared_after": false,
+   "speedup": 1.276129317980514,
+   "verify_cost": 1.9731542599340615
+  },
+  "off-4": {
+   "spec_args": [],
+   "env": {},
+   "decode_tok_s_median": 45.35,
+   "prefill_8k_tok_s_median": 651.8,
+   "tokens": 3918,
+   "draft_n": 0,
+   "draft_n_accepted": 0,
+   "acceptance": null,
+   "tokens_per_step": 1.0,
+   "errors": 0,
+   "gpu_shared_after": true
+  },
+  "n3-p0.6+all": {
+   "spec_args": [
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-min",
+    "0",
+    "--spec-draft-n-max",
+    "3",
+    "--spec-draft-p-min",
+    "0.6"
+   ],
+   "env": {
+    "GGML_METAL_PQ2_COEF": "1",
+    "LLAMA_MTP_PREFILL_LEAN": "1",
+    "GGML_METAL_SSM_CONV_ROWS": "1"
+   },
+   "decode_tok_s_median": 57.16,
+   "prefill_8k_tok_s_median": 693.0,
+   "tokens": 3918,
+   "draft_n": 2842,
+   "draft_n_accepted": 2362,
+   "acceptance": 0.831,
+   "tokens_per_step": 2.518,
+   "errors": 0,
+   "gpu_shared_after": false,
+   "speedup": 1.271635150166852,
+   "verify_cost": 1.9801277116864942
+  },
+  "off-5": {
+   "spec_args": [],
+   "env": {},
+   "decode_tok_s_median": 44.55,
+   "prefill_8k_tok_s_median": 667.9,
+   "tokens": 3918,
+   "draft_n": 0,
+   "draft_n_accepted": 0,
+   "acceptance": null,
+   "tokens_per_step": 1.0,
+   "errors": 0,
+   "gpu_shared_after": false
+  },
+  "n1-p0.6#2": {
+   "spec_args": [
+    "--spec-type",
+    "draft-mtp",
+    "--spec-draft-n-min",
+    "0",
+    "--spec-draft-n-max",
+    "1",
+    "--spec-draft-p-min",
+    "0.6"
+   ],
+   "env": {},
+   "decode_tok_s_median": 53.54,
+   "prefill_8k_tok_s_median": 649.5,
+   "tokens": 3918,
+   "draft_n": 1834,
+   "draft_n_accepted": 1678,
+   "acceptance": 0.915,
+   "tokens_per_step": 1.749,
+   "errors": 0,
+   "gpu_shared_after": true,
+   "speedup": 1.1928261111729976,
+   "verify_cost": 1.4662656892043333
+  },
+  "off-6": {
+   "spec_args": [],
+   "env": {},
+   "decode_tok_s_median": 45.22,
+   "prefill_8k_tok_s_median": 674.3,
+   "tokens": 3918,
+   "draft_n": 0,
+   "draft_n_accepted": 0,
+   "acceptance": null,
+   "tokens_per_step": 1.0,
+   "errors": 0,
+   "gpu_shared_after": false
+  }
+ }
+}

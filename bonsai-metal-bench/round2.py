@@ -35,6 +35,44 @@ def tflops(tok_s):
     return 2 * PARAMS * tok_s / 1e12
 
 
+def gpu_window(seconds):
+    """The GPU's device utilization (%) sampled once a second for `seconds`, from the IORegistry
+    (`ioreg -c AGXAccelerator`, "Device Utilization %"). Counts every process on the GPU."""
+    vals = []
+    for _ in range(seconds):
+        rc, out, _ = run(["ioreg", "-r", "-d", "1", "-w0", "-c", "AGXAccelerator"], timeout=10)
+        m = re.search(r'"Device Utilization %"=(\d+)', out or "")
+        if m:
+            vals.append(int(m.group(1)))
+        time.sleep(1)
+    return vals
+
+
+def gpu_is_idle(vals):
+    return bool(vals) and statistics.mean(vals) <= 3 and max(vals) <= 15
+
+
+def wait_idle(what, window=12, poll=60, max_wait=12 * 3600):
+    """Block until the GPU has been idle for a `window`-second sample, then return that sample.
+    Nothing here starts GPU work: it only reads the counter, so it is safe to wait on for hours."""
+    t0 = time.time()
+    while True:
+        v = gpu_window(window)
+        if gpu_is_idle(v):
+            return {"waited_s": round(time.time() - t0), "mean": round(statistics.mean(v), 1), "max": max(v)}
+        if time.time() - t0 > max_wait:
+            raise RuntimeError(f"GPU not idle for {max_wait} s before {what}")
+        log(f"GPU busy before {what} (mean {statistics.mean(v) if v else 'NA':.0f}%): waiting")
+        time.sleep(poll)
+
+
+def after_check():
+    """Right after one of our runs, our own GPU work is over: anything still on the GPU is someone else's."""
+    v = gpu_window(8)
+    return {"mean": round(statistics.mean(v), 1) if v else None, "max": max(v) if v else None,
+            "shared": bool(v) and not gpu_is_idle(v)}
+
+
 def start(task, args):
     env = bench.capture_env()
     log(f"{env['chip']}, AC={env['on_ac_power']}, low power={env['low_power_mode']}")
@@ -51,6 +89,7 @@ def start(task, args):
 def bench_run(bindir, model, extra, name, raw, env_extra=None, cooldown=20, timeout=7200):
     """One llama-bench invocation. Keeps stdout json and the full stderr in raw/. Returns rows."""
     cmd = [str(bindir / "llama-bench"), "-m", str(model), "-ngl", "99", "-fa", "1", "-o", "json"] + extra
+    gate = wait_idle(name)
     env = dict(os.environ)
     env.update(env_extra or {})
     log(f"{name}: " + " ".join(f"{k}={v}" for k, v in (env_extra or {}).items()) + " " + " ".join(extra))
@@ -59,9 +98,10 @@ def bench_run(bindir, model, extra, name, raw, env_extra=None, cooldown=20, time
     (raw / f"{name}.stderr.log").write_text(err)
     (raw / f"{name}.json").write_text(json.dumps({"cmd": cmd, "env": env_extra or {}, "rc": rc,
                                                    "wall_s": round(time.time() - t, 1), "stdout": out}, indent=1))
+    gpu = {"before": gate, "after": after_check()}
     time.sleep(cooldown)
     if rc != 0:
-        return {"error": f"rc={rc}: {err[-500:]}"}
+        return {"error": f"rc={rc}: {err[-500:]}", "gpu": gpu}
     try:
         rows = json.loads(out[out.index("["):])
     except ValueError as e:
@@ -69,7 +109,7 @@ def bench_run(bindir, model, extra, name, raw, env_extra=None, cooldown=20, time
     keep = ("n_prompt", "n_gen", "n_depth", "n_batch", "n_ubatch", "type_k", "type_v", "avg_ts",
             "stddev_ts", "build_commit")
     return {"rows": [{k: r.get(k) for k in keep} for r in rows],
-            "stderr_notes": stderr_notes(err)}
+            "stderr_notes": stderr_notes(err), "gpu": gpu}
 
 
 def stderr_notes(err):
@@ -381,6 +421,7 @@ def summarize_tiles(S):
 # ---------------------------------------------------------------- Task 3: MTP verify cost
 
 def serve_setting(bindir, model, port, spec_args, envx, name, raw, rounds):
+    gate = wait_idle(name)
     cmd = [str(bindir / "llama-server"), "-m", str(model), "--port", str(port), "--host", "127.0.0.1"] \
         + bench.SERVER_ARGS + spec_args
     env = dict(os.environ)
@@ -388,7 +429,7 @@ def serve_setting(bindir, model, port, spec_args, envx, name, raw, rounds):
     logf = open(str(raw / f"{name}.server.log"), "w")
     proc = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT, env=env)
     base = f"http://127.0.0.1:{port}"
-    res = {"cmd": cmd, "env": envx, "prompts": []}
+    res = {"cmd": cmd, "env": envx, "prompts": [], "gpu": {"before": gate}}
     try:
         t0 = time.time()
         while True:
@@ -425,6 +466,8 @@ def serve_setting(bindir, model, port, spec_args, envx, name, raw, rounds):
         except subprocess.TimeoutExpired:
             proc.kill()
         logf.close()
+        time.sleep(2)
+        res.setdefault("gpu", {})["after"] = after_check()
         (raw / f"{name}.json").write_text(json.dumps(res, indent=1))
 
 
@@ -442,7 +485,8 @@ def summarize_setting(r):
             "tokens": tokens, "draft_n": drafted, "draft_n_accepted": accepted,
             "acceptance": round(accepted / drafted, 3) if drafted else None,
             "tokens_per_step": round(tokens / steps, 3) if steps else None,
-            "errors": sum(1 for p in r["prompts"] if "error" in p)}
+            "errors": sum(1 for p in r["prompts"] if "error" in p),
+            "gpu_shared_after": (r.get("gpu", {}).get("after") or {}).get("shared")}
 
 
 def fork_has(var):
@@ -465,19 +509,35 @@ def task_mtp(args):
         return ["--spec-type", "draft-mtp", "--spec-draft-n-min", "0", "--spec-draft-n-max", str(nmax),
                 "--spec-draft-p-min", str(pmin)]
 
-    settings = [("off", [], {})]
+    # No-drafting runs are interleaved so every setting has one before and one after it: the GPU's speed
+    # drifted by up to 15% over a session in the tile runs, so a single baseline would bias the ratios.
+    cases = []
     for pmin in (0.6, 0.3):
         for nmax in (1, 2, 3):
-            settings.append((f"n{nmax}-p{pmin}", spec(nmax, pmin), {}))
+            cases.append((f"n{nmax}-p{pmin}", spec(nmax, pmin), {}))
     for v in present:
-        settings.append((f"n1-p0.6+{v}", spec(1, 0.6), {v: "1"}))
+        cases.append((f"n1-p0.6+{v}", spec(1, 0.6), {v: "1"}))
     if len(present) > 1:
-        settings.append(("n1-p0.6+all", spec(1, 0.6), {v: "1" for v in present}))
-    settings.append(("off-again", [], {}))          # drift check on the baseline
+        cases.append(("n1-p0.6+all", spec(1, 0.6), {v: "1" for v in present}))
+    settings, k = [("off-0", [], {})], 0
+    for i, c in enumerate(cases, 1):
+        settings.append(c)
+        if i % 2 == 0 or i == len(cases):
+            k += 1
+            settings.append((f"off-{k}", [], {}))
+    if args.cases:   # explicit list, each run bracketed by no-drafting runs; "a+VAR" sets env vars, "+all" sets every one present
+        settings, seen = [("off-0", [], {})], {}
+        for k, c in enumerate(args.cases.split(","), 1):
+            base, *vs = c.split("+")
+            nmax, pmin = re.match(r"n(\d+)-p([\d.]+)$", base).groups()
+            envx = {v: "1" for v in (present if "all" in vs else vs) if v}
+            seen[c] = seen.get(c, 0) + 1
+            settings.append((c if seen[c] == 1 else f"{c}#{seen[c]}", spec(int(nmax), pmin), envx))
+            settings.append((f"off-{k}", [], {}))
     S["settings"] = {}
     for name, sa, envx in settings:
         log(f"llama-server {name}")
-        r = bench_server = serve_setting(bindir, model, args.port, sa, envx, name, raw, args.rounds)
+        r = serve_setting(bindir, model, args.port, sa, envx, name, raw, args.rounds)
         S["settings"][name] = {"spec_args": sa, "env": envx, **summarize_setting(r)}
         (out / "summary.json").write_text(json.dumps(S, indent=1, default=str))
         time.sleep(args.cooldown)
@@ -490,30 +550,42 @@ def task_mtp(args):
 
 def summarize_mtp(S):
     st = S["settings"]
-    offs = [st[k]["decode_tok_s_median"] for k in ("off", "off-again") if "decode_tok_s_median" in st.get(k, {})]
-    base = statistics.mean(offs) if offs else None
+    names = list(st)
+    dec = lambda n: st[n].get("decode_tok_s_median")  # noqa: E731
+    offs = [n for n in names if n.startswith("off-") and dec(n)]
     L = ["# Task 3: where the MTP gain goes", "",
-         f"Fork commit {S['fork_commit'][:10]}, PQ2_0-mtp, round-1 prompts. Baseline (no drafting) is the mean of "
-         f"the two off runs: {base} tok/s ({offs}). Env vars present in the fork: {S['env_vars_in_fork']}.", "",
+         f"Fork commit {S['fork_commit'][:10]}, PQ2_0-mtp, round-1 prompts, {S['args']['rounds']} rounds. "
+         f"No-drafting runs (tok/s): " + ", ".join(f"{n} {dec(n)}" for n in offs) + ". "
+         "Each setting's speedup is against the mean of the no-drafting run before it and the one after it. "
+         f"Env vars present in the fork: {S['env_vars_in_fork']}.", "",
          "Verify cost = tokens per step / speedup; 1.0 means verifying is free. Tokens per step = tokens / "
          "(tokens - accepted drafts).", "",
          "| setting | decode tok/s | speedup | draft_n | accepted | acceptance | tokens/step | verify cost | prefill 8K |",
          "|---|---|---|---|---|---|---|---|---|"]
     best = None
-    for name, r in st.items():
+    for i, name in enumerate(names):
+        r = st[name]
         if "decode_tok_s_median" not in r:
             L.append(f"| {name} | {r.get('error')} | | | | | | | |")
             continue
+        if name.startswith("off-"):
+            L.append(f"| {name} | {r['decode_tok_s_median']} | 1.000 | | | | | | {r['prefill_8k_tok_s_median']} |")
+            continue
+        adj = [dec(n) for n in (names[i - 1], names[i + 1] if i + 1 < len(names) else None) if n and dec(n)
+               and n.startswith("off-")]
+        base = statistics.mean(adj) if adj else None
         sp = r["decode_tok_s_median"] / base if base else None
         tps = r["tokens_per_step"]
         vc = tps / sp if (sp and tps) else None
         f = lambda x, d=3: "–" if x is None else f"{x:.{d}f}"  # noqa: E731
-        L.append(f"| {name} | {r['decode_tok_s_median']} | {f(sp)} | {r['draft_n']} | {r['draft_n_accepted']} | "
+        shared = " (GPU shared)" if r.get("gpu_shared_after") else ""
+        L.append(f"| {name}{shared} | {r['decode_tok_s_median']} | {f(sp)} | {r['draft_n']} | {r['draft_n_accepted']} | "
                  f"{f(r['acceptance'])} | {f(tps)} | {f(vc, 2)} | {r['prefill_8k_tok_s_median']} |")
-        if not name.startswith("off") and (best is None or r["decode_tok_s_median"] > best[1]):
-            best = (name, r["decode_tok_s_median"], sp)
+        r["speedup"], r["verify_cost"] = sp, vc
+        if sp and (best is None or sp > best[1]):
+            best = (name, sp, r["decode_tok_s_median"])
     if best:
-        L += ["", f"Best setting: **{best[0]}** at {best[1]} tok/s, {best[2]:.3f}x the no-drafting baseline."]
+        L += ["", f"Best setting: **{best[0]}**, {best[1]:.3f}x its adjacent no-drafting runs ({best[2]} tok/s)."]
     return "\n".join(L)
 
 
@@ -580,6 +652,7 @@ def main():
     ap.add_argument("--upstream-tag", default="b12823")
     ap.add_argument("--port", type=int, default=18931)
     ap.add_argument("--cooldown", type=int, default=20)
+    ap.add_argument("--cases", help="mtp: run only these settings, e.g. n1-p0.6,n3-p0.6+GGML_METAL_PQ2_COEF")
     ap.add_argument("--variants", default="nk4,nk8", help="tiles-ab: variants to interleave with stock")
     ap.add_argument("--pairs", type=int, default=2, help="tiles-ab: repeats of each variant")
     ap.add_argument("--ab-cooldown", type=int, default=45, help="tiles-ab: seconds between runs")

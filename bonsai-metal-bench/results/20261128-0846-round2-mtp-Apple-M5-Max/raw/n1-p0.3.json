@@ -1,0 +1,196 @@
+{
+ "cmd": [
+  "~/Documents/projects/personal/experiments/bonsai-metal-bench/work/llama.cpp/build/bin/llama-server",
+  "-m",
+  "~/Documents/projects/personal/experiments/bonsai-metal-bench/work/gguf/Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf",
+  "--port",
+  "18931",
+  "--host",
+  "127.0.0.1",
+  "-ngl",
+  "99",
+  "-fa",
+  "on",
+  "-c",
+  "16384",
+  "-np",
+  "1",
+  "--spec-type",
+  "draft-mtp",
+  "--spec-draft-n-min",
+  "0",
+  "--spec-draft-n-max",
+  "1",
+  "--spec-draft-p-min",
+  "0.3"
+ ],
+ "env": {},
+ "prompts": [
+  {
+   "round": 0,
+   "name": "p0",
+   "prompt_n": 53,
+   "prompt_per_second": 192.44874690448006,
+   "predicted_n": 512,
+   "predicted_per_second": 63.942347277269796,
+   "draft_n": 263,
+   "draft_n_accepted": 245,
+   "text_head": "```python\nimport re\nfrom typing import Union\n\n\ndef parse_iso8601_duration(duration: str) -> int:\n    \"\"\"\n    Parse an IS"
+  },
+  {
+   "round": 0,
+   "name": "p1",
+   "prompt_n": 77,
+   "prompt_per_second": 336.1990298256568,
+   "predicted_n": 153,
+   "predicted_per_second": 61.83449103501581,
+   "draft_n": 80,
+   "draft_n_accepted": 73,
+   "text_head": "```json\n[\n  {\n    \"name\": \"get_weather\",\n    \"arguments\": {\n      \"city\": \"Oslo\"\n    }\n  },\n  {\n    \"name\": \"get_weather"
+  },
+  {
+   "round": 0,
+   "name": "p2",
+   "prompt_n": 47,
+   "prompt_per_second": 222.89036639382354,
+   "predicted_n": 415,
+   "predicted_per_second": 54.31055246163235,
+   "draft_n": 235,
+   "draft_n_accepted": 176,
+   "text_head": "A write-ahead log (WAL) is the cornerstone of database durability, ensuring that data remains consistent even if the sys"
+  },
+  {
+   "round": 0,
+   "name": "p3",
+   "prompt_n": 97,
+   "prompt_per_second": 391.27576066831506,
+   "predicted_n": 222,
+   "predicted_per_second": 59.10442093045335,
+   "draft_n": 114,
+   "draft_n_accepted": 108,
+   "text_head": "```rust\nuse std::fs;\nuse std::process;\n\nfn main() {\n    let s = match fs::read_to_string(\"in.txt\") {\n        Ok(s) => s,"
+  },
+  {
+   "round": 0,
+   "name": "p4",
+   "prompt_n": 34,
+   "prompt_per_second": 298.8695698036251,
+   "predicted_n": 428,
+   "predicted_per_second": 53.816687004417005,
+   "draft_n": 235,
+   "draft_n_accepted": 189,
+   "text_head": "1. The \"Forgot Password\" link on the login page navigates to a dedicated reset request form.\n2. The reset request form d"
+  },
+  {
+   "round": 0,
+   "name": "p5",
+   "prompt_n": 59,
+   "prompt_per_second": 261.49816286460157,
+   "predicted_n": 229,
+   "predicted_per_second": 49.372407407247,
+   "draft_n": 131,
+   "draft_n_accepted": 90,
+   "text_head": "Vi flyttet utgivelsen til torsdag fordi migreringskoden feilte p\u00e5 testkopien. Ingen data er tapt; vi trenger bare \u00e9n dry"
+  },
+  {
+   "round": 0,
+   "name": "long8k",
+   "prompt_n": 8016,
+   "prompt_per_second": 682.6250715006332,
+   "predicted_n": 64,
+   "predicted_per_second": 55.41150518757234,
+   "draft_n": 33,
+   "draft_n_accepted": 28,
+   "text_head": "This script benchmarks the Ternary Bonsai 2.5 27B model on Apple Silicon hardware by comparing performance metrics from "
+  },
+  {
+   "round": 1,
+   "name": "p0",
+   "prompt_n": 53,
+   "prompt_per_second": 248.9735712205342,
+   "predicted_n": 512,
+   "predicted_per_second": 58.27773663868841,
+   "draft_n": 263,
+   "draft_n_accepted": 245,
+   "text_head": "```python\nimport re\nfrom typing import Union\n\n\ndef parse_iso8601_duration(duration: str) -> int:\n    \"\"\"\n    Parse an IS"
+  },
+  {
+   "round": 1,
+   "name": "p1",
+   "prompt_n": 77,
+   "prompt_per_second": 309.10287907253075,
+   "predicted_n": 153,
+   "predicted_per_second": 55.7097551079798,
+   "draft_n": 80,
+   "draft_n_accepted": 73,
+   "text_head": "```json\n[\n  {\n    \"name\": \"get_weather\",\n    \"arguments\": {\n      \"city\": \"Oslo\"\n    }\n  },\n  {\n    \"name\": \"get_weather"
+  },
+  {
+   "round": 1,
+   "name": "p2",
+   "prompt_n": 47,
+   "prompt_per_second": 198.26706151341043,
+   "predicted_n": 415,
+   "predicted_per_second": 50.41933296440346,
+   "draft_n": 235,
+   "draft_n_accepted": 176,
+   "text_head": "A write-ahead log (WAL) is the cornerstone of database durability, ensuring that data remains consistent even if the sys"
+  },
+  {
+   "round": 1,
+   "name": "p3",
+   "prompt_n": 97,
+   "prompt_per_second": 376.9757219862346,
+   "predicted_n": 222,
+   "predicted_per_second": 56.76542394910119,
+   "draft_n": 114,
+   "draft_n_accepted": 108,
+   "text_head": "```rust\nuse std::fs;\nuse std::process;\n\nfn main() {\n    let s = match fs::read_to_string(\"in.txt\") {\n        Ok(s) => s,"
+  },
+  {
+   "round": 1,
+   "name": "p4",
+   "prompt_n": 34,
+   "prompt_per_second": 292.84342351188167,
+   "predicted_n": 428,
+   "predicted_per_second": 52.53317556156673,
+   "draft_n": 235,
+   "draft_n_accepted": 189,
+   "text_head": "1. The \"Forgot Password\" link on the login page navigates to a dedicated reset request form.\n2. The reset request form d"
+  },
+  {
+   "round": 1,
+   "name": "p5",
+   "prompt_n": 59,
+   "prompt_per_second": 254.13179533345104,
+   "predicted_n": 229,
+   "predicted_per_second": 48.65408503325656,
+   "draft_n": 131,
+   "draft_n_accepted": 90,
+   "text_head": "Vi flyttet utgivelsen til torsdag fordi migreringskoden feilte p\u00e5 testkopien. Ingen data er tapt; vi trenger bare \u00e9n dry"
+  },
+  {
+   "round": 1,
+   "name": "long8k",
+   "prompt_n": 8016,
+   "prompt_per_second": 691.9867997647798,
+   "predicted_n": 64,
+   "predicted_per_second": 53.40395087514664,
+   "draft_n": 33,
+   "draft_n_accepted": 28,
+   "text_head": "This script benchmarks the Ternary Bonsai 2.5 27B model on Apple Silicon hardware by comparing performance metrics from "
+  }
+ ],
+ "gpu": {
+  "before": {
+   "waited_s": 12,
+   "mean": 0.1,
+   "max": 1
+  },
+  "after": {
+   "mean": 0,
+   "max": 0,
+   "shared": false
+  }
+ }
+}
