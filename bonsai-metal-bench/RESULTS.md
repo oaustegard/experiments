@@ -6,7 +6,7 @@ PrismML's llama.cpp fork and through MLX. The question: how far from the machine
 ceiling does decoding run, and where is the time going, so we know which kernel work would pay
 before anyone writes any. It is the first run of [`bench.py`](bench.py): one machine, and each
 configuration measured one to three times. Decode speed varies by up to about 5% between repeats and
-prefill by up to about 13%, so smaller differences than that are noise. Raw output is in `results/`.
+prefill by up to about 13%, so smaller differences than that are noise. Some round-2 runs were noisier (stock prefill spread about 30% across runs that shared the GPU; one repeated decode run moved 9%), and the findings say where. Raw output is in `results/`.
 
 Terms. *Decode* is generating tokens one at a time; *prefill* is reading the prompt. *Ceiling* is
 memory bandwidth divided by the bytes read per generated token, the speed decode would reach if
@@ -17,21 +17,22 @@ in the cache when decoding starts. *ubatch* is how many prompt tokens one prefil
 *Tensor API* is Metal's interface to the M5's matrix-multiply hardware, the "matrix units".
 *MTP* (multi-token prediction) lets a small extra head draft the next token so the main model can
 check it in the same step. *GDN* is Gated DeltaNet, the recurrent layer type in 48 of the model's 64
-layers. *Core ML* is Apple's framework for running models on the Neural Engine.
+layers. *Core ML* is Apple's framework for running models on the Neural Engine. *Roofline* is the speed predicted from the bytes read per token and the measured bandwidth. *Upstream* is llama.cpp without PrismML's changes; it reads PrismML's `Q2_0` file where the fork reads PQ2_0. The *cut-off* is the minimum confidence a drafted token needs to be proposed (`--spec-draft-p-min`). *GPU shared* means the GPU's utilization counter showed other work on it in the 8 s after a run; the *lease* is the lock `_lib/gpulease.py` provides so that only one timing run uses the GPU at a time.
 
 
 
 ## Answer
 
 Decoding PQ2_0 with the fork runs at 47.3 tok/s, 65% of the ceiling that the measured 549.6 GB/s allows. <!-- @evidence[[results/20261127-1800-Apple-M5-Max/summary.json#llama.PQ2_0.decode.rows.0.avg_ts]] -->
-The ceiling counts the whole file, including an embedding table of which only one row is read per token, so it overstates the bytes read and the real gap is smaller than 35% by an amount this run did not measure. Where the rest goes was not profiled. Prefill runs on the M5's matrix units (an A/B and the source agree): switching the tensor API off cuts it from 802 to 268 tok/s at 512 tokens. <!-- @evidence[[followups/tensor_ab.json#tensor_on.pp512.mean]] -->
-Prefill tile size does nothing (619 to 643 tok/s across ubatch 256 to 2048). Multi-token prediction speeds decode 1.19x. <!-- @evidence[[results/20261127-1830-Apple-M5-Max/summary.json#mtp.mtp_decode_ratio]] -->
-Of the background loads tried, only CPU memory streaming slows GPU decode (33 to 37%); the Neural
-Engine, CPU arithmetic and CPU matrix math are within noise. The synthetic Core ML encoder ran
-entirely on the Neural Engine.
+The ceiling counts the whole file, including an embedding table read one row per token, so the real gap is smaller; where the rest goes was not profiled.
+Prefill runs on the M5's matrix units: switching the tensor API off cuts it from 738 to 249 tok/s at 2048 tokens. <!-- @evidence[[results/20261127-2157-round2-tensor-Apple-M5-Max/summary.json#runs.fork-PQ2_0-tensor_on.prefill.rows.1.avg_ts]] -->
+Two matmul tile constants and ubatch size gain nothing.
+MTP speeds decode 1.51x with three draft tokens (cut-off 0.3), 1.25x with one. <!-- @evidence[[results/20261128-0846-round2-mtp-Apple-M5-Max/summary.json#/settings/n3-p0.3/speedup]] -->
+The kernel variable `GGML_METAL_PQ2_COEF` lifts one-token drafting to 1.38x but cuts three-token (cut-off 0.6) from 1.49x to 1.28x. <!-- @evidence[[results/20261128-0846-round2-mtp-Apple-M5-Max/summary.json#/settings/n1-p0.6+GGML_METAL_PQ2_COEF/speedup]] -->
+An 8-bit KV cache gives no gain at 64K context (20% predicted); shallower depths are within noise.
+Among background loads only CPU memory streaming slows GPU decode (33 to 37%), not the Neural Engine, where a synthetic Core ML encoder ran entirely.
 
-What would change this: the same run on another chip, or a profiler capture showing what decode
-waits on.
+What would change this: another chip or a profiler capture.
 
 ## Findings
 
@@ -72,6 +73,35 @@ waits on.
    kernels. Decode after the 512-token prompt: 48.5 tok/s. <!-- @evidence[[results/20261127-1830-Apple-M5-Max/summary.json#mlx.runs.512.1.generation_tps]] -->
    (`results/20261127-1830-Apple-M5-Max/summary.json`, `mlx`)
 
+9. **The tensor API is worth about 3x for every file tried.** Prefill at 2048 tokens, tensor API on against off: fork PQ2_0 737.7 against 249.4 tok/s (2.96x), <!-- @evidence[[results/20261127-2157-round2-tensor-Apple-M5-Max/summary.json#runs.fork-PQ2_0-tensor_on.prefill.rows.1.avg_ts]] -->
+   fork PTQ1_0 622.5 against 217.8 (2.86x), <!-- @evidence[[results/20261127-2157-round2-tensor-Apple-M5-Max/summary.json#runs.fork-PTQ1_0-tensor_on.prefill.rows.1.avg_ts]] -->
+   upstream llama.cpp (tag b12823) on the `Q2_0` file 652.0 against 237.0 (2.75x). <!-- @evidence[[results/20261127-2157-round2-tensor-Apple-M5-Max/summary.json#runs.upstream-Q2_0-tensor_on.prefill.rows.1.avg_ts]] -->
+   PQ2_0 with the tensor API on is 35.9 TFLOPS, taking 2 x 24.35e9 floating-point operations per token (the parameter count `PLAN.md` uses) times tok/s. This run did not look up the matrix units' peak, so it does not say how close that is. The fork requests the same pipeline names with the API on and off (`kernel_mul_mm_pq2_0_f32`), so the log cannot tell the paths apart; the 3x does. Upstream requests `kernel_mul_mm_tensor_*` with it on. The ubatch sweep repeated: 577 to 647 tok/s on, 227 to 238 off. (This is the second tensor A/B; the first, finding 2, ran on the round-1 build.)
+   (`results/20261127-2157-round2-tensor-Apple-M5-Max/summary.md`, `kernels.json`)
+10. **Retuning the tensor matmul kernel's tile constants does not help.** Fork rebuilt with one constant changed at a time, PQ2_0, 2048-token prefill: `N_MM_BLOCK_Y=4` (128 weight rows per tile instead of 64) 313.0 tok/s against 756.9 for the stock build, <!-- @evidence[[results/20261127-2241-round2-tiles-Apple-M5-Max/summary.json#runs.by4.prefill.rows.0.avg_ts]] -->
+    about half in every combination that includes it (-49% to -57%). `N_MM_NK=4` and `8` (longer K-steps, fewer barriers) read 636.0 and 631.3, <!-- @evidence[[results/20261127-2241-round2-tiles-Apple-M5-Max/summary.json#runs.nk4.prefill.rows.0.avg_ts]] -->
+    but a stock rerun at the end read 643.3, so that is no loss either. <!-- @evidence[[results/20261127-2241-round2-tiles-Apple-M5-Max/summary.json#runs.stock-again.prefill.rows.0.avg_ts]] -->
+    An interleaved rerun put stock between the variants (45 s cooldown): nk4 -9.0% and +10.5% against its two neighbouring stock runs, nk8 +7.0% and -5.4%; stock alone ranged from 530 <!-- @evidence[[results/20261127-2301-round2-tiles-ab-Apple-M5-Max/summary.json#runs.6.rows.0.avg_ts]] -->
+    to 753 tok/s across five runs. <!-- @evidence[[results/20261127-2301-round2-tiles-ab-Apple-M5-Max/summary.json#runs.0.rows.0.avg_ts]] -->
+    Perplexity is 14.3652 for every build, so the output did not change. <!-- @evidence[[results/20261127-2241-round2-tiles-Apple-M5-Max/summary.json#runs.stock.perplexity.ppl]] -->
+    These runs predate the wait-for-an-idle-GPU check (Method) and part of them shared the GPU with other work, so the stock spread (about 30%, top to bottom) is larger than the 13% seen elsewhere. What this shows: the larger weight tile is clearly worse (why was not isolated: threadgroup memory and occupancy are the obvious suspects), and the K-step is a null result. It does not show that activation re-reads are not the limit, only that these two constants, tried one or two ways each, do not move it; a rewritten kernel (larger tile with double buffering and half-precision activations) was not tried.
+    (`results/20261127-2241-round2-tiles-Apple-M5-Max/summary.md`, `results/20261127-2301-round2-tiles-ab-Apple-M5-Max/summary.md`)
+11. **MTP: longer drafts pay; the kernel variable helps only at one draft token.** `llama-server` on PQ2_0-mtp, speedup against the no-drafting runs on either side, confidence cut-off 0.6: one draft token 1.25x, <!-- @evidence[[results/20261128-0846-round2-mtp-Apple-M5-Max/summary.json#/settings/n1-p0.6/speedup]] -->
+    two 1.39x, three 1.49x; <!-- @evidence[[results/20261128-0846-round2-mtp-Apple-M5-Max/summary.json#/settings/n3-p0.6/speedup]] -->
+    with cut-off 0.3, 1.25x, 1.42x and 1.51x. Acceptance falls as drafts lengthen (0.915, 0.864, 0.832 at cut-off 0.6), but tokens per step rise, 1.75 to 2.52. <!-- @evidence[[results/20261128-0846-round2-mtp-Apple-M5-Max/summary.json#/settings/n3-p0.6/tokens_per_step]] -->
+    Verify cost (tokens per step divided by speedup; 1.0 would mean checking a draft is free) is 1.40 at one token and 1.68 at three. <!-- @evidence[[results/20261128-0846-round2-mtp-Apple-M5-Max/summary.json#/settings/n1-p0.6/verify_cost]] -->
+    If decode were limited only by reading the weights once per step, verifying two tokens would cost close to 1.0; it costs 1.4. Why was not profiled.
+    PrismML's released MTP preset names three environment variables; all three appear in the fork's source, and what each does was not read. `GGML_METAL_PQ2_COEF` lowers one-token verify cost to 1.26 <!-- @evidence[[results/20261128-0846-round2-mtp-Apple-M5-Max/summary.json#/settings/n1-p0.6+GGML_METAL_PQ2_COEF/verify_cost]] -->
+    (1.38x; the second sweep agrees, 1.38x), but at three draft tokens it is slower than leaving it off, 1.28x against 1.49x. <!-- @evidence[[results/20261128-1009-round2-mtp-Apple-M5-Max/summary.json#/settings/n3-p0.6+GGML_METAL_PQ2_COEF/speedup]] -->
+    `GGML_METAL_SSM_CONV_ROWS` changes nothing (1.23x at one token). <!-- @evidence[[results/20261128-0846-round2-mtp-Apple-M5-Max/summary.json#/settings/n1-p0.6+GGML_METAL_SSM_CONV_ROWS/speedup]] -->
+    The all-three combination matches `PQ2_COEF` alone at both draft lengths. `LLAMA_MTP_PREFILL_LEAN`'s only solo run shared the GPU (0.70x) and is discarded. The best setting is three draft tokens with no variable set (1.49x at cut-off 0.6, 1.51x at 0.3). Some no-drafting runs beside the variable comparisons were flagged GPU shared (`off-3` and `off-4` in the first sweep, `off-4` in the second, in `summary.json`); their speeds, 44.6 to 45.4 tok/s, match the unflagged baselines, so the 12% to 25% differences are not baseline artifacts. Round 1's 1.19x was one draft token against a 45.8 tok/s baseline; these sweeps' baselines were 44 to 45 tok/s. The 8K prefill with MTP on (631 to 696 tok/s, excluding the shared run) sits just above the no-drafting runs' 620 to 680.
+    (`results/20261128-0846-round2-mtp-Apple-M5-Max/summary.md` and `results/20261128-1009-round2-mtp-Apple-M5-Max/summary.md`)
+12. **An 8-bit KV cache gives no decode gain at 64K, and the shallower depths cannot show one.** PQ2_0 decode, `llama-bench -n 128 -r 2`, fp16 against q8_0 cache at depth 0, 8192, 32768 and 65536: 47.7 and 46.6, 43.4 and 43.1, 32.2 and 34.8, 30.2 and 29.0 tok/s. <!-- @evidence[[results/20261128-2116-round2-kv-Apple-M5-Max/summary.json#runs.q8_0.rows.2.avg_ts]] -->
+    The roofline (file bytes, plus the recurrent-layer state, plus 64 KiB of fp16 KV per token of depth) predicts +3%, +12% and +20% at 8K, 32K and 64K. At 8K the prediction is below the noise. At 32K the first fp16 run is the outlier: an fp16 run repeated at the end read 35.1, <!-- @evidence[[results/20261128-2116-round2-kv-Apple-M5-Max/summary.json#runs.f16_again.rows.2.avg_ts]] -->
+    8.8% above it, so the +8% there is the baseline moving, and 32K is inconclusive (q8_0 34.8 against 32.2 and 35.1). At 64K, where +20% was predicted, q8_0 read 29.0 against 30.2 and 29.7 for the two fp16 runs: no gain. Against the repeat, q8_0 was 1% to 4% slower at every depth; differences that small are inside the noise, so this does not show it is slower.
+    Conditions: the GPU was idle before each run, but the after-run check flagged all three runs as shared (`gpu.after.shared` in `summary.json`; 12% mean utilization in the 8 s after each, peaking near 100%, and the KV `summary.md` does not mark it). The one-second utilization log (`gpu_util_1hz.log` in the run directory, epoch seconds and percent) shows about 99% during the runs and 0% in the gaps, which fits the tail of our own run. The first fp16 run alone shows dips to 65 to 90% for about two minutes, so other work on the GPU during that run cannot be ruled out. The 64K result holds against either fp16 run. q8_0 printed no warnings.
+    (`results/20261128-2116-round2-kv-Apple-M5-Max/summary.md`)
+
 ## Method
 
 `bench.py` runs five phases, each a subset of `--only bw|llama|mtp|contention|mlx`.
@@ -88,6 +118,22 @@ sgemm; Neural Engine plus memory streaming), with a baseline before and after. `
 MLX pack through its loader, three runs per prompt size, MTP head off and on.
 Model files come from `prism-ml/Ternary-Bonsai-2.5-27B-GGUF`. Plugged in, Energy Mode Automatic,
 no other load running. The follow-ups (`followups/`) ran afterwards on an idle machine.
+
+Round-2 tasks (`round2.py`, from `PLAN.md`) use the same fork build and files. `tensor`: `llama-bench`
+prefill at 512, 2048 and 8192 tokens (3 reps) and the ubatch sweep, with and without
+`GGML_METAL_TENSOR_DISABLE=1`, for the fork on PQ2_0 and PTQ1_0 and for upstream llama.cpp b12823 on
+Q2_0; `-v` output for the matmul pipelines requested. `tiles` and `tiles-ab`: the fork rebuilt with
+`N_MM_BLOCK_Y` and `N_MM_NK` changed (defined in `ggml-metal-impl.h`), `-p 2048,8192 -r 3`, then
+stock and variants interleaved with 45 s cooldowns; perplexity from `llama-perplexity -c 2048
+--chunks 6` on the first 90 kB of `METHODS.md`. `mtp`: `llama-server` on PQ2_0-mtp, six prompts,
+draft length 1 to 3, cut-off 0.6 and 0.3, and each preset environment variable that the fork's source
+contains; a no-drafting run between every few settings, and each speedup against the mean of the
+no-drafting runs on either side. `kv`: `llama-bench -p 0 -n 128 -r 2` at depths 0, 8192, 32768 and
+65536 with `-ctk`/`-ctv` f16 and q8_0, then f16 again. From the `mtp` grid on, each run takes an
+exclusive GPU lease (`_lib/gpulease.py`), waits until the GPU's utilization counter
+(`ioreg -c AGXAccelerator`) has averaged 3% or less for 12 s, and records the counter for 8 s after;
+the `tensor`, `tiles` and `tiles-ab` runs predate that and the machine's GPU was shared with other
+work during parts of them.
 
 ## Log
 
@@ -106,7 +152,7 @@ run again for the placement, and the second run's baselines (44.0 and 46.1 tok/s
 later runs, so their `summary.md` shows no bandwidth; the ceilings come from the first run.
 The MLX figures in `summary.md` are the best of three; this file uses the median.
 
-### Round 2: follow-ups on an idle machine, 2026-11-27
+### Follow-ups to round 1, on an idle machine, 2026-11-27
 
 The first read of the placement showed 140 operations with no device. `followups/synth_placement.py`
 rebuilds the model and counts by operation type: the 140 are `const`, the 74 compute operations
@@ -118,3 +164,17 @@ sets the tensor path by device name, and the device log of the run says it was o
 is the direct check: tensor API disabled, prefill falls to a third. That the Gated DeltaNet kernel
 (`kernels/gated_delta_net.metal`) has no matrix-unit code is from reading the source, not from a
 profile. It is one reason prefill might be flat in ubatch size; nothing here shows it is the reason.
+
+### PLAN.md tasks 2 to 4, 2026-11-27 to 2026-11-28
+
+Prefill (`...-round2-tensor-...`, `...-tiles-...`, `...-tiles-ab-...`), MTP (`...-round2-mtp-...`,
+two sweeps) and KV cache (`...-round2-kv-...`), all on the M5 Max, plugged in, with the fork at
+43f31f4. The GPU was shared with someone else's work for much of this, which cost time and some
+results: an earlier MTP sweep (not committed) and the tile runs were disturbed. After that `round2.py` took the GPU
+lease, waited for an idle GPU before each run and recorded the counter after it. The two MTP sweeps
+and the KV run were taken that way. The MTP `summary.md` files mark flagged settings "(GPU shared)", and
+findings 11 and 12 say where a flagged run or baseline sits beside a number used; the KV `summary.md` does not
+mark its three flagged runs (the flag is in `summary.json`), which finding 12 discusses. An early KV run started without the lease
+was stopped and discarded. Nothing in `bench.py`'s measurements
+changed. The Neural Engine half of this question is in `ane-workloads/RESULTS.md` and
+`indra-coreml/RESULTS.md` (PLAN.md Task 5).
