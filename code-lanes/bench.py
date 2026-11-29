@@ -158,10 +158,13 @@ def phase_gen(a):
 # ---------------------------------------------------------------- eval
 def eval_task(tid):
     f = OUT / "eval" / f"{tid}.json"
+    have_gen, have_solo = (OUT / "gen" / f"{tid}.json").exists(), (OUT / "solo" / f"{tid}.json").exists()
     if f.exists():
-        return
+        ex = json.loads(f.read_text())
+        if ("low" in ex or not have_gen) and ("solo" in ex or not have_solo):
+            return                       # nothing new to score
     t, out = load(tid), {"id": tid}
-    gen = json.loads((OUT / "gen" / f"{tid}.json").read_text()) if (OUT / "gen" / f"{tid}.json").exists() else None
+    gen = json.loads((OUT / "gen" / f"{tid}.json").read_text()) if have_gen else None
     if gen:
         for mode in ("low", "off"):
             cands = []
