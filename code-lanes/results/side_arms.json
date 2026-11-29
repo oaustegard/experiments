@@ -1,0 +1,165 @@
+{
+ "off_sweep": {
+  "n1": {
+   "solved": 36,
+   "of": 60,
+   "gen_tokens_total": 30057,
+   "missed": [
+    "h01",
+    "h03",
+    "h04",
+    "h06",
+    "h08",
+    "h09",
+    "h10",
+    "s02",
+    "s03",
+    "s04",
+    "s06",
+    "s10",
+    "s13",
+    "s15",
+    "s17",
+    "s24",
+    "s26",
+    "s29",
+    "s32",
+    "s35",
+    "s36",
+    "w07",
+    "w08",
+    "w09"
+   ]
+  },
+  "n4": {
+   "solved": 48,
+   "of": 60,
+   "gen_tokens_total": 113247,
+   "missed": [
+    "h01",
+    "h03",
+    "h04",
+    "h06",
+    "h08",
+    "h10",
+    "s04",
+    "s26",
+    "s36",
+    "w07",
+    "w08",
+    "w09"
+   ]
+  },
+  "n8": {
+   "solved": 50,
+   "of": 60,
+   "gen_tokens_total": 229826,
+   "missed": [
+    "h01",
+    "h03",
+    "h04",
+    "h06",
+    "h08",
+    "h10",
+    "s04",
+    "s26",
+    "w07",
+    "w08"
+   ]
+  },
+  "n16": {
+   "solved": 51,
+   "of": 60,
+   "gen_tokens_total": 464444,
+   "missed": [
+    "h01",
+    "h03",
+    "h04",
+    "h06",
+    "h08",
+    "h10",
+    "s04",
+    "s26",
+    "w07"
+   ]
+  }
+ },
+ "low_n8": {
+  "solved": 51,
+  "of": 60,
+  "gen_tokens_total": 766299,
+  "missed": [
+   "h03",
+   "h04",
+   "h06",
+   "h08",
+   "h10",
+   "s03",
+   "s13",
+   "w08",
+   "w09"
+  ]
+ },
+ "haiku": {
+  "haiku-n1": {
+   "solved": 54,
+   "of": 60,
+   "missed": [
+    "h02",
+    "h03",
+    "h04",
+    "h06",
+    "h08",
+    "s26"
+   ],
+   "calls": 60,
+   "input_total": 350420,
+   "output_total": 66074,
+   "wall_s_if_parallel_per_task_mean": 7.7,
+   "vs_claude_solo": {
+    "better": 1,
+    "worse": 2
+   }
+  },
+  "haiku-n4": {
+   "solved": 54,
+   "of": 60,
+   "missed": [
+    "h02",
+    "h03",
+    "h04",
+    "h06",
+    "h08",
+    "s26"
+   ],
+   "calls": 240,
+   "input_total": 1401787,
+   "output_total": 259007,
+   "wall_s_if_parallel_per_task_mean": 8.6,
+   "vs_claude_solo": {
+    "better": 1,
+    "worse": 2
+   }
+  },
+  "haiku-n8": {
+   "solved": 54,
+   "of": 60,
+   "missed": [
+    "h02",
+    "h03",
+    "h04",
+    "h06",
+    "h08",
+    "s26"
+   ],
+   "calls": 480,
+   "input_total": 2803664,
+   "output_total": 531262,
+   "wall_s_if_parallel_per_task_mean": 9.3,
+   "vs_claude_solo": {
+    "better": 1,
+    "worse": 2
+   }
+  }
+ }
+}
