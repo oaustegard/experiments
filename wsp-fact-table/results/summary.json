@@ -1,0 +1,206 @@
+{
+ "gate": {
+  "bm25_files": 42,
+  "bm25_files_exact": 42,
+  "table_models": {
+   "designed_g1_r0": 50.8,
+   "designed_g5_r1": 54.4,
+   "assoc_g1_r0": 49.6,
+   "assoc_g5_r0": 52.4
+  },
+  "table_models_exact": 4
+ },
+ "arm1_leaf_mt": {
+  "runs": {
+   "designed_g1_r0": {
+    "lines": 4850,
+    "accuracy": {
+     "kb_bm25": 40.0,
+     "kb_dense": 51.7,
+     "dense_fp32": 52.6,
+     "kb_fused": 51.2,
+     "kb_fused_tuned": 49.6,
+     "kb_rrf_pick": 49.0,
+     "fp32_fused": 51.4,
+     "fp32_fused_tuned": 52.9,
+     "repo_bm25": 46.8,
+     "repo_bm25_unstemmed": 44.3,
+     "table": 50.8
+    },
+    "alpha_tuned": {
+     "d": 0.3,
+     "c": 0.7
+    },
+    "paired": {
+     "P1_table_minus_kb_fused": {
+      "diff": -0.4,
+      "lo": -2.2,
+      "hi": 1.5
+     },
+     "P2_kb_fused_minus_repo_bm25": {
+      "diff": 4.4,
+      "lo": 2.6,
+      "hi": 6.2
+     },
+     "P3_table_minus_repo_bm25": {
+      "diff": 4.0,
+      "lo": 2.3,
+      "hi": 5.7
+     },
+     "table_minus_kb_fused_tuned": {
+      "diff": 1.2,
+      "lo": -0.7,
+      "hi": 3.1
+     },
+     "table_minus_fp32_fused": {
+      "diff": -0.6,
+      "lo": -2.5,
+      "hi": 1.2
+     },
+     "table_minus_fp32_fused_tuned": {
+      "diff": -2.1,
+      "lo": -3.9,
+      "hi": -0.2
+     },
+     "table_minus_kb_dense": {
+      "diff": -0.9,
+      "lo": -2.8,
+      "hi": 1.1
+     },
+     "table_minus_dense_fp32": {
+      "diff": -1.8,
+      "lo": -3.6,
+      "hi": 0.1
+     },
+     "table_minus_kb_rrf_pick": {
+      "diff": 1.8,
+      "lo": -0.1,
+      "hi": 3.7
+     },
+     "dense_fp32_minus_kb_dense": {
+      "diff": 0.9,
+      "lo": -0.6,
+      "hi": 2.3
+     },
+     "kb_bm25_minus_repo_bm25": {
+      "diff": -6.7,
+      "lo": -8.4,
+      "hi": -5.1
+     }
+    },
+    "dense_tie_rate_pct": 1.4,
+    "by_subset": {
+     "ARC-Easy": {
+      "kb_bm25": 47.0,
+      "kb_dense": 58.5,
+      "dense_fp32": 60.0,
+      "kb_fused": 59.5,
+      "kb_fused_tuned": 57.7,
+      "kb_rrf_pick": 57.0,
+      "fp32_fused": 60.1,
+      "fp32_fused_tuned": 61.2,
+      "repo_bm25": 53.3,
+      "repo_bm25_unstemmed": 50.9,
+      "table": 59.0
+     },
+     "ARC-Challenge": {
+      "kb_bm25": 26.0,
+      "kb_dense": 37.9,
+      "dense_fp32": 37.6,
+      "kb_fused": 34.2,
+      "kb_fused_tuned": 33.1,
+      "kb_rrf_pick": 32.7,
+      "fp32_fused": 33.8,
+      "fp32_fused_tuned": 36.1,
+      "repo_bm25": 33.6,
+      "repo_bm25_unstemmed": 31.0,
+      "table": 34.2
+     }
+    }
+   },
+   "designed_g1_r1": {
+    "lines": 7327,
+    "accuracy": {
+     "kb_bm25": 41.1,
+     "kb_dense": 52.4,
+     "dense_fp32": 53.7,
+     "kb_fused": 52.5,
+     "kb_fused_tuned": 52.1,
+     "kb_rrf_pick": 50.7,
+     "fp32_fused": 53.4,
+     "fp32_fused_tuned": 54.3,
+     "repo_bm25": 47.2,
+     "repo_bm25_unstemmed": 44.7
+    },
+    "alpha_tuned": {
+     "d": 0.4,
+     "c": 0.7
+    },
+    "paired": {
+     "P2_kb_fused_minus_repo_bm25": {
+      "diff": 5.3,
+      "lo": 3.5,
+      "hi": 7.2
+     }
+    },
+    "dense_tie_rate_pct": 1.5,
+    "by_subset": {
+     "ARC-Easy": {
+      "kb_bm25": 47.3,
+      "kb_dense": 59.5,
+      "dense_fp32": 61.1,
+      "kb_fused": 61.6,
+      "kb_fused_tuned": 61.1,
+      "kb_rrf_pick": 59.1,
+      "fp32_fused": 62.4,
+      "fp32_fused_tuned": 62.8,
+      "repo_bm25": 53.6,
+      "repo_bm25_unstemmed": 51.0
+     },
+     "ARC-Challenge": {
+      "kb_bm25": 28.5,
+      "kb_dense": 37.9,
+      "dense_fp32": 38.6,
+      "kb_fused": 34.1,
+      "kb_fused_tuned": 33.6,
+      "kb_rrf_pick": 33.6,
+      "fp32_fused": 35.0,
+      "fp32_fused_tuned": 37.1,
+      "repo_bm25": 34.2,
+      "repo_bm25_unstemmed": 31.9
+     }
+    }
+   }
+  },
+  "P1_null_runs": 1,
+  "P1_table_wins_runs": 0,
+  "P1_hybrid_wins_runs": 0,
+  "paired_runs": 1,
+  "kb_fused_beats_repo_bm25_runs": 2,
+  "runs_scored": 2
+ },
+ "arm3_corpus": {
+  "raw_sent": {
+   "lines": 9400,
+   "chars": 1012462,
+   "median_chars": 100.0
+  },
+  "raw_chunk": {
+   "lines": 2761,
+   "chars": 1054284,
+   "median_chars": 393.0
+  },
+  "table": {
+   "lines": 1805,
+   "chars": 219462,
+   "median_chars": 118.0
+  },
+  "documents": {
+   "docs": 300,
+   "chars": 1061517
+  },
+  "table_chars_ratio": 4.8,
+  "provenance_share_pct": 97.8,
+  "provenance_supported": 1765
+ }
+}

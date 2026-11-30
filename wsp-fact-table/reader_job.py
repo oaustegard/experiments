@@ -1,10 +1,16 @@
-"""Arm 2 job (runs on a Kaggle T4): small base language models answer ARC with retrieved facts.
+"""Reader job for arms 2 and 3 (runs on a Kaggle T4): small base language models answer
+four-option questions closed-book and with retrieved facts in the prompt.
 
-This file is a template. arm2_build.py fills the three constants below and writes
-arm2_job_rendered.py, which is what gets pushed:
+This file is a template. arm2_build.py (ARC, facts from the released table text) and arm3.py
+(FictionalQA, facts from the raw corpus and from the compiled table) fill the constants below and
+write the file that gets pushed:
 
     python3 arm2_build.py --embedder leaf-mt --limit 200
     python3 <hub>/scripts/kaggle_job.py push wsp-fact-table-arm2-smoke arm2_job_rendered.py --accel gpu --internet
+
+In ARC mode the job downloads ARC and the paper's released text and carries only line indices.
+In payload mode (PAYLOAD_URL set) it downloads one gzipped JSON holding the questions, the lines
+and the per-condition line indices.
 
 For every model and condition it writes /kaggle/working/<model>__<condition>.npy, an
 (n_questions, 4) float32 array of answer-letter logits, as soon as that condition finishes.
@@ -28,6 +34,7 @@ import urllib.request
 LIMIT = 0  # __LIMIT__
 CONTEXTS_B64 = ""  # __CONTEXTS_B64__
 QUESTIONS_SHA1 = ""  # __QUESTIONS_SHA1__
+PAYLOAD_URL = ""  # __PAYLOAD_URL__
 TEXT_URL = ("https://raw.githubusercontent.com/effl-lab/Weight-Space-Programming/"
             "c3324efa7e8aeec9ff7b7303094799b67a20793b/bm25/text/free5-arc_blind_K0_r1.txt")
 ARC_URL = "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/{s}/test-00000-of-00001.parquet"
@@ -36,7 +43,6 @@ MODELS = [
     ("SmolLM2-360M", "HuggingFaceTB/SmolLM2-360M"),
     ("Qwen3.5-0.8B-Base", "Qwen/Qwen3.5-0.8B-Base"),
 ]
-CONDITIONS = ["closed", "facts_opt", "facts_q", "facts_bm25", "random"]
 OUT = "/kaggle/working" if os.path.isdir("/kaggle/working") else "arm2_out"
 PLAIN = "Question: {q}\nA. {A}\nB. {B}\nC. {C}\nD. {D}\nAnswer:"
 
@@ -65,6 +71,21 @@ def load_lines():
     return [ln for ln in text.splitlines() if ln.strip()]
 
 
+def load_data():
+    """(questions, options, lines, {condition: (n, k) line indices})."""
+    import gzip
+
+    import numpy as np
+
+    if PAYLOAD_URL:
+        with urllib.request.urlopen(PAYLOAD_URL) as r:
+            d = json.loads(gzip.decompress(r.read()).decode("utf-8"))
+        return d["questions"], d["options"], d["lines"], {k: np.asarray(v) for k, v in d["ctx"].items()}
+    qs, opts = load_questions()
+    ctx = dict(np.load(io.BytesIO(base64.b64decode(CONTEXTS_B64)), allow_pickle=False))
+    return qs, opts, load_lines(), ctx
+
+
 def prompts(cond, qs, opts, lines, ctx):
     out = []
     for i, (q, o) in enumerate(zip(qs, opts)):
@@ -81,15 +102,21 @@ def worker(name, repo):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    qs, opts = load_questions()
-    lines = load_lines()
-    ctx = dict(np.load(io.BytesIO(base64.b64decode(CONTEXTS_B64)), allow_pickle=False))
+    qs, opts, lines, ctx = load_data()
+    conditions = ["closed"] + list(ctx)
     n = LIMIT or len(qs)
     qs, opts = qs[:n], opts[:n]
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"[{name}] device {dev}, {n} questions, {len(lines)} lines", flush=True)
     tok = AutoTokenizer.from_pretrained(repo)
-    model = AutoModelForCausalLM.from_pretrained(repo, torch_dtype=torch.float32).to(dev).eval()
+    try:
+        model = AutoModelForCausalLM.from_pretrained(repo, torch_dtype=torch.float32)
+    except Exception as e:  # Qwen3.5 base checkpoints are registered as image-text-to-text
+        print(f"[{name}] AutoModelForCausalLM failed ({type(e).__name__}: {str(e)[:200]}); trying AutoModelForImageTextToText", flush=True)
+        from transformers import AutoModelForImageTextToText
+
+        model = AutoModelForImageTextToText.from_pretrained(repo, torch_dtype=torch.float32)
+    model = model.to(dev).eval()
     groups = []
     for letter in "ABCD":
         ids = {t[0] for t in (tok.encode(s, add_special_tokens=False) for s in (letter, " " + letter)) if len(t) == 1}
@@ -98,7 +125,7 @@ def worker(name, repo):
     pad = tok.pad_token_id if tok.pad_token_id is not None else (tok.eos_token_id or 0)
     meta = {"model": repo, "letter_tokens": {l: tok.convert_ids_to_tokens(g) for l, g in zip("ABCD", groups)},
             "n": n, "device": dev, "conditions": {}}
-    for cond in CONDITIONS:
+    for cond in conditions:
         t0 = time.time()
         texts = prompts(cond, qs, opts, lines, ctx)
         ids = [tok(t, add_special_tokens=True)["input_ids"] for t in texts]

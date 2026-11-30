@@ -53,34 +53,48 @@ def cached_embedder(name: str):
     class Cached(base):
         def __init__(self):
             super().__init__()
-            self.rows, self.mm, self.misses = {}, {}, 0
+            self.sets, self.misses = {"doc": [], "query": []}, 0
             for kind in ("doc", "query"):
-                shas = (CACHE / name / f"{kind}.sha.txt").read_text().split("\n")
-                done = int((CACHE / name / f"{kind}.done").read_text())
-                if done != len(shas):
-                    raise SystemExit(f"{name} {kind} cache is unfinished ({done}/{len(shas)}); run embed.py")
-                self.rows[kind] = {s: i for i, s in enumerate(shas)}
-                self.mm[kind] = np.load(CACHE / name / f"{kind}.f16.npy", mmap_mode="r")
+                # embed.py writes one file set per --set: "doc.*" for ARC, "<name>_doc.*" otherwise.
+                for f in sorted((CACHE / name).glob(f"*{kind}.sha.txt")):
+                    stem = f.name[: -len(".sha.txt")]
+                    shas = f.read_text().split("\n")
+                    done = int((CACHE / name / f"{stem}.done").read_text())
+                    if done != len(shas):
+                        raise SystemExit(f"{name} {stem} cache is unfinished ({done}/{len(shas)}); run embed.py")
+                    self.sets[kind].append(({s: i for i, s in enumerate(shas)},
+                                            np.load(CACHE / name / f"{stem}.f16.npy", mmap_mode="r")))
+
+        def lookup(self, kind, text):
+            h = sha(text)
+            for rows, mm in self.sets[kind]:
+                i = rows.get(h)
+                if i is not None:
+                    return mm[i]
+            return None
 
         def encode(self, texts, *, prompt):
             kind = "doc" if prompt == "document" else "query"
-            idx = [self.rows[kind].get(sha(t), -1) for t in texts]
-            if min(idx, default=0) < 0:
-                self.misses += sum(i < 0 for i in idx)
+            got = [self.lookup(kind, t) for t in texts]
+            if any(g is None for g in got):
+                self.misses += sum(g is None for g in got)
                 return super().encode(list(texts), prompt=prompt)
-            v = np.asarray(self.mm[kind][np.asarray(idx)], dtype=np.float32)
+            v = np.asarray(np.stack(got), dtype=np.float32)
             return v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-12)
 
     return Cached()
 
 
-def build_index(run: str, emb, name: str):
+def build_index(run: str, emb, name: str, lines: list[str] | None = None):
+    """A remax_kb v2 index with writer defaults, one chunk per line. `lines` defaults to the
+    non-blank lines of the released text for `run`; arm 3 passes its own."""
     from remax_kb.pack import Chunk
     from remax_kb.pack_v2 import KBWriter
     from remax_kb.read_v2 import KB
 
     out = KBDIR / name / run
-    lines = [ln for ln in fact_lines(run) if ln.strip()]
+    if lines is None:
+        lines = [ln for ln in fact_lines(run) if ln.strip()]
     kbi = out / f"{run}.kbi"
     if not kbi.exists():
         if out.exists():

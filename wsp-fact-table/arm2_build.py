@@ -7,7 +7,7 @@ normalization constants (results/arm1_<embedder>.json), and writes
 
     results/arm2_contexts.npz   per condition, (n_questions, 8) line indices into the run's
                                 non-blank lines, -1 padded
-    arm2_job_rendered.py        arm2_job.py with those indices embedded (gitignored)
+    arm2_job_rendered.py        reader_job.py with those indices embedded (gitignored)
 
 Conditions (PLAN.md): facts_opt = each option's top 2 lines under kb_fused, interleaved
 A1 B1 C1 D1 A2 B2 C2 D2 and deduplicated; facts_bm25 = the same from the lexical leg alone;
@@ -91,11 +91,12 @@ def main() -> None:
     print(json.dumps(info, indent=1))
     buf = io.BytesIO()
     np.savez_compressed(buf, **ctx)
-    job = (ROOT / "arm2_job.py").read_text()
+    job = (ROOT / "reader_job.py").read_text()
     job = job.replace('LIMIT = 0  # __LIMIT__', f"LIMIT = {a.limit}")
     job = job.replace('CONTEXTS_B64 = ""  # __CONTEXTS_B64__', f'CONTEXTS_B64 = "{base64.b64encode(buf.getvalue()).decode()}"')
     job = job.replace('QUESTIONS_SHA1 = ""  # __QUESTIONS_SHA1__',
                       f'QUESTIONS_SHA1 = "{hashlib.sha1(chr(10).join(qs).encode("utf-8")).hexdigest()}"')
+    job = job.replace('PAYLOAD_URL = ""  # __PAYLOAD_URL__', 'PAYLOAD_URL = ""')
     assert "__LIMIT__" not in job and "__CONTEXTS_B64__" not in job and "__QUESTIONS_SHA1__" not in job
     (ROOT / "arm2_job_rendered.py").write_text(job)
     print(f"arm2_job_rendered.py: {len(job) / 1e3:.0f} KB, limit {a.limit}")
