@@ -1514,6 +1514,20 @@
    }
   }
  },
+ "haiku": {
+  "n": 500,
+  "accuracy": {
+   "closed": 95.4,
+   "facts_opt": 93.6
+  },
+  "table_model_on_sample": 54.1,
+  "facts_opt_minus_closed": {
+   "diff": -1.8,
+   "lo": -4.4,
+   "hi": 0.8
+  },
+  "cost_usd": 0.064
+ },
  "arm3_corpus": {
   "raw_sent": {
    "lines": 9400,

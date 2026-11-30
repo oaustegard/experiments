@@ -1,0 +1,27 @@
+{
+ "n": 500,
+ "per_call": 25,
+ "accuracy": {
+  "closed": 0.954,
+  "facts_opt": 0.936
+ },
+ "table_model_on_sample": 0.541,
+ "facts_opt_minus_closed": {
+  "diff": -0.018,
+  "lo": -0.044,
+  "hi": 0.008,
+  "n": 500,
+  "p_two_sided": 0.1892
+ },
+ "closed_minus_table": {
+  "diff": 0.413,
+  "lo": 0.366,
+  "hi": 0.4595,
+  "n": 500,
+  "p_two_sided": 0.0
+ },
+ "cost_usd": 0.064,
+ "models": [
+  "claude-haiku-5-5"
+ ]
+}
