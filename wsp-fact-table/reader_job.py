@@ -35,6 +35,9 @@ LIMIT = 0  # __LIMIT__
 CONTEXTS_B64 = ""  # __CONTEXTS_B64__
 QUESTIONS_SHA1 = ""  # __QUESTIONS_SHA1__
 PAYLOAD_URL = ""  # __PAYLOAD_URL__
+BATCH = 16  # lower it for long prompts: Qwen3.5-0.8B ran out of T4 memory at 16 on 500-character chunks
+ONLY_MODELS = []  # empty = all of MODELS
+ONLY_CONDITIONS = []  # empty = closed plus every condition in the contexts
 TEXT_URL = ("https://raw.githubusercontent.com/effl-lab/Weight-Space-Programming/"
             "c3324efa7e8aeec9ff7b7303094799b67a20793b/bm25/text/free5-arc_blind_K0_r1.txt")
 ARC_URL = "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/{s}/test-00000-of-00001.parquet"
@@ -103,7 +106,7 @@ def worker(name, repo):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     qs, opts, lines, ctx = load_data()
-    conditions = ["closed"] + list(ctx)
+    conditions = [c for c in ["closed"] + list(ctx) if not ONLY_CONDITIONS or c in ONLY_CONDITIONS]
     n = LIMIT or len(qs)
     qs, opts = qs[:n], opts[:n]
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -131,7 +134,7 @@ def worker(name, repo):
         ids = [tok(t, add_special_tokens=True)["input_ids"] for t in texts]
         order = sorted(range(n), key=lambda i: len(ids[i]))
         logits = np.zeros((n, 4), dtype=np.float32)
-        bs = 16
+        bs = BATCH
         with torch.no_grad():
             for s in range(0, n, bs):
                 idx = order[s:s + bs]
@@ -161,6 +164,8 @@ def main():
     subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"], check=False)
     status = {}
     for name, repo in MODELS:
+        if ONLY_MODELS and name not in ONLY_MODELS:
+            continue
         t0 = time.time()
         p = subprocess.run([sys.executable, os.path.abspath(__file__), name, repo])
         status[name] = {"returncode": p.returncode, "seconds": round(time.time() - t0, 1)}
