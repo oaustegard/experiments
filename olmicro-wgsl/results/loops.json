@@ -54,6 +54,18 @@
     "topk": 40,
     "rep": 1.1,
     "new": 1000
+   },
+   "rep1.2x1000": {
+    "temp": 0.7,
+    "topk": 40,
+    "rep": 1.2,
+    "new": 1000
+   },
+   "rep1.3x1000": {
+    "temp": 0.7,
+    "topk": 40,
+    "rep": 1.3,
+    "new": 1000
    }
   }
  },
@@ -341,7 +353,537 @@
    }
   }
  },
- "decode": {},
+ "decode": {
+  "shipped__freqpres": {
+   "loop": {
+    "n": 150,
+    "k": 18,
+    "rate": 0.12,
+    "ci95": [
+     0.0773,
+     0.1817
+    ],
+    "onset_median": 162
+   },
+   "terminal": {
+    "n": 150,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "onset_median": 162
+   },
+   "zlib": {
+    "lt035": 0.0467,
+    "k": 7,
+    "ci95": [
+     0.0228,
+     0.0932
+    ],
+    "mean": 0.4746
+   },
+   "by_cat": {
+    "code": 0.36,
+    "fact": 0.0857,
+    "howto": 0.08,
+    "qa": 0.0,
+    "story": 0.1
+   },
+   "eos_rate": 0.34,
+   "vs_shipped_page": {
+    "n": 150,
+    "a_rate": 0.14,
+    "b_rate": 0.12,
+    "b_only": 13,
+    "a_only": 16,
+    "p": 0.71107
+   },
+   "shipped_page_same_prompts": {
+    "n": 150,
+    "k": 21,
+    "rate": 0.14,
+    "ci95": [
+     0.0934,
+     0.2046
+    ],
+    "onset_median": 105
+   }
+  },
+  "shipped__ngram4": {
+   "loop": {
+    "n": 150,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "onset_median": null
+   },
+   "terminal": {
+    "n": 150,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "onset_median": null
+   },
+   "zlib": {
+    "lt035": 0.0067,
+    "k": 1,
+    "ci95": [
+     0.0012,
+     0.0368
+    ],
+    "mean": 0.4958
+   },
+   "by_cat": {
+    "code": 0.0,
+    "fact": 0.0,
+    "howto": 0.0,
+    "qa": 0.0,
+    "story": 0.0
+   },
+   "eos_rate": 0.28,
+   "vs_shipped_page": {
+    "n": 150,
+    "a_rate": 0.14,
+    "b_rate": 0.0,
+    "b_only": 0,
+    "a_only": 21,
+    "p": 0.0
+   },
+   "shipped_page_same_prompts": {
+    "n": 150,
+    "k": 21,
+    "rate": 0.14,
+    "ci95": [
+     0.0934,
+     0.2046
+    ],
+    "onset_median": 105
+   }
+  },
+  "shipped__page1000__dev": {
+   "loop": {
+    "n": 77,
+    "k": 28,
+    "rate": 0.3636,
+    "ci95": [
+     0.2651,
+     0.4752
+    ],
+    "onset_median": 283
+   },
+   "terminal": {
+    "n": 77,
+    "k": 8,
+    "rate": 0.1039,
+    "ci95": [
+     0.0536,
+     0.1918
+    ],
+    "onset_median": 283
+   },
+   "zlib": {
+    "lt035": 0.2857,
+    "k": 22,
+    "ci95": [
+     0.1969,
+     0.3949
+    ],
+    "mean": 0.3751
+   },
+   "by_cat": {
+    "code": 0.7692,
+    "fact": 0.4444,
+    "howto": 0.2308,
+    "qa": 0.0,
+    "story": 0.35
+   },
+   "eos_rate": 0.5714,
+   "vs_shipped_page": {
+    "n": 77,
+    "a_rate": 0.1429,
+    "b_rate": 0.3636,
+    "b_only": 19,
+    "a_only": 2,
+    "p": 0.00022
+   },
+   "shipped_page_same_prompts": {
+    "n": 150,
+    "k": 21,
+    "rate": 0.14,
+    "ci95": [
+     0.0934,
+     0.2046
+    ],
+    "onset_median": 105
+   }
+  },
+  "shipped__rep1.2": {
+   "loop": {
+    "n": 150,
+    "k": 3,
+    "rate": 0.02,
+    "ci95": [
+     0.0068,
+     0.0571
+    ],
+    "onset_median": 114
+   },
+   "terminal": {
+    "n": 150,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "onset_median": 114
+   },
+   "zlib": {
+    "lt035": 0.0133,
+    "k": 2,
+    "ci95": [
+     0.0037,
+     0.0473
+    ],
+    "mean": 0.5142
+   },
+   "by_cat": {
+    "code": 0.12,
+    "fact": 0.0,
+    "howto": 0.0,
+    "qa": 0.0,
+    "story": 0.0
+   },
+   "eos_rate": 0.3933,
+   "vs_shipped_page": {
+    "n": 150,
+    "a_rate": 0.14,
+    "b_rate": 0.02,
+    "b_only": 1,
+    "a_only": 19,
+    "p": 4e-05
+   },
+   "shipped_page_same_prompts": {
+    "n": 150,
+    "k": 21,
+    "rate": 0.14,
+    "ci95": [
+     0.0934,
+     0.2046
+    ],
+    "onset_median": 105
+   }
+  },
+  "shipped__rep1.2x1000__dev": {
+   "loop": {
+    "n": 77,
+    "k": 3,
+    "rate": 0.039,
+    "ci95": [
+     0.0133,
+     0.1084
+    ],
+    "onset_median": 84
+   },
+   "terminal": {
+    "n": 77,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0475
+    ],
+    "onset_median": 84
+   },
+   "zlib": {
+    "lt035": 0.039,
+    "k": 3,
+    "ci95": [
+     0.0133,
+     0.1084
+    ],
+    "mean": 0.4942
+   },
+   "by_cat": {
+    "code": 0.1538,
+    "fact": 0.0,
+    "howto": 0.0769,
+    "qa": 0.0,
+    "story": 0.0
+   },
+   "eos_rate": 0.6364,
+   "vs_shipped_page": {
+    "n": 77,
+    "a_rate": 0.1429,
+    "b_rate": 0.039,
+    "b_only": 3,
+    "a_only": 11,
+    "p": 0.05737
+   },
+   "shipped_page_same_prompts": {
+    "n": 150,
+    "k": 21,
+    "rate": 0.14,
+    "ci95": [
+     0.0934,
+     0.2046
+    ],
+    "onset_median": 105
+   },
+   "vs_page1000": {
+    "n": 77,
+    "a_rate": 0.3636,
+    "b_rate": 0.039,
+    "b_only": 2,
+    "a_only": 27,
+    "p": 0.0
+   }
+  },
+  "shipped__rep1.3": {
+   "loop": {
+    "n": 150,
+    "k": 2,
+    "rate": 0.0133,
+    "ci95": [
+     0.0037,
+     0.0473
+    ],
+    "onset_median": 205
+   },
+   "terminal": {
+    "n": 150,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "onset_median": 205
+   },
+   "zlib": {
+    "lt035": 0.02,
+    "k": 3,
+    "ci95": [
+     0.0068,
+     0.0571
+    ],
+    "mean": 0.5424
+   },
+   "by_cat": {
+    "code": 0.04,
+    "fact": 0.0,
+    "howto": 0.04,
+    "qa": 0.0,
+    "story": 0.0
+   },
+   "eos_rate": 0.3867,
+   "vs_shipped_page": {
+    "n": 150,
+    "a_rate": 0.14,
+    "b_rate": 0.0133,
+    "b_only": 2,
+    "a_only": 21,
+    "p": 7e-05
+   },
+   "shipped_page_same_prompts": {
+    "n": 150,
+    "k": 21,
+    "rate": 0.14,
+    "ci95": [
+     0.0934,
+     0.2046
+    ],
+    "onset_median": 105
+   }
+  },
+  "shipped__rep1.3x1000__dev": {
+   "loop": {
+    "n": 77,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0475
+    ],
+    "onset_median": null
+   },
+   "terminal": {
+    "n": 77,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0475
+    ],
+    "onset_median": null
+   },
+   "zlib": {
+    "lt035": 0.039,
+    "k": 3,
+    "ci95": [
+     0.0133,
+     0.1084
+    ],
+    "mean": 0.5279
+   },
+   "by_cat": {
+    "code": 0.0,
+    "fact": 0.0,
+    "howto": 0.0,
+    "qa": 0.0,
+    "story": 0.0
+   },
+   "eos_rate": 0.6494,
+   "vs_shipped_page": {
+    "n": 77,
+    "a_rate": 0.1429,
+    "b_rate": 0.0,
+    "b_only": 0,
+    "a_only": 11,
+    "p": 0.00098
+   },
+   "shipped_page_same_prompts": {
+    "n": 150,
+    "k": 21,
+    "rate": 0.14,
+    "ci95": [
+     0.0934,
+     0.2046
+    ],
+    "onset_median": 105
+   },
+   "vs_page1000": {
+    "n": 77,
+    "a_rate": 0.3636,
+    "b_rate": 0.0,
+    "b_only": 0,
+    "a_only": 28,
+    "p": 0.0
+   }
+  },
+  "shipped__t0.8p0.9": {
+   "loop": {
+    "n": 150,
+    "k": 26,
+    "rate": 0.1733,
+    "ci95": [
+     0.1211,
+     0.2419
+    ],
+    "onset_median": 137
+   },
+   "terminal": {
+    "n": 150,
+    "k": 4,
+    "rate": 0.0267,
+    "ci95": [
+     0.0104,
+     0.0666
+    ],
+    "onset_median": 137
+   },
+   "zlib": {
+    "lt035": 0.1,
+    "k": 15,
+    "ci95": [
+     0.0615,
+     0.1584
+    ],
+    "mean": 0.4679
+   },
+   "by_cat": {
+    "code": 0.4,
+    "fact": 0.2,
+    "howto": 0.2,
+    "qa": 0.0,
+    "story": 0.1
+   },
+   "eos_rate": 0.3267,
+   "vs_shipped_page": {
+    "n": 150,
+    "a_rate": 0.14,
+    "b_rate": 0.1733,
+    "b_only": 19,
+    "a_only": 14,
+    "p": 0.48685
+   },
+   "shipped_page_same_prompts": {
+    "n": 150,
+    "k": 21,
+    "rate": 0.14,
+    "ci95": [
+     0.0934,
+     0.2046
+    ],
+    "onset_median": 105
+   }
+  },
+  "shipped__t1.0p0.9": {
+   "loop": {
+    "n": 150,
+    "k": 3,
+    "rate": 0.02,
+    "ci95": [
+     0.0068,
+     0.0571
+    ],
+    "onset_median": 199
+   },
+   "terminal": {
+    "n": 150,
+    "k": 0,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.025
+    ],
+    "onset_median": 199
+   },
+   "zlib": {
+    "lt035": 0.0133,
+    "k": 2,
+    "ci95": [
+     0.0037,
+     0.0473
+    ],
+    "mean": 0.5403
+   },
+   "by_cat": {
+    "code": 0.12,
+    "fact": 0.0,
+    "howto": 0.0,
+    "qa": 0.0,
+    "story": 0.0
+   },
+   "eos_rate": 0.3133,
+   "vs_shipped_page": {
+    "n": 150,
+    "a_rate": 0.14,
+    "b_rate": 0.02,
+    "b_only": 2,
+    "a_only": 20,
+    "p": 0.00012
+   },
+   "shipped_page_same_prompts": {
+    "n": 150,
+    "k": 21,
+    "rate": 0.14,
+    "ci95": [
+     0.0934,
+     0.2046
+    ],
+    "onset_median": 105
+   }
+  }
+ },
  "edit": {
   "shipped+all10__greedy__dev": {
    "loop": {
@@ -1028,6 +1570,74 @@
     "Water boils at": " 100 degrees Celsius. What is the boiling point of water?\n\nOkay, so I need to figure out the boiling point of water. Let me start by recalling what I know about water. I remember"
    },
    "seconds": 20.7
+  }
+ },
+ "fluency": {
+  "shipped__page": {
+   "nll_all": 1.3521,
+   "nll_nonloop": 1.4638,
+   "tokens": 14832,
+   "tokens_nonloop": 12297
+  },
+  "shipped__rep1.2": {
+   "nll_all": 1.6242,
+   "nll_nonloop": 1.6501,
+   "tokens": 14943,
+   "tokens_nonloop": 14431
+  },
+  "shipped__rep1.3": {
+   "nll_all": 1.8861,
+   "nll_nonloop": 1.8987,
+   "tokens": 14576,
+   "tokens_nonloop": 14320
+  },
+  "shipped__ngram4": {
+   "nll_all": 1.5308,
+   "nll_nonloop": 1.5308,
+   "tokens": 15151,
+   "tokens_nonloop": 15151
+  },
+  "shipped__freqpres": {
+   "nll_all": 1.3966,
+   "nll_nonloop": 1.403,
+   "tokens": 15058,
+   "tokens_nonloop": 13010
+  },
+  "shipped__t0.8p0.9": {
+   "nll_all": 1.4434,
+   "nll_nonloop": 1.5994,
+   "tokens": 14841,
+   "tokens_nonloop": 11021
+  },
+  "shipped__t1.0p0.9": {
+   "nll_all": 2.6592,
+   "nll_nonloop": 2.6827,
+   "tokens": 14265,
+   "tokens_nonloop": 13753
+  },
+  "release__page": {
+   "nll_all": 1.2892,
+   "nll_nonloop": 1.3297,
+   "tokens": 14643,
+   "tokens_nonloop": 13363
+  }
+ },
+ "omitted": {
+  "formats/rtn8, formats/gq4_head8": "not run: release and shipped loop at the same rate (greedy p 0.27, page p 0.65), so the weight format is not the cause",
+  "decode/page1000, rep1.2x1000, rep1.3x1000": "dev split only (77 prompts) to bound wall-clock; compare them with each other (vs_page1000), not with the 384-token settings",
+  "decode/ngram4": "the 8-gram loop metric cannot fire under 4-gram blocking by construction; read its zlib column",
+  "edit test split": "not run: no dev candidate beat the decode baselines (best perlayer 7/77 and all10_a2 8/77 against rep1.2 1/77 on the same dev prompts), so the edit search stopped at dev"
+ },
+ "selected_edit": {
+  "edit": null,
+  "reason": "No weight edit is worth shipping. On the dev split (77 prompts, page sampling) the best candidates loop on 7/77 (perlayer) and 8/77 (all10_a2) against 11/77 unedited (McNemar p 0.45, 0.61) and 1/77 for rep 1.2 decoding (edit vs rep1.2 p 0.070, 0.039); greedy loops are unchanged or worse under every edit. The test split and WikiText ppl were not run for any edit.",
+  "decode_fix": {
+   "text": {
+    "temp": 0.7,
+    "topk": 40,
+    "rep": 1.2
+   },
+   "qa": "unchanged (temp 0.3, topk 40, rep 1.1)"
   }
  }
 }

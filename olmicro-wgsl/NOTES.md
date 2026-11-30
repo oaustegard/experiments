@@ -242,3 +242,88 @@ deq matmul to 8e-8, i.e. the path the WGSL kernel runs.
 (first layer 28 s for its 18 jobs, so the full 48 x 512 calibration stayed; lm_head 25 s), each variant 15 to 20 s to score
 and generate in most runs (ref, rtn8, gq4, gq4_r256m, gq3 and embed_rtn4 took 129 to 202 s; probably other jobs on the
 CPUs, not checked), export and check 23 s. Reproduce: `quant.py data`, `hess`, `gptq`, `eval`, `export`; every stage resumes per matrix or variant.
+
+## Loops (run/loops.py, run/loop_edit.py, results/loops.json)
+
+The page's text mode loops ("The cats were being watched by the birds, and the birds were also being watched. The cats
+were ..."). Question: is that the 4-bit weights, the decode settings, or the model, and what should the page ship?
+Answer: it is the model, not the format. Raising the repetition penalty from 1.1 to 1.2 removes almost all of it. No weight edit
+beats that.
+
+**Setup.** 150 fixed prompts (story 40, fact 35, code 25, howto 25, qa 25; dev 77 / test 73), 384 new tokens unless
+noted, sampling seed 1000 + prompt index. *Loop* = some 8-gram occurs >= 3 times in the last 256 generated tokens.
+*zlib* = rows whose decoded last 256 tokens compress below 0.35 (catches repetition that n-gram blocking hides).
+*page* = T 0.7, top-k 40, rep 1.1 over the generated tokens, as `web/app.js` does. CIs are Wilson 95%, *p* is the
+exact two-sided McNemar test, paired by prompt. Fluency is the release model's mean NLL per token over the first 256 generated
+tokens, test split, non-looping rows (`loops_fluency.json`). Lower NLL is more typical text. A penalty raises it partly by design, so it is a cost
+proxy, not a quality score.
+
+**Formats** (all 150 prompts):
+
+| weights | greedy loops | page loops | p vs release (greedy / page) |
+|---|---|---|---|
+| release (bf16) | 111/150 = 0.74 (0.66-0.80) | 18/150 = 0.12 (0.08-0.18) | |
+| shipped (gq4 + gq4 head + int8 embed) | 116/150 = 0.77 (0.70-0.83) | 21/150 = 0.14 (0.09-0.20) | 0.27 / 0.65 |
+
+Greedy loops on 74-77% of prompts in both formats. Every category loops except qa, which ends at EOS. At page
+sampling, code accounts for most of the remaining loops (0.40), and some of those are legitimately repetitive code (`print(x[0])`,
+`print(x[1])`, ...). rtn8-everywhere and gq4 + int8 head were not run, since the format is not the cause.
+
+**Decode settings** (shipped weights). Rows above the rule use all 150 prompts at 384 tokens and pair against page. Rows below it use the dev
+split at 1,000 tokens, the length of Oskar's phone run, and pair against page1000:
+
+| setting | loops | 95% CI | fixed / new vs base, p | zlib < 0.35 | NLL non-loop |
+|---|---|---|---|---|---|
+| page (T 0.7, k 40, rep 1.1) | 21/150 = 0.140 | 0.09-0.20 | base | 13 | 1.464 |
+| rep1.2 (rep 1.2) | 3/150 = 0.020 | 0.01-0.06 | 19 / 1, p 4e-5 | 2 | 1.650 |
+| rep1.3 (rep 1.3) | 2/150 = 0.013 | 0.00-0.05 | 21 / 2, p 7e-5 | 3 | 1.899 |
+| ngram4 (rep 1.1 + no repeated 4-gram) | 0/150 (by construction) | 0.00-0.03 | 21 / 0 | 1 | 1.531 |
+| freqpres (rep 1.0, freq 0.3, pres 0.3) | 18/150 = 0.120 | 0.08-0.18 | 16 / 13, p 0.71 | 7 | 1.403 |
+| t0.8p0.9 (T 0.8, top-p 0.9, rep 1.1) | 26/150 = 0.173 | 0.12-0.24 | 14 / 19, p 0.49 | 15 | 1.599 |
+| t1.0p0.9 (T 1.0, top-p 0.9, rep 1.1) | 3/150 = 0.020 | 0.01-0.06 | 20 / 2, p 1e-4 | 2 | 2.683 |
+| page1000 (page, 1,000 tokens, dev) | 28/77 = 0.364 | 0.27-0.48 | base | 22 | |
+| rep1.2x1000 (dev) | 3/77 = 0.039 | 0.01-0.11 | 27 / 2, p < 1e-5 | 3 | |
+| rep1.3x1000 (dev) | 0/77 = 0.000 | 0.00-0.05 | 28 / 0, p < 1e-5 | 3 | |
+
+(release + page NLL non-loop 1.330.) Readings:
+- The loop rate grows with length: 0.14 at 384 tokens and 0.36 at 1,000 on the same dev prompts (11/77 to 28/77). Oskar
+  saw it on his phone because a 1,000-token run reaches the onset (median 283).
+- Rep 1.2 and 1.3 both cut loops about 7x at 384 tokens and 9x or more at 1,000. They do not differ significantly from each other
+  (1,000 tokens: 3/77 vs 0/77, p 0.25). Rep 1.3 costs over twice the NLL (+0.44 vs +0.19 nats per token over
+  page). On read, rep 1.3 text is still coherent ("They saw some blue-green fishes, and went back down the river").
+- t1.0p0.9 matches rep 1.2 on loops by producing incoherent text (NLL 2.68; "every **24 hours** ... Earth-Moon
+  Lagomètre"). Rejected. freqpres and t0.8p0.9 do not reduce loops.
+- 4-gram blocking has the lowest fluency cost (+0.07) and the lowest zlib count (1/150). It is a code change in `web/app.js`
+  (the page exposes only temp, top-k and rep), and it was not run at 1,000 tokens.
+
+**Edit (loop direction).** `loop_edit.py collect` found a loop direction in the residual stream: 2-fold AUROC 0.94 at layer 4 (`loops_dir.json`).
+The edit removes it, minus the first-token "sink" component, from the post-norm output of chosen sub-blocks. Dev split, 77 prompts:
+
+| edit | greedy loops (base 59/77) | page loops (base 11/77) |
+|---|---|---|
+| top4 | 59 (p 1.0) | |
+| all (layers 0-3) | 61 (p 0.69) | |
+| all_rand (random direction) | 55 (p 0.22) | |
+| all10 (alpha 1) | 59 (p 1.0) | 25 (p 0.001, worse) |
+| all10_a2 (alpha 2) | 76 (p 2e-5, worse) | 8 (p 0.61) |
+| all10_m1 (alpha -1) | | 13 (p 0.79) |
+| perlayer (per-layer direction) | 58 (p 1.0) | 7 (p 0.45) |
+
+No edit changes greedy looping except to make it worse. The best page-mode edits (perlayer 7/77, all10_a2 8/77) are
+not significant against the unedited weights, and lose to rep 1.2 on the same dev prompts (1/77; p 0.070 and 0.039). Per
+the stopping rule, no edit went to the test split or WikiText ppl. **No weight edit is worth shipping**
+(`results/loops_selected.json`).
+
+**Recommendation.**
+- Text mode: change `DEF.rep` for text from 1.1 to 1.2, keeping T 0.7 and top-k 40. This is one constant, and it loops on 2% of prompts
+  at 384 tokens and 4% at 1,000, against 14% and 36% now. If loops are still reported on long runs, use 1.3 (0/77 at 1,000
+  tokens) and accept the larger fluency cost. 4-gram blocking on top of rep 1.1 is the lowest-cost fix if a code change is
+  acceptable. Verify it at 1,000 tokens first.
+- Q&A mode: leave it as is (T 0.3, top-k 40, rep 1.1, max 64, stop strings). The qa prompts looped on 0/25 even at greedy,
+  answers are short and end at the stop strings, and the penalty only sees generated tokens. The study did not run T 0.3 itself.
+  `DEF` sets `rep` once for both modes, so changing text alone needs a per-mode `rep` in `DEF`.
+
+**Cost.** 4 CPUs, one 4-thread job. 384-token settings ran in 4 to 5 min each for 150 prompts (batches of 40, about 60 s per batch).
+1,000-token runs on 77 prompts took 5 to 6 min. Fluency for 8 settings took 5 min. This round's wall-clock was 22:10 to 23:07 (57 min, the
+first minute of it a cold disk after the container restart). Reproduce: `LOOP_THREADS=4 python3 run/loops.py gen shipped
+SETTING [--split dev]`, `loops.py fluency NAMES...`, `loops.py summarize`. Every stage resumes per batch.

@@ -2,7 +2,7 @@
 import { OlmicroEngine, partsSource, MAX_CTX } from "./olmicro.js";
 import { loadTokenizer } from "./tokenizer.js";
 
-const BUILD = "2026-11-30-d";   // keep equal to build.json
+const BUILD = "2026-11-30-e";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "olmicro-wgsl", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 const $ = (id) => document.getElementById(id);
@@ -15,7 +15,8 @@ const EXAMPLES = [
   "The three main differences between a virus and a bacterium are",
 ];
 const QA_EXAMPLES = ["What is the capital of France?", "Why is the sky blue?", "How many legs does a spider have?", "Who wrote Romeo and Juliet?"];
-const DEF = { text: { max: 128, temp: 0.7 }, qa: { max: 64, temp: 0.3 }, topk: 40, rep: 1.1 };
+// rep 1.2 in text mode: loops at 1,000 tokens 36% -> 4% (results/loops.json); Q&A looped 0/25 at 1.1
+const DEF = { text: { max: 128, temp: 0.7, rep: 1.2 }, qa: { max: 64, temp: 0.3, rep: 1.1 }, topk: 40 };
 const QA_DEFAULTS = { q_prefix: "Q: ", a_prefix: "\nA:", stop: ["\nQ:", "\n\n"] };
 const START = new URLSearchParams(location.search);
 let mode = "text", qaCfg = { default: null, prompts: {} };
@@ -206,7 +207,7 @@ function setMode(m, init) {
   $("prompt").value = saved[m];
   $("prompt").setAttribute("aria-label", m === "qa" ? "Question" : "Prompt");
   $("prompt").placeholder = m === "qa" ? "Ask a question" : "";
-  if (!init) { $("max").value = DEF[m].max; $("temp").value = DEF[m].temp; }
+  if (!init) { $("max").value = DEF[m].max; $("temp").value = DEF[m].temp; $("rep").value = DEF[m].rep; }
   $("out").textContent = ""; $("stats").textContent = "";
   renderExamples();
   syncQS();
@@ -232,7 +233,7 @@ async function initUI() {
   $("max").value = num(START.get("max"), 1, 1500, DEF[m].max, true);
   $("temp").value = num(START.get("temp"), 0, 2, DEF[m].temp);
   $("topk").value = num(START.get("topk"), 0, 200, DEF.topk, true);
-  $("rep").value = num(START.get("rep"), 1, 2, DEF.rep);
+  $("rep").value = num(START.get("rep"), 1, 2, DEF[m].rep);
   $("mode-text").onclick = () => mode !== "text" && setMode("text");
   $("mode-qa").onclick = () => mode !== "qa" && setMode("qa");
   for (const k of ["prompt", "max", "temp", "topk", "rep"]) $(k).addEventListener("input", syncQS);

@@ -54,6 +54,8 @@ SETTINGS = {
     "t0.8p0.9": {"temp": 0.8, "topp": 0.9, "rep": 1.1},
     "t1.0p0.9": {"temp": 1.0, "topp": 0.9, "rep": 1.1},
     "page1000": {"temp": 0.7, "topk": 40, "rep": 1.1, "new": 1000},   # the page run Oskar saw (1,000 new tokens)
+    "rep1.2x1000": {"temp": 0.7, "topk": 40, "rep": 1.2, "new": 1000},   # the candidate fixes at the page1000 length
+    "rep1.3x1000": {"temp": 0.7, "topk": 40, "rep": 1.3, "new": 1000},
 }
 
 
@@ -553,6 +555,9 @@ def stage_summarize():
             if f"shipped__page" in runs:
                 s["vs_shipped_page"] = paired(runs["shipped__page"], res, idxs)
                 s["shipped_page_same_prompts"] = rate(runs["shipped__page"], idxs)
+            p1k = [k for k in runs if k.startswith(f"{arm}__page1000")]
+            if "x1000" in setting and p1k:   # same 1,000-token length: pair against the page setting at 1,000
+                s["vs_page1000"] = paired(runs[p1k[0]], res, idxs)
     edir = RES / "loops_edit"
     for p in sorted(edir.glob("*.json")) if edir.exists() else []:
         res = json.loads(p.read_text())
@@ -573,6 +578,14 @@ def stage_summarize():
                 d = {kk: v for kk, v in d.items() if kk != "writers"} | {
                     "writers_top": sorted(d["writers"], key=lambda w: -abs(w["gap_uperp"]))[:8]}
             out[k] = d
+    out["omitted"] = {
+        "formats/rtn8, formats/gq4_head8": "not run: release and shipped loop at the same rate (greedy p 0.27, page p 0.65), "
+                                           "so the weight format is not the cause",
+        "decode/page1000, rep1.2x1000, rep1.3x1000": "dev split only (77 prompts) to bound wall-clock; compare them with "
+                                                     "each other (vs_page1000), not with the 384-token settings",
+        "decode/ngram4": "the 8-gram loop metric cannot fire under 4-gram blocking by construction; read its zlib column",
+        "edit test split": "not run: no dev candidate beat the decode baselines (best perlayer 7/77 and all10_a2 8/77 "
+                           "against rep1.2 1/77 on the same dev prompts), so the edit search stopped at dev"}
     sel = RES / "loops_selected.json"
     if sel.exists():
         out["selected_edit"] = json.loads(sel.read_text())
