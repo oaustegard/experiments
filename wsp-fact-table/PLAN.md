@@ -104,10 +104,16 @@ The retrieved facts go into the prompt of a small language model, which picks th
 is the paper's for pretrained models: a plain prompt, no examples, the logit of each answer letter
 at the last position.
 
-**Reasoners** (base checkpoints, run on a Kaggle T4): `Qwen/Qwen3-0.6B`, `Qwen/Qwen3.5-0.8B` and
-`HuggingFaceTB/SmolLM2-360M`. The paper reports them closed-book at 75.4%, 80.8% and 26.2% on this
-test set, so the first two already know more than the table (54.4%) and the third is at chance.
-If one cannot be downloaded it is dropped and that is reported.
+**Reasoners** (base checkpoints, run on a Kaggle T4): `Qwen/Qwen3-0.6B-Base`,
+`Qwen/Qwen3.5-0.8B-Base` and `HuggingFaceTB/SmolLM2-360M`. The paper reports them closed-book at
+75.4%, 80.8% and 26.2% on this test set, so the first two already know more than the table (54.4%)
+and the third is at chance. If one cannot be loaded it is dropped and that is reported.
+(Corrected before any arm 2 run: the first draft named the instruct repos `Qwen/Qwen3-0.6B` and
+`Qwen/Qwen3.5-0.8B`; the paper's 75.4 and 80.8 are its base checkpoints, per `wsp/lm_archs/` in
+its repo, and it reports the 0.8B instruct model separately at 73.5.)
+
+The prompt is the paper's plain one, `Question: ...\nA. ...\nB. ...\nC. ...\nD. ...\nAnswer:`.
+With facts, the facts come first, one per line, then a blank line, then that prompt.
 
 **Conditions**, all 3,530 questions, facts from the headline run's text (`free5-arc r1`):
 
@@ -149,8 +155,63 @@ fact table from a supplied corpus and may use nothing else. The comparison is th
 against the raw corpus, both indexed by the same retrievers and read by the same reasoner, on
 questions whose answers are in the corpus.
 
-Fixture, writer, budget, comparisons and readings are recorded in the section below before arm 3
-is scored.
+**Fixture** (fixed 2026-11-30 after a literature search, before any arm 3 scoring; no arm 1 or 2
+number entered the choice). FictionalQA (`jwkirchenbauer/fictionalqa`, MIT, dataset revision
+`131cb74f`): 100 invented events, 15 documents each in five styles (news, blog, encyclopedia,
+corporate, social), and 7,500 four-option questions, five per document
+(config `gend_mcq_w_grades_03-01-26`). The events are fiction, so a model cannot hold the answers
+from pretraining; the dataset's own blind attempts average 0.429 against 0.926 with the document,
+which means some distractors can be ruled out without reading. It is the same four-option format
+as ARC, so arm 1's scorer and arm 2's reader run unchanged. Alternatives examined and why they
+lost are in `prior_art.md`.
+
+**Sample.** 20 events drawn with seed 0: 300 documents (about 1.06M characters) and 1,500
+questions. One index holds all 20 events, so retrieval has to find the right event as well as
+the right line.
+
+**Writer.** Claude Opus 5.5 through `claude -p`, one call per event, shown that event's 15
+documents and nothing else: no questions, no examples. It writes one self-contained fact per
+line, using only what the documents state. No line budget, as in the paper.
+
+**Corpus representations**, each indexed by remax_kb with arm 1's primary embedder and settings:
+
+| name | lines |
+|---|---|
+| `raw_sent` | the documents split into sentences. The reference: the corpus itself at fact granularity |
+| `raw_chunk` | the documents under remax_kb's default chunker (about 500 characters) |
+| `table` | the writer's fact lines |
+
+**Scorers.** Arm 1's best-line solver under `kb_bm25`, `kb_dense`, `dense_fp32` and `kb_fused`,
+plus a stemmed BM25 with the paper repo's tokenizer and overlap rule, reimplemented here because
+the repo's solver is tied to ARC. Arm 2's reader (`closed`, and `facts_opt` built from each
+representation) with the same base models.
+
+**Comparisons**, paired bootstrap over the 1,500 questions:
+
+- A1 (primary): `table` minus `raw_sent` under `kb_fused`.
+- A2: the same under the reader with `facts_opt`, per reasoner.
+- A3: reader `facts_opt` on `table` minus reader `closed` (provenance check: the gain has to come
+  from the table, since the events are invented).
+
+Also reported: lines and bytes of each representation; an automatic provenance audit of the table
+(the share of its lines whose numbers and capitalized names all occur in that event's
+documents); and the dataset's own blind grade, as a check on how much is answerable without
+the corpus.
+
+**Readings fixed in advance** (A1):
+
+- *Compilation helps*: `table` minus `raw_sent` is positive and its interval excludes 0. Rewriting
+  a supplied corpus as atomic facts improves a retrieval solver over the corpus itself.
+- *Null*: the interval includes 0. The table is an equivalent index, and the result to report is
+  its size relative to the corpus.
+- *Compilation loses*: negative with the interval excluding 0. The writer dropped or blurred
+  facts the questions need.
+
+Prediction: `raw_sent` beats `table` by 2 to 6 points on the retrieval solver, because each
+question was written from one document and the writer will merge 15 overlapping documents into
+one account, losing detail that appears once. Under the reader the gap shrinks to under 3 points.
+The table will be 3 to 6 times smaller than the corpus. The reader closed-book lands between
+0.30 and 0.50.
 
 ## What is not being tested
 
