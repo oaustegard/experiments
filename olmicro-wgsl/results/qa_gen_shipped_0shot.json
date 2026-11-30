@@ -1,0 +1,460 @@
+{
+ "label": "0shot",
+ "weights": "shipped",
+ "preamble_tokens": 0,
+ "cached_prefix_tokens": 0,
+ "secs": 417.60290360450745,
+ "prompt": {
+  "label": "0shot",
+  "text": "",
+  "q_prefix": "Q: ",
+  "a_prefix": "\nA:",
+  "stop": [
+   "\nQ:",
+   "\n\n"
+  ]
+ },
+ "answers": [
+  {
+   "id": 0,
+   "q": "What is the capital of France?",
+   "answer": "Paris\nWhere is the capital of France?\nThe capital of France is Paris.",
+   "ntok": 16,
+   "maxed": false
+  },
+  {
+   "id": 1,
+   "q": "What is the capital of Germany?",
+   "answer": "Berlin\nQuestion: What is the capital of the country that is the largest in the world?\nAnswer: New York\n[Q]: What is the capital of the country that is the largest in the world?\n****\n[A]: New York",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 2,
+   "q": "What is the capital of Canada?",
+   "answer": "Ottawa\nWhat is the capital of Canada?\nA: Ottawa",
+   "ntok": 13,
+   "maxed": false
+  },
+  {
+   "id": 3,
+   "q": "What is the capital of Australia?",
+   "answer": "Sydney\nWhere is the capital of Australia?\nThe capital of Australia is Sydney.\nWhat is the capital of Australia?\nThe capital of Australia is Sydney.\nWhat is the capital of Australia?\nThe capital of Australia is Sydney.\nWhat is the capital",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 4,
+   "q": "What is the capital of Egypt?",
+   "answer": "The capital of Egypt is Cairo, located in the country's northwest. It is the largest city in the country, with a population of over 1.5 million.\nIs the capital of Egypt a city or a town?\nA: The",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 5,
+   "q": "What is the capital of Norway?",
+   "answer": "Oslo\nQuestion: What is the capital of the country that is the largest in the world?\nAnswer: New York\n[Q]: What is the capital of the country that is the largest in the world?\n[A]: New York\nQuestion",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 6,
+   "q": "What is the largest ocean on Earth?",
+   "answer": "The largest ocean on Earth is the Pacific Ocean, which extends from the North Pacific to the South Pacific. The Pacific Ocean is the largest ocean on Earth, covering 60% of the Earth's surface. The Pacific Ocean is the largest ocean",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 7,
+   "q": "What is the longest river in Africa?",
+   "answer": "The Nile River\nCoT: This is the information you need to make this problem solution.\n****",
+   "ntok": 22,
+   "maxed": false
+  },
+  {
+   "id": 8,
+   "q": "On which continent is Brazil?",
+   "answer": "South America",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 9,
+   "q": "What is the tallest mountain in the world?",
+   "answer": "The tallest mountain in the world is Mount Everest, which is located in the Himalayas, a mountain range in the Himalayas, a mountain range in the Himalayas, a mountain range in the Himalayas, a mountain range in the Himal",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 10,
+   "q": "What planet is known as the Red Planet?",
+   "answer": "Mars\nB: Venus\nC: Earth\nD: Jupiter\nE: Saturn\nF: Uranus\nG: Neptune\nH: Pluto\nI: Mercury\nJ: Mars\nK: Venus\nL: Earth\nM",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 11,
+   "q": "What is the chemical symbol for gold?",
+   "answer": "Au\nAs the name suggests, gold is a metal. It is a shiny, white, silvery, and malleable metal. It is a member of the group of elements known as the transition metals. Gold is a member of",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 12,
+   "q": "What is the chemical formula for water?",
+   "answer": "H2O\nB: H2O2\nC: H2O2\nD: H2O2\nE: H2O2\nF: H2O2\nG: H2O2\nH:",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 13,
+   "q": "What force keeps us on the ground?",
+   "answer": "gravity\nB: wind\nC: air pressure\nD: friction\nE: friction\nF: air pressure\nG: wind\nH: air pressure\nI: friction\nJ: air pressure\nK: wind\nL:",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 14,
+   "q": "What is the closest star to Earth?",
+   "answer": "Sirius\nDoes the following sentence make sense?\n\"Sirius is the closest star to Earth.\"\nOptions:\n- yes\n- no",
+   "ntok": 27,
+   "maxed": false
+  },
+  {
+   "id": 15,
+   "q": "How many legs does a spider have?",
+   "answer": "8\nDo you think the right answer to the question \"what can be used to make a machine that can be used to make a machine that can be used to make a machine that can be used to make a machine that can be",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 16,
+   "q": "What gas do humans need to breathe to live?",
+   "answer": "oxygen\nB: carbon dioxide\nC: nitrogen\nD: argon\nE: carbon monoxide\nF: nitrogen dioxide\nG: carbon monoxide\nH: nitrogen dioxide\nI: carbon monoxide\nJ: carbon mon",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 17,
+   "q": "What is the hardest natural substance?",
+   "answer": "The hardest natural substance is the Earth's crust. It is the hardest substance on the planet, and it is also the hardest substance on the planet. The Earth's crust is made of a mixture of minerals, and it is the hardest substance",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 18,
+   "q": "What is the center of an atom called?",
+   "answer": "nucleus\nB: atom\nC: nucleus\nD: atom\nE: nucleus\nF: atom\nG: nucleus\nH: atom\nI: nucleus\nJ: atom",
+   "ntok": 38,
+   "maxed": false
+  },
+  {
+   "id": 19,
+   "q": "What is the largest planet in the solar system?",
+   "answer": "Mercury\nQuestion: What is the largest planet in the solar system?\nAnswer: Mercury\nProblem: Given the question: What is the largest planet in the solar system?\nAnswer: Mercury\nProblem: Given the question: What is the largest",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 20,
+   "q": "What is 9 plus 6?",
+   "answer": "15\nStep-by-step reasoning process: 9 + 6 = 15\nStep-by-step reasoning process: 9 + 6 = 15\nStep-by-step reasoning process: 9 + 6 = 15",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 21,
+   "q": "What is 12 minus 5?",
+   "answer": "7\nQuestion: What is 12 minus 5?\nAnswer: 7\nQuestion: What is 12 minus 5?\nAnswer: 7\nQuestion: What is 12 minus 5?\nAnswer: 7",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 22,
+   "q": "What is 6 times 7?",
+   "answer": "42\nStep-by-step reasoning process: 6 x 7 = 42\nStep-by-step reasoning process: 6 x 7 = 42\nStep-by-step reasoning process: 6 x 7 = 42",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 23,
+   "q": "What is 20 divided by 4?",
+   "answer": "5\nExplanation: 20 divided by 4 equals 5.\nWhat is 20 divided by 4?\nA: 5\nWhat is 20 divided by 4?\nA: 5\nWhat is 20 divided",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 24,
+   "q": "What is 10 plus 15?",
+   "answer": "25\nWhat is 10 plus 15?\nA: 25\nWhat is 10 plus 15?\nA: 25\nWhat is 10 plus 15?\nA: 25\nWhat is 10 plus",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 25,
+   "q": "What is the square root of 81?",
+   "answer": "9\nExplanation: 9 is the square root of 81.",
+   "ntok": 17,
+   "maxed": false
+  },
+  {
+   "id": 26,
+   "q": "How many sides does a hexagon have?",
+   "answer": "A hexagon is a polygon with six sides. The number of sides of a hexagon is 6.\nQuestion: How many sides does a hexagon have?\nAnswer: A hexagon is a polygon with six sides.\nQuestion: What",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 27,
+   "q": "What is half of 50?",
+   "answer": "25\nWhat is half of 50?\nA: 25\nWhat is half of 50?\nA: 25\nWhat is half of 50?\nA: 25\nWhat is half of 50?\nA:",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 28,
+   "q": "In what year did World War II end?",
+   "answer": "1945",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 29,
+   "q": "Who was the first President of the United States?",
+   "answer": "George Washington",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 30,
+   "q": "In what year did humans first land on the Moon?",
+   "answer": "1969",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 31,
+   "q": "Which ancient civilization built the pyramids at Giza?",
+   "answer": "Ancient Egyptians\nB: Ancient Greeks\nC: Ancient Romans\nD: Ancient Egyptians\nE: Ancient Greeks\nF: Ancient Romans\nG: Ancient Egyptians\nH: Ancient Greeks\nI: Ancient Romans\nJ: Ancient Egyptians",
+   "ntok": 48,
+   "maxed": false
+  },
+  {
+   "id": 32,
+   "q": "In what year did the Berlin Wall fall?",
+   "answer": "1989",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 33,
+   "q": "Who was the first person to walk on the Moon?",
+   "answer": "Neil Armstrong\nQuestion: Who was the first person to walk on the Moon?\nAnswer: Neil Armstrong\n[Q]: What is the name of the 2014 film directed by the director of the 2012 film The Last of Us",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 34,
+   "q": "In what year did Columbus first sail to the Americas?",
+   "answer": "1492\nDoes the following sentence make sense?\n\"Christopher Columbus sailed to the Americas in 1492.\"\nOptions:\n- yes\n- no",
+   "ntok": 31,
+   "maxed": false
+  },
+  {
+   "id": 35,
+   "q": "What does the word 'ancient' mean?",
+   "answer": "ancient\nQuestion: What is the meaning of the word 'feminine'?\nAnswer: feminine\n[Q]: What is the meaning of the word 'feminine'?\n[A]: feminine\nQuestion: What is the meaning of",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 36,
+   "q": "What is a synonym for 'happy'?",
+   "answer": "happy\nCoT: Happy is a synonym for 'happy'.\n****",
+   "ntok": 16,
+   "maxed": false
+  },
+  {
+   "id": 37,
+   "q": "What is the opposite of 'hot'?",
+   "answer": "cold\nQuestion: What is the opposite of 'unhappy'?\nAnswer: happy\n[Q]: What is the opposite of 'unhappy'?\nOptions:\n- happy\n- happy to be\n- happy to be happy\n-",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 38,
+   "q": "What is a baby cat called?",
+   "answer": "kitten\nQuestion: What is the answer for the question: What is the name of the person who is a member of the band? from the following article ?  In 2007, Dylan and Sheryl Ives were the first artists",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 39,
+   "q": "What is a group of fish called?",
+   "answer": "fish\nYou're probably familiar with the term \"fish,\" but what is a fish? A fish is a vertebrate animal that lives in water. Fish are classified into two groups: the order Cephalopoda, which includes the",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 40,
+   "q": "What do bees make?",
+   "answer": "bees make honey.\nAs a bee, I am a very important part of the ecosystem. I help pollinate plants, and I eat insects. I also help keep the environment clean. I am a very important part of the ecosystem. I",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 41,
+   "q": "Who painted the Mona Lisa?",
+   "answer": "Leonardo da Vinci\nB: Raphael\nC: Michelangelo\nD: Andrea del Verrocchio\nE: Raphael\nF: Andrea del Verrocchio\nG: Andrea del Verrocchio\nH: Andrea del Verrocchio",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 42,
+   "q": "Who wrote Romeo and Juliet?",
+   "answer": "William Shakespeare\nDoes the following sentence my believe that the sentence is true?\nWilliam Shakespeare wrote Romeo and Juliet.\nAns: it is not possible to tell",
+   "ntok": 33,
+   "maxed": false
+  },
+  {
+   "id": 43,
+   "q": "Who wrote Pride and Prejudice?",
+   "answer": "Jane Austen\nQuestion: Who is the author of the book that was published in 1992?\nAnswer: John Steinbeck\nProblem: Given the question: What is the name of the person who was born in 1942?",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 44,
+   "q": "Who painted The Starry Night?",
+   "answer": "The Starry Night\nB: The Starry Night\nC: The Starry Night\nD: The Starry Night\nE: The Starry Night",
+   "ntok": 33,
+   "maxed": false
+  },
+  {
+   "id": 45,
+   "q": "Who developed the theory of relativity?",
+   "answer": "Albert Einstein\nB: Isaac Newton\nC: Albert Einstein\nD: Albert Einstein\nE: Albert Einstein\nF: Albert Einstein\nG: Albert Einstein\nH: Albert Einstein\nI: Albert Einstein\nJ: Albert Einstein",
+   "ntok": 48,
+   "maxed": false
+  },
+  {
+   "id": 46,
+   "q": "Who wrote A Christmas Carol?",
+   "answer": "Charles Dickens\nPlease answer this: What is the name of the 2014 American romantic comedy film directed by David Fincher and starring Jennifer Aniston, and written by David Fincher and David Fincher?\n++++++++\nAnswer: The Girl",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 47,
+   "q": "How many centimeters are in a meter?",
+   "answer": "100\nTo convert meters to centimeters, multiply the number of meters by 100. So, 1 meter = 100 centimeters.\nAnswer: 100\nQuestion: How many centimeters are in a meter?\nAnswer:",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 48,
+   "q": "How many minutes are in an hour?",
+   "answer": "60 minutes\nExplanation: 1 hour = 60 minutes\n1 minute = 60/60 = 1\n60 minutes = 60 * 1 = 60 minutes\nAnswer: 60 minutes\nQuestion: How many",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 49,
+   "q": "How many days are in a week?",
+   "answer": "7 days\nA: 7\nA: 7\nA: 7\nA: 7\nA: 7\nA: 7\nA: 7\nA: 7\nA: 7",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 50,
+   "q": "How many grams are in a kilogram?",
+   "answer": "1000 grams\nA: 1\nB: 1000\nC: 100\nD: 1000\nE: 100\nF: 1000\nG: 1000\nH: 100",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 51,
+   "q": "How many inches are in a foot?",
+   "answer": "12 inches\nExplanation: 1 foot = 12 inches\n1 inch = 1/12 foot\n1 foot = 12 * 1/12 = 1 foot\n1 inch = 1/12 foot\n1",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 52,
+   "q": "At what temperature in Fahrenheit does water freeze?",
+   "answer": "0 degrees\nB: 32 degrees\nC: 0 degrees\nD: 32 degrees\nE: 32 degrees\nF: 32 degrees\nG: 32 degrees\nH: 32 degrees\nI:",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 100,
+   "q": "Why is the sky blue?",
+   "answer": "The sky is blue because it is made up of water droplets that are suspended in the atmosphere. The water droplets are suspended in the air because the air is made up of gases. The water droplets are suspended in the air because",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 101,
+   "q": "Why do leaves change color in the fall?",
+   "answer": "Leaves change color in the fall because they are in the process of changing from green to yellow, and yellow to red.\nThe answer is the answer",
+   "ntok": 30,
+   "maxed": false
+  },
+  {
+   "id": 102,
+   "q": "How do airplanes stay in the air?",
+   "answer": "The wings of an airplane are designed to stay in the air. The wings are flexible and can be bent and twisted to adjust to the wind and other forces. The wings are also covered with a layer of air, which helps to keep the",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 103,
+   "q": "Why do we have seasons?",
+   "answer": "Seasons are caused by the tilt of the Earth's axis. The tilt of the Earth's axis causes the seasons to be caused by the tilt of the Earth's axis. The tilt of the Earth's axis causes the seasons to be caused by",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 104,
+   "q": "How does a magnet work?",
+   "answer": "A magnet is a magnetic material that attracts other magnetic materials. It is a magnet because it is a magnetic material. A magnet is a magnetic material that attracts other magnetic materials. A magnet is a magnetic material that attracts other magnetic materials. A",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 105,
+   "q": "Why do cats purr?",
+   "answer": "Cats purr to communicate with their owners. They use their purr to communicate with their owners, and purr is a way for them to communicate with their owners. They use their purr to communicate with their owners, and purr",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 106,
+   "q": "How do plants make food?",
+   "answer": "Plants make food by photosynthesis. Plants use sunlight to convert carbon dioxide and water into glucose, which is then used by the plant to make food. Plants also use other chemicals to make food, such as sugars and starches.",
+   "ntok": 48,
+   "maxed": false
+  },
+  {
+   "id": 107,
+   "q": "Why is the ocean salty?",
+   "answer": "The ocean is salty because of the salt in the water. The salt in the water is dissolved in the water and is carried by the water. The salt in the water is dissolved in the water and is carried by the water. The salt",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 108,
+   "q": "How do birds know where to fly in winter?",
+   "answer": "Birds use their sense of smell to find their way. They can smell the scent of food, water, and other things that are important to them. They can also smell the scent of predators, such as birds, which can warn them of",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 109,
+   "q": "Why do we need to sleep?",
+   "answer": "Because we need to sleep to keep our brains healthy. Sleep is a vital part of our health, and it is essential for our bodies to function properly. When we sleep, our bodies are able to repair and rejuvenate themselves, and our",
+   "ntok": 48,
+   "maxed": true
+  }
+ ]
+}

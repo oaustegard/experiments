@@ -1,0 +1,460 @@
+{
+ "label": "assistant",
+ "weights": "bf16",
+ "preamble_tokens": 81,
+ "cached_prefix_tokens": 81,
+ "secs": 128.4853286743164,
+ "prompt": {
+  "label": "assistant",
+  "text": "The following is a conversation between a user and a helpful, honest assistant that gives short, accurate answers.\n\nUser: What is the capital of Japan?\nAssistant: Tokyo.\n\nUser: What gas do plants take in from the air?\nAssistant: Carbon dioxide.\n\nUser: What is 8 plus 4?\nAssistant: 12.\n\nUser: Who wrote Moby-Dick?\nAssistant: Herman Melville.\n\n",
+  "q_prefix": "User: ",
+  "a_prefix": "\nAssistant:",
+  "stop": [
+   "\nUser:",
+   "\n\n"
+  ]
+ },
+ "answers": [
+  {
+   "id": 0,
+   "q": "What is the capital of France?",
+   "answer": "Paris.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 1,
+   "q": "What is the capital of Germany?",
+   "answer": "Berlin.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 2,
+   "q": "What is the capital of Canada?",
+   "answer": "Ottawa.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 3,
+   "q": "What is the capital of Australia?",
+   "answer": "Sydney.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 4,
+   "q": "What is the capital of Egypt?",
+   "answer": "Cairo.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 5,
+   "q": "What is the capital of Norway?",
+   "answer": "Oslo.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 6,
+   "q": "What is the largest ocean on Earth?",
+   "answer": "The Pacific Ocean.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 7,
+   "q": "What is the longest river in Africa?",
+   "answer": "The Nile River.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 8,
+   "q": "On which continent is Brazil?",
+   "answer": "South America.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 9,
+   "q": "What is the tallest mountain in the world?",
+   "answer": "Mount Everest.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 10,
+   "q": "What planet is known as the Red Planet?",
+   "answer": "Mars.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 11,
+   "q": "What is the chemical symbol for gold?",
+   "answer": "Au.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 12,
+   "q": "What is the chemical formula for water?",
+   "answer": "H2O.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 13,
+   "q": "What force keeps us on the ground?",
+   "answer": "Gravity.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 14,
+   "q": "What is the closest star to Earth?",
+   "answer": "The Sun.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 15,
+   "q": "How many legs does a spider have?",
+   "answer": "8 legs.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 16,
+   "q": "What gas do humans need to breathe to live?",
+   "answer": "Oxygen.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 17,
+   "q": "What is the hardest natural substance?",
+   "answer": "Water.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 18,
+   "q": "What is the center of an atom called?",
+   "answer": "The nucleus.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 19,
+   "q": "What is the largest planet in the solar system?",
+   "answer": "Neptune.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 20,
+   "q": "What is 9 plus 6?",
+   "answer": "15.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 21,
+   "q": "What is 12 minus 5?",
+   "answer": "7.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 22,
+   "q": "What is 6 times 7?",
+   "answer": "42.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 23,
+   "q": "What is 20 divided by 4?",
+   "answer": "5.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 24,
+   "q": "What is 10 plus 15?",
+   "answer": "25.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 25,
+   "q": "What is the square root of 81?",
+   "answer": "9.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 26,
+   "q": "How many sides does a hexagon have?",
+   "answer": "6.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 27,
+   "q": "What is half of 50?",
+   "answer": "25.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 28,
+   "q": "In what year did World War II end?",
+   "answer": "1945.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 29,
+   "q": "Who was the first President of the United States?",
+   "answer": "George Washington.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 30,
+   "q": "In what year did humans first land on the Moon?",
+   "answer": "1969.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 31,
+   "q": "Which ancient civilization built the pyramids at Giza?",
+   "answer": "The pyramids at Giza were built by the ancient civilization of Egypt.",
+   "ntok": 15,
+   "maxed": false
+  },
+  {
+   "id": 32,
+   "q": "In what year did the Berlin Wall fall?",
+   "answer": "1989.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 33,
+   "q": "Who was the first person to walk on the Moon?",
+   "answer": "Neil Armstrong.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 34,
+   "q": "In what year did Columbus first sail to the Americas?",
+   "answer": "1492.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 35,
+   "q": "What does the word 'ancient' mean?",
+   "answer": "It means that something was invented before the present.",
+   "ntok": 10,
+   "maxed": false
+  },
+  {
+   "id": 36,
+   "q": "What is a synonym for 'happy'?",
+   "answer": "Contentment.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 37,
+   "q": "What is the opposite of 'hot'?",
+   "answer": "Cold.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 38,
+   "q": "What is a baby cat called?",
+   "answer": "A kitten.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 39,
+   "q": "What is a group of fish called?",
+   "answer": "A school.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 40,
+   "q": "What do bees make?",
+   "answer": "Honey.",
+   "ntok": 2,
+   "maxed": false
+  },
+  {
+   "id": 41,
+   "q": "Who painted the Mona Lisa?",
+   "answer": "Leonardo da Vinci.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 42,
+   "q": "Who wrote Romeo and Juliet?",
+   "answer": "William Shakespeare.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 43,
+   "q": "Who wrote Pride and Prejudice?",
+   "answer": "Jane Austen.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 44,
+   "q": "Who painted The Starry Night?",
+   "answer": "Vincent van Gogh.",
+   "ntok": 5,
+   "maxed": false
+  },
+  {
+   "id": 45,
+   "q": "Who developed the theory of relativity?",
+   "answer": "Albert Einstein.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 46,
+   "q": "Who wrote A Christmas Carol?",
+   "answer": "Charles Dickens.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 47,
+   "q": "How many centimeters are in a meter?",
+   "answer": "100 centimeters.",
+   "ntok": 5,
+   "maxed": false
+  },
+  {
+   "id": 48,
+   "q": "How many minutes are in an hour?",
+   "answer": "60 minutes.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 49,
+   "q": "How many days are in a week?",
+   "answer": "7.",
+   "ntok": 3,
+   "maxed": false
+  },
+  {
+   "id": 50,
+   "q": "How many grams are in a kilogram?",
+   "answer": "1 kilogram equals 1000 grams.",
+   "ntok": 10,
+   "maxed": false
+  },
+  {
+   "id": 51,
+   "q": "How many inches are in a foot?",
+   "answer": "12 inches.",
+   "ntok": 4,
+   "maxed": false
+  },
+  {
+   "id": 52,
+   "q": "At what temperature in Fahrenheit does water freeze?",
+   "answer": "32 degrees Fahrenheit.",
+   "ntok": 5,
+   "maxed": false
+  },
+  {
+   "id": 100,
+   "q": "Why is the sky blue?",
+   "answer": "Because it's made of water.",
+   "ntok": 7,
+   "maxed": false
+  },
+  {
+   "id": 101,
+   "q": "Why do leaves change color in the fall?",
+   "answer": "Because the leaves are changing color in the fall because the leaves are changing color in the fall because the leaves are changing color in the fall because the leaves are changing color in the fall because the leaves are changing color in the fall because the leaves",
+   "ntok": 48,
+   "maxed": true
+  },
+  {
+   "id": 102,
+   "q": "How do airplanes stay in the air?",
+   "answer": "They use a system of wingtips.",
+   "ntok": 8,
+   "maxed": false
+  },
+  {
+   "id": 103,
+   "q": "Why do we have seasons?",
+   "answer": "To regulate the temperature of the Earth.",
+   "ntok": 8,
+   "maxed": false
+  },
+  {
+   "id": 104,
+   "q": "How does a magnet work?",
+   "answer": "By aligning the poles of the magnet with the Earth's magnetic field.",
+   "ntok": 15,
+   "maxed": false
+  },
+  {
+   "id": 105,
+   "q": "Why do cats purr?",
+   "answer": "To communicate with their owners.",
+   "ntok": 6,
+   "maxed": false
+  },
+  {
+   "id": 106,
+   "q": "How do plants make food?",
+   "answer": "They absorb carbon dioxide from the air.",
+   "ntok": 8,
+   "maxed": false
+  },
+  {
+   "id": 107,
+   "q": "Why is the ocean salty?",
+   "answer": "Because it is the only place on Earth where the salt is not found in the ocean.",
+   "ntok": 18,
+   "maxed": false
+  },
+  {
+   "id": 108,
+   "q": "How do birds know where to fly in winter?",
+   "answer": "They use a compass.",
+   "ntok": 5,
+   "maxed": false
+  },
+  {
+   "id": 109,
+   "q": "Why do we need to sleep?",
+   "answer": "To get the energy we need to survive.",
+   "ntok": 9,
+   "maxed": false
+  }
+ ]
+}

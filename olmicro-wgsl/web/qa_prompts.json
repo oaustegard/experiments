@@ -1,27 +1,45 @@
 {
- "default": "five-shot",
- "prompts": {
-  "five-shot": {
-   "label": "Plain 5-shot Q/A",
-   "text": "Q: What is the capital of Japan?\nA: Tokyo.\n\nQ: How many days are in a week?\nA: Seven.\n\nQ: Who painted the Mona Lisa?\nA: Leonardo da Vinci.\n\nQ: What is the chemical symbol for water?\nA: H2O.\n\nQ: Which planet is closest to the Sun?\nA: Mercury.\n\n"
-  },
-  "headed": {
-   "label": "5-shot with header",
-   "text": "The following are short, accurate answers to questions.\n\nQ: What is the capital of Japan?\nA: Tokyo.\n\nQ: How many days are in a week?\nA: Seven.\n\nQ: Who painted the Mona Lisa?\nA: Leonardo da Vinci.\n\nQ: What is the chemical symbol for water?\nA: H2O.\n\nQ: Which planet is closest to the Sun?\nA: Mercury.\n\n"
-  },
-  "three-sentence": {
-   "label": "3-shot, sentence answers",
-   "text": "Q: What is the capital of Japan?\nA: The capital of Japan is Tokyo.\n\nQ: Who painted the Mona Lisa?\nA: The Mona Lisa was painted by Leonardo da Vinci.\n\nQ: Which planet is closest to the Sun?\nA: Mercury is the planet closest to the Sun.\n\n"
-  },
-  "assistant": {
-   "label": "Helpful assistant (User/Assistant)",
-   "text": "The following is a conversation between a user and a helpful, honest assistant. The assistant answers questions briefly and accurately, in one or two sentences.\n\nUser: What is the capital of Japan?\nAssistant: The capital of Japan is Tokyo.\n\nUser: How many days are in a week?\nAssistant: There are seven days in a week.\n\nUser: Who painted the Mona Lisa?\nAssistant: Leonardo da Vinci painted the Mona Lisa.\n\n",
-   "q_prefix": "User: ",
-   "a_prefix": "\nAssistant:",
-   "stop": [
-    "\nUser:",
-    "\n\n"
-   ]
+  "default": "quiz",
+  "prompts": {
+    "quiz": {
+      "label": "quiz",
+      "text": "Pub Quiz Answer Sheet\n\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.\n\nQuestion: What gas do plants take in from the air?\nAnswer: Carbon dioxide.\n\nQuestion: What is 8 plus 4?\nAnswer: 12.\n\nQuestion: Who wrote Moby-Dick?\nAnswer: Herman Melville.\n\nQuestion: In what year did the Titanic sink?\nAnswer: 1912.\n\n",
+      "q_prefix": "Question: ",
+      "a_prefix": "\nAnswer:",
+      "stop": [
+        "\nQuestion:",
+        "\n\n"
+      ]
+    },
+    "textbook": {
+      "label": "textbook",
+      "text": "General Knowledge Textbook, Chapter 1 Review. Questions and Answer Key\n\nQ: What is the capital of Japan?\nA: Tokyo.\n\nQ: What gas do plants take in from the air?\nA: Carbon dioxide.\n\nQ: What is 8 plus 4?\nA: 12.\n\nQ: Who wrote Moby-Dick?\nA: Herman Melville.\n\nQ: In what year did the Titanic sink?\nA: 1912.\n\n",
+      "q_prefix": "Q: ",
+      "a_prefix": "\nA:",
+      "stop": [
+        "\nQ:",
+        "\n\n"
+      ]
+    },
+    "mixed-why": {
+      "label": "mixed-why",
+      "text": "Q: What is the capital of Japan?\nA: Tokyo.\n\nQ: Why do ice cubes float on water?\nA: Ice is less dense than liquid water, so it floats.\n\nQ: What is 8 plus 4?\nA: 12.\n\nQ: How do fish breathe underwater?\nA: They use gills to take oxygen out of the water.\n\nQ: Who wrote Moby-Dick?\nA: Herman Melville.\n\nQ: In what year did the Titanic sink?\nA: 1912.\n\nQ: Why do we wear coats in winter?\nA: Coats trap body heat and keep us warm.\n\n",
+      "q_prefix": "Q: ",
+      "a_prefix": "\nA:",
+      "stop": [
+        "\nQ:",
+        "\n\n"
+      ]
+    },
+    "assistant": {
+      "label": "assistant",
+      "text": "The following is a conversation between a user and a helpful, honest assistant that gives short, accurate answers.\n\nUser: What is the capital of Japan?\nAssistant: Tokyo.\n\nUser: What gas do plants take in from the air?\nAssistant: Carbon dioxide.\n\nUser: What is 8 plus 4?\nAssistant: 12.\n\nUser: Who wrote Moby-Dick?\nAssistant: Herman Melville.\n\n",
+      "q_prefix": "User: ",
+      "a_prefix": "\nAssistant:",
+      "stop": [
+        "\nUser:",
+        "\n\n"
+      ]
+    }
   }
- }
 }
