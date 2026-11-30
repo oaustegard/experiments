@@ -220,11 +220,10 @@ def cmd_score(embedder: str) -> None:
                   "fp32_fused": r(fused(pools, stats, 0.5, "c"))}
         for k, v in logits.items():
             cr[f"{rep}__{k}"] = credit(v, y)
-        picks = per_option(pools, len(qs), stats, 0.5)
-        # Does the winning option's best line come from the question's own event?
-        top1 = picks[:, :4]
-        right_event = float(np.mean([[events[j] == q["event"] for j in row if j >= 0] and
-                                     np.mean([events[j] == q["event"] for j in row if j >= 0]) for row, q in zip(top1, qs)]))
+        picks = per_option(pools, len(qs), stats, 0.5, lines)
+        # How often does an option's best line come from the question's own event?
+        hits = [events[j] == q["event"] for row, q in zip(picks[:, :4], qs) for j in row if j >= 0]
+        right_event = float(np.mean(hits))
         report["reps"][rep] = {"lines": len(lines), "chars": sum(map(len, lines)), "norm_stats": stats,
                                "accuracy": {k: float(cr[f"{rep}__{k}"].mean()) for k in logits},
                                "top_lines_from_right_event": right_event}

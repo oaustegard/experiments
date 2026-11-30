@@ -46,12 +46,23 @@ def ranked(pools: dict, i: int, stats: dict, alpha: float | None) -> list[int]:
     return sorted(best, key=lambda j: (-best[j], j))
 
 
-def per_option(pools: dict, n: int, stats: dict, alpha: float | None) -> np.ndarray:
+def distinct(seq: list[int], lines: list[str] | None, k: int) -> list[int]:
+    """First k indices with distinct line text (the released texts repeat some lines verbatim)."""
+    seen, out = set(), []
+    for j in seq:
+        key = lines[j] if lines is not None else j
+        if key not in seen:
+            seen.add(key)
+            out.append(j)
+    return out[:k]
+
+
+def per_option(pools: dict, n: int, stats: dict, alpha: float | None, lines: list[str] | None = None) -> np.ndarray:
+    """Each option's two best distinct lines, interleaved A1 B1 C1 D1 A2 B2 C2 D2, then deduplicated."""
     out = np.full((n, K), -1, dtype=np.int32)
     for q in range(n):
-        tops = [ranked(pools, 4 * q + o, stats, alpha)[:2] for o in range(4)]
-        seq = [t[r] for r in range(2) for t in tops if len(t) > r]
-        seq = list(dict.fromkeys(seq))[:K]
+        tops = [distinct(ranked(pools, 4 * q + o, stats, alpha), lines, 2) for o in range(4)]
+        seq = distinct([t[r] for r in range(2) for t in tops if len(t) > r], lines, K)
         out[q, :len(seq)] = seq
     return out
 
@@ -72,13 +83,13 @@ def main() -> None:
     q_texts = [q.strip() for q in qs]
     q_pools = collect(legs, q_texts, emb.encode(q_texts, prompt="query"), "question-only")
     ctx = {
-        "facts_opt": per_option(pools, n, stats, 0.5),
-        "facts_bm25": per_option(pools, n, stats, None),
+        "facts_opt": per_option(pools, n, stats, 0.5, lines),
+        "facts_bm25": per_option(pools, n, stats, None, lines),
         "facts_q": np.full((n, K), -1, dtype=np.int32),
         "random": np.stack([np.random.default_rng([0, i]).choice(len(lines), K, replace=False) for i in range(n)]).astype(np.int32),
     }
     for q in range(n):
-        seq = ranked(q_pools, q, stats, 0.5)[:K]
+        seq = distinct(ranked(q_pools, q, stats, 0.5), lines, K)
         ctx["facts_q"][q, :len(seq)] = seq
     np.savez_compressed(RESULTS / "arm2_contexts.npz", **ctx)
     answer_in = {c: float(np.mean([any(opts[q][y[q]].strip().lower() in lines[j].lower() for j in ctx[c][q] if j >= 0)
