@@ -122,7 +122,9 @@
    "n": 1500,
    "accuracy": {
     "closed": 0.35933333333333334,
-    "raw_sent": 0.958
+    "raw_chunk": 0.9666666666666667,
+    "raw_sent": 0.958,
+    "table": 0.9513333333333334
    },
    "prediction_share_by_letter": {
     "closed": [
@@ -131,11 +133,23 @@
      350.0,
      399.0
     ],
+    "raw_chunk": [
+     335.0,
+     365.0,
+     383.0,
+     417.0
+    ],
     "raw_sent": [
      340.0,
      361.0,
      385.0,
      414.0
+    ],
+    "table": [
+     339.0,
+     364.0,
+     385.0,
+     412.0
     ]
    },
    "mean_prompt_tokens": {
@@ -161,10 +175,45 @@
     ]
    },
    "paired": {
+    "raw_chunk_minus_closed": {
+     "diff": 0.6073333333333333,
+     "lo": 0.582,
+     "hi": 0.6326666666666667,
+     "n": 1500,
+     "p_two_sided": 0.0
+    },
     "raw_sent_minus_closed": {
      "diff": 0.5986666666666667,
      "lo": 0.5733333333333334,
      "hi": 0.6246666666666667,
+     "n": 1500,
+     "p_two_sided": 0.0
+    },
+    "table_minus_closed": {
+     "diff": 0.592,
+     "lo": 0.566,
+     "hi": 0.618,
+     "n": 1500,
+     "p_two_sided": 0.0
+    },
+    "table_minus_raw_sent": {
+     "diff": -0.006666666666666667,
+     "lo": -0.018666666666666668,
+     "hi": 0.005333333333333333,
+     "n": 1500,
+     "p_two_sided": 0.2864
+    },
+    "table_minus_raw_chunk": {
+     "diff": -0.015333333333333332,
+     "lo": -0.026,
+     "hi": -0.004,
+     "n": 1500,
+     "p_two_sided": 0.0074
+    },
+    "reader_table_minus_solver_table_kb_fused": {
+     "diff": 0.074,
+     "lo": 0.058,
+     "hi": 0.09066666666666667,
      "n": 1500,
      "p_two_sided": 0.0
     }

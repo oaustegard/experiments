@@ -1812,13 +1812,40 @@
    "n": 1500,
    "accuracy": {
     "closed": 35.9,
-    "raw_sent": 95.8
+    "raw_chunk": 96.7,
+    "raw_sent": 95.8,
+    "table": 95.1
    },
    "paired": {
+    "raw_chunk_minus_closed": {
+     "diff": 60.7,
+     "lo": 58.2,
+     "hi": 63.3
+    },
     "raw_sent_minus_closed": {
      "diff": 59.9,
      "lo": 57.3,
      "hi": 62.5
+    },
+    "table_minus_closed": {
+     "diff": 59.2,
+     "lo": 56.6,
+     "hi": 61.8
+    },
+    "table_minus_raw_sent": {
+     "diff": -0.7,
+     "lo": -1.9,
+     "hi": 0.5
+    },
+    "table_minus_raw_chunk": {
+     "diff": -1.5,
+     "lo": -2.6,
+     "hi": -0.4
+    },
+    "reader_table_minus_solver_table_kb_fused": {
+     "diff": 7.4,
+     "lo": 5.8,
+     "hi": 9.1
     }
    }
   },
