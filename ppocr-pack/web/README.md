@@ -40,12 +40,12 @@ Limits:
   timings (a software GPU, 20 s detect and 50 s recognize for one 900 x 560 page) mean nothing.
 - Large scans: the detector resizes the long side to `longSide` (default 1280). A 200 dpi A4 page is 2339 px tall, so
   small text is read at about half resolution. Raise `longSide` or cut the page into overlapping tiles and offset the
-  boxes back; `experiments/anything-to-text/src/parseimages.aspx` (`recognizeTiled`, tiles of 1024 px with 192 px
+  boxes back; `experiments/anything-to-text/src/ocr.js` (`recognizeTiled`, tiles of 1024 px with 192 px
   overlap, duplicates dropped at IoU 0.45) does this.
 
 ### Fallback for browsers without WebGPU
 
-`experiments/anything-to-text/src/parseimages.aspx` runs the same PP-OCRv6 models through `ppu-paddle-ocr`
+`experiments/anything-to-text/src/ocr.js` runs the same PP-OCRv6 models through `ppu-paddle-ocr`
 (onnxruntime-web, wasm) from the upstream fp32 ONNX files on Hugging Face (6 MB tiny, 31 MB small, 138 MB medium). It
 needs the dictionary from `inference.yml`, with a space appended so the package prepends the CTC blank. Run on
 2026-11-24 in headless Chromium; it read the cafe sample into the same 8 lines:

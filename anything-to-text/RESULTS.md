@@ -12,6 +12,13 @@ MSD branding, replace with that of my own site."
 `oaustegard/oaustegard.github.io` — PR
 [#247](https://github.com/oaustegard/oaustegard.github.io/pull/247).
 
+**Current state (2026-11-30):** `src/` holds the live page in five parts
+(`shell.html`, `router.js`, `ocr.js`, `transcribe.js`, `documents.js`), and
+`build.py` puts them back together byte for byte. The two apps the page started
+from are in `origin/` and no longer feed the build; the merge-and-strip process
+described under Approach ran once. Sync runs both ways and is guarded; see
+Iteration 4.
+
 ## Approach
 
 The two source apps are a built-as-a-family pair: identical chrome (drop zone,
@@ -117,9 +124,33 @@ stripes split by a full-width header; manual "2" matches auto; single-column and
 ragged-right pages stay unsplit; 3-column yields 2 gutters. No-cuts path is the
 original line grouping unchanged. Ships as oaustegard.github.io PR #249.
 
+## Iteration 4 — sources back in sync with the live page (2026-11-30)
+
+Between 2026-11-18 and 2026-11-29 the page took 25 commits made directly in
+`oaustegard.github.io` (Indra, Tesseract, OCRia-nano-1 and Nemotron as OCR
+options, comparing two models, rotation, Documents mode through pandoc-wasm,
+packed Whisper). `src/` was not touched in that time, so the old `build.py`
+wrote a 117 KB page over a 240 KB one and would have dropped all of it.
+
+The page had also outgrown the two apps: those 25 commits went into the
+engines themselves, so the strip-the-branding transforms had nothing left to do
+after their first run. `build.py` now splits the page at its four module
+scripts (`--pull`) and joins them back (the default). The split round-trips:
+after `--pull`, `--check` reports that `src/` builds the 240,375-character page
+exactly. `parseimages.aspx` and `transcriber.aspx` moved to `origin/` to keep
+the ancestry, for porting any later fix to the upstream apps by hand.
+
+`build.lock` holds the SHA-256 of the page as of the last build or pull. A
+build refuses when the page changed since then, a pull refuses when `src/`
+did, and `--force` overrides after a hand merge. On scratch copies: a page-only
+edit refused the build and pulled cleanly; a `src/`-only edit refused the pull
+and built cleanly; edits on both sides refused both until `--force`. The page
+now opens with a comment naming this directory and the `--pull` step, so a
+session editing it in the site repo sees where the sources are.
+
 ## Reusable
 
-- `build.py` is idempotent: re-run after editing either source to regenerate.
+- `build.py` syncs both ways: `build.py` writes the page from `src/`, `--pull` writes `src/` from the page, `--check` exits 1 when they differ.
 - Pattern worth keeping: **two heavy single-file apps merged by giving each its
   own ES module + a CustomEvent router**, instead of namespacing/renaming every
   symbol. Module scope does the isolation for free; only document-unique ids and
