@@ -25,9 +25,10 @@ The experiment has two reproduction gates and three arms:
   events with four-option questions, and compare the compiled files with the documents themselves
   under the same retrievers and readers.
 
-**Result.** The table does not lead a dense or hybrid retriever over its own text. On the paper's
-best table (54.4%), remax_kb's two legs fused score 55.5%, a tie, and cosine similarity alone
-scores 59.3%. Both retrievers use a pretrained embedder, and the table uses no pretrained weights. Small models that already
+**Result.** With the Jina embedder (remax_kb's default), the table trails or ties every retriever
+tried over its own text. On the paper's best table (54.4%), remax_kb's two legs fused score 55.5%,
+a tie, and cosine similarity alone scores 59.3%. With the smaller leaf-mt embedder the same two
+comparisons are ties (53.3% and 54.6%). Both retrievers use a pretrained embedder, and the table uses no pretrained weights. Small models that already
 score above the table gain 2 to 4 points from its facts. On invented events, a 0.6B model scores
 32.8% with no facts and 94.8% from either the compiled file or the documents' sentences, and the
 compiled file is 4.8 times smaller. Details and limits are in `RESULTS.md`.
@@ -50,7 +51,8 @@ Further reading:
 | `arm2_build.py`, `reader_job.py`, `reader_score.py` | pick the facts for each prompt condition, write the Kaggle job script `arm2_job_rendered.py` (the template `reader_job.py` with those facts filled in), run small base models on a Kaggle T4, score |
 | `haiku_arm.py` | Haiku on 500 questions, with no facts and with retrieved facts |
 | `arm3_prep.py`, `arm3.py` | sample 20 FictionalQA events, have Opus compile one fact table per event, score the tables against the raw documents |
-| `summarize.py` | collects every arm into `results/summary.json`, the file `RESULTS.md` cites for each number |
+| `explore.py` | post hoc analyses for arm 1: which questions the table and a retriever each get right, and score sums |
+| `summarize.py` | collects every arm into `results/summary.json`, which holds every number quoted in `RESULTS.md` |
 | `arm3/tables/` | the 20 compiled fact tables |
 | `results/gate/` | gate outputs: per-question option scores of the four released table models and of the repo's BM25 |
 
@@ -80,6 +82,8 @@ $J python3 $PWD/gate_bm25.py /tmp/jail/wsp-out
 git clone https://github.com/oaustegard/remax_kb && git -C remax_kb checkout 1f93767
 pip install bm25s onnxruntime tokenizers && pip install -e remax_kb
 python3 embed.py --embedder jina-onnx && OMP_NUM_THREADS=1 python3 arm1.py --embedder jina-onnx
+python3 explore.py --embedder jina-onnx
+# repeat the three commands above with --embedder leaf-mt for the secondary embedder
 
 # arm 2: build prompts, push to Kaggle, pull, score
 python3 arm2_build.py --embedder jina-onnx
@@ -87,14 +91,15 @@ python3 <hub>/scripts/kaggle_job.py push wsp-fact-table-arm2 arm2_job_rendered.p
 # wait for `kaggle_job.py status wsp-fact-table-arm2` to report COMPLETE (about an hour), then:
 python3 <hub>/scripts/kaggle_job.py pull wsp-fact-table-arm2 pulled/arm2 && python3 reader_score.py --arm 2 --dir pulled/arm2
 
-# arm 3: FictionalQA parquet files (fictions, gend_mcq_w_grades_03-01-26) go in data/fictionalqa/
+# arm 3: from HF dataset jwkirchenbauer/fictionalqa (revision 131cb74f), save the train parquet of the
+# configs `fictions` and `gend_mcq_w_grades_03-01-26` as data/fictionalqa/<config>.parquet
 python3 arm3_prep.py     # writes arm3/tasks.jsonl; run each task through `claude -p --model opus` (command in its docstring)
 python3 arm3.py texts && python3 embed.py --embedder jina-onnx --set arm3 && python3 arm3.py score --embedder jina-onnx
 # readers: commit arm3/reader_payload_jina-onnx.json.gz, set PAYLOAD_URL in a copy of reader_job.py to its
 # raw URL, push that copy as above, pull to pulled/arm3, then:
 python3 reader_score.py --arm 3 --dir pulled/arm3 --embedder jina-onnx
 
-# Haiku, then the summary every number in RESULTS.md is read from
+# Haiku, then the summary
 python3 haiku_arm.py build    # then the run in its docstring, then: python3 haiku_arm.py score
 python3 summarize.py
 ```
