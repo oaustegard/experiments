@@ -6237,8 +6237,9 @@ are measured on the actual prompt shape. Ember accepts `minimal`, which `claude 
 - **Before reading "structure X beats retrieval" as a claim about structure, rerun it with a dense retriever.** Ok & Lee
   (arXiv 2611.22055) show an LLM-designed lookup over an LLM-written fact table beating BM25 over the same text by 5.9
   points on ARC (54.4% vs 48.6%, reproduced per question). Float cosine with jina-v5-nano over the same lines scores
-  59.3%, and a 23M-parameter embedder (leaf-mt) already ties the table. A BM25-only baseline measures the vocabulary
-  gap between questions and facts, which any embedder closes. (`wsp-fact-table/RESULTS.md`, findings 1-4)
+  59.3%, and a 23M-parameter embedder (leaf-mt) ties the table. The table uses no pretrained weights and the
+  embedders do, so this does not touch the paper's training-free claim; it says the lookup did no more than a dense
+  index of the same lines. (`wsp-fact-table/RESULTS.md`, findings 1-4)
 - **remax_kb's fused scores cannot rank anything across queries.** Reciprocal-rank fusion and the min-max weighted
   fusion are normalized inside one query, so the top hit of every query scores about the same. To compare the best hit
   of several queries (answer options, candidate labels, a confidence threshold), keep the two legs' raw scores and
@@ -6249,11 +6250,11 @@ are measured on the actual prompt shape. Ember accepts `minimal`, which `claude 
   where the paper repo's stemmed BM25 scored 48.6%, and fusing it at equal weight pulled float cosine from 59.3% to
   57.1%. The validation-tuned dense weight was 0.7 to 0.8 on every text. Check the lexical leg alone before fusing at
   0.5. (`wsp-fact-table/RESULTS.md`, finding 5)
-- **Rewriting a corpus as self-contained facts rescues a weak embedder and does nothing for a strong one.** On
+- **Rewriting a corpus as self-contained facts helped a small embedder and tied with a larger one.** On
   FictionalQA (300 documents, 1,500 four-option questions) a table Opus compiled from the documents beat the documents'
   own sentences by 7.7 points under leaf-mt fusion and by 0.9 (CI -0.8 to +2.6) under jina-v5-nano, at 4.8x fewer
-  characters, for $3.74. A 0.6B reader scored 94.8% from either. Compile when the embedder is small or the index must
-  be small; do not expect accuracy from it otherwise. Agrees with the earlier entry on rewriting the shell-documentation
+  characters, for $3.74. A 0.6B reader scored 94.8% from either. Against remax_kb's default 500-character chunks the
+  compiled file led by 4.1 with jina. Two embedders and one dataset whose 15 documents per event repeat each other. Agrees with the earlier entry on rewriting the shell-documentation
   corpus, and adds the dependence on the embedder. (`wsp-fact-table/RESULTS.md`, findings 9-10)
 - **Base checkpoints differ sharply in whether they can read context at all.** Scored by answer-letter logits with a
   plain prompt, Qwen3-0.6B-Base went from 32.8% to 94.8% on invented-event questions when the facts were in the
