@@ -409,6 +409,16 @@
       "blurb": "Talk to a small language model running in the page on hand-written WebGPU engines: LFM2.5 350M (phones) or LFM3 1.7B at 4 bits (laptops), the device's dictation in and its voices out, with prefill time and tokens per second on screen"
     },
     {
+      "title": "Olmicro 275M",
+      "experiment": "olmicro-wgsl",
+      "path": [
+        "olmicro-wgsl/web",
+        "gpu-bridge/web/relay.js",
+        "_lib/wgsl/runtime.js"
+      ],
+      "blurb": "Ai2's Olmicro 275M base model (Gated DeltaNet plus attention) writing continuations in the page on a hand-written WebGPU engine, 184 MB of 4-bit weights streamed to the GPU"
+    },
+    {
       "title": "DOOM Arena",
       "experiment": "trm-doom",
       "path": "trm-doom/web",

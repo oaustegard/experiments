@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olmicro 275M Base in your browser</title>
+<style>
+:root { --bg:#fbfaf8; --fg:#1d1b19; --mut:#6b665f; --card:#fff; --line:#ddd8d0; --acc:#6a3fb5; --accfg:#fff; --err:#b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16151a; --fg:#ecE9e4; --mut:#9d98a3; --card:#1f1e25; --line:#38363f; --acc:#a98ae6; --accfg:#16151a; --err:#ff8a80; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:720px; margin:0 auto; padding:16px; }
+h1 { font-size:1.35rem; margin:0 0 4px; }
+p.lead { margin:0 0 12px; color:var(--mut); font-size:.95rem; }
+textarea, input { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; width:100%; }
+textarea { min-height:7rem; resize:vertical; }
+.ex { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:8px; padding:6px 10px; cursor:pointer; }
+button.primary { background:var(--acc); color:var(--accfg); border-color:var(--acc); }
+button:disabled { opacity:.5; cursor:default; }
+.ex button { font-size:.85rem; }
+.row { display:flex; gap:8px; align-items:center; margin:10px 0; flex-wrap:wrap; }
+.opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:10px 0; }
+.opts label { font-size:.8rem; color:var(--mut); display:block; }
+#out { white-space:pre-wrap; word-break:break-word; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px; min-height:5rem; margin:10px 0; }
+#out .p { color:var(--mut); }
+#status, #stats { font-size:.85rem; color:var(--mut); margin:4px 0; }
+#status.err { color:var(--err); }
+progress { width:100%; height:8px; }
+footer { margin-top:20px; font-size:.8rem; color:var(--mut); }
+a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+<h1>Olmicro 275M Base</h1>
+<p class="lead">A base model: it continues your text, it does not chat. Runs on hand-written WebGPU shaders in this tab.</p>
+<textarea id="prompt" aria-label="Prompt">The capital of France is</textarea>
+<div class="ex" id="examples"></div>
+<div class="opts">
+  <div><label for="max">Max new tokens</label><input id="max" type="number" min="1" max="1500" value="128"></div>
+  <div><label for="temp">Temperature</label><input id="temp" type="number" min="0" max="2" step="0.1" value="0.7"></div>
+  <div><label for="topk">Top-k</label><input id="topk" type="number" min="0" max="200" value="40"></div>
+  <div><label for="rep">Repetition penalty</label><input id="rep" type="number" min="1" max="2" step="0.05" value="1.1"></div>
+</div>
+<div class="row"><button id="go" class="primary" disabled>Generate</button><button id="stop" disabled>Stop</button></div>
+<progress id="bar" value="0" max="1" hidden></progress>
+<div id="status">Loading...</div>
+<div id="out" aria-live="polite"></div>
+<div id="stats"></div>
+<div id="device" class="mut" style="font-size:.8rem;color:var(--mut)"></div>
+<footer>
+Model: <a href="https://huggingface.co/allenai/olmicro-275m-base">allenai/olmicro-275m-base</a>, Apache-2.0.
+Weights 4-bit, ~157 MB, run on your GPU, nothing leaves the device.
+</footer>
+</main>
+<script src="../../gpu-bridge/web/relay.js" onerror="void 0"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
