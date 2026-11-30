@@ -2,7 +2,7 @@
 import { OlmicroEngine, partsSource, MAX_CTX } from "./olmicro.js";
 import { loadTokenizer } from "./tokenizer.js";
 
-const BUILD = "2026-11-30-a";   // keep equal to build.json
+const BUILD = "2026-11-30-b";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "olmicro-wgsl", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 const $ = (id) => document.getElementById(id);

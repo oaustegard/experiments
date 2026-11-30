@@ -29,7 +29,7 @@ try {
   });
   if (fs.existsSync(LIB)) await p.route("https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@*", (r) =>
     r.fulfill({ path: LIB, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" } }));
-  const w = `http://127.0.0.1:${port}/olmicro-wgsl/out/olmicro-rtn.bin`;
+  const w = `http://127.0.0.1:${port}/olmicro-wgsl/out/olmicro-gq4%2Bhead_gq4%2Bembed_int8.bin`;
   await p.goto(`http://127.0.0.1:${port}/olmicro-wgsl/web/index.html?weights=${encodeURIComponent(w)}`);
   await p.waitForFunction(() => !document.getElementById("go").disabled || document.getElementById("status").className === "err", null, { timeout: 900000 });
   console.log("status:", await p.textContent("#status"));
