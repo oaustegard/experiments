@@ -8,6 +8,12 @@ over the same text. The paper compared the table with BM25 only. This experiment
 models read the retrieved facts, and repeats the exercise on a corpus whose facts no model can
 know in advance. Issue: [#117](https://github.com/oaustegard/experiments/issues/117).
 
+Result: the lead does not survive. On the paper's best table (54.4% of 3,530 ARC test questions)
+remax_kb's fused retriever scores 55.5% and plain cosine similarity 59.3%. Small models that already
+know the science gain 2 to 5 points from the table's facts. On invented events, a table that Opus
+compiled from the documents serves a 0.6B reader as well as the documents do (94.8% both, up from
+32.8% with no facts) at 4.8 times fewer characters. Details in [`RESULTS.md`](RESULTS.md).
+
 The paper's table is a text file, one fact per line. Its lookup is a fixed scoring program the
 LLM wrote alongside: for each answer option it finds the lines that best match the question plus
 that option, applies some hand-written rules, and picks the best-scoring option. The paper's
@@ -18,7 +24,8 @@ The experiment has two reproduction gates and three arms:
 - **Gates.** Rebuild the released table models and rerun the paper's BM25 baseline, and stop
   unless both match the published numbers.
 - **Arm 1.** Index each released text with remax_kb and answer the 3,530 ARC (AI2 Reasoning
-  Challenge) test questions by retrieval alone, scoring each option by its best-matching line.
+  Challenge) test questions by retrieval alone: each option takes the score of its best-matching
+  line.
 - **Arm 2.** Put the retrieved facts in the prompt of a small language model and let it answer,
   against the same model with no facts and with random facts.
 - **Arm 3.** Have Opus compile fact tables from FictionalQA, a set of documents about 100

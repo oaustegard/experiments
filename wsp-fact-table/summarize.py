@@ -77,6 +77,18 @@ def main() -> None:
         out[key]["runs_scored"] = len(runs)
         if SHORT[HEADLINE_RUN] in runs:
             out[key]["headline"] = runs[SHORT[HEADLINE_RUN]]
+        for name in ("dense_fp32", "kb_fused", "kb_bm25", "repo_bm25"):
+            vals = [r["accuracy"][name] for r in runs.values()]
+            out[key][f"{name}_min"], out[key][f"{name}_max"] = min(vals), max(vals)
+        ex = load(f"explore_{emb}.json")
+        if ex and HEADLINE_RUN in ex["runs"]:
+            h = ex["runs"][HEADLINE_RUN]
+            out[key]["posthoc_headline"] = {
+                "table_plus_dense": pct(h["table_plus_dense"]), "dense_plus_repo_bm25": pct(h["dense_plus_repo_bm25"]),
+                "table_plus_dense_minus_dense": diff(h["table_plus_dense_minus_dense"]),
+                "table_plus_dense_minus_table": diff(h["table_plus_dense_minus_table"]),
+                "overlap_kb_fused": {k: (pct(v) if k == "either" else v) for k, v in h["overlap"]["kb_fused"].items()},
+                "overlap_dense_fp32": {k: (pct(v) if k == "either" else v) for k, v in h["overlap"]["dense_fp32"].items()}}
     a2 = load("arm2.json")
     if a2:
         out["arm2"] = {}
@@ -127,10 +139,24 @@ def main() -> None:
         for model, r in a3r["models"].items():
             m = model.replace("-", "_").replace(".", "_")
             out["arm3_reader"][m] = {"n": r["n"], "accuracy": {k: pct(v) for k, v in r["accuracy"].items()},
-                                     "paired": {k: diff(v) for k, v in r["paired"].items()}}
+                                     "paired": {k: diff(v) for k, v in r["paired"].items()},
+                                     "mean_prompt_tokens": {k: round(v) for k, v in r.get("mean_prompt_tokens", {}).items()}}
             print(f"  {model:20s}" + "  ".join(f"{k}={pct(v):.1f}" for k, v in r["accuracy"].items()))
             for k, v in r["paired"].items():
                 print(f"      {k}: {100 * v['diff']:+.1f} [{100 * v['lo']:+.1f}, {100 * v['hi']:+.1f}]")
+    costs = {}
+    ledger = RESULTS.parent / "arm3" / "writer_ledger.jsonl"
+    if ledger.exists():
+        rows = [json.loads(x) for x in ledger.read_text().splitlines() if x.strip()]
+        costs["writer_usd"] = round(sum(r["cost"] for r in rows), 2)
+        costs["writer_calls"] = len(rows)
+        costs["writer_output_tokens"] = sum(r["out_tok"] for r in rows)
+    kg = load("kaggle_seconds.json")
+    if kg:
+        costs["kaggle_gpu_minutes"] = {k: round(v / 60) for k, v in kg.items()}
+    if hk:
+        costs["haiku_usd"] = hk["cost_usd"]
+    out["costs"] = costs
     save_json(RESULTS / "summary.json", out)
 
 
