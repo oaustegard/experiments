@@ -1,0 +1,154 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+prompt tail: " in this equation and how do the coefficients affect the line's position and orientation in the Cartesian plane?<|end_message|><|message_model|><|content_text|>"
+items 192; prompt median 87 reply median 359
+Loading weights:   0%|          | 0/645 [00:00<?, ?it/s]Loading weights:   7%|▋         | 48/645 [00:00<00:03, 192.73it/s]Loading weights:  24%|██▎       | 152/645 [00:00<00:00, 498.98it/s]Loading weights:  46%|████▌     | 294/645 [00:00<00:00, 811.36it/s]Loading weights:  61%|██████▏   | 396/645 [00:00<00:00, 859.34it/s]Loading weights:  85%|████████▍ | 546/645 [00:00<00:00, 1058.03it/s]Loading weights: 100%|██████████| 645/645 [00:00<00:00, 660.60it/s] 
+[transformers] [1mInkling2LoopForCausalLM LOAD REPORT[0m from: /content/ink
+Key                                                             | Status     |  | 
+----------------------------------------------------------------+------------+--+-
+model.layers.{0...23}.mlp.experts.down_proj                     | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.self_attn.k_proj.bias     | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.self_attn.v_proj.weight   | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.mlp.c_fc.bias             | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.ln_1.bias                 | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.ln_2.weight               | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.ln_2.bias                 | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.ln_1.weight               | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.mlp.c_fc.weight           | UNEXPECTED |  | 
+model.layers.{0...23}.mlp.experts.gate_up_proj                  | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.mlp.c_proj.bias           | UNEXPECTED |  | 
+model.visual.backbone.embeddings.cls_position_embedding         | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.self_attn.q_proj.weight   | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.mlp.c_proj.weight         | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.ls_1.gamma                | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.ls_2.gamma                | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.self_attn.out_proj.weight | UNEXPECTED |  | 
+model.visual.backbone.ln_pre.weight                             | UNEXPECTED |  | 
+model.visual.backbone.layers.{0...22}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+model.visual.backbone.embeddings.position_embedding             | UNEXPECTED |  | 
+model.visual.proj_in.weight                                     | UNEXPECTED |  | 
+model.visual.backbone.embeddings.class_embedding                | UNEXPECTED |  | 
+model.visual.backbone.ln_pre.bias                               | UNEXPECTED |  | 
+model.visual.backbone.embeddings.patch_embedding.weight         | UNEXPECTED |  | 
+model.visual.proj_out.weight                                    | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+base loaded 2s, mem 3.3 GB
+gmm impl: grouped_mm
+experts loaded 10s, mem 19.0 GB
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+triton nvfp4 dequant: ok
+dense 0/192 3s
+dense 20/192 31s
+dense 40/192 58s
+dense 60/192 86s
+dense 80/192 113s
+dense 100/192 140s
+dense 120/192 168s
+dense 140/192 195s
+dense 160/192 223s
+dense 180/192 252s
+lambda 0.001: held-out captured@64 0.8935
+lambda 0.01: held-out captured@64 0.9241
+lambda 0.1: held-out captured@64 0.9368
+lambda 1.0: held-out captured@64 0.9328
+lambda 10.0: held-out captured@64 0.9098
+STAGE_A {
+ "lambda": 0.1,
+ "oracle@64": 0.968561347469579,
+ "keep_T@64": 0.9284418638853046,
+ "prefill_freq@64": 0.8528856905277769,
+ "static@64": 0.8487633018234361,
+ "oracle@32": 0.8360473807421324,
+ "keep_T@32": 0.7712051348474057,
+ "prefill_freq@32": 0.6662636769494233,
+ "static@32": 0.6143562002877467,
+ "blend64@64": 0.641628894948445,
+ "overlap_prefill_vs_reply_top64": 0.717041015625
+}
+eval 1/32 281s
+eval 2/32 292s
+eval 3/32 303s
+eval 4/32 315s
+eval 5/32 327s
+eval 6/32 339s
+eval 7/32 351s
+eval 8/32 363s
+eval 9/32 375s
+eval 10/32 387s
+eval 11/32 399s
+eval 12/32 412s
+eval 13/32 424s
+eval 14/32 436s
+eval 15/32 448s
+eval 16/32 460s
+eval 17/32 472s
+eval 18/32 483s
+eval 19/32 495s
+eval 20/32 507s
+eval 21/32 519s
+eval 22/32 530s
+eval 23/32 541s
+eval 24/32 553s
+eval 25/32 564s
+eval 26/32 576s
+eval 27/32 588s
+eval 28/32 601s
+eval 29/32 613s
+eval 30/32 625s
+eval 31/32 637s
+eval 32/32 649s
+STAGE_B {
+ "dense": {
+  "nll": 0.7395039335824549
+ },
+ "oracle@64": {
+  "kl": 0.022561938138096593,
+  "top1": 0.9730726536363363,
+  "nll": 0.747228589374572
+ },
+ "keep_T@64": {
+  "kl": 0.04859393634251319,
+  "top1": 0.9551031831651926,
+  "nll": 0.7550116977654397
+ },
+ "prefill_freq@64": {
+  "kl": 0.155079408432357,
+  "top1": 0.9004606232047081,
+  "nll": 0.8485283609479666
+ },
+ "static@64": {
+  "kl": 0.11496540586813353,
+  "top1": 0.9231753759086132,
+  "nll": 0.7996637802571058
+ },
+ "oracle@32": {
+  "kl": 0.13695259648375213,
+  "top1": 0.912591865286231,
+  "nll": 0.8249072679318488
+ },
+ "keep_T@32": {
+  "kl": 0.25127134448848665,
+  "top1": 0.8750247191637754,
+  "nll": 0.919639362487942
+ },
+ "prefill_freq@32": {
+  "kl": 0.5834398530423641,
+  "top1": 0.7913851272314787,
+  "nll": 1.216509623453021
+ },
+ "static@32": {
+  "kl": 0.47714659478515387,
+  "top1": 0.8076001890003681,
+  "nll": 1.0550072947517037
+ },
+ "blend64@64": {
+  "kl": 0.42102699720999226,
+  "top1": 0.814110903069377,
+  "nll": 0.940013078507036
+ }
+}
+PROBE_DONE
