@@ -1,5 +1,5 @@
 {
- "last_run": "2026-11-28T01:51:57.090102+00:00",
+ "last_run": "2026-11-30T01:53:03.586502+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -911,6 +911,61 @@
    "practical": "NONE",
    "attempts": 1,
    "review": "Formal quantum-gravity construction on null cones that recovers Sen's one-loop log correction to black-hole entropy; nothing to build or test."
+  },
+  "2611.28298": {
+   "title": "Language Model Harnesses can be Compositional Generalizers",
+   "first_seen": "2026-11-30",
+   "best_rank": 1,
+   "upvotes": 708,
+   "reviewed": "2026-11-30",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Already adopted: this is the harness-cg paper behind the unrun inkling-rlm-lora recipe (2026-11-22). The full text confirms RLM-27B 58.5 vs base Qwen3.8-27B 46.1 averaged over eight long-context benchmarks (the paper's 26.9%), single run, evaluated on held-out splits of the same families the synthetic data imitates, and that this SFT was full-parameter (LoRA appears only in the Qwen3-30B RL runs), so the recipe's LoRA plan and the Inkling base swap are both untested departures; the paper also adds tail-recursion traces (a1zhang/rlm-tail-recursion-sft-data, solve rate 55.2% to 77.5% at depth 3)."
+  },
+  "2611.14681": {
+   "title": "Together Compiler: Continual Compilation for AI Inference",
+   "first_seen": "2026-11-30",
+   "best_rank": 15,
+   "upvotes": 239,
+   "reviewed": "2026-11-30",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "A Claude Code agent loop that continually re-optimizes Together AI's production forward passes; up to 2.6x over the best open InferenceX configuration, best-case and against self-configured baselines, with no code released. The only transferable claim is that a plain 'make it fast' prompt beat an expert-seeded knowledge hub (25-31% lower speedup with the hub), and it rests on one configuration."
+  },
+  "2611.18114": {
+   "title": "Interpretable weight-space programming builds transparent transformers and brain encoding models",
+   "first_seen": "2026-11-30",
+   "best_rank": 18,
+   "upvotes": 217,
+   "reviewed": "2026-11-30",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Extends the weight-space-edit / monad-weight-edit / poker-hand-weights line with an agent search loop (Claude Code, training forbidden), an LLM legibility audit and a 200-word rebuild test, none of which those experiments ran; code at csinva/weight-space-programming-autoresearch. The routing-relevant number is model size at 100% visible accuracy on algorithmic tasks: median 166 parameters for Opus vs 35,850 Sonnet and 100,000 Haiku across all iterations. The science results trail pretrained nets (ventral cortex 0.317 vs AlexNet 0.391; speech ECoG 0.065 vs Whisper 0.070), and the no-training rule is enforced only by prompt plus audit."
+  },
+  "2611.22055": {
+   "title": "Weight-Space Programming Doesn't Need Transformers",
+   "first_seen": "2026-11-30",
+   "best_rank": 22,
+   "upvotes": 202,
+   "reviewed": "2026-11-30",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "When free to design, three frontier LLMs all write a sparse table of plain-text facts read by a fixed lookup, reaching 54.4% on ARC (Opus 5.5) vs 36.1% for a hand-written two-layer Transformer, and the table beats BM25 over the same written text while written Transformers fall below it in 20 of 23 runs; code at effl-lab/Weight-Space-Programming. Testable against remax_kb as an 'LLM-compiled fact table vs BM25/dense over the same text' arm; it agrees with latent-calculator that written models recall rather than compute. The knowledge comes from the writer's pretraining, and fine-tuned Qwen3.5-0.8B still scores 82.1%."
+  },
+  "2611.27376": {
+   "title": "Composable Soft-Prompt Distillation of RL Experts: Toward Continual Post-Training",
+   "first_seen": "2026-11-30",
+   "best_rank": 28,
+   "upvotes": 178,
+   "reviewed": "2026-11-30",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Distills each RL expert into a 256-vector soft prompt on the frozen pre-RL model and composes experts by concatenation; four-domain average 67.83 vs MOPD 67.79 on a 4B student, no variance, no code. Needs RL experts to distill from; the one notable finding is that a learned soft prompt closed 86.8% of a teacher-student KL gap where written instructions closed at most 2.1%."
   }
  }
 }
