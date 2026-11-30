@@ -1351,6 +1351,20 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   concurrent agents on 4 vCPU and passed idle on the same code. Grade
   timing-sensitive suites on an idle machine, best of three.
   (`commit0-swarm/RESULTS.md` Finding 1)
+- **For spec-and-tests coding, one Haiku attempt with test-driven retry matches best-of-16; spend effort on the
+  spec, not on samples.** On 60 tasks (Python and Swift, hidden tests), Haiku 5.5 at `--effort low` solved 53 as
+  haiku-solo (up to 3 rounds, each shown the first visible failure) for $0.043 in total, and 53 as first visible
+  passer of 4 or 16 samples ($0.18, $0.64); Sonnet alone solved 55, local Inkling lanes 53. More samples fix
+  neither remaining failure: unstated conventions the visible tests never exercise (every model missed the same 5;
+  Haiku alone also ignored an alphabetical tie order) and first-passer selection (on s29, 10 of 15 visible passers
+  were right and the first was wrong). Stating the convention moved Inkling from 0/16 to 8/16 on another task.
+  Delegate coding to Haiku with the conventions written into the brief or the tests; fan out only with a selection
+  rule better than first passer. (`code-lanes/RESULTS.md` Haiku round, `inkling-lane-batching`)
+- **Reading every chunk and extracting facts loses to selecting chunks.** One lane per ~6K-token transcript section,
+  extracting quoted facts for the task, found 139 of 232 required facts against 217 for Jev-selected 10K-token
+  context; the loss is in extraction (141 facts ever reached a candidate), not in the judge. The lanes were local
+  Inkling; Haiku's extraction recall is unmeasured, so measure it before replacing a selector with a map step.
+  (`transcript-lanes/RESULTS.md`)
 - **Haiku 5.5's long-prompt rate card is 5x, not 2x.** A prompt over 100K
   tokens pays $0.50/$2.50 per MTok input/output against $0.10/$0.50, and cache
   writes and reads scale with it (claude-api skill `models.md`,
