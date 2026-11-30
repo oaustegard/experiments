@@ -29,12 +29,31 @@ button:disabled { opacity:.5; cursor:default; }
 progress { width:100%; height:8px; }
 footer { margin-top:20px; font-size:.8rem; color:var(--mut); }
 a { color:var(--acc); }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin:0 0 10px; }
+.seg button { border:0; border-radius:0; }
+.seg button[aria-pressed="true"] { background:var(--acc); color:var(--accfg); }
+#qa-box { margin:8px 0; }
+#qa-box select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px; width:100%; }
+#qa-box details { margin:8px 0; font-size:.85rem; }
+#qa-box summary { cursor:pointer; color:var(--mut); }
+#preamble-text { min-height:12rem; font:.8rem/1.4 ui-monospace, monospace; }
+[hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
 <h1>Olmicro 275M Base</h1>
 <p class="lead">A base model: it continues your text, it does not chat. Runs on hand-written WebGPU shaders in this tab.</p>
+<div class="seg" id="mode" role="group" aria-label="Mode">
+  <button type="button" id="mode-text" aria-pressed="true">Continue text</button>
+  <button type="button" id="mode-qa" aria-pressed="false">Answer questions</button>
+</div>
+<div id="qa-box" hidden>
+  <label for="preamble" style="font-size:.8rem;color:var(--mut)">Few-shot preamble</label>
+  <select id="preamble"></select>
+  <details id="pre-details"><summary>Show or edit the preamble</summary>
+    <textarea id="preamble-text" aria-label="Preamble text (edits apply for this session)"></textarea></details>
+</div>
 <textarea id="prompt" aria-label="Prompt">The capital of France is</textarea>
 <div class="ex" id="examples"></div>
 <div class="opts">

@@ -1,8 +1,8 @@
-// Text completion with Olmicro 275M Base on the WGSL engine (olmicro.js). Weights: manifest.parts (R2) or ?weights=<url of one .bin>.
+// Text completion and few-shot Q&A with Olmicro 275M Base on the WGSL engine (olmicro.js). Settings live in the query string (see readQS/syncQS). Weights: manifest.parts (R2) or ?weights=<url of one .bin>.
 import { OlmicroEngine, partsSource, MAX_CTX } from "./olmicro.js";
 import { loadTokenizer } from "./tokenizer.js";
 
-const BUILD = "2026-11-30-b";   // keep equal to build.json
+const BUILD = "2026-11-30-c";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "olmicro-wgsl", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 const $ = (id) => document.getElementById(id);
@@ -14,6 +14,13 @@ const EXAMPLES = [
   "def fibonacci(n):\n    \"\"\"Return the n-th Fibonacci number.\"\"\"\n",
   "The three main differences between a virus and a bacterium are",
 ];
+const QA_EXAMPLES = ["What is the capital of France?", "Why is the sky blue?", "How many legs does a spider have?", "Who wrote Romeo and Juliet?"];
+const DEF = { text: { max: 128, temp: 0.7 }, qa: { max: 64, temp: 0.3 }, topk: 40, rep: 1.1 };
+const QA_DEFAULTS = { q_prefix: "Q: ", a_prefix: "\nA:", stop: ["\nQ:", "\n\n"] };
+const START = new URLSearchParams(location.search);
+let mode = "text", qaCfg = { default: null, prompts: {} };
+const saved = { text: "The capital of France is", qa: "" };   // textarea contents per mode
+const edited = {};                                              // preamble name -> custom text (session only)
 
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
   if (b?.build && b.build !== BUILD) location.reload();
@@ -104,6 +111,7 @@ async function load() {
 
 async function generate() {
   if (lost) { status(lost, true); return; }
+  const qa = mode === "qa";
   const text = $("prompt").value;
   const maxTokens = Math.max(1, Math.floor(+$("max").value || 128));
   const s = { temperature: +$("temp").value, topK: Math.floor(+$("topk").value) || 0, repPenalty: +$("rep").value || 1 };
@@ -112,11 +120,15 @@ async function generate() {
   $("stats").textContent = "";
   const outEl = $("out");
   outEl.textContent = "";
-  const pre = document.createElement("span"); pre.className = "p"; pre.textContent = text;
+  const pre = document.createElement("span"); pre.className = "p"; pre.textContent = qa ? "Q: " + text.trim() + "\nA:" : text;
   const gen = document.createElement("span");
   outEl.append(pre, gen);
   try {
-    const ids = tok.encode(text);
+    const pName = $("preamble").value, P = qaCfg.prompts[pName] ?? {};
+    const stops = qa ? (P.stop ?? QA_DEFAULTS.stop) : [];
+    const full = qa ? preambleText() + (P.q_prefix ?? QA_DEFAULTS.q_prefix) + text.trim() + (P.a_prefix ?? QA_DEFAULTS.a_prefix) : text;
+    if (qa && !text.trim()) throw new Error("Write a question first.");
+    const ids = tok.encode(full);
     if (!ids.length) throw new Error("Write a prompt first.");
     if (ids.length + maxTokens > MAX_CTX) throw new Error(`Prompt plus new tokens must fit in ${MAX_CTX} tokens (prompt is ${ids.length}).`);
     status("Generating...");
@@ -127,20 +139,24 @@ async function generate() {
     const tFirst = performance.now();
     const prefillMs = tFirst - t0;
     $("stats").textContent = `prefill ${prefillMs.toFixed(0)} ms (${ids.length} tokens)`;
-    let shown = "", reason = "max tokens";
+    let shown = "", reason = "max tokens", answer = "";
     while (out.length < maxTokens) {
       if (abort.signal.aborted) { reason = "stopped"; break; }
       const next = sample(logits, out, s);
       if (next === tok.eosId) { reason = "eos"; break; }
       out.push(next);
-      const t = tok.decode(out);
+      let t = tok.decode(out), hit = -1;
+      for (const sv of stops) { const i = sv ? t.indexOf(sv) : -1; if (i >= 0 && (hit < 0 || i < hit)) hit = i; }
+      if (hit >= 0) t = t.slice(0, hit);
+      if (qa) t = t.trimStart();
       if (t !== shown) { shown = t; gen.textContent = t; }
+      if (hit >= 0) { reason = "stop string"; break; }
       logits = await eng.forward([next]);
       if (out.length > 1) $("stats").textContent = `prefill ${prefillMs.toFixed(0)} ms, decode ${((out.length - 1) / ((performance.now() - tFirst) / 1000)).toFixed(1)} tokens/s`;
     }
     const tps = out.length > 1 ? (out.length - 1) / ((performance.now() - tFirst) / 1000) : null;
     $("stats").textContent = `prefill ${prefillMs.toFixed(0)} ms (${ids.length} tokens)` + (tps ? `, decode ${tps.toFixed(1)} tokens/s` : "") + `, ${out.length} new tokens, ${reason}`;
-    log("generation", { promptTokens: ids.length, newTokens: out.length, prefillMs: Math.round(prefillMs), tokensPerSec: tps && +tps.toFixed(2), reason, ...s });
+    log("generation", { mode, preamble: qa ? pName : null, question: qa ? text.trim() : null, answer: shown, promptTokens: ids.length, newTokens: out.length, prefillMs: Math.round(prefillMs), tokensPerSec: tps && +tps.toFixed(2), reason, ...s });
     status("Ready.");
   } catch (e) {
     status(e.message || String(e), true);
@@ -150,17 +166,85 @@ async function generate() {
   }
 }
 
-for (const ex of EXAMPLES) {
-  const b = document.createElement("button");
-  b.textContent = ex.split("\n")[0].slice(0, 30) + (ex.length > 30 || ex.includes("\n") ? "..." : "");
-  b.title = ex;
-  b.onclick = () => { $("prompt").value = ex; };
-  $("examples").append(b);
+function preambleText() { const n = $("preamble").value; return n in edited ? edited[n] : (qaCfg.prompts[n]?.text ?? ""); }
+
+function renderExamples() {
+  $("examples").textContent = "";
+  for (const ex of mode === "qa" ? QA_EXAMPLES : EXAMPLES) {
+    const b = document.createElement("button");
+    b.textContent = ex.split("\n")[0].slice(0, 30) + (ex.length > 30 || ex.includes("\n") ? "..." : "");
+    b.title = ex;
+    b.onclick = () => { $("prompt").value = ex; syncQS(); };
+    $("examples").append(b);
+  }
+}
+
+// Query string: mode=text|qa, q=, prompt=, preamble=, temp=, max=, topk=, rep=, run=1 (read only), weights=, log= (passed through).
+function num(v, lo, hi, def, int) {
+  if (v === null || v.trim() === "") return def;
+  const n = +v;
+  if (!Number.isFinite(n) || n < lo || n > hi) return def;
+  return int ? Math.floor(n) : n;
+}
+function syncQS() {
+  const p = new URLSearchParams();
+  for (const k of ["weights", "log"]) { const v = new URLSearchParams(location.search).get(k); if (v !== null) p.set(k, v); }
+  p.set("mode", mode);
+  saved[mode] = $("prompt").value;
+  if (saved.qa) p.set("q", saved.qa);
+  if (saved.text) p.set("prompt", saved.text);
+  if ($("preamble").value) p.set("preamble", $("preamble").value);
+  for (const k of ["temp", "max", "topk", "rep"]) p.set(k, $(k).value);
+  try { history.replaceState(null, "", location.pathname + "?" + p.toString()); } catch {}
+}
+function setMode(m, init) {
+  if (!init) saved[mode] = $("prompt").value;
+  mode = m;
+  $("mode-text").setAttribute("aria-pressed", m === "text");
+  $("mode-qa").setAttribute("aria-pressed", m === "qa");
+  $("qa-box").hidden = m !== "qa";
+  $("prompt").value = saved[m];
+  $("prompt").setAttribute("aria-label", m === "qa" ? "Question" : "Prompt");
+  $("prompt").placeholder = m === "qa" ? "Ask a question" : "";
+  if (!init) { $("max").value = DEF[m].max; $("temp").value = DEF[m].temp; }
+  $("out").textContent = ""; $("stats").textContent = "";
+  renderExamples();
+  syncQS();
+}
+
+async function initUI() {
+  try {
+    const r = await fetch("qa_prompts.json", { cache: "no-store" });
+    if (r.ok) qaCfg = await r.json();
+  } catch {}
+  if (!qaCfg || typeof qaCfg.prompts !== "object" || !qaCfg.prompts) qaCfg = { default: null, prompts: {} };
+  const names = Object.keys(qaCfg.prompts);
+  for (const n of names) { const o = document.createElement("option"); o.value = n; o.textContent = qaCfg.prompts[n].label || n; $("preamble").append(o); }
+  const want = START.get("preamble");
+  $("preamble").value = names.includes(want) ? want : names.includes(qaCfg.default) ? qaCfg.default : (names[0] ?? "");
+  const showPre = () => { $("preamble-text").value = preambleText(); };
+  $("preamble").onchange = () => { showPre(); syncQS(); };
+  $("preamble-text").oninput = () => { edited[$("preamble").value] = $("preamble-text").value; };
+  showPre();
+  const m = START.get("mode") === "qa" ? "qa" : "text";
+  saved.text = START.get("prompt") ?? saved.text;
+  saved.qa = START.get("q") ?? "";
+  $("max").value = num(START.get("max"), 1, 1500, DEF[m].max, true);
+  $("temp").value = num(START.get("temp"), 0, 2, DEF[m].temp);
+  $("topk").value = num(START.get("topk"), 0, 200, DEF.topk, true);
+  $("rep").value = num(START.get("rep"), 1, 2, DEF.rep);
+  $("mode-text").onclick = () => mode !== "text" && setMode("text");
+  $("mode-qa").onclick = () => mode !== "qa" && setMode("qa");
+  for (const k of ["prompt", "max", "temp", "topk", "rep"]) $(k).addEventListener("input", syncQS);
+  setMode(m, true);
 }
 $("go").onclick = generate;
 $("stop").onclick = () => abort?.abort();
 
-load().then(() => { $("go").disabled = false; }).catch((e) => {
+initUI().then(load).then(() => {
+  $("go").disabled = false;
+  if (START.get("run") === "1") generate();
+}).catch((e) => {
   status(e.message || String(e), true);
   log("load error", { message: String(e?.message || e) });
 });

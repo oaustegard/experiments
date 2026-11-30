@@ -1,6 +1,6 @@
 // node olmicro-wgsl/test/page.mjs — serves the repo root, opens web/index.html?weights=<local .bin> in headless
-// Chromium on SwiftShader WebGPU, generates 3 tokens greedily from "The capital of France is", asserts non-empty
-// output and no console errors, and screenshots the page at 375x800. The HF tokenizer files come from /home/user/olmicro-dl/.
+// Chromium on SwiftShader WebGPU. Case 1: text mode, generates 3 tokens greedily from "The capital of France is", asserts non-empty
+// output and no console errors, and screenshots at 375x800 (out/page-text.png). Case 2: ?mode=qa&run=1 auto-generates a few-shot answer, checks the toggle and URL params (out/page-qa.png). The HF tokenizer files come from /home/user/olmicro-dl/.
 import { createRequire } from "module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 import { spawn } from "child_process";
@@ -30,19 +30,45 @@ try {
   if (fs.existsSync(LIB)) await p.route("https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@*", (r) =>
     r.fulfill({ path: LIB, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" } }));
   const w = `http://127.0.0.1:${port}/olmicro-wgsl/out/olmicro-gq4%2Bhead_gq4%2Bembed_int8.bin`;
-  await p.goto(`http://127.0.0.1:${port}/olmicro-wgsl/web/index.html?weights=${encodeURIComponent(w)}`);
-  await p.waitForFunction(() => !document.getElementById("go").disabled || document.getElementById("status").className === "err", null, { timeout: 900000 });
+  const base = `http://127.0.0.1:${port}/olmicro-wgsl/web/index.html`;
+  const T = 1800000;
+  const done = () => /new tokens/.test(document.getElementById("stats").textContent) || document.getElementById("status").className === "err";
+  const check = (c, m) => { if (!c) errors.push(m); console.log((c ? "  ok: " : "  FAIL: ") + m); };
+
+  // Case 1: text mode, click Generate.
+  await p.goto(`${base}?weights=${encodeURIComponent(w)}`);
+  await p.waitForFunction(() => !document.getElementById("go").disabled || document.getElementById("status").className === "err", null, { timeout: T });
   console.log("status:", await p.textContent("#status"));
   await p.fill("#max", "3"); await p.fill("#temp", "0");
   await p.fill("#prompt", "The capital of France is");
   await p.click("#go");
-  await p.waitForFunction(() => /new tokens/.test(document.getElementById("stats").textContent) || document.getElementById("status").className === "err", null, { timeout: 900000 });
+  await p.waitForFunction(done, null, { timeout: T });
   const gen = await p.evaluate(() => document.querySelector("#out span:not(.p)")?.textContent ?? "");
   console.log("generated:", JSON.stringify(gen));
   console.log("stats:", await p.textContent("#stats"));
   console.log("device:", await p.textContent("#device"));
-  await p.screenshot({ path: path.join(root, "olmicro-wgsl/out/page.png") });
+  check(new URL(p.url()).searchParams.get("mode") === "text" && new URL(p.url()).searchParams.get("max") === "3", "text: URL synced (mode=text, max=3)");
+  await p.screenshot({ path: path.join(root, "olmicro-wgsl/out/page-text.png") });
   if (!gen.trim()) errors.push("empty output");
+
+  // Case 2: Q&A mode from the query string, auto-run, no clicks.
+  const q = "What is the capital of France?";
+  await p.goto(`${base}?mode=qa&q=${encodeURIComponent(q)}&max=6&temp=0&run=1&weights=${encodeURIComponent(w)}`);
+  await p.waitForFunction(done, null, { timeout: T });
+  const ans = await p.evaluate(() => document.querySelector("#out span:not(.p)")?.textContent ?? "");
+  console.log("qa question:", JSON.stringify(await p.evaluate(() => document.getElementById("prompt").value)));
+  console.log("qa answer:", JSON.stringify(ans));
+  console.log("qa stats:", await p.textContent("#stats"));
+  check(ans.trim().length > 0, "qa: answer appeared without clicking");
+  check(!/Q:|Tokyo.*Mona/.test(ans) && !(await p.textContent("#out")).includes("Mona Lisa"), "qa: preamble not shown in output");
+  check((await p.getAttribute("#mode-qa", "aria-pressed")) === "true" && (await p.getAttribute("#mode-text", "aria-pressed")) === "false", "qa: toggle shows Answer questions");
+  check(await p.isVisible("#qa-box"), "qa: preamble picker visible");
+  const u = new URL(p.url()).searchParams;
+  console.log("url:", p.url().replace(/weights=[^&]*/, "weights=..."));
+  check(u.get("mode") === "qa" && u.get("q") === q && u.get("max") === "6" && u.get("temp") === "0" && !!u.get("preamble") && !!u.get("weights"), "qa: URL params survive");
+  check((await p.locator("#examples button").allTextContents()).length === 4, "qa: 4 example questions");
+  await p.screenshot({ path: path.join(root, "olmicro-wgsl/out/page-qa.png") });
+
   ok = errors.length === 0;
   if (errors.length) console.log("errors:", errors);
 } finally { await b.close(); srv.kill(); }
