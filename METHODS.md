@@ -1360,11 +1360,13 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   were right and the first was wrong). Stating the convention moved Inkling from 0/16 to 8/16 on another task.
   Delegate coding to Haiku with the conventions written into the brief or the tests; fan out only with a selection
   rule better than first passer. (`code-lanes/RESULTS.md` Haiku round, `inkling-lane-batching`)
-- **Reading every chunk and extracting facts loses to selecting chunks.** One lane per ~6K-token transcript section,
-  extracting quoted facts for the task, found 139 of 232 required facts against 217 for Jev-selected 10K-token
-  context; the loss is in extraction (141 facts ever reached a candidate), not in the judge. The lanes were local
-  Inkling; Haiku's extraction recall is unmeasured, so measure it before replacing a selector with a map step.
-  (`transcript-lanes/RESULTS.md`)
+- **Reading every chunk and extracting facts loses to selecting chunks, even with Haiku reading.** On 60 fact
+  tasks over 19 transcripts (21K-534K tokens), a map step that extracts quoted facts per section, then caps the
+  summary at 1,500 tokens for the worker, found 182 of 232 facts with Haiku 5.5 on 60K-token sections, 167 on
+  6K sections, and 139 with local Inkling on 6K; Jev-selected 10K-token context found 217. The loss is in
+  extraction (190 facts ever reached a verified Haiku item). Use big sections (under 100K, Haiku's price tier):
+  fewer calls, fewer split facts, more found. Reach for the map only when the worker's input must be a few
+  hundred tokens; it cost $0.77 of Haiku for all 60 tasks. (`transcript-lanes/RESULTS.md`)
 - **Haiku 5.5's long-prompt rate card is 5x, not 2x.** A prompt over 100K
   tokens pays $0.50/$2.50 per MTok input/output against $0.10/$0.50, and cache
   writes and reads scale with it (claude-api skill `models.md`,

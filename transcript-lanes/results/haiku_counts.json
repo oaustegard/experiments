@@ -1,0 +1,262 @@
+{
+ "tasks": 60,
+ "facts": 232,
+ "model": "claude-haiku-5-5",
+ "effort": "low",
+ "baselines": {
+  "jev@10000": 217,
+  "recency@10000": 153,
+  "student17@10000": 178,
+  "inkling lanes-low": 139
+ },
+ "arms": {
+  "haiku-6k": {
+   "tasks_scored": 60,
+   "facts_found": 167,
+   "stages": {
+    "in_any_verified_item": 182,
+    "in_any_returned_candidate": 171,
+    "in_top_candidate": 151,
+    "in_deliverable": 167
+   },
+   "per_task": {
+    "0bbcc6d3-1": 1,
+    "0bbcc6d3-2": 4,
+    "0c1d565f-1": 3,
+    "0c1d565f-2": 3,
+    "0c1d565f-3": 3,
+    "0c1d565f-4": 2,
+    "150c1d08-1": 4,
+    "150c1d08-2": 3,
+    "150c1d08-3": 4,
+    "150c1d08-4": 4,
+    "219b16d6-1": 4,
+    "219b16d6-2": 4,
+    "219b16d6-4": 4,
+    "24b26e78-1": 3,
+    "24b26e78-4": 4,
+    "277a5606-1": 3,
+    "277a5606-2": 1,
+    "277a5606-3": 0,
+    "277a5606-4": 3,
+    "40b03e5b-1": 4,
+    "40b03e5b-2": 3,
+    "40b03e5b-3": 1,
+    "51cb29c3-2": 4,
+    "51cb29c3-3": 2,
+    "51cb29c3-4": 4,
+    "531b529d-1": 3,
+    "531b529d-2": 3,
+    "531b529d-3": 4,
+    "531b529d-4": 3,
+    "7ccfb1b8-1": 3,
+    "7ccfb1b8-2": 3,
+    "7ccfb1b8-3": 4,
+    "7ccfb1b8-4": 0,
+    "80b3cf6e-1": 3,
+    "80b3cf6e-3": 3,
+    "80b3cf6e-4": 4,
+    "b3011f82-1": 1,
+    "b3011f82-2": 4,
+    "b3011f82-3": 0,
+    "b3011f82-4": 2,
+    "c4077ab0-2": 4,
+    "c4077ab0-3": 3,
+    "c4077ab0-4": 3,
+    "c824c77d-2": 4,
+    "c824c77d-4": 2,
+    "c848dba6-2": 3,
+    "c848dba6-3": 4,
+    "c848dba6-4": 3,
+    "d29486be-1": 2,
+    "d29486be-2": 0,
+    "d29486be-3": 4,
+    "d29486be-4": 0,
+    "f23663fd-1": 3,
+    "f23663fd-2": 2,
+    "f23663fd-3": 4,
+    "f23663fd-4": 1,
+    "f36fab5b-1": 3,
+    "f36fab5b-2": 3,
+    "f36fab5b-4": 0,
+    "f5cdaa55-4": 4
+   },
+   "missing_sessions": [],
+   "map": {
+    "sections": 485,
+    "items": 170,
+    "dropped_unverified_quote": 9,
+    "failed_calls": 0,
+    "haiku_cost_usd": 1.0441,
+    "wall_s_total": 687.9
+   },
+   "vs": {
+    "jev@10000": {
+     "total_diff": -50,
+     "ci95": [
+      -70,
+      -31
+     ],
+     "better": 2,
+     "worse": 26
+    },
+    "recency@10000": {
+     "total_diff": 14,
+     "ci95": [
+      -14,
+      41
+     ],
+     "better": 18,
+     "worse": 15
+    },
+    "student17@10000": {
+     "total_diff": -11,
+     "ci95": [
+      -31,
+      8
+     ],
+     "better": 12,
+     "worse": 17
+    },
+    "inkling lanes-low": {
+     "total_diff": 28,
+     "ci95": [
+      6,
+      52
+     ],
+     "better": 23,
+     "worse": 9
+    }
+   },
+   "judge": {
+    "cost_usd": 0.9374,
+    "input_mean": 3447,
+    "summary_tokens_mean": 233
+   }
+  },
+  "haiku-60k": {
+   "tasks_scored": 60,
+   "facts_found": 182,
+   "stages": {
+    "in_any_verified_item": 190,
+    "in_any_returned_candidate": 188,
+    "in_top_candidate": 175,
+    "in_deliverable": 182
+   },
+   "per_task": {
+    "0bbcc6d3-1": 4,
+    "0bbcc6d3-2": 4,
+    "0c1d565f-1": 3,
+    "0c1d565f-2": 3,
+    "0c1d565f-3": 3,
+    "0c1d565f-4": 3,
+    "150c1d08-1": 4,
+    "150c1d08-2": 3,
+    "150c1d08-3": 4,
+    "150c1d08-4": 3,
+    "219b16d6-1": 3,
+    "219b16d6-2": 4,
+    "219b16d6-4": 4,
+    "24b26e78-1": 2,
+    "24b26e78-4": 4,
+    "277a5606-1": 4,
+    "277a5606-2": 0,
+    "277a5606-3": 1,
+    "277a5606-4": 4,
+    "40b03e5b-1": 3,
+    "40b03e5b-2": 3,
+    "40b03e5b-3": 1,
+    "51cb29c3-2": 3,
+    "51cb29c3-3": 3,
+    "51cb29c3-4": 3,
+    "531b529d-1": 2,
+    "531b529d-2": 3,
+    "531b529d-3": 4,
+    "531b529d-4": 2,
+    "7ccfb1b8-1": 4,
+    "7ccfb1b8-2": 3,
+    "7ccfb1b8-3": 4,
+    "7ccfb1b8-4": 3,
+    "80b3cf6e-1": 3,
+    "80b3cf6e-3": 3,
+    "80b3cf6e-4": 4,
+    "b3011f82-1": 4,
+    "b3011f82-2": 3,
+    "b3011f82-3": 3,
+    "b3011f82-4": 2,
+    "c4077ab0-2": 4,
+    "c4077ab0-3": 2,
+    "c4077ab0-4": 4,
+    "c824c77d-2": 3,
+    "c824c77d-4": 2,
+    "c848dba6-2": 3,
+    "c848dba6-3": 4,
+    "c848dba6-4": 3,
+    "d29486be-1": 4,
+    "d29486be-2": 4,
+    "d29486be-3": 4,
+    "d29486be-4": 2,
+    "f23663fd-1": 3,
+    "f23663fd-2": 2,
+    "f23663fd-3": 0,
+    "f23663fd-4": 3,
+    "f36fab5b-1": 3,
+    "f36fab5b-2": 3,
+    "f36fab5b-4": 2,
+    "f5cdaa55-4": 4
+   },
+   "missing_sessions": [],
+   "map": {
+    "sections": 52,
+    "items": 88,
+    "dropped_unverified_quote": 3,
+    "failed_calls": 0,
+    "haiku_cost_usd": 0.7664,
+    "wall_s_total": 405.6
+   },
+   "vs": {
+    "jev@10000": {
+     "total_diff": -35,
+     "ci95": [
+      -50,
+      -21
+     ],
+     "better": 2,
+     "worse": 25
+    },
+    "recency@10000": {
+     "total_diff": 29,
+     "ci95": [
+      4,
+      55
+     ],
+     "better": 20,
+     "worse": 15
+    },
+    "student17@10000": {
+     "total_diff": 4,
+     "ci95": [
+      -14,
+      22
+     ],
+     "better": 18,
+     "worse": 17
+    },
+    "inkling lanes-low": {
+     "total_diff": 43,
+     "ci95": [
+      19,
+      68
+     ],
+     "better": 25,
+     "worse": 9
+    }
+   },
+   "judge": {
+    "cost_usd": 0.9401,
+    "input_mean": 3386,
+    "summary_tokens_mean": 184
+   }
+  }
+ }
+}
