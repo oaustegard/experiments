@@ -8,35 +8,38 @@ kinds of queries, both alone and after fusion with the dense leg. Plan and predi
 [`PLAN.md`](PLAN.md), committed before scoring. Run on 2026-11-30 by Muninn in a Claude Code cloud
 session, at Oskar's request.
 
-Terms: **L0** is remax_kb's leg as it ships. **Snowball** is the English Snowball stemmer
+Terms: **L0** is remax_kb's lexical leg as it ships. **Snowball** is the English Snowball stemmer
 (PyStemmer). The **light stemmer** handles plurals, -ed, -ing and final y (Porter's steps 1a-1c)
-and is about 20 lines, so the JavaScript reader could carry it. **RRF** is remax_kb's default
-reciprocal-rank fusion; **weighted** is its other mode, at a dense weight of 0.7, the setting the
-muninn.austegard.com search uses. Differences are in percentage points, paired bootstrap 95%
-interval, computed per query.
+and is about 20 lines. That size matters because remax_kb also ships a JavaScript reader
+(`js/kb-reader.js`, used by browser and Worker deployments), which must tokenize queries exactly as
+the Python writer did. **RRF** is remax_kb's default fusion, reciprocal-rank fusion, which scores a
+document by its rank in each leg. **Weighted** is remax_kb's other fusion mode: each leg's scores
+are min-max normalized over that query's candidates and combined as `0.7 * dense + 0.3 * lexical`;
+0.7 is the weight the muninn.austegard.com site search uses. The **skill docs** set is 799 queries
+over `SKILL.md` chunks; the **reworded site queries** are 150 site-search queries written to avoid
+their source passage's long words. All five sets are described under Method. Differences are in
+points of each set's metric, paired bootstrap 95% interval, computed per query.
 
 ## Answer
 
-Stemming helps under RRF and does nothing under weighted fusion.
-Under RRF, Snowball stemming raises recall@10 on the skill docs by 2.1 points [1.0, 3.3] and SciFact nDCG@10 by 2.6 [1.1, 4.1], with no set worse; the light stemmer gives +1.5 and +1.6. <!-- @evidence[[results/summary.json#sets.skills.vs_L0.L2__rrf.diff]] --> <!-- @evidence[[results/summary.json#sets.scifact.vs_L0.L2__rrf.diff]] --> <!-- @evidence[[results/summary.json#sets.skills.vs_L0.L4__rrf.diff]] -->
-That passes the pre-registered bar for changing the default. Stopword removal adds nothing.
+Under RRF, stemming improves remax_kb; under weighted fusion it changes nothing measurable.
+Under RRF, Snowball stemming raises recall@10 on the skill docs by 2.1 points [1.0, 3.3] and SciFact nDCG@10 by 2.6 [1.1, 4.1]; no set's interval falls below zero. <!-- @evidence[[results/summary.json#sets.skills.vs_L0.L2__rrf.diff]] --> <!-- @evidence[[results/summary.json#sets.scifact.vs_L0.L2__rrf.diff]] -->
+That meets the pre-registered bar for changing the default.
+The light stemmer gives +1.5 and +1.6, and Snowball is the one to ship if RRF stays the default. <!-- @evidence[[results/summary.json#sets.skills.vs_L0.L4__rrf.diff]] -->
+Under weighted fusion no stemmer has an interval that excludes zero on any set, and stopword removal never does under either mode.
 
-Switching the fusion mode matters more.
-Weighted fusion with today's unstemmed leg beats RRF with it by 12.0 points [4.0, 20.0] on reworded site queries and 3.4 [1.3, 5.7] on SciFact. <!-- @evidence[[results/summary.json#posthoc.muninn_hard.w07_L0_minus_rrf_L0.diff]] --> <!-- @evidence[[results/summary.json#posthoc.scifact.w07_L0_minus_rrf_L0.diff]] -->
-Under weighted fusion stemming changes no set by more than 0.5 points. <!-- @evidence[[results/summary.json#posthoc.skills.w07_L2_minus_w07_L0.diff]] -->
-That comparison was not pre-registered, and the 0.7 weight was chosen on the two site query sets.
-
-So the lever is the fusion default; stemming is worth adding only for callers who stay on RRF.
-A second embedder, or held-out tuning of the weight, could change the size of the fusion gap.
+Post hoc, on the sets the 0.7 weight was not tuned on, weighted fusion with today's unstemmed leg beats RRF with it by 3.4 points [1.3, 5.7] on SciFact, and by about 1 point (intervals including zero) on the skill docs and NFCorpus. <!-- @evidence[[results/summary.json#posthoc.scifact.w07_L0_minus_rrf_L0.diff]] -->
+On the skill docs, weighted with today's leg minus RRF with Snowball is −1.0 [−2.1, 0.0]. <!-- @evidence[[results/summary.json#posthoc.skills.w07_L0_minus_rrf_L2.diff]] -->
+Choosing between the two needs the weight tuned on held-out queries and a second embedder.
 
 ## Findings
 
 1. **Under RRF, both stemmers pass the decision rule; stopwords do not.** Snowball alone (L2): +2.1 [1.0, 3.3] on skills and +2.6 [1.1, 4.1] on SciFact, intervals above zero on two sets and below zero on none. <!-- @evidence[[results/summary.json#sets.skills.vs_L0.L2__rrf.diff]] --> <!-- @evidence[[results/summary.json#sets.scifact.vs_L0.L2__rrf.diff]] --> Snowball with stopwords (L3) and the light stemmer (L4) pass the same way. Stopwords alone (L1) move no set by more than 1.3 points (`results/summary.json`).
-2. **The light stemmer is within 1 point of Snowball on every set.** Snowball minus light under RRF: +0.6 [0.1, 1.3] on skills, +1.0 [−0.1, 2.1] on SciFact, and between −0.2 and +0.7 elsewhere. <!-- @evidence[[results/summary.json#posthoc.skills.rrf_L2_minus_rrf_L4.diff]] --> <!-- @evidence[[results/summary.json#posthoc.scifact.rrf_L2_minus_rrf_L4.diff]] --> Against Snowball with stopwords the SciFact gap is 1.5 [0.0, 3.0] (`results/summary.json`).
-3. **Under weighted fusion no arm passes.** Snowball minus today's leg: +0.5 on skills, 0.0 on SciFact, +0.3 on NFCorpus, −0.7 on both site sets, every interval including zero. <!-- @evidence[[results/summary.json#posthoc.skills.w07_L2_minus_w07_L0.diff]] --> <!-- @evidence[[results/summary.json#posthoc.scifact.w07_L2_minus_w07_L0.diff]] --> (`results/summary.json`)
-4. **Post hoc: weighted fusion beats RRF by more than stemming does.** With today's leg, weighted minus RRF is +12.0 [4.0, 20.0] on reworded site queries, +3.4 [1.3, 5.7] on SciFact, +1.1 [−0.3, 2.5] on skills, +0.9 [−0.2, 2.0] on NFCorpus and −0.7 [−2.0, 0.0] on the site queries, which sit at the ceiling. <!-- @evidence[[results/summary.json#posthoc.muninn_hard.w07_L0_minus_rrf_L0.diff]] --> <!-- @evidence[[results/summary.json#posthoc.scifact.w07_L0_minus_rrf_L0.diff]] --> Against RRF with Snowball, weighted with today's leg is level or ahead everywhere except skills, at −1.0 [−2.1, 0.0]. <!-- @evidence[[results/summary.json#posthoc.skills.w07_L0_minus_rrf_L2.diff]] --> The 0.7 weight came from `muninn-search-ettin`, tuned on the two site query sets, so only the skills and BEIR sets are held out for it (`results/summary.json`).
+2. **The light stemmer misses the preference rule by a hair.** The rule prefers it if it is within 1 point of Snowball on every set. Snowball minus light under RRF: +0.6 [0.1, 1.3] on skills, +1.0 [−0.1, 2.1] on SciFact (exactly at the limit), and between −0.2 and +0.7 elsewhere. <!-- @evidence[[results/summary.json#posthoc.skills.rrf_L2_minus_rrf_L4.diff]] --> <!-- @evidence[[results/summary.json#posthoc.scifact.rrf_L2_minus_rrf_L4.diff]] --> Against Snowball with stopwords the SciFact gap is 1.5 [0.0, 3.0], which fails it. Snowball without stopwords (L2) is the arm to ship (`results/summary.json`).
+3. **Under weighted fusion no arm passes.** Snowball minus today's leg: +0.5 on skills, 0.0 on SciFact, +0.3 on NFCorpus, −0.7 on both site sets, every interval including zero. Snowball with stopwords is 1.3 below today's leg on both site sets, also with intervals including zero. <!-- @evidence[[results/summary.json#posthoc.skills.w07_L2_minus_w07_L0.diff]] --> <!-- @evidence[[results/summary.json#posthoc.scifact.w07_L2_minus_w07_L0.diff]] --> (`results/summary.json`)
+4. **Post hoc: weighted fusion with today's leg is ahead of RRF on SciFact and on the reworded site queries.** With today's leg, weighted minus RRF is +12.0 [4.0, 20.0] on reworded site queries, +3.4 [1.3, 5.7] on SciFact, +1.1 [−0.3, 2.5] on skills, +0.9 [−0.2, 2.0] on NFCorpus and −0.7 [−2.0, 0.0] on the free-wording site queries, which sit at the ceiling. <!-- @evidence[[results/summary.json#posthoc.muninn_hard.w07_L0_minus_rrf_L0.diff]] --> <!-- @evidence[[results/summary.json#posthoc.scifact.w07_L0_minus_rrf_L0.diff]] --> Weighted fusion with today's leg minus RRF with Snowball is −1.0 [−2.1, 0.0] on skills and level or positive on the other four sets. <!-- @evidence[[results/summary.json#posthoc.skills.w07_L0_minus_rrf_L2.diff]] --> The 0.7 weight came from `muninn-search-ettin`, tuned on the two site query sets, so only the skills and BEIR sets are held out for it (`results/summary.json`).
 5. **On the lexical leg alone, stemming helps three of five sets.** Snowball with stopwords: +3.8 [1.9, 5.6] on skills, +2.5 [0.6, 4.5] on SciFact, +1.5 [0.6, 2.5] on NFCorpus; the site sets show no gain. <!-- @evidence[[results/summary.json#sets.skills.vs_L0.L3__alone.diff]] --> <!-- @evidence[[results/summary.json#sets.scifact.vs_L0.L3__alone.diff]] --> <!-- @evidence[[results/summary.json#sets.nfcorpus.vs_L0.L3__alone.diff]] --> (`results/summary.json`)
-6. **The BEIR gate passed.** The lexical leg with Snowball and stopwords scores 68.6 nDCG@10 on SciFact and 32.2 on NFCorpus, against BEIR's published BM25 of 66.5 and 32.5. <!-- @evidence[[results/summary.json#sets.scifact.accuracy.L3__alone]] --> <!-- @evidence[[results/summary.json#sets.nfcorpus.accuracy.L3__alone]] --> (`results/summary.json`)
+6. **The BEIR sanity check passed.** The plan required the lexical leg with Snowball and stopwords to land within 5 nDCG points of BEIR's published BM25. It scores 68.6 on SciFact and 32.2 on NFCorpus, against 66.5 and 32.5. <!-- @evidence[[results/summary.json#sets.scifact.accuracy.L3__alone]] --> <!-- @evidence[[results/summary.json#sets.nfcorpus.accuracy.L3__alone]] --> (`results/summary.json`)
 
 ## Method
 
@@ -80,7 +83,7 @@ light stemmer if its point estimates are within 1 point of Snowball on every set
 
 ### 2026-11-30
 
-Accuracy (%), one column per arm; differences against L0 are in `results/summary.json`.
+Each set's metric ×100 (recall@10, page hit@5 or nDCG@10, per the Method table), one column per arm; differences against L0 are in `results/summary.json`.
 
 | set | mode | L0 | L1 | L2 | L3 | L4 | L5 | dense alone |
 |---|---|---|---|---|---|---|---|---|
@@ -100,14 +103,14 @@ Accuracy (%), one column per arm; differences against L0 are in `results/summary
 | nfcorpus | RRF | 36.2 | 36.3 | 36.7 | 36.8 | 36.9 | 36.8 | |
 | nfcorpus | weighted | 37.0 | 37.2 | 37.3 | 37.4 | 37.3 | 37.3 | |
 
-On the reworded site queries, RRF with today's leg (50.7) scores below the dense leg alone (61.3):
-reciprocal-rank fusion gives a weak lexical leg an equal vote.
+On the reworded site queries, RRF with today's leg (50.7) scores below the dense leg alone (61.3),
+where the lexical leg alone scores 33.3.
 
 | prediction | measured | |
 |---|---|---|
 | lexical alone, L3 beats L0 by 1 to 4 points on skills, muninn and both BEIR sets | +3.8, −1.3, +2.5, +1.5 | hit except muninn, which is at the ceiling |
 | less gain on muninn_hard | −0.7 | hit |
-| stopwords alone change little | within 1.3 everywhere | hit |
+| stopwords alone change little | within 1.3 everywhere except muninn_hard alone, +2.0 [−0.7, 5.3] | hit |
 | fused, every difference under 2 points | RRF: +3.0 on SciFact, +4.0 on muninn_hard | miss |
 | no arm passes the decision rule | three pass under RRF | miss |
 | light stemmer within 1 point of Snowball everywhere | yes against L2; 1.5 against L3 on SciFact | partial |
@@ -117,5 +120,5 @@ CPU cores; scoring every arm took about 4 minutes.
 
 ### Not tested
 
-A second embedder; tuning the fusion weight on held-out queries; the per-query latency of the
-stemmer in the JavaScript reader.
+A second embedder; tuning the fusion weight on held-out queries; Snowball in the JavaScript reader
+(it needs a port) and the per-query latency of either stemmer there.
