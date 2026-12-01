@@ -140,6 +140,23 @@ footprint, mostly compressed), llama-keep's resident set stayed near 2.5 GB, the
 that service after a `sudo killall`; turning Siri off in System Settings (27.2 has no separate
 Apple Intelligence pane) kept it out of the top memory users.
 
+A longer prompt keeps the K=64 decode speed-up near 2x, and prefill time grows with prompt length.
+One run with the Claude app quit, 1,795 MB unused at the start, on three prompts in
+`llama-keep/` (`prompt_mid` is a log-parser code review that fits one 512-token batch;
+`prompt_long` adds sample log lines and needs two batches):
+
+| prompt | tokens | prefill dense / K=64 | decode dense | decode K=64 | K=64 / dense |
+|---|---|---|---|---|---|
+| `prompt_fib` | 41 | 14.8 s / 14.5 s | 3.64 tok/s | 6.33 tok/s | 1.74x |
+| `prompt_mid` | 497 | 49.2 s / 46.5 s | 2.52 | 5.29 | 2.10x |
+| `prompt_long` | 721 | 77.7 s / 76.6 s | 2.20 | 4.74 | 2.15x |
+
+Prefill costs about 12 s plus 0.075 s per token within one batch; the second batch of
+`prompt_long` costs 0.13 s per token. On both code-review prompts, dense and K=64 name the same
+three real bugs (string comparison of the status code, response times kept as strings, the
+even-length median indexing) and each adds a spurious one about `LINE.match`; K=64 states the
+correct median fix, `(times[mid-1] + times[mid]) / 2`, on `prompt_long`.
+
 `--evict dontneed` gives no measurable gain. After prefill it applies `MADV_DONTNEED` to the pages
 wholly inside masked expert slabs (3,066 MiB at K=64) and `MADV_WILLNEED` to the kept slabs.
 In one run with the Claude app quit, K=64 went from 6.24 to 6.61 tok/s and K=48 from 8.09 to

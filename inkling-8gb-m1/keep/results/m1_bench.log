@@ -118,3 +118,30 @@ KEEP k=48 prompt 41 tok 14.7s (2.8 tok/s) | decode 139 tok 18.2s (7.63 tok/s)
 KEEP k=48 decode second half 70 tok 7.2s (9.72 tok/s)
   SSD page-ins: 17915 MB
 PhysMem: 6890M used (1524M wired, 1135M compressor), 746M unused.
+##### 2026-11-30 23:44:04  k = 0 64  evict = none  prefetch = none  prompt = prompt_fib prompt_mid prompt_long
+PhysMem: 5841M used (1557M wired, 898M compressor), 1795M unused.
+[k0-none-pfnone-prompt_fib]
+KEEP k=0 prompt 41 tok 14.8s (2.8 tok/s) | decode 98 tok 26.9s (3.64 tok/s)
+KEEP k=0 decode second half 49 tok 13.3s (3.68 tok/s)
+  SSD page-ins: 19183 MB
+[k64-none-pfnone-prompt_fib]
+KEEP k=64 prompt 41 tok 14.5s (2.8 tok/s) | decode 98 tok 15.5s (6.33 tok/s)
+KEEP k=64 decode second half 49 tok 6.6s (7.44 tok/s)
+  SSD page-ins: 13716 MB
+[k0-none-pfnone-prompt_mid]
+KEEP k=0 prompt 497 tok 49.2s (10.1 tok/s) | decode 256 tok 101.7s (2.52 tok/s)
+KEEP k=0 decode second half 128 tok 47.7s (2.68 tok/s)
+  SSD page-ins: 39460 MB
+[k64-none-pfnone-prompt_mid]
+KEEP k=64 prompt 497 tok 46.5s (10.7 tok/s) | decode 256 tok 48.4s (5.29 tok/s)
+KEEP k=64 decode second half 128 tok 23.0s (5.58 tok/s)
+  SSD page-ins: 20742 MB
+[k0-none-pfnone-prompt_long]
+KEEP k=0 prompt 721 tok 77.7s (9.3 tok/s) | decode 256 tok 116.3s (2.20 tok/s)
+KEEP k=0 decode second half 128 tok 60.5s (2.12 tok/s)
+  SSD page-ins: 49936 MB
+[k64-none-pfnone-prompt_long]
+KEEP k=64 prompt 721 tok 76.6s (9.4 tok/s) | decode 256 tok 54.0s (4.74 tok/s)
+KEEP k=64 decode second half 128 tok 24.9s (5.13 tok/s)
+  SSD page-ins: 27367 MB
+PhysMem: 6654M used (1544M wired, 1365M compressor), 981M unused.
