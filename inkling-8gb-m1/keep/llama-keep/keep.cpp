@@ -6,6 +6,7 @@
 //   eval: llama-keep -m M.gguf --T keep_T_f32.bin --items items.jsonl [--k 64] [--static s.json]...
 //         teacher-forced KL of masked vs dense decode on (prompt, reply) token lists
 //   gen:  llama-keep -m M.gguf --T keep_T_f32.bin --prompt-file p.txt [--k 64|0] [-n 256] [--evict none|dontneed|invalidate]
+//         [--prefetch none|seq|ahead|both]
 //         greedy generation with the kept set (k=0: dense); prints prefill and decode speed
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #include "llama.h"
@@ -32,11 +33,43 @@ static std::vector<std::vector<double>> g_cnt;  // [phys layer][expert]
 
 static int phys(int il) { return il < NPHYS ? il : CORE0 + (il - NPHYS) % (CORE1 - CORE0); }
 
+// expert weight tensors per physical layer; expert e is the slab [data + e*nb[2], +nb[2])
+static std::vector<std::vector<ggml_tensor *>> g_ex;
+static void collect_experts(llama_model * m) {
+    g_ex.assign(NPHYS, {});
+    static const char * names[] = { "ffn_gate_up_exps", "ffn_gate_exps", "ffn_up_exps", "ffn_down_exps" };
+    for (auto & kv : llama_internal_get_tensor_map(m))
+        for (int l = 0; l < NPHYS; ++l)
+            for (const char * n : names)
+                if (kv.first == "blk." + std::to_string(l) + "." + n + ".weight") g_ex[l].push_back(kv.second);
+}
+// madvise every host-resident expert tensor of physical layer p (whole pages covering the tensor)
+static void advise_layer(int p, int advice) {
+    if (p < 0 || p >= (int) g_ex.size()) return;
+    const uintptr_t pg = (uintptr_t) getpagesize();
+    for (ggml_tensor * t : g_ex[p]) {
+        if (!t->buffer || !ggml_backend_buffer_is_host(t->buffer)) continue;
+        uintptr_t a0 = (uintptr_t) t->data & ~(pg - 1), a1 = ((uintptr_t) t->data + ggml_nbytes(t) + pg - 1) & ~(pg - 1);
+        madvise((void *) a0, a1 - a0, advice);
+    }
+}
+
+// --prefetch ahead: during prefill, when layer p's routing is known (its topk node), ask the VM to read
+// the next layer's experts while p's expert matmuls run. After the last core layer the next layer is
+// either the first core layer (another loop pass) or the first layer after the core, so warm both.
+static bool g_ahead = false;
+static void prefetch_after(int p) {
+    advise_layer(p + 1, MADV_WILLNEED);
+    if (p + 1 == CORE1) advise_layer(CORE0, MADV_WILLNEED);
+}
+
 static bool cb(ggml_tensor * t, bool ask, void *) {
-    const bool want = g_count && strncmp(t->name, "ffn_moe_topk-", 13) == 0;
+    const bool want = (g_count || g_ahead) && strncmp(t->name, "ffn_moe_topk-", 13) == 0;
     if (ask) return want;
     if (!want) return true;
     const int pl = phys(atoi(t->name + 13));
+    if (g_ahead) prefetch_after(pl);
+    if (!g_count) return true;
     const ggml_tensor * src = t->view_src ? t->view_src : t;
     std::vector<uint8_t> buf(ggml_nbytes(src));
     ggml_backend_tensor_get(src, buf.data(), 0, buf.size());
@@ -52,7 +85,7 @@ static bool cb(ggml_tensor * t, bool ask, void *) {
 }
 
 struct Args {
-    std::string model, T, items, prompt_file, mode = "eval", evict = "none";
+    std::string model, T, items, prompt_file, mode = "eval", evict = "none", prefetch = "none";
     std::vector<std::string> statics;
     int k = 64, n_gen = 256, ngl = 0, threads = 4, n_ctx = 4096, max_items = 1000;
 };
@@ -143,14 +176,7 @@ struct Keeper {
 // Only weights living in host memory (the CPU mmap) are touched.
 struct Evictor {
     std::vector<std::vector<ggml_tensor *>> ex;
-    void init(llama_model * m) {
-        ex.assign(NPHYS, {});
-        static const char * names[] = { "ffn_gate_up_exps", "ffn_gate_exps", "ffn_up_exps", "ffn_down_exps" };
-        for (auto & kv : llama_internal_get_tensor_map(m))
-            for (int l = 0; l < NPHYS; ++l)
-                for (const char * n : names)
-                    if (kv.first == "blk." + std::to_string(l) + "." + n + ".weight") ex[l].push_back(kv.second);
-    }
+    void init(llama_model * m) { if (g_ex.empty()) collect_experts(m); ex = g_ex; }
     void run(const std::vector<std::vector<int>> & keep, const std::string & mode) {
         if (mode == "none") return;
         const bool inval = mode == "invalidate";
@@ -225,6 +251,7 @@ int main(int argc, char ** argv) {
         else if (s == "-t") a.threads = atoi(argv[++i]); else if (s == "-c") a.n_ctx = atoi(argv[++i]);
         else if (s == "--max-items") a.max_items = atoi(argv[++i]);
         else if (s == "--evict") a.evict = nx();
+        else if (s == "--prefetch") a.prefetch = nx();
         else { fprintf(stderr, "unknown arg %s\n", s.c_str()); return 1; }
     }
     llama_backend_init();
@@ -249,8 +276,16 @@ int main(int argc, char ** argv) {
         std::vector<int> toks(text.size() + 16);
         int n = llama_tokenize(vocab, text.c_str(), (int) text.size(), toks.data(), (int) toks.size(), false, true);
         toks.resize(n);
+        // --prefetch: seq = MADV_SEQUENTIAL on all expert tensors during prefill (larger clustered reads);
+        // ahead = per-layer MADV_WILLNEED one layer ahead (see prefetch_after); both = the two together.
+        GGML_ASSERT(a.prefetch == "none" || a.prefetch == "seq" || a.prefetch == "ahead" || a.prefetch == "both");
+        const bool pf_seq = a.prefetch == "seq" || a.prefetch == "both", pf_ahead = a.prefetch == "ahead" || a.prefetch == "both";
+        if (pf_seq || pf_ahead) collect_experts(model);
         auto t0 = clk::now(); g_count = a.k > 0; K.reset_counts();
-        decode(ctx, toks, 0, false); g_count = false;
+        if (pf_seq) for (int l = 0; l < NPHYS; ++l) advise_layer(l, MADV_SEQUENTIAL);
+        if (pf_ahead) { g_ahead = true; advise_layer(0, MADV_WILLNEED); }
+        decode(ctx, toks, 0, false); g_count = false; g_ahead = false;
+        if (pf_seq) for (int l = 0; l < NPHYS; ++l) advise_layer(l, MADV_NORMAL);  // decode reads at random
         double tp = secs(t0);
         if (a.k > 0) { auto kept = K.predict(a.k); K.apply(kept); Evictor E; E.init(model); E.run(kept, a.evict); }
         auto * smpl = llama_sampler_init_greedy();

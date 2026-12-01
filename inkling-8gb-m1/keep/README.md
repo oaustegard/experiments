@@ -111,20 +111,60 @@ match step 1, so the 1-bit quantization does not break KEEP's choice of experts.
 decoding, `prompt_fib.txt` gives near-identical answers dense and at K=64. Per-item results:
 `results/iq1s_eval64_items.txt`.
 
-## Step 3: speed on the M1 (to do)
+## Step 3: speed on the M1 (2026-11-30)
 
-On the GPU every expert sits in VRAM, so step 2 shows no speed change (48 tok/s either way).
-The gain should appear on the 8 GB M1, where memory-mapped experts outside the kept set are
-never touched during decode and can drop out of the page cache:
+On Oskar's 8 GB M1 MacBook Air (macOS 27.2.1, CPU only, 4 threads), KEEP at K=64 decodes about
+twice as fast as the dense model and gives the same answer to `prompt_fib.txt`. K=48 decodes at
+the 9.5 tok/s that the 4.5 GB 64-expert file reached. Prefill stays at 2.8 tok/s, because it
+still reads all 7.76 GB.
+
+Oskar ran `llama-keep/bench_keep.sh` from Terminal with the Claude desktop app quit, 1,441 MB
+unused at the start (greedy decoding, `-n 256`, replies end at the model's end token):
+
+| K | decode tok/s | second half of reply | SSD page-ins | reply |
+|---|---|---|---|---|
+| 0 (dense) | 3.64 | 3.88 | 19.0 GB | correct |
+| 64 | 6.45 | 7.40 | 13.0 GB | correct |
+| 48 | 8.01 | 9.52 | 13.4 GB | correct after a stray `def def` |
+| 32 | 9.58 | 10.18 | 11.7 GB | repeats `def fib_(n):` to the 256-token limit |
+
+About 7.8 GB of each run's page-ins is the prefill. K=48 has been checked on this one prompt
+only; it needs the step-2 KL eval before it replaces K=64.
+
+Speed depends on how much RAM the rest of the machine leaves to the page cache, so rows compare
+only within one run. A run that started with 415 MB unused gave dense 2.09 tok/s and K=64 4.31,
+the same 2x ratio. With the Claude desktop app open (about 2.3 GB across its processes) and
+Apple's on-device model service resident (`TGOnDeviceInferenceProviderService`, 3.67 GB
+footprint, mostly compressed), llama-keep's resident set stayed near 2.5 GB, the SSD served
+35-47 GB per run, and K=64 decoded at 1.5 tok/s against 0.9 for dense. `modelmanagerd` restarts
+that service after a `sudo killall`; turning Siri off in System Settings (27.2 has no separate
+Apple Intelligence pane) kept it out of the top memory users.
+
+`--evict dontneed` gives no measurable gain. After prefill it applies `MADV_DONTNEED` to the pages
+wholly inside masked expert slabs (3,066 MiB at K=64) and `MADV_WILLNEED` to the kept slabs.
+In one run with the Claude app quit, K=64 went from 6.24 to 6.61 tok/s and K=48 from 8.09 to
+8.45, with SSD page-ins unchanged; macOS already evicts the masked experts unaided.
+`--evict invalidate` adds `msync(MS_INVALIDATE)` and has only been run with the Claude app open.
+
+`--prefetch` targets the prefill, which reads the 7.76 GB file at about 535 MB/s. `seq` sets
+`MADV_SEQUENTIAL` on all expert tensors for the prefill; `ahead` issues `MADV_WILLNEED` for the
+next layer's experts when each layer's routing is computed; `both` does the two. All four
+modes run and give the same reply. A single pass with the Claude app open measured the 41-token
+prefill at 23.9 s (`none`), 19.7 s (`seq`), 18.4 s (`ahead`) and 18.1 s (`both`), run in that
+order, so later runs may have found more of the file already cached. The comparison with the
+Claude app quit has not been run.
+
+On CPU, llama.cpp maps the GGUF read-only, so `llama-keep` copies the 24 routing-bias tensors into
+writable 64-byte-aligned buffers before editing them. Metal stays off: `../RESULTS.md` round 3
+found that even `-ngl 0` reserves a 1.9 GB Metal buffer on this machine.
 
 ```bash
 git clone https://github.com/ggml-org/llama.cpp && cd llama.cpp && git checkout 1f1e6cb
 cp -r ../experiments/inkling-8gb-m1/keep/llama-keep tools/keep && echo 'add_subdirectory(keep)' >> tools/CMakeLists.txt
-cmake -B build -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF && cmake --build build --target llama-keep -j 8
-for k in 0 64; do ./build/bin/llama-keep -m Inkling-2-Mini-UD-IQ1_S.gguf --T ../experiments/inkling-8gb-m1/keep/results/keep_T_f32.bin \
-  --prompt-file tools/keep/prompt_fib.txt --k $k -n 256 -t 4; done
+cmake -B build -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DGGML_METAL=OFF && cmake --build build --target llama-keep -j 8
+# bench_keep.sh expects $INKLING_DIR (default ~/Projects/inkling) to hold models/ and this build as llama.cpp-keep/
+PREFETCH="none both" EVICT="none" tools/keep/bench_keep.sh 64 48
 ```
 
-The line to compare is the `KEEP k=... decode ... tok/s` printout: about 2.3-4.6 tok/s for the
-dense model and up to the 9.5 tok/s that the 4.5 GB 64-expert file reached. Prompt speed will
-not improve, because prefill still reads all 7.76 GB.
+`results/m1_bench.log` holds every `bench_keep.sh` run, including the ones made with the Claude app
+open (its `PhysMem` lines show how much RAM was unused).

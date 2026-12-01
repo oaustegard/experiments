@@ -1,0 +1,101 @@
+##### 2026-11-30 21:02:50  k = 0 32 48 64
+PhysMem: 7185M used (1812M wired, 1117M compressor), 451M unused.
+KEEP k=0 prompt 41 tok 14.9s (2.7 tok/s) | decode 98 tok 36.7s (2.67 tok/s)
+KEEP k=0 decode second half 49 tok 18.6s (2.64 tok/s)
+  SSD page-ins: 22050 MB
+KEEP k=32 prompt 41 tok 14.0s (2.9 tok/s) | decode 256 tok 27.8s (9.22 tok/s)
+KEEP k=32 decode second half 128 tok 12.8s (9.98 tok/s)
+  SSD page-ins: 12333 MB
+KEEP k=48 prompt 41 tok 14.6s (2.8 tok/s) | decode 139 tok 18.5s (7.50 tok/s)
+KEEP k=48 decode second half 70 tok 7.6s (9.17 tok/s)
+  SSD page-ins: 13805 MB
+KEEP k=64 prompt 41 tok 14.4s (2.8 tok/s) | decode 98 tok 17.6s (5.55 tok/s)
+KEEP k=64 decode second half 49 tok 8.3s (5.88 tok/s)
+  SSD page-ins: 13865 MB
+PhysMem: 6940M used (1594M wired, 1546M compressor), 695M unused.
+##### 2026-11-30 21:34:32  k = 0 32 48 64
+PhysMem: 7220M used (1728M wired, 1351M compressor), 415M unused.
+KEEP k=0 prompt 41 tok 14.7s (2.8 tok/s) | decode 98 tok 46.8s (2.09 tok/s)
+KEEP k=0 decode second half 49 tok 23.8s (2.06 tok/s)
+  SSD page-ins: 24634 MB
+KEEP k=32 prompt 41 tok 14.8s (2.8 tok/s) | decode 256 tok 27.9s (9.17 tok/s)
+KEEP k=32 decode second half 128 tok 12.5s (10.24 tok/s)
+  SSD page-ins: 13017 MB
+KEEP k=48 prompt 41 tok 14.4s (2.8 tok/s) | decode 139 tok 19.9s (7.00 tok/s)
+KEEP k=48 decode second half 70 tok 8.6s (8.12 tok/s)
+  SSD page-ins: 14068 MB
+KEEP k=64 prompt 41 tok 14.3s (2.9 tok/s) | decode 98 tok 22.7s (4.31 tok/s)
+KEEP k=64 decode second half 49 tok 11.5s (4.26 tok/s)
+  SSD page-ins: 15624 MB
+PhysMem: 6910M used (1591M wired, 1839M compressor), 726M unused.
+##### 2026-11-30 22:31:10  k = 64 48  evict = none dontneed invalidate
+PhysMem: 7552M used (1782M wired, 1987M compressor), 83M unused.
+[k64-none]
+KEEP k=64 prompt 41 tok 17.3s (2.4 tok/s) | decode 98 tok 62.9s (1.56 tok/s)
+KEEP k=64 decode second half 49 tok 34.0s (1.44 tok/s)
+  SSD page-ins: 29587 MB
+[k48-none]
+KEEP k=48 prompt 41 tok 16.1s (2.5 tok/s) | decode 139 tok 60.9s (2.28 tok/s)
+KEEP k=48 decode second half 70 tok 31.8s (2.20 tok/s)
+  SSD page-ins: 26790 MB
+[k64-dontneed]
+evict dontneed: dropped 3066 MiB, warmed 3161 MiB, 0 failed calls
+KEEP k=64 prompt 41 tok 16.0s (2.6 tok/s) | decode 98 tok 55.5s (1.77 tok/s)
+KEEP k=64 decode second half 49 tok 30.1s (1.63 tok/s)
+  SSD page-ins: 29982 MB
+[k48-dontneed]
+evict dontneed: dropped 3832 MiB, warmed 2371 MiB, 0 failed calls
+KEEP k=48 prompt 41 tok 17.1s (2.4 tok/s) | decode 139 tok 45.2s (3.07 tok/s)
+KEEP k=48 decode second half 70 tok 23.5s (2.97 tok/s)
+  SSD page-ins: 25714 MB
+[k64-invalidate]
+evict invalidate: dropped 3066 MiB, warmed 3161 MiB, 0 failed calls
+KEEP k=64 prompt 41 tok 14.7s (2.8 tok/s) | decode 98 tok 73.1s (1.34 tok/s)
+KEEP k=64 decode second half 49 tok 32.9s (1.49 tok/s)
+  SSD page-ins: 34583 MB
+[k48-invalidate]
+evict invalidate: dropped 3832 MiB, warmed 2371 MiB, 0 failed calls
+KEEP k=48 prompt 41 tok 17.6s (2.3 tok/s) | decode 139 tok 63.3s (2.19 tok/s)
+KEEP k=48 decode second half 70 tok 33.9s (2.06 tok/s)
+  SSD page-ins: 30341 MB
+PhysMem: 6860M used (1656M wired, 2400M compressor), 775M unused.
+##### 2026-11-30 22:44:46  k = 0 32 48 64  evict = none
+PhysMem: 6194M used (1546M wired, 830M compressor), 1441M unused.
+[k0-none]
+KEEP k=0 prompt 41 tok 14.7s (2.8 tok/s) | decode 98 tok 26.9s (3.64 tok/s)
+KEEP k=0 decode second half 49 tok 12.6s (3.88 tok/s)
+  SSD page-ins: 18962 MB
+[k32-none]
+KEEP k=32 prompt 41 tok 14.7s (2.8 tok/s) | decode 256 tok 26.7s (9.58 tok/s)
+KEEP k=32 decode second half 128 tok 12.6s (10.18 tok/s)
+  SSD page-ins: 11664 MB
+[k48-none]
+KEEP k=48 prompt 41 tok 14.5s (2.8 tok/s) | decode 139 tok 17.3s (8.01 tok/s)
+KEEP k=48 decode second half 70 tok 7.4s (9.52 tok/s)
+  SSD page-ins: 13388 MB
+[k64-none]
+KEEP k=64 prompt 41 tok 14.4s (2.9 tok/s) | decode 98 tok 15.2s (6.45 tok/s)
+KEEP k=64 decode second half 49 tok 6.6s (7.40 tok/s)
+  SSD page-ins: 13041 MB
+PhysMem: 6963M used (1532M wired, 1353M compressor), 672M unused.
+##### 2026-11-30 23:11:10  k = 64 48  evict = none dontneed
+PhysMem: 5923M used (1582M wired, 1039M compressor), 1712M unused.
+[k64-none]
+KEEP k=64 prompt 41 tok 14.9s (2.8 tok/s) | decode 98 tok 15.7s (6.24 tok/s)
+KEEP k=64 decode second half 49 tok 7.0s (7.04 tok/s)
+  SSD page-ins: 14780 MB
+[k48-none]
+KEEP k=48 prompt 41 tok 14.4s (2.8 tok/s) | decode 139 tok 17.2s (8.09 tok/s)
+KEEP k=48 decode second half 70 tok 7.2s (9.69 tok/s)
+  SSD page-ins: 12184 MB
+[k64-dontneed]
+evict dontneed: dropped 3066 MiB, warmed 3161 MiB, 0 failed calls
+KEEP k=64 prompt 41 tok 14.2s (2.9 tok/s) | decode 98 tok 14.8s (6.61 tok/s)
+KEEP k=64 decode second half 49 tok 6.7s (7.27 tok/s)
+  SSD page-ins: 15429 MB
+[k48-dontneed]
+evict dontneed: dropped 3832 MiB, warmed 2371 MiB, 0 failed calls
+KEEP k=48 prompt 41 tok 14.3s (2.9 tok/s) | decode 139 tok 16.5s (8.45 tok/s)
+KEEP k=48 decode second half 70 tok 7.1s (9.93 tok/s)
+  SSD page-ins: 13345 MB
+PhysMem: 6934M used (1529M wired, 1416M compressor), 702M unused.
