@@ -24,7 +24,7 @@ fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).t
 }).catch(() => {});
 
 const BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/docling-v2-pack/";
-const PACKS = { packed: { dir: "r63t4/", mb: 330 }, full: { dir: "bf16/", mb: 1003 } };
+const PACKS = { packed: { dir: "int8/", mb: 488 }, full: { dir: "bf16/", mb: 857 } };
 const SPACE = "https://huggingface.co/spaces/ibm-granite/granite-docling-v2-playground/resolve/main/data/samples/";
 const FULL = "<doclang>";
 const SAMPLES = [

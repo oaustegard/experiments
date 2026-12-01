@@ -2,6 +2,12 @@
   "_doc": "Pages published to https://austegard.com/experiments/ by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path.",
   "pages": [
     {
+      "title": "Granite Docling, packed",
+      "experiment": "docling-v2-pack",
+      "path": "docling-v2-pack/web",
+      "blurb": "IBM's Granite Docling V2 500M turning a page image or PDF into DocLang (headings, text, tables, formulas, pictures, each with its box and reading order) in the tab on hand-written WebGPU kernels: an int8 pack (488 MB) by default, IBM's exact bf16 weights (857 MB) as an option, with boxes over the page, a rendered preview and Markdown export"
+    },
+    {
       "title": "Whisper, packed",
       "experiment": "whisper-pack",
       "path": "whisper-pack/web",
