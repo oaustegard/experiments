@@ -1,45 +1,45 @@
 {
-  "default": "quiz",
-  "prompts": {
-    "quiz": {
-      "label": "quiz",
-      "text": "Pub Quiz Answer Sheet\n\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.\n\nQuestion: What gas do plants take in from the air?\nAnswer: Carbon dioxide.\n\nQuestion: What is 8 plus 4?\nAnswer: 12.\n\nQuestion: Who wrote Moby-Dick?\nAnswer: Herman Melville.\n\nQuestion: In what year did the Titanic sink?\nAnswer: 1912.\n\n",
-      "q_prefix": "Question: ",
-      "a_prefix": "\nAnswer:",
-      "stop": [
-        "\nQuestion:",
-        "\n\n"
-      ]
-    },
-    "textbook": {
-      "label": "textbook",
-      "text": "General Knowledge Textbook, Chapter 1 Review. Questions and Answer Key\n\nQ: What is the capital of Japan?\nA: Tokyo.\n\nQ: What gas do plants take in from the air?\nA: Carbon dioxide.\n\nQ: What is 8 plus 4?\nA: 12.\n\nQ: Who wrote Moby-Dick?\nA: Herman Melville.\n\nQ: In what year did the Titanic sink?\nA: 1912.\n\n",
-      "q_prefix": "Q: ",
-      "a_prefix": "\nA:",
-      "stop": [
-        "\nQ:",
-        "\n\n"
-      ]
-    },
-    "mixed-why": {
-      "label": "mixed-why",
-      "text": "Q: What is the capital of Japan?\nA: Tokyo.\n\nQ: Why do ice cubes float on water?\nA: Ice is less dense than liquid water, so it floats.\n\nQ: What is 8 plus 4?\nA: 12.\n\nQ: How do fish breathe underwater?\nA: They use gills to take oxygen out of the water.\n\nQ: Who wrote Moby-Dick?\nA: Herman Melville.\n\nQ: In what year did the Titanic sink?\nA: 1912.\n\nQ: Why do we wear coats in winter?\nA: Coats trap body heat and keep us warm.\n\n",
-      "q_prefix": "Q: ",
-      "a_prefix": "\nA:",
-      "stop": [
-        "\nQ:",
-        "\n\n"
-      ]
-    },
-    "assistant": {
-      "label": "assistant",
-      "text": "The following is a conversation between a user and a helpful, honest assistant that gives short, accurate answers.\n\nUser: What is the capital of Japan?\nAssistant: Tokyo.\n\nUser: What gas do plants take in from the air?\nAssistant: Carbon dioxide.\n\nUser: What is 8 plus 4?\nAssistant: 12.\n\nUser: Who wrote Moby-Dick?\nAssistant: Herman Melville.\n\n",
-      "q_prefix": "User: ",
-      "a_prefix": "\nAssistant:",
-      "stop": [
-        "\nUser:",
-        "\n\n"
-      ]
-    }
+ "default": "quiz",
+ "prompts": {
+  "quiz": {
+   "label": "Short facts (quiz sheet)",
+   "text": "Pub Quiz Answer Sheet\n\nQuestion: What is the capital of Japan?\nAnswer: Tokyo.\n\nQuestion: What gas do plants take in from the air?\nAnswer: Carbon dioxide.\n\nQuestion: What is 8 plus 4?\nAnswer: 12.\n\nQuestion: Who wrote Moby-Dick?\nAnswer: Herman Melville.\n\nQuestion: In what year did the Titanic sink?\nAnswer: 1912.\n\n",
+   "q_prefix": "Question: ",
+   "a_prefix": "\nAnswer:",
+   "stop": [
+    "\nQuestion:",
+    "\n\n"
+   ]
+  },
+  "explain": {
+   "label": "Explain in a sentence or two",
+   "q_prefix": "Q: ",
+   "a_prefix": "\nA:",
+   "stop": [
+    "\nQ:",
+    "\n\n"
+   ],
+   "text": "Science and everyday questions, each answered in one or two plain sentences.\n\nQ: Why do ice cubes float on water?\nA: Ice is less dense than liquid water, because its molecules lock into an open crystal, so it floats.\n\nQ: How do bees make honey?\nA: Bees gather nectar from flowers, add enzymes, and fan it in the hive until most of the water evaporates.\n\nQ: Why do we get goosebumps?\nA: Tiny muscles at the base of each hair contract when we are cold or scared, which lifts the hairs and the skin around them.\n\nQ: What causes thunder?\nA: Lightning heats the air so fast that it expands explosively, and that shock wave is the sound we hear as thunder.\n\n"
+  },
+  "steps": {
+   "label": "Work it out step by step",
+   "q_prefix": "Problem: ",
+   "a_prefix": "\nSolution:",
+   "stop": [
+    "\nProblem:",
+    "\n\n\n"
+   ],
+   "text": "Worked examples. Each solution shows its steps, then ends with \"Answer:\".\n\nProblem: What is 14 times 6?\nSolution: 14 x 6 = 10 x 6 + 4 x 6 = 60 + 24 = 84. Answer: 84.\n\nProblem: A train leaves at 9:40 and the trip takes 2 hours 35 minutes. When does it arrive?\nSolution: 9:40 + 2 hours = 11:40. 11:40 + 35 minutes = 12:15. Answer: 12:15.\n\nProblem: Tom has 3 boxes with 12 pencils each and gives away 7 pencils. How many are left?\nSolution: 3 x 12 = 36 pencils. 36 - 7 = 29. Answer: 29.\n\n"
+  },
+  "define": {
+   "label": "Define a word or term",
+   "q_prefix": "Term: ",
+   "a_prefix": "\nDefinition:",
+   "stop": [
+    "\nTerm:",
+    "\n\n"
+   ],
+   "text": "A small glossary. Each definition is one short sentence.\n\nTerm: photosynthesis\nDefinition: The process by which plants use sunlight, water and carbon dioxide to make sugar and release oxygen.\n\nTerm: ephemeral\nDefinition: Lasting only a very short time.\n\nTerm: inflation\nDefinition: A general rise in prices that reduces what a unit of money can buy.\n\nTerm: algorithm\nDefinition: A step-by-step procedure for solving a problem or doing a calculation.\n\n"
   }
+ }
 }
