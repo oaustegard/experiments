@@ -100,7 +100,7 @@ footer p { margin-bottom:.6rem; }
 <body>
 <main>
 <h1>Granite Docling, packed</h1>
-<p class="lede">IBM's <a href="https://huggingface.co/ibm-granite/granite-docling-v2-500m">Granite Docling V2 500M</a> turns a page image into DocLang: every heading, paragraph, table, formula and picture with its position and reading order. Here it runs entirely in this tab on WebGPU, from a weight pack downloaded once and kept by your browser. No page you load leaves your device.</p>
+<p class="lede">IBM's <a href="https://huggingface.co/ibm-granite/granite-docling-v2-500m">Granite Docling V2 500M</a> turns a page image or PDF into DocLang: every heading, paragraph, table, formula and picture with its position and reading order. It runs entirely in this tab on your GPU through WebGPU. The model's weights download once (488 MB packed) and your browser keeps them. No page you load leaves your device.</p>
 <p id="nogpu" hidden role="alert">WebGPU is not available in this browser, so this page cannot run the model. Try a recent Chrome or Edge, or Safari 26.</p>
 
 <div class="card">
@@ -108,12 +108,12 @@ footer p { margin-bottom:.6rem; }
     <div><label for="model">Model</label>
       <select id="model">
         <option value="packed" selected>Packed: int8 weights</option>
-        <option value="full">Full: the exact bf16 weights</option>
+        <option value="full">Full: IBM's original bf16 weights</option>
       </select></div>
     <div><label for="file">Page image or PDF</label><input id="file" type="file" accept="image/*,application/pdf"></div>
     <div><label for="route">Vision tokens per tile</label>
       <select id="route">
-        <option value="auto" selected>Auto (density router)</option>
+        <option value="auto" selected>Auto (the model decides per page)</option>
         <option value="coarse">64 (coarse)</option>
         <option value="fine">256 (fine, dense pages)</option>
       </select></div>
@@ -121,13 +121,14 @@ footer p { margin-bottom:.6rem; }
       <select id="maxnew"><option>2048</option><option selected>4096</option><option>8192</option><option>16384</option></select></div>
   </div>
   <div style="margin-top:10px">
-    <label>Tasks (none = the whole page, <code>&lt;doclang&gt;</code>)</label>
+    <label>Tasks: tick some to get only those parts; tick none for the whole page. ocr = text, layout = boxes, detailed = describe pictures.</label>
     <div class="tasks" id="tasks"></div>
   </div>
   <div style="margin-top:10px"><label>Samples (from IBM's playground)</label><div class="samples" id="samples"></div></div>
   <div class="row" style="margin-top:6px">
     <button id="go" class="primary" disabled>Convert</button>
     <button id="stop" disabled>Stop</button>
+    <span class="hint">Save as</span>
     <button id="dlmd" disabled>Markdown</button>
     <button id="dlhtml" disabled>HTML</button>
     <button id="dldl" disabled>DocLang</button>
@@ -159,8 +160,8 @@ footer p { margin-bottom:.6rem; }
 </div>
 
 <footer>
-<p><b>How it runs.</b> No onnxruntime or transformers.js: the vision encoder, the connector with its DeepStack features and the density router, and the 28-layer decoder are hand-written WebGPU compute shaders. The packed model stores every weight matrix, the 133,800-token table included, as 8-bit integers with one scale per row; the full model keeps IBM's bf16 weights as they are. The decoder's greedy choice of the next token stays on the GPU, so tokens are queued sixteen at a time.</p>
-<p><b>Checked against PyTorch.</b> With the full weights, the page's engine produced the same greedy tokens as the reference implementation in transformers 5.23, token for token, on the pages it was compared on; image preprocessing matches the processor's PIL backend bit for bit. Source and measurements: <a href="https://github.com/oaustegard/experiments/tree/main/docling-v2-pack">experiments/docling-v2-pack</a>.</p>
+<p><b>How it runs.</b> The vision encoder, the connector that turns image patches into tokens, and the 28-layer decoder are hand-written WebGPU compute shaders. The packed model stores every weight matrix, the 133,800-token table included, as 8-bit integers with one scale per row; the full model keeps IBM's bf16 weights as they are. The decoder's greedy choice of the next token stays on the GPU, so tokens are queued sixteen at a time.</p>
+<p><b>Checked against PyTorch.</b> On a single-tile test page, the full weights gave the same first 48 tokens as the reference implementation in transformers 5.23, and an 8-bit pack with a 4-bit token table gave the same 24 tokens as PyTorch running those quantized weights. The same check for the default packed model, and timing on real GPUs, are still to come. Image tiling and resizing match the transformers processor's PIL version bit for bit. Source and measurements: <a href="https://github.com/oaustegard/experiments/tree/main/docling-v2-pack">experiments/docling-v2-pack</a>.</p>
 <p>Model: <a href="https://huggingface.co/ibm-granite/granite-docling-v2-500m">ibm-granite/granite-docling-v2-500m</a>, Apache-2.0. Samples are fetched from IBM's <a href="https://huggingface.co/spaces/ibm-granite/granite-docling-v2-playground">playground Space</a>. Formulas render with KaTeX, PDFs with pdf.js, both loaded only when needed.</p>
 </footer>
 </main>
