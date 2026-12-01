@@ -171,6 +171,36 @@ K=64 from 6.69 to 5.58 tok/s while SSD page-ins rose from 14.5 to 19.5 GB, proba
 because the readahead it triggers evicts kept experts. K=48 decode fell from 8.35 to 7.63 tok/s. The option
 stays in the tool, off by default.
 
+### Prefix cache with stored expert counts
+
+`--save-prefix C` prefills a prompt prefix with all experts, writes the context state to `C`
+(`llama_state_save_file`: KV, sliding-window and recurrent state, tokens) and the per-layer expert
+selection counts to `C.counts`, then exits. `--load-prefix C` restores both and prefills
+`--prompt-file` as the suffix. With `--suffix-mode masked` (the default) the kept set is predicted
+from the prefix's counts and applied before the suffix prefill, so the suffix reads only kept
+experts; `--suffix-mode dense` prefills the suffix with all experts and adds its counts first.
+This is a fixed-position prefix cache: the prefix always sits at position 0, unlike ErisInky's
+position-free `.ikv` cartridges.
+
+The test prefix `cache_prefix.txt` is the log-parser function from `prompt_mid` as a 452-token
+user message; `cache_q1.txt` (52 tokens) asks for the bugs and `cache_q2.txt` (39 tokens) for
+pytest cases; `cache_full_q*.txt` are prefix and question in one file. A first check, run with
+the Claude app open (so absolute times are slow), 48 generated tokens:
+
+| run | prefill | first 48 tokens vs one-shot |
+|---|---|---|
+| save prefix | 452 tok, 58.2 s; state 88.4 MiB | |
+| one-shot dense / K=64 | 504 tok, 61.7 s / 62.2 s | |
+| cached, dense | load 0.13 s + 52 tok 15.8 s | same first bug, wording differs after 20 tokens |
+| cached, K=64, dense suffix | load 0.13 s + 52 tok 19.0 s | byte-identical |
+| cached, K=64, masked suffix | load 0.13 s + 52 tok 12.7 s | different: opens on a spurious `LINE.match` bug |
+
+The cache restores exactly: K=64 with a dense suffix reproduces the one-shot reply byte for
+byte. The kept set predicted from the prefix alone changes the reply, because the prefix holds
+the code and not the question. A 52-token suffix still costs 13-19 s, close to the fixed part
+of prefill, since even a short batch reads every expert it routes to. `llama-keep/bench_cache.sh`
+repeats the comparison with 256 generated tokens for a run with the Claude app quit.
+
 On CPU, llama.cpp maps the GGUF read-only, so `llama-keep` copies the 24 routing-bias tensors into
 writable 64-byte-aligned buffers before editing them. Metal stays off: `../RESULTS.md` round 3
 found that even `-ngl 0` reserves a 1.9 GB Metal buffer on this machine.

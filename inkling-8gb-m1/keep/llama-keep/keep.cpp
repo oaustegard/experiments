@@ -7,6 +7,7 @@
 //         teacher-forced KL of masked vs dense decode on (prompt, reply) token lists
 //   gen:  llama-keep -m M.gguf --T keep_T_f32.bin --prompt-file p.txt [--k 64|0] [-n 256] [--evict none|dontneed|invalidate]
 //         [--prefetch none|seq|ahead|both]
+//         [--save-prefix C | --load-prefix C [--suffix-mode masked|dense]]
 //         greedy generation with the kept set (k=0: dense); prints prefill and decode speed
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #include "llama.h"
@@ -85,7 +86,7 @@ static bool cb(ggml_tensor * t, bool ask, void *) {
 }
 
 struct Args {
-    std::string model, T, items, prompt_file, mode = "eval", evict = "none", prefetch = "none";
+    std::string model, T, items, prompt_file, mode = "eval", evict = "none", prefetch = "none", save_prefix, load_prefix, suffix_mode = "masked";
     std::vector<std::string> statics;
     int k = 64, n_gen = 256, ngl = 0, threads = 4, n_ctx = 4096, max_items = 1000;
 };
@@ -252,6 +253,8 @@ int main(int argc, char ** argv) {
         else if (s == "--max-items") a.max_items = atoi(argv[++i]);
         else if (s == "--evict") a.evict = nx();
         else if (s == "--prefetch") a.prefetch = nx();
+        else if (s == "--save-prefix") a.save_prefix = nx(); else if (s == "--load-prefix") a.load_prefix = nx();
+        else if (s == "--suffix-mode") a.suffix_mode = nx();
         else { fprintf(stderr, "unknown arg %s\n", s.c_str()); return 1; }
     }
     llama_backend_init();
@@ -281,15 +284,50 @@ int main(int argc, char ** argv) {
         GGML_ASSERT(a.prefetch == "none" || a.prefetch == "seq" || a.prefetch == "ahead" || a.prefetch == "both");
         const bool pf_seq = a.prefetch == "seq" || a.prefetch == "both", pf_ahead = a.prefetch == "ahead" || a.prefetch == "both";
         if (pf_seq || pf_ahead) collect_experts(model);
-        auto t0 = clk::now(); g_count = a.k > 0; K.reset_counts();
+        // Prefix cache. --save-prefix C: prefill --prompt-file with all experts while counting selections,
+        // write the context state to C (llama_state_save_file: KV, SWA and recurrent state, tokens) and the
+        // per-layer selection counts to C.counts, then exit. --load-prefix C: restore both, then prefill
+        // --prompt-file as the suffix at the next position. --suffix-mode masked (default) applies the kept
+        // set predicted from the prefix's counts before the suffix prefill, so the suffix reads only kept
+        // experts; dense prefills the suffix with all experts and adds its counts before choosing.
+        GGML_ASSERT(a.suffix_mode == "masked" || a.suffix_mode == "dense");
+        GGML_ASSERT(a.save_prefix.empty() || a.load_prefix.empty());
+        const bool saving = !a.save_prefix.empty();
+        int pos0 = 0; double t_load = 0; bool applied = false; std::vector<std::vector<int>> kept;
+        auto t0 = clk::now(); K.reset_counts();
+        if (!a.load_prefix.empty()) {
+            std::vector<llama_token> ptoks(a.n_ctx); size_t np = 0;
+            if (!llama_state_load_file(ctx, a.load_prefix.c_str(), ptoks.data(), ptoks.size(), &np)) {
+                fprintf(stderr, "failed to load prefix state %s\n", a.load_prefix.c_str()); return 1;
+            }
+            pos0 = (int) np;
+            std::ifstream cf(a.load_prefix + ".counts", std::ios::binary);
+            for (auto & v : g_cnt) cf.read((char *) v.data(), (std::streamsize) (v.size() * sizeof(double)));
+            if (!cf) { fprintf(stderr, "failed to read %s.counts\n", a.load_prefix.c_str()); return 1; }
+            t_load = secs(t0);
+            if (a.k > 0 && a.suffix_mode == "masked") { kept = K.predict(a.k); K.apply(kept); applied = true; }
+            fprintf(stderr, "KEEP prefix %d tok loaded in %.2fs (suffix mode %s)\n", pos0, t_load, a.suffix_mode.c_str());
+        }
+        g_count = saving || (a.k > 0 && !applied);
         if (pf_seq) for (int l = 0; l < NPHYS; ++l) advise_layer(l, MADV_SEQUENTIAL);
         if (pf_ahead) { g_ahead = true; advise_layer(0, MADV_WILLNEED); }
-        decode(ctx, toks, 0, false); g_count = false; g_ahead = false;
+        decode(ctx, toks, pos0, false); g_count = false; g_ahead = false;
         if (pf_seq) for (int l = 0; l < NPHYS; ++l) advise_layer(l, MADV_NORMAL);  // decode reads at random
-        double tp = secs(t0);
-        if (a.k > 0) { auto kept = K.predict(a.k); K.apply(kept); Evictor E; E.init(model); E.run(kept, a.evict); }
+        double tp = secs(t0) - t_load;
+        if (saving) {
+            if (!llama_state_save_file(ctx, a.save_prefix.c_str(), toks.data(), toks.size())) {
+                fprintf(stderr, "failed to save prefix state %s\n", a.save_prefix.c_str()); return 1;
+            }
+            std::ofstream cf(a.save_prefix + ".counts", std::ios::binary);
+            for (auto & v : g_cnt) cf.write((const char *) v.data(), (std::streamsize) (v.size() * sizeof(double)));
+            std::ifstream sz(a.save_prefix, std::ios::binary | std::ios::ate);
+            fprintf(stderr, "KEEP saved prefix %d tok, prefill %.1fs, state %.1f MiB\n", n, tp, (double) sz.tellg() / 1048576.0);
+            return 0;
+        }
+        if (a.k > 0 && !applied) { kept = K.predict(a.k); K.apply(kept); }
+        if (a.k > 0) { Evictor E; E.init(model); E.run(kept, a.evict); }
         auto * smpl = llama_sampler_init_greedy();
-        int pos = n, ngen = 0; std::string out; auto t1 = clk::now(); std::vector<double> tt;
+        int pos = pos0 + n, ngen = 0; std::string out; auto t1 = clk::now(); std::vector<double> tt;
         while (ngen < a.n_gen) {
             llama_token t = llama_sampler_sample(smpl, ctx, -1);
             if (llama_vocab_is_eog(vocab, t)) break;

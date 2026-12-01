@@ -1,0 +1,31 @@
+<|message_system|><|content_text|>Thinking effort level: 0.1<|end_message|><|message_user|><|content_text|>Here is a Python function from our web-server log tooling. It is meant to group log lines by client IP and report, for each client, the number of requests, the number of 5xx errors, and the median response time in milliseconds.
+
+```python
+import re
+from collections import defaultdict
+
+LINE = re.compile(r'(?P<ip>\d+\.\d+\.\d+\.\d+) .* "(?P<method>[A-Z]+) (?P<path>\S+) HTTP/1\.[01]" (?P<status>\d{3}) (?P<ms>\d+)')
+
+def summarize(lines):
+    stats = defaultdict(lambda: {"requests": 0, "errors": 0, "times": []})
+    for line in lines:
+        m = LINE.match(line)
+        if not m:
+            continue
+        s = stats[m.group("ip")]
+        s["requests"] += 1
+        if m.group("status") >= "500":
+            s["errors"] += 1
+        s["times"].append(m.group("ms"))
+    report = {}
+    for ip, s in stats.items():
+        times = sorted(s["times"])
+        mid = len(times) // 2
+        median = times[mid] if len(times) % 2 else (times[mid] + times[mid + 1]) / 2
+        report[ip] = {
+            "requests": s["requests"],
+            "errors": s["errors"],
+            "median_ms": median,
+        }
+    return report
+```<|end_message|>
