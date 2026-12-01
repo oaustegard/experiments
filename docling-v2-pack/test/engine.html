@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>docling-v2-pack engine parity</title>
+<pre id="log"></pre>
+<script type="module">
+// Parity of web/docling.js against a run/ref.py dump: ?pack=full|r63t4&fx=square&gen=48&route=coarse
+import { Docling } from "../web/docling.js";
+const q = new URLSearchParams(location.search);
+const pack = q.get("pack") || "full", fx = q.get("fx") || "square", gen = +(q.get("gen") || 48);
+const logEl = document.getElementById("log");
+const log = (...a) => { const s = a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" "); logEl.textContent += s + "\n"; console.log(s); };
+const res = { pack, fx };
+window.__result = null;
+async function f32(name) { return new Float32Array(await (await fetch(`../out/fixture/${fx}/${name}.f32`)).arrayBuffer()); }
+function cmp(a, b) {
+  let md = 0, mr = 0, dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < b.length; i++) { const d = Math.abs(a[i] - b[i]); md = Math.max(md, d); mr = Math.max(mr, Math.abs(b[i])); dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+  return { maxdiff: +md.toExponential(3), rel: +(md / mr).toExponential(3), cos: +(dot / Math.sqrt(na * nb)).toFixed(8) };
+}
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  const lim = adapter.limits;
+  const device = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: lim.maxStorageBufferBindingSize, maxBufferSize: lim.maxBufferSize } });
+  device.addEventListener("uncapturederror", (e) => log("GPU ERROR", e.error.message));
+  const meta = await (await fetch(`../out/fixture/${fx}/meta.json`)).json();
+  let t = performance.now();
+  const m = await Docling.load(device, `../out/packs/${pack}/`);
+  res.loadMs = Math.round(performance.now() - t);
+  log("loaded", pack, res.loadMs, "ms");
+  const pv = await f32("pixel_values");
+  const pre = { tiles: meta.tiles, rows: 1, cols: 1, patches(i) {
+    const out = new Float32Array(1024 * 768), o = i * 3 * 512 * 512;
+    for (let py = 0; py < 32; py++) for (let px = 0; px < 32; px++) for (let c = 0; c < 3; c++) for (let ky = 0; ky < 16; ky++) for (let kx = 0; kx < 16; kx++)
+      out[(py * 32 + px) * 768 + c * 256 + ky * 16 + kx] = pv[o + c * 512 * 512 + (py * 16 + ky) * 512 + px * 16 + kx];
+    return out; } };
+  t = performance.now();
+  const route = q.get("route") || (meta.fine ? "fine" : "coarse");
+  const v = await m.vision(pre, { route: "auto", keep: true });
+  res.visionMs = Math.round(performance.now() - t);
+  res.router = { logit: v.logit, ref: meta.router_logit };
+  const nt = Math.min(meta.tiles, 2), E = 768;
+  const vb = m.visBufs;
+  res.vision_last = cmp(await m.probe(vb.last, nt * 1024 * E), (await f32("vision_last")).subarray((meta.tiles - nt) * 1024 * E));
+  for (let j = 0; j < 3; j++) res["tap" + j] = cmp(await m.probe(vb.taps[j], nt * 1024 * E), (await f32("tap" + j)).subarray((meta.tiles - nt) * 1024 * E));
+  const feats = m.page.feats[route];
+  const nf = meta.arrays.image_features[0] * 1024;
+  res.image_features = cmp(await m.probe(feats.img, nf), await f32("image_features"));
+  for (let j = 0; j < 3; j++) res["deepstack" + j] = cmp(await m.probe(feats.ds[j], nf), await f32("deepstack" + j));
+  log(res);
+  // decoder: force the reference route
+  m.page.fine = route === "fine";
+  const IMG = 100337;
+  let row = 0;
+  const map = Uint32Array.from(meta.input_ids, (id) => id === IMG ? (0x80000000 | row++) >>> 0 : id);
+  t = performance.now();
+  await m.generate(map, { prefillOnly: true });
+  res.prefillMs = Math.round(performance.now() - t);
+  const lg = await m.probe(m.gen.logits, 133800);
+  const ref = await f32("prefill_logits_last");
+  res.prefill_logits = cmp(lg, ref);
+  let am = 0; for (let i = 1; i < lg.length; i++) if (lg[i] > lg[am]) am = i;
+  let rm = 0; for (let i = 1; i < ref.length; i++) if (ref[i] > ref[rm]) rm = i;
+  res.argmax = { gpu: am, ref: rm };
+  log("prefill", res.prefill_logits, res.argmax);
+  if (gen > 0) {
+    t = performance.now();
+    const out = await m.generate(map, { maxNew: gen, perSubmit: 8 });
+    res.genMs = Math.round(performance.now() - t);
+    const want = meta.generated_ids.slice(0, out.ids.length);
+    let same = 0; while (same < out.ids.length && out.ids[same] === meta.generated_ids[same]) same++;
+    res.gen = { n: out.ids.length, same_prefix: same, ref_n: meta.generated_ids.length, reason: out.reason, prefillMs: Math.round(out.prefillMs),
+      msPerToken: +(out.decodeMs / Math.max(1, out.ids.length - 1)).toFixed(1), ids: out.ids.slice(0, 60) };
+    log("generate", res.gen);
+  }
+} catch (e) { res.error = String(e && e.stack || e); log("ERROR", res.error); }
+window.__result = res;
+</script>
