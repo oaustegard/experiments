@@ -91,6 +91,15 @@ struct Keeper {
         for (int l = 0; l < NPHYS; ++l) {
             GGML_ASSERT(bias[l] && bias[l]->type == GGML_TYPE_F32 && bias[l]->ne[0] == NE);
             orig.emplace_back(NE); ggml_backend_tensor_get(bias[l], orig.back().data(), 0, NE * 4);
+            // On CPU the weights are a read-only mmap of the GGUF (PROT_READ), so writing the bias in
+            // place faults. Move each host-resident bias into its own writable CPU buffer.
+            if (ggml_backend_buffer_is_host(bias[l]->buffer)) {
+                size_t nb = ggml_nbytes(bias[l]);
+                void * mem = aligned_alloc(64, (nb + 63) / 64 * 64); memcpy(mem, orig.back().data(), nb);
+                bias[l]->buffer = ggml_backend_cpu_buffer_from_ptr(mem, nb);
+                ggml_backend_buffer_set_usage(bias[l]->buffer, GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
+                bias[l]->data = mem;
+            }
         }
         if (!Tpath.empty()) {
             std::ifstream f(Tpath, std::ios::binary); T.resize((size_t) NPHYS * NE * NE);
@@ -195,19 +204,21 @@ int main(int argc, char ** argv) {
         double tp = secs(t0);
         if (a.k > 0) K.apply(K.predict(a.k));
         auto * smpl = llama_sampler_init_greedy();
-        int pos = n, ngen = 0; std::string out; auto t1 = clk::now();
+        int pos = n, ngen = 0; std::string out; auto t1 = clk::now(); std::vector<double> tt;
         while (ngen < a.n_gen) {
             llama_token t = llama_sampler_sample(smpl, ctx, -1);
             if (llama_vocab_is_eog(vocab, t)) break;
             char piece[256]; int l = llama_token_to_piece(vocab, t, piece, sizeof piece, 0, true);
             out.append(piece, std::max(0, l)); ++ngen;
-            decode(ctx, {t}, pos++, false);
+            decode(ctx, {t}, pos++, false); tt.push_back(secs(t1));
         }
         double td = secs(t1);
         K.restore();
         printf("%s\n", out.c_str());
         fprintf(stderr, "KEEP k=%d prompt %d tok %.1fs (%.1f tok/s) | decode %d tok %.1fs (%.2f tok/s)\n",
                 a.k, n, tp, n / tp, ngen, td, ngen / td);
+        if (ngen >= 8) { int h = ngen / 2; fprintf(stderr, "KEEP k=%d decode second half %d tok %.1fs (%.2f tok/s)\n",
+                a.k, ngen - h, tt.back() - tt[h - 1], (ngen - h) / (tt.back() - tt[h - 1])); }
         return 0;
     }
 
