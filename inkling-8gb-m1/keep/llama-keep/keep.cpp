@@ -5,7 +5,7 @@
 //
 //   eval: llama-keep -m M.gguf --T keep_T_f32.bin --items items.jsonl [--k 64] [--static s.json]...
 //         teacher-forced KL of masked vs dense decode on (prompt, reply) token lists
-//   gen:  llama-keep -m M.gguf --T keep_T_f32.bin --prompt-file p.txt [--k 64|0] [-n 256]
+//   gen:  llama-keep -m M.gguf --T keep_T_f32.bin --prompt-file p.txt [--k 64|0] [-n 256] [--evict none|dontneed|invalidate]
 //         greedy generation with the kept set (k=0: dense); prints prefill and decode speed
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
 #include "llama.h"
@@ -22,6 +22,9 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <cerrno>
+#include <sys/mman.h>
+#include <unistd.h>
 
 static int NPHYS = 0, CORE0 = 0, CORE1 = 0;
 static bool g_count = false;
@@ -49,7 +52,7 @@ static bool cb(ggml_tensor * t, bool ask, void *) {
 }
 
 struct Args {
-    std::string model, T, items, prompt_file, mode = "eval";
+    std::string model, T, items, prompt_file, mode = "eval", evict = "none";
     std::vector<std::string> statics;
     int k = 64, n_gen = 256, ngl = 0, threads = 4, n_ctx = 4096, max_items = 1000;
 };
@@ -132,6 +135,52 @@ struct Keeper {
     void restore() { for (int l = 0; l < NPHYS; ++l) ggml_backend_tensor_set(bias[l], orig[l].data(), 0, NE * 4); }
 };
 
+// --evict: after the kept set is chosen, tell the VM which expert pages decode will and will not touch.
+// Experts are the outermost dim of the *_exps tensors, so expert e of tensor t is the slab
+// [data + e*nb[2], data + (e+1)*nb[2]). Masked slabs get MADV_DONTNEED (only pages wholly inside a
+// masked slab, so a page shared with a kept neighbour stays); "invalidate" also msyncs them with
+// MS_INVALIDATE. Kept slabs get MADV_WILLNEED so readahead fetches them before decode needs them.
+// Only weights living in host memory (the CPU mmap) are touched.
+struct Evictor {
+    std::vector<std::vector<ggml_tensor *>> ex;
+    void init(llama_model * m) {
+        ex.assign(NPHYS, {});
+        static const char * names[] = { "ffn_gate_up_exps", "ffn_gate_exps", "ffn_up_exps", "ffn_down_exps" };
+        for (auto & kv : llama_internal_get_tensor_map(m))
+            for (int l = 0; l < NPHYS; ++l)
+                for (const char * n : names)
+                    if (kv.first == "blk." + std::to_string(l) + "." + n + ".weight") ex[l].push_back(kv.second);
+    }
+    void run(const std::vector<std::vector<int>> & keep, const std::string & mode) {
+        if (mode == "none") return;
+        const bool inval = mode == "invalidate";
+        GGML_ASSERT(mode == "dontneed" || inval);
+        const uintptr_t pg = (uintptr_t) getpagesize();
+        size_t dropped = 0, warmed = 0; int fails = 0, err = 0;
+        for (int l = 0; l < NPHYS; ++l) {
+            for (ggml_tensor * t : ex[l]) {
+                if (!t->buffer || !ggml_backend_buffer_is_host(t->buffer)) continue;
+                const int ne = (int) t->ne[2]; const size_t sl = t->nb[2];
+                std::vector<bool> kept(ne, false); for (int e : keep[l]) kept[e] = true;
+                for (int e = 0; e < ne; ++e) {
+                    uintptr_t b = (uintptr_t) t->data + (uintptr_t) e * sl, end = b + sl;
+                    if (kept[e]) {
+                        uintptr_t a0 = b & ~(pg - 1), a1 = (end + pg - 1) & ~(pg - 1);
+                        if (madvise((void *) a0, a1 - a0, MADV_WILLNEED)) { ++fails; err = errno; } else warmed += a1 - a0;
+                    } else {
+                        uintptr_t a0 = (b + pg - 1) & ~(pg - 1), a1 = end & ~(pg - 1);
+                        if (a1 <= a0) continue;
+                        if (inval && msync((void *) a0, a1 - a0, MS_INVALIDATE)) { ++fails; err = errno; }
+                        if (madvise((void *) a0, a1 - a0, MADV_DONTNEED)) { ++fails; err = errno; } else dropped += a1 - a0;
+                    }
+                }
+            }
+        }
+        fprintf(stderr, "evict %s: dropped %.0f MiB, warmed %.0f MiB, %d failed calls%s%s\n", mode.c_str(),
+                dropped / 1048576.0, warmed / 1048576.0, fails, fails ? ", last: " : "", fails ? strerror(err) : "");
+    }
+};
+
 static int meta_int(llama_model * m, const char * key) {
     char buf[64]; if (llama_model_meta_val_str(m, key, buf, sizeof buf) < 0) { fprintf(stderr, "missing %s\n", key); exit(1); }
     return atoi(buf);
@@ -175,6 +224,7 @@ int main(int argc, char ** argv) {
         else if (s == "-n") a.n_gen = atoi(argv[++i]); else if (s == "-ngl") a.ngl = atoi(argv[++i]);
         else if (s == "-t") a.threads = atoi(argv[++i]); else if (s == "-c") a.n_ctx = atoi(argv[++i]);
         else if (s == "--max-items") a.max_items = atoi(argv[++i]);
+        else if (s == "--evict") a.evict = nx();
         else { fprintf(stderr, "unknown arg %s\n", s.c_str()); return 1; }
     }
     llama_backend_init();
@@ -202,7 +252,7 @@ int main(int argc, char ** argv) {
         auto t0 = clk::now(); g_count = a.k > 0; K.reset_counts();
         decode(ctx, toks, 0, false); g_count = false;
         double tp = secs(t0);
-        if (a.k > 0) K.apply(K.predict(a.k));
+        if (a.k > 0) { auto kept = K.predict(a.k); K.apply(kept); Evictor E; E.init(model); E.run(kept, a.evict); }
         auto * smpl = llama_sampler_init_greedy();
         int pos = n, ngen = 0; std::string out; auto t1 = clk::now(); std::vector<double> tt;
         while (ngen < a.n_gen) {
