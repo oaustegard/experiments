@@ -37,22 +37,39 @@ a { color:var(--acc); }
 #qa-box details { margin:8px 0; font-size:.85rem; }
 #qa-box summary { cursor:pointer; color:var(--mut); }
 #preamble-text { min-height:12rem; font:.8rem/1.4 ui-monospace, monospace; }
+#chat-box details { margin:0 0 8px; font-size:.85rem; }
+#chat-box summary { cursor:pointer; color:var(--mut); }
+#sys { min-height:3rem; }
+#chat { display:flex; flex-direction:column; gap:8px; max-height:50vh; overflow-y:auto; margin:8px 0; }
+#chat:empty { display:none; }
+.msg { max-width:85%; padding:8px 12px; border-radius:14px; white-space:pre-wrap; word-break:break-word; border:1px solid var(--line); }
+.msg.user { align-self:flex-end; background:var(--acc); color:var(--accfg); border-color:var(--acc); border-bottom-right-radius:4px; }
+.msg.bot { align-self:flex-start; background:var(--card); border-bottom-left-radius:4px; }
+.msg.pending:empty::before { content:"..."; color:var(--mut); }
+body.chat textarea#prompt { min-height:4rem; }
 [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
-<h1>Olmicro 275M Base</h1>
-<p class="lead">A base model: it continues your text, it does not chat. Runs on hand-written WebGPU shaders in this tab.</p>
+<h1 id="title">Olmicro 275M Base</h1>
+<p class="lead" id="lead">A base model: it continues your text, it does not chat. Runs on hand-written WebGPU shaders in this tab.</p>
 <div class="seg" id="mode" role="group" aria-label="Mode">
   <button type="button" id="mode-text" aria-pressed="true">Continue text</button>
   <button type="button" id="mode-qa" aria-pressed="false">Answer questions</button>
+  <button type="button" id="mode-chat" aria-pressed="false">Chat</button>
 </div>
 <div id="qa-box" hidden>
   <label for="preamble" style="font-size:.8rem;color:var(--mut)">Few-shot preamble</label>
   <select id="preamble"></select>
   <details id="pre-details"><summary>Show or edit the preamble</summary>
     <textarea id="preamble-text" aria-label="Preamble text (edits apply for this session)"></textarea></details>
+</div>
+<div id="chat-box" hidden>
+  <details><summary>System message (optional)</summary>
+    <textarea id="sys" rows="2" aria-label="System message" placeholder="e.g. You are a concise assistant."></textarea></details>
+  <div id="chat" role="log" aria-live="polite" aria-label="Conversation"></div>
+  <div class="row" style="margin-top:0"><button id="newchat" type="button">New chat</button></div>
 </div>
 <textarea id="prompt" aria-label="Prompt">The capital of France is</textarea>
 <div class="ex" id="examples"></div>
@@ -69,8 +86,8 @@ a { color:var(--acc); }
 <div id="stats"></div>
 <div id="device" class="mut" style="font-size:.8rem;color:var(--mut)"></div>
 <footer>
-Model: <a href="https://huggingface.co/allenai/olmicro-275m-base">allenai/olmicro-275m-base</a>, Apache-2.0.
-Weights 4-bit, 184 MB, run on your GPU, nothing leaves the device.
+<span id="model-note">Model: <a href="https://huggingface.co/allenai/olmicro-275m-base">allenai/olmicro-275m-base</a>, Apache-2.0.</span>
+Weights 4-bit, 184 MB each pack (Chat loads its own, on first use), run on your GPU, nothing leaves the device.
 </footer>
 </main>
 <script src="../../gpu-bridge/web/relay.js" onerror="void 0"></script>

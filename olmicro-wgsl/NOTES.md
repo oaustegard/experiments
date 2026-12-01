@@ -327,3 +327,62 @@ the stopping rule, no edit went to the test split or WikiText ppl. **No weight e
 1,000-token runs on 77 prompts took 5 to 6 min. Fluency for 8 settings took 5 min. This round's wall-clock was 22:10 to 23:07 (57 min, the
 first minute of it a cold disk after the container restart). Reproduce: `LOOP_THREADS=4 python3 run/loops.py gen shipped
 SETTING [--split dev]`, `loops.py fluency NAMES...`, `loops.py summarize`. Every stage resumes per batch.
+
+## Chat model (SFT)
+
+Full fine-tune of `allenai/olmicro-275m-base` on `HuggingFaceTB/smol-smoltalk` (Apache-2.0), shipped as the page's third mode,
+Chat (`web/manifest-sft.json`, R2 `olmicro/sft-gq4-v1/`, 6 parts, 184.1 MB, same pack layout as the base). Recipe and chat template: `sft/README.md`.
+
+**Training** (Kaggle `olmicro-sft-v1`, `eval_log.json`, `ckpt_curve.json`): 433 steps of about 49k padded tokens, 22.9M tokens seen
+(123,880 conversations of at most 1,024 tokens were kept, a 60M-token budget the time limit did not reach), 225 min of training (246 min with
+eval) on one T4, fp16 autocast, DeltaNet through the fla Triton kernels, lr 3e-5 cosine to 3e-6. Loss: step 1 1.449, mean of first 10 steps 1.462,
+mean of last 10 steps 1.144, step 433 1.125 (noisy, buckets differ in length). Two nan grad norms (steps 1-2, GradScaler skips).
+`final/` has the same 192 tensor names and shapes as the release; the tokenizer.json is byte-identical, so the page keeps loading the base tokenizer.
+
+**Sanity** (`run/sft_sanity.py`): run/olmicro.py vs HF on the ChatML prompt "What is the capital of France?" (15 ids, no BOS), prefill + 8 decode
+steps: min cosine 1.0000000, greedy 9/9, "The capital of France is Paris. It is".
+
+**Quantization** (`OLMICRO_DIR=<sft final> CAL_CHAT=1 OLMICRO_WORK=out/sft OLMICRO_RES=results/sft OLMICRO_PREFIX=sft- python3 run/quant.py data|hess|gptq|eval|export`,
+variant gq4+head_gq4+embed_int8, rotated GPTQ block 128, Hessians recomputed). Calibration: 48 x 512 ChatML tokens from smol-smoltalk train shard 3;
+scoring: 8 x 512 (4,088 predicted tokens) from the test split. KL over the fp32 top 256.
+
+| model | KL | top-1 vs fp32 | ppl (fp32 ppl) | size |
+|---|---|---|---|---|
+| base, WikiText calibration and eval | 0.0248 | 90.0% | 21.58 (21.20) | 183.6 MB |
+| SFT, ChatML calibration and eval | 0.0288 | 90.8% | 9.52 (9.43) | 183.6 MB |
+
+The SFT model loses about as much to 4 bits as the base (KL 0.029 vs 0.025, top-1 the same to within a point; ppl +1.0% vs +1.8%). The two rows use different text, so
+compare the loss, not the ppl. Packed file reloaded and scored identically to the in-process variant (`verify`, worst rel err 7e-8).
+
+**Parity** (`run/ref_from_bin.py --manifest web/manifest-sft.json --chat "What is the capital of France?" --out-fixture fixture_sft.json --out-logits logits_sft.f32`,
+then `node test/check.mjs --manifest web/manifest-sft.json --fixture fixture_sft.json --logits logits_sft.f32`; ChatML prompt of 15 tokens, prefill + 8 decode):
+
+| | min cosine | max abs diff | greedy | reset() prefill cosine |
+|---|---|---|---|---|
+| WGSL engine vs run/olmicro.py on the packed SFT weights | 1.00000000 | 1.1e-5 | 9/9 | 1.00000000 |
+
+Packed vs SFT fp32 on the same prompt: prefill cosine 0.98404, greedy 9/9 the same ids. Load 2.6 s from disk, GPU buffers 245 MB, PSS peak 766 MB on SwiftShader.
+
+**Loops** (`run/sft_loops.py`, `results/sft/loops.json`): shipped SFT weights on CPU, 50 chat prompts (the 10 eval questions + 40 more), 256 new tokens, stop on 100265/100257,
+loop = an 8-gram 3 times in the last 256 tokens (run/loops.py). Repetition penalty over generated tokens only, as the page does.
+
+| setting | loops | 95% CI | stopped before 256 | mean tokens |
+|---|---|---|---|---|
+| greedy | 13/50 (26%) | 16-40% | 37 | 148 |
+| T 0.7, top-k 40, rep 1.0 | 5/50 (10%) | 4-21% | 41 | 150 |
+| T 0.7, top-k 40, rep 1.1 | 1/50 (2%) | 0-11% | 42 | 151 |
+| T 0.7, top-k 40, rep 1.2 | 0/50 (0%) | 0-7% | 44 | 154 |
+
+SFT did not remove greedy looping (autumn poem still loops in the Kaggle eval; here 13 prompts, mostly creative, explanations and lists). Sampling with a repetition penalty does.
+1.1 vs 1.2 is not a significant difference at n = 50. **Page defaults for Chat: T 0.7, top-k 40, rep 1.2, max 256 new tokens.** Two code prompts read the same at 1.1 and 1.2
+(1.2 gave the better Fibonacci). Note that the content stays unreliable: "Translate 'Where is the library?'" gives "L'installation du Librairie.", and the reverse-string code has a wrong example output.
+
+**Before / after** (greedy, ChatML prompt, from `eval_log.json`; before = base weights): "Give me three tips for a job interview." before "I have a job interview. I have a job interview. ..." after
+"Here are three tips for a job interview: 1. **Prepare thoroughly**: Research the company ..."; "What is 17 times 23?" before "I'm sorry, but I can't fulfill that request." (repeated) after
+"To find 17 times 23, we can use the distributive property ... 17 * 20 = 340 and 17 * 3 = 51" (kept going on a long, shaky explanation); "Write a short poem about autumn." before
+"The air is cold. The air is cold. ..." after "A gentle breeze whispers secrets," repeated (still loops under greedy); "Write a Python function ... Fibonacci" before bare code, after an intro, a code block and the right base cases.
+Three of the ten base answers were loops; after SFT one is (autumn poem).
+
+**Page.** Chat loads `manifest-sft.json` the first time it is selected (own Cache API entries; `?sftweights=<url>` overrides it for tests). One pack lives on the GPU at a time: switching
+calls `engine.destroy()` on the other pack and reloads it from the Cache API when you come back, which keeps phone GPU memory at about 250 MB. Each turn re-prefills the whole ChatML history. The log line
+`chat turn` carries mode, turn, prompt tokens, answer, prefill ms, tokens/s and stop reason. `test/page.mjs` case 3 covers it; screenshot `out/page-chat.png`.
