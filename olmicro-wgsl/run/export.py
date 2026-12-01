@@ -3,6 +3,7 @@
   python3 olmicro-wgsl/run/export.py                       # RTN from the release weights -> out/olmicro-rtn.bin
   python3 olmicro-wgsl/run/export.py --packed out/olmicro-<variant>.safetensors   # the sweep's packed file
                                                            # (run/quant.py export) -> out/olmicro-<variant>.bin
+  --out PATH.bin --manifest PATH.json   write somewhere else (the SFT pack: web/manifest-sft.json)
 
 The file is the engine's GPU buffers back to back, each 256-byte aligned, so the page streams it and writes
 every chunk straight into the buffer that owns those bytes (manifest `buffers`: name, file offset, size).
@@ -190,6 +191,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--packed", help="run/quant.py export file (out/olmicro-<variant>.safetensors)")
     ap.add_argument("--out", help="output .bin (default out/olmicro-<variant>.bin)")
+    ap.add_argument("--manifest", default=str(ROOT / "web" / "manifest.json"), help="manifest to write (default web/manifest.json)")
+    ap.add_argument("--source", help="manifest `source` text (default names the base model)")
     ap.add_argument("--r256", action="store_true", help="when quantizing here, 256-wide rotation blocks where K %% 256 == 0 "
                     "(run/quant.py's r256m layout); 128 otherwise")
     ap.add_argument("--head", default="gq4", choices=["gq4", "rtn4g32", "int8row"],
@@ -282,7 +285,7 @@ def main():
         src.variant += f"-head_{args.head}-embed_{args.embed}" + ("-r256" if args.r256 else "")
     name = args.out or str(OUT / f"olmicro-{src.variant}.bin")
     man.update({
-        "source": "allenai/olmicro-275m-base, " + (f"run/quant.py variant {src.variant}" if args.packed else
+        "source": args.source or "allenai/olmicro-275m-base, " + (f"run/quant.py variant {src.variant}" if args.packed else
                                                     f"RTN onto 4-bit Lloyd-Max levels in the rotated basis (block 128), lm_head {args.head}, embed {args.embed}"),
         "variant": src.variant, "file": Path(name).name, "file_bytes": off,
         "hidden": D, "ffn": F, "vocab": V, "layers_n": len(cfg["layer_types"]),
@@ -296,12 +299,12 @@ def main():
     with open(name, "wb") as fh:
         for b in blobs:
             fh.write(b)
-    (ROOT / "web" / "manifest.json").write_text(json.dumps(man, separators=(",", ":")))
+    Path(args.manifest).write_text(json.dumps(man, separators=(",", ":")))
     big = max(man["buffers"], key=lambda b: b["size"])
     for n in src.notes:
         print("note:", n)
     print(f"wrote {name}: {off / 1e6:.1f} MB ({off} B), {len(man['buffers'])} buffers, largest {big['name']} "
-          f"{big['size'] / 2 ** 20:.1f} MiB; rotation blocks {sorted(blocks)}; web/manifest.json")
+          f"{big['size'] / 2 ** 20:.1f} MiB; rotation blocks {sorted(blocks)}; {args.manifest}")
 
 
 if __name__ == "__main__":

@@ -38,14 +38,22 @@ import torch.nn.functional as F
 
 torch.set_num_threads(4)
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "out"
-RES = ROOT / "results"
+# SFT knobs (all default to the base-model behaviour): OLMICRO_WORK / OLMICRO_RES redirect the intermediates
+# (data, Hessians, GPTQ codes, scores), OLMICRO_PREFIX prefixes the exported files in out/, CAL_CHAT=1 calibrates and
+# scores on ChatML-formatted smol-smoltalk instead of WikiText (use with OLMICRO_DIR=<sft final dir>).
+OUT = Path(os.environ["OLMICRO_WORK"]) if os.environ.get("OLMICRO_WORK") else ROOT / "out"
+RES = Path(os.environ["OLMICRO_RES"]) if os.environ.get("OLMICRO_RES") else ROOT / "results"
+PREFIX = os.environ.get("OLMICRO_PREFIX", "")
+CAL_CHAT = bool(os.environ.get("CAL_CHAT"))
 MODEL = Path(os.environ.get("OLMICRO_DIR", "/home/user/olmicro-dl"))
 CAL_SEQS, EVAL_SEQS, SEQ = int(os.environ.get("CAL_SEQS", 48)), 8, 512
 EOS = 100257
 SCALE_BLOCK = 32
 ROT_DEFAULT = 128
 PROMPTS = ["The capital of France is", "def fibonacci(n):", "Once upon a time", "Water boils at"]
+if CAL_CHAT:
+    PROMPTS = ["What is the capital of France?", "Write a Python function that returns the nth Fibonacci number.",
+               "Tell me a short story about a robot.", "Why does water boil at a lower temperature on a mountain?"]
 GEN_TOKENS = 40
 # Phase-2 settings, fixed after reading the head-only and embed-only rows (see NOTES.md); the variants
 # that depend on them refuse to run while they are None.
@@ -267,10 +275,44 @@ def block_for(K, mode):
 
 # ---------- data ----------
 
+def stage_data_chat():
+    """ChatML calibration/eval sequences: smol-smoltalk conversations (sft/README.md template) concatenated up to SEQ
+    tokens per sequence (a sequence starts at a conversation boundary; the last conversation is cut). Calibration from
+    train shard 3 rows 0.., eval from the test split, so the eval rows are held out from calibration."""
+    import pandas as pd
+    from huggingface_hub import hf_hub_download
+    from tokenizers import Tokenizer
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from chatml import prompt_ids
+    OUT.mkdir(parents=True, exist_ok=True)
+    tok = Tokenizer.from_file(str(MODEL / "tokenizer.json"))
+    out = {}
+    for split, n, f in (("train", CAL_SEQS, "data/train-00003-of-00004.parquet"), ("test", EVAL_SEQS, "data/test-00000-of-00001.parquet")):
+        df = pd.read_parquet(hf_hub_download("HuggingFaceTB/smol-smoltalk", f, repo_type="dataset"))
+        seqs, cur = [], []
+        for msgs in df.messages:
+            ids = prompt_ids(tok, [{"role": m["role"], "content": m["content"]} for m in msgs], gen=False)
+            if len(ids) > SEQ:
+                continue
+            if len(cur) + len(ids) > SEQ:
+                seqs.append(cur + ids[:SEQ - len(cur)])
+                cur = []
+                if len(seqs) == n:
+                    break
+            cur = cur + ids
+        assert len(seqs) == n and all(len(x) == SEQ for x in seqs)
+        out[split] = seqs
+        print(split, "ChatML:", n, "sequences of", SEQ, "from", f)
+    out["prompts"] = [prompt_ids(tok, [{"role": "user", "content": p}]) for p in PROMPTS]
+    (OUT / "data.json").write_text(json.dumps(out))
+
+
 def stage_data():
+    if CAL_CHAT:
+        return stage_data_chat()
     import pandas as pd
     from tokenizers import Tokenizer
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     tok = Tokenizer.from_file(str(MODEL / "tokenizer.json"))
     out = {}
     for split, n in (("train", CAL_SEQS), ("test", EVAL_SEQS)):
@@ -506,7 +548,7 @@ def set_weights(m, repl):
 
 def stage_eval(names):
     from tokenizers import Tokenizer
-    RES.mkdir(exist_ok=True)
+    RES.mkdir(parents=True, exist_ok=True)
     qp, gp = RES / "quant.json", RES / "quant_gen.json"
     res = json.loads(qp.read_text()) if qp.exists() else {}
     gen = json.loads(gp.read_text()) if gp.exists() else {}
@@ -564,7 +606,8 @@ def stage_export(v):
     sd = release_state()
     repl = variant_tensors(spec, sd)
     packed, deq = {}, {}
-    meta = {"variant": v, "layers": spec[0], "lm_head": spec[1], "embed": spec[2], "model": "allenai/olmicro-275m-base"}
+    meta = {"variant": v, "layers": spec[0], "lm_head": spec[1], "embed": spec[2],
+            "model": "olmicro-275m-sft (full fine-tune of allenai/olmicro-275m-base)" if CAL_CHAT else "allenai/olmicro-275m-base"}
     fmt = {}
     for n, (comp, w) in repl.items():
         deq[n] = w.contiguous()
@@ -610,9 +653,9 @@ def stage_export(v):
                       "activations are rotated x'=FWHT(s*x)/sqrt(block) per block. "
                       "rtn4g32: codes as gq4, scales fp16 [N,K/32], zeros uint8 packed nibbles [N,ceil(K/64)], "
                       "w=(code-zero)*scale. int8row: codes int8 [N,K], scales fp16 [N], w=code*scale.")
-    OUT.mkdir(exist_ok=True)
+    (ROOT / "out").mkdir(exist_ok=True)
     tag = v.replace("+", "-")
-    pp, dp = OUT / f"olmicro-{tag}.safetensors", OUT / f"olmicro-{tag}-deq.safetensors"
+    pp, dp = ROOT / "out" / f"{PREFIX}olmicro-{tag}.safetensors", ROOT / "out" / f"{PREFIX}olmicro-{tag}-deq.safetensors"
     save_file(packed, str(pp), metadata=meta)
     save_file(deq, str(dp), metadata={"variant": v, "note": "dequantized fp32, release tensor names"})
     print("wrote", pp, pp.stat().st_size, dp, dp.stat().st_size)

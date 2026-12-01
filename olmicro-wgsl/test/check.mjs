@@ -6,6 +6,12 @@ const { chromium } = createRequire(import.meta.url)("playwright");   // global i
 import { execSync, spawn } from "child_process";
 import { fileURLToPath } from "url";
 import path from "path";
+// Flags (all optional; defaults check the base model): --manifest web/manifest-sft.json --fixture fixture_sft.json --logits logits_sft.f32
+const arg = (n) => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : null; };
+const qs = new URLSearchParams();
+if (arg("manifest")) qs.set("manifest", "../" + arg("manifest").replace(/^(\.\.\/|olmicro-wgsl\/)/, ""));
+if (arg("fixture")) qs.set("fixture", arg("fixture"));
+if (arg("logits")) qs.set("logits", arg("logits"));
 const COS_MIN = 0.99999;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const port = 8794;
@@ -19,7 +25,7 @@ try {
   p.on("console", (m) => process.stdout.write("  | " + m.text() + "\n"));
   const base = pss(); let peak = 0;
   const iv = setInterval(() => { peak = Math.max(peak, pss()); }, 200);
-  await p.goto(`http://127.0.0.1:${port}/olmicro-wgsl/test/check.html`);
+  await p.goto(`http://127.0.0.1:${port}/olmicro-wgsl/test/check.html${qs.size ? "?" + qs : ""}`);
   await p.waitForFunction(() => window.result, null, { timeout: 1800000 });
   clearInterval(iv);
   r = await p.evaluate(() => window.result);

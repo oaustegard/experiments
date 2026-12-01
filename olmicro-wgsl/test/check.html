@@ -13,9 +13,11 @@ try {
   device.lost.then((i) => log("device lost: " + i.message));
   let gpuErr = null;
   device.onuncapturederror = (e) => { gpuErr = gpuErr ?? e.error.message; log("GPU error: " + e.error.message); };
-  const m = await (await fetch("../web/manifest.json")).json();
-  const fx = await (await fetch("fixture_bin.json")).json();
-  const ref = new Float32Array(await (await fetch("logits_bin.f32")).arrayBuffer());
+  // ?manifest=../web/manifest-sft.json&fixture=fixture_sft.json&logits=logits_sft.f32 select another pack (defaults: the base model's)
+  const q = new URLSearchParams(location.search);
+  const m = await (await fetch(q.get("manifest") ?? "../web/manifest.json")).json();
+  const fx = await (await fetch(q.get("fixture") ?? "fixture_bin.json")).json();
+  const ref = new Float32Array(await (await fetch(q.get("logits") ?? "logits_bin.f32")).arrayBuffer());
   const t0 = performance.now();
   const eng = await OlmicroEngine.create(device, m, partsSource([{ url: "../out/" + m.file }]));
   const loadMs = performance.now() - t0;

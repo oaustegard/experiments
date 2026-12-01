@@ -4,7 +4,12 @@ web/manifest.json back to a release-keyed fp32 state dict, run run/olmicro.py on
 test/logits.f32, from run/ref.py) is left alone; this one is how far the packed weights move from it.
 
   python3 olmicro-wgsl/run/ref_from_bin.py [STEPS]   -> test/fixture_bin.json, test/logits_bin.f32
+
+Other packs: --manifest web/manifest-sft.json --chat "What is the capital of France?" (ChatML generation prompt via
+run/chatml.py, tokenizer from $OLMICRO_DIR) --out-fixture fixture_sft.json --out-logits logits_sft.f32
+[--ref-weights <fp32 safetensors>: also print the prefill cosine against those weights]. Defaults are unchanged.
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -17,7 +22,6 @@ from olmicro import Olmicro, config  # noqa: E402
 from export import OUT, rotation  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-STEPS = int(sys.argv[1]) if len(sys.argv) > 1 else 8
 
 
 def load(man_path=ROOT / "web" / "manifest.json", bin_path=None):
@@ -96,8 +100,18 @@ def load(man_path=ROOT / "web" / "manifest.json", bin_path=None):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("steps", nargs="?", type=int, default=8)
+    ap.add_argument("--manifest", default=str(ROOT / "web" / "manifest.json"))
+    ap.add_argument("--bin", help="the .bin (default out/<manifest file>)")
+    ap.add_argument("--chat", help="user message: the prompt is its ChatML generation prompt instead of the release fixture's")
+    ap.add_argument("--out-fixture", default="fixture_bin.json", help="name under test/")
+    ap.add_argument("--out-logits", default="logits_bin.f32", help="name under test/")
+    ap.add_argument("--ref-weights", help="fp32 safetensors to compare the prefill logits with (default: the release fixture)")
+    a = ap.parse_args()
+    STEPS = a.steps
     torch.set_num_threads(4)
-    W, man = load()
+    W, man = load(a.manifest, a.bin)
     from olmicro import load_weights
     rel = load_weights()
     assert set(W) == set(rel), (set(rel) - set(W), set(W) - set(rel))
@@ -105,22 +119,36 @@ def main():
         assert W[k].shape == rel[k].shape, k
     fx = json.loads((ROOT / "test" / "fixture.json").read_text())
     ids = fx["ids"]
+    if a.chat is not None:
+        from chatml import prompt_ids
+        from tokenizers import Tokenizer
+        from olmicro import DL
+        ids = prompt_ids(Tokenizer.from_file(str(DL / "tokenizer.json")), [{"role": "user", "content": a.chat}])
+        fx = {"prompt": a.chat, "greedy": None}
     m = Olmicro(W, config())
     greedy, rows = m.greedy(ids, STEPS)
     arr = np.stack([r.numpy().astype(np.float32) for r in rows])
-    arr.astype("<f4").tofile(ROOT / "test" / "logits_bin.f32")
+    arr.astype("<f4").tofile(ROOT / "test" / a.out_logits)
     out = {"prompt": fx["prompt"], "ids": ids, "greedy": greedy, "variant": man["variant"], "file": man["file"],
-           "logits": {"file": "logits_bin.f32", "shape": list(arr.shape),
+           "logits": {"file": a.out_logits, "shape": list(arr.shape),
                       "rows": "row 0 = last prefill position; row i = decode step i, which consumes greedy[i-1]"}}
-    (ROOT / "test" / "fixture_bin.json").write_text(json.dumps(out))
+    (ROOT / "test" / a.out_fixture).write_text(json.dumps(out))
     # how far the packed weights move the model from the release (information, not a gate). Only the prefill row
     # compares like with like: each decode step feeds this file's own greedy token, not the release's.
-    ref = np.fromfile(ROOT / "test" / "logits.f32", dtype="<f4").reshape(-1, arr.shape[1])
-    a0, r0 = arr[0].astype(np.float64), ref[0].astype(np.float64)
+    if a.ref_weights:
+        mr = Olmicro(load_weights(a.ref_weights), config())
+        r0 = mr.forward(ids, mr.new_state()).numpy().astype(np.float64)
+        rg, _ = mr.greedy(ids, STEPS)
+        what = f"{a.ref_weights} fp32 (greedy {rg})"
+    else:
+        ref = np.fromfile(ROOT / "test" / "logits.f32", dtype="<f4").reshape(-1, arr.shape[1])
+        r0 = ref[0].astype(np.float64)
+        what = f"release fp32 (greedy {fx['greedy']})"
+    a0 = arr[0].astype(np.float64)
     c0 = float(a0 @ r0 / np.linalg.norm(a0) / np.linalg.norm(r0))
-    print(f"{man['file']} ({man['variant']}): greedy {greedy} (release: {fx['greedy']})")
-    print(f"prefill logits vs release fp32: cosine {c0:.5f}, max |diff| {np.abs(a0 - r0).max():.3f}")
-    print(f"wrote test/fixture_bin.json, test/logits_bin.f32 {arr.shape}")
+    print(f"{man['file']} ({man['variant']}): greedy {greedy} vs {what}")
+    print(f"prefill logits vs that reference: cosine {c0:.5f}, max |diff| {np.abs(a0 - r0).max():.3f}")
+    print(f"wrote test/{a.out_fixture}, test/{a.out_logits} {arr.shape}")
 
 
 if __name__ == "__main__":

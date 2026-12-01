@@ -1,0 +1,50 @@
+{
+ "gq4+head_gq4+embed_int8": {
+  "layers": "gq4",
+  "lm_head": "gq4",
+  "embed": "int8",
+  "mb": 183.61,
+  "mb_layers": 82.58,
+  "mb_lm_head": 36.13,
+  "mb_embed": 64.43,
+  "mb_other": 0.49,
+  "bits_per_layer_weight": 4.5,
+  "text": {
+   "kl": 0.02880922198995452,
+   "top1": 0.9080234833659491,
+   "ppl": 9.515792195731578,
+   "tokens": 4088
+  },
+  "seconds": 17,
+  "gen_match_ref": [
+   20,
+   6,
+   0,
+   0
+  ]
+ },
+ "ref": {
+  "layers": "ref",
+  "lm_head": "ref",
+  "embed": "ref",
+  "mb": 550.99,
+  "mb_layers": 293.6,
+  "mb_lm_head": 128.45,
+  "mb_embed": 128.45,
+  "mb_other": 0.49,
+  "bits_per_layer_weight": 16.0,
+  "text": {
+   "kl": 0.0,
+   "top1": 1.0,
+   "ppl": 9.426504051282265,
+   "tokens": 4088
+  },
+  "seconds": 14,
+  "gen_match_ref": [
+   40,
+   40,
+   40,
+   40
+  ]
+ }
+}
