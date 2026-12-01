@@ -34,14 +34,268 @@
     "brier": 0.3084630929544911,
     "ece": 0.237578010369818
    }
+  },
+  "sft": {
+   "letter": {
+    "n_decisions": 200,
+    "accuracy": 0.25,
+    "kl_from_gold": 0.5438066675806613,
+    "brier": 0.30246660439593415,
+    "ece": 0.22815795713879555
+   },
+   "text_sum": {
+    "n_decisions": 200,
+    "accuracy": 0.34,
+    "kl_from_gold": 0.8619649014094729,
+    "brier": 0.42918830937194813,
+    "ece": 0.31170737464954784
+   },
+   "text_mean": {
+    "n_decisions": 200,
+    "accuracy": 0.375,
+    "kl_from_gold": 0.8471141264043781,
+    "brier": 0.40908958080550584,
+    "ece": 0.27681803209724665
+   },
+   "letter_alt": {
+    "n_decisions": 200,
+    "accuracy": 0.29,
+    "kl_from_gold": 0.4783862099485862,
+    "brier": 0.26134835904375153,
+    "ece": 0.11220689649172254
+   }
   }
  },
  "chosen": {
-  "base": "text_sum"
+  "base": "text_sum",
+  "sft": "text_mean"
  },
- "ood": {},
- "td": {},
- "lowo": {},
+ "ood": {
+  "base": {
+   "n": 104,
+   "chosen": {
+    "n_decisions": 104,
+    "accuracy": 0.2980769230769231,
+    "kl_from_gold": 2.1291148578326453,
+    "brier": 0.864769912916499,
+    "ece": 0.23076899686901203,
+    "ms_per_item": 1742.7728955562297
+   },
+   "all_variants": {
+    "letter": {
+     "n_decisions": 104,
+     "accuracy": 0.22115384615384615,
+     "kl_from_gold": 1.9186392601548596,
+     "brier": 0.8337044119592427,
+     "ece": 0.1978451010722144
+    },
+    "text_sum": {
+     "n_decisions": 104,
+     "accuracy": 0.2980769230769231,
+     "kl_from_gold": 2.1291148578326453,
+     "brier": 0.864769912916499,
+     "ece": 0.23076899686901203
+    },
+    "text_mean": {
+     "n_decisions": 104,
+     "accuracy": 0.28846153846153844,
+     "kl_from_gold": 1.7937065395273923,
+     "brier": 0.8012028228408504,
+     "ece": 0.19322989633809884
+    }
+   },
+   "by_type": {
+    "choice": {
+     "n": 64,
+     "accuracy": 0.140625
+    },
+    "noul": {
+     "n": 24,
+     "accuracy": 0.5
+    },
+    "score": {
+     "n": 16,
+     "accuracy": 0.625
+    }
+   }
+  },
+  "sft": {
+   "n": 104,
+   "chosen": {
+    "n_decisions": 104,
+    "accuracy": 0.2403846153846154,
+    "kl_from_gold": 1.8954784551313786,
+    "brier": 0.8805094949418971,
+    "ece": 0.263654074975888,
+    "ms_per_item": 1862.9220678256108
+   },
+   "all_variants": {
+    "letter": {
+     "n_decisions": 104,
+     "accuracy": 0.25,
+     "kl_from_gold": 1.988635800749175,
+     "brier": 0.8782162977140435,
+     "ece": 0.2606225737432983
+    },
+    "text_sum": {
+     "n_decisions": 104,
+     "accuracy": 0.25,
+     "kl_from_gold": 2.493064661749451,
+     "brier": 0.9135203519605603,
+     "ece": 0.2968619022869336
+    },
+    "text_mean": {
+     "n_decisions": 104,
+     "accuracy": 0.2403846153846154,
+     "kl_from_gold": 1.8954784551313786,
+     "brier": 0.8805094949418971,
+     "ece": 0.263654074975888
+    }
+   },
+   "by_type": {
+    "choice": {
+     "n": 64,
+     "accuracy": 0.125
+    },
+    "noul": {
+     "n": 24,
+     "accuracy": 0.5
+    },
+    "score": {
+     "n": 16,
+     "accuracy": 0.3125
+    }
+   }
+  }
+ },
+ "td": {
+  "base": {
+   "n": 2000,
+   "chosen": {
+    "n_decisions": 2000,
+    "accuracy": 0.3085,
+    "kl_from_gold": 0.6324133768623375,
+    "brier": 0.3405642939512197,
+    "ece": 0.21800800116650823,
+    "ms_per_item": 897.3716983795166
+   },
+   "all_variants": {
+    "letter": {
+     "n_decisions": 2000,
+     "accuracy": 0.276,
+     "kl_from_gold": 0.5642712291335146,
+     "brier": 0.3087999420627331,
+     "ece": 0.16997341951455475
+    },
+    "text_sum": {
+     "n_decisions": 2000,
+     "accuracy": 0.3085,
+     "kl_from_gold": 0.6324133768623375,
+     "brier": 0.3405642939512197,
+     "ece": 0.21800800116650823
+    },
+    "text_mean": {
+     "n_decisions": 2000,
+     "accuracy": 0.306,
+     "kl_from_gold": 0.6360501555239695,
+     "brier": 0.3434552736140227,
+     "ece": 0.20307850414281564
+    }
+   },
+   "by_workflow": {
+    "agent_trace_observability": {
+     "n": 500,
+     "accuracy": 0.254
+    },
+    "customer_service": {
+     "n": 500,
+     "accuracy": 0.34
+    },
+    "invoice_processing": {
+     "n": 500,
+     "accuracy": 0.312
+    },
+    "security_incidents": {
+     "n": 500,
+     "accuracy": 0.328
+    }
+   }
+  },
+  "sft": {
+   "n": 2000,
+   "chosen": {
+    "n_decisions": 2000,
+    "accuracy": 0.3255,
+    "kl_from_gold": 0.9115166980889058,
+    "brier": 0.4342065567235768,
+    "ece": 0.31766535406220675,
+    "ms_per_item": 780.3971353769302
+   },
+   "all_variants": {
+    "letter": {
+     "n_decisions": 2000,
+     "accuracy": 0.2855,
+     "kl_from_gold": 0.5314295079365702,
+     "brier": 0.29490787610115426,
+     "ece": 0.15478806327181813
+    },
+    "text_sum": {
+     "n_decisions": 2000,
+     "accuracy": 0.3075,
+     "kl_from_gold": 0.841500592080584,
+     "brier": 0.4313065890214162,
+     "ece": 0.3426133285269737
+    },
+    "text_mean": {
+     "n_decisions": 2000,
+     "accuracy": 0.3255,
+     "kl_from_gold": 0.9115166980889058,
+     "brier": 0.4342065567235768,
+     "ece": 0.31766535406220675
+    }
+   },
+   "by_workflow": {
+    "agent_trace_observability": {
+     "n": 500,
+     "accuracy": 0.332
+    },
+    "customer_service": {
+     "n": 500,
+     "accuracy": 0.35
+    },
+    "invoice_processing": {
+     "n": 500,
+     "accuracy": 0.276
+    },
+    "security_incidents": {
+     "n": 500,
+     "accuracy": 0.344
+    }
+   }
+  }
+ },
+ "lowo": {
+  "base": {
+   "accuracy_mean_of_workflows": 0.3085,
+   "accuracy_pooled": 0.3085,
+   "per_workflow": {
+    "agent_trace_observability": 0.254,
+    "customer_service": 0.34,
+    "invoice_processing": 0.312,
+    "security_incidents": 0.328
+   }
+  },
+  "sft": {
+   "accuracy_mean_of_workflows": 0.3255,
+   "accuracy_pooled": 0.3255,
+   "per_workflow": {
+    "agent_trace_observability": 0.332,
+    "customer_service": 0.35,
+    "invoice_processing": 0.276,
+    "security_incidents": 0.344
+   }
+  }
+ },
  "lowo_note": "Zero-shot has no training, so each held-out workflow is scored on its own TD test split, exactly the items the LOWO runs tested on; the mean over the four workflows matches how the 0.413/0.353 are averaged. LOWO and TD-test items are therefore identical for these models.",
  "baselines": {
   "td_test": {
