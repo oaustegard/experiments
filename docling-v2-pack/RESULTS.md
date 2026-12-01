@@ -30,9 +30,12 @@ logit within 2e-5 (`results/parity-square-full.json`). A pack with int8 matrices
 engine's int8 and 4-bit kernels and is not offered on the page. The token counts are what each check was run for:
 SwiftShader, Chromium's software GPU, needs about 10 s per token. These checks say nothing about speed.
 
-Not yet measured: the same parity check for the default int8 pack, whose int8 token table goes through kernels the two
-checks above do not reach; speed on a real GPU; and how much each packing scheme changes the output across many pages
-(the sweep below).
+The default int8 pack gave the same 24 tokens as PyTorch running its weights, with last-position logits within 7.8e-5
+(`results/parity-square-int8.json`); that check covers the int8 token table, which serves both the input embedding and
+the output head.
+
+Not yet measured: speed on a real GPU, and how much each packing scheme changes the output across many pages (the sweep
+below).
 
 ## Engine and preprocessing
 
