@@ -1,0 +1,29 @@
+{
+ "pack_mb": {
+  "int8_gzip": 488.0,
+  "bf16_gzip": 856.7,
+  "r63t4_gzip": 382.4,
+  "int8_raw": 548.9,
+  "bf16_raw": 1089.4
+ },
+ "parity": {
+  "bf16_tokens": 48,
+  "int8_tokens": 24,
+  "r63t4_tokens": 24
+ },
+ "sweep": {
+  "pages": 30,
+  "int8_mean_sim": 0.9451,
+  "int8_median_sim": 0.9802,
+  "int8_identical": 3,
+  "r63t4_diff": -0.0348,
+  "r63t4_ci_hi": -0.0045,
+  "r31_diff": -0.0613,
+  "r31_ci_hi": -0.0125,
+  "bf16_cap_hits": 1,
+  "bf16_median_tokens": 711.5,
+  "bf16_fine_pages": 8,
+  "r63t4_below_int8": 0.035,
+  "r31_below_int8": 0.061
+ }
+}

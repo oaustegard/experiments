@@ -8,36 +8,87 @@ tab on the GPU, and from how small a download. It ports the model to hand-writte
 as 8-bit integers, and serves both the 8-bit and the original weights through a playground page:
 [austegard.com/experiments/docling-v2-pack/web/](https://austegard.com/experiments/docling-v2-pack/web/).
 
-Its predecessor, Granite-Docling 258M, is in [`granite-docling/`](../granite-docling/RESULTS.md): 27% of Omni Parse
-Bench pages ran to the 8,192-token cap, nearly all of them repeating. How often V2 repeats has not been measured here.
+Its predecessor, Granite-Docling 258M, is in [`granite-docling/`](../granite-docling/RESULTS.md): on Omni Parse Bench (Datalab's
+document-parsing benchmark with ground-truth tests), 27% of its pages ran to the 8,192-token cap, nearly all of them repeating.
 
 ## Answer
 
-The page runs the model from either of two weight packs, stored as gzip shards in a public Cloudflare R2 bucket:
+Yes: Granite Docling V2 500M runs in a browser tab on hand-written WebGPU kernels, from an int8 pack of 488 MB <!-- @evidence[[results/summary.json#pack_mb.int8_gzip]] -->
+(gzip) by default, or IBM's unchanged bf16 weights at 857 MB as an option. <!-- @evidence[[results/summary.json#pack_mb.bf16_gzip]] -->
+With the bf16 weights the engine writes the same greedy tokens as transformers 5.23.0 (48 of 48 on a one-tile test
+page), <!-- @evidence[[results/summary.json#parity.bf16_tokens]] -->
+and with the int8 weights it matches PyTorch running those same int8 weights (24 of 24). Against bf16 on 30 sample
+pages, int8 output has a mean character similarity (1 minus normalized edit distance) of 0.945, <!-- @evidence[[results/summary.json#sweep.int8_mean_sim]] -->
+and no other scheme tried is reliably closer. Two smaller schemes are measurably further from bf16: a 4-bit token
+table (the 133,800 x 1,024 input embedding, which also serves as the output head) combined with 7-bit matrices, and
+6-bit matrices.
 
-| pack | weights | download (gzip) | weights on the GPU |
-|---|---|---:|---:|
-| packed (default) | every matrix and the 133,800-token table as int8 codes, with one fp16 scale per row | 488 MB | 549 MB |
-| full | IBM's bf16 weights, unchanged | 857 MB | 1,089 MB |
+Not measured: speed on a real GPU (SwiftShader, the software renderer used for the checks, says nothing about it; two
+timing jobs wait for Oskar's Mac), and
+accuracy against ground truth; the sweep measures closeness to bf16 output, not correctness. An Omni Parse Bench run of
+both packs would settle whether int8's drift from bf16 costs accuracy.
 
-Both leave out the three multi-token-prediction heads (33M parameters), which serve only speculative decoding.
+## Findings
 
-The engine reproduces the reference implementation, transformers 5.23.0 in fp32 on CPU. On one test page (a
-500 x 500 crop of IBM's sample page, which the model reads as a single tile), the full pack gave the same 48 greedy
-tokens as PyTorch, last-position logits within 1.0e-4 of PyTorch's (relative to the largest logit), and a density-router
-logit within 2e-5 (`results/parity-square-full.json`). A pack with int8 matrices and a 4-bit token table gave the same
-24 tokens as PyTorch running the same quantized weights (`results/parity-square-r63t4.json`); that pack checks the
-engine's int8 and 4-bit kernels and is not offered on the page. The token counts are what each check was run for:
-SwiftShader, Chromium's software GPU, needs about 10 s per token. These checks say nothing about speed.
+1. **The engine reproduces PyTorch.** On a 500 x 500 crop that the model reads as one tile, the bf16 pack gave the
+   same 48 greedy tokens as transformers 5.23.0 in fp32, <!-- @evidence[[results/summary.json#parity.bf16_tokens]] -->
+   with last-position logits within 1.0e-4 of PyTorch's (relative to the largest) and a density-router logit within
+   2e-5. The int8 pack gave the same 24 tokens as PyTorch running the same int8 weights, <!-- @evidence[[results/summary.json#parity.int8_tokens]] -->
+   and so did a pack with a 4-bit token table (`results/parity-square-*.json`, headless Chromium on SwiftShader).
+2. **int8 is the smallest pack that stays as close to bf16 as anything tried.** Over 30 pages, int8's mean similarity
+   to bf16 output is 0.945 and its median 0.980; <!-- @evidence[[results/summary.json#sweep.int8_median_sim]] -->
+   3 pages come out identical. <!-- @evidence[[results/summary.json#sweep.int8_identical]] -->
+   7-bit matrices (r63) in the vision encoder or in the decoder, or a 4-bit table with int8 matrices, differ from int8
+   by less than the 95% intervals can resolve (`results/sweep_kaggle.json`). A 7-bit decoder scored a little higher
+   than int8 (+0.016, interval -0.002 to +0.038) but was not built: the pack stores 7-bit codes one per byte, so it
+   would save only what gzip finds, an estimated few tens of MB.
+3. **A 4-bit token table with 7-bit matrices, the smallest pack built (382 MB), moves further.** Its mean similarity is
+   0.035 below int8's, <!-- @evidence[[results/summary.json#sweep.r63t4_below_int8]] -->
+   95% interval -0.063 to -0.005, and its identical prefix has a median of 15.5 tokens against int8's 45.5. 6-bit matrices
+   (r31) are 0.061 below int8 <!-- @evidence[[results/summary.json#sweep.r31_below_int8]] -->
+   and fall to 0.34 similarity on `annual-timesheet-billing.jpg`.
+4. **Similarity to bf16 is a noisy measure.** Greedy decoding diverges at the first changed token, so a page either
+   stays identical for hundreds of tokens or drifts. int8 itself scores 0.70 on `greek.png` and 0.79 on
+   `formulas.png`, and a different set of pages drops for each scheme.
+5. **V2 rarely runs away.** With bf16 weights, 1 of 30 sample pages hit the 4,096-token cap <!-- @evidence[[results/summary.json#sweep.bf16_cap_hits]] -->
+   (`diario-de-reus.png`, a five-column 1913 newspaper); the median page wrote 712 tokens, and the density router sent
+   8 pages to the fine route (256 instead of 64 image tokens per tile). The page also stops at 4,096 new tokens by
+   default (selectable up to 16,384) and stops early when the last 400+ tokens repeat a short cycle. Its 258M predecessor capped 27% of Omni Parse Bench pages at 8,192, a different
+   page set and cap.
+6. **The page's image preprocessing equals the processor's PIL backend bit for bit** on four test pages; transformers'
+   torchvision backend, used when torchvision is installed, differs from both by one or two grey levels on 0.01% to
+   0.3% of values (`test/check_pre.mjs`).
 
-The default int8 pack gave the same 24 tokens as PyTorch running its weights, with last-position logits within 7.8e-5
-(`results/parity-square-int8.json`); that check covers the int8 token table, which serves both the input embedding and
-the output head.
+## Method
 
-Not yet measured: speed on a real GPU, and how much each packing scheme changes the output across many pages (the sweep
-below).
+**Reference.** transformers 5.23.0 with the bf16 checkpoint upcast to fp32 (exact), greedy, `<doclang>` prompt, the
+density router deciding the route. `run/ref.py` adds optional fake quantization (`run/quant.py`: integer codes times an
+fp16 scale, the arithmetic the pack stores) and tensor dumps.
 
-## Engine and preprocessing
+**Parity.** `test/check_engine.mjs` loads a pack into `test/engine.html` in headless Chromium on SwiftShader, feeds the
+reference's pixel values, and compares vision taps, image features, DeepStack features, the router logit, the
+last-position logits and the greedy tokens.
+
+**Sweep.** `run/make_kaggle.py` writes a Kaggle job that runs each scheme on two T4 GPUs over all 30 sample pages in
+IBM's [playground Space](https://huggingface.co/spaces/ibm-granite/granite-docling-v2-playground), fp32, max 4,096 new
+tokens, about 2.1 h for the bf16 arm and 7 schemes. `run/sweep_table.py` compares each with the bf16 arm on the same page: character
+similarity (1 minus normalized Levenshtein distance), identical token prefix, identical pages, cap hits, and a paired
+bootstrap (10,000 page resamples) of the mean similarity difference from int8. Schemes in `run/quant.py` notation (rL:
+codes in [-L, L] with one fp16 scale per row, so r127 is 8-bit, r63 7-bit, r31 6-bit; "4-bit table" is g32r7, codes
+in [-7, 7] with one scale per 32 values). `run/sweep.py` ran an earlier CPU pass over 13 of the pages
+(`results/sweep.json`):
+
+| scheme | mean sim. | median sim. | median identical prefix | identical pages | diff. vs int8 [95% CI] |
+|---|---:|---:|---:|---:|---|
+| all r127 (int8, default) | 0.945 | 0.980 | 45.5 | 3 | 0 |
+| vision r127, decoder r63 | 0.961 | 0.989 | 39 | 2 | +0.016 [-0.002, +0.038] |
+| vision r63, decoder r127 | 0.937 | 0.957 | 55 | 3 | -0.008 [-0.025, +0.009] |
+| all r127, 4-bit table | 0.933 | 0.964 | 27 | 2 | -0.012 [-0.047, +0.017] |
+| all r63, r127 table | 0.934 | 0.972 | 23.5 | 2 | -0.011 [-0.038, +0.014] |
+| all r63, 4-bit table (382 MB) | 0.910 | 0.935 | 15.5 | 2 | -0.035 [-0.063, -0.005] |
+| all r31, r127 table | 0.884 | 0.918 | 9.5 | 1 | -0.061 [-0.120, -0.013] |
+
+### Engine and preprocessing (reference)
 
 The page takes a page image (or a PDF, rendered with pdf.js at 144 DPI, up to 10 pages) and a prompt. The prompt is
 `<doclang>` for the whole page, or `<doclang>` followed by a list of tasks that limits the output: `<ocr>` (text),
@@ -76,28 +127,20 @@ tokens: `<detailed>` is plain text whose merges depend on its neighbours (`" [<d
 `etailed`, `>]`). The page therefore carries the token ids of all 128 task combinations, in one fixed task order,
 computed with the model's tokenizer (`run/vocab.py`).
 
-## Packing sweep (running)
+## Log
 
-The sweep generates greedy DocLang under each packing scheme and compares it with the unquantized model's output:
-character-level similarity (1 minus the normalized edit distance) and the length of the identical token prefix.
-`run/make_kaggle.py` runs it on two Kaggle T4 GPUs over all 34 sample pages in IBM's
-[playground Space](https://huggingface.co/spaces/ibm-granite/granite-docling-v2-playground) (the page offers 16 of
-them); `run/sweep.py` runs it on CPU over 13. Schemes, in `run/quant.py` notation (rL: integer codes in [-L, L] with
-one scale per row; g32r7: 4-bit codes with one scale per 32 values):
+### 2026-12-01: port, parity, packs, sweep
 
-- all r127 (the default pack); all r127 with a 4-bit table; all r63 with a 4-bit table (382 MB gzip) or an r127 table
-- r63 for the vision encoder and connector with an r127 decoder, and the reverse; all r31 with an r127 table
+Oskar asked for a client-side playground for Granite Docling V2 with a packed model by default and the full model as an
+option. IBM publishes no ONNX or quantized web build, so the model was ported to WGSL (`web/docling.js`) and checked
+against PyTorch dumps. The first packed candidate (7-bit matrices, 4-bit table, 382 MB) drifted from bf16 on the first
+CPU sweep pages (similarity 0.983 and a 7-token identical prefix on `arabic.png`, against 0.996 and 147 for int8),
+and [`nemotron-parse-pack`](../nemotron-parse-pack/RESULTS.md) (Nemotron 3.5 Parse in the browser) had found all-int8 free and a 4-bit image encoder costly on Omni Parse Bench, so the page
+shipped int8 as the default while the Kaggle sweep ran. The sweep confirmed it (table above); the CPU sweep over 13
+pages (`results/sweep.json`) agreed. The 382 MB pack stays in the Cloudflare R2 bucket at `models/docling-v2-pack/r63t4/` and is not
+offered on the page. Kaggle GPU used: about 2.1 h.
 
-First page done on CPU:
-
-| page | r63 matrices, 4-bit table: similarity / identical prefix | all r127: similarity / prefix |
-|---|---|---|
-| arabic.png | 0.983 / 7 tokens | 0.996 / 147 tokens |
-
-This page is why the default pack keeps the token table at 8 bits. In this repo's `nemotron-parse-pack`, all-int8
-weights cost nothing measurable on Omni Parse Bench and a 4-bit image encoder cost 7.86 points.
-
-## Files
+### Files
 
 - `web/`: the page (`index.html`, `app.js`), the engine (`docling.js`), `preprocess.js`, `tokenizer.js` (streaming
   detokenizer), `doclang.js` (DocLang to box overlays, an HTML preview and Markdown).
