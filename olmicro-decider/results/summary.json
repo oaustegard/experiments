@@ -1,0 +1,69 @@
+{
+ "variants": [
+  "letter",
+  "text_sum",
+  "text_mean"
+ ],
+ "dev": {
+  "base": {
+   "letter": {
+    "n_decisions": 200,
+    "accuracy": 0.23,
+    "kl_from_gold": 0.5817902318658283,
+    "brier": 0.3188490189131396,
+    "ece": 0.2191291904971535
+   },
+   "text_sum": {
+    "n_decisions": 200,
+    "accuracy": 0.315,
+    "kl_from_gold": 0.6182098082721652,
+    "brier": 0.31902886166722766,
+    "ece": 0.20168609474856522
+   },
+   "text_mean": {
+    "n_decisions": 200,
+    "accuracy": 0.315,
+    "kl_from_gold": 0.6244141847396856,
+    "brier": 0.3218529137412245,
+    "ece": 0.21615608851115903
+   },
+   "letter_alt": {
+    "n_decisions": 200,
+    "accuracy": 0.21,
+    "kl_from_gold": 0.5700873018054418,
+    "brier": 0.3084630929544911,
+    "ece": 0.237578010369818
+   }
+  }
+ },
+ "chosen": {
+  "base": "text_sum"
+ },
+ "ood": {},
+ "td": {},
+ "lowo": {},
+ "lowo_note": "Zero-shot has no training, so each held-out workflow is scored on its own TD test split, exactly the items the LOWO runs tested on; the mean over the four workflows matches how the 0.413/0.353 are averaged. LOWO and TD-test items are therefore identical for these models.",
+ "baselines": {
+  "td_test": {
+   "ettin17": 0.736,
+   "ettin32": 0.751,
+   "ettin68": 0.77,
+   "jev": 0.727,
+   "haiku_decider": [
+    0.741,
+    0.747
+   ]
+  },
+  "lowo": {
+   "ettin68": 0.413,
+   "ettin17": 0.353,
+   "prior": 0.47
+  },
+  "decider_eval": {
+   "ettin68": 0.298,
+   "ettin17": 0.279,
+   "haiku_decider": 0.846,
+   "jev": 0.894
+  }
+ }
+}
