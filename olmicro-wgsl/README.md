@@ -2,8 +2,12 @@
 
 Ai2's [Olmicro 275M Base](https://huggingface.co/allenai/olmicro-275m-base) (released 2026-11-30, Apache-2.0)
 running in a web page on a hand-written WebGPU engine. The page streams 184 MB of 4-bit weights from R2
-straight into GPU buffers and writes continuations of a prompt. It is a base model, so it continues text and
-does not follow instructions.
+straight into GPU buffers. It has three modes: "Continue text" (the base model), "Answer questions" (the base
+model behind a few-shot preamble) and "Chat" (an instruction-tuned copy, a second 184 MB pack). Every
+setting is a URL parameter: `mode=text|qa|chat`, `q=`, `prompt=`, `preamble=`, `temp=`, `max=`, `topk=`,
+`rep=`, and `run=1` to generate as soon as the model loads.
+
+The answer and findings are in [RESULTS.md](RESULTS.md).
 
 Page: [austegard.com/experiments/olmicro-wgsl/web/](https://austegard.com/experiments/olmicro-wgsl/web/)
 
@@ -40,7 +44,12 @@ straight into GPU buffers so a phone tab never holds a second copy.
 | `run/upload.py` | splits the .bin into 32 MB parts on R2 (`austegard-media`, `olmicro/gq4-v1/`) and records them in the manifest |
 | `web/olmicro.js` | the engine: `OlmicroEngine.create(device, manifest, source)`, `reset()`, `forward(ids)` returning the last token's logits |
 | `web/tokenizer.js` | the tokenizer through `@huggingface/tokenizers` 0.2.0 |
-| `web/index.html`, `web/app.js` | the page: prompt, sampling settings, streamed output, load and speed figures |
+| `web/index.html`, `web/app.js` | the page: three modes, sampling settings, streamed output, load and speed figures |
+| `web/qa_prompts.json` | the Q&A presets (quiz, explain, steps, define) |
+| `web/manifest-sft.json` | the chat pack (`olmicro/sft-gq4-v1/` on R2) |
+| `run/qa_eval.py` | scores few-shot preambles on short questions |
+| `run/loops.py`, `run/loop_edit.py`, `run/sft_loops.py` | loop rates per weight format and sampling setting, and the loop-direction edit search |
+| `sft/train_sft.py` | the instruction fine-tune (Kaggle T4); `sft/README.md` has the ChatML template |
 | `test/check.mjs`, `test/page.mjs`, `test/tok_check.mjs` | engine parity, page smoke test and tokenizer parity in headless Chromium |
 
 `NOTES.md` has the exact math per sub-block, the kernel list, buffer sizes and the full sweep.
@@ -61,9 +70,9 @@ test: KL over the release's top 256 tokens, top-1 agreement and perplexity.
 | **gq4 layers and lm_head, int8 token table (shipped)** | **183.6** | **0.0248** | **0.900** | **21.58** |
 | gq4 layers, int8 lm_head and token table | 211.9 | 0.0180 | 0.921 | 21.44 |
 | gq4 layers and lm_head, gq4 token table | 155.3 | 0.0307 | 0.889 | 21.88 |
-| gq3 layers, gq4 lm_head, int8 token table | 165.3 | 0.0879 | 0.837 | 22.94 |
+| gq3 (3-bit) layers, gq4 lm_head, int8 token table | 165.3 | 0.0879 | 0.837 | 22.94 |
 
-gq4 is the rotated GPTQ format from [`lfm-wgsl`](../lfm-wgsl/README.md): weights rotated by a randomized
+"gq4" in the table is the rotated GPTQ format from [`lfm-wgsl`](../lfm-wgsl/README.md): weights rotated by a randomized
 Walsh-Hadamard transform, quantized by GPTQ onto 16 Lloyd-Max levels, one fp16 scale per 32 weights. Hidden size
 640 is not a multiple of 256, so the rotation works in 128-wide blocks; on the matrices where both fit, 128 and
 256 scored the same (KL 0.0171 vs 0.0168). On the layer matrices gq4 has a third of the KL of plain 4-bit
@@ -78,8 +87,10 @@ after `reset()` matches. On those weights the first 7 greedy tokens equal the re
 DeltaNet state and about 19 MB of activations. The largest buffer is the 61.4 MiB token table, under WebGPU's
 default 128 MiB binding limit, so the page asks for no raised limits.
 
-**Speed.** Not measured on a real GPU yet. SwiftShader in the container (CPU emulation) took 35 s to prefill 41
-tokens and 2.8 s per decode step; those numbers say nothing about a real GPU.
+**Speed.** On the Mac (Chrome 157, Metal) the chat pack prefills 9–192 tokens in 15–36 ms and replies at
+39–102 tokens/s on replies of 7–55 tokens. The first text-mode logs showed 65–71 tokens/s on 1,000-token
+continuations. SwiftShader in the container (CPU emulation) took 35 s to prefill 41 tokens; that says
+nothing about a real GPU.
 
 ## Run
 
