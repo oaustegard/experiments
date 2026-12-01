@@ -146,13 +146,13 @@ In one run with the Claude app quit, K=64 went from 6.24 to 6.61 tok/s and K=48 
 8.45, with SSD page-ins unchanged; macOS already evicts the masked experts unaided.
 `--evict invalidate` adds `msync(MS_INVALIDATE)` and has only been run with the Claude app open.
 
-`--prefetch` targets the prefill, which reads the 7.76 GB file at about 535 MB/s. `seq` sets
+`--prefetch` targets the prefill, which takes 14.5 s for the 41-token prompt. `seq` sets
 `MADV_SEQUENTIAL` on all expert tensors for the prefill; `ahead` issues `MADV_WILLNEED` for the
-next layer's experts when each layer's routing is computed; `both` does the two. All four
-modes run and give the same reply. A single pass with the Claude app open measured the 41-token
-prefill at 23.9 s (`none`), 19.7 s (`seq`), 18.4 s (`ahead`) and 18.1 s (`both`), run in that
-order, so later runs may have found more of the file already cached. The comparison with the
-Claude app quit has not been run.
+next layer's experts when each layer's routing is computed; `both` does the two; `seq` and `ahead` alone have only been run with the Claude app open.
+`both` does not speed up the prefill. In one run with the Claude app quit, it took 14.8 s for the 41-token prompt against 14.5 s for `none`, and it slowed decode at
+K=64 from 6.69 to 5.58 tok/s while SSD page-ins rose from 14.5 to 19.5 GB, probably
+because the readahead it triggers evicts kept experts. K=48 decode fell from 8.35 to 7.63 tok/s. The option
+stays in the tool, off by default.
 
 On CPU, llama.cpp maps the GGUF read-only, so `llama-keep` copies the 24 routing-bias tensors into
 writable 64-byte-aligned buffers before editing them. Metal stays off: `../RESULTS.md` round 3
@@ -163,7 +163,7 @@ git clone https://github.com/ggml-org/llama.cpp && cd llama.cpp && git checkout 
 cp -r ../experiments/inkling-8gb-m1/keep/llama-keep tools/keep && echo 'add_subdirectory(keep)' >> tools/CMakeLists.txt
 cmake -B build -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DGGML_METAL=OFF && cmake --build build --target llama-keep -j 8
 # bench_keep.sh expects $INKLING_DIR (default ~/Projects/inkling) to hold models/ and this build as llama.cpp-keep/
-PREFETCH="none both" EVICT="none" tools/keep/bench_keep.sh 64 48
+tools/keep/bench_keep.sh 0 64 48
 ```
 
 `results/m1_bench.log` holds every `bench_keep.sh` run, including the ones made with the Claude app
