@@ -1,5 +1,5 @@
 {
- "last_run": "2026-11-30T01:53:03.586502+00:00",
+ "last_run": "2026-12-01T01:50:53.442900+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -966,6 +966,17 @@
    "practical": "LOW",
    "attempts": 1,
    "review": "Distills each RL expert into a 256-vector soft prompt on the frozen pre-RL model and composes experts by concatenation; four-domain average 67.83 vs MOPD 67.79 on a 4B student, no variance, no code. Needs RL experts to distill from; the one notable finding is that a learned soft prompt closed 86.8% of a teacher-student KL gap where written instructions closed at most 2.1%."
+  },
+  "2611.34051": {
+   "title": "Stable Gated DeltaNet-2: Understanding and Mitigating Recurrent State Instability",
+   "first_seen": "2026-12-01",
+   "best_rank": 28,
+   "upvotes": 180,
+   "reviewed": "2026-12-01",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Training-time fix: replaces Gated DeltaNet-2's channel-wise erase with a symmetric operator to stop state blow-up at 64K context (RULER 128K 11.62 vs 4.82; downstream tie), 1.6B only, no code or weights. It does not apply to already-trained weights, and the paper's own replay shows plain GDN (as in olmicro-wgsl) does not show this growth; the state-norm replay protocol (App. B.2) is the only reusable piece, as a diagnostic."
   }
  }
 }
