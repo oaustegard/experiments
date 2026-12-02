@@ -113,7 +113,7 @@ The lane engine's `BatchEngine::gemm_h` uses none of these. Port them without th
 
 **Task:** port those kernels for T ≤ 8 and write one for 9 ≤ T ≤ 64 that splits rows into
 16-row tiles and tokens into 16-token blocks on `grid.x`, and route `gemm_h` to it
-for t ≤ 64. Splitting rows and tokens keeps each output's summation order unchanged,
+for 9 ≤ t ≤ 64. Splitting rows and tokens keeps each output's summation order unchanged,
 so greedy output should stay identical. Split-K would change the order; avoid it.
 Start with ctrl_down and router, which have the fewest threadgroups.
 **Check:** `prof-batch -b 32` per class before and after, then greedy parity at 8
