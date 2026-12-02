@@ -1,0 +1,478 @@
+{
+  "meta": {
+    "researched_on": "2026-12-02",
+    "question": "Best-sourced baseline daily probability that an ordinary organization suffers a significant cyber incident, expressed as micro-incidents (one-in-a-million) per org-day.",
+    "daily_conversion": "daily_micro_incidents = 1e6 * (1 - (1 - P_annual)^(1/365)). The linear shortcut 1e6 * P_annual / 365 is within about 5% for P under 10% and badly low for large P (43% gives 1,178 linear vs 1,539 compounded). Every daily figure below is inferred from the stated annual P by this formula.",
+    "quote_policy_note": "Quotes are short fragments (under 15 words), at most one per source URL, because of a house rule on quoting. Rows that share a source with an earlier row carry quote=null and a 'numbers_seen' or 'numbers_status' paraphrase instead; 'quote_url' names the page the quote came from where that differs from source_url. All figures marked retrieved were read on a fetched page or PDF; figures marked inferred name the retrieved facts they rest on.",
+    "role_key": "candidate = one of the six named candidate baselines; extra-row = additional baseline-style row on the same scale; sensitivity = shown to expose how much the answer moves with definition or denominator."
+  },
+  "recommended_baseline": {
+    "id": "uk-dsit-2025-26-breach-with-negative-outcome",
+    "annual_probability": 0.0817,
+    "daily_micro_incidents": 233.5,
+    "daily_micro_incidents_linear_shortcut": 223.8,
+    "one_line": "An ordinary organization has about an 8% chance per year (about 233 micro-incidents per day) of a breach or attack that actually costs it something; one day of being an ordinary company = 233 micro-incidents.",
+    "reasoning": "Chosen on four grounds. (1) Denominator: it is the only candidate whose denominator is the general business population rather than known victims, insureds, public companies or one regulated sector: a random-probability telephone/online sample of 2,112 UK businesses with employees (fieldwork 11 Aug - 12 Dec 2025), weighted to a stated universe of 1,417,730 businesses, with a published technical report and response rate (7% unadjusted, 13% adjusted). (2) Endpoint: 'breach or attack that had at least one listed negative outcome' (money stolen, data altered or taken, temporary loss of access, systems corrupted, services taken down, etc.) is closer to 'significant' than the 43% any-breach-or-attack share, which counts phishing, and wider than a material SEC 8-K. (3) Provenance: UK government statistic (DSIT / Home Office, fielded by Ipsos). (4) Corroboration: Cyentia IRIS 2025 independently models 9.3% per year for a 'typical organization' (267 micro-incidents/day) from public incident records in a different geography with a different method; the two sit within about 15% of each other. The figure is INFERRED: 43% of all businesses reported a breach or attack, and 19% of those that did (base n=1,026 businesses) reported any negative outcome, so 0.43 x 0.19 = 0.0817. Both inputs are retrieved; the product is mine. Not chosen: IRIS 2025 (no published counts; by its own description the denominator is every organization already in its incident database, an upper bound; the IRIS 2020 edition used all registered firms as denominator and found under 2% for firms below $1B, so IRIS moves roughly tenfold with that choice); SEC 8-K Item 1.05 and HHS 500+ breaches (right idea, but a narrow population and a 'material' or 'large' threshold: use them as higher rungs of severity, 7.5 and 2.4 micro-incidents/day); Coalition and NAIC (insured populations, claim thresholds); Sophos (survey of IT leaders, 2026 edition sampled only ransomware victims, so no population rate exists).",
+    "caveats_for_page": [
+      "UK, self-reported, and only incidents the business detected. The sample is dominated by micro and small firms; for medium and large UK firms the any-breach-or-attack share is 65% and 69%, so an enterprise audience's own rate is likely higher than the baseline.",
+      "If the page needs a number that is published rather than derived, the fallback is IRIS 2025 at 9.3% per year (267 micro-incidents/day); say it is an upper-bound model.",
+      "Display the baseline as a range, not a point: roughly 220-270 micro-incidents/day brackets both methods."
+    ],
+    "supporting_row_ids": ["uk-dsit-2025-26-any-breach-or-attack", "iris-2025-typical-org-incident", "coalition-2025-claim-frequency-overall", "sec-8k-item-105-material-incident"]
+  },
+  "rows": [
+    {
+      "id": "uk-dsit-2025-26-breach-with-negative-outcome",
+      "role": "candidate",
+      "recommended": true,
+      "title": "UK business suffers a breach or attack with at least one negative outcome, one year",
+      "endpoint": "A UK business with employees identified a cyber security breach or attack in the last 12 months AND reported at least one listed negative outcome from it (examples from the survey, each as a share of breached businesses: temporary loss of access to files or networks 8%, web services taken down or slowed 6%, money stolen 3%, data altered/destroyed/taken 2%, money paid as ransom 2%).",
+      "exposure": "per business-year",
+      "events": "approx. 116,000 businesses (inferred: 19% of the approx. 612,000 businesses that reported a breach or attack)",
+      "exposures": "1,417,730 UK businesses with employees (universe); n=2,112 sampled; n=1,026 sampled businesses identified a breach or attack",
+      "annual_probability": 0.0817,
+      "daily_micro_incidents": 233.5,
+      "period": "last 12 months before fieldwork 11 Aug - 12 Dec 2025",
+      "population": "UK businesses with employees (the stated universe), all sizes, weighted",
+      "source_name": "UK DSIT / Home Office, Cyber Security Breaches Survey 2025/26 (main report, Chapter 4, Figure 4.9)",
+      "source_url": "https://www.gov.uk/government/statistics/cyber-security-breaches-survey-20252026/cyber-security-breaches-survey-20252026",
+      "source_date": "survey 2025/26; release reported as 30 April 2026 in search results (date not shown on the fetched page text)",
+      "supporting_url": "https://www.gov.uk/government/statistics/cyber-security-breaches-survey-20252026/cyber-security-breaches-survey-20252026-technical-report",
+      "quote": null,
+      "quote_url": "https://www.gov.uk/government/statistics/cyber-security-breaches-survey-20252026/cyber-security-breaches-survey-20252026-technical-report",
+      "quote_text": "random probability telephone and online survey of 2,112 UK businesses",
+      "numbers_seen": "Main report: among businesses and charities that experienced any breach or attack, about two in ten businesses (19%) reported any listed negative outcome; Figure 4.9 base 1,026 businesses (and 422 charities). The summary line gives 19% for businesses and 11% for charities in 2025/26, versus 16% for both in 2024/25. Technical report: universe 1,417,730 UK businesses with employees (DBT Business Population Estimates 2025); 2,112 interviews (2,031 telephone, 81 online); response rate 7% unadjusted, 13% adjusted.",
+      "numbers_status": {
+        "retrieved": ["19% negative outcome among breached businesses, base n=1,026 (main report)", "43% breach-or-attack share of businesses (main report)", "2,112 interviews, fieldwork 11 Aug - 12 Dec 2025, universe 1,417,730, response rate 7%/13% (technical report)"],
+        "inferred": ["annual_probability 0.0817 = 0.43 x 0.19; assumes the 43% is a share of all 2,112 businesses (the technical report's questionnaire tags the breach-identification questions as asked of all respondents) and that 19% is a share of those with a breach, as the main report text says", "approx. 116,000 businesses = 19% x approx. 612,000", "daily figure from the conversion formula"]
+      },
+      "confidence": "medium",
+      "confidence_reason": "Both inputs are published by a government statistic with stated sample, universe and response rate, but the headline rate is my product of two published shares; neither input has a confidence interval in the text I read.",
+      "caveat": "Self-reported and detected-only. Telephone survey with 7% unadjusted response. UK only. 'Any listed negative outcome' is a low bar for 'significant' (it includes temporary loss of access). The prior-year negative-outcome share was 16%, so the derived rate was probably nearer 7% last year if the breach share was similar (not checked).",
+      "hook": "About 1 in 12 UK businesses had a breach or attack in the year that actually cost them something."
+    },
+    {
+      "id": "uk-dsit-2025-26-any-breach-or-attack",
+      "role": "candidate",
+      "title": "UK business identifies any cyber breach or attack, one year",
+      "endpoint": "Business reports having experienced any kind of cyber security breach or attack in the last 12 months. Phishing is the most common type; per the main report 51% of breached businesses had phishing only.",
+      "exposure": "per business-year",
+      "events": "43% of businesses (approx. 612,000 businesses per the report)",
+      "exposures": "1,417,730 UK businesses with employees (universe); n=2,112 sampled",
+      "annual_probability": 0.43,
+      "daily_micro_incidents": 1538.9,
+      "period": "last 12 months before fieldwork 11 Aug - 12 Dec 2025",
+      "population": "UK businesses with employees, weighted. By size: micro (1-9 staff) 42%, small (10-49) 46%, medium (50-249) 65%, large (250+) 69%; charities 28%.",
+      "source_name": "UK DSIT / Home Office, Cyber Security Breaches Survey 2025/26",
+      "source_url": "https://www.gov.uk/government/statistics/cyber-security-breaches-survey-20252026/cyber-security-breaches-survey-20252026",
+      "source_date": "survey 2025/26; release reported as 30 April 2026 in search results",
+      "quote": "Just over four in ten businesses (43%)",
+      "numbers_status": {
+        "retrieved": ["43% overall; 42/46/65/69% by size; 612,000 businesses; 2,112 sample; fieldwork Aug-Dec 2025 (main report)", "universe 1,417,730 (technical report)"],
+        "inferred": ["consistency check: 612,000 / 1,417,730 = 43.2%", "daily figure from the conversion formula"]
+      },
+      "confidence": "high",
+      "confidence_reason": "Directly stated headline from a probability sample with published sample size, universe and fieldwork dates.",
+      "caveat": "Counts any detected breach or attack including phishing; not a 'significant incident' rate, so it overstates the page's endpoint. Unadjusted response rate 7%. Detected incidents only.",
+      "hook": "Four in ten UK businesses noticed some breach or attack last year, though most of it was phishing."
+    },
+    {
+      "id": "iris-2025-typical-org-incident",
+      "role": "candidate",
+      "title": "Typical organization has a significant security incident, one year (Cyentia IRIS 2025)",
+      "endpoint": "A typical organization experiences at least one security incident (an actual compromise of confidentiality, integrity or availability that reached the public record or was discovered) in the next 12 months; modeled annual probability, upper-bound estimate.",
+      "exposure": "per organization-year",
+      "events": "not published as a count; organizations with at least one incident in rolling 12-month windows of Zywave Cyber Loss Data (over 150,000 incidents, 2008-2024), fed into a random-effects frequency model",
+      "exposures": "not published as a count; denominator is all organizations recorded in that incident database (the study calls this the more risk-averse upper bound; it dropped the lower bound used in earlier editions)",
+      "annual_probability": 0.093,
+      "daily_micro_incidents": 267.4,
+      "period": "rolling 12 months ending 2024 (series 2008-2024: 2.5% in 2008, 6.1% mid-2010s plateau, 9.3% in the early 2020s)",
+      "population": "organizations of all sizes and sectors that appear in the incident database; 'typical' means the model ignores firmographics",
+      "source_name": "Cyentia Institute, Information Risk Insights Study (IRIS) 2025, Figure 6 (p.11) and Appendix methodology (p.32)",
+      "source_url": "https://www.cyentia.com/wp-content/uploads/2026/03/IRIS-2025.pdf",
+      "source_date": "report date not stated; data through 2024; PDF hosted under a /2026/03/ path",
+      "quote": "chance of a significant incident rose from about 2.5% in 2008 to over 9%",
+      "quote_url": "https://www.cyentia.com/iris2025/",
+      "numbers_status": {
+        "retrieved": ["9.3%, 2.5% and 6.1% (Figure 6 labels), 150,000+ incidents (p.3), upper-bound denominator definition (p.32) from the PDF", "web page text 'over 9%'"],
+        "inferred": ["daily figure from the conversion formula"]
+      },
+      "confidence": "medium",
+      "confidence_reason": "Primary, methodologically transparent, and sponsored by CISA, but counts and the denominator size are not published and the figure is a model on publicly visible incidents.",
+      "caveat": "Denominator choice drives the answer: IRIS 2020 divided by all registered businesses and found under 1% for most sectors (row iris-2020-sub-1b-firm-annual-breach-rate), while IRIS 2025 divides by organizations already in the incident database. Counts only incidents that surface publicly, so it undercounts quiet incidents and overweights large firms that must disclose.",
+      "hook": "A typical organization had roughly a 1-in-11 chance of a recorded security incident in a year."
+    },
+    {
+      "id": "sec-8k-item-105-material-incident",
+      "role": "candidate",
+      "title": "US public company files an Item 1.05 (material cybersecurity incident) 8-K, one year",
+      "endpoint": "An SEC registrant files a first Form 8-K under Item 1.05, reporting a cybersecurity incident it has determined to be material (or has not yet determined). Amendments excluded. 37 of 58 first reports said the incident had not had a material impact on at least one measure; 20 of 58 had not yet determined impact.",
+      "exposure": "per domestic reporting company-year",
+      "events": "58 companies filed a first Item 1.05 report between 2023-12-18 and 2026-11-18 (by filing year: 2 in 2023, 24 in 2024, 14 in 2025, 18 in 2026 to 18 Nov); 85 filings including 25 amendments and 2 updates",
+      "exposures": "approx. 7,300 domestic operating companies (SEC estimate, as of 31 Dec 2022) x 2.92 years = about 21,300 company-years; the SEC's total registrant count including 1,174 foreign private issuers is 8,474",
+      "annual_probability": 0.00272,
+      "daily_micro_incidents": 7.5,
+      "period": "2023-12-18 to 2026-11-18 (1,066 days). Single full calendar year 2024: 24/7,300 = 0.33%; 2025: 14/7,300 = 0.19%.",
+      "population": "SEC-registered domestic operating companies subject to Form 8-K Item 1.05",
+      "source_name": "Deepak Gupta, 'Every Item 1.05 cyber incident 8-K' (EDGAR census); denominator from SEC final rule 33-11216 (Federal Register 2023-08-04)",
+      "source_url": "https://guptadeepak.com/ciso/data/cyber-incident-8-k/",
+      "source_date": "census through 2026-11-18",
+      "denominator_source_url": "https://www.govinfo.gov/content/pkg/FR-2023-08-04/html/2023-16194.htm",
+      "denominator_source_date": "2023-08-04 (estimate as of 2022-12-31)",
+      "quote": "85 filings from 58 companies",
+      "denominator_quote": "approximately 7,300 operating companies filing on domestic forms",
+      "alternates": [
+        {
+          "source": "Debevoise In Depth, 'Lessons Learned: One Year of Form 8-K Material Cybersecurity Incident Reporting', 2025-02-11",
+          "url": "https://www.debevoise.com/-/media/files/insights/publications/2025/02/lessons-learned-one-year-of-form-8k-material.pdf",
+          "quote": "26 companies have reported a cybersecurity incident under the new Item 1.05",
+          "implied_micro_incidents_per_day": 8.5,
+          "note": "26 companies in the first 421 days. Equals the Gupta census count at end-2024 (2 + 24 = 26), so the two agree."
+        },
+        {
+          "source": "compliancehub.wiki summary of Debevoise's two-year tracker update dated 2026-05-21",
+          "url": "https://compliancehub.wiki/sec-cybersecurity-8k-disclosure-two-year-tracker-2026/",
+          "quote": "29 issuers had made Item 1.05 filings",
+          "implied_micro_incidents_per_day": 4.5,
+          "note": "CONFLICT: 29 issuers by 2026-05-21 is barely above the 26 Debevoise itself counted in Feb 2025 and below arXiv 2512.06144 (36 unique companies, 54 reports, to 2025-11-12). I could not reach Debevoise's own 2026 page, so this figure is a low-confidence secondary and is not used."
+        }
+      ],
+      "numbers_status": {
+        "retrieved": ["58 first reports, 85 filings, date range, per-year counts, 37/58 and 20/58 shares (Gupta page)", "7,300 and 1,174 and 8,474 registrants (SEC final rule footnotes 506 and 509)", "26 companies at 2025-02-11 (Debevoise PDF)"],
+        "inferred": ["annual probability = (58 / 2.9186 years) / 7,300 = 0.272%; the 7,300 is a 2022 estimate applied to 2023-2026", "daily figure from the conversion formula"]
+      },
+      "confidence": "medium",
+      "confidence_reason": "Counts come from a single unofficial EDGAR census (method stated; cross-checks Debevoise Feb 2025 and arXiv Nov 2025) and the denominator is a 2022 SEC estimate; no official 1.05 tally was found.",
+      "caveat": "Material-incident endpoint, so it is a high-severity rung, not a baseline for 'any significant incident'. Counts only filings tagged Item 1.05; companies increasingly file non-material incidents under Item 8.01 (excluded), so true material-incident frequency is uncertain either way. The rule is under 3 years old and counts include an early flurry of cautious filings. Public companies only.",
+      "hook": "About 1 in 370 US public companies each year tells investors that a cyber incident is material."
+    },
+    {
+      "id": "hhs-ocr-500-plus-breach",
+      "role": "candidate",
+      "title": "HIPAA covered entity reports a breach of 500+ individuals to HHS OCR, one year",
+      "endpoint": "A breach of unsecured protected health information affecting 500 or more individuals appears in the HHS OCR breach notifications (the breach portal data).",
+      "exposure": "per covered-entity-establishment-year",
+      "events": "725 large breaches in 2023 (HHS figure as cited in the Security Rule NPRM, Table 8; earlier years 302, 408, 656, 609, 626 for 2018-2022)",
+      "exposures": "822,600 covered-entity business establishments (HHS estimate in the same NPRM); about 36 clearinghouses",
+      "annual_probability": 0.000881,
+      "daily_micro_incidents": 2.42,
+      "period": "calendar year 2023",
+      "population": "HIPAA covered entities (providers, plans, clearinghouses), counted as business establishments",
+      "source_name": "HHS, HIPAA Security Rule to Strengthen the Cybersecurity of ePHI, NPRM, Federal Register (2025-01-06), regulatory impact analysis",
+      "source_url": "https://www.govinfo.gov/content/pkg/FR-2025-01-06/html/2024-30983.htm",
+      "source_date": "2025-01-06",
+      "quote": "The Department estimates the number of covered entities to be 822,600 business establishments",
+      "numbers_status": {
+        "retrieved": ["725 for 2023 and the earlier annual counts (Table 8)", "822,600 establishments and 36 clearinghouses (Section V.A.2)"],
+        "inferred": ["annual probability = 725 / 822,600 = 0.0881%", "daily figure from the conversion formula"]
+      },
+      "other_counts_seen": "HIPAA Journal (https://www.hipaajournal.com/healthcare-data-breach-statistics/, updated 2026-11-13): 745 for 2023, 741 for 2024, 810 for 2025 in its table, while its own text says 772 for 2025; its 2026-02-02 report page lists 742 for 2024 and 697 so far for 2025 (https://www.hipaajournal.com/december-2025-healthcare-data-breach-report/). A search-result summary of the HHS 2024 Report to Congress gives 663 breaches 'occurred or ended in 2024'; hhs.gov returned 403 to my fetch, so I did not verify that figure.",
+      "confidence": "medium",
+      "confidence_reason": "Numerator is an official count and the denominator is HHS's own estimate, both from one Federal Register document; but the numerator counts breach reports (which include business-associate breaches) over a denominator of establishments, and counts shift as the portal is back-filled.",
+      "caveat": "Severity floor is 500 records, not impact: a 500-record misdirected email counts. Business associates are not in the denominator. HHS has no authoritative registry of covered entities (a search-result summary says other HHS rules used 774,331 and 847,506; not verified). Healthcare only: IRIS 2025 puts any recorded security incident for healthcare at 9.1%, about 100 times this rate, so the endpoint matters more than the sector.",
+      "hook": "About 1 in 1,100 healthcare covered entities reports a 500-plus-record breach to the federal government in a year."
+    },
+    {
+      "id": "coalition-2025-claim-frequency-overall",
+      "role": "candidate",
+      "title": "Cyber-insured company files a claim, one year (Coalition 2025)",
+      "endpoint": "A policyholder files a cyber insurance claim (all event types). A search-result summary, not confirmed on a fetched page, gives separate frequencies of 0.47% business email compromise, 0.42% funds transfer fraud and 0.32% ransomware.",
+      "exposure": "per policyholder-year",
+      "events": "claims frequency of 1.54%; claim count not published in the pages I could read",
+      "exposures": "more than 100,000 policyholders in the US, Canada, UK, Australia and Germany",
+      "annual_probability": 0.0154,
+      "daily_micro_incidents": 42.5,
+      "period": "2025-01-01 to 2025-12-31",
+      "population": "Coalition cyber policyholders (mostly small and midsize businesses, five countries)",
+      "source_name": "Coalition 2026 Cyber Claims Report (figure as reported by Help Net Security)",
+      "source_url": "https://www.helpnetsecurity.com/2026/03/06/cyber-claims-report-ransomware-gangs-data-theft/",
+      "source_date": "2026-03-06",
+      "vendor_source_url": "https://www.coalitioninc.com/claims-report/2026",
+      "quote": "Global claims frequency across all event types rose 3% year over year to 1.54%.",
+      "numbers_status": {
+        "retrieved": ["1.54% and +3% YoY (Help Net Security, and Risk & Insurance); over 100,000 policyholders and the 2025 calendar-year window (Coalition pages)"],
+        "inferred": ["daily figure from the conversion formula"]
+      },
+      "confidence": "medium",
+      "confidence_reason": "Vendor's own claims data over a large book, and two independent trade outlets report the same 1.54%, but Coalition's own pages that I could fetch did not show the number and the full report was not retrievable.",
+      "caveat": "Insured, claim-filing population: self-selected buyers, deductibles and retentions suppress small claims, and an incident that is not claimed does not count. Coalition's insureds skew small and tech-forward. Frequency is a ratio of claims to policies, so one policyholder with two claims counts twice.",
+      "hook": "About 1 in 65 insured businesses files a cyber claim in a year."
+    },
+    {
+      "id": "coalition-2025-claim-frequency-over-100m-revenue",
+      "role": "extra-row",
+      "title": "Cyber-insured company with over $100M revenue files a claim, one year (Coalition 2025)",
+      "endpoint": "A policyholder with more than $100 million in revenue files a cyber insurance claim.",
+      "exposure": "per large-policyholder-year",
+      "events": "claims frequency of 5.72%; count not published in pages read",
+      "exposures": "subset of more than 100,000 policyholders; subset size not retrieved",
+      "annual_probability": 0.0572,
+      "daily_micro_incidents": 161.4,
+      "period": "2025-01-01 to 2025-12-31",
+      "population": "Coalition policyholders with revenue above $100 million",
+      "source_name": "Coalition 2026 Cyber Claims Report (figure as reported by Risk & Insurance)",
+      "source_url": "https://riskandinsurance.com/cyber-claims-frequency-rises-but-severity-falls-as-businesses-improve-defensive-posture/",
+      "source_date": "article date not shown on the fetched text; reports full-year 2025 data",
+      "quote": "Businesses with more than $100 million in revenue experienced a 5.72% claims frequency",
+      "numbers_status": {
+        "retrieved": ["5.72% (over $100M), 1.21% (under $25M) and 1.54% overall, all in the Risk & Insurance article", "Coalition's own announcement page says the large-business group has a frequency five times that of smaller organizations"],
+        "inferred": ["daily figure from the conversion formula"]
+      },
+      "confidence": "medium",
+      "confidence_reason": "Single trade-press source for the size split; consistent with Coalition's own 'five times' wording; subset size unknown.",
+      "caveat": "Same insured-population limits as the overall row. Large insureds may carry lower retentions or more reporting discipline, which inflates claim frequency relative to true incident frequency.",
+      "hook": "About 1 in 17 insured companies above $100 million in revenue files a cyber claim in a year."
+    },
+    {
+      "id": "coalition-2025-claim-frequency-under-25m-revenue",
+      "role": "extra-row",
+      "title": "Cyber-insured company with under $25M revenue files a claim, one year (Coalition 2025)",
+      "endpoint": "A policyholder with less than $25 million in revenue files a cyber insurance claim.",
+      "exposure": "per small-policyholder-year",
+      "events": "claims frequency of 1.21%; count not published in pages read",
+      "exposures": "subset of more than 100,000 policyholders; subset size not retrieved",
+      "annual_probability": 0.0121,
+      "daily_micro_incidents": 33.4,
+      "period": "2025-01-01 to 2025-12-31",
+      "population": "Coalition policyholders with revenue below $25 million",
+      "source_name": "Coalition 2026 Cyber Claims Report (figure as reported by Risk & Insurance)",
+      "source_url": "https://riskandinsurance.com/cyber-claims-frequency-rises-but-severity-falls-as-businesses-improve-defensive-posture/",
+      "source_date": "see previous row",
+      "quote": null,
+      "numbers_status": {
+        "retrieved": ["1.21% for under $25M, stated in the same article as the previous row"],
+        "inferred": ["daily figure from the conversion formula"]
+      },
+      "confidence": "medium",
+      "confidence_reason": "Same single trade-press source as the over-$100M row.",
+      "caveat": "Small insureds are least likely to claim for small losses below the retention, so this understates incident frequency more than the large-firm figure does.",
+      "hook": "About 1 in 83 insured small businesses files a cyber claim in a year."
+    },
+    {
+      "id": "naic-2025-claims-per-policy-in-force",
+      "role": "extra-row",
+      "title": "US cyber insurance policy in force has a claim reported, one year (NAIC 2025)",
+      "endpoint": "A cyber claim is reported to a US insurer, per policy in force (first- and third-party; standalone, package and endorsement policies together).",
+      "exposure": "per policy-in-force-year",
+      "events": "56,323 reported claims in 2025 (up 20%)",
+      "exposures": "5.84 million policies in force at 2025 (up 33%); nearly 53% of policies are endorsements to other commercial policies per Insurance Journal",
+      "annual_probability": 0.00964,
+      "daily_micro_incidents": 26.6,
+      "period": "calendar year 2025",
+      "population": "US cyber policies reported in the NAIC Cyber Supplement (domestic insurers)",
+      "source_name": "NAIC Cybersecurity (H) Working Group, 2026 Report on the Cybersecurity Insurance Market, presentation of 2026-11-05",
+      "source_url": "https://content.naic.org/sites/default/files/call_materials/2026-cyberins-report-presentation.pdf",
+      "source_date": "2026-11-05",
+      "corroboration_url": "https://www.insurancejournal.com/magazines/mag-features/2026/11/09/891551.htm",
+      "quote": "Reported claims — more than 6x the 2017 level",
+      "numbers_status": {
+        "retrieved": ["56,323 reported claims (+20%) and 5.84M policies in force (+33%) from slide 3", "Insurance Journal 2026-11-09: policies in force about 5.8 million, endorsements nearly 53% of policies in force"],
+        "inferred": ["annual probability = 56,323 / 5,840,000 = 0.964%; assumes both figures cover the same set of insurers", "daily figure from the conversion formula"]
+      },
+      "confidence": "medium",
+      "confidence_reason": "Regulator-collected counts for both numerator and denominator, but the ratio is mine, the slide labels do not state whether claim and policy scopes match exactly, and endorsement policies dilute the denominator.",
+      "caveat": "A policy is not a distinct company (one firm can hold several), endorsement policies rarely trigger claims, and a reported claim may close with no payment. Understates standalone-policy claim frequency (compare Coalition 1.54%).",
+      "hook": "About 1 in 100 US cyber policies sees a claim reported in a year."
+    },
+    {
+      "id": "iris-2022-100b-plus-revenue-annual-incident",
+      "role": "extra-row",
+      "title": "Organization with over $100B revenue has at least one loss event, one year (IRIS 2022)",
+      "endpoint": "At least one cyber loss event in a year for a firm in the more-than-$100B revenue tier, modeled; upper-bound estimate 29.33% (lower bound 29.30%).",
+      "exposure": "per organization-year, $100B+ revenue tier",
+      "events": "not published per tier; model fitted on 77,000 events affecting 35,000 organizations",
+      "exposures": "not published per tier; upper bound uses organizations in the dataset, lower bound uses US registered organizations per Dun & Bradstreet",
+      "annual_probability": 0.2933,
+      "daily_micro_incidents": 950.6,
+      "period": "events 2012-2021",
+      "population": "organizations with annual revenue above $100 billion",
+      "source_name": "Cyentia Institute, IRIS 2022, Table 2 (p.9)",
+      "source_url": "https://www.cyentia.com/wp-content/uploads/IRIS-2022_Cyentia.pdf",
+      "source_date": "2022; data 2012-2021",
+      "quote": "upper bound probability of at least one cyber event is close to 2.5X higher",
+      "numbers_status": {
+        "retrieved": ["Table 2 upper bound: over $100B 29.33%, $10B-100B 21.93%, $1B-10B 17.04%, $100M-1B 12.95%, $10M-100M 11.53%; lower bound shown only for the top two tiers: 29.30% and 14.20%", "all-size upper bound: 87% chance of no incident in a year, so about 12.9% one or more (Figure 4: 11.3% for exactly one, 1.38% for two)"],
+        "inferred": ["daily figure from the conversion formula"]
+      },
+      "confidence": "medium",
+      "confidence_reason": "Exact tabulated value in a primary source, but old data and an upper-bound denominator; the $100B+ lower bound (29.30%) matches, which reduces denominator worry for this tier only.",
+      "caveat": "IRIS 2025 states that the $100B+ likelihood has fallen since (text on p.12 says by a third; Key Findings on p.3 says by 50%: a conflict inside the same report), so do not treat 29% as current. Few firms in the tier, so the estimate is volatile.",
+      "hook": "A $100B-plus company had roughly a 3-in-10 chance of a recorded loss event in a year (IRIS 2022 data)."
+    },
+    {
+      "id": "iris-2022-10m-100m-revenue-annual-incident",
+      "role": "extra-row",
+      "title": "Organization with $10M-$100M revenue has at least one loss event, one year (IRIS 2022)",
+      "endpoint": "At least one cyber loss event in a year for a firm in the $10M-$100M revenue tier, modeled; upper-bound estimate 11.53%.",
+      "exposure": "per organization-year, $10M-$100M revenue tier",
+      "events": "not published per tier",
+      "exposures": "not published per tier; upper-bound denominator is organizations in the dataset; no lower bound shown for this tier",
+      "annual_probability": 0.1153,
+      "daily_micro_incidents": 335.6,
+      "period": "events 2012-2021",
+      "population": "organizations with annual revenue of $10 million to $100 million",
+      "source_name": "Cyentia Institute, IRIS 2022, Table 2 (p.9)",
+      "source_url": "https://www.cyentia.com/wp-content/uploads/IRIS-2022_Cyentia.pdf",
+      "source_date": "2022; data 2012-2021",
+      "quote": null,
+      "numbers_status": {
+        "retrieved": ["11.53% (one or more), 1.12% (two or more), 0.11% (three or more)"],
+        "inferred": ["daily figure from the conversion formula", "large-to-small ratio 29.33 / 11.53 = 2.5x for one or more events"]
+      },
+      "confidence": "low",
+      "confidence_reason": "Exact tabulated value, but small firms are the tier most affected by the unknown-denominator problem, and no lower bound is shown for it.",
+      "caveat": "IRIS 2020 gives under 2% for firms below $1B using registered-business denominators, so the $10M-$100M figure here is highly denominator-dependent. IRIS 2025 text says the probability for sub-$100M firms has more than doubled over 15 years.",
+      "hook": "A $10M-$100M company had about a 1-in-9 chance of a recorded loss event in a year (IRIS 2022 data)."
+    },
+    {
+      "id": "iris-2025-healthcare-sector-incident",
+      "role": "extra-row",
+      "title": "Healthcare organization has a security incident, one year (IRIS 2025)",
+      "endpoint": "At least one security incident in the next 12 months for a typical healthcare organization; modeled upper-bound estimate (sector panel label 9.1%; for comparison manufacturing 11.2%, public 10.9%, information 8.4%, retail 7.3%, financial 6.8%, utilities 4.5%, entertainment 4.1%).",
+      "exposure": "per healthcare-organization-year",
+      "events": "not published",
+      "exposures": "not published (organizations in the incident database)",
+      "annual_probability": 0.091,
+      "daily_micro_incidents": 261.4,
+      "period": "rolling 12 months ending 2024",
+      "population": "healthcare organizations in the incident database",
+      "source_name": "Cyentia Institute, IRIS 2025, Figure 8 (p.13)",
+      "source_url": "https://www.cyentia.com/wp-content/uploads/2026/03/IRIS-2025.pdf",
+      "source_date": "data through 2024",
+      "quote": null,
+      "numbers_status": {
+        "retrieved": ["sector labels read from Figure 8: Manufacturing 11.2%, Public 10.9%, Healthcare 9.1%, Information 8.4%, Retail 7.3%, Financial 6.8%, Utilities 4.5%, Entertainment 4.1%"],
+        "inferred": ["daily figure from the conversion formula"]
+      },
+      "confidence": "low",
+      "confidence_reason": "Read from a chart label in a primary source; same denominator problem as the overall IRIS 2025 figure.",
+      "caveat": "Pair this with the HHS row to show the endpoint effect: any recorded incident 9.1% versus a 500-plus-record breach about 0.09%. Revenue-tier values for IRIS 2025 are not given: Figure 7 plots tiers without printed values, and I did not read numbers off that chart.",
+      "hook": "A typical healthcare organization had about a 9% chance of a recorded security incident in a year."
+    },
+    {
+      "id": "iris-2020-sub-1b-firm-annual-breach-rate",
+      "role": "sensitivity",
+      "title": "Firm under $1B revenue has a publicly known breach, one year (IRIS 20/20)",
+      "endpoint": "At least one publicly disclosed breach in a year for firms under $1B revenue, using registered US businesses as the denominator.",
+      "exposure": "per firm-year, revenue under $1B",
+      "events": "dataset of 56,000 cyber events experienced by 35,000 organizations over about a decade (Advisen); per-tier event counts not published",
+      "exposures": "registered US businesses by size and sector from the Advisen feed (partly Dun and Bradstreet and Census-derived); firms under $1M revenue excluded",
+      "annual_probability_upper_bound": 0.02,
+      "daily_micro_incidents_upper_bound": 55.3,
+      "period": "events 2009-2019",
+      "population": "US firms under $1B in annual revenue",
+      "source_name": "Cyentia Institute, IRIS 20/20 (2020), Key Findings (p.3) and revenue section (p.12)",
+      "source_url": "https://www.cyentia.com/wp-content/uploads/2026/03/IRIS2020_cyentia.pdf",
+      "source_date": "2020; data 2009-2019",
+      "quote": "less than a 2% chance of experiencing a breach in a given year",
+      "numbers_status": {
+        "retrieved": ["under 2% for firms below $1B; sector rates under 1% except public sector 5.43% (Figure 6); Fortune 1000: about one in four per year", "Figure 7 labels: over $100B 89.32%, $10B-100B 25.51%, $1B-10B 11.65%, $100M-1B 2.31%, $10M-100M 0.39%, $1M-10M 0.06%; the page-12 text instead says 9.6%, 22.6% and just over 75% for the top three tiers"],
+        "inferred": ["upper-bound daily figure from the conversion formula applied to 2%"]
+      },
+      "confidence": "low",
+      "confidence_reason": "The report's own text and figure labels disagree (see numbers_status), and the authors call these conservative lower bounds due to under-reporting.",
+      "caveat": "Shown to expose how far IRIS shifts with denominator and period: the same publisher reports under 2% here and about 12% for the nearest comparable tier in IRIS 2022 and about 7-12% in IRIS 2025. Figure 7's axis runs to 150%, which suggests the plotted values are not strictly probabilities (my inference). Do not use as a baseline.",
+      "hook": "Counted against every registered business instead of only known victims, a small firm's yearly chance of a public breach looked like 2% or less (IRIS 2020)."
+    },
+    {
+      "id": "sophos-2024-share-hit-by-ransomware",
+      "role": "candidate",
+      "title": "Mid-sized organization hit by ransomware, one year (Sophos State of Ransomware 2024, survey)",
+      "endpoint": "Respondent says the organization was hit by ransomware in the previous year (self-reported).",
+      "exposure": "per surveyed organization-year",
+      "events": "59% of respondents",
+      "exposures": "5,000 IT and cybersecurity leaders at organizations of 100 to 5,000 employees in 14 countries; fieldwork January-February 2024 by Vanson Bourne for Sophos",
+      "annual_probability": 0.59,
+      "daily_micro_incidents": 2439.8,
+      "period": "calendar year 2023 (reported Jan-Feb 2024)",
+      "population": "organizations with 100-5,000 employees, 14 countries; not a probability sample of all firms",
+      "source_name": "Sophos, The State of Ransomware 2024 (blog summary)",
+      "source_url": "https://www.sophos.com/en-us/blog/the-state-of-ransomware-2024",
+      "source_date": "2024 (published April 2024 per press-release URL)",
+      "quote": "59% of organizations were hit by ransomware last year",
+      "later_edition_url": "https://assets.sophos.com/X24WTUEQ/at/jbww7pmb8n3gp99wr6hfq4/sophos-state-ransomware-report-2026.pdf",
+      "numbers_status": {
+        "retrieved": ["59%, n=5,000, 14 countries, Jan-Feb 2024 (Sophos blog)", "2026 edition: n=2,158 respondents, all at organizations hit by ransomware in the last year, 17 countries, fieldwork Jan-Mar 2026, 100-5,000 employees (2026 PDF pp.1-3)"],
+        "inferred": ["daily figure from the conversion formula"]
+      },
+      "confidence": "low",
+      "confidence_reason": "Vendor-commissioned survey of IT leaders at mid-sized firms; the only edition I found with a share of all respondents is 2024, and the 2026 edition no longer reports a population rate because every respondent was a victim.",
+      "caveat": "Not usable as a baseline: selection (firms that answer a security-vendor survey), mid-sized only, self-reported and may include attempted or contained attacks. It is roughly 60 times the Coalition claim rate and several hundred to a thousand times the SEC and HHS rates, which is the point of showing it. The 2025 edition was not checked.",
+      "hook": "In a vendor survey of mid-sized firms, six in ten said ransomware hit them within the year; treat that as a ceiling, not a base rate."
+    },
+    {
+      "id": "statcan-2025-business-cyber-incident",
+      "role": "extra-row",
+      "title": "Canadian business impacted by a cyber security incident, one year (Statistics Canada 2025)",
+      "endpoint": "Business reports being impacted by a cyber security incident in 2025. By size: large (250+ staff) 25%, medium (50-249) 21%, small (10-49) 15%.",
+      "exposure": "per business-year",
+      "events": "16% of businesses (count not shown on the page read)",
+      "exposures": "Canadian businesses in the survey frame; sample size not retrieved (the survey page returned 403)",
+      "annual_probability": 0.16,
+      "daily_micro_incidents": 477.6,
+      "period": "calendar year 2025; data collected January-March 2026",
+      "population": "Canadian businesses (survey frame), weighted",
+      "source_name": "Statistics Canada, The Daily, Canadian Survey of Cyber Security and Cybercrime 2025",
+      "source_url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261021/dq261021b-eng.htm",
+      "source_date": "URL path dated 2026-10-21; date not shown in the fetched text",
+      "quote": "about one in six (16%) Canadian businesses were impacted by cyber security incidents",
+      "numbers_status": {
+        "retrieved": ["16% overall; 25/21/15% by size; reference year 2025; collection Jan-Mar 2026"],
+        "inferred": ["daily figure from the conversion formula"]
+      },
+      "confidence": "medium",
+      "confidence_reason": "National statistics office with a stated reference period, but I could not retrieve sample size or the definition of 'impacted'; a search-result summary reports the same 16% for 2023 and 21% for 2019 (not fetched).",
+      "caveat": "Self-reported; 'impacted' is StatCan's wording and is not defined in the text I read. Scams and fraud dominate the incident types per search-result summaries, so it is not a systems-compromise rate.",
+      "hook": "One in six Canadian businesses say a cyber incident affected them in 2025."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "IRIS 2025: direction and size of the change for the largest firms",
+      "detail": "PDF p.3 Key Findings: the $100B+ annual likelihood has fallen 50%, and the probability for a firm under $1B has more than doubled. PDF p.12 body text: a firm under $100M more than doubled, and the $100B+ chance dropped by a third. Figure 7 shows $100B+ rising again at the end of the series. No tier values are printed.",
+      "url": "https://www.cyentia.com/wp-content/uploads/2026/03/IRIS-2025.pdf"
+    },
+    {
+      "topic": "IRIS 2020: text versus figure labels",
+      "detail": "Page 12 text: 9.6%, 22.6% and just over 75% for $1B-10B, $10B-100B and $100B+; Figure 7 labels: 11.65%, 25.51% and 89.32%. Text says firms under $1B are under 2%, yet Figure 7 labels $100M-$1B at 2.31%.",
+      "url": "https://www.cyentia.com/wp-content/uploads/2026/03/IRIS2020_cyentia.pdf"
+    },
+    {
+      "topic": "IRIS across editions: the same publisher's typical-firm probability differs about tenfold by denominator",
+      "detail": "IRIS 2020: most sectors under 1% (registered-business denominator). IRIS 2022: 12.9% one or more (upper bound, all sizes). IRIS 2025: 9.3% (upper bound only).",
+      "url": "https://www.cyentia.com/wp-content/uploads/IRIS-2022_Cyentia.pdf"
+    },
+    {
+      "topic": "SEC Item 1.05 counts",
+      "detail": "Gupta EDGAR census: 58 companies to 2026-11-18 (26 by end-2024). Debevoise Feb 2025: 26 companies (matches). arXiv 2512.06144: 54 reports from 36 companies to 2025-11-12. compliancehub.wiki citing Debevoise's May 2026 tracker: 29 issuers, which is inconsistent with the other three; unverified against Debevoise's own page.",
+      "url": "https://guptadeepak.com/ciso/data/cyber-incident-8-k/"
+    },
+    {
+      "topic": "HHS 500+ breach counts by year",
+      "detail": "Federal Register NPRM: 725 for 2023. HIPAA Journal: 745 for 2023; 741 or 742 for 2024; 2025 given as 697 (2026-02-02 page), and 772 and 810 (same site, 2026-11-13 page). A search summary of the HHS Report to Congress says 663 for 2024 on an occurred-or-ended-in-year basis (not fetched, hhs.gov 403). Counts rise as the portal is back-filled and differ by counting rule.",
+      "url": "https://www.hipaajournal.com/healthcare-data-breach-statistics/"
+    },
+    {
+      "topic": "Coalition 1.54% provenance",
+      "detail": "Reported by Help Net Security and Risk & Insurance; Coalition's own announcement and claims-report pages that I fetched show only '+3% YoY' and '100,000 policyholders', not the absolute rate.",
+      "url": "https://www.coalitioninc.com/announcements/2026-cyber-claims-report"
+    },
+    {
+      "topic": "Eurostat 21.5% (EU enterprises with ICT security incidents) labelled 2023 by Eurostat, 2024 by Euronews",
+      "detail": "Eurostat news item says 2023. A search-result summary says the measure's largest component is unavailability from hardware or software failure (18.0%), which is not a cyber attack, so it was rejected as a baseline.",
+      "url": "https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20250211-1"
+    }
+  ],
+  "not_found_or_dropped": [
+    "Marsh: claims notification counts and year-over-year changes only (UK 668 notifications in 2025; US/Canada down 29%), no claims per policy-year or per client; search snippets only, pages not fetched.",
+    "Munich Re 'Cyber insurance: Risks and trends 2026': aggregate claim mix (about 3:1 malicious to non-malicious; 62% first-party), no per-policy frequency in the snippets; page not fetched.",
+    "At-Bay 2026 InsurSec report (fetched as PDF): claim frequency published only as an index (2021 = 100, 2025 = 150, +7% YoY), over 100,000 policy years, no absolute rate.",
+    "Sophos State of Ransomware 2025 and 2026: no share of all organizations hit (2026 sample is 2,158 victims only; 2025 edition not retrieved).",
+    "IRIS 2025: per-revenue-tier probabilities as printed numbers (Figure 7 has none; tiers described only in text). IRIS 2020 and 2022 tier values are used instead.",
+    "Debevoise's own 2026 two-year tracker page (only a secondary summary reached); Paul Hastings and BreachRx counts (searched; not found).",
+    "An official, current count of SEC domestic Form 8-K filers (only the 2022 estimate of about 7,300 was found); EDGAR full-text search was not queried.",
+    "HHS 2024 Breach Report to Congress and the OCR portal itself (hhs.gov returned 403 to fetch).",
+    "Statistics Canada sample size and definition of 'impacted' (survey page returned 403).",
+    "Eurostat ICT security incidents (21.5% in 2023): dropped because the measure includes non-malicious hardware and software failures."
+  ]
+}

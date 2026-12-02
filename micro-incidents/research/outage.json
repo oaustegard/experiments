@@ -1,0 +1,473 @@
+[
+  {
+    "id": "hdd-drive-day",
+    "title": "One hard drive, one day",
+    "endpoint": "A data drive in Backblaze's storage fleet is counted as a failure in its quarterly Drive Stats (boot drives excluded)",
+    "exposure": "per drive-day",
+    "events": 1498,
+    "exposures": 31553350,
+    "rate": null,
+    "micro_incidents": 47.5,
+    "period": "Q2 2026 (Apr 1 - Jun 30, 2026)",
+    "population": "354,415 hard drives analysed in Backblaze's cloud-storage servers (359,101 monitored; boot drives and some low-count drives removed per the page)",
+    "source_name": "Backblaze Drive Stats for Q2 2026",
+    "source_url": "https://www.backblaze.com/blog/backblaze-drive-stats-for-q2-2026/",
+    "page_date": "not shown on page; covers quarter ending 2026-06-30",
+    "quote": "Totals | | | 354,415 | | 31,553,350 | 1,498 | 1.73",
+    "confidence": "high",
+    "confidence_reason": "Raw failure and drive-day counts from the quarterly Totals row of a primary source with a very large sample.",
+    "caveat": "Backblaze fleet only (mixed models and ages, cloud-storage duty cycle). The 1.73% quarterly AFR is called the highest in quite a while; the lifetime row on the same page is 21,609 failures over 558,148,607 drive-days (38.7 micro per drive-day, computed). The counts sit in a table, not prose; the prose gives only the AFR.",
+    "hook": "In a fleet of about 21,000 hard drives, expect roughly one to die today.",
+    "provenance": {
+      "events": "retrieved (table Totals row)",
+      "exposures": "retrieved (table Totals row)",
+      "micro_incidents": "inferred: 1,498 / 31,553,350 x 1e6 = 47.5; AFR 1,498/(31,553,350/365) = 1.733% matches the page's 1.73%"
+    }
+  },
+  {
+    "id": "ssd-drive-day",
+    "title": "One boot SSD, one day",
+    "endpoint": "An SSD used as a boot drive in Backblaze storage servers is counted as failed in Backblaze's SSD stats",
+    "exposure": "per drive-day (stated rate is per drive-year)",
+    "events": null,
+    "exposures": null,
+    "rate": "0.90% per drive-year (lifetime AFR, Q4 2018 through Q2 2023) = 2.47e-5 per drive-day",
+    "micro_incidents": 24.7,
+    "period": "Q4 2018 - Q2 2023 (lifetime)",
+    "population": "3,144 SSDs in Backblaze storage servers as of June 30, 2023",
+    "source_name": "Backblaze, SSD Edition: 2023 Drive Stats Mid-Year Review",
+    "source_url": "https://www.backblaze.com/blog/ssd-edition-2023-mid-year-drive-stats-review/",
+    "page_date": "not shown on page (header path suggests Sept 2023)",
+    "quote": "the lifetime AFR for all of our SSDs was 0.90%",
+    "confidence": "medium",
+    "confidence_reason": "Primary source and explicit rate, but drive-day and failure totals are only in image tables I could not read, and the data is from 2023.",
+    "caveat": "Boot drives (light write load), not data SSDs. Quarterly AFRs on the page were 0.96% (Q1 2023) and 1.05% (Q2 2023). I found no newer Backblaze SSD report (searched for 2024-2026). Converting a per-year AFR to per-day assumes a constant hazard (Backblaze's AFR is failures per drive-year; checked arithmetically against the Q2 2026 HDD row).",
+    "hook": "A Backblaze boot SSD has about a 1-in-40,000 chance of dying on any given day.",
+    "provenance": {
+      "rate": "retrieved",
+      "micro_incidents": "inferred: 0.0090 / 365 x 1e6 = 24.7"
+    }
+  },
+  {
+    "id": "flash-uncorrectable-drive-day",
+    "title": "One flash drive, one day (read error ECC cannot fix)",
+    "endpoint": "The drive reports an uncorrectable error that day: a read with more corrupted bits than its ECC can correct",
+    "exposure": "per drive-day",
+    "events": null,
+    "exposures": null,
+    "rate": "2-6 per 1,000 drive-days depending on drive model",
+    "micro_incidents": [2000, 6000],
+    "period": "6 years of production data (FAST '16, Feb 2016)",
+    "population": "Ten flash drive models (MLC, eMLC, SLC) in Google data centres, many millions of drive days; fleet size confidential",
+    "source_name": "Schroeder, Lagisetty, Merchant, Flash Reliability in Production: The Expected and the Unexpected (USENIX FAST '16)",
+    "source_url": "https://files.usenix.org/s3fs-public/cdn/fast16-papers-schroeder.pdf",
+    "page_date": "February 2016 (conference proceedings)",
+    "quote": "uncorrectable errors, which affect 2–6 out of 1,000 drive days",
+    "confidence": "high",
+    "confidence_reason": "Peer-reviewed primary study with a stated per-drive-day rate (page 69); only the absolute counts are withheld.",
+    "caveat": "An uncorrectable error is data loss on that read, not a dead drive, and may be repaired from replicas. Google custom drives from roughly 2010-2015. Same paper: per model, 20-63% of drives had at least one final read error in their first four years (paraphrase of section 3.1), and flash replacement rates were lower than HDD.",
+    "hook": "Google's flash drives hit a read error their ECC cannot fix on roughly one day in every few hundred.",
+    "provenance": {
+      "rate": "retrieved (page 69)",
+      "micro_incidents": "inferred: 2/1000 and 6/1000 x 1e6"
+    }
+  },
+  {
+    "id": "dram-machine-year-uncorrectable",
+    "title": "One server, one year (uncorrectable memory error)",
+    "endpoint": "The machine has at least one uncorrectable DRAM error in the year (in this fleet that forces a machine shutdown and DIMM replacement)",
+    "exposure": "per machine-year",
+    "events": null,
+    "exposures": null,
+    "rate": "1.3% of machines per year (Table 1 overall: 1.29%)",
+    "micro_incidents": 13000,
+    "period": "Jan 2006 - Jun 2008 (about 2.5 years)",
+    "population": "Most of Google's server fleet across six hardware platforms, many millions of DIMM-days (exact counts not given)",
+    "source_name": "Schroeder, Pinheiro, Weber, DRAM Errors in the Wild: A Large-Scale Field Study (SIGMETRICS 2009)",
+    "source_url": "https://www.cs.toronto.edu/~bianca/papers/sigmetrics09.pdf",
+    "page_date": "June 2009 (conference)",
+    "quote": "Across the entire fleet, 1.3% of machines are affected by uncorrectable errors per year",
+    "confidence": "high",
+    "confidence_reason": "Primary peer-reviewed field study with a stated annual rate and a per-platform table.",
+    "caveat": "2006-2008 hardware (DDR1, DDR2, FBDIMM); platforms ranged from 0.17% to 4.15% in Table 1. Per DIMM-year the same paper reports 8.2% of DIMMs with correctable errors and 0.22% with uncorrectable errors overall (Table 1, paraphrased; the abstract also says more than 8% of DIMMs are affected by errors per year). Later generations differ.",
+    "hook": "About one Google server in 77 lost a memory module to an uncorrectable error every year.",
+    "provenance": {
+      "rate": "retrieved (page 4 sentence; Table 1 on page 3)",
+      "micro_incidents": "inferred: 0.013 x 1e6"
+    }
+  },
+  {
+    "id": "server-year-hardware-repair",
+    "title": "One server, one year (hardware fault needing repair)",
+    "endpoint": "The server suffers a hardware fault that triggers a repair or part replacement (the paper's definition of a server failure: first hardware fault)",
+    "exposure": "per server-year",
+    "events": 9,
+    "exposures": 116.7,
+    "rate": "stated AFR 'around 8%'; computed 9 per 100 servers over 14 months = 7.7% per year",
+    "micro_incidents": 80000,
+    "period": "14-month data window (calendar dates not stated on the pages read; paper is SoCC 2010)",
+    "population": "Subset of over 100,000 servers across multiple datacentres; counts scaled to 100 servers for privacy (so 9 events and 116.7 server-years are per 100 normalised servers)",
+    "source_name": "Vishwanath and Nagappan (Microsoft Research), Characterizing Cloud Computing Hardware Reliability (SoCC 2010)",
+    "source_url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2010/06/socc088-vishwanath.pdf",
+    "page_date": "June 2010 (conference)",
+    "quote": "failures in 14 months translates to an annual failure rate (AFR) of around 8%",
+    "confidence": "medium",
+    "confidence_reason": "Primary study with a stated AFR, but figures are normalised to 100 servers and based on repair tickets, which the authors say may be under-recorded.",
+    "caveat": "A 'failure' is the first hardware repair ticket on a server, not necessarily an outage; the paper says 70% of server failures are due to hard disks, 6% RAID controller, 5% memory (paraphrase). 2009-2010 hardware. The 9-in-100 count is the paper's normalised figure, not a literal 9 servers.",
+    "hook": "Roughly 1 in 12 servers in a big cloud fleet needs a hardware repair every year.",
+    "provenance": {
+      "events": "retrieved (page 4)",
+      "exposures": "inferred: 100 servers x 14/12 years",
+      "micro_incidents": "stated 8% x 1e6; computed 7.7% = 77,000 (inferred)"
+    }
+  },
+  {
+    "id": "gpu-day-llama3-training",
+    "title": "One GPU in a 16,000-GPU training cluster, one day",
+    "endpoint": "Unexpected interruption of the training job (any cause: the paper attributes about 78% to confirmed hardware issues and 58.7% to GPU issues)",
+    "exposure": "per GPU-day",
+    "events": 419,
+    "exposures": 884736,
+    "rate": null,
+    "micro_incidents": 473.6,
+    "period": "54-day snapshot during Llama 3 405B pre-training (arXiv v1 31 Jul 2024; v3 23 Nov 2024)",
+    "population": "Training run on up to 16K H100 GPUs (16,384 in the paper's scaling table)",
+    "source_name": "Llama Team (Meta), The Llama 3 Herd of Models",
+    "source_url": "https://ar5iv.labs.arxiv.org/html/2407.21783",
+    "page_date": "arXiv 2407.21783, submitted 2024-07-31 (v3 2024-11-23)",
+    "quote": "The remaining 419 were unexpected interruptions",
+    "confidence": "medium",
+    "confidence_reason": "Counts are from the primary paper, but the GPU-day exposure is my product of the stated 16K GPUs and 54 days.",
+    "caveat": "The paper says 'up to 16K' GPUs and does not state every GPU ran all 54 days, so true GPU-days may be lower and the rate higher. It reports 466 total job interruptions, of which 47 were planned (excluded here), and at least one training interruption daily. An interruption stops a whole job, so this is cluster events per GPU-day, not per-GPU failures. GPU-related causes alone were 58.7% of the 419 (about 278 micro per GPU-day, inferred).",
+    "hook": "Meta's Llama 3 training run hit a surprise interruption about every three hours for 54 days.",
+    "provenance": {
+      "events": "retrieved (419 unexpected interruptions)",
+      "exposures": "inferred: 16,384 GPUs x 54 days; the 16,384 comes from Table 4 of the paper, the 54 days from the interruptions sentence",
+      "micro_incidents": "inferred: 419 / 884,736 x 1e6"
+    }
+  },
+  {
+    "id": "cpu-silent-data-corruption",
+    "title": "One server CPU that quietly computes wrong answers",
+    "endpoint": "A CPU in the fleet is found to produce silent data corruption (wrong results with no error signal)",
+    "exposure": "per CPU / silicon device (fleet-lifetime, not per unit time)",
+    "events": null,
+    "exposures": null,
+    "rate": "one fault per thousand devices",
+    "micro_incidents": 1000,
+    "period": "not stated (Meta production fleet; the paper is arXiv 2203.08989, March 2022 by its ID)",
+    "population": "Meta (Facebook) server fleet; size not given in the quoted sentence",
+    "source_name": "Dixit et al. (Meta), Detecting Silent Data Corruptions in the Wild",
+    "source_url": "https://ar5iv.labs.arxiv.org/html/2203.08989",
+    "page_date": "arXiv 2203.08989; date not shown in the fetched text",
+    "quote": "With an occurrence rate of one fault within a thousand devices",
+    "confidence": "medium",
+    "confidence_reason": "Stated by the authors from fleet testing, but no counts and no time window are given.",
+    "caveat": "Not an annual rate. Google independently reports on the order of a few 'mercurial' cores per several thousand machines (Hochschild et al., Cores That Don't Count, HotOS 2021, page 1, read in the PDF), the same order of magnitude. Meta's earlier paper (arXiv 2102.11245) says fault-injection studies had suggested about one in a million, i.e. 1 micro, so detection in the field is about 1,000x higher.",
+    "hook": "About one server CPU in a thousand may be silently computing wrong answers and never raising an error.",
+    "provenance": {
+      "rate": "retrieved (Section 4 sentence)",
+      "micro_incidents": "inferred: 1/1000 x 1e6"
+    }
+  },
+  {
+    "id": "load-balancer-year-failure",
+    "title": "One data-centre load balancer, one year",
+    "endpoint": "Device logs at least one failure event in the year (the paper notes this can include planned power cycles)",
+    "exposure": "per device-year",
+    "events": null,
+    "exposures": null,
+    "rate": "about 1 in 5 (Figure 4: LB-1 21.4%, LB-2 21.9%)",
+    "micro_incidents": 200000,
+    "period": "one-year measurement window, Oct 2009 - Sep 2010 (from the paper's Figure 3 axis); paper at SIGCOMM 2011",
+    "population": "Network devices in tens of data centres of one large online-services provider (population of at least 300 per device type shown in Figure 4; authors at Microsoft Research)",
+    "source_name": "Gill, Jain, Nagappan, Understanding Network Failures in Data Centers (SIGCOMM 2011)",
+    "source_url": "https://people.cs.umass.edu/~phillipa/papers/comm235-gill.pdf",
+    "page_date": "August 2011 (conference)",
+    "quote": "the least reliable with a 1 in 5 chance of experiencing failure",
+    "confidence": "medium",
+    "confidence_reason": "Primary peer-reviewed measurement with per-type probabilities, but the failure definition is loose and the data is from 2009-2010.",
+    "caveat": "The authors warn that some counted failures are planned maintenance. Same figure: top-of-rack switches 0.5-4.5% per year and aggregation switches 2.7-11.1%. Failures are not all service outages because of redundancy: redundancy cut median impact by up to 40% (paper summary).",
+    "hook": "One in five load balancers in a big data-centre network logs a failure within a year.",
+    "provenance": {
+      "rate": "retrieved (Section 4.3 and Figure 4)",
+      "micro_incidents": "inferred: 0.20 x 1e6; Figure 4 values give 214,000-219,000"
+    }
+  },
+  {
+    "id": "crowdstrike-windows-machine",
+    "title": "One Windows machine, 19 July 2024",
+    "endpoint": "Machine affected by the faulty CrowdStrike update (Microsoft's term: affected)",
+    "exposure": "per Windows machine, single incident day",
+    "events": 8500000,
+    "exposures": null,
+    "rate": "less than 1% of all Windows machines (upper bound)",
+    "micro_incidents": "<= 10000",
+    "period": "19 July 2024 (post dated 20 July 2024)",
+    "population": "All Windows machines worldwide (denominator not given; implied above 850 million)",
+    "source_name": "Microsoft, Helping our customers through the CrowdStrike outage",
+    "source_url": "https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/",
+    "page_date": "2024-07-20",
+    "quote": "affected 8.5 million Windows devices, or less than one percent of all Windows machines",
+    "confidence": "medium",
+    "confidence_reason": "Primary statement from Microsoft, but the numerator is an estimate and the denominator is only a bound.",
+    "caveat": "Per machine running CrowdStrike's sensor the rate was far higher; the per-all-Windows-machine figure understates the risk to a CrowdStrike customer. Microsoft calls 8.5 million an estimate.",
+    "hook": "One bad security-agent update hit 8.5 million Windows machines in a day, fewer than 1 in 100 of all of them.",
+    "provenance": {
+      "events": "retrieved",
+      "rate": "retrieved (less than one percent)",
+      "micro_incidents": "inferred: 1% = 10,000 micro as ceiling"
+    }
+  },
+  {
+    "id": "dc-operator-three-year-impactful-outage",
+    "title": "One data-centre operator, three years",
+    "endpoint": "The operator reports an impactful or serious outage in the past three years (Uptime survey question: had an impactful outage)",
+    "exposure": "per operator over 3 years",
+    "events": null,
+    "exposures": 754,
+    "rate": "50% of respondents (n=754) over three years; about 20.6% per year if the hazard is constant (inferred)",
+    "micro_incidents": 500000,
+    "period": "three years to mid-2025 (survey run Q2 2025); report dated May 2026",
+    "population": "754 respondents to the Uptime Institute Global Data Center Survey 2025 (operators)",
+    "source_name": "Uptime Institute, Annual Outage Analysis 2026 (UII Keynote Report 201, May 2026)",
+    "source_url": "https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/2026.AnnualOutageAnalysis.pdf",
+    "page_date": "May 2026",
+    "quote": "half (50%) of operators reported an impactful or serious outage",
+    "confidence": "medium",
+    "confidence_reason": "Primary report with stated sample size (page 8), but it is a self-reported survey with a subjective 'impactful' threshold.",
+    "caveat": "Of those with an impactful outage, about one in ten rated their worst as serious or severe (Figure 1: 7% serious, 3% severe), which Uptime titles 'one in 20' overall, so roughly 5% of operators per three years (about 17,000 micro per operator-year, inferred). The trend is 74% (2020, n=494) to 50% (2025, n=754). Same report: human error is a contributing factor in nine out of 10 outages (page 6). Page 12 gives network/connectivity (23%) and power (21%) as top causes of IT service outages (n=403).",
+    "hook": "Half of surveyed data-centre operators had an outage that mattered within the last three years.",
+    "provenance": {
+      "rate": "retrieved (page 8 and Figure 1)",
+      "exposures": "retrieved (n=754 in Figure 1 caption)",
+      "micro_incidents": "inferred: 0.50 x 1e6; per year 1 - 0.5^(1/3) = 20.6%"
+    }
+  },
+  {
+    "id": "deployment-change-failure",
+    "title": "One software deployment",
+    "endpoint": "A deployment that needs immediate intervention afterwards, such as a rollback or hotfix (DORA's change failure rate)",
+    "exposure": "per deployment",
+    "events": null,
+    "exposures": null,
+    "rate": "2024 DORA clusters: elite 5%, medium 10%, high 20%, low 40%",
+    "micro_incidents": [50000, 400000],
+    "period": "DORA 2024 annual survey (RedMonk's write-up is dated 2024-11-26)",
+    "population": "Software-delivery teams answering DORA's annual survey; no sample size on the page I read (a RedMonk post estimates roughly 3,000 respondents, secondary)",
+    "source_name": "Octopus Deploy, 2024 DevOps performance clusters (reproducing the DORA 2024 table)",
+    "source_url": "https://octopus.com/blog/2024-devops-performance-clusters",
+    "also_sources": [
+      {
+        "name": "DORA metrics guide (definition: the ratio of deployments that require immediate intervention)",
+        "url": "https://dora.dev/guides/dora-metrics/"
+      }
+    ],
+    "page_date": "not shown",
+    "quote": "Elite | Less than a day | On demand | 5% | Less than an hour",
+    "confidence": "medium",
+    "confidence_reason": "Values are consistent in the secondary table and the DORA definition is primary, but I could not open the DORA 2024 PDF (over the 10 MB fetch limit).",
+    "caveat": "Survey self-reports; the clusters are recomputed each year, and in 2024 the medium cluster (10%) had a lower rate than the high cluster (20%), which DORA's authors call out. Conflict: another Octopus page lists 5%, 10%, 15%, 64% for elite, high, medium, low without a year (https://octopus.com/devops/metrics/dora-metrics), which looks like the 2023 clusters. Verify against the DORA PDF before publishing.",
+    "hook": "Even elite teams roll back or hotfix about 1 release in 20; the weakest cluster does so 2 in 5.",
+    "provenance": {
+      "rate": "retrieved from a secondary reproduction of the DORA table",
+      "micro_incidents": "inferred: 0.05 and 0.40 x 1e6"
+    }
+  },
+  {
+    "id": "subsea-cable-year-fault",
+    "title": "One undersea cable system, one year",
+    "endpoint": "A submarine telecommunications cable fault (a break or damage needing repair)",
+    "exposure": "per cable-system-year (mean faults per cable per year, not probability of at least one)",
+    "events": "150-200 per year",
+    "exposures": "about 500 cable systems",
+    "rate": "0.30-0.40 faults per cable system per year (APNIC cross-check: about 200 faults over 607 systems = 0.33)",
+    "micro_incidents": 350000,
+    "period": "annual, ICPC media FAQ updated 20 May 2026",
+    "population": "About 500 submarine cable systems (ICPC) or 607 in-service systems (APNIC)",
+    "source_name": "International Cable Protection Committee (ICPC), Media FAQ",
+    "source_url": "https://www.iscpc.org/news/media-enquiries/",
+    "also_sources": [
+      {
+        "name": "APNIC Blog, Submarine cable resilience (Geoff Huston, 14 Oct 2026): around 200 faults reported each year; 607 in-service cable systems",
+        "url": "https://blog.apnic.net/2026/10/14/submarine-cable-resilience/"
+      },
+      {
+        "name": "TeleGeography (3 Feb 2025): 199 cable faults on average each year 2010-2023; roughly two-thirds from external aggression such as fishing and shipping",
+        "url": "https://resources.telegeography.com/is-it-sabotage-unraveling-the-mystery-of-undersea-cable-breaks"
+      }
+    ],
+    "page_date": "FAQ updated 2026-05-20",
+    "quote": "approximately 150–200 submarine telecommunications cable faults occur globally each year",
+    "confidence": "medium",
+    "confidence_reason": "Three sources agree on the fault count; the cable count differs by source (about 500 vs 607) and the ratio is my division.",
+    "caveat": "A fault rate per cable, not P(at least one fault); if faults were Poisson the chance of one or more per cable-year would be about 29% (inferred). Faults cluster on certain routes and cables. Conflict: ICPC says about 500 cable systems; APNIC says 607 in-service systems. The ICPC page also says the fault count has stayed stable despite network growth.",
+    "hook": "The world's undersea cables break about 200 times a year, roughly one fault for every three cable systems.",
+    "provenance": {
+      "events": "retrieved",
+      "exposures": "retrieved (ICPC: approximately 500 cable systems; APNIC: 607)",
+      "micro_incidents": "inferred: 175/500 = 0.35; 200/607 = 0.33"
+    }
+  },
+  {
+    "id": "as-year-routing-incident",
+    "title": "One internet network (autonomous system), one year (2017)",
+    "endpoint": "The AS is involved, as victim or culprit, in at least one BGP routing incident: an outage, route leak or hijack (BGPStream data)",
+    "exposure": "per autonomous-system-year",
+    "events": 6128,
+    "exposures": "all announced ASNs (number not stated; the page says 6,128 is over 10% of them)",
+    "rate": "more than 10% of all announced ASNs (lower bound)",
+    "micro_incidents": ">= 100000",
+    "period": "calendar year 2017",
+    "population": "All autonomous systems announced on the global routing table in 2017",
+    "source_name": "Internet Society, 14,000 Incidents: A 2017 Routing Security Year in Review",
+    "source_url": "https://www.internetsociety.org/blog/2018/01/14000-incidents-2017-routing-security-year-review/",
+    "also_sources": [
+      {
+        "name": "APNIC Blog copy of the same post (24 Jan 2018)",
+        "url": "https://blog.apnic.net/2018/01/24/14000-incidents-routing-security-2017"
+      }
+    ],
+    "page_date": "2018-01-09",
+    "quote": "Over 10% of all Autonomous Systems on the Internet were affected",
+    "confidence": "medium",
+    "confidence_reason": "Primary counts (13,935 incidents; 3,106 victim ASes; 1,546 culprit ASes; 6,128 involved) but the percentage is a lower bound and the data is nine years old.",
+    "caveat": "Includes outages, not only attacks, and short-lived events. Victim-only is 3,106 ASes (stated), about half the involved count. The ISOC text has a typo ('more that 10%') where the APNIC copy says 'more than 10%'. I found no newer per-AS count: Cloudflare Radar lists route-leak and hijack events but I found no yearly totals.",
+    "hook": "In 2017, more than one in ten networks on the internet was caught in a routing outage, leak or hijack.",
+    "provenance": {
+      "events": "retrieved (6,128 involved; 3,106 victims; 1,546 culprits)",
+      "rate": "retrieved (over 10%)",
+      "micro_incidents": "inferred: 0.10 x 1e6 as floor"
+    }
+  },
+  {
+    "id": "letsencrypt-caa-bug-certificate",
+    "title": "One Let's Encrypt certificate, February 2020",
+    "endpoint": "The certificate was affected by the CAA-rechecking bug and so due for early revocation and replacement",
+    "exposure": "per active certificate",
+    "events": 3048289,
+    "exposures": 116000000,
+    "rate": null,
+    "micro_incidents": 26279,
+    "period": "bug introduced 2019-07-25, found 2020-02-29",
+    "population": "About 116 million active Let's Encrypt certificates at the time",
+    "source_name": "Mozilla Bugzilla 1619047, Let's Encrypt CAA rechecking incident report",
+    "source_url": "https://bugzilla.mozilla.org/show_bug.cgi?id=1619047",
+    "also_sources": [
+      {
+        "name": "Let's Encrypt community, 2020.02.29 CAA Rechecking Bug (post dated 2020-03-05): approximately 2.6% of our active certificates that were potentially affected",
+        "url": "https://community.letsencrypt.org/t/2020-02-29-caa-rechecking-bug/114591"
+      }
+    ],
+    "page_date": "incident filed 2020-03; community post 2020-03-05",
+    "quote": "Of currently-valid certificates, 3,048,289 certificates are affected",
+    "confidence": "high",
+    "confidence_reason": "Numerator and denominator from the CA's own incident report; the community post independently gives 2.6%.",
+    "caveat": "Affected is not revoked: a later comment in the incident report says Let's Encrypt decided not to revoke everything after all, so the share of certificates that really had to be replaced was smaller. This is a certificate-authority bug, not a typical expiry outage.",
+    "hook": "One bug put roughly 1 in 38 live Let's Encrypt certificates on the revocation clock at once.",
+    "provenance": {
+      "events": "retrieved",
+      "exposures": "retrieved (approximately 116 million active certificates)",
+      "micro_incidents": "inferred: 3,048,289 / 116,000,000 x 1e6; matches the 2.6% in the community post"
+    }
+  },
+  {
+    "id": "enterprise-two-years-certificate-outages",
+    "title": "One enterprise, two years (expired-certificate outages)",
+    "endpoint": "The organisation reports at least two disruptive outages caused by expired certificates in the past two years",
+    "exposure": "per organisation over 2 years",
+    "events": 997,
+    "exposures": 1231,
+    "rate": "81% of respondents",
+    "micro_incidents": 810000,
+    "period": "two years before the 2022 survey; published 2022-03-22",
+    "population": "1,231 IT and infosec executives and practitioners in North America and EMEA (Ponemon survey for Keyfactor)",
+    "source_name": "Keyfactor / Ponemon Institute, 2022 State of Machine Identity Management Report (press release)",
+    "source_url": "https://www.keyfactor.com/press-releases/modern-enterprise-organizations-have-experienced-multiple-disruptive-security-outages/",
+    "page_date": "2022-03-22",
+    "quote": "(81%) confirm they've experienced at least two or more disruptive outages",
+    "confidence": "low",
+    "confidence_reason": "Vendor-commissioned self-reported survey; 'disruptive outage' is respondent-defined.",
+    "caveat": "The threshold is two or more outages, so the share with at least one is higher. Per respondent, not per certificate. The event count (997) is 81% of 1,231, my arithmetic. A 2021 edition of the series reported 88% with at least one outage in 24 months (search snippet only, not fetched).",
+    "hook": "Four in five enterprises surveyed have been knocked offline at least twice in two years by an expired certificate.",
+    "provenance": {
+      "rate": "retrieved",
+      "exposures": "retrieved (1,231)",
+      "events": "inferred: 0.81 x 1,231 = 997",
+      "micro_incidents": "inferred: 0.81 x 1e6"
+    }
+  },
+  {
+    "id": "ebs-volume-year-failure",
+    "title": "One gp3/gp2 cloud block-storage volume, one year",
+    "endpoint": "The volume fails (stored data lost), at AWS's stated annual failure rate",
+    "exposure": "per volume-year",
+    "events": null,
+    "exposures": null,
+    "rate": "0.1%-0.2% annual failure rate (io2 volumes: 0.001%)",
+    "micro_incidents": [1000, 2000],
+    "period": "annual design figure; AWS documentation, undated",
+    "population": "Amazon EBS gp3, gp3a, gp2, io1, st1 and sc1 volumes (io2 and io2a state 0.001%)",
+    "source_name": "AWS documentation, Amazon EBS volume types",
+    "source_url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html",
+    "page_date": "not shown",
+    "quote": "99.8% - 99.9% durability (0.1% - 0.2% annual failure rate)",
+    "confidence": "medium",
+    "confidence_reason": "Explicit vendor-stated rate, but a design target rather than a measured outcome.",
+    "caveat": "Design goal; AWS publishes no failure counts. Multi-AZ gp3 is stated as 99.9999% durability and multi-AZ io2 as 99.99999999% on the same page. The io2 figure is 0.001% = 10 micro per volume-year.",
+    "hook": "AWS's own docs say 1 in every 500 to 1,000 standard cloud disks will fail in a given year.",
+    "provenance": {
+      "rate": "retrieved (page table)",
+      "micro_incidents": "inferred: 0.001-0.002 x 1e6"
+    }
+  },
+  {
+    "id": "s3-object-year-loss",
+    "title": "One object in cloud object storage, one year (design target)",
+    "endpoint": "The stored object is lost, at the durability AWS says S3 is designed for",
+    "exposure": "per object-year",
+    "events": null,
+    "exposures": null,
+    "rate": "1 minus 99.999999999% = 1e-11 per object-year",
+    "micro_incidents": 0.00001,
+    "period": "annual design figure; AWS documentation, undated",
+    "population": "Objects in S3 Standard and related storage classes",
+    "source_name": "AWS documentation, Data protection in Amazon S3",
+    "source_url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/DataDurability.html",
+    "page_date": "not shown",
+    "quote": "Designed to provide 99.999999999% durability and 99.99% availability of objects over a given year",
+    "confidence": "medium",
+    "confidence_reason": "Verbatim vendor figure, but it is a design target not an observed rate; AWS gives no counts.",
+    "caveat": "Not measured. The same sentence gives a 99.99% availability target, a different unit (share of time) that I did not convert. This is the floor of the scale and the contrast with the observed rows above it.",
+    "hook": "On paper, a file in S3 has about a 1-in-100-billion chance of being lost in any year.",
+    "provenance": {
+      "rate": "retrieved (99.999999999% durability)",
+      "micro_incidents": "inferred: 1e-11 x 1e6 = 1e-5"
+    }
+  },
+  {
+    "id": "cloud-provider-day-major-outage",
+    "title": "One big cloud provider, one day",
+    "endpoint": "A publicly documented major, customer-facing outage at AWS, Azure or Google Cloud (counted by the report's author from post-mortems, status pages and news)",
+    "exposure": "per provider-day",
+    "events": 46,
+    "exposures": 7470,
+    "rate": null,
+    "micro_incidents": 6158,
+    "period": "2020-01-01 to 2026-10-26 (2,490 days)",
+    "population": "Three hyperscalers: AWS 14 outages, Azure 20, Google Cloud 12 (Cloudflare's 16 excluded); 62 outages in total across the four",
+    "source_name": "Control Plane, The 2026 Cloud Outage Report",
+    "source_url": "https://controlplane.com/blog/post/cloud-outage-report-2026",
+    "page_date": "2026-10-26",
+    "quote": "AWS | 14 | 7h 34m",
+    "confidence": "low",
+    "confidence_reason": "A multi-cloud vendor's blog compiled from public records; the page says counts are a floor and reflect what providers document.",
+    "caveat": "Azure 20 and Google Cloud 12 are the neighbouring rows of the same table. Selection of what counts as major is the author's; the page says counts reflect what each provider documents, not how reliable it is, and that year-over-year coverage varies. 31 of the 62 outages hit more than one region or global services. Not a per-region rate; I found no source counting region-year outages (Uptime Intelligence's region analysis was paywalled, 403).",
+    "hook": "Each of the big three clouds publicly owns up to a major outage roughly every 160 days.",
+    "provenance": {
+      "events": "inferred: 14 + 20 + 12 from the page's provider table",
+      "exposures": "inferred: 3 providers x 2,490 days between the page's stated start and end dates",
+      "micro_incidents": "inferred: 46 / 7,470 x 1e6"
+    }
+  }
+]

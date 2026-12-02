@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Micro-incidents</title>
+<meta name="description" content="Enterprise IT risks on one scale: the chance, per exposure, that a phishing email, a hard drive, a deployment or a git commit turns into an incident, each computed from a published count.">
+<script src="https://austegard.com/web-utilities/agent-log.js"></script>
+<script src="../../gpu-bridge/web/relay.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "preact": "./vendor/preact.module.js",
+    "preact/hooks": "./vendor/hooks.module.js",
+    "preact/compat": "./vendor/compat.module.js",
+    "preact/jsx-runtime": "./vendor/jsx-runtime.module.js",
+    "preact/compat/jsx-runtime": "./vendor/compat-jsx-runtime.module.js",
+    "@preact/signals-core": "./vendor/signals-core.mjs",
+    "@preact/signals": "./vendor/signals.mjs",
+    "htm": "./vendor/htm.module.js",
+    "ui-sdk/": "./vendor/ui-sdk/"
+  }
+}
+</script>
+<script>
+"use strict";
+window.MI_BUILD = "2026-12-02-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
+  .start({ page: "micro-incidents", build: window.MI_BUILD }) || { log() {} };
+fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
+  if (!b || !b.build || b.build === window.MI_BUILD) return;
+  let tried = null;
+  try { tried = sessionStorage.getItem("mi:reloaded-for"); sessionStorage.setItem("mi:reloaded-for", b.build); } catch (e) {}
+  if (tried === b.build) return;
+  const url = new URL(location.href); url.searchParams.set("b", b.build); location.replace(url.href);
+}).catch(() => {});
+</script>
+</head>
+<body>
+<div id="app">
+  <header class="masthead"><div class="wrap">
+    <p class="eyebrow">Enterprise IT risk, per exposure</p>
+    <h1>Micro-incidents</h1>
+    <p class="dek">How likely is this to break your company?</p>
+    <p class="lede">A micro-incident is a one-in-a-million chance that one exposure (one email, one hard drive for a day, one deployment) ends in a security compromise, an outage or lost data, computed from published counts.</p>
+    <p class="loading">Loading the chart of risks…</p>
+  </div></header>
+</div>
+<noscript><p class="wrap">The chart needs JavaScript. Every row, with its source and quote, is in <a href="data.json">data.json</a> and <a href="https://github.com/oaustegard/experiments/blob/main/micro-incidents/data/micro-incidents.csv">micro-incidents.csv</a>.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
