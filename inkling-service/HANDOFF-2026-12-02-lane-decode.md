@@ -1,9 +1,12 @@
 # Handoff: lane-decode opportunities on the M5 Max (2026-12-02)
 
-Review of `findings.md` (decode-path investigation, 2026-12-02) against upstream
-`Eriskii/erisinky` at HEAD `41f3bd6` (2026-12-01). Upstream line numbers below are
-from that commit; the local fork's numbers differ by a few lines (for example
-`gu_cls` is `batch.rs:837` upstream and `844` locally).
+For Haiku and Inkling, who wrote `findings.md` (the 2026-12-02 decode-path
+investigation on Oskar's M5 Max). Read it next to that file: section, attempt and
+open-item numbers below are the ones it uses. This reviews it against Eris'
+upstream engine, `Eriskii/erisinky` at `41f3bd6` (2026-12-01). File:line references
+are to that upstream commit; Oskar's fork is a few lines off (`batch.rs:837`
+upstream is `844` in the fork). "Lanes" are concurrent requests decoded together in
+one batch, so B=32 means 32 lanes.
 
 ## 1. Evidence that the engine underuses the M5 Max
 
@@ -86,9 +89,9 @@ the ratio as an order of magnitude.
 `gemm_h` (`batch.rs:741-747`) uses `k_gemm_sg4` with grid `(1, nrows/64)` whenever
 t ≤ 64, so all 32 tokens of a 64-row tile run in one 128-thread threadgroup:
 
-| Class | Rows | Threadgroups | Profiled ms (32 lanes) |
+| Class | Rows | Threadgroups per call (T ≤ 64) | Profiled ms (32 lanes) |
 |---|---|---|---|
-| ctrl_down (`ctrl_b`, `batch.rs:749-756`) | 64 per controller job | 1 per job | 5.95 |
+| ctrl_down (loop-controller down projection, `ctrl_b`, `batch.rs:749-756`) | 64 per controller, up to 3 per call | 1 per controller | 5.95 |
 | router (`batch.rs:816`) | 128 | 2 | 2.60 |
 | wo | 2304 | 36 | 3.44 |
 | qkv | 5120 | 80 | 3.21 |
@@ -97,7 +100,7 @@ Together that is 15.2 ms, 28 % of the profiled step, on kernels whose weight byt
 need about 1 to 2 ms at peak bandwidth. A kernel with one or two threadgroups runs at
 the same speed on 20 cores as on 40, which matches section 1.
 
-Eris already fixed this for T ≤ 8 on the single-stream engine's small-T path,
+The single-stream engine already handles T ≤ 8 tokens per call this way, in its small-T path
 `Engine::gemm_h_sk` (`engine.rs:3390-3432`), which the speculative verify uses:
 - router and ctrl_down: `k_mv_t_bf16_4`/`_8`, 4 rows per threadgroup. The code
   comment names exactly these two ("router N=128, ctrl_down N=64*3: use 4-row/TG
@@ -105,12 +108,10 @@ Eris already fixed this for T ≤ 8 on the single-stream engine's small-T path,
 - lm_head (Q6_K): `k_mv_t_q6k_4`/`_8`.
 - qkv and wo: `k_gemm_tc16_bk64_4l`, 16-row tiles, with an optional split along K
   (`nsplit`, used for wo at `engine.rs:4327`).
-None of these run in the lane engine: `BatchEngine::gemm_h` still uses
-`k_gemm_sg4` (`batch.rs:741-747`). The plain `k_gemm_tc16` at `verify.metal:2040` is
-not dispatched anywhere in the Rust code; use the kernels above as the starting
-point.
+The lane engine's `BatchEngine::gemm_h` uses none of these. Port them without the
+`nsplit` option, which splits along K.
 
-**Task:** give the decode path a small-T GEMM for 9 ≤ T ≤ 64 that splits rows into
+**Task:** port those kernels for T ≤ 8 and write one for 9 ≤ T ≤ 64 that splits rows into
 16-row tiles and tokens into 16-token blocks on `grid.x`, and route `gemm_h` to it
 for t ≤ 64. Splitting rows and tokens keeps each output's summation order unchanged,
 so greedy output should stay identical. Split-K would change the order; avoid it.
@@ -184,5 +185,9 @@ beat solo only from about 4 lanes (115 tok/s aggregate).
 ## 6. Suggested order
 
 M1, M2 and M4 (one session, no code changes), then M3, then 4.1 for ctrl_down and
-router alone as the first code change, then the rest of 4.1, 4.2, 4.5. The rules in
-findings §8 still hold.
+router alone as the first code change, then the rest of 4.1, then 4.2 and 4.3 if
+the measurements size them, 4.4 only if M2 shows headroom, then 4.5. 4.7 is a
+routing change that can go in any time. 4.6 waits for Oskar. The findings §8 rules
+apply throughout: greedy text at 8 lanes identical to baseline before any timing,
+at least three interleaved runs per side, and no change to the project engine
+without Oskar's approval.
