@@ -98,6 +98,7 @@
     <button data-kind="svg" data-ext="svgz">Animated .svgz</button>
     <button data-kind="still" data-ext="svg">Finished picture .svg</button>
     <button data-kind="still" data-ext="svgz">Finished picture .svgz</button>
+    <button data-kind="tile" data-ext="tile" title="A Web Tile (webtil.es): the animated painting as a self-contained app that runs inside posts and chats. Preview it at make.webtil.es, publish it at appmosphe.re/publish">Web Tile .tile</button>
   </div>
   <div class="work solo" id="work"><div>
   <div class="stage" id="stage"><div id="out"></div><div class="fmark" id="fmark" hidden></div><div class="busy" id="busy">Drop a picture here</div></div>
@@ -125,6 +126,7 @@
     Faces for the focus are found by Google's <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector">MediaPipe face detector</a> (Apache-2.0); the focus maps follow <a href="https://github.com/oaustegard/experiments/tree/main/image-to-wgsl">image-to-wgsl</a>'s foveation.
     Shapes are grown by Ward-linkage merging of neighbouring patches; colors shift in <a href="https://bottosson.github.io/posts/oklab/">Björn Ottosson's OKLab</a>.
     The ellipse, rectangle and triangle drawings are in the spirit of Michael Fogleman's <a href="https://github.com/fogleman/primitive">primitive</a>, though here each patch gets the shape that matches its own size and slant rather than shapes found by search.
+    <br>The <b>.tile</b> download is a <a href="https://webtil.es/">Web Tile</a>, a format from <a href="https://dasl.ing/">DASL</a>; the page writes it the way their <code>@dasl/tile-writer</code> does.
   </footer>
 </main>
 <script type="module">
@@ -267,7 +269,8 @@ async function run() {
     };
     const gz = files.svg.svgz;
     for (const b of $("downloads").querySelectorAll("button")) {
-      const f = files[b.dataset.kind][b.dataset.ext];
+      const f = files[b.dataset.kind]?.[b.dataset.ext];
+      if (!f) continue;
       b.innerHTML = `${b.textContent.replace(/ \d+ KB$/, "")} <small>${kb(f.size)}</small>`;
     }
     $("meta").textContent = `${st.w}×${st.h} px traced into ${st.regions.toLocaleString()} regions, ${st.colors} colors, ` +
@@ -412,6 +415,7 @@ stage.ondrop = (e) => {
 $("downloads").onclick = async (e) => {
   const b = e.target.closest("button");
   if (!b || !result) return;
+  if (b.dataset.kind === "tile") return saveTile();
   const text = withEdits(b.dataset.kind === "svg" ? result.svg : result.still);
   const blob = b.dataset.ext === "svgz" ? await gzip(text) : new Blob([text], { type: "image/svg+xml" });
   const a = document.createElement("a");
@@ -419,6 +423,40 @@ $("downloads").onclick = async (e) => {
   a.download = `${name}${b.dataset.kind === "svg" ? "-painting" : ""}.${b.dataset.ext}`;
   a.click();
 };
+/** Draws the finished picture (with layer edits) into a w x h JPEG, cropped to fill. */
+async function stillJPEG(w, h) {
+  const st = result.stats, url = URL.createObjectURL(new Blob([withEdits(result.still)], { type: "image/svg+xml" }));
+  try {
+    const im = new Image(); im.src = url; await im.decode();
+    const k = Math.max(w / st.w, h / st.h), dw = st.w * k, dh = st.h * k;
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.86));
+    return new Uint8Array(await blob.arrayBuffer());
+  } finally { URL.revokeObjectURL(url); }
+}
+/** The animated painting as a Web Tile: index.html with the SVG inline, plus an icon and a card banner. */
+async function saveTile() {
+  const st = result.stats, s = 720 / Math.max(st.w, st.h), title = `${name.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase())}, painting itself`;
+  const enc = new TextEncoder();
+  const bytes = await tileBytes({
+    name: title.slice(0, 100),
+    description: `A picture that paints itself ${st.order === "depth" ? "back to front" : st.order === "focus" ? "from the edges toward the focus" : "left to right"}, ${st.hold ? `in ${+loopLen.toFixed(1)} seconds` : `on a ${+loopLen.toFixed(1)}-second loop`}. Made with austegard.com/fun-and-games/self-painting.html`,
+    icons: [{ src: "/icon.jpg", sizes: "256x256" }],
+    screenshots: [{ src: "/banner.jpg", sizes: "1200x675" }],
+    sizing: { width: Math.round(st.w * s), height: Math.round(st.h * s), minWidth: 120, minHeight: 80 },
+    categories: ["art"],
+  }, [
+    { path: "/", type: "text/html", bytes: enc.encode(tileHTML(withEdits(result.svg), title)) },
+    { path: "/icon.jpg", type: "image/jpeg", bytes: await stillJPEG(256, 256) },
+    { path: "/banner.jpg", type: "image/jpeg", bytes: await stillJPEG(1200, 675) },
+  ]);
+  R.log("tile saved", { bytes: bytes.length });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+  a.download = `${name}.tile`;
+  a.click();
+}
 // ---------- layers: regroup and recolor with CSS (paths carry color c#, depth bin d#, shape atom s#) ----------
 let groups = [], edits = new Map(), merges = [], thumbJob = 0, pendingGroup = null, imgParam = null;
 function groupModes(L) {
