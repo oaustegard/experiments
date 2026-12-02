@@ -43,7 +43,6 @@
     "duration_s": 27,
     "kb": 48,
     "gz_bytes": 17697,
-    "headless_fps": 61,
     "buildup_fps_min": 59,
     "buildup_fps_windows": [
       59,
@@ -63,11 +62,10 @@
     "fps_viewport": "1024x640, headless Chromium, 2 s rAF windows over the 27 s build-up (fps.js)"
   },
   "svg_timeline_baseline": {
-    "kb": 849,
-    "gz_kb": 223,
     "animated_paths": 4751,
     "per_shape_fps": "1-7",
-    "grouped_fps": "20-55"
+    "grouped_fps": "20-55",
+    "note": "numbers quoted from svg-timeline/README.md (SwiftShader, loop points incl. fades/blur); not like-for-like"
   },
   "sam_global_attn_dense_bias_gib": 12.0,
   "sam_chunk_rows": 2048
