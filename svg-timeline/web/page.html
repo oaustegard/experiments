@@ -113,6 +113,10 @@
     This one starts from a picture instead. The tracer is the in-browser port of
     <a href="https://github.com/oaustegard/claude-skills/tree/main/image-to-svg">image-to-svg</a>, and
     <a href="https://github.com/oaustegard/experiments/tree/main/svg-timeline">the source and write-up</a> are on GitHub.
+    <br>The back-to-front order came from running <a href="https://huggingface.co/baidu/Unlimited-SVG">Baidu's Unlimited-SVG</a>, which redraws a picture as SVG layer by layer, sky first and near objects last; a small depth model turned out to predict its order (<a href="https://github.com/oaustegard/experiments/tree/main/unlimited-svg">write-up</a>).
+    Depth comes from <a href="https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf">Depth Anything V2 Small</a> (Apache-2.0), run in the browser by <a href="https://huggingface.co/docs/transformers.js">Transformers.js</a> from the <a href="https://huggingface.co/onnx-community/depth-anything-v2-small">onnx-community</a> export.
+    Shapes are grown by Ward-linkage merging of neighbouring patches; colors shift in <a href="https://bottosson.github.io/posts/oklab/">Björn Ottosson's OKLab</a>.
+    The ellipse, rectangle and triangle drawings are in the spirit of Michael Fogleman's <a href="https://github.com/fogleman/primitive">primitive</a>, though here each patch gets the shape that matches its own size and slant rather than shapes found by search.
   </footer>
 </main>
 <script type="module">
