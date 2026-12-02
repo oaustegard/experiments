@@ -21,7 +21,24 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px; font: 15px/1.5 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); }
-  main { max-width: 1040px; margin: 0 auto; }
+  main { max-width: 1320px; margin: 0 auto; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; align-items: start; }
+  .work.solo { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 820px) { .work { grid-template-columns: minmax(0, 1fr); } }
+  .layers { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 8px; max-height: 82vh; overflow: auto; }
+  .layers .lhead { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .layers .lhead b { margin-right: auto; }
+  .layers .lhead select, .layers .lhead button { padding: 3px 6px; font-size: 13px; }
+  .layers .hint { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+  .layers ol { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+  .layers li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 2px 8px; align-items: center; padding: 4px; border-radius: 6px; }
+  .layers li:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .layers li img { width: 96px; min-height: 40px; grid-row: span 2; border-radius: 4px; background: repeating-conic-gradient(#8882 0 25%, #0000 0 50%) 0 0 / 10px 10px; }
+  .layers li.off img { opacity: .3; }
+  .layers .name { font-size: 12px; color: var(--muted); }
+  .layers .ctl { display: flex; gap: 6px; align-items: center; }
+  .layers .ctl button { padding: 1px 7px; }
+  .layers input[type=color] { width: 36px; height: 26px; padding: 0 2px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); cursor: pointer; }
   h1 { font: 600 24px/1.2 Georgia, "Iowan Old Style", serif; margin: 4px 0 6px; }
   p { margin: 0 0 12px; color: var(--muted); max-width: 70ch; }
   a { color: var(--accent); }
@@ -69,6 +86,7 @@
     <button data-kind="still" data-ext="svg">Finished picture .svg</button>
     <button data-kind="still" data-ext="svgz">Finished picture .svgz</button>
   </div>
+  <div class="work solo" id="work"><div>
   <div class="stage" id="stage"><div id="out"></div><div class="busy" id="busy">Drop a picture here</div></div>
   <div class="transport">
     <button id="play" disabled>Pause</button>
@@ -76,6 +94,13 @@
     <output id="clock">0.0 s</output>
   </div>
   <div class="beats" id="beats"></div>
+  </div>
+  <aside class="layers" id="layers" hidden>
+    <div class="lhead"><b>Layers</b><select id="groupby" aria-label="Group the shapes into"></select><button id="resetAll" title="Undo every color change">Reset</button></div>
+    <p class="hint">Hover a layer to find it in the picture. The color well shifts every color in the layer together; the box hides it. Downloads keep the changes.</p>
+    <ol id="layerList"></ol>
+  </aside>
+  </div>
   <div class="meta" id="meta"></div>
   <footer>
     Inspired by <a href="https://github.com/saiashirwad/svjeez">svjeez</a> by Sai Ashirwad, which compiles hand-written TSX scenes to animated SVG.
@@ -220,6 +245,7 @@ async function run() {
     beats();
     $("busy").hidden = true;
     $("downloads").hidden = false;
+    buildLayers();
     $("play").disabled = $("scrub").disabled = false;
     playing = true; $("play").textContent = "Pause";
   } catch (e) {
@@ -266,14 +292,155 @@ stage.ondrop = (e) => {
   const f = e.dataTransfer.files[0];
   if (f && f.type.startsWith("image/")) load(URL.createObjectURL(f), f.name.replace(/\.[^.]+$/, ""));
 };
-$("downloads").onclick = (e) => {
+$("downloads").onclick = async (e) => {
   const b = e.target.closest("button");
-  if (!b || !files) return;
+  if (!b || !result) return;
+  const text = withEdits(b.dataset.kind === "svg" ? result.svg : result.still);
+  const blob = b.dataset.ext === "svgz" ? await gzip(text) : new Blob([text], { type: "image/svg+xml" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(files[b.dataset.kind][b.dataset.ext]);
+  a.href = URL.createObjectURL(blob);
   a.download = `${name}${b.dataset.kind === "svg" ? "-painting" : ""}.${b.dataset.ext}`;
   a.click();
 };
+// ---------- layers: regroup and recolor with CSS (every path carries a color c# and a depth bin d#) ----------
+const hex2rgb = (h) => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map((x) => x + x).join(""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
+const lin = (u) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4);
+const gam = (u) => (u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055);
+function toLab(hx) {  // OKLab, so a shift moves hue and lightness the way the eye sees them
+  const [r, g, b] = hex2rgb(hx).map(lin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function toHex([L, a, b]) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return "#" + rgb.map((v) => Math.round(255 * gam(Math.min(1, Math.max(0, v)))).toString(16).padStart(2, "0")).join("");
+}
+let groups = [], edits = new Map(), thumbJob = 0;
+function groupModes(L) {
+  const sel = $("groupby"), prev = sel.value;
+  const opts = L.bins > 1 ? [["d4", "4 depth layers"], ["d6", "6 depth layers"], ["d8", "8 depth layers"]] : [];
+  opts.push(["c", `${L.colors.length} colors`]);
+  sel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
+  sel.value = opts.some(([v]) => v === prev) ? prev : opts[0][0] === "d4" ? "d6" : opts[0][0];
+}
+/** Groups of (color, depth bin) members: depth layers by 1-D k-means on area-weighted bins, or one per color. */
+function makeGroups(L, mode) {
+  const members = Object.entries(L.areas).map(([k, a]) => { const [c, b] = k.split(" ").map(Number); return { c, b, a }; });
+  let gs;
+  if (mode === "c") {
+    gs = L.colors.map((_, c) => ({ members: members.filter((m) => m.c === c) }));
+  } else {
+    const binA = new Float64Array(L.bins);
+    for (const m of members) binA[m.b] += m.a;
+    const occ = [...binA.keys()].filter((b) => binA[b] > 0), k = Math.min(+mode.slice(1), occ.length);
+    let cen = Array.from({ length: k }, (_, i) => occ[Math.round(((i + 0.5) * occ.length) / k - 0.5)]);
+    const of = new Map();
+    for (let it = 0; it < 30; it++) {
+      for (const b of occ) { let j = 0; for (let q = 1; q < k; q++) if (Math.abs(b - cen[q]) < Math.abs(b - cen[j])) j = q; of.set(b, j); }
+      cen = cen.map((c0, j) => { let s = 0, w = 0; for (const b of occ) if (of.get(b) === j) { s += b * binA[b]; w += binA[b]; } return w ? s / w : c0; });
+    }
+    gs = cen.map(() => ({ members: [] }));
+    for (const m of members) gs[of.get(m.b)].members.push(m);
+  }
+  const total = members.reduce((s, m) => s + m.a, 0);
+  gs = gs.filter((g) => g.members.length).map((g) => {
+    const area = g.members.reduce((s, m) => s + m.a, 0), mean = [0, 0, 0];
+    for (const m of g.members) toLab(L.colors[m.c]).forEach((v, j) => (mean[j] += (v * m.a) / area));
+    const near = g.members.reduce((s, m) => s + m.b * m.a, 0) / area;
+    return { ...g, area, share: area / total, mean, meanHex: toHex(mean), near, sel: g.members.map((m) => `.c${m.c}.d${m.b}`).join(",") };
+  });
+  return mode === "c" ? gs.sort((x, y) => y.area - x.area) : gs.sort((x, y) => x.near - y.near);
+}
+function editsCSS() {
+  const out = [], L = result.layers;
+  groups.forEach((g, i) => {
+    const e = edits.get(i);
+    if (!e) return;
+    if (e.pick && e.pick !== g.meanHex) {
+      const d = toLab(e.pick).map((v, j) => v - g.mean[j]);
+      for (const m of g.members) { const h = toHex(toLab(L.colors[m.c]).map((v, j) => v + d[j])); out.push(`.c${m.c}.d${m.b}{fill:${h};stroke:${h}}`); }
+    }
+    if (e.hidden) out.push(`${g.sel}{visibility:hidden}`);
+  });
+  return out.join("\n");
+}
+/** The SVG text with the layer edits added after its own styles. */
+function withEdits(text) {
+  const css = editsCSS();
+  if (!css) return text;
+  const i = text.indexOf(text.includes("]]></style>") ? "]]></style>" : "</style>");
+  return text.slice(0, i) + "\n" + css + "\n" + text.slice(i);
+}
+function applyEdits() {
+  const svg = $("out").firstElementChild;
+  if (!svg) return;
+  let st = svg.querySelector("style.edits");
+  if (!st) { st = document.createElementNS("http://www.w3.org/2000/svg", "style"); st.setAttribute("class", "edits"); svg.appendChild(st); }
+  st.textContent = editsCSS();
+}
+let hl = null;
+function highlight(i) {
+  if (!hl) { hl = document.createElement("style"); document.head.appendChild(hl); }
+  hl.textContent = i == null ? "" : `#out #f path:not(${groups[i].sel}){opacity:.2}`;
+}
+function buildLayers() {
+  const L = result.layers;
+  groupModes(L);
+  groups = makeGroups(L, $("groupby").value);
+  edits = new Map();
+  const depth = $("groupby").value !== "c", n = groups.length;
+  $("layerList").innerHTML = groups.map((g, i) => {
+    const where = depth ? (i === 0 ? "farthest" : i === n - 1 ? "nearest" : "") : g.meanHex;
+    const label = `${depth ? `Layer ${i + 1}` : "Color"} <small>${where}</small><br>${(100 * g.share).toFixed(g.share < 0.01 ? 1 : 0)}% of the picture`;
+    return `<li data-i="${i}"><img alt=""><span class="name">${label}</span><span class="ctl">` +
+      `<input type="checkbox" checked aria-label="Show this layer"><input type="color" value="${g.meanHex}" aria-label="Shift this layer's colors">` +
+      `<button aria-label="Original colors" title="Original colors">↺</button></span></li>`;
+  }).join("");
+  $("layers").hidden = false; $("work").classList.remove("solo");
+  applyEdits(); highlight(null);
+  R.log("layers", { mode: $("groupby").value, groups: n });
+  thumbs();
+}
+/** Small pictures of each layer alone, drawn from the still SVG one after another. */
+async function thumbs() {
+  const job = ++thumbJob, st = result.stats, W0 = 192, H0 = Math.round((W0 * st.h) / st.w);
+  for (let i = 0; i < groups.length; i++) {
+    if (job !== thumbJob) return;
+    const text = result.still.replace("</style>", `path{visibility:hidden}${groups[i].sel}{visibility:visible}</style>`);
+    const url = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
+    try {
+      const im = new Image(); im.src = url; await im.decode();
+      const c = document.createElement("canvas"); c.width = W0; c.height = H0;
+      c.getContext("2d").drawImage(im, 0, 0, W0, H0);
+      const img = document.querySelector(`#layerList li[data-i="${i}"] img`);
+      if (img && job === thumbJob) img.src = c.toDataURL();
+    } catch (e) { R.warn("thumbnail failed", { i, error: String(e) }); }
+    URL.revokeObjectURL(url);
+  }
+}
+const edit = (i) => { if (!edits.has(i)) edits.set(i, {}); return edits.get(i); };
+$("layerList").addEventListener("input", (e) => {
+  const li = e.target.closest("li"); if (!li) return;
+  const i = +li.dataset.i;
+  if (e.target.type === "color") edit(i).pick = e.target.value;
+  if (e.target.type === "checkbox") { edit(i).hidden = !e.target.checked; li.classList.toggle("off", !e.target.checked); }
+  applyEdits();
+});
+$("layerList").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const li = b.closest("li"), i = +li.dataset.i;
+  edits.delete(i);
+  li.querySelector("input[type=color]").value = groups[i].meanHex;
+  li.querySelector("input[type=checkbox]").checked = true; li.classList.remove("off");
+  applyEdits();
+});
+$("layerList").addEventListener("pointerover", (e) => { const li = e.target.closest("li"); if (li) highlight(+li.dataset.i); });
+$("layerList").addEventListener("pointerleave", () => highlight(null));
+$("groupby").onchange = () => { if (result) buildLayers(); };
+$("resetAll").onclick = () => { if (result) { const v = $("groupby").value; buildLayers(); $("groupby").value = v; } };
 window.selfPainting = selfPainting; window.loadImage = load;
 if (!new URLSearchParams(location.search).has("manual")) load(SAMPLE, "starry-night");
 </script>

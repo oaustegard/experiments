@@ -237,11 +237,25 @@ export async function selfPainting(image, opts = {}) {
     slots.get(start).push([cidx.get(r.color), r]);
   });
 
+  // Every path carries its color (c#) and its depth bin (d#, 0 = farthest of DBINS), so a page can
+  // regroup and recolor layers with CSS alone. Without depth, every patch is in bin 0.
+  const DBINS = 16;
+  const bin = (r) => (byDepth && r.near === r.near ? Math.min(DBINS - 1, Math.floor(r.near * DBINS)) : 0);
   const pathsByColor = (items) => {
     const by = new Map();
-    for (const [c, r] of items) { if (!by.has(c)) by.set(c, []); by.get(c).push(...r.loops); }
-    return [...by].map(([c, loops]) => `<path class="c${c}" d="${curvedPathData(loops, junction, W, sx, sy, 0)}"/>`);
+    for (const [c, r] of items) {
+      const k = `${c} ${bin(r)}`;
+      if (!by.has(k)) by.set(k, []);
+      by.get(k).push(...r.loops);
+    }
+    return [...by].map(([k, loops]) => {
+      const [c, b] = k.split(" ");
+      return `<path class="c${c} d${b}" d="${curvedPathData(loops, junction, W, sx, sy, 0)}"/>`;
+    });
   };
+  // Area per (color, depth bin), for layer panels: { "c b": pixels }.
+  const areas = {};
+  for (const r of regions) { const k = `${cidx.get(r.color)} ${bin(r)}`; areas[k] = (areas[k] || 0) + r.area; }
 
   const fills = [];
   for (const start of [...slots.keys()].sort((a, b) => a - b)) {
@@ -297,7 +311,7 @@ ${stillPaths.join("\n")}
 </svg>
 `;
   return {
-    svg, still,
+    svg, still, layers: { colors, bins: byDepth ? DBINS : 1, areas },
     stats: {
       backend: device ? "webgpu" : "js", order: byDepth ? "depth" : "sweep", hold, duration: end, w, h, K, regions: regions.length, colors: colors.length,
       slots: slots.size, sketchLines: sketches.length,

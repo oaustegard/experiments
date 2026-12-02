@@ -18,6 +18,8 @@ The browser version has no night or dawn. Oskar's verdict on the color grade: "t
 
 An **Ending** menu can stop the animation on the finished painting instead of looping: the paint and sketch keep only their landing keyframes, and the animation runs once, about half the loop length (2026-12-02).
 
+A **Layers** panel regroups and recolors the result with CSS alone: every path carries its color (`c#`) and one of 16 depth bins (`d#`), so 4, 6 or 8 depth layers (1-D k-means over the area-weighted bins) or the k-means colors are just selector lists. A layer's color well shifts its members in OKLab from the layer's mean to the picked color; the edits are appended to the SVG's own style, so downloads keep them (2026-12-02).
+
 The port changes these things:
 
 - **Regions.** The browser tracer follows pixel edges with shared, once-simplified boundaries, so its regions tile the canvas exactly. Each 4-connected component is traced as its own label, which gives per-region shapes for the time slots with no pinholes, so the ground layer is gone. Paths are quadratic curves, not polygons.
