@@ -81,7 +81,7 @@ function convexHull(pts) {
  * Labels → regions: each 4-connected component's loops, color, area and centroid, and, given a
  * depth map (one value per pixel, larger = nearer, any scale), its median nearness in 0..1.
  */
-async function traceRegions(image, { K, minArea, device, eps, seed, depth = null }) {
+async function traceRegions(image, { K, minArea, device, eps, seed, depth = null, focus = null }) {
   const { width: w, height: h, data } = image;
   let s = seed >>> 0;
   const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -95,12 +95,14 @@ async function traceRegions(image, { K, minArea, device, eps, seed, depth = null
   const W = w + 1, cache = new Map();
   const junction = (v) => isJunction(ids, w, h, v % W, (v - (v % W)) / W);
   const area = new Float64Array(count), sx = new Float64Array(count), sy = new Float64Array(count), lab = new Int32Array(count);
+  const fov = new Float64Array(count);  // summed focus weight, for the periphery-to-focus order
   const sxx = new Float64Array(count), syy = new Float64Array(count), sxy = new Float64Array(count);
   const adj = new Map();  // c * count + d (c < d) -> shared border length, for grouping into shapes
   const edge = (c, d) => { if (c === d) return; const k = c < d ? c * count + d : d * count + c; adj.set(k, (adj.get(k) || 0) + 1); };
   for (let p = 0; p < w * h; p++) {
     const c = comp[p], x = p % w, y = (p - x) / w;
     area[c]++; sx[c] += x; sy[c] += y; lab[c] = labels[p];
+    if (focus) fov[c] += focus[p];
     sxx[c] += x * x; syy[c] += y * y; sxy[c] += x * y;
     if (x + 1 < w) edge(c, comp[p + 1]);
     if (y + 1 < h) edge(c, comp[p + w]);
@@ -170,13 +172,13 @@ async function traceRegions(image, { K, minArea, device, eps, seed, depth = null
     const L = lab[c];
     const o = c * 8, eA = Math.PI * pr[o + 4] * pr[o + 5], rA = 4 * pr[o + 6] * pr[o + 7];
     regions.push({
-      id: c, loops: simple, area: area[c], cx: sx[c] / area[c] / w, cy: sy[c] / area[c] / h, near: near[c],
+      id: c, loops: simple, area: area[c], cx: sx[c] / area[c] / w, cy: sy[c] / area[c] / h, near: near[c], fov: fov[c] / area[c],
       color: shortHex(hex(centers.subarray(L * 4, L * 4 + 3))),
       prim: pr.subarray(o, o + 8), iouE: inE[c] / (area[c] + eA - inE[c]), iouR: inR[c] / (area[c] + rA - inR[c]),
       tri: tri.subarray(c * 6, c * 6 + 6), iouT: triA[c] ? inT[c] / (area[c] + triA[c] - inT[c]) : 0,
     });
   }
-  return { regions, junction, W, adj, count };
+  return { regions, junction, W, adj, count, comp };
 }
 
 /** Underdrawing: borders of a heavily blurred 5-color posterization, smoothed, canvas edges cut. */
@@ -197,11 +199,34 @@ async function underdrawing(image, width, height, device) {
   let labels = kmeansCPU(px, centers, K, 20);
   for (let i = 0; i < 3; i++) labels = majority(labels, w, h, K);
   labels = absorbSmall(labels, w, h, Math.round(w * h * 0.0025));
+  return labelLines(labels, w, h, K, width, height).sort((a, b) => a.cx - b.cx);
+}
+
+/**
+ * Outlines of the scene's shapes (the merged regions cut at K), for an underdrawing that follows the
+ * paint order: the region labels are sampled down to at most 340 px, cleaned like the posterized sketch,
+ * and traced. Each line keeps its shape's label.
+ */
+function shapeOutlines(comp, w0, h0, labelOfComp, K, width, height) {
+  const f = Math.min(1, 340 / Math.max(w0, h0));
+  const w = Math.max(8, Math.round(w0 * f)), h = Math.max(8, Math.round(h0 * f));
+  let labels = new Uint32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const L = labelOfComp[comp[Math.min(h0 - 1, Math.floor(((y + 0.5) * h0) / h)) * w0 + Math.min(w0 - 1, Math.floor(((x + 0.5) * w0) / w))]];
+    labels[y * w + x] = L >= 0 ? L : x ? labels[y * w + x - 1] : 0;
+  }
+  for (let i = 0; i < 2; i++) labels = majority(labels, w, h, K);
+  labels = absorbSmall(labels, w, h, Math.round(w * h * 0.0025));
+  return labelLines(labels, w, h, K, width, height);
+}
+
+/** Label grid → charcoal lines: each label's loops simplified, Chaikin-smoothed, cut at the canvas edge. */
+function labelLines(labels, w, h, K, width, height) {
   const loops = traceLoops(labels, w, h, K);
   const W = w + 1, cache = new Map();
   const junction = (v) => isJunction(labels, w, h, v % W, (v - (v % W)) / W);
   const kx = width / w, ky = height / h, lines = [];
-  for (const ls of loops) for (const loop of ls) {
+  loops.forEach((ls, label) => { for (const loop of ls) {
     const ids = simplifyLoop(loop, junction, W, 1.2, cache);
     if (ids.length < 3) continue;
     let pts = ids.map((v) => [(v % W) * kx, ((v - (v % W)) / W) * ky]);
@@ -231,10 +256,39 @@ async function underdrawing(image, width, height, device) {
       for (let i = 1; i < run.length; i++) len += Math.hypot(run[i][0] - run[i - 1][0], run[i][1] - run[i - 1][1]);
       if (run.length < 2 || len < 40 * width / 1000) continue;
       const d = "M" + run.map(([x, y]) => `${Math.round(x)} ${Math.round(y)}`).join("L") + close;
-      lines.push({ cx: run.reduce((a, p) => a + p[0], 0) / run.length / width, d });
+      lines.push({ cx: run.reduce((a, p) => a + p[0], 0) / run.length / width, d, label });
     }
+  } });
+  return lines;
+}
+
+/**
+ * Foveation: the picture blended toward a blurred copy wherever the focus weight is low, so the periphery
+ * traces into fewer, larger patches and the focus keeps its detail.
+ */
+function foveate(image, focus) {
+  const { width: w, height: h, data } = image, r = Math.max(2, Math.round(Math.max(w, h) / 160));
+  let a = new Float32Array(w * h * 3), b = new Float32Array(w * h * 3);
+  for (let p = 0; p < w * h; p++) for (let c = 0; c < 3; c++) a[p * 3 + c] = data[p * 4 + c];
+  for (let pass = 0; pass < 3; pass++) for (const horiz of [true, false]) {  // three box blurs ≈ a Gaussian
+    const n = horiz ? w : h, m = horiz ? h : w;
+    for (let j = 0; j < m; j++) for (let c = 0; c < 3; c++) {
+      const at = (i) => 3 * (horiz ? j * w + i : i * w + j) + c;
+      let sum = 0;
+      for (let i = -r; i <= r; i++) sum += a[at(Math.min(n - 1, Math.max(0, i)))];
+      for (let i = 0; i < n; i++) {
+        b[at(i)] = sum / (2 * r + 1);
+        sum += a[at(Math.min(n - 1, i + r + 1))] - a[at(Math.max(0, i - r))];
+      }
+    }
+    [a, b] = [b, a];
   }
-  return lines.sort((a, b) => a.cx - b.cx);
+  const out = new Uint8ClampedArray(data);
+  for (let p = 0; p < w * h; p++) {
+    const k = 0.3 + 0.7 * Math.min(1, Math.max(0, focus[p]));  // keep some of the sharp picture everywhere
+    for (let c = 0; c < 3; c++) out[p * 4 + c] = k * data[p * 4 + c] + (1 - k) * a[p * 3 + c];
+  }
+  return { width: w, height: h, data: out };
 }
 
 // ---------- color and shape grouping ----------
@@ -340,7 +394,9 @@ const CANVAS = "#ebe3d0", CHARCOAL = "#4a3f35";
  * @returns {Promise<{svg: string, still: string, stats: object}>}  still: the finished picture, no animation
  */
 export async function selfPainting(image, opts = {}) {
-  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself", depth = null, hold = false, shapes = "traced", fit = 0.6 } = opts;
+  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself", depth = null, hold = false, shapes = "traced", fit = 0.6, focus = null, soften = true } = opts;
+  // Order: "depth" (far to near), "focus" (periphery to focus) or "sweep" (big forms, then left to right).
+  const orderBy = opts.order === "focus" && focus ? "focus" : (opts.order ?? (depth ? "depth" : "sweep")) === "depth" && depth ? "depth" : "sweep";
   const t0 = performance.now();
   const { width: w, height: h } = image;
   const height = Math.round((h * width) / w);
@@ -353,7 +409,8 @@ export async function selfPainting(image, opts = {}) {
   const end = hold ? fifth(B.painted + 0.5 * z) : D;  // the animation's length: one pass to the finish, or the loop
 
   const minArea = Math.max(6, Math.round((w * h) / 25000));
-  const { regions, junction, W, adj, count } = await traceRegions(image, { K, minArea, device, eps: 1, seed: 1, depth });
+  const traced = focus && soften ? foveate(image, focus) : image;
+  const { regions, junction, W, adj, count, comp } = await traceRegions(traced, { K, minArea, device, eps: 1, seed: 1, depth, focus });
   const tTrace = performance.now();
   const sh = shapeAtoms(regions, adj, count);
   regions.forEach((r, i) => (r.atom = sh.atomOf[i]));
@@ -382,14 +439,15 @@ export async function selfPainting(image, opts = {}) {
   const amin = Math.min(...logA), amax = Math.max(...logA);
   const paintSpan = B.painted - 0.7 * z - B.paint, fallSpan = B.fallen - 0.8 * z - B.fall;
   const slots = new Map();
-  const byDepth = !!depth;
+  const byDepth = !!depth, ranked = orderBy !== "sweep";
   const orders = regions.map((r, i) => {
     const size = amax > amin ? 1 - (logA[i] - amin) / (amax - amin) : 0;
     const sweep = 0.75 * r.cx + 0.25 * r.cy;
-    return byDepth ? r.near + 0.12 * size + 0.04 * sweep + (rand() - 0.5) * 0.02
-      : Math.min(1, Math.max(0, 0.55 * size + 0.45 * sweep + (rand() - 0.5) * 0.06));
+    if (orderBy === "depth") return r.near + 0.12 * size + 0.04 * sweep + (rand() - 0.5) * 0.02;
+    if (orderBy === "focus") return r.fov + 0.12 * size + 0.04 * sweep + (rand() - 0.5) * 0.02;
+    return Math.min(1, Math.max(0, 0.55 * size + 0.45 * sweep + (rand() - 0.5) * 0.06));
   });
-  if (byDepth) {
+  if (ranked) {
     // Half rank, half depth value: rank alone spends most of the time on the many small sky patches
     // and crams the near objects into the last seconds; the value alone bunches the far patches.
     const lo = Math.min(...orders), hi = Math.max(...orders), n = regions.length;
@@ -456,9 +514,35 @@ export async function selfPainting(image, opts = {}) {
     fills.push(`<g class="${sheet.cls(dab)}">`, ...pathsByColor(slots.get(start)), "</g>");
   }
 
-  const sketches = (await underdrawing(image, width, height, device)).map(({ cx, d }) => {
-    const start = tenth(B.sketch + cx * (B.sketched - 1.2 * z - B.sketch) + rand() * 0.3 * z);
-    const gone = tenth(B.erase + cx * (B.erased - 0.6 * z - B.erase));
+  // The underdrawing follows the paint order. With depth or focus it outlines the scene's shapes (cut at
+  // 20) and draws them in that order, far ones or peripheral ones first; with the sweep it draws the
+  // edges of a soft 5-color posterization from left to right.
+  let lines, when;
+  if (ranked) {
+    const N = 20, up = Array.from({ length: sh.atoms }, (_, i) => i), find = (i) => (up[i] === i ? i : (up[i] = find(up[i])));
+    let roots = sh.atoms;
+    for (const [i, j] of sh.merges) { if (roots <= N) break; const a = find(i), b = find(j); if (a !== b) { up[b] = a; roots--; } }
+    const ids = new Map(), labelOfComp = new Int32Array(count).fill(-1), key = [], wt = [];
+    regions.forEach((r, i) => {
+      const root = find(r.atom);
+      if (!ids.has(root)) { ids.set(root, ids.size); key.push(0); wt.push(0); }
+      const L = ids.get(root);
+      labelOfComp[r.id] = L; key[L] += orders[i] * r.area; wt[L] += r.area;
+    });
+    const rankOf = key.map((k, L) => k / wt[L]), sorted = rankOf.map((_, L) => L).sort((a, b) => rankOf[a] - rankOf[b]);
+    const pos = new Float64Array(ids.size);
+    sorted.forEach((L, k) => (pos[L] = ids.size > 1 ? k / (ids.size - 1) : 0));
+    lines = shapeOutlines(comp, w, h, labelOfComp, ids.size, width, height);
+    when = (l) => pos[l.label];
+  } else {
+    lines = await underdrawing(image, width, height, device);
+    when = (l) => l.cx;
+  }
+  lines.sort((a, b) => when(a) - when(b) || a.cx - b.cx);
+  const sketches = lines.map((l) => {
+    const t = when(l), d = l.d;
+    const start = tenth(B.sketch + t * (B.sketched - 1.2 * z - B.sketch) + rand() * 0.3 * z);
+    const gone = tenth(B.erase + t * (B.erased - 0.6 * z - B.erase));
     const line = new Motion({ "stroke-dashoffset": 1 }).at(start).to(1.0 * z, "inOut", { "stroke-dashoffset": 0 });
     if (!hold) line.at(gone).to(0.6 * z, "in", { "stroke-dashoffset": -1 });
     return `<path class="${sketchSheet.cls(line)}" d="${d}" pathLength="1"/>`;
@@ -500,7 +584,7 @@ ${stillPaths.join("\n")}
   return {
     svg, still, layers: { colors, bins: byDepth ? DBINS : 1, areas, atoms: sh.atoms, merges: sh.merges },
     stats: {
-      backend: device ? "webgpu" : "js", order: byDepth ? "depth" : "sweep", hold, duration: end, w, h, K, regions: regions.length, colors: colors.length,
+      backend: device ? "webgpu" : "js", order: orderBy, outline: ranked ? "shapes" : "posterized", foveated: !!(focus && soften), hold, duration: end, w, h, K, regions: regions.length, colors: colors.length,
       slots: slots.size, sketchLines: sketches.length,
       keyframes: sheet.frames.size + sketchSheet.frames.size, bytes: svg.length,
       shapes, kinds: regions.reduce((o, r) => ((o[r.kind] = (o[r.kind] || 0) + 1), o), {}),

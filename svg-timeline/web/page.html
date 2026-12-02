@@ -55,6 +55,9 @@
   .stage { position: relative; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow: hidden; min-height: 200px; }
   .stage svg { display: block; width: 100%; height: auto; }
   .stage.drag { outline: 3px dashed var(--accent); outline-offset: -8px; }
+  .stage.aim { cursor: crosshair; }
+  .fmark { position: absolute; border: 2px dashed var(--accent); border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%); box-shadow: 0 0 0 1px #fff8; }
+  label:has(input[type=checkbox]) { flex-direction: row; align-items: center; gap: 6px; align-self: center; }
   .busy { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); background: color-mix(in srgb, var(--card) 80%, transparent); }
   .transport { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
   .transport input[type=range] { flex: 1; }
@@ -78,7 +81,10 @@
     <button id="fromUrl" title="Load a picture from a web address; the address goes in the link">From a web address</button>
     <label>Detail <select id="detail"><option value="24">low</option><option value="40" selected>medium</option><option value="56">high</option></select></label>
     <label>Loop (s) <input type="number" id="loop" min="4" max="120" step="1" value="34" style="width:5.5em"></label>
-    <label>Order <select id="order"><option value="depth" selected>back to front (depth)</option><option value="sweep">big shapes, then a sweep</option></select></label>
+    <label>Order <select id="order"><option value="depth" selected>back to front (depth)</option><option value="focus">edges to the focus</option><option value="sweep">big shapes, then a sweep</option></select></label>
+    <label title="Where the picture's subject is. The focus keeps its detail, the rest is simplified, and the 'edges to the focus' order paints toward it.">Focus <select id="fovea"><option value="off" selected>off</option><option value="point">a point (click the picture)</option><option value="face">faces</option></select></label>
+    <label id="fovrWrap" hidden title="Radius of the focus, as a share of the picture's shorter side">Focus size <input type="number" id="fovr" min="0.05" max="0.8" step="0.05" value="0.25" style="width:5em"></label>
+    <label id="softenWrap" hidden title="Blur the picture away from the focus before tracing, so the edges become fewer, larger patches">Simplify outside <input type="checkbox" id="soften" checked></label>
     <label>Shapes <select id="shapes"><option value="traced" selected>traced patches</option><option value="fit">primitives where they fit</option><option value="ellipse">ellipses</option><option value="rect">rectangles</option><option value="triangle">triangles</option></select></label>
     <label id="fitWrap" hidden title="How much of a patch a primitive must cover (intersection over union) to replace it. Lower is more aggressive.">Fit ≥ <input type="number" id="fit" min="0.1" max="0.95" step="0.05" value="0.6" style="width:5em"></label>
     <label>Ending <select id="ending"><option value="loop" selected>falls apart, loops</option><option value="hold">stops when painted</option></select></label>
@@ -94,7 +100,7 @@
     <button data-kind="still" data-ext="svgz">Finished picture .svgz</button>
   </div>
   <div class="work solo" id="work"><div>
-  <div class="stage" id="stage"><div id="out"></div><div class="busy" id="busy">Drop a picture here</div></div>
+  <div class="stage" id="stage"><div id="out"></div><div class="fmark" id="fmark" hidden></div><div class="busy" id="busy">Drop a picture here</div></div>
   <div class="transport">
     <button id="play" disabled>Pause</button>
     <input type="range" id="scrub" min="0" max="34" step="0.05" value="0" disabled aria-label="Timeline position">
@@ -116,6 +122,7 @@
     <a href="https://github.com/oaustegard/experiments/tree/main/svg-timeline">the source and write-up</a> are on GitHub.
     <br>The back-to-front order came from running <a href="https://huggingface.co/baidu/Unlimited-SVG">Baidu's Unlimited-SVG</a>, which redraws a picture as SVG layer by layer, sky first and near objects last; a small depth model turned out to predict its order (<a href="https://github.com/oaustegard/experiments/tree/main/unlimited-svg">write-up</a>).
     Depth comes from <a href="https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf">Depth Anything V2 Small</a> (Apache-2.0), run in the browser by <a href="https://huggingface.co/docs/transformers.js">Transformers.js</a> from the <a href="https://huggingface.co/onnx-community/depth-anything-v2-small">onnx-community</a> export.
+    Faces for the focus are found by Google's <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector">MediaPipe face detector</a> (Apache-2.0); the focus maps follow <a href="https://github.com/oaustegard/experiments/tree/main/image-to-wgsl">image-to-wgsl</a>'s foveation.
     Shapes are grown by Ward-linkage merging of neighbouring patches; colors shift in <a href="https://bottosson.github.io/posts/oklab/">Björn Ottosson's OKLab</a>.
     The ellipse, rectangle and triangle drawings are in the spirit of Michael Fogleman's <a href="https://github.com/fogleman/primitive">primitive</a>, though here each patch gets the shape that matches its own size and slant rather than shapes found by search.
   </footer>
@@ -231,7 +238,11 @@ async function run() {
   try {
     $("loop").value = loopLen = Math.min(120, Math.max(4, Math.round(+$("loop").value) || 34));
     const { canvas, image } = pixels(img, +$("side").value);
-    let depth = null, depthMs = 0, depthNote = "";
+    let depth = null, depthMs = 0, depthNote = "", focus = null, focusNote = "";
+    if ($("fovea").value !== "off") {
+      try { ({ map: focus, note: focusNote } = await focusMap(canvas, say)); }
+      catch (e) { focusNote = " · focus unavailable"; R.error("focus failed", { error: String(e) }); }
+    }
     if ($("order").value === "depth") {
       const t0 = performance.now();
       try { depth = await depthMap(canvas, say); depthMs = performance.now() - t0; }
@@ -243,7 +254,9 @@ async function run() {
       K: +$("detail").value, loop: loopLen, device: await gpu(), title: `${name}, painting itself`, depth,
       hold: $("ending").value === "hold", shapes: $("shapes").value,
       fit: ($("fit").value = Math.min(0.95, Math.max(0.1, +$("fit").value || 0.6))),
+      order: $("order").value, focus, soften: $("soften").checked,
     });
+    showMark();
     R.log("painted", { ...result.stats, depthMs: Math.round(depthMs), depthBackend });
     $("out").innerHTML = result.svg;
     const st = result.stats;
@@ -260,6 +273,7 @@ async function run() {
     $("meta").textContent = `${st.w}×${st.h} px traced into ${st.regions.toLocaleString()} regions, ${st.colors} colors, ` +
       `${st.slots} paint groups, ${st.sketchLines} sketch lines · ${kb(st.bytes)} (${kb(gz.size)} gzipped) · ` +
       `${st.backend === "webgpu" ? "WebGPU" : "JavaScript"} k-means, ${(st.ms.total / 1000).toFixed(1)} s` +
+      (st.order === "focus" ? " · painted from the edges toward the focus" : "") + (st.foveated ? " · simplified outside the focus" : "") + focusNote +
       (st.order === "depth" ? ` · painted back to front by depth (${depthBackend === "webgpu" ? "WebGPU" : "WebAssembly"}, ${(depthMs / 1000).toFixed(1)} s)` : "") + depthNote +
       (st.shapes === "traced" ? "" : ` · ${(st.kinds.e || 0).toLocaleString()} ellipses, ${(st.kinds.r || 0).toLocaleString()} rectangles, ${(st.kinds.v || 0).toLocaleString()} triangles, ${(st.kinds.t || 0).toLocaleString()} traced`);
     hold = st.hold; loopLen = st.duration;
@@ -302,8 +316,79 @@ $("play").onclick = () => {
   for (const a of anims()) playing ? a.play() : a.pause();
 };
 $("go").onclick = run;
-for (const id of ["detail", "loop", "order", "shapes", "fit", "ending", "side"]) $(id).onchange = () => { showFit(); writeURL(); run(); };
-function showFit() { $("fitWrap").hidden = $("shapes").value !== "fit"; }
+for (const id of ["detail", "loop", "order", "shapes", "fit", "ending", "side", "fovea", "fovr", "soften"]) $(id).onchange = () => {
+  // The focus order needs a focus, and turning the focus off takes the order back to depth.
+  if (id === "order" && $("order").value === "focus" && $("fovea").value === "off") $("fovea").value = "point";
+  if (id === "fovea" && $("fovea").value === "off" && $("order").value === "focus") $("order").value = "depth";
+  showFit(); writeURL(); run();
+};
+function showFit() {
+  $("fitWrap").hidden = $("shapes").value !== "fit";
+  $("fovrWrap").hidden = $("fovea").value !== "point";
+  $("softenWrap").hidden = $("fovea").value === "off";
+  $("stage").classList.toggle("aim", $("fovea").value === "point");
+}
+
+// ---------- foveation: a focus map, one weight per pixel in 0..1 (after image-to-wgsl's focus.js) ----------
+let fx = 0.5, fy = 0.5;
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.0";
+const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
+let faceDet = null, faceCache = new Map();
+function pointFocus(w, h, cx, cy, radius) {
+  const sg = Math.max(1e-6, radius) * Math.min(w, h), k = -0.5 / (sg * sg), out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out[y * w + x] = Math.exp(k * ((x + 0.5 - cx * w) ** 2 + (y + 0.5 - cy * h) ** 2));
+  return out;
+}
+async function faces(canvas, say) {
+  const key = `${name}|${canvas.width}x${canvas.height}`;
+  if (faceCache.has(key)) return faceCache.get(key);
+  say("Looking for faces…");
+  faceDet ??= (async () => {
+    const { FaceDetector, FilesetResolver } = await import(`${MP}/vision_bundle.mjs`);
+    const fileset = await FilesetResolver.forVisionTasks(`${MP}/wasm`);
+    return FaceDetector.createFromOptions(fileset, { baseOptions: { modelAssetPath: FACE_MODEL, delegate: "CPU" }, runningMode: "IMAGE", minDetectionConfidence: 0.5 });
+  })().catch((e) => { faceDet = null; throw e; });
+  const r = (await faceDet).detect(canvas);
+  const boxes = (r.detections ?? []).map((d) => d.boundingBox);
+  faceCache.set(key, boxes);
+  return boxes;
+}
+/** {map, note}: soft ellipses around the faces found (union), or a Gaussian spot around the clicked point. */
+async function focusMap(canvas, say) {
+  const w = canvas.width, h = canvas.height, radius = +$("fovr").value || 0.25;
+  if ($("fovea").value === "face") {
+    const boxes = await faces(canvas, say);
+    if (!boxes.length) return { map: pointFocus(w, h, fx, fy, radius), note: " · no face found, focused on the point" };
+    const out = new Float32Array(w * h), soft = 0.35;
+    for (const b of boxes) {
+      const cx = b.originX + b.width / 2, cy = b.originY + b.height * 0.45, ax = b.width * 0.7, ay = b.height * 0.8;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const rr = Math.hypot((x + 0.5 - cx) / ax, (y + 0.5 - cy) / ay), t = Math.max(0, rr - 1) / soft, v = Math.exp(-0.5 * t * t);
+        if (v > out[y * w + x]) out[y * w + x] = v;
+      }
+    }
+    R.log("faces", { n: boxes.length });
+    return { map: out, note: ` · focused on ${boxes.length} face${boxes.length > 1 ? "s" : ""}` };
+  }
+  return { map: pointFocus(w, h, fx, fy, radius), note: "" };
+}
+/** The dashed ring on the stage where the point focus is. */
+function showMark() {
+  const m = $("fmark"), svg = $("out").firstElementChild;
+  if ($("fovea").value !== "point" || !svg || !result) { m.hidden = true; return; }
+  const r = svg.getBoundingClientRect(), sr = $("stage").getBoundingClientRect(), d = 2 * (+$("fovr").value || 0.25) * Math.min(r.width, r.height);
+  Object.assign(m.style, { left: `${r.left - sr.left + fx * r.width}px`, top: `${r.top - sr.top + fy * r.height}px`, width: `${d}px`, height: `${d}px` });
+  m.hidden = false;
+}
+addEventListener("resize", showMark);
+$("stage").addEventListener("click", (e) => {
+  const svg = $("out").firstElementChild;
+  if ($("fovea").value !== "point" || !svg) return;
+  const r = svg.getBoundingClientRect();
+  fx = Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 1000) / 1000;
+  fy = Math.round(Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) * 1000) / 1000;
+  showMark(); writeURL(); run();
+});
 $("sample").onclick = () => load(SAMPLE, "starry-night");
 $("fromUrl").onclick = () => {
   const u = prompt("Address of a picture (its server must allow cross-origin use, as Wikimedia's does):", imgParam || "");
@@ -544,14 +629,15 @@ $("sortby").onchange = () => { if (result) buildLayers(); };
 $("resetAll").onclick = () => { edits = new Map(); merges = []; if (result) buildLayers(); };
 
 // ---------- the address bar holds every setting, so an effect can be shared or reused on other pictures ----------
-const SETTINGS = { detail: "detail", loop: "loop", order: "order", shapes: "shapes", fit: "fit", ending: "ending", side: "size", sortby: "sort" };
+const SETTINGS = { detail: "detail", loop: "loop", order: "order", fovea: "focus", fovr: "fr", soften: "soften", shapes: "shapes", fit: "fit", ending: "ending", side: "size", sortby: "sort" };
 function readURL() {
   const q = new URLSearchParams(location.search);
   for (const [id, k] of Object.entries(SETTINGS)) {
     const v = q.get(k);
     if (v === null) continue;
     const el = $(id);
-    if (el.type === "number") { if (Number.isFinite(+v)) el.value = Math.min(+el.max, Math.max(+el.min, el.step === "1" ? Math.round(+v) : +v)); }
+    if (el.type === "checkbox") el.checked = v !== "0";
+    else if (el.type === "number") { if (Number.isFinite(+v)) el.value = Math.min(+el.max, Math.max(+el.min, el.step === "1" ? Math.round(+v) : +v)); }
     else if ([...el.options].some((o) => o.value === v)) el.value = v;
   }
   pendingGroup = q.get("group");
@@ -563,13 +649,16 @@ function readURL() {
     if (key && (e.pick || e.hidden)) edits.set(key, e);
   }
   imgParam = q.get("img");
+  const n01 = (v, d) => (v !== null && Number.isFinite(+v) ? Math.min(1, Math.max(0, +v)) : d);
+  fx = n01(q.get("fx"), 0.5); fy = n01(q.get("fy"), 0.5);
 }
 let urlTimer = 0;
 function writeURL() { clearTimeout(urlTimer); urlTimer = setTimeout(writeURL.now, 150); }
 writeURL.now = () => {
   clearTimeout(urlTimer);
   const q = new URLSearchParams(location.search);
-  for (const [id, k] of Object.entries(SETTINGS)) q.set(k, $(id).value);
+  for (const [id, k] of Object.entries(SETTINGS)) q.set(k, $(id).type === "checkbox" ? ($(id).checked ? "1" : "0") : $(id).value);
+  if ($("fovea").value === "point") { q.set("fx", fx); q.set("fy", fy); } else { q.delete("fx"); q.delete("fy"); }
   const g = $("groupby").value || pendingGroup;
   if (g) q.set("group", g); else q.delete("group");
   const e = [...edits].filter(([, v]) => v.pick || v.hidden)
