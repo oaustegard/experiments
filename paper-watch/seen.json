@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-01T01:50:53.442900+00:00",
+ "last_run": "2026-12-02T01:51:55.984014+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -977,6 +977,28 @@
    "practical": "LOW",
    "attempts": 1,
    "review": "Training-time fix: replaces Gated DeltaNet-2's channel-wise erase with a symmetric operator to stop state blow-up at 64K context (RULER 128K 11.62 vs 4.82; downstream tie), 1.6B only, no code or weights. It does not apply to already-trained weights, and the paper's own replay shows plain GDN (as in olmicro-wgsl) does not show this growth; the state-norm replay protocol (App. B.2) is the only reusable piece, as a diagnostic."
+  },
+  "2611.33896": {
+   "title": "Looped Models are Fast Multi-Token Predictors",
+   "first_seen": "2026-12-02",
+   "best_rank": 26,
+   "upvotes": 184,
+   "reviewed": "2026-12-02",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Floodgates: lossless self-speculative decoding for looped LMs; a LoRA-trained shallow-loop drafter reads the deep KV cache, reaching 5.04x (7.5 tokens/step) on Ouro 1.4B GSM8K greedy vs 2.77x for training-free LoopSpec (verified in the table); code at github.com/MisakiTaro0414/floodgates (Apache-2.0). It is a comparison point for the unrun inkling-loopcd speed arm, but all models tested are dense, drafters need 4-15 h of GPU training per model, and erisinky's measured ~1.85x verify cost on Inkling 2 Mini caps any speculative gain near 2.2x there. Prior work: monad-looped/, inkling-loopcd/, memories 76bce73c, 99546525."
+  },
+  "2611.35007": {
+   "title": "The Content-Geometry Tradeoff in World Models: When JEPA Learns Latent Maps",
+   "first_seen": "2026-12-02",
+   "best_rank": 12,
+   "upvotes": 267,
+   "reviewed": "2026-12-02",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Sliced variance regularization plus slow latent channels for JEPA world-model planners (Medium maze hard goals 84.7 vs 78.2 SIGReg-BN; PushT 87.3 vs 75.0). No code released, and JEPA latent planning is outside his stack. The one transferable habit is checking latent collapse with a held-out probe, not in-sample variance."
   }
  }
 }
