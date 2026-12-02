@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Murmuration</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1b1f3a; }
+    canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+    #hint { position: absolute; left: 12px; bottom: 10px; font: 12px/1.3 system-ui, sans-serif;
+            color: rgba(255,240,225,.6); pointer-events: none; transition: opacity 1.5s; }
+  </style>
+</head>
+<body>
+  <canvas id="sky" aria-label="An animated flock of birds"></canvas>
+  <div id="hint">tap to startle · drag to lead</div>
+  <script type="module" src="/flock.js"></script>
+</body>
+</html>
