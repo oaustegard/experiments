@@ -16,6 +16,8 @@ The browser version has no night or dawn. Oskar's verdict on the color grade: "t
 
 ![Starry Night at 4, 7, 10, 13 and 16 s with depth order: sky, then hills, then town, then the cypress](web-depth-order.jpg)
 
+An **Ending** menu can stop the animation on the finished painting instead of looping: the paint and sketch keep only their landing keyframes, and the animation runs once, about half the loop length (2026-12-02).
+
 The port changes these things:
 
 - **Regions.** The browser tracer follows pixel edges with shared, once-simplified boundaries, so its regions tile the canvas exactly. Each 4-connected component is traced as its own label, which gives per-region shapes for the time slots with no pinholes, so the ground layer is gone. Paths are quadratic curves, not polygons.

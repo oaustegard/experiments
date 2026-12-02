@@ -180,13 +180,14 @@ const CANVAS = "#ebe3d0", CHARCOAL = "#4a3f35";
 /**
  * @param {ImageData} image
  * @param {{K?: number, loop?: number, width?: number, device?: GPUDevice|null, title?: string,
- *          depth?: ArrayLike<number>|null}} opts  depth: one value per pixel of `image`, larger = nearer.
+ *          depth?: ArrayLike<number>|null, hold?: boolean}} opts
+ *   hold: play once and stop on the finished painting (no fall, no erase, no loop).  depth: one value per pixel of `image`, larger = nearer.
  *   With a depth map, patches are painted far to near (the order a painter, or an image-to-SVG model, uses);
  *   without one, big forms first and then a left-to-right sweep.
  * @returns {Promise<{svg: string, still: string, stats: object}>}  still: the finished picture, no animation
  */
 export async function selfPainting(image, opts = {}) {
-  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself", depth = null } = opts;
+  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself", depth = null, hold = false } = opts;
   const t0 = performance.now();
   const { width: w, height: h } = image;
   const height = Math.round((h * width) / w);
@@ -196,6 +197,7 @@ export async function selfPainting(image, opts = {}) {
   for (const k in B) B[k] *= z;
   const fifth = (t) => Math.round(t * 5) / 5;
   const tenth = (t) => Math.round(t * 10) / 10;
+  const end = hold ? fifth(B.painted + 0.5 * z) : D;  // the animation's length: one pass to the finish, or the loop
 
   const minArea = Math.max(6, Math.round((w * h) / 25000));
   const { regions, junction, W } = await traceRegions(image, { K, minArea, device, eps: 1, seed: 1, depth });
@@ -203,7 +205,7 @@ export async function selfPainting(image, opts = {}) {
 
   const colors = [...new Set(regions.map((r) => r.color))];
   const cidx = new Map(colors.map((c, i) => [c, i]));
-  const sheet = new Sheet(D, "m"), sketchSheet = new Sheet(D, "s");
+  const sheet = new Sheet(end, "m"), sketchSheet = new Sheet(end, "s");
   let s = 7;
   const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 
@@ -248,16 +250,16 @@ export async function selfPainting(image, opts = {}) {
     // animated opacity or transform makes the browser composite each group as
     // its own layer on every frame, which cost 5x the frame time in testing.
     const dab = new Motion({ "fill-opacity": 0, "stroke-opacity": 0, "stroke-width": 9 }).at(start)
-      .to(0.9 * z, "out", { "fill-opacity": 1, "stroke-opacity": 1, "stroke-width": 1 })
-      .at(drop).to(0.8 * z, "in", { "fill-opacity": 0, "stroke-opacity": 0, "stroke-width": 0 });
+      .to(0.9 * z, "out", { "fill-opacity": 1, "stroke-opacity": 1, "stroke-width": 1 });
+    if (!hold) dab.at(drop).to(0.8 * z, "in", { "fill-opacity": 0, "stroke-opacity": 0, "stroke-width": 0 });
     fills.push(`<g class="${sheet.cls(dab)}">`, ...pathsByColor(slots.get(start)), "</g>");
   }
 
   const sketches = (await underdrawing(image, width, height, device)).map(({ cx, d }) => {
     const start = tenth(B.sketch + cx * (B.sketched - 1.2 * z - B.sketch) + rand() * 0.3 * z);
     const gone = tenth(B.erase + cx * (B.erased - 0.6 * z - B.erase));
-    const line = new Motion({ "stroke-dashoffset": 1 }).at(start).to(1.0 * z, "inOut", { "stroke-dashoffset": 0 })
-      .at(gone).to(0.6 * z, "in", { "stroke-dashoffset": -1 });
+    const line = new Motion({ "stroke-dashoffset": 1 }).at(start).to(1.0 * z, "inOut", { "stroke-dashoffset": 0 });
+    if (!hold) line.at(gone).to(0.6 * z, "in", { "stroke-dashoffset": -1 });
     return `<path class="${sketchSheet.cls(line)}" d="${d}" pathLength="1"/>`;
   });
 
@@ -267,7 +269,7 @@ export async function selfPainting(image, opts = {}) {
   const esc = (t) => t.replace(/[<&"]/g, (ch) => ({ "<": "&lt;", "&": "&amp;", '"': "&quot;" })[ch]);
   const css = [
     colors.map((c, i) => `.c${i}{fill:${c};stroke:${c}}`).join(""),
-    `#v,:where(#v *){animation-duration:${n3(D)}s;animation-iteration-count:infinite;animation-fill-mode:both;animation-timing-function:linear}`,
+    `#v,:where(#v *){animation-duration:${n3(end)}s;animation-iteration-count:${hold ? 1 : "infinite"};animation-fill-mode:both;animation-timing-function:linear}`,
     `#k path{fill:none;stroke:${CHARCOAL};stroke-width:${n3(1.4 * width / 1000)};stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;opacity:.7}`,
     sheet.css(), sketchSheet.css(),
     `@media (prefers-reduced-motion:reduce){#v *{animation:none!important}#k{display:none}}`,
@@ -297,7 +299,7 @@ ${stillPaths.join("\n")}
   return {
     svg, still,
     stats: {
-      backend: device ? "webgpu" : "js", order: byDepth ? "depth" : "sweep", w, h, K, regions: regions.length, colors: colors.length,
+      backend: device ? "webgpu" : "js", order: byDepth ? "depth" : "sweep", hold, duration: end, w, h, K, regions: regions.length, colors: colors.length,
       slots: slots.size, sketchLines: sketches.length,
       keyframes: sheet.frames.size + sketchSheet.frames.size, bytes: svg.length,
       ms: { trace: Math.round(tTrace - t0), total: Math.round(performance.now() - t0) },
