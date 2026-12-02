@@ -18,7 +18,11 @@ The browser version has no night or dawn. Oskar's verdict on the color grade: "t
 
 An **Ending** menu can stop the animation on the finished painting instead of looping: the paint and sketch keep only their landing keyframes, and the animation runs once, about half the loop length (2026-12-02).
 
-A **Layers** panel regroups and recolors the result with CSS alone: every path carries its color (`c#`) and one of 16 depth bins (`d#`), so 4, 6 or 8 depth layers (1-D k-means over the area-weighted bins) or the k-means colors are just selector lists. A layer's color well shifts its members in OKLab from the layer's mean to the picked color; the edits are appended to the SVG's own style, so downloads keep them (2026-12-02).
+A **Layers** panel regroups and recolors the result with CSS alone: every path carries its color (`c#`), one of 16 depth bins (`d#`) and one of 32 shape atoms (`s#`). Shapes come from Ward-linkage merging of adjacent regions over depth (weight 3) and OKLab color: the scene merges to 32 atoms, keeps merging to one and records the merges, and the page cuts that record at 4, 8, 12 or 16, so in Starry Night the cypress is one shape. Depth + color and depth layers are weighted k-means over the (color, bin) members. A layer's color well shifts its members in OKLab from the layer's mean to the picked color; the edits are appended to the SVG's own style, so downloads keep them.
+
+**Primitives.** Each region also gets the ellipse and the rectangle with its mean and covariance (semi-axes 2√λ and half-sides √3λ) and their pixel-exact IoU against it. The Shapes menu draws every region as one or the other (grown 12% so neighbors overlap), or picks one where IoU ≥ 0.8 and traces the rest; a region over 300 px with IoU < 0.5 stays traced, since its primitive would bury its neighbors. Primitive paths use `fill-rule="nonzero"` so overlaps within one path don't cut holes.
+
+**Everything is in the URL** (`detail`, `loop`, `order`, `shapes`, `ending`, `size`, `group`, `edit`, `img`), rewritten as settings change. Edits are keyed by layer position far to near (`edit=7:c0392b,2:off`), or by color value in color mode, so the same link applies the same effect to another picture (2026-12-02).
 
 The port changes these things:
 

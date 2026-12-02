@@ -72,12 +72,15 @@
   <div class="bar">
     <label class="file">Choose a picture<input type="file" id="file" accept="image/*"></label>
     <button id="sample">Starry Night</button>
+    <button id="fromUrl" title="Load a picture from a web address; the address goes in the link">From a web address</button>
     <label>Detail <select id="detail"><option value="24">low</option><option value="40" selected>medium</option><option value="56">high</option></select></label>
     <label>Loop <select id="loop"><option value="26">26 s</option><option value="34" selected>34 s</option><option value="44">44 s</option></select></label>
     <label>Order <select id="order"><option value="depth" selected>back to front (depth)</option><option value="sweep">big shapes, then a sweep</option></select></label>
+    <label>Shapes <select id="shapes"><option value="traced" selected>traced patches</option><option value="fit">primitives where they fit</option><option value="ellipse">ellipses</option><option value="rect">rectangles</option></select></label>
     <label>Ending <select id="ending"><option value="loop" selected>falls apart, loops</option><option value="hold">stops when painted</option></select></label>
     <label>Size <select id="side"><option value="700">small</option><option value="1000" selected>medium</option><option value="1400">large</option></select></label>
     <button id="go" class="primary">Paint it</button>
+    <button id="share" title="Copy a link with every setting and layer change. A picture from a web address goes in the link; one from your computer does not.">Copy link</button>
   </div>
   <div class="bar downloads" id="downloads" hidden>
     <span>Download</span>
@@ -137,11 +140,20 @@ let img = null, name = "starry-night", result = null, files = null, playing = tr
 // .svgz is the same SVG gzipped; browsers open it from a server that sends Content-Encoding: gzip.
 const gzip = (text) => new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).blob();
 
-async function load(url, n) {
+async function load(url, n, remote = false) {
   const im = new Image();
+  if (remote) im.crossOrigin = "anonymous";  // needed to read its pixels; the server must allow it
   im.src = url;
-  await im.decode();
+  try { await im.decode(); }
+  catch (e) {
+    $("busy").hidden = false;
+    $("busy").textContent = remote ? "That address didn't give a picture this page may read (it needs to allow cross-origin use, as Wikimedia's do)." : "That picture didn't load.";
+    R.warn("load failed", { url: remote ? url : "(local)", error: String(e) });
+    return;
+  }
   img = im; name = n;
+  imgParam = remote ? url : null;
+  writeURL();
   await run();
 }
 function pixels(im, side) {
@@ -221,7 +233,7 @@ async function run() {
     await new Promise((r) => setTimeout(r, 30));
     result = await selfPainting(image, {
       K: +$("detail").value, loop: loopLen, device: await gpu(), title: `${name}, painting itself`, depth,
-      hold: $("ending").value === "hold",
+      hold: $("ending").value === "hold", shapes: $("shapes").value,
     });
     R.log("painted", { ...result.stats, depthMs: Math.round(depthMs), depthBackend });
     $("out").innerHTML = result.svg;
@@ -239,7 +251,8 @@ async function run() {
     $("meta").textContent = `${st.w}×${st.h} px traced into ${st.regions.toLocaleString()} regions, ${st.colors} colors, ` +
       `${st.slots} paint groups, ${st.sketchLines} sketch lines · ${kb(st.bytes)} (${kb(gz.size)} gzipped) · ` +
       `${st.backend === "webgpu" ? "WebGPU" : "JavaScript"} k-means, ${(st.ms.total / 1000).toFixed(1)} s` +
-      (st.order === "depth" ? ` · painted back to front by depth (${depthBackend === "webgpu" ? "WebGPU" : "WebAssembly"}, ${(depthMs / 1000).toFixed(1)} s)` : "") + depthNote;
+      (st.order === "depth" ? ` · painted back to front by depth (${depthBackend === "webgpu" ? "WebGPU" : "WebAssembly"}, ${(depthMs / 1000).toFixed(1)} s)` : "") + depthNote +
+      (st.shapes === "traced" ? "" : ` · ${(st.kinds.e || 0).toLocaleString()} ellipses, ${(st.kinds.r || 0).toLocaleString()} rectangles, ${(st.kinds.t || 0).toLocaleString()} traced`);
     hold = st.hold; loopLen = st.duration;
     $("scrub").max = loopLen;
     beats();
@@ -280,9 +293,18 @@ $("play").onclick = () => {
   for (const a of anims()) playing ? a.play() : a.pause();
 };
 $("go").onclick = run;
-$("order").onchange = run;
-$("ending").onchange = run;
+for (const id of ["detail", "loop", "order", "shapes", "ending", "side"]) $(id).onchange = () => { writeURL(); run(); };
 $("sample").onclick = () => load(SAMPLE, "starry-night");
+$("fromUrl").onclick = () => {
+  const u = prompt("Address of a picture (its server must allow cross-origin use, as Wikimedia's does):", imgParam || "");
+  if (u) load(u.trim(), decodeURIComponent(u.split(/[?#]/)[0].split("/").pop() || "picture").replace(/\.[^.]+$/, ""), true);
+};
+$("share").onclick = async () => {
+  writeURL.now();
+  try { await navigator.clipboard.writeText(location.href); $("share").textContent = "Copied"; }
+  catch { prompt("Copy this link:", location.href); }
+  setTimeout(() => ($("share").textContent = "Copy link"), 1500);
+};
 $("file").onchange = (e) => { const f = e.target.files[0]; if (f) load(URL.createObjectURL(f), f.name.replace(/\.[^.]+$/, "")); };
 const stage = $("stage");
 stage.ondragover = (e) => { e.preventDefault(); stage.classList.add("drag"); };
@@ -302,69 +324,85 @@ $("downloads").onclick = async (e) => {
   a.download = `${name}${b.dataset.kind === "svg" ? "-painting" : ""}.${b.dataset.ext}`;
   a.click();
 };
-// ---------- layers: regroup and recolor with CSS (every path carries a color c# and a depth bin d#) ----------
-const hex2rgb = (h) => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map((x) => x + x).join(""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
-const lin = (u) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4);
-const gam = (u) => (u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055);
-function toLab(hx) {  // OKLab, so a shift moves hue and lightness the way the eye sees them
-  const [r, g, b] = hex2rgb(hx).map(lin);
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
-}
-function toHex([L, a, b]) {
-  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
-  return "#" + rgb.map((v) => Math.round(255 * gam(Math.min(1, Math.max(0, v)))).toString(16).padStart(2, "0")).join("");
-}
-let groups = [], edits = new Map(), thumbJob = 0;
+// ---------- layers: regroup and recolor with CSS (paths carry color c#, depth bin d#, shape atom s#) ----------
+let groups = [], edits = new Map(), thumbJob = 0, pendingGroup = null, imgParam = null;
 function groupModes(L) {
-  const sel = $("groupby"), prev = sel.value;
-  const opts = L.bins > 1 ? [["d4", "4 depth layers"], ["d6", "6 depth layers"], ["d8", "8 depth layers"]] : [];
+  const sel = $("groupby"), want = pendingGroup || sel.value;
+  pendingGroup = null;
+  const opts = [];
+  for (const k of [4, 8, 12, 16]) if (k <= L.atoms) opts.push([`s${k}`, `${k} shapes`]);
+  if (L.bins > 1) for (const k of [4, 6, 8]) opts.push([`x${k}`, `${k} by depth + color`]);
+  if (L.bins > 1) for (const k of [4, 6, 8]) opts.push([`d${k}`, `${k} depth layers`]);
   opts.push(["c", `${L.colors.length} colors`]);
   sel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
-  sel.value = opts.some(([v]) => v === prev) ? prev : opts[0][0] === "d4" ? "d6" : opts[0][0];
+  sel.value = opts.some(([v]) => v === want) ? want : opts.some(([v]) => v === "s8") ? "s8" : opts[0][0];
 }
-/** Groups of (color, depth bin) members: depth layers by 1-D k-means on area-weighted bins, or one per color. */
+/** Weighted k-means; points [{f: number[], a: weight}] → cluster index per point. Deterministic start. */
+function kmeans(pts, k, iters = 25) {
+  const order = pts.map((_, i) => i).sort((x, y) => pts[x].f[0] - pts[y].f[0]);
+  const tot = pts.reduce((s, p) => s + p.a, 0);
+  let cen = [], acc = 0, next = 0;
+  for (const i of order) { acc += pts[i].a; while (next < k && acc >= ((next + 0.5) * tot) / k) { cen.push([...pts[i].f]); next++; } }
+  while (cen.length < k) cen.push([...pts[order[order.length - 1]].f]);
+  const of = new Int32Array(pts.length);
+  for (let it = 0; it < iters; it++) {
+    pts.forEach((p, i) => {
+      let best = 0, bd = Infinity;
+      cen.forEach((c, j) => { let d = 0; for (let q = 0; q < c.length; q++) d += (p.f[q] - c[q]) ** 2; if (d < bd) { bd = d; best = j; } });
+      of[i] = best;
+    });
+    cen = cen.map((c, j) => {
+      const sum = c.map(() => 0); let w = 0;
+      pts.forEach((p, i) => { if (of[i] === j) { p.f.forEach((v, q) => (sum[q] += v * p.a)); w += p.a; } });
+      return w ? sum.map((v) => v / w) : c;
+    });
+  }
+  return of;
+}
+/**
+ * Members are (color, depth bin, shape atom) triples with their area. Modes: s# shapes (the scene's recorded
+ * merges cut at # groups), x# depth + color (k-means), d# depth layers (k-means on depth alone), c colors.
+ */
 function makeGroups(L, mode) {
-  const members = Object.entries(L.areas).map(([k, a]) => { const [c, b] = k.split(" ").map(Number); return { c, b, a }; });
-  let gs;
-  if (mode === "c") {
-    gs = L.colors.map((_, c) => ({ members: members.filter((m) => m.c === c) }));
+  const members = Object.entries(L.areas).map(([k, a]) => { const [c, b, s] = k.split(" ").map(Number); return { c, b, s, a }; });
+  const kind = mode[0], k = +mode.slice(1), depthOf = (m) => ((m.b + 0.5) / L.bins) * 3;
+  let parts;
+  if (kind === "c") parts = L.colors.map((_, c) => members.filter((m) => m.c === c));
+  else if (kind === "s") {
+    const up = Array.from({ length: L.atoms }, (_, i) => i), find = (i) => (up[i] === i ? i : (up[i] = find(up[i])));
+    let roots = L.atoms;
+    for (const [i, j] of L.merges) { if (roots <= k) break; const a = find(i), b = find(j); if (a !== b) { up[b] = a; roots--; } }
+    const by = new Map();
+    for (const m of members) { const r = find(m.s); if (!by.has(r)) by.set(r, []); by.get(r).push(m); }
+    parts = [...by.values()];
   } else {
-    const binA = new Float64Array(L.bins);
-    for (const m of members) binA[m.b] += m.a;
-    const occ = [...binA.keys()].filter((b) => binA[b] > 0), k = Math.min(+mode.slice(1), occ.length);
-    let cen = Array.from({ length: k }, (_, i) => occ[Math.round(((i + 0.5) * occ.length) / k - 0.5)]);
-    const of = new Map();
-    for (let it = 0; it < 30; it++) {
-      for (const b of occ) { let j = 0; for (let q = 1; q < k; q++) if (Math.abs(b - cen[q]) < Math.abs(b - cen[j])) j = q; of.set(b, j); }
-      cen = cen.map((c0, j) => { let s = 0, w = 0; for (const b of occ) if (of.get(b) === j) { s += b * binA[b]; w += binA[b]; } return w ? s / w : c0; });
-    }
-    gs = cen.map(() => ({ members: [] }));
-    for (const m of members) gs[of.get(m.b)].members.push(m);
+    const labs = L.colors.map(toLab);
+    const of = kmeans(members.map((m) => ({ f: kind === "x" ? [depthOf(m), ...labs[m.c]] : [depthOf(m)], a: m.a })), k);
+    parts = Array.from({ length: k }, (_, j) => members.filter((_, i) => of[i] === j));
   }
   const total = members.reduce((s, m) => s + m.a, 0);
-  gs = gs.filter((g) => g.members.length).map((g) => {
-    const area = g.members.reduce((s, m) => s + m.a, 0), mean = [0, 0, 0];
-    for (const m of g.members) toLab(L.colors[m.c]).forEach((v, j) => (mean[j] += (v * m.a) / area));
-    const near = g.members.reduce((s, m) => s + m.b * m.a, 0) / area;
-    return { ...g, area, share: area / total, mean, meanHex: toHex(mean), near, sel: g.members.map((m) => `.c${m.c}.d${m.b}`).join(",") };
+  let gs = parts.filter((ms) => ms.length).map((ms) => {
+    const area = ms.reduce((s, m) => s + m.a, 0), mean = [0, 0, 0];
+    for (const m of ms) toLab(L.colors[m.c]).forEach((v, j) => (mean[j] += (v * m.a) / area));
+    const near = ms.reduce((s, m) => s + m.b * m.a, 0) / area;
+    return { members: ms, area, share: area / total, mean, meanHex: toHex(mean), near, sel: ms.map((m) => `.c${m.c}.d${m.b}.s${m.s}`).join(",") };
   });
-  return mode === "c" ? gs.sort((x, y) => y.area - x.area) : gs.sort((x, y) => x.near - y.near);
+  gs = kind === "c" ? gs.sort((x, y) => y.area - x.area) : gs.sort((x, y) => x.near - y.near || y.area - x.area);
+  // Keys that mean the same thing on another picture: the n-th group far to near, or a color by its value.
+  gs.forEach((g, i) => (g.key = kind === "c" ? "c" + L.colors[g.members[0].c].replace("#", "") : String(i + 1)));
+  return gs;
 }
 function editsCSS() {
   const out = [], L = result.layers;
-  groups.forEach((g, i) => {
-    const e = edits.get(i);
-    if (!e) return;
+  for (const g of groups) {
+    const e = edits.get(g.key);
+    if (!e) continue;
     if (e.pick && e.pick !== g.meanHex) {
       const d = toLab(e.pick).map((v, j) => v - g.mean[j]);
-      for (const m of g.members) { const h = toHex(toLab(L.colors[m.c]).map((v, j) => v + d[j])); out.push(`.c${m.c}.d${m.b}{fill:${h};stroke:${h}}`); }
+      for (const m of g.members) { const h = toHex(toLab(L.colors[m.c]).map((v, j) => v + d[j])); out.push(`.c${m.c}.d${m.b}.s${m.s}{fill:${h};stroke:${h}}`); }
     }
     if (e.hidden) out.push(`${g.sel}{visibility:hidden}`);
-  });
+  }
   return out.join("\n");
 }
 /** The SVG text with the layer edits added after its own styles. */
@@ -389,19 +427,20 @@ function highlight(i) {
 function buildLayers() {
   const L = result.layers;
   groupModes(L);
-  groups = makeGroups(L, $("groupby").value);
-  edits = new Map();
-  const depth = $("groupby").value !== "c", n = groups.length;
+  const mode = $("groupby").value;
+  groups = makeGroups(L, mode);
+  const depth = mode !== "c", n = groups.length, noun = { s: "Shape", x: "Layer", d: "Layer" }[mode[0]];
   $("layerList").innerHTML = groups.map((g, i) => {
+    const e = edits.get(g.key) || {};
     const where = depth ? (i === 0 ? "farthest" : i === n - 1 ? "nearest" : "") : g.meanHex;
-    const label = `${depth ? `Layer ${i + 1}` : "Color"} <small>${where}</small><br>${(100 * g.share).toFixed(g.share < 0.01 ? 1 : 0)}% of the picture`;
-    return `<li data-i="${i}"><img alt=""><span class="name">${label}</span><span class="ctl">` +
-      `<input type="checkbox" checked aria-label="Show this layer"><input type="color" value="${g.meanHex}" aria-label="Shift this layer's colors">` +
+    const label = `${depth ? `${noun} ${i + 1}` : "Color"} <small>${where}</small><br>${(100 * g.share).toFixed(g.share < 0.01 ? 1 : 0)}% of the picture`;
+    return `<li data-i="${i}"${e.hidden ? ' class="off"' : ""}><img alt=""><span class="name">${label}</span><span class="ctl">` +
+      `<input type="checkbox"${e.hidden ? "" : " checked"} aria-label="Show this layer"><input type="color" value="${e.pick || g.meanHex}" aria-label="Shift this layer's colors">` +
       `<button aria-label="Original colors" title="Original colors">↺</button></span></li>`;
   }).join("");
   $("layers").hidden = false; $("work").classList.remove("solo");
-  applyEdits(); highlight(null);
-  R.log("layers", { mode: $("groupby").value, groups: n });
+  applyEdits(); highlight(null); writeURL();
+  R.log("layers", { mode, groups: n, edits: edits.size });
   thumbs();
 }
 /** Small pictures of each layer alone, drawn from the still SVG one after another. */
@@ -421,28 +460,64 @@ async function thumbs() {
     URL.revokeObjectURL(url);
   }
 }
-const edit = (i) => { if (!edits.has(i)) edits.set(i, {}); return edits.get(i); };
+const edit = (i) => { const k = groups[i].key; if (!edits.has(k)) edits.set(k, {}); return edits.get(k); };
 $("layerList").addEventListener("input", (e) => {
   const li = e.target.closest("li"); if (!li) return;
   const i = +li.dataset.i;
   if (e.target.type === "color") edit(i).pick = e.target.value;
   if (e.target.type === "checkbox") { edit(i).hidden = !e.target.checked; li.classList.toggle("off", !e.target.checked); }
-  applyEdits();
+  applyEdits(); writeURL();
 });
 $("layerList").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const li = b.closest("li"), i = +li.dataset.i;
-  edits.delete(i);
+  edits.delete(groups[i].key);
   li.querySelector("input[type=color]").value = groups[i].meanHex;
   li.querySelector("input[type=checkbox]").checked = true; li.classList.remove("off");
-  applyEdits();
+  applyEdits(); writeURL();
 });
 $("layerList").addEventListener("pointerover", (e) => { const li = e.target.closest("li"); if (li) highlight(+li.dataset.i); });
 $("layerList").addEventListener("pointerleave", () => highlight(null));
-$("groupby").onchange = () => { if (result) buildLayers(); };
-$("resetAll").onclick = () => { if (result) { const v = $("groupby").value; buildLayers(); $("groupby").value = v; } };
+$("groupby").onchange = () => { edits = new Map(); if (result) buildLayers(); };
+$("resetAll").onclick = () => { edits = new Map(); if (result) buildLayers(); };
+
+// ---------- the address bar holds every setting, so an effect can be shared or reused on other pictures ----------
+const SETTINGS = { detail: "detail", loop: "loop", order: "order", shapes: "shapes", ending: "ending", side: "size" };
+function readURL() {
+  const q = new URLSearchParams(location.search);
+  for (const [id, k] of Object.entries(SETTINGS)) {
+    const v = q.get(k);
+    if (v !== null && [...$(id).options].some((o) => o.value === v)) $(id).value = v;
+  }
+  pendingGroup = q.get("group");
+  edits = new Map();
+  for (const part of (q.get("edit") || "").split(",").filter(Boolean)) {
+    const [key, ...rest] = part.split(":"), e = {};
+    for (const t of rest) { if (/^[0-9a-f]{6}$/i.test(t)) e.pick = "#" + t.toLowerCase(); else if (t === "off") e.hidden = true; }
+    if (key && (e.pick || e.hidden)) edits.set(key, e);
+  }
+  imgParam = q.get("img");
+}
+let urlTimer = 0;
+function writeURL() { clearTimeout(urlTimer); urlTimer = setTimeout(writeURL.now, 150); }
+writeURL.now = () => {
+  clearTimeout(urlTimer);
+  const q = new URLSearchParams(location.search);
+  for (const [id, k] of Object.entries(SETTINGS)) q.set(k, $(id).value);
+  const g = $("groupby").value || pendingGroup;
+  if (g) q.set("group", g); else q.delete("group");
+  const e = [...edits].filter(([, v]) => v.pick || v.hidden)
+    .map(([k, v]) => [k, v.pick ? v.pick.slice(1) : "", v.hidden ? "off" : ""].filter(Boolean).join(":")).join(",");
+  if (e) q.set("edit", e); else q.delete("edit");
+  if (imgParam) q.set("img", imgParam); else q.delete("img");
+  history.replaceState(null, "", `${location.pathname}?${q.toString().replace(/%3A/g, ":").replace(/%2C/g, ",")}${location.hash}`);
+};
+readURL();
 window.selfPainting = selfPainting; window.loadImage = load;
-if (!new URLSearchParams(location.search).has("manual")) load(SAMPLE, "starry-night");
+if (!new URLSearchParams(location.search).has("manual")) {
+  if (imgParam) load(imgParam, decodeURIComponent(imgParam.split(/[?#]/)[0].split("/").pop() || "picture").replace(/\.[^.]+$/, ""), true);
+  else load(SAMPLE, "starry-night");
+}
 </script>
 </body>
 </html>

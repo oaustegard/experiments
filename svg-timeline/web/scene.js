@@ -85,9 +85,33 @@ async function traceRegions(image, { K, minArea, device, eps, seed, depth = null
   const W = w + 1, cache = new Map();
   const junction = (v) => isJunction(ids, w, h, v % W, (v - (v % W)) / W);
   const area = new Float64Array(count), sx = new Float64Array(count), sy = new Float64Array(count), lab = new Int32Array(count);
+  const sxx = new Float64Array(count), syy = new Float64Array(count), sxy = new Float64Array(count);
+  const adj = new Map();  // c * count + d (c < d) -> shared border length, for grouping into shapes
+  const edge = (c, d) => { if (c === d) return; const k = c < d ? c * count + d : d * count + c; adj.set(k, (adj.get(k) || 0) + 1); };
   for (let p = 0; p < w * h; p++) {
-    const c = comp[p], x = p % w;
-    area[c]++; sx[c] += x; sy[c] += (p - x) / w; lab[c] = labels[p];
+    const c = comp[p], x = p % w, y = (p - x) / w;
+    area[c]++; sx[c] += x; sy[c] += y; lab[c] = labels[p];
+    sxx[c] += x * x; syy[c] += y * y; sxy[c] += x * y;
+    if (x + 1 < w) edge(c, comp[p + 1]);
+    if (y + 1 < h) edge(c, comp[p + w]);
+  }
+  // Primitive fits: the ellipse and the rectangle with each region's mean and covariance, and how well
+  // each covers it (intersection over union, counted on the pixel grid).
+  const pr = new Float64Array(count * 8);  // mx, my, cos, sin, ellipse a, b, rect half-sides a, b
+  for (let c = 0; c < count; c++) {
+    const A = area[c], mx = sx[c] / A, my = sy[c] / A;
+    const vxx = sxx[c] / A - mx * mx + 1 / 12, vyy = syy[c] / A - my * my + 1 / 12, vxy = sxy[c] / A - mx * my;
+    const t = (vxx + vyy) / 2, d = Math.sqrt(((vxx - vyy) / 2) ** 2 + vxy * vxy);
+    const l1 = Math.max(t + d, 1 / 12), l2 = Math.max(t - d, 1 / 12), th = 0.5 * Math.atan2(2 * vxy, vxx - vyy);
+    pr.set([mx + 0.5, my + 0.5, Math.cos(th), Math.sin(th), 2 * Math.sqrt(l1), 2 * Math.sqrt(l2), Math.sqrt(3 * l1), Math.sqrt(3 * l2)], c * 8);
+  }
+  const inE = new Float64Array(count), inR = new Float64Array(count);
+  for (let p = 0; p < w * h; p++) {
+    const c = comp[p], o = c * 8, x = p % w, y = (p - x) / w;
+    const dx = x + 0.5 - pr[o], dy = y + 0.5 - pr[o + 1];
+    const u = dx * pr[o + 2] + dy * pr[o + 3], v = -dx * pr[o + 3] + dy * pr[o + 2];
+    if ((u / pr[o + 4]) ** 2 + (v / pr[o + 5]) ** 2 <= 1) inE[c]++;
+    if (Math.abs(u) <= pr[o + 6] && Math.abs(v) <= pr[o + 7]) inR[c]++;
   }
   // Median nearness per region from a 32-bin histogram of the normalized depth.
   const BINS = 32, near = new Float64Array(count).fill(NaN);
@@ -107,12 +131,14 @@ async function traceRegions(image, { K, minArea, device, eps, seed, depth = null
     const simple = loops[c].map((l) => simplifyLoop(l, junction, W, eps, cache)).filter((l) => l.length >= 3);
     if (!simple.length) continue;
     const L = lab[c];
+    const o = c * 8, eA = Math.PI * pr[o + 4] * pr[o + 5], rA = 4 * pr[o + 6] * pr[o + 7];
     regions.push({
-      loops: simple, area: area[c], cx: sx[c] / area[c] / w, cy: sy[c] / area[c] / h, near: near[c],
+      id: c, loops: simple, area: area[c], cx: sx[c] / area[c] / w, cy: sy[c] / area[c] / h, near: near[c],
       color: shortHex(hex(centers.subarray(L * 4, L * 4 + 3))),
+      prim: pr.subarray(o, o + 8), iouE: inE[c] / (area[c] + eA - inE[c]), iouR: inR[c] / (area[c] + rA - inR[c]),
     });
   }
-  return { regions, junction, W };
+  return { regions, junction, W, adj, count };
 }
 
 /** Underdrawing: borders of a heavily blurred 5-color posterization, smoothed, canvas edges cut. */
@@ -173,6 +199,92 @@ async function underdrawing(image, width, height, device) {
   return lines.sort((a, b) => a.cx - b.cx);
 }
 
+// ---------- color and shape grouping ----------
+
+const hex2rgb = (h) => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map((x) => x + x).join(""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); };
+const lin = (u) => (u <= 0.04045 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4);
+const gam = (u) => (u <= 0.0031308 ? 12.92 * u : 1.055 * u ** (1 / 2.4) - 0.055);
+/** sRGB hex → OKLab, where distances and shifts follow what the eye sees. */
+function toLab(hx) {
+  const [r, g, b] = hex2rgb(hx).map(lin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+}
+function toHex([L, a, b]) {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+  return "#" + rgb.map((v) => Math.round(255 * gam(Math.min(1, Math.max(0, v)))).toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Shapes: neighbouring regions merged bottom-up (Ward linkage over depth and OKLab color, only across
+ * shared borders) until `atoms` shapes remain, then merged on to one, recording each merge. Paths carry
+ * their atom (s#); a page cuts the recorded merges at any count from `atoms` down to 1.
+ */
+function shapeAtoms(regions, adj, count, atoms = 32, depthW = 3) {
+  const n = regions.length, idx = new Int32Array(count).fill(-1), D = 4;
+  regions.forEach((r, i) => (idx[r.id] = i));
+  const A = new Float64Array(n), F = new Float64Array(n * D);
+  regions.forEach((r, i) => {
+    const L = toLab(r.color), f = [r.near === r.near ? r.near * depthW : 0, L[0], L[1], L[2]];
+    A[i] = r.area;
+    for (let j = 0; j < D; j++) F[i * D + j] = f[j] * r.area;
+  });
+  const nb = Array.from({ length: n }, () => new Set());
+  for (const k of adj.keys()) {
+    const a = idx[Math.floor(k / count)], b = idx[k % count];
+    if (a >= 0 && b >= 0 && a !== b) { nb[a].add(b); nb[b].add(a); }
+  }
+  const cost = (a, b) => {
+    let s = 0;
+    for (let j = 0; j < D; j++) { const d = F[a * D + j] / A[a] - F[b * D + j] / A[b]; s += d * d; }
+    return ((A[a] * A[b]) / (A[a] + A[b])) * s;
+  };
+  // binary min-heap of [cost, a, b, version a, version b]
+  const heap = [], ver = new Uint32Array(n), alive = new Uint8Array(n).fill(1);
+  const push = (e) => { heap.push(e); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= e[0]) break; heap[i] = heap[p]; i = p; } heap[i] = e; };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) {
+      let i = 0;
+      for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= last[0]) break; heap[i] = heap[c]; i = c; }
+      heap[i] = last;
+    }
+    return top;
+  };
+  for (let a = 0; a < n; a++) for (const b of nb[a]) if (a < b) push([cost(a, b), a, b, 0, 0]);
+  const mem = Array.from({ length: n }, (_, i) => [i]);
+  let segs = n, atomOfSeg = null, nAtoms = 0;
+  const merges = [], atomOf = new Int32Array(n);
+  const assign = () => {
+    const live = [];
+    for (let i = 0; i < n; i++) if (alive[i]) live.push(i);
+    live.sort((a, b) => F[a * D] / A[a] - F[b * D] / A[b] || A[b] - A[a]);  // far first
+    atomOfSeg = new Int32Array(n).fill(-1);
+    live.forEach((sg, k) => { atomOfSeg[sg] = k; for (const r of mem[sg]) atomOf[r] = k; });
+    nAtoms = live.length;
+  };
+  if (segs <= atoms) assign();
+  while (heap.length && segs > 1) {
+    let [, a, b, va, vb] = pop();
+    if (!alive[a] || !alive[b] || ver[a] !== va || ver[b] !== vb) continue;
+    if (mem[a].length < mem[b].length) [a, b] = [b, a];
+    if (atomOfSeg) merges.push([atomOfSeg[a], atomOfSeg[b]]);
+    A[a] += A[b];
+    for (let j = 0; j < D; j++) F[a * D + j] += F[b * D + j];
+    for (const r of mem[b]) mem[a].push(r);
+    mem[b] = null; alive[b] = 0; ver[a]++;
+    for (const x of nb[b]) { if (x === a) continue; nb[x].delete(b); nb[x].add(a); nb[a].add(x); }
+    nb[a].delete(b); nb[b] = null;
+    for (const x of nb[a]) push([cost(a, x), a, x, ver[a], ver[x]]);
+    if (--segs === atoms) assign();
+  }
+  if (!atomOfSeg) assign();
+  return { atomOf, atoms: nAtoms, merges };
+}
+
 // ---------- the scene ----------
 
 const CANVAS = "#ebe3d0", CHARCOAL = "#4a3f35";
@@ -180,14 +292,16 @@ const CANVAS = "#ebe3d0", CHARCOAL = "#4a3f35";
 /**
  * @param {ImageData} image
  * @param {{K?: number, loop?: number, width?: number, device?: GPUDevice|null, title?: string,
- *          depth?: ArrayLike<number>|null, hold?: boolean}} opts
+ *          depth?: ArrayLike<number>|null, hold?: boolean, shapes?: "traced"|"fit"|"ellipse"|"rect"}} opts
+ *   shapes: draw each patch as traced (default), as the ellipse or rectangle with its mean and covariance,
+ *   or "fit": a primitive where one covers the patch well (IoU >= 0.8), traced elsewhere.
  *   hold: play once and stop on the finished painting (no fall, no erase, no loop).  depth: one value per pixel of `image`, larger = nearer.
  *   With a depth map, patches are painted far to near (the order a painter, or an image-to-SVG model, uses);
  *   without one, big forms first and then a left-to-right sweep.
  * @returns {Promise<{svg: string, still: string, stats: object}>}  still: the finished picture, no animation
  */
 export async function selfPainting(image, opts = {}) {
-  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself", depth = null, hold = false } = opts;
+  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself", depth = null, hold = false, shapes = "traced" } = opts;
   const t0 = performance.now();
   const { width: w, height: h } = image;
   const height = Math.round((h * width) / w);
@@ -200,8 +314,19 @@ export async function selfPainting(image, opts = {}) {
   const end = hold ? fifth(B.painted + 0.5 * z) : D;  // the animation's length: one pass to the finish, or the loop
 
   const minArea = Math.max(6, Math.round((w * h) / 25000));
-  const { regions, junction, W } = await traceRegions(image, { K, minArea, device, eps: 1, seed: 1, depth });
+  const { regions, junction, W, adj, count } = await traceRegions(image, { K, minArea, device, eps: 1, seed: 1, depth });
   const tTrace = performance.now();
+  const sh = shapeAtoms(regions, adj, count);
+  regions.forEach((r, i) => (r.atom = sh.atomOf[i]));
+  // Which drawing each patch gets: t (traced), e (ellipse) or r (rectangle).
+  const FIT = 0.8;
+  for (const r of regions) {
+    r.kind = shapes === "ellipse" ? "e" : shapes === "rect" ? "r" : shapes !== "fit" ? "t"
+      : r.iouE >= FIT && r.iouE >= r.iouR ? "e" : r.iouR >= FIT ? "r" : "t";
+    // A big, sprawling patch makes a primitive far larger than itself that buries its neighbours: keep it traced.
+    if (r.kind !== "t" && r.area > 300 && (r.kind === "e" ? r.iouE : r.iouR) < 0.5) r.kind = "t";
+  }
+  const tShapes = performance.now();
 
   const colors = [...new Set(regions.map((r) => r.color))];
   const cidx = new Map(colors.map((c, i) => [c, i]));
@@ -237,25 +362,41 @@ export async function selfPainting(image, opts = {}) {
     slots.get(start).push([cidx.get(r.color), r]);
   });
 
-  // Every path carries its color (c#) and its depth bin (d#, 0 = farthest of DBINS), so a page can
-  // regroup and recolor layers with CSS alone. Without depth, every patch is in bin 0.
-  const DBINS = 16;
+  const DBINS = 16;  // depth bins for the d# classes
   const bin = (r) => (byDepth && r.near === r.near ? Math.min(DBINS - 1, Math.floor(r.near * DBINS)) : 0);
+  // A primitive as path data in output units: the ellipse as two arcs, the rectangle as four corners.
+  // Primitives grow a little when every patch is one, so neighbours overlap instead of leaving canvas between.
+  const grow = shapes === "fit" ? 1 : 1.12;
+  const f1 = (v) => Math.round(v * 10) / 10;
+  const primD = (r) => {
+    const [mx, my, co, si, ea, eb, ra, rb] = r.prim, X = (x) => f1(x * sx), Y = (y) => f1(y * sy);
+    if (r.kind === "e") {
+      const a = ea * grow, b = eb * grow, deg = f1((Math.atan2(si, co) * 180) / Math.PI);
+      const x1 = mx + a * co, y1 = my + a * si, x2 = mx - a * co, y2 = my - a * si, arc = `${f1(a * sx)} ${f1(b * sy)} ${deg} 1 0`;
+      return `M${X(x1)} ${Y(y1)}A${arc} ${X(x2)} ${Y(y2)}A${arc} ${X(x1)} ${Y(y1)}Z`;
+    }
+    const a = ra * grow, b = rb * grow, pts = [[a, b], [-a, b], [-a, -b], [a, -b]];
+    return "M" + pts.map(([u, v]) => `${X(mx + u * co - v * si)} ${Y(my + u * si + v * co)}`).join("L") + "Z";
+  };
+  // Every path carries its color (c#), its depth bin (d#, 0 = farthest of DBINS) and its shape atom (s#),
+  // so a page can regroup and recolor layers with CSS alone. Without depth, every patch is in bin 0.
   const pathsByColor = (items) => {
     const by = new Map();
     for (const [c, r] of items) {
-      const k = `${c} ${bin(r)}`;
+      const k = `${c} ${bin(r)} ${r.atom} ${r.kind === "t" ? "t" : "p"}`;
       if (!by.has(k)) by.set(k, []);
-      by.get(k).push(...r.loops);
+      by.get(k).push(r);
     }
-    return [...by].map(([k, loops]) => {
-      const [c, b] = k.split(" ");
-      return `<path class="c${c} d${b}" d="${curvedPathData(loops, junction, W, sx, sy, 0)}"/>`;
+    return [...by].map(([k, rs]) => {
+      const [c, b, a, kind] = k.split(" ");
+      const cls = `c${c} d${b} s${a}`;
+      if (kind === "p") return `<path class="${cls}" fill-rule="nonzero" d="${rs.map(primD).join("")}"/>`;
+      return `<path class="${cls}" d="${curvedPathData(rs.flatMap((r) => r.loops), junction, W, sx, sy, 0)}"/>`;
     });
   };
-  // Area per (color, depth bin), for layer panels: { "c b": pixels }.
+  // Area per (color, depth bin, shape atom), for layer panels: { "c b s": pixels }.
   const areas = {};
-  for (const r of regions) { const k = `${cidx.get(r.color)} ${bin(r)}`; areas[k] = (areas[k] || 0) + r.area; }
+  for (const r of regions) { const k = `${cidx.get(r.color)} ${bin(r)} ${r.atom}`; areas[k] = (areas[k] || 0) + r.area; }
 
   const fills = [];
   for (const start of [...slots.keys()].sort((a, b) => a - b)) {
@@ -311,12 +452,13 @@ ${stillPaths.join("\n")}
 </svg>
 `;
   return {
-    svg, still, layers: { colors, bins: byDepth ? DBINS : 1, areas },
+    svg, still, layers: { colors, bins: byDepth ? DBINS : 1, areas, atoms: sh.atoms, merges: sh.merges },
     stats: {
       backend: device ? "webgpu" : "js", order: byDepth ? "depth" : "sweep", hold, duration: end, w, h, K, regions: regions.length, colors: colors.length,
       slots: slots.size, sketchLines: sketches.length,
       keyframes: sheet.frames.size + sketchSheet.frames.size, bytes: svg.length,
-      ms: { trace: Math.round(tTrace - t0), total: Math.round(performance.now() - t0) },
+      shapes, kinds: regions.reduce((o, r) => ((o[r.kind] = (o[r.kind] || 0) + 1), o), {}),
+      ms: { trace: Math.round(tTrace - t0), shapes: Math.round(tShapes - tTrace), total: Math.round(performance.now() - t0) },
     },
   };
 }
