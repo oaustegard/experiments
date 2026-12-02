@@ -11,6 +11,8 @@ on:
     paths:
       - 'pages.json'
       - '_lib/pages_site.py'
+      # link-preview cards: a card added after its page must redeploy too
+      - 'og/**'
       - '.github/workflows/pages.yml'
       - '**.html'
       - '**.js'
