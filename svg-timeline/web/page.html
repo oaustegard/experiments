@@ -99,7 +99,7 @@
   <div class="beats" id="beats"></div>
   </div>
   <aside class="layers" id="layers" hidden>
-    <div class="lhead"><b>Layers</b><select id="groupby" aria-label="Group the shapes into"></select><button id="resetAll" title="Undo every color change">Reset</button></div>
+    <div class="lhead"><b>Layers</b><select id="groupby" aria-label="Group the shapes into"></select><select id="sortby" aria-label="List the layers"><option value="depth" selected>far to near</option><option value="color">by color</option></select><button id="resetAll" title="Undo every color change">Reset</button></div>
     <p class="hint">Hover a layer to find it in the picture. The color well shifts every color in the layer together; the box hides it. Downloads keep the changes.</p>
     <ol id="layerList"></ol>
   </aside>
@@ -333,6 +333,7 @@ function groupModes(L) {
   for (const k of [4, 8, 12, 16]) if (k <= L.atoms) opts.push([`s${k}`, `${k} shapes`]);
   if (L.bins > 1) for (const k of [4, 6, 8]) opts.push([`x${k}`, `${k} by depth + color`]);
   if (L.bins > 1) for (const k of [4, 6, 8]) opts.push([`d${k}`, `${k} depth layers`]);
+  for (const k of [4, 6, 8]) opts.push([`f${k}`, `${k} color families`]);
   opts.push(["c", `${L.colors.length} colors`]);
   sel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
   sel.value = opts.some(([v]) => v === want) ? want : opts.some(([v]) => v === "s8") ? "s8" : opts[0][0];
@@ -363,11 +364,22 @@ function kmeans(pts, k, iters = 25) {
  * Members are (color, depth bin, shape atom) triples with their area. Modes: s# shapes (the scene's recorded
  * merges cut at # groups), x# depth + color (k-means), d# depth layers (k-means on depth alone), c colors.
  */
+/** Sort key for a color: hue around the wheel starting at red, then near-grays last, dark to light. */
+function hueKey([L, a, b]) {
+  if (Math.hypot(a, b) < 0.03) return 1000 + L;
+  return (((Math.atan2(b, a) * 180) / Math.PI - 15 + 360) % 360);
+}
 function makeGroups(L, mode) {
   const members = Object.entries(L.areas).map(([k, a]) => { const [c, b, s] = k.split(" ").map(Number); return { c, b, s, a }; });
   const kind = mode[0], k = +mode.slice(1), depthOf = (m) => ((m.b + 0.5) / L.bins) * 3;
   let parts;
   if (kind === "c") parts = L.colors.map((_, c) => members.filter((m) => m.c === c));
+  else if (kind === "f") {
+    // Color families: k-means over OKLab with lightness damped, so hues group before shades.
+    const labs = L.colors.map(toLab);
+    const of = kmeans(members.map((m) => ({ f: [labs[m.c][1], labs[m.c][2], 0.35 * labs[m.c][0]], a: m.a })), k);
+    parts = Array.from({ length: k }, (_, j) => members.filter((_, i) => of[i] === j));
+  }
   else if (kind === "s") {
     const up = Array.from({ length: L.atoms }, (_, i) => i), find = (i) => (up[i] === i ? i : (up[i] = find(up[i])));
     let roots = L.atoms;
@@ -387,9 +399,12 @@ function makeGroups(L, mode) {
     const near = ms.reduce((s, m) => s + m.b * m.a, 0) / area;
     return { members: ms, area, share: area / total, mean, meanHex: toHex(mean), near, sel: ms.map((m) => `.c${m.c}.d${m.b}.s${m.s}`).join(",") };
   });
-  gs = kind === "c" ? gs.sort((x, y) => y.area - x.area) : gs.sort((x, y) => x.near - y.near || y.area - x.area);
+  const byColor = kind === "c" || kind === "f";
+  gs = byColor ? gs.sort((x, y) => hueKey(x.mean) - hueKey(y.mean)) : gs.sort((x, y) => x.near - y.near || y.area - x.area);
   // Keys that mean the same thing on another picture: the n-th group far to near, or a color by its value.
-  gs.forEach((g, i) => (g.key = kind === "c" ? "c" + L.colors[g.members[0].c].replace("#", "") : String(i + 1)));
+  gs.forEach((g, i) => { g.pos = i; g.key = kind === "c" ? "c" + L.colors[g.members[0].c].replace("#", "") : String(i + 1); });
+  // The list order is separate from the keys: far to near (by hue for color groupings), or by color.
+  if ($("sortby").value === "color") gs.sort((x, y) => hueKey(x.mean) - hueKey(y.mean));
   return gs;
 }
 function editsCSS() {
@@ -429,11 +444,11 @@ function buildLayers() {
   groupModes(L);
   const mode = $("groupby").value;
   groups = makeGroups(L, mode);
-  const depth = mode !== "c", n = groups.length, noun = { s: "Shape", x: "Layer", d: "Layer" }[mode[0]];
+  const depth = !"cf".includes(mode[0]), n = groups.length, noun = { s: "Shape", x: "Layer", d: "Layer", f: "Family" }[mode[0]];
   $("layerList").innerHTML = groups.map((g, i) => {
     const e = edits.get(g.key) || {};
-    const where = depth ? (i === 0 ? "farthest" : i === n - 1 ? "nearest" : "") : g.meanHex;
-    const label = `${depth ? `${noun} ${i + 1}` : "Color"} <small>${where}</small><br>${(100 * g.share).toFixed(g.share < 0.01 ? 1 : 0)}% of the picture`;
+    const where = depth ? (g.pos === 0 ? "farthest" : g.pos === n - 1 ? "nearest" : "") : g.meanHex;
+    const label = `${mode === "c" ? "Color" : `${noun} ${g.pos + 1}`} <small>${where}</small><br>${(100 * g.share).toFixed(g.share < 0.01 ? 1 : 0)}% of the picture`;
     return `<li data-i="${i}"${e.hidden ? ' class="off"' : ""}><img alt=""><span class="name">${label}</span><span class="ctl">` +
       `<input type="checkbox"${e.hidden ? "" : " checked"} aria-label="Show this layer"><input type="color" value="${e.pick || g.meanHex}" aria-label="Shift this layer's colors">` +
       `<button aria-label="Original colors" title="Original colors">↺</button></span></li>`;
@@ -479,10 +494,11 @@ $("layerList").addEventListener("click", (e) => {
 $("layerList").addEventListener("pointerover", (e) => { const li = e.target.closest("li"); if (li) highlight(+li.dataset.i); });
 $("layerList").addEventListener("pointerleave", () => highlight(null));
 $("groupby").onchange = () => { edits = new Map(); if (result) buildLayers(); };
+$("sortby").onchange = () => { if (result) buildLayers(); };
 $("resetAll").onclick = () => { edits = new Map(); if (result) buildLayers(); };
 
 // ---------- the address bar holds every setting, so an effect can be shared or reused on other pictures ----------
-const SETTINGS = { detail: "detail", loop: "loop", order: "order", shapes: "shapes", ending: "ending", side: "size" };
+const SETTINGS = { detail: "detail", loop: "loop", order: "order", shapes: "shapes", ending: "ending", side: "size", sortby: "sort" };
 function readURL() {
   const q = new URLSearchParams(location.search);
   for (const [id, k] of Object.entries(SETTINGS)) {
