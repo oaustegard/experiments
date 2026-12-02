@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Micro-incidents</title>
-<meta name="description" content="Enterprise IT risks on one scale: the chance, per exposure, that a phishing email, a hard drive, a deployment or a git commit turns into an incident, each computed from a published count.">
+<title>What are the odds? Enterprise IT risk</title>
+<meta name="description" content="Enterprise IT risks as plain odds on one scale, with a side-by-side comparer: the chance that a phishing email, a hard drive, a deployment or a git commit turns into an incident, each computed from a published count.">
 <script src="https://austegard.com/web-utilities/agent-log.js"></script>
 <script src="../../gpu-bridge/web/relay.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
 </script>
 <script>
 "use strict";
-window.MI_BUILD = "2026-12-02-a";   // keep equal to build.json
+window.MI_BUILD = "2026-12-02-b";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
   .start({ page: "micro-incidents", build: window.MI_BUILD }) || { log() {} };
 fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
@@ -43,10 +43,10 @@ fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).t
 <body>
 <div id="app">
   <header class="masthead"><div class="wrap">
-    <p class="eyebrow">Enterprise IT risk, per exposure</p>
-    <h1>Micro-incidents</h1>
+    <p class="eyebrow">Enterprise IT risks on one scale</p>
+    <h1>What are the odds?</h1>
     <p class="dek">How likely is this to break your company?</p>
-    <p class="lede">A micro-incident is a one-in-a-million chance that one exposure (one email, one hard drive for a day, one deployment) ends in a security compromise, an outage or lost data, computed from published counts.</p>
+    <p class="lede">The chance that one email, one hard drive for a day or one deployment ends in a break-in, an outage or lost data, as plain "1 in N" odds from published counts.</p>
     <p class="loading">Loading the chart of risks…</p>
   </div></header>
 </div>

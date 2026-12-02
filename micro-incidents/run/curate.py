@@ -140,13 +140,26 @@ def main(rd):
             missing.append(pid)
             continue
         rows.append(merge(srcs[pid], o))
+    copy_file = ROOT / "data" / "copy.json"
+    if copy_file.exists():
+        # Reader-facing text, written for the page: plain title, what counts, how it was
+        # measured, the caveat that matters, and the words for "1 in N ___".
+        copy = json.loads(copy_file.read_text())
+        for r in rows:
+            c = copy.get(r["id"])
+            if not c:
+                missing.append(f"copy:{r['id']}")
+                continue
+            for k in ("title", "category", "hook", "caveat", "what", "measured", "odds_unit", "calc_noun", "one"):
+                if c.get(k):
+                    r[k] = c[k]
     rec = base["recommended_baseline"]
     yard = next(r for r in rows if r["id"] == rec["id"])
     out = {
         "baseline": {
             "id": rec["id"],
             "annual_probability": 0.0817,
-            "label": "about an 8% chance a year of a breach or attack that actually costs it something (UK government survey of 2,112 businesses, 2025/26)",
+            "label": "A UK government survey of 2,112 businesses (2025/26) puts that at about an 8% chance a year of a breach or attack that actually costs something",
             "reasoning": (
                 "The yardstick is the UK government's Cyber Security Breaches Survey 2025/26, a random sample of 2,112 businesses "
                 "weighted to the 1.4 million UK businesses with employees. 43% identified a breach or attack in the previous 12 months, "

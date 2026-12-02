@@ -21,7 +21,7 @@ ROWS = ROOT / "data" / "rows.json"
 OUT_JSON = ROOT / "web" / "data.json"
 OUT_CSV = ROOT / "data" / "micro-incidents.csv"
 
-CATEGORIES = {"compromise", "outage", "data_loss", "baseline"}
+CATEGORIES = {"breakin", "outage", "leak", "error", "company"}
 K_DEFAULT = {"high": 1.5, "medium": 2.0, "low": 3.0}
 
 
@@ -52,7 +52,8 @@ def per_day(p, days):
 
 def build_row(r, baseline_daily):
     errs = []
-    for f in ("id", "title", "category", "endpoint", "exposure", "source_url", "quote", "confidence", "hook"):
+    for f in ("id", "title", "category", "endpoint", "exposure", "source_url", "quote", "confidence", "hook",
+              "what", "measured", "caveat", "odds_unit", "calc_noun"):
         if not r.get(f):
             errs.append(f"missing {f}")
     if r.get("category") not in CATEGORIES:

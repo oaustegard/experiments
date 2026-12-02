@@ -3,17 +3,27 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import htm from "htm";
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "ui-sdk/segmented-control.js";
 import { Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from "ui-sdk/accordion.js";
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxLabel, ComboboxList, ComboboxTrigger } from "ui-sdk/combobox.js";
 import { NumberInput, NumberInputControl, NumberInputDecrement, NumberInputGroup, NumberInputIncrement } from "ui-sdk/number-input.js";
 
 const html = htm.bind(h);
 const relay = window.relay || { log() {} };
 
 const CATS = {
-  compromise: { label: "Compromise", note: "an attacker gets in, or would have" },
+  breakin: { label: "Break-in", note: "an attacker gets in, or someone hands over access" },
   outage: { label: "Outage", note: "something stops working" },
-  data_loss: { label: "Data loss", note: "data is lost, leaked or wrong" },
-  baseline: { label: "Whole company", note: "a significant incident of any kind" },
+  leak: { label: "Leak", note: "data or a secret is exposed" },
+  error: { label: "Error", note: "data is lost, destroyed or wrong" },
+  company: { label: "Whole company", note: "one company over one year" },
 };
+
+// How sure a row is, from its model-doubt factor k (see How this works).
+function sureness(k) {
+  if (k >= 10) return ["Design target", "a vendor's engineering goal, not a count of real failures"];
+  if (k >= 3) return ["Rough", "a survey or self-reported figure"];
+  if (k >= 2) return ["Fair", "vendor data or an estimate with a stated method"];
+  return ["Solid", "a count from a study, a regulator or a large fleet"];
+}
 
 // ---------- formatting ----------
 function sig(v, n = 2) {
@@ -27,31 +37,44 @@ function fmtMicro(v) {
   if (v >= 100) return Math.round(Number(v.toPrecision(2))).toLocaleString("en-US");
   return sig(v, 2);
 }
-function fmtOneIn(p) {
-  if (!p) return "–";
+function oneIn(p) {
+  if (!(p > 0)) return null;
   const n = 1 / p;
-  if (n < 1.05) return "near certain";
+  if (n < 1.05) return "almost every one";
   if (n < 10) return `1 in ${sig(n, 2)}`;
   return `1 in ${Math.round(Number(n.toPrecision(2))).toLocaleString("en-US")}`;
 }
-function fmtCount(n) {
-  if (n == null) return "–";
-  return Number(n).toLocaleString("en-US", { maximumFractionDigits: 3 });
+function bigNum(n) {
+  if (n >= 1e9) return `${sig(n / 1e9, 2)} billion`;
+  if (n >= 1e6) return `${sig(n / 1e6, 2)} million`;
+  return Math.round(Number(n.toPrecision(2))).toLocaleString("en-US");
 }
-function fmtDays(d) {
-  if (d == null) return "–";
-  if (d < 0.01) return `${sig(d * 24 * 60, 2)} minutes`;
-  if (d < 1) return `${sig(d * 24, 2)} hours`;
-  if (d < 365) return `${sig(d, 2)} days`;
-  return `${sig(d / 365, 2)} years`;
+function oneInLong(p) {
+  if (!(p > 0)) return null;
+  const n = 1 / p;
+  if (n < 1.05) return "almost every one";
+  if (n < 10) return `1 in ${sig(n, 2)}`;
+  return `1 in ${bigNum(n)}`;
 }
 function fmtPct(p) {
   if (p >= 0.9995) return "over 99.9%";
-  if (p < 0.0001) return `${sig(p * 100, 2)}%`;
   return `${sig(p * 100, 2)}%`;
 }
 
 // ---------- scale ----------
+function value(r, perDay) {
+  if (perDay && r.duration_days && r.duration_days !== 1) {
+    return { mid: r.micro_per_day, low: r.micro_per_day_low, high: r.micro_per_day_high, converted: true };
+  }
+  return { mid: r.micro, low: r.micro_low, high: r.micro_high, converted: false };
+}
+function Odds({ r, perDay }) {
+  const v = value(r, perDay);
+  const o = oneInLong(v.mid / 1e6);
+  if (v.converted) return html`<span><strong class="mono">${o}</strong> on any one day</span>`;
+  if (o === "almost every one") return html`<span><strong>Almost all</strong> ${r.odds_unit}</span>`;
+  return html`<span><strong class="mono">${o}</strong> ${r.odds_unit}</span>`;
+}
 function useScale(rows, perDay) {
   return useMemo(() => {
     let lo = Infinity, hi = 0;
@@ -73,18 +96,15 @@ function useScale(rows, perDay) {
     return { a, b, x, ticks };
   }, [rows, perDay]);
 }
-function value(r, perDay) {
-  if (perDay && r.duration_days && r.duration_days !== 1) {
-    return { mid: r.micro_per_day, low: r.micro_per_day_low, high: r.micro_per_day_high, unit: "per day", converted: true };
-  }
-  return { mid: r.micro, low: r.micro_low, high: r.micro_high, unit: r.exposure_unit, converted: false };
-}
-const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+// Scale positions are log10 of the probability times a million (the stored unit).
 function tickLabel(e) {
-  if (e >= 6) return "1M";
-  if (e >= 3) return `${Math.pow(10, e - 3)}k`;
-  if (e >= -2) return String(Math.pow(10, e));
-  return "10" + String(e).split("").map((c) => SUP[c]).join("");
+  const n = Math.pow(10, 6 - e);
+  if (n <= 1) return "certain";
+  if (n >= 1e12) return `1 in ${n / 1e12}T`;
+  if (n >= 1e9) return `1 in ${n / 1e9}B`;
+  if (n >= 1e6) return `1 in ${n / 1e6}M`;
+  if (n >= 1e3) return `1 in ${n / 1e3}k`;
+  return `1 in ${n}`;
 }
 
 // ---------- pieces ----------
@@ -97,11 +117,12 @@ function Segmented({ label, value: v, onChange, items }) {
 }
 
 function Axis({ scale, baselineDay }) {
+  const labelled = scale.ticks.filter((e) => e % 2 === 0);
   return html`<div class="axis" aria-hidden="true">
-    <div class="axis-label">micro-incidents</div>
+    <div class="axis-label">What can go wrong, rarest first</div>
     <div class="axis-track">
-      ${scale.ticks.filter((e) => e % 2 === 0).map((e) => html`<span class="tick" style=${`left:${scale.x(Math.pow(10, e))}%`}>${tickLabel(e)}</span>`)}
-      ${baselineDay ? html`<span class="tick tick-base" style=${`left:${scale.x(baselineDay)}%`}>1 company-day</span>` : null}
+      ${labelled.map((e, i) => html`<span class=${`tick${i % 2 ? " t-alt" : ""}`} style=${`left:${scale.x(Math.pow(10, e))}%`}>${tickLabel(e)}</span>`)}
+      ${baselineDay ? html`<span class="tick tick-base" style=${`left:${scale.x(baselineDay)}%`}>ordinary company, one day</span>` : null}
     </div>
   </div>`;
 }
@@ -122,146 +143,280 @@ function Calculator({ r }) {
   const [n, setN] = useState(r.calc_default || 100);
   const p = r.p;
   const atLeast = n > 0 ? -Math.expm1(n * Math.log1p(-Math.min(p, 0.999999999))) : 0;
+  const id = `calc-${r.id}`;
   return html`<div class="calc">
-    <label class="calc-label" for=${`calc-${r.id}`}>Times you do this</label>
+    <label class="calc-label" for=${id}>How many ${r.calc_noun}?</label>
     <${NumberInput} value=${n} min=${1} max=${1e9} step=${1} largeStep=${100}
-        onValueChange=${(x) => { if (x != null) { setN(x); } }}
+        onValueChange=${(x) => { if (x != null) setN(x); }}
         onValueCommit=${(x) => relay.log("calc", { id: r.id, n: x })}>
       <${NumberInputGroup}>
         <${NumberInputDecrement} aria-label="Fewer">−</${NumberInputDecrement}>
-        <${NumberInputControl} id=${`calc-${r.id}`} />
+        <${NumberInputControl} id=${id} />
         <${NumberInputIncrement} aria-label="More">+</${NumberInputIncrement}>
       </${NumberInputGroup}>
     </${NumberInput}>
     <p class="calc-out">
-      Chance of at least one: <strong>${fmtPct(atLeast)}</strong>.
-      Expected count: <strong>${sig(n * p, 2)}</strong>.
+      Chance it happens at least once: <strong>${fmtPct(atLeast)}</strong>. Expected number of times: <strong>${sig(n * p, 2)}</strong>.
       ${r.calc_hint ? html`<span class="calc-hint">${r.calc_hint}</span>` : null}
     </p>
   </div>`;
 }
 
-function Detail({ r, baseline }) {
-  const counted = r.events != null && r.exposures;
+function Detail({ r, onCompare }) {
+  const [word, why] = sureness(r.k);
+  const lo = oneIn(r.micro_high / 1e6), hi = oneIn(r.micro_low / 1e6);
   return html`<div class="detail">
     <p class="hook">${r.hook}</p>
     <dl class="facts">
-      <div><dt>What counts</dt><dd>${r.endpoint}</dd></div>
-      <div><dt>Exposure</dt><dd>${r.exposure}</dd></div>
-      <div><dt>Numbers</dt><dd class="mono">${counted
-        ? html`${fmtCount(r.events)} ÷ ${fmtCount(r.exposures)}`
-        : html`rate ${sig(r.rate * 100, 3)}%${r.sample ? html` from a sample of ${fmtCount(r.sample)}` : " (no sample size given)"}`}</dd></div>
-      <div><dt>Micro-incidents</dt><dd class="mono">${fmtMicro(r.micro)} <span class="range">(90% range ${fmtMicro(r.micro_low)}–${fmtMicro(r.micro_high)})</span></dd></div>
-      <div><dt>Odds</dt><dd class="mono">${fmtOneIn(r.p)}</dd></div>
-      ${r.micro_per_day != null && r.duration_days !== 1 ? html`<div><dt>Per day</dt><dd class="mono">${fmtMicro(r.micro_per_day)}</dd></div>` : null}
-      <div><dt>Company-days</dt><dd>${r.category === "baseline" && r.id === baseline.id ? "this row is the yardstick" : html`the same risk as ${fmtDays(r.company_days)} of being an ordinary company`}</dd></div>
-      <div><dt>Who</dt><dd>${r.population}${r.period ? `, ${r.period}` : ""}</dd></div>
-      <div><dt>Confidence</dt><dd>${r.confidence}${r.k_reason ? `: ${r.k_reason}` : ""} <span class="range">(model-doubt factor k = ${sig(r.k, 2)})</span></dd></div>
-      ${r.caveat ? html`<div><dt>Caveat</dt><dd>${r.caveat}</dd></div>` : null}
+      <div><dt>What counts</dt><dd>${r.what}</dd></div>
+      <div><dt>How it was measured</dt><dd>${r.measured}</dd></div>
+      <div><dt>How sure</dt><dd><strong>${word}</strong>: ${why}. Likely between ${lo} and ${hi} ${r.odds_unit}.</dd></div>
+      <div><dt>Keep in mind</dt><dd>${r.caveat}</dd></div>
+      <div><dt>Source</dt><dd><a href=${r.source_url} target="_blank" rel="noopener">${r.source_name || r.source_url}</a>
+        ${r.quote ? html`<span class="quote">${r.quote_kind === "paraphrase" ? "In summary: " : "It says: "}“${r.quote}”</span>` : null}</dd></div>
     </dl>
-    <blockquote class="quote">
-      ${r.quote_kind === "paraphrase" ? html`<p class="qk">Paraphrased from the source</p>` : null}
-      <p>${r.quote}</p>
-      <footer><a href=${r.source_url} target="_blank" rel="noopener">${r.source_name || r.source_url}</a></footer>
-    </blockquote>
-    <${Calculator} r=${r} />
+    <div class="detail-foot">
+      <${Calculator} r=${r} />
+      <div class="detail-actions">
+        <button type="button" class="action" onClick=${() => onCompare(r.id)}>Compare with another risk</button>
+        <${CopyLink} id=${r.id} />
+      </div>
+    </div>
   </div>`;
 }
 
-function Ladder({ rows, perDay, baseline }) {
+function rowUrl(id) {
+  return `${location.origin}${location.pathname}#${id}`;
+}
+
+function CopyLink({ id }) {
+  const [done, setDone] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(rowUrl(id));
+      setDone(true);
+      setTimeout(() => setDone(false), 1600);
+    } catch (e) {
+      history.replaceState(null, "", `#${id}`);  // the address bar then holds the link to copy by hand
+    }
+    relay.log("copy link", { id });
+  };
+  return html`<button type="button" class="action" onClick=${copy}>${done ? "Link copied" : "Copy link to this risk"}</button>`;
+}
+
+function Ladder({ rows, perDay, baseline, open, onOpen, onCompare }) {
   const scale = useScale(rows, perDay);
-  const [open, setOpen] = useState([]);
   return html`<div class="ladder">
     <${Axis} scale=${scale} baselineDay=${baseline.micro_per_day} />
-    <${Accordion} multiple value=${open} onValueChange=${(v) => { setOpen(v); relay.log("open", { rows: v }); }}>
+    <${Accordion} multiple value=${open} onValueChange=${onOpen}>
       ${rows.map((r) => {
-        const v = value(r, perDay);
-        return html`<${AccordionItem} key=${r.id} value=${r.id} class=${`row cat-${r.category}`}>
+        return html`<${AccordionItem} key=${r.id} value=${r.id} id=${r.id} class=${`row cat-${r.category}`}>
           <${AccordionHeader} render=${html`<h3 />`}>
             <${AccordionTrigger} class="row-trigger">
               <span class="row-text">
                 <span class="row-title">${r.title}</span>
-                <span class="row-sub"><span class="chip">${CATS[r.category].label}</span>${v.unit}${v.converted ? " (converted)" : ""}</span>
+                <span class="row-sub"><span class="chip">${CATS[r.category].label}</span><${Odds} r=${r} perDay=${perDay} /></span>
               </span>
               <${Bar} r=${r} scale=${scale} perDay=${perDay} />
-              <span class="row-val mono">${fmtMicro(v.mid)}</span>
             </${AccordionTrigger}>
           </${AccordionHeader}>
-          <${AccordionPanel} class="row-panel"><${Detail} r=${r} baseline=${baseline} /></${AccordionPanel}>
+          <${AccordionPanel} class="row-panel"><${Detail} r=${r} onCompare=${onCompare} /></${AccordionPanel}>
         </${AccordionItem}>`;
       })}
     </${Accordion}>
   </div>`;
 }
 
+function Picker({ label, rows, value: v, onChange, id }) {
+  const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const sorted = rows.slice().sort((a, b) => a.title.localeCompare(b.title));
+  return html`<${Combobox} value=${v} itemToLabel=${(x) => byId[x]?.title ?? ""}
+      onValueChange=${(next) => { if (next) onChange(next); }}>
+    <div class="picker">
+      <${ComboboxLabel} class="picker-label">${label}</${ComboboxLabel}>
+      <div class="picker-row">
+        <${ComboboxInput} id=${id} placeholder="Type to search the risks" />
+        <${ComboboxTrigger} aria-label=${`Show all risks for ${label.toLowerCase()}`}>▾</${ComboboxTrigger}>
+      </div>
+    </div>
+    <${ComboboxContent} class="picker-pop">
+      <${ComboboxEmpty}>No risk matches that.</${ComboboxEmpty}>
+      <${ComboboxList}>
+        ${sorted.map((r) => html`<${ComboboxItem} key=${r.id} value=${r.id} label=${r.title}>
+          <span class="pi-title">${r.title}</span><span class="pi-odds mono">${oneInLong(r.p)}</span>
+        </${ComboboxItem}>`)}
+      </${ComboboxList}>
+    </${ComboboxContent}>
+  </${Combobox}>`;
+}
+
+// A short noun phrase for one exposure ("clicking a phishing link"), from the copy file.
+const one = (r) => r.one || r.title.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
+
+function times(x) {
+  if (x < 10) return sig(x, 2);
+  return bigNum(x);
+}
+
+function Compare({ rows, a, b, setA, setB }) {
+  const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const A = byId[a], B = byId[b];
+  let out = null;
+  if (A && B) {
+    const [hi, lo] = A.p >= B.p ? [A, B] : [B, A];
+    const ratio = hi.p / lo.p;
+    // How many of the rarer exposure add up to the same chance as one of the likelier one.
+    const same = Math.log1p(-Math.min(hi.p, 0.999999)) / Math.log1p(-lo.p);
+    const n = Number((1 / lo.p).toPrecision(2));
+    const hiCount = n * hi.p, loCount = n * lo.p;
+    const count = (c) => (c >= 0.95 && c < 1.5 ? "about once" : `about ${c < 10 ? sig(c, 2) : bigNum(c)} times`);
+    out = html`<div class="cmp-out" aria-live="polite">
+      <div class="cmp-pair">
+        <div class=${`cmp-side cat-${A.category}`}><span class="cmp-odds mono">${oneInLong(A.p)}</span><span>${A.odds_unit}</span></div>
+        <div class=${`cmp-side cat-${B.category}`}><span class="cmp-odds mono">${oneInLong(B.p)}</span><span>${B.odds_unit}</span></div>
+      </div>
+      ${A.id === B.id ? html`<p class="cmp-head">Pick two different risks.</p>` : ratio < 1.15
+        ? html`<p class="cmp-head">These two are about equally likely to go wrong.</p>`
+        : html`<p class="cmp-head">${one(hi).replace(/^./, (c) => c.toUpperCase())} is about <strong>${times(ratio)} times as likely</strong> to go wrong as ${one(lo)}.</p>`}
+      ${A.id !== B.id && ratio >= 1.15 ? html`<ul class="cmp-facts">
+        <li>Try each ${bigNum(n)} times: ${one(hi)} goes wrong ${count(hiCount)}, and ${one(lo)} ${count(loCount)}.</li>
+        <li>Taking the risk of ${one(hi)} once is like taking the risk of ${one(lo)} about <strong>${times(same)} times</strong>.</li>
+        ${A.category !== B.category ? html`<li class="muted">These count different kinds of outcome (${CATS[A.category].label.toLowerCase()} and ${CATS[B.category].label.toLowerCase()}), so this compares how often each happens, not how much damage it does.</li>` : null}
+      </ul>` : null}
+    </div>`;
+  }
+  return html`<section class="compare" id="compare" aria-labelledby="compare-h">
+    <h2 id="compare-h">Compare two risks</h2>
+    <p class="caption">Pick any two rows to see how many times likelier one is, and how much of one adds up to the other.</p>
+    <div class="cmp-pickers">
+      <${Picker} label="First risk" id="cmp-a" rows=${rows} value=${a} onChange=${setA} />
+      <${Picker} label="Second risk" id="cmp-b" rows=${rows} value=${b} onChange=${setB} />
+    </div>
+    ${out}
+  </section>`;
+}
+
+function Example({ r }) {
+  return html`<li><span class="mono">${oneInLong(r.p)}</span><span>${r.odds_unit}: ${r.title.replace(/\.$/, "").toLowerCase()}</span></li>`;
+}
+
 function App({ data }) {
   const [cat, setCat] = useState("all");
   const [mode, setMode] = useState("measured");
+  const fromHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    return data.rows.some((r) => r.id === id) ? id : null;
+  };
+  const ids = new Set(data.rows.map((r) => r.id));
+  const fromCompareHash = () => {
+    const m = /^#compare-(.+)--(.+)$/.exec(decodeURIComponent(location.hash));
+    return m && ids.has(m[1]) && ids.has(m[2]) ? [m[1], m[2]] : null;
+  };
+  const initCmp = fromCompareHash() || ["phish-email-click-eth-field-study", "hdd-drive-day"];
+  const [cmpA, setCmpA] = useState(initCmp[0]);
+  const [cmpB, setCmpB] = useState(initCmp[1]);
+  const setPair = (a, b) => {
+    setCmpA(a); setCmpB(b);
+    history.replaceState(null, "", `#compare-${a}--${b}`);
+    relay.log("compare", { a, b });
+  };
+  const compareFrom = (id) => {
+    setPair(id, id === cmpA ? cmpB : cmpA);
+    document.getElementById("compare")?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
+  const [open, setOpen] = useState(() => (fromHash() ? [fromHash()] : []));
+  const [scrollTo, setScrollTo] = useState(() => fromHash() || (fromCompareHash() ? "compare" : null));
+  const onOpen = (v) => {
+    const added = v.find((id) => !open.includes(id));
+    setOpen(v);
+    const url = added ? `#${added}` : v.length ? `#${v[v.length - 1]}` : location.pathname + location.search;
+    history.replaceState(null, "", url);
+    relay.log("open", { rows: v });
+  };
+  useEffect(() => {
+    const onHash = () => {
+      const pair = fromCompareHash();
+      if (pair) { setCmpA(pair[0]); setCmpB(pair[1]); setScrollTo("compare"); return; }
+      const id = fromHash();
+      if (!id) return;
+      setCat("all");
+      setOpen((o) => (o.includes(id) ? o : [...o, id]));
+      setScrollTo(id);
+    };
+    addEventListener("hashchange", onHash);
+    return () => removeEventListener("hashchange", onHash);
+  }, []);
+  useEffect(() => {
+    if (!scrollTo) return;
+    const el = document.getElementById(scrollTo);
+    if (el) el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    relay.log("deep link", { id: scrollTo, found: !!el });
+    setScrollTo(null);
+  }, [scrollTo]);
   const perDay = mode === "day";
   const base = data.baseline;
+  const byId = Object.fromEntries(data.rows.map((r) => [r.id, r]));
   const rows = useMemo(() => {
     const list = data.rows.filter((r) => cat === "all" || r.category === cat);
     const key = (r) => value(r, perDay).mid;
     return list.slice().sort((a, b) => key(a) - key(b));
   }, [cat, perDay]);
-  const counts = useMemo(() => {
-    const c = { all: data.rows.length };
-    for (const r of data.rows) c[r.category] = (c[r.category] || 0) + 1;
-    return c;
-  }, []);
-  const featured = data.rows.filter((r) => r.featured).slice(0, 3);
+  const examples = ["hdd-drive-day", "git-commit-hardcoded-secret", "phish-email-click-eth-field-study"].map((id) => byId[id]).filter(Boolean);
+  const tabs = [["all", `All ${data.rows.length}`], ...Object.entries(CATS).map(([k, c]) => [k, c.label])];
 
   return html`
   <header class="masthead"><div class="wrap">
-    <p class="eyebrow">Enterprise IT risk, per exposure</p>
-    <h1>Micro-incidents</h1>
+    <p class="eyebrow">Enterprise IT risks on one scale</p>
+    <h1>What are the odds?</h1>
     <p class="dek">How likely is this to break your company?</p>
-    <p class="lede">A <strong>micro-incident</strong> is a one-in-a-million chance that something goes wrong:
-      an attacker gets in, a system goes down, or data is lost or leaked. It borrows the shape of the <a href="https://en.wikipedia.org/wiki/Micromort" target="_blank" rel="noopener">micromort</a>,
-      the one-in-a-million chance of death.
-      Every number below is a published count of bad outcomes divided by a published count of exposures.</p>
+    <p class="lede">Each risk below is one thing going wrong once, given as plain odds from a published count:
+      how many phishing emails get clicked, how many hard drives die each day, how many git commits leak a password.
+      Putting them on one scale shows which everyday actions are risky and which only feel that way.</p>
+    <ul class="featured">${examples.map((r) => html`<${Example} r=${r} />`)}</ul>
     <div class="yardstick">
-      <div class="ys-num mono">${fmtMicro(base.micro_per_day)}</div>
-      <div class="ys-text">micro-incidents a day is the risk of simply being an ordinary company: ${base.label}.
-        Each row also says how many of those <em>company-days</em> it equals.</div>
+      <div class="ys-num mono">${oneInLong(base.micro_per_day / 1e6)}</div>
+      <div class="ys-text">is the chance that an ordinary company has a cyber incident that costs it something on any given day.
+        ${base.label}. The chart marks it, so anything to its right is likelier than that.</div>
     </div>
-    ${featured.length ? html`<ul class="featured">
-      ${featured.map((r) => html`<li><span class="mono">${fmtMicro(r.micro)}</span> ${r.title}</li>`)}
-    </ul>` : null}
   </div></header>
 
   <main class="wrap">
+    <${Compare} rows=${data.rows} a=${cmpA} b=${cmpB} setA=${(v) => setPair(v, cmpB)} setB=${(v) => setPair(cmpA, v)} />
+
     <section aria-labelledby="numbers">
       <div class="section-head">
-        <h2 id="numbers">All the numbers</h2>
-        <p class="caption">Dot: best estimate. Line: 90% range. Log scale: each gridline is ten times the last. Open a row for its source and a calculator.</p>
+        <h2 id="numbers">All ${data.rows.length} risks</h2>
+        <p class="caption">Each row is one thing going wrong once. The dot is the best estimate and the line is the likely range. The scale is logarithmic: each gridline is ten times likelier than the one to its left. Open a row to see how it was measured, its source, and a calculator for your own numbers.</p>
       </div>
       <div class="controls">
-        <${Segmented} label="Kind of incident" value=${cat} onChange=${(v) => { setCat(v); relay.log("filter", { cat: v }); }}
-          items=${[["all", `All ${counts.all}`], ["compromise", "Compromise"], ["outage", "Outage"], ["data_loss", "Data loss"], ["baseline", "Whole company"]]} />
-        <${Segmented} label="Time-based rows" value=${mode} onChange=${(v) => { setMode(v); relay.log("mode", { mode: v }); }}
+        <${Segmented} label="Kind of incident" value=${cat} onChange=${(v) => { setCat(v); relay.log("filter", { cat: v }); }} items=${tabs} />
+        <${Segmented} label="How to count rows measured over a period" value=${mode} onChange=${(v) => { setMode(v); relay.log("mode", { mode: v }); }}
           items=${[["measured", "As measured"], ["day", "Per day"]]} />
       </div>
-      ${perDay ? html`<p class="note">Rows measured over a period (a drive-year, a company-year) are converted to the chance on one day. Rows counted per event (one email, one commit) are unchanged.</p>` : null}
-      <${Ladder} rows=${rows} perDay=${perDay} baseline=${base} />
+      ${perDay ? html`<p class="note">Rows measured over a period, such as a laptop for a year, now show the chance on one day, so they line up with the ordinary company's daily risk. Rows about a single event, such as one email, are unchanged.</p>` : null}
+      <${Ladder} rows=${rows} perDay=${perDay} baseline=${base} open=${open} onOpen=${onOpen} onCompare=${compareFrom} />
     </section>
 
     <section class="how" aria-labelledby="how">
       <h2 id="how">How this works</h2>
-      <h3>The unit</h3>
-      <p>Micro-incidents = 1,000,000 × incidents ÷ exposures. An exposure is one unit of the thing you do: one email that reaches an inbox, one hard drive running for a day, one deployment, one company running for a year. Each row states what counts as the incident, because the sources do not agree on one definition. A row marked Compromise counts an attacker getting in (or a user handing over what would let them in); Outage counts a failure that stops a system; Data loss counts data that is destroyed, exposed or wrong. Compare rows across kinds with care: a misdirected email and a ransomware attack are both incidents, and they are not the same size.</p>
-      <h3>The 90% range</h3>
-      <p>Where a source gives counts, the range starts from an exact binomial (Clopper–Pearson) interval on incidents ÷ exposures, so a row built on 4 failures gets a wide range and one built on 4,000 gets a narrow one. That interval is then widened by a model-doubt factor <span class="mono">k</span>, applied to the odds so the range never passes certainty: for small risks this divides the low end by <span class="mono">k</span> and multiplies the high end by it. Usually <span class="mono">k</span> is 1.5 for a count from a paper or regulator, 2 for vendor telemetry with a stated method, and 3 for surveys and self-reported numbers; a design target with no observed failures gets 10. Each row gives its <span class="mono">k</span>. Where a source gives only a rate with no sample size, the range is the rate divided and multiplied by <span class="mono">k</span>.</p>
+      <h3>The numbers</h3>
+      <p>Every row is a published count of bad outcomes divided by a published count of tries: 6,680 clicks out of 117,864 phishing emails is 1 in 18, and 1,498 dead drives out of 31.6 million drive-days is 1 in 21,000. Each row says exactly what counts, because the sources measure different things. Comparing kinds is fair only as far as the outcomes are alike: a misdirected email and a ransomware attack are both incidents, and they are not the same size.</p>
+      <p>This is the idea behind the micromort, a one-in-a-million chance of death that lets a doctor compare a skydive with a surgery. The page shows the odds directly instead of converting them into a unit.</p>
+      <h3>The kinds</h3>
+      <p>${Object.values(CATS).map((c, i, a) => html`<strong>${c.label}</strong>: ${c.note}${i < a.length - 1 ? "; " : "."}`)}</p>
+      <h3>How sure each number is</h3>
+      <p>Each row gives a likely range as well as a best estimate. The range is wide when the count is small (4 failures) and narrow when it is large (4,000). It is then widened by how far to trust the source: a little for a count from a study, regulator or large fleet (Solid), more for vendor data (Fair), most for surveys and self-reported figures (Rough), and most of all for a vendor's design target (Design target).</p>
+      <p class="tech">In detail: an exact binomial (Clopper–Pearson) 90% interval on the counts, with its odds divided and multiplied by a factor <span class="mono">k</span> of 1.5, 2, 3 or 10 for those four grades. Where a source gives a rate with no sample size, only the <span class="mono">k</span> widening applies.</p>
       <h3>Per day</h3>
-      <p>A rate measured over a period converts to a daily chance as 1 − (1 − p)<sup>1/days</sup>, which assumes the risk is spread evenly over the period. Per-event rows have no period and stay as they are.</p>
-      <h3>The yardstick: company-days</h3>
+      <p>A risk measured over a period is turned into a daily chance as 1 − (1 − p)<sup>1/days</sup>, which assumes it is spread evenly over the period.</p>
+      <h3>The ordinary company's day</h3>
       <p>${base.reasoning}</p>
       <h3>Whose risk this is</h3>
-      <p>A number describes the organisations, devices or people the source measured, not yours. Vendor reports describe that vendor's customers; surveys describe the companies that answered. Your controls move you along the range and sometimes off it.</p>
+      <p>A number describes the companies, devices or people the source measured, not yours. Vendor reports describe that vendor's customers, and surveys describe the companies that answered. Your own controls move you along the range and sometimes off it.</p>
       <h3>Sources and checks</h3>
-      <p>Each row stores the source's sentence word for word. The build script (<span class="mono">run/build.py</span>) refuses any row whose numbers do not appear in its quote, then recomputes every value and range from the inputs.</p>
+      <p>Each row keeps a short passage from its source. The build script (<span class="mono">run/build.py</span>) refuses a row whose numbers do not appear in that passage, then recomputes every value and range from the counts. Three rows summarise their source instead of quoting it and say so.</p>
       <h3>Prior art</h3>
-      <p>Page shape after Hugo Montenegro's <a href="https://hugo0.com/micromorts" target="_blank" rel="noopener">Micromorts</a>. Ronald Howard proposed the micromort; David Spiegelhalter popularised it. In security, Bob Rudis proposed the <a href="https://rud.is/b/2011/03/05/micropwns-risk-microprobabilities-for-infosec/" target="_blank" rel="noopener">micropwn</a> in 2011 and asked for the data to back it. Radanliev, De Roure, Nurse and others adapted the micromort to IoT cyber risk in <a href="https://mpra.ub.uni-muenchen.de/92567/" target="_blank" rel="noopener">Future developments in cyber risk assessment for the internet of things</a> (Computers in Industry, 2018), to estimate economic impact.</p>
+      <p>The page follows Hugo Montenegro's <a href="https://hugo0.com/micromorts" target="_blank" rel="noopener">Micromorts</a>. Ronald Howard proposed the micromort and David Spiegelhalter popularised it. In security, Bob Rudis proposed the <a href="https://rud.is/b/2011/03/05/micropwns-risk-microprobabilities-for-infosec/" target="_blank" rel="noopener">micropwn</a> in 2011 and asked for the data to back it. Radanliev, De Roure, Nurse and others adapted the micromort to IoT cyber risk in <a href="https://mpra.ub.uni-muenchen.de/92567/" target="_blank" rel="noopener">Future developments in cyber risk assessment for the internet of things</a> (Computers in Industry, 2018), to estimate economic impact.</p>
     </section>
 
     <section class="data" aria-labelledby="data">
@@ -270,7 +425,7 @@ function App({ data }) {
     </section>
   </main>
   <footer class="foot"><div class="wrap">
-    <p>Not security, audit or insurance advice. A row is an average over someone else's fleet. Built by Muninn for Oskar Austegard, ${data.built}.</p>
+    <p>Not security, audit or insurance advice. Each row is an average over someone else's companies, devices or people. Built by Muninn for Oskar Austegard, ${data.built}.</p>
   </div></footer>`;
 }
 
