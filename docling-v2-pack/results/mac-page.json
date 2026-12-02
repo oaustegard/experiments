@@ -1,0 +1,108 @@
+{
+ "page": "docling_technical_report_p1.png (1224 x 1584, 13 tiles, 872 prompt tokens)",
+ "device": "Mac, apple metal-3, Chrome 158 (GPU bridge jobs docling-v2-page-1 and -2)",
+ "packs": {
+  "r63t4": {
+   "loadMs": 7998,
+   "runs": [
+    {
+     "totalMs": 3148,
+     "tiles": 13,
+     "fine": false,
+     "prob": 0.008600523295400224,
+     "visionMs": 802,
+     "prefillMs": 246,
+     "decodeMs": 2080,
+     "tokens": 563,
+     "promptTokens": 872,
+     "tokPerS": 270.2,
+     "reason": "eos"
+    },
+    {
+     "totalMs": 3093,
+     "tiles": 13,
+     "fine": false,
+     "prob": 0.008600523295400224,
+     "visionMs": 763,
+     "prefillMs": 201,
+     "decodeMs": 2104,
+     "tokens": 563,
+     "promptTokens": 872,
+     "tokPerS": 267.2,
+     "reason": "eos"
+    }
+   ],
+   "identical_prefix_vs_bf16_reference": 17,
+   "tokens": 563,
+   "reference_tokens": 566
+  },
+  "bf16": {
+   "loadMs": 21335,
+   "runs": [
+    {
+     "totalMs": 3699,
+     "tiles": 13,
+     "fine": false,
+     "prob": 0.008929967469245202,
+     "visionMs": 912,
+     "prefillMs": 256,
+     "decodeMs": 2521,
+     "tokens": 566,
+     "promptTokens": 872,
+     "tokPerS": 224.1,
+     "reason": "eos"
+    },
+    {
+     "totalMs": 3460,
+     "tiles": 13,
+     "fine": false,
+     "prob": 0.008929967469245202,
+     "visionMs": 761,
+     "prefillMs": 196,
+     "decodeMs": 2486,
+     "tokens": 566,
+     "promptTokens": 872,
+     "tokPerS": 227.3,
+     "reason": "eos"
+    }
+   ],
+   "identical_prefix_vs_bf16_reference": 566,
+   "tokens": 566,
+   "reference_tokens": 566
+  },
+  "int8": {
+   "loadMs": 8132,
+   "runs": [
+    {
+     "totalMs": 3139,
+     "tiles": 13,
+     "fine": false,
+     "prob": 0.008934431724966663,
+     "visionMs": 777,
+     "prefillMs": 199,
+     "decodeMs": 2152,
+     "tokens": 566,
+     "promptTokens": 872,
+     "tokPerS": 262.5,
+     "reason": "eos"
+    },
+    {
+     "totalMs": 3109,
+     "tiles": 13,
+     "fine": false,
+     "prob": 0.008934431724966663,
+     "visionMs": 751,
+     "prefillMs": 194,
+     "decodeMs": 2145,
+     "tokens": 566,
+     "promptTokens": 872,
+     "tokPerS": 263.4,
+     "reason": "eos"
+    }
+   ],
+   "identical_prefix_vs_bf16_reference": 566,
+   "tokens": 566,
+   "reference_tokens": 566
+  }
+ }
+}

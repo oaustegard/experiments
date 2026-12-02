@@ -18,15 +18,17 @@ Yes: Granite Docling V2 500M runs in a browser tab on hand-written WebGPU kernel
 With the bf16 weights the engine writes the same greedy tokens as transformers 5.23.0 (48 of 48 on a one-tile test
 page), <!-- @evidence[[results/summary.json#parity.bf16_tokens]] -->
 and with the int8 weights it matches PyTorch running those same int8 weights (24 of 24). Against bf16 on 30 sample
-pages, int8 output has a mean character similarity (1 minus normalized edit distance) of 0.945, <!-- @evidence[[results/summary.json#sweep.int8_mean_sim]] -->
-and no other scheme tried is reliably closer. Two smaller schemes are measurably further from bf16: a 4-bit token
-table (the 133,800 x 1,024 input embedding, which also serves as the output head) combined with 7-bit matrices, and
-6-bit matrices.
+pages, int8 output has a mean character similarity of 0.945, <!-- @evidence[[results/summary.json#sweep.int8_mean_sim]] -->
+and no other scheme tried is reliably closer; a 4-bit token table with 7-bit matrices, and 6-bit matrices, are
+measurably further.
 
-Not measured: speed on a real GPU (SwiftShader, the software renderer used for the checks, says nothing about it; two
-timing jobs wait for Oskar's Mac), and
-accuracy against ground truth; the sweep measures closeness to bf16 output, not correctness. An Omni Parse Bench run of
-both packs would settle whether int8's drift from bf16 costs accuracy.
+On Oskar's Mac (Apple Metal, Chrome 158) a 13-tile page takes 3.1 s with the int8 pack, <!-- @evidence[[results/summary.json#mac.int8_total_s]] -->
+writing 263 tokens a second, <!-- @evidence[[results/summary.json#mac.int8_tok_s]] -->
+and 3.5 s with the bf16 pack. <!-- @evidence[[results/summary.json#mac.bf16_total_s]] -->
+Both wrote all 566 tokens identical to the PyTorch reference. <!-- @evidence[[results/summary.json#mac.tokens_identical]] -->
+
+Not measured: accuracy against ground truth (the sweep measures closeness to bf16 output, not correctness), and any
+device other than this Mac.
 
 ## Findings
 
@@ -34,7 +36,10 @@ both packs would settle whether int8's drift from bf16 costs accuracy.
    same 48 greedy tokens as transformers 5.23.0 in fp32, <!-- @evidence[[results/summary.json#parity.bf16_tokens]] -->
    with last-position logits within 1.0e-4 of PyTorch's (relative to the largest) and a density-router logit within
    2e-5. The int8 pack gave the same 24 tokens as PyTorch running the same int8 weights, <!-- @evidence[[results/summary.json#parity.int8_tokens]] -->
-   and so did a pack with a 4-bit token table (`results/parity-square-*.json`, headless Chromium on SwiftShader).
+   and so did a pack with a 4-bit token table (`results/parity-square-*.json`, headless Chromium on SwiftShader). On
+   a 13-tile page (the technical report's first page, 872 prompt tokens) on Oskar's Mac GPU, the bf16 pack and the int8
+   pack both wrote all 566 tokens identical to the PyTorch reference; the 4-bit-table pack matched for 17 of 566
+   (`results/mac-page.json`).
 2. **int8 is the smallest pack that stays as close to bf16 as anything tried.** Over 30 pages, int8's mean similarity
    to bf16 output is 0.945 and its median 0.980; <!-- @evidence[[results/summary.json#sweep.int8_median_sim]] -->
    3 pages come out identical. <!-- @evidence[[results/summary.json#sweep.int8_identical]] -->
@@ -55,7 +60,11 @@ both packs would settle whether int8's drift from bf16 costs accuracy.
    8 pages to the fine route (256 instead of 64 image tokens per tile). The page also stops at 4,096 new tokens by
    default (selectable up to 16,384) and stops early when the last 400+ tokens repeat a short cycle. Its 258M predecessor capped 27% of Omni Parse Bench pages at 8,192, a different
    page set and cap.
-6. **The page's image preprocessing equals the processor's PIL backend bit for bit** on four test pages; transformers'
+6. **On a Mac GPU a dense page takes about 3 seconds.** The 13-tile page splits into 0.77 s of vision encoder,
+   0.20 s of prompt prefill and 2.15 s of decoding at 263 tokens a second with int8 (bf16: 3.5 s at 227 tokens a
+   second). Loading the int8 pack took 8.1 s from R2 with the browser's cache off. <!-- @evidence[[results/summary.json#mac.int8_load_s]] -->
+   Phones and other GPUs are unmeasured.
+7. **The page's image preprocessing equals the processor's PIL backend bit for bit** on four test pages; transformers'
    torchvision backend, used when torchvision is installed, differs from both by one or two grey levels on 0.01% to
    0.3% of values (`test/check_pre.mjs`).
 

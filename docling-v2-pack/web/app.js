@@ -4,7 +4,7 @@ import { preprocess, promptIds } from "./preprocess.js";
 import { Detok } from "./tokenizer.js";
 import { parse, renderHTML, toMarkdown, boxes, colorOf, KIND_COLORS } from "./doclang.js";
 
-const BUILD = "2026-12-01-b";   // keep equal to build.json
+const BUILD = "2026-12-02-a";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "docling-v2-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
