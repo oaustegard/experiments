@@ -253,6 +253,9 @@ function Picker({ label, rows, value: v, onChange, id }) {
 // A short noun phrase for one exposure ("clicking a phishing link"), from the copy file.
 const one = (r) => r.one || r.title.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase());
 
+// "one file in S3 for a year" -> "File in S3 for a year", for "Try each N times" lists.
+const kind = (r) => one(r).replace(/^one /i, "").replace(/^./, (c) => c.toUpperCase());
+
 function times(x) {
   if (x < 10) return sig(x, 2);
   return bigNum(x);
@@ -279,7 +282,7 @@ function Compare({ rows, a, b, setA, setB }) {
         ? html`<p class="cmp-head">These two are about equally likely to go wrong.</p>`
         : html`<p class="cmp-head">${one(hi).replace(/^./, (c) => c.toUpperCase())} is about <strong>${times(ratio)} times as likely</strong> to go wrong as ${one(lo)}.</p>`}
       ${A.id !== B.id && ratio >= 1.15 ? html`<ul class="cmp-facts">
-        <li>Try each ${bigNum(n)} times: ${one(hi)} goes wrong ${count(hiCount)}, and ${one(lo)} ${count(loCount)}.</li>
+        <li>Try each ${bigNum(n)} times. ${kind(hi)}: goes wrong ${count(hiCount)}. ${kind(lo)}: ${count(loCount)}.</li>
         <li>Taking the risk of ${one(hi)} once is like taking the risk of ${one(lo)} about <strong>${times(same)} times</strong>.</li>
         ${A.category !== B.category ? html`<li class="muted">These count different kinds of outcome (${CATS[A.category].label.toLowerCase()} and ${CATS[B.category].label.toLowerCase()}), so this compares how often each happens, not how much damage it does.</li>` : null}
       </ul>` : null}

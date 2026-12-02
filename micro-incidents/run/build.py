@@ -136,7 +136,7 @@ def main():
         w.writeheader()
         for r in rows:
             w.writerow(r)
-    print(f"{len(rows)} rows built, {bad} rejected; baseline {baseline_daily:.2f} micro-incidents/day")
+    print(f"{len(rows)} rows built, {bad} rejected; baseline 1 in {1e6 / baseline_daily:,.0f} per day")
     return 1 if bad else 0
 
 
