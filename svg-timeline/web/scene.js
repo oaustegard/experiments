@@ -67,6 +67,16 @@ class Sheet {
 
 // ---------- tracing into regions ----------
 
+/** Convex hull of [x, y] points (monotone chain), counter-clockwise, no repeated end point. */
+function convexHull(pts) {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  if (p.length < 3) return p;
+  const lo = [], hi = [];
+  for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+}
+
 /**
  * Labels → regions: each 4-connected component's loops, color, area and centroid, and, given a
  * depth map (one value per pixel, larger = nearer, any scale), its median nearness in 0..1.
@@ -105,13 +115,40 @@ async function traceRegions(image, { K, minArea, device, eps, seed, depth = null
     const l1 = Math.max(t + d, 1 / 12), l2 = Math.max(t - d, 1 / 12), th = 0.5 * Math.atan2(2 * vxy, vxx - vyy);
     pr.set([mx + 0.5, my + 0.5, Math.cos(th), Math.sin(th), 2 * Math.sqrt(l1), 2 * Math.sqrt(l2), Math.sqrt(3 * l1), Math.sqrt(3 * l2)], c * 8);
   }
-  const inE = new Float64Array(count), inR = new Float64Array(count);
+  // Triangle fit: the largest triangle on the region's convex hull, grown about its centroid toward the
+  // region's area (at most 1.3x), since an inscribed triangle is smaller than what it sits in.
+  const tri = new Float64Array(count * 6), triA = new Float64Array(count);
+  for (let c = 0; c < count; c++) {
+    const pts = [];
+    for (const l of loops[c]) for (const v of l) pts.push([v % W, (v - (v % W)) / W]);
+    let hull = convexHull(pts);
+    if (hull.length > 24) { const st = hull.length / 24; hull = Array.from({ length: 24 }, (_, i) => hull[Math.floor(i * st)]); }
+    let best = 0, bi = 0, bj = 0, bk = 0;
+    for (let i = 0; i < hull.length; i++) for (let j = i + 1; j < hull.length; j++) for (let k = j + 1; k < hull.length; k++) {
+      const [a, b, q] = [hull[i], hull[j], hull[k]];
+      const t = Math.abs((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]));
+      if (t > best) { best = t; bi = i; bj = j; bk = k; }
+    }
+    if (best === 0) { const o = c * 8; tri.fill(0, c * 6, c * 6 + 6); tri.set([pr[o], pr[o + 1], pr[o], pr[o + 1], pr[o], pr[o + 1]], c * 6); continue; }
+    const V = [hull[bi], hull[bj], hull[bk]], gx = (V[0][0] + V[1][0] + V[2][0]) / 3, gy = (V[0][1] + V[1][1] + V[2][1]) / 3;
+    const sc = Math.min(1.3, Math.max(1, Math.sqrt(area[c] / (best / 2))));
+    tri.set(V.flatMap(([x, y]) => [gx + (x - gx) * sc, gy + (y - gy) * sc]), c * 6);
+    triA[c] = (best / 2) * sc * sc;
+  }
+  const inE = new Float64Array(count), inR = new Float64Array(count), inT = new Float64Array(count);
   for (let p = 0; p < w * h; p++) {
     const c = comp[p], o = c * 8, x = p % w, y = (p - x) / w;
     const dx = x + 0.5 - pr[o], dy = y + 0.5 - pr[o + 1];
     const u = dx * pr[o + 2] + dy * pr[o + 3], v = -dx * pr[o + 3] + dy * pr[o + 2];
     if ((u / pr[o + 4]) ** 2 + (v / pr[o + 5]) ** 2 <= 1) inE[c]++;
     if (Math.abs(u) <= pr[o + 6] && Math.abs(v) <= pr[o + 7]) inR[c]++;
+    if (triA[c]) {
+      const t = c * 6, px0 = x + 0.5, py0 = y + 0.5;
+      const e1 = (tri[t + 2] - tri[t]) * (py0 - tri[t + 1]) - (tri[t + 3] - tri[t + 1]) * (px0 - tri[t]);
+      const e2 = (tri[t + 4] - tri[t + 2]) * (py0 - tri[t + 3]) - (tri[t + 5] - tri[t + 3]) * (px0 - tri[t + 2]);
+      const e3 = (tri[t] - tri[t + 4]) * (py0 - tri[t + 5]) - (tri[t + 1] - tri[t + 5]) * (px0 - tri[t + 4]);
+      if ((e1 >= 0 && e2 >= 0 && e3 >= 0) || (e1 <= 0 && e2 <= 0 && e3 <= 0)) inT[c]++;
+    }
   }
   // Median nearness per region from a 32-bin histogram of the normalized depth.
   const BINS = 32, near = new Float64Array(count).fill(NaN);
@@ -136,6 +173,7 @@ async function traceRegions(image, { K, minArea, device, eps, seed, depth = null
       id: c, loops: simple, area: area[c], cx: sx[c] / area[c] / w, cy: sy[c] / area[c] / h, near: near[c],
       color: shortHex(hex(centers.subarray(L * 4, L * 4 + 3))),
       prim: pr.subarray(o, o + 8), iouE: inE[c] / (area[c] + eA - inE[c]), iouR: inR[c] / (area[c] + rA - inR[c]),
+      tri: tri.subarray(c * 6, c * 6 + 6), iouT: triA[c] ? inT[c] / (area[c] + triA[c] - inT[c]) : 0,
     });
   }
   return { regions, junction, W, adj, count };
@@ -292,9 +330,10 @@ const CANVAS = "#ebe3d0", CHARCOAL = "#4a3f35";
 /**
  * @param {ImageData} image
  * @param {{K?: number, loop?: number, width?: number, device?: GPUDevice|null, title?: string,
- *          depth?: ArrayLike<number>|null, hold?: boolean, shapes?: "traced"|"fit"|"ellipse"|"rect"}} opts
+ *          depth?: ArrayLike<number>|null, hold?: boolean, shapes?: "traced"|"fit"|"ellipse"|"rect"|"triangle"}} opts
  *   shapes: draw each patch as traced (default), as the ellipse or rectangle with its mean and covariance,
- *   or "fit": a primitive where one covers the patch well (IoU >= 0.8), traced elsewhere.
+ *   as the largest triangle on its hull (grown toward its area), or "fit": the best of the three where it
+ *   covers the patch well (IoU >= 0.8), traced elsewhere.
  *   hold: play once and stop on the finished painting (no fall, no erase, no loop).  depth: one value per pixel of `image`, larger = nearer.
  *   With a depth map, patches are painted far to near (the order a painter, or an image-to-SVG model, uses);
  *   without one, big forms first and then a left-to-right sweep.
@@ -321,10 +360,13 @@ export async function selfPainting(image, opts = {}) {
   // Which drawing each patch gets: t (traced), e (ellipse) or r (rectangle).
   const FIT = 0.8;
   for (const r of regions) {
-    r.kind = shapes === "ellipse" ? "e" : shapes === "rect" ? "r" : shapes !== "fit" ? "t"
-      : r.iouE >= FIT && r.iouE >= r.iouR ? "e" : r.iouR >= FIT ? "r" : "t";
+    const iou = { e: r.iouE, r: r.iouR, v: r.iouT };
+    if (shapes === "fit") {
+      const best = ["e", "r", "v"].reduce((a, b) => (iou[b] > iou[a] ? b : a));
+      r.kind = iou[best] >= FIT ? best : "t";
+    } else r.kind = { ellipse: "e", rect: "r", triangle: "v" }[shapes] || "t";
     // A big, sprawling patch makes a primitive far larger than itself that buries its neighbours: keep it traced.
-    if (r.kind !== "t" && r.area > 300 && (r.kind === "e" ? r.iouE : r.iouR) < 0.5) r.kind = "t";
+    if (r.kind !== "t" && r.area > 300 && iou[r.kind] < 0.5) r.kind = "t";
   }
   const tShapes = performance.now();
 
@@ -366,7 +408,7 @@ export async function selfPainting(image, opts = {}) {
   const bin = (r) => (byDepth && r.near === r.near ? Math.min(DBINS - 1, Math.floor(r.near * DBINS)) : 0);
   // A primitive as path data in output units: the ellipse as two arcs, the rectangle as four corners.
   // Primitives grow a little when every patch is one, so neighbours overlap instead of leaving canvas between.
-  const grow = shapes === "fit" ? 1 : 1.12;
+  const grow = shapes === "fit" ? 1 : shapes === "triangle" ? 1.25 : 1.12;  // triangles leave the widest gaps
   const f1 = (v) => Math.round(v * 10) / 10;
   const primD = (r) => {
     const [mx, my, co, si, ea, eb, ra, rb] = r.prim, X = (x) => f1(x * sx), Y = (y) => f1(y * sy);
@@ -374,6 +416,10 @@ export async function selfPainting(image, opts = {}) {
       const a = ea * grow, b = eb * grow, deg = f1((Math.atan2(si, co) * 180) / Math.PI);
       const x1 = mx + a * co, y1 = my + a * si, x2 = mx - a * co, y2 = my - a * si, arc = `${f1(a * sx)} ${f1(b * sy)} ${deg} 1 0`;
       return `M${X(x1)} ${Y(y1)}A${arc} ${X(x2)} ${Y(y2)}A${arc} ${X(x1)} ${Y(y1)}Z`;
+    }
+    if (r.kind === "v") {
+      const t = r.tri, gx = (t[0] + t[2] + t[4]) / 3, gy = (t[1] + t[3] + t[5]) / 3;
+      return "M" + [0, 2, 4].map((i) => `${X(gx + (t[i] - gx) * grow)} ${Y(gy + (t[i + 1] - gy) * grow)}`).join("L") + "Z";
     }
     const a = ra * grow, b = rb * grow, pts = [[a, b], [-a, b], [-a, -b], [a, -b]];
     return "M" + pts.map(([u, v]) => `${X(mx + u * co - v * si)} ${Y(my + u * si + v * co)}`).join("L") + "Z";
