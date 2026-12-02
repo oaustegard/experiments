@@ -67,8 +67,11 @@ class Sheet {
 
 // ---------- tracing into regions ----------
 
-/** Labels → regions: each 4-connected component's loops, color, area and centroid. */
-async function traceRegions(image, { K, minArea, device, eps, seed }) {
+/**
+ * Labels → regions: each 4-connected component's loops, color, area and centroid, and, given a
+ * depth map (one value per pixel, larger = nearer, any scale), its median nearness in 0..1.
+ */
+async function traceRegions(image, { K, minArea, device, eps, seed, depth = null }) {
   const { width: w, height: h, data } = image;
   let s = seed >>> 0;
   const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -86,13 +89,26 @@ async function traceRegions(image, { K, minArea, device, eps, seed }) {
     const c = comp[p], x = p % w;
     area[c]++; sx[c] += x; sy[c] += (p - x) / w; lab[c] = labels[p];
   }
+  // Median nearness per region from a 32-bin histogram of the normalized depth.
+  const BINS = 32, near = new Float64Array(count).fill(NaN);
+  if (depth) {
+    let lo = Infinity, hi = -Infinity;
+    for (let p = 0; p < w * h; p++) { const v = depth[p]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    const span = hi > lo ? hi - lo : 1, hist = new Uint32Array(count * BINS);
+    for (let p = 0; p < w * h; p++) hist[comp[p] * BINS + Math.min(BINS - 1, Math.floor(((depth[p] - lo) / span) * BINS))]++;
+    for (let c = 0; c < count; c++) {
+      let seen = 0, b = 0;
+      while (b < BINS - 1 && (seen += hist[c * BINS + b]) < area[c] / 2) b++;
+      near[c] = (b + 0.5) / BINS;
+    }
+  }
   const regions = [];
   for (let c = 0; c < count; c++) {
     const simple = loops[c].map((l) => simplifyLoop(l, junction, W, eps, cache)).filter((l) => l.length >= 3);
     if (!simple.length) continue;
     const L = lab[c];
     regions.push({
-      loops: simple, area: area[c], cx: sx[c] / area[c] / w, cy: sy[c] / area[c] / h,
+      loops: simple, area: area[c], cx: sx[c] / area[c] / w, cy: sy[c] / area[c] / h, near: near[c],
       color: shortHex(hex(centers.subarray(L * 4, L * 4 + 3))),
     });
   }
@@ -163,11 +179,14 @@ const CANVAS = "#ebe3d0", CHARCOAL = "#4a3f35";
 
 /**
  * @param {ImageData} image
- * @param {{K?: number, loop?: number, width?: number, device?: GPUDevice|null, title?: string}} opts
+ * @param {{K?: number, loop?: number, width?: number, device?: GPUDevice|null, title?: string,
+ *          depth?: ArrayLike<number>|null}} opts  depth: one value per pixel of `image`, larger = nearer.
+ *   With a depth map, patches are painted far to near (the order a painter, or an image-to-SVG model, uses);
+ *   without one, big forms first and then a left-to-right sweep.
  * @returns {Promise<{svg: string, still: string, stats: object}>}  still: the finished picture, no animation
  */
 export async function selfPainting(image, opts = {}) {
-  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself" } = opts;
+  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself", depth = null } = opts;
   const t0 = performance.now();
   const { width: w, height: h } = image;
   const height = Math.round((h * width) / w);
@@ -179,7 +198,7 @@ export async function selfPainting(image, opts = {}) {
   const tenth = (t) => Math.round(t * 10) / 10;
 
   const minArea = Math.max(6, Math.round((w * h) / 25000));
-  const { regions, junction, W } = await traceRegions(image, { K, minArea, device, eps: 1, seed: 1 });
+  const { regions, junction, W } = await traceRegions(image, { K, minArea, device, eps: 1, seed: 1, depth });
   const tTrace = performance.now();
 
   const colors = [...new Set(regions.map((r) => r.color))];
@@ -188,15 +207,29 @@ export async function selfPainting(image, opts = {}) {
   let s = 7;
   const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 
-  // Order: big forms first, then a left-to-right, top-to-bottom sweep.
+  // Order. With depth: far to near, big forms first within a depth band, spread evenly in time by
+  // rank. Without: big forms first, then a left-to-right, top-to-bottom sweep.
   const logA = regions.map((r) => Math.log(r.area + 1));
   const amin = Math.min(...logA), amax = Math.max(...logA);
   const paintSpan = B.painted - 0.7 * z - B.paint, fallSpan = B.fallen - 0.8 * z - B.fall;
   const slots = new Map();
-  regions.forEach((r, i) => {
+  const byDepth = !!depth;
+  const orders = regions.map((r, i) => {
     const size = amax > amin ? 1 - (logA[i] - amin) / (amax - amin) : 0;
     const sweep = 0.75 * r.cx + 0.25 * r.cy;
-    const order = Math.min(1, Math.max(0, 0.55 * size + 0.45 * sweep + (rand() - 0.5) * 0.06));
+    return byDepth ? r.near + 0.12 * size + 0.04 * sweep + (rand() - 0.5) * 0.02
+      : Math.min(1, Math.max(0, 0.55 * size + 0.45 * sweep + (rand() - 0.5) * 0.06));
+  });
+  if (byDepth) {
+    // Half rank, half depth value: rank alone spends most of the time on the many small sky patches
+    // and crams the near objects into the last seconds; the value alone bunches the far patches.
+    const lo = Math.min(...orders), hi = Math.max(...orders), n = regions.length;
+    const rank = orders.map((_, i) => i).sort((a, b) => orders[a] - orders[b]), r = new Float64Array(n);
+    rank.forEach((i, k) => { r[i] = n > 1 ? k / (n - 1) : 0; });
+    for (let i = 0; i < n; i++) orders[i] = 0.5 * r[i] + 0.5 * (hi > lo ? (orders[i] - lo) / (hi - lo) : 0);
+  }
+  regions.forEach((r, i) => {
+    const order = orders[i];
     const start = fifth(B.paint + order * paintSpan);
     if (!slots.has(start)) slots.set(start, []);
     slots.get(start).push([cidx.get(r.color), r]);
@@ -264,7 +297,7 @@ ${stillPaths.join("\n")}
   return {
     svg, still,
     stats: {
-      backend: device ? "webgpu" : "js", w, h, K, regions: regions.length, colors: colors.length,
+      backend: device ? "webgpu" : "js", order: byDepth ? "depth" : "sweep", w, h, K, regions: regions.length, colors: colors.length,
       slots: slots.size, sketchLines: sketches.length,
       keyframes: sheet.frames.size + sketchSheet.frames.size, bytes: svg.length,
       ms: { trace: Math.round(tTrace - t0), total: Math.round(performance.now() - t0) },

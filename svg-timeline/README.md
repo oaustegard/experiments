@@ -12,6 +12,10 @@ It answers [saiashirwad/svjeez](https://github.com/saiashirwad/svjeez)'s `minecr
 
 The browser version has no night or dawn. Oskar's verdict on the color grade: "that just looks like a glitch in the rendering." Its loop is sketch, paint, hold, fall and erase, 34 s by default, and the output no longer needs `@property`. The Python build further down keeps the grade as it was first made.
 
+**Paint order by depth (2026-12-02).** By default the page now paints back to front. Depth Anything V2 Small (25M parameters, `onnx-community/depth-anything-v2-small` through transformers.js 4.3.2, fp16 on WebGPU or 8-bit on WebAssembly, a 26–50 MB download cached by the browser) estimates how near each pixel is. Each patch gets its median nearness from a 32-bin histogram, and patches are timed far to near, larger ones first within a depth band. The time is half rank and half depth value: rank alone spent 3–12 s on the thousands of small sky patches and crammed the town and cypress into the last seconds. This follows [`unlimited-svg`](../unlimited-svg/RESULTS.md), where the same depth model ranked a 3B image-to-SVG model's layers in nearly the order the model wrote them (Spearman ρ = 0.93). The old order (big shapes, then a sweep) is one menu choice away. In headless Chromium the WebGPU attempt fails and the WebAssembly fallback takes 12–16 s for the depth at 900 px.
+
+![Starry Night at 4, 7, 10, 13 and 16 s with depth order: sky, then hills, then town, then the cypress](web-depth-order.jpg)
+
 The port changes these things:
 
 - **Regions.** The browser tracer follows pixel edges with shared, once-simplified boundaries, so its regions tile the canvas exactly. Each 4-connected component is traced as its own label, which gives per-region shapes for the time slots with no pinholes, so the ground layer is gone. Paths are quadratic curves, not polygons.

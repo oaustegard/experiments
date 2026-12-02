@@ -9,7 +9,10 @@ austegard.com tool pages require.
 """
 
 import base64
+import hashlib
 import io
+import json
+import time
 import sys
 from pathlib import Path
 
@@ -31,9 +34,13 @@ def main():
     page = (HERE / "page.html").read_text()
     page = page.replace("/*CODE*/", "// --- tracer internals, from svg-in-browser/web/trace.js ---\n" + core + "\n" + scene)
     page = page.replace("/*SAMPLE*/", sample)
+    # BUILD names this exact page; index.build.json next to it lets a cached copy reload itself.
+    build = time.strftime("%Y-%m-%d-") + hashlib.sha1(page.encode()).hexdigest()[:8]
+    page = page.replace("/*BUILD*/", build)
     out = HERE / "index.html"
     out.write_text(page)
-    print(f"{out}: {len(page):,} B")
+    (HERE / "index.build.json").write_text(json.dumps({"build": build}) + "\n")
+    print(f"{out}: {len(page):,} B, build {build}")
 
 
 if __name__ == "__main__":

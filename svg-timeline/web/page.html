@@ -13,6 +13,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Starry Night half painted in flat patches of color, the other half still a charcoal line sketch.">
 <meta name="twitter:card" content="summary_large_image">
+<script src="/experiments/gpu-bridge/web/relay.js"></script>
 <style>
   :root { --bg: #f4f0e6; --fg: #23201b; --muted: #6f685c; --line: #d8d0bf; --accent: #2f5fa8; --card: #fbf8f1; }
   @media (prefers-color-scheme: dark) {
@@ -50,12 +51,13 @@
 <body>
 <main>
   <h1>Self-Painting SVG</h1>
-  <p>Pick a picture. It gets traced into flat patches of color, and each patch gets a place on a timeline. The result is a single SVG file that sketches itself in charcoal, paints itself in, holds, then falls apart and starts over. It runs in your browser, and nothing is uploaded. The file plays anywhere an SVG does, with no JavaScript.</p>
+  <p>Pick a picture. It gets traced into flat patches of color, and each patch gets a place on a timeline: a small depth model guesses how far away each patch is, and the paint goes on from the back to the front, sky before hills, hills before the tree in front. The result is a single SVG file that sketches itself in charcoal, paints itself in, holds, then falls apart and starts over. It runs in your browser, and nothing is uploaded. The file plays anywhere an SVG does, with no JavaScript.</p>
   <div class="bar">
     <label class="file">Choose a picture<input type="file" id="file" accept="image/*"></label>
     <button id="sample">Starry Night</button>
     <label>Detail <select id="detail"><option value="24">low</option><option value="40" selected>medium</option><option value="56">high</option></select></label>
     <label>Loop <select id="loop"><option value="26">26 s</option><option value="34" selected>34 s</option><option value="44">44 s</option></select></label>
+    <label>Order <select id="order"><option value="depth" selected>back to front (depth)</option><option value="sweep">big shapes, then a sweep</option></select></label>
     <label>Size <select id="side"><option value="700">small</option><option value="1000" selected>medium</option><option value="1400">large</option></select></label>
     <button id="go" class="primary">Paint it</button>
   </div>
@@ -85,7 +87,19 @@
 /*CODE*/
 
 const SAMPLE = "/*SAMPLE*/";
+const BUILD = "/*BUILD*/";
 const $ = (id) => document.getElementById(id);
+const R = window.Relay || { start() {}, log() {}, warn() {}, error() {} };  // relay.js is absent off austegard.com
+R.start({ page: "self-painting", build: BUILD });
+// A cached copy of the page reloads itself once when a newer build is live.
+{
+  const p = location.pathname, bj = (p.endsWith("/") ? p + "index" : p.replace(/\.html$/, "")) + ".build.json";
+  fetch(bj, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (!j || !j.build || j.build === BUILD) return;
+    try { if (sessionStorage.getItem("reloaded:" + j.build)) return; sessionStorage.setItem("reloaded:" + j.build, "1"); } catch { return; }
+    location.reload();
+  }).catch(() => {});
+}
 let device;
 async function gpu() {
   if (device !== undefined) return device;
@@ -110,21 +124,79 @@ function pixels(im, side) {
   c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
   const ctx = c.getContext("2d");
   ctx.drawImage(im, 0, 0, c.width, c.height);
-  return ctx.getImageData(0, 0, c.width, c.height);
+  return { canvas: c, image: ctx.getImageData(0, 0, c.width, c.height) };
+}
+
+// ---------- depth: Depth Anything V2 Small (25M parameters) through transformers.js ----------
+const TJS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+const DEPTH_MODEL = "onnx-community/depth-anything-v2-small";
+let depthPipe = null, depthBackend = "", depthCache = new Map();
+async function loadDepth(say) {
+  if (depthPipe) return depthPipe;
+  const { pipeline } = await import(TJS);
+  const files = new Map();
+  const progress_callback = (e) => {
+    if (e.status !== "progress" || !e.total) return;
+    files.set(e.file, [e.loaded, e.total]);
+    let a = 0, b = 0; for (const [l, t] of files.values()) { a += l; b += t; }
+    say(`Loading the depth model… ${Math.round((100 * a) / b)}% of ${(b / 1048576).toFixed(0)} MB (once; cached after)`);
+  };
+  const tries = navigator.gpu ? [["webgpu", "fp16"], ["wasm", "q8"]] : [["wasm", "q8"]];
+  for (const [device, dtype] of tries) {
+    try {
+      depthPipe = await pipeline("depth-estimation", DEPTH_MODEL, { device, dtype, progress_callback });
+      depthBackend = device;
+      R.log("depth model ready", { device, dtype });
+      return depthPipe;
+    } catch (e) { R.warn("depth model failed", { device, dtype, error: String(e) }); }
+  }
+  throw new Error("the depth model would not load");
+}
+/** Nearness per pixel of `canvas` (larger = nearer), bilinear from the model's output grid. */
+async function depthMap(canvas, say) {
+  const key = `${name}|${canvas.width}x${canvas.height}`;
+  if (depthCache.has(key)) return depthCache.get(key);
+  const pipe = await loadDepth(say);
+  say("Estimating depth…");
+  const { RawImage } = await import(TJS);
+  const out = await pipe(RawImage.fromCanvas(canvas));
+  const t = out.predicted_depth, [h0, w0] = t.dims.slice(-2), src = t.data;
+  const { width: w, height: h } = canvas, d = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const fy = Math.min(h0 - 1, Math.max(0, ((y + 0.5) * h0) / h - 0.5)), y0 = Math.floor(fy), y1 = Math.min(h0 - 1, y0 + 1), ty = fy - y0;
+    for (let x = 0; x < w; x++) {
+      const fx = Math.min(w0 - 1, Math.max(0, ((x + 0.5) * w0) / w - 0.5)), x0 = Math.floor(fx), x1 = Math.min(w0 - 1, x0 + 1), tx = fx - x0;
+      const top = src[y0 * w0 + x0] * (1 - tx) + src[y0 * w0 + x1] * tx, bot = src[y1 * w0 + x0] * (1 - tx) + src[y1 * w0 + x1] * tx;
+      d[y * w + x] = top * (1 - ty) + bot * ty;
+    }
+  }
+  depthCache.set(key, d);
+  return d;
 }
 const anims = () => $("out").firstElementChild ? $("out").firstElementChild.getAnimations({ subtree: true }) : [];
 
 async function run() {
   if (!img) return;
-  $("busy").hidden = false; $("busy").textContent = "Tracing…";
+  const say = (t) => { $("busy").textContent = t; };
+  $("busy").hidden = false; say("Tracing…");
   $("go").disabled = true;
   $("downloads").hidden = true;
   await new Promise((r) => setTimeout(r, 30));
   try {
     loopLen = +$("loop").value;
-    result = await selfPainting(pixels(img, +$("side").value), {
-      K: +$("detail").value, loop: loopLen, device: await gpu(), title: `${name}, painting itself`,
+    const { canvas, image } = pixels(img, +$("side").value);
+    let depth = null, depthMs = 0, depthNote = "";
+    if ($("order").value === "depth") {
+      const t0 = performance.now();
+      try { depth = await depthMap(canvas, say); depthMs = performance.now() - t0; }
+      catch (e) { depthNote = " · depth model unavailable, used the sweep order"; R.error("depth failed", { error: String(e) }); }
+    }
+    say("Tracing…");
+    await new Promise((r) => setTimeout(r, 30));
+    result = await selfPainting(image, {
+      K: +$("detail").value, loop: loopLen, device: await gpu(), title: `${name}, painting itself`, depth,
     });
+    R.log("painted", { ...result.stats, depthMs: Math.round(depthMs), depthBackend });
     $("out").innerHTML = result.svg;
     const st = result.stats;
     const kb = (b) => (b / 1024).toFixed(0) + " KB";
@@ -139,7 +211,8 @@ async function run() {
     }
     $("meta").textContent = `${st.w}×${st.h} px traced into ${st.regions.toLocaleString()} regions, ${st.colors} colors, ` +
       `${st.slots} paint groups, ${st.sketchLines} sketch lines · ${kb(st.bytes)} (${kb(gz.size)} gzipped) · ` +
-      `${st.backend === "webgpu" ? "WebGPU" : "JavaScript"} k-means, ${(st.ms.total / 1000).toFixed(1)} s`;
+      `${st.backend === "webgpu" ? "WebGPU" : "JavaScript"} k-means, ${(st.ms.total / 1000).toFixed(1)} s` +
+      (st.order === "depth" ? ` · painted back to front by depth (${depthBackend === "webgpu" ? "WebGPU" : "WebAssembly"}, ${(depthMs / 1000).toFixed(1)} s)` : "") + depthNote;
     $("scrub").max = loopLen;
     beats();
     $("busy").hidden = true;
@@ -148,6 +221,7 @@ async function run() {
     playing = true; $("play").textContent = "Pause";
   } catch (e) {
     $("busy").textContent = "That didn't work: " + e.message;
+    R.error("run failed", { error: String(e), stack: e.stack });
   }
   $("go").disabled = false;
 }
@@ -175,6 +249,7 @@ $("play").onclick = () => {
   for (const a of anims()) playing ? a.play() : a.pause();
 };
 $("go").onclick = run;
+$("order").onchange = run;
 $("sample").onclick = () => load(SAMPLE, "starry-night");
 $("file").onchange = (e) => { const f = e.target.files[0]; if (f) load(URL.createObjectURL(f), f.name.replace(/\.[^.]+$/, "")); };
 const stage = $("stage");
