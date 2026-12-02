@@ -117,7 +117,11 @@ h3 { font: 600 1.1rem/1.3 var(--font-display); margin: 1.4rem 0 0.3rem; }
 .tick {
   position: absolute; bottom: 0; transform: translateX(-50%); font: 0.7rem/1 var(--font-mono); color: var(--muted); white-space: nowrap;
 }
-.tick.t-alt { bottom: 0.85rem; }
+.tick.t-end { transform: translateX(-100%); }
+.tick.t-start { transform: none; }
+.t-short { display: none; }
+.t-base-end { transform: translateX(-100%); }
+.t-base-end::after { left: auto !important; right: 0; }
 .tick-base { bottom: auto; top: 0; color: var(--ink); font-weight: 500; }
 .tick-base::after { content: ""; position: absolute; left: 50%; top: 1rem; height: 0.5rem; border-left: 1px solid var(--ink); }
 
@@ -234,6 +238,9 @@ h3 { font: 600 1.1rem/1.3 var(--font-display); margin: 1.4rem 0 0.3rem; }
   .bar { grid-column: 1; }
   .cmp-pickers, .cmp-pair { grid-template-columns: minmax(0, 1fr); }
   .tick-base { font-size: 0.62rem; }
+  .t-long { display: none; }
+  .tick.t-alt { bottom: 0.85rem; }
+  .t-short { display: inline; }
   .facts > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .calc { grid-template-columns: minmax(0, 1fr); }
   .yardstick { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }

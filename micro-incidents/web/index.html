@@ -28,7 +28,7 @@
 </script>
 <script>
 "use strict";
-window.MI_BUILD = "2026-12-02-b";   // keep equal to build.json
+window.MI_BUILD = "2026-12-02-d";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
   .start({ page: "micro-incidents", build: window.MI_BUILD }) || { log() {} };
 fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {

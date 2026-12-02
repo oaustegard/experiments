@@ -159,12 +159,12 @@ def main(rd):
         "baseline": {
             "id": rec["id"],
             "annual_probability": 0.0817,
-            "label": "A UK government survey of 2,112 businesses (2025/26) puts that at about an 8% chance a year of a breach or attack that actually costs something",
+            "label": "A UK government survey of 2,112 businesses (2025/26) puts the yearly chance of a breach or attack that actually costs something at about 1 in 12",
             "reasoning": (
                 "The yardstick is the UK government's Cyber Security Breaches Survey 2025/26, a random sample of 2,112 businesses "
                 "weighted to the 1.4 million UK businesses with employees. 43% identified a breach or attack in the previous 12 months, "
                 "and 19% of those reported at least one negative outcome: money or data stolen, files or services unavailable, systems "
-                "corrupted, a ransom paid. That makes 0.43 × 0.19 = 8.2% a year, or about 230 micro-incidents a day. It is chosen because "
+                "corrupted, a ransom paid. That makes 0.43 × 0.19 = 8.2% a year, or about 1 in 4,300 on any given day. It is chosen because "
                 "its denominator is ordinary businesses, not known victims, insured firms or public companies. Cyentia's IRIS 2025 model, "
                 "built a different way from public incident records, gives 9.3% a year for a typical organization, within about 15%. "
                 "The survey counts only incidents a business noticed, and it is dominated by small firms: for large UK businesses the "

@@ -2,10 +2,10 @@
   "_doc": "Pages published to https://austegard.com/experiments/ by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path.",
   "pages": [
     {
-      "title": "Micro-incidents",
+      "title": "What are the odds? Enterprise IT risk",
       "experiment": "micro-incidents",
       "path": "micro-incidents/web",
-      "blurb": "Enterprise IT risks on one log scale, after the micromort: the one-in-a-million chance that one exposure (a phishing email, a hard drive for a day, a deployment, a git commit) ends in a compromise, an outage or lost data. 58 rows, each computed from a published count with its quote, a 90% range and a per-row calculator"
+      "blurb": "Enterprise IT risks as plain 1-in-N odds on one log scale: a phishing email clicked, a hard drive dying today, a git commit leaking a password, set against an ordinary company's daily risk. 58 rows, each from a published count with its source, a likely range and a calculator, plus a comparer that turns any two risks into how many times likelier and how often each goes wrong"
     },
     {
       "title": "Granite Docling, packed",
