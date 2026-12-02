@@ -330,17 +330,17 @@ const CANVAS = "#ebe3d0", CHARCOAL = "#4a3f35";
 /**
  * @param {ImageData} image
  * @param {{K?: number, loop?: number, width?: number, device?: GPUDevice|null, title?: string,
- *          depth?: ArrayLike<number>|null, hold?: boolean, shapes?: "traced"|"fit"|"ellipse"|"rect"|"triangle"}} opts
+ *          depth?: ArrayLike<number>|null, hold?: boolean, shapes?: "traced"|"fit"|"ellipse"|"rect"|"triangle", fit?: number}} opts
  *   shapes: draw each patch as traced (default), as the ellipse or rectangle with its mean and covariance,
  *   as the largest triangle on its hull (grown toward its area), or "fit": the best of the three where it
- *   covers the patch well (IoU >= 0.8), traced elsewhere.
+ *   covers the patch at least `fit` well (IoU, default 0.6), traced elsewhere.
  *   hold: play once and stop on the finished painting (no fall, no erase, no loop).  depth: one value per pixel of `image`, larger = nearer.
  *   With a depth map, patches are painted far to near (the order a painter, or an image-to-SVG model, uses);
  *   without one, big forms first and then a left-to-right sweep.
  * @returns {Promise<{svg: string, still: string, stats: object}>}  still: the finished picture, no animation
  */
 export async function selfPainting(image, opts = {}) {
-  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself", depth = null, hold = false, shapes = "traced" } = opts;
+  const { K = 40, loop = 34, width = 1000, device = null, title = "A picture painting itself", depth = null, hold = false, shapes = "traced", fit = 0.6 } = opts;
   const t0 = performance.now();
   const { width: w, height: h } = image;
   const height = Math.round((h * width) / w);
@@ -358,7 +358,7 @@ export async function selfPainting(image, opts = {}) {
   const sh = shapeAtoms(regions, adj, count);
   regions.forEach((r, i) => (r.atom = sh.atomOf[i]));
   // Which drawing each patch gets: t (traced), e (ellipse) or r (rectangle).
-  const FIT = 0.8;
+  const FIT = fit;  // the overlap (IoU) a primitive needs to replace a traced patch in "fit" mode
   for (const r of regions) {
     const iou = { e: r.iouE, r: r.iouR, v: r.iouT };
     if (shapes === "fit") {
@@ -366,7 +366,7 @@ export async function selfPainting(image, opts = {}) {
       r.kind = iou[best] >= FIT ? best : "t";
     } else r.kind = { ellipse: "e", rect: "r", triangle: "v" }[shapes] || "t";
     // A big, sprawling patch makes a primitive far larger than itself that buries its neighbours: keep it traced.
-    if (r.kind !== "t" && r.area > 300 && iou[r.kind] < 0.5) r.kind = "t";
+    if (shapes !== "fit" && r.kind !== "t" && r.area > 300 && iou[r.kind] < 0.5) r.kind = "t";
   }
   const tShapes = performance.now();
 
@@ -408,20 +408,20 @@ export async function selfPainting(image, opts = {}) {
   const bin = (r) => (byDepth && r.near === r.near ? Math.min(DBINS - 1, Math.floor(r.near * DBINS)) : 0);
   // A primitive as path data in output units: the ellipse as two arcs, the rectangle as four corners.
   // Primitives grow a little when every patch is one, so neighbours overlap instead of leaving canvas between.
-  const grow = shapes === "fit" ? 1 : shapes === "triangle" ? 1.25 : 1.12;  // triangles leave the widest gaps
+  const grow = (r) => (r.kind === "v" ? 1.25 : 1.12);  // triangles leave the widest gaps
   const f1 = (v) => Math.round(v * 10) / 10;
   const primD = (r) => {
     const [mx, my, co, si, ea, eb, ra, rb] = r.prim, X = (x) => f1(x * sx), Y = (y) => f1(y * sy);
     if (r.kind === "e") {
-      const a = ea * grow, b = eb * grow, deg = f1((Math.atan2(si, co) * 180) / Math.PI);
+      const a = ea * grow(r), b = eb * grow(r), deg = f1((Math.atan2(si, co) * 180) / Math.PI);
       const x1 = mx + a * co, y1 = my + a * si, x2 = mx - a * co, y2 = my - a * si, arc = `${f1(a * sx)} ${f1(b * sy)} ${deg} 1 0`;
       return `M${X(x1)} ${Y(y1)}A${arc} ${X(x2)} ${Y(y2)}A${arc} ${X(x1)} ${Y(y1)}Z`;
     }
     if (r.kind === "v") {
       const t = r.tri, gx = (t[0] + t[2] + t[4]) / 3, gy = (t[1] + t[3] + t[5]) / 3;
-      return "M" + [0, 2, 4].map((i) => `${X(gx + (t[i] - gx) * grow)} ${Y(gy + (t[i + 1] - gy) * grow)}`).join("L") + "Z";
+      return "M" + [0, 2, 4].map((i) => `${X(gx + (t[i] - gx) * grow(r))} ${Y(gy + (t[i + 1] - gy) * grow(r))}`).join("L") + "Z";
     }
-    const a = ra * grow, b = rb * grow, pts = [[a, b], [-a, b], [-a, -b], [a, -b]];
+    const a = ra * grow(r), b = rb * grow(r), pts = [[a, b], [-a, b], [-a, -b], [a, -b]];
     return "M" + pts.map(([u, v]) => `${X(mx + u * co - v * si)} ${Y(my + u * si + v * co)}`).join("L") + "Z";
   };
   // Every path carries its color (c#), its depth bin (d#, 0 = farthest of DBINS) and its shape atom (s#),

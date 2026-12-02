@@ -80,6 +80,7 @@
     <label>Loop (s) <input type="number" id="loop" min="4" max="120" step="1" value="34" style="width:5.5em"></label>
     <label>Order <select id="order"><option value="depth" selected>back to front (depth)</option><option value="sweep">big shapes, then a sweep</option></select></label>
     <label>Shapes <select id="shapes"><option value="traced" selected>traced patches</option><option value="fit">primitives where they fit</option><option value="ellipse">ellipses</option><option value="rect">rectangles</option><option value="triangle">triangles</option></select></label>
+    <label id="fitWrap" hidden title="How much of a patch a primitive must cover (intersection over union) to replace it. Lower is more aggressive.">Fit ≥ <input type="number" id="fit" min="0.1" max="0.95" step="0.05" value="0.6" style="width:5em"></label>
     <label>Ending <select id="ending"><option value="loop" selected>falls apart, loops</option><option value="hold">stops when painted</option></select></label>
     <label>Size <select id="side"><option value="700">small</option><option value="1000" selected>medium</option><option value="1400">large</option></select></label>
     <button id="go" class="primary">Paint it</button>
@@ -241,6 +242,7 @@ async function run() {
     result = await selfPainting(image, {
       K: +$("detail").value, loop: loopLen, device: await gpu(), title: `${name}, painting itself`, depth,
       hold: $("ending").value === "hold", shapes: $("shapes").value,
+      fit: ($("fit").value = Math.min(0.95, Math.max(0.1, +$("fit").value || 0.6))),
     });
     R.log("painted", { ...result.stats, depthMs: Math.round(depthMs), depthBackend });
     $("out").innerHTML = result.svg;
@@ -300,7 +302,8 @@ $("play").onclick = () => {
   for (const a of anims()) playing ? a.play() : a.pause();
 };
 $("go").onclick = run;
-for (const id of ["detail", "loop", "order", "shapes", "ending", "side"]) $(id).onchange = () => { writeURL(); run(); };
+for (const id of ["detail", "loop", "order", "shapes", "fit", "ending", "side"]) $(id).onchange = () => { showFit(); writeURL(); run(); };
+function showFit() { $("fitWrap").hidden = $("shapes").value !== "fit"; }
 $("sample").onclick = () => load(SAMPLE, "starry-night");
 $("fromUrl").onclick = () => {
   const u = prompt("Address of a picture (its server must allow cross-origin use, as Wikimedia's does):", imgParam || "");
@@ -541,14 +544,14 @@ $("sortby").onchange = () => { if (result) buildLayers(); };
 $("resetAll").onclick = () => { edits = new Map(); merges = []; if (result) buildLayers(); };
 
 // ---------- the address bar holds every setting, so an effect can be shared or reused on other pictures ----------
-const SETTINGS = { detail: "detail", loop: "loop", order: "order", shapes: "shapes", ending: "ending", side: "size", sortby: "sort" };
+const SETTINGS = { detail: "detail", loop: "loop", order: "order", shapes: "shapes", fit: "fit", ending: "ending", side: "size", sortby: "sort" };
 function readURL() {
   const q = new URLSearchParams(location.search);
   for (const [id, k] of Object.entries(SETTINGS)) {
     const v = q.get(k);
     if (v === null) continue;
     const el = $(id);
-    if (el.type === "number") { if (Number.isFinite(+v)) el.value = Math.min(+el.max, Math.max(+el.min, Math.round(+v))); }
+    if (el.type === "number") { if (Number.isFinite(+v)) el.value = Math.min(+el.max, Math.max(+el.min, el.step === "1" ? Math.round(+v) : +v)); }
     else if ([...el.options].some((o) => o.value === v)) el.value = v;
   }
   pendingGroup = q.get("group");
@@ -577,6 +580,7 @@ writeURL.now = () => {
   history.replaceState(null, "", `${location.pathname}?${q.toString().replace(/%3A/g, ":").replace(/%2C/g, ",")}${location.hash}`);
 };
 readURL();
+showFit();
 window.selfPainting = selfPainting; window.loadImage = load;
 if (!new URLSearchParams(location.search).has("manual")) {
   if (imgParam) load(imgParam, decodeURIComponent(imgParam.split(/[?#]/)[0].split("/").pop() || "picture").replace(/\.[^.]+$/, ""), true);
