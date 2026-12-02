@@ -865,6 +865,8 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 
 - **A SwiftShader WebGPU job takes all 4 CPUs, so anything timed beside it is wrong.** A PyTorch training run sped from about 530 s per 100 steps to 25 s per 100 steps when a headless-Chromium SwiftShader job beside it was stopped. Time CPU baselines with nothing else running, or take the time from an earlier uncontended run. (`ettin-wgsl-train/RESULTS.md` log)
 
+- **DeepSeek-OCR-family models (Unlimited-SVG) need two fixes to run at 2048 px on a 15 GB T4.** The published single safetensors shard has no `__metadata__`, so transformers 4.46 dies on `metadata.get("format")`; wrap `transformers.modeling_utils.safe_open` to report `{"format": "pt"}` instead of loading the state dict into RAM. The SAM encoder's global-attention layers then build a dense rel-pos bias over 16,384 tokens (12 GiB) and OOM; build the bias and run SDPA per 2,048-row query chunk, which is the same maths. bf16 works emulated on sm_75 at 19–24 tok/s. (`unlimited-svg/run.py`)
+
 - **`snapshot_download("jhu-clsp/ettin-encoder-17m", allow_patterns=[..."*.safetensors"])` fetches no
   weights: the repo ships `pytorch_model.bin`.** A warm local HF cache hid this in a CPU smoke test,
   and the Colab run died at load. Include `"*.bin"`, or smoke-test with `HF_HUB_CACHE` pointed at an
