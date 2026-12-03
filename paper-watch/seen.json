@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-02T01:51:55.984014+00:00",
+ "last_run": "2026-12-03T01:51:53.640450+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -999,6 +999,17 @@
    "practical": "LOW",
    "attempts": 1,
    "review": "Sliced variance regularization plus slow latent channels for JEPA world-model planners (Medium maze hard goals 84.7 vs 78.2 SIGReg-BN; PushT 87.3 vs 75.0). No code released, and JEPA latent planning is outside his stack. The one transferable habit is checking latent collapse with a held-out probe, not in-sample variance."
+  },
+  "2611.40240": {
+   "title": "Clipstral: Image, Video, and Multilingual Text Embedder",
+   "first_seen": "2026-12-03",
+   "best_rank": 22,
+   "upvotes": 206,
+   "reviewed": "2026-12-03",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Mistral's 1.24B CLIP-style image/video/multilingual-text embedder, Apache-2.0 weights on HF (mistralai/Mistral-Multimodal-Embed-1B). It beats EmbeddingGemma 2 (0.44B) on zero-shot image classification (79.2 vs 69.0) and on the image-retrieval average (80.2 vs 75.8). EG2 wins long-caption retrieval (DOCCI, TextCaps) and V*-classification, the paper has no text-only or document retrieval numbers, and the model is 2.8x EG2's size, so nothing in the remex/remax_kb or in-browser EG2 path changes. Downgraded from Haiku's MEDIUM after checking the full text."
   }
  }
 }
