@@ -3,7 +3,7 @@
   "describe": null,
   "packs": {
    "int8": {
-    "loadMs": 8124,
+    "loadMs": 8369,
     "images": [
      {
       "url": "http://127.0.0.1:8797/out/img/crop_date.png",
@@ -11,10 +11,10 @@
       "grid": "34x18",
       "runs": [
        {
-        "totalMs": 598027,
-        "visionMs": 353749,
-        "prefillMs": 62965,
-        "decodeMs": 181307,
+        "totalMs": 580940,
+        "visionMs": 361810,
+        "prefillMs": 56630,
+        "decodeMs": 162493,
         "tokens": 14,
         "promptTokens": 166,
         "tokPerS": 0.1,
@@ -42,24 +42,50 @@
    }
   },
   "layout": {
-   "wasm": {
-    "loadMs": 6503,
+   "pp-doclayoutv4-int8.onnx wasm": {
+    "loadMs": 3908,
     "runs": [
      {
-      "pre_ms": 292,
-      "run_ms": 8084,
+      "pre_ms": 426,
+      "run_ms": 6511,
       "post_ms": 0,
       "regions": 1
      },
      {
-      "pre_ms": 309,
-      "run_ms": 7722,
+      "pre_ms": 180,
+      "run_ms": 5835,
       "post_ms": 0,
       "regions": 1
      },
      {
-      "pre_ms": 244,
-      "run_ms": 6956,
+      "pre_ms": 184,
+      "run_ms": 5603,
+      "post_ms": 0,
+      "regions": 1
+     }
+    ],
+    "labels": [
+     "text"
+    ]
+   },
+   "pp-doclayoutv4.onnx wasm": {
+    "loadMs": 2274,
+    "runs": [
+     {
+      "pre_ms": 226,
+      "run_ms": 5596,
+      "post_ms": 0,
+      "regions": 1
+     },
+     {
+      "pre_ms": 140,
+      "run_ms": 5691,
+      "post_ms": 0,
+      "regions": 1
+     },
+     {
+      "pre_ms": 159,
+      "run_ms": 5633,
       "post_ms": 0,
       "regions": 1
      }
@@ -72,7 +98,8 @@
   "errors": []
  },
  "logs": [
-  "int8 ocr {\"totalMs\":598027,\"visionMs\":353749,\"prefillMs\":62965,\"decodeMs\":181307,\"tokens\":14,\"promptTokens\":166,\"tokPerS\":0.1,\"reason\":\"eos\"}",
-  "layout wasm [{\"pre_ms\":292,\"run_ms\":8084,\"post_ms\":0,\"regions\":1},{\"pre_ms\":309,\"run_ms\":7722,\"post_ms\":0,\"regions\":1},{\"pre_ms\":244,\"run_ms\":6956,\"post_ms\":0,\"regions\":1}]"
+  "int8 ocr {\"totalMs\":580940,\"visionMs\":361810,\"prefillMs\":56630,\"decodeMs\":162493,\"tokens\":14,\"promptTokens\":166,\"tokPerS\":0.1,\"reason\":\"eos\"}",
+  "layout pp-doclayoutv4-int8.onnx wasm [{\"pre_ms\":426,\"run_ms\":6511,\"post_ms\":0,\"regions\":1},{\"pre_ms\":180,\"run_ms\":5835,\"post_ms\":0,\"regions\":1},{\"pre_ms\":184,\"run_ms\":5603,\"post_ms\":0,\"regions\":1}]",
+  "layout pp-doclayoutv4.onnx wasm [{\"pre_ms\":226,\"run_ms\":5596,\"post_ms\":0,\"regions\":1},{\"pre_ms\":140,\"run_ms\":5691,\"post_ms\":0,\"regions\":1},{\"pre_ms\":159,\"run_ms\":5633,\"post_ms\":0,\"regions\":1}]"
  ]
 }

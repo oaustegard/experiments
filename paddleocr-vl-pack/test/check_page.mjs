@@ -2,7 +2,8 @@
 // ../../ppocr-pack/web/ resolves) plus a local onnxruntime-web dist at /ort/.
 //   node test/check_page.mjs --ort-dir DIR --img ../out/img/crop_date.png --mode ocr --task ocr --pack int8 [--maxnew 24]
 //   node test/check_page.mjs --ort-dir DIR --img ../out/img/demo.png --mode layout --reader tiny [--shot f.png] [--out f.json]
-// Packs come from ../out/packs/ and the layout model from ../out/layout_ort/ (local files, not R2).
+// Packs come from ../out/packs/ and the layout model from ../out/layout_q/int8.onnx, the file the page loads from R2
+// (local files, not R2; --layout for another).
 import { createRequire } from "node:module";
 import http from "node:http";
 import fs from "node:fs";
@@ -29,7 +30,7 @@ try {
   page.on("console", (m) => console.log("  [page]", m.text().slice(0, 400)));
   page.on("pageerror", (e) => console.log("  [pageerror]", e.message));
   const q = new URLSearchParams({ packs: "../out/packs/", pack: arg("pack", "int8"), img: arg("img"), maxnew: arg("maxnew", "24"),
-    mode: arg("mode", "ocr"), task: arg("task", "ocr"), reader: arg("reader", "vl"), layout: "../out/layout_ort/layout4_webgpu.onnx",
+    mode: arg("mode", "ocr"), task: arg("task", "ocr"), reader: arg("reader", "vl"), layout: arg("layout", "../out/layout_q/int8.onnx"),
     layoutEp: arg("layout-ep", "wasm"), ort: "/ort/" });
   await page.goto(`http://127.0.0.1:${port}/paddleocr-vl-pack/web/index.html?${q}`);
   await page.waitForFunction("window.__done !== undefined", null, { timeout: +arg("timeout", "3000") * 1000, polling: 2000 });
