@@ -1,0 +1,78 @@
+{
+ "result": {
+  "describe": null,
+  "packs": {
+   "int8": {
+    "loadMs": 8124,
+    "images": [
+     {
+      "url": "http://127.0.0.1:8797/out/img/crop_date.png",
+      "task": "ocr",
+      "grid": "34x18",
+      "runs": [
+       {
+        "totalMs": 598027,
+        "visionMs": 353749,
+        "prefillMs": 62965,
+        "decodeMs": 181307,
+        "tokens": 14,
+        "promptTokens": 166,
+        "tokPerS": 0.1,
+        "reason": "eos",
+        "ids": [
+         95612,
+         94536,
+         12241,
+         23,
+         5,
+         3,
+         5,
+         9,
+         93942,
+         3,
+         12,
+         93942,
+         3,
+         10
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "layout": {
+   "wasm": {
+    "loadMs": 6503,
+    "runs": [
+     {
+      "pre_ms": 292,
+      "run_ms": 8084,
+      "post_ms": 0,
+      "regions": 1
+     },
+     {
+      "pre_ms": 309,
+      "run_ms": 7722,
+      "post_ms": 0,
+      "regions": 1
+     },
+     {
+      "pre_ms": 244,
+      "run_ms": 6956,
+      "post_ms": 0,
+      "regions": 1
+     }
+    ],
+    "labels": [
+     "text"
+    ]
+   }
+  },
+  "errors": []
+ },
+ "logs": [
+  "int8 ocr {\"totalMs\":598027,\"visionMs\":353749,\"prefillMs\":62965,\"decodeMs\":181307,\"tokens\":14,\"promptTokens\":166,\"tokPerS\":0.1,\"reason\":\"eos\"}",
+  "layout wasm [{\"pre_ms\":292,\"run_ms\":8084,\"post_ms\":0,\"regions\":1},{\"pre_ms\":309,\"run_ms\":7722,\"post_ms\":0,\"regions\":1},{\"pre_ms\":244,\"run_ms\":6956,\"post_ms\":0,\"regions\":1}]"
+ ]
+}

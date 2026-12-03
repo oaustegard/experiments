@@ -8,6 +8,12 @@
       "blurb": "Enterprise IT risks as plain 1-in-N odds on one log scale: a phishing email clicked, a hard drive dying today, a git commit leaking a password, set against an ordinary company's daily risk. 58 rows, each from a published count with its source, a likely range and a calculator, plus a comparer that turns any two risks into how many times likelier and how often each goes wrong"
     },
     {
+      "title": "PaddleOCR-VL, packed",
+      "experiment": "paddleocr-vl-pack",
+      "path": "paddleocr-vl-pack/web",
+      "blurb": "PaddlePaddle's PaddleOCR-VL-1.8 (0.9B) reading text, tables, formulas and charts in the tab on hand-written WebGPU kernels, from 8-bit or 4-bit weight packs or the original bf16 weights, with the PP-DocLayoutV4 layout model in front: find the regions of a page, then read each with the VLM or with the much smaller PP-OCRv6, sending only regions with inline math to the VLM"
+    },
+    {
       "title": "Granite Docling, packed",
       "experiment": "docling-v2-pack",
       "path": "docling-v2-pack/web",

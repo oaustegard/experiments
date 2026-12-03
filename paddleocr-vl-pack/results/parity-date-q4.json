@@ -1,0 +1,67 @@
+{
+ "pack": "q4",
+ "fx": "date-q4",
+ "loadMs": 1548,
+ "visionMs": 95010,
+ "vision_emb": {
+  "maxdiff": 0.000008583,
+  "rel": 7.427e-8,
+  "cos": 1
+ },
+ "vision_l0": {
+  "maxdiff": 0.00005388,
+  "rel": 0.000001093,
+  "cos": 1
+ },
+ "vision_last": {
+  "maxdiff": 0.003983,
+  "rel": 0.00002143,
+  "cos": 1
+ },
+ "image_features": {
+  "maxdiff": 0.0001178,
+  "rel": 0.00001334,
+  "cos": 1
+ },
+ "prompt_ids_equal": true,
+ "positions_equal": true,
+ "delta": {
+  "js": -55,
+  "ref": -55
+ },
+ "prefillMs": 23627,
+ "prefill_logits": {
+  "maxdiff": 0.003326,
+  "rel": 0.0001537,
+  "cos": 0.99999993
+ },
+ "argmax": {
+  "gpu": 95612,
+  "ref": 95612
+ },
+ "genMs": 131092,
+ "gen": {
+  "n": 14,
+  "same_prefix": 14,
+  "ref_n": 14,
+  "reason": "eos",
+  "prefillMs": 20554,
+  "msPerToken": 8502.6,
+  "ids": [
+   95612,
+   94536,
+   12241,
+   23,
+   5,
+   3,
+   5,
+   9,
+   93942,
+   3,
+   12,
+   93942,
+   3,
+   10
+  ]
+ }
+}

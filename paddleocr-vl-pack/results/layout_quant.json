@@ -1,0 +1,193 @@
+{
+ "pages": 40,
+ "median_ms_cpu": {
+  "fp32": 1507,
+  "r127": 1483,
+  "r63": 1460,
+  "r31": 1484,
+  "g32r7": 1521,
+  "int8": 1967
+ },
+ "variants": {
+  "fp32": {
+   "regions": 1008,
+   "regions_fp32": 1008,
+   "matched": 1008,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "mean_iou": 1.0,
+   "order_pairs_same": 1.0,
+   "pages_same_labels": 40,
+   "gt_recall": {
+    "text_block": [
+     253,
+     312
+    ],
+    "title": [
+     60,
+     65
+    ],
+    "table": [
+     8,
+     8
+    ],
+    "equation_isolated": [
+     51,
+     60
+    ]
+   },
+   "bytes": 136864450
+  },
+  "r127": {
+   "regions": 1007,
+   "regions_fp32": 1008,
+   "matched": 1001,
+   "precision": 0.994,
+   "recall": 0.9931,
+   "f1": 0.9935,
+   "mean_iou": 0.9881,
+   "order_pairs_same": 1.0,
+   "pages_same_labels": 29,
+   "gt_recall": {
+    "text_block": [
+     251,
+     312
+    ],
+    "title": [
+     60,
+     65
+    ],
+    "table": [
+     8,
+     8
+    ],
+    "equation_isolated": [
+     51,
+     60
+    ]
+   },
+   "bytes": 136864450
+  },
+  "r63": {
+   "regions": 1006,
+   "regions_fp32": 1008,
+   "matched": 999,
+   "precision": 0.993,
+   "recall": 0.9911,
+   "f1": 0.9921,
+   "mean_iou": 0.9685,
+   "order_pairs_same": 0.9995,
+   "pages_same_labels": 30,
+   "gt_recall": {
+    "text_block": [
+     253,
+     312
+    ],
+    "title": [
+     61,
+     65
+    ],
+    "table": [
+     8,
+     8
+    ],
+    "equation_isolated": [
+     51,
+     60
+    ]
+   },
+   "bytes": 136864450
+  },
+  "r31": {
+   "regions": 1011,
+   "regions_fp32": 1008,
+   "matched": 992,
+   "precision": 0.9812,
+   "recall": 0.9841,
+   "f1": 0.9827,
+   "mean_iou": 0.9648,
+   "order_pairs_same": 1.0,
+   "pages_same_labels": 22,
+   "gt_recall": {
+    "text_block": [
+     253,
+     312
+    ],
+    "title": [
+     61,
+     65
+    ],
+    "table": [
+     8,
+     8
+    ],
+    "equation_isolated": [
+     51,
+     60
+    ]
+   },
+   "bytes": 136864450
+  },
+  "g32r7": {
+   "regions": 1082,
+   "regions_fp32": 1008,
+   "matched": 978,
+   "precision": 0.9039,
+   "recall": 0.9702,
+   "f1": 0.9359,
+   "mean_iou": 0.7886,
+   "order_pairs_same": 0.9992,
+   "pages_same_labels": 7,
+   "gt_recall": {
+    "text_block": [
+     252,
+     312
+    ],
+    "title": [
+     59,
+     65
+    ],
+    "table": [
+     8,
+     8
+    ],
+    "equation_isolated": [
+     56,
+     60
+    ]
+   },
+   "bytes": 136864450
+  },
+  "int8": {
+   "regions": 1010,
+   "regions_fp32": 1008,
+   "matched": 1003,
+   "precision": 0.9931,
+   "recall": 0.995,
+   "f1": 0.9941,
+   "mean_iou": 0.9871,
+   "order_pairs_same": 0.9999,
+   "pages_same_labels": 30,
+   "gt_recall": {
+    "text_block": [
+     252,
+     312
+    ],
+    "title": [
+     60,
+     65
+    ],
+    "table": [
+     8,
+     8
+    ],
+    "equation_isolated": [
+     51,
+     60
+    ]
+   },
+   "bytes": 43089515
+  }
+ }
+}

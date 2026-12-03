@@ -1,0 +1,3292 @@
+{
+ "pages": {
+  "book_en_国外数学教材-An Excursion through Elementary Mathematics（初等数学漫游）-An excursion through elementary mathematics, Vol.3 (Caminha Muniz Neto A)_0035.png": {
+   "lang": "english",
+   "source": "book",
+   "size": [
+    1221,
+    1851
+   ],
+   "layout_ms": {
+    "pre": 224,
+    "forward": 16806,
+    "post": 7
+   },
+   "n_regions": 43,
+   "recall": {
+    "text_block": [
+     11,
+     11
+    ],
+    "title": [
+     0,
+     0
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     2,
+     2
+    ]
+   },
+   "elements": [
+    {
+     "category": "text_block",
+     "gt": "Moreover, for $1 \\leq k \\leq n$ such numbers satisfy the recurrence relation",
+     "iou": 0.945,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Moreover, for 1 ≤ k ≤ n such numbers satisfy the recurrence relation",
+       "ms": 81,
+       "score": 0.84375
+      },
+      "small": {
+       "text": "Moreover, for 1 ≤ k ≤ n such numbers satisfy the recurrence relation",
+       "ms": 141,
+       "score": 0.84375
+      },
+      "vl": {
+       "text": "Moreover, for \\(1 \\leq k \\leq n\\) such numbers satisfy the recurrence relation",
+       "ms": 97797,
+       "score": 0.9393939393939394
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "which is known as Stifel's relation and allows us to prove that $\\binom{n}{k} \\in \\mathbb{N}$ for every $n$ and $k$ as above.",
+     "iou": 0.904,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "which is known as Stifel's relation and allows us to prove that 2 ∈ N for every n and k as above.",
+       "ms": 189,
+       "score": 0.7115384615384616
+      },
+      "small": {
+       "text": "which is known as Stifel's relation and allows us to prove that (n) ∈ N for every n and k as above.",
+       "ms": 426,
+       "score": 0.7211538461538461
+      },
+      "vl": {
+       "text": "which is known as Stifel’s relation and allows us to prove that \\(\\binom{n}{k} \\in \\mathbb{N}\\) for every \\(n\\) and \\(k\\) as above.",
+       "ms": 29959,
+       "score": 0.8818181818181818
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "**Proposition 1.26** If $A$ is a finite set with $n$ elements and $0 \\le k \\le n$, then $A$ possesses exactly $\\binom{n}{k}$ subsets of $k$ elements.",
+     "iou": 0.973,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Proposition 1.26 If A is a finite set with n elements and 0 ≤ k ≤ n, then A possesses exactly (k) subsets of k elements.",
+       "ms": 52,
+       "score": 0.7338709677419355
+      },
+      "small": {
+       "text": "Proposition 1.26 If A is a finite set with n elements and 0 ≤ k ≤ n, then A possesses exactly (k) subsets of k elements.",
+       "ms": 135,
+       "score": 0.7338709677419355
+      },
+      "vl": {
+       "text": "Proposition 1.26 If A is a finite set with n elements and \\(0 \\leq k \\leq n\\), then A possesses exactly \\(\\binom{n}{k}\\) subsets of k elements.",
+       "ms": 4649,
+       "score": 0.8225806451612903
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "*Proof* If  $k = 0$ there is nothing to do, for $\\emptyset$ is the only subset of $A$ having 0 elements and ${\\binom{n}{0}} = 1$. Thus, let $1 \\leq k \\leq n$ and $C_k^n$ be the number of subsets of $A$ with $k$ elements.",
+     "iou": 0.966,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Proof If k = 0 there is nothing to do, for Ø is the only subset of A having 0 elements and (\") = 1. Thus, let 1 ≤ k ≤ n and C} be the number of subsets of A with k elements.",
+       "ms": 78,
+       "score": 0.6988636363636364
+      },
+      "small": {
+       "text": "Proof If k = 0 there is nothing to do, for Ø is the only subset of A having 0 elements and (n) = 1. Thus, let 1 ≤ k ≤ n and Cµ be the number of subsets of A with k elements.",
+       "ms": 177,
+       "score": 0.7045454545454546
+      },
+      "vl": {
+       "text": "Proof If \\(k = 0\\) there is nothing to do, for \\(\\emptyset\\) is the only subset of \\(A\\) having 0 elements and \\(\\binom{n}{0} = 1\\). Thus, let \\(1 \\leq k \\leq n\\) and \\(C_k^n\\) be the number of subsets of \\(A\\) with \\(k\\) elements.",
+       "ms": 6704,
+       "score": 0.8138297872340425
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "For a fixed $x \\in A$, there are two kinds of subsets of $A$ with $k$ elements: those which do not contain $x$ and those which do contain $x$. The former ones are precisely the $k$-element subsets of $A \\setminus \\{x\\}$; since $|A \\setminus \\{x\\}| = n - 1$, there are exactly $C_{k}^{n-1}$ of these subsets of $k$ elements of $A$.",
+     "iou": 0.989,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "For a fixed x ∈ A, there are two kinds of subsets of A with k elements: those which do not contain x and those which do contain x. The former ones are precisely the k-element subsets of A\\{x}; since |A\\{x}| = n − 1, there are exactly Ck−1  of these subsets of k elements of A.",
+       "ms": 103,
+       "score": 0.8
+      },
+      "small": {
+       "text": "For a fixed x ∈ A, there are two kinds of subsets of A with k elements: those which do not contain x and those which do contain x. The former ones are precisely the k-element subsets of A \\ {x}; since |A \\ {x}| = n − 1, there are exactly Ck of  these subsets of k elements of A.",
+       "ms": 326,
+       "score": 0.7962962962962963
+      },
+      "vl": {
+       "text": "For a fixed \\(x \\in A\\), there are two kinds of subsets of \\(A\\) with \\(k\\) elements: those which do not contain \\(x\\) and those which do contain \\(x\\). The former ones are precisely the \\(k\\)-element subsets of \\(A \\setminus \\{x\\}\\); since \\(|A \\setminus \\{x\\}| = n - 1\\), there are exactly \\(C_k^{n-1}\\) of these subsets of \\(k\\) elements of \\(A\\).",
+       "ms": 8959,
+       "score": 0.8413793103448276
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "On the other hand, if $B \\subset A$ has $k$ elements and $x \\in B$, then $B \\setminus \\{x\\} \\subset A \\setminus \\{x\\}$ has $k-1$ elements; conversely, if $B' \\subset A \\setminus \\{x\\}$ has $k-1$ elements, then $B' \\cup \\{x\\} \\subset A$ has $k$ elements, one of which is $x$. Since such correspondences are clearly inverses of each other, we conclude that there are as many $k$-element subsets of A containing $x$, as there are $k-1$ element subsets of $A \\setminus \\{x\\}$; thus, there are exactly $C_{k-1}^{n-1}$ such $k$-element subsets of $A$.",
+     "iou": 0.99,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "On the other hand, if B ⊂ A has k elements and x ∈ B, then B\\{x}⊂ A\\{x} has k —1 elements; conversely, if B′⊂ A\\{x} has k−1 elements, then B′∪{x} ⊂ A has k elements, one of which is x. Since such correspondences are clearly inverses of each other, we conclude that there are as many k-element subsets of A containing x, as there are k – 1 element subsets of A\\{x}; thus, there are exactly Ck=1 such k-element subsets of A.",
+       "ms": 156,
+       "score": 0.722466960352423
+      },
+      "small": {
+       "text": "On the other hand, if B ⊂ A has k elements and x ∈ B, then B \\ {x} ⊂ A \\ {x} has k — 1 elements; conversely, if B′ ⊂ A \\ {x } has k − 1 elements, then B′∪ {x} ⊂ A has k elements, one of which is x. Since such correspondences are clearly inverses of each other, we conclude that there are as many k-element subsets of A containing such k-element subsets of A.",
+       "ms": 360,
+       "score": 0.5925110132158591
+      },
+      "vl": {
+       "text": "On the other hand, if \\(B \\subset A\\) has \\(k\\) elements and \\(x \\in B\\), then \\(B \\setminus \\{x\\} \\subset A \\setminus \\{x\\}\\) has \\(k - 1\\) elements; conversely, if \\(B' \\subset A \\setminus \\{x\\}\\) has \\(k - 1\\) elements, then \\(B' \\cup \\{x\\} \\subset A\\) has \\(k\\) elements, one of which is \\(x\\). Since such correspondences are clearly inverses of each other, we conclude that there are as many \\(k\\)-element subsets of \\(A\\) containing \\(x\\), as there are \\(k - 1\\) element subsets of \\(A \\setminus \\{x\\}\\); thus, there are exactly \\(C_{k-1}^{n-1}\\) such \\(k\\)-element subsets of \\(A\\).",
+       "ms": 68533,
+       "score": 0.8536585365853658
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Taking these two contributions into account, we obtain for $1 \\leq k \\leq n$ the\nrecurrence relation",
+     "iou": 0.971,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Taking these two contributions into account, we obtain for 1 ≤ k ≤ n the recurrence relation",
+       "ms": 104,
+       "score": 0.8809523809523809
+      },
+      "small": {
+       "text": "Taking these two contributions into account, we obtain for 1 ≤ k ≤ n the recurrence relation",
+       "ms": 421,
+       "score": 0.8809523809523809
+      },
+      "vl": {
+       "text": "Taking these two contributions into account, we obtain for \\(1 \\leq k \\leq n\\) the recurrence relation",
+       "ms": 26755,
+       "score": 0.9534883720930233
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "which is identical to Stifel's relation for the binomial numbers $\\binom{n}{k}$. Finally, since\n$C_0^n = 1 = \\binom{n}{0}$ and $C_1^n = n = \\binom{n}{1}$ (for $A$ has exactly $n$ subsets of 1 element each—the sets $\\{x\\}$, with $x \\in A$), an easy induction gives $C_k^n = \\binom{n}{k}$ for $0 \\leq k \\leq n$. □",
+     "iou": 0.983,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "which is identical to Stifel's relation for the binomial numbers (2). Finally, since C] = 1 = (\") and Cn = n = (1) (for A has exactly n subsets of 1 element each- the sets {x}, with x ∈ A), an easy induction gives Ck = () for 0 ≤ k ≤n. □",
+       "ms": 100,
+       "score": 0.6550387596899225
+      },
+      "small": {
+       "text": "which is identical to Stifel's relation for the binomial numbers s (µ). Finally, since Cn = 1 = (0) and C− = n = (µ) (for A has exactly n subsets of 1 element each− the sets {x}, with x ∈ A), an easy induction gives Ck = (µ) for 0 ≤ k ≤ n.",
+       "ms": 217,
+       "score": 0.6511627906976745
+      },
+      "vl": {
+       "text": "which is identical to Stifel's relation for the binomial numbers \\(\\binom{n}{k}\\). Finally, since \\(C_0^n = 1 = \\binom{n}{0}\\) and \\(C_1^n = n = \\binom{n}{1}\\) (for \\(A\\) has exactly \\(n\\) subsets of 1 element each—the sets \\(\\{x\\}\\), with \\(x \\in A\\)), an easy induction gives \\(C_k^n = \\binom{n}{k}\\) for \\(0 \\leq k \\leq n\\). \\(\\square\\)",
+       "ms": 10851,
+       "score": 0.8356643356643356
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "In words, the previous proposition computes how many are the *unordered choices* of $k$ distinct elements of a set having $n$ elements; one uses to say that such choices are the **combinations of $n$ objects, taking $k$ at a time**. Also thanks to the former proposition, one uses to refer to the binomial number $\\binom{n}{k}$ as “$n$ chooses $k$”.",
+     "iou": 0.991,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "In words, the previous proposition computes how many are the unordered choices of k distinct elements of a set having n elements; one uses to say that such choices are the combinations of n objects, taking k at a time. Also thanks to the former proposition, one uses to refer to the binomial number (\") as “n chooses k\".",
+       "ms": 106,
+       "score": 0.8865979381443299
+      },
+      "small": {
+       "text": "In words, the previous proposition computes how many are the unordered choices of k distinct elements of a set having n elements; one uses to say that such choices are the combinations of n objects, taking k at a time. Also thanks to the former proposition, one uses to refer to the binomial number (k) as “n chooses k\".",
+       "ms": 296,
+       "score": 0.8900343642611683
+      },
+      "vl": {
+       "text": "In words, the previous proposition computes how many are the unordered choices of \\(k\\) distinct elements of a set having \\(n\\) elements; one uses to say that such choices are the combinations of \\(n\\) objects, taking \\(k\\) at a time. Also thanks to the former proposition, one uses to refer to the binomial number \\(\\binom{n}{k}\\) as “\\(n\\) chooses \\(k\\)”.",
+       "ms": 9336,
+       "score": 0.8862876254180602
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Example 1.27 When all diagonals of a certain convex octagon have been drawn, one noticed that there were no three of them passing through a single interior point of the octagon.How many points in the interior of the octagon are intersection points of two of its diagonals?",
+     "iou": 0.988,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Example 1.27 When all diagonals of a certain convex octagon have been drawn, one noticed that there were no three of them passing through a single interior point of the octagon. How many points in the interior of the octagon are intersection points of two of its diagonals?",
+       "ms": 94,
+       "score": 1.0
+      },
+      "small": {
+       "text": "Example 1.27 When all diagonals of a certain convex octagon have been drawn, one noticed that there were no three of them passing through a single interior point of the octagon. How many points in the interior of the octagon are intersection points of two of its diagonals?",
+       "ms": 252,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "Example 1.27 When all diagonals of a certain convex octagon have been drawn, one noticed that there were no three of them passing through a single interior point of the octagon. How many points in the interior of the octagon are intersection points of two of its diagonals?",
+       "ms": 7380,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "**Solution** Firstly, note that the condition on the diagonals of the octagon guarantees that each one of the points of intersection we wish to count is determined by a single pair of diagonals. Hence, it suffices to count how many pairs of diagonals of the octagon intersect in its interior. To this end, note that each 4-element subset of",
+     "iou": 0.973,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Solution Firstly, note that the condition on the diagonals of the octagon guarantees that each one of the points of intersection we wish to count is determined by a single pair of diagonals. Hence, it suffices to count how many pairs of diagonals of the octagon intersect in its interior. To this end, note that each 4-element subset of",
+       "ms": 122,
+       "score": 0.9858156028368794
+      },
+      "small": {
+       "text": "Solution Firstly, note that the condition on the diagonals of the octagon guarantees that each one of the points of intersection we wish to count is determined by a single pair of diagonals. Hence, it suffices to count how many pairs of diagonals of the octagon intersect in its interior. To this end, note that each 4-element subset of",
+       "ms": 345,
+       "score": 0.9858156028368794
+      },
+      "vl": {
+       "text": "Solution Firstly, note that the condition on the diagonals of the octagon guarantees that each one of the points of intersection we wish to count is determined by a single pair of diagonals. Hence, it suffices to count how many pairs of diagonals of the octagon intersect in its interior. To this end, note that each 4-element subset of",
+       "ms": 8675,
+       "score": 0.9858156028368794
+      }
+     }
+    }
+   ]
+  },
+  "book_en_5.Advanced.Modern.Algebra.-.J.Rotman.2003_page_572.png": {
+   "lang": "english",
+   "source": "book",
+   "size": [
+    1700,
+    2200
+   ],
+   "layout_ms": {
+    "pre": 25,
+    "forward": 722,
+    "post": 3
+   },
+   "n_regions": 53,
+   "recall": {
+    "text_block": [
+     10,
+     11
+    ],
+    "title": [
+     0,
+     0
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     3,
+     3
+    ]
+   },
+   "elements": [
+    {
+     "category": "text_block",
+     "gt": "ring, and Jacobson semisimple, by Corollary 8.35(ii)]. The factor module $J^q/J^{q+1}$ is an $(R/J)$-module; hence, by Corollary 8.43, $J^q/J^{q+1}$ is a semisimple module, and so it can be decomposed into a direct sum of (possibly infinitely many) simple $(R/J)$-modules. But there can be only finitely many summands, for every $(R/J)$-submodule of $J^q/J^{q+1}$ is necessarily an $R$-submodule, and $J^q/J^{q+1}$ has the DCC on $R$-submodules. Hence, there are simple $(R/J)$-modules $S_i$ with",
+     "iou": 0.983,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "ring, and Jacobson semisimple, by Corollary 8.35(i)]. The factor module J9 /Jq+1 is an (R/J)-module; hence, by Corollary 8.43, J9/Jq+1 is a semisimple module, and so it can be decomposed into a direct sum of (possibly infinitely many) simple (R/J)-modules. But there can be only finitely many summands, for every (R/J)-submodule of J9/Jq+1 is necessarily an R-submodule, and J9/Jq+1 has the DCC on R-submodules. Hence, there are simple (R/J)-modules Si with",
+       "ms": 139,
+       "score": 0.8969555035128806
+      },
+      "small": {
+       "text": "ring, and Jacobson semisimple, by Corollary 8.35(ii)]. The factor module Jª / Jq+1 is an (R/ J)-module; hence, by Corollary 8.43, Jq / Jq+1 is a semisimple module, and so it can be decomposed into a direct sum of (possibly infinitely many) simple (R/J)-modules. But there can be only finitely many summands, for every (R/J)-submodule of Jq /Jq+1 is necessarily an R-submodule, and Jq / Jq+1 has the DCC on R-submodules. Hence, there are simple (R/J)-modules Si with",
+       "ms": 367,
+       "score": 0.9063231850117096
+      },
+      "vl": {
+       "text": "ring, and Jacobson semisimple, by Corollary 8.35(ii)]. The factor module \\(J^{q}/J^{q+1}\\) is an \\((R/J)\\)-module; hence, by Corollary 8.43, \\(J^{q}/J^{q+1}\\) is a semisimple module, and so it can be decomposed into a direct sum of (possibly infinitely many) simple \\((R/J)\\)-modules. But there can be only finitely many summands, for every \\((R/J)\\)-submodule of \\(J^{q}/J^{q+1}\\) is necessarily an \\(R\\)-submodule, and \\(J^{q}/J^{q+1}\\) has the DCC on \\(R\\)-submodules. Hence, there are simple \\((R/J)\\)-modules \\(S_{i}\\) with",
+       "ms": 16832,
+       "score": 0.8823529411764706
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Throwing away one simple summand at a time yields a series of $J^q/J^{q+1}$ whose $i$th factor module is",
+     "iou": 0.956,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Throwing away one simple summand at a time yields a series of J9 /Jq+1 whose ith factor module is",
+       "ms": 66,
+       "score": 0.896551724137931
+      },
+      "small": {
+       "text": "Throwing away one simple summand at a time yields a series of Jª / Jq+1 whose ith factor module is",
+       "ms": 153,
+       "score": 0.896551724137931
+      },
+      "vl": {
+       "text": "Throwing away one simple summand at a time yields a series of \\(J^{q}/J^{q+1}\\) whose \\(i\\)th factor module is",
+       "ms": 4787,
+       "score": 0.8924731182795699
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Now the simple $(R/J)$-module $S_{i}$ is also a simple $R$-module, for it is an $R$-module annihilated by $J$, so that we have constructed a composition series for $J^{q}/J^{q+1}$ as a left $R$-module. Finally, refine the original series for $R$ in this way, for every $q$, to obtain a composition series for $R$.  •",
+     "iou": 0.983,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Now the simple (R/J)-module Si is also a simple R-module, for it is an R-module an- nihilated by J, so that we have constructed a composition series for J9/Jq+1 as a left R-module. Finally, refine the original series for R in this way, for every q, to obtain a composition series for R. ",
+       "ms": 123,
+       "score": 0.8783269961977186
+      },
+      "small": {
+       "text": "Now the simple (R/J)-module Si is also a simple R-module, for it is an R-module an- nihilated by J, so that we have constructed a composition series for Jq / Jq+1 as a left R-module. Finally, refine the original series for R in this way, for every q, to obtain a composition series for R.",
+       "ms": 273,
+       "score": 0.8821292775665399
+      },
+      "vl": {
+       "text": "Now the simple \\((R/J)\\)-module \\(S_i\\) is also a simple \\(R\\)-module, for it is an \\(R\\)-module annihilated by \\(J\\), so that we have constructed a composition series for \\(J^q/J^{q+1}\\) as a left \\(R\\)-module. Finally, refine the original series for \\(R\\) in this way, for every \\(q\\), to obtain a composition series for \\(R\\).",
+       "ms": 8351,
+       "score": 0.841726618705036
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Of course, the converse of Theorem 8.46 is false.\nThe next result is fundamental.",
+     "iou": 0.469
+    },
+    {
+     "category": "text_block",
+     "gt": "Theorem 8.47 (Maschke's Theorem). If $G$ is a finite group and $k$ is a field whose characteristic does not divide $| G |$, then $ k G$ is a left semisimple ring.",
+     "iou": 0.96,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Theorem 8.47 (Maschke's Theorem). If G is a finite group and k is a field whose characteristic does not divide |G|, then kG is a left semisimple ring.",
+       "ms": 67,
+       "score": 0.9389312977099237
+      },
+      "small": {
+       "text": "Theorem 8.47 (Maschke's Theorem). If G is a finite group and k is a field whose characteristic does not divide |G|, then kG is a left semisimple ring.",
+       "ms": 137,
+       "score": 0.9389312977099237
+      },
+      "vl": {
+       "text": "Theorem 8.47 (Maschke’s Theorem). If G is a finite group and k is a field whose characteristic does not divide \\(|G|\\), then kG is a left semisimple ring.",
+       "ms": 5690,
+       "score": 0.916030534351145
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Remark. The hypothesis always holds if $k$ has characteristic 0.",
+     "iou": 0.88,
+     "label": "paragraph_title",
+     "read": {
+      "tiny": {
+       "text": "Remark. The hypothesis always holds if k has characteristic 0. ",
+       "ms": 50,
+       "score": 0.9636363636363636
+      },
+      "small": {
+       "text": "Remark. The hypothesis always holds if k has characteristic 0.",
+       "ms": 137,
+       "score": 0.9636363636363636
+      },
+      "vl": {
+       "text": "Remark. The hypothesis always holds if k has characteristic 0.",
+       "ms": 3595,
+       "score": 0.9636363636363636
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Proof. By Proposition 8.42, it suffices to prove that every left ideal $I$ of $kG$ is a direct\nsummand. Since $k$ is a field, $kG$ is a vector space over $k$ and $I$ is a subspace. By Corollary 6.49, $I$ is a (vector space) direct summand: There is a subspace $V$ (which may not be\na left ideal in $kG$) with $kG = I \\oplus V$. There is a $k$-linear transformation $d: kG \\to I$ with\n$d(b) = b$ for all $b \\in I$ and with $\\ker d = V$ [each $u \\in kG$ has a unique expression of the\nform $u = b + v$, where $b \\in I$ and $v \\in V$, and $d(u) = b$]. Were $d$ a $kG$-map, not merely a\n$k$-map, then we would be done, by the criterion of Corollary 7.17: $I$ is a summand of $kG$\nif and only if it is a retract; that is, there is a $kG$-map $D: kG \\to I$ with $D(u) = u$ for all\n$u \\in I$. We now force $d$ to be a $kG$-map by an “averaging” process.",
+     "iou": 0.98,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Proof. By Proposition 8.42, it suffices to prove that every left ideal I of kG is a direct summand. Since k is a field, kG is a vector space over k and I is a subspace. By Corol- lary 6.49, I is a (vector space) direct summand: There is a subspace V (which may not be a left ideal in kG) with kG = I ⊕ V. There is a k-linear transformation d: kG → I with d (b) = b for all b ∈ I and with ker d = V [each u ∈ kG has a unique expression of the form u = b + v, where b ∈ I and v ∈ V, and d(u) = b]. Were d a kG-map, not merely a k-map, then we would be done, by the criterion of Corollary 7.17: I is a summand of kG if and only if it is a retract; that is, there is a kG-map D: kG → I with D(u) = u for all u ∈ I. We now force d to be a kG-map by an “averaging\" process.",
+       "ms": 208,
+       "score": 0.8616541353383459
+      },
+      "small": {
+       "text": "Proof. By Proposition 8.42, it suffices to prove that every left ideal I of kG is a direct summand. Since k is a field, kG is a vector space over k and I is a subspace. By Corol- lary 6.49, I is a (vector space) direct summand: There is a subspace V (which may not be a left ideal in kG) with kG = I ⊕ V. There is a k-linear transformation d : kG → I with d (b) = b for all b ∈ I and with ker d = V [each u ∈ kG has a unique expression of the form u = b + v, where b ∈ I and v ∈ V, and d(u) = b]. Were d a kG-map, not merely a k-map, then we would be done, by the criterion of Corollary 7.17: I is a summand of kG if and only if it is a retract; that is, there is a kG-map D: kG → I with D(u) = u for all u ∈ I. We now force d to be a kG-map by an “averaging\" process.",
+       "ms": 551,
+       "score": 0.8616541353383459
+      },
+      "vl": {
+       "text": "Proof. By Proposition 8.42, it suffices to prove that every left ideal \\(I\\) of \\(kG\\) is a direct summand. Since \\(k\\) is a field, \\(kG\\) is a vector space over \\(k\\) and \\(I\\) is a subspace. By Corollary 6.49, \\(I\\) is a (vector space) direct summand: There is a subspace \\(V\\) (which may not be a left ideal in \\(kG\\)) with \\(kG = I \\oplus V\\). There is a \\(k\\)-linear transformation \\(d: kG \\to I\\) with \\(d(b) = b\\) for all \\(b \\in I\\) and with \\(\\ker d = V\\) [each \\(u \\in kG\\) has a unique expression of the form \\(u = b + v\\), where \\(b \\in I\\) and \\(v \\in V\\), and \\(d(u) = b\\)]. Were \\(d\\) a \\(kG\\)-map, not merely a \\(k\\)-map, then we would be done, by the criterion of Corollary 7.17: \\(I\\) is a summand of \\(kG\\) if and only if it is a retract; that is, there is a \\(kG\\)-map \\(D: kG \\to I\\) with \\(D(u) = u\\) for all \\(u \\in I\\). We now force \\(d\\) to be a \\(kG\\)-map by an “averaging” process.",
+       "ms": 25343,
+       "score": 0.8294360385144429
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Define $D : kG \\to kG$ by",
+     "iou": 0.939,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Define D: kG → kG by",
+       "ms": 23,
+       "score": 0.736842105263158
+      },
+      "small": {
+       "text": "Define D : kG → kG by",
+       "ms": 100,
+       "score": 0.736842105263158
+      },
+      "vl": {
+       "text": "Define \\(D: kG \\rightarrow kG\\) by",
+       "ms": 3282,
+       "score": 0.5862068965517242
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "for all $u \\in kG$. Note that $|G| \\neq 0$ in $k$, by the hypothesis on the characteristic of $k$, and so\nit is invertible. It is obvious that $D$ is a $k$-map.",
+     "iou": 0.952,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "for all u ∈ kG. Note that |G|≠ 0 in k, by the hypothesis on the characteristic of k, and so it is invertible. It is obvious that D is a k-map.",
+       "ms": 89,
+       "score": 0.8515625
+      },
+      "small": {
+       "text": "for all u ∈ kG. Note that |G| ≠ 0 in k, by the hypothesis on the characteristic of k, and so it is invertible. It is obvious that D is a k-map.",
+       "ms": 129,
+       "score": 0.8515625
+      },
+      "vl": {
+       "text": "for all \\(u \\in kG\\). Note that \\(|G| \\neq 0\\) in \\(k\\), by the hypothesis on the characteristic of \\(k\\), and so it is invertible. It is obvious that \\(D\\) is a \\(k\\)-map.",
+       "ms": 5478,
+       "score": 0.8285714285714285
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "(i) $\\operatorname{im} D \\subseteq I$.",
+     "iou": 0.943,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "(i) im D⊆I.",
+       "ms": 23,
+       "score": 0.23529411764705888
+      },
+      "small": {
+       "text": "(i) im D ⊆ I.",
+       "ms": 48,
+       "score": 0.23529411764705888
+      },
+      "vl": {
+       "text": "(i) \\(\\mathrm{im}\\,D \\subseteq I\\).",
+       "ms": 3171,
+       "score": 0.6176470588235294
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "If $u \\in kG$ and $x \\in G$, then $d(x^{-1}u) \\in I$ (because $\\operatorname{im} d \\subseteq I$), and $xd(x^{-1}u) \\in I$ because $I$ is a left ideal. Therefore, $D(u) \\in I$, for each term in the defining sum of $D(u)$ lies in $I$.",
+     "iou": 0.965,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Ifu ∈ kG and x ∈ G, then d(x−1u) ∈ I (because imd ⊆ I), and xd(x−1u) ∈ 1 because I is a left ideal. Therefore, D(u) ∈ I, for each term in the defining sum of D(u) lies in I.",
+       "ms": 86,
+       "score": 0.6526315789473685
+      },
+      "small": {
+       "text": "If u ∈ kG and x ∈ G, then d(x−1u) ∈ I (because im d ⊆ I), and xd(x−1u) ∈ I because I is a left ideal. Therefore, D(u) ∈ I, for each term in the defining sum of D(u) lies in I.",
+       "ms": 257,
+       "score": 0.6578947368421053
+      },
+      "vl": {
+       "text": "If \\(u \\in kG\\) and \\(x \\in G\\), then \\(d(x^{-1}u) \\in I\\) (because \\(\\operatorname{im} d \\subseteq I\\)), and \\(xd(x^{-1}u) \\in I\\) because \\(I\\) is a left ideal. Therefore, \\(D(u) \\in I\\), for each term in the defining sum of \\(D(u)\\) lies in \\(I\\).",
+       "ms": 7680,
+       "score": 0.8269230769230769
+      }
+     }
+    }
+   ]
+  },
+  "magazine_TheEconomist.2023.11.18_page_071.png": {
+   "lang": "english",
+   "source": "magazine",
+   "size": [
+    5000,
+    6567
+   ],
+   "layout_ms": {
+    "pre": 216,
+    "forward": 697,
+    "post": 1
+   },
+   "n_regions": 23,
+   "recall": {
+    "text_block": [
+     17,
+     17
+    ],
+    "title": [
+     2,
+     2
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     0,
+     0
+    ]
+   },
+   "elements": [
+    {
+     "category": "text_block",
+     "gt": "plaining that the company \"failed to take advantage of a product that is more relevant today than ever before\".",
+     "iou": 0.943,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": " plaining that the company “failed to take advantage of a product that is more rele- vant today than ever before\"",
+       "ms": 110,
+       "score": 0.967741935483871
+      },
+      "small": {
+       "text": "plaining that the company “failed to take advantage of a product that is more rele- vant today than ever before\".",
+       "ms": 188,
+       "score": 0.9787234042553191
+      },
+      "vl": {
+       "text": "▶ plaining that the company “failed to take advantage of a product that is more relevant today than ever before”.",
+       "ms": 8346,
+       "score": 0.9680851063829787
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Yet the rise and fall of the two empires share similarities. For one, both relied on risky bets that went sour in a world of higher interest rates and slumping property markets. As he built his empire, Mr Benko accumulated a mountain of debt in order to purchase new assets while maintaining juicy dividends. That model worked only as long as interest rates were low and the value of prime property continued to rise. In WeWork's case, the risk stemmed from a",
+     "iou": 0.971,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Yet the rise and fall of the two empires share similarities. For one, both relied on risky bets that went sourin a world ofhigh- er interest rates and slumping property markets.As he built his empire, Mr Benko accumulated a mountain of debt in order to purchase new assets while maintaining juicy dividends. That model worked only as long as interest rates were low and the value of prime property continued to rise. In WeWork's case, the risk stemmed from a",
+       "ms": 369,
+       "score": 0.9973614775725593
+      },
+      "small": {
+       "text": "Yet the rise and fall of the two empires share similarities. For one, both relied on risky bets that went sour in a world of high- er interest rates and slumping property markets. As he built his empire, Mr Benko accumulated a mountain of debt in order to purchase new assets while maintaining juicy dividends. That model worked only as long as interest rates were low and the value of prime property continued to rise. In WeWork's case, the risk stemmed from a",
+       "ms": 790,
+       "score": 0.9973614775725593
+      },
+      "vl": {
+       "text": "Yet the rise and fall of the two empires share similarities. For one, both relied on risky bets that went sour in a world of higher interest rates and slumping property markets. As he built his empire, Mr Benko accumulated a mountain of debt in order to purchase new assets while maintaining juicy dividends. That model worked only as long as interest rates were low and the value of prime property continued to rise. In WeWork's case, the risk stemmed from a",
+       "ms": 32507,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "model of taking out lengthy leases on properties, sometimes for as long as 20 years, splashing out on snazzy refurbishments, then renting the space for periods as brief as a month at a time. When the office market turned, the company was stuck paying for leases that cost far in excess of what it could charge tenants, given the cheaper alternatives on offer.",
+     "iou": 0.991,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "model of taking out lengthy leases on properties, sometimes for as long as 20 years, splashing out on snazzy refurbish- ments, then renting the space for periods as brief as a month at a time. When the of- fice market turned, the company was stuck paying for leases that cost far in excess of what it could charge tenants, given the cheaper alternatives on offer.",
+       "ms": 308,
+       "score": 0.9933110367892977
+      },
+      "small": {
+       "text": "model of taking out lengthy leases on properties, sometimes for as long as 2o years, splashing out on snazzy refurbish- ments, then renting the space for periods as brief as a month at a time. When the of- fice market turned, the company was stuck paying for leases that cost far in excess of what it could charge tenants, given the cheaper alternatives on offer.",
+       "ms": 545,
+       "score": 0.9899665551839465
+      },
+      "vl": {
+       "text": "model of taking out lengthy leases on properties, sometimes for as long as 20 years, splashing out on snazzy refurbishments, then renting the space for periods as brief as a month at a time. When the office market turned, the company was stuck paying for leases that cost far in excess of what it could charge tenants, given the cheaper alternatives on offer.",
+       "ms": 30054,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Nonetheless, both empires could just come out the other side stronger. Leonhard Dobusch of Innsbruck University reckons Mr Geiwitz will break up the sprawling Signa portfolio, selling off assets to bring in",
+     "iou": 0.953,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Nonetheless, both empires could just come out the other side stronger. Leonhard Dobusch of Innsbruck University reckons Mr Geiwitz will break up the sprawling Sig- na portfolio, selling off assets to bring in",
+       "ms": 162,
+       "score": 0.9943181818181818
+      },
+      "small": {
+       "text": "Nonetheless, both empires could just come out the other side stronger. Leonhard Dobusch of Innsbruck University reckons Mr Geiwitz will break up the sprawling Sig- na portfolio, selling off assets to bring in",
+       "ms": 294,
+       "score": 0.9943181818181818
+      },
+      "vl": {
+       "text": "Nonetheless, both empires could just come out the other side stronger. Leonhard Dobusch of Innsbruck University reckons Mr Geiwitz will break up the sprawling Sigma portfolio, selling off assets to bring in",
+       "ms": 16598,
+       "score": 0.9942857142857143
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "cash and pay down debts. The privately held business, comprised of hundreds of holding companies, could do with simplification. WeWork, for its part, has already gained backing from most of its creditors to convert its debt pile of \\$3bn into equity, giving its balance-sheet something close to a fresh start. It will also use its bankruptcy to break more than 60 leases in America and renegotiate others. David Tolley, WeWork's new boss, has said he thinks it will remain in bankruptcy for less than seven months. Mr Neumann and Mr Benko are gone, but what they built may endure. ■",
+     "iou": 0.964,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "cash and pay down debts. The privately held business, comprised of hundreds of holding companies, could do with simpli- fication. WeWork, for its part, has already gained backing from most of its creditors to convert its debt pile of $3bn into equity, giving its balance-sheet something close to a fresh start. It will also use its bankrupt- cy to break more than 6o leases in America and renegotiate others. David Tolley, We- Work's new boss, has said he thinks it will remain in bankruptcy for less than seven months. Mr Neumann and Mr Benko are gone, butwhat they built may endure. ■",
+       "ms": 492,
+       "score": 0.9896907216494846
+      },
+      "small": {
+       "text": "cash and pay down debts. The privately held business, comprised of hundreds of holding companies, could do with simpli- fication. WeWork, for its part, has already gained backing from most of its creditors to convert its debt pile of $3bn into equity, giving its balance-sheet something close to a fresh start. It will also use its bankrupt- cy to break more than 6o leases in America and renegotiate others. David Tolley, We- Work's new boss, has said he thinks it will remain in bankruptcy for less than seven months. Mr Neumann and Mr Benko are gone, but what they built may endure.■",
+       "ms": 810,
+       "score": 0.9896907216494846
+      },
+      "vl": {
+       "text": "cash and pay down debts. The privately held business, comprised of hundreds of holding companies, could do with simplification. WeWork, for its part, has already gained backing from most of its creditors to convert its debt pile of $3bn into equity, giving its balance-sheet something close to a fresh start. It will also use its bankruptcy to break more than 60 leases in America and renegotiate others. David Tolley, WeWork's new boss, has said he thinks it will remain in bankruptcy for less than seven months. Mr Neumann and Mr Benko are gone, but what they built may endure.",
+       "ms": 31771,
+       "score": 0.9958592132505176
+      }
+     }
+    },
+    {
+     "category": "title",
+     "gt": "Bartleby The collaboration conundrum",
+     "iou": 0.909,
+     "label": "doc_title",
+     "read": {
+      "tiny": {
+       "text": "Bartleby The collaboration conundrum",
+       "ms": 97,
+       "score": 1.0
+      },
+      "small": {
+       "text": "Bartleby The collaboration conundrum",
+       "ms": 153,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "Bartleby The collaboration conundrum",
+       "ms": 9064,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "If teams matter so much, why do firms still focus on individuals?",
+     "iou": 0.954,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "If teams matter so much, why do firms still focus on individuals?",
+       "ms": 66,
+       "score": 1.0
+      },
+      "small": {
+       "text": "If teams matter so much, why do firms still focus on individuals?",
+       "ms": 153,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "If teams matter so much, why do firms still focus on individuals?",
+       "ms": 3544,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "THERE IS NO \"i\" in team. But there is one in \"autopilot\". Despite the growing importance of teamwork in organisations, the processes used to manage employees have carried on much as before. Bosses may wax lyrical about collaboration, but the way they reward, review and recruit has not caught up.",
+     "iou": 0.962,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "THEeI 'sautoilor' Despite thegrowa HERE IS No“i\"in team. But there is ing importance of teamwork in organisa- tions, the processes used to manage employees have carried on much as before. Bosses may wax lyrical about collaboration, but the way they reward, review and recruit has not caught up.",
+       "ms": 205,
+       "score": 0.8056680161943319
+      },
+      "small": {
+       "text": "Ts ing importance of teamwork in organisa- tions, the processes used to manage employees have carried on much as before. Bosses may wax lyrical about collaboration, but the way they reward review and recruit has not caught up.",
+       "ms": 343,
+       "score": 0.757085020242915
+      },
+      "vl": {
+       "text": "THERE IS NO \"i\" in team. But there is one in \"autopilot\". Despite the growing importance of teamwork in organisations, the processes used to manage employees have carried on much as before. Bosses may wax lyrical about collaboration, but the way they reward, review and recruit has not caught up.",
+       "ms": 26941,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "People in organisations have always worked in concert with others. But the emphasis on teams is growing, for a variety of reasons. Technology has made the sharing of ideas and information easier, while hybrid working has made it more vital. (There's a reason it's not called Microsoft Silos.) The software industry has spread the gospel of teams–agile, scrums, OKRs and all the rest of it–into all kinds of places.",
+     "iou": 0.98,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "People in organisations have always worked in concert with others.But the emphasis on teams is growing, for a variety of reasons. Technology has made the sharing of ideas and information easier, while hybrid working has made it more vital. (There's a reason it's not called Microsoft Silos.) The software industry has spread the gospel of teams—agile, scrums, oKRs and all the rest of it—into all kinds of places.",
+       "ms": 346,
+       "score": 0.9913294797687862
+      },
+      "small": {
+       "text": "People in organisations have always worked in concert with others. But the emphasis on teams is growing, for a variety of reasons. Technology has made the sharing of ideas and information easier, while hybrid working has made it more vital. (There's a reason it's not called Microsoft Silos.) The software industry has spread the gospel of teams—agile, scrums, oKRs and all the rest of it—into all kinds of places.",
+       "ms": 607,
+       "score": 0.9913294797687862
+      },
+      "vl": {
+       "text": "People in organisations have always worked in concert with others. But the emphasis on teams is growing, for a variety of reasons. Technology has made the sharing of ideas and information easier, while hybrid working has made it more vital. (There’s a reason it’s not called Microsoft Silos.) The software industry has spread the gospel of teams—agile, scrums, OKRs and all the rest of it—into all kinds of places.",
+       "ms": 28971,
+       "score": 0.9884393063583815
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Teams, it turns out, are better at solving complex problems, according to a recent paper by Abdullah Almaatoug of the MIT Sloan School of Management.Research also suggests that people have a greater attachment to their work group than to their organisation, you're less likely to go for lunch with a logo.",
+     "iou": 0.974,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Teams, it turns out, are better at solving complex problems, according to a recent paper by Abdullah Almaatouq of the MIT Sloan School of Management. Research also suggests that people have a greater attachment to their work group than to their organisation; you're less likely to go for lunch with a logo.",
+       "ms": 263,
+       "score": 0.9921568627450981
+      },
+      "small": {
+       "text": "Teams, it turns out, are better at solving complex problems, according to a recent paper by Abdullah Almaatouq of the MIT Sloan School of Management. Research also suggests that people have a greater attachment to their work group than to their organisation; you're less likely to go for lunch with a logo.",
+       "ms": 499,
+       "score": 0.9921568627450981
+      },
+      "vl": {
+       "text": "Teams, it turns out, are better at solving complex problems, according to a recent paper by Abdullah Almaatouq of the MIT Sloan School of Management. Research also suggests that people have a greater attachment to their work group than to their organisation; you're less likely to go for lunch with a logo.",
+       "ms": 28681,
+       "score": 0.9921568627450981
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Knowledge is also accumulating as to what makes teams tick, the subject of this week's episode of Boss Class, our new management podcast. Project Aristotle, a famous bit of research by Google into the characteristics of its best-performing teams, identified \"psychological safety”–comfort to speak one's mind–as the most important ingredient, alongside things like dependability, role clarity and meaningful work. Different teams excel at different things. Analysis by Lingfei Wu of the University of Chicago and his co-authors found a correlation between team size and types of scientific research: larger teams develop existing ideas and smaller ones disrupt the field with new ones.",
+     "iou": 0.976,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Knowledge is also accumulating as to what makes teams tick, the subject of this week's episode of Boss Class, our new management podcast. Project Aristotle, a famous bit of research by Google into the characteristics of its best-performing teams, identified “psychological safety\"—comfort to speak one's mind—as the most important ingredient, alongside things like dependability, role clarity and meaning- ful work. Different teams excel at differ- ent things.Analysis by Lingfei Wu of the University of Chicago and his co-authors found a correlation between team size and types of scientific research: larger teams develop existing ideas and smaller ones disrupt the field with new ones.",
+       "ms": 1631,
+       "score": 0.9897610921501706
+      },
+      "small": {
+       "text": "Knowledge is also accumulating as to what makes teams tick, the subject of this week's episode of Boss Class, our new management podcast. Project Aristotle, a famous bit of research by Google into the characteristics of its best-performing teams, identified “psychological safety\"—comfort to speak one's mind—as the most important ingredient, alongside things like dependability, role clarity and meaning- ful work. Different teams excel at differ- ent things. Analysis by Lingfei Wu of the University of Chicago and his co-authors found a correlation between team size and types of scientific research: larger teams develop existing ideas and smaller ones disrupt the field with new ones.",
+       "ms": 1287,
+       "score": 0.9897610921501706
+      },
+      "vl": {
+       "text": "Knowledge is also accumulating as to what makes teams tick, the subject of this week’s episode of Boss Class, our new management podcast. Project Aristotle, a famous bit of research by Google into the characteristics of its best-performing teams, identified “psychological safety”—comfort to speak one’s mind—as the most important ingredient, alongside things like dependability, role clarity and meaningful work. Different teams excel at different things. Analysis by Lingfei Wu of the University of Chicago and his co-authors found a correlation between team size and types of scientific research: larger teams develop existing ideas and smaller ones disrupt the field with new ones.",
+       "ms": 34555,
+       "score": 0.9914383561643836
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "But a greater emphasis on, and understanding of, teams does not generally translate into matching management practices. Recruitment processes focus on the achievements of the individual rather than the collectives they have been in. Performance management is still largely a one-player sport. Reviews are usually based on individual targets, as are bonuses. Metrics are often confined to concrete outputs rather than softer team-based measures, such as how trusted people are, It doesn't help that many bosses have little idea what their teams really do. Soroco, a software firm, and academics at Harvard Business School and the Wharton School of the University of Pennsylvania asked managers to describe the processes that they thought took up most of their teams'",
+     "iou": 0.977,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "But a greater emphasis on, and un- derstanding of, teams does not generally translate into matching management practices. Recruitment processes focus on the achievements of the individual rather than the collectives they have been in. Performance management is still largely a one-player sport. Reviews are usually based on individual targets, as are bonus- es. Metrics are often confined to concrete outputs rather than softer team-based measures, such as how trusted people are. It doesn't help that many bosses have little idea what their teams really do. Soroco, a software firm, and academics at Harvard Business School and the Wharton School of the University of Pennsylvania asked managers to describe the processes that they thought took up most of their teams",
+       "ms": 578,
+       "score": 0.9938366718027735
+      },
+      "small": {
+       "text": "But a greater emphasis on, and un- derstanding of, teams does not generally translate into matching management practices. Recruitment processes focus on the achievements of the individual rather than the collectives they have been in. Performance management is still largely a one-player sport. Reviews are usually based on individual targets, as are bonus- es. Metrics are often confined to concrete outputs rather than softer team-based measures, such as how trusted people are. It doesn't help that many bosses have little idea what their teams really do. Soroco, a software firm, and academics at Harvard Business School and the Wharton School of the University of Pennsylvania asked managers to describe the processes that they thought took up most of their teams",
+       "ms": 1077,
+       "score": 0.9938366718027735
+      },
+      "vl": {
+       "text": "But a greater emphasis on, and understanding of, teams does not generally translate into matching management practices. Recruitment processes focus on the achievements of the individual rather than the collectives they have been in. Performance management is still largely a one-player sport. Reviews are usually based on individual targets, as are bonuses. Metrics are often confined to concrete outputs rather than softer team-based measures, such as how trusted people are. It doesn’t help that many bosses have little idea what their teams really do. Soroco, a software firm, and academics at Harvard Business School and the Wharton School of the University of Pennsylvania asked managers to describe the processes that they thought took up most of their teams’",
+       "ms": 34921,
+       "score": 0.9953703703703703
+      }
+     }
+    },
+    {
+     "category": "title",
+     "gt": "Listen to Boss Class",
+     "iou": 0.748,
+     "label": "paragraph_title",
+     "read": {
+      "tiny": {
+       "text": "Listen to Boss Class",
+       "ms": 20,
+       "score": 1.0
+      },
+      "small": {
+       "text": "Listen to Boss Class",
+       "ms": 88,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "Listen to Boss Class",
+       "ms": 2601,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "In a new subscriber-only podcast series, our Bartleby columnist searches for the secrets of being a good manager. Learn more at economist.com/bossclass",
+     "iou": 0.968,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "In a new subscriber-only podcast series, our Bartleby columnist searches for the secrets of being a good manager. Learn more at economist.com/bossclass",
+       "ms": 117,
+       "score": 1.0
+      },
+      "small": {
+       "text": "In a new subscriber-only podcast series, our Bartleby columnist searches for the secrets of being a good manager. Learn more at economist.com/bossclass",
+       "ms": 253,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "In a new subscriber-only podcast series,\nour Bartleby columnist searches for\nthe secrets of being a good manager.\nLearn more at economist.com/bossclass",
+       "ms": 12785,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "time. On average they did not know or could not recall $60\\%$ of what their team members did, making them more like high-functioning goldfish than bosses.",
+     "iou": 0.939,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "time. On average they did not know or could not recall 6o% of what their team members did, making them more like high-functioning goldfish than bosses.",
+       "ms": 153,
+       "score": 0.9689922480620154
+      },
+      "small": {
+       "text": "time. On average they did not know or could not recall 6o% of what their team members did, making them more like high-functioning goldfish than bosses.",
+       "ms": 211,
+       "score": 0.9689922480620154
+      },
+      "vl": {
+       "text": "time. On average they did not know or could not recall 60% of what their team members did, making them more like high-functioning goldfish than bosses.",
+       "ms": 12266,
+       "score": 0.9767441860465116
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "There are good reasons for much of this. People move jobs and get promote one by one, not as battalions. Rewarding people on the basis of team performance can lead to unfairness: free-riders might get too much recognition or hard workers might be penalised for someone else not pulling their weight. It's difficult to quantify team contributions. When teams are made up of people from different departments–or form for limited periods–managers find it harder to know what their direct reports are up to.",
+     "iou": 0.981,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "There are good reasons for much of this. People move jobs and get promoted one by one, not as battalions. Rewarding people on the basis of team performance can lead to unfairness: free-riders might get too much recognition or hard work- ers might be penalised for someone else notpulling their weight. It's difficult to quantify team contributions. When teams are made up of people from differ- ent departments—or form for limited periods—managers find it harder to know what their direct reports are up to.",
+       "ms": 444,
+       "score": 0.9882075471698113
+      },
+      "small": {
+       "text": "There are good reasons for much of this. People move jobs and get promoted one by one, not as battalions. Rewarding people on the basis of team performance can lead to unfairness: free-riders might get too much recognition or hard work- ers might be penalised for someone else not pulling their weight. It's difficult to quantify team contributions. When teams are made up of people from differ- ent departments—or form for limited periods—managers find it harder to know what their direct reports are up to.",
+       "ms": 1149,
+       "score": 0.9882075471698113
+      },
+      "vl": {
+       "text": "There are good reasons for much of this. People move jobs and get promoted one by one, not as battalions. Rewarding people on the basis of team performance can lead to unfairness: free-riders might get too much recognition or hard workers might be penalised for someone else not pulling their weight. It’s difficult to quantify team contributions. When teams are made up of people from different departments—or form for limited periods—managers find it harder to know what their direct reports are up to.",
+       "ms": 31341,
+       "score": 0.990521327014218
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "But these problems are not insurmountable. When hiring people, it is possible to assess traits that make for good group members: scoring well on a test that asks participants to determine what people are feeling from a snapshot of their eyes is correlated with being a good team player, for example. Peer reviews can give a good sense of how people are seen within teams.",
+     "iou": 0.961,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "But these problems are not insur- mountable. When hiring people, it is possible to assess traits that make for good group members: scoring well on a test that asks participants to determine what people are feeling from a snapshot of their eyes is correlated with being a good team player, for example. Peer reviews can give a good sense of how people are seen within teams.",
+       "ms": 400,
+       "score": 0.9967532467532467
+      },
+      "small": {
+       "text": "But these problems are not insur- mountable. When hiring people, it is possible to assess traits that make for good group members: scoring well on a test that asks participants to determine what people are feeling from a snapshot of their eyes is correlated with being a good team player, for example. Peer reviews can give a good sense of how people are seen within teams.",
+       "ms": 627,
+       "score": 0.9967532467532467
+      },
+      "vl": {
+       "text": "But these problems are not insur-\nmountable. When hiring people, it is\npossible to assess traits that make for\ngood group members: scoring well on a\ntest that asks participants to determine\nwhat people are feeling from a snapshot\nof their eyes is correlated with being a\ngood team player, for example. Peer\nreviews can give a good sense of how\npeople are seen within teams.",
+       "ms": 29135,
+       "score": 0.9967532467532467
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "The worry that team-based bonuses may encourage free-riding also seems to be overblown. A recent study by Anders Frederiksen of Aarhus University and his co-authors looked at the impact of introducing group-based incentives at a manufacturing firm, and found it sparked a big leap in performance. That jump was not just because the scheme incentivised existing workers to be more efficient, but also because it attracted more productive new hires.",
+     "iou": 0.987,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "The worry that team-based bonuses may encourage free-riding also seems to be overblown. A recent study by Anders Frederiksen of Aarhus University and his co-authors looked at the impact of introducing group-based incentives at a manufacturing firm, and found it sparked a big leap in performance. That jump was not just because the scheme incentivised existing workers to be more efficient, but also because it attracted more productive new hires.",
+       "ms": 410,
+       "score": 1.0
+      },
+      "small": {
+       "text": "The worry that team-based bonuses may encourage free-riding also seems to be overblown. A recent study by Anders Frederiksen of Aarhus University and his co-authors looked at the impact of introducing group-based incentives at a manufacturing firm, and found it sparked a big leap in performance. That jump was not just because the scheme incentivised existing workers to be more efficient, but also because it attracted more productive new hires.",
+       "ms": 763,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "The worry that team-based bonuses may encourage free-riding also seems to be overblown. A recent study by Anders Frederiksen of Aarhus University and his co-authors looked at the impact of introducing group-based incentives at a manufacturing firm, and found it sparked a big leap in performance. That jump was not just because the scheme incentivised existing workers to be more efficient, but also because it attracted more productive new hires.",
+       "ms": 31247,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Employees are individuals; managers should never forget that. But if teams are where a lot of the magic happens, bosses should have better ways to get the most out of them. Working out what they do all day might be a good place to start.",
+     "iou": 0.962,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Employees are individuals; managers should never forget that. But if teams are where a lot of the magic happens, bosses should have better ways to get the most out of them. Working out what they do all day might be a good place to start.",
+       "ms": 192,
+       "score": 1.0
+      },
+      "small": {
+       "text": "Employees are individuals; managers should never forget that. But if teams are where a lot of the magic happens, bosses should have better ways to get the most out of them. Working out what they do all day might be a good place to start.",
+       "ms": 305,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "Employees are individuals; managers should never forget that. But if teams are where a lot of the magic happens, bosses should have better ways to get the most out of them. Working out what they do all day might be a good place to start.",
+       "ms": 19033,
+       "score": 1.0
+      }
+     }
+    }
+   ]
+  },
+  "jiaocaineedrop_jiaocai_needrop_en_1249.jpg": {
+   "lang": "english",
+   "source": "colorful_textbook",
+   "size": [
+    1700,
+    2200
+   ],
+   "layout_ms": {
+    "pre": 23,
+    "forward": 656,
+    "post": 1
+   },
+   "n_regions": 10,
+   "recall": {
+    "text_block": [
+     1,
+     2
+    ],
+    "title": [
+     1,
+     1
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     0,
+     0
+    ]
+   },
+   "elements": [
+    {
+     "category": "text_block",
+     "gt": "30    There are over 30 million people living with HIV worldwide.  According to the World Health Organization(WHO), more than 4 million children have died of Aids, and more than 15 million children have lost their parents to Aids. Something must be done to stop this disease.\nChina has also been affected by Aids. By the end of 2009,there were about 35    740,000 HIV carriers in China, among whom about 105,000 were Aids patients In a bid to control the problem, the government has opened labs to monitor the disease, and in 2003 it also started providing free drugs for Aids patients.\nInternational help has also been very important in fighting Aids in China. Dr David Ho, a Chinese-American Aids expert, has devoted himself to bringing 40    up-to-date technology and international attention to China's Aids problem. Since 2001, organizations such as the United Nations have also been supporting Aids education and medicine programmes in China.\nThe United Nations has been very active in fighting Aids and HIV around the world. UNAIDS, an organization within the United Nations, was founded in 45    1996 with the agenda of helping prevent the spread of Aids. UNAIDS provides people with HIV testing and HIV or Aids medical care. It also teaches young people how to prevent Aids, and sets up treatment centres where mothers with HIV can receive medicine to help keep them from passing HIV on to their children.\n50    The work of international organizations is even more important when you consider how much more severe the situation could become.Between 2000 and 2020, over 68 million people will die of Aids. The number of children losing both parents to Aids is also expected to rise.\nWhile losing one's parents to this disease seems terrible and unfair, Ajani and 50 his sister are fortunate. Their grandfather is now caring for them,and because their mother had access to prescription Aids medicines when she was pregnant, they did not get HIV from her. Ajani now wants to be a doctor when he grows up. He believes that education as well as medical treatment is the key to stopping the disease in the future.",
+     "iou": 0.207
+    },
+    {
+     "category": "title",
+     "gt": "Reading strategy: identifying links between paragraphs",
+     "iou": 0.805,
+     "label": "paragraph_title",
+     "read": {
+      "tiny": {
+       "text": "Reading strategy: identifying links between paragraphs",
+       "ms": 36,
+       "score": 1.0
+      },
+      "small": {
+       "text": "Reading strategy: identifying links between paragraphs",
+       "ms": 89,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "Reading strategy: identifying links between paragraphs",
+       "ms": 2739,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "When reading a text, one should be able to follow the thoughts of the author from one paragraph to the next. Sometimes, the last sentence of a paragraph introduces the topic of the next paragraph. This allows a smooth flow of ideas and makes sure that readers do not lose the focus of the text. The sixth paragraph of the TV news transcript ends with, 'Since 2001, education and medicine programmes in China.' This introduces the topic of organizations such as the United Nations have also been supporting Aids the next paragraph: 'The United Nations has been very active in fighting Aids and HIV around the world.' By identifying these links between paragraphs, readers can follow the logic of the text.",
+     "iou": 0.959,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "When reading a text, one should be able to follow the thoughts of the author from one paragraph to the next. Sometimes, the last sentence of a paragraph introduces the topic of the next paragraph. This allows a smooth flow of ideas and makes sure that readers do not lose the focus of the text. The sixth paragraph of the TV news transcript ends with, 'Since 2001 organizations such as the United Nations have also been supporting Aids education and medicine programmes in China.' This introduces the topic of the next paragraph: The United Nations has been very active in fighting Aids and HIV around the world: By identifying these links between paragraphs, readers can follow the logic of the text.",
+       "ms": 193,
+       "score": 0.8116438356164384
+      },
+      "small": {
+       "text": "When reading a text, one should be able to follow the thoughts of the author from one paragraph to the next. Sometimes, the last sentence of a paragraph introduces the topic of the next paragraph. This allows a smooth flow of ideas and makes sure that readers do not lose the focus of the text. The sixth paragraph of the TV news transcript ends with, 'Since 2001 organizations such as the United Nations have also been supporting Aids education and medicine programmes in China.' This introduces the topic of the next paragraph: \"The United Nations has been very active in fighting Aids and HIV around the world' By identifying these links between paragraphs, readers can follow the logic of the text.",
+       "ms": 464,
+       "score": 0.8133561643835616
+      },
+      "vl": {
+       "text": "When reading a text, one should be able to follow the thoughts of the author from one paragraph to the next. Sometimes, the last sentence of a paragraph introduces the topic of the next paragraph. This allows a smooth flow of ideas and makes sure that readers do not lose the focus of the text. The sixth paragraph of the TV news transcript ends with, 'Since 2001, organizations such as the United Nations have also been supporting Aids education and medicine programmes in China.' This introduces the topic of the next paragraph: 'The United Nations has been very active in fighting Aids and HIV around the world.' By identifying these links between paragraphs, readers can follow the logic of the text.",
+       "ms": 15064,
+       "score": 0.8167808219178082
+      }
+     }
+    }
+   ]
+  },
+  "page-1ce383cc-63a3-43c9-b6f2-7498a952b65c.png": {
+   "lang": "english",
+   "source": "academic_literature",
+   "size": [
+    1700,
+    2200
+   ],
+   "layout_ms": {
+    "pre": 22,
+    "forward": 760,
+    "post": 2
+   },
+   "n_regions": 42,
+   "recall": {
+    "text_block": [
+     5,
+     5
+    ],
+    "title": [
+     1,
+     1
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     6,
+     11
+    ]
+   },
+   "elements": [
+    {
+     "category": "text_block",
+     "gt": "$\\bigcup_{{\\left( {i,k}\\right) \\in {\\mathcal{C}}_{n}^{1}}}{C}_{n,k}^{i} $ and $ {A}_{2} = \\bigcup_{{\\left( {i,k}\\right) \\in {\\mathcal{C}}_{n}^{2}}}{C}_{n,k}^{i} $ with finite sets $ {\\mathcal{C}}_{n}^{1} $ and $ {\\mathcal{C}}_{n}^{2} $ of indices such that $ {A}_{1} \\subseteq A \\subseteq {A}_{2} $ and $ \\left| {\\bar{\\mu }\\left( A\\right) - \\bar{\\mu }\\left( {A}_{i}\\right) }\\right| \\leq \\frac{\\epsilon }{3}\\bar{\\mu }\\left( A\\right) $ for $ i = 1,2 $ . Additionally, we choose $ n $ large enough such that $ \\frac{142}{n} < \\frac{\\epsilon }{3} $ holds. It follows, using estimates (5.24), (5.25), (5.26), and for $ n > 4,{( 1 - \\frac{36}{{k}_{n}^{4}}) }^{-1} < 2 $ that:",
+     "iou": 0.938,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "∪(i,k)∈C} n,k and A2 =∪  with finite sets C and C2 of indices such that A₁ ⊆ A ⊆ A2 (i,k)∈C2 n.k: and |ū(A) − µ(A₂)|≤{ū(A) for i = 1, 2. Additionally, we choose n large enough such that 142 E n holds. It follows, using estimates (5.24), (5.25), (5.26), and for n >4, 36 < 2 that: k4",
+       "ms": 114,
+       "score": 0.3368237347294939
+      },
+      "small": {
+       "text": "∪(i,k)∈cn  and A2 = ∪(i,k)∈C2 with finite sets C¹ and C2 Ci of indices such that A1 ⊆ A ⊆ A2 n,k and |µ(A) − µ(Ai)| ≤ çµ(A) for i = 1, 2. Additionally, we choose n large enough such that 142 < e3 n holds. It follows, using estimates (5.24), (5.25), (5.26), and for n > 4, 1- 36 < 2 that: k4",
+       "ms": 314,
+       "score": 0.35427574171029663
+      },
+      "vl": {
+       "text": "\\(\\bigcup_{(i,k)\\in\\mathcal{C}_n^1}C_{n,k}^i\\) and \\(A_2=\\bigcup_{(i,k)\\in\\mathcal{C}_n^2}C_{n,k}^i\\) with finite sets \\(\\mathcal{C}_n^1\\) and \\(\\mathcal{C}_n^2\\) of indices such that \\(A_1\\subseteq A\\subseteq A_2\\) and \\(|\\bar{\\mu}(A)-\\bar{\\mu}(A_i)|\\leq\\frac{\\epsilon}{3}\\bar{\\mu}(A)\\) for \\(i=1,2\\). Additionally, we choose \\(n\\) large enough such that \\(\\frac{142}{n}<\\frac{\\epsilon}{3}\\) holds. It follows, using estimates (5.24), (5.25), (5.26), and for \\(n>4\\), \\(\\left(1-\\frac{36}{k_n^4}\\right)^{-1}<2\\) that:",
+       "ms": 15658,
+       "score": 0.6980802792321117
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Analogously, we estimate that $\\bar{\\mu}( \\Gamma_{n,j} \\cap (f_n, d f_n)^{-m_n}(A) ) - \\bar{\\mu}( \\Gamma_{n,j} ) \\bar{\\mu}( A ) > - \\epsilon \\bar{\\mu}( \\Gamma_{n,j} ) \\bar{\\mu}( A )$. Both estimates together yield equation (5.22) required for Lemma 5.8. This implies that$(f, df)$is weakly mixing with respect to $ \\bar{\\mu } $ on the $ \\mathbb{P}\\mathrm{T}M $ .",
+     "iou": 0.981,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Analogously, we estimate that µ(Γn,j ∩(fn, dfn)−mn(A)) − µ(Γn,j)µ(A) > —€µ(Γn,j)µ(A). Both estimates together yield equation (5.22) required for Lemma 5.8. This implies that (f, df) is weakly mixing with respect to µ on the PTM.",
+       "ms": 96,
+       "score": 0.5830618892508144
+      },
+      "small": {
+       "text": "Analogously, we estimate that µ(Γn,j ∩ (fn, dfn)−mn (A)) − µ(Γn,j)µ(A) > −∈µ(Γn,j)µ(A). Both estimates together yield equation (5.22) required for Lemma 5.8. This implies that (f, d f) is weakly mixing with respect to µ on the PTM. □",
+       "ms": 233,
+       "score": 0.5798045602605864
+      },
+      "vl": {
+       "text": "Analogously, we estimate that \\(\\bar{\\mu}(\\Gamma_{n,j} \\cap (f_n, \\mathrm{d}f_n)^{-m_n}(A)) - \\bar{\\mu}(\\Gamma_{n,j})\\bar{\\mu}(A) > -\\epsilon\\bar{\\mu}(\\Gamma_{n,j})\\bar{\\mu}(A)\\). Both estimates together yield equation (5.22) required for Lemma 5.8. This implies that \\((f, \\mathrm{d}f)\\) is weakly mixing with respect to \\(\\bar{\\mu}\\) on the \\(\\mathbb{PTM}\\).",
+       "ms": 8998,
+       "score": 0.8641975308641976
+      }
+     }
+    },
+    {
+     "category": "title",
+     "gt": "### 5.4 Criterion for analytic weakly mixing diffeomorphisms",
+     "iou": 0.96,
+     "label": "paragraph_title",
+     "read": {
+      "tiny": {
+       "text": "5.4 Criterion for analytic weakly mixing diffeomorphisms",
+       "ms": 40,
+       "score": 1.0
+      },
+      "small": {
+       "text": "5.4 Criterion for analytic weakly mixing diffeomorphisms",
+       "ms": 133,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "5.4 Criterion for analytic weakly mixing diffeomorphisms",
+       "ms": 3210,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "We build on our criterion for weak mixing deduced in the previous subsections and show that the weak mixing property still holds for real-analytic AbC diffeomorphisms obtained by utilizing sufficiently close analytic approximations of the conjugation maps from the smooth constructions. We start by showing that such approximations still give good distribution properties in the sense of Definition 5.2.",
+     "iou": 0.981,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "We build on our criterion for weak mixing deduced in the previous subsections and show that the weak mixing property still holds for real-analytic AbC diffeomorphisms obtained by utilizing sufficiently close analytic approximations of the conjugation maps from the smooth constructions. We start by showing that such approximations still give good distribution properties in the sense of Definition 5.2",
+       "ms": 181,
+       "score": 0.9971014492753624
+      },
+      "small": {
+       "text": "We build on our criterion for weak mixing deduced in the previous subsections and show that the weak mixing property still holds for real-analytic AbC diffeomorphisms obtained by utilizing sufficiently close analytic approximations of the conjugation maps from the smooth constructions. We start by showing that such approximations still give good distribution properties in the sense of Definition 5.2.",
+       "ms": 401,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "We build on our criterion for weak mixing deduced in the previous subsections and show that the weak mixing property still holds for real-analytic AbC diffeomorphisms obtained by utilizing sufficiently close analytic approximations of the conjugation maps from the smooth constructions. We start by showing that such approximations still give good distribution properties in the sense of Definition 5.2.",
+       "ms": 7724,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Lemma 5.10. Consider $ {\\phi }_{n} \\in {\\operatorname{Diff}}^{\\infty }\\left( {{\\mathbb{T}}^{2},\\mu }\\right) $ and $ {\\hat{\\phi }}_{n} \\in {\\operatorname{Diff}}_{\\infty }^{\\omega }\\left( {{\\mathbb{T}}^{2},\\mu }\\right) $ satisfying $ {d}_{2}\\left( {{\\phi }_{n},{\\hat{\\phi }}_{n}{ \\upharpoonright }_{{\\mathbb{T}}^{2}}}\\right) < {\\epsilon }_{n} $, where $ {\\epsilon }_{n} > 0 $ and $ {\\mathfrak{d}}_{n} > 0 $ are given by (3.9). Denote $ {\\Phi }_{n} = {\\phi }_{n} \\circ {R}_{{\\alpha }_{n + 1}}^{{m}_{n}} \\circ {\\phi }_{n}^{-1} $ and $ {\\hat{\\Phi }}_{n} = {\\hat{\\phi }}_{n} \\circ {R}_{{\\alpha }_{n + 1}}^{{m}_{n}} \\circ {\\hat{\\phi }}_{n}^{-1} $ . If the map $ \\left( {{\\Phi }_{n},\\mathrm{\\;d}{\\Phi }_{n}}\\right) $ is $ \\left( {\\gamma ,\\delta ,{\\varepsilon }_{1},{\\varepsilon }_{2}}\\right) $ -distributing the elements $ I \\in {\\hat{\\eta }}_{n} $ in the sense of Definition 5.2, then $( \\hat{\\Phi}_{n},\\mathrm{\\;d}\\hat{\\Phi }_{n}) $ is $ \\left( {{\\gamma }^{\\prime },{\\delta }^{\\prime },{\\varepsilon }_{1}^{\\prime },{\\varepsilon }_{2}^{\\prime }}\\right) $ -distributing the elements $ I \\in {\\hat{\\eta }}_{n} $ with $ {\\gamma }^{\\prime } = \\gamma + \\frac{1}{{2}^{n}},{\\delta }^{\\prime } = \\delta + \\frac{1}{{2}^{n}},{\\varepsilon }_{1}^{\\prime } =  2 \\cdot {\\varepsilon }_{1} + \\frac{3}{{2}^{n}} $ , and $ {\\varepsilon }_{2}^{\\prime } = 2 \\cdot {\\varepsilon }_{2} + \\frac{3}{{2}^{n}} $ .",
+     "iou": 0.939,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Lemma 5.10. Consider φn ∈ Diff∞ (T², µ) and φn ∈ Diff∞(T², µ) satisfying d₂(φn, φn 「π²) < ∈n, where En >0 andon >0 are given by (3.9), Denote Φn = φnoRan+ φn1 and Φn = φnoRän 1 φn1 If the map (Φn, dΦn) is (γ, δ, ε1, ε2)-distributing the elements I ∈ În in the sense of Definition 5.2, then (Φn, dén) is (γ,δ′,ε1,ε2)-distributing the elements I ∈ În with γ′ = γ+2n, δ′ = δ+2n, εí = 2.ε1 +2，and ε2=2.ε2+23. 3",
+       "ms": 109,
+       "score": 0.22296730930427489
+      },
+      "small": {
+       "text": "Lemma 5.10. Consider φn ∈ Diff∞(T2, µ) and φn ∈ Diff∞ (T2, µ) satisfying d2(φn, φn [T2) < €n, If the map (Φn, dΦn) is (γ, δ, ε1, ε2)-distributing the elements I ∈ ηn in the sense of Definition 5.2, then (n, dn) is (γ′, δ′, ε1, ε2)-distributing the elements I ∈ ηn with γ′ = γ +  1  δ′ = δ + 2n, 2·ε1 +   and ε2 = 2 · ε2 + 3 2n 2n",
+       "ms": 346,
+       "score": 0.1751886001676446
+      },
+      "vl": {
+       "text": "Lemma 5.10. Consider \\(\\phi_n \\in \\mathrm{Diff}^\\infty(\\mathbb{T}^2, \\mu)\\) and \\(\\hat{\\phi}_n \\in \\mathrm{Diff}_\\infty^\\omega(\\mathbb{T}^2, \\mu)\\) satisfying \\(d_2(\\phi_n, \\hat{\\phi}_n \\upharpoonright_{\\mathbb{T}^2}) < \\epsilon_n\\), where \\(\\epsilon_n > 0\\) and \\(\\mathfrak{d}_n > 0\\) are given by (3.9). Denote \\(\\Phi_n = \\phi_n \\circ R_{\\alpha_{n+1}}^{m_n} \\circ \\phi_n^{-1}\\) and \\(\\hat{\\Phi}_n = \\hat{\\phi}_n \\circ R_{\\alpha_{n+1}}^{m_n} \\circ \\hat{\\phi}_n^{-1}\\). If the map \\((\\Phi_n, \\mathrm{d}\\Phi_n)\\) is \\((\\gamma, \\delta, \\varepsilon_1, \\varepsilon_2)\\)-distributing the elements \\(I \\in \\hat{\\eta}_n\\) in the sense of Definition 5.2, then \\((\\hat{\\Phi}_n, \\mathrm{d}\\hat{\\Phi}_n)\\) is \\((\\gamma', \\delta', \\varepsilon'_1, \\varepsilon'_2)\\)-distributing the elements \\(I \\in \\hat{\\eta}_n\\) with \\(\\gamma' = \\gamma + \\frac{1}{2^n}\\), \\(\\delta' = \\delta + \\frac{1}{2^n}\\), \\(\\varepsilon'_1 = 2 \\cdot \\varepsilon_1 + \\frac{3}{2^n}\\), and \\(\\varepsilon'_2 = 2 \\cdot \\varepsilon_2 + \\frac{3}{2^n}\\).",
+       "ms": 29501,
+       "score": 0.6848281642917016
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "Proof. By using the triangle inequality and applying the mean value theorem, we can deduce the following proximity statement:",
+     "iou": 0.989,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "Proof. By using the triangle inequality and applying the mean value theorem, we can deduce the following proximity statement:",
+       "ms": 51,
+       "score": 1.0
+      },
+      "small": {
+       "text": "Proof. By using the triangle inequality and applying the mean value theorem, we can deduce the following proximity statement:",
+       "ms": 324,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "Proof. By using the triangle inequality and applying the mean value theorem, we can deduce the following proximity statement:",
+       "ms": 3010,
+       "score": 1.0
+      }
+     }
+    }
+   ]
+  },
+  "exam_paper_2016年安徽省中考英语试题（解析）_page_003.png": {
+   "lang": "english",
+   "source": "exam_paper",
+   "size": [
+    1654,
+    2339
+   ],
+   "layout_ms": {
+    "pre": 104,
+    "forward": 1022,
+    "post": 1
+   },
+   "n_regions": 16,
+   "recall": {
+    "text_block": [
+     13,
+     20
+    ],
+    "title": [
+     0,
+     0
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     0,
+     0
+    ]
+   },
+   "elements": [
+    {
+     "category": "text_block",
+     "gt": "考点：考查介词短语辨析。",
+     "iou": 0.913,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "考点：考查介词短语辨析。",
+       "ms": 16,
+       "score": 1.0
+      },
+      "small": {
+       "text": "考点：考查介词短语辨析。",
+       "ms": 113,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "考点：考查介词短语辨析。",
+       "ms": 3605,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "37．Please don't make so much noise. I ____ hear the speaker very well.",
+     "iou": 0.302
+    },
+    {
+     "category": "text_block",
+     "gt": "A. needn't B. mustn't C. can't D. shouldn't",
+     "iou": 0.363
+    },
+    {
+     "category": "text_block",
+     "gt": "【答案】Ｃ",
+     "iou": 0.914,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【答案】C",
+       "ms": 34,
+       "score": 1.0
+      },
+      "small": {
+       "text": "【答案】C",
+       "ms": 63,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【答案】C",
+       "ms": 8354,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【解析】",
+     "iou": 0.871,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【解析】",
+       "ms": 10,
+       "score": 1.0
+      },
+      "small": {
+       "text": "【解析】",
+       "ms": 55,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【解析】",
+       "ms": 2949,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "试题分析：句意：请不要发出那么多的声响。我不能很好的听到演讲者讲话。A. needn’t 不必，不需要；B mustn't 千万别，一定不要，表示禁止的意思；C. can’t 不能；D. shouldn’t 不应该。结合句意，可知是不能听到演讲者讲话，故选C。",
+     "iou": 0.949,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "试题分析：句意：请不要发出那么多的声响。我不能很好的听到演讲者讲话。A. needn't不必，不需要；B mustm²t千万别，一定不要，表示禁止的意思；C. can't 不能；D. shouldn't不应该。结合句意，可知是不能 听到演讲者讲话，故选C。",
+       "ms": 102,
+       "score": 0.9590163934426229
+      },
+      "small": {
+       "text": "试题分析：句意：请不要发出那么多的声响。我不能很好的听到演讲者讲话。A.needn't不必，不需要；B mustn't千万别，一定不要，表示禁止的意思；C.can't 不能；D. shouldn't不应该。结合句意，可知是不能 听到演讲者讲话，故选C。",
+       "ms": 265,
+       "score": 0.9754098360655737
+      },
+      "vl": {
+       "text": "试题分析：句意：请不要发出那么多的声响。我不能很好的听到演讲者讲话。A. needn't 不必，不需要；B. mustn't 千万别，一定不要，表示禁止的意思；C. can't 不能；D. shouldn't 不应该。结合句意，可知是不能听到演讲者讲话，故选 C。",
+       "ms": 10813,
+       "score": 0.967479674796748
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "考点：考查情态动词辨析。",
+     "iou": 0.957,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "考点：考查情态动词辨析。",
+       "ms": 24,
+       "score": 1.0
+      },
+      "small": {
+       "text": "考点：考查情态动词辨析。",
+       "ms": 107,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "考点：考查情态动词辨析。",
+       "ms": 2741,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "38. —Look at the stone bridge! Do you know ____it was built?",
+     "iou": 0.179
+    },
+    {
+     "category": "text_block",
+     "gt": "--In the 1860s. It's quite old.",
+     "iou": 0.094
+    },
+    {
+     "category": "text_block",
+     "gt": "A.when B.how C. where D. why",
+     "iou": 0.209
+    },
+    {
+     "category": "text_block",
+     "gt": "【答案】A",
+     "iou": 0.709,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【答案】A",
+       "ms": 29,
+       "score": 1.0
+      },
+      "small": {
+       "text": "【答案】A",
+       "ms": 86,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【答案】A",
+       "ms": 3137,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【解析】",
+     "iou": 0.772,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【解析】",
+       "ms": 23,
+       "score": 1.0
+      },
+      "small": {
+       "text": "【解析】",
+       "ms": 72,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【解析】",
+       "ms": 2548,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "试题分析：句意：看那座石桥！你知道它是在什么时间被建造的吗？--在十九世纪六十年代。它相当古老了。\nA. when 什么时间，何时；B. how 怎么，如何；C. where 在哪里；D. why 为什么。根据回答的是时间，\n故选A。",
+     "iou": 0.952,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "试题分析：句意：看那座石桥！你知道它是在什么时间被建造的吗？--在十九世纪六十年代。它相当古老了 A. when 什么时间，何时；B. how怎么，如何；C. where在哪里；D. why为什么。根据回答的是时间 故选A。",
+       "ms": 115,
+       "score": 0.9813084112149533
+      },
+      "small": {
+       "text": "试题分析：句意：看那座石桥！你知道它是在什么时间被建造的吗？--在十九世纪六十年代。它相当古老了。 A. when 什么时间，何时；B. how怎么，如何；C. where在哪里；D. why为什么。根据回答的是时间 故选A。",
+       "ms": 251,
+       "score": 0.9906542056074766
+      },
+      "vl": {
+       "text": "试题分析：句意：看那座石桥！你知道它是在什么时间被建造的吗？--在十九世纪六十年代。它相当古老了。\nA. when 什么时间，何时；B. how 怎么，如何；C. where 在哪里；D. why 为什么。根据回答的是时间，故选 A。",
+       "ms": 8162,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "考点：考查连词。",
+     "iou": 0.643,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "考点：考查连词。",
+       "ms": 17,
+       "score": 1.0
+      },
+      "small": {
+       "text": "考点：考查连词。",
+       "ms": 57,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "考点：考查连词。",
+       "ms": 2550,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "39. Don't hurry him. You will just have to be ____ and wait until he finishes the work.",
+     "iou": 0.331
+    },
+    {
+     "category": "text_block",
+     "gt": "A. active B. careful C. patient D. famous",
+     "iou": 0.37
+    },
+    {
+     "category": "text_block",
+     "gt": "【答案】Ｃ",
+     "iou": 0.888,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【答案】C",
+       "ms": 11,
+       "score": 1.0
+      },
+      "small": {
+       "text": "【答案】C",
+       "ms": 68,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【答案】C",
+       "ms": 2900,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【解析】",
+     "iou": 0.81,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【解析】",
+       "ms": 19,
+       "score": 1.0
+      },
+      "small": {
+       "text": "【解析】",
+       "ms": 68,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【解析】",
+       "ms": 3802,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "试题分析：句意：不要催他。你就是要有耐心等候，直到他完成这项工作。A. active 积极的；B. careful 仔 细的，认真的；C. patient 有耐心的；D. famous 著名的，出名的。根据上文不要催，及后文的等候，可知是有耐心的，故选C。",
+     "iou": 0.943,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "试题分析：句意：不要催他。你就是要有耐心等候，直到他完成这项工作。A.active积极的；B.careful仔 细的，认真的；C. patient 有耐心的；D. famous著名的，出名的。根据上文不要催，及后文的等候，可知 是有耐心的，故选C。",
+       "ms": 118,
+       "score": 1.0
+      },
+      "small": {
+       "text": "试题分析：句意：不要催他。你就是要有耐心等候，直到他完成这项工作。A.active积极的；B.careful仔 细的，认真的；C.patient有耐心的；D.famous著名的，出名的。根据上文不要催，及后文的等候，可知 是有耐心的，故选C。",
+       "ms": 259,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "试题分析：句意：不要催他。你就是要有耐心等候，直到他完成这项工作。A. active 积极的；B. careful 仔细的，认真的；C. patient 有耐心的；D. famous 著名的，出名的。根据上文不要催，及后文的等候，可知是有耐心的，故选 C。",
+       "ms": 9098,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "考点：考查形容词辨析。",
+     "iou": 0.686,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "考点：考查形容词辨析。",
+       "ms": 14,
+       "score": 1.0
+      },
+      "small": {
+       "text": "考点：考查形容词辨析。",
+       "ms": 116,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "考点：考查形容词辨析。",
+       "ms": 2405,
+       "score": 1.0
+      }
+     }
+    }
+   ]
+  },
+  "notes_9e951846094758afac08c620144e3a76_11.jpg": {
+   "lang": "simplified_chinese",
+   "source": "note",
+   "size": [
+    1654,
+    2339
+   ],
+   "layout_ms": {
+    "pre": 46,
+    "forward": 774,
+    "post": 2
+   },
+   "n_regions": 12,
+   "recall": {
+    "text_block": [
+     2,
+     6
+    ],
+    "title": [
+     0,
+     0
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     0,
+     0
+    ]
+   },
+   "elements": [
+    {
+     "category": "text_block",
+     "gt": "对于该题，知识点为：平行线分线段成比例和相似。就记住：“对应”，“交叉可互换”",
+     "iou": 0.874,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "对于该题，知识点为：平行线分线段成比例和 相似。 就记准；“对应”，“叉可对换”",
+       "ms": 92,
+       "score": 0.8974358974358975
+      },
+      "small": {
+       "text": "对于该题，知识点为：平行线分线段成比例和 相似。 就记住：“对应”，“交叉可互换”",
+       "ms": 180,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "对于该题，知识点为：平行线分线段成比例和相似。就记住：“对应”，“交叉可互换”",
+       "ms": 6301,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "A选项： $ \\frac{AD}{AN} =\\frac{AB}{AM} $\nB. 选项： $ \\frac{BD}{AD} =\\frac{MN}{AN} =\\frac{CE}{AE} $\nC. 正确\nD 选项: $ \\frac{DN}{BM} =\\frac{AN}{AM} =\\frac{NE}{MC} . $",
+     "iou": 0.244
+    },
+    {
+     "category": "text_block",
+     "gt": "已知： DE//BC AN=2NM",
+     "iou": 0.0
+    },
+    {
+     "category": "text_block",
+     "gt": "求 $ \\frac{S_{\\triangle DEM} }{S_{\\triangle ABC} } =？ $",
+     "iou": 0.0
+    },
+    {
+     "category": "text_block",
+     "gt": "看到 面积 平行 比例 $ \\Rightarrow $直接锁定：相似， $ (相似比)^2=面积比\\Rightarrow $这就是对知识点的敏感度",
+     "iou": 0.644,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "看到通积酚的→接锁定：相似， 相似V)三面积6y⇒这就是对知设点的敏感底 干轮！",
+       "ms": 148,
+       "score": 0.328125
+      },
+      "small": {
+       "text": "看到面积断 →直接锁定：相化， 相似比）三面积比→这就是对知识点的敏感度 干掉！",
+       "ms": 282,
+       "score": 0.40625
+      },
+      "vl": {
+       "text": "看到面积 \\(\\frac{1}{2}\\) 平行 \\(\\frac{1}{2}\\) \\(\\Rightarrow\\) 直接锁定：相似，\n\n\\((相似比)^{2}=\\boxed{面积比}\\Rightarrow\\) 这就是对知识点的敏感度\n\n干掉它！",
+       "ms": 17790,
+       "score": 0.5272727272727273
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "干掉它！",
+     "iou": 0.07
+    }
+   ]
+  },
+  "jiaocaineedrop_jiaocai_needrop_en_1920.jpg": {
+   "lang": "simplified_chinese",
+   "source": "exam_paper",
+   "size": [
+    2339,
+    1654
+   ],
+   "layout_ms": {
+    "pre": 38,
+    "forward": 852,
+    "post": 2
+   },
+   "n_regions": 24,
+   "recall": {
+    "text_block": [
+     7,
+     7
+    ],
+    "title": [
+     1,
+     1
+    ],
+    "table": [
+     1,
+     1
+    ],
+    "equation_isolated": [
+     0,
+     0
+    ]
+   },
+   "elements": [
+    {
+     "category": "title",
+     "gt": "一轮复习 ：中考化学基本理论有关化学式的计算",
+     "iou": 0.83,
+     "label": "paragraph_title",
+     "read": {
+      "tiny": {
+       "text": "一轮复习：中考化学基本理论有关化学式的计算",
+       "ms": 56,
+       "score": 1.0
+      },
+      "small": {
+       "text": "一轮复习：中考化学基本理论有关化学式的计算",
+       "ms": 208,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "一轮复习：中考化学基本理论有关化学式的计算",
+       "ms": 3068,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【例1】氮肥中的含氮量可以使用这样的方法鉴定 ：将氮肥（ 有效成分为铵盐 ）配制成溶液，向溶液中滴加过量的 NaOH溶液，可以发生如下反应 ( 以 $ \\mathbf{N H}_{4} \\mathbf{C} \\mathbf{l} $为例 ) ： $ \\mathbf{N H}_{4} \\mathbf{C} \\mathbf{I}+\\mathbf{N a O H}=\\mathbf{N a C I}+\\mathbf{H}_{2} \\mathbf{O}+\\mathbf{N H}_{3} \\uparrow $再将氨气通入稀硫酸中，生成硫酸铵.最终测定消耗的硫酸质量即可求出氮肥中氮元素的质量。现从 100kg某氮肥（ 主要成分为硝酸铵，杂质不含N元素 ）中取 6g配制成溶液，加入足量的 NaOH溶液，用稀硫酸吸收产生的氨气，后测得消耗质量分数为 4.9%的硫酸 50g ，则原氮肥中氮元素的总质量为 (    )\nA. 11.67kg\nB. 11.88kg\nC. 23.33kg\nD. 23.76kg",
+     "iou": 0.914,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "(例1】 氮肥中的含氮量可以使用这样的方法鉴定：将氮肥(有效成分为铵盐 配制成溶液，向溶液中滴加过量的NaOH溶液，可以发生如下反应 (以NHCl为例)：NH₄Cl+NaOH==NaCl+H₂O+NH₃↑ 再将氨气通入稀硫酸中，生成硫酸铵。最终测定消耗的硫酸质量即可 求出氮肥中氮元素的质量。现从100kg某氮肥（主要成分为硝酸铵， 杂质不含N元素）中取6g配制成溶液，加入足量的NaOH溶液，用稀 硫酸吸收产生的氨气，后测得消耗质量分数为4.9%的硫酸50g，则原 氮肥中氮元素的总质量为（ A.11.67kg B.11.88kg C.23.33kg D.23.76kg",
+       "ms": 192,
+       "score": 0.6733668341708543
+      },
+      "small": {
+       "text": "【例1】氮肥中的含氮量可以使用这样的方法鉴定：将氮肥(有效成分为铵盐 配制成溶液，向溶液中滴加过量的NaOH溶液，可以发生如下反应 (以NH4Cl为例）:NH4Cl+NaOH==NaCl+H₂O+NH3↑ 再将氨气通入稀硫酸中，生成硫酸铵.最终测定消耗的硫酸质量即可 求出氮肥中氮元素的质量。现从100kg某氮肥(主要成分为硝酸铵， 杂质不含N元素)中取6g配制成溶液，加入足量的NaOH溶液，用稀 硫酸吸收产生的氨气，后测得消耗质量分数为4.9%的硫酸50g，则原 氮肥中氮元素的总质量为() A. 11.67kg B. 11.88kg C. 23.33kg D. 23.76kg",
+       "ms": 772,
+       "score": 0.6834170854271358
+      },
+      "vl": {
+       "text": "【例1】氮肥中的含氮量可以使用这样的方法鉴定：将氮肥（有效成分为铵盐）配制成溶液，向溶液中滴加过量的NaOH溶液，可以发生如下反应（以\\(NH_{4}Cl\\)为例）：\\(NH_{4}Cl + NaOH = NaCl + H_{2}O + NH_{3}\\uparrow\\)\n再将氨气通入稀硫酸中，生成硫酸铵。最终测定消耗的硫酸质量即可求出氮肥中氮元素的质量。现从100kg某氮肥（主要成分为硝酸铵，杂质不含N元素）中取6g配制成溶液，加入足量的NaOH溶液，用稀硫酸吸收产生的氨气，后测得消耗质量分数为4.9%的硫酸50g，则原氮肥中氮元素的总质量为（）\nA. 11.67kg B. 11.88kg C. 23.33kg D. 23.76kg",
+       "ms": 20640,
+       "score": 0.7361809045226131
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【例2】将铜和活泼金属R的合金 5 g ，放入 25 g 20 %的稀盐酸中，恰好完全反应，经测定R的氯化物中氯元素的质量分数为 52.2% ，则样品中金属R的质量分数约为 (    )\nA. 96%\nB. 89%\nC. 45%\nD. 29%",
+     "iou": 0.906,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【例2】将铜和活泼金属R的合金5g，放入25g20 %的稀盐酸中，恰好完全反 应，经测定R的氯化物中氯元素的质量分数为52.2%，则样品中金属R 的质量分数约为（ A.96% B.89% C.45% D.29% ",
+       "ms": 131,
+       "score": 0.98989898989899
+      },
+      "small": {
+       "text": "【例2】将铜和活泼金属R的合金5g，放入25g20%的稀盐酸中，恰好完全反 应，经测定R的氯化物中氯元素的质量分数为52.2%，则样品中金属R 的质量分数约为（ ) A.96% B.89% C.45% D.29%",
+       "ms": 267,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【例2】将铜和活泼金属R的合金5 g，放入25 g 20 %的稀盐酸中，恰好完全反应，经测定R的氯化物中氯元素的质量分数为52.2%，则样品中金属R的质量分数约为（）\nA. 96% B. 89% C. 45% D. 29%",
+       "ms": 7315,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【例3】将一定质量的高锰酸钾放在试管内加热一段时间后，测得反应后生成氧气的质量小于原高锰酸钾质量的 10% ，则反应后的固体物质与原高锰酸钾的质量比可能是 (    )\nA. 71 : 75\nB.71 : 79\nC. 80 : 79\nD. 81 : 79",
+     "iou": 0.826,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【例3】将一定质量的高锰酸钾放在试管内加热一段时间后，测得反应后生成 氧气的质量小于原高锰酸钾质量的10%，则反应后的固体物质与原高 锰酸钾的质量比可能是（ A.71:75B.71:79 C.80: 79 D.81:79",
+       "ms": 105,
+       "score": 0.9904761904761905
+      },
+      "small": {
+       "text": "【例3】将一定质量的高锰酸钾放在试管内加热一段时间后，测得反应后生成 氧气的质量小于原高锰酸钾质量的10%，则反应后的固体物质与原高 锰酸钾的质量比可能是() A.71:75 B.71:79 C.80:79 D.81:79",
+       "ms": 258,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【例3】将一定质量的高锰酸钾放在试管内加热一段时间后，测得反应后生成氧气的质量小于原高锰酸钾质量的10%，则反应后的固体物质与原高锰酸钾的质量比可能是（）\nA. 71:75 B. 71:79 C. 80:79 D. 81:79",
+       "ms": 8100,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【例4】实验室用氯酸钾和二氧化锰制取氧气，加热一段时间后剩余固体混合物 10g ，继续加热至完全反应后固体变为 9.04g ，再将固体加水充分溶解、过滤、干燥得到 1.59g黑色固体．求 10g剩余固体混合物中氯元素的质量分数为 (    )\nA. 7.1%\nB. 35.5%\nC. 28.4%\nD. 42.6%",
+     "iou": 0.817,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【例4】实验室用氯酸钾和二氧化锰制取氧气，加热一段时间后剩余固体混合 物10g，继续加热至完全反应后固体变为9.04g，再将固体加水充分溶 解、过滤、干燥得到1.59g黑色固体。求10g剩余固体混合物中氯元素 的质量分数为(） A.7.1% B.35.5% C.28.4% D.42.6%",
+       "ms": 147,
+       "score": 0.9927007299270073
+      },
+      "small": {
+       "text": "【例4】实验室用氯酸钾和二氧化锰制取氧气，加热一段时间后剩余固体混合 物10g，继续加热至完全反应后固体变为9.04g，再将固体加水充分溶 解、过滤、干燥得到1.59g黑色固体.求10g剩余固体混合物中氯元素 的质量分数为() A. 7.1% B. 35.5% C. 28.4% D. 42.6%",
+       "ms": 291,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【例4】实验室用氯酸钾和二氧化锰制取氧气，加热一段时间后剩余固体混合物10g，继续加热至完全反应后固体变为9.04g，再将固体加水充分溶解、过滤、干燥得到1.59g黑色固体．求10g剩余固体混合物中氯元素的质量分数为（）\nA. 7.1% B. 35.5% C. 28.4% D. 42.6%",
+       "ms": 9659,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【例5】过氧化氢的水溶液俗称双氧水，在放置过程中会缓慢分解。某 100g30%的双氧水放置一段时间后，经实验测定其溶质质量分数变为 25% ，则分解掉的过氧化氢的质量是(    )\nA. 5 g\nB. 5.3 g\nC. 5.67 g\nB. 6.56g",
+     "iou": 0.846,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【例5】过氧化氢的水溶液俗称双氧水，在放置过程中会缓慢分解。某 100g30%的双氧水放置一段时间后，经实验测定其溶质质量分数变为 25%，则分解掉的过氧化氢的质量是() A.5g B.5.3g C.5.67g B.6.56g",
+       "ms": 117,
+       "score": 1.0
+      },
+      "small": {
+       "text": "【例5】过氧化氢的水溶液俗称双氧水，在放置过程中会缓慢分解。某 100g30%的双氧水放置一段时间后，经实验测定其溶质质量分数变为 25%，则分解掉的过氧化氢的质量是() A.5g B. 5.3 g C. 5.67 g B. 6.56g",
+       "ms": 243,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【例5】过氧化氢的水溶液俗称双氧水，在放置过程中会缓慢分解。某100g30%的双氧水放置一段时间后，经实验测定其溶质质量分数变为25%，则分解掉的过氧化氢的质量是()\nA. 5 g B. 5.3 g C. 5.67 g B. 6.56 g",
+       "ms": 8573,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【例6】（2012东城一模）一定温度下，硫酸铜受热分解生成CuO、 $ \\mathrm{S O}_{2} $ 、 $ \\mathbf{S O}_{3} $和 $ \\mathbf{O}_{2} $ 。已知 ： $ \\mathrm{S O}_{2} $ 、 $ \\mathrm{S O}_{3} $都能被碱石灰和氢氧化钠溶液吸收。利用下图装置加热硫酸铜粉末直至完全分解。硫酸铜粉末质量为 10.0g ，完全分解后，各装置的质量变化关系如下表所示。",
+     "iou": 0.971,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【例6】 (2012东城一模)一定温度下，硫酸铜受热分解生成CuO、SO,、SO₃ 和O2。已知：SO2、SO₃都能被碱石灰和氢氧化钠溶液吸收。利用下 图装置加热硫酸铜粉末直至完全分解。硫酸铜粉末质量为10.0g，完 全分解后，各装置的质量变化关系如下表所示。",
+       "ms": 110,
+       "score": 0.6377551020408163
+      },
+      "small": {
+       "text": "【例6】(2012东城一模)一定温度下，硫酸铜受热分解生成CuO、SO2、SO 和O2。已知：SO2、SO₃都能被碱石灰和氢氧化钠溶液吸收。利用下 图装置加热硫酸铜粉末直至完全分解。硫酸铜粉末质量为10.0g，完 全分解后，各装置的质量变化关系如下表所示。",
+       "ms": 310,
+       "score": 0.6377551020408163
+      },
+      "vl": {
+       "text": "【例6】（2012东城一模）一定温度下，硫酸铜受热分解生成CuO、\\(SO_{2}\\)、\\(SO_{3}\\)和\\(O_{2}\\)。已知：\\(SO_{2}\\)、\\(SO_{3}\\)都能被碱石灰和氢氧化钠溶液吸收。利用下图装置加热硫酸铜粉末直至完全分解。硫酸铜粉末质量为10.0g，完全分解后，各装置的质量变化关系如下表所示。",
+       "ms": 12746,
+       "score": 0.7193877551020409
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "请通过计算，推断出该实验条件下硫酸铜分解的化学方程式是 (    )\nA. $ \\mathbf{3 C u S O_{4}} \\stackrel{\\triangle} {=} \\mathbf{3 C u O}+\\mathbf{S O_{3} \\uparrow}+\\mathbf{2 S O_{2} \\uparrow}+\\mathbf{O}_{2} \\uparrow $\nB. $ \\mathbf{4 C u S O_{4}}\\stackrel{\\triangle} {=} \\mathbf{4 C u O}+\\mathbf{2 S O_{3} \\uparrow}+\\mathbf{2 S O_{2} \\uparrow}+\\mathbf{O}_{2} \\uparrow $\nC. $ \\mathbf{5 C u S O_{4}}\\stackrel{\\triangle} {=} \\mathbf{5 C u O}+\\mathbf{S O_{3}} \\uparrow+4 \\mathbf{S O_{2}} \\uparrow+2 \\mathbf{O}_{2} \\uparrow $\nD. $ 6 \\mathrm{C u S O}_{4} \\stackrel{\\triangle} {=} 6 \\mathrm{C u O}+4 \\mathrm{S O}_{3} \\uparrow+2 \\mathrm{S O}_{2} \\uparrow+\\mathrm{O}_{2} \\uparrow $",
+     "iou": 0.927,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "请通过计算，推断出该实验条件下硫酸铜分解的化学方程式是（） A. 3CuSO₄3CuO+ SO₃↑+ 2SO₂↑+ O₂↑ B. 4CusO₄4CuO+ 2SO₃↑+2SO₂↑ + O₂↑ C.5CusO₄#5CuO+ SO₃↑ + 4SO₂↑+ 2O₂↑ D. 6CusO=6CuO+ 4SO₃↑+ 2SO₂↑+ O₂↑",
+       "ms": 95,
+       "score": 0.22644927536231885
+      },
+      "small": {
+       "text": "请通过计算，推断出该实验条件下硫酸铜分解的化学方程式是（) A. 3CuSO4==3CuO + SO₃↑ + 2SO₂↑ + O₂↑ B. 4CuSO44CuO + 2SO₃↑ + 2SO₂↑ + O₂↑ C. 5CuSO₄5CuO + SO₃↑ + 4SO₂↑ + 2O₂ ↑ D. 6CuSO4≌=6CuO + 4SO₃↑ + 2SO₂↑ + O₂↑",
+       "ms": 204,
+       "score": 0.23550724637681164
+      },
+      "vl": {
+       "text": "请通过计算，推断出该实验条件下硫酸铜分解的化学方程式是（ ）\n\nA. \\(3CuSO_{4}\\xlongequal{\\triangle}3CuO + SO_{3}\\uparrow + 2SO_{2}\\uparrow + O_{2}\\uparrow\\)\n\nB. \\(4CuSO_{4}\\xlongequal{\\triangle}4CuO + 2SO_{3}\\uparrow + 2SO_{2}\\uparrow + O_{2}\\uparrow\\)\n\nC. \\(5CuSO_{4}\\xlongequal{\\triangle}5CuO + SO_{3}\\uparrow + 4SO_{2}\\uparrow + 2O_{2}\\uparrow\\)\n\nD. \\(6CuSO_{4}\\xlongequal{\\triangle}6CuO + 4SO_{3}\\uparrow + 2SO_{2}\\uparrow + O_{2}\\uparrow\\)",
+       "ms": 14035,
+       "score": 0.5706521739130435
+      }
+     }
+    }
+   ]
+  },
+  "yanbaopptmerge_yanbaoPPT_5245.jpg": {
+   "lang": "simplified_chinese",
+   "source": "PPT2PDF",
+   "size": [
+    2000,
+    1500
+   ],
+   "layout_ms": {
+    "pre": 21,
+    "forward": 778,
+    "post": 2
+   },
+   "n_regions": 6,
+   "recall": {
+    "text_block": [
+     0,
+     2
+    ],
+    "title": [
+     0,
+     1
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     0,
+     0
+    ]
+   },
+   "elements": [
+    {
+     "category": "title",
+     "gt": "三、缓和矛盾的华盛顿会议",
+     "iou": 0.463
+    },
+    {
+     "category": "text_block",
+     "gt": "2、《九国公约》 1922年年",
+     "iou": 0.291
+    },
+    {
+     "category": "text_block",
+     "gt": "第一条  除中国外，缔约各国协定：\n\t（三）施用各种之权势，以期切实设立并维持各国在中国全境之商务实业机会均等之原则；\n\t/t（四）不得因中国状况，乘机营谋取特别权利 ，而减少友邦人民之权利，并不得奖许有害友邦安全之举动。\n实质：华盛顿会议使中国“回复到几个帝国主义国家共同支配的局面”（毛泽东）",
+     "iou": 0.266
+    }
+   ]
+  },
+  "yanbaor2_1cb2b2a2c6e3a1157a6f2876205bbeaa4d3958d0482e9cdc88dd2c002ed1ffc1.pdf_61.jpg": {
+   "lang": "simplified_chinese",
+   "source": "magazine",
+   "size": [
+    1654,
+    2339
+   ],
+   "layout_ms": {
+    "pre": 28,
+    "forward": 790,
+    "post": 2
+   },
+   "n_regions": 11,
+   "recall": {
+    "text_block": [
+     3,
+     3
+    ],
+    "title": [
+     0,
+     0
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     0,
+     0
+    ]
+   },
+   "elements": [
+    {
+     "category": "text_block",
+     "gt": "“香港将成为国际创新和科技中心。香港具备世界一流的研发基础设施、卓越的学术成就、多元文化人才储备，并依托简单、低税率的税制和全球金融中心地位形成了友好的营商环境。凭借这一系列独特的竞争优势，香港不断吸引着全球的资本和顶尖人才。此外，香港拥有独一无二的网络资源和机遇，尤其是粤港澳大湾区带来的协同效应。”",
+     "iou": 0.97,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "香港将成为国际创新和科技中心。香港具备世界 一流的研发基础设施、卓越的学术成就、多元文化 人才储备，并依托简单、低税率的税制和全球金融 中心地位形成了友好的营商环境。凭借这一系列 独特的竞争优势，香港不断吸引着全球的资本和 顶尖人才。此外，香港拥有独一无二的网络资源和 机遇，尤其是粤港澳大湾区带来的协同效应。”",
+       "ms": 145,
+       "score": 0.9933774834437086
+      },
+      "small": {
+       "text": "香港将成为国际创新和科技中心。香港具备世界 一流的研发基础设施、卓越的学术成就、多元文化 人才储备，并依托简单、低税率的税制和全球金融 中心地位形成了友好的营商环境。凭借这一系列 独特的竞争优势，香港不断吸引着全球的资本和 顶尖人才。此外，香港拥有独一无二的网络资源和 机遇，尤其是粤港澳大湾区带来的协同效应。”",
+       "ms": 303,
+       "score": 0.9933774834437086
+      },
+      "vl": {
+       "text": "“香港将成为国际创新和科技中心。香港具备世界一流的研发基础设施、卓越的学术成就、多元文化人才储备，并依托简单、低税率的税制和全球金融中心地位形成了友好的营商环境。凭借这一系列独特的竞争优势，香港不断吸引着全球的资本和顶尖人才。此外，香港拥有独一无二的网络资源和机遇，尤其是粤港澳大湾区带来的协同效应。”",
+       "ms": 8861,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "“凭借其作为国际商业和创业中心的竞争优势，香港近年来在创新科技方面取得了显著发展。本报告旨在客观、全面地介绍香港丰富的创新科技资源，充分展现香港依托政府优惠政策与激励、持续增长的公共和私人投资以及香港、大湾区及全球范围内产学研合作而蓬勃发展的创新科技生态系统。我们提供全方位的专业服务，欢迎前来探讨合作，助您实现发展，成就不凡。”",
+     "iou": 0.975,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "“凭借其作为国际商业和创业中心的竞争优势，香 港近年来在创新科技方面取得了显著发展。本报 告旨在客观、全面地介绍香港丰富的创新科技资 源，充分展现香港依托政府优惠政策与激励·持 续增长的公共和私人投资以及香港·大湾区及全 球范围内产学研合作而蓬勃发展的创新科技生态 系统。我们提供全方位的专业服务，欢迎前来探 讨合作，助您实现发展，成就不凡。",
+       "ms": 146,
+       "score": 0.9818181818181818
+      },
+      "small": {
+       "text": "“凭借其作为国际商业和创业中心的竞争优势，香 港近年来在创新科技方面取得了显著发展。本报 告旨在客观·全面地介绍香港丰富的创新科技资 源，充分展现香港依托政府优惠政策与激励·持 续增长的公共和私人投资以及香港·大湾区及全 球范围内产学研合作而蓬勃发展的创新科技生态 系统。我们提供全方位的专业服务，欢迎前来探 讨合作，助您实现发展，成就不凡。”",
+       "ms": 348,
+       "score": 0.9818181818181818
+      },
+      "vl": {
+       "text": "“凭借其作为国际商业和创业中心的竞争优势，香港近年来在创新科技方面取得了显著发展。本报告旨在客观、全面地介绍香港丰富的创新科技资源，充分展现香港依托政府优惠政策与激励、持续增长的公共和私人投资以及香港、大湾区及全球范围内产学研合作而蓬勃发展的创新科技生态系统。我们提供全方位的专业服务，欢迎前来探讨合作，助您实现发展，成就不凡。”",
+       "ms": 8976,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "“香港是一个一站式枢纽平台，为处于不同发展阶段的创新科技企业提供支持。老牌创新科技企业可借助香港邻近大湾区内地城市的地缘优势拓展新市场。初创企业可运用香港已有的研究人才和基础设施开展初步概念验证。从先进的数字基建到充裕的资金支持，香港已铺好肥沃的土，全面助力您的创新科技企业茁壮成长。香港处处是机遇，正待您来探索。”",
+     "iou": 0.964,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "香港是一个一站式枢纽平台，为处于不同发展阶 段的创新科技企业提供支持。老牌创新科技企业 可借助香港邻近大湾区内地城市的地缘优势拓展 新市场。初创企业可运用香港已有的研究人才和 基础设施开展初步概念验证。从先进的数字基建 到充裕的资金支持，香港已铺好肥沃的土壤，全 面助力您的创新科技企业茁壮成长。香港处处是 机遇，正待您来探索。",
+       "ms": 127,
+       "score": 0.9810126582278481
+      },
+      "small": {
+       "text": "“香港是一个一站式枢纽平台，为处于不同发展阶 段的创新科技企业提供支持。老牌创新科技企业 可借助香港邻近大湾区内地城市的地缘优势拓展 新市场。初创企业可运用香港已有的研究人才和 基础设施开展初步概念验证。从先进的数字基建 到充裕的资金支持，香港已铺好肥沃的土壤，全 面助力您的创新科技企业茁壮成长。香港处处是 机遇，正待您来探索。”",
+       "ms": 314,
+       "score": 0.9937106918238994
+      },
+      "vl": {
+       "text": "“香港是一个一站式枢纽平台，为处于不同发展阶段的创新科技企业提供支持。老牌创新科技企业可借助香港邻近大湾区内地城市的地缘优势拓展新市场。初创企业可运用香港已有的研究人才和基础设施开展初步概念验证。从先进的数字基建到充裕的资金支持，香港已铺好肥沃的土壤，全面助力您的创新科技企业茁壮成长。香港处处是机遇，正待您来探索。”",
+       "ms": 11083,
+       "score": 0.9937106918238994
+      }
+     }
+    }
+   ]
+  },
+  "yanbaopptmerge_yanbaoPPT_2845.jpg": {
+   "lang": "simplified_chinese",
+   "source": "PPT2PDF",
+   "size": [
+    2667,
+    1500
+   ],
+   "layout_ms": {
+    "pre": 43,
+    "forward": 805,
+    "post": 1
+   },
+   "n_regions": 3,
+   "recall": {
+    "text_block": [
+     1,
+     1
+    ],
+    "title": [
+     2,
+     2
+    ],
+    "table": [
+     0,
+     0
+    ],
+    "equation_isolated": [
+     0,
+     0
+    ]
+   },
+   "elements": [
+    {
+     "category": "title",
+     "gt": "PART 4",
+     "iou": 0.799,
+     "label": "paragraph_title",
+     "read": {
+      "tiny": {
+       "text": "PART 4",
+       "ms": 14,
+       "score": 1.0
+      },
+      "small": {
+       "text": "PART 4",
+       "ms": 68,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "PART 4",
+       "ms": 2504,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "title",
+     "gt": "比喻论证",
+     "iou": 0.892,
+     "label": "paragraph_title",
+     "read": {
+      "tiny": {
+       "text": "比喻论证",
+       "ms": 41,
+       "score": 1.0
+      },
+      "small": {
+       "text": "比喻论证",
+       "ms": 103,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "比喻论证",
+       "ms": 2319,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "喻证法",
+     "iou": 0.889,
+     "label": "paragraph_title",
+     "read": {
+      "tiny": {
+       "text": "喻证法",
+       "ms": 28,
+       "score": 1.0
+      },
+      "small": {
+       "text": "喻证法",
+       "ms": 92,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "喻证法",
+       "ms": 2500,
+       "score": 1.0
+      }
+     }
+    }
+   ]
+  },
+  "jiaocaineedrop_jiaocai_needrop_en_1910.jpg": {
+   "lang": "simplified_chinese",
+   "source": "colorful_textbook",
+   "size": [
+    1654,
+    2339
+   ],
+   "layout_ms": {
+    "pre": 28,
+    "forward": 978,
+    "post": 3
+   },
+   "n_regions": 48,
+   "recall": {
+    "text_block": [
+     13,
+     14
+    ],
+    "title": [
+     1,
+     1
+    ],
+    "table": [
+     1,
+     1
+    ],
+    "equation_isolated": [
+     1,
+     2
+    ]
+   },
+   "elements": [
+    {
+     "category": "text_block",
+     "gt": "2018年9月17日，世界公众科学素质促进大会在北京召开，国家主席习近平向大会致贺信中指出，科学技术是第一生产力，创新是引领发展的第一动力某企业积极响应国家“科技创新”的号召，大力研发新产品，为了对新研发的一批产品进行合理定价，将该产品按事先拟定的价格进行试销，得到一组销售数据 {xi，yi) (i=1，2，3，4，5，6） ，如表",
+     "iou": 0.963,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "2018年9月17日，世界公众科学素质促进大会在北京召开，国家主席习近平向大会致贺信 中指出，科学技术是第一生产力，创新是引领发展的第一动力某企业积极响应国家“科技创 新”的号召，大力研发新产品，为了对新研发的一批产品进行合理定价，将该产品按事先拟 定的价格进行试销，得到一组销售数据{xi，yi）（i=1，2，3，4，5，6)，如表",
+       "ms": 133,
+       "score": 1.0
+      },
+      "small": {
+       "text": "2018年9月17日，世界公众科学素质促进大会在北京召开，国家主席习近平向大会致贺信 中指出，科学技术是第一生产力，创新是引领发展的第一动力某企业积极响应国家“科技创 新”的号召，大力研发新产品，为了对新研发的一批产品进行合理定价，将该产品按事先拟 定的价格进行试销，得到一组销售数据{xi，yi）（i=1，2，3，4，5，6)，如表",
+       "ms": 339,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "2018 年 9 月 17 日，世界公众科学素质促进大会在北京召开，国家主席习近平向大会致贺信中指出，科学技术是第一生产力，创新是引领发展的第一动力某企业积极响应国家“科技创新”的号召，大力研发新产品，为了对新研发的一批产品进行合理定价，将该产品按事先拟定的价格进行试销，得到一组销售数据 \\(\\{x_i, y_i\\ (i=1, 2, 3, 4, 5, 6)\\}\\)，如表",
+       "ms": 10583,
+       "score": 0.9421965317919075
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "(1) 求出p的值：",
+     "iou": 0.822,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "（1）求出p的值；",
+       "ms": 26,
+       "score": 0.8888888888888888
+      },
+      "small": {
+       "text": "（1）求出p的值；",
+       "ms": 82,
+       "score": 0.8888888888888888
+      },
+      "vl": {
+       "text": "（1）求出p的值；",
+       "ms": 2548,
+       "score": 0.8888888888888888
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "(2) 已知变量x，y具有线性相关关系，求产品销量y(件)关于试销单价：x(百元)的线性回归方程 $ \\widehat{y}=\\widehat{b} x+\\widehat{a} $ （计算结果精确到整数位）；",
+     "iou": 0.92,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "(2）已知变量x，y具有线性相关关系，求产品销量ν（件）关于试销单价：x（百元）的线 性国归方程γ=bx+a（计算结果精确到整数位）；",
+       "ms": 78,
+       "score": 0.6428571428571428
+      },
+      "small": {
+       "text": "（2）已知变量x，y具有线性相关关系，求产品销量γ（件）关于试销单价：x（百元）的线 性国归方程y =bx+a(计算结果精确到整数位);",
+       "ms": 176,
+       "score": 0.653061224489796
+      },
+      "vl": {
+       "text": "（2）已知变量 \\(x\\)，\\(y\\) 具有线性相关关系，求产品销量 \\(y\\)（件）关于试销单价：\\(x\\)（百元）的线性国归方程 \\(\\hat{y} = \\hat{b}x + \\hat{a}\\)（计算结果精确到整数位）；",
+       "ms": 6385,
+       "score": 0.6923076923076923
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "(3) 用表示用正确的线性回归方程得到的与x对应的产品销的估计值当销售数据(xi，yi)的残差的绝对值 $ \\mid yi-y\\mid <1 $时，则将销售数据称为一个“有效数据”现从这6组销售数中任取2组，求抽取的2组销售数据都是“有效数据”的概率，",
+     "iou": 0.99,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "(3）用表示用正确的线性回归方程得到的与x对应的产品销的估计值当销售数据（xi，yi) 的残差的绝对值|yi- y<1时，则将销售数据称为一个“有效数据”现从这6组销售数中任取2 组，求抽取的2组销售数据都是“有效数据”的概率.",
+       "ms": 99,
+       "score": 0.9083333333333333
+      },
+      "small": {
+       "text": "（3）用表示用正确的线性回归方程得到的与x对应的产品销的估计值当销售数据（xi，yi) 的残差的绝对值|yi-y<1时，则将销售数据称为一个“有效数据”现从这6组销售数中任取2 组，求抽取的2组销售数据都是“有效数据”的概率.",
+       "ms": 245,
+       "score": 0.9083333333333333
+      },
+      "vl": {
+       "text": "（3）用表示用正确的线性回归方程得到的与 x 对应的产品销的估计值当销售数据（xi，yi）的残差的绝对值 \\(|y_i - y| < 1\\) 时，则将销售数据称为一个“有效数据”现从这 6 组销售数中任取 2 组，求抽取的 2 组销售数据都是“有效数据”的概率.",
+       "ms": 7775,
+       "score": 0.9
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "参考公式及数据 $ \\overline{{{{y}}}}=\\frac{1} {6} \\sum_{i=1}^{6} y i \\!=\\! 80, $ $ \\sum_{i=1}^{6} x_{i} y_{i}=1606, $ $ \\sum_{i=1}^{6} x_{i}^{2}=91 , $",
+     "iou": 0.886,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "1 6 6 6 c²=91, 参考公式及数据y= 7 yi=80, > xiyi =1606, ∑ xi 一 6 i=1 i=1 i=1",
+       "ms": 106,
+       "score": 0.2016129032258065
+      },
+      "small": {
+       "text": "1 6 6 6 参考公式及数据y= 二6 yi=80, ∑ xyi = 1606, ∑ t2 =91, i=1 i=1 i=1",
+       "ms": 275,
+       "score": 0.217741935483871
+      },
+      "vl": {
+       "text": "参考公式及数据 \\(\\bar{y} = \\frac{1}{6} \\sum_{i=1}^{6} y_i = 80\\)，\\(\\sum_{i=1}^{6} x_i y_i = 1606\\)，\\(\\sum_{i=1}^{6} x_i^2 = 91\\)，",
+       "ms": 7743,
+       "score": 0.685483870967742
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【答案】(1) p=82 ；(2) y=-4x+94 ；(3) $ \\frac{2}{5} $",
+     "iou": 0.93,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【答案】（1)p=82；（2）y=-4x+94；（3) 5",
+       "ms": 49,
+       "score": 0.7
+      },
+      "small": {
+       "text": "2-5 【答案】（1）p=82；（2）y=-4x+94；（3)",
+       "ms": 115,
+       "score": 0.6
+      },
+      "vl": {
+       "text": "【答案】（1）\\(p=82\\)；（2）\\(y=-4x+94\\)；（3）\\(\\frac{2}{5}\\)",
+       "ms": 4634,
+       "score": 0.76
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "【分析】",
+     "iou": 0.795,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "【分析】",
+       "ms": 14,
+       "score": 1.0
+      },
+      "small": {
+       "text": "【分析】",
+       "ms": 53,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【分析】",
+       "ms": 2813,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "(1) 由题意可列方程 $ \\frac{1} {6} \\left( 9 1+8 6+p+7 8+7 3+7 0 \\right)=8 0 \\; $ ，解方程即可得解；",
+     "iou": 0.727,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "(1）由题意可列方程÷(91+86+p+78+73+70)=80，解方程即可得解",
+       "ms": 52,
+       "score": 0.5909090909090908
+      },
+      "small": {
+       "text": "(1）由题意可列方程(91+86+p+78+73+70)=80，解方程即可得解；",
+       "ms": 159,
+       "score": 0.6060606060606061
+      },
+      "vl": {
+       "text": "（1）由题意可列方程\\(\\frac{1}{6}(91+86+p+78+73+70)=80\\)，解方程即可得解；",
+       "ms": 4706,
+       "score": 0.7727272727272727
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "(2)把数据代入公式，求得 $ \\hat{b} \\approx-4 $ a=94后即可得解；",
+     "iou": 0.879,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "（2）把数据代入公式，求得b≈-4，a=94后即可得解；",
+       "ms": 46,
+       "score": 0.6341463414634146
+      },
+      "small": {
+       "text": "（2）把数据代入公式，求得b≈-4，a=94后即可得解；",
+       "ms": 137,
+       "score": 0.6341463414634146
+      },
+      "vl": {
+       "text": "（2）把数据代入公式，求得 \\(\\hat{b} \\approx -4\\)，\\(a = 94\\) 后即可得解；",
+       "ms": 4287,
+       "score": 0.8125
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "(3) 由题意找出有效数据，把所有的情况列举出来后，找到符合要求的个数即可得解，",
+     "iou": 0.814,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "(3）由题意找出有效数据，把所有的情况列举出来后，找到符合要求的个数即可得解",
+       "ms": 60,
+       "score": 0.9743589743589743
+      },
+      "small": {
+       "text": "（3）由题意找出有效数据，把所有的情况列举出来后，找到符合要求的个数即可得解",
+       "ms": 172,
+       "score": 0.9743589743589743
+      },
+      "vl": {
+       "text": "（3）由题意找出有效数据，把所有的情况列举出来后，找到符合要求的个数即可得解.",
+       "ms": 4098,
+       "score": 0.9743589743589743
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "(1) 由 $ \\overline{{{{y}}}}=\\frac{1} {6} \\sum_{i=1}^{6} y i=80 $ ，得 $ \\frac{1} {6} \\big( 9 1+8 6+p+7 8+7 3+7 0 \\big)=8 0 \\; $ ，求得 p=82;",
+     "iou": 0.857,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "1 6 1 (1)由歹=÷ ∑yi=80，得 (91+86+p+78+73+70)=80，求得p=82; 6 i=1 6",
+       "ms": 85,
+       "score": 0.3119266055045872
+      },
+      "small": {
+       "text": "1 6 (1) 由 y = ∑ yi=80，得 7 (91+86+p+78+73+70)=80，求得p=82; 6 i=1",
+       "ms": 232,
+       "score": 0.3302752293577982
+      },
+      "vl": {
+       "text": "(1) 由 \\(\\bar{y} = \\frac{1}{6} \\sum_{i=1}^{6} y_i = 80\\)，得 \\(\\frac{1}{6} (91 + 86 + p + 78 + 73 + 70) = 80\\)，求得 \\(p = 82\\)；",
+       "ms": 7898,
+       "score": 0.6880733944954128
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "$ \\therefore $所求的线性回归方程为 y=-4x+94;",
+     "iou": 0.859,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "∴所求的线性回归方程为y=-4x+94；",
+       "ms": 25,
+       "score": 0.6129032258064516
+      },
+      "small": {
+       "text": "∴所求的线性回归方程为y=-4x+94；",
+       "ms": 117,
+       "score": 0.6129032258064516
+      },
+      "vl": {
+       "text": "\\(\\therefore\\)所求的线性回归方程为 \\(y = -4x + 94\\)；",
+       "ms": 4353,
+       "score": 0.7837837837837838
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "(3)当 $ x_{I}=1 $时， $ y_{I}=9 0 $ ; 当 $ x_{2}=2 $时， $ y_{2}=8 6; $ ; 当 $ x_{3}=3 $时， $ y_{3}=8 2 $ ; 当 $x_{4}{=}4$时， $ y_{4}=7 8 $当 $ x_{5}=5 $时， $ y_{5}=7 4 $ ; 当 $ x_{6}=6 $时， $ y_{6}=7 0 $\n与销售数据对比可知满足 $ \\mid yi-y\\mid <1\\ ( i=1, \\ 2, \\ ..., \\ 6 ) $的共有4个“有效数据”：(2，86)、(3， 82)、(8,78)、(6，70).\n给6组销售数据编号，则从6组销售数中任取2组有：(1，2)、(1，3)、(1，4)、 (1，5)、(1，6)、(2，3)、(2，4)、(2，5)、(2，6)、(3，4)、(3，5)、(3，.6)、 (4，5)、(4，6)、(5，6)共15种情况，其中两组都是有效数据的情况有6种.\n$ \\therefore $抽取的2组销售数据都是“有效数据”的概率为 $ p=\\frac{6} {1 5}=\\frac{2} {5}. $",
+     "iou": 0.36
+    },
+    {
+     "category": "title",
+     "gt": "【经验总结】",
+     "iou": 0.849,
+     "label": "paragraph_title",
+     "read": {
+      "tiny": {
+       "text": "【经验总结】",
+       "ms": 29,
+       "score": 1.0
+      },
+      "small": {
+       "text": "【经验总结】",
+       "ms": 44,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "【经验总结】",
+       "ms": 2875,
+       "score": 1.0
+      }
+     }
+    },
+    {
+     "category": "text_block",
+     "gt": "基本规律",
+     "iou": 0.777,
+     "label": "text",
+     "read": {
+      "tiny": {
+       "text": "基本规律",
+       "ms": 18,
+       "score": 1.0
+      },
+      "small": {
+       "text": "基本规律",
+       "ms": 93,
+       "score": 1.0
+      },
+      "vl": {
+       "text": "基本规律",
+       "ms": 2405,
+       "score": 1.0
+      }
+     }
+    }
+   ]
+  }
+ },
+ "gt_crops": {
+  "text_block-000": {
+   "tiny": {
+    "text": "and hence is itself an integer.",
+    "ms": 120,
+    "score": 1.0
+   },
+   "small": {
+    "text": "and hence is itself an integer.",
+    "ms": 175,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-001": {
+   "tiny": {
+    "text": "This season, veterans LaVine and Nikola Vučević might be flying under the radar as potential selec tions for the All-Star game. Vučević is boosting his scoring with the best 3-point shooting season of his career. And LaVine is averaging the 12th-most points of any player in the Eastern Conference (ninth of backcourt players in the East) while showcasing his efficiency in a revised version of his role as the offensive leader for the Bulls.",
+    "ms": 535,
+    "score": 1.0
+   },
+   "small": {
+    "text": "This season, veterans LaVine and Nikola Vučević might be flying under the radar as potential selec- tions for the All-Star game. Vučević is boosting his scoring with the best 3-point shooting season of his career. And LaVine is averaging the 12th-most points of any player in the Eastern Conference (ninth of backcourt players in the East) while showcasing his efficiency in a revised version of his role as the offensive leader for the Bulls.",
+    "ms": 1257,
+    "score": 0.9972972972972973
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-002": {
+   "tiny": {
+    "text": "etc., (4) now becomes",
+    "ms": 17,
+    "score": 1.0
+   },
+   "small": {
+    "text": "etc., (4) now becomes",
+    "ms": 72,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-003": {
+   "tiny": {
+    "text": "3. Cognitive augmentation: Cognitive augmentation is the closest we currently have to true artificial intelligence. Cognitive computers, such as IBM's Watson, are able to handle unstructured data and provide answers to complex queries, enabling them to complete tasks that could once only be performed by humans.",
+    "ms": 103,
+    "score": 1.0
+   },
+   "small": {
+    "text": "3. Cognitive augmentation: Cognitive augmentation is the closest we currently have to true artificial intelligence. Cognitive computers, such as IBM's Watson, are able to handle unstructured data and provide answers to complex queries, enabling them to complete tasks that could once only be performed by humans.",
+    "ms": 273,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-004": {
+   "tiny": {
+    "text": "NARENDRA MO ua He e troops in Kashmir. On November 25th he went one better by squeezing into a flight suit and taking a sortie over Bangalore in a Tejas fighter jet. The Indian-designed plane embodies Mr Modi's push for India to make more of its own weapons. It also embodies much of what has gone wrong with the country's defence. The jet is 20 years behind schedule, underpowered, and disdained by Indian pilots.",
+    "ms": 447,
+    "score": 0.8692307692307693
+   },
+   "small": {
+    "text": "N ARENDRA MoDI, India's prime minis- ter, often dons fatigues while visiting troops in Kashmir. On November 25th he went one better by squeezing into a flight suit and taking a sortie over Bangalore in a Tejas fighter jet. The Indian-designed plane embodies Mr Modi's push for India to make more of its own weapons. It also embodies much of what has gone wrong with the country's defence. The jet is 20 years behind schedule, underpowered, and disdained by Indian pilots.",
+    "ms": 1287,
+    "score": 0.9923273657289002
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-005": {
+   "tiny": {
+    "text": "– B: The method can detect the occurrence of the disturbance and the result is clear.",
+    "ms": 119,
+    "score": 0.9857142857142858
+   },
+   "small": {
+    "text": "– B: The method can detect the occurrence of the disturbance and the result is clear.",
+    "ms": 430,
+    "score": 0.9857142857142858
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-006": {
+   "tiny": {
+    "text": "The Arizona treefrog is known to occur within Arizona, New Mexico, and",
+    "ms": 112,
+    "score": 1.0
+   },
+   "small": {
+    "text": "The Arizona treefrog is known to occur within Arizona, New Mexico, and",
+    "ms": 311,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-007": {
+   "tiny": {
+    "text": "INTERMEDIATE Answer a list of open questions concerning the whole article;",
+    "ms": 133,
+    "score": 1.0
+   },
+   "small": {
+    "text": "INTERMEDIATE Answer a list of open questions concerning the whole article;",
+    "ms": 523,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-008": {
+   "tiny": {
+    "text": "Overutilization and crayfish and bullfrog predation were evaluated in the SSA Report for the relict leopard frog but were found to result in no or low impacts, respectively, across the species' range. Thus, we do not discuss overutilization or predation further in this document. We have summarized the threats analysis from the SSA Report below. A complete description of those stressors and threats, and how they affect the viability of the species, is included in the SSA Report.",
+    "ms": 436,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Overutilization and crayfish and bullfrog predation were evaluated in the SSA Report for the relict leopard frog but were found to result in no or low impacts, respectively, across the species' range. Thus, we do not discuss overutilization or predation further in this document. We have summarized the threats analysis from the SSA Report below. A complete description of those stressors and threats, and how they affect the viability of the species, is included in the SSA Report.",
+    "ms": 1630,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-009": {
+   "tiny": {
+    "text": "Fortunately \"A History of the World in 12 Shipwrecks\" does not fall into that trap. The book works in no small part because it",
+    "ms": 338,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Fortunately \"A History of the World in 12 Shipwrecks\" does not fall into that trap. The book works in no small part because it",
+    "ms": 690,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-010": {
+   "tiny": {
+    "text": "It gets much more interesting. Next you'll see how reactive programming can help us make our programs more efficient and expressive.",
+    "ms": 196,
+    "score": 1.0
+   },
+   "small": {
+    "text": "It gets much more interesting. Next you'll see how reactive programming can help us make our programs more efficient and expressive.",
+    "ms": 577,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-011": {
+   "tiny": {
+    "text": "It estimates that 13 million UK adults hold £430billion of \"possible investments\" in cash savings, so they could be missing out on a lot of extra",
+    "ms": 133,
+    "score": 1.0
+   },
+   "small": {
+    "text": "It estimates that 13 million UK adults hold £430billion of “possible investments\" in cash savings, so they could be missing out on a lot of extra",
+    "ms": 639,
+    "score": 0.9916666666666667
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-012": {
+   "tiny": {
+    "text": "Egypt, which controls Gaza's southern border, has in the past flooded smuggling tunnels used by Hamas with sewage. Israel has poured concrete into tunnels during earlier conflicts. But hauling in enough is probably impractical in the present war, reckons one American military official.",
+    "ms": 1034,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Egypt, which controls Gaza's southern border, has in the past flooded smuggling tunnels used by Hamas with sewage. Israel has poured concrete into tunnels during earlier conflicts. But hauling in enough is probably impractical in the present war, reckons one American military official.",
+    "ms": 1734,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-013": {
+   "tiny": {
+    "text": "• Incentivise businesses and residents to guard against future risks by using financial rewards for hitting targets. • Plan a cohesive response to shocks by integrating vulnerable groups and offering com- prehensive social safety-nets. • Drive innovative, scalable and cost-effective solutions through a dynamic business ecosystem. • Promote community stewardship through education and collaboration.",
+    "ms": 2083,
+    "score": 0.9855907780979827
+   },
+   "small": {
+    "text": "• Incentivise businesses and residents to guard against future risks by using financial rewards for hitting targets. • Plan a cohesive response to shocks by integrating vulnerable groups and offering com- prehensive social safety-nets. • Drive innovative, scalable and cost-effective solutions through a dynamic business ecosystem. • Promote community stewardship through education and collaboration.",
+    "ms": 6763,
+    "score": 0.9855907780979827
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-014": {
+   "tiny": {
+    "text": "Secretary of State announces sanctions against RSF commander, and seven companies controlled by the militia",
+    "ms": 114,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Secretary of State announces sanctions against RSF commander and seven companies controlled by the militia",
+    "ms": 414,
+    "score": 0.989247311827957
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-015": {
+   "tiny": {
+    "text": "organic evolution the principle set forth by Darwin that every plant or animal has evolved, or changed, over a long period of time from earlier, simpler forms of life to more complex forms (p. 608) orthodoxy traditional beliefs, especially in religion (p. 469) ostracism in ancient Athens, the process for temporarily banning ambitious politicians from the city by popu- lar vote (p. 123) ozone layer a thin layer of gas in the upper atmosphere that shields Earth from the sun's ultraviolet rays (p. 970)",
+    "ms": 484,
+    "score": 0.997624703087886
+   },
+   "small": {
+    "text": "organic evolution the principle set forth by Darwin that every plant or animal has evolved, or changed, over a long period of time from earlier, simpler forms of life to more complex forms (p. 608) orthodoxy traditional beliefs, especially in religion (p. 469) ostracism in ancient Athens, the process for temporarily banning ambitious politicians from the city by popu- lar vote (p. 123) ozone layer a thin layer of gas in the upper atmosphere that shields Earth from the sun's ultraviolet rays (p.970)",
+    "ms": 1459,
+    "score": 0.997624703087886
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-016": {
+   "tiny": {
+    "text": "\"US security assistance to the LAF increases its capacity as the country's only legitimate military force and defender of Lebanon's territorial integrity, enables the LAF to prevent po- tential destabilization from ISIS and other terrorist groups, and enables the LAF to provide security both for the Lebanese people and for US personnel,\" the State Department said.",
+    "ms": 466,
+    "score": 0.9935691318327974
+   },
+   "small": {
+    "text": "“US security assistance to the LAF increases its capacity as the country's only legitimate military force and defender of Lebanon's territorial integrity, enables the LAF to prevent po- tential destabilization from ISIS and other terrorist groups, and enables the LAF to provide security both for the Lebanese people and for US personnel,\" the State Department said.",
+    "ms": 1071,
+    "score": 0.9967845659163987
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-017": {
+   "tiny": {
+    "text": "Nathaniel Hawthorne was born in 1804 and died in 1864.",
+    "ms": 99,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Nathaniel Hawthorne was born in 1804 and died in 1864.",
+    "ms": 165,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-018": {
+   "tiny": {
+    "text": "NEW MEXIco Las Cruces: The city violated state transparency law, specifically, the Open Meetings Act, during its hiring process of City Manager Ikani Taumoepeau last year. According to a determination letter from the New Mexico Depart- ment of Justice, “The City Council's opaque process deprived the public of any opportunity to meaningfully participate in the selection of a new city manager. As a consequence of these violations, the city manager selection is invalid.",
+    "ms": 415,
+    "score": 0.987468671679198
+   },
+   "small": {
+    "text": "NEW MEXICO Las Cruces: The city violated state transparency law, specifically, the Open Meetings Act, during its hiring process of City Manager Ikani Taumoepeau last year. According to a determination letter from the New Mexico Depart- ment of Justice, “The City Council's opaque process deprived the public of any opportunity to meaningfully participate in the selection of a new city manager. As a consequence of these violations, the city manager selection is invalid.\"",
+    "ms": 1837,
+    "score": 0.995
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-019": {
+   "tiny": {
+    "text": "Example 8. A triangle with sides 9, 12 and 15 is similar to another triangle which has longest side 25. The area of the larger triangle is: A.54 B.96 C.105 D.210 E.150.",
+    "ms": 292,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Example 8. A triangle with sides 9, 12 and 15 is similar to another triangle which has longest side 25. The area of the larger triangle is: A.54 B.96 C.105 D.210 E. 150.",
+    "ms": 770,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "text_block"
+  },
+  "text_block-020": {
+   "tiny": {
+    "text": "和献荣养猪致富，不忘帮助农 民共同致富，她采取公司加农户的 办法，统一向本村和邻村农民低价 出售仔猪和饲料，统一进行免费技 术服务，统一收购成猪，使他们走 上了养猪致富的道路。截至目前， 上蔡县农村信用联社累计投放养 殖业的贷款达18亿元，扶持养殖 业2.5万户、养殖小区30个，年出 售畜禽600多万头(只),纯收入15 亿元。 张海亮于雷张磊",
+    "ms": 348,
+    "score": 1.0
+   },
+   "small": {
+    "text": "和献荣养猪致富，不忘帮助农 民共同致富，她采取公司加农户的 办法，统一向本村和邻村农民低价 出售仔猪和饲料，统一进行免费技 术服务，统一收购成猪，使他们走 上了养猪致富的道路。截至目前， 上蔡县农村信用联社累计投放养 殖业的贷款达18亿元，扶持养殖 业2.5万户、养殖小区30个，年出 售畜禽600多万头(只)，纯收入15 亿元。 张海亮于雷张磊 ",
+    "ms": 1210,
+    "score": 1.0
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-021": {
+   "tiny": {
+    "text": "“我们舍掉了每年20万元租金，给农民建 了一个高标准的服务站！”曲靖市富源县营上镇 负责人告诉记者。营上镇政府所属的这个临街 商铺地处繁华地段，交通便利，每年租金20万 元。为了方便农民办事，镇党委政府毅然决定， 把商铺改建成服务站，并先后投入近30万元进 行装修，购置了办公用具。记者看到，这个350 多平方米的办事大厅宽敞明亮，9个服务窗口办 事指南、电脑桌椅整齐统一，服务人员耐心细致 地解答群众的咨询",
+    "ms": 370,
+    "score": 0.9795918367346939
+   },
+   "small": {
+    "text": "“我们舍掉了每年20万元租金，给农民建 了一个高标准的服务站！”曲靖市富源县营上镇 负责人告诉记者。营上镇政府所属的这个临街 商铺地处繁华地段，交通便利，每年租金20万 元。为了方便农民办事，镇党委政府毅然决定， 把商铺改建成服务站，并先后投入近30万元进 行装修，购置了办公用具。记者看到，这个350 多平方米的办事大厅宽敞明亮，9个服务窗口办 事指南、电脑桌椅整齐统一，服务人员耐心细致 地解答群众的咨询。",
+    "ms": 1235,
+    "score": 0.9846938775510204
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-022": {
+   "tiny": {
+    "text": "其他的“一带一路”项目也印证了中国政府对政 治和能源安全的综合考虑。例如，横跨泰国克 拉地峡的运河（该运河将绕过航线迁回且充满危",
+    "ms": 276,
+    "score": 0.9838709677419355
+   },
+   "small": {
+    "text": "其他的“一带一路”项目也印证了中国政府对政 治和能源安全的综合考虑。例如，横跨泰国克 拉地峡的运河（该运河将绕过航线迁回且充满危",
+    "ms": 519,
+    "score": 0.9838709677419355
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-023": {
+   "tiny": {
+    "text": ">2. （2021广西柳州中考）下列能源中，属于可再生能源的是（C）",
+    "ms": 196,
+    "score": 0.9696969696969697
+   },
+   "small": {
+    "text": "2. （2021广西柳州中考）下列能源中，属于可再生能源的是（C）",
+    "ms": 525,
+    "score": 0.9696969696969697
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-024": {
+   "tiny": {
+    "text": "2010年以来，东营市不断加大 节能减碳的宣传力度，鼓励农民使用 环保节能器具，帮助农民算好经济、 生态和社会效益账。让每个村民认 识到气候变暖对人们日常生活的影 响，增强农村群众对低碳生活的重 视，争做低碳环保的“时尚达人”，引 导群众树立起节能减排意识。如今， 换节能灯已成时尚。",
+    "ms": 325,
+    "score": 0.9776119402985075
+   },
+   "small": {
+    "text": "2010年以来，东营市不断加大 节能减碳的宣传力度，鼓励农民使用 环保节能器具，帮助农民算好经济、 生态和社会效益账。让每个村民认 识到气候变暖对人们日常生活的影 响，增强农村群众对低碳生活的重 视，争做低碳环保的“时尚达人”，引 导群众树立起节能减排意识。如今， 换节能灯已成时尚。",
+    "ms": 779,
+    "score": 0.9776119402985075
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-025": {
+   "tiny": {
+    "text": "前不久，顺义区高丽营镇首家非公企业 妇代会在北京金路易速冻食品有限公司成 立。今后，妇代会将在女职工中开展“一帮 或“一带一”等形式的帮扶活动,组织女党员、 女能手与企业困难职工、贫困家庭结成帮扶 对子，在企业内部开展巾帼国國建功活动，促进广 大女职工在岗位建功、岗位成才，同时为她们 建起一个维护权益的“家”，使女职工的心与 企业贴得更近。 史凤儒王红丽",
+    "ms": 448,
+    "score": 0.7988165680473372
+   },
+   "small": {
+    "text": "前不久，顺义区高丽营镇首家非公企业 妇代会在北京金路易速冻食品有限公司成 立。今后，妇代会将在女职工中开展“一帮一” 或“一带一”等形式的帮扶活动，组织女党员、 女能手与企业困难职工、贫困家庭结成帮扶 对子，在企业内部开展巾帼建功活动，促进广 大女职工在岗位建功、岗位成才，同时为她们 建起一个维护权益的“家”，使女职工的心与 企业贴得更近。 史凤儒王红丽",
+    "ms": 1420,
+    "score": 0.8165680473372781
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-026": {
+   "tiny": {
+    "text": "退休教师彭劲德高望重，蒋孔吉一进村 就去拜访，请他出马担任村民理事会秘书 长。对有劣迹的年轻人，蒋孔吉和理事会的 人实行三帮一，五帮一。还制订村规民约， 请有关部门上法制课。浪子回头，村风民风 很快好转。",
+    "ms": 306,
+    "score": 1.0
+   },
+   "small": {
+    "text": "退休教师彭劲德高望重，蒋孔吉一进村 就去拜访，请他出马担任村民理事会秘书 长。对有劣迹的年轻人，蒋孔吉和理事会的 人实行三帮一，五帮一。还制订村规民约， 请有关部门上法制课。浪子回头，村风民风 很快好转。",
+    "ms": 689,
+    "score": 1.0
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-027": {
+   "tiny": {
+    "text": "“去农博会看了吗？”这些天成为 广东省江门市市民见面时相互询问频 率最高的一句话。",
+    "ms": 111,
+    "score": 1.0
+   },
+   "small": {
+    "text": "“去农博会看了吗？”这些天成为 广东省江门市市民见面时相互询问频 率最高的一句话。",
+    "ms": 483,
+    "score": 1.0
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-028": {
+   "tiny": {
+    "text": "味着有25%的商险公司劳动力将在未来10 年内退休。同时，由于在新冠疫情后缺乏办 公室现场互动，知识分享空间受到限制 而紧俏的劳动力市场会挑战商险公司吸引 和留存必要人才的能力。的确，对于专业 核保人、理赔员以及数据和分析人才的需 求增长远远超过供给。管理型总代理、保 险科技公司和其他行业（如消费和科技行 业)也都在争夺有限的人才，而商险公司 并非总是首选雇主",
+    "ms": 608,
+    "score": 0.9884393063583815
+   },
+   "small": {
+    "text": "味着有25%的商险公司劳动力将在未来10 年内退休。同时，由于在新冠疫情后缺乏办 公室现场互动，知识分享空间受到限制. 而紧俏的劳动力市场会挑战商险公司吸引 和留存必要人才的能力。的确，对于专业 核保人、理赔员以及数据和分析人才的需 求增长远远超过供给。管理型总代理、保 险科技公司和其他行业(如消费和科技行 业)也都在争夺有限的人才，而商险公司 并非总是首选雇主。",
+    "ms": 2205,
+    "score": 0.9885057471264368
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-029": {
+   "tiny": {
+    "text": "五、1. 43000000=4300万  12500000=1250万 13670000=1367万 36600000=3660万 4300万>3660万>1367万>1250万 2.（1)8500400(2)4000508 (3)5000048 3. 答：这个密码是101010101。",
+    "ms": 377,
+    "score": 1.0
+   },
+   "small": {
+    "text": "五、1.43000000=4300万12500000=1250万 13670000=1367万 36600000=3660万 4300万>3660万>1367万>1250万 2. (1)8500400 (2)4000508 (3)5000048 3. 答：这个密码是101010101。",
+    "ms": 815,
+    "score": 1.0
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-030": {
+   "tiny": {
+    "text": "张天佑为农民工维权中，他牢记服务宗旨和 法治理念，总是在农民工最需要的时刻，及时出现 在农民工的面前。",
+    "ms": 223,
+    "score": 1.0
+   },
+   "small": {
+    "text": "张天佑为农民工维权中，他牢记服务宗旨和 法治理念，总是在农民工最需要的时刻，及时出现 在农民工的面前。",
+    "ms": 505,
+    "score": 1.0
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-031": {
+   "tiny": {
+    "text": "湖南省农业厅2010年12月22日联合隆 平种业、亚华种业等9家种子龙头企业在湖南 临湘、攸县等20个县市区开展良种直销。凡进 入直销示范点的种子，最高零售价将低于湖南 省物价局核定零售价的10%以上。",
+    "ms": 352,
+    "score": 0.9313725490196079
+   },
+   "small": {
+    "text": "湖南省农业厅2010年12月22日联合隆 平种业、亚华种业等9家种子龙头企业在湖南 临湘、攸县等20个县市区开展良种直销。凡进 入直销示范点的种子，最高零售价将低于湖南 省物价局核定零售价的10%以上。",
+    "ms": 1237,
+    "score": 0.9313725490196079
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-032": {
+   "tiny": {
+    "text": "站6座储油罐中的俄罗斯原油开始沿 900多公里管线向大庆林源末站输送。",
+    "ms": 90,
+    "score": 1.0
+   },
+   "small": {
+    "text": "站6座储油罐中的俄罗斯原油开始沿 900多公里管线向大庆林源末站输送。",
+    "ms": 535,
+    "score": 1.0
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-033": {
+   "tiny": {
+    "text": "做”阅续简答”改样的题目时，普遍觉得不难，而考试结果一世来， 却发现得高分的不多，原因就在于这种题型不反要求考生读懂文章，还要 求他们用自己的语言简练地回答问题；既考查了阅续理解能力，也考查了 英语表达能力和概括能力，另外，对回答的拼写、语法的正确性的要求，使 做简答题有一定难度，加上解答几平没有猜题技巧可言，做题难度更太 要想取得较好成绩，好的解题步骤和技巧非常重要。",
+    "ms": 1104,
+    "score": 0.9505494505494505
+   },
+   "small": {
+    "text": "做”阅读简答”这样的题目时，普遍觉得不难，而考试结果一出来， 却发现得高分的不多，原因就在于这种题型不仅要求考生读懂文章，还要 求他们用自己的语言简练地回答问题；既考查了阅读理解能力，也考查了 莫语表达能力和概括能力，另外，对回答的拼写、语法的正确性的要求，使 做简答题有一定难度，加上解答几平没有猜题技巧可言，做题难度更大 要想取得较好成绩，好的解题步骤和技巧非常重要。",
+    "ms": 2187,
+    "score": 0.978021978021978
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-034": {
+   "tiny": {
+    "text": "文一图唱双簧，喜怒哀乐皆文章，文尽人情透 纸背，图现世态众生相。这部小说故事集汇聚官场民 间幽默趣事，再现都市乡村滑稽人物，分上下二卷，上 卷有幽默趣事200个，分为都市脸谱、乡村百相、官场 幽默、民间滑稽和市井传说等五辑，下卷有精彩短篇 小说10篇。这部书中幽默故事不以搞笑见长，而以 刻画人物性格取胜，通过一个个鲜活人物，给读者 再现了社会大变革时期、特别是当前社会背景下 芸芸众生的生存、生活百态",
+    "ms": 221,
+    "score": 0.9794871794871794
+   },
+   "small": {
+    "text": "一文一图唱双簧，喜怒哀乐皆文章，文尽人情透 纸背，图现世态众生相。这部小说故事集汇聚官场民 间幽默趣事，再现都市乡村滑稽人物，分上下二卷，上 卷有幽默趣事200个，分为都市脸谱、乡村百相、官场 幽默、民间滑稽和市井传说等五辑，下卷有精彩短篇 小说10篇。这部书中幽默故事不以搞笑见长，而以 刻画人物性格取胜，通过一个个鲜活人物，给读者 再现了社会大变革时期、特别是当前社会背景下 芸芸众生的生存、生活百态。",
+    "ms": 963,
+    "score": 0.9897435897435898
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-035": {
+   "tiny": {
+    "text": "目前，结合新农村建设，綦江县还广 泛开展“唱红歌、读经典、讲故事、传箴 言”活动，鼓励农村老百姓读书写字，设 立“十星级家庭评选”，弘扬人睦情和的 良善社会风气，开展“好媳妇”、“绿色家 庭”、“平安户”评选等系列活动，组织开 展文明宣传、卫生评选、道德评议等活 动，树立农村文明新风。",
+    "ms": 292,
+    "score": 0.9338235294117647
+   },
+   "small": {
+    "text": "目前，结合新农村建设，綦江县还广 泛开展“唱红歌、读经典、讲故事、传箴 言”活动，鼓励农村老百姓读书写字，设 立“十星级家庭评选”，弘扬人睦情和的 良善社会风气，开展“好媳妇”、“绿色家 庭”、“平安户”评选等系列活动，组织开 展文明宣传、卫生评选、道德评议等活 动，树立农村文明新风。",
+    "ms": 649,
+    "score": 0.9338235294117647
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-036": {
+   "tiny": {
+    "text": "赵树从说，在高产创建活动中，我们突出抓好大县、大片和大户，发挥 其示范引导和辐射带动作用。赵树丛表示，安徽省将深人开展高产创建 活动，加快转变农业发展方式，调整优化农业结构，促进粮食稳定发展、农 民持续增收。到“十二五”末，全省粮食产量达到640亿斤，农民收入翻 番，为保障国家粮食安全、推动安徽加速崛起作出新的更大贡献。",
+    "ms": 301,
+    "score": 0.9363057324840764
+   },
+   "small": {
+    "text": "赵树丛说，在高产创建活动中，我们突出抓好大县、大片和大户，发挥 其示范引导和辐射带动作用。赵树丛表示，安徽省将深入开展高产创建 活动，加快转变农业发展方式，调整优化农业结构，促进粮食稳定发展、农 民持续增收。到“十二五”末，全省粮食产量达到640亿斤，农民收入翻一 番，为保障国家粮食安全、推动安徽加速崛起作出新的更大贡献。",
+    "ms": 943,
+    "score": 0.9556962025316456
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-037": {
+   "tiny": {
+    "text": "(2)讨论f(x)的极值点的个数.",
+    "ms": 56,
+    "score": 0.8947368421052632
+   },
+   "small": {
+    "text": "(2)讨论f(x)的极值点的个数.",
+    "ms": 146,
+    "score": 0.8947368421052632
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-038": {
+   "tiny": {
+    "text": "张显良表示，大量海鲜进口的同时给管理也 带来了困难，虽然政府采取了一系列的措施，来 加强海鲜产品的质量控制和监测，相关企业也制订 了符合中国市场要求的产品标准和加工标准，但如 何规范和促进世界海鲜产业健康有序发展，仍是摆 在我们面前的一个重要课题",
+    "ms": 211,
+    "score": 0.9663865546218487
+   },
+   "small": {
+    "text": "张显良表示，大量海鲜进口的同时给管理也 带来了困难，虽然政府采取了一系列的措施，来 加强海鲜产品的质量控制和监测，相关企业也制订 了符合中国市场要求的产品标准和加工标准，但如 何规范和促进世界海鲜产业健康有序发展，仍是摆 在我们面前的一个重要课题。",
+    "ms": 1149,
+    "score": 0.9747899159663865
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "text_block-039": {
+   "tiny": {
+    "text": "1.化学方程式的书写原则遵循两个原则",
+    "ms": 81,
+    "score": 0.8571428571428572
+   },
+   "small": {
+    "text": "1.化学方程式的书写原则遵循两个原则：",
+    "ms": 235,
+    "score": 0.9047619047619048
+   },
+   "lang": "simplified_chinese",
+   "category": "text_block"
+  },
+  "title-040": {
+   "tiny": {
+    "text": "Problem Set 8.3",
+    "ms": 50,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Problem Set 8.3",
+    "ms": 131,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "title"
+  },
+  "title-041": {
+   "tiny": {
+    "text": "第Ⅱ卷 非选择题(共90分）",
+    "ms": 62,
+    "score": 1.0
+   },
+   "small": {
+    "text": "第Ⅱ卷 非选择题(共90分)",
+    "ms": 269,
+    "score": 1.0
+   },
+   "lang": "simplified_chinese",
+   "category": "title"
+  },
+  "title-042": {
+   "tiny": {
+    "text": "高丽营镇 出现非公企业妇代会",
+    "ms": 70,
+    "score": 1.0
+   },
+   "small": {
+    "text": "高丽营镇 出现非公企业妇代会",
+    "ms": 344,
+    "score": 1.0
+   },
+   "lang": "simplified_chinese",
+   "category": "title"
+  },
+  "title-043": {
+   "tiny": {
+    "text": "Conclusions",
+    "ms": 58,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Conclusions",
+    "ms": 267,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "title"
+  },
+  "title-044": {
+   "tiny": {
+    "text": "Why Trump's Greenland pitch makes good sense",
+    "ms": 177,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Why Trump's Greenland pitch makes good sense",
+    "ms": 455,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "title"
+  },
+  "title-045": {
+   "tiny": {
+    "text": "Three out of four executives think that in the next decade, industrywide investments in virtual health will be significantly higher than today",
+    "ms": 382,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Three out of four executives think that in the next decade, industrywide investments in virtual health will be significantly higher than today",
+    "ms": 970,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "title"
+  },
+  "title-046": {
+   "tiny": {
+    "text": "SECURITIES AND EXCHANGE COMMISSION",
+    "ms": 50,
+    "score": 1.0
+   },
+   "small": {
+    "text": "SECURITIES AND EXCHANGE COMMISSION",
+    "ms": 227,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "title"
+  },
+  "title-047": {
+   "tiny": {
+    "text": "三合“火犁“起家向着农机现代化疾跑",
+    "ms": 71,
+    "score": 0.9411764705882353
+   },
+   "small": {
+    "text": "三台“火犁”起家向着农机现代化疾跑",
+    "ms": 207,
+    "score": 0.9411764705882353
+   },
+   "lang": "simplified_chinese",
+   "category": "title"
+  },
+  "title-048": {
+   "tiny": {
+    "text": "Words in Modern and Older Indo-European Languages Equivalent to Modern English foot",
+    "ms": 105,
+    "score": 1.0
+   },
+   "small": {
+    "text": "Words in Modern and Older Indo-European Languages Equivalent to Modern English foot",
+    "ms": 587,
+    "score": 1.0
+   },
+   "lang": "english",
+   "category": "title"
+  },
+  "title-049": {
+   "tiny": {
+    "text": "北大荒新华分公司向 种植户承诺提供良种",
+    "ms": 193,
+    "score": 1.0
+   },
+   "small": {
+    "text": "北大荒新华分公司向 种植户承诺提供良种",
+    "ms": 324,
+    "score": 1.0
+   },
+   "lang": "simplified_chinese",
+   "category": "title"
+  }
+ }
+}

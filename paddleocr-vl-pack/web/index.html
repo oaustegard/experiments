@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaddleOCR-VL, packed</title>
+<meta name="description" content="PaddlePaddle's PaddleOCR-VL-1.8 (0.9B) reading text, tables, formulas and charts entirely in your browser tab on WebGPU, with the PP-DocLayoutV4 layout model in front of it or PP-OCRv6 reading the text regions.">
+<style>
+:root { --bg:#fafaf7; --fg:#1d1d1b; --mute:#63635d; --line:#d8d8d0; --card:#fff; --soft:#f1f0ea; --acc:#1f5fbf; --accfg:#fff; --err:#b3261e; --ok:#1e7a3c; --mono: ui-monospace,Menlo,Consolas,monospace; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16171a; --fg:#e8e8e3; --mute:#9a9a92; --line:#33353a; --card:#1e2024; --soft:#25272c; --acc:#6ea2f0; --accfg:#0d1626; --err:#f2877f; --ok:#7fd49a; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width: 84rem; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 1.6rem; margin: 0 0 .3rem; }
+p { margin: 0 0 .8rem; }
+.lede { max-width: 50rem; }
+.hint { color:var(--mute); font-size:.88rem; }
+a { color: var(--acc); }
+label { font-size:.85rem; color:var(--mute); }
+select, input[type=file] { font:inherit; font-size:.95rem; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:7px 8px; max-width:100%; }
+button { font:inherit; font-size:.95rem; padding:8px 14px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
+button.primary { background:var(--acc); color:var(--accfg); border-color:var(--acc); }
+button:disabled, select:disabled, input:disabled { opacity:.5; cursor:not-allowed; }
+:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin: 12px 0; }
+.controls { display:grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 10px 16px; align-items:end; }
+.controls > div { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.tasks { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:.9rem; }
+.tasks label { color:var(--fg); font-size:.9rem; display:inline-flex; gap:4px; align-items:center; }
+.samples { display:flex; gap:8px; overflow-x:auto; padding: 4px 0 6px; scrollbar-width: thin; }
+.samples button { flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:0; padding:6px 10px; text-align:left; }
+.samples button small { color:var(--mute); font-size:.75rem; }
+#status { min-height:1.4em; margin:.4rem 0 0; }
+#status.err, #nogpu { color: var(--err); }
+progress { width:100%; height:8px; }
+#stats { font-size:.85rem; color:var(--mute); font-family: var(--mono); }
+.panes { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 12px; }
+.pane { background:var(--card); border:1px solid var(--line); border-radius:10px; display:flex; flex-direction:column; min-width:0; height: 78vh; }
+.pane header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line); font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); }
+.pane header .seg { display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; text-transform:none; letter-spacing:0; }
+.pane header .seg button { border:0; border-radius:0; padding:3px 9px; font-size:.82rem; background:transparent; }
+.pane header .seg button.on { background:var(--soft); color:var(--acc); }
+.pane .body { overflow:auto; flex:1; padding: 10px 12px; }
+.tabs { display:none; }
+@media (max-width: 900px) {
+  .panes { grid-template-columns: 1fr; }
+  .pane { height: 70vh; display:none; }
+  .pane.show { display:flex; }
+  .tabs { display:flex; gap:0; margin-top:12px; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .tabs button { flex:1; border:0; border-radius:0; }
+  .tabs button.on { background:var(--soft); color:var(--acc); }
+}
+#origWrap { position:relative; display:inline-block; max-width:100%; }
+#origWrap canvas { display:block; max-width:100%; height:auto; }
+#overlay { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
+.empty { color:var(--mute); font-size:.92rem; padding: 2rem 0; text-align:center; }
+#raw { font: .8rem/1.55 var(--mono); white-space:pre-wrap; word-break:break-word; margin:0; }
+#preview { font-size:.95rem; }
+#preview h1, #preview h2, #preview h3, #preview h4 { margin: .8em 0 .3em; line-height:1.25; }
+#preview h1 { font-size:1.4rem; } #preview h2 { font-size:1.2rem; } #preview h3 { font-size:1.05rem; }
+#preview p { margin: 0 0 .6em; }
+#preview figure { margin: .8em 0; }
+#preview figure img { max-width:100%; border:1px solid var(--line); border-radius:4px; }
+#preview figcaption { font-size:.85rem; color:var(--mute); margin-top:.3em; }
+#preview table { border-collapse:collapse; font-size:.85rem; display:block; overflow-x:auto; max-width:100%; }
+#preview th, #preview td { border:1px solid var(--line); padding:3px 6px; vertical-align:top; }
+#preview th { background:var(--soft); }
+#preview [data-idx]:hover { outline: 1px dashed var(--acc); outline-offset: 2px; }
+#preview hr { border:0; border-top:2px dashed var(--line); margin: 1.5em 0; }
+.legend { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:.75rem; color:var(--mute); text-transform:none; letter-spacing:0; }
+.legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; vertical-align:-1px; }
+.pages { display:flex; gap:6px; flex-wrap:wrap; }
+.pages button { padding:3px 9px; font-size:.82rem; }
+.pages button.on { border-color:var(--acc); color:var(--acc); }
+footer { margin-top:2rem; padding-top:1rem; border-top:1px solid var(--line); font-size:.85rem; color:var(--mute); max-width:60rem; }
+footer p { margin-bottom:.6rem; }
+#preview .rg { margin: 0 0 .7em; }
+#preview .rg-furn { color: var(--mute); font-size: .8rem; }
+#preview .rg-pending { color: var(--mute); font-style: italic; font-size: .85rem; }
+#preview .rg-figure_title, #preview .rg-vision_footnote { color: var(--mute); font-size: .88rem; }
+#preview table { border-collapse:collapse; font-size:.85rem; display:block; overflow-x:auto; max-width:100%; margin: .4em 0 .8em; }
+#preview th, #preview td { border:1px solid var(--line); padding:3px 6px; vertical-align:top; }
+#preview th { background:var(--soft); }
+#preview .fx { overflow-x:auto; margin: .6em 0; }
+#preview figure { margin: .8em 0; }
+#preview figure img { max-width:100%; border:1px solid var(--line); border-radius:4px; }
+#preview pre.spot { font: .8rem/1.5 var(--mono); white-space: pre-wrap; }
+#preview p { margin: 0 0 .6em; }
+#preview hr { border:0; border-top:2px dashed var(--line); margin: 1.5em 0; }
+</style>
+<script src="../../gpu-bridge/web/relay.js" onerror="void 0"></script>
+</head>
+<body>
+<main>
+<h1>PaddleOCR-VL, packed</h1>
+<p class="lede">PaddlePaddle's <a href="https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8">PaddleOCR-VL-1.8</a>, a 0.9-billion-parameter vision-language model, reads text, tables, formulas, charts and seals from an image. It runs entirely in this tab on your GPU through WebGPU. In layout mode, PaddlePaddle's <a href="https://huggingface.co/PaddlePaddle/PP-DocLayoutV4">PP-DocLayoutV4</a> first finds the page's regions and their reading order, and each region is then read with the right task; text regions can go to the much smaller PP-OCRv6 instead. The weights download once and your browser keeps them. No image you load leaves your device.</p>
+<p id="nogpu" hidden role="alert">WebGPU is not available in this browser, so this page cannot run the model. Try a recent Chrome or Edge, or Safari 26.</p>
+
+<div class="card">
+  <div class="controls">
+    <div><label for="model">Model</label><select id="model"></select></div>
+    <div><label for="file">Image or PDF</label><input id="file" type="file" accept="image/*,application/pdf"></div>
+    <div><label for="mode">Mode</label>
+      <select id="mode">
+        <option value="layout" selected>Layout first, then read each region</option>
+        <option value="ocr">Whole image, one task</option>
+      </select></div>
+    <div id="taskWrap"><label for="task">Task</label>
+      <select id="task">
+        <option value="ocr" selected>OCR (text)</option>
+        <option value="table">Table recognition</option>
+        <option value="formula">Formula recognition</option>
+        <option value="chart">Chart recognition</option>
+        <option value="spotting">Spotting (text with positions)</option>
+        <option value="seal">Seal recognition</option>
+      </select></div>
+    <div id="readerWrap"><label for="reader">Text regions read by</label>
+      <select id="reader">
+        <option value="small+vl" selected>PP-OCRv6 small; PaddleOCR-VL where there is inline math</option>
+        <option value="vl">PaddleOCR-VL</option>
+        <option value="tiny+vl">PP-OCRv6 tiny; PaddleOCR-VL where there is inline math</option>
+        <option value="small">PP-OCRv6 small only (6 MB)</option>
+        <option value="tiny">PP-OCRv6 tiny only (1.6 MB)</option>
+      </select></div>
+    <div><label for="maxnew">Max new tokens per read</label>
+      <select id="maxnew"><option>512</option><option selected>2048</option><option>4096</option><option>8192</option></select></div>
+  </div>
+  <div style="margin-top:10px"><label>Samples</label><div class="samples" id="samples"></div></div>
+  <div class="row" style="margin-top:6px">
+    <button id="go" class="primary" disabled>Read</button>
+    <button id="stop" disabled>Stop</button>
+    <button id="dlmd" disabled>Save Markdown</button>
+    <span class="pages" id="pages"></span>
+  </div>
+  <progress id="bar" hidden max="1" value="0"></progress>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="stats"></div>
+</div>
+
+<div class="tabs" role="tablist">
+  <button data-pane="orig" class="on">Original</button><button data-pane="markup">Raw output</button><button data-pane="prev">Preview</button>
+</div>
+<div class="panes">
+  <section class="pane show" id="pane-orig">
+    <header><span>Original</span><label style="text-transform:none;letter-spacing:0"><input type="checkbox" id="showboxes" checked> regions</label></header>
+    <div class="body"><div id="origWrap"><canvas id="orig" width="1" height="1"></canvas><canvas id="overlay" width="1" height="1"></canvas></div>
+      <div class="empty" id="origEmpty">Pick a sample or open an image.</div>
+      <div class="legend" id="legend"></div></div>
+  </section>
+  <section class="pane" id="pane-markup">
+    <header><span>Raw output</span></header>
+    <div class="body"><pre id="raw"></pre></div>
+  </section>
+  <section class="pane" id="pane-prev">
+    <header><span>Preview</span></header>
+    <div class="body"><div id="preview"></div></div>
+  </section>
+</div>
+
+<footer>
+<p><b>How it runs.</b> The vision encoder (27 layers over the whole image at its own aspect ratio), the projector and the 18-layer decoder are hand-written WebGPU compute shaders. The 8-bit model stores every weight matrix as 8-bit integers with one scale per row; the 4-bit model uses 4-bit integers with one scale per 32 weights; the original keeps PaddlePaddle's bf16 weights. The decoder's greedy choice of the next token stays on the GPU. The layout model is PaddlePaddle's ONNX export run by onnxruntime-web (WebGPU, or WebAssembly where WebGPU fails), with its reading-order decoding ported from transformers. PP-OCRv6 comes from <a href="../../ppocr-pack/web/">ppocr-pack</a>.</p>
+<p><b>Checked against PyTorch.</b> On a test crop, all three weight packs gave the same tokens as transformers 5.25 running the same weights, and the image preprocessing matches the processor bit for bit. The layout model's regions, labels and reading order match transformers on six test pages. Source and measurements: <a href="https://github.com/oaustegard/experiments/tree/main/paddleocr-vl-pack">experiments/paddleocr-vl-pack</a>.</p>
+<p>Models: <a href="https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8">PaddlePaddle/PaddleOCR-VL-1.8</a>, <a href="https://huggingface.co/PaddlePaddle/PP-DocLayoutV4_onnx">PP-DocLayoutV4</a> and PP-OCRv6, Apache-2.0. Samples are fetched from Hugging Face (transformers' test images and IBM's Granite Docling playground). Formulas render with KaTeX, PDFs with pdf.js, both loaded only when needed.</p>
+</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

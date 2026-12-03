@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>paddleocr-vl-pack engine parity</title>
+<pre id="log"></pre>
+<script type="module">
+// Parity of web/paddle.js against a run/ref.py fixture: ?pack=full|int8&fx=date&gen=48
+import { PaddleVL, prompt } from "../web/paddle.js";
+const q = new URLSearchParams(location.search);
+const pack = q.get("pack") || "full", fx = q.get("fx") || "date", gen = +(q.get("gen") || 48);
+const logEl = document.getElementById("log");
+const log = (...a) => { const s = a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" "); logEl.textContent += s + "\n"; console.log(s); };
+const res = { pack, fx };
+window.__result = null;
+async function f32(name) { return new Float32Array(await (await fetch(`../out/fixture/${fx}/${name}.f32`)).arrayBuffer()); }
+function cmp(a, b) {
+  let md = 0, mr = 0, dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < b.length; i++) { const d = Math.abs(a[i] - b[i]); md = Math.max(md, d); mr = Math.max(mr, Math.abs(b[i])); dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+  return { maxdiff: +md.toExponential(3), rel: +(md / mr).toExponential(3), cos: +(dot / Math.sqrt(na * nb)).toFixed(8) };
+}
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  const lim = adapter.limits;
+  const device = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: lim.maxStorageBufferBindingSize, maxBufferSize: lim.maxBufferSize } });
+  device.addEventListener("uncapturederror", (e) => log("GPU ERROR", e.error.message));
+  const meta = await (await fetch(`../out/fixture/${fx}/meta.json`)).json();
+  let t = performance.now();
+  const m = await PaddleVL.load(device, `../out/packs/${pack}/`, { cache: false });
+  res.loadMs = Math.round(performance.now() - t);
+  log("loaded", pack, res.loadMs, "ms");
+  const [, gh, gw] = meta.grid, T = gh * gw;
+  const pv = await f32("pixel_values"), K = pv.length / T, pixels = new Float32Array(T * 592);
+  for (let i = 0; i < T; i++) pixels.set(pv.subarray(i * K, (i + 1) * K), i * 592);
+  t = performance.now();
+  await m.vision({ gh, gw, pixels }, { keep: true, layersPerSubmit: 1 });
+  res.visionMs = Math.round(performance.now() - t);
+  res.vision_emb = cmp(m.emb, await f32("vision_emb"));
+  res.vision_l0 = cmp(m.l0, await f32("vision_l0"));
+  res.vision_last = cmp(await m.probe(m.visBufs.xn, T * 1152), await f32("vision_last"));
+  res.image_features = cmp(await m.probe(m.page.img, (T / 4) * 1024), await f32("image_features"));
+  log(res);
+  const pr = prompt(gh, gw, meta.task);
+  res.prompt_ids_equal = pr.ids.length === meta.input_ids.length && pr.ids.every((x, i) => x === meta.input_ids[i]);
+  res.positions_equal = meta.positions[0].every((_, i) => [0, 1, 2].every((c) => pr.pos[i * 4 + c] === meta.positions[c][i]));
+  res.delta = { js: pr.delta, ref: meta.rope_delta };
+  log("prompt", res.prompt_ids_equal, res.positions_equal, res.delta);
+  t = performance.now();
+  await m.generate(pr, { prefillOnly: true });
+  res.prefillMs = Math.round(performance.now() - t);
+  const lg = await m.probe(m.gen.logits, 103424);
+  const ref = await f32("prefill_logits_last");
+  res.prefill_logits = cmp(lg, ref);
+  let am = 0; for (let i = 1; i < lg.length; i++) if (lg[i] > lg[am]) am = i;
+  let rm = 0; for (let i = 1; i < ref.length; i++) if (ref[i] > ref[rm]) rm = i;
+  res.argmax = { gpu: am, ref: rm };
+  log("prefill", res.prefill_logits, res.argmax);
+  if (gen > 0) {
+    t = performance.now();
+    const out = await m.generate(pr, { maxNew: gen, perSubmit: 8 });
+    res.genMs = Math.round(performance.now() - t);
+    const want = meta.generated_ids.filter((x) => x !== 2);
+    let same = 0; while (same < out.ids.length && out.ids[same] === want[same]) same++;
+    res.gen = { n: out.ids.length, same_prefix: same, ref_n: want.length, reason: out.reason, prefillMs: Math.round(out.prefillMs),
+      msPerToken: +(out.decodeMs / Math.max(1, out.ids.length - 1)).toFixed(1), ids: out.ids.slice(0, 60) };
+    log("generate", res.gen);
+  }
+} catch (e) { res.error = String(e && e.stack || e); log("ERROR", res.error); }
+window.__result = res;
+</script>
