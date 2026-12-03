@@ -727,14 +727,14 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   URL), `Network.enable` there, and send a cookie-less `fetch`, whose `Network.responseReceived` carries the TLS
   details. Probing from inside the page does not work, because the page's CSP blocks the fetch even from an isolated
   world with universal access. For local tests, Node 22 linked against OpenSSL 3.5 serves
-  `ecdhCurve: 'X25519MLKEM768'`. (`oaustegard/browser-extensions` `pq-guard`)
+  `ecdhCurve: 'X25519MLKEM768'`. (`oaustegard/browser-extensions` `pqc-inspector`)
 - **Chrome refuses `chrome.debugger` on `chrome://` tabs, an extension's New Tab override included, and auto-attach
   pulls in the extension's own worker.** A navigation from a `chrome://` tab sends its first request before
   interception can start. Chrome reports an overridden New Tab page as `chrome://newtab/`, so the override must
   `location.replace()` to a second extension page, which keeps its `chrome-extension://` address and can be attached.
   With `Target.setAutoAttach`, a tab showing an extension page lists that extension's service worker as a child
   target; enable `Fetch` on it and the worker's own probes pause, so skip and detach children whose URL is the
-  extension's origin. (`oaustegard/browser-extensions` `pq-guard`)
+  extension's origin. (`oaustegard/browser-extensions` `pqc-inspector`)
 - **QEMU `virt` with `-m 512M` and an arm64 `Image` on `-kernel` puts its device tree blob (DTB) at `0x48000000`.**
   A file loaded there with `-device loader` makes QEMU refuse to start ("Some ROM regions are overlapping"). At 512 MB,
   RAM runs `0x40000000`–`0x60000000`; data at `0x50000000` loads cleanly. Other RAM sizes were not checked.
