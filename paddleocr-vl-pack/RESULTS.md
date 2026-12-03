@@ -19,18 +19,16 @@ together: [austegard.com/experiments/paddleocr-vl-pack/web/](https://austegard.c
 Yes to both. PaddleOCR-VL-1.8 runs on hand-written WebGPU kernels from an all-4-bit pack of 441 MB gzipped, <!-- @evidence[[results/summary.json#pack_mb.q4.gzip]] -->
 with int8 (794 MB) <!-- @evidence[[results/summary.json#pack_mb.int8.gzip]] -->
 and bf16 (1,432 MB) as options. <!-- @evidence[[results/summary.json#pack_mb.full.gzip]] -->
-On one test crop each pack writes transformers' greedy tokens. On 90 OmniDocBench element crops, scored as 1 minus
-normalized edit distance from the ground truth, bf16 scores 0.938 <!-- @evidence[[results/summary.json#packs.bf16.score]] -->
+On 90 OmniDocBench element crops, scored as 1 minus normalized edit distance, bf16 scores 0.938 <!-- @evidence[[results/summary.json#packs.bf16.score]] -->
 and 4-bit 0.005 lower (95% interval: up to 0.012). <!-- @evidence[[results/summary.json#packs.q4.drop]] -->
 
 The layout model, PP-DocLayoutV4 (35 MB gzipped at int8), runs alone through onnxruntime-web, matching transformers on 6 pages. <!-- @evidence[[results/summary.json#layout_js.pages]] -->
 On 91 text regions from 12 pages, PP-OCRv6 small (6.3 MB) reads plain text at 0.987 against the VLM's 0.991 <!-- @evidence[[results/summary.json#hybrid.split.plain.small]] -->
 and regions with inline math at 0.676 against 0.802. <!-- @evidence[[results/summary.json#hybrid.split.math.small]] -->
 Sending only regions with a detected inline formula to the VLM scores 0.9125 against all-VLM's 0.9161 <!-- @evidence[[results/summary.json#hybrid.score_matched.hybrid]] -->
-in 44% of the VLM's CPU time. <!-- @evidence[[results/summary.json#hybrid.hybrid_time_share]] -->
-Neither has an interval.
-
-Not measured: speed on a real GPU, and OmniDocBench's full-page metric.
+in 44% of its CPU time. <!-- @evidence[[results/summary.json#hybrid.hybrid_time_share]] -->
+On a Mac's GPU, a 1,200 x 900 text image reads in 2.3 s at 4 bits. <!-- @evidence[[results/summary.json#mac.packs.q4.ocr.total_s]] -->
+Not measured: the full-page metric.
 
 ## Findings
 
@@ -102,6 +100,18 @@ Not measured: speed on a real GPU, and OmniDocBench's full-page metric.
    regions as ONNX Runtime on CPU, matched by label and overlap, with corners within 0.4 px
    (`results/layout-ort-int8-wasm.json`); the page loads it in place of the fp32 file.
 
+9. **On a real GPU the vision encoder takes most of the time, and the weight format barely matters.** On a Mac
+   (WebGPU on Apple Metal 3, Chrome), the 1,200 x 900 sign image (1,243 prompt tokens) took 2.3 s with the 4-bit pack, <!-- @evidence[[results/summary.json#mac.packs.q4.ocr.total_s]] -->
+   1.8 s of it in the vision encoder, <!-- @evidence[[results/summary.json#mac.packs.q4.ocr.vision_s]] -->
+   and decoded at 200 tokens a second; <!-- @evidence[[results/summary.json#mac.packs.q4.ocr.tokPerS]] -->
+   the int8 pack took 2.3 s as well. <!-- @evidence[[results/summary.json#mac.packs.int8.ocr.total_s]] -->
+   The formula sample took 0.6 s, the table 1.6 s and the chart 2.4 s, with either pack. The int8 pack wrote the
+   transformers bf16 reference's text for the sign exactly; the 4-bit pack added four lines of underscores for the
+   form's three rules. The layout model ran in 89 ms per page at int8 <!-- @evidence[[results/summary.json#mac.layout.pp-doclayoutv4-int8_webgpu.run_ms_warm]] -->
+   and 75 ms at fp32 on WebGPU, against about 12 s on WebAssembly, with the same 9 labels from all four; the page's
+   JavaScript resize before it took 438 ms, <!-- @evidence[[results/summary.json#mac.layout.pp-doclayoutv4-int8_webgpu.pre_ms_warm]] -->
+   five times the model's run (`results/bridge-job-mac.json`, second runs).
+
 ## Method
 
 **Model and reference.** PaddleOCR-VL-1.8 from `PaddlePaddle/PaddleOCR-VL-1.8` (bf16 safetensors), run in
@@ -166,6 +176,11 @@ row kernel for each new token; attention is a flash-attention kernel over the im
 split decode kernel over an fp16 KV cache. The greedy argmax stays on the GPU. Weights stay in their stored format on
 the GPU: int8 codes with a per-row scale, 4-bit codes with a scale per 32, or bf16.
 
+**Real GPU.** `bridge/page-job.js` runs as a GPU-bridge job in a tab on Oskar's Mac: it loads the engine from a
+commit-pinned copy of `web/`, reads four of PaddlePaddle's sample images twice with each pack (the second run is
+reported), and runs the layout model three times per file and backend on a sample page (the first run, which
+compiles shaders, is left out).
+
 **Page.** `web/index.html` reads an image or a PDF page either whole, with a chosen task, or through the layout
 model: onnxruntime-web (WebGPU, falling back to WebAssembly) finds the regions, and each region goes to the VLM with
 the task its label implies (table, formula, chart, seal, text), or, for text regions, to PP-OCRv6 small or tiny from `ppocr-pack`, the user's choice. Output shows as boxes over the
@@ -200,6 +215,9 @@ became the default for layout mode.
 Oskar then asked to test packing the layout model. Per-channel int8 kept its regions on 40 pages (Finding 8); 4-bit
 per 32 did not. A first int8 file was invalid because the script dropped constants with no consumer in the main
 graph, which nested subgraphs still read. The page switched to the int8 file.
+
+Oskar opened the GPU bridge on his Mac and the job ran in 197 s (Finding 9). Its first attempt failed to import
+`preprocess.js` from jsDelivr after three retries; the bridge's second attempt ran.
 
 ### Files
 

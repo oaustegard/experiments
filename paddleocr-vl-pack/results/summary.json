@@ -262,7 +262,187 @@
    "same_classes": true,
    "same_order": false,
    "max_quad_px": 599.245361328125
+  },
+  "ort_int8_webgpu": {
+   "kept": 31,
+   "kept_ref": 31,
+   "same_classes": true,
+   "same_order": false,
+   "max_quad_px": 599.2457885742188
   }
+ },
+ "mac": {
+  "adapter": "apple metal-3",
+  "errors": 0,
+  "packs": {
+   "q4": {
+    "ocr": {
+     "totalMs": 2324,
+     "visionMs": 1814,
+     "prefillMs": 327,
+     "decodeMs": 175,
+     "tokens": 36,
+     "promptTokens": 1243,
+     "tokPerS": 199.5,
+     "total_s": 2.3,
+     "vision_s": 1.8,
+     "vision_share": 0.78
+    },
+    "table": {
+     "totalMs": 1610,
+     "visionMs": 1197,
+     "prefillMs": 228,
+     "decodeMs": 176,
+     "tokens": 42,
+     "promptTokens": 949,
+     "tokPerS": 232.6,
+     "total_s": 1.6,
+     "vision_s": 1.2,
+     "vision_share": 0.74
+    },
+    "formula": {
+     "totalMs": 641,
+     "visionMs": 364,
+     "prefillMs": 83,
+     "decodeMs": 186,
+     "tokens": 34,
+     "promptTokens": 427,
+     "tokPerS": 177.3,
+     "total_s": 0.6,
+     "vision_s": 0.4,
+     "vision_share": 0.57
+    },
+    "chart": {
+     "totalMs": 2391,
+     "visionMs": 1802,
+     "prefillMs": 322,
+     "decodeMs": 260,
+     "tokens": 77,
+     "promptTokens": 1245,
+     "tokPerS": 291.9,
+     "total_s": 2.4,
+     "vision_s": 1.8,
+     "vision_share": 0.75
+    }
+   },
+   "int8": {
+    "ocr": {
+     "totalMs": 2268,
+     "visionMs": 1808,
+     "prefillMs": 320,
+     "decodeMs": 132,
+     "tokens": 28,
+     "promptTokens": 1243,
+     "tokPerS": 204.1,
+     "total_s": 2.3,
+     "vision_s": 1.8,
+     "vision_share": 0.8
+    },
+    "table": {
+     "totalMs": 1592,
+     "visionMs": 1183,
+     "prefillMs": 226,
+     "decodeMs": 175,
+     "tokens": 42,
+     "promptTokens": 949,
+     "tokPerS": 233.8,
+     "total_s": 1.6,
+     "vision_s": 1.2,
+     "vision_share": 0.74
+    },
+    "formula": {
+     "totalMs": 589,
+     "visionMs": 359,
+     "prefillMs": 83,
+     "decodeMs": 141,
+     "tokens": 23,
+     "promptTokens": 427,
+     "tokPerS": 156.2,
+     "total_s": 0.6,
+     "vision_s": 0.4,
+     "vision_share": 0.61
+    },
+    "chart": {
+     "totalMs": 2393,
+     "visionMs": 1804,
+     "prefillMs": 323,
+     "decodeMs": 257,
+     "tokens": 75,
+     "promptTokens": 1245,
+     "tokPerS": 287.6,
+     "total_s": 2.4,
+     "vision_s": 1.8,
+     "vision_share": 0.75
+    }
+   }
+  },
+  "layout": {
+   "pp-doclayoutv4-int8_webgpu": {
+    "run_ms_warm": 89,
+    "pre_ms_warm": 438,
+    "regions": 9,
+    "labels": [
+     "paragraph_title",
+     "text",
+     "text",
+     "text",
+     "text",
+     "table",
+     "text",
+     "text",
+     "text"
+    ]
+   },
+   "pp-doclayoutv4-int8_wasm": {
+    "run_ms_warm": 12254,
+    "pre_ms_warm": 417,
+    "regions": 9,
+    "labels": [
+     "paragraph_title",
+     "text",
+     "text",
+     "text",
+     "text",
+     "table",
+     "text",
+     "text",
+     "text"
+    ]
+   },
+   "pp-doclayoutv4_webgpu": {
+    "run_ms_warm": 75,
+    "pre_ms_warm": 406,
+    "regions": 9,
+    "labels": [
+     "paragraph_title",
+     "text",
+     "text",
+     "text",
+     "text",
+     "table",
+     "text",
+     "text",
+     "text"
+    ]
+   },
+   "pp-doclayoutv4_wasm": {
+    "run_ms_warm": 12150,
+    "pre_ms_warm": 402,
+    "regions": 9,
+    "labels": [
+     "paragraph_title",
+     "text",
+     "text",
+     "text",
+     "text",
+     "table",
+     "text",
+     "text",
+     "text"
+    ]
+   }
+  },
+  "layout_same_labels": true
  },
  "sweep": {
   "bf16": {

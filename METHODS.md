@@ -6160,6 +6160,10 @@ are measured on the actual prompt shape. Ember accepts `minimal`, which `claude 
   fp32's regions with F1 0.994 on 40 pages; 4-bit per 32 fell to 0.936 and a mean IoU of 0.79. In a paddle2onnx
   graph some Constant nodes feed nested subgraphs, so a constant with no consumer in the main graph is not dead:
   dropping them made the file invalid. (`paddleocr-vl-pack` Finding 8, `run/layout_quant.py`)
+- **On a real GPU, profile the JavaScript around a small ONNX model before the model.** PP-DocLayoutV4 ran in 75 to
+  89 ms per page on WebGPU on a Mac, while the page's bicubic resize in JavaScript took 438 ms. PaddleOCR-VL's time on
+  the same Mac was 78% vision encoder for a 1,200 x 900 image, and the 4-bit and int8 packs ran at the same speed.
+  (`paddleocr-vl-pack` Finding 9)
 - **onnxruntime-web 1.31.1's WebGPU backend refuses MaxPool with `ceil_mode=1`.** When the pool has stride 1 and SAME
   padding the attribute cannot change the output, so set it to 0 in the graph (`paddleocr-vl-pack/run/layout_onnx_webgpu.py`
   checks the condition and refuses otherwise). The WebAssembly backend takes the graph unchanged.

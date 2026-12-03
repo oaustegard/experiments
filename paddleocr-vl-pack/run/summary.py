@@ -108,6 +108,28 @@ if lq:
             out["layout_quant"]["ort_int8_" + ep] = {"kept": d["kept"], "kept_ref": d["kept_ref"], "same_classes": d["same_classes"],
                                                      "same_order": d["same_order"], "max_quad_px": d["max_quad_px"]}
 
+# real-GPU timings from the GPU bridge (bridge/page-job.js on Oskar's Mac); each image's second, warm run
+mac = load("bridge-job-mac.json")
+if mac:
+    o = mac["outputs"]
+    out["mac"] = {"adapter": mac["adapter"], "errors": len(o["errors"]), "packs": {}, "layout": {}}
+    for pk, v in o["packs"].items():
+        e = {}
+        for im in v["images"]:
+            r = im["runs"][-1]
+            e[im["task"]] = {k: r[k] for k in ("totalMs", "visionMs", "prefillMs", "decodeMs", "tokens", "promptTokens", "tokPerS")}
+            e[im["task"]]["total_s"] = round(r["totalMs"] / 1000, 1)
+            e[im["task"]]["vision_s"] = round(r["visionMs"] / 1000, 1)
+            e[im["task"]]["vision_share"] = round(r["visionMs"] / r["totalMs"], 2)
+        out["mac"]["packs"][pk] = e
+    for k, v in o["layout"].items():
+        warm = [x["run_ms"] for x in v["runs"][1:]]
+        out["mac"]["layout"][k.replace(".onnx", "").replace(" ", "_")] = {
+            "run_ms_warm": round(sum(warm) / len(warm)), "pre_ms_warm": round(sum(x["pre_ms"] for x in v["runs"][1:]) / len(warm)),
+            "regions": v["runs"][-1]["regions"], "labels": v["labels"]}
+    L = out["mac"]["layout"]
+    out["mac"]["layout_same_labels"] = len({tuple(v["labels"]) for v in L.values()}) == 1
+
 # the quantization sweep (run/score.py output)
 sw = load("sweep.json")
 if sw:
