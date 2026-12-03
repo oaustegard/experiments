@@ -719,18 +719,22 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 
 ## Environment gotchas (this container)
 
-- **Chrome extensions can read a connection's TLS key-exchange group only through `chrome.debugger`, and only after
-  the request has gone.** `Network.responseReceived` carries `securityDetails.keyExchangeGroup` (`X25519MLKEM768`,
-  `X25519`), but a response paused by `Fetch` interception emits that event only after `Fetch.continueRequest`. To
-  decide before a request is sent, pause it at the Request stage and probe the origin separately: an extension service
-  worker can attach `chrome.debugger` to its own target (find it in `getTargets` by URL), `Network.enable` there, and
-  send a cookie-less `fetch`, whose `Network.responseReceived` carries the TLS details. A probe run inside the page
-  fails under the page's CSP, even from an isolated world with universal access. (`pq-guard`)
-- **With `Target.setAutoAttach`, a tab showing an extension page lists that extension's service worker as a child
-  target.** Enable `Fetch` on that child and the worker's own requests pause behind the interception it is serving;
-  skip children whose URL is the extension's origin and detach from them. Tabs on `chrome://` pages, New Tab included,
-  cannot be attached, so a navigation from them sends its first request before interception starts. Node 22 linked
-  against OpenSSL 3.5 serves `ecdhCurve: 'X25519MLKEM768'` for local tests. (`pq-guard`)
+- **A Chrome extension can read a connection's TLS key-exchange group through `chrome.debugger`, but only from a
+  response, so deciding a request before it is sent needs a separate probe.** `Network.responseReceived` carries
+  `securityDetails.keyExchangeGroup` (`X25519MLKEM768`, `X25519`); a response paused by `Fetch` interception emits it
+  only after `Fetch.continueRequest`. Pause requests at the Request stage instead and probe the origin from the
+  extension's service worker: the worker can attach `chrome.debugger` to its own target (find it in `getTargets` by
+  URL), `Network.enable` there, and send a cookie-less `fetch`, whose `Network.responseReceived` carries the TLS
+  details. Probing from inside the page does not work, because the page's CSP blocks the fetch even from an isolated
+  world with universal access. For local tests, Node 22 linked against OpenSSL 3.5 serves
+  `ecdhCurve: 'X25519MLKEM768'`. (`oaustegard/browser-extensions` `pq-guard`)
+- **Chrome refuses `chrome.debugger` on `chrome://` tabs, an extension's New Tab override included, and auto-attach
+  pulls in the extension's own worker.** A navigation from a `chrome://` tab sends its first request before
+  interception can start. Chrome reports an overridden New Tab page as `chrome://newtab/`, so the override must
+  `location.replace()` to a second extension page, which keeps its `chrome-extension://` address and can be attached.
+  With `Target.setAutoAttach`, a tab showing an extension page lists that extension's service worker as a child
+  target; enable `Fetch` on it and the worker's own probes pause, so skip and detach children whose URL is the
+  extension's origin. (`oaustegard/browser-extensions` `pq-guard`)
 - **QEMU `virt` with `-m 512M` and an arm64 `Image` on `-kernel` puts its device tree blob (DTB) at `0x48000000`.**
   A file loaded there with `-device loader` makes QEMU refuse to start ("Some ROM regions are overlapping"). At 512 MB,
   RAM runs `0x40000000`–`0x60000000`; data at `0x50000000` loads cleanly. Other RAM sizes were not checked.
