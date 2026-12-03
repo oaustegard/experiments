@@ -106,7 +106,8 @@ if lq:
         d = load(f"layout-ort-int8-{ep}.json")
         if d:
             out["layout_quant"]["ort_int8_" + ep] = {"kept": d["kept"], "kept_ref": d["kept_ref"], "same_classes": d["same_classes"],
-                                                     "same_order": d["same_order"], "max_quad_px": d["max_quad_px"]}
+                                                     "same_order": d["same_order"], "max_quad_px": d["max_quad_px"],
+                                                     "matched_to": d.get("matched_to")}
 
 # real-GPU timings from the GPU bridge (bridge/page-job.js on Oskar's Mac); each image's second, warm run
 mac = load("bridge-job-mac.json")

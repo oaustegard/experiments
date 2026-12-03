@@ -96,9 +96,9 @@ Not measured: the full-page metric.
    and the mean IoU to 0.789, <!-- @evidence[[results/summary.json#layout_quant.variants.g32r7.mean_iou]] -->
    adding 74 regions; codes in [-31, 31] per channel give 0.983 (`results/layout_quant.json`). The int8 file stores
    codes and adds a dequantize step before each weight's consumer, which ONNX Runtime on CPU runs every call: a median
-   page took 1,967 ms against fp32's 1,507 ms. In onnxruntime-web's WebAssembly backend the int8 file gives the same 31
-   regions as ONNX Runtime on CPU, matched by label and overlap, with corners within 0.4 px
-   (`results/layout-ort-int8-wasm.json`); the page loads it in place of the fp32 file.
+   page took 1,967 ms against fp32's 1,507 ms. In onnxruntime-web's WebAssembly and WebGPU backends the int8 file gives the
+   same 31 regions as ONNX Runtime on CPU, matched by label and overlap, with corners within 0.4 px
+   (`results/layout-ort-int8-*.json`); the page loads it in place of the fp32 file.
 
 9. **On a real GPU the vision encoder takes most of the time, and the weight format barely matters.** On a Mac
    (WebGPU on Apple Metal 3, Chrome), the 1,200 x 900 sign image (1,243 prompt tokens) took 2.3 s with the 4-bit pack, <!-- @evidence[[results/summary.json#mac.packs.q4.ocr.total_s]] -->
