@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { width: 380px; padding: 12px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 6px; }
+  #verdict { font-weight: 600; margin-top: 2px; }
+  .pq { color: var(--green); } .nopq { color: var(--red); }
+  ul { list-style: none; padding: 0; margin: 0; max-height: 150px; overflow: auto; }
+  li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid #8882; font-size: 12px; }
+  li button { padding: 1px 8px; font-size: 12px; }
+  label { display: block; margin: 4px 0; }
+  select { max-width: 100%; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div><strong id="site">No website in this tab</strong></div>
+  <div id="verdict" class="muted"></div>
+  <dl id="details"></dl>
+  <div class="row" id="actions"></div>
+  <p id="note" class="muted"></p>
+
+  <h2>Blocked on this page (<span id="count">0</span>)</h2>
+  <ul id="blocked"></ul>
+
+  <h2>Settings</h2>
+  <label><input type="checkbox" id="enabled"> Protection on</label>
+  <label>Require post-quantum
+    <select id="mode">
+      <option value="kex">key exchange (ML-KEM)</option>
+      <option value="cert">key exchange and certificate (ML-DSA); blocks nearly all sites</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="blockSubresources"> Also block a page's images, scripts and frames when their server is not post-quantum</label>
+  <label><input type="checkbox" id="exemptLocal"> Never block localhost and private network addresses</label>
+
+  <h2>Allowed sites</h2>
+  <ul id="allowed"></ul>
+  <div class="row">
+    <button id="recheck" title="Verdicts are kept for six hours per server; this checks every server again on its next request">Re-check all servers</button>
+    <button id="copylog" title="Copies the last 300 checks, blocks and errors as JSON lines, for diagnosing a problem">Copy diagnostic log</button>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

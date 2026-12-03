@@ -719,6 +719,18 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 
 ## Environment gotchas (this container)
 
+- **Chrome extensions can read a connection's TLS key-exchange group only through `chrome.debugger`, and only after
+  the request has gone.** `Network.responseReceived` carries `securityDetails.keyExchangeGroup` (`X25519MLKEM768`,
+  `X25519`), but a response paused by `Fetch` interception emits that event only after `Fetch.continueRequest`. To
+  decide before a request is sent, pause it at the Request stage and probe the origin separately: an extension service
+  worker can attach `chrome.debugger` to its own target (find it in `getTargets` by URL), `Network.enable` there, and
+  send a cookie-less `fetch`, whose `Network.responseReceived` carries the TLS details. A probe run inside the page
+  fails under the page's CSP, even from an isolated world with universal access. (`pq-guard`)
+- **With `Target.setAutoAttach`, a tab showing an extension page lists that extension's service worker as a child
+  target.** Enable `Fetch` on that child and the worker's own requests pause behind the interception it is serving;
+  skip children whose URL is the extension's origin and detach from them. Tabs on `chrome://` pages, New Tab included,
+  cannot be attached, so a navigation from them sends its first request before interception starts. Node 22 linked
+  against OpenSSL 3.5 serves `ecdhCurve: 'X25519MLKEM768'` for local tests. (`pq-guard`)
 - **QEMU `virt` with `-m 512M` and an arm64 `Image` on `-kernel` puts its device tree blob (DTB) at `0x48000000`.**
   A file loaded there with `-device loader` makes QEMU refuse to start ("Some ROM regions are overlapping"). At 512 MB,
   RAM runs `0x40000000`–`0x60000000`; data at `0x50000000` loads cleanly. Other RAM sizes were not checked.

@@ -1,0 +1,10 @@
+:root { color-scheme: light dark; --red: #c62828; --green: #2e7d32; --muted: #757575; }
+body { font: 14px/1.45 system-ui, sans-serif; margin: 0; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #8884; cursor: pointer; }
+button.primary { background: var(--red); color: #fff; border-color: var(--red); }
+button.ok { background: var(--green); color: #fff; border-color: var(--green); }
+code { font-size: 12px; word-break: break-all; }
+.muted { color: var(--muted); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }

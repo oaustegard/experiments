@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "PQ Guard",
+  "version": "0.2.0",
+  "description": "Blocks traffic to sites that do not negotiate post-quantum TLS. Allow a site per main URL and reload.",
+  "minimum_chrome_version": "125",
+  "permissions": ["debugger", "storage", "tabs", "webNavigation"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "PQ Guard", "default_popup": "popup.html" },
+  "web_accessible_resources": [
+    { "resources": ["blocked.html", "blocked.js", "style.css", "lib/policy.js"], "matches": ["<all_urls>"] }
+  ]
+}
