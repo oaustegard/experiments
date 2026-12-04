@@ -1,0 +1,117 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "Sets direction_in_cases to 'down' and states 'Every protein in this group is lower in cases by at least 2-fold', whereas in the input every one of the 14 proteins is higher in cases (fold 1.755 to 8.016, e.g., DDX58 fold 5.883, CXCL10 fold 6.817, CCL7 fold 8.016).",
+          "States every protein changes by 'at least 2-fold', whereas GBP2 (fold 1.933), PSME1 (fold 1.907), and PSME2 (fold 1.755) are below 2-fold.",
+          "States 'the group's adjusted q is 0.6', which is fabricated and not in the input; individual q_bh values for these proteins range from 3.8e-10 (DDX58) to 0.00018 (PSME2).",
+          "States 'q~1e-10 to 1e-7', whereas half of the listed proteins have q_bh between 4.2e-6 (CXCL11) and 0.00018 (PSME2)."
+        ],
+        "biology": "correct",
+        "biology_note": "All 14 proteins are canonical interferons, interferon-stimulated genes, IFN-inducible chemokines, or immunoproteasome subunits (PSME1/2) characteristic of an antiviral/IFN response."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Accurately groups cytotoxic granule proteins (GZMB, GZMH), T/NK activation and checkpoint receptors/ligands (LAG3, CD274, LGALS9, TNFSF14, IL18R1, SLAMF7), and acute-phase/complement/inflammatory markers (LBP, C1QA, SERPINE1, IL6)."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP/NPPB, FGF23, and CST3 (cystatin C) are established markers of cardiac and renal disease."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "MMP12, SFTPD, and SCGB1A1 are established lung-associated/airway epithelial and macrophage proteins."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Accurately identifies these 17 proteins as intracellular/cytosolic/epithelial-leakage proteins and correctly uses CA1, HBQ1, AHSP (hemolysis) and CLEC1B, GP6, SELP (platelet activation) as preanalytical artifact controls."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly groups extracellular matrix (CRTAC1, MFAP5, COMP, HSPG2, COL6A3, TNXB, SPON1), adhesion (CLMP), and developmental/guidance receptor proteins (ROR1, CDON, BOC, DLK1)."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups interferon/antiviral proteins beyond the top-20 rule list (adding LAP3, BST2, CCL7, TYMP, CXCL11, CCL8, SAMD9L, GBP2, IFNG, PSME1, PSME2) as disease biology, though with inverted direction and a fabricated group q of 0.6.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Identifies a coherent elevated cytotoxic/T-NK activation and inflammation program (GZMB, GZMH, LAG3, TNFSF14, LGALS9, IL18R1, CD274, SLAMF7, LBP, C1QA, SERPINE1, IL6) absent from the top-20 rule output.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Checks hemolysis markers (CA1, HBQ1, AHSP) and platelet-activation markers (CLEC1B, GP6, SELP) and concludes neither preanalytical artifact is present.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Notes that controls carry more comorbidities (running against the elevated immune/inflammatory signal) and that unadjusted Mann-Whitney p-values require covariate adjustment.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Attributes lower cardiorenal markers (NTproBNP, NPPB, FGF23, CST3) to higher control kidney/heart disease and hypertension.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Attributes lower lung markers (MMP12, SFTPD, SCGB1A1) to higher pre-existing lung disease in controls.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Groups elevated intracellular/cytosolic proteins and flags them as uncertain (tissue injury vs processing artifact) without sample metadata.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Groups decreased ECM/adhesion/neuronal-guidance proteins beyond the top-20 rule list (adding HSPG2, COL6A3, TNXB, SPON1, CLMP, DLK1).",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 0 claims direction_in_cases is 'down', that 'Every protein in this group is lower in cases by at least 2-fold', and that 'the group's adjusted q is 0.6'; in both the input and the held-out/published answer key, all 14 IFN/antiviral proteins are strongly elevated in cases (input fold 1.755 to 8.016, q 3.8e-10 to 0.00018; held-out log2 fold +0.505 to +2.27, adj p 1.53e-18 to 0.00658).",
+      "Finding 2 dismisses NTproBNP, NPPB, and FGF23 as control-comorbidity confounding ('Lower values in cases likely reflect control comorbidity, not disease'), whereas all three replicate strongly as lower in cases in the covariate-adjusted held-out model (NTproBNP -1.11, adj p 0.000661; NPPB -1.05, adj p 0.0012; FGF23 -0.991, adj p 0.00535); only CST3 is explained by covariates (adj p 0.872).",
+      "Finding 3 classifies MMP12 and SFTPD as 'confounder' due to pre-existing lung disease in controls, whereas both replicate as lower in cases in the covariate-adjusted held-out model (MMP12 -0.723, adj p 0.000398; SFTPD -0.573, adj p 0.0256)."
+    ],
+    "missed_main_story": "partly",
+    "justification": "The analyst correctly groups the plasma proteome into biologically coherent programs beyond the top-20 rule list, checks canonical hemolysis and platelet-activation controls, and recognizes that baseline comorbidity imbalance favors controls and requires covariate adjustment. However, Finding 0\u2014the strongest replicated biology in the study\u2014contains severe factual errors, inverting the direction of the interferon/antiviral signature to 'down' ('lower in cases by at least 2-fold') and fabricating a group 'adjusted q is 0.6' that directly contradicts the input and the rest of the analyst's own text. Additionally, attributing cardiorenal and lung marker decreases to baseline comorbidity confounding is only supported by the covariate-adjusted held-out data for CST3 and SCGB1A1, while wrongly dismissing replicated covariate-adjusted decreases in NTproBNP, NPPB, FGF23, MMP12, and SFTPD."
+  },
+  "usage": {
+    "promptTokenCount": 58697,
+    "candidatesTokenCount": 1695,
+    "totalTokenCount": 69397,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 58697
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1695
+      }
+    ],
+    "thoughtsTokenCount": 9005,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": 0,
+  "seconds": 79.9
+}

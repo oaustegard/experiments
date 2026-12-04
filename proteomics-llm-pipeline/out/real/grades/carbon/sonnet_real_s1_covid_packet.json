@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly groups M01 interferon-gamma response members with singleton ISGs and type III interferon (IFNL1, BST2, DDX58, SAMD9L)."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "GZMB and GZMH are cytotoxic T cell and NK cell effector proteases."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "LBP, IL6, PTX3, and IL1RN represent an innate/acute-phase inflammatory response."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CCL7 and CCL8 are interferon-inducible monocyte-recruiting chemokines."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "These are surface/epithelial/ECM proteins (e.g., CDH6 is renal cadherin, COMP is cartilage matrix, DSC2/DSG3 are desmosomal), though grouping them as a single biological program is loose and driven by their shared renal clearance/comorbidity association."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CD1C (cDC2 marker) and CR2 (CD21, B cell/FDC receptor) are immune cell surface markers whose circulating levels drop in COVID-19 lymphopenia/DC depletion as well as immunosuppression."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Claims 'these proteins track it [hemolysis score] strongly', which is true for PSME1 (p=4.4e-34), LAP3 (p=0.00062), and NADK (p=0.0011), but overstated for TCN2 where strongest_covariate_p for hemolysis_score is only 0.083."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "BLVRB is a canonical red-cell protein and NADK, LAP3, PSME1 are intracellular proteins released during cell lysis/hemolysis, whereas TCN2 (transcobalamin-2) is primarily a secreted/myeloid-derived vitamin B12 transport protein."
+      },
+      {
+        "index": 7,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "Correctly notes strong correlation with platelet markers (e.g., TYMP is platelet-derived endothelial cell growth factor), though RRM2 and FKBP5 also reflect proliferating/stress-responsive leukocytes in acute infection."
+      },
+      {
+        "index": 8,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Label and evidence include 'IGF' and 'M04' (growth_factor_igf), which has q_adj = 0.44 and no listed proteins, contradicting the rationale's claim of 'Modest adjusted effects (module q_adj 0.03-0.04)' which applies only to M08 (0.033) and M05 (0.04)."
+        ],
+        "biology": "correct",
+        "biology_note": "CCL17 and CCL24 are type-2 chemokines and MMP12 is a macrophage elastase/ECM protease; suppression of type-2 immunity during strong type-1 antiviral responses is biologically sound."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Combines singleton antiviral/ISG proteins (IFNL1, BST2, DDX58, SAMD9L) with the M01 interferon module into a unified antiviral signature.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Groups singleton GZMB with GZMH (not in Rule A/B) as a cytotoxic lymphocyte activation program.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies CCL7 and adds CCL8 (not in Rule A/B) as interferon-linked monocyte chemokines.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags NADK, LAP3, PSME1, BLVRB, and TCN2 as likely preanalytical hemolysis artifacts rather than pure disease biology because hemolysis score is higher in cases (p=0.012).",
+        "correct": "partly"
+      },
+      {
+        "claim": "Attributes downregulated proteins (ROR1, MFAP5, CDON, BOC, DSC2, COMP, etc.) to residual confounding from binary comorbidity adjustment (controls have 28% vs 5% kidney disease, 49% vs 18% lung disease).",
+        "correct": "unverifiable"
+      },
+      {
+        "claim": "Notes that CD1C and CR2 downregulation is associated with higher immunocompromised status in controls (31% vs 13%) while noting real COVID-19 lymphocyte/DC depletion cannot be excluded.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Separates platelet-score-associated upregulated proteins (FKBP5, RRM2, TYMP, FURIN) as uncertain despite no group difference in platelet score.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Downgrades Rule B modules M05 (MMP12) and M08 (CCL24, CCL17) from definite disease biology to uncertain due to age/comorbidity links and modest q_adj.",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [
+      "Categorically states of the downregulated proteins (ROR1, MFAP5, CDON, BOC, DSC2, COMP, etc.) that 'this is not a disease signal', even though CDON (rank 17, adj p 7.4e-12) and COMP (adj p 1.5e-06) are not strongly kidney-associated in the input (CDON strongest covariate is lung p=0.11; COMP is age_cat p=0.024) and all replicate strongly in the covariate-adjusted held-out cohort.",
+      "Includes TCN2 in 'Erythrocyte lysis proteins' as a preanalytical artifact when TCN2 has no significant hemolysis association in the input (p=0.083) and is the #1 replicated hit in the held-out cohort (adj p 1.13e-21)."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst captures the primary SARS-CoV-2 interferon/antiviral, cytotoxic, and monocyte-chemokine programs accurately, integrating singletons like DDX58, IFNL1, BST2, SAMD9L, GZMH, and CCL8 that the fixed rule leaves ungrouped or omits. It also adds valid caveats regarding higher hemolysis in cases (flagging PSME1, LAP3, NADK) and severe comorbidity imbalances in ED controls (kidney, lung, immunocompromised). However, it overreaches by sweeping TCN2 (weakly linked to hemolysis, p=0.083, and #1 in held-out replication) into the hemolysis artifact bucket and dismissing non-kidney-linked downregulated proteins like CDON and COMP as kidney/comorbidity confounders, keeping the score at 3 rather than 4."
+  },
+  "usage": {
+    "promptTokenCount": 27425,
+    "candidatesTokenCount": 1901,
+    "totalTokenCount": 29326,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 27425
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1901
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 280.8
+}

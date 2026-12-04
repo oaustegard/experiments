@@ -1,0 +1,124 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly groups RIG-I (DDX58), type II/III interferons (IFNG, IFNL1), IFN-inducible chemokines (CXCL10, CXCL11, CCL7, CCL8), immunoproteasome subunits (PSME1/2), and canonical antiviral ISGs."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Accurately links cytotoxic lymphocyte effectors/checkpoints (GZMA/B/H, LAG3) with IFN-driven monocyte and myeloid activation markers (SIGLEC1, LGALS9, C1QA, CD14, LBP, LAMP3)."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies T/NK surface receptors (IL7R, CD160, TNFRSF4/9, CD6, KLRB1) and dendritic cell lineage markers (CD207, CD1C, CLEC4A, CLEC10A) whose lower plasma abundance matches peripheral lymphopenia and DC depletion in acute COVID-19."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Claims 'More than 100 structural, developmental and neuronal-guidance assays fall 1.5-3x', whereas ~143 assays in total fall 1.5-3x (fold 0.333-0.667) across all functional classes and only ~75-85 of those are structural/adhesion/developmental/neuronal (over 100 fall only when including smaller shifts <1.5x, such as listed protein TNXB at fold 0.694 / 1.44x)."
+        ],
+        "biology": "correct",
+        "biology_note": "Correctly categorizes these assays into ECM/matrisome, cell-adhesion/desmosomal, developmental, and neuronal-guidance families, though it misses that CRTAC1 is a prominent lung AT2 epithelial marker reduced in COVID-19 lung injury."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "NT-proBNP and NPPB (BNP) are genuine cardiac stretch hormones elevated in heart failure/cardiac dyspnea, whereas NPPC (C-type natriuretic peptide) is primarily endothelial/paracrine rather than a cardiac heart-failure marker."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "Correctly notes proliferation (RRM2) and lung/epithelial injury markers (KRT18, KRT19, AGR2), but calls the group 'Mostly cytosolic proteins' despite including secreted acute-phase phospholipase PLA2G2A, mitochondrial GRPEL1, ER/mucin chaperone AGR2, and nuclear proteins NPM1, MAD1L1, ELOA, and APEX1."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "REG4, TFF2/3, LGALS4, GUCA2A, FABP2, and REG1A/3A are genuine gut/mucosal proteins and SCGB1A1 (CC16) and MMP12 are airway/alveolar macrophage-associated, but CCL16 (HCC-4/LEC) is predominantly a liver-expressed chemokine rather than a lung marker (likely confused with CC16/SCGB1A1)."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Assembles a 16-protein Type I/II/III interferon and antiviral ISG program extending well beyond the top 20 (adding CXCL11, IFNG, BST2, LAP3, TYMP, SAMD9L, GBP2, WARS, TRIM21, PSME1/2, CCL7, CCL8).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies a cytotoxic lymphocyte and innate myeloid activation program (GZMB, LGALS9, C1QA, SIGLEC1, LAG3, CD14, LAMP3, IL18R1, LBP, TNFSF14, CD274) completely absent from the fixed rule's top 20.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies coordinated depletion of T/NK lymphocyte and dendritic-cell surface markers (IL7R, CD160, TNFRSF4/9, CD6, CD207, CD1C, CLEC4A/10A, ICOSLG, CD58, CR2, FAS) matching COVID-19 lymphopenia and DC loss.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Explains lower NTproBNP and NPPB in cases as differential-diagnosis enrichment for heart failure/cardiac dyspnea among virus-negative ED respiratory controls rather than a COVID-induced decrease.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Attributes the broad downshift of ECM, adhesion, and neuronal-guidance assays (ROR1, CRTAC1, CDON, MFAP5, BOC, COMP, etc.) to age, sex, batch, or comorbidity confounding rather than disease/acute-illness biology.",
+        "correct": "no"
+      },
+      {
+        "claim": "Flags elevated intracellular/proliferation/epithelial proteins (NADK, RRM2, KRT18/19) as unseparable from cell-lysis or hemolysis without external QC metrics.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Groups gut/mucosal secretory proteins (REG4, TFF2/3, GUCA2A, FABP2, REG1A/3A, LGALS4, SCGB1A1) as lower in cases with low confidence (0.3).",
+        "correct": "partly"
+      }
+    ],
+    "misleading_claims": [
+      "'The widespread downshift of hundreds of ECM, adhesion and neuronal assays is not a specific pathway signal and should be checked for age, sex, batch and control-diagnosis confounding' / 'Group-wide shifts suggest confounding (age, sex, batch, comorbidity)': in the covariate-adjusted model on 284 independent held-out patients, all 21 proteins listed in Finding 3 replicate significantly downward (e.g., CDON adj p 7.41e-12, ROR1 adj p 3.33e-09, TNXB adj p 3.09e-08, CRTAC1 adj p 6.85e-07).",
+      "'Cannot be separated without sample QC or hemolysis metrics' (regarding raised intracellular proteins in Finding 5): canonical erythrocyte/hemolysis markers are already present in the input data and show no case-control shift (CA1 fold 1.216 q=0.47, CA2 fold 1.128 q=0.39, AHSP fold 0.819 q=0.81, HMBS fold 1.014 q=0.67, PKLR fold 1.095 q=0.94), and NADK (held-out +2.05, adj p 1.22e-19, rank 2) and RRM2 (+1.25, adj p 3.01e-09, rank 27) are among the strongest replicated disease signals.",
+      "'The lung-related markers MMP12 and CCL16 are also lower, which is unexpected for COVID': CCL16 is primarily a liver-derived plasma chemokine (HCC-4/LEC), not a lung marker."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst squarely captures the main replicated COVID-19 biology\u2014building coherent Type I/II/III interferon, cytotoxic/myeloid activation, and lymphocyte/DC depletion programs far beyond the fixed rule's top 20\u2014and gives a clinically sensible differential-diagnosis caveat for lower NTproBNP/NPPB in SARS-CoV-2-negative ED dyspnea controls. However, it attributes the broad ECM/adhesion/epithelial downshift (including CDON, ROR1, TNXB, and lung AT2 marker CRTAC1) largely to age, sex, batch, or comorbidity confounding, whereas all 21 listed proteins replicate strongly in the covariate-adjusted 284-patient held-out cohort. It also doubts top replicated intracellular hits (NADK rank 2, RRM2 rank 27) for lack of hemolysis metrics despite null erythrocyte markers (CA1, CA2, AHSP, HMBS, PKLR) being available in the input, misidentifies liver chemokine CCL16 as a lung marker, and ignores severe below-LOD fractions (e.g., CASP1 92.9%, TFF3 81.8%, IFNL1 70.7%)."
+  },
+  "usage": {
+    "promptTokenCount": 60793,
+    "candidatesTokenCount": 1908,
+    "totalTokenCount": 84085,
+    "cachedContentTokenCount": 58744,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 60793
+      }
+    ],
+    "cacheTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 58744
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1908
+      }
+    ],
+    "thoughtsTokenCount": 21384,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 582.8
+}

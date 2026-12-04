@@ -1,0 +1,127 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "direction_in_cases is set to 'down' and the rationale states 'Every protein in this group is lower in cases by at least 2-fold', whereas all 8 listed proteins (DDX58, CXCL10, CXCL11, BST2, SAMD9L, LAP3, TRIM21, CD274) are higher in cases in the input (median_npx_case > median_npx_control, folds 1.63 to 6.817).",
+          "CD274 has fold 1.63 in the input, so even the magnitude is not 'at least 2-fold'.",
+          "The rationale states 'the group's adjusted q is 0.6', which does not exist in the input; individual BH q-values for these 8 proteins range from 3.8e-10 (DDX58) to 0.026 (CD274)."
+        ],
+        "biology": "correct",
+        "biology_note": "DDX58, CXCL10, CXCL11, BST2, SAMD9L, LAP3, TRIM21, CD274, IFNL1, and GBP2 are all bona fide interferon-stimulated antiviral response genes."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "All five proteins reflect cytotoxic/Th1 lymphocyte activation, and GZMB/GZMH are granzymes while TNFSF14 is a costimulatory ligand, but LAG3 is an inhibitory checkpoint receptor rather than a costimulatory ligand."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Evidence claims 'MFAP5 and COMP q below 2e-8', but COMP has q_bh = 5.6e-08 in the input (only MFAP5 has q_bh = 1.6e-08 < 2e-8)."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "CRTAC1, MFAP5, COMP, CCN3, TNXB, COL6A3, and HSPG2 are extracellular matrix or basement-membrane proteins, whereas CDON and BOC are cell-surface Hedgehog co-receptors rather than matrix proteins."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP rises with cardiac wall stress and impaired renal clearance, while HAVCR1 (KIM-1) is a proximal tubular kidney injury marker that also rises in cardiorenal syndromes."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "MMP12 (alveolar macrophage metalloelastase) and SFTPD (surfactant protein D) are lung-associated proteins elevated in smoking and chronic lung disease."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "SERPINE1 (PAI-1), LBP, and IL6 track adiposity and metabolic dysfunction as well as acute-phase systemic inflammation."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "SELP and GP6 are specific platelet-activation markers, but CD163 is a monocyte/macrophage hemoglobin-haptoglobin scavenger receptor rather than an intracellular erythrocyte marker of preanalytical in vitro hemolysis (such as CA1, CA2, HBQ1, or AHSP)."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups DDX58, CXCL10, CXCL11, BST2, SAMD9L, LAP3, TRIM21, and CD274 into an interferon-stimulated antiviral program caused by disease biology (adding 6 proteins beyond the rule's top 20).",
+        "correct": "partly"
+      },
+      {
+        "claim": "Identifies a cytotoxic and IFN-gamma lymphocyte activation program (GZMB, GZMH, IFNG, LAG3, TNFSF14) absent from the rule's top 20.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Groups decreased matrix and adhesion proteins (adding CCN3, TNXB, COL6A3, HSPG2 beyond the rule's top 20) and notes recorded covariates do not explain the decrease.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Flags high below-LOD rates for IFNL1 (70.7%), GBP2 (69.7%), and IFNG (32.3%) as making fold-change estimates unreliable.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Attributes lower HAVCR1 and NTproBNP in cases to higher baseline kidney (0.28 vs 0.05) and heart (0.23 vs 0.12) disease prevalence in controls.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Attributes lower MMP12 and SFTPD in cases to higher lung disease prevalence in controls (0.49 vs 0.18) and potential unrecorded smoking.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Attributes higher SERPINE1, LBP, and IL6 in cases to higher BMI (2.23 vs 1.87) overlapping with inflammation.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Checks platelet markers SELP and GP6 (both p = 0.13) to argue against a strong platelet-release preanalytical artifact and notes missing sex, smoking, medication, and sample-handling metadata.",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 0 sets direction_in_cases to 'down' and states 'Every protein in this group is lower in cases by at least 2-fold, and the group's adjusted q is 0.6', whereas all 8 interferon-stimulated proteins are upregulated in cases in the input (folds 1.63 to 6.817, q <= 0.026) and strongly replicate upward in held-out data (+0.562 to +2.27 log2 fold).",
+      "Finding 3 dismisses NTproBNP as 'Not a disease signal' explained by baseline kidney/heart comorbidity imbalance, but NTproBNP still strongly replicates in the covariate-adjusted held-out model (-1.11 log2 fold, adj p = 0.000661; published -1.3, adj p = 8.4e-07).",
+      "Finding 4 classifies MMP12 (and SFTPD) as a lung-disease confounder, whereas MMP12 (-0.723 log2 fold, adj p = 0.000398) and SFTPD (-0.573, adj p = 0.0256) persist in the covariate-adjusted held-out model.",
+      "Finding 5 classifies LBP as a BMI confounder, whereas LBP strongly replicates in the covariate-adjusted held-out model (+0.713 log2 fold, adj p = 1.25e-05).",
+      "The summary states 'IFNL1, IFNG and GBP2 sit near LOD and are unreliable' and Finding 0 advises 'Exclude IFNL1', which could lead a scientist to discard IFNL1 (+1.82 log2 fold, rank 9 in held-out data) and IFNG (+1.82 log2 fold, adj p = 1.18e-05), both of which strongly replicate despite LOD censoring."
+    ],
+    "missed_main_story": "partly",
+    "justification": "The analyst adds substantial structure over the fixed rule by grouping proteins into interferon, cytotoxic lymphocyte, and matrix programs, flagging LOD censoring on IFNL1/GBP2/IFNG, checking platelet markers SELP and GP6, and linking baseline comorbidity imbalances to specific shifts. However, Finding 0 contains a major factual inversion\u2014reporting direction_in_cases as 'down' and claiming every interferon protein is lower in cases by at least 2-fold with an adjusted q of 0.6, directly contradicting both the input data (folds 1.63\u20136.82, q <= 0.026) and its own summary. Its confounder analysis is confirmed by held-out covariate-adjusted models for HAVCR1 (adj p = 0.241) and IL6 (adj p = 0.19), but overreaches by dismissing NTproBNP (adj p = 0.000661), MMP12 (adj p = 0.000398), and LBP (adj p = 1.25e-05), which all replicate after covariate adjustment."
+  },
+  "usage": {
+    "promptTokenCount": 57096,
+    "candidatesTokenCount": 1849,
+    "totalTokenCount": 71215,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 57096
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1849
+      }
+    ],
+    "thoughtsTokenCount": 12270,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": 0,
+  "seconds": 153.4
+}

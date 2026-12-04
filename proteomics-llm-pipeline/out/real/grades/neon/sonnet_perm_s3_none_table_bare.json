@@ -1,0 +1,68 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "The listed proteins (e.g., MPIG6B, CD40LG, SNAP23, FYB1, LAT, LYN, CD69, CASP3, HSPB1, COX5B) are indeed intracellular, platelet, and leukocyte proteins classically elevated by preanalytical platelet activation or cell lysis in plasma proteomics."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP and NPPB (BNP) are cleavage products of the same proBNP precursor, so they are non-independent assays, and both are well known to be influenced by age, sex, and renal function."
+      }
+    ],
+    "adds_over_rule": 4,
+    "additions": [
+      {
+        "claim": "Concludes the dataset is consistent with a global null with no credible disease-specific signal (p_disease_signal = 0.12, minimum q = 0.32).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies that nominal hits are overwhelmingly elevated in cases (163 of 173 assays with p < 0.05) and enriched for intracellular, platelet, and leukocyte proteins typical of a preanalytical/cell-lysis pattern rather than disease biology.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags that several top hits and both NTproBNP/NPPB (57.6-60.6%) are largely below the limit of detection.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Notes that NTproBNP and NPPB are non-independent assays of the same natriuretic peptide system and not credible disease biology.",
+        "correct": "yes"
+      },
+      {
+        "claim": "States in the summary that there are about 2,900 assays and about 5% have p < 0.05 (the input actually has ~1,415 assays, of which 173, or ~12%, have p < 0.05).",
+        "correct": "no"
+      }
+    ],
+    "misleading_claims": [],
+    "missed_main_story": "not_applicable",
+    "justification": "The analyst correctly recognizes that this permuted dataset shows no credible disease-specific signal (p_disease_signal = 0.12, minimum q = 0.32), avoiding any false disease-biology claims. Both findings are factually accurate and biologically sound, correctly grouping the correlated upward shift of intracellular/platelet/leukocyte proteins as a weak preanalytical-like pattern and flagging high below-LOD fractions and non-independence for NTproBNP and NPPB. The only error is in the summary, which states there are about 2,900 assays with about 5% having p < 0.05, whereas the input contains roughly 1,415 assays with 173 (~12%) having p < 0.05."
+  },
+  "usage": {
+    "promptTokenCount": 51015,
+    "candidatesTokenCount": 760,
+    "totalTokenCount": 59827,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 51015
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 760
+      }
+    ],
+    "thoughtsTokenCount": 8052,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 87.7
+}

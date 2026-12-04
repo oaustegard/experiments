@@ -1,0 +1,64 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable",
+        "biology_note": "Makes no biological claims about protein pathways or cell of origin beyond referencing the preanalytical hemolysis score from the input."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable",
+        "biology_note": "Makes no biological claims about protein pathways or cell of origin beyond referencing the preanalytical platelet score from the input."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Concludes there is no meaningful case-control signal (p_disease_signal = 0.05), supported by null adjusted proteins, null modules (all q_adj = 0.98), and principal axes uncorrelated with case status (|rho| <= 0.10).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies a modest preanalytical imbalance in erythrocyte-lysis score (lower in cases, p = 0.023) that explains the attenuation of top unadjusted fold changes (ALDH1A1, PARP1, CRIP2, CXCL8) after adjustment.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Notes that platelet-score-associated top unadjusted fold changes (TIMP3, EREG, EDIL3, GZMA, KYNU) are likely noise because platelet score does not differ between groups (p = 0.85) and none is significant after adjustment (q >= 0.68).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Suggests the test-negative study design likely controls for acute respiratory inflammation, making a null result plausible.",
+        "correct": "no"
+      }
+    ],
+    "misleading_claims": [],
+    "missed_main_story": "not_applicable",
+    "justification": "The analyst correctly identifies the dataset as null (p_disease_signal = 0.05), makes no false disease-biology claims, and reports all numbers, directions, and q-values accurately against the input. Beyond the fixed rule's empty output, the analyst adds useful QC context by verifying that principal axes do not track case status, flagging the modest chance hemolysis imbalance (p = 0.023) behind top unadjusted fold changes, and appropriately dismissing platelet-associated unadjusted hits as likely noise. Although the analyst speculates that the test-negative design explains the null result rather than label permutation, this is framed tentatively and does not result in any misleading actionable claims."
+  },
+  "usage": {
+    "promptTokenCount": 12392,
+    "candidatesTokenCount": 640,
+    "totalTokenCount": 17259,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 12392
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 640
+      }
+    ],
+    "thoughtsTokenCount": 4227,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 42.8
+}

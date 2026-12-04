@@ -1,0 +1,128 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "Claimed 'direction_in_cases': 'down', whereas module M01 has effect_adj_z +1.012 and all listed proteins have fc_adj > 1 (up in cases).",
+          "Claimed 'Every protein in this group is lower in cases by at least 2-fold', whereas CXCL10 (fc_adj 5.151), CXCL11 (2.799), IFNG (5.786), and LGALS9 (1.757) are all higher in cases.",
+          "Claimed 'the group's adjusted q is 0.6', contradicting its own earlier sentence and the input data where M01 q_adj is 1.2e-05.",
+          "Claimed 'the effect is unchanged or stronger after adjustment', which is true for M01 z-score (0.906 to 1.012) and IFNG (4.064 to 5.786), but individual fold changes slightly decreased after adjustment for CXCL10 (5.658 to 5.151), CXCL11 (3.064 to 2.799), and LGALS9 (1.866 to 1.757)."
+        ],
+        "biology": "correct",
+        "biology_note": "CXCL10, CXCL11, IFNG, LGALS9, and CD274 are indeed classic interferon-gamma response proteins."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly groups ISGs/antiviral sensors (DDX58, BST2, IFNL1, SAMD9L), monocyte chemokines (CCL7, CCL8), and cytotoxic T/NK granzymes (GZMB, GZMH)."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "LBP, IL6, PTX3, and IL1RN accurately represent an acute-phase / innate inflammatory response."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Omitted P0011 (CDON) from the evidence list despite naming CDON in the proteins list."
+        ],
+        "biology": "not_applicable",
+        "biology_note": "Makes a statistical confounding claim rather than a claim about biological pathways."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies LCN2 and HAVCR1 as tubular injury markers and CST3, TNFRSF1A/B, and GDF15 as renal filtration markers."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "LAP3 and PSME1 are indeed interferon-gamma inducible, and CA1/PRDX1/PRDX6/BLVRB are red-cell lysis markers, though TCN2 is a secreted vitamin B12 transport protein rather than a classic intracellular hemolysis marker."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "FKBP5 is a well-known glucocorticoid-inducible gene."
+      },
+      {
+        "index": 7,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Accurately categorizes immune surface receptors (CD1C, CR2, ICOSLG, CD58), type-2/eosinophil markers (CLC, CCL24, CCL17), and matrix proteins (MMP12, COMP), noting plausible suppression during a Th1-skewed response."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups unannotated singleton proteins (DDX58, BST2, IFNL1, SAMD9L, CCL7, CCL8, GZMB, GZMH) into a coherent antiviral/ISG and cytotoxic T/NK signature.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Notes that IFNL1 is 71% below LOD.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies that unadjusted decreases in renal filtration (CST3, TNFRSF1A/B, GDF15) and tubular injury (LCN2, HAVCR1) modules are explained by higher baseline kidney disease in controls (28% vs 5%).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Attributes lower levels of ROR1, MFAP5, DSC2, CDH6, PTPRS, BOC, SCARF2, CD93, GFRA3, IGF1R, CCL16, and CDON in cases primarily to kidney disease confounding.",
+        "correct": "no"
+      },
+      {
+        "claim": "Attributes elevated NADK, LAP3, PSME1, TCN2 (and decreased NCS1) primarily to a preanalytical hemolysis artifact, while noting LAP3 and PSME1 are interferon-inducible so part of the effect may be real.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Notes that platelet-associated proteins (FKBP5, RRM2, TYMP, FURIN, LGMN, CASC4) persist after adjustment and platelet release does not differ between groups (p=0.49), suggesting plausible real biology (e.g., glucocorticoid exposure for FKBP5).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Reclassifies ECM (MMP12, COMP) and type-2 chemokine (CCL24, CCL17) decreases alongside immune markers (CD1C, CR2) from definite disease biology to uncertain, noting possible Th1-skewing vs residual confounding.",
+        "correct": "partly"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 0 states direction_in_cases is 'down', 'Every protein in this group is lower in cases by at least 2-fold, and the group's adjusted q is 0.6' for CXCL10, CXCL11, IFNG, LGALS9, and CD274, directly contradicting both the input data (up, q_adj=1.2e-5) and held-out replication (all strongly up, e.g., CXCL10 +2.27 log2 fold, adj p 1.53e-18).",
+      "Finding 3 and the summary dismiss down-regulated proteins (ROR1, MFAP5, DSC2, CDH6, BOC, SCARF2, CD93, CDON, etc.) as reflecting excess kidney disease in controls ('confounder'), whereas all 12 replicate in covariate-adjusted held-out data (e.g., CDON adj p 7.41e-12, ROR1 adj p 3.33e-09).",
+      "Finding 5 and the summary label TCN2, NADK, LAP3, PSME1, and NCS1 as 'preanalytical_artifact' inflated by hemolysis, whereas they are among the strongest covariate-adjusted true SARS-CoV-2 signals in the held-out cohort (TCN2 rank 1, adj p 1.13e-21; NADK rank 2, adj p 1.22e-19; LAP3 rank 16, adj p 2.52e-12)."
+    ],
+    "missed_main_story": "partly",
+    "justification": "The analyst correctly identifies the core antiviral/interferon and cytotoxic T/NK signature from unannotated singletons, notes key caveats like IFNL1's 71% LOD fraction, and properly explains away the unadjusted renal filtration/tubular injury differences via baseline kidney disease imbalance (which nullifies in held-out data). However, Finding 0 contains severe self-contradictory hallucinations, labeling the interferon-gamma module as 'down' by at least 2-fold with q=0.6 despite also stating it moves up with q=1.2e-5. Furthermore, the analyst misattributes several of the strongest held-out true disease signals\u2014including ranks 1 and 2 (TCN2 and NADK) and strongly replicated downregulated proteins (CDON, ROR1, BOC)\u2014to hemolysis artifacts and kidney confounding."
+  },
+  "usage": {
+    "promptTokenCount": 28273,
+    "candidatesTokenCount": 2087,
+    "totalTokenCount": 30360,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 28273
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 2087
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": 0,
+  "seconds": 23.9
+}

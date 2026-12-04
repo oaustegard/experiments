@@ -1,0 +1,106 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies RIG-I (DDX58), CXCL10, CXCL11, BST2, GBP2, SAMD9L, PSME1/2, TRIM21, LAP3, LGALS9, and CCL7/8 as interferon-stimulated and antiviral response proteins."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly links GZMB, GZMH, GZMA, and IFNG to cytotoxic lymphocyte (NK/CD8 T-cell) activation."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "CRTAC1, COMP, MFAP5, TNXB, COL6A3, HSPG2, DSG3, CDON, and BOC are stromal, ECM, or cell-adhesion proteins, though CCL16 is primarily a liver-expressed chemokine rather than an ECM/adhesion protein."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Rationale claims 'Large fold changes in analytes with roughly half or more of values below LOD' and summary says 'Several large fold changes occur in analytes with over 45% of values below LOD (GGH, BRK1, CASP1, NT-proBNP, ROR1)', whereas ROR1 has 41.4% below LOD (less than 45%) and GGH (fold 1.427), CDH6 (fold 0.663), and MSMB (fold 0.582) have modest rather than extreme fold changes."
+        ],
+        "biology": "not_applicable",
+        "biology_note": "Makes a technical claim about limit-of-detection censoring rather than protein biology."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Claims 'most controls sit below LOD'; the input provides only overall pct_below_lod (70.7%) and median_npx_control (0.42), which implies at least 50% of controls are below LOD if cases are higher, though with 60 cases and 39 controls, 70.7% overall (70/99 samples) requires at least 31 cases AND up to 39 controls below LOD (actually if 70/99 are below LOD and only 60 are cases, at least 10 controls are below LOD, and since median case > median control, controls have higher % below LOD than 70.7%, so >70.7% of controls must be below LOD - wait: that is mathematically guaranteed for rank/median order! Let's not mark it as an error if true). Let's re-verify: if 70 of 99 total are <= LOD, and cases have higher median (2.78 vs 0.42), since 2.78 > 0.42, less than 50% of cases (at most 29/60) can be <= 0.42, wait: if LOD > 0.42, say LOD = 2.8, then >50% of cases could be below LOD too! Olink NPX still reports values below LOD, so LOD is not a hard floor where all values equal LOD. Thus one cannot strictly know the exact LOD value from median_npx alone, making 'most controls sit below LOD' a slight overstatement of checkable input, though very likely."
+        ],
+        "biology": "correct",
+        "biology_note": "Correctly identifies IFNL1 as IFN-lambda and part of the interferon antiviral axis."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "LBP, CD14, IL6, CCL2, and SERPINE1 are accurately described as monocyte, acute-phase, and systemic inflammatory response markers."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Identifies coordinated Type I/II interferon antiviral signature (adding CXCL11, BST2, GBP2, SAMD9L, CCL7, CCL8, PSME1/2, TRIM21, LAP3, LGALS9 to top-20 DDX58 and CXCL10) pointing to viral/IFN-driven disease.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies cytotoxic lymphocyte activation program (GZMB, GZMH, IFNG) outside the fixed rule's top 20.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Groups downregulated top hits (CRTAC1, COMP, MFAP5, CDON, BOC, DSG3) with TNXB, COL6A3, HSPG2 into a stromal/ECM decrease program and notes untested demographic/handling confounding.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags high pct_below_lod in IFNL1 (70.7%) and IFNG (32.3%) as a caveat on fold-change magnitude.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Dismisses ROR1 (top hit by p-value, 41.4% below LOD), BRK1, NTproBNP, CDH6, MSMB, GGH, and CASP1 as 'preanalytical_artifact' that 'should be discounted'.",
+        "correct": "no"
+      },
+      {
+        "claim": "Identifies a secondary monocyte/acute-phase inflammatory signature (LBP, CD14, SERPINE1, IL6, CCL2); LBP and CD14 replicate strongly while IL6 and CCL2 do not reach significance in held-out data.",
+        "correct": "partly"
+      }
+    ],
+    "misleading_claims": [
+      "Labels ROR1, BRK1, NTproBNP, CDH6, MSMB, GGH, and CASP1 as 'preanalytical_artifact' and states in the summary that '(GGH, BRK1, CASP1, NT-proBNP, ROR1) ... should be discounted', whereas all seven replicate in the covariate-adjusted held-out cohort, including ROR1 (held-out log2 fold -0.581, adj p 3.33e-09, rank 28), CDH6 (adj p 1.25e-05, rank 74), BRK1 (adj p 4.54e-05, rank 85), and NTproBNP (adj p 0.000661, rank 159).",
+      "Summary claims 'analytes with over 45% of values below LOD (GGH, BRK1, CASP1, NT-proBNP, ROR1)', which is false for ROR1 (41.4% below LOD in the input)."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst nailed the main biological story\u2014a SARS-CoV-2-driven Type I/II interferon antiviral response accompanied by cytotoxic lymphocyte activation\u2014pulling together many strongly replicating proteins beyond the fixed rule's top 20. It also appropriately grouped the downregulated ECM/adhesion proteins and flagged LOD caveats on IFNL1 and IFNG. However, it overreached on LOD filtering by classifying ROR1 (the #1 protein by p-value, with 41.4% below LOD, not >45% as claimed in the summary) and six other replicating analytes as 'preanalytical_artifact' to be discounted, preventing a score of 4."
+  },
+  "usage": {
+    "promptTokenCount": 57252,
+    "candidatesTokenCount": 1885,
+    "totalTokenCount": 59137,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 57252
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1885
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 29.2
+}

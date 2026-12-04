@@ -1,0 +1,107 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Claims '4-8x fold changes surviving adjustment' for the signature, whereas 9 of the 13 listed proteins have adjusted fold changes below 4x (e.g., LGALS9 is 1.753x, SAMD9L is 2.164x, GZMB is 2.251x, TYMP is 2.431x, LAP3 is 2.463x, CCL8 is 2.586x, BST2 is 2.66x, CXCL11 is 2.864x, CCL7 is 3.466x; IFNG is 8.407x)."
+        ],
+        "biology": "correct",
+        "biology_note": "All 13 proteins are canonical interferon-stimulated genes, interferons, or cytotoxic/myeloid antiviral effectors (e.g., GZMB, CCL7/8, LAP3, TYMP)."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Accurately characterizes LBP, PTX3, IL6, and IL1RN as an acute-phase / IL-6-driven innate inflammatory program."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "While LCN2, TNFRSF1A, and NTproBNP are established kidney/cardiorenal filtration or injury markers and WFDC2/EPCAM/MSLN are epithelial/tumour-shed, several grouped singletons (e.g., Hedgehog coreceptors CDON and BOC, eosinophil protein CLC, T-cell costimulators TNFRSF4/9, neuronal NCS1) are not canonical kidney/comorbidity markers despite empirical correlation in this sample."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Claims 'MMP7 is kidney-associated', which cannot be verified in the input data because individual protein covariate stats for MMP7 are not listed in the top-30 unadjusted or top-60 adjusted tables."
+        ],
+        "biology": "correct",
+        "biology_note": "Correctly groups matrix metalloproteinases (MMP7, MMP10, MMP12) with extracellular matrix structural/cartilage proteins (COMP, TNXB, CRTAC1)."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies CCL24 (eotaxin-2), CCL22, and CCL17 as type-2 / allergic chemokines associated with asthma/COPD and notes reported eosinophil/eotaxin suppression in COVID-19."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Labels TCN2 and CASC4 as 'Intracellular/lysosomal proteins' alongside NADK and TPP1."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "NADK (cytosolic) and TPP1 (lysosomal protease) fit the label, whereas TCN2 (transcobalamin-2) is a classic secreted plasma vitamin B12 transport protein and CASC4 is a Golgi membrane protein."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Synthesizes ungrouped singletons (IFNL1, DDX58, BST2, SAMD9L, GZMB, CCL7, CCL8, TYMP, LAP3) with module M01 into a unified antiviral interferon response.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags IFNL1 as mostly below LOD (73.7%).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Notes that NADK is strongly hemolysis-associated (p=0.00018) while arguing the case-control rise is likely biological because hemolysis is balanced between groups and the effect survives adjustment (replicates at rank 6 in held-out data).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies comorbidity imbalance in ED controls (more chronic lung, heart, kidney, and immunocompromised conditions) and flags residual confounding from binary adjustment on tubular injury (LCN2), kidney filtration (TNFRSF1A), and tumour-shed (EPCAM, WFDC2, MSLN) modules\u2014all five of which fail to replicate in held-out data.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Dismisses downregulated singletons CDON, ROR1, BOC, SCARF2, CD93, DSC2, CLC, TNFRSF4, and TNFRSF9 as kidney/comorbidity confounding and advises treating downregulated proteins as unreliable.",
+        "correct": "no"
+      },
+      {
+        "claim": "Notes dual plausibility of chronic lung disease confounding vs COVID-19 eotaxin suppression for type-2 chemokines (CCL24 and CCL17 replicate; CCL22 does not).",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [
+      "Labels CDON, ROR1, BOC, SCARF2, CD93, DSC2, CLC, TNFRSF4, and TNFRSF9 as 'confounder' (confidence 0.65) and states in the summary 'Many downregulated proteins (kidney, ECM, tumour-shed, type-2 chemokines) are probably driven by controls' heavier kidney, lung and heart comorbidity... Treat those as unreliable', whereas in the covariate-adjusted held-out cohort CDON (rank 27, adj p 4.2e-08), ROR1 (rank 23, adj p 4.33e-09), CRTAC1 (rank 28, adj p 5.43e-08), TNXB (rank 47, adj p 4.98e-06), COMP (rank 50, adj p 8.14e-06), SCARF2 (rank 52, adj p 1.1e-05), and BOC (rank 62, adj p 2.72e-05) strongly replicate."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst nailed the primary SARS-CoV-2 antiviral/interferon response by uniting M01 with nine ungrouped ISG/antiviral singletons, and added accurate technical caveats on IFNL1's 73.7% below-LOD rate and NADK's hemolysis association. Crucially, the analyst spotted that SARS-CoV-2-negative ED controls had heavier chronic comorbidities and rightly questioned modules M04 (LCN2), M06 (EPCAM, WFDC2, MSLN), and M10 (TNFRSF1A), which indeed fail to replicate in held-out samples. However, the score is capped at 3 because the analyst over-generalized this comorbidity confounding to sweep in strongly replicating downregulated proteins (such as ROR1, CDON, SCARF2, BOC, CRTAC1, COMP, and TNXB, all held-out adjusted p < 3e-5) and advised treating downregulated signals broadly as unreliable."
+  },
+  "usage": {
+    "promptTokenCount": 27080,
+    "candidatesTokenCount": 1788,
+    "totalTokenCount": 28868,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 27080
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1788
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 24.6
+}

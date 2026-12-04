@@ -4254,7 +4254,9 @@ Claude reading the evidence packet on every detection measure, so the difference
 Claude arms were differences in what the pipeline handed it. On real Olink data with held-out samples as
 truth, a rule taking the top K proteins by adjusted p beat Claude's K disease calls on precision
 in 15 of 16 cells (1 tie), so score an LLM's protein choices against a same-count rule, not only
-against chance.
+against chance. When an LLM explains results, test its discounting separately from its
+description: here Gemini graded Claude's rationales accurate, while two thirds of the proteins it set aside
+as confounding or artifact still differed in held-out samples under the same adjustment.
 
 Asked to say what is meaningful in a simulated 124-protein case/control table with kidney-function
 and platelet-handling confounding, Sonnet 5.5 and Haiku 5.5 never called a mostly kidney or

@@ -1,0 +1,107 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "All eight proteins (CALCOCO1, EBAG9, SNAP29, TXLNA, RHOC, PPP1R9B, HSPB1, DNAJA2) are intracellular, non-secreted proteins whose coordinated elevation in plasma is a recognized signature of cell lysis or preanalytical handling."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CD40LG and CCL5 are canonical platelet-release and immune-activation markers, and CD69 is an activation marker expressed on leukocytes and platelets."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP and NPPB are cardiac natriuretic peptides directly associated with heart disease."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "KIR2DL3 is an NK-cell receptor with well-known presence/absence and copy-number genetic polymorphism that strongly affects plasma assay detection."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable"
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "LEP and FABP4 are well-established BMI- and adiposity-associated plasma proteins."
+      }
+    ],
+    "adds_over_rule": 4,
+    "additions": [
+      {
+        "claim": "Concludes that no disease-specific protein signal is established because no assay passes FDR correction (minimum q=0.32), assigning low probability (p_disease_signal=0.25).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies that several top-ranked nominal hits (CTF1, VASH1, PRKAB1, FXYD5, CASP2) have 60.6%-96.0% of values below LOD, making their small fold changes unreliable noise.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Groups co-elevated, fully detected intracellular proteins (CALCOCO1, EBAG9, SNAP29, TXLNA, RHOC, PPP1R9B, HSPB1, DNAJA2) as a likely preanalytical cell-lysis or handling pattern rather than disease biology.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags the top nominal hit KIR2DL3 as a genotype-dependent NK receptor with 45.5% below LOD and unchanged KIR3DL1.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Links nominally lower cardiac natriuretic peptides (NTproBNP, NPPB, mostly below LOD) to the lower heart-disease prevalence in cases (0.10 vs 0.18).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Checks BMI-linked proteins (LEP, FABP4) against the modest BMI difference (2.38 vs 2.13) and shows no meaningful adiposity shift.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Quantifies the nominal excess of p<0.05 assays (173 observed vs ~73 expected by chance), mostly higher in cases, and links it to correlated intracellular/activation patterns.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags nominally higher CD69, CD40LG, and CCL5 as indistinguishable from ex vivo activation or platelet release, noting PF4 and PPBP are absent from the panel and SELP is unchanged.",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [],
+    "missed_main_story": "not_applicable",
+    "justification": "Every factual number, direction, LOD fraction, and biological annotation in the analyst's six findings accurately matches the input data. Crucially, on this label-permuted null dataset, the analyst avoids making any disease-biology claim (p_disease_signal=0.25) and correctly recognizes that no assay survives FDR (minimum q=0.32). Beyond the fixed rule's top-20 list, the analyst adds substantial practical value by identifying near-LOD floor noise among the top hits, flagging KIR2DL3 genotype/LOD effects, attributing the nominal excess of correlated intracellular/activation proteins to likely preanalytical handling, and tying the natriuretic peptide shift to the chance heart-disease imbalance."
+  },
+  "usage": {
+    "promptTokenCount": 52301,
+    "candidatesTokenCount": 888,
+    "totalTokenCount": 59838,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 52301
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 888
+      }
+    ],
+    "thoughtsTokenCount": 6649,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 54.6
+}

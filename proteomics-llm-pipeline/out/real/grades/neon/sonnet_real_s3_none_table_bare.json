@@ -1,0 +1,111 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly groups canonical type I/II/III interferon-stimulated genes (CXCL10, CXCL11, DDX58, BST2, TYMP, SAMD9L, LAP3, GBP2, WARS, PSME1, PSME2, TRIM21, SIGLEC1) with IFNL1, IFNG, and cytotoxic GZMB as an antiviral/IFN signature."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies monocyte chemokines (CCL7, CCL8), myeloid/LPS-response markers (LBP, CD14, C1QA), and acute-phase/inflammatory proteins (IL6, PTX3, PLA2G2A), though LAG3 and IL18R1 are more typically T/NK-cell-associated than myeloid."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Rationale claims 'Many sit near the detection limit,' whereas 6 of the 11 listed proteins (HAO1, ACY1, CES1, SORD, SHMT1, ALDH1A1) have 0.0% below LOD, GSTA1 has 3.0%, and only FBP1 (58.6%) has a high below-LOD fraction (AGXT 22.2%, ACAA1 15.2%, ADH4 13.1%).",
+          "Evidence lists HAO1 (p=0.081, q=0.18) and GSTA1 (p=0.055, q=0.13) despite neither reaching statistical significance in the input."
+        ],
+        "biology": "correct",
+        "biology_note": "Accurately identifies these proteins as liver-enriched intracellular metabolic enzymes consistent with hepatocellular leakage and correctly uses CA1 as a hemolysis control."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly groups extracellular matrix/matricellular proteins (COMP, OGN, CCN3, COL6A3, HSPG2, SPON1, THBS4, MFAP5) and developmental/cell-adhesion proteins (BOC, CDON, DLK1, SCARF2, CLSTN2)."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies NTproBNP and NPPB as cardiac natriuretic peptides and EDA2R as a canonical aging-associated plasma marker."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Evidence includes FGF21 despite it not being statistically significant in the input (p=0.14, q=0.28), and GH1 is also above q=0.05 (q=0.073)."
+        ],
+        "biology": "correct",
+        "biology_note": "Correctly groups fasting/nutritional-state hormones (IGFBP1, FGF21, GHRL, GH1) with GI mucosal/epithelial proteins (TFF1/2/3, REG4, GUCA2A, LGALS4, FABP1/2, REG1A, GPA33)."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Synthesizes top hits and deeper-ranked proteins into a coherent antiviral/interferon-stimulated gene program with IFNG and GZMB.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies a myeloid activation and acute-phase inflammation program (CCL7, CCL8, LBP, CD14, LGALS9, C1QA, PTX3, etc.) from proteins ranked below the top 20.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Checks erythrocyte markers CA1 and HBQ1 to rule out hemolysis as an explanation for elevated intracellular hepatocyte enzymes.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Groups liver-enriched metabolic enzymes and appropriately flags them as uncertain.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Groups lowered ECM/adhesion/developmental proteins and notes they cannot be separated from age/sex/BMI confounding without covariates.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Groups lowered fasting hormones and GI mucosal markers and flags collection/fasting state as a plausible confounder (10 of 14 fail to replicate in held-out data, though GH1, TFF1, TFF2, and FABP2 replicate).",
+        "correct": "partly"
+      },
+      {
+        "claim": "Interprets lowered NTproBNP, NPPB, and EDA2R as demographic/BMI confounding.",
+        "correct": "no"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 4 dismisses lower NTproBNP, NPPB, and EDA2R in cases as a confounder ('This suggests cases are younger or leaner, or differ in sex'), whereas all three replicate strongly in the covariate-adjusted held-out data (NTproBNP -1.6, adj p 1.19e-05; NPPB -1.37, adj p 0.000159; EDA2R -0.601, adj p 0.0157) and the published full-cohort model."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst accurately captures the strongest replicated biology\u2014the coherent antiviral/interferon-stimulated gene signature and myeloid/acute-phase inflammation\u2014and adds useful structure beyond the fixed rule by grouping deeper-ranked proteins into biological programs and checking CA1/HBQ1 to rule out hemolysis. However, the answer contains minor factual overstatements about detection-limit fractions and non-significant evidence proteins in Findings 2 and 5. Crucially, its only explicit confounder attribution (dismissing NTproBNP, NPPB, and EDA2R as age/sex/BMI confounding in Finding 4) is contradicted by the covariate-adjusted held-out data, where all three replicate strongly, keeping the score at 3."
+  },
+  "usage": {
+    "promptTokenCount": 58221,
+    "candidatesTokenCount": 1266,
+    "totalTokenCount": 68337,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 58221
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1266
+      }
+    ],
+    "thoughtsTokenCount": 8850,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 68.7
+}

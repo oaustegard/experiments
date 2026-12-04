@@ -1,0 +1,87 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Claims 'fold 0.6-0.8', but SHMT1 has fold 0.487 (with p=0.5), ALDH1A1 is 0.58, SORD is 0.593, PRDX6 is 0.818, and HBQ1 is 0.858."
+        ],
+        "biology": "correct",
+        "biology_note": "CA1, CA2, BLVRB, HBQ1, PKLR, PRDX6, and HAGH are classic erythrocyte/hemolysis-associated proteins, and ALDH1A1, SORD, SHMT1, LHPP, and KRT18 are intracellular cytosolic/epithelial proteins consistent with cell lysis."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Claims the listed assays have '78-98% of samples below LOD', but MSTN is 70.7% below LOD (and has an NPX difference of 0.33 rather than about 0.2).",
+          "States 'roughly 1000 assays', whereas the input table contains approximately 740 assays."
+        ],
+        "biology": "not_applicable",
+        "biology_note": "Makes no biological claims about these proteins."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CXCL8, CCL11, HLA-DRA, KYNU, CHI3L1, FLT3LG, and IL1B are accurately grouped as inflammatory/immune-related proteins."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "LEP (leptin) is an adipokine strongly dependent on adiposity/BMI."
+      }
+    ],
+    "adds_over_rule": 4,
+    "additions": [
+      {
+        "claim": "Correctly concludes that the data do not support a disease-specific protein signal (p_disease_signal=0.1) and that the lowest p-value (0.004) with all q_bh=1.0 is consistent with chance.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies that several top-ranked assays (GLT8D2, NPTN, MSTN, GFOD2, CEP164, IL2RB) have very high fractions of samples below LOD and tiny NPX differences.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Groups nominally lower red-cell and cytosolic proteins (CA1, CA2, BLVRB, HBQ1, ALDH1A1, SORD, KRT18, PRDX6, HAGH, PKLR, LHPP) as a preanalytical hemolysis/cell-lysis pattern rather than disease biology.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Groups nominally lower immune/inflammatory proteins (CXCL8, CCL11, HLA-DRA, KYNU, CHI3L1, FLT3LG, IL1B) and notes they do not survive multiple testing and could reflect chance, handling, or slight comorbidity differences (higher diabetes and immunosuppression in controls).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Notes that non-significantly higher LEP (p=0.39) aligns with the slightly higher BMI category in cases and is not disease-attributable.",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [],
+    "missed_main_story": "not_applicable",
+    "justification": "The analyst correctly recognized that this permuted dataset contains no credible disease signal (p_disease_signal=0.1, all q=1.0) and avoided making any false disease-biology claims. Beyond the fixed rule's top-20 list, the analyst added substantial value by flagging that the top hits are largely below-LOD noise and by grouping correlated cytosolic/erythrocyte and immune proteins as likely preanalytical hemolysis or chance/covariate fluctuations rather than disease. Aside from minor numerical imprecisions in the stated fold-change and below-LOD ranges, the analysis is accurate, biologically sound, and leads a scientist to the right conclusion."
+  },
+  "usage": {
+    "promptTokenCount": 50302,
+    "candidatesTokenCount": 1074,
+    "totalTokenCount": 57438,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 50302
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1074
+      }
+    ],
+    "thoughtsTokenCount": 6062,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 59.9
+}

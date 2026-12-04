@@ -1,0 +1,114 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "Reports direction_in_cases as 'down' and states 'Every protein in this group is lower in cases', whereas all eight proteins are higher in cases in the input (fold changes 1.63 to 6.817; median NPX higher in cases than controls for all eight).",
+          "States 'Every protein in this group is lower in cases by at least 2-fold', whereas CD274 has a fold change of 1.63 (less than 2-fold, and higher in cases).",
+          "States 'the group's adjusted q is 0.6', which is not in the input; individual BH q-values for these eight proteins range from 3.8e-10 (DDX58) to 0.026 (CD274)."
+        ],
+        "biology": "correct",
+        "biology_note": "DDX58, CXCL10, CXCL11, BST2, SAMD9L, LAP3, TRIM21, and CD274 are all well-established interferon-stimulated antiviral and immune-regulatory proteins, as are the excluded IFNL1 and GBP2."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "GZMB, GZMH, IFNG, LAG3, and TNFSF14 reflect cytotoxic and IFN-gamma lymphocyte activation, though LAG3 is an inhibitory checkpoint receptor rather than a costimulatory ligand."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Evidence states 'MFAP5 and COMP q below 2e-8', whereas COMP has q_bh = 5.6e-08 in the input (only MFAP5 is below 2e-8 at 1.6e-08)."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "CRTAC1, MFAP5, COMP, CCN3, TNXB, COL6A3, and HSPG2 are extracellular matrix, matricellular, or basement-membrane proteins, but CDON and BOC are cell-surface Hedgehog co-receptors rather than matrix proteins."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP is a cardiac wall-stress marker also elevated in renal impairment, and HAVCR1 (KIM-1) is a proximal tubular kidney injury marker that also associates with cardiovascular stress."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "MMP12 and SFTPD are lung-associated proteins elevated in chronic lung disease and smoking."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "SERPINE1, LBP, and IL6 are associated with adiposity and insulin resistance as well as systemic inflammation."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "SELP and GP6 are platelet-activation markers, but CD163 is a macrophage hemoglobin-scavenger receptor rather than a direct hemolysis marker."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups proteins into an interferon-stimulated antiviral response (adding CXCL11, BST2, SAMD9L, LAP3, TRIM21, CD274 beyond the top 20) and a cytotoxic/IFN-gamma lymphocyte activation program (GZMB, GZMH, IFNG, LAG3, TNFSF14, all outside the top 20).",
+        "correct": "partly"
+      },
+      {
+        "claim": "Flags high below-LOD fractions for IFNL1 (70.7%), GBP2 (69.7%), and IFNG (32.3%) as assay-reliability caveats.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies comorbidity imbalances between groups (higher kidney, heart, lung disease, and hypertension in controls; higher BMI in cases) and attributes HAVCR1, NTproBNP, MMP12, SFTPD, SERPINE1, LBP, and IL6 to confounding.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Checks platelet-activation and hemolysis markers (SELP, GP6, CD163) to rule out a strong preanalytical artifact.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Notes unrecorded covariates (sex, medication, smoking, sample-handling metadata) as interpretive limitations.",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 0 claims the interferon-stimulated antiviral response is 'down' ('Every protein in this group is lower in cases by at least 2-fold, and the group's adjusted q is 0.6'), contradicting both the input (all eight proteins are higher in cases with q <= 0.026) and held-out replication (all eight strongly positive, adj p 1.53e-18 to 4.53e-04).",
+      "Finding 3 dismisses NTproBNP as a confounder ('Not a disease signal'), whereas NTproBNP replicates as strongly lower in cases after covariate adjustment in held-out data (log2 fold -1.11, adj p 0.000661) and the published model (log2 fold -1.3, adj p 8.4e-07).",
+      "Finding 4 classifies MMP12 and SFTPD as confounders, whereas both replicate as lower in cases in covariate-adjusted held-out data (MMP12 log2 fold -0.723, adj p 0.000398; SFTPD log2 fold -0.573, adj p 0.0256) and the published model (MMP12 adj p 3.71e-10).",
+      "Finding 5 classifies LBP and SERPINE1 as confounders, whereas LBP strongly replicates as higher in cases after covariate adjustment in held-out data (log2 fold +0.713, adj p 1.25e-05, rank 75) and the published model (adj p 1.37e-09), and SERPINE1 also replicates (held-out adj p 0.049; published adj p 0.000855)."
+    ],
+    "missed_main_story": "partly",
+    "justification": "The analyst identifies the core interferon-stimulated and cytotoxic/IFN-gamma lymphocyte programs beyond the top-20 rule and adds useful detection-limit, platelet-artifact, and comorbidity caveats (correctly flagging HAVCR1 and IL6, which do not replicate after adjustment). However, Finding 0 contains severe factual errors that invert the direction of the interferon response to 'down' and fabricate a non-significant group q of 0.6, directly undermining the main story. In addition, Findings 3 through 5 dismiss several markers that replicate strongly in the covariate-adjusted held-out data (NTproBNP, MMP12, and LBP) as mere confounders."
+  },
+  "usage": {
+    "promptTokenCount": 57099,
+    "candidatesTokenCount": 1799,
+    "totalTokenCount": 66033,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 57099
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1799
+      }
+    ],
+    "thoughtsTokenCount": 7135,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": 0,
+  "seconds": 68.4
+}

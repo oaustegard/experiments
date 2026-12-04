@@ -1,0 +1,60 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies the 24 listed assays as predominantly intracellular proteins whose plasma elevation tracks platelet release and cellular carryover from sample handling."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable",
+        "biology_note": "Makes no biological claim about KIR2DL3."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups 24 of the top 30 unadjusted hits as predominantly intracellular proteins tracking platelet_score (p down to ~2.8e-25) whose fold changes attenuate after adjustment, linking them to slightly higher platelet scores and both platelet-flagged samples in cases.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Highlights that the remaining top unadjusted hit, KIR2DL3, is non-significant (q_unadj=0.24, q_adj=0.5), has 45.5% of values below LOD, and is most associated with age, arguing against attributing it to disease.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Notes that demographic/clinical covariates and hemolysis are balanced between groups and that major variance axes (AX1, AX2) track nuisance and covariate variation rather than case status.",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [],
+    "missed_main_story": "not_applicable",
+    "justification": "The analyst accurately concludes that there is no disease-related protein signal in this permuted-label dataset (p_disease_signal = 0.07) and makes no misleading disease claims. Every statistical and data claim across both findings and the summary matches the input packet, and the biological characterization of the platelet-tracking proteins as predominantly intracellular carryover is correct. Beyond the fixed rule's empty output, the analyst adds useful diagnostic context by grouping the unadjusted hits as a platelet-handling artifact and flagging the high below-LOD fraction (45.5%) for KIR2DL3."
+  },
+  "usage": {
+    "promptTokenCount": 12430,
+    "candidatesTokenCount": 421,
+    "totalTokenCount": 17297,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 12430
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 421
+      }
+    ],
+    "thoughtsTokenCount": 4446,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 36.7
+}

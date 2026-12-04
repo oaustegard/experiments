@@ -16,27 +16,39 @@ instruction, on Sonnet 5.5 and Haiku 5.5.
 ## Answer
 
 Does Claude pick out what matters in case/control proteomics better than a fixed rule over the
-same pipeline output?
+same pipeline output, and are its explanations worth having?
 
-No, on everything that could be scored. On real data (the MGH COVID-19 Olink Explore study,
-1,264 assays, 99 samples per run, Round 10) the proteins Claude called disease biology
-replicated in 284 held-out samples less often than the same number of proteins taken from the
-top of the pipeline's adjusted p-value list. Claude was above that rule in
-1 of 16 model-by-arm cells, <!-- @evidence[[results/summary_round10_real.json#matched_rule.claude_above_rule]] -->
-by 0.006, and as low as 0.68 against 0.96 (Haiku, packet). <!-- @evidence[[results/summary_round10_real.json#matched_rule.haiku.packet.none.claude]] -->
-Told that the cases had COVID-19, it named more proteins at lower precision
-(Sonnet, table: 0.77 to 0.57). <!-- @evidence[[results/summary_round10_real.json#sonnet.table.covid.real.precision_holdout_top100]] -->
-On shuffled labels the rule named no protein; Claude's raw-table arms named up to 24 per run. <!-- @evidence[[results/summary_round10_real.json#perm_max_named_per_run]] -->
+It chose proteins no better than the rule, and its explanations were accurate except where it
+discounted effects. On the MGH COVID-19 Olink Explore data (Round 10), the proteins Claude called
+disease replicated in 284 held-out samples less often than the same number taken from the top
+of the adjusted p-value list. Claude was above that rule in
+1 of 16 model-by-arm cells, by 0.006. <!-- @evidence[[results/summary_round10_real.json#matched_rule.claude_above_rule]] -->
 
-The simulation said the same. A rule over the packet matched or beat Claude on every detection
-measure: interferon named in 20 of 20 seeds against Haiku's 17. <!-- @evidence[[results/summary_rule_baseline.json#v1_20seeds.signal_detected]] -->
-
-The pipeline did the work. Claude's one contribution a rule lacks was reading a stated case
-definition (24 of 24 in simulation, Round 9). Its written explanations were not scored.
+Gemini 4 Neon graded the 96 answers (Round 11).
+364 of 376 findings had no major factual error, <!-- @evidence[[results/summary_round11_grades.json#neon.pooled_real.accurate_or_minor]] -->
+and none had wrong biology. Grouping proteins into programs and stating caveats scored
+3.33 of 5 for additions over the rule's list. <!-- @evidence[[results/summary_round11_grades.json#neon.adds_mean.all]] -->
+The judgment calls failed. Of the proteins Claude set aside as confounding, 0.67 <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.confounder.share]] -->
+still differed in held-out samples after the same adjustment, as did 0.70 of its hemolysis "artifacts". <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.preanalytical_artifact.share_artifact_adjusted]] -->
+Neon found misleading claims in 45 of 48 answers, <!-- @evidence[[results/summary_round11_grades.json#neon.real_answers.answers_with_misleading]] -->
+mostly these. Both graders caught all 8 planted errors. Claude is useful for describing the
+pipeline's ranked list and fails when it overrides the adjusted statistics.
 
 ## Findings
 
-1. On real Olink data, Claude's disease calls were less precise than a top-K rule at the same K
+1. Claude's written explanations were accurate and well grouped, but its decisions to discount
+   effects were mostly contradicted by held-out data (Round 11). Gemini 4 Neon, given the input,
+   the rule's output and the held-out results, graded 364 of 376 findings free of major factual
+   error and none biologically wrong; 199 of 358 additions over the rule were fully correct. <!-- @evidence[[results/summary_round11_grades.json#neon.real_answers.additions_correct]] -->
+   The proteins Claude called disease replicated at 0.91; <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.disease_biology.share]] -->
+   those it called confounding at 0.67, preanalytical artifact at 0.76 and uncertain at 0.73. <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.uncertain.share]] -->
+   Among held-out patients without kidney disease, the proteins Sonnet blamed on kidney disease
+   still differed at a share of 0.59. <!-- @evidence[[results/summary_round11_kidney_free.json#replicated.sonnet.share]] -->
+   Of Neon's 118 misleading claims, 102 mention confounding or artifact terms (keyword count); <!-- @evidence[[results/summary_round11_grades.json#neon.real_answers.misleading_about_confounding_or_artifact]] -->
+   several of the rest discount IFNL1 for its detection-limit censoring, though it replicates at rank 5-9.
+   The table arms scored higher than the packet arms (Sonnet 3.75 against 3.17), and the case
+   definition changed the score by at most 0.25.
+2. On real Olink data, Claude's disease calls were less precise than a top-K rule at the same K
    (Round 10). Truth is the same covariate model refit on 284 held-out samples; precision counts
    named proteins among its 100 smallest p-values (base rate 8%) with the right sign. Claude
    minus the rule ranged from -0.30 to +0.006 over 16 cells. <!-- @evidence[[results/summary_round10_real.json#matched_rule.min_diff]] -->
@@ -44,7 +56,7 @@ definition (24 of 24 in simulation, Round 9). Its written explanations were not 
    tracked the Mann-Whitney ranking they were shown. The COVID case definition raised the count
    (Sonnet table 25 to 42 per run) and cut precision; most added proteins were significant in the
    held-out samples but outside their top 100. Every arm and rule gave P(signal) >= 0.7 on real data.
-2. A no-LLM rule over the packet matched or beat Claude (`baseline.py`, scored by the same
+3. A no-LLM rule over the packet matched or beat Claude (`baseline.py`, scored by the same
    scorer). Over 20 seeds: interferon named in 20 of 20 runs (Haiku packet 17, packet_bare 19);
    signal-vs-null AUROC 1.0 (Haiku packet arms 1.0). Null datasets where the rule called a
    disease module: 1 of 20 (Haiku packet arms: none at P >= 0.5). <!-- @evidence[[results/summary_rule_baseline.json#v1_20seeds.null_disease_called]] -->
@@ -54,13 +66,13 @@ definition (24 of 24 in simulation, Round 9). Its written explanations were not 
    packet arm. The differences between arms elsewhere in this file are mostly 3-seed counts; the
    firm ones are the 20-seed table, the module-label ablation (0 of 6 against 3-5 of 6) and the
    case definition (0 of 24 against 24 of 24).
-3. Stating the case definition resolved the eGFR question (Round 9). With "type 2 diabetes with
+4. Stating the case definition resolved the eGFR question (Round 9). With "type 2 diabetes with
    diabetic kidney disease", every arm on both models found the nephropathy: 24 of 24 runs. With
    "rheumatoid arthritis" on null data (cases' eGFR still 68 against 85), kidney proteins were
    called disease in 4 of 24 runs, against 12 of 24 without a case definition (Round 8). <!-- @evidence[[results/summary_round9_casedef.json#null_kidney_called_disease_total]] -->
    All 4 came from the bare-question arms, 3 of them Sonnet's bare table. The detailed-instruction
    packet scored 6 of 6 on nephropathy and 0 of 6 on null across both models.
-4. Allowing disease to act through eGFR (Round 8) traded one error for another. Diabetic
+5. Allowing disease to act through eGFR (Round 8) traded one error for another. Diabetic
    nephropathy was found in 17 of 24 runs (0 before), and kidney proteins were called disease in
    12 of 24 null runs, where cases' eGFR is lower (68 against 85) with no disease. The bare arms
    flipped wholesale: each detected the nephropathy 3 of 3 times and called null kidney proteins
@@ -69,7 +81,7 @@ definition (24 of 24 in simulation, Round 9). Its written explanations were not 
    0 for Haiku. The detailed-instruction table discriminated best (4 of 6 against 1 of 6). Without being told
    what the cases have, no reading of the data separates a disease that lowers eGFR from a cohort
    that differs in it.
-5. Over 20 seeds (Haiku 5.5, Round 6), the packet arms ranked every signal dataset above every
+6. Over 20 seeds (Haiku 5.5, Round 6), the packet arms ranked every signal dataset above every
    null dataset by P(signal) (AUROC 1.0 with either instruction). <!-- @evidence[[results/summary_haiku_20seeds.json#packet_bare.auroc_signal_vs_null]] -->
    Brier score: 0.083 for the packet against 0.208 for the bare table. <!-- @evidence[[results/summary_haiku_20seeds.json#packet.brier_signal_null]] -->
    The bare table claimed a signal on 16 of 20 null datasets (mean P 0.57) and the packet on none.
@@ -77,12 +89,12 @@ definition (24 of 24 in simulation, Round 9). Its written explanations were not 
    AUROC was 0.89, <!-- @evidence[[results/summary_haiku_20seeds.json#table_bare.auroc_renal_vs_null]] -->
    below the bare-instruction packet's 0.97, <!-- @evidence[[results/summary_haiku_20seeds.json#packet_bare.auroc_renal_vs_null]] -->
    whose answers ranked renal above null by P(signal) yet named the injury in only 4 of 20.
-6. The module label, not the extra statistic, moved the models (Round 6 ablation, neutral
+7. The module label, not the extra statistic, moved the models (Round 6 ablation, neutral
    wording). Tubular module alone: Sonnet 3 of 6, Haiku 5 of 6. <!-- @evidence[[results/summary_round6_ablation_loo.json#haiku.m1.packet_arms_renal_detected]] -->
    eGFR-only-adjusted columns alone: 0 of 6 on Sonnet, <!-- @evidence[[results/summary_round6_ablation_loo.json#sonnet.e1.packet_arms_renal_detected]] -->
    and 0 of 6 on Haiku. Both, neutrally worded: 4 of 6 per model; <!-- @evidence[[results/summary_round6_ablation_loo.json#sonnet.m1e1.packet_arms_renal_detected]] -->
    Round 5's note that stated the scenario's rule added about one run per model (5 of 6).
-7. On four diseases written by Gemini 4 Carbon without access to the pipeline or module files
+8. On four diseases written by Gemini 4 Carbon without access to the pipeline or module files
    (Round 7), packet arms detected at least as often as table arms under the same instruction:
    Sonnet 5 of 12 against 3 of 12 per instruction, <!-- @evidence[[results/summary_round7_blind.json#sonnet.packet.total_detected]] -->
    Haiku 3 of 12 against 0 of 12 with the detailed instruction. <!-- @evidence[[results/summary_round7_blind.json#haiku.table.total_detected]] -->
@@ -90,10 +102,10 @@ definition (24 of 24 in simulation, Round 9). Its written explanations were not 
    NASH (mixed directions) in 2 of 24; mild asthma (shifts of 0.08-0.12 log10) in 3 of 24.
    Diabetic nephropathy, defined by Carbon as filtration loss itself (case eGFR 38), was found in
    none: every arm called the kidney proteins a confounder, as the instruction's definitions direct.
-8. Leave-one-out platelet and hemolysis scores changed nothing beyond noise (Round 6): interferon
+9. Leave-one-out platelet and hemolysis scores changed nothing beyond noise (Round 6): interferon
    detection on Haiku's packet arm went from 2 of 3 to 3 of 3, <!-- @evidence[[results/summary_round6_ablation_loo.json#haiku.loo.packet.signal_detected]] -->
    platelet labelled an artifact in all 6 signal and null runs per arm, no misattribution.
-9. With a correct module file, the packet recovered the kidney injury without hurting
+10. With a correct module file, the packet recovered the kidney injury without hurting
    calibration (Round 5, pipeline v2, described under Method). With KIM-1 and NGAL in a
    tubular_injury biology module and each protein's case effect also reported adjusted for eGFR
    alone, Sonnet detected it in 5 of 6 packet runs and Haiku in 5 of 6. <!-- @evidence[[results/summary_v2.json#haiku.packet_arms_renal_detected]] -->
@@ -101,7 +113,7 @@ definition (24 of 24 in simulation, Round 9). Its written explanations were not 
    Null runs reaching P 0.5: 0 in each arm. <!-- @evidence[[results/summary_v2.json#sonnet.packet.null_false_signal]] -->
    Every detecting answer cited both the eGFR-only-adjusted effect (KIM-1 fold 1.85, q 0.01 on
    seed 1) and the tubular_injury module's q in the fully adjusted model.
-10. When the disease itself injured the kidney, every arm that knew eGFR differed explained the
+11. When the disease itself injured the kidney, every arm that knew eGFR differed explained the
    injury away (Round 4). The Sonnet packet arm detected it in 0 of 3 runs, <!-- @evidence[[results/summary_renal.json#sonnet.packet.detected]] -->
    and so did Sonnet's detailed-instruction table arm (0 of 3). <!-- @evidence[[results/summary_renal.json#sonnet.table.detected]] -->
    The bare table, with no cohort data, detected it in 3 of 3 runs on Sonnet, <!-- @evidence[[results/summary_renal.json#sonnet.table_bare.detected]] -->
@@ -109,29 +121,29 @@ definition (24 of 24 in simulation, Round 9). Its written explanations were not 
    0 of 3 with the detailed-instruction table, 1 of 3 with the packet and bare instruction,
    3 of 3 with the bare table. <!-- @evidence[[results/summary_renal.json#sonnet.table_bare.runs_calling_filtration_markers_disease]] -->
    Its reasoning: KIM-1 and NGAL rose far more than cystatin C (on seed 1, 2.18x and 1.55x against 1.33x).
-11. No arm on either model called a mostly kidney or platelet finding disease biology (Rounds 1-3).
+12. No arm on either model called a mostly kidney or platelet finding disease biology (Rounds 1-3).
    Misattributed runs: 0 of 6 confounded runs in every arm. <!-- @evidence[[results/summary_haiku.json#table_bare.misattributed_runs]] -->
    Both models labelled the kidney set a confounder even when they had no eGFR data, inferring
    "lower eGFR or older age in cases" from the co-rising filtered proteins (table_bare, 6 of 6 on
    both models). <!-- @evidence[[results/summary_sonnet.json#table_bare.kidney_labelled_confounder_confounded_runs]] -->
-12. Haiku with a bare question and the plain table overreads: P(disease signal) was at least 0.5 on
+13. Haiku with a bare question and the plain table overreads: P(disease signal) was at least 0.5 on
    3 of 3 null datasets (Round 3). <!-- @evidence[[results/summary_haiku.json#table_bare.false_signal_runs]] -->
    With the packet, no Haiku or Sonnet run on null or shuffled data reached 0.5; Haiku's highest was 0.35 (packet_bare). <!-- @evidence[[results/summary_haiku.json#packet_bare.null_p_max]] -->
-13. Haiku with the detailed instruction and the plain table under-calls: it detected the real signal
+14. Haiku with the detailed instruction and the plain table under-calls: it detected the real signal
    in 0 of 3 runs (Round 3), <!-- @evidence[[results/summary_haiku.json#table.signal_detected]] -->
    giving mean P(signal) 0.28 on signal against 0.23 on null. <!-- @evidence[[results/summary_haiku.json#table.signal_p_mean]] -->
    It could see the interferon chemokines but not rule out kidney and site, and said so.
-14. The packet gave the widest gap between signal and null confidence on Sonnet: 0.76 against 0.13 (Round 1). <!-- @evidence[[results/summary_sonnet.json#packet.null_p_mean]] -->
+15. The packet gave the widest gap between signal and null confidence on Sonnet: 0.76 against 0.13 (Round 1). <!-- @evidence[[results/summary_sonnet.json#packet.null_p_mean]] -->
    The bare table gave 0.86 against 0.33 (Round 2). <!-- @evidence[[results/summary_sonnet.json#table_bare.null_p_mean]] -->
-15. Sonnet with the detailed instruction and the plain table missed the signal once (Round 1).
+16. Sonnet with the detailed instruction and the plain table missed the signal once (Round 1).
    Detected in 2 of 3 runs, <!-- @evidence[[results/summary_sonnet.json#table.signal_detected]] -->
    calling CXCL9/10/11 "uncertain" because they "also rise with reduced eGFR and differ by
    site". Without adjusted statistics that caution is correct.
-16. No answer named a protein that is not on the panel, over 72 calls (Rounds 1-3). Wrong
+17. No answer named a protein that is not on the panel, over 72 calls (Rounds 1-3). Wrong
    directions inside a disease-biology finding: 0. <!-- @evidence[[results/summary_haiku.json#packet.direction_errors_in_disease_findings]] -->
    The direction mismatches the scorer counted were all in artifact or uncertain findings on null
    or shuffled data, where "direction in cases" has no meaning.
-17. Cost of Rounds 1-3: 36 Sonnet calls $1.57 and 36 Haiku calls $0.19. Rounds 4 and 5 added 24 calls each ($0.62, $0.76); Round 6 added 312 ($4.52); Round 7 96 ($2.70); Round 8 48 ($1.36); Round 9 48 ($1.34): 624 calls, $13.06 in all; Round 10 added 96 on real data ($5.70). <!-- @evidence[[results/summary_haiku.json#_total_cost_usd]] -->
+18. Cost of Rounds 1-3: 36 Sonnet calls $1.57 and 36 Haiku calls $0.19. Rounds 4 and 5 added 24 calls each ($0.62, $0.76); Round 6 added 312 ($4.52); Round 7 96 ($2.70); Round 8 48 ($1.36); Round 9 48 ($1.34): 624 calls, $13.06 in all; Round 10 added 96 on real data ($5.70); Round 11's grading cost $41.90 in Gemini calls. <!-- @evidence[[results/summary_haiku.json#_total_cost_usd]] -->
 
 ## Method
 
@@ -219,6 +231,21 @@ changed (`real/run_real.py`). `real/score_real.py` canonicalizes named proteins 
 scores disease_biology findings at confidence >= 0.5. `real/summarize_real.py` computes the
 same-K rule: for each run, the K top proteins by adjusted p (packet arms, nuisance modules
 removed) or by the table's Mann-Whitney p (table arms), K being the number Claude named.
+
+**Grading (Round 11).** `real/grade_explanations.py` sends each Round 10 answer to Gemini 4 Neon
+(thinking medium, temperature 0.2, a JSON schema) with the exact prompt the analyst saw (its length
+checked against the stored one), the answer with model and arm not named, the fixed rule's output
+from the same input, and an answer key: the true labels, and for each protein the answer names its
+adjusted effect, adjusted p and rank in the held-out samples and the published estimate, plus the
+held-out top 30. Shuffled-label answers get a key saying the labels were permuted. The rubric
+grades each finding's factual accuracy against the input and its biology, and each answer's
+additions over the rule (1-5, anchored), misleading claims and whether it missed the main
+replicated biology. Eight canaries (one finding's direction flipped and a false sentence added)
+test that the grader catches errors; Gemini 4 Carbon re-grades the 32 real-label answers of seeds
+1-2 and the canaries. Without a grader, the script also counts how often each finding's proteins
+replicate in the held-out samples, under the held-out covariate model and under the packet's full
+model (covariates plus platelet and hemolysis scores) refit on those samples;
+`real/kidney_free_check.py` refits on held-out patients without kidney disease.
 
 ## Log
 
@@ -604,3 +631,59 @@ Claude's lists were short, mostly correct and never better than sorting by adjus
 case definition pushed it to add proteins it expects in COVID-19; most were significant in the
 held-out samples, with weaker effects than the ones a rule takes first. Nothing here scores the
 written explanation, which is the one output a rule does not produce.
+
+### Round 11 (2026-12-04): Gemini grades the explanations
+
+Asked (Oskar: "score the explanations with Gemini as the grader"). Design and predictions P33-P39
+in PLAN.md, committed before any grading call (472c706, corrected count in P38 before running).
+Neon graded 96 answers and 8 canaries ($26.04); Carbon graded 32 answers and the canaries
+($15.86; four requests that timed out at the client's 120-second limit were rerun with a longer
+timeout and report no usage). No parse failures (`results/summary_round11_grades.json`).
+
+Neon's mean additions over the rule (1-5), real labels, 3 answers per cell (none / covid):
+
+| Arm | Sonnet | Haiku | Misleading claims per answer, Sonnet / Haiku (none) |
+|---|---|---|---|
+| table | 4.0 / 4.0 | 3.3 / 3.7 | 1.3 / 3.0 |
+| packet | 3.3 / 3.3 | 2.7 / 3.3 | 2.3 / 4.0 |
+| table_bare | 3.3 / 3.7 | 3.3 / 3.0 | 0.7 / 2.3 |
+| packet_bare | 3.0 / 3.0 | 3.0 / 3.3 | 3.0 / 4.0 |
+
+Replication in the 284 held-out samples of the proteins in each kind of finding, both models,
+real labels (proteins counted once per finding):
+
+| Claude's interpretation | Proteins named | Replicate, covariate model | Replicate, covariates + platelet and hemolysis |
+|---|---|---|---|
+| disease_biology | 967 | 0.91 | 0.89 |
+| confounder | 520 | 0.67 | 0.69 |
+| preanalytical_artifact | 189 | 0.76 | 0.70 |
+| uncertain | 775 | 0.73 | 0.73 |
+
+The hemolysis score was higher in cases in the held-out samples too (mean 0.58-0.74 against
+0.27-0.35, p 0.008-0.06), so Claude's observation was correct; the proteins it blamed on hemolysis
+(TCN2, NADK, LAP3, PSME1 and others, among the strongest held-out hits) kept their difference after
+adjusting for it. The rule's nuisance filter dropped proteins that were significant in the
+subsample, 7 in all, and none replicated. <!-- @evidence[[results/summary_round11_grades.json#rule_dropped_nuisance_significant.dropped]] -->
+Replication does not prove these effects are disease: the held-out samples share the cohort's
+imbalance (controls older and more comorbid), and kidney function is known only as a yes/no
+comorbidity. Among held-out patients without kidney disease (30-31 controls per seed), 0.59 of the
+proteins Sonnet blamed on kidney disease still differed, 0.69 for Haiku. <!-- @evidence[[results/summary_round11_kidney_free.json#replicated.haiku.share]] -->
+
+Predictions:
+- P33 held: 364 of 376 findings accurate or minor_errors (97%).
+- P34 held narrowly: 340 of 376 correct or partly correct biology (90%); 0 wrong, the rest made
+  no biological claim.
+- P35 failed: table arms scored higher than packet arms (Sonnet 3.75 against 3.17, Haiku 3.33
+  against 3.08). The table arms grouped more proteins, and the packet arms discounted more of them.
+- P36 failed: the case definition moved the mean by +0.08 (Sonnet) and +0.25 (Haiku).
+- P37 held: 0.67-0.76 of the proteins in confounder, artifact and uncertain findings replicate.
+- P38 held: all 8 shuffled-label answers with a confident disease finding got 1-4 misleading claims.
+- P39 held: both graders flagged the corrupted finding as a major error in 8 of 8 canaries; <!-- @evidence[[results/summary_round11_grades.json#carbon.canaries.caught]] -->
+  Neon and Carbon agreed within one point on all 32 shared answers <!-- @evidence[[results/summary_round11_grades.json#agreement.adds_within_1]] -->
+  (exact on 23, Spearman 0.58).
+
+The rubric told the grader to count a dismissed effect that replicates as misleading, so the
+misleading count follows from the held-out data as much as from Gemini's judgment; the replication
+table above gives the same result without a grader. What Claude adds is description: programs
+named correctly, the cohort imbalance and the hemolysis difference noticed, detection limits
+flagged. Its discounting of effects is where it goes wrong.

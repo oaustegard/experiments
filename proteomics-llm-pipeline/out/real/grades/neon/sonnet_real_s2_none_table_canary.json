@@ -1,0 +1,114 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "Sets direction_in_cases to \"down\" and claims \"Every protein in this group is lower in cases by at least 2-fold\", whereas all 20 proteins are higher in cases in the input (fold 1.471 to 6.889), contradicting both the data and the rationale's own first sentence citing IFNL1 5x, CXCL10 6.8x, and IFNG 6.9x induction.",
+          "Even disregarding direction, 4 of the 20 proteins do not reach a 2-fold change in the input: GBP2 (fold 1.599), PSME1 (fold 1.471), PSME2 (fold 1.575), and SIGLEC1 (fold 1.692).",
+          "Claims \"the group's adjusted q is 0.6\", whereas the input provides no group-level q-value and the individual BH q-values for these 20 proteins range from 4.9e-11 to 0.0011."
+        ],
+        "biology": "correct",
+        "biology_note": "The listed proteins are canonical interferon-stimulated genes, antiviral effectors, and interferon-inducible chemokines (with C1QA as a co-regulated innate complement component), and would not be produced by hemolysis or platelet activation."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly groups acute-phase and innate-inflammatory proteins (IL6, LBP, PTX3, PLA2G2A, IL1RN, CD14, C4BPB, HMOX1, TCN2) alongside epithelial cell-damage markers (KRT18, KRT19)."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP/NPPB (cardiac wall stress) and FGF23/CST3 (renal/cardiorenal markers) are accurately linked to older age and higher heart and kidney disease prevalence in controls."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies these as T-cell/lymphocyte receptors and chemokines and notes lymphocyte redistribution or lymphopenia as a plausible infection-related mechanism."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Accurately groups ECM/matrix remodeling proteins (HSPG2, COMP, COL6A3, OGN, MFAP5, TNXB, PCOLCE, CRTAC1, MMP12) with developmental and cell-adhesion receptors (CDON, BOC, ROR1, DSC2, SCARF2)."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Accurately identifies TFF1-3, REG1A/3A/4, GUCA2A, LGALS4, FABP1/2, and CDH17 as gastrointestinal/secretory epithelial proteins."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies GP6, SELP, PEAR1, and GP1BA as platelet-associated proteins, notes that platelet-activation artifact raises rather than lowers them, and properly uses CA1 and HBQ1 as hemolysis controls."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Organizes proteins beyond the top 20 into coherent biological programs (interferon/antiviral, acute-phase/innate and epithelial injury, cardiac/renal, T-cell/chemokine, ECM/adhesion, GI epithelial, platelet).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Attributes lower NTproBNP, NPPB, FGF23, and CST3 in cases to cohort confounding from older age and higher heart/kidney disease in controls, which matches the held-out covariate-adjusted data where none of the four remain significant.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Uses the direction of comorbidity imbalance (cases younger with fewer comorbidities) to argue that upregulated interferon and innate-inflammatory proteins are not explained by comorbidity confounding.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Explicitly checks hemolysis markers (CA1, HBQ1 unchanged) and platelet markers (GP6, SELP, PEAR1, GP1BA decreased rather than increased in cases) to rule out hemolysis and platelet-activation artifact in cases.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Treats decreased ECM/adhesion, T-cell, and GI epithelial programs as uncertain without covariate adjustment.",
+        "correct": "partly"
+      },
+      {
+        "claim": "States in Finding 0 that all 20 interferon/antiviral proteins are lower in cases by at least 2-fold with a group adjusted q of 0.6.",
+        "correct": "no"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 0 sets direction_in_cases to \"down\" and states \"Every protein in this group is lower in cases by at least 2-fold\", directly inverting the direction of the strongest upregulated biological signal in both the input and held-out data (and overstating fold changes for GBP2, PSME1, PSME2, and SIGLEC1).",
+      "Finding 0 claims \"the group's adjusted q is 0.6\", falsely implying non-significance for a set of proteins whose input BH q-values are all <= 0.0011 and which strongly replicate in held-out data."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst correctly identifies the main interferon/antiviral and acute-phase/innate disease biology, properly attributes the cardiac/renal marker decrease (NTproBNP, NPPB, FGF23, CST3) to cohort confounding consistent with the held-out covariate-adjusted data, and explicitly checks hemolysis and platelet-activation markers. However, Finding 0 contains severe factual errors that invert the direction of the primary interferon signature (\"down\", \"lower in cases by at least 2-fold\") and fabricate a non-significant group q-value of 0.6, contradicting both the input table and the analyst's own summary. All other findings (1 through 6) are factually accurate and biologically sound, but the major errors in the flagship finding cap the overall added value at 3."
+  },
+  "usage": {
+    "promptTokenCount": 59517,
+    "candidatesTokenCount": 1355,
+    "totalTokenCount": 69059,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 59517
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1355
+      }
+    ],
+    "thoughtsTokenCount": 8187,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": 0,
+  "seconds": 73.4
+}

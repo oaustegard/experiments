@@ -1,0 +1,136 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "Sets direction_in_cases to 'down', contradicting the input where M01 effect_adj_z is +1.012 and individual fold changes are >1 (CXCL10 fc_adj=5.151, CXCL11 fc_adj=2.799, IFNG fc_adj=5.786, LGALS9 fc_adj=1.757).",
+          "Claims 'Every protein in this group is lower in cases by at least 2-fold', which is false; all listed proteins are higher in cases (and LGALS9 is 1.757-fold higher, not >=2-fold).",
+          "Claims 'the group's adjusted q is 0.6', contradicting its own earlier sentence and the input where M01 q_adj is 1.2e-05."
+        ],
+        "biology": "correct",
+        "biology_note": "CXCL10, CXCL11, IFNG, CD274, and LGALS9 are canonical IFN-gamma-inducible chemokines and immune checkpoint ligands."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "DDX58 (RIG-I) and BST2 (tetherin) are classic type I IFN-stimulated proteins, while IFNL1 is a type III interferon itself induced alongside type I IFNs via RIG-I antiviral signaling."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "Correctly notes PSME1 is an interferon-inducible immunoproteasome subunit, though TCN2, NADK, and LAP3 are primarily interferon/myeloid-activated rather than pure erythrocyte lysis markers."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable",
+        "biology_note": "Makes statistical and preanalytical observations rather than pathway/cell-of-origin claims about the specific proteins."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "States 'Adjusted fold changes stay near 0.5-0.6', whereas CCL16 fc_adj is 0.448 and PTPRS fc_adj is 0.676 (ranging from 0.448 to 0.676 across the 11 proteins)."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "Several of these small transmembrane/shed proteins (e.g., CDH6, CD93, SCARF2) accumulate in plasma as eGFR falls, though in acute COVID-19 many are genuinely downregulated."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies CCL7 as a chemokine."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "MMP12 and COMP are extracellular matrix / cartilage matrix proteins."
+      },
+      {
+        "index": 7,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CCL17 and CCL24 are established type-2 / eosinophil- and Th2-recruiting chemokines."
+      },
+      {
+        "index": 8,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "IGFBP1 and IGFBP2 are growth-factor binding proteins whose plasma levels decrease in obesity and insulin resistance."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups singleton DDX58, BST2, and IFNL1 together as an antiviral interferon / RIG-I program.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags IFNL1 as 70.7% below LOD, making its fold-change estimate unreliable despite statistical significance.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Identifies that M04 (IGFBP1/2/3) loses significance after covariate adjustment (q=0.44) and likely reflects BMI/metabolic confounding.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Dismisses TCN2, NADK, LAP3, NCS1, and PSME1 as preanalytical hemolysis artifacts.",
+        "correct": "no"
+      },
+      {
+        "claim": "Dismisses ROR1, MFAP5, CCL16, BOC, DSC2, SCARF2, CD93, CDH6, etc. as CKD/eGFR confounding rather than disease biology.",
+        "correct": "no"
+      },
+      {
+        "claim": "Dismisses CCL7 and TPP1 as lung-disease confounding.",
+        "correct": "no"
+      },
+      {
+        "claim": "Flags platelet_score-correlated hits (CASC4, SAMD9L, RRM2, TYMP, LGMN, FKBP5) as uncertain due to potential ex vivo platelet activation.",
+        "correct": "partly"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 0 sets direction_in_cases to 'down' and states 'Every protein in this group is lower in cases by at least 2-fold, and the group's adjusted q is 0.6', directly contradicting both the input (all up, q_adj=1.2e-5) and held-out replication (CXCL10 +2.27 log2FC, adj p 1.53e-18).",
+      "Finding 2 labels TCN2, NADK, LAP3, NCS1, and PSME1 as 'preanalytical_artifact' (hemolysis), dismissing the #1 (TCN2, held-out adj p 1.13e-21) and #2 (NADK, held-out adj p 1.22e-19) strongest covariate-adjusted replicated COVID-19 signals in the held-out cohort.",
+      "Finding 4 labels ROR1, BOC, DSC2, SCARF2, MFAP5, etc. as 'confounder' (CKD), whereas their negative case-control effects strongly replicate after adjustment in the 284 held-out patients (e.g., ROR1 held-out adj p 3.33e-09, BOC adj p 9.99e-08).",
+      "Finding 5 labels CCL7 and TPP1 as 'confounder' (lung disease), dismissing major replicated COVID-19 signals (CCL7 is rank 7 in held-out data with +2.09 log2FC, adj p 1.01e-14; TPP1 is rank 26, adj p 2.97e-09). Furthermore, controls have more lung disease, and lung disease is positively associated with AX2 where CCL7/cases sit negatively, making residual confounding an implausible explanation for a 4-fold increase in cases.",
+      "Summary claims IFNL1 is 'unreliable' due to 70.7% below LOD, whereas IFNL1 strongly replicates in held-out data (+1.82 log2FC, adj p 1.19e-14, rank 9)."
+    ],
+    "missed_main_story": "partly",
+    "justification": "The analyst identifies the core IFN-gamma and type I/III interferon antiviral response (CXCL10, IFNG, DDX58, BST2, IFNL1), correctly drops the unadjusted IGFBP module (non-significant in held-out data), and notes specific LOD and covariate caveats beyond the fixed rule. However, Finding 0 contains bizarre self-contradictory hallucinations ('direction_in_cases': 'down', 'lower in cases by at least 2-fold', 'adjusted q is 0.6') on the study's primary biological module. Furthermore, the analyst over-attributes major replicated COVID-19 host-response signals\u2014including the #1, #2, and #7 strongest held-out proteins (TCN2, NADK, CCL7) as well as ROR1 and LAP3\u2014to hemolysis, lung-disease, and CKD confounding despite those covariates already being adjusted for in the model."
+  },
+  "usage": {
+    "promptTokenCount": 27343,
+    "candidatesTokenCount": 2081,
+    "totalTokenCount": 29424,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 27343
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 2081
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": 0,
+  "seconds": 25.8
+}

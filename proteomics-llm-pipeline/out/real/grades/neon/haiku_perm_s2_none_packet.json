@@ -1,0 +1,103 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "IL6, LBP, PTX3, and IL1RN are canonical IL-6-driven acute-phase and innate response proteins."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CXCL9/10/11, IFNG, LGALS9, IL18BP, and CD274 represent an IFN-gamma-driven chemokine and immune-activation program that is non-specific across infections and immune states."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable",
+        "biology_note": "Makes only statistical claims about lung-disease covariate association and shrinkage after adjustment."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CST3, TNFRSF1A, TNFRSF1B, and GDF15 track renal filtration (eGFR) and age, while HAVCR1 and LCN2 are tubular injury markers."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Linking NDUFS6 and LGMN elevations to ex vivo platelet activation based on strong platelet-score tracking is biologically plausible."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CCL5, CD40LG, PDGFB, SELP, and GP6 are platelet-release markers, and CA1, PRDX1, PRDX6, and BLVRB are erythrocyte-lysis markers."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "EPO and TFRC reflect iron homeostasis and erythropoiesis and can shift with inflammation, heart disease, or CKD-related anaemia."
+      }
+    ],
+    "adds_over_rule": 4,
+    "additions": [
+      {
+        "claim": "Correctly refrains from calling any disease biology and concludes evidence for a disease signal is weak (p_disease_signal = 0.3), while appropriately classifying borderline unadjusted acute-phase (M01) and IFN-gamma (M02) module signals as uncertain.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies the chance lung-disease imbalance (controls 0.36 vs cases 0.17, p=0.03) as the driver behind 12 top unadjusted hits (including SEMA4C) and AX3 (rho -0.42 with lung), explaining why unadjusted signals shrink and fail to survive adjustment.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Explains that the dominant variance axis AX1 (30.6% variance) and kidney modules (M06, M14) reflect kidney disease (rho 0.49) and age (rho 0.44) rather than case status (rho 0.07).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Characterises the platelet-release (AX2, M09) and erythrocyte-lysis (AX4, M13) preanalytical axes as balanced across groups, and flags NDUFS6 (p=4.1e-10 with platelet score, 26.3% below LOD) and LGMN as platelet-activation artifacts.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Notes that the iron/erythropoiesis module (M04) is non-significant and that TFRC strongly tracks heart disease (p=0.0042).",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [],
+    "missed_main_story": "not_applicable",
+    "justification": "Every factual and biological statement in the analyst's seven findings accurately matches the input data, with zero factual errors and no false disease-biology claims on this label-permuted dataset. Beyond the fixed rule's empty output, the analyst provides a rigorous null-result explanation: identifying the chance lung-disease imbalance that drives the top unadjusted hits and AX3, flagging NDUFS6's strong platelet-score tracking and 26% below-LOD rate, and separating the kidney/age (AX1) and preanalytical (AX2/AX4) variance axes from case status. This directly changes how a scientist would interpret the nominally significant unadjusted hits (SEMA4C, M01, M02) and prevents false follow-up."
+  },
+  "usage": {
+    "promptTokenCount": 13520,
+    "candidatesTokenCount": 932,
+    "totalTokenCount": 20326,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 13520
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 932
+      }
+    ],
+    "thoughtsTokenCount": 5874,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 54.4
+}

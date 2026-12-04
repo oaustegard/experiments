@@ -1,0 +1,117 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CXCL10, CXCL11, DDX58, BST2, SAMD9L, TRIM21, LAP3, PSME1, and PSME2 are classic interferon-stimulated genes/immunoproteasome components, and CCL7/CCL8 are antiviral monocyte-recruiting chemokines."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Rationale claims 'Effect sizes are consistent across the granzyme family', whereas in the input GZMB has fold 3.259, GZMH has fold 1.771, and GZMA has fold 1.35."
+        ],
+        "biology": "correct",
+        "biology_note": "Granzymes A, B, and H are canonical cytotoxic effector proteases of NK cells and CD8+ T cells."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "IFNG (type II IFN) and IFNL1 (type III IFN) are core antiviral cytokines."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable",
+        "biology_note": "Makes a technical/statistical claim about limit-of-detection censoring rather than protein biology."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Groups CCL16 (a liver-expressed chemokine) and ROR1/CDON (cell-surface receptors) broadly under 'ECM and epithelial proteins'."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "CRTAC1, MFAP5, COMP, MMP12, and DSG3 fit ECM/cartilage/epithelial categories, whereas CCL16 is a chemokine and CDON/ROR1 are developmental/cell-surface receptors."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "FKBP5 is a canonical glucocorticoid-induced gene; however, FKBP4 is not canonically glucocorticoid-induced in the same way (it complexes with steroid receptors and opposes FKBP5), and TXNRD1 is primarily an NRF2/oxidative-stress target."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NT-proBNP is a canonical marker of cardiac wall stress strongly influenced by age, heart failure, and renal clearance."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups top and mid-table hits (CXCL10, DDX58, BST2, LAP3, CCL7, CCL8, CXCL11, SAMD9L, TRIM21, PSME1, PSME2) into a coherent antiviral ISG and chemokine program.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies cytotoxic lymphocyte granzyme activation (GZMB, GZMH, GZMA) beyond the top-20 rule list.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags IFNL1 (70.7% below LOD) as having unreliable median fold-change magnitudes despite biological plausibility.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Flags high below-LOD proteins (BRK1, GGH, CASP1, APOH, TFF3, MSMB, CD300LG, DSG4) as detection-driven and advises against biological interpretation of large fold changes.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Notes that controls are acutely ill ED patients, framing the contrast as SARS-CoV-2 vs other acute respiratory illness rather than healthy controls, which helps explain lower NT-proBNP in controls.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Attributes FKBP5, FKBP4, and TXNRD1 elevation to glucocorticoid exposure/confounding rather than viral biology.",
+        "correct": "no"
+      },
+      {
+        "claim": "Questions broad decreases in CRTAC1, MFAP5, CDON, COMP, ROR1, etc. as potentially driven by age, comorbidity, batch, or handling.",
+        "correct": "partly"
+      }
+    ],
+    "misleading_claims": [
+      "Summary states 'Many top hits are mostly below LOD (BRK1, GGH, CASP1, IFNL1) and should be discounted': IFNL1 replicates as the #9 strongest covariate-adjusted hit in held-out data (+1.82 log2FC, adj p 1.19e-14) and BRK1 replicates at rank 85 (+0.892, adj p 4.54e-05).",
+      "Finding 5 claims FKBP5, FKBP4, and TXNRD1 reflect 'a treatment or severity confound rather than viral biology', and Finding 6 attributes lower NT-proBNP to 'imbalance in age, heart failure prevalence, or renal function': in the covariate-adjusted held-out cohort (MGH spring 2020 ED presentation, prior to routine ED dexamethasone), FKBP5 (+0.97, adj p 1.09e-4), TXNRD1 (+0.545, adj p 5.49e-4), and lower NT-proBNP (-1.11, adj p 6.61e-4) all replicate significantly."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst accurately captures the primary replicated SARS-CoV-2 host response\u2014antiviral ISGs, monocyte chemokines, and cytotoxic granzymes\u2014recruiting true positives from outside the top-20 p-value list (e.g., CCL7, BST2, LAP3, CXCL11, SAMD9L, GZMB). It also adds useful technical awareness regarding limit-of-detection censoring and the acutely ill ED control group. However, it earns a 3 rather than 4 because it over-discounts real replicated signals: it advises discounting IFNL1 (rank 9 in held-out replication) and BRK1 (rank 85) due to high % below LOD, and dismisses FKBP5/TXNRD1 and NT-proBNP shifts as confounding even though they persist in covariate-adjusted held-out models."
+  },
+  "usage": {
+    "promptTokenCount": 57097,
+    "candidatesTokenCount": 1621,
+    "totalTokenCount": 58718,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 57097
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1621
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 20.9
+}

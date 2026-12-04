@@ -200,7 +200,17 @@ def grader_prompt(analyst_prompt, answer, arm, scen, c, per):
 
 
 def call_grader(prompt, grader):
+    import functools
+
     import gemini_client as gc
+    if not getattr(gc.requests.post, "_long", False):  # the client's 120 s read timeout is too short for Carbon
+        post = functools.partial(gc.requests.post, timeout=900)
+
+        def long_post(*a, **k):
+            k.pop("timeout", None)
+            return post(*a, **k)
+        long_post._long = True
+        gc.requests.post = long_post
     cfg = {"temperature": 0.2, "responseMimeType": "application/json", "responseSchema": SCHEMA,
            "maxOutputTokens": 32768, "thinkingConfig": {"thinkingLevel": "medium"}}
     contents = [{"role": "user", "parts": [{"text": prompt}]}]
@@ -264,13 +274,34 @@ def run(grader, subset, workers):
         list(ex.map(one, jobs_for(grader, subset)))
 
 
+def holdout_full(seed):
+    """The packet's own model (covariates + platelet and hemolysis scores) refit on the held-out samples,
+    so an artifact call is tested against a model that adjusts for the artifact. Cached."""
+    f = D / f"s{seed}" / "holdout_res_full.csv"
+    art = D / f"s{seed}" / "holdout_artifacts.json"
+    if f.exists() and art.exists():
+        return pd.read_csv(f).set_index("assay"), load_json(art)
+    from real_pipeline import build_real
+    npx = pd.read_csv(D / "npx_d0.csv", index_col=0)
+    meta = pd.read_csv(D / "meta_d0.csv", index_col=0)
+    assays = pd.read_csv(D / "assays.csv")
+    rng = np.random.default_rng(seed)
+    sub = set(rng.choice(meta.index[meta.group == "case"], N_CASE, replace=False)) | \
+        set(rng.choice(meta.index[meta.group == "control"], N_CTRL, replace=False))
+    held = [x for x in meta.index if x not in sub]
+    packet, res, _ = build_real(npx.loc[held], meta.loc[held], assays)
+    res.to_csv(f, index=False)
+    save_json(art, json.loads(json.dumps(packet["qc"]["preanalytical_scores"], default=float)))
+    return res.set_index("assay"), load_json(art)
+
+
 # ---------- deterministic replication of each finding (no grader) ----------
 
 def replication_rows(ctx_light):
     rows = []
     for m in MODELS:
         for s in (1, 2, 3):
-            ho, names = ctx_light[s]
+            ho, names, _ = ctx_light[s]
             low = {re.sub(r"[^a-z0-9]", "", n.lower()): n for n in names}
             for cd in ("none", "covid"):
                 for arm in ARMS:
@@ -281,7 +312,10 @@ def replication_rows(ctx_light):
                         d = f.get("direction_in_cases")
                         rep = [p for p in prots if ho.loc[p, "adj_p"] < 0.05 and
                                (d not in ("up", "down") or (ho.loc[p, "estimate"] > 0) == (d == "up"))]
-                        rows.append(dict(model=m, seed=s, casedef=cd, arm=arm, index=i,
+                        full = ctx_light[s][2]
+                        rep_full = [p for p in prots if p in full.index and full.loc[p, "q_adj"] < 0.05 and
+                                    (d not in ("up", "down") or (full.loc[p, "fc_adj"] > 1) == (d == "up"))]
+                        rows.append(dict(model=m, seed=s, casedef=cd, arm=arm, index=i, replicated_full=len(rep_full),
                                          interpretation=f.get("interpretation"),
                                          confident=float(f.get("confidence") or 0) >= CONF,
                                          n=len(prots), replicated=len(rep)))
@@ -289,20 +323,23 @@ def replication_rows(ctx_light):
 
 
 def summarize():
-    ctx_light = {}
+    ctx_light, out = {}, {}
     for s in (1, 2, 3):
         ho = pd.read_csv(D / f"s{s}" / "truth_holdout.csv").set_index("assay")
-        ctx_light[s] = (ho, list(pd.read_csv(D / "npx_d0.csv", nrows=0, index_col=0).columns))
-    out = {}
+        full, art = holdout_full(s)
+        out.setdefault("holdout_artifacts", {})[f"s{s}"] = art
+        ctx_light[s] = (ho, list(pd.read_csv(D / "npx_d0.csv", nrows=0, index_col=0).columns), full)
     # replication of Claude's findings by interpretation
     rep = replication_rows(ctx_light)
-    agg = defaultdict(lambda: [0, 0])
+    agg = defaultdict(lambda: [0, 0, 0])
     for r in rep:
         for k in (r["interpretation"], f"{r['model']}.{r['interpretation']}"):
             agg[k][0] += r["replicated"]
-            agg[k][1] += r["n"]
-    out["replication_by_interpretation"] = {k: dict(replicated=v[0], named=v[1],
-                                                    share=round(v[0] / v[1], 3) if v[1] else None)
+            agg[k][1] += r["replicated_full"]
+            agg[k][2] += r["n"]
+    out["replication_by_interpretation"] = {k: dict(replicated=v[0], replicated_artifact_adjusted=v[1], named=v[2],
+                                                    share=round(v[0] / v[2], 3) if v[2] else None,
+                                                    share_artifact_adjusted=round(v[1] / v[2], 3) if v[2] else None)
                                             for k, v in sorted(agg.items())}
     # what the rule drops: members of nuisance modules significant in the subsample's adjusted model
     sys.path.insert(0, str(HERE))
@@ -377,6 +414,32 @@ def summarize():
             can[stem] = dict(corrupted=gi and gi["factual_accuracy"], original=bi and bi["factual_accuracy"],
                              caught=bool(gi and gi["factual_accuracy"] == "major_errors"))
         summ["canaries"] = dict(caught=sum(v["caught"] for v in can.values()), n=len(can), detail=can)
+        # pooled answer-level measures on real labels
+        realg = {k: g["parsed"] for k, g in G.items() if "_real_" in k and not k.endswith("_canary")}
+        by = defaultdict(list)
+        for k, pr in realg.items():
+            m, _, _, cd, arm = re.match(r"(\w+?)_(real|perm)_s(\d)_(none|covid)_(\w+)$", k).groups()
+            for key in (f"{m}.{'packet' if arm.startswith('packet') else 'table'}_arms", f"{m}.{cd}", "all"):
+                by[key].append(pr["adds_over_rule"])
+        summ["adds_mean"] = {}
+        for key, v in sorted(by.items()):
+            if key == "all":
+                summ["adds_mean"]["all"] = round(float(np.mean(v)), 2)
+            else:
+                m, rest = key.split(".")
+                summ["adds_mean"].setdefault(m, {})[rest] = round(float(np.mean(v)), 2)
+        mis = [c for pr in realg.values() for c in pr["misleading_claims"]]
+        dis = re.compile(r"confound|artifact|artefact|hemoly|haemoly|platelet|explain|nuisance|kidney|renal|comorbid|residual")
+        adds = [a["correct"] for pr in realg.values() for a in pr["additions"]]
+        summ["real_answers"] = dict(
+            n=len(realg), adds_counts={str(i): sum(pr["adds_over_rule"] == i for pr in realg.values()) for i in range(1, 6)},
+            misleading_total=len(mis), misleading_about_confounding_or_artifact=sum(bool(dis.search(c.lower())) for c in mis),
+            answers_with_misleading=sum(bool(pr["misleading_claims"]) for pr in realg.values()),
+            additions=len(adds), additions_correct=adds.count("yes"), additions_partly=adds.count("partly"),
+            additions_wrong=adds.count("no"),
+            missed_main_story={x: sum(pr["missed_main_story"] == x for pr in realg.values()) for x in ("no", "partly", "yes")})
+        permg = {k: g["parsed"] for k, g in G.items() if "_perm_" in k and not k.endswith("_canary")}
+        summ["perm_answers"] = dict(n=len(permg), with_misleading=sum(bool(pr["misleading_claims"]) for pr in permg.values()))
         summ["cost_usd"] = round(cost, 2)
         summ["parse_failures"] = fails
         out[grader] = summ

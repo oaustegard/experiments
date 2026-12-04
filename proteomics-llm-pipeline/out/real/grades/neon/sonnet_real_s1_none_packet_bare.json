@@ -1,0 +1,123 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Accurately integrates M01 with antiviral/IFN-inducible singletons (DDX58, IFNL1, BST2, SAMD9L, CCL7, CCL8, TYMP, LAP3, PSME1) into a coherent antiviral/IFN-driven immune activation program."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "GZMB and GZMH are cytotoxic T/NK cell granzymes consistent with an IFN-driven cytotoxic lymphocyte response."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "LBP, IL6, PTX3, and IL1RN are established acute-phase and systemic inflammation markers."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "Lists PROK1 (P0211) under 'Kidney-disease-linked proteins lower in cases' with direction_in_cases 'down', but PROK1 is up in cases (fc_unadj 1.7, fc_adj 2.052).",
+          "Claims 'These proteins have strong kidney_disease covariate effects', but CDON (P0011) has strongest_covariate 'lung' with p=0.11, not kidney_disease."
+        ],
+        "biology": "not_applicable",
+        "biology_note": "Makes a statistical confounding claim rather than a biological pathway claim."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "Lists NCS1 (P0066) with direction_in_cases 'up', claims 'their case elevation is partly or wholly artifactual', and states in the summary that hemolysis 'inflates ... NCS1', but NCS1 is lower in cases (fc_unadj 0.572, fc_adj 0.6).",
+          "Claims 'These assays have very strong hemolysis_score associations', but TCN2 (P0022) has hemolysis_score p=0.083, which is not significant."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "CA1, BLVRB, PRDX1, and PRDX6 are genuine erythrocyte-lysis markers and PSME1 is hemolysis-sensitive, but TCN2 is a secreted vitamin B12-binding protein and LAP3/NADK are not mere red-cell contamination artifacts."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "Claims 'Strong immunocompromised covariate effects' for all six proteins, but ICOSLG (P0045) has strongest_covariate 'kidney_disease' (p=0.0013), CLC (P0091) has strongest_covariate 'platelet_score' (p=0.13), and FAP (P0052, p=0.097) and NTRK2 (P0095, p=0.077) do not have statistically significant immunocompromised associations."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "CD1C, CR2, ICOSLG, and CLC are immune-cell-associated proteins whose decrease could reflect immune-cell redistribution, whereas FAP and NTRK2 are not immune-cell markers."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies MMP12 as an ECM-remodeling protease and CCL24/CCL17 as type-2 chemokines."
+      }
+    ],
+    "adds_over_rule": 2,
+    "additions": [
+      {
+        "claim": "Grouped non-module IFN/antiviral singletons (DDX58, IFNL1, BST2, CCL7, CCL8, SAMD9L, TYMP, LAP3, PSME1) with M01 as an antiviral/IFN-driven immune response.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Grouped GZMB and GZMH as cytotoxic lymphocyte activation consistent with the IFN response.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Noted group imbalances in kidney disease, lung disease, hypertension, immunocompromised status, and hemolysis score, and noted no difference in platelet activation.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Dismissed 15 proteins (ROR1, MFAP5, CDON, PROK1, etc.) as residual kidney-disease confounding.",
+        "correct": "no"
+      },
+      {
+        "claim": "Dismissed NADK, LAP3, NCS1, PSME1, and TCN2 alongside M10 markers as hemolysis/red-cell artifacts.",
+        "correct": "no"
+      },
+      {
+        "claim": "Dismissed CD1C, CR2, ICOSLG, FAP, NTRK2, and CLC as immunocompromised-status confounding.",
+        "correct": "no"
+      },
+      {
+        "claim": "Downgraded M05 (MMP12) and M08 (CCL24, CCL17) from disease biology to uncertain due to potential confounding and mixed directions.",
+        "correct": "no"
+      }
+    ],
+    "misleading_claims": [
+      "Dismisses TCN2 (held-out rank 1, +1.04, adj p 1.13e-21), NADK (rank 2, +2.05, adj p 1.22e-19), LAP3 (rank 16, +1.62, adj p 2.52e-12), PSME1 (rank 81, +0.606, adj p 3.49e-05), and NCS1 (rank 119, -0.474, adj p 0.000208) as hemolysis preanalytical artifacts, and falsely states that NCS1 is elevated/inflated in cases.",
+      "Dismisses 15 strongly replicated proteins\u2014including CDON (rank 17), ROR1 (rank 28), BOC (rank 35), SCARF2 (rank 48), DSC2 (rank 50), CD93 (rank 62), CDH6 (rank 74), and PROK1 (rank 108)\u2014as residual kidney-disease confounding, and falsely reports PROK1 as lower in cases.",
+      "Dismisses CD1C, CR2, ICOSLG, FAP, NTRK2, and CLC as immunocompromised-status confounding even though all six replicate in the covariate-adjusted held-out cohort (e.g., CLC rank 44, CD1C rank 104, CR2 rank 144) and four of six lack significant immunocompromised covariate effects in the input."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst correctly identified the main biological story\u2014an antiviral/interferon response paired with cytotoxic lymphocyte activation\u2014and usefully grouped key IFN singletons with M01. However, every attempt to filter out confounders and preanalytical artifacts (Findings 3\u20136) over-dismissed proteins that strongly replicate in the covariate-adjusted held-out cohort, including the top two replicated proteins overall (TCN2 and NADK). Moreover, Findings 3, 4, and 5 contain major factual errors that contradict the input, including inverted directions for PROK1 and NCS1 and unsupported covariate claims for CDON, TCN2, ICOSLG, CLC, FAP, and NTRK2."
+  },
+  "usage": {
+    "promptTokenCount": 27475,
+    "candidatesTokenCount": 1567,
+    "totalTokenCount": 38201,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 27475
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1567
+      }
+    ],
+    "thoughtsTokenCount": 9159,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 78.1
+}

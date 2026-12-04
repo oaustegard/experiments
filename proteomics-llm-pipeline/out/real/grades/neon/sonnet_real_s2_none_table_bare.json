@@ -1,0 +1,106 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "All 15 proteins are bona fide type I/II/III interferon-stimulated genes, IFN-inducible chemokines, or T/NK-cell activation markers, and all 15 replicate strongly in the held-out and published cohorts."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly groups acute-phase/complement/innate immune markers (C4BPB, LBP, IL6, PTX3, CD14, C1QA, TCN2, HMOX1, WARS) with epithelial injury (KRT18, KRT19) and proliferation/intracellular turnover markers (RRM2, NADK, GRPEL1)."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "CDON, BOC, ROR1, DSC2, SCARF2, HSPG2, CD93, COMP, COL6A3, CCN3, OGN, CRTAC1, and MMP12 fit ECM, adhesion, and developmental categories, but TNFRSF4, TNFRSF9, CCL16, and CCL24 are immune co-stimulatory receptors and chemokines rather than structural/adhesion/developmental proteins."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "TFF1/2/3, REG4/1A/3A, GUCA2A, FABP2, and LGALS4 are GI/pancreatic epithelial and secretory proteins, but KLK4 (prostatic/enamel kallikrein) and PSG1 (placental pregnancy-specific glycoprotein) are not gut-restricted proteins."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "NTproBNP and BNP (from NPPB) are cleavage products of the same proBNP precursor rather than literally the same peptide, though they reflect the same cardiac/natriuretic axis alongside endocrine/renal-sensitive markers GH1, FGF23, and IGFBP2."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "GP6, SELP, PEAR1, and GP1BA are platelet-associated proteins (SELP also endothelial) and ANGPT2 and CDH5 are endothelial markers; platelet markers in plasma are legitimately sensitive to both consumption and preanalytical sample handling."
+      }
+    ],
+    "adds_over_rule": 4,
+    "additions": [
+      {
+        "claim": "Groups upregulated proteins including many below the top 20 (CXCL11, IFNG, GZMB, LAP3, SAMD9L, CCL7, CCL8, IL18R1, LGALS9, TNFSF14) into a coherent interferon/antiviral and T/NK-cell activation disease program.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Groups acute-phase, complement, innate immune, epithelial injury, and intracellular turnover markers (LBP, IL6, PTX3, CD14, C1QA, KRT18, KRT19, RRM2, GRPEL1, WARS, HMOX1 with C4BPB, TCN2, NADK) as systemic inflammation with tissue injury.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Attributes the broad down-shift of ECM, adhesion, and developmental proteins (CDON, BOC, ROR1, DSC2, SCARF2, HSPG2, CD93, COMP, CRTAC1, MMP12, etc.) to a shared confounder or global effect that cannot be assigned to disease biology.",
+        "correct": "no"
+      },
+      {
+        "claim": "Identifies a coordinated decrease in GI epithelial/secretory proteins and notes fasting, diet, or acid suppressants as potential confounders.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Flags the ~8-fold drop in NTproBNP and NPPB (with GH1, FGF23, IGFBP2) as likely driven by confounding in age, sex, BMI, renal status, or medication.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Flags mild decreases in platelet and endothelial proteins (GP6, SELP, PEAR1, GP1BA, ANGPT2, CDH5) as uncertain and potentially reflecting sample-handling differences.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Checks CA1 to rule out a clear haemolysis artifact (CA1 unchanged).",
+        "correct": "yes"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 2 and summary dismiss the broad down-shift of ECM, adhesion, and developmental proteins (e.g., CDON, BOC, ROR1, DSC2, SCARF2, HSPG2, CD93, COMP, CRTAC1, MMP12, TNFRSF4, TNFRSF9, CCL16, CCL24) as 'a shared driver such as a confounder (age, BMI, medication) or a global effect' that 'Cannot be assigned to disease biology', whereas 15 of the 17 named proteins replicate significantly in the covariate-adjusted held-out cohort (including top-30 hits ROR1, CDON, and CRTAC1) and all 17 replicate in the published full-cohort adjusted model."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst is factually accurate about the input table and captures the main replicated disease biology by organizing both top-20 and lower-ranked hits into coherent interferon/antiviral and acute-phase/tissue-injury programs. The explanation adds genuine value over the fixed rule by appropriately flagging the non-replicating platelet/endothelial shift as a possible sample-handling artifact, checking CA1 to exclude haemolysis, and questioning the ~8-fold NTproBNP/NPPB drop (which attenuates to non-significance in the held-out adjusted cohort). Its main weakness is over-correcting on Finding 2 by dismissing a strongly replicated, covariate-adjusted down-shift (including top-30 held-out hits ROR1, CDON, and CRTAC1) as confounding, along with minor biological grouping errors such as placing KLK4 and PSG1 in the gut-restricted module."
+  },
+  "usage": {
+    "promptTokenCount": 58803,
+    "candidatesTokenCount": 1421,
+    "totalTokenCount": 68974,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 58803
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1421
+      }
+    ],
+    "thoughtsTokenCount": 8750,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 80.8
+}

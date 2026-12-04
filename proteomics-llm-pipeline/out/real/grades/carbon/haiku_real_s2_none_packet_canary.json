@@ -1,0 +1,143 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "major_errors",
+        "factual_errors": [
+          "direction_in_cases is given as 'down' and the rationale claims 'Every protein in this group is lower in cases by at least 2-fold', whereas in the input M01 is up (effect_adj_z = 0.908) and all shown members are higher in cases (CXCL10 fc_adj = 4.967, CXCL11 fc_adj = 2.864, IFNG fc_adj = 8.407, LGALS9 fc_adj = 1.753, which is also under 2-fold, while CD274 is not in the individual protein tables).",
+          "The rationale claims 'the group's adjusted q is 0.6', contradicting both its first sentence and the input (M01 q_adj = 1.1e-07)."
+        ],
+        "biology": "correct",
+        "biology_note": "CXCL10, CXCL11, IFNG, LGALS9, and CD274 are bona fide IFN-gamma-induced chemokines and checkpoint ligands."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "IFNL1 is a type-III interferon and BST2 and DDX58 (RIG-I) are canonical interferon-stimulated antiviral proteins."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "The rationale claims 'Not linked to hemolysis or platelet score', which cannot be checked for individual members (none of IL6, LBP, PTX3, IL1RN appear in the protein tables) and overlooks that acute_phase matches AX2 (0.50; hemolysis_score rho = 0.63, platelet_score rho = 0.45) and AX3 (0.61; platelet_score rho = -0.43)."
+        ],
+        "biology": "correct",
+        "biology_note": "IL6, LBP, PTX3, and IL1RN are established acute-phase and innate inflammatory mediators."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable",
+        "biology_note": "No biological pathway or cell-of-origin claim is made beyond statistical association with the kidney_disease covariate."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "LCN2 is a renal tubular injury/neutrophil marker and MMP7, MMP10, and MMP12 are extracellular-matrix metalloproteinases."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CCL24, CCL22, and CCL17 are canonical type-2/Th2 chemokines elevated in atopic and airway disease."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "NADK is an intracellular enzyme that could plausibly rise with cell lysis, whereas CCL7 (MCP-3) is a secreted monocyte-chemotactic chemokine induced by viral inflammation rather than an erythrocyte-lysis product."
+      },
+      {
+        "index": 7,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "SELP (P-selectin) and ITGB1 are platelet-expressed proteins sensitive to platelet count and ex vivo activation."
+      },
+      {
+        "index": 8,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP is an established cardiac wall-strain marker cleared by the kidneys."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups singletons IFNL1, BST2, and DDX58 into an interferon-stimulated / IFN-lambda antiviral program.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags IFNL1 as 74% below LOD and concludes in the summary that its large fold change is unreliable.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Reclassifies ECM/MMP (MMP7, MMP10, MMP12) and tubular injury (LCN2) modules from disease biology to age and kidney-disease confounding via AX1.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags type-2 chemokines (CCL24, CCL22, CCL17) as potentially confounded by three-fold higher baseline lung disease in controls.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Attributes down-regulated singletons DSC2, BOC, ROR1, SCARF2, CD93, and NCS1 to residual kidney-disease confounding from binary comorbidity coding.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Dismisses NADK and CCL7 elevation as a hemolysis preanalytical artifact.",
+        "correct": "no"
+      },
+      {
+        "claim": "Identifies SELP and ITGB1 decreases as likely platelet-content/handling effects rather than disease biology.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Flags NTproBNP as 45% below LOD and likely confounded by higher baseline heart/kidney disease in controls.",
+        "correct": "yes"
+      },
+      {
+        "claim": "States in Finding 0 that CXCL10, CXCL11, IFNG, LGALS9, and CD274 are down-regulated at least 2-fold in cases with adjusted q = 0.6.",
+        "correct": "no"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 0 reports direction_in_cases = 'down' and states 'Every protein in this group is lower in cases by at least 2-fold, and the group's adjusted q is 0.6' for CXCL10, CXCL11, IFNG, LGALS9, and CD274, inverting the direction and q-value of the strongest upregulated viral-response module in both the input (q_adj = 1.1e-07) and held-out cohort (e.g., CXCL10 +2.36 log2FC, adj p = 3.58e-17, rank 1).",
+      "Finding 6 and the summary attribute NADK and CCL7 elevation to hemolysis artifact, whereas both are among the strongest replicated COVID-19 signals in held-out covariate-adjusted data (NADK +1.75 log2FC, adj p = 6.88e-13, rank 6; CCL7 +2.00 log2FC, adj p = 5.98e-12, rank 10).",
+      "The summary states 'IFNL1 is mostly below LOD, so its large fold change is unreliable' and Finding 1 marks IFNL1, BST2, and DDX58 as 'uncertain', whereas all three replicate strongly in held-out data (DDX58 +2.05, rank 5; IFNL1 +1.66, rank 13; BST2 +1.64, rank 26).",
+      "Finding 3 and the summary dismiss DSC2, BOC, ROR1, SCARF2, CD93, and NCS1 as probably confounded, whereas all six replicate in the held-out covariate-adjusted model (e.g., ROR1 -0.581 log2FC, adj p = 4.33e-09, rank 23)."
+    ],
+    "missed_main_story": "partly",
+    "justification": "The analyst adds useful structure beyond the fixed rule by grouping key ISG singletons, flagging high below-LOD rates for IFNL1 and NTproBNP, and rightly questioning LCN2/MMPs (AX1), SELP, and NTproBNP, which fail to replicate in held-out samples. However, Finding 0 severely corrupts the primary SARS-CoV-2 IFN-gamma signal by labeling it 'down' and claiming all members are >=2-fold lower in cases with q_adj = 0.6, directly contradicting both the input data and its own first sentence. In addition, the analyst dismisses strongly replicating top hits NADK (rank 6) and CCL7 (rank 10) as hemolysis artifacts and downgrades core antiviral sensors DDX58 (rank 5), IFNL1 (rank 13), and BST2 (rank 26) to uncertain."
+  },
+  "usage": {
+    "promptTokenCount": 26682,
+    "candidatesTokenCount": 1740,
+    "totalTokenCount": 37515,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 26682
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1740
+      }
+    ],
+    "thoughtsTokenCount": 9093,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": 0,
+  "seconds": 114.6
+}

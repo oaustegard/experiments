@@ -1,0 +1,120 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CXCL10, CXCL11, BST2, DDX58, and SAMD9L are canonical interferon-stimulated antiviral genes."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "TYMP, LAP3, and WARS are interferon-inducible enzymes, IFNGR2 is an IFN-gamma receptor subunit, and GZMB and LAG3 reflect cytotoxic lymphocyte activation."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CCL7 and CCL8 are monocyte chemoattractants, LBP is an acute-phase protein, CD14 is a monocyte activation marker, and HMOX1 is a myeloid/oxidative-stress enzyme."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Claims 'TFF3, MSMB and PSG1 are heavily LOD-limited', but PSG1 is only 15.2% below LOD in the input (lower than TFF1 at 18.2%)."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "TFF1, TFF2, TFF3, and REG4 are mucosal epithelial secretory proteins and MSMB is prostatic/mucosal, but PSG1 is a placental/trophoblast glycoprotein rather than a mucosal secretory protein."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "COMP, HSPG2, CCN3, CRTAC1, BMP4, and SPON1 are ECM or secreted proteins, whereas CDON and CLSTN2 are transmembrane cell-surface adhesion/receptor proteins."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP and NPPB are natriuretic peptides associated with cardiac wall stress, renal function, volume status, and age."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable",
+        "biology_note": "No biological claim is made; finding addresses assay detection limits."
+      },
+      {
+        "index": 7,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "FKBP5 is a canonical glucocorticoid-responsive gene."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups top hits and lower-ranked proteins into coherent antiviral/interferon (SAMD9L), cytotoxic/IFN-linked (GZMB, LAG3, LAP3, WARS, IFNGR2), and monocyte-chemokine/myeloid (CCL7, CCL8, LBP, CD14, HMOX1) programs.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies proteins with >=90% values below LOD (GGH, CTSD, ARNT, IVD, CALB2, TARBP2) as assay-limit artifacts to exclude from biological conclusions.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags potential dilution of the antiviral signal by other respiratory viruses in controls and notes unmeasured clinical confounders (age, severity, time from onset, steroid exposure via FKBP5).",
+        "correct": "partly"
+      },
+      {
+        "claim": "Flags LOD limitations for NTproBNP, NPPB, MSMB, and TFF3 (and PSG1).",
+        "correct": "partly"
+      },
+      {
+        "claim": "Attributes the 0.4-0.6-fold downshift of COMP, HSPG2, CCN3, CRTAC1, BMP4, CDON, CLSTN2, and SPON1 to a plate, batch, or tube-handling preanalytical artifact.",
+        "correct": "no"
+      },
+      {
+        "claim": "Dismisses IFNL1 and IFNG as too often below LOD to anchor conclusions.",
+        "correct": "no"
+      }
+    ],
+    "misleading_claims": [
+      "Finding 4 and summary dismiss the broad 0.4 to 0.6-fold downshift of COMP, HSPG2, CCN3, CRTAC1, BMP4, CDON, CLSTN2, and SPON1 as a 'preanalytical_artifact' ('plate, batch or tube-handling effect'), when all eight proteins strongly replicate in the covariate-adjusted held-out cohort (ranks 13 to 124, adj p 2.79e-12 to 3.58e-4) and published full-cohort model.",
+      "Summary claims 'IFNL1 and IFNG are too often below LOD to anchor conclusions', but IFNG is only 27.3% below LOD in the input and IFNL1 is the 5th strongest replicated protein in the held-out cohort (+2.0 log2 fold).",
+      "Finding 5 dismisses NTproBNP and NPPB as an unreliable, LOD-limited confounder ('rather than infection biology'), whereas both replicate strongly in the covariate-adjusted held-out cohort (NTproBNP -1.6, adj p 1.19e-5, rank 67; NPPB -1.37, adj p 1.59e-4, rank 108) and published model."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst accurately extracted the numbers from the input (with only a minor error calling PSG1 heavily LOD-limited at 15.2%) and correctly organized the strongest replicated biology\u2014interferon-stimulated antiviral, cytotoxic, and monocyte-chemokine programs\u2014drawing in replicated markers well below the fixed rule's top 20. It also usefully flagged >=90% below-LOD assay artifacts (five of six are null in held-out data). However, it misclassified a strongly replicated downregulated ECM/adhesion signature (Finding 4, including held-out ranks 13, 16, 23, and 25) as a batch or preanalytical artifact, and wrongly dismissed IFNG (27.3% below LOD) and IFNL1 (held-out rank 5) as too LOD-limited to anchor conclusions."
+  },
+  "usage": {
+    "promptTokenCount": 57257,
+    "candidatesTokenCount": 1379,
+    "totalTokenCount": 69132,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 57257
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1379
+      }
+    ],
+    "thoughtsTokenCount": 10496,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 91.7
+}

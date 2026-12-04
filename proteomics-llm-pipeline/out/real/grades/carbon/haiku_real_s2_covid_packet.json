@@ -1,0 +1,151 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies M01 members and singletons BST2 and SAMD9L as IFN-gamma/interferon-stimulated antiviral and checkpoint proteins."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "minor_errors",
+        "factual_errors": [
+          "Refers to 'Interferon-induced transcripts' when the input data measures plasma proteins via Olink NPX."
+        ],
+        "biology": "partly_correct",
+        "biology_note": "IFNL1 (IFN-lambda-1), DDX58 (RIG-I), and CCL7 are valid viral sensing/monocyte chemokine markers, though calling plasma proteins 'transcripts' is biologically imprecise."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "LBP, PTX3, IL6, IL1RN, and complement regulator C4BPB are classic acute-phase reactants."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "NADK and LAP3 are abundant intracellular proteins released during hemolysis or cellular turnover, though in COVID-19 they also reflect true host tissue/immune cell damage rather than purely ex vivo handling."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "SELP and ITGB1 are established platelet-activation/adhesion markers, while TYMP and TNFSF14 are also expressed by immune cells and endothelium."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "COMP, DSC2, and CD93 relate to ECM/junctions/endothelium, while CDON, BOC, and CNTN4 are primarily cell-surface/neural adhesion receptors rather than strictly ECM/endothelial."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly distinguishes tubular injury markers (HAVCR1, LCN2) and glomerular filtration markers (CST3, TNFRSF1A) and notes that a decrease in cases is opposite to acute kidney injury."
+      },
+      {
+        "index": 7,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP is a canonical marker of cardiac wall stress that rises in heart failure and kidney dysfunction."
+      },
+      {
+        "index": 8,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "Correctly identifies Th2/eosinophil chemokines associated with atopic/lung disease and notes plausible cross-regulation (suppression) by Type 1/IFN responses."
+      },
+      {
+        "index": 9,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "EPCAM, WFDC2, and MSLN are shed epithelial/mesothelial markers."
+      },
+      {
+        "index": 10,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "IGFBP1 and IGFBP2 are well known to decrease with higher BMI and insulin resistance."
+      },
+      {
+        "index": 11,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "CDH5 (VE-cadherin) and ICAM1 are endothelial junction and adhesion molecules; endothelial activation typically increases soluble ICAM1."
+      }
+    ],
+    "adds_over_rule": 4,
+    "additions": [
+      {
+        "claim": "Groups unannotated singletons BST2 and SAMD9L into the IFN-gamma/antiviral response alongside M01, and groups IFNL1, DDX58, and CCL7 into a viral sensing/monocyte chemokine program, plus C4BPB with acute phase.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Flags IFNL1 as 74% below LOD and NTproBNP as 45% below LOD as specific measurement caveats.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Reclassifies tubular injury (M04: HAVCR1, LCN2) and tumour-shed epithelial (M06: EPCAM, WFDC2, MSLN) modules from Rule B's 'disease biology' to confounder/uncertain due to control comorbidity imbalances (kidney/lung/age); none of these replicate in held-out data (all held-out adj p > 0.19).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies BMI imbalance (higher in cases) as the driver of the nominal IGFBP decrease (M07), which vanishes after adjustment and in held-out data.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Offers IFN-mediated suppression of Type-2 chemokines as an alternative biological explanation to lung-disease confounding (CCL24 and CCL17 replicate downward in adjusted held-out data).",
+        "correct": "yes"
+      },
+      {
+        "claim": "Attributes NADK, LAP3, and CRTAC1 (Finding 3) and TYMP/TNFSF14 (Finding 4) to preanalytical hemolysis/platelet artifacts, whereas they strongly replicate in covariate-adjusted held-out data (ranks 6, 7, 28, 14, 159).",
+        "correct": "no"
+      },
+      {
+        "claim": "Attributes the down-shift in CDON, COMP, BOC, DSC2, SCARF2, CD93, and CNTN4 (Finding 5) to age and kidney disease imbalance, whereas all 7 replicate in the covariate-adjusted held-out model (adj p 4.2e-08 to 0.014).",
+        "correct": "no"
+      }
+    ],
+    "misleading_claims": [
+      "Labels NADK, LAP3, and CRTAC1 as 'preanalytical_artifact' due to hemolysis, whereas all three are among the top 30 strongest covariate-adjusted signals in held-out replication (NADK +1.75, adj p 6.88e-13, rank 6; LAP3 +1.79, adj p 1.35e-12, rank 7; CRTAC1 -0.859, adj p 5.43e-08, rank 28).",
+      "Labels TYMP and TNFSF14 under 'preanalytical_artifact' (platelet-score-linked), whereas both strongly replicate in covariate-adjusted held-out data (TYMP +1.39, adj p 1.56e-10, rank 14; TNFSF14 +0.493, adj p 0.00154, rank 159).",
+      "Dismisses the down-shift of CDON, COMP, BOC, DSC2, SCARF2, CD93, and CNTN4 as a 'confounder' reflecting age and kidney disease imbalance, whereas all seven replicate significantly in the held-out cohort even after adjusting for age and kidney disease (e.g., CDON -0.759, adj p 4.2e-08, rank 27; COMP -0.694, adj p 8.14e-06, rank 50)."
+    ],
+    "missed_main_story": "no",
+    "justification": "The analyst accurately captures the core replicated SARS-CoV-2 biology\u2014integrating modules and unannotated singletons (DDX58, IFNL1, CCL7, BST2, SAMD9L, C4BPB) into coherent interferon and acute-phase programs\u2014and adds accurate LOD caveats. Crucially, the analyst improves substantially over Rule B by rejecting false-positive 'disease biology' calls on tubular injury (HAVCR1, LCN2) and epithelial/tumour-shed (EPCAM, WFDC2, MSLN) modules based on baseline kidney and lung comorbidity imbalances in ED controls, a judgment fully validated by their non-replication in held-out data (all adj p > 0.19). However, the analyst over-corrects on singletons that survive covariate adjustment, erroneously dismissing replicated COVID-19 signals (NADK, LAP3, CRTAC1, TYMP, and the CDON/COMP/BOC down-shifted group) as preanalytical artifacts or baseline confounding."
+  },
+  "usage": {
+    "promptTokenCount": 28220,
+    "candidatesTokenCount": 2162,
+    "totalTokenCount": 30382,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 28220
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 2162
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 22.5
+}

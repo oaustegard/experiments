@@ -1,0 +1,116 @@
+{
+  "parsed": {
+    "findings": [
+      {
+        "index": 0,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "All 11 proteins are well-established interferon-stimulated genes (DDX58, BST2, LAP3, SAMD9L, TRIM21, PSME1, PSME2) or IFN-inducible chemokines (CXCL10, CXCL11, CCL7, CCL8), and all replicate strongly in held-out data."
+      },
+      {
+        "index": 1,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "GZMB, GZMH, and GZMA are cytotoxic lymphocyte (NK and CD8+ T cell) granzymes induced during viral infection; GZMB and GZMH replicate strongly in held-out data while GZMA is weak in held-out (adj p 0.197) but significant in the published full cohort."
+      },
+      {
+        "index": 2,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "IFNG and IFNL1 are antiviral cytokines, and noting that 70.7% of IFNL1 values are below LOD is factually accurate, though discounting IFNL1 in the summary contradicts its rank-9 held-out replication."
+      },
+      {
+        "index": 3,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "not_applicable",
+        "biology_note": "Makes a technical LOD/detection-frequency claim rather than a biological claim; all quoted pct_below_lod values match the input."
+      },
+      {
+        "index": 4,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "CRTAC1, MFAP5, COMP, DSG3, and MMP12 fit ECM/tissue/epithelial biology, whereas CCL16 is a chemokine rather than an ECM or epithelial protein, and CDON/ROR1 are cell-surface receptors."
+      },
+      {
+        "index": 5,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "partly_correct",
+        "biology_note": "FKBP5 is a canonical glucocorticoid-induced gene, but FKBP4 is primarily a constitutive glucocorticoid-receptor co-chaperone rather than a canonical induced target, and TXNRD1 is an oxidative-stress enzyme."
+      },
+      {
+        "index": 6,
+        "factual_accuracy": "accurate",
+        "factual_errors": [],
+        "biology": "correct",
+        "biology_note": "NTproBNP is a cardiac stress marker influenced by age, heart failure, and renal function."
+      }
+    ],
+    "adds_over_rule": 3,
+    "additions": [
+      {
+        "claim": "Groups upregulated proteins beyond the rule's top 20 (CCL7, CCL8, BST2, LAP3, SAMD9L, TRIM21, CXCL11, PSME1, PSME2) with CXCL10 and DDX58 into an antiviral ISG and chemokine program.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Identifies a granzyme cytotoxic lymphocyte activation program (GZMB, GZMH, GZMA) absent from the rule's top 20.",
+        "correct": "yes"
+      },
+      {
+        "claim": "Pairs IFNG with IFNL1 as antiviral cytokines and warns that IFNL1's 70.7% below-LOD rate makes median fold-change magnitudes unreliable.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Flags high pct_below_lod assays (BRK1, GGH, CASP1, APOH, TFF3, MSMB, CD300LG, DSG4) as detection-driven preanalytical artifacts not to be interpreted biologically.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Groups downregulated hits (CRTAC1, MFAP5, CDON, COMP, CCL16, DSG3, MMP12, ROR1) as lower tissue/ECM/epithelial proteins requiring validation.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Interprets FKBP5, FKBP4, and TXNRD1 as a glucocorticoid/stress-exposure confounder rather than viral biology.",
+        "correct": "partly"
+      },
+      {
+        "claim": "Interprets lower NTproBNP as an imbalance in age, heart failure prevalence, or renal function between ED cases and controls.",
+        "correct": "unverifiable"
+      }
+    ],
+    "misleading_claims": [
+      "Summary claims 'Many top hits are mostly below LOD (BRK1, GGH, CASP1, IFNL1) and should be discounted', contradicting held-out replication for IFNL1 (rank 9, +1.82, adj p 1.19e-14), BRK1 (rank 85, +0.892, adj p 4.54e-05), GGH (+0.407, adj p 0.00205), and CASP1 (+0.387, adj p 0.00648).",
+      "Finding 3 classifies BRK1, GGH, CASP1, APOH, TFF3, MSMB, CD300LG, and DSG4 as preanalytical_artifact (confidence 0.8) that 'should not be interpreted biologically', even though 6 of 8 replicate in covariate-adjusted held-out data (BRK1, MSMB, GGH, CD300LG, CASP1, APOH; adj p <= 0.0067).",
+      "Finding 5 dismisses FKBP5, FKBP4, and TXNRD1 as a steroid/stress confounder 'rather than viral biology', even though all three replicate in covariate-adjusted held-out data (FKBP5 adj p 1.09e-04, TXNRD1 adj p 5.49e-04, FKBP4 adj p 0.0186).",
+      "Finding 6 dismisses lower NTproBNP as a confounder rather than a reproducible cohort signal, whereas it replicates in covariate-adjusted held-out data (-1.11, adj p 6.61e-04, rank 159)."
+    ],
+    "missed_main_story": "no",
+    "justification": "Every data value quoted from the input table is factually accurate, and the analyst adds clear biological value over the top-20 rule by assembling the antiviral ISG/chemokine and granzyme cytotoxic programs from deeper in the table while noting real detection-limit caveats. However, the score is capped at 3 because the analyst over-applies the LOD and confounder caveats, explicitly telling the reader to discount IFNL1 (rank 9 in held-out data) and dismissing replicated signals in Findings 3, 5, and 6 as preanalytical artifacts or confounders. The main antiviral disease story is clearly captured."
+  },
+  "usage": {
+    "promptTokenCount": 57100,
+    "candidatesTokenCount": 1393,
+    "totalTokenCount": 67094,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 57100
+      }
+    ],
+    "candidatesTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 1393
+      }
+    ],
+    "thoughtsTokenCount": 8601,
+    "serviceTier": "standard"
+  },
+  "error": null,
+  "canary_index": null,
+  "seconds": 69.0
+}

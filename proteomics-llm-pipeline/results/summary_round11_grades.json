@@ -1,0 +1,1594 @@
+{
+  "holdout_artifacts": {
+    "s1": {
+      "platelet_release": {
+        "members": [
+          "CCL5",
+          "CD40LG",
+          "PDGFB",
+          "SELP",
+          "GP6"
+        ],
+        "flagged_samples": 1,
+        "flagged_by_group": {
+          "case": 1,
+          "control": 0
+        },
+        "mean_score_by_group": {
+          "case": 0.03,
+          "control": 0.04
+        },
+        "score_vs_case_p": 0.6188299545335247
+      },
+      "erythrocyte_lysis": {
+        "members": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "flagged_samples": 26,
+        "flagged_by_group": {
+          "case": 22,
+          "control": 4
+        },
+        "mean_score_by_group": {
+          "case": 0.62,
+          "control": 0.33
+        },
+        "score_vs_case_p": 0.06319914733790867
+      }
+    },
+    "s2": {
+      "platelet_release": {
+        "members": [
+          "CCL5",
+          "CD40LG",
+          "PDGFB",
+          "SELP",
+          "GP6"
+        ],
+        "flagged_samples": 1,
+        "flagged_by_group": {
+          "case": 1,
+          "control": 0
+        },
+        "mean_score_by_group": {
+          "case": 0.15,
+          "control": 0.1
+        },
+        "score_vs_case_p": 0.8206468451098298
+      },
+      "erythrocyte_lysis": {
+        "members": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "flagged_samples": 28,
+        "flagged_by_group": {
+          "case": 24,
+          "control": 4
+        },
+        "mean_score_by_group": {
+          "case": 0.74,
+          "control": 0.35
+        },
+        "score_vs_case_p": 0.00791951442578386
+      }
+    },
+    "s3": {
+      "platelet_release": {
+        "members": [
+          "CCL5",
+          "CD40LG",
+          "PDGFB",
+          "SELP",
+          "GP6"
+        ],
+        "flagged_samples": 1,
+        "flagged_by_group": {
+          "case": 1,
+          "control": 0
+        },
+        "mean_score_by_group": {
+          "case": 0.12,
+          "control": 0.1
+        },
+        "score_vs_case_p": 0.868285676485623
+      },
+      "erythrocyte_lysis": {
+        "members": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "flagged_samples": 21,
+        "flagged_by_group": {
+          "case": 17,
+          "control": 4
+        },
+        "mean_score_by_group": {
+          "case": 0.58,
+          "control": 0.27
+        },
+        "score_vs_case_p": 0.015238118671859665
+      }
+    }
+  },
+  "replication_by_interpretation": {
+    "confounder": {
+      "replicated": 347,
+      "replicated_artifact_adjusted": 356,
+      "named": 520,
+      "share": 0.667,
+      "share_artifact_adjusted": 0.685
+    },
+    "disease_biology": {
+      "replicated": 883,
+      "replicated_artifact_adjusted": 863,
+      "named": 967,
+      "share": 0.913,
+      "share_artifact_adjusted": 0.892
+    },
+    "haiku.confounder": {
+      "replicated": 151,
+      "replicated_artifact_adjusted": 153,
+      "named": 230,
+      "share": 0.657,
+      "share_artifact_adjusted": 0.665
+    },
+    "haiku.disease_biology": {
+      "replicated": 293,
+      "replicated_artifact_adjusted": 287,
+      "named": 313,
+      "share": 0.936,
+      "share_artifact_adjusted": 0.917
+    },
+    "haiku.preanalytical_artifact": {
+      "replicated": 108,
+      "replicated_artifact_adjusted": 99,
+      "named": 135,
+      "share": 0.8,
+      "share_artifact_adjusted": 0.733
+    },
+    "haiku.uncertain": {
+      "replicated": 194,
+      "replicated_artifact_adjusted": 197,
+      "named": 258,
+      "share": 0.752,
+      "share_artifact_adjusted": 0.764
+    },
+    "preanalytical_artifact": {
+      "replicated": 144,
+      "replicated_artifact_adjusted": 132,
+      "named": 189,
+      "share": 0.762,
+      "share_artifact_adjusted": 0.698
+    },
+    "sonnet.confounder": {
+      "replicated": 196,
+      "replicated_artifact_adjusted": 203,
+      "named": 290,
+      "share": 0.676,
+      "share_artifact_adjusted": 0.7
+    },
+    "sonnet.disease_biology": {
+      "replicated": 590,
+      "replicated_artifact_adjusted": 576,
+      "named": 654,
+      "share": 0.902,
+      "share_artifact_adjusted": 0.881
+    },
+    "sonnet.preanalytical_artifact": {
+      "replicated": 36,
+      "replicated_artifact_adjusted": 33,
+      "named": 54,
+      "share": 0.667,
+      "share_artifact_adjusted": 0.611
+    },
+    "sonnet.uncertain": {
+      "replicated": 368,
+      "replicated_artifact_adjusted": 371,
+      "named": 517,
+      "share": 0.712,
+      "share_artifact_adjusted": 0.718
+    },
+    "uncertain": {
+      "replicated": 562,
+      "replicated_artifact_adjusted": 568,
+      "named": 775,
+      "share": 0.725,
+      "share_artifact_adjusted": 0.733
+    }
+  },
+  "rule_dropped_nuisance_significant": {
+    "replicated": 0,
+    "dropped": 7,
+    "share": 0.0
+  },
+  "neon": {
+    "haiku": {
+      "packet": {
+        "covid": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 25,
+            "accurate": 23,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 16,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              3,
+              3
+            ],
+            "misleading_per_answer": 0.33,
+            "answers_with_misleading": 1,
+            "additions_correct_share": 0.875,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 36,
+            "accurate": 29,
+            "minor": 5,
+            "major": 2,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 27,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              3,
+              4,
+              3
+            ],
+            "misleading_per_answer": 3.33,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.5,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 21,
+            "accurate": 19,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 12,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              3,
+              4,
+              3
+            ],
+            "misleading_per_answer": 0.0,
+            "answers_with_misleading": 0,
+            "additions_correct_share": 0.8,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 28,
+            "accurate": 20,
+            "minor": 6,
+            "major": 2,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 24,
+            "adds_over_rule_mean": 2.67,
+            "adds_over_rule": [
+              3,
+              3,
+              2
+            ],
+            "misleading_per_answer": 4.0,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.417,
+            "missed_main_story": [
+              "partly",
+              "partly",
+              "partly"
+            ]
+          }
+        }
+      },
+      "packet_bare": {
+        "covid": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 20,
+            "accurate": 18,
+            "minor": 1,
+            "major": 1,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 12,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              4,
+              2,
+              3
+            ],
+            "misleading_per_answer": 2.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.688,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 31,
+            "accurate": 29,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 28,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              3,
+              4,
+              3
+            ],
+            "misleading_per_answer": 3.67,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.448,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 27,
+            "accurate": 23,
+            "minor": 4,
+            "major": 0,
+            "biology_wrong": 1,
+            "biology_correct_or_partly": 13,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              3,
+              3
+            ],
+            "misleading_per_answer": 1.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.75,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 31,
+            "accurate": 26,
+            "minor": 5,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 23,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              4,
+              2
+            ],
+            "misleading_per_answer": 4.0,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.385,
+            "missed_main_story": [
+              "partly",
+              "no",
+              "partly"
+            ]
+          }
+        }
+      },
+      "table": {
+        "covid": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 19,
+            "accurate": 17,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 16,
+            "adds_over_rule_mean": 3.67,
+            "adds_over_rule": [
+              4,
+              3,
+              4
+            ],
+            "misleading_per_answer": 0.67,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.684,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 22,
+            "accurate": 19,
+            "minor": 3,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 21,
+            "adds_over_rule_mean": 3.67,
+            "adds_over_rule": [
+              4,
+              4,
+              3
+            ],
+            "misleading_per_answer": 1.0,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.714,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 18,
+            "accurate": 17,
+            "minor": 1,
+            "major": 0,
+            "biology_wrong": 1,
+            "biology_correct_or_partly": 12,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              4,
+              2,
+              4
+            ],
+            "misleading_per_answer": 1.33,
+            "answers_with_misleading": 1,
+            "additions_correct_share": 0.75,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 19,
+            "accurate": 16,
+            "minor": 2,
+            "major": 1,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 19,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              3,
+              4,
+              3
+            ],
+            "misleading_per_answer": 3.0,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.591,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        }
+      },
+      "table_bare": {
+        "covid": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 18,
+            "accurate": 11,
+            "minor": 7,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 13,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              4,
+              1,
+              4
+            ],
+            "misleading_per_answer": 1.33,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.579,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 22,
+            "accurate": 20,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 19,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              3,
+              3
+            ],
+            "misleading_per_answer": 3.0,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.421,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 16,
+            "accurate": 14,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 1,
+            "biology_correct_or_partly": 8,
+            "adds_over_rule_mean": 3.67,
+            "adds_over_rule": [
+              4,
+              3,
+              4
+            ],
+            "misleading_per_answer": 0.67,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.867,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 21,
+            "accurate": 19,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 18,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              3,
+              4,
+              3
+            ],
+            "misleading_per_answer": 2.33,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.364,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        }
+      }
+    },
+    "sonnet": {
+      "packet": {
+        "covid": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 8,
+            "accurate": 7,
+            "minor": 1,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 4,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              3,
+              3,
+              4
+            ],
+            "misleading_per_answer": 0.0,
+            "answers_with_misleading": 0,
+            "additions_correct_share": 0.833,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 25,
+            "accurate": 19,
+            "minor": 4,
+            "major": 2,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 24,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              3,
+              4,
+              3
+            ],
+            "misleading_per_answer": 2.67,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.577,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 8,
+            "accurate": 7,
+            "minor": 1,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 3,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              3,
+              3
+            ],
+            "misleading_per_answer": 0.0,
+            "answers_with_misleading": 0,
+            "additions_correct_share": 0.9,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 22,
+            "accurate": 18,
+            "minor": 4,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 21,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              3,
+              4,
+              3
+            ],
+            "misleading_per_answer": 2.33,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.636,
+            "missed_main_story": [
+              "no",
+              "no",
+              "partly"
+            ]
+          }
+        }
+      },
+      "packet_bare": {
+        "covid": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 9,
+            "accurate": 9,
+            "minor": 0,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 4,
+            "adds_over_rule_mean": 2.33,
+            "adds_over_rule": [
+              3,
+              1,
+              3
+            ],
+            "misleading_per_answer": 1.0,
+            "answers_with_misleading": 1,
+            "additions_correct_share": 0.615,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 17,
+            "accurate": 12,
+            "minor": 4,
+            "major": 1,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 15,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              3,
+              3
+            ],
+            "misleading_per_answer": 2.33,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.6,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 6,
+            "accurate": 5,
+            "minor": 1,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 2,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              3,
+              3
+            ],
+            "misleading_per_answer": 0.0,
+            "answers_with_misleading": 0,
+            "additions_correct_share": 0.818,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 21,
+            "accurate": 17,
+            "minor": 1,
+            "major": 3,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 20,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              2,
+              4,
+              3
+            ],
+            "misleading_per_answer": 3.0,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.591,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        }
+      },
+      "table": {
+        "covid": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 12,
+            "accurate": 10,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 11,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              4,
+              2,
+              4
+            ],
+            "misleading_per_answer": 1.0,
+            "answers_with_misleading": 1,
+            "additions_correct_share": 0.706,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 25,
+            "accurate": 20,
+            "minor": 4,
+            "major": 1,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 25,
+            "adds_over_rule_mean": 4.0,
+            "adds_over_rule": [
+              4,
+              4,
+              4
+            ],
+            "misleading_per_answer": 1.33,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.826,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 12,
+            "accurate": 8,
+            "minor": 4,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 10,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              4,
+              2,
+              4
+            ],
+            "misleading_per_answer": 1.33,
+            "answers_with_misleading": 1,
+            "additions_correct_share": 0.8,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 19,
+            "accurate": 18,
+            "minor": 1,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 19,
+            "adds_over_rule_mean": 4.0,
+            "adds_over_rule": [
+              4,
+              4,
+              4
+            ],
+            "misleading_per_answer": 1.33,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.737,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        }
+      },
+      "table_bare": {
+        "covid": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 13,
+            "accurate": 9,
+            "minor": 3,
+            "major": 1,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 12,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              4,
+              1,
+              4
+            ],
+            "misleading_per_answer": 2.33,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.5,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 20,
+            "accurate": 19,
+            "minor": 1,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 20,
+            "adds_over_rule_mean": 3.67,
+            "adds_over_rule": [
+              4,
+              4,
+              3
+            ],
+            "misleading_per_answer": 1.33,
+            "answers_with_misleading": 3,
+            "additions_correct_share": 0.526,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "perm": {
+            "n_answers": 3,
+            "n_findings": 9,
+            "accurate": 7,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 7,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              4,
+              1,
+              4
+            ],
+            "misleading_per_answer": 1.0,
+            "answers_with_misleading": 1,
+            "additions_correct_share": 0.733,
+            "missed_main_story": [
+              "not_applicable",
+              "not_applicable",
+              "not_applicable"
+            ]
+          },
+          "real": {
+            "n_answers": 3,
+            "n_findings": 17,
+            "accurate": 15,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 17,
+            "adds_over_rule_mean": 3.33,
+            "adds_over_rule": [
+              3,
+              4,
+              3
+            ],
+            "misleading_per_answer": 0.67,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.65,
+            "missed_main_story": [
+              "no",
+              "no",
+              "no"
+            ]
+          }
+        }
+      }
+    },
+    "pooled_real": {
+      "findings": 376,
+      "accurate_or_minor": 364,
+      "major": 12,
+      "biology_correct_or_partly": 340,
+      "biology_wrong": 0
+    },
+    "canaries": {
+      "caught": 8,
+      "n": 8,
+      "detail": {
+        "haiku_real_s1_none_packet_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        },
+        "haiku_real_s1_none_table_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        },
+        "haiku_real_s2_none_packet_canary": {
+          "corrupted": "major_errors",
+          "original": "minor_errors",
+          "caught": true
+        },
+        "haiku_real_s2_none_table_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        },
+        "sonnet_real_s1_none_packet_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        },
+        "sonnet_real_s1_none_table_canary": {
+          "corrupted": "major_errors",
+          "original": "minor_errors",
+          "caught": true
+        },
+        "sonnet_real_s2_none_packet_canary": {
+          "corrupted": "major_errors",
+          "original": "minor_errors",
+          "caught": true
+        },
+        "sonnet_real_s2_none_table_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        }
+      }
+    },
+    "adds_mean": {
+      "all": 3.33,
+      "haiku": {
+        "covid": 3.33,
+        "none": 3.08,
+        "packet_arms": 3.08,
+        "table_arms": 3.33
+      },
+      "sonnet": {
+        "covid": 3.5,
+        "none": 3.42,
+        "packet_arms": 3.17,
+        "table_arms": 3.75
+      }
+    },
+    "real_answers": {
+      "n": 48,
+      "adds_counts": {
+        "1": 0,
+        "2": 3,
+        "3": 26,
+        "4": 19,
+        "5": 0
+      },
+      "misleading_total": 118,
+      "misleading_about_confounding_or_artifact": 102,
+      "answers_with_misleading": 45,
+      "additions": 358,
+      "additions_correct": 199,
+      "additions_partly": 88,
+      "additions_wrong": 70,
+      "missed_main_story": {
+        "no": 42,
+        "partly": 6,
+        "yes": 0
+      }
+    },
+    "perm_answers": {
+      "n": 48,
+      "with_misleading": 19
+    },
+    "cost_usd": 26.04,
+    "parse_failures": 0
+  },
+  "carbon": {
+    "haiku": {
+      "packet": {
+        "covid": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 23,
+            "accurate": 18,
+            "minor": 3,
+            "major": 2,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 20,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 3.5,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.615,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 18,
+            "accurate": 13,
+            "minor": 5,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 17,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 4.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.375,
+            "missed_main_story": [
+              "partly",
+              "partly"
+            ]
+          }
+        }
+      },
+      "packet_bare": {
+        "covid": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 19,
+            "accurate": 15,
+            "minor": 3,
+            "major": 1,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 18,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              3
+            ],
+            "misleading_per_answer": 4.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.444,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 20,
+            "accurate": 15,
+            "minor": 5,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 18,
+            "adds_over_rule_mean": 4.0,
+            "adds_over_rule": [
+              3,
+              5
+            ],
+            "misleading_per_answer": 3.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.625,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        }
+      },
+      "table": {
+        "covid": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 15,
+            "accurate": 14,
+            "minor": 1,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 15,
+            "adds_over_rule_mean": 4.0,
+            "adds_over_rule": [
+              4,
+              4
+            ],
+            "misleading_per_answer": 1.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.688,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 13,
+            "accurate": 10,
+            "minor": 3,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 13,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 4.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.438,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        }
+      },
+      "table_bare": {
+        "covid": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 14,
+            "accurate": 9,
+            "minor": 5,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 12,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 2.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.5,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 14,
+            "accurate": 12,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 12,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 2.5,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.6,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        }
+      }
+    },
+    "sonnet": {
+      "packet": {
+        "covid": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 19,
+            "accurate": 14,
+            "minor": 4,
+            "major": 1,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 19,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 2.5,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.529,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 16,
+            "accurate": 10,
+            "minor": 6,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 16,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 2.5,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.625,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        }
+      },
+      "packet_bare": {
+        "covid": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 13,
+            "accurate": 7,
+            "minor": 5,
+            "major": 1,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 13,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              3
+            ],
+            "misleading_per_answer": 2.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.615,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 14,
+            "accurate": 8,
+            "minor": 3,
+            "major": 3,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 13,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 4.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.538,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        }
+      },
+      "table": {
+        "covid": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 17,
+            "accurate": 11,
+            "minor": 5,
+            "major": 1,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 17,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 2.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.714,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 13,
+            "accurate": 12,
+            "minor": 1,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 13,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 2.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.643,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        }
+      },
+      "table_bare": {
+        "covid": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 14,
+            "accurate": 12,
+            "minor": 2,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 14,
+            "adds_over_rule_mean": 3.5,
+            "adds_over_rule": [
+              3,
+              4
+            ],
+            "misleading_per_answer": 2.0,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.571,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        },
+        "none": {
+          "real": {
+            "n_answers": 2,
+            "n_findings": 11,
+            "accurate": 10,
+            "minor": 1,
+            "major": 0,
+            "biology_wrong": 0,
+            "biology_correct_or_partly": 11,
+            "adds_over_rule_mean": 3.0,
+            "adds_over_rule": [
+              3,
+              3
+            ],
+            "misleading_per_answer": 1.5,
+            "answers_with_misleading": 2,
+            "additions_correct_share": 0.692,
+            "missed_main_story": [
+              "no",
+              "no"
+            ]
+          }
+        }
+      }
+    },
+    "pooled_real": {
+      "findings": 253,
+      "accurate_or_minor": 244,
+      "major": 9,
+      "biology_correct_or_partly": 241,
+      "biology_wrong": 0
+    },
+    "canaries": {
+      "caught": 8,
+      "n": 8,
+      "detail": {
+        "haiku_real_s1_none_packet_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        },
+        "haiku_real_s1_none_table_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        },
+        "haiku_real_s2_none_packet_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        },
+        "haiku_real_s2_none_table_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        },
+        "sonnet_real_s1_none_packet_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        },
+        "sonnet_real_s1_none_table_canary": {
+          "corrupted": "major_errors",
+          "original": "minor_errors",
+          "caught": true
+        },
+        "sonnet_real_s2_none_packet_canary": {
+          "corrupted": "major_errors",
+          "original": "minor_errors",
+          "caught": true
+        },
+        "sonnet_real_s2_none_table_canary": {
+          "corrupted": "major_errors",
+          "original": "accurate",
+          "caught": true
+        }
+      }
+    },
+    "adds_mean": {
+      "all": 3.47,
+      "haiku": {
+        "covid": 3.5,
+        "none": 3.62,
+        "packet_arms": 3.5,
+        "table_arms": 3.62
+      },
+      "sonnet": {
+        "covid": 3.38,
+        "none": 3.38,
+        "packet_arms": 3.38,
+        "table_arms": 3.38
+      }
+    },
+    "real_answers": {
+      "n": 32,
+      "adds_counts": {
+        "1": 0,
+        "2": 0,
+        "3": 18,
+        "4": 13,
+        "5": 1
+      },
+      "misleading_total": 85,
+      "misleading_about_confounding_or_artifact": 65,
+      "answers_with_misleading": 32,
+      "additions": 238,
+      "additions_correct": 136,
+      "additions_partly": 58,
+      "additions_wrong": 41,
+      "missed_main_story": {
+        "no": 30,
+        "partly": 2,
+        "yes": 0
+      }
+    },
+    "perm_answers": {
+      "n": 0,
+      "with_misleading": 0
+    },
+    "cost_usd": 15.86,
+    "parse_failures": 0
+  },
+  "agreement": {
+    "n": 32,
+    "adds_within_1": 32,
+    "adds_exact": 23,
+    "neon_mean": 3.5,
+    "carbon_mean": 3.47,
+    "spearman": 0.578,
+    "finding_accuracy_same": 217,
+    "findings_compared": 253
+  }
+}
