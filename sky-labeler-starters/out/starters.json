@@ -1,0 +1,50 @@
+{
+ "teacher": "claude sonnet",
+ "labels": [
+  {
+   "id": "sentiment",
+   "file": "sentiment.label.json",
+   "version": "1b28ef77d8d7",
+   "posts": 1097,
+   "test": 0.48214285714285715,
+   "nTest": 224,
+   "prior": 0.38839285714285715
+  },
+  {
+   "id": "sarcasm",
+   "file": "sarcasm.label.json",
+   "version": "5ba2a6205a20",
+   "posts": 1097,
+   "test": 0.8214285714285714,
+   "nTest": 224,
+   "prior": 0.9107142857142857
+  },
+  {
+   "id": "shitpost",
+   "file": "shitpost.label.json",
+   "version": "9158f8909909",
+   "posts": 1097,
+   "test": 0.8928571428571429,
+   "nTest": 224,
+   "prior": 0.90625
+  },
+  {
+   "id": "topic",
+   "file": "topic.label.json",
+   "version": "9761f5a10497",
+   "posts": 1097,
+   "test": 0.7053571428571429,
+   "nTest": 224,
+   "prior": 0.3392857142857143
+  },
+  {
+   "id": "ragebait",
+   "file": "ragebait.label.json",
+   "version": "d969fff49dd6",
+   "posts": 1097,
+   "test": 0.9776785714285714,
+   "nTest": 224,
+   "prior": 0.9776785714285714
+  }
+ ]
+}

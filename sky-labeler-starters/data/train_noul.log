@@ -1,0 +1,42 @@
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1776.19it/s]
+Loading weights:   0%|          | 0/44 [00:00<?, ?it/s]Loading weights: 100%|██████████| 44/44 [00:00<00:00, 35586.07it/s]
+[transformers] [1mModernBertModel LOAD REPORT[0m from: /root/.cache/huggingface/hub/models--jhu-clsp--ettin-encoder-17m/snapshots/987607455c61e7a5bbc85f7758e0512ea6d0ae4c
+Key               | Status     |  | 
+------------------+------------+--+-
+head.norm.weight  | UNEXPECTED |  | 
+decoder.weight    | UNEXPECTED |  | 
+head.dense.weight | UNEXPECTED |  | 
+decoder.bias      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[sarcasm] yes posts in test 20, said yes 26, recall yes 0.15 / no 0.89, AUC 0.6634803921568627
+[sarcasm] test 0.821 vs prior 0.911 on 224; val 0.8571428571428571; best epoch 2; torch-vs-ref gap 0.0003; 197s
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1276.18it/s]
+Loading weights:   0%|          | 0/44 [00:00<?, ?it/s]Loading weights: 100%|██████████| 44/44 [00:00<00:00, 25486.73it/s]
+[transformers] [1mModernBertModel LOAD REPORT[0m from: /root/.cache/huggingface/hub/models--jhu-clsp--ettin-encoder-17m/snapshots/987607455c61e7a5bbc85f7758e0512ea6d0ae4c
+Key               | Status     |  | 
+------------------+------------+--+-
+head.norm.weight  | UNEXPECTED |  | 
+decoder.weight    | UNEXPECTED |  | 
+decoder.bias      | UNEXPECTED |  | 
+head.dense.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[shitpost] yes posts in test 21, said yes 21, recall yes 0.43 / no 0.94, AUC 0.7855969974196575
+[shitpost] test 0.893 vs prior 0.906 on 224; val 0.8681318681318682; best epoch 1; torch-vs-ref gap 0.0007; 197s
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 966.43it/s]
+Loading weights:   0%|          | 0/44 [00:00<?, ?it/s]Loading weights: 100%|██████████| 44/44 [00:00<00:00, 26603.63it/s]
+[transformers] [1mModernBertModel LOAD REPORT[0m from: /root/.cache/huggingface/hub/models--jhu-clsp--ettin-encoder-17m/snapshots/987607455c61e7a5bbc85f7758e0512ea6d0ae4c
+Key               | Status     |  | 
+------------------+------------+--+-
+decoder.weight    | UNEXPECTED |  | 
+head.norm.weight  | UNEXPECTED |  | 
+decoder.bias      | UNEXPECTED |  | 
+head.dense.weight | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+[ragebait] yes posts in test 5, said yes 0, recall yes 0.00 / no 1.00, AUC 0.7698630136986301
+[ragebait] test 0.978 vs prior 0.978 on 224; val 1.0; best epoch 9; torch-vs-ref gap 0.0007; 198s

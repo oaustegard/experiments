@@ -1,0 +1,66 @@
+[
+ {
+  "id": "sentiment",
+  "name": "Sentiment",
+  "type": "choice",
+  "gatedBy": "sarcasm",
+  "instructions": "What feeling does the author of this Bluesky post express?",
+  "criteria": {
+   "positive": "Happy, pleased, excited, grateful or approving.",
+   "negative": "Angry, sad, worried, annoyed or disapproving.",
+   "neutral": "No clear feeling: information, a question or a plain statement.",
+   "mixed": "Both clearly positive and clearly negative feelings."
+  }
+ },
+ {
+  "id": "sarcasm",
+  "name": "Sarcasm",
+  "type": "noul",
+  "instructions": "Is this Bluesky post sarcastic or ironic?",
+  "criteria": {
+   "true": "The post is sarcastic or ironic: it means something different from, often the opposite of, what it literally says.",
+   "false": "The post means what it says."
+  }
+ },
+ {
+  "id": "shitpost",
+  "name": "Shitpost",
+  "type": "noul",
+  "instructions": "Is this Bluesky post a shitpost?",
+  "criteria": {
+   "true": "A shitpost: deliberately absurd, silly or low-effort, posted for laughs rather than to inform or argue.",
+   "false": "Not a shitpost: the post means to inform, argue, share or connect."
+  }
+ },
+ {
+  "id": "topic",
+  "name": "Topic",
+  "type": "choice",
+  "multi": true,
+  "instructions": "What is this Bluesky post about? Pick every topic that fits.",
+  "criteria": {
+   "politics": "Politics, government, elections, policy or activism.",
+   "news": "A current event or a news story, on any subject.",
+   "ai": "Artificial intelligence: chatbots and language models, AI image or video generators, AI companies, AI research, or arguments about AI.",
+   "tech": "Software, gadgets, the internet or other technology besides AI.",
+   "business": "Business and the economy: companies, markets, money, jobs or trade.",
+   "science": "Science, medicine, nature, space or research.",
+   "culture": "Books, film, TV, music, games, art or fandom.",
+   "sports": "Sports, fitness or the outdoors.",
+   "personal": "The author's own life: family, work, health, pets, food or a day out.",
+   "humor": "Jokes, memes or wordplay.",
+   "bluesky": "Bluesky itself, other social media, or the people on it.",
+   "other": "None of the above."
+  }
+ },
+ {
+  "id": "ragebait",
+  "name": "Rage bait",
+  "type": "noul",
+  "instructions": "Is this Bluesky post rage bait?",
+  "criteria": {
+   "true": "Rage bait: written to provoke outrage or pile-ons, by exaggerating, misrepresenting or picking a fight.",
+   "false": "Not rage bait, even if it is angry or critical."
+  }
+ }
+]

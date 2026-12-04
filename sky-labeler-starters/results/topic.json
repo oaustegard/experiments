@@ -1,0 +1,76 @@
+{
+ "test": 0.7053571428571429,
+ "nTest": 224,
+ "prior": 0.3392857142857143,
+ "val": 0.7252747252747253,
+ "nTrain": 782,
+ "nVal": 91,
+ "bestEpoch": 4,
+ "mode": "LoRA",
+ "starter": true,
+ "teacher": "Sonnet",
+ "ms": 357643,
+ "at": 1796405719805,
+ "label": "topic",
+ "max_logit_gap_torch_vs_ref": 0.0013420581817626953,
+ "temps": {
+  "choice": 1.0716605503815122
+ },
+ "common": "news",
+ "counts": {
+  "personal": 174,
+  "humor": 120,
+  "culture": 206,
+  "politics": 227,
+  "news": 300,
+  "other": 40,
+  "tech": 103,
+  "science": 81,
+  "business": 157,
+  "bluesky": 70,
+  "ai": 66,
+  "sports": 75
+ },
+ "log": [
+  {
+   "epoch": 0,
+   "val_kl": 1.7521301262233127
+  },
+  {
+   "epoch": 1,
+   "val_kl": 1.4463254795435385
+  },
+  {
+   "epoch": 2,
+   "val_kl": 1.196931957465786
+  },
+  {
+   "epoch": 3,
+   "val_kl": 1.152024880357534
+  },
+  {
+   "epoch": 4,
+   "val_kl": 1.0645707766010557
+  },
+  {
+   "epoch": 5,
+   "val_kl": 1.1686703647155496
+  },
+  {
+   "epoch": 6,
+   "val_kl": 1.1179424058778218
+  },
+  {
+   "epoch": 7,
+   "val_kl": 1.1127344319991956
+  },
+  {
+   "epoch": 8,
+   "val_kl": 1.1577357904256644
+  },
+  {
+   "epoch": 9,
+   "val_kl": 1.154569594937239
+  }
+ ]
+}
