@@ -46,7 +46,7 @@ Paired exact McNemar on correct answers. "8 to 0" means 8 questions only the fir
 - `logs` vs `recall`: 8 to 0 on session questions (p = 0.008), 0 to 7 on memory questions (p = 0.016).
 - `both` vs `logs`: 0 to 0 on session questions, 7 to 0 on memory questions (p = 0.016).
 
-## What the misses were
+## Misses by arm
 
 - **`recall` on session questions:** 8 of 20 were not fully answered (5 partial, 3 wrong).
   These facts were said in a session and never written to a memory, or only a
@@ -78,13 +78,44 @@ question file. Four `recall` runs matched. Each had grepped the file where
 Claude Code saved that same run's recall output when it was too large to show
 inline. No other source was involved, so no run reached outside its arm.
 
+## Sonnet 5.5 on the same questions
+
+Pre-registered as P5–P7 in `PLAN.md` before the run. Hatchery's article reports
+that a distilled wiki helps Sonnet 5.5 on top of raw logs while Opus 5.5 does
+better from the logs alone. Memories play the wiki's part here, so if the claim
+carried over, Sonnet would lean on memories and get less from the transcripts.
+It did not. Sonnet's results match Opus's within one question per cell, at about
+half the cost. Counts: [`results/summary-sonnet.json`](results/summary-sonnet.json).
+
+| correct (of 20) | recall | logs | both |
+|---|---|---|---|
+| session questions, Sonnet | 11 (+3 partial) | **20** | **20** |
+| session questions, Opus | 12 (+5 partial) | **20** | **20** |
+| memory questions, Sonnet | **20** | 12 (+1 partial) | **20** |
+| memory questions, Opus | **20** | 13 (+2 partial) | **20** |
+| run cost, Sonnet | $2.16 | $1.86 | $1.47 |
+| run cost, Opus | $5.25 | $3.64 | $2.93 |
+
+On session questions, Sonnet's `both` arm beat its `recall` arm 9 to 0 (p = 0.004),
+against Opus's 8 to 0.
+
+- **P5** (Sonnet's `logs` below Opus's 20/20 on session questions): **failed**, 20/20.
+- **P6** (Sonnet gains less from `logs` over `recall` than Opus's 8 to 0): **failed**, 9 to 0.
+- **P7** (Sonnet's `both` at least 5 above its `recall` on session questions): **held**, 20 vs 11.
+
+The tier split does not show up here. The test sits at the ceiling: questions
+name their project, the archive search is a few commands deep, and both models
+find every session answer. Hatchery's benchmark needed many queries over an
+unfamiliar database schema, which is where a model's search skill would show.
+No Sonnet run was flagged by the audit. The same Sonnet grader graded both models.
+
 ## Limits
 
 - **Ceiling.** `both` scored 40/40, so this cannot rank variants of the combined
   setup. Generated questions name their project, which makes the right session
   easy to find. Real questions are vaguer.
 - The questions test recall of one stated fact. Judgment and transfer are untested.
-- One run per question per arm at one model and effort; 20 per source.
+- One run per question per arm, at medium effort; 20 per source. Two models.
 - Sonnet wrote and graded the questions. The grading was not checked against a
   human.
 - `tools/recall.py` calls `recall()` from the Python library most hub sessions use.
@@ -92,4 +123,4 @@ inline. No other source was involved, so no run reached outside its arm.
 
 ## Cost
 
-Runs $11.82, question generation $4.20, grading $0.83. Total $16.85.
+Opus runs $11.82, Sonnet runs $5.49, question generation $4.20, grading $1.66. Total $23.17.
