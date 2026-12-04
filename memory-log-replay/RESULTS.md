@@ -65,7 +65,7 @@ audit pattern. No `logs` or `both` run was flagged.
 - **Ceiling.** `both` scored 40/40, so this cannot rank variants of the combined
   setup. Generated questions name their project, which makes the right session
   easy to find. Real questions are vaguer.
-- The questions test recall of one stated fact, not judgment or transfer.
+- The questions test recall of one stated fact. Judgment and transfer are untested.
 - One run per question per arm at one model and effort; 20 per source.
 - Sonnet wrote and graded the questions. The grading was not checked against a
   human.
