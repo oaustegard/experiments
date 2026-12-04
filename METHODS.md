@@ -4263,7 +4263,7 @@ the kidney, a module file that listed KIM-1 as a kidney-filtration nuisance led 
 explain the injury away: 1 of 18 runs that saw the packet or the cohort's eGFR detected it
 (3 arms x 3 seeds x 2 models), against 6 of 6 from the bare table. A module file listing KIM-1 and
 NGAL as tubular injury, with each protein's effect also adjusted for eGFR alone, gave 5 of 6 per
-model. Test the module file on a scenario where its nuisance labels are wrong.
+model, but its note stated the simulator's rule, so that shows deference, not curation. Test the module file on a scenario where its nuisance labels are wrong.
 
 ### Frozen decision-model [MASK] vectors learn a listener's taste far slower than counted features (strudel-taste)
 

@@ -15,12 +15,12 @@ instruction, on Sonnet 5.5 and Haiku 5.5.
 
 ## Answer
 
-In a simulated case/control study with kidney and platelet confounding, does Claude separate
-disease from confounding better from a pipeline's evidence packet than from the results table?
+With kidney and platelet confounding in simulated case/control data, does Claude separate disease
+from confounding better from a pipeline's evidence packet than from the results table?
 
-Yes, when the packet's module file (which proteins belong to which process) is right. With an
-interferon disease signal, neither Sonnet 5.5 nor Haiku 5.5 called confounded proteins disease,
-and the packet fixed calibration: Haiku given the bare table claimed a signal on all 3 null
+It depends on the packet's module file (which proteins belong to which process). With an
+interferon disease signal, neither Sonnet 5.5 nor Haiku 5.5 called confounders disease,
+and the packet curbed overcalling: Haiku given the bare table claimed a signal on all 3 null
 datasets (mean P = 0.57), <!-- @evidence[[results/summary_haiku.json#table_bare.null_p_mean]] -->
 against 0.25 with the packet. <!-- @evidence[[results/summary_haiku.json#packet_bare.null_p_mean]] -->
 
@@ -32,8 +32,8 @@ With KIM-1 and NGAL listed as tubular injury and each effect also adjusted for e
 model detected it in 5 of 6 packet runs (2 arms x 3 seeds), <!-- @evidence[[results/summary_v2.json#sonnet.packet_arms_renal_detected]] -->
 with no false signal on null.
 
-The LLM follows the module file whether it is right or wrong, so it needs the scrutiny the code
-gets.
+The LLM defers to the module file. The corrected file's note states the
+simulator's rule: this shows deference, not good curation.
 
 ## Findings
 
@@ -286,3 +286,50 @@ No answer called cystatin C or B2M disease. Every detecting answer quoted the eG
 and the tubular module's q (7.4e-08 on seed 2), so the two changes cannot be separated from this
 round; an ablation would run each alone. The fix was written by the simulator's author, so it
 shows that the models follow a correct knowledge base, not that a curator would write one.
+
+### External review (2026-12-04): Gemini 4 Neon, adversarial
+
+Asked (Oskar: "Run an adversarial review/suggestions for improvements with Gemini Neon").
+Replies verbatim in `REVIEW-neon.md`. My triage, checked against the code where it makes a code
+claim:
+
+Valid, and they change how the results read:
+- The Round 5 module note leaks the answer. It says "a rise well beyond what eGFR alone predicts
+  points to tubular damage", which is the simulator's own rule for the renal scenario. Round 5
+  shows the models follow a knowledge base that states the answer; it says nothing about curation.
+- Round 5 changed three things at once: the module, the eGFR-only columns, and the note on how to
+  read them. A 2x2 ablation with no note is needed before crediting either change.
+- The platelet and hemolysis scores are built from their member assays and then used as
+  covariates for those same assays. Confirmed: PF-4's fold is 1.82 unadjusted and 0.98 adjusted
+  (signal, seed 1). This makes the packet's "platelet proteins are explained by the artifact
+  score" true by construction, which flatters the packet in Rounds 1-3. The fix is a
+  leave-one-out score.
+- 3 seeds per cell: 3 of 3 has a 95% interval of 0.29-1.00, so only the extreme contrasts (0 of 6
+  against 6 of 6) are firm. "Calibration" here means mean P(signal) on null, not a calibration
+  measure.
+- The detailed instruction names the simulator's confounders (age, sex, BMI, eGFR, site,
+  platelets, hemolysis). The bare arms do not, but the detailed-instruction results test a
+  checklist the model was handed.
+- Scoring: detection needs two truth proteins in one finding, the confounder and artifact labels
+  ignore confidence, "uncertain" findings go unscored, and in the renal scenario KIM-1 and NGAL
+  are counted as nuisance proteins called disease even when the call is right (so I reported a
+  separate count of filtration markers called disease).
+- When the disease lowers eGFR, eGFR is a mediator, not a confounder, and adjusting for it hides
+  disease effects that run through filtration. The renal scenario survived only because it
+  added an eGFR-independent rise. A disease acting purely through filtration loss is untested.
+
+Checked and not borne out: the BH step would turn every q-value NaN if one p-value were NaN, but
+no p-value is NaN on any of the 9 signal, renal and null datasets. Noted as a guard to add.
+
+As designed rather than a flaw: *perm* shuffles labels after the confounders are drawn, which
+removes the confounding (the Method says so); the table arm's unadjusted Mann-Whitney table is
+meant to stand for a vendor's results table.
+
+Round 6, in order of value per cost:
+1. A 2x2 ablation of Round 5 (module change x eGFR-only columns), with no explanatory note, on
+   renal and null.
+2. A leave-one-out platelet and hemolysis score, rerunning Rounds 1-3's packet arms.
+3. 20 seeds on Haiku with AUROC and Brier score on P(signal) in place of the 0.5 cut.
+4. Remove the circularity: someone who has not seen `modules_v2.yaml` writes new disease
+   scenarios (including one that acts only through filtration loss) against the frozen
+   pipeline, or the frozen pipeline runs on published Olink or MSD case/control data.
