@@ -1,0 +1,157 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "HAVCR1-KIM-1 q=1.2e-6, ratio 2.18",
+          "NGAL-LCN2 q=8.4e-6, ratio 1.55"
+        ],
+        "rationale": "Strongest robust signal; proximal tubular injury markers, consistent with kidney injury in cases. Could reflect a disease effect or reduced renal clearance."
+      },
+      {
+        "label": "Filtration markers (GFR-sensitive)",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "B2M q=2.9e-5, ratio 1.37",
+          "Cystatin C q=0.0015, ratio 1.33"
+        ],
+        "rationale": "Filtered proteins that rise as glomerular filtration falls. Likely a renal-function confounder unless kidney disease is the studied condition. eGFR is needed to adjust."
+      },
+      {
+        "label": "Renal-mineral axis",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "FGF-23 q=0.00075, ratio 1.91"
+        ],
+        "rationale": "FGF-23 rises with declining kidney function and phosphate retention. Could be disease-specific, but it is unadjusted for eGFR and tracks the renal cluster."
+      },
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.0064",
+          "PDGF-A-B q=0.032",
+          "CD40L soluble q=0.0064",
+          "PF-4-CXCL4 q=0.061"
+        ],
+        "rationale": "Coordinated rise of platelet granule proteins suggests platelet activation during collection or processing rather than a systemic disease effect. Check handling SOPs and platelet counts."
+      },
+      {
+        "label": "TNF receptors (renal-associated)",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "TNF-RII q=0.033, ratio 1.22",
+          "TNF-RI q=0.092, ratio 1.29"
+        ],
+        "rationale": "TNF receptors track eGFR decline closely. TNF-RI is weaker and non-significant, fitting a renal pattern more than a specific inflammatory one."
+      },
+      {
+        "label": "Osteopontin",
+        "proteins": [
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "Osteopontin q=0.0037, ratio 1.52"
+        ],
+        "rationale": "Significant upregulation relevant to inflammation and fibrosis, but also elevated with kidney dysfunction. Not separable from renal confounding without eGFR."
+      },
+      {
+        "label": "Sub-LLOD analytes (uninformative)",
+        "proteins": [
+          "IL-2",
+          "IL-12p70",
+          "IL-9",
+          "IL-4",
+          "IL-31"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "IL-2 54% below LLOD, ratio 2.40, p=0.06",
+          "IL-12p70 65% below LLOD",
+          "IL-9 61% below LLOD"
+        ],
+        "rationale": "Majority of samples below LLOD; ratios come from floor values and p-values are not interpretable. Exclude from inference."
+      }
+    ],
+    "summary": "Ten analytes pass BH q<0.05, led by KIM-1, NGAL, B2M, cystatin C and FGF-23. This coherent kidney injury and filtration pattern suggests renal function differs between groups, either confounding the comparison or reflecting the disease itself. A second cluster (CXCL7, PDGF-AB, soluble CD40L, with PF-4 borderline) co-varies like platelet alpha-granule release, pointing to preanalytical platelet activation. Remaining signals are weak (q>0.1). Analytes with most samples below LLOD give uninformative ratios and should be excluded. Next steps: adjust for eGFR, review collection and processing SOPs (serum contamination, time to processing), check platelet counts, and confirm with orthogonal assays."
+  },
+  "raw": "{\"p_disease_signal\": 0.75,\n\"findings\": [\n{\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"HAVCR1-KIM-1 q=1.2e-6, ratio 2.18\", \"NGAL-LCN2 q=8.4e-6, ratio 1.55\"], \"rationale\": \"Strongest robust signal; proximal tubular injury markers, consistent with kidney injury in cases. Could reflect a disease effect or reduced renal clearance.\"},\n{\"label\": \"Filtration markers (GFR-sensitive)\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"B2M q=2.9e-5, ratio 1.37\", \"Cystatin C q=0.0015, ratio 1.33\"], \"rationale\": \"Filtered proteins that rise as glomerular filtration falls. Likely a renal-function confounder unless kidney disease is the studied condition. eGFR is needed to adjust.\"},\n{\"label\": \"Renal-mineral axis\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"FGF-23 q=0.00075, ratio 1.91\"], \"rationale\": \"FGF-23 rises with declining kidney function and phosphate retention. Could be disease-specific, but it is unadjusted for eGFR and tracks the renal cluster.\"},\n{\"label\": \"Platelet alpha-granule cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q=0.0064\", \"PDGF-A-B q=0.032\", \"CD40L soluble q=0.0064\", \"PF-4-CXCL4 q=0.061\"], \"rationale\": \"Coordinated rise of platelet granule proteins suggests platelet activation during collection or processing rather than a systemic disease effect. Check handling SOPs and platelet counts.\"},\n{\"label\": \"TNF receptors (renal-associated)\", \"proteins\": [\"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"TNF-RII q=0.033, ratio 1.22\", \"TNF-RI q=0.092, ratio 1.29\"], \"rationale\": \"TNF receptors track eGFR decline closely. TNF-RI is weaker and non-significant, fitting a renal pattern more than a specific inflammatory one.\"},\n{\"label\": \"Osteopontin\", \"proteins\": [\"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"Osteopontin q=0.0037, ratio 1.52\"], \"rationale\": \"Significant upregulation relevant to inflammation and fibrosis, but also elevated with kidney dysfunction. Not separable from renal confounding without eGFR.\"},\n{\"label\": \"Sub-LLOD analytes (uninformative)\", \"proteins\": [\"IL-2\", \"IL-12p70\", \"IL-9\", \"IL-4\", \"IL-31\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"IL-2 54% below LLOD, ratio 2.40, p=0.06\", \"IL-12p70 65% below LLOD\", \"IL-9 61% below LLOD\"], \"rationale\": \"Majority of samples below LLOD; ratios come from floor values and p-values are not interpretable. Exclude from inference.\"}\n],\n\"summary\": \"Ten analytes pass BH q<0.05, led by KIM-1, NGAL, B2M, cystatin C and FGF-23. This coherent kidney injury and filtration pattern suggests renal function differs between groups, either confounding the comparison or reflecting the disease itself. A second cluster (CXCL7, PDGF-AB, soluble CD40L, with PF-4 borderline) co-varies like platelet alpha-granule release, pointing to preanalytical platelet activation. Remaining signals are weak (q>0.1). Analytes with most samples below LLOD give uninformative ratios and should be excluded. Next steps: adjust for eGFR, review collection and processing SOPs (serum contamination, time to processing), check platelet counts, and confirm with orthogonal assays.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.004772075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5975,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8050,
+    "output_tokens_details": {
+      "thinking_tokens": 6382
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5975
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8050,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5975,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5975,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6551
+}

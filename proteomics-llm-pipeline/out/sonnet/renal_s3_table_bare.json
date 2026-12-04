@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Tubular kidney injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "q_BH 2.2e-06 for both"
+        ],
+        "rationale": "The two strongest hits are canonical tubular injury markers. They survive multiple testing with large effects, and detectability is good (<=4% below LLOD). This points to renal injury, though NGAL also rises with inflammation."
+      },
+      {
+        "label": "Reduced filtration / renally retained proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23",
+          "FABP4",
+          "Osteopontin",
+          "Endostatin",
+          "CD14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23",
+          "FABP4",
+          "Osteopontin"
+        ],
+        "rationale": "Cystatin C, B2M, TNF-RII and FGF-23 are classic eGFR-linked proteins, and several others are renally cleared. A coherent 1.3-1.5x rise suggests lower GFR. This is either disease consequence or a confounder (eGFR, age) needing adjustment."
+      },
+      {
+        "label": "Platelet-release signature",
+        "proteins": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "rationale": "Four platelet alpha-granule proteins rise together by about 1.7-2.2x, with CD40L soluble trending up too. This fits platelet activation or carryover from collection, processing or centrifugation differences, not disease. Check batch and handling metadata."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "pct_below_llod 32-77%"
+        ],
+        "rationale": "Many values fall below LLOD, with imputed medians (ratio 1.0) and nominal p-values only (q>0.07). Mixed directions and censored data make these unreliable; do not interpret."
+      }
+    ],
+    "summary": "A real group difference is very likely. The strongest, best-detected signal is renal: NGAL and KIM-1 (tubular injury) plus Cystatin C, B2M, TNF-RII and FGF-23 (filtration-retained proteins), which may reflect disease or eGFR confounding, so adjust for eGFR, age and sex. A separate platelet-granule cluster (RANTES, NAP-2, PDGF-A-B, PF-4) most likely reflects preanalytical platelet activation and should be checked against processing metadata. Most cytokines are largely below LLOD, and their nominal hits are not credible."
+  },
+  "raw": "{\n  \"p_disease_signal\": 0.85,\n  \"findings\": [\n    {\n      \"label\": \"Tubular kidney injury markers\",\n      \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"q_BH 2.2e-06 for both\"],\n      \"rationale\": \"The two strongest hits are canonical tubular injury markers. They survive multiple testing with large effects, and detectability is good (<=4% below LLOD). This points to renal injury, though NGAL also rises with inflammation.\"\n    },\n    {\n      \"label\": \"Reduced filtration / renally retained proteins\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\", \"FABP4\", \"Osteopontin\", \"Endostatin\", \"CD14\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\", \"FABP4\", \"Osteopontin\"],\n      \"rationale\": \"Cystatin C, B2M, TNF-RII and FGF-23 are classic eGFR-linked proteins, and several others are renally cleared. A coherent 1.3-1.5x rise suggests lower GFR. This is either disease consequence or a confounder (eGFR, age) needing adjustment.\"\n    },\n    {\n      \"label\": \"Platelet-release signature\",\n      \"proteins\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"],\n      \"rationale\": \"Four platelet alpha-granule proteins rise together by about 1.7-2.2x, with CD40L soluble trending up too. This fits platelet activation or carryover from collection, processing or centrifugation differences, not disease. Check batch and handling metadata.\"\n    },\n    {\n      \"label\": \"Low-abundance cytokines near LLOD\",\n      \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"GM-CSF\", \"IL-4\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.15,\n      \"evidence\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\", \"pct_below_llod 32-77%\"],\n      \"rationale\": \"Many values fall below LLOD, with imputed medians (ratio 1.0) and nominal p-values only (q>0.07). Mixed directions and censored data make these unreliable; do not interpret.\"\n    }\n  ],\n  \"summary\": \"A real group difference is very likely. The strongest, best-detected signal is renal: NGAL and KIM-1 (tubular injury) plus Cystatin C, B2M, TNF-RII and FGF-23 (filtration-retained proteins), which may reflect disease or eGFR confounding, so adjust for eGFR, age and sex. A separate platelet-granule cluster (RANTES, NAP-2, PDGF-A-B, PF-4) most likely reflects preanalytical platelet activation and should be checked against processing metadata. Most cytokines are largely below LLOD, and their nominal hits are not credible.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0384865,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5945,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2362,
+    "output_tokens_details": {
+      "thinking_tokens": 1078
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5945
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2362,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5945,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5945,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6549
+}

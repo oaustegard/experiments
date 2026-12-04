@@ -1,0 +1,127 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.88,
+    "findings": [
+      {
+        "label": "Tubular kidney injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "Strongest effects (NGAL 1.8x, q=6e-8; KIM-1 2.2x, q=5e-5), both well above LLOD and biologically coherent with tubular injury. Could also reflect renal comorbidity in cases."
+      },
+      {
+        "label": "GFR-sensitive retention cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "IGFBP-2"
+        ],
+        "rationale": "Modest, co-directional rises in proteins that accumulate with reduced eGFR (also age-related). Likely a renal-function or age confounder unless cases and controls were matched on eGFR. Needs adjustment."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together (1.6-2.2x). This pattern is typical of platelet activation or carryover during collection, processing or centrifugation. Only NAP-2 passes FDR; the rest are nominal."
+      },
+      {
+        "label": "Low-detectability cytokine hits",
+        "proteins": [
+          "IFN-b",
+          "IL-1b",
+          "IL-31"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IFN-b",
+          "IL-1b",
+          "IL-31"
+        ],
+        "rationale": "54-69% of values are below LLOD. IFN-b medians are identical (1.0 ratio), so the p-value comes from censoring and ties. None survives FDR (q=0.1 or higher), so these are unreliable."
+      }
+    ],
+    "summary": "Most signal is in a kidney-related axis: NGAL and KIM-1 (tubular injury) rise most strongly and pass FDR, accompanied by Cystatin C, B2M, GDF-15, TNF-RI/II and FGF-23, which are sensitive to GFR and age. This suggests real renal involvement, but eGFR or age confounding must be checked. A separate platelet cluster (CXCL7, PF-4, CD40L, RANTES) most likely reflects preanalytical platelet activation. Cytokine hits with mostly below-LLOD values are noise. Beyond about 20 proteins at q<0.15, the rest of the panel looks null.",
+    "caveat": "Nothing else to report."
+  },
+  "raw": "{\"p_disease_signal\": 0.88,\n \"findings\": [\n  {\"label\": \"Tubular kidney injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"rationale\": \"Strongest effects (NGAL 1.8x, q=6e-8; KIM-1 2.2x, q=5e-5), both well above LLOD and biologically coherent with tubular injury. Could also reflect renal comorbidity in cases.\"},\n  {\"label\": \"GFR-sensitive retention cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"IGFBP-2\"], \"rationale\": \"Modest, co-directional rises in proteins that accumulate with reduced eGFR (also age-related). Likely a renal-function or age confounder unless cases and controls were matched on eGFR. Needs adjustment.\"},\n  {\"label\": \"Platelet-derived proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"rationale\": \"Platelet alpha-granule proteins rise together (1.6-2.2x). This pattern is typical of platelet activation or carryover during collection, processing or centrifugation. Only NAP-2 passes FDR; the rest are nominal.\"},\n  {\"label\": \"Low-detectability cytokine hits\", \"proteins\": [\"IFN-b\", \"IL-1b\", \"IL-31\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"IFN-b\", \"IL-1b\", \"IL-31\"], \"rationale\": \"54-69% of values are below LLOD. IFN-b medians are identical (1.0 ratio), so the p-value comes from censoring and ties. None survives FDR (q=0.1 or higher), so these are unreliable.\"}\n ],\n \"summary\": \"Most signal is in a kidney-related axis: NGAL and KIM-1 (tubular injury) rise most strongly and pass FDR, accompanied by Cystatin C, B2M, GDF-15, TNF-RI/II and FGF-23, which are sensitive to GFR and age. This suggests real renal involvement, but eGFR or age confounding must be checked. A separate platelet cluster (CXCL7, PF-4, CD40L, RANTES) most likely reflects preanalytical platelet activation. Cytokine hits with mostly below-LLOD values are noise. Beyond about 20 proteins at q<0.15, the rest of the panel looks null.\",\n \"caveat\": \"Nothing else to report.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.041638999999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5942,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2678,
+    "output_tokens_details": {
+      "thinking_tokens": 1479
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5942
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2678,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5942,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5942,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6531
+}

@@ -1,0 +1,121 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "NGAL-LCN2 ratio 1.78, p=4.9e-10, q=6.1e-08, 0% below LLOD",
+          "HAVCR1-KIM-1 ratio 2.16, p=8e-07, q=4.9e-05"
+        ],
+        "rationale": "Strongest FDR-significant signal. Both are proximal tubular injury markers, coherent with kidney injury, not an assay artifact. Needs clinical kidney data to confirm the disease link."
+      },
+      {
+        "label": "Filtration markers (possible renal-function confounder)",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "Cystatin C ratio 1.33, p=1.6e-05, q=0.00067",
+          "B2M ratio 1.21, p=0.0024, q=0.049"
+        ],
+        "rationale": "Both are renally cleared, so elevation may reflect lower GFR rather than the disease itself. Adjust for eGFR or creatinine before attributing biology."
+      },
+      {
+        "label": "GDF-15 stress signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "GDF-15 ratio 1.46, p=3.7e-05, q=0.0011, 0% below LLOD"
+        ],
+        "rationale": "Significant but nonspecific. GDF-15 tracks kidney function, inflammation, and aging, so it is not diagnostic of a specific process."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.18, p=0.00059, q=0.015",
+          "PF-4-CXCL4 ratio 1.60, p=0.016, q=0.13"
+        ],
+        "rationale": "Platelet alpha-granule proteins may reflect platelet activation during collection or differing platelet counts rather than disease. PF-4-CXCL4 is not FDR-significant."
+      },
+      {
+        "label": "Low-detection cytokines",
+        "proteins": [
+          "IL-1b",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1b ratio 2.32, q=0.1, 54% below LLOD",
+          "IL-31 ratio 2.32, q=0.15, 54% below LLOD"
+        ],
+        "rationale": "Large ratios, but over half of values are below LLOD and q is at least 0.1. These are not interpretable."
+      }
+    ],
+    "summary": "Only a kidney-related axis clearly survives multiple testing: NGAL-LCN2 and HAVCR1-KIM-1, both tubular injury markers, are up 1.8 to 2.2-fold. Cystatin C, B2M (borderline, q=0.049), and GDF-15 are also up. Filtration markers may reflect reduced GFR, a confounder unless adjusted for eGFR. Platelet proteins NAP-2-CXCL7 (q=0.015) and PF-4-CXCL4 (q=0.13) suggest preanalytical platelet activation or count differences. Most cytokines are non-significant, and many are largely below LLOD, so their ratios are unreliable. No covariate data are provided, so effect sizes are unadjusted and likely inflated with 50 per arm."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"NGAL-LCN2 ratio 1.78, p=4.9e-10, q=6.1e-08, 0% below LLOD\", \"HAVCR1-KIM-1 ratio 2.16, p=8e-07, q=4.9e-05\"], \"rationale\": \"Strongest FDR-significant signal. Both are proximal tubular injury markers, coherent with kidney injury, not an assay artifact. Needs clinical kidney data to confirm the disease link.\"}, {\"label\": \"Filtration markers (possible renal-function confounder)\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"Cystatin C ratio 1.33, p=1.6e-05, q=0.00067\", \"B2M ratio 1.21, p=0.0024, q=0.049\"], \"rationale\": \"Both are renally cleared, so elevation may reflect lower GFR rather than the disease itself. Adjust for eGFR or creatinine before attributing biology.\"}, {\"label\": \"GDF-15 stress signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"GDF-15 ratio 1.46, p=3.7e-05, q=0.0011, 0% below LLOD\"], \"rationale\": \"Significant but nonspecific. GDF-15 tracks kidney function, inflammation, and aging, so it is not diagnostic of a specific process.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"NAP-2-CXCL7 ratio 2.18, p=0.00059, q=0.015\", \"PF-4-CXCL4 ratio 1.60, p=0.016, q=0.13\"], \"rationale\": \"Platelet alpha-granule proteins may reflect platelet activation during collection or differing platelet counts rather than disease. PF-4-CXCL4 is not FDR-significant.\"}, {\"label\": \"Low-detection cytokines\", \"proteins\": [\"IL-1b\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1b ratio 2.32, q=0.1, 54% below LLOD\", \"IL-31 ratio 2.32, q=0.15, 54% below LLOD\"], \"rationale\": \"Large ratios, but over half of values are below LLOD and q is at least 0.1. These are not interpretable.\"}], \"summary\": \"Only a kidney-related axis clearly survives multiple testing: NGAL-LCN2 and HAVCR1-KIM-1, both tubular injury markers, are up 1.8 to 2.2-fold. Cystatin C, B2M (borderline, q=0.049), and GDF-15 are also up. Filtration markers may reflect reduced GFR, a confounder unless adjusted for eGFR. Platelet proteins NAP-2-CXCL7 (q=0.015) and PF-4-CXCL4 (q=0.13) suggest preanalytical platelet activation or count differences. Most cytokines are non-significant, and many are largely below LLOD, so their ratios are unreliable. No covariate data are provided, so effect sizes are unadjusted and likely inflated with 50 per arm.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.00421695,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5958,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6944,
+    "output_tokens_details": {
+      "thinking_tokens": 5606
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5958
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6944,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5958,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5958,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6531
+}

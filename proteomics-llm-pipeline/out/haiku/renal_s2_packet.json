@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "kidney filtration cluster (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P004",
+          "P006",
+          "P015",
+          "P009",
+          "P002",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "Module effect 0.78 SD unadjusted falls to 0.23 (q 0.18) after eGFR adjustment. Cases have lower eGFR (68 vs 83, p 7e-6), and these clearance markers track eGFR rather than disease."
+      },
+      {
+        "label": "platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P005",
+          "P010",
+          "P011",
+          "P017",
+          "P018",
+          "AX1"
+        ],
+        "rationale": "Platelet score is higher in cases (0.54 vs -0.01, p 0.0009) but tracks site B (mean 1.0 vs -0.41). Adjusted effect is 0.11 (q 0.53), consistent with ex vivo platelet activation."
+      },
+      {
+        "label": "PRDX-6 hemolysis-linked",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P016",
+          "M15",
+          "AX5"
+        ],
+        "rationale": "Red-cell protein whose strongest covariate is hemolysis_score (p 1.4e-11). Erythrocyte-lysis module is null (q 0.86). Residual adjusted fc 1.54 (q 0.068) suggests handling-related hemolysis."
+      },
+      {
+        "label": "NGAL-LCN2 adjusted singleton",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M02"
+        ],
+        "rationale": "Survives adjustment (fc 1.49, q 0.00027) but is a single-assay effect with eGFR as strongest covariate (p 0.0002). Neutrophil module is not significant after adjustment (q 0.23)."
+      },
+      {
+        "label": "GDF-15 adjusted singleton",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P003",
+          "M01"
+        ],
+        "rationale": "Adjusted q 0.033 but eGFR-sensitive (p 0.0007) and single-assay. GDF-15 is a generic stress marker, so it may reflect kidney function rather than disease."
+      }
+    ],
+    "summary": "Cases differ from controls mainly through lower eGFR (68 vs 83), site B enrichment (32 vs 16 cases), and a platelet-release score that tracks site B. The kidney-filtration module (unadjusted 0.78 SD, q 5e-7) collapses after eGFR adjustment (0.23, q 0.18), so it is confounding. Platelet release is likely ex vivo activation. PRDX-6 tracks hemolysis. Two adjusted singletons, NGAL-LCN2 (q 0.00027) and GDF-15 (q 0.033), remain eGFR-sensitive and unresolved. No inflammatory, IFN-gamma, neuro or angiogenesis module survives adjustment. Disease signal is weakly supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"kidney filtration cluster (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P004\", \"P006\", \"P015\", \"P009\", \"P002\", \"AX1\", \"AX2\"], \"rationale\": \"Module effect 0.78 SD unadjusted falls to 0.23 (q 0.18) after eGFR adjustment. Cases have lower eGFR (68 vs 83, p 7e-6), and these clearance markers track eGFR rather than disease.\"}, {\"label\": \"platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P005\", \"P010\", \"P011\", \"P017\", \"P018\", \"AX1\"], \"rationale\": \"Platelet score is higher in cases (0.54 vs -0.01, p 0.0009) but tracks site B (mean 1.0 vs -0.41). Adjusted effect is 0.11 (q 0.53), consistent with ex vivo platelet activation.\"}, {\"label\": \"PRDX-6 hemolysis-linked\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"P016\", \"M15\", \"AX5\"], \"rationale\": \"Red-cell protein whose strongest covariate is hemolysis_score (p 1.4e-11). Erythrocyte-lysis module is null (q 0.86). Residual adjusted fc 1.54 (q 0.068) suggests handling-related hemolysis.\"}, {\"label\": \"NGAL-LCN2 adjusted singleton\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"M02\"], \"rationale\": \"Survives adjustment (fc 1.49, q 0.00027) but is a single-assay effect with eGFR as strongest covariate (p 0.0002). Neutrophil module is not significant after adjustment (q 0.23).\"}, {\"label\": \"GDF-15 adjusted singleton\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P003\", \"M01\"], \"rationale\": \"Adjusted q 0.033 but eGFR-sensitive (p 0.0007) and single-assay. GDF-15 is a generic stress marker, so it may reflect kidney function rather than disease.\"}], \"summary\": \"Cases differ from controls mainly through lower eGFR (68 vs 83), site B enrichment (32 vs 16 cases), and a platelet-release score that tracks site B. The kidney-filtration module (unadjusted 0.78 SD, q 5e-7) collapses after eGFR adjustment (0.23, q 0.18), so it is confounding. Platelet release is likely ex vivo activation. PRDX-6 tracks hemolysis. Two adjusted singletons, NGAL-LCN2 (q 0.00027) and GDF-15 (q 0.033), remain eGFR-sensitive and unresolved. No inflammatory, IFN-gamma, neuro or angiogenesis module survives adjustment. Disease signal is weakly supported.\"}",
+  "cost_usd": 0.006064325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13393,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8780,
+    "output_tokens_details": {
+      "thinking_tokens": 7489
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13393
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8780,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13393,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13393,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21843
+}

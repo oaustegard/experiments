@@ -1,0 +1,156 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release (site B / handling)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P007",
+          "P009",
+          "P010",
+          "P014",
+          "platelet_score covariate",
+          "site_B covariate"
+        ],
+        "rationale": "Platelet score higher in cases (0.64 vs 0.12) but tracks site B (rho 0.75 with AX1); unadjusted FCs collapse after adjustment (PF-4 0.81, NAP-2 1.03), M02 adj q 0.87."
+      },
+      {
+        "label": "eGFR-driven clearance proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "egfr covariate",
+          "P003",
+          "P005",
+          "P008",
+          "P006"
+        ],
+        "rationale": "Cases lower eGFR (69 vs 86, p=6e-8); unadjusted FCs for Cystatin C, B2M, TNF-RII, Endostatin fall to ~1.0 after eGFR adjustment; M01 adj q 0.87. Caveat: eGFR may be a mediator if disease is renal."
+      },
+      {
+        "label": "BMI-driven adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P012",
+          "bmi covariate",
+          "M04"
+        ],
+        "rationale": "Unadjusted FC 1.43 (q 0.049) falls to 1.00 after BMI adjustment; cases higher BMI (28.2 vs 26.4), BMI p=1.2e-9 for FABP4; M04 adj q 0.87."
+      },
+      {
+        "label": "NGAL-LCN2 residual signal",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "singletons",
+          "M05",
+          "egfr covariate"
+        ],
+        "rationale": "Survives eGFR adjustment (FC 1.44, q 0.013), but eGFR still associates (p 0.008), neutrophil module adj q 0.77, and it is a singleton with listed technical causes; plausible tubular or neutrophil injury."
+      },
+      {
+        "label": "HAVCR1-KIM-1 residual signal",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P002",
+          "singletons",
+          "M01",
+          "egfr covariate"
+        ],
+        "rationale": "Largest adjusted kidney signal (FC 1.77, q 0.027); proximal tubular injury could be real, but strong residual eGFR association (p 6.7e-6) and null adjusted kidney module suggest residual clearance confounding."
+      },
+      {
+        "label": "Iron/erythropoiesis (ferritin), non-significant",
+        "proteins": [
+          "Ferritin",
+          "Hepcidin",
+          "EPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M07",
+          "AX3"
+        ],
+        "rationale": "Largest adjusted biology-module effect (z 0.31; all members same direction) but q_adj 0.77 with three members; ferritin axis AX3 barely tracks case status (rho 0.10)."
+      }
+    ],
+    "summary": "Most apparent differences reflect covariate imbalance rather than disease. The platelet-release signal tracks site B and the handling score (72% of cases vs 32% of controls at site B) and vanishes after adjustment. Kidney-clearance proteins track eGFR (cases 69 vs 86). Hemolysis shows no group difference. Only NGAL-LCN2 (q_adj 0.013) and HAVCR1-KIM-1 (q_adj 0.027) survive adjustment. Both are single-assay signals with no supporting module, plausibly reflecting kidney or neutrophil injury, but residual eGFR confounding and possible assay artifact remain. Recheck these assays, confirm processing balance across sites, and reconsider eGFR adjustment if the disease is renal, since eGFR may then be a mediator."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"Platelet alpha-granule release (site B / handling)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"P007\", \"P009\", \"P010\", \"P014\", \"platelet_score covariate\", \"site_B covariate\"], \"rationale\": \"Platelet score higher in cases (0.64 vs 0.12) but tracks site B (rho 0.75 with AX1); unadjusted FCs collapse after adjustment (PF-4 0.81, NAP-2 1.03), M02 adj q 0.87.\"}, {\"label\": \"eGFR-driven clearance proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"egfr covariate\", \"P003\", \"P005\", \"P008\", \"P006\"], \"rationale\": \"Cases lower eGFR (69 vs 86, p=6e-8); unadjusted FCs for Cystatin C, B2M, TNF-RII, Endostatin fall to ~1.0 after eGFR adjustment; M01 adj q 0.87. Caveat: eGFR may be a mediator if disease is renal.\"}, {\"label\": \"BMI-driven adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P012\", \"bmi covariate\", \"M04\"], \"rationale\": \"Unadjusted FC 1.43 (q 0.049) falls to 1.00 after BMI adjustment; cases higher BMI (28.2 vs 26.4), BMI p=1.2e-9 for FABP4; M04 adj q 0.87.\"}, {\"label\": \"NGAL-LCN2 residual signal\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"singletons\", \"M05\", \"egfr covariate\"], \"rationale\": \"Survives eGFR adjustment (FC 1.44, q 0.013), but eGFR still associates (p 0.008), neutrophil module adj q 0.77, and it is a singleton with listed technical causes; plausible tubular or neutrophil injury.\"}, {\"label\": \"HAVCR1-KIM-1 residual signal\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"P002\", \"singletons\", \"M01\", \"egfr covariate\"], \"rationale\": \"Largest adjusted kidney signal (FC 1.77, q 0.027); proximal tubular injury could be real, but strong residual eGFR association (p 6.7e-6) and null adjusted kidney module suggest residual clearance confounding.\"}, {\"label\": \"Iron/erythropoiesis (ferritin), non-significant\", \"proteins\": [\"Ferritin\", \"Hepcidin\", \"EPO\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M07\", \"AX3\"], \"rationale\": \"Largest adjusted biology-module effect (z 0.31; all members same direction) but q_adj 0.77 with three members; ferritin axis AX3 barely tracks case status (rho 0.10).\"}], \"summary\": \"Most apparent differences reflect covariate imbalance rather than disease. The platelet-release signal tracks site B and the handling score (72% of cases vs 32% of controls at site B) and vanishes after adjustment. Kidney-clearance proteins track eGFR (cases 69 vs 86). Hemolysis shows no group difference. Only NGAL-LCN2 (q_adj 0.013) and HAVCR1-KIM-1 (q_adj 0.027) survive adjustment. Both are single-assay signals with no supporting module, plausibly reflecting kidney or neutrophil injury, but residual eGFR confounding and possible assay artifact remain. Recheck these assays, confirm processing balance across sites, and reconsider eGFR adjustment if the disease is renal, since eGFR may then be a mediator.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.008011325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12909,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12795,
+    "output_tokens_details": {
+      "thinking_tokens": 11222
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12909
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12795,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12909,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12909,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20856
+}

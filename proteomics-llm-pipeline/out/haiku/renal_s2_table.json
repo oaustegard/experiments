@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Kidney-clearance markers (eGFR-linked)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "NGAL-LCN2 q_bh=6.1e-08",
+          "HAVCR1-KIM-1 q_bh=4.9e-05",
+          "Cystatin C q_bh=0.00067",
+          "B2M q_bh=0.049",
+          "cohort egfr case 68.4 vs control 83.3"
+        ],
+        "rationale": "Canonical eGFR and tubular-clearance markers. Cases have markedly lower eGFR (68.4 vs 83.3), and these FDR-significant effects track renal function, so they are treated as confounded rather than disease biology."
+      },
+      {
+        "label": "GDF-15 and sub-threshold renal-associated markers",
+        "proteins": [
+          "GDF-15",
+          "FGF-23",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "GDF-15 q_bh=0.0011",
+          "FGF-23 q_bh=0.13",
+          "TNF-RI q_bh=0.15",
+          "TNF-RII q_bh=0.13",
+          "cohort egfr case 68.4 vs control 83.3"
+        ],
+        "rationale": "FGF-23 and TNF receptors rise with reduced GFR. GDF-15 is also stress-responsive, so partial disease relevance is possible, but eGFR confounding is favoured."
+      },
+      {
+        "label": "Platelet-derived chemokines co-elevated",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q_bh=0.015",
+          "PF-4-CXCL4 q_bh=0.13",
+          "RANTES q_bh=0.15"
+        ],
+        "rationale": "Platelet-derived proteins rising together is consistent with platelet activation during collection or delayed processing. Processing times and hemolysis data are unavailable to confirm."
+      },
+      {
+        "label": "Low-detection cytokines",
+        "proteins": [
+          "IL-1b",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-1b pct_below_llod=54",
+          "IL-31 pct_below_llod=54",
+          "IL-1b q_bh=0.1",
+          "IL-31 q_bh=0.15"
+        ],
+        "rationale": "Most values are below the limit of detection, so ratios of about 2.3 are noise-prone. Not interpretable as a disease signal."
+      }
+    ],
+    "summary": "Six proteins pass BH q<0.05, but the signal is explained by two non-disease processes. Cases have markedly lower eGFR (68 vs 83), and the top hits (NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, B2M, GDF-15) are kidney-clearance markers, so they are classed as confounders. Medians alone cannot adjust for eGFR. NAP-2-CXCL7 with PF-4 and RANTES suggests platelet activation from handling. Site is imbalanced (A 18/34, B 32/16) and could not be tested. Low-detection cytokines are unreliable. No residual disease biology is identifiable with these data."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Kidney-clearance markers (eGFR-linked)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"NGAL-LCN2 q_bh=6.1e-08\", \"HAVCR1-KIM-1 q_bh=4.9e-05\", \"Cystatin C q_bh=0.00067\", \"B2M q_bh=0.049\", \"cohort egfr case 68.4 vs control 83.3\"], \"rationale\": \"Canonical eGFR and tubular-clearance markers. Cases have markedly lower eGFR (68.4 vs 83.3), and these FDR-significant effects track renal function, so they are treated as confounded rather than disease biology.\"}, {\"label\": \"GDF-15 and sub-threshold renal-associated markers\", \"proteins\": [\"GDF-15\", \"FGF-23\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"GDF-15 q_bh=0.0011\", \"FGF-23 q_bh=0.13\", \"TNF-RI q_bh=0.15\", \"TNF-RII q_bh=0.13\", \"cohort egfr case 68.4 vs control 83.3\"], \"rationale\": \"FGF-23 and TNF receptors rise with reduced GFR. GDF-15 is also stress-responsive, so partial disease relevance is possible, but eGFR confounding is favoured.\"}, {\"label\": \"Platelet-derived chemokines co-elevated\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q_bh=0.015\", \"PF-4-CXCL4 q_bh=0.13\", \"RANTES q_bh=0.15\"], \"rationale\": \"Platelet-derived proteins rising together is consistent with platelet activation during collection or delayed processing. Processing times and hemolysis data are unavailable to confirm.\"}, {\"label\": \"Low-detection cytokines\", \"proteins\": [\"IL-1b\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-1b pct_below_llod=54\", \"IL-31 pct_below_llod=54\", \"IL-1b q_bh=0.1\", \"IL-31 q_bh=0.15\"], \"rationale\": \"Most values are below the limit of detection, so ratios of about 2.3 are noise-prone. Not interpretable as a disease signal.\"}], \"summary\": \"Six proteins pass BH q<0.05, but the signal is explained by two non-disease processes. Cases have markedly lower eGFR (68 vs 83), and the top hits (NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, B2M, GDF-15) are kidney-clearance markers, so they are classed as confounders. Medians alone cannot adjust for eGFR. NAP-2-CXCL7 with PF-4 and RANTES suggests platelet activation from handling. Site is imbalanced (A 18/34, B 32/16) and could not be tested. Low-detection cytokines are unreliable. No residual disease biology is identifiable with these data.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0037397,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6292,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5906,
+    "output_tokens_details": {
+      "thinking_tokens": 4654
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6292
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5906,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6292,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6292,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7381
+}

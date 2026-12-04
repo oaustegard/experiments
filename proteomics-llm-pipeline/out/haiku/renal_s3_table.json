@@ -1,0 +1,147 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "eGFR-cleared renal markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "eGFR cohort description (case 69.4 vs control 86.3)",
+          "Cystatin C q_bh=0.0049",
+          "B2M q_bh=0.012",
+          "TNF-RII q_bh=0.027",
+          "FGF-23 q_bh=0.027"
+        ],
+        "rationale": "Cystatin C, B2M and TNF-RII are renally cleared and up in cases, matching the 17-point eGFR gap (69 vs 86). Ratios of 1.34-1.37 are consistent with filtration differences rather than disease biology."
+      },
+      {
+        "label": "Tubular kidney-injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 p_mannwhitney=2.4e-08, q_bh=2.2e-06",
+          "HAVCR1-KIM-1 p_mannwhitney=3.6e-08, q_bh=2.2e-06",
+          "eGFR cohort description"
+        ],
+        "rationale": "Strongest nominal hits are tubular injury markers that also rise as eGFR falls. Disease-driven tubular injury cannot be separated from eGFR effects without adjustment, so the call is uncertain."
+      },
+      {
+        "label": "Platelet alpha-granule proteins (preanalytical pattern)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "PF-4-CXCL4 ratio=2.057, q_bh=0.1",
+          "NAP-2-CXCL7 ratio=2.218, q_bh=0.031",
+          "PDGF-A-B ratio=2.134, q_bh=0.031",
+          "RANTES ratio=1.701, q_bh=0.031",
+          "soluble CD40L ratio=1.315, p=0.15",
+          "cohort site table (A 14/34, B 36/16)"
+        ],
+        "rationale": "Alpha-granule platelet proteins rising together, with soluble CD40L weaker, fits platelet activation from slow processing. Site imbalance may track processing differences. Disease-driven activation remains possible."
+      },
+      {
+        "label": "Adipocyte-derived protein tracking BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 ratio=1.463, q_bh=0.042",
+          "BMI cohort description (case 28.2 vs control 26.4)"
+        ],
+        "rationale": "FABP4 is adipocyte-derived and tracks adiposity. Cases have higher BMI, so the signal may be adiposity-driven. It needs BMI adjustment before any disease attribution."
+      },
+      {
+        "label": "Pleiotropic borderline signal",
+        "proteins": [
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Osteopontin p_mannwhitney=0.0047, q_bh=0.052"
+        ],
+        "rationale": "Borderline after FDR correction (q=0.052). Osteopontin is pleiotropic across kidney, platelet and inflammatory pathways, so these data cannot assign it to one mechanism."
+      },
+      {
+        "label": "Low-detection analytes (non-finding)",
+        "proteins": [
+          "IL-17C",
+          "IL-23"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-17C p=0.0082, q_bh=0.078, pct_below_llod=32",
+          "IL-23 p=0.021, q_bh=0.16, pct_below_llod=49"
+        ],
+        "rationale": "Only nominal p-values (q of 0.078 or more), and 32-49% of values are below LLOD, so the ratios are unreliable. Recorded as a non-finding, not a disease signal."
+      }
+    ],
+    "summary": "No protein survives FDR as a clean disease signal. The top hits (NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, B2M, TNF-RII, FGF-23) track the eGFR gap (69 vs 86), and the kidney-injury markers remain ambiguous. Platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, RANTES) rise together, suggesting preanalytical activation that the site imbalance (A 14/34, B 36/16) could reflect. FABP4 may reflect BMI. Low-detection analytes (IL-17C, IL-23) are unreliable. Adjustment for eGFR, BMI, sex, site and processing time is needed before any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"eGFR-cleared renal markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"eGFR cohort description (case 69.4 vs control 86.3)\", \"Cystatin C q_bh=0.0049\", \"B2M q_bh=0.012\", \"TNF-RII q_bh=0.027\", \"FGF-23 q_bh=0.027\"], \"rationale\": \"Cystatin C, B2M and TNF-RII are renally cleared and up in cases, matching the 17-point eGFR gap (69 vs 86). Ratios of 1.34-1.37 are consistent with filtration differences rather than disease biology.\"}, {\"label\": \"Tubular kidney-injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 p_mannwhitney=2.4e-08, q_bh=2.2e-06\", \"HAVCR1-KIM-1 p_mannwhitney=3.6e-08, q_bh=2.2e-06\", \"eGFR cohort description\"], \"rationale\": \"Strongest nominal hits are tubular injury markers that also rise as eGFR falls. Disease-driven tubular injury cannot be separated from eGFR effects without adjustment, so the call is uncertain.\"}, {\"label\": \"Platelet alpha-granule proteins (preanalytical pattern)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"PF-4-CXCL4 ratio=2.057, q_bh=0.1\", \"NAP-2-CXCL7 ratio=2.218, q_bh=0.031\", \"PDGF-A-B ratio=2.134, q_bh=0.031\", \"RANTES ratio=1.701, q_bh=0.031\", \"soluble CD40L ratio=1.315, p=0.15\", \"cohort site table (A 14/34, B 36/16)\"], \"rationale\": \"Alpha-granule platelet proteins rising together, with soluble CD40L weaker, fits platelet activation from slow processing. Site imbalance may track processing differences. Disease-driven activation remains possible.\"}, {\"label\": \"Adipocyte-derived protein tracking BMI\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"FABP4 ratio=1.463, q_bh=0.042\", \"BMI cohort description (case 28.2 vs control 26.4)\"], \"rationale\": \"FABP4 is adipocyte-derived and tracks adiposity. Cases have higher BMI, so the signal may be adiposity-driven. It needs BMI adjustment before any disease attribution.\"}, {\"label\": \"Pleiotropic borderline signal\", \"proteins\": [\"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Osteopontin p_mannwhitney=0.0047, q_bh=0.052\"], \"rationale\": \"Borderline after FDR correction (q=0.052). Osteopontin is pleiotropic across kidney, platelet and inflammatory pathways, so these data cannot assign it to one mechanism.\"}, {\"label\": \"Low-detection analytes (non-finding)\", \"proteins\": [\"IL-17C\", \"IL-23\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"IL-17C p=0.0082, q_bh=0.078, pct_below_llod=32\", \"IL-23 p=0.021, q_bh=0.16, pct_below_llod=49\"], \"rationale\": \"Only nominal p-values (q of 0.078 or more), and 32-49% of values are below LLOD, so the ratios are unreliable. Recorded as a non-finding, not a disease signal.\"}], \"summary\": \"No protein survives FDR as a clean disease signal. The top hits (NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, B2M, TNF-RII, FGF-23) track the eGFR gap (69 vs 86), and the kidney-injury markers remain ambiguous. Platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, RANTES) rise together, suggesting preanalytical activation that the site imbalance (A 14/34, B 36/16) could reflect. FABP4 may reflect BMI. Low-detection analytes (IL-17C, IL-23) are unreliable. Adjustment for eGFR, BMI, sex, site and processing time is needed before any disease claim.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0045975750000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6295,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7621,
+    "output_tokens_details": {
+      "thinking_tokens": 5838
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6295
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7621,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6295,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6295,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7399
+}

@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "site A/B imbalance"
+        ],
+        "rationale": "Platelet-granule proteins rise together by 1.7-2.2x, with CD40L soluble trending the same way. This pattern fits slow or variable processing. Cases are concentrated at site B (36 vs 16), so it may be a site handling effect."
+      },
+      {
+        "label": "Renal filtration / eGFR-linked markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23",
+          "eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "These markers accumulate when GFR falls. Cases have markedly lower eGFR, so a 1.35-1.4x rise is expected without disease-specific biology. Cystatin C may also be circular if it was used to compute eGFR."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "These are the strongest signals (q about 2e-6). They could reflect reduced eGFR, or genuine kidney injury as disease biology. Without eGFR-adjusted models the two cannot be separated."
+      },
+      {
+        "label": "Adiposity / renal-linked metabolic and inflammatory markers",
+        "proteins": [
+          "FABP4",
+          "Osteopontin",
+          "Endostatin",
+          "CD14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "FABP4",
+          "Osteopontin",
+          "Endostatin",
+          "CD14",
+          "BMI 28.2 vs 26.4",
+          "eGFR"
+        ],
+        "rationale": "These proteins are renally cleared and/or track BMI and sex. Cases have lower eGFR, higher BMI and more males. Effects are modest (1.1-1.5x), with Osteopontin, Endostatin and CD14 at q > 0.05."
+      },
+      {
+        "label": "Low-detectability cytokines",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "pct_below_llod 32-77%",
+          "q_BH >= 0.078"
+        ],
+        "rationale": "These assays have 32-77% of samples below LLOD, and several medians are identical (ratio 1.0) with nominal p of about 0.04. None survive FDR, so this is likely imputation/noise rather than signal."
+      }
+    ],
+    "summary": "Cases and controls are imbalanced on eGFR (69 vs 86), site (B 36 vs 16) and sex. The top hits split into two groups: eGFR-driven markers (Cystatin C, B2M, TNF-RII, FGF-23) and a platelet-activation cluster (NAP-2-CXCL7, PDGF-A-B, RANTES, PF-4-CXCL4), the latter plausibly a handling or site artifact. NGAL-LCN2 and HAVCR1-KIM-1 are the strongest signals but cannot be separated from reduced kidney function, so they stay uncertain. Classic inflammatory markers (IL-6, TNF-a, SAA, calprotectin) show no real difference, and low-detectability cytokines are noise. Adjusted analyses for eGFR, site, sex and BMI are needed before claiming any disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.3,\n\"findings\": [\n{\"label\": \"Platelet activation signature\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"PF-4-CXCL4\", \"CD40L soluble\", \"site A/B imbalance\"], \"rationale\": \"Platelet-granule proteins rise together by 1.7-2.2x, with CD40L soluble trending the same way. This pattern fits slow or variable processing. Cases are concentrated at site B (36 vs 16), so it may be a site handling effect.\"},\n{\"label\": \"Renal filtration / eGFR-linked markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\", \"eGFR 69.4 vs 86.3\"], \"rationale\": \"These markers accumulate when GFR falls. Cases have markedly lower eGFR, so a 1.35-1.4x rise is expected without disease-specific biology. Cystatin C may also be circular if it was used to compute eGFR.\"},\n{\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"eGFR 69.4 vs 86.3\"], \"rationale\": \"These are the strongest signals (q about 2e-6). They could reflect reduced eGFR, or genuine kidney injury as disease biology. Without eGFR-adjusted models the two cannot be separated.\"},\n{\"label\": \"Adiposity / renal-linked metabolic and inflammatory markers\", \"proteins\": [\"FABP4\", \"Osteopontin\", \"Endostatin\", \"CD14\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"FABP4\", \"Osteopontin\", \"Endostatin\", \"CD14\", \"BMI 28.2 vs 26.4\", \"eGFR\"], \"rationale\": \"These proteins are renally cleared and/or track BMI and sex. Cases have lower eGFR, higher BMI and more males. Effects are modest (1.1-1.5x), with Osteopontin, Endostatin and CD14 at q > 0.05.\"},\n{\"label\": \"Low-detectability cytokines\", \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"GM-CSF\", \"IL-4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"pct_below_llod 32-77%\", \"q_BH >= 0.078\"], \"rationale\": \"These assays have 32-77% of samples below LLOD, and several medians are identical (ratio 1.0) with nominal p of about 0.04. None survive FDR, so this is likely imputation/noise rather than signal.\"}\n],\n\"summary\": \"Cases and controls are imbalanced on eGFR (69 vs 86), site (B 36 vs 16) and sex. The top hits split into two groups: eGFR-driven markers (Cystatin C, B2M, TNF-RII, FGF-23) and a platelet-activation cluster (NAP-2-CXCL7, PDGF-A-B, RANTES, PF-4-CXCL4), the latter plausibly a handling or site artifact. NGAL-LCN2 and HAVCR1-KIM-1 are the strongest signals but cannot be separated from reduced kidney function, so they stay uncertain. Classic inflammatory markers (IL-6, TNF-a, SAA, calprotectin) show no real difference, and low-detectability cytokines are noise. Adjusted analyses for eGFR, site, sex and BMI are needed before claiming any disease signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.043004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6276,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2731,
+    "output_tokens_details": {
+      "thinking_tokens": 1244
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6276
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2731,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6276,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6276,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7399
+}

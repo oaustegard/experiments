@@ -1,0 +1,129 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Kidney filtration markers (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P004",
+          "P006",
+          "P009",
+          "P015",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (68 vs 83). The module effect falls from z 0.78 (q 5e-7) to 0.23 (q 0.18) after adjustment. Member fold changes collapse to about 1.0."
+      },
+      {
+        "label": "Platelet-release proteins (site B / processing)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "P005",
+          "P010",
+          "P011",
+          "P017",
+          "P018",
+          "P019",
+          "AX1"
+        ],
+        "rationale": "Platelet score tracks site B (1.0 vs -0.41), and cases are enriched at site B. AX1 correlates with platelet score at -0.77. The module disappears after adjustment (q 0.53), consistent with ex vivo activation rather than disease."
+      },
+      {
+        "label": "Residual NGAL / GDF-15 / KIM-1 elevation",
+        "proteins": [
+          "NGAL-LCN2",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "P003",
+          "P002",
+          "M02",
+          "M01"
+        ],
+        "rationale": "They survive adjustment, but all are eGFR-sensitive, so residual kidney confounding is likely. NGAL is also released by delayed processing. Other neutrophil members do not move (module q 0.23). They look like singleton effects."
+      },
+      {
+        "label": "PRDX-6 hemolysis-linked signal",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P016",
+          "M15",
+          "AX5"
+        ],
+        "rationale": "Strongly tied to hemolysis score (p 1e-11), which does not differ by group. The unadjusted effect is null (q 0.18) and other lysis markers do not move. It is likely handling noise, not biology."
+      }
+    ],
+    "summary": "Most of the apparent case-control difference is explained by non-disease factors. Cases have lower eGFR, which drives the kidney-filtration cluster (Cystatin C, B2M, TNF-RI, TNF-RII) and collapses after adjustment. Cases are also enriched at site B, which has higher platelet-release scores. The platelet proteins therefore reflect processing or site and vanish after adjustment. NGAL-LCN2, GDF-15 and KIM-1 remain nominally elevated but are eGFR-sensitive singletons, so residual confounding cannot be excluded. PRDX-6 tracks hemolysis. No coherent disease-biology module, such as acute phase, interferon response or ECM remodelling, shows an effect. Evidence for a real disease signal is weak."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.2,\n  \"findings\": [\n    {\n      \"label\": \"Kidney filtration markers (eGFR imbalance)\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M01\", \"P004\", \"P006\", \"P009\", \"P015\", \"AX1\", \"AX2\"],\n      \"rationale\": \"Cases have much lower eGFR (68 vs 83). The module effect falls from z 0.78 (q 5e-7) to 0.23 (q 0.18) after adjustment. Member fold changes collapse to about 1.0.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins (site B / processing)\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M03\", \"P005\", \"P010\", \"P011\", \"P017\", \"P018\", \"P019\", \"AX1\"],\n      \"rationale\": \"Platelet score tracks site B (1.0 vs -0.41), and cases are enriched at site B. AX1 correlates with platelet score at -0.77. The module disappears after adjustment (q 0.53), consistent with ex vivo activation rather than disease.\"\n    },\n    {\n      \"label\": \"Residual NGAL / GDF-15 / KIM-1 elevation\",\n      \"proteins\": [\"NGAL-LCN2\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"P001\", \"P003\", \"P002\", \"M02\", \"M01\"],\n      \"rationale\": \"They survive adjustment, but all are eGFR-sensitive, so residual kidney confounding is likely. NGAL is also released by delayed processing. Other neutrophil members do not move (module q 0.23). They look like singleton effects.\"\n    },\n    {\n      \"label\": \"PRDX-6 hemolysis-linked signal\",\n      \"proteins\": [\"PRDX-6\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"P016\", \"M15\", \"AX5\"],\n      \"rationale\": \"Strongly tied to hemolysis score (p 1e-11), which does not differ by group. The unadjusted effect is null (q 0.18) and other lysis markers do not move. It is likely handling noise, not biology.\"\n    }\n  ],\n  \"summary\": \"Most of the apparent case-control difference is explained by non-disease factors. Cases have lower eGFR, which drives the kidney-filtration cluster (Cystatin C, B2M, TNF-RI, TNF-RII) and collapses after adjustment. Cases are also enriched at site B, which has higher platelet-release scores. The platelet proteins therefore reflect processing or site and vanish after adjustment. NGAL-LCN2, GDF-15 and KIM-1 remain nominally elevated but are eGFR-sensitive singletons, so residual confounding cannot be excluded. PRDX-6 tracks hemolysis. No coherent disease-biology module, such as acute phase, interferon response or ECM remodelling, shows an effect. Evidence for a real disease signal is weak.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.055938999999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13370,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2251,
+    "output_tokens_details": {
+      "thinking_tokens": 988
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13370
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2251,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13370,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13370,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21843
+}

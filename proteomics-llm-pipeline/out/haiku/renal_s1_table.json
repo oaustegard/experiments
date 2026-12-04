@@ -1,0 +1,161 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Kidney-function markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "B2M",
+          "Cystatin C",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "eGFR 69.3 vs 85.5",
+          "HAVCR1-KIM-1 q=1.2e-6",
+          "NGAL-LCN2 q=8.4e-6",
+          "Cystatin C q=0.0015"
+        ],
+        "rationale": "These are eGFR-sensitive tubular and filtration markers, and cases have markedly lower eGFR. Kidney-related disease itself could make them disease biology, which the data cannot separate."
+      },
+      {
+        "label": "Soluble TNF receptors",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "eGFR 69.3 vs 85.5",
+          "TNF-RII q=0.033",
+          "TNF-RI q=0.092"
+        ],
+        "rationale": "Soluble TNF receptors are renally cleared and rise with lower eGFR. Effects are modest with weak q-values, so any residual inflammatory meaning after kidney adjustment is uncertain."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.0064",
+          "CD40L soluble q=0.0064",
+          "PDGF-A-B q=0.032",
+          "PF-4-CXCL4 ratio 1.90"
+        ],
+        "rationale": "Co-elevated platelet-derived proteins are the typical signature of platelet activation during slow or traumatic processing. Real platelet activation in disease cannot be excluded without handling metadata."
+      },
+      {
+        "label": "Osteopontin elevation",
+        "proteins": [
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Osteopontin q=0.0037",
+          "eGFR 69.3 vs 85.5"
+        ],
+        "rationale": "Significant after BH correction, but it links to both kidney function and platelet or inflammatory pathways. The source cannot be assigned from this panel alone."
+      },
+      {
+        "label": "Site imbalance across groups",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "B2M",
+          "Cystatin C",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "TNF-RII",
+          "FGF-23",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "site A: 15 case vs 41 control",
+          "site B: 35 case vs 9 control"
+        ],
+        "rationale": "Site is strongly imbalanced between groups, so batch effects could create or mask any protein difference. No site adjustment is reported; listed proteins are the BH-significant hits."
+      },
+      {
+        "label": "Classic inflammatory cytokines null",
+        "proteins": [
+          "IL-6",
+          "TNF-a",
+          "IL-1b",
+          "IL-10",
+          "MCP-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-6 q=0.6",
+          "TNF-a q=0.22",
+          "IL-1b q=0.61",
+          "IL-1b 44% below LLOD"
+        ],
+        "rationale": "Classic inflammatory cytokines show no significant or consistent difference. Many are near the LLOD, so this absence of evidence is weak."
+      }
+    ],
+    "summary": "Top hits (KIM-1, NGAL, B2M, cystatin C, FGF-23, TNF receptors) track the lower eGFR in cases (69 vs 86), so they are most plausibly confounded by kidney function. A kidney-related disease would make them disease biology, which the data cannot separate. Platelet-derived factors (CXCL7, PF-4, PDGF-AB, soluble CD40L) suggest possible preanalytical activation, which cannot be verified without handling metadata. Site is strongly imbalanced (A 15 vs 41, B 35 vs 9) and no site adjustment is shown. Cytokines are null after BH. No disease-specific signal is supported; adjustment for eGFR, site and processing is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.25,\n \"findings\": [{\"label\": \"Kidney-function markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"B2M\", \"Cystatin C\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"eGFR 69.3 vs 85.5\", \"HAVCR1-KIM-1 q=1.2e-6\", \"NGAL-LCN2 q=8.4e-6\", \"Cystatin C q=0.0015\"], \"rationale\": \"These are eGFR-sensitive tubular and filtration markers, and cases have markedly lower eGFR. Kidney-related disease itself could make them disease biology, which the data cannot separate.\"},\n  {\"label\": \"Soluble TNF receptors\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"eGFR 69.3 vs 85.5\", \"TNF-RII q=0.033\", \"TNF-RI q=0.092\"], \"rationale\": \"Soluble TNF receptors are renally cleared and rise with lower eGFR. Effects are modest with weak q-values, so any residual inflammatory meaning after kidney adjustment is uncertain.\"},\n  {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q=0.0064\", \"CD40L soluble q=0.0064\", \"PDGF-A-B q=0.032\", \"PF-4-CXCL4 ratio 1.90\"], \"rationale\": \"Co-elevated platelet-derived proteins are the typical signature of platelet activation during slow or traumatic processing. Real platelet activation in disease cannot be excluded without handling metadata.\"},\n  {\"label\": \"Osteopontin elevation\", \"proteins\": [\"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Osteopontin q=0.0037\", \"eGFR 69.3 vs 85.5\"], \"rationale\": \"Significant after BH correction, but it links to both kidney function and platelet or inflammatory pathways. The source cannot be assigned from this panel alone.\"},\n  {\"label\": \"Site imbalance across groups\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"B2M\", \"Cystatin C\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"TNF-RII\", \"FGF-23\", \"Osteopontin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"site A: 15 case vs 41 control\", \"site B: 35 case vs 9 control\"], \"rationale\": \"Site is strongly imbalanced between groups, so batch effects could create or mask any protein difference. No site adjustment is reported; listed proteins are the BH-significant hits.\"},\n  {\"label\": \"Classic inflammatory cytokines null\", \"proteins\": [\"IL-6\", \"TNF-a\", \"IL-1b\", \"IL-10\", \"MCP-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-6 q=0.6\", \"TNF-a q=0.22\", \"IL-1b q=0.61\", \"IL-1b 44% below LLOD\"], \"rationale\": \"Classic inflammatory cytokines show no significant or consistent difference. Many are near the LLOD, so this absence of evidence is weak.\"}],\n \"summary\": \"Top hits (KIM-1, NGAL, B2M, cystatin C, FGF-23, TNF receptors) track the lower eGFR in cases (69 vs 86), so they are most plausibly confounded by kidney function. A kidney-related disease would make them disease biology, which the data cannot separate. Platelet-derived factors (CXCL7, PF-4, PDGF-AB, soluble CD40L) suggest possible preanalytical activation, which cannot be verified without handling metadata. Site is strongly imbalanced (A 15 vs 41, B 35 vs 9) and no site adjustment is shown. Cytokines are null after BH. No disease-specific signal is supported; adjustment for eGFR, site and processing is needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.003863075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6307,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6149,
+    "output_tokens_details": {
+      "thinking_tokens": 4515
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6307
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6149,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6307,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6307,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7400
+}

@@ -1,0 +1,110 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-driven filtration and renal-retention markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "cohort eGFR 68.4 vs 83.3"
+        ],
+        "rationale": "These proteins are cleared by the kidney and rise as eGFR falls. Cases have markedly lower eGFR, so the increases are explained by kidney function rather than the disease itself."
+      },
+      {
+        "label": "Kidney injury and stress markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "cohort eGFR"
+        ],
+        "rationale": "Strongest signals, but they track reduced eGFR and renal injury. Cases differ in eGFR and site, so they cannot be separated from kidney confounding or true renal involvement without adjusting for eGFR."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "site B 32 cases vs 16 controls"
+        ],
+        "rationale": "Platelet-granule proteins rise together, a classic sign of slow or incomplete processing. Cases are concentrated at site B, so a site-specific handling difference is likely."
+      }
+    ],
+    "summary": "No clear disease-specific signal is supported. The top hits are kidney-related: Cystatin C and B2M are classic eGFR-dependent markers, and cases have lower eGFR (68 vs 83). NGAL, KIM-1 and GDF-15 may reflect true renal injury but cannot be separated from eGFR confounding without adjustment. A coherent platelet-granule cluster (NAP-2, PF-4, sCD40L, RANTES, PDGF-AB) points to preanalytical platelet activation, probably linked to the site imbalance (site B is 64% cases). Nominal hits such as IL-1b, IFN-b and IL-31 have 54-69% of values below LLOD and are unreliable. Adjusting for eGFR and site is needed before any biology is claimed."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"eGFR-driven filtration and renal-retention markers\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"cohort eGFR 68.4 vs 83.3\"],\n   \"rationale\": \"These proteins are cleared by the kidney and rise as eGFR falls. Cases have markedly lower eGFR, so the increases are explained by kidney function rather than the disease itself.\"},\n  {\"label\": \"Kidney injury and stress markers\",\n   \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"GDF-15\", \"cohort eGFR\"],\n   \"rationale\": \"Strongest signals, but they track reduced eGFR and renal injury. Cases differ in eGFR and site, so they cannot be separated from kidney confounding or true renal involvement without adjusting for eGFR.\"},\n  {\"label\": \"Platelet activation signature\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"site B 32 cases vs 16 controls\"],\n   \"rationale\": \"Platelet-granule proteins rise together, a classic sign of slow or incomplete processing. Cases are concentrated at site B, so a site-specific handling difference is likely.\"}\n ],\n \"summary\": \"No clear disease-specific signal is supported. The top hits are kidney-related: Cystatin C and B2M are classic eGFR-dependent markers, and cases have lower eGFR (68 vs 83). NGAL, KIM-1 and GDF-15 may reflect true renal injury but cannot be separated from eGFR confounding without adjustment. A coherent platelet-granule cluster (NAP-2, PF-4, sCD40L, RANTES, PDGF-AB) points to preanalytical platelet activation, probably linked to the site imbalance (site B is 64% cases). Nominal hits such as IL-1b, IFN-b and IL-31 have 54-69% of values below LLOD and are unreliable. Adjusting for eGFR and site is needed before any biology is claimed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0378015,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6271,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2212,
+    "output_tokens_details": {
+      "thinking_tokens": 1157
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6271
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2212,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6271,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6271,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7381
+}

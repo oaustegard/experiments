@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Kidney-clearance proteins track eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "AX2",
+          "P004",
+          "P006",
+          "P009",
+          "P015",
+          "P007",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have much lower eGFR (68 vs 83). The module effect drops from q=5e-7 to q=0.18 after adjustment, and the fold changes fall to about 1. This is renal filtration, not disease."
+      },
+      {
+        "label": "Platelet release confounded with site B",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P005",
+          "P010",
+          "P011",
+          "P017",
+          "P018",
+          "P019",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Cases are mostly from site B (32 vs 16), which has a high platelet score. The unadjusted signal disappears after adjustment (q=0.53, fc about 1). This is site-linked ex vivo platelet activation."
+      },
+      {
+        "label": "Residual NGAL, GDF-15 and KIM-1 elevation",
+        "proteins": [
+          "NGAL-LCN2",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "P003",
+          "P002",
+          "M02",
+          "M01",
+          "singletons"
+        ],
+        "rationale": "These survive eGFR adjustment (NGAL q=0.0003, GDF-15 q=0.033, KIM-1 q=0.068), but all are renal or stress-related, and eGFR is a crude covariate. The neutrophil module is null, so residual confounding or tubular injury are both plausible."
+      },
+      {
+        "label": "PRDX-6 tracks hemolysis",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "P016",
+          "M15",
+          "AX5"
+        ],
+        "rationale": "PRDX-6 is an abundant red-cell protein. It is strongly tied to hemolysis score (p=1e-11), is not significant unadjusted (q=0.18), and is not supported by CA1 or PRDX-1. Treat it as a probable artifact."
+      }
+    ],
+    "summary": "Most apparent case-control differences are explained by confounding. Cases have lower eGFR and are enriched at site B, which has higher platelet-release scores. Kidney-clearance and platelet modules lose significance after adjustment. Biology modules (acute phase, interferon-gamma, ECM, angiogenesis, neuro-injury, tumour-shed) show no signal. NGAL-LCN2, GDF-15 and KIM-1 persist after adjustment, but they are renal-linked and could reflect residual confounding. PRDX-6 likely reflects hemolysis. Overall evidence for a specific disease-related proteomic signal is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n\"findings\": [\n{\"label\": \"Kidney-clearance proteins track eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX1\", \"AX2\", \"P004\", \"P006\", \"P009\", \"P015\", \"P007\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have much lower eGFR (68 vs 83). The module effect drops from q=5e-7 to q=0.18 after adjustment, and the fold changes fall to about 1. This is renal filtration, not disease.\"},\n{\"label\": \"Platelet release confounded with site B\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"AX1\", \"P005\", \"P010\", \"P011\", \"P017\", \"P018\", \"P019\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Cases are mostly from site B (32 vs 16), which has a high platelet score. The unadjusted signal disappears after adjustment (q=0.53, fc about 1). This is site-linked ex vivo platelet activation.\"},\n{\"label\": \"Residual NGAL, GDF-15 and KIM-1 elevation\", \"proteins\": [\"NGAL-LCN2\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"P003\", \"P002\", \"M02\", \"M01\", \"singletons\"], \"rationale\": \"These survive eGFR adjustment (NGAL q=0.0003, GDF-15 q=0.033, KIM-1 q=0.068), but all are renal or stress-related, and eGFR is a crude covariate. The neutrophil module is null, so residual confounding or tubular injury are both plausible.\"},\n{\"label\": \"PRDX-6 tracks hemolysis\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"P016\", \"M15\", \"AX5\"], \"rationale\": \"PRDX-6 is an abundant red-cell protein. It is strongly tied to hemolysis score (p=1e-11), is not significant unadjusted (q=0.18), and is not supported by CA1 or PRDX-1. Treat it as a probable artifact.\"}\n],\n\"summary\": \"Most apparent case-control differences are explained by confounding. Cases have lower eGFR and are enriched at site B, which has higher platelet-release scores. Kidney-clearance and platelet modules lose significance after adjustment. Biology modules (acute phase, interferon-gamma, ECM, angiogenesis, neuro-injury, tumour-shed) show no signal. NGAL-LCN2, GDF-15 and KIM-1 persist after adjustment, but they are renal-linked and could reflect residual confounding. PRDX-6 likely reflects hemolysis. Overall evidence for a specific disease-related proteomic signal is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0544715,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13199,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2147,
+    "output_tokens_details": {
+      "thinking_tokens": 955
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13199
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2147,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13199,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13199,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21312
+}
