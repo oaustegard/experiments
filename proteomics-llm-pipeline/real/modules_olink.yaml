@@ -1,0 +1,74 @@
+# Curated module file for Olink Explore gene symbols: the same general processes as the simulated
+# panel's modules_v3.yaml, written from general plasma-proteomics knowledge before any MGH result
+# was looked at. Deliberately no disease-specific modules (no viral-response, lung-injury or
+# lymphocyte modules): biology outside this file is where an LLM could add something a rule cannot.
+# kind: biology | nuisance. Members missing from the panel are dropped at load time.
+
+interferon_gamma_response:
+  kind: biology
+  members: [CXCL9, CXCL10, CXCL11, IFNG, LGALS9, IL18BP, CD274, IDO1]
+  note: IFN-gamma-induced chemokines and checkpoint ligands; rises in viral infection, autoimmunity, transplant rejection and some tumours.
+platelet_release:
+  kind: nuisance
+  members: [PF4, PPBP, CCL5, CD40LG, PDGFB, SELP, GP6, ITGA2B]
+  note: alpha-granule and surface proteins released when platelets activate ex vivo (slow processing, poor centrifugation) or in vivo.
+erythrocyte_lysis:
+  kind: nuisance
+  members: [CA1, PRDX1, PRDX2, PRDX6, BLVRB]
+  note: abundant red-cell proteins; high values indicate hemolysis during draw or handling.
+neutrophil_degranulation:
+  kind: biology
+  members: [MPO, PRTN3, ELANE, S100A12, LCN2, CEACAM8, OLFM4, CTSG, AZU1]
+  note: neutrophil granule proteins; also released ex vivo by delayed processing.
+kidney_filtration:
+  kind: nuisance
+  members: [CST3, B2M, TNFRSF1A, TNFRSF1B, GDF15]
+  note: small proteins cleared by glomerular filtration; rise as eGFR falls.
+tubular_injury:
+  kind: biology
+  members: [HAVCR1, LCN2]
+  note: proteins shed by renal tubular epithelium; established plasma markers of acute and chronic tubular injury.
+adipokines:
+  kind: biology
+  members: [LEP, ADIPOQ, RETN, FABP4]
+  note: adipose-tissue hormones; leptin and FABP4 track fat mass, adiponectin falls with it.
+acute_phase:
+  kind: biology
+  members: [IL6, LBP, PTX3, IL1RN, CRP, SAA4, ORM1]
+  note: IL-6-driven hepatic and innate response.
+type2_chemokines:
+  kind: biology
+  members: [CCL11, CCL24, CCL26, CCL22, CCL17, IL4, IL5, IL13]
+  note: allergic / type-2 inflammation.
+th17:
+  kind: biology
+  members: [IL17A, IL17C, IL17F, IL25, IL21, IL22]
+  note: IL-17 / IL-23 axis.
+angiogenesis:
+  kind: biology
+  members: [VEGFA, VEGFC, VEGFD, ANGPT1, ANGPT2, TEK, KDR, FLT1]
+  note: vascular growth factors and receptors.
+ecm_remodelling:
+  kind: biology
+  members: [MMP1, MMP2, MMP3, MMP7, MMP9, MMP10, MMP12, TIMP1]
+  note: matrix metalloproteinases and inhibitors.
+endothelial_activation:
+  kind: biology
+  members: [ICAM1, VCAM1, SELE, ESM1]
+  note: soluble adhesion molecules shed from activated endothelium.
+iron_erythropoiesis:
+  kind: biology
+  members: [EPO, TFRC, HAMP, FTH1]
+  note: iron stores and red-cell production.
+neuro_injury:
+  kind: biology
+  members: [NEFL, GFAP, MAPT]
+  note: neuronal and astrocyte injury markers; NfL also rises with age and falling eGFR.
+growth_factor_igf:
+  kind: biology
+  members: [IGFBP1, IGFBP2, IGFBP3, IGF1]
+  note: IGF binding proteins; IGFBP-1/2 fall with insulin resistance and obesity.
+tumour_shed:
+  kind: biology
+  members: [EGFR, EPCAM, WFDC2, MSLN, CA9]
+  note: epithelial and tumour-associated shed proteins.

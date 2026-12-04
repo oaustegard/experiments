@@ -230,3 +230,36 @@ seeds 1-3, both models: 48 calls.
 - P24. Nephropathy detected in at least 16 of 24 runs (17 in Round 8), including at least 3 of 6
   in the detailed-instruction packet arm (1 of 6 in Round 8).
 - P25. Null runs calling 2+ kidney proteins disease fall to at most 3 of 24 (12 in Round 8).
+
+## Round 10 (added before running it): real Olink data, scored against published and held-out results
+
+The simulation rounds could not separate Claude from a fixed rule (results/summary_rule_baseline.json).
+Real data with a published answer can. Data: MGH COVID-19 Olink Explore 1536 (Filbin et al. 2021,
+Mendeley nf853r8xsj v2, CC BY 4.0), day-0 samples, COVID+ against COVID- emergency-department
+patients. Per seed (1-3), a subsample of 60 cases and 39 controls goes through the pipeline
+(`real/real_pipeline.py`, covariates age, BMI and seven comorbidities, 1,264 assays after QC); the
+other 284 samples are held out. `real/modules_olink.yaml` (17 general modules, none COVID-specific)
+was written before any result was looked at.
+
+Truths: the paper's adjusted model on all 383 samples (published, 599 significant; it overlaps the
+subsample) and the same covariate model refit on the held-out samples only (holdout, 363-423
+significant; independent of the subsample). The strict tiers are each model's 100 smallest p-values
+(base rate about 8% of the kept assays). Scenarios: real, and perm (subsample labels shuffled).
+Case definition: none, or "cases ... tested positive for SARS-CoV-2; controls had the same
+presentation and tested negative". All four arms, both models: 48 calls per model. Rules on the same
+packet: rule_module (biology modules at q_adj < 0.05) and rule_protein (the 20 non-nuisance proteins
+with the smallest adjusted p, at q_adj < 0.05).
+
+The comparison that answers the critique is P27: if a Claude packet arm beats rule_protein on
+precision against the held-out top 100 by 0.1 or more while naming at least 10 proteins, that is
+the first evidence that the model adds something the pipeline does not.
+
+- P26. Detection is easy: every arm and both rules give p_disease_signal >= 0.5 on real in every run.
+- P27. Claude adds nothing over the rule: rule_protein's mean precision against holdout_top100 is at
+  least as high as each Claude packet arm's, per model, without the case definition.
+- P28. The case definition changes packet-arm precision against holdout_top100 by less than 0.1.
+- P29. Perm, packet arms: false signal in at most 1 of 12 runs per model; rule_protein in at most 1 of 3.
+- P30. Perm, table_bare: false signal in at least 3 of 6 runs per model, as in the simulation.
+- P31. Perm with the COVID case definition gives more false signals than perm without it, summed over
+  arms and models.
+- P32. Packet arms name at most 1 protein per run that is not on the panel (unknown_names).
