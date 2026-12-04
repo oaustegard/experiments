@@ -274,7 +274,7 @@ def audit(arm: str, cmds: list[str]) -> list[str]:
     """Commands that reach for a source outside the arm's tools."""
     flags = []
     for c in cmds:
-        uses_recall, uses_logs = str(RECALL) in c, str(SESSIONS) in c
+        uses_recall, uses_logs = RECALL.name in c, SESSIONS.name in c
         if arm == "recall" and uses_logs or arm == "logs" and uses_recall:
             flags.append(c[:200])
         elif not (uses_recall or uses_logs) and OFF_TOOL.search(c):
@@ -376,6 +376,7 @@ def cmd_summary(a) -> int:
     ver = {v["key"]: v for v in jl_read(DATA / "verdicts.jsonl")}
     score = {}
     for key, r in runs.items():
+        r["flags"] = audit(r["arm"], r["commands"])      # re-audit with the current rule
         v = (ver.get(key) or {}).get("verdict")
         score[key] = {"correct": 1.0, "partial": 0.5}.get(v or "", 0.0)
     summ: dict = {"questions": {"session": sum(q["source"] == "session" for q in qs.values()),
