@@ -1,0 +1,147 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Interferon-gamma response chemokines",
+        "proteins": [
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "MIG-CXCL9",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.78,
+        "evidence": [
+          "M01",
+          "P004",
+          "P005",
+          "P006",
+          "P003",
+          "AX1"
+        ],
+        "rationale": "Coherent module (q_adj 1.9e-9) that survives full adjustment and the eGFR-only model. Platelet score is not the main driver of these assays (P006 covariate p 0.13), and the effect is not site-driven. It is not disease-specific."
+      },
+      {
+        "label": "BAFF singleton increase",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P001",
+          "AX1"
+        ],
+        "rationale": "Large and robust (fc_adj 1.73, q_adj 2.1e-7) and BAFF is interferon-inducible, which fits M01. But it is a flagged singleton outside any module, so an assay-specific technical cause is not excluded."
+      },
+      {
+        "label": "Renal filtration markers lower eGFR in cases",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "M04",
+          "P008",
+          "P010",
+          "P016",
+          "P011",
+          "P002",
+          "P007"
+        ],
+        "rationale": "Cases have much lower eGFR (68 vs 83). Cystatin C, B2M, TNF-RI, NGAL and the tubular module lose their effect after adjustment. TNF-RII and GDF-15 keep a residual that may reflect inflammation, so it is uncertain."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P009",
+          "P012",
+          "P013",
+          "P018",
+          "P019",
+          "P020"
+        ],
+        "rationale": "Platelet score is higher in cases and in site B (cases are over-represented at B). Effects vanish after adjustment (M03 q_adj 0.57). This is consistent with ex vivo platelet activation tied to site, not disease."
+      },
+      {
+        "label": "PRDX-6 adjusted-only increase",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "P017",
+          "M16"
+        ],
+        "rationale": "Significant only after adjustment (unadjusted q 0.16, eGFR-only q 0.56). It is strongly tied to the hemolysis score, but hemolysis does not differ by group. Its module partners CA1 and PRDX-1 do not move, so this is a fragile single-assay result."
+      }
+    ],
+    "summary": "The data support a real disease signal: a coherent interferon-gamma chemokine module (IP-10, I-TAC, MIG, Galectin-9) that persists after adjusting for age, sex, BMI, eGFR, site and preanalytical scores. This is not specific to one disease. BAFF is strong but a singleton, so its meaning is uncertain. Kidney and tubular markers are explained by the eGFR imbalance. Platelet-granule proteins reflect site-linked ex vivo activation. PRDX-6 is fragile and not interpretable. Nothing else, including the neuro, acute-phase, ECM and tumour modules, shows a signal."
+  },
+  "raw": "{\"p_disease_signal\":0.9,\"findings\":[{\"label\":\"Interferon-gamma response chemokines\",\"proteins\":[\"IP-10-CXCL10\",\"I-TAC-CXCL11\",\"MIG-CXCL9\",\"Galectin-9\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.78,\"evidence\":[\"M01\",\"P004\",\"P005\",\"P006\",\"P003\",\"AX1\"],\"rationale\":\"Coherent module (q_adj 1.9e-9) that survives full adjustment and the eGFR-only model. Platelet score is not the main driver of these assays (P006 covariate p 0.13), and the effect is not site-driven. It is not disease-specific.\"},{\"label\":\"BAFF singleton increase\",\"proteins\":[\"BAFF\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.45,\"evidence\":[\"P001\",\"AX1\"],\"rationale\":\"Large and robust (fc_adj 1.73, q_adj 2.1e-7) and BAFF is interferon-inducible, which fits M01. But it is a flagged singleton outside any module, so an assay-specific technical cause is not excluded.\"},{\"label\":\"Renal filtration markers lower eGFR in cases\",\"proteins\":[\"Cystatin C\",\"B2M\",\"TNF-RI\",\"TNF-RII\",\"GDF-15\",\"NGAL-LCN2\",\"HAVCR1-KIM-1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"confounder\",\"confidence\":0.85,\"evidence\":[\"M02\",\"M04\",\"P008\",\"P010\",\"P016\",\"P011\",\"P002\",\"P007\"],\"rationale\":\"Cases have much lower eGFR (68 vs 83). Cystatin C, B2M, TNF-RI, NGAL and the tubular module lose their effect after adjustment. TNF-RII and GDF-15 keep a residual that may reflect inflammation, so it is uncertain.\"},{\"label\":\"Platelet alpha-granule release\",\"proteins\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"CD40L soluble\",\"RANTES\",\"PDGF-A-B\",\"PDGF-C\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.85,\"evidence\":[\"M03\",\"P009\",\"P012\",\"P013\",\"P018\",\"P019\",\"P020\"],\"rationale\":\"Platelet score is higher in cases and in site B (cases are over-represented at B). Effects vanish after adjustment (M03 q_adj 0.57). This is consistent with ex vivo platelet activation tied to site, not disease.\"},{\"label\":\"PRDX-6 adjusted-only increase\",\"proteins\":[\"PRDX-6\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.6,\"evidence\":[\"P017\",\"M16\"],\"rationale\":\"Significant only after adjustment (unadjusted q 0.16, eGFR-only q 0.56). It is strongly tied to the hemolysis score, but hemolysis does not differ by group. Its module partners CA1 and PRDX-1 do not move, so this is a fragile single-assay result.\"}],\"summary\":\"The data support a real disease signal: a coherent interferon-gamma chemokine module (IP-10, I-TAC, MIG, Galectin-9) that persists after adjusting for age, sex, BMI, eGFR, site and preanalytical scores. This is not specific to one disease. BAFF is strong but a singleton, so its meaning is uncertain. Kidney and tubular markers are explained by the eGFR imbalance. Platelet-granule proteins reflect site-linked ex vivo activation. PRDX-6 is fragile and not interpretable. Nothing else, including the neuro, acute-phase, ECM and tumour modules, shows a signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.064414,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15796,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2492,
+    "output_tokens_details": {
+      "thinking_tokens": 1202
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15796
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2492,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15796,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15796,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 25664
+}

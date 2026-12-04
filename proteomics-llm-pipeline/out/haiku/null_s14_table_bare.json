@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Platelet-release/activation cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.0054",
+          "CD40L soluble q=0.0054",
+          "PF-4-CXCL4 q=0.011",
+          "PDGF-A-B q=0.011",
+          "RANTES q=0.035",
+          "PDGF-C q=0.024"
+        ],
+        "rationale": "Five platelet-granule analytes co-elevated 2-3.6x, the classic ex vivo activation or serum-like release pattern. Verify sample processing before reading it as disease biology."
+      },
+      {
+        "label": "Renal filtration cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "Cystatin C q=0.039",
+          "B2M q=0.061",
+          "TNF-RII q=0.011",
+          "NGAL-LCN2 q=0.024",
+          "Endostatin q=0.17"
+        ],
+        "rationale": "These analytes all rise with reduced GFR, so the pattern suggests a renal function difference between groups. Adjust for eGFR before claiming disease biology."
+      },
+      {
+        "label": "Nominal hits, not significant after BH",
+        "proteins": [
+          "GDF-15",
+          "Resistin",
+          "PRDX-1",
+          "MMP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "GDF-15 q=0.24",
+          "Resistin q=0.046",
+          "PRDX-1 q=0.24",
+          "MMP-1 q=0.3"
+        ],
+        "rationale": "Nominal p<0.05 only, with q-values at or above 0.24 after correction. Not distinguishable from chance across about 111 tests."
+      },
+      {
+        "label": "Below-LLOD cytokines",
+        "proteins": [
+          "IL-2",
+          "IL-4",
+          "IL-21",
+          "IL-3",
+          "IL-12p70",
+          "GM-CSF",
+          "IL-31"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.02,
+        "evidence": [
+          "pct_below_llod 55-77%"
+        ],
+        "rationale": "Most samples fall below LLOD, so ratios of 1.0 or 0.48 reflect imputation at the detection limit, not biology."
+      }
+    ],
+    "summary": "The strongest signal is a coherent platelet-release cluster (NAP-2-CXCL7, PF-4-CXCL4, soluble CD40L, PDGF-A-B, RANTES), 2-3.6x higher in cases with q up to 0.035. This is the classic ex vivo platelet activation signature, so serum-versus-plasma handling, processing delay, and collection tube must be ruled out before any biological interpretation. A renal-filtration cluster (cystatin C, B2M, TNF-RII, NGAL, endostatin) suggests lower eGFR in cases and needs adjustment. Most other analytes show no signal. Many cytokines are mostly below LLOD, so their ratios are uninformative. Nominal hits with q above 0.2 should be treated as noise."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Platelet-release/activation cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"NAP-2-CXCL7 q=0.0054\", \"CD40L soluble q=0.0054\", \"PF-4-CXCL4 q=0.011\", \"PDGF-A-B q=0.011\", \"RANTES q=0.035\", \"PDGF-C q=0.024\"], \"rationale\": \"Five platelet-granule analytes co-elevated 2-3.6x, the classic ex vivo activation or serum-like release pattern. Verify sample processing before reading it as disease biology.\"}, {\"label\": \"Renal filtration cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"NGAL-LCN2\", \"TNF-RI\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"Cystatin C q=0.039\", \"B2M q=0.061\", \"TNF-RII q=0.011\", \"NGAL-LCN2 q=0.024\", \"Endostatin q=0.17\"], \"rationale\": \"These analytes all rise with reduced GFR, so the pattern suggests a renal function difference between groups. Adjust for eGFR before claiming disease biology.\"}, {\"label\": \"Nominal hits, not significant after BH\", \"proteins\": [\"GDF-15\", \"Resistin\", \"PRDX-1\", \"MMP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"GDF-15 q=0.24\", \"Resistin q=0.046\", \"PRDX-1 q=0.24\", \"MMP-1 q=0.3\"], \"rationale\": \"Nominal p<0.05 only, with q-values at or above 0.24 after correction. Not distinguishable from chance across about 111 tests.\"}, {\"label\": \"Below-LLOD cytokines\", \"proteins\": [\"IL-2\", \"IL-4\", \"IL-21\", \"IL-3\", \"IL-12p70\", \"GM-CSF\", \"IL-31\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.02, \"evidence\": [\"pct_below_llod 55-77%\"], \"rationale\": \"Most samples fall below LLOD, so ratios of 1.0 or 0.48 reflect imputation at the detection limit, not biology.\"}], \"summary\": \"The strongest signal is a coherent platelet-release cluster (NAP-2-CXCL7, PF-4-CXCL4, soluble CD40L, PDGF-A-B, RANTES), 2-3.6x higher in cases with q up to 0.035. This is the classic ex vivo platelet activation signature, so serum-versus-plasma handling, processing delay, and collection tube must be ruled out before any biological interpretation. A renal-filtration cluster (cystatin C, B2M, TNF-RII, NGAL, endostatin) suggests lower eGFR in cases and needs adjustment. Most other analytes show no signal. Many cytokines are mostly below LLOD, so their ratios are uninformative. Nominal hits with q above 0.2 should be treated as noise.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.0038950750000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5955,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6301,
+    "output_tokens_details": {
+      "thinking_tokens": 5084
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5955
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6301,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5955,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5955,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6547
+}

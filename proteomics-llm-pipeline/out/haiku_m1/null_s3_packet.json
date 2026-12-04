@@ -1,0 +1,165 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "eGFR-linked filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "P003",
+          "P021",
+          "M01",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Higher in cases but tracks lower eGFR (69 vs 86). Adjusted effects vanish (Cystatin C adj FC 1.02, q 0.99). Partial CKD mediation by disease cannot be excluded."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P012",
+          "P018",
+          "M03",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Module nominally up unadjusted (q 0.037) but adjusted effect 0.023 (q 0.95). KIM-1 is strongly eGFR-associated (p 1.5e-5), so these markers mainly reflect kidney function."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "AX1",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score higher in cases (0.64 vs 0.12), but cases are concentrated at site B (36 vs 16), where the score is high. Adjusted case effect 0.04 (q 0.95). Consistent with ex vivo activation or site processing."
+      },
+      {
+        "label": "Adiposity-linked adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P008",
+          "M05",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted FC 1.43, but FABP4 is strongly BMI-associated (p 1.2e-9; cases 28.2 vs 26.4 kg/m2). Adjusted FC 0.998; adipokine module adjusted effect -0.028 (q 0.95)."
+      },
+      {
+        "label": "Acute-phase SAA trend",
+        "proteins": [
+          "SAA"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P013",
+          "M10"
+        ],
+        "rationale": "Unadjusted FC 1.43 (q 0.29) falls to 1.29 after adjustment (q 0.94). Acute-phase module q 0.95. Not separable from sample handling or subclinical inflammation."
+      },
+      {
+        "label": "Adjusted biology modules show no signal",
+        "proteins": [
+          "VEGF-A",
+          "Ferritin",
+          "IP-10-CXCL10",
+          "EGFR",
+          "CA9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "M06",
+          "M07",
+          "M09",
+          "M13",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "All biology modules have q_adj 0.95 and no assay reaches q_adj below 0.10. Angiogenesis, iron, IFN-gamma and tumour-shed effects are small. Power is limited at n=50 per group."
+      }
+    ],
+    "summary": "No assay or module survives covariate adjustment: no protein has q_adj below 0.10, and all biology modules have q_adj 0.95. Unadjusted differences are explained by lower eGFR in cases (69 vs 86), site B imbalance (36 vs 16 cases) driving platelet-release preanalytical scores, and BMI for FABP4. SAA shows an uncertain, nonsignificant trend. Caveat: eGFR may lie on the causal path from disease to kidney dysfunction, so adjusting for it could remove genuine CKD-related biology. With 50 per group, absence of signal is not proof of absence. Recommend stratifying by site and eGFR and auditing processing times."
+  },
+  "raw": "{\"p_disease_signal\": 0.12, \"findings\": [{\"label\": \"eGFR-linked filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"P001\", \"P002\", \"P005\", \"P011\", \"P003\", \"P021\", \"M01\", \"AX2\", \"covariate_balance.egfr\"], \"rationale\": \"Higher in cases but tracks lower eGFR (69 vs 86). Adjusted effects vanish (Cystatin C adj FC 1.02, q 0.99). Partial CKD mediation by disease cannot be excluded.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P012\", \"P018\", \"M03\", \"covariate_balance.egfr\"], \"rationale\": \"Module nominally up unadjusted (q 0.037) but adjusted effect 0.023 (q 0.95). KIM-1 is strongly eGFR-associated (p 1.5e-5), so these markers mainly reflect kidney function.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P004\", \"P006\", \"P007\", \"P010\", \"AX1\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score higher in cases (0.64 vs 0.12), but cases are concentrated at site B (36 vs 16), where the score is high. Adjusted case effect 0.04 (q 0.95). Consistent with ex vivo activation or site processing.\"}, {\"label\": \"Adiposity-linked adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P008\", \"M05\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted FC 1.43, but FABP4 is strongly BMI-associated (p 1.2e-9; cases 28.2 vs 26.4 kg/m2). Adjusted FC 0.998; adipokine module adjusted effect -0.028 (q 0.95).\"}, {\"label\": \"Acute-phase SAA trend\", \"proteins\": [\"SAA\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P013\", \"M10\"], \"rationale\": \"Unadjusted FC 1.43 (q 0.29) falls to 1.29 after adjustment (q 0.94). Acute-phase module q 0.95. Not separable from sample handling or subclinical inflammation.\"}, {\"label\": \"Adjusted biology modules show no signal\", \"proteins\": [\"VEGF-A\", \"Ferritin\", \"IP-10-CXCL10\", \"EGFR\", \"CA9\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"M06\", \"M07\", \"M09\", \"M13\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"All biology modules have q_adj 0.95 and no assay reaches q_adj below 0.10. Angiogenesis, iron, IFN-gamma and tumour-shed effects are small. Power is limited at n=50 per group.\"}], \"summary\": \"No assay or module survives covariate adjustment: no protein has q_adj below 0.10, and all biology modules have q_adj 0.95. Unadjusted differences are explained by lower eGFR in cases (69 vs 86), site B imbalance (36 vs 16 cases) driving platelet-release preanalytical scores, and BMI for FABP4. SAA shows an uncertain, nonsignificant trend. Caveat: eGFR may lie on the causal path from disease to kidney dysfunction, so adjusting for it could remove genuine CKD-related biology. With 50 per group, absence of signal is not proof of absence. Recommend stratifying by site and eGFR and auditing processing times.\"}",
+  "cost_usd": 0.0054040749999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12735,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7624,
+    "output_tokens_details": {
+      "thinking_tokens": 6097
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12735
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7624,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12735,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12735,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20830
+}

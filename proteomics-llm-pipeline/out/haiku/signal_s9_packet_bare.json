@@ -1,0 +1,154 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.65,
+    "findings": [
+      {
+        "label": "IFN-gamma response module survives adjustment",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P005"
+        ],
+        "rationale": "Module adj z 0.405, q 3.8e-5, all members same direction. No single member reaches q<0.05, and residual renal or site confounding is possible."
+      },
+      {
+        "label": "IL-18BP individual signal independent of eGFR",
+        "proteins": [
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "P002"
+        ],
+        "rationale": "Adj FC 1.36 with eGFR p=0.3, the cleanest individual hit. q_adj 0.06 is borderline across 100 assays."
+      },
+      {
+        "label": "Kidney filtration signal explained by eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P001",
+          "P011",
+          "P007"
+        ],
+        "rationale": "Unadjusted kidney module q 0.00026 falls to adj q 0.86 after eGFR adjustment. Cases have lower eGFR (68.6 vs 82.8, p=6e-6), and these are filtration markers."
+      },
+      {
+        "label": "Adipokine signal attenuated by covariates",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M04",
+          "P030",
+          "P021",
+          "AX1"
+        ],
+        "rationale": "Nominal unadjusted module q 0.047 drops to adj z 0.03, q 0.86. FABP4 tracks eGFR (p=1.1e-6), and BMI is balanced between groups."
+      },
+      {
+        "label": "Platelet-release signal from preanalytical handling and site",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "P003",
+          "P012",
+          "P006",
+          "P020",
+          "P025",
+          "platelet_release"
+        ],
+        "rationale": "Platelet-release score is higher in cases (p=1.4e-4) and much higher at site B (0.88 vs -0.24). Fold changes shrink toward null after platelet_score adjustment."
+      },
+      {
+        "label": "IL-2Ra borderline adjusted signal",
+        "proteins": [
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P008"
+        ],
+        "rationale": "Adj FC 1.40, q_adj 0.06. Plausible T-cell activation biology, but platelet_score p=0.053 suggests partial preanalytical confounding and the result is fragile to FDR."
+      }
+    ],
+    "summary": "Most raw signal is nuisance. Kidney-filtration markers (eGFR 68.6 vs 82.8) and platelet-release proteins (case-enriched, site B) explain the top unadjusted hits and largely vanish after adjustment. Hemolysis shows no group difference. The only module surviving full adjustment is IFN-gamma response (adj q 3.8e-5, all members up), with IL-18BP independent of eGFR. No single protein passes q<0.05 after adjustment, and site and renal imbalance may leave residual confounding. Treat this as a hypothesis needing a cohort balanced for eGFR and site."
+  },
+  "raw": "{\"p_disease_signal\": 0.65, \"findings\": [{\"label\": \"IFN-gamma response module survives adjustment\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P005\"], \"rationale\": \"Module adj z 0.405, q 3.8e-5, all members same direction. No single member reaches q<0.05, and residual renal or site confounding is possible.\"}, {\"label\": \"IL-18BP individual signal independent of eGFR\", \"proteins\": [\"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.45, \"evidence\": [\"P002\"], \"rationale\": \"Adj FC 1.36 with eGFR p=0.3, the cleanest individual hit. q_adj 0.06 is borderline across 100 assays.\"}, {\"label\": \"Kidney filtration signal explained by eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"AX1\", \"P001\", \"P011\", \"P007\"], \"rationale\": \"Unadjusted kidney module q 0.00026 falls to adj q 0.86 after eGFR adjustment. Cases have lower eGFR (68.6 vs 82.8, p=6e-6), and these are filtration markers.\"}, {\"label\": \"Adipokine signal attenuated by covariates\", \"proteins\": [\"FABP4\", \"Leptin\", \"Adiponectin\", \"Resistin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"M04\", \"P030\", \"P021\", \"AX1\"], \"rationale\": \"Nominal unadjusted module q 0.047 drops to adj z 0.03, q 0.86. FABP4 tracks eGFR (p=1.1e-6), and BMI is balanced between groups.\"}, {\"label\": \"Platelet-release signal from preanalytical handling and site\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"P003\", \"P012\", \"P006\", \"P020\", \"P025\", \"platelet_release\"], \"rationale\": \"Platelet-release score is higher in cases (p=1.4e-4) and much higher at site B (0.88 vs -0.24). Fold changes shrink toward null after platelet_score adjustment.\"}, {\"label\": \"IL-2Ra borderline adjusted signal\", \"proteins\": [\"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P008\"], \"rationale\": \"Adj FC 1.40, q_adj 0.06. Plausible T-cell activation biology, but platelet_score p=0.053 suggests partial preanalytical confounding and the result is fragile to FDR.\"}], \"summary\": \"Most raw signal is nuisance. Kidney-filtration markers (eGFR 68.6 vs 82.8) and platelet-release proteins (case-enriched, site B) explain the top unadjusted hits and largely vanish after adjustment. Hemolysis shows no group difference. The only module surviving full adjustment is IFN-gamma response (adj q 3.8e-5, all members up), with IL-18BP independent of eGFR. No single protein passes q<0.05 after adjustment, and site and renal imbalance may leave residual confounding. Treat this as a hypothesis needing a cohort balanced for eGFR and site.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.006137574999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12611,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9122,
+    "output_tokens_details": {
+      "thinking_tokens": 7760
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12611
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9122,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12611,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12611,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20287
+}

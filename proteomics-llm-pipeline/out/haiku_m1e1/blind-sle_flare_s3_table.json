@@ -1,0 +1,164 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Kidney-filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "HAVCR1-KIM-1",
+          "egfr cohort: 69.4 vs 86.3"
+        ],
+        "rationale": "Cystatin C and B2M are eGFR-dependent. Cases have about 17 mL/min lower eGFR, which plausibly explains ratios of 1.34-1.37. KIM-1 is modest and not FDR-significant."
+      },
+      {
+        "label": "Soluble TNF receptors",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "TNF-RII",
+          "TNF-RI",
+          "egfr cohort: 69.4 vs 86.3"
+        ],
+        "rationale": "Soluble TNF receptors rise as GFR falls. TNF-RII (ratio 1.93) exceeds TNF-RI (1.11), so eGFR is a plausible driver but may not be the only one."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokine axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "egfr cohort: 69.4 vs 86.3"
+        ],
+        "rationale": "Coherent chemokine rise, with IP-10 at q=6e-8. Could reflect immune disease biology, but CXCL10 also rises with reduced GFR. Not separable without adjustment."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "site: 36 vs 16 in site B"
+        ],
+        "rationale": "Platelet-granule proteins are 1.7-2.2 fold higher, consistent with platelet activation during collection or processing. Site imbalance is a plausible processing proxy. Real platelet activation remains possible."
+      },
+      {
+        "label": "Adiposity-linked adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "FABP4",
+          "bmi cohort: 28.2 vs 26.4"
+        ],
+        "rationale": "FABP4 is adipose-derived and tracks BMI. Cases are 1.8 kg/m2 heavier. BMI adjustment is needed before attributing this to disease."
+      },
+      {
+        "label": "Galectin-9 and BAFF",
+        "proteins": [
+          "Galectin-9",
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Galectin-9",
+          "BAFF"
+        ],
+        "rationale": "Both pass FDR (q of 0.0004 and 6e-5). No clear confounder or artifact explanation is evident, but they are unadjusted and not specific to disease."
+      },
+      {
+        "label": "Near-detection-limit cytokines",
+        "proteins": [
+          "IL-23",
+          "IL-17C"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-23",
+          "IL-17C"
+        ],
+        "rationale": "32-49% of values are below LLOD, medians sit near detection limit, and q is at least 0.07. These are not interpretable and should be treated as noise."
+      }
+    ],
+    "summary": "No protein separates cases from controls cleanly as disease-specific. The largest and most FDR-significant differences cluster in groups that track confounders or artifacts: kidney-filtration markers (Cystatin C, B2M) and soluble TNF-RII, which follow the 17 mL/min eGFR gap; FABP4, which follows BMI; and platelet alpha-granule proteins (PF-4, CXCL7, PDGF-AB), suggesting activation during processing. The IFN-gamma chemokine axis (IP-10, MIG, I-TAC) is the only candidate disease signal, but it cannot be separated from CKD. Site is strongly imbalanced (36 vs 16 in site B) and sex differs; no site- or sex-stratified data were supplied. Re-analyse with adjustment for eGFR, BMI, sex, site and pre-analytical metadata before interpreting disease biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Kidney-filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"Cystatin C\", \"B2M\", \"HAVCR1-KIM-1\", \"egfr cohort: 69.4 vs 86.3\"], \"rationale\": \"Cystatin C and B2M are eGFR-dependent. Cases have about 17 mL/min lower eGFR, which plausibly explains ratios of 1.34-1.37. KIM-1 is modest and not FDR-significant.\"}, {\"label\": \"Soluble TNF receptors\", \"proteins\": [\"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"TNF-RII\", \"TNF-RI\", \"egfr cohort: 69.4 vs 86.3\"], \"rationale\": \"Soluble TNF receptors rise as GFR falls. TNF-RII (ratio 1.93) exceeds TNF-RI (1.11), so eGFR is a plausible driver but may not be the only one.\"}, {\"label\": \"IFN-gamma-inducible chemokine axis\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"egfr cohort: 69.4 vs 86.3\"], \"rationale\": \"Coherent chemokine rise, with IP-10 at q=6e-8. Could reflect immune disease biology, but CXCL10 also rises with reduced GFR. Not separable without adjustment.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"site: 36 vs 16 in site B\"], \"rationale\": \"Platelet-granule proteins are 1.7-2.2 fold higher, consistent with platelet activation during collection or processing. Site imbalance is a plausible processing proxy. Real platelet activation remains possible.\"}, {\"label\": \"Adiposity-linked adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"FABP4\", \"bmi cohort: 28.2 vs 26.4\"], \"rationale\": \"FABP4 is adipose-derived and tracks BMI. Cases are 1.8 kg/m2 heavier. BMI adjustment is needed before attributing this to disease.\"}, {\"label\": \"Galectin-9 and BAFF\", \"proteins\": [\"Galectin-9\", \"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Galectin-9\", \"BAFF\"], \"rationale\": \"Both pass FDR (q of 0.0004 and 6e-5). No clear confounder or artifact explanation is evident, but they are unadjusted and not specific to disease.\"}, {\"label\": \"Near-detection-limit cytokines\", \"proteins\": [\"IL-23\", \"IL-17C\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-23\", \"IL-17C\"], \"rationale\": \"32-49% of values are below LLOD, medians sit near detection limit, and q is at least 0.07. These are not interpretable and should be treated as noise.\"}], \"summary\": \"No protein separates cases from controls cleanly as disease-specific. The largest and most FDR-significant differences cluster in groups that track confounders or artifacts: kidney-filtration markers (Cystatin C, B2M) and soluble TNF-RII, which follow the 17 mL/min eGFR gap; FABP4, which follows BMI; and platelet alpha-granule proteins (PF-4, CXCL7, PDGF-AB), suggesting activation during processing. The IFN-gamma chemokine axis (IP-10, MIG, I-TAC) is the only candidate disease signal, but it cannot be separated from CKD. Site is strongly imbalanced (36 vs 16 in site B) and sex differs; no site- or sex-stratified data were supplied. Re-analyse with adjustment for eGFR, BMI, sex, site and pre-analytical metadata before interpreting disease biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.005079325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6313,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8580,
+    "output_tokens_details": {
+      "thinking_tokens": 6859
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6313
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8580,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6313,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6313,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7422
+}

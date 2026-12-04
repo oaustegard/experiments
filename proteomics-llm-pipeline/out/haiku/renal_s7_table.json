@@ -1,0 +1,148 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Filtration/kidney-function markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "cohort eGFR 66.9 vs 83.1",
+          "q_bh TNF-RI 0.017, FGF-23 0.034, B2M 0.036",
+          "ratios 1.12-1.38"
+        ],
+        "rationale": "Renally cleared markers rise with the lower eGFR in cases. Most likely explained by kidney function rather than disease-specific biology, though kidney decline could itself be the disease."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "q_bh 1.9e-6 for both",
+          "ratios 1.56 and 2.29",
+          "cohort eGFR difference"
+        ],
+        "rationale": "Strongest signals in the panel, with large fold changes. They track eGFR, but tubular injury could also be disease biology. Adjusting for eGFR is needed to separate these."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "ratios 2.2, 2.0, 1.9, 1.9",
+          "p 0.026, 0.018, 0.0076, 0.0096",
+          "q_bh 0.094-0.18"
+        ],
+        "rationale": "Platelet-derived proteins rise together, a pattern typical of platelet activation from slow processing or differing collection. None survives BH correction, so treat as a hypothesis."
+      },
+      {
+        "label": "Neutrophil protease",
+        "proteins": [
+          "Proteinase 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "ratio 1.36",
+          "q_bh 0.061",
+          "MPO, Elastase-2 and Calprotectin unchanged"
+        ],
+        "rationale": "The only neutrophil granule marker rising, while MPO, elastase-2 and calprotectin are unchanged. Weak support for neutrophil activation; could reflect inflammation or sample handling."
+      },
+      {
+        "label": "FABP4 elevation",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "q_bh 0.0038",
+          "ratio 1.76",
+          "BMI 26.9 vs 26.2"
+        ],
+        "rationale": "Strong BH-significant rise, but the BMI difference is small. FABP4 also rises with declining kidney function and cardiometabolic disease, so its origin is unresolved."
+      },
+      {
+        "label": "PRDX-6 decrease",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "ratio 0.65",
+          "q_bh 0.046",
+          "pct_below_llod 5.0"
+        ],
+        "rationale": "Modest decrease just under BH threshold. No clear confounder or artifact mechanism is evident from the cohort fields; needs replication before interpretation."
+      }
+    ],
+    "summary": "Only NGAL-LCN2, HAVCR1-KIM-1, FABP4, Endostatin, TNF-RI, FGF-23, B2M and PRDX-6 pass BH q<0.05. Most are renal filtration or tubular-injury markers tracking the lower eGFR in cases (67 vs 83), so they are probably confounded by kidney function, though kidney decline could itself be the disease. Platelet alpha-granule proteins are raised but not BH-significant, suggesting possible preanalytical activation. Site is strongly imbalanced (A: 15 cases/32 controls; B: 35/18), which may drive batch effects. Adjust for eGFR, site, age and sex before interpreting any biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Filtration/kidney-function markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"Endostatin\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"cohort eGFR 66.9 vs 83.1\", \"q_bh TNF-RI 0.017, FGF-23 0.034, B2M 0.036\", \"ratios 1.12-1.38\"], \"rationale\": \"Renally cleared markers rise with the lower eGFR in cases. Most likely explained by kidney function rather than disease-specific biology, though kidney decline could itself be the disease.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"q_bh 1.9e-6 for both\", \"ratios 1.56 and 2.29\", \"cohort eGFR difference\"], \"rationale\": \"Strongest signals in the panel, with large fold changes. They track eGFR, but tubular injury could also be disease biology. Adjusting for eGFR is needed to separate these.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"ratios 2.2, 2.0, 1.9, 1.9\", \"p 0.026, 0.018, 0.0076, 0.0096\", \"q_bh 0.094-0.18\"], \"rationale\": \"Platelet-derived proteins rise together, a pattern typical of platelet activation from slow processing or differing collection. None survives BH correction, so treat as a hypothesis.\"}, {\"label\": \"Neutrophil protease\", \"proteins\": [\"Proteinase 3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"ratio 1.36\", \"q_bh 0.061\", \"MPO, Elastase-2 and Calprotectin unchanged\"], \"rationale\": \"The only neutrophil granule marker rising, while MPO, elastase-2 and calprotectin are unchanged. Weak support for neutrophil activation; could reflect inflammation or sample handling.\"}, {\"label\": \"FABP4 elevation\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"q_bh 0.0038\", \"ratio 1.76\", \"BMI 26.9 vs 26.2\"], \"rationale\": \"Strong BH-significant rise, but the BMI difference is small. FABP4 also rises with declining kidney function and cardiometabolic disease, so its origin is unresolved.\"}, {\"label\": \"PRDX-6 decrease\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"ratio 0.65\", \"q_bh 0.046\", \"pct_below_llod 5.0\"], \"rationale\": \"Modest decrease just under BH threshold. No clear confounder or artifact mechanism is evident from the cohort fields; needs replication before interpretation.\"}], \"summary\": \"Only NGAL-LCN2, HAVCR1-KIM-1, FABP4, Endostatin, TNF-RI, FGF-23, B2M and PRDX-6 pass BH q<0.05. Most are renal filtration or tubular-injury markers tracking the lower eGFR in cases (67 vs 83), so they are probably confounded by kidney function, though kidney decline could itself be the disease. Platelet alpha-granule proteins are raised but not BH-significant, suggesting possible preanalytical activation. Site is strongly imbalanced (A: 15 cases/32 controls; B: 35/18), which may drive batch effects. Adjust for eGFR, site, age and sex before interpreting any biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.003846825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6289,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6121,
+    "output_tokens_details": {
+      "thinking_tokens": 4627
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6289
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6121,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6289,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6289,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7399
+}

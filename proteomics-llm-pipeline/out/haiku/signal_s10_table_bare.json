@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.72,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine and T-cell activation module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "IP-10-CXCL10 q_bh 2.7e-05",
+          "MIG-CXCL9 q_bh 0.0014",
+          "I-TAC-CXCL11 q_bh 0.013",
+          "Galectin-9 q_bh 0.012",
+          "IL-2Ra q_bh 0.018"
+        ],
+        "rationale": "Coherent IFN-gamma-inducible chemokine module (CXCL9/10/11) with Galectin-9 and IL-2Ra; biologically concordant. CXCL10 also rises with reduced GFR, so adjust before concluding."
+      },
+      {
+        "label": "Renal clearance cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q_bh 0.00017 ratio 1.35",
+          "B2M q_bh 0.0004 ratio 1.48",
+          "TNF-RII q_bh 0.00012",
+          "TNF-RI q_bh 0.013"
+        ],
+        "rationale": "Cystatin C, B2M and soluble TNF receptors are eGFR-dependent; cystatin C medians (1.07 vs 0.79 mg/L) suggest lower clearance in cases. Adjust for eGFR before attributing to disease."
+      },
+      {
+        "label": "Platelet activation or release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.50 q_bh 0.0014",
+          "PF-4-CXCL4 ratio 2.32 q_bh 0.023",
+          "CD40L soluble ratio 2.06 q_bh 0.0054"
+        ],
+        "rationale": "Large fold changes in platelet-derived proteins are typical of ex vivo platelet activation during collection or processing. Check tube type, processing delay, platelet counts and batch. Could also reflect true thrombocytosis."
+      },
+      {
+        "label": "Adipose-derived FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 ratio 1.50 q_bh 0.018"
+        ],
+        "rationale": "Significant but adipose-derived and strongly tied to adiposity and cardiometabolic status. Adjust for BMI before attributing to disease."
+      },
+      {
+        "label": "IL-10 decrease near detection floor",
+        "proteins": [
+          "IL-10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "IL-10 q_bh 0.023 pct_below_llod 29",
+          "IL-10 ratio 0.669"
+        ],
+        "rationale": "Only significant decrease, but 29% of values are below LLOD and medians sit near the detection floor. Censoring makes the test and ratio unreliable."
+      }
+    ],
+    "summary": "Fourteen analytes pass BH q<0.05 (23 nominal p<0.05 versus about 6 expected), 13 up in cases. The most coherent signal is an IFN-gamma chemokine module (CXCL10, CXCL9, CXCL11) with Galectin-9 and IL-2Ra, the most plausible disease biology. Cystatin C, B2M and soluble TNF receptors suggest reduced renal clearance and need eGFR adjustment. Platelet-derived CXCL4, CXCL7 and soluble CD40L show large ratios but are vulnerable to ex vivo activation; verify sample handling. IL-10 is the only down-regulated significant hit, but it sits near the detection floor. About 25 analytes have at least 20% of values below LLOD, and nine show identical medians, so they carry no inference. Confirm with eGFR, BMI, platelet count and collection metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.72,\n \"findings\": [\n  {\"label\": \"IFN-gamma chemokine and T-cell activation module\",\n   \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-2Ra\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"IP-10-CXCL10 q_bh 2.7e-05\", \"MIG-CXCL9 q_bh 0.0014\", \"I-TAC-CXCL11 q_bh 0.013\", \"Galectin-9 q_bh 0.012\", \"IL-2Ra q_bh 0.018\"],\n   \"rationale\": \"Coherent IFN-gamma-inducible chemokine module (CXCL9/10/11) with Galectin-9 and IL-2Ra; biologically concordant. CXCL10 also rises with reduced GFR, so adjust before concluding.\"},\n  {\"label\": \"Renal clearance cluster\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"Cystatin C q_bh 0.00017 ratio 1.35\", \"B2M q_bh 0.0004 ratio 1.48\", \"TNF-RII q_bh 0.00012\", \"TNF-RI q_bh 0.013\"],\n   \"rationale\": \"Cystatin C, B2M and soluble TNF receptors are eGFR-dependent; cystatin C medians (1.07 vs 0.79 mg/L) suggest lower clearance in cases. Adjust for eGFR before attributing to disease.\"},\n  {\"label\": \"Platelet activation or release\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"NAP-2-CXCL7 ratio 2.50 q_bh 0.0014\", \"PF-4-CXCL4 ratio 2.32 q_bh 0.023\", \"CD40L soluble ratio 2.06 q_bh 0.0054\"],\n   \"rationale\": \"Large fold changes in platelet-derived proteins are typical of ex vivo platelet activation during collection or processing. Check tube type, processing delay, platelet counts and batch. Could also reflect true thrombocytosis.\"},\n  {\"label\": \"Adipose-derived FABP4\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"FABP4 ratio 1.50 q_bh 0.018\"],\n   \"rationale\": \"Significant but adipose-derived and strongly tied to adiposity and cardiometabolic status. Adjust for BMI before attributing to disease.\"},\n  {\"label\": \"IL-10 decrease near detection floor\",\n   \"proteins\": [\"IL-10\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.25,\n   \"evidence\": [\"IL-10 q_bh 0.023 pct_below_llod 29\", \"IL-10 ratio 0.669\"],\n   \"rationale\": \"Only significant decrease, but 29% of values are below LLOD and medians sit near the detection floor. Censoring makes the test and ratio unreliable.\"}\n ],\n \"summary\": \"Fourteen analytes pass BH q<0.05 (23 nominal p<0.05 versus about 6 expected), 13 up in cases. The most coherent signal is an IFN-gamma chemokine module (CXCL10, CXCL9, CXCL11) with Galectin-9 and IL-2Ra, the most plausible disease biology. Cystatin C, B2M and soluble TNF receptors suggest reduced renal clearance and need eGFR adjustment. Platelet-derived CXCL4, CXCL7 and soluble CD40L show large ratios but are vulnerable to ex vivo activation; verify sample handling. IL-10 is the only down-regulated significant hit, but it sits near the detection floor. About 25 analytes have at least 20% of values below LLOD, and nine show identical medians, so they carry no inference. Confirm with eGFR, BMI, platelet count and collection metadata.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.007519575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5971,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13546,
+    "output_tokens_details": {
+      "thinking_tokens": 11953
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5971
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13546,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5971,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5971,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6565
+}

@@ -1,0 +1,152 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "Interferon-inducible chemokine axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "IP-10-CXCL10 q_bh 5.9e-08",
+          "MIG-CXCL9 q_bh 0.0016",
+          "I-TAC-CXCL11 q_bh 9.3e-05",
+          "RANTES q_bh 0.025"
+        ],
+        "rationale": "Coherent IFN-inducible chemokine axis (CXCL10, CXCL9, CXCL11, RANTES), replicated across four assays with 1.6-2.1-fold increases and strong q-values; most specific disease-biology candidate."
+      },
+      {
+        "label": "Renally cleared markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q_bh 0.0021",
+          "B2M q_bh 0.0059",
+          "TNF-RII q_bh 3.4e-08"
+        ],
+        "rationale": "Cystatin C, B2M and sTNF-RII are renally cleared and rise with lower GFR; modest 1.3-1.9-fold shifts are compatible with eGFR imbalance. Adjust for creatinine/eGFR before attributing to disease."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.218",
+          "PF-4-CXCL4 ratio 2.057",
+          "PDGF-A-B ratio 2.134",
+          "PDGF-A-B q_bh 0.025"
+        ],
+        "rationale": "Platelet alpha-granule proteins rising together (ratios 2.1-2.2) suggests platelet activation or contamination during collection or processing, a classic preanalytical pattern. Check platelet counts and sample handling before biological interpretation."
+      },
+      {
+        "label": "B-cell and immunoregulatory markers",
+        "proteins": [
+          "BAFF",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "BAFF q_bh 5.7e-05",
+          "Galectin-9 q_bh 0.00041"
+        ],
+        "rationale": "BAFF (B-cell survival) and Galectin-9 (immunoregulatory) are moderately elevated with significant q-values; plausible immune-activation biology but less specific than the interferon axis and could reflect unmeasured comorbidity."
+      },
+      {
+        "label": "Adiposity-linked adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 q_bh 0.035",
+          "FABP4 ratio 1.463"
+        ],
+        "rationale": "FABP4 tracks adipose tissue and macrophage mass and correlates strongly with adiposity; a 1.5-fold difference with q=0.035 may reflect BMI imbalance between groups. Adjust for BMI."
+      },
+      {
+        "label": "Near-LLOD analytes with unstable ratios",
+        "proteins": [
+          "IL-4",
+          "GM-CSF",
+          "IL-12p70",
+          "IL-23",
+          "IL-9",
+          "IL-17C",
+          "IL-1b"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "pct_below_llod",
+          "q_bh",
+          "ratio"
+        ],
+        "rationale": "Analytes with 30-77 percent of values below LLOD and ratios near 1.0 or unstable (IL-23, IL-17C, GM-CSF, IL-4); non-significant after correction. No reliable signal; exclude from interpretation."
+      }
+    ],
+    "summary": "Twelve analytes pass q<0.05. The strongest coherent signal is an interferon-inducible chemokine axis (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11, RANTES), supporting real disease-related immune activation. Cystatin C, B2M and TNF-RII likely reflect renal clearance, and the platelet-granule set (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B) suggests preanalytical platelet activation. FABP4 may reflect adiposity. Many low-abundance analytes near LLOD are uninformative. Before concluding, adjust for eGFR, BMI, and platelet count, review sample handling, and check whether FDR-significant results hold in an independent cohort."
+  },
+  "raw": "{\"p_disease_signal\": 0.75, \"findings\": [{\"label\": \"Interferon-inducible chemokine axis\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"IP-10-CXCL10 q_bh 5.9e-08\", \"MIG-CXCL9 q_bh 0.0016\", \"I-TAC-CXCL11 q_bh 9.3e-05\", \"RANTES q_bh 0.025\"], \"rationale\": \"Coherent IFN-inducible chemokine axis (CXCL10, CXCL9, CXCL11, RANTES), replicated across four assays with 1.6-2.1-fold increases and strong q-values; most specific disease-biology candidate.\"}, {\"label\": \"Renally cleared markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q_bh 0.0021\", \"B2M q_bh 0.0059\", \"TNF-RII q_bh 3.4e-08\"], \"rationale\": \"Cystatin C, B2M and sTNF-RII are renally cleared and rise with lower GFR; modest 1.3-1.9-fold shifts are compatible with eGFR imbalance. Adjust for creatinine/eGFR before attributing to disease.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"NAP-2-CXCL7 ratio 2.218\", \"PF-4-CXCL4 ratio 2.057\", \"PDGF-A-B ratio 2.134\", \"PDGF-A-B q_bh 0.025\"], \"rationale\": \"Platelet alpha-granule proteins rising together (ratios 2.1-2.2) suggests platelet activation or contamination during collection or processing, a classic preanalytical pattern. Check platelet counts and sample handling before biological interpretation.\"}, {\"label\": \"B-cell and immunoregulatory markers\", \"proteins\": [\"BAFF\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"BAFF q_bh 5.7e-05\", \"Galectin-9 q_bh 0.00041\"], \"rationale\": \"BAFF (B-cell survival) and Galectin-9 (immunoregulatory) are moderately elevated with significant q-values; plausible immune-activation biology but less specific than the interferon axis and could reflect unmeasured comorbidity.\"}, {\"label\": \"Adiposity-linked adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"FABP4 q_bh 0.035\", \"FABP4 ratio 1.463\"], \"rationale\": \"FABP4 tracks adipose tissue and macrophage mass and correlates strongly with adiposity; a 1.5-fold difference with q=0.035 may reflect BMI imbalance between groups. Adjust for BMI.\"}, {\"label\": \"Near-LLOD analytes with unstable ratios\", \"proteins\": [\"IL-4\", \"GM-CSF\", \"IL-12p70\", \"IL-23\", \"IL-9\", \"IL-17C\", \"IL-1b\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"pct_below_llod\", \"q_bh\", \"ratio\"], \"rationale\": \"Analytes with 30-77 percent of values below LLOD and ratios near 1.0 or unstable (IL-23, IL-17C, GM-CSF, IL-4); non-significant after correction. No reliable signal; exclude from interpretation.\"}], \"summary\": \"Twelve analytes pass q<0.05. The strongest coherent signal is an interferon-inducible chemokine axis (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11, RANTES), supporting real disease-related immune activation. Cystatin C, B2M and TNF-RII likely reflect renal clearance, and the platelet-granule set (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B) suggests preanalytical platelet activation. FABP4 may reflect adiposity. Many low-abundance analytes near LLOD are uninformative. Before concluding, adjust for eGFR, BMI, and platelet count, review sample handling, and check whether FDR-significant results hold in an independent cohort.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00479295,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5982,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8090,
+    "output_tokens_details": {
+      "thinking_tokens": 6374
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5982
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8090,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5982,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5982,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6572
+}

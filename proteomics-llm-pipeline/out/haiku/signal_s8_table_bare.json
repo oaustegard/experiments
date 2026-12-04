@@ -1,0 +1,146 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "MIG-CXCL9 q=2.4e-05, ratio 1.98",
+          "I-TAC-CXCL11 q=0.00047, ratio 1.97",
+          "IP-10-CXCL10 p=0.021, q=0.14"
+        ],
+        "rationale": "Coordinated Th1/IFN-gamma chemokine induction is biologically coherent. CXCL9 and CXCL11 are strongly significant. CXCL10 is directionally consistent but not significant after correction."
+      },
+      {
+        "label": "Renal-clearance markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "B2M q=2.4e-05, ratio 1.52",
+          "Cystatin C q=0.00047, ratio 1.29"
+        ],
+        "rationale": "Small, filtered proteins that rise with reduced eGFR. Cases may have lower kidney function, so adjust for eGFR before attributing these to disease biology."
+      },
+      {
+        "label": "Soluble TNF receptors",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "TNF-RII q=2.4e-05, ratio 1.35",
+          "TNF-RI q=0.0092, ratio 1.32"
+        ],
+        "rationale": "Soluble TNF receptors track eGFR closely and are also TNF-pathway markers. Renal clearance and inflammation cannot be separated without eGFR adjustment."
+      },
+      {
+        "label": "Platelet-release proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.57, q=0.0053",
+          "NAP-2-CXCL7 q=0.041",
+          "PDGF-A-B q=0.028",
+          "CD40L soluble q=0.041"
+        ],
+        "rationale": "These are platelet alpha-granule contents, and large ratios fit platelet activation during collection or processing. They could also reflect thrombo-inflammatory biology. Check pre-analytic metadata by group."
+      },
+      {
+        "label": "GDF-15 stress marker",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "GDF-15 q=0.028, ratio 1.43"
+        ],
+        "rationale": "Nonspecific stress and aging marker that also rises with CKD. Significant, but not specific to a disease pathway without covariate adjustment."
+      },
+      {
+        "label": "Low-abundance ratio outliers",
+        "proteins": [
+          "TSLP",
+          "IL-2",
+          "TNF-b",
+          "IL-1b",
+          "IL-17E-IL-25"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "TSLP p=0.055",
+          "IL-2 p=0.057",
+          "45-54% of values below LLOD"
+        ],
+        "rationale": "Large fold changes, but most samples are below LLOD and no test is significant. These values are not interpretable."
+      }
+    ],
+    "summary": "Eleven proteins pass BH q<0.05, led by MIG-CXCL9, TNF-RII, and B2M (q about 2e-5). The signal mixes three sources: an IFN-gamma chemokine axis (CXCL9, CXCL11) that is plausible disease biology; renal-clearance markers (B2M, Cystatin C, TNF receptors) that may reflect lower eGFR in cases; and platelet-release proteins (PF-4, NAP-2, PDGF-AB, sCD40L) that may be pre-analytical. Adjust for eGFR, age, sex, and medications, and check collection and processing metadata by group. Analytes with many values below LLOD should be excluded despite large ratios."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"IFN-gamma chemokine axis\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"MIG-CXCL9 q=2.4e-05, ratio 1.98\", \"I-TAC-CXCL11 q=0.00047, ratio 1.97\", \"IP-10-CXCL10 p=0.021, q=0.14\"], \"rationale\": \"Coordinated Th1/IFN-gamma chemokine induction is biologically coherent. CXCL9 and CXCL11 are strongly significant. CXCL10 is directionally consistent but not significant after correction.\"}, {\"label\": \"Renal-clearance markers\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"B2M q=2.4e-05, ratio 1.52\", \"Cystatin C q=0.00047, ratio 1.29\"], \"rationale\": \"Small, filtered proteins that rise with reduced eGFR. Cases may have lower kidney function, so adjust for eGFR before attributing these to disease biology.\"}, {\"label\": \"Soluble TNF receptors\", \"proteins\": [\"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"TNF-RII q=2.4e-05, ratio 1.35\", \"TNF-RI q=0.0092, ratio 1.32\"], \"rationale\": \"Soluble TNF receptors track eGFR closely and are also TNF-pathway markers. Renal clearance and inflammation cannot be separated without eGFR adjustment.\"}, {\"label\": \"Platelet-release proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 3.57, q=0.0053\", \"NAP-2-CXCL7 q=0.041\", \"PDGF-A-B q=0.028\", \"CD40L soluble q=0.041\"], \"rationale\": \"These are platelet alpha-granule contents, and large ratios fit platelet activation during collection or processing. They could also reflect thrombo-inflammatory biology. Check pre-analytic metadata by group.\"}, {\"label\": \"GDF-15 stress marker\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"GDF-15 q=0.028, ratio 1.43\"], \"rationale\": \"Nonspecific stress and aging marker that also rises with CKD. Significant, but not specific to a disease pathway without covariate adjustment.\"}, {\"label\": \"Low-abundance ratio outliers\", \"proteins\": [\"TSLP\", \"IL-2\", \"TNF-b\", \"IL-1b\", \"IL-17E-IL-25\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"TSLP p=0.055\", \"IL-2 p=0.057\", \"45-54% of values below LLOD\"], \"rationale\": \"Large fold changes, but most samples are below LLOD and no test is significant. These values are not interpretable.\"}], \"summary\": \"Eleven proteins pass BH q<0.05, led by MIG-CXCL9, TNF-RII, and B2M (q about 2e-5). The signal mixes three sources: an IFN-gamma chemokine axis (CXCL9, CXCL11) that is plausible disease biology; renal-clearance markers (B2M, Cystatin C, TNF receptors) that may reflect lower eGFR in cases; and platelet-release proteins (PF-4, NAP-2, PDGF-AB, sCD40L) that may be pre-analytical. Adjust for eGFR, age, sex, and medications, and check collection and processing metadata by group. Analytes with many values below LLOD should be excluded despite large ratios.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.004297575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5975,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7101,
+    "output_tokens_details": {
+      "thinking_tokens": 5588
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5975
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7101,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5975,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5975,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6562
+}

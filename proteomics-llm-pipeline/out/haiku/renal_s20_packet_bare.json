@@ -1,0 +1,177 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "eGFR confounding of filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.95,
+        "evidence": [
+          "M01",
+          "P003",
+          "P005",
+          "P007",
+          "P008",
+          "P023",
+          "P006",
+          "P004",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Filtration-marker signal (M01 effect 0.81\u21920.12) vanishes after eGFR adjustment; cases have lower eGFR (68.8 vs 87.7, p=1e-7). Adjustment may also over-correct if eGFR lies on the disease pathway."
+      },
+      {
+        "label": "Tubular injury marker KIM-1",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "M01",
+          "AX1",
+          "singletons.P001"
+        ],
+        "rationale": "Survives eGFR adjustment (fc 2.2, q 3.8e-4) and is the only kidney-module member still significant, consistent with tubular injury rather than filtration loss. Single-assay effect needs orthogonal confirmation."
+      },
+      {
+        "label": "NGAL residual elevation",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "M03",
+          "singletons.P002"
+        ],
+        "rationale": "Modest residual elevation after eGFR adjustment (fc 1.39, q 0.021). Also a neutrophil granule protein; delayed processing can release it ex vivo. Module M03 is not significant (q 0.45)."
+      },
+      {
+        "label": "Erythrocyte lysis / hemolysis imbalance",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M06",
+          "P022",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "All four hemolysis-flagged samples are cases (4 vs 0; imbalance alone not significant), and PRDX-1 tracks hemolysis score (p=1.8e-12). Plausible preanalytical confound; run sensitivity analysis excluding flagged samples."
+      },
+      {
+        "label": "Platelet release and site B imbalance",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M12",
+          "AX2",
+          "AX4",
+          "covariate_balance.site",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet-release proteins show no case difference (score p=0.35) but platelet score differs by site (\u00b10.56) and cases are site-B enriched (33 vs 23). Site and platelet activation are likely preanalytical; adjusted effect null."
+      },
+      {
+        "label": "IL-15 borderline residual signal",
+        "proteins": [
+          "IL-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P016",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Borderline after adjustment (fc 1.53, q 0.069); eGFR is its strongest covariate and 9% of values are below LLOD. Unconfirmed hypothesis only."
+      },
+      {
+        "label": "Acute-phase module trend",
+        "proteins": [
+          "SAA",
+          "IL-6",
+          "LBP",
+          "Pentraxin 3",
+          "IL-1Ra",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M05",
+          "P009"
+        ],
+        "rationale": "All six members trend down (same-direction fraction 1.0), but the adjusted effect is modest and not significant (q 0.31). Shows no reliable disease signal."
+      }
+    ],
+    "summary": "Most unadjusted signal is eGFR confounding: cases have lower eGFR (68.8 vs 87.7), and filtration markers (Cystatin C, B2M, TNF-RI/II) vanish after adjustment. The strongest residual signals are KIM-1 (q 3.8e-4) and, less so, NGAL, consistent with tubular injury. Both are single-assay effects needing orthogonal confirmation. Because eGFR may lie on the disease pathway, also report unadjusted-for-eGFR estimates. All four hemolysis-flagged samples are cases, so run a sensitivity analysis excluding them. Check site imbalance (p=0.07). Twenty-four assays, including most cytokines, were dropped, so immune axes are untestable. No module survives multiplicity correction."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"eGFR confounding of filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.95, \"evidence\": [\"M01\", \"P003\", \"P005\", \"P007\", \"P008\", \"P023\", \"P006\", \"P004\", \"covariate_balance.egfr\"], \"rationale\": \"Filtration-marker signal (M01 effect 0.81\u21920.12) vanishes after eGFR adjustment; cases have lower eGFR (68.8 vs 87.7, p=1e-7). Adjustment may also over-correct if eGFR lies on the disease pathway.\"}, {\"label\": \"Tubular injury marker KIM-1\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"M01\", \"AX1\", \"singletons.P001\"], \"rationale\": \"Survives eGFR adjustment (fc 2.2, q 3.8e-4) and is the only kidney-module member still significant, consistent with tubular injury rather than filtration loss. Single-assay effect needs orthogonal confirmation.\"}, {\"label\": \"NGAL residual elevation\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P002\", \"M03\", \"singletons.P002\"], \"rationale\": \"Modest residual elevation after eGFR adjustment (fc 1.39, q 0.021). Also a neutrophil granule protein; delayed processing can release it ex vivo. Module M03 is not significant (q 0.45).\"}, {\"label\": \"Erythrocyte lysis / hemolysis imbalance\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M06\", \"P022\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"All four hemolysis-flagged samples are cases (4 vs 0; imbalance alone not significant), and PRDX-1 tracks hemolysis score (p=1.8e-12). Plausible preanalytical confound; run sensitivity analysis excluding flagged samples.\"}, {\"label\": \"Platelet release and site B imbalance\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M12\", \"AX2\", \"AX4\", \"covariate_balance.site\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet-release proteins show no case difference (score p=0.35) but platelet score differs by site (\u00b10.56) and cases are site-B enriched (33 vs 23). Site and platelet activation are likely preanalytical; adjusted effect null.\"}, {\"label\": \"IL-15 borderline residual signal\", \"proteins\": [\"IL-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P016\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Borderline after adjustment (fc 1.53, q 0.069); eGFR is its strongest covariate and 9% of values are below LLOD. Unconfirmed hypothesis only.\"}, {\"label\": \"Acute-phase module trend\", \"proteins\": [\"SAA\", \"IL-6\", \"LBP\", \"Pentraxin 3\", \"IL-1Ra\", \"Hepcidin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M05\", \"P009\"], \"rationale\": \"All six members trend down (same-direction fraction 1.0), but the adjusted effect is modest and not significant (q 0.31). Shows no reliable disease signal.\"}], \"summary\": \"Most unadjusted signal is eGFR confounding: cases have lower eGFR (68.8 vs 87.7), and filtration markers (Cystatin C, B2M, TNF-RI/II) vanish after adjustment. The strongest residual signals are KIM-1 (q 3.8e-4) and, less so, NGAL, consistent with tubular injury. Both are single-assay effects needing orthogonal confirmation. Because eGFR may lie on the disease pathway, also report unadjusted-for-eGFR estimates. All four hemolysis-flagged samples are cases, so run a sensitivity analysis excluding them. Check site imbalance (p=0.07). Twenty-four assays, including most cytokines, were dropped, so immune axes are untestable. No module survives multiplicity correction.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.008509325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13053,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13755,
+    "output_tokens_details": {
+      "thinking_tokens": 11988
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13053
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13755,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13053,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13053,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21006
+}

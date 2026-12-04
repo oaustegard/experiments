@@ -1,0 +1,161 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "eGFR-linked filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P005",
+          "P009",
+          "P010",
+          "P020",
+          "P011",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86, p=1e-7). The filtration module falls to adj z 0.05 (q 0.84) after eGFR adjustment, and Cystatin C adj FC is 1.03. This reflects kidney function, not disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "platelet_release",
+          "P006",
+          "P008",
+          "P012",
+          "P015"
+        ],
+        "rationale": "Platelet score is 0.73 in cases vs 0.08 in controls (p=0.0002) and tracks site B. Adjusted FCs fall to 0.86-1.27 with q of at least 0.49. The QC flagged zero samples, so handling differences are not caught."
+      },
+      {
+        "label": "Single-assay CD163 elevation",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "singletons:P002",
+          "proteins_q_adj_lt_0_10",
+          "fc_adj_egfr_only"
+        ],
+        "rationale": "Survives full adjustment (adj FC 1.55, q 0.019) and the eGFR-only model (q 0.007), and platelet score is not a strong covariate (p 0.26). It is in no module and is single-assay, so macrophage biology is plausible but binding or plate artifact is not excluded."
+      },
+      {
+        "label": "Single-assay adiponectin decrease",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P007",
+          "singletons:P007",
+          "M07",
+          "covariate_balance.sex"
+        ],
+        "rationale": "Adjusted FC 0.62 (q 0.022), but the eGFR-only model gives q 0.084 and the adipokine module is null (q 0.84). Leptin, resistin and FABP4 do not corroborate it, and the strongest covariate is sex."
+      },
+      {
+        "label": "FGF-21 elevation (model-sensitive)",
+        "proteins": [
+          "FGF-21"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P004",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Large effect (adj FC 2.11, q 0.096; eGFR-only q 0.007) but borderline and sensitive to covariate choice. Metabolic or stress biology is plausible, and it needs validation before interpretation."
+      },
+      {
+        "label": "Hemolysis-sensitive proteins (not case-associated)",
+        "proteins": [
+          "PRDX-6",
+          "CA1",
+          "PRDX-1",
+          "EGFR"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M11",
+          "erythrocyte_lysis",
+          "P030",
+          "P013",
+          "covariate_balance"
+        ],
+        "rationale": "Hemolysis score does not differ by group (p=0.69) and the erythrocyte module is null (q 0.57). PRDX-6 and EGFR track hemolysis, so their small case-lower shifts are not disease evidence."
+      }
+    ],
+    "summary": "Little robust disease signal. The strongest unadjusted effects are explained by eGFR (filtration markers) and sample handling (platelet release, which also tracks site B). Cases are concentrated at site B (35 vs 9 controls), so site and processing are confounded with group. After full adjustment no biology module survives (all q_adj of at least 0.57). Only CD163 (q 0.019) and adiponectin (q 0.022) pass q<0.05, both single-assay and not module-supported. FGF-21 is borderline (q 0.096). Recommend re-testing with site- and handling-balanced samples and orthogonal assay validation."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"eGFR-linked filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P005\", \"P009\", \"P010\", \"P020\", \"P011\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 86, p=1e-7). The filtration module falls to adj z 0.05 (q 0.84) after eGFR adjustment, and Cystatin C adj FC is 1.03. This reflects kidney function, not disease biology.\"}, {\"label\": \"Platelet alpha-granule release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX1\", \"platelet_release\", \"P006\", \"P008\", \"P012\", \"P015\"], \"rationale\": \"Platelet score is 0.73 in cases vs 0.08 in controls (p=0.0002) and tracks site B. Adjusted FCs fall to 0.86-1.27 with q of at least 0.49. The QC flagged zero samples, so handling differences are not caught.\"}, {\"label\": \"Single-assay CD163 elevation\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P002\", \"singletons:P002\", \"proteins_q_adj_lt_0_10\", \"fc_adj_egfr_only\"], \"rationale\": \"Survives full adjustment (adj FC 1.55, q 0.019) and the eGFR-only model (q 0.007), and platelet score is not a strong covariate (p 0.26). It is in no module and is single-assay, so macrophage biology is plausible but binding or plate artifact is not excluded.\"}, {\"label\": \"Single-assay adiponectin decrease\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P007\", \"singletons:P007\", \"M07\", \"covariate_balance.sex\"], \"rationale\": \"Adjusted FC 0.62 (q 0.022), but the eGFR-only model gives q 0.084 and the adipokine module is null (q 0.84). Leptin, resistin and FABP4 do not corroborate it, and the strongest covariate is sex.\"}, {\"label\": \"FGF-21 elevation (model-sensitive)\", \"proteins\": [\"FGF-21\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P004\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Large effect (adj FC 2.11, q 0.096; eGFR-only q 0.007) but borderline and sensitive to covariate choice. Metabolic or stress biology is plausible, and it needs validation before interpretation.\"}, {\"label\": \"Hemolysis-sensitive proteins (not case-associated)\", \"proteins\": [\"PRDX-6\", \"CA1\", \"PRDX-1\", \"EGFR\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M11\", \"erythrocyte_lysis\", \"P030\", \"P013\", \"covariate_balance\"], \"rationale\": \"Hemolysis score does not differ by group (p=0.69) and the erythrocyte module is null (q 0.57). PRDX-6 and EGFR track hemolysis, so their small case-lower shifts are not disease evidence.\"}], \"summary\": \"Little robust disease signal. The strongest unadjusted effects are explained by eGFR (filtration markers) and sample handling (platelet release, which also tracks site B). Cases are concentrated at site B (35 vs 9 controls), so site and processing are confounded with group. After full adjustment no biology module survives (all q_adj of at least 0.57). Only CD163 (q 0.019) and adiponectin (q 0.022) pass q<0.05, both single-assay and not module-supported. FGF-21 is borderline (q 0.096). Recommend re-testing with site- and handling-balanced samples and orthogonal assay validation.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00645295,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14610,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9253,
+    "output_tokens_details": {
+      "thinking_tokens": 7673
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14610
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9253,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14610,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14610,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23555
+}

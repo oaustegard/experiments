@@ -1,0 +1,146 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.72,
+    "findings": [
+      {
+        "label": "Renal filtration / kidney markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "rationale": "Cystatin C and B2M are classic GFR markers, and NGAL and the TNF receptors also rise with reduced renal function. Together they suggest cases have lower eGFR or are older. Check for renal or age imbalance before calling this disease biology."
+      },
+      {
+        "label": "Platelet activation cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "rationale": "Platelet-stored proteins move together (NAP-2 ratio 2.2, RANTES 1.8, PF4 1.6). This pattern is typical of platelet release from processing differences, such as delayed or incomplete centrifugation, or of a case-control batch effect."
+      },
+      {
+        "label": "Adipokine / metabolic dysregulation",
+        "proteins": [
+          "Adiponectin",
+          "FABP4",
+          "FGF-21",
+          "Leptin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "Adiponectin",
+          "FABP4",
+          "FGF-21",
+          "Leptin"
+        ],
+        "rationale": "Low adiponectin with high FABP4 and FGF-21 fits a metabolic or insulin-resistance phenotype. This could be real disease biology or BMI/diabetes imbalance. Leptin is down but not significant, which weakens a simple adiposity explanation."
+      },
+      {
+        "label": "Macrophage activation / stress",
+        "proteins": [
+          "CD163",
+          "GDF-15",
+          "YKL-40"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "CD163",
+          "GDF-15",
+          "YKL-40"
+        ],
+        "rationale": "Monocyte/macrophage activation (CD163, YKL-40) and general stress (GDF-15) are consistent with inflammatory disease. GDF-15 is also confounded by age and renal function, so this is not specific."
+      },
+      {
+        "label": "Near-LLOD low-abundance cytokines",
+        "proteins": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31",
+          "IL-13"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31",
+          "IL-13"
+        ],
+        "rationale": "Many values are below LLOD (37-69%). IFN-b has identical medians (ratio 1.0) but p=0.0067, so censoring or ties drive the p-value. None survive BH at q<0.05, so treat as noise."
+      }
+    ],
+    "summary": "Cases show a real, multi-protein shift, but most of it is probably not disease-specific. Cystatin C, B2M, NGAL and the TNF receptors point to a renal function or age difference. The NAP-2, PF4, RANTES and CD40L cluster looks like platelet contamination or a processing batch effect. Adiponectin down with FABP4 and FGF-21 up suggests a metabolic phenotype, which is ambiguous between disease and BMI/diabetes confounding. CD163, YKL-40 and GDF-15 hint at macrophage activation, which may be disease-related. Cytokines near the LLOD at 2X dilution are unreliable and none pass FDR. Adjust for eGFR, age, BMI and sample-handling variables, then re-test.",
+    "note": "Counts of 6 assays at q<0.05 (Cystatin C, Adiponectin, GDF-15, CD163, FGF-21, NAP-2-CXCL7, B2M = 7)."
+  },
+  "raw": "{\"p_disease_signal\":0.72,\"findings\":[{\"label\":\"Renal filtration / kidney markers\",\"proteins\":[\"Cystatin C\",\"B2M\",\"NGAL-LCN2\",\"TNF-RI\",\"TNF-RII\"],\"direction_in_cases\":\"up\",\"interpretation\":\"confounder\",\"confidence\":0.6,\"evidence\":[\"Cystatin C\",\"B2M\",\"NGAL-LCN2\",\"TNF-RI\",\"TNF-RII\"],\"rationale\":\"Cystatin C and B2M are classic GFR markers, and NGAL and the TNF receptors also rise with reduced renal function. Together they suggest cases have lower eGFR or are older. Check for renal or age imbalance before calling this disease biology.\"},{\"label\":\"Platelet activation cluster\",\"proteins\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"RANTES\",\"CD40L soluble\",\"PDGF-A-B\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.55,\"evidence\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"RANTES\",\"CD40L soluble\",\"PDGF-A-B\"],\"rationale\":\"Platelet-stored proteins move together (NAP-2 ratio 2.2, RANTES 1.8, PF4 1.6). This pattern is typical of platelet release from processing differences, such as delayed or incomplete centrifugation, or of a case-control batch effect.\"},{\"label\":\"Adipokine / metabolic dysregulation\",\"proteins\":[\"Adiponectin\",\"FABP4\",\"FGF-21\",\"Leptin\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"uncertain\",\"confidence\":0.45,\"evidence\":[\"Adiponectin\",\"FABP4\",\"FGF-21\",\"Leptin\"],\"rationale\":\"Low adiponectin with high FABP4 and FGF-21 fits a metabolic or insulin-resistance phenotype. This could be real disease biology or BMI/diabetes imbalance. Leptin is down but not significant, which weakens a simple adiposity explanation.\"},{\"label\":\"Macrophage activation / stress\",\"proteins\":[\"CD163\",\"GDF-15\",\"YKL-40\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.4,\"evidence\":[\"CD163\",\"GDF-15\",\"YKL-40\"],\"rationale\":\"Monocyte/macrophage activation (CD163, YKL-40) and general stress (GDF-15) are consistent with inflammatory disease. GDF-15 is also confounded by age and renal function, so this is not specific.\"},{\"label\":\"Near-LLOD low-abundance cytokines\",\"proteins\":[\"IL-1b\",\"IFN-b\",\"IL-31\",\"IL-13\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"uncertain\",\"confidence\":0.15,\"evidence\":[\"IL-1b\",\"IFN-b\",\"IL-31\",\"IL-13\"],\"rationale\":\"Many values are below LLOD (37-69%). IFN-b has identical medians (ratio 1.0) but p=0.0067, so censoring or ties drive the p-value. None survive BH at q<0.05, so treat as noise.\"}],\"summary\":\"Cases show a real, multi-protein shift, but most of it is probably not disease-specific. Cystatin C, B2M, NGAL and the TNF receptors point to a renal function or age difference. The NAP-2, PF4, RANTES and CD40L cluster looks like platelet contamination or a processing batch effect. Adiponectin down with FABP4 and FGF-21 up suggests a metabolic phenotype, which is ambiguous between disease and BMI/diabetes confounding. CD163, YKL-40 and GDF-15 hint at macrophage activation, which may be disease-related. Cytokines near the LLOD at 2X dilution are unreliable and none pass FDR. Adjust for eGFR, age, BMI and sample-handling variables, then re-test.\",\"note\":\"Counts of 6 assays at q<0.05 (Cystatin C, Adiponectin, GDF-15, CD163, FGF-21, NAP-2-CXCL7, B2M = 7).\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.0424815,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5939,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2763,
+    "output_tokens_details": {
+      "thinking_tokens": 1337
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5939
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2763,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5939,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5939,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6557
+}

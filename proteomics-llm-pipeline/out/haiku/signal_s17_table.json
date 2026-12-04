@@ -1,0 +1,149 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Renal clearance markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "B2M ratio 1.34 p=2.7e-07 q=3.3e-05",
+          "Cystatin C ratio 1.367 p=2.8e-05 q=0.0017",
+          "cohort eGFR 73.5 vs 85.9"
+        ],
+        "rationale": "Both are freely filtered and renally cleared. Cases have markedly lower eGFR (about 12 mL/min), so the elevation is best explained by reduced kidney function rather than disease biology."
+      },
+      {
+        "label": "TNF receptors and FGF-23 (renal-associated)",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "TNF-RII ratio 1.286 q=0.017",
+          "TNF-RI ratio 1.293 q=0.03",
+          "FGF-23 ratio 1.172 p=0.026",
+          "cohort eGFR 73.5 vs 85.9"
+        ],
+        "rationale": "TNF receptors and FGF-23 rise as eGFR declines. The lower eGFR in cases plausibly accounts for their elevation, though this is not proven without eGFR adjustment."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.455 p=0.021 q=0.18",
+          "NAP-2-CXCL7 ratio 1.987 q=0.013",
+          "PDGF-A-B ratio 2.178 q=0.017"
+        ],
+        "rationale": "Alpha-granule proteins released by platelets. This pattern is typical of ex vivo platelet activation from delayed or incomplete processing. No processing metadata is provided, so disease-related platelet activation cannot be excluded."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokines",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "IL-18BP",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "MIG-CXCL9 ratio 1.873 q=0.0048",
+          "IP-10-CXCL10 ratio 1.566 q=0.01",
+          "IL-18BP ratio 1.249 q=0.0048",
+          "I-TAC-CXCL11 ratio 1.185 q=0.43",
+          "site: case B 37 vs control B 16"
+        ],
+        "rationale": "A coherent interferon-gamma pattern and the most plausible disease signal. However, site is imbalanced (74% vs 32% in site B) and CXCL9/CXCL10 are partly renally cleared, so adjustment is needed."
+      },
+      {
+        "label": "Endothelial adhesion molecules",
+        "proteins": [
+          "ICAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "ICAM-1 ratio 0.791 p=0.0074 q=0.076",
+          "E-Selectin ratio 0.762 p=0.01 q=0.1"
+        ],
+        "rationale": "Nominally lower but not significant after BH correction. The direction could reflect biology, site, or handling, and the signal is too weak to interpret."
+      },
+      {
+        "label": "Other modest immune up-shifts",
+        "proteins": [
+          "BAFF",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "BAFF ratio 1.282 p=0.0019 q=0.026",
+          "Galectin-9 ratio 1.154 q=0.066"
+        ],
+        "rationale": "Small effects. BAFF reaches nominal significance but could reflect site or renal effects. The evidence is insufficient for disease attribution."
+      }
+    ],
+    "summary": "Many nominal hits, but the strongest are largely explained by cohort imbalance. Cases have lower eGFR (73.5 vs 85.9), which drives B2M and cystatin C, and TNF receptors and FGF-23 are also renal-associated. Site is strongly imbalanced (site B: 37 cases vs 16 controls). Platelet proteins (PF-4, CXCL7, PDGF-AB) suggest possible preanalytical activation; processing metadata is needed. The interferon-gamma chemokine cluster (CXCL9, CXCL10, IL-18BP) is the most plausible disease signal but is unadjusted for site and eGFR. Covariate-adjusted reanalysis (eGFR, site, age, sex, processing time) is required before any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"Renal clearance markers\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"B2M ratio 1.34 p=2.7e-07 q=3.3e-05\", \"Cystatin C ratio 1.367 p=2.8e-05 q=0.0017\", \"cohort eGFR 73.5 vs 85.9\"], \"rationale\": \"Both are freely filtered and renally cleared. Cases have markedly lower eGFR (about 12 mL/min), so the elevation is best explained by reduced kidney function rather than disease biology.\"}, {\"label\": \"TNF receptors and FGF-23 (renal-associated)\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"TNF-RII ratio 1.286 q=0.017\", \"TNF-RI ratio 1.293 q=0.03\", \"FGF-23 ratio 1.172 p=0.026\", \"cohort eGFR 73.5 vs 85.9\"], \"rationale\": \"TNF receptors and FGF-23 rise as eGFR declines. The lower eGFR in cases plausibly accounts for their elevation, though this is not proven without eGFR adjustment.\"}, {\"label\": \"Platelet-derived proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 2.455 p=0.021 q=0.18\", \"NAP-2-CXCL7 ratio 1.987 q=0.013\", \"PDGF-A-B ratio 2.178 q=0.017\"], \"rationale\": \"Alpha-granule proteins released by platelets. This pattern is typical of ex vivo platelet activation from delayed or incomplete processing. No processing metadata is provided, so disease-related platelet activation cannot be excluded.\"}, {\"label\": \"IFN-gamma-inducible chemokines\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"IL-18BP\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"MIG-CXCL9 ratio 1.873 q=0.0048\", \"IP-10-CXCL10 ratio 1.566 q=0.01\", \"IL-18BP ratio 1.249 q=0.0048\", \"I-TAC-CXCL11 ratio 1.185 q=0.43\", \"site: case B 37 vs control B 16\"], \"rationale\": \"A coherent interferon-gamma pattern and the most plausible disease signal. However, site is imbalanced (74% vs 32% in site B) and CXCL9/CXCL10 are partly renally cleared, so adjustment is needed.\"}, {\"label\": \"Endothelial adhesion molecules\", \"proteins\": [\"ICAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"ICAM-1 ratio 0.791 p=0.0074 q=0.076\", \"E-Selectin ratio 0.762 p=0.01 q=0.1\"], \"rationale\": \"Nominally lower but not significant after BH correction. The direction could reflect biology, site, or handling, and the signal is too weak to interpret.\"}, {\"label\": \"Other modest immune up-shifts\", \"proteins\": [\"BAFF\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"BAFF ratio 1.282 p=0.0019 q=0.026\", \"Galectin-9 ratio 1.154 q=0.066\"], \"rationale\": \"Small effects. BAFF reaches nominal significance but could reflect site or renal effects. The evidence is insufficient for disease attribution.\"}], \"summary\": \"Many nominal hits, but the strongest are largely explained by cohort imbalance. Cases have lower eGFR (73.5 vs 85.9), which drives B2M and cystatin C, and TNF receptors and FGF-23 are also renal-associated. Site is strongly imbalanced (site B: 37 cases vs 16 controls). Platelet proteins (PF-4, CXCL7, PDGF-AB) suggest possible preanalytical activation; processing metadata is needed. The interferon-gamma chemokine cluster (CXCL9, CXCL10, IL-18BP) is the most plausible disease signal but is unadjusted for site and eGFR. Covariate-adjusted reanalysis (eGFR, site, age, sex, processing time) is required before any disease claim.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004974449999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6290,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8376,
+    "output_tokens_details": {
+      "thinking_tokens": 6633
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6290
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8376,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6290,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6290,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7393
+}

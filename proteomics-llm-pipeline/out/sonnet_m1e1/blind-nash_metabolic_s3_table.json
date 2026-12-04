@@ -1,0 +1,128 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "site A/B imbalance"
+        ],
+        "rationale": "Co-ordinated ~1.7-2.2x rise in platelet-granule proteins is typical of slow or incomplete processing. Cases come mostly from site B (36 vs 16), so a site handling difference is likely."
+      },
+      {
+        "label": "Reduced kidney function markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "Renally cleared proteins rise about 1.35x, in line with cases' lower eGFR (69 vs 86). This reflects retention from reduced clearance and does not need disease biology."
+      },
+      {
+        "label": "Adipose/metabolic axis",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4",
+          "Adiponectin",
+          "IGFBP-1",
+          "Leptin",
+          "BMI 28.2 vs 26.4"
+        ],
+        "rationale": "FABP4 up, adiponectin and IGFBP-1 down fit adiposity or insulin resistance. BMI and sex differences and lower eGFR (which raises FABP4) are confounders. Leptin is nearly unchanged, so a metabolic disease effect cannot be separated."
+      },
+      {
+        "label": "Monocyte/macrophage activation",
+        "proteins": [
+          "CD163",
+          "CD14",
+          "YKL-40"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "CD163",
+          "CD14",
+          "YKL-40",
+          "IL-6",
+          "TNF-a",
+          "MCP-1"
+        ],
+        "rationale": "Modest rises could reflect disease-related macrophage activation. Soluble CD163 and YKL-40 also track reduced eGFR, age and adiposity. Core cytokines (IL-6, TNF-a, MCP-1) are flat, so the evidence for inflammation is weak."
+      }
+    ],
+    "summary": "The strongest differences are best explained by design imbalances rather than disease. Cases come mostly from site B and have lower eGFR, higher BMI and more males. The platelet-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) point to a preanalytical site effect. Cystatin C, B2M and TNF-RII track the eGFR gap. FABP4, adiponectin and IGFBP-1 and the macrophage markers (CD163, CD14, YKL-40) cannot be separated from BMI, sex, kidney function or site. Cytokines with high below-LLOD rates (IL-23, IL-17C, IL-9, TSLP) are noise. No disease signal is supported without adjustment for site, eGFR, BMI and sex, or a re-run with matched handling."
+  },
+  "raw": "{\"p_disease_signal\": 0.3,\n \"findings\": [\n  {\"label\": \"Platelet activation signature\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"site A/B imbalance\"], \"rationale\": \"Co-ordinated ~1.7-2.2x rise in platelet-granule proteins is typical of slow or incomplete processing. Cases come mostly from site B (36 vs 16), so a site handling difference is likely.\"},\n  {\"label\": \"Reduced kidney function markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"eGFR 69.4 vs 86.3\"], \"rationale\": \"Renally cleared proteins rise about 1.35x, in line with cases' lower eGFR (69 vs 86). This reflects retention from reduced clearance and does not need disease biology.\"},\n  {\"label\": \"Adipose/metabolic axis\", \"proteins\": [\"FABP4\", \"Adiponectin\", \"IGFBP-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FABP4\", \"Adiponectin\", \"IGFBP-1\", \"Leptin\", \"BMI 28.2 vs 26.4\"], \"rationale\": \"FABP4 up, adiponectin and IGFBP-1 down fit adiposity or insulin resistance. BMI and sex differences and lower eGFR (which raises FABP4) are confounders. Leptin is nearly unchanged, so a metabolic disease effect cannot be separated.\"},\n  {\"label\": \"Monocyte/macrophage activation\", \"proteins\": [\"CD163\", \"CD14\", \"YKL-40\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"CD163\", \"CD14\", \"YKL-40\", \"IL-6\", \"TNF-a\", \"MCP-1\"], \"rationale\": \"Modest rises could reflect disease-related macrophage activation. Soluble CD163 and YKL-40 also track reduced eGFR, age and adiposity. Core cytokines (IL-6, TNF-a, MCP-1) are flat, so the evidence for inflammation is weak.\"}\n ],\n \"summary\": \"The strongest differences are best explained by design imbalances rather than disease. Cases come mostly from site B and have lower eGFR, higher BMI and more males. The platelet-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) point to a preanalytical site effect. Cystatin C, B2M and TNF-RII track the eGFR gap. FABP4, adiponectin and IGFBP-1 and the macrophage markers (CD163, CD14, YKL-40) cannot be separated from BMI, sex, kidney function or site. Cytokines with high below-LLOD rates (IL-23, IL-17C, IL-9, TSLP) are noise. No disease signal is supported without adjustment for site, eGFR, BMI and sex, or a re-run with matched handling.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.03915400000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6276,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2346,
+    "output_tokens_details": {
+      "thinking_tokens": 1074
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6276
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2346,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6276,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6276,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7406
+}

@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Tubular injury (kidney stress markers)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P001",
+          "P002",
+          "M01",
+          "egfr_only_model"
+        ],
+        "rationale": "NGAL survives full adjustment (q_adj 0.00027) and eGFR-only model (q 1.8e-5); KIM-1 directionally consistent but q_adj 0.068. Established tubular marker, yet confounded by lower case eGFR."
+      },
+      {
+        "label": "Filtration markers tracking eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P004",
+          "P006",
+          "P009",
+          "P015",
+          "M02",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted rise follows eGFR (Cystatin C eGFR p=1e-15); adjusted effects vanish (q_adj at least 0.78). These are filtration surrogates, not independent biology."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "P005",
+          "P010",
+          "P017",
+          "P018",
+          "P019",
+          "M04",
+          "platelet_release",
+          "AX1"
+        ],
+        "rationale": "Platelet score differs by case (0.54 vs -0.01, p=0.0009) and site B (1.0 vs -0.41). Signal collapses after platelet adjustment (NAP-2-CXCL7 q_adj 0.66); its eGFR-only q 0.039 is likely spurious."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P016",
+          "M16",
+          "hemolysis_score"
+        ],
+        "rationale": "PRDX-6 tracks hemolysis score (p=1.4e-11) while hemolysis is similar by group (0.07 vs 0.04); module residual correlation -0.49. Likely draw or handling artifact; unadjusted q 0.18."
+      },
+      {
+        "label": "GDF-15 single-assay signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P003",
+          "M02",
+          "singletons"
+        ],
+        "rationale": "Adjusted q 0.033 but eGFR-only q 0.18; sits in nuisance kidney module (adj q 0.4). Singleton without module support; could reflect renal function or single-assay artifact."
+      }
+    ],
+    "summary": "The only robust case-associated signal is NGAL-LCN2 (adj q 0.00027; eGFR-only q 1.8e-5), with KIM-1 and GDF-15 directionally consistent but weaker. This points to tubular stress, but cases have markedly lower eGFR (68 vs 83), so it may reflect kidney function rather than a separate biomarker. Platelet-release proteins are preanalytical artifacts: the platelet score differs by group and site. PRDX-6 tracks hemolysis. Site is imbalanced (18 A cases vs 34 A controls) and correlates with platelet score, so read unadjusted results cautiously. Most other assays are null after adjustment. Twenty-five assays were dropped for low quantifiability, and IL-10 and CA9 have over 20% below LLOD."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Tubular injury (kidney stress markers)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"P001\", \"P002\", \"M01\", \"egfr_only_model\"], \"rationale\": \"NGAL survives full adjustment (q_adj 0.00027) and eGFR-only model (q 1.8e-5); KIM-1 directionally consistent but q_adj 0.068. Established tubular marker, yet confounded by lower case eGFR.\"}, {\"label\": \"Filtration markers tracking eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P004\", \"P006\", \"P009\", \"P015\", \"M02\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted rise follows eGFR (Cystatin C eGFR p=1e-15); adjusted effects vanish (q_adj at least 0.78). These are filtration surrogates, not independent biology.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"P005\", \"P010\", \"P017\", \"P018\", \"P019\", \"M04\", \"platelet_release\", \"AX1\"], \"rationale\": \"Platelet score differs by case (0.54 vs -0.01, p=0.0009) and site B (1.0 vs -0.41). Signal collapses after platelet adjustment (NAP-2-CXCL7 q_adj 0.66); its eGFR-only q 0.039 is likely spurious.\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P016\", \"M16\", \"hemolysis_score\"], \"rationale\": \"PRDX-6 tracks hemolysis score (p=1.4e-11) while hemolysis is similar by group (0.07 vs 0.04); module residual correlation -0.49. Likely draw or handling artifact; unadjusted q 0.18.\"}, {\"label\": \"GDF-15 single-assay signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P003\", \"M02\", \"singletons\"], \"rationale\": \"Adjusted q 0.033 but eGFR-only q 0.18; sits in nuisance kidney module (adj q 0.4). Singleton without module support; could reflect renal function or single-assay artifact.\"}], \"summary\": \"The only robust case-associated signal is NGAL-LCN2 (adj q 0.00027; eGFR-only q 1.8e-5), with KIM-1 and GDF-15 directionally consistent but weaker. This points to tubular stress, but cases have markedly lower eGFR (68 vs 83), so it may reflect kidney function rather than a separate biomarker. Platelet-release proteins are preanalytical artifacts: the platelet score differs by group and site. PRDX-6 tracks hemolysis. Site is imbalanced (18 A cases vs 34 A controls) and correlates with platelet score, so read unadjusted results cautiously. Most other assays are null after adjustment. Twenty-five assays were dropped for low quantifiability, and IL-10 and CA9 have over 20% below LLOD.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005986699999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14728,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8291,
+    "output_tokens_details": {
+      "thinking_tokens": 6929
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14728
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8291,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14728,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14728,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23606
+}

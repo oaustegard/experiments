@@ -1,0 +1,119 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renal-clearance markers, confounded by eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C,16000X",
+          "B2M,16000X",
+          "cohort egfr 73.5 vs 85.9"
+        ],
+        "rationale": "Cystatin C and B2M are renally cleared; cases have lower eGFR (73.5 vs 85.9), so increases are most plausibly kidney-function driven. Adjust for eGFR before any biological claim."
+      },
+      {
+        "label": "Platelet-derived proteins, possible preanalytical activation",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "NAP-2-CXCL7,16000X",
+          "PDGF-A-B,2X",
+          "PF-4-CXCL4,800X"
+        ],
+        "rationale": "Coordinated rise of platelet \u03b1-granule proteins with large ratios suggests ex vivo platelet activation during collection or processing. Confirm with processing-time and site records; not yet disease evidence."
+      },
+      {
+        "label": "Nominal endothelial and TNF-family shifts, FDR-nonsignificant",
+        "proteins": [
+          "ICAM-1",
+          "E-Selectin",
+          "TNF-RI",
+          "TIMP-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "ICAM-1,16000X",
+          "E-Selectin,800X",
+          "TNF-RI,800X",
+          "TIMP-2,16000X"
+        ],
+        "rationale": "Nominal, FDR-nonsignificant (q\u22650.06) shifts in endothelial and TNF-family markers in opposite directions. Too weak to interpret as disease biology; may reflect noise or site effects."
+      },
+      {
+        "label": "Nominal-only hits with high FDR",
+        "proteins": [
+          "FGF-23",
+          "FABP4",
+          "IL-7",
+          "Eotaxin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "FGF-23,2X",
+          "FABP4,800X",
+          "IL-7,2X",
+          "Eotaxin,2X"
+        ],
+        "rationale": "Nominal p<0.04 only, q\u22650.3; FGF-23 may track lower eGFR. Indistinguishable from chance at this sample size."
+      }
+    ],
+    "summary": "Only four proteins survive BH correction (q<0.05): Cystatin C, B2M, NAP-2-CXCL7, PDGF-A-B. Cystatin C and B2M track the lower eGFR in cases (73.5 vs 85.9), a confounder. NAP-2-CXCL7 and PDGF-A-B, with PF-4-CXCL4, form a platelet-derived cluster consistent with preanalytical activation. Site is markedly imbalanced (A: 13 cases/34 controls; B: 37/16), so any residual signal needs site adjustment. No protein supports a disease-biology claim. Adjust for eGFR, age, site and processing metadata (time to processing, hemolysis) before re-testing."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Renal-clearance markers, confounded by eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C,16000X\", \"B2M,16000X\", \"cohort egfr 73.5 vs 85.9\"], \"rationale\": \"Cystatin C and B2M are renally cleared; cases have lower eGFR (73.5 vs 85.9), so increases are most plausibly kidney-function driven. Adjust for eGFR before any biological claim.\"}, {\"label\": \"Platelet-derived proteins, possible preanalytical activation\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"NAP-2-CXCL7,16000X\", \"PDGF-A-B,2X\", \"PF-4-CXCL4,800X\"], \"rationale\": \"Coordinated rise of platelet \u03b1-granule proteins with large ratios suggests ex vivo platelet activation during collection or processing. Confirm with processing-time and site records; not yet disease evidence.\"}, {\"label\": \"Nominal endothelial and TNF-family shifts, FDR-nonsignificant\", \"proteins\": [\"ICAM-1\", \"E-Selectin\", \"TNF-RI\", \"TIMP-2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"ICAM-1,16000X\", \"E-Selectin,800X\", \"TNF-RI,800X\", \"TIMP-2,16000X\"], \"rationale\": \"Nominal, FDR-nonsignificant (q\u22650.06) shifts in endothelial and TNF-family markers in opposite directions. Too weak to interpret as disease biology; may reflect noise or site effects.\"}, {\"label\": \"Nominal-only hits with high FDR\", \"proteins\": [\"FGF-23\", \"FABP4\", \"IL-7\", \"Eotaxin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"FGF-23,2X\", \"FABP4,800X\", \"IL-7,2X\", \"Eotaxin,2X\"], \"rationale\": \"Nominal p<0.04 only, q\u22650.3; FGF-23 may track lower eGFR. Indistinguishable from chance at this sample size.\"}], \"summary\": \"Only four proteins survive BH correction (q<0.05): Cystatin C, B2M, NAP-2-CXCL7, PDGF-A-B. Cystatin C and B2M track the lower eGFR in cases (73.5 vs 85.9), a confounder. NAP-2-CXCL7 and PDGF-A-B, with PF-4-CXCL4, form a platelet-derived cluster consistent with preanalytical activation. Site is markedly imbalanced (A: 13 cases/34 controls; B: 37/16), so any residual signal needs site adjustment. No protein supports a disease-biology claim. Adjust for eGFR, age, site and processing metadata (time to processing, hemolysis) before re-testing.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.003876075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6283,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6181,
+    "output_tokens_details": {
+      "thinking_tokens": 5017
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6283
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6181,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6283,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6283,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7364
+}

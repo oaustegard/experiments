@@ -1,0 +1,127 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Platelet activation / site-linked processing",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "AX2",
+          "P007",
+          "P008",
+          "P013",
+          "P011",
+          "P029",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and tracks site B, which holds 35/50 cases against 9/50 controls. The module effect disappears after adjustment (q_adj 0.75), so this reflects ex vivo platelet release, not disease."
+      },
+      {
+        "label": "Reduced eGFR / filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P005",
+          "P009",
+          "P010",
+          "P017",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 85, p=1e-7). These renally cleared proteins lose all case effect once eGFR is adjusted (module q_adj 0.75; fc_adj near 1)."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002"
+        ],
+        "rationale": "The module stays significant after full adjustment (q_adj 0.016, both members same direction). Neither protein is significant alone (q_adj 0.14 and 0.55). Could be real renal involvement or residual eGFR confounding. Only two members, so it is weak."
+      },
+      {
+        "label": "FGF-23 elevation",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004",
+          "singletons"
+        ],
+        "rationale": "Only protein with q_adj<0.05 (fc 1.9, q 0.044). It belongs to no module and is not significant in the eGFR-only model (q 0.079). FGF-23 rises as renal function falls, so residual confounding is plausible, and a single-assay technical effect is possible."
+      }
+    ],
+    "summary": "Most unadjusted differences are explained by design confounding. Cases are concentrated at site B, which carries a platelet-release preanalytical signature, and have lower eGFR (69 vs 85). Platelet-granule and renally cleared proteins (Cystatin C, B2M, TNF-RI/RII) lose their case effect after adjustment. The only residual signals are a two-member tubular injury module (KIM-1, NGAL; q_adj 0.016) and a singleton FGF-23 (q_adj 0.044). Both are plausibly kidney-related and may reflect incomplete eGFR adjustment. Site and case are strongly collinear, which limits power and interpretability. Evidence for disease-specific protein biology is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.35,\n \"findings\": [\n  {\"label\": \"Platelet activation / site-linked processing\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M03\", \"AX1\", \"AX2\", \"P007\", \"P008\", \"P013\", \"P011\", \"P029\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"Platelet score is higher in cases and tracks site B, which holds 35/50 cases against 9/50 controls. The module effect disappears after adjustment (q_adj 0.75), so this reflects ex vivo platelet release, not disease.\"},\n  {\"label\": \"Reduced eGFR / filtration markers\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P005\", \"P009\", \"P010\", \"P017\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have markedly lower eGFR (69 vs 85, p=1e-7). These renally cleared proteins lose all case effect once eGFR is adjusted (module q_adj 0.75; fc_adj near 1).\"},\n  {\"label\": \"Tubular injury markers\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"M01\", \"P001\", \"P002\"],\n   \"rationale\": \"The module stays significant after full adjustment (q_adj 0.016, both members same direction). Neither protein is significant alone (q_adj 0.14 and 0.55). Could be real renal involvement or residual eGFR confounding. Only two members, so it is weak.\"},\n  {\"label\": \"FGF-23 elevation\",\n   \"proteins\": [\"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P004\", \"singletons\"],\n   \"rationale\": \"Only protein with q_adj<0.05 (fc 1.9, q 0.044). It belongs to no module and is not significant in the eGFR-only model (q 0.079). FGF-23 rises as renal function falls, so residual confounding is plausible, and a single-assay technical effect is possible.\"}\n ],\n \"summary\": \"Most unadjusted differences are explained by design confounding. Cases are concentrated at site B, which carries a platelet-release preanalytical signature, and have lower eGFR (69 vs 85). Platelet-granule and renally cleared proteins (Cystatin C, B2M, TNF-RI/RII) lose their case effect after adjustment. The only residual signals are a two-member tubular injury module (KIM-1, NGAL; q_adj 0.016) and a singleton FGF-23 (q_adj 0.044). Both are plausibly kidney-related and may reflect incomplete eGFR adjustment. Site and case are strongly collinear, which limits power and interpretability. Evidence for disease-specific protein biology is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.058728999999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14150,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2335,
+    "output_tokens_details": {
+      "thinking_tokens": 1120
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14150
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2335,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14150,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14150,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22760
+}

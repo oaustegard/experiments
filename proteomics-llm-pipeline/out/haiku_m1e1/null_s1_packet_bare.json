@@ -1,0 +1,176 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted effect 0.93 z collapses to 0.05 after adjustment. Cases have lower eGFR (69 vs 86, p=1e-7); eGFR-only model explains most of the shift. If disease is renal, eGFR is a mediator, not a confounder."
+      },
+      {
+        "label": "Platelet-release handling signal",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "AX2",
+          "platelet_release",
+          "P003",
+          "P004",
+          "P008",
+          "P010"
+        ],
+        "rationale": "Platelet score is 0.73 in cases vs 0.08 in controls (p=2e-4) and tracks site B. Signals fall to null after platelet_score adjustment but persist when adjusting only for eGFR, suggesting handling-driven release."
+      },
+      {
+        "label": "Site batch imbalance",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "P023",
+          "P013",
+          "P007",
+          "AX1"
+        ],
+        "rationale": "Site is severely imbalanced (35 site B cases vs 9 site B controls), and site_B is the strongest covariate for these assays. Site also drives platelet score, so batch and case status are poorly separable."
+      },
+      {
+        "label": "IFN-gamma chemokine candidate",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P023",
+          "P030",
+          "M05"
+        ],
+        "rationale": "I-TAC-CXCL11 has the largest adjusted fold change (1.65) but q=0.27; module q=0.49. Overlaps with site_B confounding. Not established; needs balanced replication."
+      },
+      {
+        "label": "Tubular injury markers, unadjusted only",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P012"
+        ],
+        "rationale": "KIM-1 unadjusted fc 1.37 reverses to 0.94 after adjustment; module q=0.49. NGAL-LCN2 is absent from the top 30. No credible tubular injury signal."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis) noise",
+        "proteins": [
+          "PRDX-6",
+          "EGFR"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M12",
+          "erythrocyte_lysis",
+          "P025",
+          "P009"
+        ],
+        "rationale": "Only one flagged sample (a control). Hemolysis score strongly tracks PRDX-6 (p=9e-16) but not case status (p=0.69). Minor technical noise, unlikely to explain case differences."
+      },
+      {
+        "label": "IL-6 with heavy censoring",
+        "proteins": [
+          "IL-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "P020",
+          "M11"
+        ],
+        "rationale": "21% of values below LLOD and imputed at LLOD/2. Unadjusted fc 1.31 at q=0.47 with a weak acute-phase module. Censoring makes this unreliable."
+      }
+    ],
+    "summary": "No protein (minimum q_adj 0.27) or module (minimum q_adj 0.49) survives adjustment. Unadjusted signals (B2M, cystatin C, TNF-RI/II, CD40L, NAP-2-CXCL7) are explained by eGFR (cases 69 vs 86), platelet-release handling score (0.73 vs 0.08), and severe site imbalance (35 vs 9 in site B). The platelet pattern suggests preanalytical artifact. The largest residual adjusted fold change, I-TAC-CXCL11 (1.65, q=0.27), is uncertain and site-confounded. The design cannot support a disease claim. If the disease is renal, eGFR markers may be real but are mediators. Rebalance sites and processing before interpreting."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-linked kidney filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted effect 0.93 z collapses to 0.05 after adjustment. Cases have lower eGFR (69 vs 86, p=1e-7); eGFR-only model explains most of the shift. If disease is renal, eGFR is a mediator, not a confounder.\"}, {\"label\": \"Platelet-release handling signal\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"AX2\", \"platelet_release\", \"P003\", \"P004\", \"P008\", \"P010\"], \"rationale\": \"Platelet score is 0.73 in cases vs 0.08 in controls (p=2e-4) and tracks site B. Signals fall to null after platelet_score adjustment but persist when adjusting only for eGFR, suggesting handling-driven release.\"}, {\"label\": \"Site batch imbalance\", \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"P023\", \"P013\", \"P007\", \"AX1\"], \"rationale\": \"Site is severely imbalanced (35 site B cases vs 9 site B controls), and site_B is the strongest covariate for these assays. Site also drives platelet score, so batch and case status are poorly separable.\"}, {\"label\": \"IFN-gamma chemokine candidate\", \"proteins\": [\"I-TAC-CXCL11\", \"MIG-CXCL9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P023\", \"P030\", \"M05\"], \"rationale\": \"I-TAC-CXCL11 has the largest adjusted fold change (1.65) but q=0.27; module q=0.49. Overlaps with site_B confounding. Not established; needs balanced replication.\"}, {\"label\": \"Tubular injury markers, unadjusted only\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P012\"], \"rationale\": \"KIM-1 unadjusted fc 1.37 reverses to 0.94 after adjustment; module q=0.49. NGAL-LCN2 is absent from the top 30. No credible tubular injury signal.\"}, {\"label\": \"Erythrocyte lysis (hemolysis) noise\", \"proteins\": [\"PRDX-6\", \"EGFR\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M12\", \"erythrocyte_lysis\", \"P025\", \"P009\"], \"rationale\": \"Only one flagged sample (a control). Hemolysis score strongly tracks PRDX-6 (p=9e-16) but not case status (p=0.69). Minor technical noise, unlikely to explain case differences.\"}, {\"label\": \"IL-6 with heavy censoring\", \"proteins\": [\"IL-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"P020\", \"M11\"], \"rationale\": \"21% of values below LLOD and imputed at LLOD/2. Unadjusted fc 1.31 at q=0.47 with a weak acute-phase module. Censoring makes this unreliable.\"}], \"summary\": \"No protein (minimum q_adj 0.27) or module (minimum q_adj 0.49) survives adjustment. Unadjusted signals (B2M, cystatin C, TNF-RI/II, CD40L, NAP-2-CXCL7) are explained by eGFR (cases 69 vs 86), platelet-release handling score (0.73 vs 0.08), and severe site imbalance (35 vs 9 in site B). The platelet pattern suggests preanalytical artifact. The largest residual adjusted fold change, I-TAC-CXCL11 (1.65, q=0.27), is uncertain and site-confounded. The design cannot support a disease claim. If the disease is renal, eGFR markers may be real but are mediators. Rebalance sites and processing before interpreting.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0062892,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13872,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9110,
+    "output_tokens_details": {
+      "thinking_tokens": 7412
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13872
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9110,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13872,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13872,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22218
+}

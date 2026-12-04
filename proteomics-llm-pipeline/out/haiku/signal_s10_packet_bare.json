@@ -1,0 +1,165 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "IFN-gamma response axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P001",
+          "P005",
+          "P012",
+          "AX1"
+        ],
+        "rationale": "M01 survives adjustment (effect_adj_z 0.73, q_adj 5e-8, all members same direction). MIG-CXCL9 and IP-10-CXCL10 each have q_adj<0.05 with weak covariate dependence. Coherent IFN-gamma biology."
+      },
+      {
+        "label": "Kidney filtration (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P002",
+          "P003",
+          "P004",
+          "P010",
+          "P017",
+          "egfr"
+        ],
+        "rationale": "Unadjusted elevation tracks eGFR (cases 68.5 vs controls 86; covariate p to 1e-10). Fold changes collapse after eGFR adjustment (Cystatin C fc 1.12, q_adj 0.59). Residual M02 q_adj 0.014 suggests incomplete eGFR control."
+      },
+      {
+        "label": "Platelet release (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "platelet_score",
+          "AX3",
+          "site_B"
+        ],
+        "rationale": "Platelet-release score higher in cases (0.6 vs 0.05, p=5e-4) and tracks site B (case-enriched); members lose significance after platelet_score adjustment (M03 q_adj 0.85). Likely ex vivo activation or handling, though QC flagged none."
+      },
+      {
+        "label": "Site B axis (batch confounding)",
+        "proteins": [
+          "S100B",
+          "G-CSF",
+          "FGF-23",
+          "Fractalkine"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "AX4",
+          "AX3",
+          "site_B"
+        ],
+        "rationale": "AX4 loads S100B, G-CSF, FGF-23 and tracks site_B (Spearman -0.43) and platelet_score. Site is case-skewed (B: 38 cases vs 19 controls), so site-linked axes can mimic group effects. Neuro_injury module is null after adjustment (q_adj 0.7)."
+      },
+      {
+        "label": "IL-2Ra single-assay signal",
+        "proteins": [
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P009",
+          "singletons"
+        ],
+        "rationale": "Single-assay effect outside all modules (fc_adj 1.35, q_adj 0.04, unadj q 0.009). Borderline, and flagged for possible binding variant, cross-reactivity, or plate issue. Needs technical replication before biological reading."
+      },
+      {
+        "label": "Adipokine module (unadjusted only)",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M04",
+          "P011",
+          "P029",
+          "egfr",
+          "bmi"
+        ],
+        "rationale": "Unadjusted module signal (q 0.004) vanishes after adjustment (q_adj 0.7). BMI is balanced, so it is not simply adiposity. FABP4 tracks eGFR (p 0.006). Not reliable evidence."
+      }
+    ],
+    "summary": "The only robust signal is an IFN-gamma response axis (M01: effect_adj_z 0.73, q_adj 5e-8; MIG-CXCL9 and IP-10-CXCL10 individually q_adj<0.05), plausibly disease biology, though it still needs sensitivity checks for residual eGFR and site imbalance. Kidney-filtration proteins (Cystatin C, B2M, TNF-R) reflect eGFR confounding: cases have markedly lower eGFR (68.5 vs 86) and their effects collapse after adjustment. The platelet-release signal is preanalytical and site-linked, null after platelet_score adjustment, though no samples were flagged. IL-2Ra is a borderline single-assay result needing technical checks. Adipokine and acute-phase signals do not survive adjustment."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"IFN-gamma response axis\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P001\", \"P005\", \"P012\", \"AX1\"], \"rationale\": \"M01 survives adjustment (effect_adj_z 0.73, q_adj 5e-8, all members same direction). MIG-CXCL9 and IP-10-CXCL10 each have q_adj<0.05 with weak covariate dependence. Coherent IFN-gamma biology.\"}, {\"label\": \"Kidney filtration (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P002\", \"P003\", \"P004\", \"P010\", \"P017\", \"egfr\"], \"rationale\": \"Unadjusted elevation tracks eGFR (cases 68.5 vs controls 86; covariate p to 1e-10). Fold changes collapse after eGFR adjustment (Cystatin C fc 1.12, q_adj 0.59). Residual M02 q_adj 0.014 suggests incomplete eGFR control.\"}, {\"label\": \"Platelet release (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"platelet_score\", \"AX3\", \"site_B\"], \"rationale\": \"Platelet-release score higher in cases (0.6 vs 0.05, p=5e-4) and tracks site B (case-enriched); members lose significance after platelet_score adjustment (M03 q_adj 0.85). Likely ex vivo activation or handling, though QC flagged none.\"}, {\"label\": \"Site B axis (batch confounding)\", \"proteins\": [\"S100B\", \"G-CSF\", \"FGF-23\", \"Fractalkine\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"AX4\", \"AX3\", \"site_B\"], \"rationale\": \"AX4 loads S100B, G-CSF, FGF-23 and tracks site_B (Spearman -0.43) and platelet_score. Site is case-skewed (B: 38 cases vs 19 controls), so site-linked axes can mimic group effects. Neuro_injury module is null after adjustment (q_adj 0.7).\"}, {\"label\": \"IL-2Ra single-assay signal\", \"proteins\": [\"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P009\", \"singletons\"], \"rationale\": \"Single-assay effect outside all modules (fc_adj 1.35, q_adj 0.04, unadj q 0.009). Borderline, and flagged for possible binding variant, cross-reactivity, or plate issue. Needs technical replication before biological reading.\"}, {\"label\": \"Adipokine module (unadjusted only)\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M04\", \"P011\", \"P029\", \"egfr\", \"bmi\"], \"rationale\": \"Unadjusted module signal (q 0.004) vanishes after adjustment (q_adj 0.7). BMI is balanced, so it is not simply adiposity. FABP4 tracks eGFR (p 0.006). Not reliable evidence.\"}], \"summary\": \"The only robust signal is an IFN-gamma response axis (M01: effect_adj_z 0.73, q_adj 5e-8; MIG-CXCL9 and IP-10-CXCL10 individually q_adj<0.05), plausibly disease biology, though it still needs sensitivity checks for residual eGFR and site imbalance. Kidney-filtration proteins (Cystatin C, B2M, TNF-R) reflect eGFR confounding: cases have markedly lower eGFR (68.5 vs 86) and their effects collapse after adjustment. The platelet-release signal is preanalytical and site-linked, null after platelet_score adjustment, though no samples were flagged. IL-2Ra is a borderline single-assay result needing technical checks. Adipokine and acute-phase signals do not survive adjustment.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.006964074999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12979,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10683,
+    "output_tokens_details": {
+      "thinking_tokens": 8989
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12979
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10683,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12979,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12979,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20894
+}

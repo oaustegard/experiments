@@ -1,0 +1,151 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney-filtration signal",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P001",
+          "P005",
+          "P019",
+          "P014",
+          "egfr covariate balance"
+        ],
+        "rationale": "Unadjusted rise tracks lower eGFR in cases (66.8 vs 85.5 mL/min, p=3e-8); module adjusted z -0.08, q 0.93. Signal vanishes after eGFR adjustment, though adjusting may over-correct if CKD is on the causal path."
+      },
+      {
+        "label": "Platelet alpha-granule release (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "AX1",
+          "P021",
+          "P022",
+          "P028",
+          "P030",
+          "platelet_score",
+          "score_vs_case_p"
+        ],
+        "rationale": "Alpha-granule proteins track platelet_score (p 1e-9 to 1e-13); case-control platelet difference is weak (p=0.09). Platelet score is higher in site B, where 32 of 50 cases sit. Adjusted effects vanish (q_adj 0.93)."
+      },
+      {
+        "label": "Erythrocyte lysis (handling artifact, no group difference)",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M15",
+          "AX4",
+          "hemolysis_score",
+          "flagged_samples"
+        ],
+        "rationale": "Red-cell proteins load on hemolysis axis AX4 (0.54). Hemolysis scores are equal by group (0.16 each), and 4 of 5 flagged samples are site A. Module effect is ~0: a QC issue, not a group signal."
+      },
+      {
+        "label": "Neutrophil granule proteins (nominal, fragile)",
+        "proteins": [
+          "MPO",
+          "Elastase-2",
+          "Calprotectin",
+          "Proteinase 3",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M02",
+          "P006",
+          "P011",
+          "P012",
+          "P009",
+          "AX5"
+        ],
+        "rationale": "Unadjusted module z 0.41 (q 0.001) falls to 0.25 (q_adj 0.70) after adjustment; no member reaches q<0.05. Plausibly inflammatory, but neutrophil granule proteins also rise with delayed processing; handling data needed."
+      },
+      {
+        "label": "Resistin / adipokine trend (likely noise)",
+        "proteins": [
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P003",
+          "M03"
+        ],
+        "rationale": "Resistin fold change 1.43 unadjusted (q 0.007), 1.30 adjusted but q_adj 0.89. Adipokine module adjusted z 0.10 (q 0.93). Not robust after multiplicity correction; treat as noise until replicated."
+      }
+    ],
+    "summary": "No assay or module survives adjustment: no protein has q_adj<0.10, no module q_adj<0.05 (best GLP-1 total q_adj 0.46). Unadjusted kidney-filtration markers (B2M, Cystatin C, TNF-RI) are explained by lower eGFR in cases (66.8 vs 85.5). Platelet alpha-granule proteins track platelet_score, which is higher in site B where 32 of 50 cases sit; this is preanalytical. Erythrocyte lysis does not differ by group. Neutrophil and resistin trends are nominal and fragile. Caveat: if CKD is on the causal path, eGFR adjustment over-corrects; site-stratified or matched reanalysis and handling metadata are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-driven kidney-filtration signal\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P001\", \"P005\", \"P019\", \"P014\", \"egfr covariate balance\"], \"rationale\": \"Unadjusted rise tracks lower eGFR in cases (66.8 vs 85.5 mL/min, p=3e-8); module adjusted z -0.08, q 0.93. Signal vanishes after eGFR adjustment, though adjusting may over-correct if CKD is on the causal path.\"}, {\"label\": \"Platelet alpha-granule release (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M04\", \"AX1\", \"P021\", \"P022\", \"P028\", \"P030\", \"platelet_score\", \"score_vs_case_p\"], \"rationale\": \"Alpha-granule proteins track platelet_score (p 1e-9 to 1e-13); case-control platelet difference is weak (p=0.09). Platelet score is higher in site B, where 32 of 50 cases sit. Adjusted effects vanish (q_adj 0.93).\"}, {\"label\": \"Erythrocyte lysis (handling artifact, no group difference)\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M15\", \"AX4\", \"hemolysis_score\", \"flagged_samples\"], \"rationale\": \"Red-cell proteins load on hemolysis axis AX4 (0.54). Hemolysis scores are equal by group (0.16 each), and 4 of 5 flagged samples are site A. Module effect is ~0: a QC issue, not a group signal.\"}, {\"label\": \"Neutrophil granule proteins (nominal, fragile)\", \"proteins\": [\"MPO\", \"Elastase-2\", \"Calprotectin\", \"Proteinase 3\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M02\", \"P006\", \"P011\", \"P012\", \"P009\", \"AX5\"], \"rationale\": \"Unadjusted module z 0.41 (q 0.001) falls to 0.25 (q_adj 0.70) after adjustment; no member reaches q<0.05. Plausibly inflammatory, but neutrophil granule proteins also rise with delayed processing; handling data needed.\"}, {\"label\": \"Resistin / adipokine trend (likely noise)\", \"proteins\": [\"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P003\", \"M03\"], \"rationale\": \"Resistin fold change 1.43 unadjusted (q 0.007), 1.30 adjusted but q_adj 0.89. Adipokine module adjusted z 0.10 (q 0.93). Not robust after multiplicity correction; treat as noise until replicated.\"}], \"summary\": \"No assay or module survives adjustment: no protein has q_adj<0.10, no module q_adj<0.05 (best GLP-1 total q_adj 0.46). Unadjusted kidney-filtration markers (B2M, Cystatin C, TNF-RI) are explained by lower eGFR in cases (66.8 vs 85.5). Platelet alpha-granule proteins track platelet_score, which is higher in site B where 32 of 50 cases sit; this is preanalytical. Erythrocyte lysis does not differ by group. Neutrophil and resistin trends are nominal and fragile. Caveat: if CKD is on the causal path, eGFR adjustment over-corrects; site-stratified or matched reanalysis and handling metadata are needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006241575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12407,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9381,
+    "output_tokens_details": {
+      "thinking_tokens": 7894
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12407
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9381,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12407,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12407,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19918
+}

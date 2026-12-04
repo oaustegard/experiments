@@ -1,0 +1,150 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release (preanalytical)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P016",
+          "P009",
+          "P011",
+          "platelet_release preanalytical score p=0.0009",
+          "site covariate_balance"
+        ],
+        "rationale": "Unadjusted up to 2.06-fold, but effects collapse after platelet_score adjustment (NAP-2-CXCL7 1.23, PF-4-CXCL4 0.77). Platelet-release score is site-B driven and cases are mostly site B; pattern suggests ex vivo platelet activation."
+      },
+      {
+        "label": "Kidney filtration (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "AX2",
+          "P002",
+          "P004",
+          "P008",
+          "P014",
+          "P006",
+          "egfr covariate_balance"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83, p=7e-6); cystatin C fc falls to 1.06 after eGFR adjustment. Module adjusted q 0.48. Reflects filtration, not independent biology; may lie on causal path if disease is renal."
+      },
+      {
+        "label": "GDF-15 borderline signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "proteins_q_adj_lt_0_10",
+          "P001 fc_adj_egfr_only q 0.35"
+        ],
+        "rationale": "Strongest unadjusted signal (fc 1.59, q 0.0007) and borderline after full adjustment (fc 1.44, q 0.066), but q 0.35 with eGFR-only adjustment. Stress/injury marker that also tracks eGFR; not significant at 0.05."
+      },
+      {
+        "label": "Type-2 chemokine module",
+        "proteins": [
+          "Eotaxin-3",
+          "IL-5",
+          "Eotaxin",
+          "Eotaxin-2",
+          "MDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "M03",
+          "P017",
+          "P010",
+          "P030"
+        ],
+        "rationale": "Module effect unchanged after adjustment (0.35 to 0.35), all members same direction, module q_adj 0.066. Individual members not significant; IL-5 is 17% below LLOD and hemolysis-sensitive. Needs replication."
+      },
+      {
+        "label": "Erythrocyte proteins (hemolysis-linked)",
+        "proteins": [
+          "PRDX-6",
+          "CA1",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M16",
+          "AX5",
+          "P015",
+          "erythrocyte_lysis preanalytical score"
+        ],
+        "rationale": "Red-cell protein tracking hemolysis_score (p=1.4e-11; AX5 r=0.5). Cases not more hemolyzed by group (0.07 vs 0.04, p=0.76), but hemolysis adjustment shifts the estimate; treat as unreliable until hemolysis-matched."
+      }
+    ],
+    "summary": "No protein survives adjusted FDR<0.05; only GDF-15 reaches q_adj 0.066, and it loses significance when adjusted only for eGFR (q 0.35). Unadjusted signals are largely preanalytical or confounded: platelet-release markers and PRDX-6 track platelet and hemolysis scores, cases are 64% site B versus 32% of controls, and cases have lower eGFR (68 vs 83). The kidney-filtration module reflects eGFR. The most coherent candidate is the type-2 chemokine module (adjusted effect unchanged, all members up, q 0.066), which warrants replication with hemolysis-matched, site-balanced samples."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Platelet alpha-granule release (preanalytical)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P016\", \"P009\", \"P011\", \"platelet_release preanalytical score p=0.0009\", \"site covariate_balance\"], \"rationale\": \"Unadjusted up to 2.06-fold, but effects collapse after platelet_score adjustment (NAP-2-CXCL7 1.23, PF-4-CXCL4 0.77). Platelet-release score is site-B driven and cases are mostly site B; pattern suggests ex vivo platelet activation.\"}, {\"label\": \"Kidney filtration (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"AX2\", \"P002\", \"P004\", \"P008\", \"P014\", \"P006\", \"egfr covariate_balance\"], \"rationale\": \"Cases have lower eGFR (68 vs 83, p=7e-6); cystatin C fc falls to 1.06 after eGFR adjustment. Module adjusted q 0.48. Reflects filtration, not independent biology; may lie on causal path if disease is renal.\"}, {\"label\": \"GDF-15 borderline signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P001\", \"proteins_q_adj_lt_0_10\", \"P001 fc_adj_egfr_only q 0.35\"], \"rationale\": \"Strongest unadjusted signal (fc 1.59, q 0.0007) and borderline after full adjustment (fc 1.44, q 0.066), but q 0.35 with eGFR-only adjustment. Stress/injury marker that also tracks eGFR; not significant at 0.05.\"}, {\"label\": \"Type-2 chemokine module\", \"proteins\": [\"Eotaxin-3\", \"IL-5\", \"Eotaxin\", \"Eotaxin-2\", \"MDC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"M03\", \"P017\", \"P010\", \"P030\"], \"rationale\": \"Module effect unchanged after adjustment (0.35 to 0.35), all members same direction, module q_adj 0.066. Individual members not significant; IL-5 is 17% below LLOD and hemolysis-sensitive. Needs replication.\"}, {\"label\": \"Erythrocyte proteins (hemolysis-linked)\", \"proteins\": [\"PRDX-6\", \"CA1\", \"PRDX-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M16\", \"AX5\", \"P015\", \"erythrocyte_lysis preanalytical score\"], \"rationale\": \"Red-cell protein tracking hemolysis_score (p=1.4e-11; AX5 r=0.5). Cases not more hemolyzed by group (0.07 vs 0.04, p=0.76), but hemolysis adjustment shifts the estimate; treat as unreliable until hemolysis-matched.\"}], \"summary\": \"No protein survives adjusted FDR<0.05; only GDF-15 reaches q_adj 0.066, and it loses significance when adjusted only for eGFR (q 0.35). Unadjusted signals are largely preanalytical or confounded: platelet-release markers and PRDX-6 track platelet and hemolysis scores, cases are 64% site B versus 32% of controls, and cases have lower eGFR (68 vs 83). The kidney-filtration module reflects eGFR. The most coherent candidate is the type-2 chemokine module (adjusted effect unchanged, all members up, q 0.066), which warrants replication with hemolysis-matched, site-balanced samples.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.007901449999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14006,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12301,
+    "output_tokens_details": {
+      "thinking_tokens": 10806
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14006
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12301,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14006,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14006,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22419
+}

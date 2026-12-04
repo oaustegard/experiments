@@ -1,0 +1,146 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma response chemokine module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P006",
+          "P007",
+          "P009",
+          "P010",
+          "P013"
+        ],
+        "rationale": "All members rise, and the module effect survives adjustment (adj z 0.70, q 3.7e-07). IP-10-CXCL10 is individually significant (q 0.0006), and MIG-CXCL9 and I-TAC-CXCL11 are near-significant with fold changes of about 1.5. Not explained by eGFR or platelet score. Immune activation is nonspecific."
+      },
+      {
+        "label": "Kidney function confounding",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.93,
+        "evidence": [
+          "M02",
+          "P002",
+          "P004",
+          "P005",
+          "P018",
+          "covariate_balance.egfr",
+          "AX2"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83). Unadjusted effects (q about 4e-4) vanish after adjustment (module q 0.23; Cystatin C fc 1.06). These are filtration-cleared proteins and the signal is renal, not disease-specific."
+      },
+      {
+        "label": "Platelet release tied to site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P008",
+          "P020",
+          "P021",
+          "AX1",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Cases are enriched at site B (32/50 vs 16/50), and site B has a high platelet score. The platelet score is higher in cases (p 0.0009) because of that imbalance. The module effect is lost after adjustment (q 0.53). This is a site and processing effect."
+      },
+      {
+        "label": "GDF-15 elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P003",
+          "M02",
+          "singletons"
+        ],
+        "rationale": "Adjusted fc 1.44 (q 0.026), but the assay is a kidney-module member and eGFR is a strong covariate (p 0.0007). Residual eGFR confounding is plausible. GDF-15 is also a nonspecific stress and disease marker."
+      },
+      {
+        "label": "BAFF singleton",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "singletons"
+        ],
+        "rationale": "Adjusted fc 1.34 (q 0.026) in a single assay outside any module, with no platelet or site explanation. Technical causes (cross-reactivity, plate effect) cannot be excluded. BAFF is IFN-inducible, so it is biologically compatible with the interferon-gamma module."
+      }
+    ],
+    "summary": "The case-control comparison is confounded: cases have lower eGFR and are enriched at site B, which has higher platelet-release scores. The renal markers (B2M, Cystatin C, TNF-RII, TNF-RI) and the platelet proteins lose significance after adjustment and are not disease signal. The coherent interferon-gamma chemokine module (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11) survives adjustment and is the main credible biology, though nonspecific. GDF-15 and BAFF are single-assay hits needing replication. Several cytokines, including IFN-g itself, were dropped for low quantifiability, so inflammatory coverage is incomplete."
+  },
+  "raw": "{\"p_disease_signal\": 0.85,\n \"findings\": [\n  {\"label\": \"IFN-gamma response chemokine module\",\n   \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M01\", \"P006\", \"P007\", \"P009\", \"P010\", \"P013\"],\n   \"rationale\": \"All members rise, and the module effect survives adjustment (adj z 0.70, q 3.7e-07). IP-10-CXCL10 is individually significant (q 0.0006), and MIG-CXCL9 and I-TAC-CXCL11 are near-significant with fold changes of about 1.5. Not explained by eGFR or platelet score. Immune activation is nonspecific.\"},\n  {\"label\": \"Kidney function confounding\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.93,\n   \"evidence\": [\"M02\", \"P002\", \"P004\", \"P005\", \"P018\", \"covariate_balance.egfr\", \"AX2\"],\n   \"rationale\": \"Cases have lower eGFR (68 vs 83). Unadjusted effects (q about 4e-4) vanish after adjustment (module q 0.23; Cystatin C fc 1.06). These are filtration-cleared proteins and the signal is renal, not disease-specific.\"},\n  {\"label\": \"Platelet release tied to site B\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M03\", \"P008\", \"P020\", \"P021\", \"AX1\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"],\n   \"rationale\": \"Cases are enriched at site B (32/50 vs 16/50), and site B has a high platelet score. The platelet score is higher in cases (p 0.0009) because of that imbalance. The module effect is lost after adjustment (q 0.53). This is a site and processing effect.\"},\n  {\"label\": \"GDF-15 elevation\",\n   \"proteins\": [\"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"P003\", \"M02\", \"singletons\"],\n   \"rationale\": \"Adjusted fc 1.44 (q 0.026), but the assay is a kidney-module member and eGFR is a strong covariate (p 0.0007). Residual eGFR confounding is plausible. GDF-15 is also a nonspecific stress and disease marker.\"},\n  {\"label\": \"BAFF singleton\",\n   \"proteins\": [\"BAFF\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"P001\", \"singletons\"],\n   \"rationale\": \"Adjusted fc 1.34 (q 0.026) in a single assay outside any module, with no platelet or site explanation. Technical causes (cross-reactivity, plate effect) cannot be excluded. BAFF is IFN-inducible, so it is biologically compatible with the interferon-gamma module.\"}\n ],\n \"summary\": \"The case-control comparison is confounded: cases have lower eGFR and are enriched at site B, which has higher platelet-release scores. The renal markers (B2M, Cystatin C, TNF-RII, TNF-RI) and the platelet proteins lose significance after adjustment and are not disease signal. The coherent interferon-gamma chemokine module (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11) survives adjustment and is the main credible biology, though nonspecific. GDF-15 and BAFF are single-assay hits needing replication. Several cytokines, including IFN-g itself, were dropped for low quantifiability, so inflammatory coverage is incomplete.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.062814,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13296,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2957,
+    "output_tokens_details": {
+      "thinking_tokens": 1443
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13296
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2957,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13296,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13296,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21503
+}

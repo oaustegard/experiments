@@ -1,0 +1,181 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Type-2 chemokine module lean (not significant)",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P003"
+        ],
+        "rationale": "Largest adjusted module effect (z 0.159) but q_adj 0.83 and no member significant; Eotaxin q_adj 0.54. Upstream Th2 cytokines (IL-4, IL-5, IL-13) were unquantifiable, limiting interpretation."
+      },
+      {
+        "label": "ECM remodelling lean (not significant)",
+        "proteins": [
+          "MMP-1",
+          "MMP-3",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M01",
+          "P002",
+          "P010"
+        ],
+        "rationale": "86% of members share direction, led by MMP-1 (FC 1.42), but module q_adj is 0.83 and MMP-9 total moves opposite. Consistent with remodelling, unconfirmed."
+      },
+      {
+        "label": "IFN-gamma chemokine lean",
+        "proteins": [
+          "MIG-CXCL9",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.15,
+        "evidence": [
+          "M07",
+          "P018",
+          "P012"
+        ],
+        "rationale": "Plausible IFN-gamma chemokine signal, but only 57% of module members concordant and q_adj 0.84. IL-18BP tracks eGFR (p 1.7e-5), so part of its shift may be renal."
+      },
+      {
+        "label": "eGFR-sensitive kidney-clearance markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "TNF-RII",
+          "Cystatin C",
+          "B2M",
+          "GDF-15"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M10",
+          "P001",
+          "P014",
+          "AX1"
+        ],
+        "rationale": "TNF-RII (FC 0.89, eGFR p 6.6e-11) and NGAL-LCN2 are lower in cases. Kidney module adjusted effect is null (-0.042) and eGFR is balanced, so this is likely residual nonlinear eGFR effect."
+      },
+      {
+        "label": "Platelet-release proteins tracking platelet_score",
+        "proteins": [
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "M08",
+          "P011",
+          "AX5"
+        ],
+        "rationale": "CD40L soluble FC 1.28 after adjustment, but platelet_score strongly predicts it (p 7.7e-6). Platelet module adjusted effect is null (-0.017). Likely ex vivo platelet activation; score is not group-confounded (p 0.62)."
+      },
+      {
+        "label": "Neutrophil degranulation, discordant members",
+        "proteins": [
+          "Proteinase 3",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M02",
+          "P029",
+          "P024"
+        ],
+        "rationale": "Module adjusted effect -0.146 (q_adj 0.83) with discordant members: Proteinase 3 down, Calprotectin up. Neutrophil granule proteins also rise with delayed processing; no member reaches q<0.05."
+      },
+      {
+        "label": "Neuro-injury markers, age-linked",
+        "proteins": [
+          "Neurofilament L",
+          "GFAP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P019",
+          "M11"
+        ],
+        "rationale": "NfL is lower in cases (FC 0.85), but age is its strongest covariate (p 4e-7). Age is balanced and adjusted, so the residual shift is unlikely disease-specific. GFAP moves opposite."
+      },
+      {
+        "label": "Acute-phase module, hemolysis-linked IL-6",
+        "proteins": [
+          "IL-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M03",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "Acute-phase module is lower (z -0.111, q_adj 0.83, 67% concordant). IL-6 loads on hemolysis-correlated axes AX2 and AX3 (rho 0.36 to 0.38), so it is process-sensitive and unvalidated."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: no q_adj below 0.10, lowest q_adj 0.51 (NGAL-LCN2), all module q_adj at least 0.83, and effect sizes are tiny (|z| at most 0.16). The apparent unadjusted patterns in kidney-clearance, platelet-release and neutrophil markers are explained by eGFR, platelet_score and process covariates. Type-2 and ECM modules lean up but are underpowered. IL-4, IL-5, IL-13, IL-23 and IL-17C were dropped for low quantifiability, so those axes are untested. CA9, GLP-1 total and Glucagon are heavily censored (up to 24% below LLOD), making their fold changes unreliable. Treat as null to weak, not as evidence of disease biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.12, \"findings\": [{\"label\": \"Type-2 chemokine module lean (not significant)\", \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P003\"], \"rationale\": \"Largest adjusted module effect (z 0.159) but q_adj 0.83 and no member significant; Eotaxin q_adj 0.54. Upstream Th2 cytokines (IL-4, IL-5, IL-13) were unquantifiable, limiting interpretation.\"}, {\"label\": \"ECM remodelling lean (not significant)\", \"proteins\": [\"MMP-1\", \"MMP-3\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M01\", \"P002\", \"P010\"], \"rationale\": \"86% of members share direction, led by MMP-1 (FC 1.42), but module q_adj is 0.83 and MMP-9 total moves opposite. Consistent with remodelling, unconfirmed.\"}, {\"label\": \"IFN-gamma chemokine lean\", \"proteins\": [\"MIG-CXCL9\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.15, \"evidence\": [\"M07\", \"P018\", \"P012\"], \"rationale\": \"Plausible IFN-gamma chemokine signal, but only 57% of module members concordant and q_adj 0.84. IL-18BP tracks eGFR (p 1.7e-5), so part of its shift may be renal.\"}, {\"label\": \"eGFR-sensitive kidney-clearance markers\", \"proteins\": [\"NGAL-LCN2\", \"TNF-RII\", \"Cystatin C\", \"B2M\", \"GDF-15\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M10\", \"P001\", \"P014\", \"AX1\"], \"rationale\": \"TNF-RII (FC 0.89, eGFR p 6.6e-11) and NGAL-LCN2 are lower in cases. Kidney module adjusted effect is null (-0.042) and eGFR is balanced, so this is likely residual nonlinear eGFR effect.\"}, {\"label\": \"Platelet-release proteins tracking platelet_score\", \"proteins\": [\"CD40L soluble\", \"PF-4-CXCL4\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"M08\", \"P011\", \"AX5\"], \"rationale\": \"CD40L soluble FC 1.28 after adjustment, but platelet_score strongly predicts it (p 7.7e-6). Platelet module adjusted effect is null (-0.017). Likely ex vivo platelet activation; score is not group-confounded (p 0.62).\"}, {\"label\": \"Neutrophil degranulation, discordant members\", \"proteins\": [\"Proteinase 3\", \"Calprotectin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M02\", \"P029\", \"P024\"], \"rationale\": \"Module adjusted effect -0.146 (q_adj 0.83) with discordant members: Proteinase 3 down, Calprotectin up. Neutrophil granule proteins also rise with delayed processing; no member reaches q<0.05.\"}, {\"label\": \"Neuro-injury markers, age-linked\", \"proteins\": [\"Neurofilament L\", \"GFAP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"P019\", \"M11\"], \"rationale\": \"NfL is lower in cases (FC 0.85), but age is its strongest covariate (p 4e-7). Age is balanced and adjusted, so the residual shift is unlikely disease-specific. GFAP moves opposite.\"}, {\"label\": \"Acute-phase module, hemolysis-linked IL-6\", \"proteins\": [\"IL-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M03\", \"AX2\", \"AX3\"], \"rationale\": \"Acute-phase module is lower (z -0.111, q_adj 0.83, 67% concordant). IL-6 loads on hemolysis-correlated axes AX2 and AX3 (rho 0.36 to 0.38), so it is process-sensitive and unvalidated.\"}], \"summary\": \"No protein or module survives adjustment: no q_adj below 0.10, lowest q_adj 0.51 (NGAL-LCN2), all module q_adj at least 0.83, and effect sizes are tiny (|z| at most 0.16). The apparent unadjusted patterns in kidney-clearance, platelet-release and neutrophil markers are explained by eGFR, platelet_score and process covariates. Type-2 and ECM modules lean up but are underpowered. IL-4, IL-5, IL-13, IL-23 and IL-17C were dropped for low quantifiability, so those axes are untested. CA9, GLP-1 total and Glucagon are heavily censored (up to 24% below LLOD), making their fold changes unreliable. Treat as null to weak, not as evidence of disease biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00705695,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12338,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11029,
+    "output_tokens_details": {
+      "thinking_tokens": 9140
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12338
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11029,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12338,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12338,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19823
+}

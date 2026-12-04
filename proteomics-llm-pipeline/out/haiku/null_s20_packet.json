@@ -1,0 +1,192 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P021",
+          "M01",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted hits (Cystatin C q=0.018) fall to fold ~1 after eGFR adjustment; module adjusted q=0.55. Cases have much lower eGFR (68.8 vs 87.7, p=1e-7)."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis) artifact",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "P020",
+          "P029",
+          "M05",
+          "AX3",
+          "AX4",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-1 and PRDX-6 track hemolysis_score (p~1e-12, 2e-14). All four flagged hemolysed samples are cases, none in controls, so handling risk is unbalanced by group."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M11",
+          "AX1",
+          "AX2",
+          "AX5",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "No significant case difference (score p=0.35; module q=0.55). Platelet score is strongly site-linked (+/-0.56 by site), suggesting handling-batch variation rather than disease."
+      },
+      {
+        "label": "Neurofilament L and GFAP (age and eGFR)",
+        "proteins": [
+          "Neurofilament L",
+          "GFAP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P007",
+          "P016",
+          "M13",
+          "covariate_balance.age"
+        ],
+        "rationale": "NfL FC 1.28 falls to 1.17 after adjustment (q=0.85). Both markers are age-dependent (GFAP age p=5e-4); neuro module adjusted q=0.99."
+      },
+      {
+        "label": "Acute-phase module, non-significant",
+        "proteins": [
+          "SAA",
+          "IL-6",
+          "LBP",
+          "Pentraxin 3",
+          "IL-1Ra",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P006",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "All members point the same way (lower in cases), the most consistent module, but adjusted q=0.31 and SAA q=0.14. Not distinguishable from noise at n=50/50."
+      },
+      {
+        "label": "IL-15 adjusted increase, watch-list",
+        "proteins": [
+          "IL-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P013",
+          "AX4"
+        ],
+        "rationale": "Adjusted FC rises to 1.53 (q=0.21), the largest adjusted increase, but not significant. 9% below LLOD, and eGFR remains associated (p=0.011)."
+      },
+      {
+        "label": "Other biology modules, no coherent pattern",
+        "proteins": [
+          "Adiponectin",
+          "Leptin",
+          "VEGF-A",
+          "ICAM-1",
+          "Ferritin",
+          "EPO",
+          "Ep-CAM"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M02",
+          "M03",
+          "M06",
+          "M08",
+          "M12",
+          "P009",
+          "P011"
+        ],
+        "rationale": "No module or protein passes q<0.10 after adjustment. Ferritin FC 1.43 has q=0.85; Ep-CAM is 31% below LLOD. Directions are mixed."
+      }
+    ],
+    "summary": "No assay or module passes FDR q<0.10 after adjustment; proteins_q_adj_lt_0_10 is empty. The only unadjusted q<0.05 hit (Cystatin C) and the filtration panel are explained by lower eGFR in cases (68.8 vs 87.7). This is a confounder unless eGFR is itself disease-caused, in which case adjustment over-corrects and this cannot be resolved here. Hemolysis is a real preanalytical imbalance: all flagged samples are cases. Platelet release tracks site, not disease. Acute-phase lowering and adjusted IL-15 are non-significant watch-list items. Power at n=50/50 is limited."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"eGFR-driven kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P021\", \"M01\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted hits (Cystatin C q=0.018) fall to fold ~1 after eGFR adjustment; module adjusted q=0.55. Cases have much lower eGFR (68.8 vs 87.7, p=1e-7).\"}, {\"label\": \"Erythrocyte lysis (hemolysis) artifact\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"P020\", \"P029\", \"M05\", \"AX3\", \"AX4\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"PRDX-1 and PRDX-6 track hemolysis_score (p~1e-12, 2e-14). All four flagged hemolysed samples are cases, none in controls, so handling risk is unbalanced by group.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M11\", \"AX1\", \"AX2\", \"AX5\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"No significant case difference (score p=0.35; module q=0.55). Platelet score is strongly site-linked (+/-0.56 by site), suggesting handling-batch variation rather than disease.\"}, {\"label\": \"Neurofilament L and GFAP (age and eGFR)\", \"proteins\": [\"Neurofilament L\", \"GFAP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P007\", \"P016\", \"M13\", \"covariate_balance.age\"], \"rationale\": \"NfL FC 1.28 falls to 1.17 after adjustment (q=0.85). Both markers are age-dependent (GFAP age p=5e-4); neuro module adjusted q=0.99.\"}, {\"label\": \"Acute-phase module, non-significant\", \"proteins\": [\"SAA\", \"IL-6\", \"LBP\", \"Pentraxin 3\", \"IL-1Ra\", \"Hepcidin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P006\", \"covariate_balance.bmi\"], \"rationale\": \"All members point the same way (lower in cases), the most consistent module, but adjusted q=0.31 and SAA q=0.14. Not distinguishable from noise at n=50/50.\"}, {\"label\": \"IL-15 adjusted increase, watch-list\", \"proteins\": [\"IL-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P013\", \"AX4\"], \"rationale\": \"Adjusted FC rises to 1.53 (q=0.21), the largest adjusted increase, but not significant. 9% below LLOD, and eGFR remains associated (p=0.011).\"}, {\"label\": \"Other biology modules, no coherent pattern\", \"proteins\": [\"Adiponectin\", \"Leptin\", \"VEGF-A\", \"ICAM-1\", \"Ferritin\", \"EPO\", \"Ep-CAM\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M02\", \"M03\", \"M06\", \"M08\", \"M12\", \"P009\", \"P011\"], \"rationale\": \"No module or protein passes q<0.10 after adjustment. Ferritin FC 1.43 has q=0.85; Ep-CAM is 31% below LLOD. Directions are mixed.\"}], \"summary\": \"No assay or module passes FDR q<0.10 after adjustment; proteins_q_adj_lt_0_10 is empty. The only unadjusted q<0.05 hit (Cystatin C) and the filtration panel are explained by lower eGFR in cases (68.8 vs 87.7). This is a confounder unless eGFR is itself disease-caused, in which case adjustment over-corrects and this cannot be resolved here. Hemolysis is a real preanalytical imbalance: all flagged samples are cases. Platelet release tracks site, not disease. Acute-phase lowering and adjusted IL-15 are non-significant watch-list items. Power at n=50/50 is limited.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.005606824999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12529,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8081,
+    "output_tokens_details": {
+      "thinking_tokens": 6329
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12529
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8081,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12529,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12529,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20371
+}

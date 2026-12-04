@@ -1,0 +1,143 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Renal-clearance markers track eGFR gap",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "eGFR case 69.3 vs control 85.5",
+          "Cystatin C ratio 1.33, p 6.1e-05",
+          "B2M ratio 1.373, p 7e-07",
+          "TNF-RII ratio 1.721, p 3.6e-11",
+          "FGF-23 ratio 1.556, p 0.0056"
+        ],
+        "rationale": "Cystatin C, B2M, TNF-RII and FGF-23 are renally cleared or eGFR-linked. Cases have markedly lower eGFR, so these elevations most likely reflect kidney function rather than disease."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokine axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "MIG-CXCL9 ratio 1.854, q 3.4e-06",
+          "IP-10-CXCL10 ratio 1.974, q 3.6e-06",
+          "I-TAC-CXCL11 ratio 2.022, q 3.4e-05",
+          "eGFR gap",
+          "site imbalance"
+        ],
+        "rationale": "A coordinated chemokine rise is the most plausible disease candidate. CXCL9/10 also rise with reduced eGFR, and site imbalance is unadjusted, so it cannot yet be separated from confounding."
+      },
+      {
+        "label": "Platelet alpha-granule protein cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.166, p 0.0004",
+          "PF-4-CXCL4 ratio 1.903, p 0.0054",
+          "PDGF-A-B ratio 2.249, p 0.0023",
+          "CD40L soluble ratio 1.781, p 0.00042",
+          "no collection or processing metadata"
+        ],
+        "rationale": "Coordinated rise of platelet alpha-granule proteins is the classic signature of platelet activation during collection or slow processing. Processing-time data are needed to confirm."
+      },
+      {
+        "label": "Unexplained hits pending adjustment",
+        "proteins": [
+          "BAFF",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "BAFF ratio 1.583, q 3.3e-06",
+          "Galectin-9 ratio 1.534, q 1.4e-04",
+          "eGFR and site unadjusted"
+        ],
+        "rationale": "Both survive BH correction but are unadjusted for eGFR and site, and BAFF can rise with renal impairment. Disease attribution needs adjusted modelling."
+      },
+      {
+        "label": "Low-abundance analytes dominated by LLOD",
+        "proteins": [
+          "IL-2",
+          "IL-29-IFN-L1",
+          "IL-17E-IL-25",
+          "IL-23",
+          "IL-17C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "pct_below_llod 46-54 for these assays",
+          "p 0.06 to 0.78",
+          "IL-17C ratio 0.454"
+        ],
+        "rationale": "Large ratios, but most values are below the limit of detection and none is significant. These are likely noise and are not interpretable."
+      }
+    ],
+    "summary": "No protein is interpretable as disease biology without adjustment. The strongest hits (TNF-RII, B2M, cystatin C) follow the eGFR gap (69 vs 86) and are classic renal markers. Site is also heavily imbalanced (A: 15 vs 41; B: 35 vs 9). The IFN-gamma chemokine axis (CXCL9/10/11) is the most plausible disease candidate but remains confounded. A platelet alpha-granule cluster (CXCL7, CXCL4, PDGF-AB, sCD40L) suggests preanalytical platelet activation. Low-abundance analytes are largely below LLOD and unreliable. Next: a multivariable model adjusting for eGFR, site, age, sex, BMI and processing time, with collection metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Renal-clearance markers track eGFR gap\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"eGFR case 69.3 vs control 85.5\", \"Cystatin C ratio 1.33, p 6.1e-05\", \"B2M ratio 1.373, p 7e-07\", \"TNF-RII ratio 1.721, p 3.6e-11\", \"FGF-23 ratio 1.556, p 0.0056\"], \"rationale\": \"Cystatin C, B2M, TNF-RII and FGF-23 are renally cleared or eGFR-linked. Cases have markedly lower eGFR, so these elevations most likely reflect kidney function rather than disease.\"}, {\"label\": \"IFN-gamma-inducible chemokine axis\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"MIG-CXCL9 ratio 1.854, q 3.4e-06\", \"IP-10-CXCL10 ratio 1.974, q 3.6e-06\", \"I-TAC-CXCL11 ratio 2.022, q 3.4e-05\", \"eGFR gap\", \"site imbalance\"], \"rationale\": \"A coordinated chemokine rise is the most plausible disease candidate. CXCL9/10 also rise with reduced eGFR, and site imbalance is unadjusted, so it cannot yet be separated from confounding.\"}, {\"label\": \"Platelet alpha-granule protein cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 ratio 2.166, p 0.0004\", \"PF-4-CXCL4 ratio 1.903, p 0.0054\", \"PDGF-A-B ratio 2.249, p 0.0023\", \"CD40L soluble ratio 1.781, p 0.00042\", \"no collection or processing metadata\"], \"rationale\": \"Coordinated rise of platelet alpha-granule proteins is the classic signature of platelet activation during collection or slow processing. Processing-time data are needed to confirm.\"}, {\"label\": \"Unexplained hits pending adjustment\", \"proteins\": [\"BAFF\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"BAFF ratio 1.583, q 3.3e-06\", \"Galectin-9 ratio 1.534, q 1.4e-04\", \"eGFR and site unadjusted\"], \"rationale\": \"Both survive BH correction but are unadjusted for eGFR and site, and BAFF can rise with renal impairment. Disease attribution needs adjusted modelling.\"}, {\"label\": \"Low-abundance analytes dominated by LLOD\", \"proteins\": [\"IL-2\", \"IL-29-IFN-L1\", \"IL-17E-IL-25\", \"IL-23\", \"IL-17C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"pct_below_llod 46-54 for these assays\", \"p 0.06 to 0.78\", \"IL-17C ratio 0.454\"], \"rationale\": \"Large ratios, but most values are below the limit of detection and none is significant. These are likely noise and are not interpretable.\"}], \"summary\": \"No protein is interpretable as disease biology without adjustment. The strongest hits (TNF-RII, B2M, cystatin C) follow the eGFR gap (69 vs 86) and are classic renal markers. Site is also heavily imbalanced (A: 15 vs 41; B: 35 vs 9). The IFN-gamma chemokine axis (CXCL9/10/11) is the most plausible disease candidate but remains confounded. A platelet alpha-granule cluster (CXCL7, CXCL4, PDGF-AB, sCD40L) suggests preanalytical platelet activation. Low-abundance analytes are largely below LLOD and unreliable. Next: a multivariable model adjusting for eGFR, site, age, sex, BMI and processing time, with collection metadata.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.004323325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6325,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7065,
+    "output_tokens_details": {
+      "thinking_tokens": 5461
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6325
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7065,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6325,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6325,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7435
+}

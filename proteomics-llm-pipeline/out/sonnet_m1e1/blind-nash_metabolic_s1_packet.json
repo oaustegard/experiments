@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney-clearance proteins elevated via lower eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P005",
+          "P009",
+          "P010",
+          "P020"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86). The module is strong unadjusted (q=3e-6) and null after adjustment (q=0.84). Fold changes collapse to about 1 in the eGFR-only model."
+      },
+      {
+        "label": "Platelet-release proteins tied to site B handling",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "AX2",
+          "P006",
+          "P008",
+          "P012",
+          "P015"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B (35 of 50 cases at B). Adjusted fold changes are about 1 (q 0.49-0.97). The signal follows platelet activation and site, not disease."
+      },
+      {
+        "label": "CD163 singleton elevation",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "singletons"
+        ],
+        "rationale": "Only protein robust to adjustment (adj FC 1.55, q=0.019; eGFR-only q=0.007) and unrelated to platelet score. It is a single assay in no module, so macrophage-activation biology cannot be separated from an assay-specific artifact."
+      },
+      {
+        "label": "Adiponectin lower in cases",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P007",
+          "M07",
+          "singletons"
+        ],
+        "rationale": "Adjusted q=0.022 and stronger than unadjusted, but the effect is isolated. The adipokine module is null (q=0.84), and sex is the strongest covariate. It is weak, unreplicated support."
+      },
+      {
+        "label": "FGF-21 elevation, borderline after adjustment",
+        "proteins": [
+          "FGF-21"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Large fold change (about 2.1) with adjusted q=0.096. BMI is the strongest covariate but is balanced between groups. It is a single assay with 6% below LLOD, so it is not convincing."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are not disease biology. Kidney-clearance proteins (B2M, Cystatin C, TNF-RI/II, GDF-15) track lower eGFR in cases. Platelet-release proteins (PF-4, NAP-2, CD40L, PDGF-A-B) track platelet activation, which is confounded with site B (35 of 50 cases at B vs 9 of 50 controls). Both are null after adjustment. No biology module survives adjustment. Only CD163 (up) and Adiponectin (down) reach adjusted q<0.05 as isolated single assays, and FGF-21 is borderline. These are tentative. Site and case are heavily collinear, which limits power and certainty."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.3,\n  \"findings\": [\n    {\n      \"label\": \"Kidney-clearance proteins elevated via lower eGFR\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P005\", \"P009\", \"P010\", \"P020\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86). The module is strong unadjusted (q=3e-6) and null after adjustment (q=0.84). Fold changes collapse to about 1 in the eGFR-only model.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins tied to site B handling\",\n      \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M02\", \"AX1\", \"AX2\", \"P006\", \"P008\", \"P012\", \"P015\"],\n      \"rationale\": \"Platelet score is higher in cases and at site B (35 of 50 cases at B). Adjusted fold changes are about 1 (q 0.49-0.97). The signal follows platelet activation and site, not disease.\"\n    },\n    {\n      \"label\": \"CD163 singleton elevation\",\n      \"proteins\": [\"CD163\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"P002\", \"singletons\"],\n      \"rationale\": \"Only protein robust to adjustment (adj FC 1.55, q=0.019; eGFR-only q=0.007) and unrelated to platelet score. It is a single assay in no module, so macrophage-activation biology cannot be separated from an assay-specific artifact.\"\n    },\n    {\n      \"label\": \"Adiponectin lower in cases\",\n      \"proteins\": [\"Adiponectin\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P007\", \"M07\", \"singletons\"],\n      \"rationale\": \"Adjusted q=0.022 and stronger than unadjusted, but the effect is isolated. The adipokine module is null (q=0.84), and sex is the strongest covariate. It is weak, unreplicated support.\"\n    },\n    {\n      \"label\": \"FGF-21 elevation, borderline after adjustment\",\n      \"proteins\": [\"FGF-21\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.25,\n      \"evidence\": [\"P004\"],\n      \"rationale\": \"Large fold change (about 2.1) with adjusted q=0.096. BMI is the strongest covariate but is balanced between groups. It is a single assay with 6% below LLOD, so it is not convincing.\"\n    }\n  ],\n  \"summary\": \"Most unadjusted case-control differences are not disease biology. Kidney-clearance proteins (B2M, Cystatin C, TNF-RI/II, GDF-15) track lower eGFR in cases. Platelet-release proteins (PF-4, NAP-2, CD40L, PDGF-A-B) track platelet activation, which is confounded with site B (35 of 50 cases at B vs 9 of 50 controls). Both are null after adjustment. No biology module survives adjustment. Only CD163 (up) and Adiponectin (down) reach adjusted q<0.05 as isolated single assays, and FGF-21 is borderline. These are tentative. Site and case are heavily collinear, which limits power and certainty.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.061288999999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14762,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2438,
+    "output_tokens_details": {
+      "thinking_tokens": 1101
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14762
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2438,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14762,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14762,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 24086
+}

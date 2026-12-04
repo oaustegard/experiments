@@ -1,0 +1,175 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "eGFR/kidney-filtration signature",
+        "proteins": [
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "GDF-15",
+          "Endostatin",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P006",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR. Kidney-cleared proteins rise unadjusted and collapse to adjusted effect near 1 (module q_adj 0.26). Confounder, or mediator if disease impairs kidney function."
+      },
+      {
+        "label": "platelet-release / preanalytical handling",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P007",
+          "P011",
+          "P012",
+          "P013",
+          "P023",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and tracks site B. No samples were flagged, but the pattern is consistent with ex vivo platelet activation or site handling. Adjusted module q 0.26."
+      },
+      {
+        "label": "site B case enrichment",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "Site B holds 36 of 50 cases versus 12 of 50 controls (p about 4e-6). Site_B correlates with AX1 (0.62) and AX2 (-0.53), so batch and case status are entangled."
+      },
+      {
+        "label": "MPO lower in cases, borderline after adjustment",
+        "proteins": [
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P008",
+          "M10",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Unadjusted q 0.012 and adjusted q 0.069 (fold 0.57), but module q_adj is 0.13. Not robust to multiplicity, and the direction is opposite to ex vivo granule release."
+      },
+      {
+        "label": "tumour-shed epithelial markers",
+        "proteins": [
+          "EGFR",
+          "HE4-WFDC2",
+          "Mesothelin soluble",
+          "CA9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P017"
+        ],
+        "rationale": "Down in cases unadjusted (module q 0.013), but adjusted q 0.64. CA9 is 23% below LLOD. Not supported after covariate adjustment."
+      },
+      {
+        "label": "M-CSF rise after eGFR adjustment",
+        "proteins": [
+          "M-CSF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P019",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Adjusted q 0.069 but unadjusted q 0.28, so the signal appears only after eGFR adjustment. Single assay, fragile."
+      },
+      {
+        "label": "angiogenesis modest upward shift",
+        "proteins": [
+          "Tie-2",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M04",
+          "P014",
+          "P006"
+        ],
+        "rationale": "Unadjusted module q 0.013, adjusted q 0.13. Endostatin also tracks eGFR, so this is at most suggestive."
+      }
+    ],
+    "summary": "Crude case-control differences are mostly explained by three nuisance axes: lower eGFR in cases, strong site imbalance (36 of 50 cases at site B), and platelet-release scores that track site. After adjustment, no module passes q<0.05 and no protein passes q<0.05. Only MPO and M-CSF reach adjusted q<0.10, and both are fragile. Treat kidney, platelet and site signals as confounding or preanalytical rather than disease biology. Adjusting for eGFR may over-adjust if it lies on the causal path, so run sensitivity analyses with site-stratified models and a pre-specified panel."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"eGFR/kidney-filtration signature\", \"proteins\": [\"B2M\", \"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"GDF-15\", \"Endostatin\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P006\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have markedly lower eGFR. Kidney-cleared proteins rise unadjusted and collapse to adjusted effect near 1 (module q_adj 0.26). Confounder, or mediator if disease impairs kidney function.\"}, {\"label\": \"platelet-release / preanalytical handling\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M02\", \"AX2\", \"P007\", \"P011\", \"P012\", \"P013\", \"P023\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score is higher in cases and tracks site B. No samples were flagged, but the pattern is consistent with ex vivo platelet activation or site handling. Adjusted module q 0.26.\"}, {\"label\": \"site B case enrichment\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"AX2\"], \"rationale\": \"Site B holds 36 of 50 cases versus 12 of 50 controls (p about 4e-6). Site_B correlates with AX1 (0.62) and AX2 (-0.53), so batch and case status are entangled.\"}, {\"label\": \"MPO lower in cases, borderline after adjustment\", \"proteins\": [\"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P008\", \"M10\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Unadjusted q 0.012 and adjusted q 0.069 (fold 0.57), but module q_adj is 0.13. Not robust to multiplicity, and the direction is opposite to ex vivo granule release.\"}, {\"label\": \"tumour-shed epithelial markers\", \"proteins\": [\"EGFR\", \"HE4-WFDC2\", \"Mesothelin soluble\", \"CA9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P017\"], \"rationale\": \"Down in cases unadjusted (module q 0.013), but adjusted q 0.64. CA9 is 23% below LLOD. Not supported after covariate adjustment.\"}, {\"label\": \"M-CSF rise after eGFR adjustment\", \"proteins\": [\"M-CSF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P019\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Adjusted q 0.069 but unadjusted q 0.28, so the signal appears only after eGFR adjustment. Single assay, fragile.\"}, {\"label\": \"angiogenesis modest upward shift\", \"proteins\": [\"Tie-2\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M04\", \"P014\", \"P006\"], \"rationale\": \"Unadjusted module q 0.013, adjusted q 0.13. Endostatin also tracks eGFR, so this is at most suggestive.\"}], \"summary\": \"Crude case-control differences are mostly explained by three nuisance axes: lower eGFR in cases, strong site imbalance (36 of 50 cases at site B), and platelet-release scores that track site. After adjustment, no module passes q<0.05 and no protein passes q<0.05. Only MPO and M-CSF reach adjusted q<0.10, and both are fragile. Treat kidney, platelet and site signals as confounding or preanalytical rather than disease biology. Adjusting for eGFR may over-adjust if it lies on the causal path, so run sensitivity analyses with site-stratified models and a pre-specified panel.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004914575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12663,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6663,
+    "output_tokens_details": {
+      "thinking_tokens": 5083
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12663
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6663,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12663,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12663,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20364
+}

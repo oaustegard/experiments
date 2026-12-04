@@ -1,0 +1,165 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney clearance proteins",
+        "proteins": [
+          "TNF-RI",
+          "B2M",
+          "TNF-RII",
+          "Cystatin C",
+          "Endostatin",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P004",
+          "P009",
+          "P003",
+          "AX1",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted signal from renally cleared proteins; cases have lower eGFR (68.7 vs 86.5, p=4e-8). Module adjusted z 0.06, q 0.68; no member passes q<0.05. Not disease-specific."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "CD40L soluble",
+          "RANTES",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M06",
+          "P008",
+          "P012",
+          "P016",
+          "AX1",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Higher platelet score in cases (0.3 vs -0.04, p=0.03). Site B holds 70% of cases vs 38% of controls and carries higher platelet score (0.74 vs -0.59). Adjusted module q 0.62."
+      },
+      {
+        "label": "Red-cell protein deficit (hemolysis)",
+        "proteins": [
+          "PRDX-6",
+          "CA1",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M05",
+          "P007",
+          "P019",
+          "AX3",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Lower in cases, but all four hemolysis-flagged samples are controls, which would inflate control values. Hemolysis covariate p<1e-17. Residual PRDX-6 fc 0.75; module residual correlation -0.5 suggests incomplete correction."
+      },
+      {
+        "label": "Neutrophil granule proteins",
+        "proteins": [
+          "Calprotectin",
+          "NGAL-LCN2",
+          "MPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M03",
+          "P013",
+          "P005",
+          "P030",
+          "module_file_notes.neutrophil_degranulation"
+        ],
+        "rationale": "Modest unadjusted rise (module q 0.047), but adjusted q 0.62 and no member has q<0.05. NGAL tracks eGFR, and delayed processing also releases granule proteins. These cannot be separated."
+      },
+      {
+        "label": "Adipose-tissue protein FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M02",
+          "P006",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted FC 1.44 (q 0.027) falls to 1.33 with q 0.74 after adjustment. BMI is balanced (p=0.51) but strongly tied to FABP4 (p=0.0002). Module adjusted q 0.68."
+      },
+      {
+        "label": "Sub-threshold adjusted shifts",
+        "proteins": [
+          "G-CSF",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P025",
+          "P011"
+        ],
+        "rationale": "Adjusted fold-changes of 1.27 to 1.35 have q_adj of 0.74 or higher. Power is limited for effects this size, so this is not interpretable as disease signal without replication."
+      }
+    ],
+    "summary": "No robust disease-related protein signal survives adjustment: no protein reaches q_adj<0.10 and every module has q_adj>=0.36. The unadjusted kidney-clearance signal (M01: TNF-RI, B2M, Cystatin C) reflects lower eGFR in cases (68.7 vs 86.5) and vanishes on adjustment. The platelet-release elevation tracks site B, which is over-represented in cases, so it is probably handling-related. Red-cell protein deficits (PRDX-6, CA1) coincide with hemolysis flagged only in controls. Residual shifts (FABP4, G-CSF, Osteopontin) are non-significant. Caveats: eGFR may lie on the disease pathway; platelet_score contains the tested assays, making its adjustment circular; the study is underpowered for 1.3-fold effects; many cytokines were dropped."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"eGFR-linked kidney clearance proteins\", \"proteins\": [\"TNF-RI\", \"B2M\", \"TNF-RII\", \"Cystatin C\", \"Endostatin\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P004\", \"P009\", \"P003\", \"AX1\", \"AX2\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted signal from renally cleared proteins; cases have lower eGFR (68.7 vs 86.5, p=4e-8). Module adjusted z 0.06, q 0.68; no member passes q<0.05. Not disease-specific.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"CD40L soluble\", \"RANTES\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M06\", \"P008\", \"P012\", \"P016\", \"AX1\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Higher platelet score in cases (0.3 vs -0.04, p=0.03). Site B holds 70% of cases vs 38% of controls and carries higher platelet score (0.74 vs -0.59). Adjusted module q 0.62.\"}, {\"label\": \"Red-cell protein deficit (hemolysis)\", \"proteins\": [\"PRDX-6\", \"CA1\", \"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M05\", \"P007\", \"P019\", \"AX3\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Lower in cases, but all four hemolysis-flagged samples are controls, which would inflate control values. Hemolysis covariate p<1e-17. Residual PRDX-6 fc 0.75; module residual correlation -0.5 suggests incomplete correction.\"}, {\"label\": \"Neutrophil granule proteins\", \"proteins\": [\"Calprotectin\", \"NGAL-LCN2\", \"MPO\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M03\", \"P013\", \"P005\", \"P030\", \"module_file_notes.neutrophil_degranulation\"], \"rationale\": \"Modest unadjusted rise (module q 0.047), but adjusted q 0.62 and no member has q<0.05. NGAL tracks eGFR, and delayed processing also releases granule proteins. These cannot be separated.\"}, {\"label\": \"Adipose-tissue protein FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M02\", \"P006\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted FC 1.44 (q 0.027) falls to 1.33 with q 0.74 after adjustment. BMI is balanced (p=0.51) but strongly tied to FABP4 (p=0.0002). Module adjusted q 0.68.\"}, {\"label\": \"Sub-threshold adjusted shifts\", \"proteins\": [\"G-CSF\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P025\", \"P011\"], \"rationale\": \"Adjusted fold-changes of 1.27 to 1.35 have q_adj of 0.74 or higher. Power is limited for effects this size, so this is not interpretable as disease signal without replication.\"}], \"summary\": \"No robust disease-related protein signal survives adjustment: no protein reaches q_adj<0.10 and every module has q_adj>=0.36. The unadjusted kidney-clearance signal (M01: TNF-RI, B2M, Cystatin C) reflects lower eGFR in cases (68.7 vs 86.5) and vanishes on adjustment. The platelet-release elevation tracks site B, which is over-represented in cases, so it is probably handling-related. Red-cell protein deficits (PRDX-6, CA1) coincide with hemolysis flagged only in controls. Residual shifts (FABP4, G-CSF, Osteopontin) are non-significant. Caveats: eGFR may lie on the disease pathway; platelet_score contains the tested assays, making its adjustment circular; the study is underpowered for 1.3-fold effects; many cytokines were dropped.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.007712325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12525,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12293,
+    "output_tokens_details": {
+      "thinking_tokens": 10645
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12525
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12293,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12525,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12525,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20390
+}

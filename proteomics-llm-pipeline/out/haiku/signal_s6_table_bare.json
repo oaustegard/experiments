@@ -1,0 +1,156 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 q=1.3e-4",
+          "NAP-2-CXCL7 q=0.014",
+          "PDGF-A-B q=0.034",
+          "CD40L soluble q=0.019",
+          "RANTES q=0.031"
+        ],
+        "rationale": "Coordinated rise of platelet-granule proteins is the classic serum-vs-plasma or delayed-processing signature. Confirm sample matrix and handling before attributing it to biology; true platelet activation is not excluded."
+      },
+      {
+        "label": "TNF receptor and IFN-driven chemokine inflammation",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI",
+          "IP-10-CXCL10",
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "TNF-RII q=1.9e-5",
+          "IP-10-CXCL10 q=0.002",
+          "TNF-RI q=0.062",
+          "MIG-CXCL9 q=0.095"
+        ],
+        "rationale": "TNF-RII is the strongest hit and IP-10 is significant, consistent with an interferon-linked inflammatory process. TNF receptors are renally cleared, so the link to inflammation is not clean."
+      },
+      {
+        "label": "Renal-clearance pattern",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "B2M q=0.062",
+          "Cystatin C q=0.15"
+        ],
+        "rationale": "B2M and cystatin C rising together suggests reduced eGFR. TNF receptors share this clearance route, so renal function must be adjusted for before attributing TNF-R elevation to inflammation."
+      },
+      {
+        "label": "Weak secondary signals",
+        "proteins": [
+          "Galectin-9",
+          "IL-18BP",
+          "Endostatin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "Galectin-9 q=0.031",
+          "IL-18BP q=0.028",
+          "Endostatin q=0.061",
+          "FABP4 q=0.062"
+        ],
+        "rationale": "Nominal p 0.001 to 0.007 but q 0.03 to 0.06. Individually fragile and not clearly tied to one pathway; needs replication."
+      },
+      {
+        "label": "GFAP decrease",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "GFAP q=0.031",
+          "ratio 0.606"
+        ],
+        "rationale": "Only significant decrease, and GFAP is CNS-specific, so it is unexpected for systemic disease. Check age, sex and handling; this is a single-marker hit."
+      },
+      {
+        "label": "Below-LLOD cytokines",
+        "proteins": [
+          "IL-5",
+          "IL-1b",
+          "IL-17E-IL-25",
+          "IL-23",
+          "IL-33",
+          "IL-9",
+          "TSLP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "pct_below_llod 33-61%"
+        ],
+        "rationale": "Ratios are driven by values near the lower limit of detection, with 33 to 61 percent below LLOD. Not interpretable; exclude from inference."
+      }
+    ],
+    "summary": "About 15 assays have nominal p<0.01 where about 1 is expected, so a real signal is likely. The strongest coherent hits, PF-4, CXCL7, RANTES, PDGF-AB/C and soluble CD40L, are platelet-granule proteins rising together, a classic serum-versus-plasma or handling artifact until sample matrix is confirmed. TNF-RII/RI and IP-10 suggest inflammation, but B2M and cystatin C trends indicate renal-clearance confounding. Adjust for age, sex, eGFR and collection metadata. Most low-abundance cytokines sit near LLOD and should be excluded."
+  },
+  "raw": "{\"p_disease_signal\": 0.75, \"findings\": [{\"label\": \"Platelet alpha-granule cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4 q=1.3e-4\", \"NAP-2-CXCL7 q=0.014\", \"PDGF-A-B q=0.034\", \"CD40L soluble q=0.019\", \"RANTES q=0.031\"], \"rationale\": \"Coordinated rise of platelet-granule proteins is the classic serum-vs-plasma or delayed-processing signature. Confirm sample matrix and handling before attributing it to biology; true platelet activation is not excluded.\"}, {\"label\": \"TNF receptor and IFN-driven chemokine inflammation\", \"proteins\": [\"TNF-RII\", \"TNF-RI\", \"IP-10-CXCL10\", \"MIG-CXCL9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.45, \"evidence\": [\"TNF-RII q=1.9e-5\", \"IP-10-CXCL10 q=0.002\", \"TNF-RI q=0.062\", \"MIG-CXCL9 q=0.095\"], \"rationale\": \"TNF-RII is the strongest hit and IP-10 is significant, consistent with an interferon-linked inflammatory process. TNF receptors are renally cleared, so the link to inflammation is not clean.\"}, {\"label\": \"Renal-clearance pattern\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"B2M q=0.062\", \"Cystatin C q=0.15\"], \"rationale\": \"B2M and cystatin C rising together suggests reduced eGFR. TNF receptors share this clearance route, so renal function must be adjusted for before attributing TNF-R elevation to inflammation.\"}, {\"label\": \"Weak secondary signals\", \"proteins\": [\"Galectin-9\", \"IL-18BP\", \"Endostatin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"Galectin-9 q=0.031\", \"IL-18BP q=0.028\", \"Endostatin q=0.061\", \"FABP4 q=0.062\"], \"rationale\": \"Nominal p 0.001 to 0.007 but q 0.03 to 0.06. Individually fragile and not clearly tied to one pathway; needs replication.\"}, {\"label\": \"GFAP decrease\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"GFAP q=0.031\", \"ratio 0.606\"], \"rationale\": \"Only significant decrease, and GFAP is CNS-specific, so it is unexpected for systemic disease. Check age, sex and handling; this is a single-marker hit.\"}, {\"label\": \"Below-LLOD cytokines\", \"proteins\": [\"IL-5\", \"IL-1b\", \"IL-17E-IL-25\", \"IL-23\", \"IL-33\", \"IL-9\", \"TSLP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"pct_below_llod 33-61%\"], \"rationale\": \"Ratios are driven by values near the lower limit of detection, with 33 to 61 percent below LLOD. Not interpretable; exclude from inference.\"}], \"summary\": \"About 15 assays have nominal p<0.01 where about 1 is expected, so a real signal is likely. The strongest coherent hits, PF-4, CXCL7, RANTES, PDGF-AB/C and soluble CD40L, are platelet-granule proteins rising together, a classic serum-versus-plasma or handling artifact until sample matrix is confirmed. TNF-RII/RI and IP-10 suggest inflammation, but B2M and cystatin C trends indicate renal-clearance confounding. Adjust for age, sex, eGFR and collection metadata. Most low-abundance cytokines sit near LLOD and should be excluded.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0040247,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5964,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6558,
+    "output_tokens_details": {
+      "thinking_tokens": 5031
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5964
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6558,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5964,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5964,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6578
+}

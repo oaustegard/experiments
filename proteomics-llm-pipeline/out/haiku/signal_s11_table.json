@@ -1,0 +1,140 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Renal filtration markers (B2M, Cystatin C)",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M q_bh 4.2e-06",
+          "Cystatin C q_bh 0.00027",
+          "cohort egfr case 69.3 vs control 84.6"
+        ],
+        "rationale": "Freely filtered, renally cleared proteins that track eGFR. Cases have markedly lower eGFR, so the elevation most likely reflects kidney function rather than disease. Needs eGFR adjustment."
+      },
+      {
+        "label": "Other kidney-cleared or CKD-associated markers",
+        "proteins": [
+          "Endostatin",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "Endostatin q_bh 0.0051",
+          "TNF-RII q_bh 0.0023",
+          "NGAL-LCN2 p 0.012",
+          "HAVCR1-KIM-1 p 0.033",
+          "cohort egfr"
+        ],
+        "rationale": "These markers rise with reduced GFR or tubular injury. Their case-control differences are consistent with the eGFR gap. KIM-1 and NGAL are also tubular-injury markers, so they cannot be cleanly separated from disease without adjustment."
+      },
+      {
+        "label": "Platelet alpha-granule chemokine and growth factor cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.43 q_bh 0.043",
+          "NAP-2-CXCL7 ratio 2.01 q_bh 0.039",
+          "RANTES q_bh 0.039",
+          "cohort site imbalance"
+        ],
+        "rationale": "Strong, coherent release of platelet-granule proteins suggests in vitro platelet activation from collection or processing differences. Site is unbalanced, so processing batch may differ between groups. Real thrombotic activation is not excluded."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokines",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "IFN-g"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "MIG-CXCL9 ratio 1.62 q_bh 0.00047",
+          "IP-10-CXCL10 q_bh 0.033",
+          "IFN-g q_bh 0.039 with 29% below LLOD",
+          "cohort egfr"
+        ],
+        "rationale": "This is the most biologically coherent candidate for an immune-activation signal. CXCL9 and CXCL10 are also renally cleared, and IFN-g is largely below detection, so disease effect is not separable from kidney function here."
+      },
+      {
+        "label": "IL-18BP and IL-2Ra",
+        "proteins": [
+          "IL-18BP",
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IL-18BP q_bh 0.00023",
+          "IL-2Ra q_bh 0.012",
+          "cohort egfr"
+        ],
+        "rationale": "Strong statistical signals in an IFN-gamma-related pathway, consistent with immune activation. Both have partial renal or inflammatory influences and are not adjusted for eGFR, site or processing, so the source cannot be assigned."
+      }
+    ],
+    "summary": "Cases differ from controls on many analytes, but the cohort is confounded. Cases have markedly lower eGFR (69 vs 85) and strongly imbalanced sites (A 16 vs 36, B 34 vs 14). The strongest signals, B2M and Cystatin C, plus Endostatin and TNF-RII, most plausibly reflect kidney function. A platelet-granule cluster (PF-4, CXCL7, RANTES) suggests preanalytical activation, which site imbalance could drive. The IFN-gamma-inducible chemokines and IL-18BP are the most plausible disease candidates, but they remain confounded. No adjusted analysis is provided. Re-test after adjusting for eGFR, age, sex, BMI, site and processing time."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Renal filtration markers (B2M, Cystatin C)\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M q_bh 4.2e-06\", \"Cystatin C q_bh 0.00027\", \"cohort egfr case 69.3 vs control 84.6\"], \"rationale\": \"Freely filtered, renally cleared proteins that track eGFR. Cases have markedly lower eGFR, so the elevation most likely reflects kidney function rather than disease. Needs eGFR adjustment.\"}, {\"label\": \"Other kidney-cleared or CKD-associated markers\", \"proteins\": [\"Endostatin\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"Endostatin q_bh 0.0051\", \"TNF-RII q_bh 0.0023\", \"NGAL-LCN2 p 0.012\", \"HAVCR1-KIM-1 p 0.033\", \"cohort egfr\"], \"rationale\": \"These markers rise with reduced GFR or tubular injury. Their case-control differences are consistent with the eGFR gap. KIM-1 and NGAL are also tubular-injury markers, so they cannot be cleanly separated from disease without adjustment.\"}, {\"label\": \"Platelet alpha-granule chemokine and growth factor cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"VEGF-A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4 ratio 2.43 q_bh 0.043\", \"NAP-2-CXCL7 ratio 2.01 q_bh 0.039\", \"RANTES q_bh 0.039\", \"cohort site imbalance\"], \"rationale\": \"Strong, coherent release of platelet-granule proteins suggests in vitro platelet activation from collection or processing differences. Site is unbalanced, so processing batch may differ between groups. Real thrombotic activation is not excluded.\"}, {\"label\": \"IFN-gamma-inducible chemokines\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"IFN-g\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"MIG-CXCL9 ratio 1.62 q_bh 0.00047\", \"IP-10-CXCL10 q_bh 0.033\", \"IFN-g q_bh 0.039 with 29% below LLOD\", \"cohort egfr\"], \"rationale\": \"This is the most biologically coherent candidate for an immune-activation signal. CXCL9 and CXCL10 are also renally cleared, and IFN-g is largely below detection, so disease effect is not separable from kidney function here.\"}, {\"label\": \"IL-18BP and IL-2Ra\", \"proteins\": [\"IL-18BP\", \"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IL-18BP q_bh 0.00023\", \"IL-2Ra q_bh 0.012\", \"cohort egfr\"], \"rationale\": \"Strong statistical signals in an IFN-gamma-related pathway, consistent with immune activation. Both have partial renal or inflammatory influences and are not adjusted for eGFR, site or processing, so the source cannot be assigned.\"}], \"summary\": \"Cases differ from controls on many analytes, but the cohort is confounded. Cases have markedly lower eGFR (69 vs 85) and strongly imbalanced sites (A 16 vs 36, B 34 vs 14). The strongest signals, B2M and Cystatin C, plus Endostatin and TNF-RII, most plausibly reflect kidney function. A platelet-granule cluster (PF-4, CXCL7, RANTES) suggests preanalytical activation, which site imbalance could drive. The IFN-gamma-inducible chemokines and IL-18BP are the most plausible disease candidates, but they remain confounded. No adjusted analysis is provided. Re-test after adjusting for eGFR, age, sex, BMI, site and processing time.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004190325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6301,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6805,
+    "output_tokens_details": {
+      "thinking_tokens": 5216
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6301
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6805,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6301,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6301,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7428
+}

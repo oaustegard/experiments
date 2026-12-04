@@ -1,0 +1,172 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P001",
+          "P006",
+          "P017",
+          "P002",
+          "P012",
+          "AX3",
+          "platelet_score case p=0.00014",
+          "site counts"
+        ],
+        "rationale": "Unadjusted up-shift tracks platelet_score (case p=1.4e-4) and site B, which is enriched in cases. Adjusted effects collapse (PF-4-CXCL4 q_adj 0.66; module q_adj 0.16). Ex vivo platelet activation is the likely driver."
+      },
+      {
+        "label": "Reduced eGFR in cases (filtration markers)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "P003",
+          "P005",
+          "P007",
+          "P018",
+          "P023",
+          "P026",
+          "AX1",
+          "egfr covariate balance p=6e-6"
+        ],
+        "rationale": "Cases have lower eGFR (68.6 vs 82.8, p=6e-6). Cystatin C, B2M and TNF receptors rise as filtration falls; effects vanish after eGFR adjustment (module q_adj 0.28). Could partly reflect disease if kidney involvement is real."
+      },
+      {
+        "label": "Hemolysis-flagged controls (minor artefact risk)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M14",
+          "M04",
+          "AX4",
+          "erythrocyte_lysis flagged_by_group"
+        ],
+        "rationale": "Two hemolysis-flagged samples, both controls: a minor artefact risk. Module null after adjustment (q_adj 0.86). PRDX-1 and CA1 load on the hemolysis axis AX4, not on case status."
+      },
+      {
+        "label": "Acute-phase trend (non-significant)",
+        "proteins": [
+          "IL-6",
+          "SAA",
+          "LBP",
+          "Pentraxin 3",
+          "IL-1Ra",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M07",
+          "P030",
+          "IL-6 pct_below_llod 23"
+        ],
+        "rationale": "Non-significant downward trend; IL-6 fc_adj 0.65, q 0.66, with 23% below LLOD. Module q_adj 0.28. IL-6 tracks hemolysis (p=0.043). Insufficient evidence for a real signal."
+      },
+      {
+        "label": "Neuro-injury trend (non-significant)",
+        "proteins": [
+          "S100B",
+          "GFAP",
+          "Neurofilament L"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M06",
+          "P009"
+        ],
+        "rationale": "Module trends down (effect_adj -0.23) but q_adj 0.28; GFAP fc 0.77, q 0.27. NfL and GFAP are sensitive to eGFR and age, both imbalanced. No credible case-specific injury signal."
+      },
+      {
+        "label": "Adipokine trend (lost after adjustment)",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M03",
+          "P013",
+          "P024",
+          "covariate_balance bmi p=0.59"
+        ],
+        "rationale": "Unadjusted trend (module q 0.063) disappears after adjustment (q_adj 0.86); BMI is balanced between groups. Resistin and FABP4 point up unadjusted only."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: no protein has q_adj below 0.10 and no module member has q below 0.05. The unadjusted case signal is largely explained by two imbalances. Platelet-release proteins track preanalytical platelet activation, with site B enriched in cases (p=0.0025). Reduced eGFR in cases (68.6 vs 82.8, p=6e-6) drives cystatin C, B2M and TNF receptors. Acute-phase, adipokine, neuro-injury and IFN-gamma modules are null. The eGFR difference may itself be disease-related and deserves follow-up. Rebalancing sites and processing, or matching on eGFR, would be needed before any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Platelet alpha-granule release (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P001\", \"P006\", \"P017\", \"P002\", \"P012\", \"AX3\", \"platelet_score case p=0.00014\", \"site counts\"], \"rationale\": \"Unadjusted up-shift tracks platelet_score (case p=1.4e-4) and site B, which is enriched in cases. Adjusted effects collapse (PF-4-CXCL4 q_adj 0.66; module q_adj 0.16). Ex vivo platelet activation is the likely driver.\"}, {\"label\": \"Reduced eGFR in cases (filtration markers)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"M02\", \"P003\", \"P005\", \"P007\", \"P018\", \"P023\", \"P026\", \"AX1\", \"egfr covariate balance p=6e-6\"], \"rationale\": \"Cases have lower eGFR (68.6 vs 82.8, p=6e-6). Cystatin C, B2M and TNF receptors rise as filtration falls; effects vanish after eGFR adjustment (module q_adj 0.28). Could partly reflect disease if kidney involvement is real.\"}, {\"label\": \"Hemolysis-flagged controls (minor artefact risk)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M14\", \"M04\", \"AX4\", \"erythrocyte_lysis flagged_by_group\"], \"rationale\": \"Two hemolysis-flagged samples, both controls: a minor artefact risk. Module null after adjustment (q_adj 0.86). PRDX-1 and CA1 load on the hemolysis axis AX4, not on case status.\"}, {\"label\": \"Acute-phase trend (non-significant)\", \"proteins\": [\"IL-6\", \"SAA\", \"LBP\", \"Pentraxin 3\", \"IL-1Ra\", \"Hepcidin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M07\", \"P030\", \"IL-6 pct_below_llod 23\"], \"rationale\": \"Non-significant downward trend; IL-6 fc_adj 0.65, q 0.66, with 23% below LLOD. Module q_adj 0.28. IL-6 tracks hemolysis (p=0.043). Insufficient evidence for a real signal.\"}, {\"label\": \"Neuro-injury trend (non-significant)\", \"proteins\": [\"S100B\", \"GFAP\", \"Neurofilament L\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M06\", \"P009\"], \"rationale\": \"Module trends down (effect_adj -0.23) but q_adj 0.28; GFAP fc 0.77, q 0.27. NfL and GFAP are sensitive to eGFR and age, both imbalanced. No credible case-specific injury signal.\"}, {\"label\": \"Adipokine trend (lost after adjustment)\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M03\", \"P013\", \"P024\", \"covariate_balance bmi p=0.59\"], \"rationale\": \"Unadjusted trend (module q 0.063) disappears after adjustment (q_adj 0.86); BMI is balanced between groups. Resistin and FABP4 point up unadjusted only.\"}], \"summary\": \"No protein or module survives adjustment: no protein has q_adj below 0.10 and no module member has q below 0.05. The unadjusted case signal is largely explained by two imbalances. Platelet-release proteins track preanalytical platelet activation, with site B enriched in cases (p=0.0025). Reduced eGFR in cases (68.6 vs 82.8, p=6e-6) drives cystatin C, B2M and TNF receptors. Acute-phase, adipokine, neuro-injury and IFN-gamma modules are null. The eGFR difference may itself be disease-related and deserves follow-up. Rebalancing sites and processing, or matching on eGFR, would be needed before any disease claim.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005108075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12359,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7126,
+    "output_tokens_details": {
+      "thinking_tokens": 5444
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12359
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7126,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12359,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12359,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19804
+}

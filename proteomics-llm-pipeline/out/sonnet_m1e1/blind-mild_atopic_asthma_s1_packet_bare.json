@@ -1,0 +1,114 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Type-2 chemokine elevation",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-3",
+          "MDC",
+          "Eotaxin-2",
+          "IL-5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "P002",
+          "P007",
+          "P008",
+          "P018"
+        ],
+        "rationale": "Module is significant after adjustment (q_adj 0.00041, effect larger than unadjusted) with all members in the same direction. Eotaxin passes adjusted and eGFR-only models and is not hemolysis-driven. Site B is nearly collinear with case, so residual confounding is possible."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR confounding)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P003",
+          "P006",
+          "P009",
+          "P020"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86). The unadjusted module effect (q 2.9e-6) vanishes after adjustment (q 0.75) and fold changes fall to ~1. This reflects reduced clearance, not a specific disease signal."
+      },
+      {
+        "label": "Platelet activation / site-linked preanalytical artifact",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "AX2",
+          "P004",
+          "P005",
+          "P014",
+          "P011"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B (cases mostly site B). Unadjusted increases disappear after adjustment (fc_adj ~1, q 0.55-0.97), consistent with ex vivo platelet release tied to site handling."
+      }
+    ],
+    "summary": "Cases differ from controls in eGFR and in site (35/50 cases at site B vs 9/50 controls), so most unadjusted hits are confounded. Kidney-clearance proteins (B2M, Cystatin C, TNF-RI/RII, GDF-15) and platelet-release proteins (PF-4, NAP-2, CD40L, PDGF-A-B) lose significance after adjustment. The one coherent signal that survives is a type-2 chemokine module (Eotaxin, Eotaxin-3, MDC, IL-5), with Eotaxin significant at q_adj 0.046. Because site is nearly collinear with case, this signal needs replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.7,\n \"findings\": [\n  {\"label\": \"Type-2 chemokine elevation\",\n   \"proteins\": [\"Eotaxin\", \"Eotaxin-3\", \"MDC\", \"Eotaxin-2\", \"IL-5\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"M02\", \"P002\", \"P007\", \"P008\", \"P018\"],\n   \"rationale\": \"Module is significant after adjustment (q_adj 0.00041, effect larger than unadjusted) with all members in the same direction. Eotaxin passes adjusted and eGFR-only models and is not hemolysis-driven. Site B is nearly collinear with case, so residual confounding is possible.\"},\n  {\"label\": \"Kidney filtration markers (eGFR confounding)\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P003\", \"P006\", \"P009\", \"P020\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86). The unadjusted module effect (q 2.9e-6) vanishes after adjustment (q 0.75) and fold changes fall to ~1. This reflects reduced clearance, not a specific disease signal.\"},\n  {\"label\": \"Platelet activation / site-linked preanalytical artifact\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M03\", \"AX1\", \"AX2\", \"P004\", \"P005\", \"P014\", \"P011\"],\n   \"rationale\": \"Platelet score is higher in cases and at site B (cases mostly site B). Unadjusted increases disappear after adjustment (fc_adj ~1, q 0.55-0.97), consistent with ex vivo platelet release tied to site handling.\"}\n ],\n \"summary\": \"Cases differ from controls in eGFR and in site (35/50 cases at site B vs 9/50 controls), so most unadjusted hits are confounded. Kidney-clearance proteins (B2M, Cystatin C, TNF-RI/RII, GDF-15) and platelet-release proteins (PF-4, NAP-2, CD40L, PDGF-A-B) lose significance after adjustment. The one coherent signal that survives is a type-2 chemokine module (Eotaxin, Eotaxin-3, MDC, IL-5), with Eotaxin significant at q_adj 0.046. Because site is nearly collinear with case, this signal needs replication.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0564215,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14035,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2133,
+    "output_tokens_details": {
+      "thinking_tokens": 1111
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14035
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2133,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14035,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14035,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22547
+}

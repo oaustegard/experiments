@@ -1,0 +1,165 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "Tubular injury markers surviving adjustment",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "P002",
+          "M01",
+          "egfr"
+        ],
+        "rationale": "Only proteins surviving adjustment (q_adj 3e-4, 2.5e-5); both are tubular injury markers. Cases' much lower eGFR may leave residual confounding or reflect mediating disease."
+      },
+      {
+        "label": "eGFR-driven kidney filtration signature",
+        "proteins": [
+          "TNF-RI",
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "covariate_balance.egfr",
+          "P003",
+          "P004",
+          "P006"
+        ],
+        "rationale": "Cases have ~18 mL/min lower eGFR (p=2e-8). TNF-RI, B2M, Cystatin C, TNF-RII, GDF-15 go null after adjustment (fc_adj ~1, q_adj \u22650.8); FGF-23 remains non-significant."
+      },
+      {
+        "label": "Platelet-release preanalytical signature",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "AX2",
+          "platelet_release",
+          "platelet_score"
+        ],
+        "rationale": "Module higher in cases (score 0.49 vs 0.07, p=0.019), tracks platelet_score and site B. Ex vivo platelet activation from processing delay; not flagged, but score differs by group and site."
+      },
+      {
+        "label": "Site B case enrichment",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "covariate_balance.site",
+          "site_B",
+          "AX2"
+        ],
+        "rationale": "Site B holds 33 of 50 cases vs 20 of 50 controls (p=0.016) and has higher platelet score (0.89 vs -0.42). site_B is adjusted, but co-varies with platelet release."
+      },
+      {
+        "label": "Neutrophil granule module (NGAL-driven)",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M02",
+          "P001",
+          "neutrophil_degranulation"
+        ],
+        "rationale": "Module survives adjustment (q_adj 0.047, 80% same direction), but only NGAL-LCN2 is individually significant after adjustment. Neutrophil granules also leak with delayed processing."
+      },
+      {
+        "label": "Adiponectin unadjusted elevation",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "P007",
+          "M04",
+          "bmi"
+        ],
+        "rationale": "Unadjusted fc 1.50 (q 0.008) collapses to 1.11 (q 0.89) after adjustment; strongest covariate bmi (p=0.00013). Adipokine module null (q_adj 0.61)."
+      },
+      {
+        "label": "GLP-1 total borderline",
+        "proteins": [
+          "GLP-1 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P012",
+          "pct_below_llod"
+        ],
+        "rationale": "Adjusted q 0.06 (fc_adj 1.91) with 22% below LLOD, censored values set to LLOD/2; not significant at 0.05. eGFR is its strongest covariate (p=0.051), so renal confounding is possible."
+      }
+    ],
+    "summary": "Cases differ mainly by renal function (eGFR 68.8 vs 87.1), site B enrichment, and platelet-release preanalytics. Most unadjusted hits (TNF-RI, B2M, Cystatin C, TNF-RII, GDF-15) are eGFR-driven and vanish after adjustment. Only NGAL-LCN2 and HAVCR1-KIM-1 survive adjustment (q_adj 2.5e-5, 3e-4), both tubular injury markers, but residual eGFR confounding or eGFR mediation cannot be excluded. The platelet-release module is higher in cases and tracks site B, suggesting a processing artifact. Erythrocyte lysis is absent. Adipokine, endothelial, IFN-gamma and neuro modules are null. GLP-1 total is borderline and heavily censored. Recommend eGFR-stratified or spline analyses and processing-time data."
+  },
+  "raw": "```json\n{\n \"p_disease_signal\": 0.55,\n \"findings\": [\n  {\n   \"label\": \"Tubular injury markers surviving adjustment\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P001\", \"P002\", \"M01\", \"egfr\"],\n   \"rationale\": \"Only proteins surviving adjustment (q_adj 3e-4, 2.5e-5); both are tubular injury markers. Cases' much lower eGFR may leave residual confounding or reflect mediating disease.\"\n  },\n  {\n   \"label\": \"eGFR-driven kidney filtration signature\",\n   \"proteins\": [\"TNF-RI\", \"B2M\", \"Cystatin C\", \"TNF-RII\", \"GDF-15\", \"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"AX1\", \"covariate_balance.egfr\", \"P003\", \"P004\", \"P006\"],\n   \"rationale\": \"Cases have ~18 mL/min lower eGFR (p=2e-8). TNF-RI, B2M, Cystatin C, TNF-RII, GDF-15 go null after adjustment (fc_adj ~1, q_adj \u22650.8); FGF-23 remains non-significant.\"\n  },\n  {\n   \"label\": \"Platelet-release preanalytical signature\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"M03\", \"AX2\", \"platelet_release\", \"platelet_score\"],\n   \"rationale\": \"Module higher in cases (score 0.49 vs 0.07, p=0.019), tracks platelet_score and site B. Ex vivo platelet activation from processing delay; not flagged, but score differs by group and site.\"\n  },\n  {\n   \"label\": \"Site B case enrichment\",\n   \"proteins\": [],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"covariate_balance.site\", \"site_B\", \"AX2\"],\n   \"rationale\": \"Site B holds 33 of 50 cases vs 20 of 50 controls (p=0.016) and has higher platelet score (0.89 vs -0.42). site_B is adjusted, but co-varies with platelet release.\"\n  },\n  {\n   \"label\": \"Neutrophil granule module (NGAL-driven)\",\n   \"proteins\": [\"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"M02\", \"P001\", \"neutrophil_degranulation\"],\n   \"rationale\": \"Module survives adjustment (q_adj 0.047, 80% same direction), but only NGAL-LCN2 is individually significant after adjustment. Neutrophil granules also leak with delayed processing.\"\n  },\n  {\n   \"label\": \"Adiponectin unadjusted elevation\",\n   \"proteins\": [\"Adiponectin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P007\", \"M04\", \"bmi\"],\n   \"rationale\": \"Unadjusted fc 1.50 (q 0.008) collapses to 1.11 (q 0.89) after adjustment; strongest covariate bmi (p=0.00013). Adipokine module null (q_adj 0.61).\"\n  },\n  {\n   \"label\": \"GLP-1 total borderline\",\n   \"proteins\": [\"GLP-1 total\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.15,\n   \"evidence\": [\"P012\", \"pct_below_llod\"],\n   \"rationale\": \"Adjusted q 0.06 (fc_adj 1.91) with 22% below LLOD, censored values set to LLOD/2; not significant at 0.05. eGFR is its strongest covariate (p=0.051), so renal confounding is possible.\"\n  }\n ],\n \"summary\": \"Cases differ mainly by renal function (eGFR 68.8 vs 87.1), site B enrichment, and platelet-release preanalytics. Most unadjusted hits (TNF-RI, B2M, Cystatin C, TNF-RII, GDF-15) are eGFR-driven and vanish after adjustment. Only NGAL-LCN2 and HAVCR1-KIM-1 survive adjustment (q_adj 2.5e-5, 3e-4), both tubular injury markers, but residual eGFR confounding or eGFR mediation cannot be excluded. The platelet-release module is higher in cases and tracks site B, suggesting a processing artifact. Erythrocyte lysis is absent. Adipokine, endothelial, IFN-gamma and neuro modules are null. GLP-1 total is borderline and heavily censored. Recommend eGFR-stratified or spline analyses and processing-time data.\"\n}\n```\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.006982074999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12847,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10752,
+    "output_tokens_details": {
+      "thinking_tokens": 8904
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12847
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10752,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12847,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12847,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20602
+}

@@ -1,0 +1,164 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "kidney_filtration (eGFR axis)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P004",
+          "P007",
+          "P003",
+          "P009",
+          "P021",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted elevation tracks eGFR (66.8 vs 85.5, p=3.5e-8). Module effect falls from z 0.82 to 0.12 (q_adj 0.93) after adjustment. Cystatin C is itself an eGFR marker."
+      },
+      {
+        "label": "HAVCR1-KIM-1 residual after eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M01",
+          "singletons:P001",
+          "AX1"
+        ],
+        "rationale": "Largest effect (fc 2.36 unadjusted, 1.84 adjusted, q_adj 0.012), but a tubular-injury marker tracking eGFR (p=0.0036). Single-assay, flagged for binding or plate artefact. Kidney injury cannot be separated from disease."
+      },
+      {
+        "label": "NGAL-LCN2 / neutrophil degranulation",
+        "proteins": [
+          "NGAL-LCN2",
+          "Proteinase 3",
+          "Elastase-2",
+          "MPO",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M02",
+          "P002",
+          "P014",
+          "P010",
+          "P015",
+          "AX5"
+        ],
+        "rationale": "Module survives adjustment (q_adj 0.019), but only NGAL-LCN2 is individually significant. NGAL also tracks eGFR (p=3.4e-6), and neutrophil granule proteins release ex vivo with delayed processing."
+      },
+      {
+        "label": "platelet_release (site-linked)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M04",
+          "AX2",
+          "P023",
+          "P024",
+          "P030",
+          "platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Unadjusted fc 1.4 to 1.5, but module q_unadj is 0.37 and adjusted effects are null. AX2 tracks site_B (0.79) and platelet_score (0.84), and cases are site-B enriched (32 vs 19)."
+      },
+      {
+        "label": "adipokines / resistin",
+        "proteins": [
+          "Resistin",
+          "Leptin",
+          "Adiponectin",
+          "FABP4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "M03",
+          "P005",
+          "P018"
+        ],
+        "rationale": "Resistin fc 1.43 (q 0.004) falls to 1.30 (q_adj 0.45). Module effect vanishes after adjustment (q_adj 0.93), and member directions are inconsistent (same_direction_frac 0.5)."
+      },
+      {
+        "label": "osteopontin (fragile)",
+        "proteins": [
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P006"
+        ],
+        "rationale": "Unadjusted fc 1.36 (q 0.02) drops to q_adj 0.43 after adjustment. Strongest covariate is BMI (p=0.046). Not robust at this sample size."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are dominated by kidney function: eGFR differs (66.8 vs 85.5) and the kidney_filtration module collapses after adjustment (q_adj 0.93). Residual signals are few: HAVCR1-KIM-1 (q_adj 0.012, single-assay) and NGAL-LCN2 (q_adj 0.015), both kidney- and neutrophil-linked and not separable from eGFR or ex vivo release. Platelet-release differences track site B and are likely preanalytical. Acute-phase, IFN-gamma, angiogenesis, ECM and neuro modules are null. Twenty-four assays, mostly cytokines, were dropped, reducing coverage. If disease affects kidney function, eGFR is a mediator and adjusting for it may mask signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"kidney_filtration (eGFR axis)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P004\", \"P007\", \"P003\", \"P009\", \"P021\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted elevation tracks eGFR (66.8 vs 85.5, p=3.5e-8). Module effect falls from z 0.82 to 0.12 (q_adj 0.93) after adjustment. Cystatin C is itself an eGFR marker.\"}, {\"label\": \"HAVCR1-KIM-1 residual after eGFR\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"M01\", \"singletons:P001\", \"AX1\"], \"rationale\": \"Largest effect (fc 2.36 unadjusted, 1.84 adjusted, q_adj 0.012), but a tubular-injury marker tracking eGFR (p=0.0036). Single-assay, flagged for binding or plate artefact. Kidney injury cannot be separated from disease.\"}, {\"label\": \"NGAL-LCN2 / neutrophil degranulation\", \"proteins\": [\"NGAL-LCN2\", \"Proteinase 3\", \"Elastase-2\", \"MPO\", \"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M02\", \"P002\", \"P014\", \"P010\", \"P015\", \"AX5\"], \"rationale\": \"Module survives adjustment (q_adj 0.019), but only NGAL-LCN2 is individually significant. NGAL also tracks eGFR (p=3.4e-6), and neutrophil granule proteins release ex vivo with delayed processing.\"}, {\"label\": \"platelet_release (site-linked)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"M04\", \"AX2\", \"P023\", \"P024\", \"P030\", \"platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Unadjusted fc 1.4 to 1.5, but module q_unadj is 0.37 and adjusted effects are null. AX2 tracks site_B (0.79) and platelet_score (0.84), and cases are site-B enriched (32 vs 19).\"}, {\"label\": \"adipokines / resistin\", \"proteins\": [\"Resistin\", \"Leptin\", \"Adiponectin\", \"FABP4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"M03\", \"P005\", \"P018\"], \"rationale\": \"Resistin fc 1.43 (q 0.004) falls to 1.30 (q_adj 0.45). Module effect vanishes after adjustment (q_adj 0.93), and member directions are inconsistent (same_direction_frac 0.5).\"}, {\"label\": \"osteopontin (fragile)\", \"proteins\": [\"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P006\"], \"rationale\": \"Unadjusted fc 1.36 (q 0.02) drops to q_adj 0.43 after adjustment. Strongest covariate is BMI (p=0.046). Not robust at this sample size.\"}], \"summary\": \"Unadjusted case-control differences are dominated by kidney function: eGFR differs (66.8 vs 85.5) and the kidney_filtration module collapses after adjustment (q_adj 0.93). Residual signals are few: HAVCR1-KIM-1 (q_adj 0.012, single-assay) and NGAL-LCN2 (q_adj 0.015), both kidney- and neutrophil-linked and not separable from eGFR or ex vivo release. Platelet-release differences track site B and are likely preanalytical. Acute-phase, IFN-gamma, angiogenesis, ECM and neuro modules are null. Twenty-four assays, mostly cytokines, were dropped, reducing coverage. If disease affects kidney function, eGFR is a mediator and adjusting for it may mask signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006039825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13033,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8821,
+    "output_tokens_details": {
+      "thinking_tokens": 7214
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13033
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8821,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13033,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13033,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21184
+}

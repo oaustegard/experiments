@@ -1,0 +1,166 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Platelet-release / pre-analytical activation, confounded by site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P003",
+          "P006",
+          "P007",
+          "P009",
+          "P010",
+          "platelet_release",
+          "site_B",
+          "platelet_score"
+        ],
+        "rationale": "Case excess vanishes after adjustment (M01 adj z -0.03, q 0.89). Platelet score tracks site B (rho 0.83), and 40 of 50 cases are site B. Ex vivo platelet activation is the likely driver."
+      },
+      {
+        "label": "Kidney filtration markers tracking lower eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P023",
+          "P026",
+          "P013",
+          "P005",
+          "P017",
+          "P004",
+          "P001",
+          "egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (67.8 vs 83.6). These markers rise as filtration falls. The module is null after adjustment (q 0.51) and most fold changes approach 1."
+      },
+      {
+        "label": "HAVCR1-KIM-1 residual kidney-injury signal",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P002",
+          "singletons",
+          "M02",
+          "egfr"
+        ],
+        "rationale": "Only protein surviving adjustment (FC 2.2, q 0.004), plausibly tubular injury beyond eGFR. However, it is a singleton with 7% below LLOD and a possible single-assay technical cause. Needs replication and plate/cross-reactivity checks."
+      },
+      {
+        "label": "GFAP decrease explained by age",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P008",
+          "M07",
+          "age"
+        ],
+        "rationale": "Cases are younger (60.8 vs 63.7 years) and GFAP rises with age. Adjusted FC 0.74 with q 0.53, so the unadjusted decrease is not robust."
+      },
+      {
+        "label": "PRDX-6 hemolysis-linked noise",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "P027",
+          "M06",
+          "hemolysis_score",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-6 tracks hemolysis score strongly (p 3e-16). Hemolysis does not differ by group (p 0.15) and module q_adj is 0.57. Likely draw-handling noise, not group-biased."
+      },
+      {
+        "label": "Adipokine nominal signal lost after adjustment",
+        "proteins": [
+          "Leptin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P028",
+          "P014",
+          "bmi"
+        ],
+        "rationale": "Unadjusted module signal (q 0.041) disappears after adjustment (q 0.89). BMI is balanced between groups, so fat mass does not explain the difference. Likely noise."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are mostly technical or confounded. Cases have much lower eGFR (67.8 vs 83.6), are concentrated at site B (40 vs 14), and show elevated platelet-release proteins that track site B and ex vivo platelet activation. Kidney filtration markers and GFAP also fail adjustment, and the platelet, kidney, and adipokine modules all lose significance after adjustment. HAVCR1-KIM-1 is the only protein surviving adjustment (q 0.004), but it is a singleton needing assay-level checks, so evidence for real disease biology is weak. Next steps: site-stratified analysis, an eGFR-matched sensitivity analysis, KIM-1 replication with plate and cross-reactivity review, and a review of pre-analytical flag thresholds, since zero samples were flagged despite large platelet-score differences."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Platelet-release / pre-analytical activation, confounded by site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX1\", \"P003\", \"P006\", \"P007\", \"P009\", \"P010\", \"platelet_release\", \"site_B\", \"platelet_score\"], \"rationale\": \"Case excess vanishes after adjustment (M01 adj z -0.03, q 0.89). Platelet score tracks site B (rho 0.83), and 40 of 50 cases are site B. Ex vivo platelet activation is the likely driver.\"}, {\"label\": \"Kidney filtration markers tracking lower eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"AX2\", \"P023\", \"P026\", \"P013\", \"P005\", \"P017\", \"P004\", \"P001\", \"egfr\"], \"rationale\": \"Cases have markedly lower eGFR (67.8 vs 83.6). These markers rise as filtration falls. The module is null after adjustment (q 0.51) and most fold changes approach 1.\"}, {\"label\": \"HAVCR1-KIM-1 residual kidney-injury signal\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"P002\", \"singletons\", \"M02\", \"egfr\"], \"rationale\": \"Only protein surviving adjustment (FC 2.2, q 0.004), plausibly tubular injury beyond eGFR. However, it is a singleton with 7% below LLOD and a possible single-assay technical cause. Needs replication and plate/cross-reactivity checks.\"}, {\"label\": \"GFAP decrease explained by age\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P008\", \"M07\", \"age\"], \"rationale\": \"Cases are younger (60.8 vs 63.7 years) and GFAP rises with age. Adjusted FC 0.74 with q 0.53, so the unadjusted decrease is not robust.\"}, {\"label\": \"PRDX-6 hemolysis-linked noise\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"P027\", \"M06\", \"hemolysis_score\", \"erythrocyte_lysis\"], \"rationale\": \"PRDX-6 tracks hemolysis score strongly (p 3e-16). Hemolysis does not differ by group (p 0.15) and module q_adj is 0.57. Likely draw-handling noise, not group-biased.\"}, {\"label\": \"Adipokine nominal signal lost after adjustment\", \"proteins\": [\"Leptin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P028\", \"P014\", \"bmi\"], \"rationale\": \"Unadjusted module signal (q 0.041) disappears after adjustment (q 0.89). BMI is balanced between groups, so fat mass does not explain the difference. Likely noise.\"}], \"summary\": \"Unadjusted case-control differences are mostly technical or confounded. Cases have much lower eGFR (67.8 vs 83.6), are concentrated at site B (40 vs 14), and show elevated platelet-release proteins that track site B and ex vivo platelet activation. Kidney filtration markers and GFAP also fail adjustment, and the platelet, kidney, and adipokine modules all lose significance after adjustment. HAVCR1-KIM-1 is the only protein surviving adjustment (q 0.004), but it is a singleton needing assay-level checks, so evidence for real disease biology is weak. Next steps: site-stratified analysis, an eGFR-matched sensitivity analysis, KIM-1 replication with plate and cross-reactivity review, and a review of pre-analytical flag thresholds, since zero samples were flagged despite large platelet-score differences.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005868325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12677,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8567,
+    "output_tokens_details": {
+      "thinking_tokens": 6989
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12677
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8567,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12677,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12677,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20364
+}

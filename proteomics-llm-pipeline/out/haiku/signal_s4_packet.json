@@ -1,0 +1,153 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "IFN-gamma response",
+        "proteins": [
+          "Galectin-9",
+          "IL-18BP",
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P007",
+          "P002",
+          "P014",
+          "P010",
+          "P011",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Module effect survives eGFR, platelet, and site adjustment (adj z 0.61, q 2.8e-7; all members same direction). Galectin-9 q_adj 0.004; individual chemokines weaker (q_adj 0.09-0.61)."
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P001",
+          "P003",
+          "P004",
+          "P008",
+          "P013",
+          "P020",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have eGFR 62.9 vs 82.7. Module effect falls from z 0.86 to 0.15 after eGFR adjustment (q 0.86). Residual B2M fc 1.22, q 0.074, is borderline."
+      },
+      {
+        "label": "Platelet release (handling/site)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "P006",
+          "P005",
+          "P023",
+          "AX1",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "platelet_score higher in cases (0.65 vs 0.10) and site B (1.07 vs -0.39), where most cases sit. No flagged samples; adjusted module effect null (q 0.95). Adjustment may over-correct because platelet_score tracks case."
+      },
+      {
+        "label": "Adipokines (adiposity-linked)",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P012",
+          "P024",
+          "P017",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Leptin fc falls from 1.71 to 1.37 after BMI adjustment; module q drops from 0.00028 to 0.95. Leptin strongly tracks BMI (p 6.5e-10), so the residual is likely adiposity confounding."
+      },
+      {
+        "label": "IGFBP-1 (borderline)",
+        "proteins": [
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P022",
+          "M08"
+        ],
+        "rationale": "Lower in cases (fc 0.71 unadjusted, 0.58 adjusted), but q_adj 0.09 and age is its strongest covariate (p 0.024). Module M08 is null. Fasting or insulin status could explain it; too weak to call."
+      }
+    ],
+    "summary": "Most unadjusted differences are not disease signal. Cases have lower eGFR (62.9 vs 82.7) and sit mostly at site B. Kidney-cleared proteins (M02) and adipokines (M03) collapse after adjustment. The platelet-release module (M04) tracks site B and case, with no flagged samples and a null adjusted effect, suggesting handling artefact, though adjusting for platelet_score may over-correct. The only covariate-robust signal is the IFN-gamma module (M01; adj z 0.61, q 2.8e-7, all members up), with individual chemokines weaker. If disease itself lowers eGFR, adjustment removes true biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"IFN-gamma response\", \"proteins\": [\"Galectin-9\", \"IL-18BP\", \"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P007\", \"P002\", \"P014\", \"P010\", \"P011\", \"covariate_balance.egfr\"], \"rationale\": \"Module effect survives eGFR, platelet, and site adjustment (adj z 0.61, q 2.8e-7; all members same direction). Galectin-9 q_adj 0.004; individual chemokines weaker (q_adj 0.09-0.61).\"}, {\"label\": \"Kidney filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P001\", \"P003\", \"P004\", \"P008\", \"P013\", \"P020\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have eGFR 62.9 vs 82.7. Module effect falls from z 0.86 to 0.15 after eGFR adjustment (q 0.86). Residual B2M fc 1.22, q 0.074, is borderline.\"}, {\"label\": \"Platelet release (handling/site)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"P006\", \"P005\", \"P023\", \"AX1\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"platelet_score higher in cases (0.65 vs 0.10) and site B (1.07 vs -0.39), where most cases sit. No flagged samples; adjusted module effect null (q 0.95). Adjustment may over-correct because platelet_score tracks case.\"}, {\"label\": \"Adipokines (adiposity-linked)\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P012\", \"P024\", \"P017\", \"covariate_balance.bmi\"], \"rationale\": \"Leptin fc falls from 1.71 to 1.37 after BMI adjustment; module q drops from 0.00028 to 0.95. Leptin strongly tracks BMI (p 6.5e-10), so the residual is likely adiposity confounding.\"}, {\"label\": \"IGFBP-1 (borderline)\", \"proteins\": [\"IGFBP-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P022\", \"M08\"], \"rationale\": \"Lower in cases (fc 0.71 unadjusted, 0.58 adjusted), but q_adj 0.09 and age is its strongest covariate (p 0.024). Module M08 is null. Fasting or insulin status could explain it; too weak to call.\"}], \"summary\": \"Most unadjusted differences are not disease signal. Cases have lower eGFR (62.9 vs 82.7) and sit mostly at site B. Kidney-cleared proteins (M02) and adipokines (M03) collapse after adjustment. The platelet-release module (M04) tracks site B and case, with no flagged samples and a null adjusted effect, suggesting handling artefact, though adjusting for platelet_score may over-correct. The only covariate-robust signal is the IFN-gamma module (M01; adj z 0.61, q 2.8e-7, all members up), with individual chemokines weaker. If disease itself lowers eGFR, adjustment removes true biology.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0055352000000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13412,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7717,
+    "output_tokens_details": {
+      "thinking_tokens": 6303
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13412
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7717,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13412,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13412,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21762
+}

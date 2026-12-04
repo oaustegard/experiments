@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renally cleared protein upshift (eGFR-like pattern)",
+        "proteins": [
+          "Endostatin",
+          "TNF-RII",
+          "Cystatin C",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Endostatin q=0.0042",
+          "TNF-RII q=0.0054",
+          "Cystatin C q=0.017",
+          "TNF-RI q=0.017",
+          "NGAL-LCN2 q=0.038",
+          "B2M q=0.089"
+        ],
+        "rationale": "Coherent upshift in renally cleared proteins, all q\u22640.09. Pattern fits reduced GFR, so adjust for eGFR or cystatin C. Disease biology only if the condition is renal."
+      },
+      {
+        "label": "Platelet/neutrophil clotting-release markers",
+        "proteins": [
+          "PF-4-CXCL4",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.29, q=0.077",
+          "MMP-9 total ratio 1.74, q=0.33"
+        ],
+        "rationale": "Large PF-4 ratio and MMP-9 rise match platelet and neutrophil release during clotting. Neither survives BH robustly. Check tube type, processing time, and platelet counts."
+      },
+      {
+        "label": "IFN-\u03b3-induced chemokine down-shift",
+        "proteins": [
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "MIG-CXCL9 ratio 0.678, p=0.0033, q=0.068"
+        ],
+        "rationale": "Nominal down-shift only. An IFN-\u03b3-induced chemokine could be real immune biology, but q>0.05, so replication is needed before interpretation."
+      },
+      {
+        "label": "Ferritin down-shift, not robust",
+        "proteins": [
+          "Ferritin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "Ferritin ratio 0.673, p=0.036, q=0.33"
+        ],
+        "rationale": "Nominal down-shift with q=0.33. Not distinguishable from chance across 92 tests."
+      },
+      {
+        "label": "Near-LLOD low-abundance assays (noise)",
+        "proteins": [
+          "IL-17C",
+          "IL-10",
+          "IL-3",
+          "IL-23",
+          "IL-17E-IL-25"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C 39% BLOQ",
+          "IL-10 26% BLOQ",
+          "IL-3 83% BLOQ",
+          "IL-23 51% BLOQ",
+          "IL-17E-IL-25 48% BLOQ"
+        ],
+        "rationale": "Medians at or near the lower limit of detection, with 26\u201383% of values below LLOD. Ratios are unreliable and p-values not robust. Treat as noise."
+      }
+    ],
+    "summary": "The most credible signal is a coherent renal-clearance pattern: Endostatin (q=0.004), TNF-RII, Cystatin C, TNF-RI, NGAL-LCN2 and B2M all rise in cases. This suggests an eGFR difference or kidney-related disease, so adjust for eGFR or cystatin C before attributing it to the condition. PF-4-CXCL4 and MMP-9 rises look like clotting-release artifacts and need pre-analytical checks. About 16 assays reach nominal p<0.05 versus roughly 4.6 expected by chance, but most are weak or BLOQ-dominated. Matching, sex, age and eGFR metadata are needed to interpret the study."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renally cleared protein upshift (eGFR-like pattern)\", \"proteins\": [\"Endostatin\", \"TNF-RII\", \"Cystatin C\", \"TNF-RI\", \"NGAL-LCN2\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Endostatin q=0.0042\", \"TNF-RII q=0.0054\", \"Cystatin C q=0.017\", \"TNF-RI q=0.017\", \"NGAL-LCN2 q=0.038\", \"B2M q=0.089\"], \"rationale\": \"Coherent upshift in renally cleared proteins, all q\u22640.09. Pattern fits reduced GFR, so adjust for eGFR or cystatin C. Disease biology only if the condition is renal.\"}, {\"label\": \"Platelet/neutrophil clotting-release markers\", \"proteins\": [\"PF-4-CXCL4\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"PF-4-CXCL4 ratio 3.29, q=0.077\", \"MMP-9 total ratio 1.74, q=0.33\"], \"rationale\": \"Large PF-4 ratio and MMP-9 rise match platelet and neutrophil release during clotting. Neither survives BH robustly. Check tube type, processing time, and platelet counts.\"}, {\"label\": \"IFN-\u03b3-induced chemokine down-shift\", \"proteins\": [\"MIG-CXCL9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"MIG-CXCL9 ratio 0.678, p=0.0033, q=0.068\"], \"rationale\": \"Nominal down-shift only. An IFN-\u03b3-induced chemokine could be real immune biology, but q>0.05, so replication is needed before interpretation.\"}, {\"label\": \"Ferritin down-shift, not robust\", \"proteins\": [\"Ferritin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"Ferritin ratio 0.673, p=0.036, q=0.33\"], \"rationale\": \"Nominal down-shift with q=0.33. Not distinguishable from chance across 92 tests.\"}, {\"label\": \"Near-LLOD low-abundance assays (noise)\", \"proteins\": [\"IL-17C\", \"IL-10\", \"IL-3\", \"IL-23\", \"IL-17E-IL-25\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C 39% BLOQ\", \"IL-10 26% BLOQ\", \"IL-3 83% BLOQ\", \"IL-23 51% BLOQ\", \"IL-17E-IL-25 48% BLOQ\"], \"rationale\": \"Medians at or near the lower limit of detection, with 26\u201383% of values below LLOD. Ratios are unreliable and p-values not robust. Treat as noise.\"}],\n\"summary\": \"The most credible signal is a coherent renal-clearance pattern: Endostatin (q=0.004), TNF-RII, Cystatin C, TNF-RI, NGAL-LCN2 and B2M all rise in cases. This suggests an eGFR difference or kidney-related disease, so adjust for eGFR or cystatin C before attributing it to the condition. PF-4-CXCL4 and MMP-9 rises look like clotting-release artifacts and need pre-analytical checks. About 16 assays reach nominal p<0.05 versus roughly 4.6 expected by chance, but most are weak or BLOQ-dominated. Matching, sex, age and eGFR metadata are needed to interpret the study.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.003827075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5951,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6166,
+    "output_tokens_details": {
+      "thinking_tokens": 4818
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5951
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6166,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5951,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5951,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6519
+}

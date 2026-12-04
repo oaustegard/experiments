@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal-function-linked proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2",
+          "FGF-21"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2",
+          "FGF-21",
+          "eGFR 68.4 vs 83.3"
+        ],
+        "rationale": "Cases have lower eGFR. These are renally cleared or CKD-associated proteins that rise as eGFR falls. The top hits are therefore explained by kidney function, not shown to be disease-specific."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "site B 32 cases vs 16 controls"
+        ],
+        "rationale": "Co-elevated platelet-granule proteins suggest slow or incomplete platelet removal. Cases are enriched at site B, so handling differences by site are likely."
+      },
+      {
+        "label": "Adipokine and macrophage shift",
+        "proteins": [
+          "Adiponectin",
+          "FABP4",
+          "CD163"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Adiponectin",
+          "FABP4",
+          "CD163",
+          "BMI 25.9 vs 26.8"
+        ],
+        "rationale": "Adiponectin is down while FABP4 and CD163 are up. BMI is similar, but eGFR and site are confounded with case status. Possible metabolic or macrophage biology cannot be separated from confounding."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "pct_below_llod 54-69%"
+        ],
+        "rationale": "More than half of values are below LLOD, and IFN-b has identical medians. Nominal p-values are unreliable and none pass FDR, so these are not credible disease signals."
+      }
+    ],
+    "summary": "Most significant hits are explained by confounding or handling. Cases have lower eGFR, which accounts for the top kidney-related proteins (Cystatin C, B2M, GDF-15, TNF receptors, NGAL, FGF-21). Cases are also concentrated at site B, and a coherent platelet-activation cluster (NAP-2, PF-4, sCD40L, RANTES, PDGF) points to a preanalytical artifact. Inflammatory markers (IL-6, SAA, IP-10, ICAM-1) are unchanged, and hemolysis is not evident (CA1 flat). Adiponectin, FABP4 and CD163 are the only candidates for real biology but remain uncertain. Adjusting for eGFR and site is needed before claiming any disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.3,\n \"findings\": [\n  {\"label\": \"Renal-function-linked proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\", \"FGF-21\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\", \"FGF-21\", \"eGFR 68.4 vs 83.3\"], \"rationale\": \"Cases have lower eGFR. These are renally cleared or CKD-associated proteins that rise as eGFR falls. The top hits are therefore explained by kidney function, not shown to be disease-specific.\"},\n  {\"label\": \"Platelet activation signature\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"site B 32 cases vs 16 controls\"], \"rationale\": \"Co-elevated platelet-granule proteins suggest slow or incomplete platelet removal. Cases are enriched at site B, so handling differences by site are likely.\"},\n  {\"label\": \"Adipokine and macrophage shift\", \"proteins\": [\"Adiponectin\", \"FABP4\", \"CD163\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"Adiponectin\", \"FABP4\", \"CD163\", \"BMI 25.9 vs 26.8\"], \"rationale\": \"Adiponectin is down while FABP4 and CD163 are up. BMI is similar, but eGFR and site are confounded with case status. Possible metabolic or macrophage biology cannot be separated from confounding.\"},\n  {\"label\": \"Low-abundance cytokines near LLOD\", \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"pct_below_llod 54-69%\"], \"rationale\": \"More than half of values are below LLOD, and IFN-b has identical medians. Nominal p-values are unreliable and none pass FDR, so these are not credible disease signals.\"}\n ],\n \"summary\": \"Most significant hits are explained by confounding or handling. Cases have lower eGFR, which accounts for the top kidney-related proteins (Cystatin C, B2M, GDF-15, TNF receptors, NGAL, FGF-21). Cases are also concentrated at site B, and a coherent platelet-activation cluster (NAP-2, PF-4, sCD40L, RANTES, PDGF) points to a preanalytical artifact. Inflammatory markers (IL-6, SAA, IP-10, ICAM-1) are unchanged, and hemolysis is not evident (CA1 flat). Adiponectin, FABP4 and CD163 are the only candidates for real biology but remain uncertain. Adjusting for eGFR and site is needed before claiming any disease signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0425365,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6273,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2685,
+    "output_tokens_details": {
+      "thinking_tokens": 1467
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6273
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2685,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6273,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7407
+}

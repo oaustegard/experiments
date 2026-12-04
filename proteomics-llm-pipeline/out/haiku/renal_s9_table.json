@@ -1,0 +1,148 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Kidney injury and filtration markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "B2M",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "NGAL-LCN2 q_bh=5.9e-07",
+          "HAVCR1-KIM-1 q_bh=2.9e-06",
+          "FGF-23 q_bh=0.0027",
+          "B2M q_bh=0.028",
+          "egfr 68.6 vs 82.8"
+        ],
+        "rationale": "Tubular and filtration markers rise with lower eGFR, and cases have about 14 mL/min/1.73m2 lower eGFR. Attributable to kidney function unless kidney disease is the studied condition."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 q_bh=0.0025",
+          "CD40L soluble q_bh=0.02",
+          "NAP-2-CXCL7 p=0.0036",
+          "PDGF-A-B p=0.025",
+          "site imbalance (A 20 vs 36; B 30 vs 14)"
+        ],
+        "rationale": "Coordinated platelet-granule release suggests in vitro activation from delayed or traumatic processing, possibly site-specific. Genuine platelet activation in disease remains possible."
+      },
+      {
+        "label": "Osteopontin",
+        "proteins": [
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Osteopontin q_bh=0.0027",
+          "egfr 68.6 vs 82.8"
+        ],
+        "rationale": "Survives FDR correction but rises with CKD and is also released by activated platelets. These data cannot separate eGFR, platelet, and disease contributions."
+      },
+      {
+        "label": "TNF receptors",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "TNF-RI q_bh=0.15",
+          "TNF-RII q_bh=0.47",
+          "egfr 68.6 vs 82.8"
+        ],
+        "rationale": "Modest, non-significant elevations consistent with reduced GFR, which also raises circulating TNF receptors. No independent disease signal."
+      },
+      {
+        "label": "Mostly undetectable analytes",
+        "proteins": [
+          "GM-CSF",
+          "IL-5"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "GM-CSF pct_below_llod=62",
+          "IL-5 pct_below_llod=26",
+          "GM-CSF p=0.043 q_bh=0.33"
+        ],
+        "rationale": "Most values sit at LLOD with identical medians, so nominal p-values reflect ties rather than biology. Not interpretable."
+      },
+      {
+        "label": "GFAP",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "GFAP ratio=0.707",
+          "GFAP p=0.041 q_bh=0.33"
+        ],
+        "rationale": "Nominal decrease does not survive multiple-testing correction, and its biological direction is unclear. Not treated as a disease signal."
+      }
+    ],
+    "summary": "No protein signal can be credibly attributed to disease biology from these data. Seven assays pass BH q<0.05. Five are kidney-related (NGAL-LCN2, HAVCR1-KIM-1, B2M, FGF-23, osteopontin) and track the eGFR gap, with cases at 68.6 versus 82.8. Two (PF-4-CXCL4, CD40L soluble) belong to a platelet-granule pattern suggestive of preanalytical activation. Site is strongly unbalanced (A 20 vs 36; B 30 vs 14), so site and processing cannot be separated from disease. Most analytes are at or below LLOD, and their nominal p-values reflect ties. Adjustment for eGFR, site, and processing variables is needed before any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Kidney injury and filtration markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"B2M\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"NGAL-LCN2 q_bh=5.9e-07\", \"HAVCR1-KIM-1 q_bh=2.9e-06\", \"FGF-23 q_bh=0.0027\", \"B2M q_bh=0.028\", \"egfr 68.6 vs 82.8\"], \"rationale\": \"Tubular and filtration markers rise with lower eGFR, and cases have about 14 mL/min/1.73m2 lower eGFR. Attributable to kidney function unless kidney disease is the studied condition.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4 q_bh=0.0025\", \"CD40L soluble q_bh=0.02\", \"NAP-2-CXCL7 p=0.0036\", \"PDGF-A-B p=0.025\", \"site imbalance (A 20 vs 36; B 30 vs 14)\"], \"rationale\": \"Coordinated platelet-granule release suggests in vitro activation from delayed or traumatic processing, possibly site-specific. Genuine platelet activation in disease remains possible.\"}, {\"label\": \"Osteopontin\", \"proteins\": [\"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"Osteopontin q_bh=0.0027\", \"egfr 68.6 vs 82.8\"], \"rationale\": \"Survives FDR correction but rises with CKD and is also released by activated platelets. These data cannot separate eGFR, platelet, and disease contributions.\"}, {\"label\": \"TNF receptors\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"TNF-RI q_bh=0.15\", \"TNF-RII q_bh=0.47\", \"egfr 68.6 vs 82.8\"], \"rationale\": \"Modest, non-significant elevations consistent with reduced GFR, which also raises circulating TNF receptors. No independent disease signal.\"}, {\"label\": \"Mostly undetectable analytes\", \"proteins\": [\"GM-CSF\", \"IL-5\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"GM-CSF pct_below_llod=62\", \"IL-5 pct_below_llod=26\", \"GM-CSF p=0.043 q_bh=0.33\"], \"rationale\": \"Most values sit at LLOD with identical medians, so nominal p-values reflect ties rather than biology. Not interpretable.\"}, {\"label\": \"GFAP\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"GFAP ratio=0.707\", \"GFAP p=0.041 q_bh=0.33\"], \"rationale\": \"Nominal decrease does not survive multiple-testing correction, and its biological direction is unclear. Not treated as a disease signal.\"}], \"summary\": \"No protein signal can be credibly attributed to disease biology from these data. Seven assays pass BH q<0.05. Five are kidney-related (NGAL-LCN2, HAVCR1-KIM-1, B2M, FGF-23, osteopontin) and track the eGFR gap, with cases at 68.6 versus 82.8. Two (PF-4-CXCL4, CD40L soluble) belong to a platelet-granule pattern suggestive of preanalytical activation. Site is strongly unbalanced (A 20 vs 36; B 30 vs 14), so site and processing cannot be separated from disease. Most analytes are at or below LLOD, and their nominal p-values reflect ties. Adjustment for eGFR, site, and processing variables is needed before any disease claim.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0042810750000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6295,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6988,
+    "output_tokens_details": {
+      "thinking_tokens": 5453
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6295
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6988,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6295,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6295,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7380
+}

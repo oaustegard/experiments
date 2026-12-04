@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.65,
+    "findings": [
+      {
+        "label": "Kidney filtration (eGFR-driven) differences",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Cystatin C",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P008",
+          "P012",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Module loses significance after adjustment (q_adj 0.32; adj z 0.156 vs unadj 0.916). eGFR is the strongest covariate for most members, and eGFR differs between groups (68.8 vs 87.1), so these differences reflect filtration, not disease."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P026",
+          "P015",
+          "P019",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "platelet_score differs by group (p=0.019) and is high in site B. PF-4-CXCL4 reverses after adjustment (fc 1.43 to 0.77), with platelet_score as strongest covariate. Pattern suggests ex vivo platelet activation; no samples were flagged."
+      },
+      {
+        "label": "IFN-gamma-induced chemokine module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "P003",
+          "P010",
+          "P014",
+          "P006",
+          "AX1"
+        ],
+        "rationale": "Module survives adjustment (q_adj 0.0013), with 83% same-direction members and low residual correlation. IP-10-CXCL10 is individually significant after adjustment (q_adj 0.018). Residual eGFR confounding is plausible given the large eGFR gap."
+      },
+      {
+        "label": "IL-2Ra single-assay signal",
+        "proteins": [
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004",
+          "singletons"
+        ],
+        "rationale": "Adjusted q 0.043, but it sits in no module and the pipeline flags possible technical causes (binding variant, cross-reactivity, plate effect). Needs replication before calling it disease biology."
+      },
+      {
+        "label": "GLP-1 total borderline result",
+        "proteins": [
+          "GLP-1 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P016",
+          "qc"
+        ],
+        "rationale": "Large adjusted fold change, but 22% of values are below LLOD (LLOD/2 imputation), q_adj is borderline at 0.06, and the eGFR covariate has p=0.051. Not interpretable as a reliable signal."
+      }
+    ],
+    "summary": "Most unadjusted differences are explained by eGFR, which differs strongly between groups (68.8 vs 87.1). The kidney_filtration module collapses after adjustment (q_adj 0.32). Platelet_release and the site B imbalance point to preanalytical handling rather than disease. The IFN-gamma chemokine module survives adjustment (q_adj 0.0013), led by IP-10-CXCL10 (q_adj 0.018), which suggests disease biology. Residual eGFR confounding remains plausible. IL-2Ra is a single-assay signal of uncertain origin, and GLP-1 total is unreliable with 22% below LLOD. No erythrocyte lysis signal was found."
+  },
+  "raw": "{\"p_disease_signal\": 0.65, \"findings\": [{\"label\": \"Kidney filtration (eGFR-driven) differences\", \"proteins\": [\"B2M\", \"TNF-RI\", \"TNF-RII\", \"Cystatin C\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P008\", \"P012\", \"covariate_balance.egfr\"], \"rationale\": \"Module loses significance after adjustment (q_adj 0.32; adj z 0.156 vs unadj 0.916). eGFR is the strongest covariate for most members, and eGFR differs between groups (68.8 vs 87.1), so these differences reflect filtration, not disease.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"M03\", \"AX2\", \"P026\", \"P015\", \"P019\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"platelet_score differs by group (p=0.019) and is high in site B. PF-4-CXCL4 reverses after adjustment (fc 1.43 to 0.77), with platelet_score as strongest covariate. Pattern suggests ex vivo platelet activation; no samples were flagged.\"}, {\"label\": \"IFN-gamma-induced chemokine module\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M02\", \"P003\", \"P010\", \"P014\", \"P006\", \"AX1\"], \"rationale\": \"Module survives adjustment (q_adj 0.0013), with 83% same-direction members and low residual correlation. IP-10-CXCL10 is individually significant after adjustment (q_adj 0.018). Residual eGFR confounding is plausible given the large eGFR gap.\"}, {\"label\": \"IL-2Ra single-assay signal\", \"proteins\": [\"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P004\", \"singletons\"], \"rationale\": \"Adjusted q 0.043, but it sits in no module and the pipeline flags possible technical causes (binding variant, cross-reactivity, plate effect). Needs replication before calling it disease biology.\"}, {\"label\": \"GLP-1 total borderline result\", \"proteins\": [\"GLP-1 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P016\", \"qc\"], \"rationale\": \"Large adjusted fold change, but 22% of values are below LLOD (LLOD/2 imputation), q_adj is borderline at 0.06, and the eGFR covariate has p=0.051. Not interpretable as a reliable signal.\"}], \"summary\": \"Most unadjusted differences are explained by eGFR, which differs strongly between groups (68.8 vs 87.1). The kidney_filtration module collapses after adjustment (q_adj 0.32). Platelet_release and the site B imbalance point to preanalytical handling rather than disease. The IFN-gamma chemokine module survives adjustment (q_adj 0.0013), led by IP-10-CXCL10 (q_adj 0.018), which suggests disease biology. Residual eGFR confounding remains plausible. IL-2Ra is a single-assay signal of uncertain origin, and GLP-1 total is unreliable with 22% below LLOD. No erythrocyte lysis signal was found.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005024575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13243,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6738,
+    "output_tokens_details": {
+      "thinking_tokens": 5353
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13243
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6738,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13243,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13243,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21588
+}

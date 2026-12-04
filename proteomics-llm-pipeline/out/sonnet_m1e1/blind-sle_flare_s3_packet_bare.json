@@ -1,0 +1,156 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.88,
+    "findings": [
+      {
+        "label": "Interferon-gamma response chemokines",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P005",
+          "P004"
+        ],
+        "rationale": "Coherent module (all members up, q_adj 3.5e-07) that survives adjustment for eGFR, site, platelet and hemolysis scores. Not platelet-linked. Residual site confounding can't be excluded. Pattern is nonspecific: infection, autoimmunity or tumour."
+      },
+      {
+        "label": "BAFF elevation",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P003"
+        ],
+        "rationale": "Strong and stable after adjustment (fc_adj 1.69, q_adj 4.7e-05) and immunologically coherent with IFN signal, but it is a singleton outside any module, so a technical assay effect is possible."
+      },
+      {
+        "label": "TNF-RII elevation",
+        "proteins": [
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P001",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "Partly eGFR-driven (covariate p 1.1e-07), yet fc_adj 1.44 persists at q 0.0012 while the rest of the kidney module nulls. Could be inflammation-linked disease signal or residual renal confounding; singleton."
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P007",
+          "P008",
+          "P016",
+          "P009"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 86). Unadjusted effects vanish after eGFR adjustment (module q_adj 0.95; Cystatin C fc_adj 1.02)."
+      },
+      {
+        "label": "Platelet activation / site B preanalytical",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P010",
+          "P011",
+          "P012",
+          "P015"
+        ],
+        "rationale": "Platelet score tracks site B (cases mostly B) and case status. Effects disappear after adjustment (q_adj \u22650.43). Likely site-specific processing difference, not disease."
+      },
+      {
+        "label": "Tubular injury and adiposity markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "P017",
+          "P023",
+          "P013"
+        ],
+        "rationale": "KIM-1 and NGAL track eGFR, and FABP4 tracks BMI (p 1.2e-09). All effects are null after adjustment (fc_adj ~1.0)."
+      }
+    ],
+    "summary": "Cases differ from controls in eGFR, BMI and site (36 of 52 site B samples are cases), so most crude hits are confounded. Kidney, platelet-release, tubular and FABP4 signals are eGFR, site-linked platelet artifact, or BMI effects that vanish on adjustment. A coherent IFN-gamma chemokine signature (CXCL9/10/11, Galectin-9) survives adjustment and is the most credible disease signal. BAFF and TNF-RII are adjusted-significant singletons with uncertain provenance. Site confounding limits certainty."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.88,\n \"findings\": [\n  {\n   \"label\": \"Interferon-gamma response chemokines\",\n   \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"Galectin-9\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M01\", \"P002\", \"P006\", \"P005\", \"P004\"],\n   \"rationale\": \"Coherent module (all members up, q_adj 3.5e-07) that survives adjustment for eGFR, site, platelet and hemolysis scores. Not platelet-linked. Residual site confounding can't be excluded. Pattern is nonspecific: infection, autoimmunity or tumour.\"\n  },\n  {\n   \"label\": \"BAFF elevation\",\n   \"proteins\": [\"BAFF\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P003\"],\n   \"rationale\": \"Strong and stable after adjustment (fc_adj 1.69, q_adj 4.7e-05) and immunologically coherent with IFN signal, but it is a singleton outside any module, so a technical assay effect is possible.\"\n  },\n  {\n   \"label\": \"TNF-RII elevation\",\n   \"proteins\": [\"TNF-RII\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"P001\", \"M02\", \"AX1\"],\n   \"rationale\": \"Partly eGFR-driven (covariate p 1.1e-07), yet fc_adj 1.44 persists at q 0.0012 while the rest of the kidney module nulls. Could be inflammation-linked disease signal or residual renal confounding; singleton.\"\n  },\n  {\n   \"label\": \"Kidney filtration markers\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M02\", \"P007\", \"P008\", \"P016\", \"P009\"],\n   \"rationale\": \"Cases have markedly lower eGFR (69 vs 86). Unadjusted effects vanish after eGFR adjustment (module q_adj 0.95; Cystatin C fc_adj 1.02).\"\n  },\n  {\n   \"label\": \"Platelet activation / site B preanalytical\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M03\", \"AX1\", \"P010\", \"P011\", \"P012\", \"P015\"],\n   \"rationale\": \"Platelet score tracks site B (cases mostly B) and case status. Effects disappear after adjustment (q_adj \u22650.43). Likely site-specific processing difference, not disease.\"\n  },\n  {\n   \"label\": \"Tubular injury and adiposity markers\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M04\", \"P017\", \"P023\", \"P013\"],\n   \"rationale\": \"KIM-1 and NGAL track eGFR, and FABP4 tracks BMI (p 1.2e-09). All effects are null after adjustment (fc_adj ~1.0).\"\n  }\n ],\n \"summary\": \"Cases differ from controls in eGFR, BMI and site (36 of 52 site B samples are cases), so most crude hits are confounded. Kidney, platelet-release, tubular and FABP4 signals are eGFR, site-linked platelet artifact, or BMI effects that vanish on adjustment. A coherent IFN-gamma chemokine signature (CXCL9/10/11, Galectin-9) survives adjustment and is the most credible disease signal. BAFF and TNF-RII are adjusted-significant singletons with uncertain provenance. Site confounding limits certainty.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.061271500000000007,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15187,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2330,
+    "output_tokens_details": {
+      "thinking_tokens": 815
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15187
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2330,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15187,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15187,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 24480
+}

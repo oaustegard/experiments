@@ -1,0 +1,168 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Renal-function confounding (eGFR lower in cases)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "M03",
+          "P002",
+          "P007",
+          "P009",
+          "P011",
+          "P017",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68 vs 83). The kidney module (q_unadj 1.5e-5 to q_adj 0.76) and tubular injury (q_adj 0.96) vanish after adjustment, and fc_adj is about 1. This reflects filtration, not disease."
+      },
+      {
+        "label": "Platelet activation, confounded with site B",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P006",
+          "P012",
+          "P013",
+          "P019",
+          "P020",
+          "P021",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Cases are over-represented at site B (32 vs 16), which has a high platelet score. AX1 tracks platelet_score (-0.82) and site_B (-0.75). Effects collapse after adjustment (q_adj 0.63 to 0.99), so likely ex vivo platelet release."
+      },
+      {
+        "label": "Low adiponectin",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P003",
+          "M09"
+        ],
+        "rationale": "Strongest robust hit: fc_adj 0.59, q_adj 0.0017, stable in the eGFR-only model. BMI is balanced between groups, so adiposity does not explain it. Consistent with a metabolic or insulin-resistance phenotype, but it is a single assay."
+      },
+      {
+        "label": "Elevated FGF-21",
+        "proteins": [
+          "FGF-21"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "About 2-fold up and stable across unadjusted, adjusted and eGFR-only models (q_adj 0.0075). Only 1% of values are below LLOD. Fits the metabolic-stress pattern alongside low adiponectin, but it is a singleton and not in a module."
+      },
+      {
+        "label": "Macrophage activation marker CD163",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P005"
+        ],
+        "rationale": "fc_adj 1.32, stable in both models (q_adj 0.026, q_egfr_only 0.022), with no covariate driver. It is plausible macrophage biology but a modest, isolated single-assay effect."
+      },
+      {
+        "label": "GDF-15 elevation, partly eGFR-dependent",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "fc_adj 1.44 with q_adj 0.022, but the eGFR-only model gives q 0.15 and eGFR is its strongest covariate. It may be partly renal clearance or residual confounding, with a possible real stress-marker component."
+      },
+      {
+        "label": "PRDX-6 hemolysis-linked",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "P018",
+          "AX5",
+          "M16"
+        ],
+        "rationale": "Hemolysis score is the strongest covariate (p 1.4e-11), and the eGFR-only model is null (q 0.63). The adjusted q of 0.055 is not significant, and the erythrocyte lysis module is null. Treat as a red-cell protein artifact, not signal."
+      }
+    ],
+    "summary": "Most unadjusted differences are confounding or artifact. Cases have lower eGFR and are enriched at site B, which has high platelet-release scores. Kidney, tubular-injury and platelet modules and proteins collapse after adjustment. Neuro, acute-phase, IFN-gamma, ECM and angiogenesis modules are null. A small residual signal survives: low Adiponectin, high FGF-21, CD163 and (less certainly) GDF-15, pointing to a metabolic or macrophage phenotype. All are single assays with modest evidence, and site confounding limits certainty. PRDX-6 is likely hemolysis."
+  },
+  "raw": "{\"p_disease_signal\": 0.7,\n \"findings\": [\n  {\"label\": \"Renal-function confounding (eGFR lower in cases)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"M03\", \"P002\", \"P007\", \"P009\", \"P011\", \"P017\", \"AX2\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have markedly lower eGFR (68 vs 83). The kidney module (q_unadj 1.5e-5 to q_adj 0.76) and tubular injury (q_adj 0.96) vanish after adjustment, and fc_adj is about 1. This reflects filtration, not disease.\"},\n  {\"label\": \"Platelet activation, confounded with site B\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85,\n   \"evidence\": [\"M02\", \"AX1\", \"P006\", \"P012\", \"P013\", \"P019\", \"P020\", \"P021\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"Cases are over-represented at site B (32 vs 16), which has a high platelet score. AX1 tracks platelet_score (-0.82) and site_B (-0.75). Effects collapse after adjustment (q_adj 0.63 to 0.99), so likely ex vivo platelet release.\"},\n  {\"label\": \"Low adiponectin\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55,\n   \"evidence\": [\"P003\", \"M09\"],\n   \"rationale\": \"Strongest robust hit: fc_adj 0.59, q_adj 0.0017, stable in the eGFR-only model. BMI is balanced between groups, so adiposity does not explain it. Consistent with a metabolic or insulin-resistance phenotype, but it is a single assay.\"},\n  {\"label\": \"Elevated FGF-21\", \"proteins\": [\"FGF-21\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5,\n   \"evidence\": [\"P004\"],\n   \"rationale\": \"About 2-fold up and stable across unadjusted, adjusted and eGFR-only models (q_adj 0.0075). Only 1% of values are below LLOD. Fits the metabolic-stress pattern alongside low adiponectin, but it is a singleton and not in a module.\"},\n  {\"label\": \"Macrophage activation marker CD163\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4,\n   \"evidence\": [\"P005\"],\n   \"rationale\": \"fc_adj 1.32, stable in both models (q_adj 0.026, q_egfr_only 0.022), with no covariate driver. It is plausible macrophage biology but a modest, isolated single-assay effect.\"},\n  {\"label\": \"GDF-15 elevation, partly eGFR-dependent\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35,\n   \"evidence\": [\"P001\", \"M01\"],\n   \"rationale\": \"fc_adj 1.44 with q_adj 0.022, but the eGFR-only model gives q 0.15 and eGFR is its strongest covariate. It may be partly renal clearance or residual confounding, with a possible real stress-marker component.\"},\n  {\"label\": \"PRDX-6 hemolysis-linked\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4,\n   \"evidence\": [\"P018\", \"AX5\", \"M16\"],\n   \"rationale\": \"Hemolysis score is the strongest covariate (p 1.4e-11), and the eGFR-only model is null (q 0.63). The adjusted q of 0.055 is not significant, and the erythrocyte lysis module is null. Treat as a red-cell protein artifact, not signal.\"}\n ],\n \"summary\": \"Most unadjusted differences are confounding or artifact. Cases have lower eGFR and are enriched at site B, which has high platelet-release scores. Kidney, tubular-injury and platelet modules and proteins collapse after adjustment. Neuro, acute-phase, IFN-gamma, ECM and angiogenesis modules are null. A small residual signal survives: low Adiponectin, high FGF-21, CD163 and (less certainly) GDF-15, pointing to a metabolic or macrophage phenotype. All are single assays with modest evidence, and site confounding limits certainty. PRDX-6 is likely hemolysis.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.07022149999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15131,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3239,
+    "output_tokens_details": {
+      "thinking_tokens": 1503
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15131
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3239,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15131,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15131,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 24519
+}

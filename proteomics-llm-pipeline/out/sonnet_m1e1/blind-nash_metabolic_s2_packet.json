@@ -1,0 +1,182 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal clearance markers track eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "M03",
+          "P002",
+          "P007",
+          "P009",
+          "P011",
+          "P017",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83). The kidney module effect falls from z 0.72 (q 1.5e-5) to 0.13 (q 0.76) after adjustment, and the member fold changes go to about 1. The tubular injury module is also null after adjustment."
+      },
+      {
+        "label": "Platelet alpha-granule release tied to site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P006",
+          "P012",
+          "P013",
+          "P019",
+          "P020",
+          "P021",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher at site B (1.0 vs -0.41), and cases are mostly site B (32/50 vs 16/50). Adjusted fold changes go to about 1, and AX1 correlates -0.82 with the platelet score. This reflects ex vivo activation, not disease."
+      },
+      {
+        "label": "FABP4 elevation explained by BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P008",
+          "M09"
+        ],
+        "rationale": "Unadjusted q is 0.041 but adjusted q is 0.71, with a strong BMI association (p 7.5e-6). It is not significant after adjustment, so it is not a disease signal."
+      },
+      {
+        "label": "Adiponectin reduced in cases",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P003",
+          "M09"
+        ],
+        "rationale": "Fold change 0.59 with q 0.0017, stable across unadjusted, eGFR-only and full models. BMI is balanced between groups. It is a single assay and the adipokine module is not significant, so a technical cause is not excluded."
+      },
+      {
+        "label": "FGF-21 elevated in cases",
+        "proteins": [
+          "FGF-21"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Fold change about 2.1 survives all adjustments (q_adj 0.0075) and is not site-driven. It is an isolated assay outside any module, so it cannot be corroborated and a single-assay technical effect remains possible."
+      },
+      {
+        "label": "CD163 modestly elevated in cases",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "P005"
+        ],
+        "rationale": "Fold change 1.32 is stable across models (q_adj 0.026, eGFR-only 0.022) with no covariate or preanalytical link. It is a small singleton effect and is not corroborated by any module."
+      },
+      {
+        "label": "GDF-15 partly eGFR-dependent",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Adjusted q is 0.022, but the eGFR-only model gives q 0.15 and eGFR is strongly associated (p 0.0007). Residual confounding by eGFR is plausible, so this is not reliably disease-related."
+      },
+      {
+        "label": "PRDX-6 linked to hemolysis",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P018",
+          "M16",
+          "AX5"
+        ],
+        "rationale": "PRDX-6 is strongly tied to the hemolysis score (p 1.4e-11), but hemolysis does not differ by group. Adjusted q is 0.055 and the eGFR-only model is null, so it is borderline and not credible alone."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are not disease signals. Renal markers (Cystatin C, B2M, TNF receptors, NGAL) reflect lower eGFR in cases and vanish after adjustment. Platelet proteins reflect site-B processing artifact, since cases are concentrated at site B. No module shows a coherent adjusted effect. Four isolated assays survive adjustment: Adiponectin (down), FGF-21 (up), CD163 (up) and GDF-15 (up, partly eGFR-sensitive). These are plausibly real but uncorroborated and could be technical. Overall evidence for disease signal is modest, and the design is confounded by site."
+  },
+  "raw": "```json\n{\n \"p_disease_signal\": 0.6,\n \"findings\": [\n  {\n   \"label\": \"Renal clearance markers track eGFR\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"M03\", \"P002\", \"P007\", \"P009\", \"P011\", \"P017\", \"AX2\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have lower eGFR (68 vs 83). The kidney module effect falls from z 0.72 (q 1.5e-5) to 0.13 (q 0.76) after adjustment, and the member fold changes go to about 1. The tubular injury module is also null after adjustment.\"\n  },\n  {\n   \"label\": \"Platelet alpha-granule release tied to site B\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M02\", \"AX1\", \"P006\", \"P012\", \"P013\", \"P019\", \"P020\", \"P021\", \"qc.preanalytical_scores.platelet_release\"],\n   \"rationale\": \"Platelet score is higher at site B (1.0 vs -0.41), and cases are mostly site B (32/50 vs 16/50). Adjusted fold changes go to about 1, and AX1 correlates -0.82 with the platelet score. This reflects ex vivo activation, not disease.\"\n  },\n  {\n   \"label\": \"FABP4 elevation explained by BMI\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"P008\", \"M09\"],\n   \"rationale\": \"Unadjusted q is 0.041 but adjusted q is 0.71, with a strong BMI association (p 7.5e-6). It is not significant after adjustment, so it is not a disease signal.\"\n  },\n  {\n   \"label\": \"Adiponectin reduced in cases\",\n   \"proteins\": [\"Adiponectin\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P003\", \"M09\"],\n   \"rationale\": \"Fold change 0.59 with q 0.0017, stable across unadjusted, eGFR-only and full models. BMI is balanced between groups. It is a single assay and the adipokine module is not significant, so a technical cause is not excluded.\"\n  },\n  {\n   \"label\": \"FGF-21 elevated in cases\",\n   \"proteins\": [\"FGF-21\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"P004\"],\n   \"rationale\": \"Fold change about 2.1 survives all adjustments (q_adj 0.0075) and is not site-driven. It is an isolated assay outside any module, so it cannot be corroborated and a single-assay technical effect remains possible.\"\n  },\n  {\n   \"label\": \"CD163 modestly elevated in cases\",\n   \"proteins\": [\"CD163\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"P005\"],\n   \"rationale\": \"Fold change 1.32 is stable across models (q_adj 0.026, eGFR-only 0.022) with no covariate or preanalytical link. It is a small singleton effect and is not corroborated by any module.\"\n  },\n  {\n   \"label\": \"GDF-15 partly eGFR-dependent\",\n   \"proteins\": [\"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"P001\", \"M01\"],\n   \"rationale\": \"Adjusted q is 0.022, but the eGFR-only model gives q 0.15 and eGFR is strongly associated (p 0.0007). Residual confounding by eGFR is plausible, so this is not reliably disease-related.\"\n  },\n  {\n   \"label\": \"PRDX-6 linked to hemolysis\",\n   \"proteins\": [\"PRDX-6\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P018\", \"M16\", \"AX5\"],\n   \"rationale\": \"PRDX-6 is strongly tied to the hemolysis score (p 1.4e-11), but hemolysis does not differ by group. Adjusted q is 0.055 and the eGFR-only model is null, so it is borderline and not credible alone.\"\n  }\n ],\n \"summary\": \"Most unadjusted case-control differences are not disease signals. Renal markers (Cystatin C, B2M, TNF receptors, NGAL) reflect lower eGFR in cases and vanish after adjustment. Platelet proteins reflect site-B processing artifact, since cases are concentrated at site B. No module shows a coherent adjusted effect. Four isolated assays survive adjustment: Adiponectin (down), FGF-21 (up), CD163 (up) and GDF-15 (up, partly eGFR-sensitive). These are plausibly real but uncorroborated and could be technical. Overall evidence for disease signal is modest, and the design is confounded by site.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0760415,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15303,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3778,
+    "output_tokens_details": {
+      "thinking_tokens": 1829
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15303
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3778,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15303,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15303,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 25050
+}

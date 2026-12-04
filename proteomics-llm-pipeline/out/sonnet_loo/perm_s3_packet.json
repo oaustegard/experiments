@@ -1,0 +1,105 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.05,
+    "findings": [
+      {
+        "label": "Platelet-release / site B processing axis",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "AX2",
+          "M03",
+          "P008",
+          "P019"
+        ],
+        "rationale": "AX1 tracks site_B (0.68) and platelet_score (0.68), not case (0.17). M03 is nominally up in cases (z 0.20) but q_unadj is 0.85 and the effect shrinks after adjustment. NAP-2-CXCL7 tracks site B (p=0.00017). This is handling variation, not disease."
+      },
+      {
+        "label": "eGFR-driven renal clearance proteins",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "AX2",
+          "AX3",
+          "M04"
+        ],
+        "rationale": "Axes load on eGFR (-0.55, -0.51, -0.40). The M04 case effect falls from z 0.165 to 0.04 after adjustment, so it is explained by the slightly lower eGFR in cases (75.7 vs 80.1)."
+      },
+      {
+        "label": "Adiposity-linked FABP4 difference",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P018",
+          "AX5",
+          "M07"
+        ],
+        "rationale": "FABP4 is strongly BMI-associated (p=1.3e-9) and cases have slightly higher BMI. Fold change falls from 1.195 to 1.072 after adjustment, and q_adj is 0.88."
+      }
+    ],
+    "summary": "No protein has q_adj below 0.10, and none of the 15 modules is significant (all q_adj \u2265 0.89). Case/control covariates are balanced, and the case-associated differences are small and nominal. The apparent shifts in platelet-release proteins, kidney-clearance proteins and FABP4 are explained by site B or platelet score, eGFR and BMI. Case status correlates weakly with the principal axes (|rho| \u2264 0.21). The data do not support a disease-related protein signal. With 50 per group, only large effects would be detectable, so a small true effect cannot be excluded."
+  },
+  "raw": "{\n  \"p_disease_signal\": 0.05,\n  \"findings\": [\n    {\n      \"label\": \"Platelet-release / site B processing axis\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"AX1\", \"AX2\", \"M03\", \"P008\", \"P019\"],\n      \"rationale\": \"AX1 tracks site_B (0.68) and platelet_score (0.68), not case (0.17). M03 is nominally up in cases (z 0.20) but q_unadj is 0.85 and the effect shrinks after adjustment. NAP-2-CXCL7 tracks site B (p=0.00017). This is handling variation, not disease.\"\n    },\n    {\n      \"label\": \"eGFR-driven renal clearance proteins\",\n      \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"Cystatin C\", \"B2M\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"AX1\", \"AX2\", \"AX3\", \"M04\"],\n      \"rationale\": \"Axes load on eGFR (-0.55, -0.51, -0.40). The M04 case effect falls from z 0.165 to 0.04 after adjustment, so it is explained by the slightly lower eGFR in cases (75.7 vs 80.1).\"\n    },\n    {\n      \"label\": \"Adiposity-linked FABP4 difference\",\n      \"proteins\": [\"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"P018\", \"AX5\", \"M07\"],\n      \"rationale\": \"FABP4 is strongly BMI-associated (p=1.3e-9) and cases have slightly higher BMI. Fold change falls from 1.195 to 1.072 after adjustment, and q_adj is 0.88.\"\n    }\n  ],\n  \"summary\": \"No protein has q_adj below 0.10, and none of the 15 modules is significant (all q_adj \u2265 0.89). Case/control covariates are balanced, and the case-associated differences are small and nominal. The apparent shifts in platelet-release proteins, kidney-clearance proteins and FABP4 are explained by site B or platelet score, eGFR and BMI. Case status correlates weakly with the principal axes (|rho| \u2264 0.21). The data do not support a disease-related protein signal. With 50 per group, only large effects would be detectable, so a small true effect cannot be excluded.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.046484,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12484,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1527,
+    "output_tokens_details": {
+      "thinking_tokens": 551
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12484
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1527,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12484,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12484,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20345
+}

@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "NGAL-LCN2 single-assay adjusted signal",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "M05",
+          "singletons:P001",
+          "eGFR covariate p=0.055"
+        ],
+        "rationale": "Only protein surviving adjustment (fc 1.50, q_adj 0.0024); eGFR barely explains it despite cases' lower eGFR. Plausible tubular or neutrophil injury, but single-assay, no module support, and cross-reactivity or plate effects unexcluded."
+      },
+      {
+        "label": "Alpha-granule platelet release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P006",
+          "P008",
+          "P012",
+          "platelet_score",
+          "site_B"
+        ],
+        "rationale": "Members track platelet_score (p to 1e-14); cases score higher and are 74% site B. Unadjusted up, adjusted attenuated or reversed (PF-4-CXCL4, module adj z negative). Zero flags despite group difference suggests ex vivo activation."
+      },
+      {
+        "label": "Kidney-clearance / eGFR-driven proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "HAVCR1-KIM-1",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P003",
+          "P005",
+          "P004",
+          "P002",
+          "egfr covariate_balance"
+        ],
+        "rationale": "Cases have lower eGFR (p=6e-5); these filtration-cleared proteins rise as eGFR falls. Module effect falls 0.70\u21920.17 after adjustment; AX1 tracks eGFR (rho 0.75). FGF-23 residual signal likely reflects incomplete eGFR adjustment."
+      },
+      {
+        "label": "Endothelial adhesion molecules, module-level only",
+        "proteins": [
+          "E-Selectin",
+          "ICAM-1",
+          "VCAM-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M02",
+          "P009",
+          "P011"
+        ],
+        "rationale": "Module q_adj 0.016, all members same direction, yet no member reaches q_adj<0.05 (E-Selectin 0.14, ICAM-1 0.83). Direction opposes the eGFR-driven rise, so kidney confounding is unlikely; 3-member module needs replication."
+      },
+      {
+        "label": "Borderline adjusted: TIMP-2 and Eotaxin",
+        "proteins": [
+          "TIMP-2",
+          "Eotaxin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P010",
+          "P014",
+          "egfr covariate"
+        ],
+        "rationale": "Both reach adjusted q 0.055 but unadjusted q 0.10 and 0.17; TIMP-2 tracks eGFR (p=0.019), so residual kidney confounding is possible. Insufficient alone to call a signal."
+      }
+    ],
+    "summary": "Cases show little robust disease signal. Most unadjusted hits are explained by preanalytical platelet-release scores and by eGFR. Case-control imbalance in site (B: 74% of cases vs 32% of controls) and eGFR (p=6e-5) limits causal interpretation. NGAL-LCN2 survives adjustment (q_adj 0.0024) but is a single assay with no module support; verify with replicate runs and processing-time metadata. The endothelial module is nominally significant but weak at member level. Erythrocyte lysis is balanced and null. Treat NGAL and endothelial results as hypotheses, since adjustment may be insufficient given the site and eGFR imbalance."
+  },
+  "raw": "{\"p_disease_signal\": 0.55, \"findings\": [{\"label\": \"NGAL-LCN2 single-assay adjusted signal\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"M05\", \"singletons:P001\", \"eGFR covariate p=0.055\"], \"rationale\": \"Only protein surviving adjustment (fc 1.50, q_adj 0.0024); eGFR barely explains it despite cases' lower eGFR. Plausible tubular or neutrophil injury, but single-assay, no module support, and cross-reactivity or plate effects unexcluded.\"}, {\"label\": \"Alpha-granule platelet release\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"AX2\", \"P006\", \"P008\", \"P012\", \"platelet_score\", \"site_B\"], \"rationale\": \"Members track platelet_score (p to 1e-14); cases score higher and are 74% site B. Unadjusted up, adjusted attenuated or reversed (PF-4-CXCL4, module adj z negative). Zero flags despite group difference suggests ex vivo activation.\"}, {\"label\": \"Kidney-clearance / eGFR-driven proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"HAVCR1-KIM-1\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX1\", \"P003\", \"P005\", \"P004\", \"P002\", \"egfr covariate_balance\"], \"rationale\": \"Cases have lower eGFR (p=6e-5); these filtration-cleared proteins rise as eGFR falls. Module effect falls 0.70\u21920.17 after adjustment; AX1 tracks eGFR (rho 0.75). FGF-23 residual signal likely reflects incomplete eGFR adjustment.\"}, {\"label\": \"Endothelial adhesion molecules, module-level only\", \"proteins\": [\"E-Selectin\", \"ICAM-1\", \"VCAM-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M02\", \"P009\", \"P011\"], \"rationale\": \"Module q_adj 0.016, all members same direction, yet no member reaches q_adj<0.05 (E-Selectin 0.14, ICAM-1 0.83). Direction opposes the eGFR-driven rise, so kidney confounding is unlikely; 3-member module needs replication.\"}, {\"label\": \"Borderline adjusted: TIMP-2 and Eotaxin\", \"proteins\": [\"TIMP-2\", \"Eotaxin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P010\", \"P014\", \"egfr covariate\"], \"rationale\": \"Both reach adjusted q 0.055 but unadjusted q 0.10 and 0.17; TIMP-2 tracks eGFR (p=0.019), so residual kidney confounding is possible. Insufficient alone to call a signal.\"}], \"summary\": \"Cases show little robust disease signal. Most unadjusted hits are explained by preanalytical platelet-release scores and by eGFR. Case-control imbalance in site (B: 74% of cases vs 32% of controls) and eGFR (p=6e-5) limits causal interpretation. NGAL-LCN2 survives adjustment (q_adj 0.0024) but is a single assay with no module support; verify with replicate runs and processing-time metadata. The endothelial module is nominally significant but weak at member level. Erythrocyte lysis is balanced and null. Treat NGAL and endothelial results as hypotheses, since adjustment may be insufficient given the site and eGFR imbalance.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006806825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13181,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10318,
+    "output_tokens_details": {
+      "thinking_tokens": 8877
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13181
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10318,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13181,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13181,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21232
+}

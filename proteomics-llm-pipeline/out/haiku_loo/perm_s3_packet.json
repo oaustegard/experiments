@@ -1,0 +1,183 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Site B pattern in chemokines and adhesion markers",
+        "proteins": [
+          "RANTES",
+          "ICAM-1",
+          "Eotaxin",
+          "MIP-3a"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P019",
+          "P012",
+          "P013",
+          "P007",
+          "AX1",
+          "covariate_balance.site"
+        ],
+        "rationale": "Each assay's strongest covariate is site_B (p 0.004 to 0.04). Site imbalance is modest (B: 28 cases vs 24 controls), so site variation can mimic group differences."
+      },
+      {
+        "label": "Alpha-granule platelet release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P008",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases (0.24 vs 0.04) but not significant (p=0.27) and largely site-linked. Adjusted q=0.99; artifact and true platelet activation cannot be separated."
+      },
+      {
+        "label": "Adiposity-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P018",
+          "M07",
+          "AX5",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 fold change falls from 1.195 to 1.072 after adjustment, and its strongest covariate is BMI (p=1.3e-9). The adipokine module is near zero after adjustment."
+      },
+      {
+        "label": "eGFR-associated NGAL-LCN2",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P002",
+          "M04",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "NGAL-LCN2 is up unadjusted (1.20) and its strongest covariate is eGFR (p=0.004), yet adjustment leaves the fold change unchanged (1.202, q=0.46). The kidney-filtration module is null after adjustment."
+      },
+      {
+        "label": "Erythrocyte-lysis module",
+        "proteins": [
+          "PRDX-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.25,
+        "evidence": [
+          "M05",
+          "P028",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Module members all shift in the same direction, but both flagged samples are controls and module q=0.99. PRDX-1 up is compatible with mild hemolysis but unconfirmed."
+      },
+      {
+        "label": "Soluble endothelial adhesion molecules",
+        "proteins": [
+          "ICAM-1",
+          "E-Selectin",
+          "VCAM-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M01",
+          "P012",
+          "P004",
+          "AX2"
+        ],
+        "rationale": "Unadjusted trends are down (ICAM-1 0.88, E-Selectin 0.83), but the module effect is small with q=0.89. ICAM-1 is site-linked (p=0.0045). No protein passes FDR."
+      },
+      {
+        "label": "IFN-gamma response module",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M06",
+          "P016",
+          "AX1"
+        ],
+        "rationale": "Adjusted module effect is essentially zero (0.004, q=0.99). The nominal MIG-CXCL9 decrease (0.837) is hemolysis-associated (p=0.011) and is not evidence of IFN-gamma activation."
+      },
+      {
+        "label": "Nominal unadjusted top hits",
+        "proteins": [
+          "TNF-a",
+          "Glucagon"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "P001",
+          "P003",
+          "qc.preanalytical_scores"
+        ],
+        "rationale": "TNF-a (0.76 down) and Glucagon (1.48 up) have q of at least 0.24 and are associated with platelet_score (p=0.011, 0.015). Could be preanalytical or chance; neither survives correction."
+      }
+    ],
+    "summary": "No protein reached q<0.10 after adjustment, and no module has a member with q<0.05. Cases and controls are balanced on age, sex, BMI, eGFR and site (all p\u22650.18). The strongest patterns are covariate- or handling-related: a site B chemokine pattern, a nominal platelet-release difference (p=0.27), a BMI effect on FABP4, and an eGFR association with NGAL-LCN2. Adjusted module effects are near zero. The case-linked axis AX1 (Spearman 0.17) is mainly platelet and site. The data do not support a robust disease-related protein signal; a larger sample or a pre-specified endothelial or IFN panel would be needed to test specific hypotheses."
+  },
+  "raw": "{\"p_disease_signal\": 0.15,\n \"findings\": [\n  {\"label\": \"Site B pattern in chemokines and adhesion markers\", \"proteins\": [\"RANTES\", \"ICAM-1\", \"Eotaxin\", \"MIP-3a\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P019\", \"P012\", \"P013\", \"P007\", \"AX1\", \"covariate_balance.site\"], \"rationale\": \"Each assay's strongest covariate is site_B (p 0.004 to 0.04). Site imbalance is modest (B: 28 cases vs 24 controls), so site variation can mimic group differences.\"},\n  {\"label\": \"Alpha-granule platelet release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M03\", \"AX1\", \"P008\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score is higher in cases (0.24 vs 0.04) but not significant (p=0.27) and largely site-linked. Adjusted q=0.99; artifact and true platelet activation cannot be separated.\"},\n  {\"label\": \"Adiposity-linked FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P018\", \"M07\", \"AX5\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 fold change falls from 1.195 to 1.072 after adjustment, and its strongest covariate is BMI (p=1.3e-9). The adipokine module is near zero after adjustment.\"},\n  {\"label\": \"eGFR-associated NGAL-LCN2\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P002\", \"M04\", \"covariate_balance.egfr\"], \"rationale\": \"NGAL-LCN2 is up unadjusted (1.20) and its strongest covariate is eGFR (p=0.004), yet adjustment leaves the fold change unchanged (1.202, q=0.46). The kidney-filtration module is null after adjustment.\"},\n  {\"label\": \"Erythrocyte-lysis module\", \"proteins\": [\"PRDX-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.25, \"evidence\": [\"M05\", \"P028\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Module members all shift in the same direction, but both flagged samples are controls and module q=0.99. PRDX-1 up is compatible with mild hemolysis but unconfirmed.\"},\n  {\"label\": \"Soluble endothelial adhesion molecules\", \"proteins\": [\"ICAM-1\", \"E-Selectin\", \"VCAM-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M01\", \"P012\", \"P004\", \"AX2\"], \"rationale\": \"Unadjusted trends are down (ICAM-1 0.88, E-Selectin 0.83), but the module effect is small with q=0.89. ICAM-1 is site-linked (p=0.0045). No protein passes FDR.\"},\n  {\"label\": \"IFN-gamma response module\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M06\", \"P016\", \"AX1\"], \"rationale\": \"Adjusted module effect is essentially zero (0.004, q=0.99). The nominal MIG-CXCL9 decrease (0.837) is hemolysis-associated (p=0.011) and is not evidence of IFN-gamma activation.\"},\n  {\"label\": \"Nominal unadjusted top hits\", \"proteins\": [\"TNF-a\", \"Glucagon\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"P001\", \"P003\", \"qc.preanalytical_scores\"], \"rationale\": \"TNF-a (0.76 down) and Glucagon (1.48 up) have q of at least 0.24 and are associated with platelet_score (p=0.011, 0.015). Could be preanalytical or chance; neither survives correction.\"}\n ],\n \"summary\": \"No protein reached q<0.10 after adjustment, and no module has a member with q<0.05. Cases and controls are balanced on age, sex, BMI, eGFR and site (all p\u22650.18). The strongest patterns are covariate- or handling-related: a site B chemokine pattern, a nominal platelet-release difference (p=0.27), a BMI effect on FABP4, and an eGFR association with NGAL-LCN2. Adjusted module effects are near zero. The case-linked axis AX1 (Spearman 0.17) is mainly platelet and site. The data do not support a robust disease-related protein signal; a larger sample or a pre-specified endothelial or IFN panel would be needed to test specific hypotheses.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00641595,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12506,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9705,
+    "output_tokens_details": {
+      "thinking_tokens": 7861
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12506
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9705,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12506,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12506,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20345
+}

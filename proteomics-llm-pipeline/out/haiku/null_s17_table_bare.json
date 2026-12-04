@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.45,
+    "findings": [
+      {
+        "label": "Renal clearance pattern",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C (q=0.0035)",
+          "B2M (q=0.0052)",
+          "TNF-RI (q=0.061)",
+          "FGF-23 (q=0.32)"
+        ],
+        "rationale": "Cystatin C and B2M (q<0.01) with TNF-RI and FGF-23 fit lower glomerular filtration. Likely reflects renal function, not disease biology, unless the disease is kidney-related. Adjust for eGFR."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 (q=0.027)",
+          "PDGF-A-B (q=0.034)",
+          "PF-4-CXCL4 (p=0.021, q=0.3)"
+        ],
+        "rationale": "Co-elevated platelet-release proteins suggest platelet activation or contamination during collection or processing. Check tube type, time to centrifugation, and platelet counts."
+      },
+      {
+        "label": "Endothelial adhesion molecules",
+        "proteins": [
+          "ICAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "ICAM-1 (p=0.0074, q=0.15)",
+          "E-Selectin (p=0.01, q=0.18)"
+        ],
+        "rationale": "Nominal decreases but not FDR-significant (q\u22480.15\u20130.18). Plausible endothelial biology, but needs replication."
+      },
+      {
+        "label": "Nominal, not FDR-significant",
+        "proteins": [
+          "TIMP-2",
+          "FABP4",
+          "IL-7",
+          "Eotaxin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "TIMP-2 (q=0.18)",
+          "FABP4 (q=0.32)",
+          "IL-7 (q=0.32)",
+          "Eotaxin (q=0.32)"
+        ],
+        "rationale": "Nominal p\u22480.01\u20130.03 with q\u22650.18. Consistent with chance, since about 6 nominal hits are expected among 124 assays."
+      }
+    ],
+    "summary": "Only 4 of 124 assays pass FDR 0.05, against about 6 nominal hits expected by chance. Cystatin C and B2M (about 1.2\u20131.4x higher in cases) with TNF-RI and FGF-23 suggest reduced renal clearance, which is a confounder unless the disease is kidney-related. NAP-2-CXCL7 and PDGF-A-B, with PF-4, suggest platelet activation or pre-analytical contamination; verify tube type and processing time. Many assays sit at the lower limit of detection and are uninformative. Adjust for eGFR, age, sex, and platelet count, and replicate."
+  },
+  "raw": "{\"p_disease_signal\": 0.45, \"findings\": [{\"label\": \"Renal clearance pattern\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C (q=0.0035)\", \"B2M (q=0.0052)\", \"TNF-RI (q=0.061)\", \"FGF-23 (q=0.32)\"], \"rationale\": \"Cystatin C and B2M (q<0.01) with TNF-RI and FGF-23 fit lower glomerular filtration. Likely reflects renal function, not disease biology, unless the disease is kidney-related. Adjust for eGFR.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 (q=0.027)\", \"PDGF-A-B (q=0.034)\", \"PF-4-CXCL4 (p=0.021, q=0.3)\"], \"rationale\": \"Co-elevated platelet-release proteins suggest platelet activation or contamination during collection or processing. Check tube type, time to centrifugation, and platelet counts.\"}, {\"label\": \"Endothelial adhesion molecules\", \"proteins\": [\"ICAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"ICAM-1 (p=0.0074, q=0.15)\", \"E-Selectin (p=0.01, q=0.18)\"], \"rationale\": \"Nominal decreases but not FDR-significant (q\u22480.15\u20130.18). Plausible endothelial biology, but needs replication.\"}, {\"label\": \"Nominal, not FDR-significant\", \"proteins\": [\"TIMP-2\", \"FABP4\", \"IL-7\", \"Eotaxin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"TIMP-2 (q=0.18)\", \"FABP4 (q=0.32)\", \"IL-7 (q=0.32)\", \"Eotaxin (q=0.32)\"], \"rationale\": \"Nominal p\u22480.01\u20130.03 with q\u22650.18. Consistent with chance, since about 6 nominal hits are expected among 124 assays.\"}], \"summary\": \"Only 4 of 124 assays pass FDR 0.05, against about 6 nominal hits expected by chance. Cystatin C and B2M (about 1.2\u20131.4x higher in cases) with TNF-RI and FGF-23 suggest reduced renal clearance, which is a confounder unless the disease is kidney-related. NAP-2-CXCL7 and PDGF-A-B, with PF-4, suggest platelet activation or pre-analytical contamination; verify tube type and processing time. Many assays sit at the lower limit of detection and are uninformative. Adjust for eGFR, age, sex, and platelet count, and replicate.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0044909500000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5950,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7494,
+    "output_tokens_details": {
+      "thinking_tokens": 6366
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5950
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7494,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5950,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5950,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6514
+}

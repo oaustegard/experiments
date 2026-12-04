@@ -1,0 +1,147 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "Macrophage activation pair",
+        "proteins": [
+          "CD163",
+          "YKL-40"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "rationale": "Both rise in cases and stay significant after full adjustment (q 0.00035 and 0.021) and in the eGFR-only model. Neither is a platelet, kidney or adiposity marker. They are single assays outside any module, so a technical cause is not excluded.",
+        "evidence": [
+          "P002",
+          "P011",
+          "singletons"
+        ]
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=6e-8). Unadjusted elevation vanishes after adjustment (M01 q_adj 0.86; Cystatin C and B2M fc_adj about 1.0). The tubular module is explained the same way.",
+        "evidence": [
+          "M01",
+          "M03",
+          "AX2",
+          "P003",
+          "P004",
+          "P008",
+          "P017",
+          "P023",
+          "P006"
+        ]
+      },
+      {
+        "label": "Platelet activation, entangled with site",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "rationale": "Platelet score is higher in cases and at site B, where 36 of 50 cases were collected. AX1 tracks the platelet score (rho 0.83) and site B (0.77). The module effect disappears after adjustment (q_adj 0.86).",
+        "evidence": [
+          "M02",
+          "AX1",
+          "P007",
+          "P009",
+          "P010",
+          "P015",
+          "preanalytical_scores.platelet_release"
+        ]
+      },
+      {
+        "label": "Adiposity-linked FABP4 rise",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "rationale": "FABP4 tracks BMI (p=1e-9) and cases have higher BMI (28.2 vs 26.4). The unadjusted fold change of 1.98 falls to 1.38 and is not significant after adjustment (q_adj 0.28).",
+        "evidence": [
+          "P001",
+          "M10",
+          "covariate_balance.bmi"
+        ]
+      },
+      {
+        "label": "Adiponectin and IGFBP-1 decrease",
+        "proteins": [
+          "Adiponectin",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "rationale": "Both stay significant after adjustment (q 0.041 and 0.024) but are classic obesity and insulin-resistance markers, so residual BMI or metabolic confounding is likely. Both are single-assay hits and the modules are not significant.",
+        "evidence": [
+          "P005",
+          "P012",
+          "M06",
+          "M10"
+        ]
+      }
+    ],
+    "summary": "Most unadjusted case-control differences come from confounding or handling. The kidney markers follow lower eGFR in cases. The platelet-release proteins follow an elevated platelet score that is entangled with site B, where most cases were collected. FABP4 follows BMI. No module is significant after adjustment. Only CD163 and YKL-40 (both up) survive full adjustment and look like plausible macrophage-activation biology, but they are single assays. Adiponectin and IGFBP-1 (both down) are uncertain because of residual metabolic confounding. Evidence for a real disease signal is modest."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.55,\n \"findings\": [\n  {\n   \"label\": \"Macrophage activation pair\",\n   \"proteins\": [\"CD163\", \"YKL-40\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.5,\n   \"rationale\": \"Both rise in cases and stay significant after full adjustment (q 0.00035 and 0.021) and in the eGFR-only model. Neither is a platelet, kidney or adiposity marker. They are single assays outside any module, so a technical cause is not excluded.\",\n   \"evidence\": [\"P002\", \"P011\", \"singletons\"]\n  },\n  {\n   \"label\": \"Kidney filtration markers\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.85,\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=6e-8). Unadjusted elevation vanishes after adjustment (M01 q_adj 0.86; Cystatin C and B2M fc_adj about 1.0). The tubular module is explained the same way.\",\n   \"evidence\": [\"M01\", \"M03\", \"AX2\", \"P003\", \"P004\", \"P008\", \"P017\", \"P023\", \"P006\"]\n  },\n  {\n   \"label\": \"Platelet activation, entangled with site\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.75,\n   \"rationale\": \"Platelet score is higher in cases and at site B, where 36 of 50 cases were collected. AX1 tracks the platelet score (rho 0.83) and site B (0.77). The module effect disappears after adjustment (q_adj 0.86).\",\n   \"evidence\": [\"M02\", \"AX1\", \"P007\", \"P009\", \"P010\", \"P015\", \"preanalytical_scores.platelet_release\"]\n  },\n  {\n   \"label\": \"Adiposity-linked FABP4 rise\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.7,\n   \"rationale\": \"FABP4 tracks BMI (p=1e-9) and cases have higher BMI (28.2 vs 26.4). The unadjusted fold change of 1.98 falls to 1.38 and is not significant after adjustment (q_adj 0.28).\",\n   \"evidence\": [\"P001\", \"M10\", \"covariate_balance.bmi\"]\n  },\n  {\n   \"label\": \"Adiponectin and IGFBP-1 decrease\",\n   \"proteins\": [\"Adiponectin\", \"IGFBP-1\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"rationale\": \"Both stay significant after adjustment (q 0.041 and 0.024) but are classic obesity and insulin-resistance markers, so residual BMI or metabolic confounding is likely. Both are single-assay hits and the modules are not significant.\",\n   \"evidence\": [\"P005\", \"P012\", \"M06\", \"M10\"]\n  }\n ],\n \"summary\": \"Most unadjusted case-control differences come from confounding or handling. The kidney markers follow lower eGFR in cases. The platelet-release proteins follow an elevated platelet score that is entangled with site B, where most cases were collected. FABP4 follows BMI. No module is significant after adjustment. Only CD163 and YKL-40 (both up) survive full adjustment and look like plausible macrophage-activation biology, but they are single assays. Adiponectin and IGFBP-1 (both down) are uncertain because of residual metabolic confounding. Evidence for a real disease signal is modest.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.06619900000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15110,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2842,
+    "output_tokens_details": {
+      "thinking_tokens": 1418
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15110
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2842,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15110,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15110,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 24749
+}

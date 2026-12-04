@@ -1,0 +1,115 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal-function-linked proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "eGFR 69.3 vs 85.5"
+        ],
+        "rationale": "B2M and Cystatin C are filtration markers, and TNF-RI/RII, FGF-23 and KIM-1 track kidney function. Cases have lower eGFR, so these rises are expected without disease. TNF-RII may carry some immune signal, but it cannot be separated here."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES",
+          "site B 35/50 cases vs 9/50 controls"
+        ],
+        "rationale": "These are platelet alpha-granule proteins, all raised together by about 1.8-2.2x, which is the pattern of slow processing or platelet release. Cases come mostly from site B, so a site-specific handling difference is likely."
+      },
+      {
+        "label": "Interferon-axis immune activation",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "BAFF",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "BAFF",
+          "Galectin-9"
+        ],
+        "rationale": "A coherent IFN-inducible module with about 2x rises in CXCL9/10/11. It has no obvious platelet or hemolysis mechanism and is larger than eGFR alone would explain. Site is almost fully confounded with case status and cannot be adjusted, so confidence is limited."
+      }
+    ],
+    "summary": "Most of the top hits are explained by confounding or handling. The renal-linked markers (B2M, Cystatin C, TNF-RI/RII, FGF-23, KIM-1) follow the lower eGFR in cases. The platelet proteins (NAP-2, PF-4, sCD40L, PDGF-A-B, RANTES) point to platelet activation, likely tied to site B, where most cases were collected. Age, sex and BMI are balanced. The CXCL9/10/11, BAFF and Galectin-9 interferon module is the only candidate disease signal and it is plausible, but site and eGFR imbalance mean it is only moderately supported. Low-detectability cytokines (IL-2, IL-17C, IL-29) are not reliable and are not reported."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal-function-linked proteins\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\", \"eGFR 69.3 vs 85.5\"], \"rationale\": \"B2M and Cystatin C are filtration markers, and TNF-RI/RII, FGF-23 and KIM-1 track kidney function. Cases have lower eGFR, so these rises are expected without disease. TNF-RII may carry some immune signal, but it cannot be separated here.\"}, {\"label\": \"Platelet activation signature\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\", \"site B 35/50 cases vs 9/50 controls\"], \"rationale\": \"These are platelet alpha-granule proteins, all raised together by about 1.8-2.2x, which is the pattern of slow processing or platelet release. Cases come mostly from site B, so a site-specific handling difference is likely.\"}, {\"label\": \"Interferon-axis immune activation\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"BAFF\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"BAFF\", \"Galectin-9\"], \"rationale\": \"A coherent IFN-inducible module with about 2x rises in CXCL9/10/11. It has no obvious platelet or hemolysis mechanism and is larger than eGFR alone would explain. Site is almost fully confounded with case status and cannot be adjusted, so confidence is limited.\"}], \"summary\": \"Most of the top hits are explained by confounding or handling. The renal-linked markers (B2M, Cystatin C, TNF-RI/RII, FGF-23, KIM-1) follow the lower eGFR in cases. The platelet proteins (NAP-2, PF-4, sCD40L, PDGF-A-B, RANTES) point to platelet activation, likely tied to site B, where most cases were collected. Age, sex and BMI are balanced. The CXCL9/10/11, BAFF and Galectin-9 interferon module is the only candidate disease signal and it is plausible, but site and eGFR imbalance mean it is only moderately supported. Low-detectability cytokines (IL-2, IL-17C, IL-29) are not reliable and are not reported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.042091500000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6303,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2633,
+    "output_tokens_details": {
+      "thinking_tokens": 1505
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6303
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2633,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6303,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6303,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7435
+}

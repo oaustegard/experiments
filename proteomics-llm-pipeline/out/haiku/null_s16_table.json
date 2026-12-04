@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "site imbalance (A 9/34, B 41/16)"
+        ],
+        "rationale": "Strongest hits are platelet-granule proteins that rise with ex vivo platelet activation during slow processing. Site imbalance could drive processing differences. Needs processing-time data."
+      },
+      {
+        "label": "Renal-clearance markers (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "eGFR 67.2 vs 82.3"
+        ],
+        "rationale": "These are filtered and cleared by the kidney and track eGFR. Cases have markedly lower eGFR, so the elevation is expected without any disease effect."
+      },
+      {
+        "label": "Kidney injury markers (eGFR-linked)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "eGFR 67.2 vs 82.3"
+        ],
+        "rationale": "Modest, non-significant elevations (q=0.18 and 0.084). Cannot separate tubular injury from reduced filtration, so eGFR is the leading explanation."
+      },
+      {
+        "label": "Mostly below-LLOD analytes",
+        "proteins": [
+          "IL-1a",
+          "GM-CSF",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "IL-1a",
+          "GM-CSF",
+          "IL-31",
+          "pct_below_llod 54-56%"
+        ],
+        "rationale": "Large ratios (2.2-2.4) rest on medians near or below the detection limit in over half of samples. These values are not reliable enough to interpret."
+      },
+      {
+        "label": "Tau total (nominal)",
+        "proteins": [
+          "Tau total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "Tau total",
+          "q_bh 0.24",
+          "pct_below_llod 36%"
+        ],
+        "rationale": "Ratio 1.72 with p=0.043 but q=0.24, and over a third of values are below LLOD. Not significant and not separable from confounding."
+      }
+    ],
+    "summary": "Cases differ from controls in site (B: 41 vs 16), eGFR (67 vs 82) and BMI, so most top hits are confounded or suspect. The platelet-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B, CD40L soluble) is the strongest signal and fits ex vivo platelet activation from processing differences; it cannot be read as disease without processing-time data. Renal-clearance proteins (Cystatin C, B2M, TNF-RI/RII) track eGFR. Analytes mostly below LLOD are unreliable. No protein shows a disease signal these data can support after accounting for these factors. Adjusted models, site-stratified analysis and processing or hemolysis metadata are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Platelet alpha-granule cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"site imbalance (A 9/34, B 41/16)\"], \"rationale\": \"Strongest hits are platelet-granule proteins that rise with ex vivo platelet activation during slow processing. Site imbalance could drive processing differences. Needs processing-time data.\"}, {\"label\": \"Renal-clearance markers (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"eGFR 67.2 vs 82.3\"], \"rationale\": \"These are filtered and cleared by the kidney and track eGFR. Cases have markedly lower eGFR, so the elevation is expected without any disease effect.\"}, {\"label\": \"Kidney injury markers (eGFR-linked)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"eGFR 67.2 vs 82.3\"], \"rationale\": \"Modest, non-significant elevations (q=0.18 and 0.084). Cannot separate tubular injury from reduced filtration, so eGFR is the leading explanation.\"}, {\"label\": \"Mostly below-LLOD analytes\", \"proteins\": [\"IL-1a\", \"GM-CSF\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"IL-1a\", \"GM-CSF\", \"IL-31\", \"pct_below_llod 54-56%\"], \"rationale\": \"Large ratios (2.2-2.4) rest on medians near or below the detection limit in over half of samples. These values are not reliable enough to interpret.\"}, {\"label\": \"Tau total (nominal)\", \"proteins\": [\"Tau total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"Tau total\", \"q_bh 0.24\", \"pct_below_llod 36%\"], \"rationale\": \"Ratio 1.72 with p=0.043 but q=0.24, and over a third of values are below LLOD. Not significant and not separable from confounding.\"}], \"summary\": \"Cases differ from controls in site (B: 41 vs 16), eGFR (67 vs 82) and BMI, so most top hits are confounded or suspect. The platelet-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B, CD40L soluble) is the strongest signal and fits ex vivo platelet activation from processing differences; it cannot be read as disease without processing-time data. Renal-clearance proteins (Cystatin C, B2M, TNF-RI/RII) track eGFR. Analytes mostly below LLOD are unreliable. No protein shows a disease signal these data can support after accounting for these factors. Adjusted models, site-stratified analysis and processing or hemolysis metadata are needed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0034527000000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6284,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5334,
+    "output_tokens_details": {
+      "thinking_tokens": 4023
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6284
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5334,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6284,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6284,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7383
+}

@@ -1,0 +1,189 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Cystatin C higher with lower eGFR",
+        "proteins": [
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "Cystatin C",
+          "eGFR cohort summary"
+        ],
+        "rationale": "Cystatin C is a direct filtration marker. Its 1.33x elevation matches the eGFR gap (69 vs 86), so it reflects kidney function rather than disease."
+      },
+      {
+        "label": "Renally cleared B2M",
+        "proteins": [
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M",
+          "eGFR cohort summary"
+        ],
+        "rationale": "B2M is cleared by the kidney and is the strongest hit (q 8.7e-5). Its pattern mirrors the eGFR difference, and no eGFR adjustment was made."
+      },
+      {
+        "label": "Renally cleared soluble TNF receptors",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "TNF-RI",
+          "TNF-RII",
+          "eGFR cohort summary"
+        ],
+        "rationale": "Soluble TNF receptors accumulate when clearance falls. Modest ratios (1.29, 1.22) fit a renal pattern rather than a disease-specific one."
+      },
+      {
+        "label": "Kidney-associated markers",
+        "proteins": [
+          "YKL-40",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "YKL-40",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "eGFR cohort summary"
+        ],
+        "rationale": "These markers accumulate with reduced clearance and move in the same direction as the eGFR gap. KIM-1 could also reflect true tubular injury, so this is not fully resolved."
+      },
+      {
+        "label": "FGF-23 rising with reduced eGFR",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "FGF-23",
+          "eGFR cohort summary"
+        ],
+        "rationale": "FGF-23 rises as kidney function declines, a well-known CKD effect. Its 1.56x elevation is consistent with the eGFR difference."
+      },
+      {
+        "label": "FGF-21 elevation",
+        "proteins": [
+          "FGF-21"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FGF-21",
+          "eGFR cohort summary"
+        ],
+        "rationale": "FGF-21 is strongly up (2.57x, q 0.0013) but also rises with CKD. It could be renal, metabolic or hepatic, and the data cannot separate these."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "rationale": "Platelet-derived proteins rise together by 1.8 to 2.2x. This coherent release pattern suggests handling (delayed processing or activation) unless platelet counts differ."
+      },
+      {
+        "label": "Adiponectin lower in cases",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Adiponectin",
+          "BMI cohort summary",
+          "site cohort summary"
+        ],
+        "rationale": "Lower in cases despite matched BMI. Reduced eGFR would raise adiponectin, so renal decline does not explain it. Genuine disease biology and site imbalance both remain possible."
+      },
+      {
+        "label": "FABP4 and CD163 elevation",
+        "proteins": [
+          "FABP4",
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4",
+          "CD163",
+          "BMI cohort summary",
+          "eGFR cohort summary"
+        ],
+        "rationale": "Adipocyte and macrophage markers, BMI-matched. Both also rise with CKD and inflammation, so eGFR may explain them, and the data cannot separate these."
+      }
+    ],
+    "summary": "Unadjusted comparison with no adjusted model. Cases have markedly lower eGFR (69 vs 86) and a strong site imbalance (site A 15 vs 41; site B 35 vs 9), both of which plausibly drive the renal-clearance and batch-like patterns. The strongest hits (cystatin C, B2M, TNF receptors, YKL-40, KIM-1, FGF-23) track kidney clearance. A platelet alpha-granule cluster (PF-4, NAP-2, PDGF-AB, sCD40L) suggests preanalytical handling. Adiponectin, FABP4 and CD163 are the only candidates not clearly explained and remain uncertain. Any disease signal is weak until eGFR, site and processing time are adjusted for."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Cystatin C higher with lower eGFR\", \"proteins\": [\"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"Cystatin C\", \"eGFR cohort summary\"], \"rationale\": \"Cystatin C is a direct filtration marker. Its 1.33x elevation matches the eGFR gap (69 vs 86), so it reflects kidney function rather than disease.\"}, {\"label\": \"Renally cleared B2M\", \"proteins\": [\"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M\", \"eGFR cohort summary\"], \"rationale\": \"B2M is cleared by the kidney and is the strongest hit (q 8.7e-5). Its pattern mirrors the eGFR difference, and no eGFR adjustment was made.\"}, {\"label\": \"Renally cleared soluble TNF receptors\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"TNF-RI\", \"TNF-RII\", \"eGFR cohort summary\"], \"rationale\": \"Soluble TNF receptors accumulate when clearance falls. Modest ratios (1.29, 1.22) fit a renal pattern rather than a disease-specific one.\"}, {\"label\": \"Kidney-associated markers\", \"proteins\": [\"YKL-40\", \"HAVCR1-KIM-1\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"YKL-40\", \"HAVCR1-KIM-1\", \"Endostatin\", \"eGFR cohort summary\"], \"rationale\": \"These markers accumulate with reduced clearance and move in the same direction as the eGFR gap. KIM-1 could also reflect true tubular injury, so this is not fully resolved.\"}, {\"label\": \"FGF-23 rising with reduced eGFR\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"FGF-23\", \"eGFR cohort summary\"], \"rationale\": \"FGF-23 rises as kidney function declines, a well-known CKD effect. Its 1.56x elevation is consistent with the eGFR difference.\"}, {\"label\": \"FGF-21 elevation\", \"proteins\": [\"FGF-21\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FGF-21\", \"eGFR cohort summary\"], \"rationale\": \"FGF-21 is strongly up (2.57x, q 0.0013) but also rises with CKD. It could be renal, metabolic or hepatic, and the data cannot separate these.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"rationale\": \"Platelet-derived proteins rise together by 1.8 to 2.2x. This coherent release pattern suggests handling (delayed processing or activation) unless platelet counts differ.\"}, {\"label\": \"Adiponectin lower in cases\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"Adiponectin\", \"BMI cohort summary\", \"site cohort summary\"], \"rationale\": \"Lower in cases despite matched BMI. Reduced eGFR would raise adiponectin, so renal decline does not explain it. Genuine disease biology and site imbalance both remain possible.\"}, {\"label\": \"FABP4 and CD163 elevation\", \"proteins\": [\"FABP4\", \"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"FABP4\", \"CD163\", \"BMI cohort summary\", \"eGFR cohort summary\"], \"rationale\": \"Adipocyte and macrophage markers, BMI-matched. Both also rise with CKD and inflammation, so eGFR may explain them, and the data cannot separate these.\"}], \"summary\": \"Unadjusted comparison with no adjusted model. Cases have markedly lower eGFR (69 vs 86) and a strong site imbalance (site A 15 vs 41; site B 35 vs 9), both of which plausibly drive the renal-clearance and batch-like patterns. The strongest hits (cystatin C, B2M, TNF receptors, YKL-40, KIM-1, FGF-23) track kidney clearance. A platelet alpha-granule cluster (PF-4, NAP-2, PDGF-AB, sCD40L) suggests preanalytical handling. Adiponectin, FABP4 and CD163 are the only candidates not clearly explained and remain uncertain. Any disease signal is weak until eGFR, site and processing time are adjusted for.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.003972325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6301,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6369,
+    "output_tokens_details": {
+      "thinking_tokens": 4500
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6301
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6369,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6301,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6301,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7413
+}

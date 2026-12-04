@@ -1,0 +1,124 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal clearance cluster (eGFR-driven)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Adiponectin",
+          "FGF-23",
+          "IL-18BP",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "eGFR 68.8 vs 87.1",
+          "B2M q_bh 4.6e-06",
+          "TNF-RI q_bh 1.4e-05",
+          "Cystatin C q_bh 0.012",
+          "Adiponectin q_bh 0.012"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68.8 vs 87.1). Renally cleared proteins rise with reduced clearance, so these hits are largely explained by kidney function rather than disease."
+      },
+      {
+        "label": "Tubular injury markers (eGFR-linked)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "NGAL-LCN2 q_bh 0.0071",
+          "HAVCR1-KIM-1 q_bh 0.012",
+          "eGFR 68.8 vs 87.1"
+        ],
+        "rationale": "Tubular injury markers also track eGFR. They may reflect real kidney damage that is itself disease-related, so they cannot be separated from confounding without eGFR-adjusted models."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokine axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IP-10-CXCL10 q_bh 2e-05",
+          "MIG-CXCL9 q_bh 0.029",
+          "I-TAC-CXCL11 q_bh 0.064"
+        ],
+        "rationale": "The coherent CXCL9/10/11 rise is the most plausible disease candidate, but CXCL10 also rises with reduced kidney function. Unresolved without eGFR adjustment."
+      },
+      {
+        "label": "Platelet-derived protein cluster",
+        "proteins": [
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "PDGF-A-B q_bh 0.094",
+          "CD40L soluble q_bh 0.2",
+          "PF-4-CXCL4 q_bh 0.31",
+          "NAP-2-CXCL7 q_bh 0.35"
+        ],
+        "rationale": "Co-elevated platelet-derived proteins suggest platelet activation, a recognised slow-processing artifact. Not FDR-significant; processing-time and site data are needed to confirm."
+      }
+    ],
+    "summary": "Cases differ from controls in eGFR (68.8 vs 87.1) and collection site (site A 17/30, site B 33/20). The strongest hits (B2M, cystatin C, TNF receptors, adiponectin, FGF-23, NGAL, KIM-1) are renally cleared or kidney-linked and are best explained as confounding by kidney function. The IFN-gamma chemokine axis (CXCL9/10/11) is the only plausible disease candidate, but it is unadjusted and may also reflect renal function. A platelet-derived cluster suggests possible preanalytical activation. No result has been shown to survive eGFR- and site-adjusted modelling, so disease signal is weakly supported. Recommended: adjust for eGFR, age, sex, BMI and site; obtain processing-time and hemolysis data."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renal clearance cluster (eGFR-driven)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Adiponectin\", \"FGF-23\", \"IL-18BP\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"eGFR 68.8 vs 87.1\", \"B2M q_bh 4.6e-06\", \"TNF-RI q_bh 1.4e-05\", \"Cystatin C q_bh 0.012\", \"Adiponectin q_bh 0.012\"], \"rationale\": \"Cases have markedly lower eGFR (68.8 vs 87.1). Renally cleared proteins rise with reduced clearance, so these hits are largely explained by kidney function rather than disease.\"}, {\"label\": \"Tubular injury markers (eGFR-linked)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"NGAL-LCN2 q_bh 0.0071\", \"HAVCR1-KIM-1 q_bh 0.012\", \"eGFR 68.8 vs 87.1\"], \"rationale\": \"Tubular injury markers also track eGFR. They may reflect real kidney damage that is itself disease-related, so they cannot be separated from confounding without eGFR-adjusted models.\"}, {\"label\": \"IFN-gamma-inducible chemokine axis\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IP-10-CXCL10 q_bh 2e-05\", \"MIG-CXCL9 q_bh 0.029\", \"I-TAC-CXCL11 q_bh 0.064\"], \"rationale\": \"The coherent CXCL9/10/11 rise is the most plausible disease candidate, but CXCL10 also rises with reduced kidney function. Unresolved without eGFR adjustment.\"}, {\"label\": \"Platelet-derived protein cluster\", \"proteins\": [\"PDGF-A-B\", \"CD40L soluble\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"PDGF-A-B q_bh 0.094\", \"CD40L soluble q_bh 0.2\", \"PF-4-CXCL4 q_bh 0.31\", \"NAP-2-CXCL7 q_bh 0.35\"], \"rationale\": \"Co-elevated platelet-derived proteins suggest platelet activation, a recognised slow-processing artifact. Not FDR-significant; processing-time and site data are needed to confirm.\"}], \"summary\": \"Cases differ from controls in eGFR (68.8 vs 87.1) and collection site (site A 17/30, site B 33/20). The strongest hits (B2M, cystatin C, TNF receptors, adiponectin, FGF-23, NGAL, KIM-1) are renally cleared or kidney-linked and are best explained as confounding by kidney function. The IFN-gamma chemokine axis (CXCL9/10/11) is the only plausible disease candidate, but it is unadjusted and may also reflect renal function. A platelet-derived cluster suggests possible preanalytical activation. No result has been shown to survive eGFR- and site-adjusted modelling, so disease signal is weakly supported. Recommended: adjust for eGFR, age, sex, BMI and site; obtain processing-time and hemolysis data.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00415995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6306,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6743,
+    "output_tokens_details": {
+      "thinking_tokens": 5403
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6306
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6743,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6306,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6306,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7419
+}

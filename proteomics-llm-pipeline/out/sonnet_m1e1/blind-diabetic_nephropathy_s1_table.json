@@ -1,0 +1,142 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Renal function / eGFR-driven markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin",
+          "NGAL-LCN2"
+        ],
+        "rationale": "Classic filtration and tubular-injury markers. Cases have median eGFR 39 vs 86 in controls, so the 1.5-2.3x elevations are expected from reduced clearance. B2M and Cystatin C are near-tautological with eGFR."
+      },
+      {
+        "label": "Secondary eGFR-linked / metabolic markers",
+        "proteins": [
+          "FABP4",
+          "Osteopontin",
+          "IL-18BP",
+          "Resistin",
+          "IGFBP-1",
+          "Adiponectin",
+          "Leptin",
+          "IL1RL1-ST2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "FABP4",
+          "Osteopontin",
+          "IL-18BP",
+          "Resistin",
+          "IGFBP-1",
+          "Adiponectin",
+          "Leptin",
+          "IL1RL1-ST2"
+        ],
+        "rationale": "These are renally cleared or CKD-associated proteins with moderate elevations. BMI is matched, so eGFR is the likely driver. Residual disease contribution cannot be excluded without eGFR adjustment."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "rationale": "Co-elevated platelet granule proteins (1.8-2.3x) are the typical pattern of slow or incomplete platelet removal. Cases come mostly from site B (35 of 50), controls from site A (41 of 50), so a site-processing difference is plausible."
+      },
+      {
+        "label": "Hemolysis check (no evidence)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "rationale": "Red-cell proteins are not significantly shifted (CA1 ratio 1.05, PRDX-1 1.22 with p=0.39, PRDX-6 0.75 with p=0.11). Hemolysis does not appear to explain the differences."
+      }
+    ],
+    "summary": "Nearly all significant differences are explained by confounding or handling. Cases have much lower eGFR (39 vs 86), which accounts for the strongest hits: B2M, Cystatin C, TNF-RI/RII, KIM-1, GDF-15, FGF-23, Endostatin and NGAL. A co-elevated platelet cluster (CXCL7, PF4, sCD40L, PDGF) probably reflects site-linked processing differences, since cases and controls are largely split by site. Hemolysis markers are unchanged. Inflammatory, neural and other disease-specific markers show no signal. Case status is almost completely confounded with eGFR and site, so no independent disease biology is supported; eGFR- and site-adjusted analysis is needed."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.15,\n  \"findings\": [\n    {\n      \"label\": \"Renal function / eGFR-driven markers\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"GDF-15\", \"FGF-23\", \"Endostatin\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"GDF-15\", \"FGF-23\", \"Endostatin\", \"NGAL-LCN2\"],\n      \"rationale\": \"Classic filtration and tubular-injury markers. Cases have median eGFR 39 vs 86 in controls, so the 1.5-2.3x elevations are expected from reduced clearance. B2M and Cystatin C are near-tautological with eGFR.\"\n    },\n    {\n      \"label\": \"Secondary eGFR-linked / metabolic markers\",\n      \"proteins\": [\"FABP4\", \"Osteopontin\", \"IL-18BP\", \"Resistin\", \"IGFBP-1\", \"Adiponectin\", \"Leptin\", \"IL1RL1-ST2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"FABP4\", \"Osteopontin\", \"IL-18BP\", \"Resistin\", \"IGFBP-1\", \"Adiponectin\", \"Leptin\", \"IL1RL1-ST2\"],\n      \"rationale\": \"These are renally cleared or CKD-associated proteins with moderate elevations. BMI is matched, so eGFR is the likely driver. Residual disease contribution cannot be excluded without eGFR adjustment.\"\n    },\n    {\n      \"label\": \"Platelet activation signature\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"rationale\": \"Co-elevated platelet granule proteins (1.8-2.3x) are the typical pattern of slow or incomplete platelet removal. Cases come mostly from site B (35 of 50), controls from site A (41 of 50), so a site-processing difference is plausible.\"\n    },\n    {\n      \"label\": \"Hemolysis check (no evidence)\",\n      \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"],\n      \"rationale\": \"Red-cell proteins are not significantly shifted (CA1 ratio 1.05, PRDX-1 1.22 with p=0.39, PRDX-6 0.75 with p=0.11). Hemolysis does not appear to explain the differences.\"\n    }\n  ],\n  \"summary\": \"Nearly all significant differences are explained by confounding or handling. Cases have much lower eGFR (39 vs 86), which accounts for the strongest hits: B2M, Cystatin C, TNF-RI/RII, KIM-1, GDF-15, FGF-23, Endostatin and NGAL. A co-elevated platelet cluster (CXCL7, PF4, sCD40L, PDGF) probably reflects site-linked processing differences, since cases and controls are largely split by site. Hemolysis markers are unchanged. Inflammatory, neural and other disease-specific markers show no signal. Case status is almost completely confounded with eGFR and site, so no independent disease biology is supported; eGFR- and site-adjusted analysis is needed.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.039724,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6320,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2392,
+    "output_tokens_details": {
+      "thinking_tokens": 955
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6320
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2392,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6320,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6320,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7445
+}

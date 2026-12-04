@@ -1,0 +1,158 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney clearance markers",
+        "proteins": [
+          "TNF-RII",
+          "Cystatin C",
+          "TNF-RI",
+          "B2M",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX2",
+          "P001",
+          "P003",
+          "P007",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted hits track eGFR (cases 67 vs controls 86, p=7.5e-9). kidney_filtration module adjusted z -0.04, q_adj 0.87. Reflects renal clearance, not disease-specific biology."
+      },
+      {
+        "label": "Endostatin residual after eGFR",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P002",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Strong unadjusted signal (q 0.00042) largely explained by eGFR (p=0.0018). Residual fc 1.19 has q_adj 0.37, so it is not convincing."
+      },
+      {
+        "label": "Platelet-release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "PDGF-C",
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "P008",
+          "P009",
+          "AX1",
+          "platelet_release"
+        ],
+        "rationale": "Members track platelet_score (PF-4-CXCL4 p=2.6e-10; NAP-2-CXCL7 p=7.8e-11). Pattern matches ex vivo platelet activation from handling delay. Case-control score difference is marginal (p=0.035)."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M07",
+          "P023",
+          "AX3",
+          "hemolysis_score"
+        ],
+        "rationale": "CA1 tracks hemolysis_score (p=3.3e-22). Red-cell protein pattern indicates draw or handling artefact. Hemolysis score does not differ significantly by group (p=0.22)."
+      },
+      {
+        "label": "Neutrophil degranulation (weak module shift)",
+        "proteins": [
+          "Proteinase 3",
+          "NGAL-LCN2",
+          "MPO",
+          "Calprotectin",
+          "Elastase-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M02",
+          "P006",
+          "P018"
+        ],
+        "rationale": "Module shifts up (unadjusted z 0.27, q 0.05; adjusted z 0.21, q_adj 0.87) but no member passes adjustment. NGAL also rises with renal dysfunction and delayed processing."
+      },
+      {
+        "label": "IFN-gamma chemokine (single nominal hit)",
+        "proteins": [
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P005",
+          "M06"
+        ],
+        "rationale": "Only nominal unadjusted hit (q 0.032, fc 0.70) that weakens after adjustment (fc 0.74, q_adj 0.65). Direction is opposite to typical inflammation and the age imbalance is unresolved. Likely noise."
+      }
+    ],
+    "summary": "After adjustment, no protein or module passes q<0.10 (all q_adj \u22650.37 for proteins, \u22650.87 for modules), so no robust disease signal. Unadjusted hits (TNF-RII, Cystatin C, B2M, GDF-15, KIM-1, Endostatin) track eGFR (cases 67 vs controls 86) and are confounded by kidney clearance. Platelet-release and erythrocyte-lysis signatures reflect pre-analytical handling, not disease. Residual candidates (neutrophil module, MIG-CXCL9) are weak and nonsignificant. Site B is over-represented in cases (33 vs 19). Adjusting for eGFR may also remove genuine kidney-linked disease biology, which this design cannot separate. Treat as no robust signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"eGFR-linked kidney clearance markers\", \"proteins\": [\"TNF-RII\", \"Cystatin C\", \"TNF-RI\", \"B2M\", \"GDF-15\", \"HAVCR1-KIM-1\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX2\", \"P001\", \"P003\", \"P007\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted hits track eGFR (cases 67 vs controls 86, p=7.5e-9). kidney_filtration module adjusted z -0.04, q_adj 0.87. Reflects renal clearance, not disease-specific biology.\"}, {\"label\": \"Endostatin residual after eGFR\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P002\", \"covariate_balance.egfr\"], \"rationale\": \"Strong unadjusted signal (q 0.00042) largely explained by eGFR (p=0.0018). Residual fc 1.19 has q_adj 0.37, so it is not convincing.\"}, {\"label\": \"Platelet-release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"PDGF-C\", \"CD40L soluble\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"P008\", \"P009\", \"AX1\", \"platelet_release\"], \"rationale\": \"Members track platelet_score (PF-4-CXCL4 p=2.6e-10; NAP-2-CXCL7 p=7.8e-11). Pattern matches ex vivo platelet activation from handling delay. Case-control score difference is marginal (p=0.035).\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M07\", \"P023\", \"AX3\", \"hemolysis_score\"], \"rationale\": \"CA1 tracks hemolysis_score (p=3.3e-22). Red-cell protein pattern indicates draw or handling artefact. Hemolysis score does not differ significantly by group (p=0.22).\"}, {\"label\": \"Neutrophil degranulation (weak module shift)\", \"proteins\": [\"Proteinase 3\", \"NGAL-LCN2\", \"MPO\", \"Calprotectin\", \"Elastase-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M02\", \"P006\", \"P018\"], \"rationale\": \"Module shifts up (unadjusted z 0.27, q 0.05; adjusted z 0.21, q_adj 0.87) but no member passes adjustment. NGAL also rises with renal dysfunction and delayed processing.\"}, {\"label\": \"IFN-gamma chemokine (single nominal hit)\", \"proteins\": [\"MIG-CXCL9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P005\", \"M06\"], \"rationale\": \"Only nominal unadjusted hit (q 0.032, fc 0.70) that weakens after adjustment (fc 0.74, q_adj 0.65). Direction is opposite to typical inflammation and the age imbalance is unresolved. Likely noise.\"}], \"summary\": \"After adjustment, no protein or module passes q<0.10 (all q_adj \u22650.37 for proteins, \u22650.87 for modules), so no robust disease signal. Unadjusted hits (TNF-RII, Cystatin C, B2M, GDF-15, KIM-1, Endostatin) track eGFR (cases 67 vs controls 86) and are confounded by kidney clearance. Platelet-release and erythrocyte-lysis signatures reflect pre-analytical handling, not disease. Residual candidates (neutrophil module, MIG-CXCL9) are weak and nonsignificant. Site B is over-represented in cases (33 vs 19). Adjusting for eGFR may also remove genuine kidney-linked disease biology, which this design cannot separate. Treat as no robust signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00544945,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12378,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7804,
+    "output_tokens_details": {
+      "thinking_tokens": 6240
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12378
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7804,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12378,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12378,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19873
+}

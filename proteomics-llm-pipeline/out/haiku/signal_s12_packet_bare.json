@@ -1,0 +1,173 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine and checkpoint module survives adjustment",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P003",
+          "P006",
+          "P007",
+          "P009",
+          "P012",
+          "P023"
+        ],
+        "rationale": "Only module that survives eGFR, site, platelet and hemolysis adjustment (adj z 0.61, q 7.6e-7), with all members concordant. No member reaches q<0.05, so evidence is module-level and modest. Residual eGFR and site confounding remain possible."
+      },
+      {
+        "label": "Kidney-filtration cluster explained by eGFR",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Cystatin C",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P001",
+          "P002",
+          "P004",
+          "P008",
+          "P020",
+          "P026"
+        ],
+        "rationale": "Strongest unadjusted signal vanishes after adjustment (adj z 0.015, q 0.93). Cases have lower eGFR (66.8 vs 85.5, p 3e-8), and each member's strongest covariate is eGFR. This is filtration, not disease."
+      },
+      {
+        "label": "Platelet-release cluster tied to preanalytical score",
+        "proteins": [
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "P028",
+          "P029",
+          "AX1",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases (0.34 vs 0.06) and strongly site-linked (A \u22120.53, B 0.9). PDGF-A-B and CD40L track platelet score (p 1e-12, 1e-13), and the module reverses sign after adjustment (adj z \u22120.105)."
+      },
+      {
+        "label": "Neutrophil granule proteins, not robust",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M03",
+          "P011",
+          "P014",
+          "P016",
+          "P017"
+        ],
+        "rationale": "Unadjusted module q 0.001 falls to adj q 0.35 (adj z 0.25). Members have fold changes of 1.2\u20131.35 with unadjusted q\u22650.096. Delayed processing or neutrophil activation could explain it."
+      },
+      {
+        "label": "Adipokine signal lost after adjustment",
+        "proteins": [
+          "Resistin",
+          "FABP4",
+          "Leptin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M04",
+          "P005",
+          "P022"
+        ],
+        "rationale": "Unadjusted module q 0.006 becomes adj z 0.10, q 0.93. Resistin and FABP4 are most associated with eGFR or BMI, and BMI is not clearly imbalanced (p 0.32)."
+      },
+      {
+        "label": "Erythrocyte-lysis QC marker, not differential",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M15",
+          "AX4",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis score is equal across groups (0.16 both, p 0.86), so it is not a case signal. Four of five flagged samples are at site A, and PRDX-1 dominates AX4, so it is a QC issue to handle."
+      }
+    ],
+    "summary": "Only the IFN-gamma chemokine and checkpoint module (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11, Galectin-9, IL-18BP, PD-L1 epitope 1) survives adjustment for eGFR, site, platelet and hemolysis scores (adj z 0.61, q 7.6e-7, all members concordant). No member reaches q<0.05; three sit at q 0.093. The unadjusted B2M, TNF-R and Cystatin C signal reflects eGFR confounding (cases 66.8 vs 85.5). Platelet-release signal is preanalytical and site-linked (site B 32 vs 19 cases). Neutrophil and adipokine modules fail adjustment. Residual site and eGFR confounding of the IFN-gamma chemokines remains possible, so treat it as a hypothesis needing replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma chemokine and checkpoint module survives adjustment\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P003\", \"P006\", \"P007\", \"P009\", \"P012\", \"P023\"], \"rationale\": \"Only module that survives eGFR, site, platelet and hemolysis adjustment (adj z 0.61, q 7.6e-7), with all members concordant. No member reaches q<0.05, so evidence is module-level and modest. Residual eGFR and site confounding remain possible.\"}, {\"label\": \"Kidney-filtration cluster explained by eGFR\", \"proteins\": [\"B2M\", \"TNF-RI\", \"TNF-RII\", \"Cystatin C\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P001\", \"P002\", \"P004\", \"P008\", \"P020\", \"P026\"], \"rationale\": \"Strongest unadjusted signal vanishes after adjustment (adj z 0.015, q 0.93). Cases have lower eGFR (66.8 vs 85.5, p 3e-8), and each member's strongest covariate is eGFR. This is filtration, not disease.\"}, {\"label\": \"Platelet-release cluster tied to preanalytical score\", \"proteins\": [\"PDGF-A-B\", \"CD40L soluble\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"P028\", \"P029\", \"AX1\", \"platelet_release\"], \"rationale\": \"Platelet score is higher in cases (0.34 vs 0.06) and strongly site-linked (A \u22120.53, B 0.9). PDGF-A-B and CD40L track platelet score (p 1e-12, 1e-13), and the module reverses sign after adjustment (adj z \u22120.105).\"}, {\"label\": \"Neutrophil granule proteins, not robust\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M03\", \"P011\", \"P014\", \"P016\", \"P017\"], \"rationale\": \"Unadjusted module q 0.001 falls to adj q 0.35 (adj z 0.25). Members have fold changes of 1.2\u20131.35 with unadjusted q\u22650.096. Delayed processing or neutrophil activation could explain it.\"}, {\"label\": \"Adipokine signal lost after adjustment\", \"proteins\": [\"Resistin\", \"FABP4\", \"Leptin\", \"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M04\", \"P005\", \"P022\"], \"rationale\": \"Unadjusted module q 0.006 becomes adj z 0.10, q 0.93. Resistin and FABP4 are most associated with eGFR or BMI, and BMI is not clearly imbalanced (p 0.32).\"}, {\"label\": \"Erythrocyte-lysis QC marker, not differential\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M15\", \"AX4\", \"erythrocyte_lysis\"], \"rationale\": \"Hemolysis score is equal across groups (0.16 both, p 0.86), so it is not a case signal. Four of five flagged samples are at site A, and PRDX-1 dominates AX4, so it is a QC issue to handle.\"}], \"summary\": \"Only the IFN-gamma chemokine and checkpoint module (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11, Galectin-9, IL-18BP, PD-L1 epitope 1) survives adjustment for eGFR, site, platelet and hemolysis scores (adj z 0.61, q 7.6e-7, all members concordant). No member reaches q<0.05; three sit at q 0.093. The unadjusted B2M, TNF-R and Cystatin C signal reflects eGFR confounding (cases 66.8 vs 85.5). Platelet-release signal is preanalytical and site-linked (site B 32 vs 19 cases). Neutrophil and adipokine modules fail adjustment. Residual site and eGFR confounding of the IFN-gamma chemokines remains possible, so treat it as a hypothesis needing replication.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.005047950000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12818,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6891,
+    "output_tokens_details": {
+      "thinking_tokens": 5147
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12818
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6891,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12818,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12818,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20611
+}

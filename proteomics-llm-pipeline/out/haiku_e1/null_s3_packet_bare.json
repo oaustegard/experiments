@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score higher in cases (p=0.002) and strongly site-linked (site B 1.09 vs A -0.39). Effects vanish after platelet adjustment, which is circular. Likely ex vivo platelet activation during processing."
+      },
+      {
+        "label": "eGFR-dependent clearance proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P012",
+          "egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86). Cystatin C fold change falls from 1.33 to 1.02 after eGFR adjustment; module q_adj 0.94. Possible mediator if disease impairs kidney function."
+      },
+      {
+        "label": "Endostatin",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P003",
+          "M03",
+          "egfr"
+        ],
+        "rationale": "Nominal unadjusted signal (q=0.046) attenuates to fold change 1.08 with q_adj 0.97. Endostatin is renally cleared; the residual association is weak and unconfirmed."
+      },
+      {
+        "label": "Adiposity-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "P008",
+          "M04",
+          "bmi"
+        ],
+        "rationale": "Unadjusted fold change 1.43 (q=0.07) collapses to 1.00 after adjustment. BMI is strongly associated with FABP4 (p=1e-9), and cases are heavier (28.2 vs 26.4)."
+      },
+      {
+        "label": "Ferritin and iron/erythropoiesis module",
+        "proteins": [
+          "Ferritin",
+          "Hepcidin",
+          "EPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.12,
+        "evidence": [
+          "M06",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "Largest adjusted module effect (z=0.31), with all members in the same direction, but q_adj 0.94 and unadjusted q 0.40. Ferritin dominates AX2 and AX3, not clearly case-linked."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: zero assays reach q_adj<0.10 and all module q_adj values are at least 0.94. Unadjusted signals are explained by covariates: lower eGFR in cases (kidney-clearance proteins), a platelet-release/processing signal strongly tied to site B (36 of 50 cases), and BMI for FABP4. Site is badly imbalanced (14 vs 34 in site A), so the design cannot cleanly separate disease from batch. Real disease biology is not demonstrated. Kidney decline may itself be disease biology, so eGFR adjustment could over-adjust. Recommend site-balanced reprocessing and sensitivity analyses without platelet_score, which is circular."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M02\", \"AX1\", \"P004\", \"P006\", \"P007\", \"P010\", \"platelet_release\"], \"rationale\": \"Platelet score higher in cases (p=0.002) and strongly site-linked (site B 1.09 vs A -0.39). Effects vanish after platelet adjustment, which is circular. Likely ex vivo platelet activation during processing.\"}, {\"label\": \"eGFR-dependent clearance proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P012\", \"egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 86). Cystatin C fold change falls from 1.33 to 1.02 after eGFR adjustment; module q_adj 0.94. Possible mediator if disease impairs kidney function.\"}, {\"label\": \"Endostatin\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P003\", \"M03\", \"egfr\"], \"rationale\": \"Nominal unadjusted signal (q=0.046) attenuates to fold change 1.08 with q_adj 0.97. Endostatin is renally cleared; the residual association is weak and unconfirmed.\"}, {\"label\": \"Adiposity-linked FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"P008\", \"M04\", \"bmi\"], \"rationale\": \"Unadjusted fold change 1.43 (q=0.07) collapses to 1.00 after adjustment. BMI is strongly associated with FABP4 (p=1e-9), and cases are heavier (28.2 vs 26.4).\"}, {\"label\": \"Ferritin and iron/erythropoiesis module\", \"proteins\": [\"Ferritin\", \"Hepcidin\", \"EPO\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.12, \"evidence\": [\"M06\", \"AX2\", \"AX3\"], \"rationale\": \"Largest adjusted module effect (z=0.31), with all members in the same direction, but q_adj 0.94 and unadjusted q 0.40. Ferritin dominates AX2 and AX3, not clearly case-linked.\"}], \"summary\": \"No protein or module survives adjustment: zero assays reach q_adj<0.10 and all module q_adj values are at least 0.94. Unadjusted signals are explained by covariates: lower eGFR in cases (kidney-clearance proteins), a platelet-release/processing signal strongly tied to site B (36 of 50 cases), and BMI for FABP4. Site is badly imbalanced (14 vs 34 in site A), so the design cannot cleanly separate disease from batch. Real disease biology is not demonstrated. Kidney decline may itself be disease biology, so eGFR adjustment could over-adjust. Recommend site-balanced reprocessing and sensitivity analyses without platelet_score, which is circular.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.006380324999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13569,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9368,
+    "output_tokens_details": {
+      "thinking_tokens": 8111
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13569
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9368,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13569,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13569,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21712
+}

@@ -1,0 +1,125 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Kidney filtration markers (eGFR confounding)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P003",
+          "P005",
+          "P009",
+          "P010",
+          "P017",
+          "AX1"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 85, p=1e-7). Unadjusted elevations vanish after adjustment (module q_adj 0.75; Cystatin C fc_adj 1.03) and track AX1 eGFR (rho 0.75)."
+      },
+      {
+        "label": "Platelet release (site B / handling artifact)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.88,
+        "evidence": [
+          "M03",
+          "P007",
+          "P008",
+          "P011",
+          "P013",
+          "P029",
+          "AX1",
+          "AX2",
+          "preanalytical_scores"
+        ],
+        "rationale": "Cases are mostly site B (35/50 vs 9/50), which has high platelet scores. Effects collapse after adjustment (module q_adj 0.75; fc_adj near 1). Platelet score is the strongest covariate (p down to 1e-18)."
+      },
+      {
+        "label": "Tubular injury module",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002"
+        ],
+        "rationale": "The only module staying significant after full adjustment (q_adj 0.016, both members up). Neither protein is individually significant, and eGFR is strongly tied to case status. This may reflect real renal injury or residual eGFR confounding, so treat it as tentative."
+      },
+      {
+        "label": "FGF-23 single-assay elevation",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "The only protein with q_adj below 0.05 (fc_adj 1.9, q 0.044), but it is a singleton outside any module. It is known to rise as eGFR falls, so residual confounding or an assay artifact cannot be excluded."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are not disease biology. Kidney filtration markers (B2M, Cystatin C, TNF-RI/II, GDF-15) follow lower eGFR in cases. Platelet-release proteins follow site B and platelet score, which points to a handling artifact. Both signals vanish after adjustment. Two weak candidates remain: the tubular injury module (KIM-1, NGAL; q_adj 0.016) and the single assay FGF-23 (q_adj 0.044). Both are entangled with eGFR and have no replication or orthogonal support. A modest, renal-flavoured disease signal is possible but unproven. Site and case are heavily confounded, so no strong claim is supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.4,\n\"findings\": [\n{\"label\": \"Kidney filtration markers (eGFR confounding)\",\n\"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n\"direction_in_cases\": \"up\",\n\"interpretation\": \"confounder\",\n\"confidence\": 0.9,\n\"evidence\": [\"M02\", \"P003\", \"P005\", \"P009\", \"P010\", \"P017\", \"AX1\"],\n\"rationale\": \"Cases have much lower eGFR (69 vs 85, p=1e-7). Unadjusted elevations vanish after adjustment (module q_adj 0.75; Cystatin C fc_adj 1.03) and track AX1 eGFR (rho 0.75).\"},\n{\"label\": \"Platelet release (site B / handling artifact)\",\n\"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n\"direction_in_cases\": \"up\",\n\"interpretation\": \"preanalytical_artifact\",\n\"confidence\": 0.88,\n\"evidence\": [\"M03\", \"P007\", \"P008\", \"P011\", \"P013\", \"P029\", \"AX1\", \"AX2\", \"preanalytical_scores\"],\n\"rationale\": \"Cases are mostly site B (35/50 vs 9/50), which has high platelet scores. Effects collapse after adjustment (module q_adj 0.75; fc_adj near 1). Platelet score is the strongest covariate (p down to 1e-18).\"},\n{\"label\": \"Tubular injury module\",\n\"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n\"direction_in_cases\": \"up\",\n\"interpretation\": \"disease_biology\",\n\"confidence\": 0.45,\n\"evidence\": [\"M01\", \"P001\", \"P002\"],\n\"rationale\": \"The only module staying significant after full adjustment (q_adj 0.016, both members up). Neither protein is individually significant, and eGFR is strongly tied to case status. This may reflect real renal injury or residual eGFR confounding, so treat it as tentative.\"},\n{\"label\": \"FGF-23 single-assay elevation\",\n\"proteins\": [\"FGF-23\"],\n\"direction_in_cases\": \"up\",\n\"interpretation\": \"uncertain\",\n\"confidence\": 0.3,\n\"evidence\": [\"P004\"],\n\"rationale\": \"The only protein with q_adj below 0.05 (fc_adj 1.9, q 0.044), but it is a singleton outside any module. It is known to rise as eGFR falls, so residual confounding or an assay artifact cannot be excluded.\"}\n],\n\"summary\": \"Most unadjusted case-control differences are not disease biology. Kidney filtration markers (B2M, Cystatin C, TNF-RI/II, GDF-15) follow lower eGFR in cases. Platelet-release proteins follow site B and platelet score, which points to a handling artifact. Both signals vanish after adjustment. Two weak candidates remain: the tubular injury module (KIM-1, NGAL; q_adj 0.016) and the single assay FGF-23 (q_adj 0.044). Both are entangled with eGFR and have no replication or orthogonal support. A modest, renal-flavoured disease signal is possible but unproven. Site and case are heavily confounded, so no strong claim is supported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.05927400000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14324,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2346,
+    "output_tokens_details": {
+      "thinking_tokens": 1178
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14324
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2346,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14324,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14324,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23291
+}

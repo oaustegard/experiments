@@ -1,0 +1,128 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Type-2 chemokine elevation",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC",
+          "IL-5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P002",
+          "P007",
+          "P008",
+          "P018"
+        ],
+        "rationale": "All members rise in cases and the module effect survives full adjustment (q_adj 0.0004). Eotaxin stays significant with eGFR-only adjustment and is not tied to hemolysis or platelet score. Site imbalance leaves residual doubt."
+      },
+      {
+        "label": "Kidney-filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P003",
+          "P006",
+          "P009",
+          "P020"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86). The unadjusted effect (q 3e-6) vanishes after adjustment (q_adj 0.75) and under the eGFR-only model, and AX1 tracks eGFR (rho 0.72)."
+      },
+      {
+        "label": "Platelet-release proteins",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "AX2",
+          "P004",
+          "P005",
+          "P011",
+          "P014"
+        ],
+        "rationale": "The platelet score is higher in cases and at site B (cases are mostly site B). Effects vanish after platelet-score adjustment, and platelet_score is the strongest covariate (p down to 1e-18)."
+      },
+      {
+        "label": "Tubular injury marker",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "P016"
+        ],
+        "rationale": "The unadjusted rise is not significant (q 0.14) and disappears after adjustment (fc_adj 0.94). eGFR is the strongest covariate, so this is not independent injury evidence."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are explained by confounding or handling. Cases have lower eGFR and are mostly from site B, which also has higher platelet-release scores. Kidney-filtration proteins (B2M, Cystatin C, TNF-RI/II, GDF-15) lose their effect after eGFR adjustment. Platelet-granule proteins (PF-4, NAP-2, CD40L, PDGF-A-B) lose theirs after platelet-score adjustment, so they are likely artifacts. KIM-1 also attenuates. The one adjustment-robust signal is a coherent rise in type-2 chemokines (Eotaxin q_adj 0.046; module q_adj 0.0004), a plausible but modest disease signal. Site-case collinearity limits certainty."
+  },
+  "raw": "{\"p_disease_signal\": 0.6,\n\"findings\": [\n{\"label\": \"Type-2 chemokine elevation\", \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\", \"IL-5\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M02\", \"P002\", \"P007\", \"P008\", \"P018\"], \"rationale\": \"All members rise in cases and the module effect survives full adjustment (q_adj 0.0004). Eotaxin stays significant with eGFR-only adjustment and is not tied to hemolysis or platelet score. Site imbalance leaves residual doubt.\"},\n{\"label\": \"Kidney-filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P003\", \"P006\", \"P009\", \"P020\"], \"rationale\": \"Cases have lower eGFR (69 vs 86). The unadjusted effect (q 3e-6) vanishes after adjustment (q_adj 0.75) and under the eGFR-only model, and AX1 tracks eGFR (rho 0.72).\"},\n{\"label\": \"Platelet-release proteins\", \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"AX1\", \"AX2\", \"P004\", \"P005\", \"P011\", \"P014\"], \"rationale\": \"The platelet score is higher in cases and at site B (cases are mostly site B). Effects vanish after platelet-score adjustment, and platelet_score is the strongest covariate (p down to 1e-18).\"},\n{\"label\": \"Tubular injury marker\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"P016\"], \"rationale\": \"The unadjusted rise is not significant (q 0.14) and disappears after adjustment (fc_adj 0.94). eGFR is the strongest covariate, so this is not independent injury evidence.\"}\n],\n\"summary\": \"Most unadjusted case-control differences are explained by confounding or handling. Cases have lower eGFR and are mostly from site B, which also has higher platelet-release scores. Kidney-filtration proteins (B2M, Cystatin C, TNF-RI/II, GDF-15) lose their effect after eGFR adjustment. Platelet-granule proteins (PF-4, NAP-2, CD40L, PDGF-A-B) lose theirs after platelet-score adjustment, so they are likely artifacts. KIM-1 also attenuates. The one adjustment-robust signal is a coherent rise in type-2 chemokines (Eotaxin q_adj 0.046; module q_adj 0.0004), a plausible but modest disease signal. Site-case collinearity limits certainty.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.060819,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14206,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2530,
+    "output_tokens_details": {
+      "thinking_tokens": 1400
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14206
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2530,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14206,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14206,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23078
+}

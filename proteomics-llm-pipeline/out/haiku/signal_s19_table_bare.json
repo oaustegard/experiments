@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "TNF/IFN-gamma inflammatory axis",
+        "proteins": [
+          "TNF-RII",
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "TNF-RII p=7.7e-08 q=9.6e-06",
+          "MIG-CXCL9 p=5.6e-06 q=0.00023",
+          "IFN-g p=0.016 q=0.14"
+        ],
+        "rationale": "Top BH survivor; TNF-receptor shedding tracks TNF activity. CXCL9 is IFN-gamma-induced, suggesting a Th1-type inflammatory state. IFN-g itself is not significant."
+      },
+      {
+        "label": "Renal clearance / tubular injury",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M p=6.6e-07 q=4.1e-05",
+          "Cystatin C q=0.059",
+          "NGAL-LCN2 q=0.022",
+          "HAVCR1-KIM-1 p=0.015 q=0.14"
+        ],
+        "rationale": "B2M, cystatin C and NGAL rise with lower GFR; KIM-1 marks tubular injury. Pattern suggests renal-function imbalance between groups rather than disease-specific biology."
+      },
+      {
+        "label": "Monocyte/macrophage activation",
+        "proteins": [
+          "CD163",
+          "Resistin",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "CD163 q=0.0051",
+          "Resistin q=0.012",
+          "PD-L1 epitope 1 q=0.014"
+        ],
+        "rationale": "CD163 is a shed macrophage scavenger receptor marking activation; resistin and PD-L1 are also inflammation-linked. PD-L1 epitope 1 is at 2X dilution with 5% below LLOD; interpret cautiously."
+      },
+      {
+        "label": "Platelet-release markers, non-significant",
+        "proteins": [
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "PF-4-CXCL4 p=0.0033 q=0.051",
+          "RANTES p=0.042 q=0.23",
+          "CD40L soluble p=0.046 q=0.23"
+        ],
+        "rationale": "Large ratios (1.7-1.9) but none pass BH correction. PF-4, RANTES and soluble CD40L are released by platelets during clotting or handling, so differential sample processing is a likely cause."
+      },
+      {
+        "label": "Low-detection analytes, uninterpretable",
+        "proteins": [
+          "IL-31",
+          "IL-1a",
+          "IL-13",
+          "IL-3",
+          "IL-4",
+          "IL-2",
+          "IL-21",
+          "IL-9",
+          "IFN-b",
+          "IL-12p70",
+          "IL-17E-IL-25",
+          "IL-1b",
+          "TSLP",
+          "GM-CSF",
+          "IL-29-IFN-L1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "pct_below_llod 51-72% for all listed assays",
+          "IL-3 and IL-4 ratio exactly 1.0"
+        ],
+        "rationale": "Most values are roughly half to 70% below LLOD, so ratios (e.g., IL-31 0.48, IL-3 and IL-4 exactly 1.0) reflect imputation and noise, not biology. Exclude from interpretation."
+      }
+    ],
+    "summary": "Seven analytes survive BH correction (q<0.05): TNF-RII, B2M, MIG-CXCL9, CD163, Resistin, PD-L1 epitope 1, NGAL-LCN2, all higher in cases. TNF/IFN-gamma and monocyte markers suggest genuine inflammation, but B2M, NGAL and cystatin C rising together points to reduced renal clearance; adjust for eGFR/creatinine before attributing disease. PF-4-CXCL4, RANTES and sCD40L show large non-significant ratios that may reflect pre-analytical platelet activation; check collection protocol. Low-detection analytes are uninformative. Confirm with covariate-adjusted models and independent replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"TNF/IFN-gamma inflammatory axis\", \"proteins\": [\"TNF-RII\", \"MIG-CXCL9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"TNF-RII p=7.7e-08 q=9.6e-06\", \"MIG-CXCL9 p=5.6e-06 q=0.00023\", \"IFN-g p=0.016 q=0.14\"], \"rationale\": \"Top BH survivor; TNF-receptor shedding tracks TNF activity. CXCL9 is IFN-gamma-induced, suggesting a Th1-type inflammatory state. IFN-g itself is not significant.\"}, {\"label\": \"Renal clearance / tubular injury\", \"proteins\": [\"B2M\", \"Cystatin C\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M p=6.6e-07 q=4.1e-05\", \"Cystatin C q=0.059\", \"NGAL-LCN2 q=0.022\", \"HAVCR1-KIM-1 p=0.015 q=0.14\"], \"rationale\": \"B2M, cystatin C and NGAL rise with lower GFR; KIM-1 marks tubular injury. Pattern suggests renal-function imbalance between groups rather than disease-specific biology.\"}, {\"label\": \"Monocyte/macrophage activation\", \"proteins\": [\"CD163\", \"Resistin\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"CD163 q=0.0051\", \"Resistin q=0.012\", \"PD-L1 epitope 1 q=0.014\"], \"rationale\": \"CD163 is a shed macrophage scavenger receptor marking activation; resistin and PD-L1 are also inflammation-linked. PD-L1 epitope 1 is at 2X dilution with 5% below LLOD; interpret cautiously.\"}, {\"label\": \"Platelet-release markers, non-significant\", \"proteins\": [\"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"PF-4-CXCL4 p=0.0033 q=0.051\", \"RANTES p=0.042 q=0.23\", \"CD40L soluble p=0.046 q=0.23\"], \"rationale\": \"Large ratios (1.7-1.9) but none pass BH correction. PF-4, RANTES and soluble CD40L are released by platelets during clotting or handling, so differential sample processing is a likely cause.\"}, {\"label\": \"Low-detection analytes, uninterpretable\", \"proteins\": [\"IL-31\", \"IL-1a\", \"IL-13\", \"IL-3\", \"IL-4\", \"IL-2\", \"IL-21\", \"IL-9\", \"IFN-b\", \"IL-12p70\", \"IL-17E-IL-25\", \"IL-1b\", \"TSLP\", \"GM-CSF\", \"IL-29-IFN-L1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"pct_below_llod 51-72% for all listed assays\", \"IL-3 and IL-4 ratio exactly 1.0\"], \"rationale\": \"Most values are roughly half to 70% below LLOD, so ratios (e.g., IL-31 0.48, IL-3 and IL-4 exactly 1.0) reflect imputation and noise, not biology. Exclude from interpretation.\"}], \"summary\": \"Seven analytes survive BH correction (q<0.05): TNF-RII, B2M, MIG-CXCL9, CD163, Resistin, PD-L1 epitope 1, NGAL-LCN2, all higher in cases. TNF/IFN-gamma and monocyte markers suggest genuine inflammation, but B2M, NGAL and cystatin C rising together points to reduced renal clearance; adjust for eGFR/creatinine before attributing disease. PF-4-CXCL4, RANTES and sCD40L show large non-significant ratios that may reflect pre-analytical platelet activation; check collection protocol. Low-detection analytes are uninformative. Confirm with covariate-adjusted models and independent replication.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00439945,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5966,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7307,
+    "output_tokens_details": {
+      "thinking_tokens": 5739
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5966
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7307,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5966,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5966,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6568
+}

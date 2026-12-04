@@ -1,0 +1,177 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "eGFR-driven filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P003",
+          "P005",
+          "P007",
+          "P012",
+          "P013",
+          "P006",
+          "P008",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Module M01 unadjusted q 2.6e-7 falls to adjusted effect 0.21 (q 0.12) once eGFR is modelled. Cases have eGFR 68.7 vs 86.5. These markers track filtration, not disease."
+      },
+      {
+        "label": "Residual kidney-injury marker",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "M01",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "KIM-1 stays up after eGFR adjustment (fc 1.64, q 0.062), but eGFR is strongly associated (p 9e-5). It may be tubular injury from disease or residual filtration confounding."
+      },
+      {
+        "label": "Platelet-release proteins confounded by site",
+        "proteins": [
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M06",
+          "AX2",
+          "P011",
+          "P014",
+          "P018",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet_score is higher in cases (0.3 vs -0.04, p 0.03) and tracks site (B 0.74, A -0.59). Cases are site-B enriched. Adjusted CD40L soluble and RANTES fall to fc about 1.2 (q 0.85)."
+      },
+      {
+        "label": "Hemolysis-driven red-cell proteins",
+        "proteins": [
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.9,
+        "evidence": [
+          "P010",
+          "P021",
+          "M05",
+          "AX3",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Lower in cases, but hemolysis_score is the strongest covariate (p 5e-18, 1e-27). All 4 flagged hemolysis samples are controls. These red-cell proteins reflect draw handling, not disease."
+      },
+      {
+        "label": "Neutrophil granule protein NGAL-LCN2",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "M02",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Only neutrophil-module member surviving adjustment (fc 1.64, q 2.2e-5). NGAL is also a renal tubular injury marker and releases ex vivo with delayed processing, and eGFR adjustment may be incomplete."
+      },
+      {
+        "label": "Osteopontin borderline signal",
+        "proteins": [
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P004",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Adjusted fc 1.53 with q 0.062, just above the 0.05 threshold. Age is weakly associated (p 0.03). No module or preanalytical link. Plausible biology, but fragile and needs replication."
+      },
+      {
+        "label": "Adiposity-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "P009",
+          "M03",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 tracks BMI (strongest covariate, p 0.00017). The adipokine module adjusted effect is near zero (0.068, q 0.68). Adjusted fc 1.33 is not significant (q 0.54)."
+      }
+    ],
+    "summary": "Few cases show a robust disease-related protein signal. Most unadjusted differences are explained by covariates or sample handling: eGFR (kidney markers, Cystatin C, B2M, FGF-23, TNF-RI), site B and platelet release (CD40L, RANTES, PDGF-A-B), hemolysis (PRDX-6, CA1; controls carry all flagged samples), and BMI (FABP4). Only NGAL-LCN2 and the neutrophil module survive eGFR adjustment (q_adj 2e-5, 0.033). NGAL is a renal injury marker and an ex vivo release product, so disease versus residual eGFR confounding is undecided. Osteopontin is borderline (q_adj 0.062). Caveats: linear eGFR adjustment may over-adjust if disease lowers filtration (mediator); 22 low-quantifiability assays were dropped; n=50/50 with site imbalance."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"eGFR-driven filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"Endostatin\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P003\", \"P005\", \"P007\", \"P012\", \"P013\", \"P006\", \"P008\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Module M01 unadjusted q 2.6e-7 falls to adjusted effect 0.21 (q 0.12) once eGFR is modelled. Cases have eGFR 68.7 vs 86.5. These markers track filtration, not disease.\"}, {\"label\": \"Residual kidney-injury marker\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P002\", \"M01\", \"covariate_balance.egfr\"], \"rationale\": \"KIM-1 stays up after eGFR adjustment (fc 1.64, q 0.062), but eGFR is strongly associated (p 9e-5). It may be tubular injury from disease or residual filtration confounding.\"}, {\"label\": \"Platelet-release proteins confounded by site\", \"proteins\": [\"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M06\", \"AX2\", \"P011\", \"P014\", \"P018\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet_score is higher in cases (0.3 vs -0.04, p 0.03) and tracks site (B 0.74, A -0.59). Cases are site-B enriched. Adjusted CD40L soluble and RANTES fall to fc about 1.2 (q 0.85).\"}, {\"label\": \"Hemolysis-driven red-cell proteins\", \"proteins\": [\"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.9, \"evidence\": [\"P010\", \"P021\", \"M05\", \"AX3\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Lower in cases, but hemolysis_score is the strongest covariate (p 5e-18, 1e-27). All 4 flagged hemolysis samples are controls. These red-cell proteins reflect draw handling, not disease.\"}, {\"label\": \"Neutrophil granule protein NGAL-LCN2\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"M02\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Only neutrophil-module member surviving adjustment (fc 1.64, q 2.2e-5). NGAL is also a renal tubular injury marker and releases ex vivo with delayed processing, and eGFR adjustment may be incomplete.\"}, {\"label\": \"Osteopontin borderline signal\", \"proteins\": [\"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P004\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Adjusted fc 1.53 with q 0.062, just above the 0.05 threshold. Age is weakly associated (p 0.03). No module or preanalytical link. Plausible biology, but fragile and needs replication.\"}, {\"label\": \"Adiposity-linked FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"P009\", \"M03\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 tracks BMI (strongest covariate, p 0.00017). The adipokine module adjusted effect is near zero (0.068, q 0.68). Adjusted fc 1.33 is not significant (q 0.54).\"}], \"summary\": \"Few cases show a robust disease-related protein signal. Most unadjusted differences are explained by covariates or sample handling: eGFR (kidney markers, Cystatin C, B2M, FGF-23, TNF-RI), site B and platelet release (CD40L, RANTES, PDGF-A-B), hemolysis (PRDX-6, CA1; controls carry all flagged samples), and BMI (FABP4). Only NGAL-LCN2 and the neutrophil module survive eGFR adjustment (q_adj 2e-5, 0.033). NGAL is a renal injury marker and an ex vivo release product, so disease versus residual eGFR confounding is undecided. Osteopontin is borderline (q_adj 0.062). Caveats: linear eGFR adjustment may over-adjust if disease lowers filtration (mediator); 22 low-quantifiability assays were dropped; n=50/50 with site imbalance.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.007579824999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13001,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11909,
+    "output_tokens_details": {
+      "thinking_tokens": 10080
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13001
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11909,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13001,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13001,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21148
+}

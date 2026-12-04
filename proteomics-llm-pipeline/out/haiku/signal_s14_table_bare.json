@@ -1,0 +1,152 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma-inducible chemokine module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "IP-10-CXCL10 q=0.0014",
+          "MIG-CXCL9 q=0.0031",
+          "I-TAC-CXCL11 q=0.045",
+          "ratios 1.47-1.52"
+        ],
+        "rationale": "Three IFN-gamma-induced chemokines rise coherently (about 1.5x), a biologically structured pattern unlikely to arise by chance. Renal clearance could contribute; adjust for eGFR."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 3.21 q=0.0021",
+          "PF-4-CXCL4 ratio 3.58 q=0.0048",
+          "PDGF-A-B q=0.0067",
+          "CD40L soluble q=0.0021"
+        ],
+        "rationale": "Platelet-specific proteins rising 2-3.6x together suggests ex vivo platelet activation or tube/processing differences rather than disease biology. Verify collection and processing metadata."
+      },
+      {
+        "label": "Renal-clearance axis",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "Cystatin C q=0.025",
+          "B2M q=0.0014",
+          "TNF-RII q=0.00015",
+          "NGAL-LCN2 q=0.014"
+        ],
+        "rationale": "Cystatin C, B2M, TNF-RII and NGAL all track reduced kidney clearance. If cases have lower eGFR these shifts are non-specific; B2M and TNF-RII are also IFN-responsive."
+      },
+      {
+        "label": "Other BH-significant analytes, no clear module",
+        "proteins": [
+          "RANTES",
+          "IL-2Ra",
+          "PD-L1 epitope 1",
+          "PDGF-C",
+          "Resistin",
+          "IL-18BP",
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "RANTES q=0.022",
+          "IL-2Ra q=0.0081",
+          "PD-L1 epitope 1 q=0.014",
+          "PDGF-C q=0.014",
+          "Resistin q=0.031",
+          "IL-18BP q=0.034",
+          "BAFF q=0.045"
+        ],
+        "rationale": "Individually significant with modest ratios (1.2-2.1). RANTES may share platelet origin. PD-L1 has 12% below LLOD. Needs replication before biological interpretation."
+      },
+      {
+        "label": "Below-LLOD or null analytes (uninformative)",
+        "proteins": [
+          "IL-31",
+          "IL-21",
+          "IL-3",
+          "IL-12p70",
+          "GM-CSF",
+          "TSLP",
+          "IL-23",
+          "IL-1a",
+          "IL-9",
+          "IFN-b"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "ratio 1.0 with identical medians",
+          "pct_below_llod 57-77%"
+        ],
+        "rationale": "Medians equal the detection floor and most samples fall below LLOD, so ratios of 1.0 carry no information. Exclude these from interpretation."
+      }
+    ],
+    "summary": "The most coherent signal is an IFN-gamma chemokine module (IP-10, MIG, I-TAC). The largest effects, however, are platelet-specific proteins (NAP-2-CXCL7 3.2x, PF-4 3.6x), which points to pre-analytical activation or handling differences and should be checked against collection metadata. Cystatin C, B2M, TNF-RII and NGAL may reflect renal function differences; adjust for eGFR. Remaining BH-significant analytes have modest effects and unclear origin. Many analytes sit at or below LLOD and are uninformative. Neurological markers (GFAP, NfL, S100B, Tau) show no signal. Replication and covariate adjustment are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma-inducible chemokine module\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"IP-10-CXCL10 q=0.0014\", \"MIG-CXCL9 q=0.0031\", \"I-TAC-CXCL11 q=0.045\", \"ratios 1.47-1.52\"], \"rationale\": \"Three IFN-gamma-induced chemokines rise coherently (about 1.5x), a biologically structured pattern unlikely to arise by chance. Renal clearance could contribute; adjust for eGFR.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.65, \"evidence\": [\"NAP-2-CXCL7 ratio 3.21 q=0.0021\", \"PF-4-CXCL4 ratio 3.58 q=0.0048\", \"PDGF-A-B q=0.0067\", \"CD40L soluble q=0.0021\"], \"rationale\": \"Platelet-specific proteins rising 2-3.6x together suggests ex vivo platelet activation or tube/processing differences rather than disease biology. Verify collection and processing metadata.\"}, {\"label\": \"Renal-clearance axis\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"Cystatin C q=0.025\", \"B2M q=0.0014\", \"TNF-RII q=0.00015\", \"NGAL-LCN2 q=0.014\"], \"rationale\": \"Cystatin C, B2M, TNF-RII and NGAL all track reduced kidney clearance. If cases have lower eGFR these shifts are non-specific; B2M and TNF-RII are also IFN-responsive.\"}, {\"label\": \"Other BH-significant analytes, no clear module\", \"proteins\": [\"RANTES\", \"IL-2Ra\", \"PD-L1 epitope 1\", \"PDGF-C\", \"Resistin\", \"IL-18BP\", \"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"RANTES q=0.022\", \"IL-2Ra q=0.0081\", \"PD-L1 epitope 1 q=0.014\", \"PDGF-C q=0.014\", \"Resistin q=0.031\", \"IL-18BP q=0.034\", \"BAFF q=0.045\"], \"rationale\": \"Individually significant with modest ratios (1.2-2.1). RANTES may share platelet origin. PD-L1 has 12% below LLOD. Needs replication before biological interpretation.\"}, {\"label\": \"Below-LLOD or null analytes (uninformative)\", \"proteins\": [\"IL-31\", \"IL-21\", \"IL-3\", \"IL-12p70\", \"GM-CSF\", \"TSLP\", \"IL-23\", \"IL-1a\", \"IL-9\", \"IFN-b\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"ratio 1.0 with identical medians\", \"pct_below_llod 57-77%\"], \"rationale\": \"Medians equal the detection floor and most samples fall below LLOD, so ratios of 1.0 carry no information. Exclude these from interpretation.\"}], \"summary\": \"The most coherent signal is an IFN-gamma chemokine module (IP-10, MIG, I-TAC). The largest effects, however, are platelet-specific proteins (NAP-2-CXCL7 3.2x, PF-4 3.6x), which points to pre-analytical activation or handling differences and should be checked against collection metadata. Cystatin C, B2M, TNF-RII and NGAL may reflect renal function differences; adjust for eGFR. Remaining BH-significant analytes have modest effects and unclear origin. Many analytes sit at or below LLOD and are uninformative. Neurological markers (GFAP, NfL, S100B, Tau) show no signal. Replication and covariate adjustment are needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0050380749999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5975,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8582,
+    "output_tokens_details": {
+      "thinking_tokens": 7022
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5975
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8582,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5975,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5975,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6574
+}

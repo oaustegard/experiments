@@ -1,0 +1,146 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Renal clearance and kidney-injury markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "Resistin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "B2M q_bh 4.1e-05",
+          "Cystatin C ratio 1.212",
+          "TNF-RII q_bh 9.6e-06",
+          "eGFR 68.3 vs 84.6"
+        ],
+        "rationale": "Cases have markedly lower eGFR. B2M and Cystatin C are filtration-dependent, and TNF receptors, NGAL and KIM-1 are kidney-sensitive. Top hits likely reflect renal function, not disease."
+      },
+      {
+        "label": "Platelet-release cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 1.909",
+          "NAP-2-CXCL7 ratio 1.503",
+          "RANTES ratio 1.931",
+          "CD40L soluble ratio 1.663"
+        ],
+        "rationale": "Coherent platelet-granule release pattern consistent with in-vitro activation from slow or traumatic processing. Site imbalance could also drive processing differences. No handling metadata to confirm."
+      },
+      {
+        "label": "IFN-gamma-induced chemokines",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IFN-g"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "MIG-CXCL9 q_bh 0.00023",
+          "I-TAC-CXCL11 p 0.045",
+          "IP-10-CXCL10 ratio 1.004"
+        ],
+        "rationale": "MIG-CXCL9 is the most robust signal but is uncorroborated: IP-10-CXCL10 is unchanged. CXCL9 also rises with CKD, and IFN-g is 23% below LLOD."
+      },
+      {
+        "label": "Monocyte/macrophage and other single markers",
+        "proteins": [
+          "CD163",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "CD163 q_bh 0.0051",
+          "PD-L1 epitope 1 q_bh 0.014",
+          "PD-L1 epitope 1 5% below LLOD"
+        ],
+        "rationale": "Nominally significant after BH correction, but no corroborating markers. CD163 may track renal or inflammatory state, and PD-L1 is near detection limit at 2X."
+      },
+      {
+        "label": "Near-LLOD analytes with unreliable ratios",
+        "proteins": [
+          "IL-31",
+          "IL-13",
+          "IL-1b",
+          "IL-17E-IL-25",
+          "IL-3",
+          "IL-4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "IL-31 58% below LLOD",
+          "IL-13 51% below LLOD",
+          "IL-3 72% below LLOD",
+          "IL-4 72% below LLOD"
+        ],
+        "rationale": "Majority of values fall below the limit of detection, so fold changes such as IL-31 ratio 0.475 or IL-13 ratio 2.4 are not interpretable. Treat as non-informative."
+      }
+    ],
+    "summary": "Case-control differences are dominated by confounding. Cases have markedly lower eGFR (68 vs 85) and a site imbalance (B: 32 vs 13). The strongest hits (B2M, Cystatin C, TNF-RII, TNF-RI, NGAL-LCN2, HAVCR1-KIM-1, Resistin, GDF-15) are renally cleared or kidney-injury markers. A coherent platelet-release cluster suggests possible preanalytical activation, which cannot be verified without processing metadata. MIG-CXCL9 is the most plausible disease-related signal but is uncorroborated (IP-10-CXCL10 unchanged) and CXCL9 also tracks CKD. Many analytes are mostly below LLOD. Adjust for eGFR, site and processing time before claiming disease biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Renal clearance and kidney-injury markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"Resistin\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"B2M q_bh 4.1e-05\", \"Cystatin C ratio 1.212\", \"TNF-RII q_bh 9.6e-06\", \"eGFR 68.3 vs 84.6\"], \"rationale\": \"Cases have markedly lower eGFR. B2M and Cystatin C are filtration-dependent, and TNF receptors, NGAL and KIM-1 are kidney-sensitive. Top hits likely reflect renal function, not disease.\"}, {\"label\": \"Platelet-release cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 1.909\", \"NAP-2-CXCL7 ratio 1.503\", \"RANTES ratio 1.931\", \"CD40L soluble ratio 1.663\"], \"rationale\": \"Coherent platelet-granule release pattern consistent with in-vitro activation from slow or traumatic processing. Site imbalance could also drive processing differences. No handling metadata to confirm.\"}, {\"label\": \"IFN-gamma-induced chemokines\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IFN-g\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"MIG-CXCL9 q_bh 0.00023\", \"I-TAC-CXCL11 p 0.045\", \"IP-10-CXCL10 ratio 1.004\"], \"rationale\": \"MIG-CXCL9 is the most robust signal but is uncorroborated: IP-10-CXCL10 is unchanged. CXCL9 also rises with CKD, and IFN-g is 23% below LLOD.\"}, {\"label\": \"Monocyte/macrophage and other single markers\", \"proteins\": [\"CD163\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"CD163 q_bh 0.0051\", \"PD-L1 epitope 1 q_bh 0.014\", \"PD-L1 epitope 1 5% below LLOD\"], \"rationale\": \"Nominally significant after BH correction, but no corroborating markers. CD163 may track renal or inflammatory state, and PD-L1 is near detection limit at 2X.\"}, {\"label\": \"Near-LLOD analytes with unreliable ratios\", \"proteins\": [\"IL-31\", \"IL-13\", \"IL-1b\", \"IL-17E-IL-25\", \"IL-3\", \"IL-4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"IL-31 58% below LLOD\", \"IL-13 51% below LLOD\", \"IL-3 72% below LLOD\", \"IL-4 72% below LLOD\"], \"rationale\": \"Majority of values fall below the limit of detection, so fold changes such as IL-31 ratio 0.475 or IL-13 ratio 2.4 are not interpretable. Treat as non-informative.\"}], \"summary\": \"Case-control differences are dominated by confounding. Cases have markedly lower eGFR (68 vs 85) and a site imbalance (B: 32 vs 13). The strongest hits (B2M, Cystatin C, TNF-RII, TNF-RI, NGAL-LCN2, HAVCR1-KIM-1, Resistin, GDF-15) are renally cleared or kidney-injury markers. A coherent platelet-release cluster suggests possible preanalytical activation, which cannot be verified without processing metadata. MIG-CXCL9 is the most plausible disease-related signal but is uncorroborated (IP-10-CXCL10 unchanged) and CXCL9 also tracks CKD. Many analytes are mostly below LLOD. Adjust for eGFR, site and processing time before claiming disease biology.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0035463250000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6297,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5518,
+    "output_tokens_details": {
+      "thinking_tokens": 3938
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6297
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5518,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6297,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6297,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7418
+}

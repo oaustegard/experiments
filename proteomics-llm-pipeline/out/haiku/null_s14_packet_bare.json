@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P010",
+          "AX1",
+          "platelet_release"
+        ],
+        "rationale": "Alpha-granule proteins up unadjusted; effect vanishes after platelet_score adjustment (adj q\u22650.94). Platelet score differs by group (p=4e-5) and by site B, indicating ex vivo activation during processing."
+      },
+      {
+        "label": "Kidney filtration markers tracking eGFR",
+        "proteins": [
+          "TNF-RII",
+          "B2M",
+          "Cystatin C",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "P003",
+          "P008",
+          "P011",
+          "P026",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Filtration markers rise with lower eGFR (cases 70.7 vs 84.7, p=1.5e-6); module effect 0.62 unadjusted falls to 0.03 after eGFR adjustment. If eGFR decline is the disease, this is disease biology; otherwise a confounder."
+      },
+      {
+        "label": "Erythrocyte lysis / hemolysis",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M05",
+          "P018",
+          "AX3",
+          "AX4",
+          "erythrocyte_lysis",
+          "hemolysis_score"
+        ],
+        "rationale": "Red-cell proteins PRDX-1, PRDX-6, CA1 track hemolysis_score (PRDX-1 p=2.8e-19); PRDX-1 adjusted FC 1.23 but q 0.9. Five hemolysis-flagged samples (3 case, 2 control); AX3/AX4 reflect hemolysis."
+      },
+      {
+        "label": "Site-linked protein (batch confound)",
+        "proteins": [
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P004",
+          "site_B",
+          "covariate_balance.site"
+        ],
+        "rationale": "Unadjusted FC 1.74 (q 0.01), strongest covariate site_B (p=0.002); adjusted FC 1.24 but q_adj 0.99. Site B holds 36/50 cases, so this batch-linked signal is likely confounded."
+      },
+      {
+        "label": "MMP-3 borderline candidate",
+        "proteins": [
+          "MMP-3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P013",
+          "M13",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Only protein passing q_adj<0.10 (0.054, misses 0.05); down in cases, FC 0.55 adjusted. Single borderline hit, weak sex covariate (p=0.036), ECM module adj q 0.58; needs replication."
+      }
+    ],
+    "summary": "No protein or module survives adjustment at q<0.05. Unadjusted signals are explained by artifacts or covariates: platelet alpha-granule proteins track ex vivo platelet activation (site B, platelet_score), kidney filtration markers track lower eGFR in cases, and PRDX-1 tracks hemolysis. Site is badly confounded (36 of 50 cases at site B vs 11 of 50 controls), so site adjustment is weakly identified. Disease-biology modules (angiogenesis, neuro injury, neutrophil, IFN-gamma, ECM) are null. MMP-3 is the only borderline candidate (adj q 0.054). Recommend site-balanced, standardised processing and a matched design; treat eGFR as possibly on the causal path if the disease is kidney-related."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"Platelet alpha-granule release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P006\", \"P010\", \"AX1\", \"platelet_release\"], \"rationale\": \"Alpha-granule proteins up unadjusted; effect vanishes after platelet_score adjustment (adj q\u22650.94). Platelet score differs by group (p=4e-5) and by site B, indicating ex vivo activation during processing.\"},\n  {\"label\": \"Kidney filtration markers tracking eGFR\", \"proteins\": [\"TNF-RII\", \"B2M\", \"Cystatin C\", \"GDF-15\", \"HAVCR1-KIM-1\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M02\", \"P003\", \"P008\", \"P011\", \"P026\", \"covariate_balance.egfr\"], \"rationale\": \"Filtration markers rise with lower eGFR (cases 70.7 vs 84.7, p=1.5e-6); module effect 0.62 unadjusted falls to 0.03 after eGFR adjustment. If eGFR decline is the disease, this is disease biology; otherwise a confounder.\"},\n  {\"label\": \"Erythrocyte lysis / hemolysis\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M05\", \"P018\", \"AX3\", \"AX4\", \"erythrocyte_lysis\", \"hemolysis_score\"], \"rationale\": \"Red-cell proteins PRDX-1, PRDX-6, CA1 track hemolysis_score (PRDX-1 p=2.8e-19); PRDX-1 adjusted FC 1.23 but q 0.9. Five hemolysis-flagged samples (3 case, 2 control); AX3/AX4 reflect hemolysis.\"},\n  {\"label\": \"Site-linked protein (batch confound)\", \"proteins\": [\"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P004\", \"site_B\", \"covariate_balance.site\"], \"rationale\": \"Unadjusted FC 1.74 (q 0.01), strongest covariate site_B (p=0.002); adjusted FC 1.24 but q_adj 0.99. Site B holds 36/50 cases, so this batch-linked signal is likely confounded.\"},\n  {\"label\": \"MMP-3 borderline candidate\", \"proteins\": [\"MMP-3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P013\", \"M13\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Only protein passing q_adj<0.10 (0.054, misses 0.05); down in cases, FC 0.55 adjusted. Single borderline hit, weak sex covariate (p=0.036), ECM module adj q 0.58; needs replication.\"}\n ],\n \"summary\": \"No protein or module survives adjustment at q<0.05. Unadjusted signals are explained by artifacts or covariates: platelet alpha-granule proteins track ex vivo platelet activation (site B, platelet_score), kidney filtration markers track lower eGFR in cases, and PRDX-1 tracks hemolysis. Site is badly confounded (36 of 50 cases at site B vs 11 of 50 controls), so site adjustment is weakly identified. Disease-biology modules (angiogenesis, neuro injury, neutrophil, IFN-gamma, ECM) are null. MMP-3 is the only borderline candidate (adj q 0.054). Recommend site-balanced, standardised processing and a matched design; treat eGFR as possibly on the causal path if the disease is kidney-related.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006605825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12517,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10082,
+    "output_tokens_details": {
+      "thinking_tokens": 8604
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12517
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10082,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12517,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12517,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20112
+}

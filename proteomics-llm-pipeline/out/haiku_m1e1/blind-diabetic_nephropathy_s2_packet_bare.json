@@ -1,0 +1,168 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "eGFR-tracking clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "egfr_only_model"
+        ],
+        "rationale": "Unadjusted fold changes 1.8-2.5 fall to 0.9-1.1 after eGFR adjustment for most members; GDF-15 stays 1.66 but q_adj 0.30. Cases eGFR 38.8 vs 83.3; AX1 case rho 0.84."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007",
+          "egfr_only_model"
+        ],
+        "rationale": "Module unadjusted z 1.33 (q 9.4e-15) falls to 0.14 after adjustment (q_adj 0.81). KIM-1 and NGAL adjusted fold changes ~1.0-1.1; no tubular signal beyond eGFR."
+      },
+      {
+        "label": "Platelet release / ex vivo activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M05",
+          "AX2",
+          "platelet_release",
+          "P010",
+          "P017",
+          "P018",
+          "P023"
+        ],
+        "rationale": "Platelet-release score higher in cases (p=0.0009) yet zero samples flagged; site B (32 cases vs 16 controls) scores 1.0 vs -0.41 in A. Module adjusted q 0.81; ex vivo activation pattern."
+      },
+      {
+        "label": "Adipokines",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "P011",
+          "P015",
+          "bmi"
+        ],
+        "rationale": "Module unadjusted z 0.35 (q 0.001) falls to -0.15 after adjustment (q_adj 0.72). FABP4 tracks BMI (p=8e-6); resistin is renally cleared. No member survives adjustment."
+      },
+      {
+        "label": "Neutrophil granule proteins",
+        "proteins": [
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2",
+          "MPO",
+          "Proteinase 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M03",
+          "AX3",
+          "NGAL-LCN2"
+        ],
+        "rationale": "Unadjusted module z 0.36 (q 0.001) falls to -0.03 after adjustment (q_adj 0.88). Probably NGAL-driven kidney signal plus delayed-processing granule release; not independently supported."
+      },
+      {
+        "label": "IGF binding proteins",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2",
+          "IGFBP-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06",
+          "P012",
+          "P020"
+        ],
+        "rationale": "Largest positive adjusted module effect (z 0.45, q_adj 0.43; all members same direction). No member reaches q<0.05; IGFBP-1 associated with age; kidney clearance or metabolic cause unresolved; needs replication."
+      }
+    ],
+    "summary": "Cases differ strongly in kidney function (eGFR 38.8 vs 83.3). Kidney-clearance and tubular markers (Cystatin C, B2M, TNF-RI/II, GDF-15, KIM-1, NGAL) are explained by eGFR: adjusted module q-values are at least 0.68 and no protein passes q<0.10. The platelet-release signal is preanalytical and entangled with site B, which holds most cases (32 vs 16). Adipokine and neutrophil-granule signals vanish after adjustment. The IGFBP module is exploratory (q_adj 0.43). Clarify whether CKD is the disease of interest; if so, the kidney markers are disease biology rather than confounders. Re-test with site and processing-time data before claiming any independent signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"eGFR-tracking clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"egfr_only_model\"], \"rationale\": \"Unadjusted fold changes 1.8-2.5 fall to 0.9-1.1 after eGFR adjustment for most members; GDF-15 stays 1.66 but q_adj 0.30. Cases eGFR 38.8 vs 83.3; AX1 case rho 0.84.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"P006\", \"P007\", \"egfr_only_model\"], \"rationale\": \"Module unadjusted z 1.33 (q 9.4e-15) falls to 0.14 after adjustment (q_adj 0.81). KIM-1 and NGAL adjusted fold changes ~1.0-1.1; no tubular signal beyond eGFR.\"}, {\"label\": \"Platelet release / ex vivo activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M05\", \"AX2\", \"platelet_release\", \"P010\", \"P017\", \"P018\", \"P023\"], \"rationale\": \"Platelet-release score higher in cases (p=0.0009) yet zero samples flagged; site B (32 cases vs 16 controls) scores 1.0 vs -0.41 in A. Module adjusted q 0.81; ex vivo activation pattern.\"}, {\"label\": \"Adipokines\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"P011\", \"P015\", \"bmi\"], \"rationale\": \"Module unadjusted z 0.35 (q 0.001) falls to -0.15 after adjustment (q_adj 0.72). FABP4 tracks BMI (p=8e-6); resistin is renally cleared. No member survives adjustment.\"}, {\"label\": \"Neutrophil granule proteins\", \"proteins\": [\"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\", \"MPO\", \"Proteinase 3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M03\", \"AX3\", \"NGAL-LCN2\"], \"rationale\": \"Unadjusted module z 0.36 (q 0.001) falls to -0.03 after adjustment (q_adj 0.88). Probably NGAL-driven kidney signal plus delayed-processing granule release; not independently supported.\"}, {\"label\": \"IGF binding proteins\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\", \"IGFBP-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\", \"P012\", \"P020\"], \"rationale\": \"Largest positive adjusted module effect (z 0.45, q_adj 0.43; all members same direction). No member reaches q<0.05; IGFBP-1 associated with age; kidney clearance or metabolic cause unresolved; needs replication.\"}], \"summary\": \"Cases differ strongly in kidney function (eGFR 38.8 vs 83.3). Kidney-clearance and tubular markers (Cystatin C, B2M, TNF-RI/II, GDF-15, KIM-1, NGAL) are explained by eGFR: adjusted module q-values are at least 0.68 and no protein passes q<0.10. The platelet-release signal is preanalytical and entangled with site B, which holds most cases (32 vs 16). Adipokine and neutrophil-granule signals vanish after adjustment. The IGFBP module is exploratory (q_adj 0.43). Clarify whether CKD is the disease of interest; if so, the kidney markers are disease biology rather than confounders. Re-test with site and processing-time data before claiming any independent signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0086822,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13868,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13897,
+    "output_tokens_details": {
+      "thinking_tokens": 12286
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13868
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13897,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13868,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13868,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22162
+}

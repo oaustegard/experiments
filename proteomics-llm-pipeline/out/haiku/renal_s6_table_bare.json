@@ -1,0 +1,153 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Tubular injury markers (NGAL, KIM-1)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "NGAL-LCN2 q_bh=2.8e-6",
+          "HAVCR1-KIM-1 q_bh=2.8e-6",
+          "ratio 1.53 and 2.23"
+        ],
+        "rationale": "Classic proximal tubular injury markers, both up 1.5-2.2x with the strongest p-values in the panel. Convergent kidney-injury biology, but needs eGFR adjustment before attribution to disease."
+      },
+      {
+        "label": "Mineral and inflammatory kidney-related markers",
+        "proteins": [
+          "FGF-23",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "FGF-23 q_bh=0.00068",
+          "TNF-RII q_bh=0.0015",
+          "ratio 1.60 and 1.28"
+        ],
+        "rationale": "FGF-23 and TNF-RII rise with CKD and inflammation, consistent with the tubular markers. Reduced filtration could explain both, so they are not independent evidence of a distinct process."
+      },
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C",
+          "CD40L soluble",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 q_bh=8.9e-5",
+          "NAP-2-CXCL7 q_bh=0.0092",
+          "CD40L soluble q_bh=0.013",
+          "RANTES, PDGF-A-B, PDGF-C, Osteopontin q_bh about 0.03"
+        ],
+        "rationale": "Co-directional rise of platelet-derived proteins suggests platelet activation or ex vivo release during processing (serum vs plasma, handling delay). Sample type is not given, so a preanalytical artifact is not excluded."
+      },
+      {
+        "label": "Cystatin C (GFR marker)",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "Cystatin C p=0.024, q_bh=0.17",
+          "B2M p=0.11",
+          "ratio 1.28 and 1.13"
+        ],
+        "rationale": "Cystatin C is nominally up, suggesting lower filtration in cases. That could drive NGAL, KIM-1, and FGF-23 rises, so adjust for eGFR. B2M trends the same way."
+      },
+      {
+        "label": "GFAP decrease",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "GFAP q_bh=0.031",
+          "ratio 0.61"
+        ],
+        "rationale": "A lower GFAP in cases is unexpected for brain injury or inflammation. It is a single weak finding; confirm on re-run and check CNS-related covariates."
+      },
+      {
+        "label": "Near-LLOD cytokines (unreliable)",
+        "proteins": [
+          "IL-1b",
+          "IL-33",
+          "IL-17E-IL-25",
+          "IL-23",
+          "IL-5",
+          "IL-9",
+          "TSLP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "pct_below_llod 33-61%",
+          "medians at or near LLOD",
+          "p-values all above 0.08"
+        ],
+        "rationale": "Most values are below LLOD (33-61%) and medians are at or near LLOD. Large ratios such as IL-33 2.4x are noise. Do not interpret."
+      }
+    ],
+    "summary": "Strongest signal: NGAL-LCN2 and HAVCR1-KIM-1 (both up 1.5-2.2x, q about 3e-6), with FGF-23 and TNF-RII also up. Together this suggests a kidney-injury or CKD-type pattern. Cystatin C is nominally up (q=0.17), so cases may differ in GFR; adjust for eGFR before attributing the pattern to disease biology. A platelet alpha-granule cluster (PF-4, NAP-2, RANTES, PDGF-AB/C, soluble CD40L, osteopontin) is also up. It could reflect preanalytical platelet activation (sample type unknown) or genuine platelet activation. GFAP is down (q=0.03), unexpected and weak. Assays with more than 30% of values below LLOD (IL-1b, IL-33, IL-17E, IL-23, TSLP) are uninterpretable. Needed: sample type, medications, age, sex, eGFR."
+  },
+  "raw": "{\"p_disease_signal\": 0.85,\n \"findings\": [\n  {\"label\": \"Tubular injury markers (NGAL, KIM-1)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"NGAL-LCN2 q_bh=2.8e-6\", \"HAVCR1-KIM-1 q_bh=2.8e-6\", \"ratio 1.53 and 2.23\"], \"rationale\": \"Classic proximal tubular injury markers, both up 1.5-2.2x with the strongest p-values in the panel. Convergent kidney-injury biology, but needs eGFR adjustment before attribution to disease.\"},\n  {\"label\": \"Mineral and inflammatory kidney-related markers\", \"proteins\": [\"FGF-23\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"FGF-23 q_bh=0.00068\", \"TNF-RII q_bh=0.0015\", \"ratio 1.60 and 1.28\"], \"rationale\": \"FGF-23 and TNF-RII rise with CKD and inflammation, consistent with the tubular markers. Reduced filtration could explain both, so they are not independent evidence of a distinct process.\"},\n  {\"label\": \"Platelet alpha-granule cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\", \"CD40L soluble\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 q_bh=8.9e-5\", \"NAP-2-CXCL7 q_bh=0.0092\", \"CD40L soluble q_bh=0.013\", \"RANTES, PDGF-A-B, PDGF-C, Osteopontin q_bh about 0.03\"], \"rationale\": \"Co-directional rise of platelet-derived proteins suggests platelet activation or ex vivo release during processing (serum vs plasma, handling delay). Sample type is not given, so a preanalytical artifact is not excluded.\"},\n  {\"label\": \"Cystatin C (GFR marker)\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"Cystatin C p=0.024, q_bh=0.17\", \"B2M p=0.11\", \"ratio 1.28 and 1.13\"], \"rationale\": \"Cystatin C is nominally up, suggesting lower filtration in cases. That could drive NGAL, KIM-1, and FGF-23 rises, so adjust for eGFR. B2M trends the same way.\"},\n  {\"label\": \"GFAP decrease\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"GFAP q_bh=0.031\", \"ratio 0.61\"], \"rationale\": \"A lower GFAP in cases is unexpected for brain injury or inflammation. It is a single weak finding; confirm on re-run and check CNS-related covariates.\"},\n  {\"label\": \"Near-LLOD cytokines (unreliable)\", \"proteins\": [\"IL-1b\", \"IL-33\", \"IL-17E-IL-25\", \"IL-23\", \"IL-5\", \"IL-9\", \"TSLP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"pct_below_llod 33-61%\", \"medians at or near LLOD\", \"p-values all above 0.08\"], \"rationale\": \"Most values are below LLOD (33-61%) and medians are at or near LLOD. Large ratios such as IL-33 2.4x are noise. Do not interpret.\"}\n ],\n \"summary\": \"Strongest signal: NGAL-LCN2 and HAVCR1-KIM-1 (both up 1.5-2.2x, q about 3e-6), with FGF-23 and TNF-RII also up. Together this suggests a kidney-injury or CKD-type pattern. Cystatin C is nominally up (q=0.17), so cases may differ in GFR; adjust for eGFR before attributing the pattern to disease biology. A platelet alpha-granule cluster (PF-4, NAP-2, RANTES, PDGF-AB/C, soluble CD40L, osteopontin) is also up. It could reflect preanalytical platelet activation (sample type unknown) or genuine platelet activation. GFAP is down (q=0.03), unexpected and weak. Assays with more than 30% of values below LLOD (IL-1b, IL-33, IL-17E, IL-23, TSLP) are uninterpretable. Needed: sample type, medications, age, sex, eGFR.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0045562,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5976,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7618,
+    "output_tokens_details": {
+      "thinking_tokens": 5882
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5976
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7618,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5976,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5976,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6553
+}

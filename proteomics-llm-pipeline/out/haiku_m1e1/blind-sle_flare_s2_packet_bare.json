@@ -1,0 +1,166 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P004",
+          "P006",
+          "P005",
+          "P003"
+        ],
+        "rationale": "Module adj effect z 0.90, q 1.9e-9, 80% same direction, low residual correlation. IP-10 fc_adj 2.26 persists after full adjustment and in the eGFR-only model."
+      },
+      {
+        "label": "BAFF singleton",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "singletons"
+        ],
+        "rationale": "Adjusted q 2e-7 and robust in eGFR-only model, but not in any module and flagged for single-assay technical causes. Needs orthogonal validation before a biological claim."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "platelet_release",
+          "score_vs_case_p"
+        ],
+        "rationale": "Platelet_release score higher in cases (0.54 vs -0.01, p=0.0009) and tied to site B. Unadjusted NAP-2-CXCL7 and PF-4-CXCL4 effects vanish after platelet_score adjustment (module q_adj 0.57)."
+      },
+      {
+        "label": "Kidney filtration (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P008",
+          "P010",
+          "P016",
+          "egfr_only_model"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83, p=7e-6). Cystatin C, B2M and TNF-RI lose significance after adjustment (q 0.78, 0.92, 0.78), so the signal tracks filtration rather than a separate process."
+      },
+      {
+        "label": "TNF-RII and GDF-15 residual kidney-linked signal",
+        "proteins": [
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "P007",
+          "M02"
+        ],
+        "rationale": "Both survive adjustment (TNF-RII q 2.7e-4, GDF-15 q 0.009), but they are kidney-stress markers strongly tied to eGFR (p=2e-10, 7e-4). Injury cannot be separated from filtration here."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "P011"
+        ],
+        "rationale": "Unadjusted module q 0.02 disappears after adjustment (q_adj 0.96; NGAL-LCN2 fc_adj 1.06). Tubular markers track eGFR with no independent injury evidence."
+      },
+      {
+        "label": "PRDX-6 hemolysis-linked",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P017",
+          "M16",
+          "hemolysis_score"
+        ],
+        "rationale": "Erythrocyte protein with adjusted q 0.034, but hemolysis_score strongly predicts it (p=1.4e-11). Module residual correlation is -0.49 and 8% of values are below LLOD, consistent with residual lysis."
+      }
+    ],
+    "summary": "The only robust disease-associated signal is the IFN-gamma chemokine module (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11, Galectin-9), which survives full adjustment and eGFR-only modelling. BAFF is strong but a singleton needing orthogonal validation. Kidney filtration markers (Cystatin C, B2M, TNF-RI), tubular markers, platelet-release proteins and PRDX-6 look like confounders or preanalytical artifacts. Cases differ from controls in site (64% vs 32% site B), eGFR and platelet score, so residual confounding remains. The unadjusted top list is mostly artifact. These are associations only, not causal inference."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P004\", \"P006\", \"P005\", \"P003\"], \"rationale\": \"Module adj effect z 0.90, q 1.9e-9, 80% same direction, low residual correlation. IP-10 fc_adj 2.26 persists after full adjustment and in the eGFR-only model.\"}, {\"label\": \"BAFF singleton\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P001\", \"singletons\"], \"rationale\": \"Adjusted q 2e-7 and robust in eGFR-only model, but not in any module and flagged for single-assay technical causes. Needs orthogonal validation before a biological claim.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"platelet_release\", \"score_vs_case_p\"], \"rationale\": \"Platelet_release score higher in cases (0.54 vs -0.01, p=0.0009) and tied to site B. Unadjusted NAP-2-CXCL7 and PF-4-CXCL4 effects vanish after platelet_score adjustment (module q_adj 0.57).\"}, {\"label\": \"Kidney filtration (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P008\", \"P010\", \"P016\", \"egfr_only_model\"], \"rationale\": \"Cases have lower eGFR (68 vs 83, p=7e-6). Cystatin C, B2M and TNF-RI lose significance after adjustment (q 0.78, 0.92, 0.78), so the signal tracks filtration rather than a separate process.\"}, {\"label\": \"TNF-RII and GDF-15 residual kidney-linked signal\", \"proteins\": [\"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P002\", \"P007\", \"M02\"], \"rationale\": \"Both survive adjustment (TNF-RII q 2.7e-4, GDF-15 q 0.009), but they are kidney-stress markers strongly tied to eGFR (p=2e-10, 7e-4). Injury cannot be separated from filtration here.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"P011\"], \"rationale\": \"Unadjusted module q 0.02 disappears after adjustment (q_adj 0.96; NGAL-LCN2 fc_adj 1.06). Tubular markers track eGFR with no independent injury evidence.\"}, {\"label\": \"PRDX-6 hemolysis-linked\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"P017\", \"M16\", \"hemolysis_score\"], \"rationale\": \"Erythrocyte protein with adjusted q 0.034, but hemolysis_score strongly predicts it (p=1.4e-11). Module residual correlation is -0.49 and 8% of values are below LLOD, consistent with residual lysis.\"}], \"summary\": \"The only robust disease-associated signal is the IFN-gamma chemokine module (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11, Galectin-9), which survives full adjustment and eGFR-only modelling. BAFF is strong but a singleton needing orthogonal validation. Kidney filtration markers (Cystatin C, B2M, TNF-RI), tubular markers, platelet-release proteins and PRDX-6 look like confounders or preanalytical artifacts. Cases differ from controls in site (64% vs 32% site B), eGFR and platelet score, so residual confounding remains. The unadjusted top list is mostly artifact. These are associations only, not causal inference.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0066047,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15644,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9298,
+    "output_tokens_details": {
+      "thinking_tokens": 7633
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15644
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9298,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15644,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15644,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 25133
+}

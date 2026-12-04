@@ -1,0 +1,136 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma response axis up in cases",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "IL-18BP",
+          "PD-L1 epitope 1",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.72,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P006",
+          "P007",
+          "P008",
+          "P018"
+        ],
+        "rationale": "Coherent module (all members up, q_adj 1.3e-08). MIG and I-TAC survive adjustment for eGFR, site and platelet score. Site confounding is not fully excluded, since site B is heavily case-enriched. Fits immune activation."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.88,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P005",
+          "P012",
+          "P023",
+          "P020",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 85). The module effect collapses after adjustment (q_adj 0.46) and fold changes go to about 1. This is renal clearance, not disease-specific."
+      },
+      {
+        "label": "Platelet activation / site B preanalytical effect",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.82,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P009",
+          "P010",
+          "P017",
+          "P014",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score and site B are strongly case-enriched. Effects vanish after adjustment (q_adj 0.75, fold changes near 1). Consistent with ex vivo platelet release by site, not disease."
+      },
+      {
+        "label": "B2M isolated adjusted effect",
+        "proteins": [
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P001",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "Survives adjustment (fc 1.33, q 0.0025), but the other kidney markers do not. Residual eGFR confounding is likely, since eGFR is an imperfect proxy. B2M is also IFN-inducible, so it may reflect the IFN signal."
+      }
+    ],
+    "summary": "Cases differ from controls in site, eGFR and platelet-release score, so most unadjusted hits are confounded. Kidney-marker and platelet-granule elevations disappear after adjustment, pointing to renal clearance and site B preanalytical artifact. The one coherent signal that survives adjustment is the interferon-gamma module (MIG-CXCL9, I-TAC-CXCL11 significant; all members same direction). B2M is a residual, ambiguous hit. Other biology modules are null. Residual site confounding and possible over-adjustment, given site and platelet score collinearity with case, limit confidence."
+  },
+  "raw": "{\"p_disease_signal\": 0.85,\n \"findings\": [\n  {\"label\": \"IFN-gamma response axis up in cases\",\n   \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"IL-18BP\", \"PD-L1 epitope 1\", \"Galectin-9\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.72,\n   \"evidence\": [\"M01\", \"P002\", \"P004\", \"P006\", \"P007\", \"P008\", \"P018\"],\n   \"rationale\": \"Coherent module (all members up, q_adj 1.3e-08). MIG and I-TAC survive adjustment for eGFR, site and platelet score. Site confounding is not fully excluded, since site B is heavily case-enriched. Fits immune activation.\"},\n  {\"label\": \"Kidney filtration markers (eGFR imbalance)\",\n   \"proteins\": [\"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.88,\n   \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P005\", \"P012\", \"P023\", \"P020\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have markedly lower eGFR (69 vs 85). The module effect collapses after adjustment (q_adj 0.46) and fold changes go to about 1. This is renal clearance, not disease-specific.\"},\n  {\"label\": \"Platelet activation / site B preanalytical effect\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"PDGF-C\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.82,\n   \"evidence\": [\"M03\", \"AX2\", \"P009\", \"P010\", \"P017\", \"P014\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"],\n   \"rationale\": \"Platelet score and site B are strongly case-enriched. Effects vanish after adjustment (q_adj 0.75, fold changes near 1). Consistent with ex vivo platelet release by site, not disease.\"},\n  {\"label\": \"B2M isolated adjusted effect\",\n   \"proteins\": [\"B2M\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"P001\", \"M02\", \"AX1\"],\n   \"rationale\": \"Survives adjustment (fc 1.33, q 0.0025), but the other kidney markers do not. Residual eGFR confounding is likely, since eGFR is an imperfect proxy. B2M is also IFN-inducible, so it may reflect the IFN signal.\"}\n ],\n \"summary\": \"Cases differ from controls in site, eGFR and platelet-release score, so most unadjusted hits are confounded. Kidney-marker and platelet-granule elevations disappear after adjustment, pointing to renal clearance and site B preanalytical artifact. The one coherent signal that survives adjustment is the interferon-gamma module (MIG-CXCL9, I-TAC-CXCL11 significant; all members same direction). B2M is a residual, ambiguous hit. Other biology modules are null. Residual site confounding and possible over-adjustment, given site and platelet score collinearity with case, limit confidence.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.053531499999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12979,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2108,
+    "output_tokens_details": {
+      "thinking_tokens": 863
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12979
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2108,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12979,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12979,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20932
+}

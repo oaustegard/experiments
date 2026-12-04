@@ -1,0 +1,96 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Kidney filtration markers track lower eGFR in cases",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P012",
+          "P015"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 85, p=1e-7). Module effect collapses after adjustment (q 2e-6 to 0.83), and eGFR-only models are null. Marginal fold changes reflect renal clearance, not disease-specific biology."
+      },
+      {
+        "label": "Platelet alpha-granule release, tied to site B and case imbalance",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, where 35 of 50 cases were sampled. Effects vanish after adjustment (q_adj 0.81). This pattern points to ex vivo platelet activation or site handling, not disease."
+      }
+    ],
+    "summary": "No protein has q_adj < 0.10, and no biology module is significant after adjustment. The unadjusted signal is a kidney-clearance cluster (B2M, Cystatin C, TNF receptors) driven by lower eGFR in cases, plus a platelet-release cluster linked to site B and the platelet score. Site is heavily confounded with case status (35/50 cases at B vs 9/50 controls), which limits power and makes adjustment unreliable. Hemolysis does not differ by group. No credible disease-specific protein signal emerges. Weak, nonsignificant trends (FGF-23, I-TAC-CXCL11, IGFBP family) are hypothesis-generating only."
+  },
+  "raw": "{\"p_disease_signal\": 0.1,\n \"findings\": [\n  {\"label\": \"Kidney filtration markers track lower eGFR in cases\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P006\", \"P012\", \"P015\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 85, p=1e-7). Module effect collapses after adjustment (q 2e-6 to 0.83), and eGFR-only models are null. Marginal fold changes reflect renal clearance, not disease-specific biology.\"},\n  {\"label\": \"Platelet alpha-granule release, tied to site B and case imbalance\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\"],\n   \"rationale\": \"Platelet score is higher in cases and at site B, where 35 of 50 cases were sampled. Effects vanish after adjustment (q_adj 0.81). This pattern points to ex vivo platelet activation or site handling, not disease.\"}\n ],\n \"summary\": \"No protein has q_adj < 0.10, and no biology module is significant after adjustment. The unadjusted signal is a kidney-clearance cluster (B2M, Cystatin C, TNF receptors) driven by lower eGFR in cases, plus a platelet-release cluster linked to site B and the platelet score. Site is heavily confounded with case status (35/50 cases at B vs 9/50 controls), which limits power and makes adjustment unreliable. Hemolysis does not differ by group. No credible disease-specific protein signal emerges. Weak, nonsignificant trends (FGF-23, I-TAC-CXCL11, IGFBP family) are hypothesis-generating only.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0498815,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13635,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1579,
+    "output_tokens_details": {
+      "thinking_tokens": 765
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13635
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1579,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13635,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13635,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21796
+}

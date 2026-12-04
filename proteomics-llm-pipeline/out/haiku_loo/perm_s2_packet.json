@@ -1,0 +1,215 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule cluster (site-driven processing)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "AX2",
+          "platelet_release",
+          "P015",
+          "P026",
+          "P027",
+          "site_B"
+        ],
+        "rationale": "Lower unadjusted in cases, but site B has much higher platelet-release scores and cases are site-A enriched. Effect vanishes after platelet/site adjustment (M03 adj -0.034). Processing artifact, not disease."
+      },
+      {
+        "label": "eGFR-dependent clearance proteins",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "Cystatin C",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "AX1",
+          "M13",
+          "P024",
+          "P011",
+          "P013",
+          "P004",
+          "P014"
+        ],
+        "rationale": "eGFR explains these assays (AX1 rho -0.78; egfr p down to 2e-15). Groups are eGFR-balanced, so small differences are clearance nuisance, not disease biology. Non-significant (q\u22650.41)."
+      },
+      {
+        "label": "Erythrocyte-lysis proteins",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M04",
+          "P009",
+          "P022",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis module not significant (q 0.67) and directions conflict: CA1 up, PRDX-6 down, whereas hemolysis raises all three. Lysis score trends higher in cases (p=0.09)."
+      },
+      {
+        "label": "IL-1Ra acute-phase candidate",
+        "proteins": [
+          "IL-1Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "proteins_q_adj_lt_0_10",
+          "M01"
+        ],
+        "rationale": "Only assay with q_adj<0.10 (0.089; FC 1.55). BMI-associated but groups BMI-balanced, so not confounded. Parent acute_phase module null (q 0.67); single-assay evidence is weak."
+      },
+      {
+        "label": "Type-2 chemokines (eotaxins, MDC)",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M06",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "All four members lower in cases (same-direction 1.0), adjusted effect -0.15 SD, but module q 0.67 and no member passes q<0.05. Consistent but unconfirmed; age adjustment already applied."
+      },
+      {
+        "label": "Tumour-shed epithelial markers",
+        "proteins": [
+          "EGFR",
+          "HE4-WFDC2",
+          "Mesothelin soluble",
+          "CA9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M02",
+          "P002"
+        ],
+        "rationale": "Module lower in cases (adj -0.16 SD, q 0.67; 3 of 4 members same direction). EGFR also sex-linked (female p 0.026). No member reaches q<0.05; weak, unconfirmed."
+      },
+      {
+        "label": "GFAP age-adjusted increase",
+        "proteins": [
+          "GFAP",
+          "Neurofilament L",
+          "S100B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P029",
+          "M08",
+          "age"
+        ],
+        "rationale": "GFAP rises from 1.14 to 1.23 after age adjustment; age is strongly associated (p=2e-5) and controls are older, masking a case increase. Neuro module q 0.67, not significant. Plausible but unproven."
+      },
+      {
+        "label": "Sex-linked Calbindin",
+        "proteins": [
+          "Calbindin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P008",
+          "sex"
+        ],
+        "rationale": "Calbindin is female-associated (p=0.022) and cases are female-enriched (p=0.044). Sex adjustment deepens the drop (FC 0.72\u21920.68) rather than explaining it; q 0.41, unreliable."
+      },
+      {
+        "label": "Neutrophil granule and ECM proteins",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Calprotectin",
+          "MMP-2",
+          "MMP-7"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M10",
+          "M09",
+          "P003",
+          "P006"
+        ],
+        "rationale": "Neutrophil and ECM modules null (q 0.75 and 0.89). Members disagree: MPO and MMP-2 down; Proteinase 3, Calprotectin, MMP-7 up. Neutrophil proteins also rise with delayed processing."
+      }
+    ],
+    "summary": "No protein or module passes q<0.05. IL-1Ra is the only assay under q_adj 0.10 (0.089), a weak candidate. The apparent platelet-granule down-shift in cases is site-driven processing (site B has high platelet scores; cases are site-A enriched) and vanishes after adjustment. eGFR dominates the kidney-clearance proteins (AX1), but groups are eGFR-balanced. Sex imbalance (more female cases) and age imbalance affect calbindin and GFAP. The hemolysis module is not significant. Type-2 chemokines are consistently lower but q 0.67. The disease signal is weak; validate in a larger sample with pre-analytical metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Platelet alpha-granule cluster (site-driven processing)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"AX2\", \"platelet_release\", \"P015\", \"P026\", \"P027\", \"site_B\"], \"rationale\": \"Lower unadjusted in cases, but site B has much higher platelet-release scores and cases are site-A enriched. Effect vanishes after platelet/site adjustment (M03 adj -0.034). Processing artifact, not disease.\"}, {\"label\": \"eGFR-dependent clearance proteins\", \"proteins\": [\"B2M\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"Cystatin C\", \"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"AX1\", \"M13\", \"P024\", \"P011\", \"P013\", \"P004\", \"P014\"], \"rationale\": \"eGFR explains these assays (AX1 rho -0.78; egfr p down to 2e-15). Groups are eGFR-balanced, so small differences are clearance nuisance, not disease biology. Non-significant (q\u22650.41).\"}, {\"label\": \"Erythrocyte-lysis proteins\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M04\", \"P009\", \"P022\", \"erythrocyte_lysis\"], \"rationale\": \"Hemolysis module not significant (q 0.67) and directions conflict: CA1 up, PRDX-6 down, whereas hemolysis raises all three. Lysis score trends higher in cases (p=0.09).\"}, {\"label\": \"IL-1Ra acute-phase candidate\", \"proteins\": [\"IL-1Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P001\", \"proteins_q_adj_lt_0_10\", \"M01\"], \"rationale\": \"Only assay with q_adj<0.10 (0.089; FC 1.55). BMI-associated but groups BMI-balanced, so not confounded. Parent acute_phase module null (q 0.67); single-assay evidence is weak.\"}, {\"label\": \"Type-2 chemokines (eotaxins, MDC)\", \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M06\", \"AX2\", \"AX3\"], \"rationale\": \"All four members lower in cases (same-direction 1.0), adjusted effect -0.15 SD, but module q 0.67 and no member passes q<0.05. Consistent but unconfirmed; age adjustment already applied.\"}, {\"label\": \"Tumour-shed epithelial markers\", \"proteins\": [\"EGFR\", \"HE4-WFDC2\", \"Mesothelin soluble\", \"CA9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M02\", \"P002\"], \"rationale\": \"Module lower in cases (adj -0.16 SD, q 0.67; 3 of 4 members same direction). EGFR also sex-linked (female p 0.026). No member reaches q<0.05; weak, unconfirmed.\"}, {\"label\": \"GFAP age-adjusted increase\", \"proteins\": [\"GFAP\", \"Neurofilament L\", \"S100B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P029\", \"M08\", \"age\"], \"rationale\": \"GFAP rises from 1.14 to 1.23 after age adjustment; age is strongly associated (p=2e-5) and controls are older, masking a case increase. Neuro module q 0.67, not significant. Plausible but unproven.\"}, {\"label\": \"Sex-linked Calbindin\", \"proteins\": [\"Calbindin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P008\", \"sex\"], \"rationale\": \"Calbindin is female-associated (p=0.022) and cases are female-enriched (p=0.044). Sex adjustment deepens the drop (FC 0.72\u21920.68) rather than explaining it; q 0.41, unreliable.\"}, {\"label\": \"Neutrophil granule and ECM proteins\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Calprotectin\", \"MMP-2\", \"MMP-7\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M10\", \"M09\", \"P003\", \"P006\"], \"rationale\": \"Neutrophil and ECM modules null (q 0.75 and 0.89). Members disagree: MPO and MMP-2 down; Proteinase 3, Calprotectin, MMP-7 up. Neutrophil proteins also rise with delayed processing.\"}], \"summary\": \"No protein or module passes q<0.05. IL-1Ra is the only assay under q_adj 0.10 (0.089), a weak candidate. The apparent platelet-granule down-shift in cases is site-driven processing (site B has high platelet scores; cases are site-A enriched) and vanishes after adjustment. eGFR dominates the kidney-clearance proteins (AX1), but groups are eGFR-balanced. Sex imbalance (more female cases) and age imbalance affect calbindin and GFAP. The hemolysis module is not significant. Type-2 chemokines are consistently lower but q 0.67. The disease signal is weak; validate in a larger sample with pre-analytical metadata.\"}",
+  "cost_usd": 0.010415075000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12631,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 17672,
+    "output_tokens_details": {
+      "thinking_tokens": 15584
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12631
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 17672,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12631,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12631,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20541
+}

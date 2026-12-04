@@ -1,0 +1,164 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Type-2 chemokine axis (Eotaxin)",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-3",
+          "MDC",
+          "IL-5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P002",
+          "P007",
+          "P008",
+          "P018",
+          "M02"
+        ],
+        "rationale": "Eotaxin survives full (fc 1.56, q_adj 0.046) and eGFR-only adjustment (q 0.028); type-2 module same-direction 100%, q_adj 0.0004. Not hemolysis-linked. Fragile: borderline q, IL-5 22% below LLOD."
+      },
+      {
+        "label": "eGFR-linked kidney filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P001",
+          "P003",
+          "P009",
+          "P006",
+          "P020",
+          "P016",
+          "M01",
+          "M04",
+          "AX1"
+        ],
+        "rationale": "Large unadjusted effects (B2M q 9e-6) vanish after eGFR adjustment (module q_adj 0.75; Cystatin C fc 1.03). Cases have lower eGFR (69 vs 85). If disease is renal, eGFR may be a mediator, not a confounder."
+      },
+      {
+        "label": "Platelet-release proteins (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P004",
+          "P005",
+          "P011",
+          "P014",
+          "AX1",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score higher in cases (0.73 vs 0.08, p 1.7e-4), concentrated at site B (35 of 50 cases). Module q_adj 0.75 after platelet_score and site adjustment. Likely handling artifact; adjustment may also absorb true platelet biology."
+      },
+      {
+        "label": "Site-B-linked assays",
+        "proteins": [
+          "PDGF-C",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P017",
+          "P027",
+          "covariate_balance.site"
+        ],
+        "rationale": "PDGF-C reverses direction after site_B adjustment (unadj 1.38, adj 0.86; site_B p 0.002). I-TAC-CXCL11 jumps from 1.24 to 1.65 with adjustment. Site imbalance (35 vs 9 cases) makes these estimates unstable."
+      },
+      {
+        "label": "Erythrocyte lysis / hemolysis",
+        "proteins": [
+          "PRDX-6",
+          "CA1",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M12",
+          "P029",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis not case-linked (score p 0.69; one flagged control). PRDX-6 tracks hemolysis_score strongly (p 9e-16); its unadjusted fc 0.79 reverses to 1.03 after adjustment. Treat as nuisance."
+      },
+      {
+        "label": "FGF-23 (renal hormone, unstable)",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P010"
+        ],
+        "rationale": "Unadjusted fc 1.49 (q 0.045) but adjusted q 0.30 and eGFR-only q 0.68. FGF-23 rises with falling eGFR, so renal function likely explains it; not robust."
+      }
+    ],
+    "summary": "Cases differ from controls mainly in eGFR (69 vs 85), site (35 of 50 cases at site B vs 9 controls) and platelet-activation score. Kidney-filtration markers and platelet-release proteins are explained by eGFR or handling/site once adjusted, so they are not interpretable as disease signal. The only robust candidate is Eotaxin (adjusted fc 1.56, q 0.046; holds in the eGFR-only model), with the type-2 chemokine module concordant (q 0.0004). This is modest and fragile, resting on one protein near threshold. If the disease is renal, eGFR is a mediator and kidney markers become disease biology. Site imbalance limits inference. Replicate with site-balanced cases and controls."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Type-2 chemokine axis (Eotaxin)\", \"proteins\": [\"Eotaxin\", \"Eotaxin-3\", \"MDC\", \"IL-5\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"P002\", \"P007\", \"P008\", \"P018\", \"M02\"], \"rationale\": \"Eotaxin survives full (fc 1.56, q_adj 0.046) and eGFR-only adjustment (q 0.028); type-2 module same-direction 100%, q_adj 0.0004. Not hemolysis-linked. Fragile: borderline q, IL-5 22% below LLOD.\"}, {\"label\": \"eGFR-linked kidney filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P001\", \"P003\", \"P009\", \"P006\", \"P020\", \"P016\", \"M01\", \"M04\", \"AX1\"], \"rationale\": \"Large unadjusted effects (B2M q 9e-6) vanish after eGFR adjustment (module q_adj 0.75; Cystatin C fc 1.03). Cases have lower eGFR (69 vs 85). If disease is renal, eGFR may be a mediator, not a confounder.\"}, {\"label\": \"Platelet-release proteins (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P004\", \"P005\", \"P011\", \"P014\", \"AX1\", \"platelet_release\"], \"rationale\": \"Platelet score higher in cases (0.73 vs 0.08, p 1.7e-4), concentrated at site B (35 of 50 cases). Module q_adj 0.75 after platelet_score and site adjustment. Likely handling artifact; adjustment may also absorb true platelet biology.\"}, {\"label\": \"Site-B-linked assays\", \"proteins\": [\"PDGF-C\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P017\", \"P027\", \"covariate_balance.site\"], \"rationale\": \"PDGF-C reverses direction after site_B adjustment (unadj 1.38, adj 0.86; site_B p 0.002). I-TAC-CXCL11 jumps from 1.24 to 1.65 with adjustment. Site imbalance (35 vs 9 cases) makes these estimates unstable.\"}, {\"label\": \"Erythrocyte lysis / hemolysis\", \"proteins\": [\"PRDX-6\", \"CA1\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M12\", \"P029\", \"erythrocyte_lysis\"], \"rationale\": \"Hemolysis not case-linked (score p 0.69; one flagged control). PRDX-6 tracks hemolysis_score strongly (p 9e-16); its unadjusted fc 0.79 reverses to 1.03 after adjustment. Treat as nuisance.\"}, {\"label\": \"FGF-23 (renal hormone, unstable)\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P010\"], \"rationale\": \"Unadjusted fc 1.49 (q 0.045) but adjusted q 0.30 and eGFR-only q 0.68. FGF-23 rises with falling eGFR, so renal function likely explains it; not robust.\"}], \"summary\": \"Cases differ from controls mainly in eGFR (69 vs 85), site (35 of 50 cases at site B vs 9 controls) and platelet-activation score. Kidney-filtration markers and platelet-release proteins are explained by eGFR or handling/site once adjusted, so they are not interpretable as disease signal. The only robust candidate is Eotaxin (adjusted fc 1.56, q 0.046; holds in the eGFR-only model), with the type-2 chemokine module concordant (q 0.0004). This is modest and fragile, resting on one protein near threshold. If the disease is renal, eGFR is a mediator and kidney markers become disease biology. Site imbalance limits inference. Replicate with site-balanced cases and controls.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0096737,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14056,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 15833,
+    "output_tokens_details": {
+      "thinking_tokens": 14170
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14056
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 15833,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14056,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14056,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22547
+}

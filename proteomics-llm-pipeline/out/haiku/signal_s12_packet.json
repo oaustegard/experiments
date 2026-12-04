@@ -1,0 +1,178 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Interferon-gamma chemokine and checkpoint module",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "PD-L1 epitope 1",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P003",
+          "P006",
+          "P007",
+          "P009",
+          "P012",
+          "P023"
+        ],
+        "rationale": "Module survives full adjustment (adj z 0.61, q 7.6e-7), all members rise in cases, and covariates do not explain it. No member reaches q<0.05 individually, and the pathway is nonspecific.",
+        "_note": ""
+      },
+      {
+        "label": "eGFR-linked kidney filtration markers",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P001",
+          "P002",
+          "P004",
+          "P008",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (66.8 vs 85.5, p=3.5e-8). Module falls from q 5e-7 unadjusted to q 0.93 adjusted, and B2M and TNF-RI fold changes shrink to about 1.09.",
+        "_note": ""
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M05",
+          "P028",
+          "P029",
+          "AX1",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet_score tracks PDGF-A-B and CD40L (p around 1e-12) and is much higher at site B, where cases are over-represented. Module is not significant (q 0.29; adjusted z -0.11), so ex vivo activation or site handling is more plausible than disease.",
+        "_note": ""
+      },
+      {
+        "label": "Neutrophil granule proteins",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03",
+          "P011",
+          "P014",
+          "P016",
+          "P017"
+        ],
+        "rationale": "Unadjusted module q 0.001 weakens to adjusted q 0.35, with no member below q 0.05. Granule proteins also rise with delayed processing, and Elastase-2 trends with hemolysis (p 0.074).",
+        "_note": ""
+      },
+      {
+        "label": "Adipokine module (BMI and sex linked)",
+        "proteins": [
+          "Resistin",
+          "FABP4",
+          "Leptin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "M04",
+          "P005",
+          "P022",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted module q 0.006 falls to q 0.93 after adjustment (adj z 0.10). FABP4 tracks BMI (p 4e-5), and Resistin shows a sex trend (p 0.08).",
+        "_note": ""
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis) markers",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M15",
+          "AX4",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis is present in 5 samples, concentrated at site A, but group means are equal (0.16 vs 0.16, p 0.86) and the module effect is about zero. This is a quality concern, not a case-control signal.",
+        "_note": ""
+      }
+    ]
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Interferon-gamma chemokine and checkpoint module\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\", \"PD-L1 epitope 1\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P003\", \"P006\", \"P007\", \"P009\", \"P012\", \"P023\"], \"rationale\": \"Module survives full adjustment (adj z 0.61, q 7.6e-7), all members rise in cases, and covariates do not explain it. No member reaches q<0.05 individually, and the pathway is nonspecific.\", \"_note\": \"\"}, {\"label\": \"eGFR-linked kidney filtration markers\", \"proteins\": [\"B2M\", \"TNF-RI\", \"TNF-RII\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P001\", \"P002\", \"P004\", \"P008\", \"AX2\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (66.8 vs 85.5, p=3.5e-8). Module falls from q 5e-7 unadjusted to q 0.93 adjusted, and B2M and TNF-RI fold changes shrink to about 1.09.\", \"_note\": \"\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PDGF-A-B\", \"CD40L soluble\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"M05\", \"P028\", \"P029\", \"AX1\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet_score tracks PDGF-A-B and CD40L (p around 1e-12) and is much higher at site B, where cases are over-represented. Module is not significant (q 0.29; adjusted z -0.11), so ex vivo activation or site handling is more plausible than disease.\", \"_note\": \"\"}, {\"label\": \"Neutrophil granule proteins\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M03\", \"P011\", \"P014\", \"P016\", \"P017\"], \"rationale\": \"Unadjusted module q 0.001 weakens to adjusted q 0.35, with no member below q 0.05. Granule proteins also rise with delayed processing, and Elastase-2 trends with hemolysis (p 0.074).\", \"_note\": \"\"}, {\"label\": \"Adipokine module (BMI and sex linked)\", \"proteins\": [\"Resistin\", \"FABP4\", \"Leptin\", \"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"M04\", \"P005\", \"P022\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted module q 0.006 falls to q 0.93 after adjustment (adj z 0.10). FABP4 tracks BMI (p 4e-5), and Resistin shows a sex trend (p 0.08).\", \"_note\": \"\"}, {\"label\": \"Erythrocyte lysis (hemolysis) markers\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M15\", \"AX4\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Hemolysis is present in 5 samples, concentrated at site A, but group means are equal (0.16 vs 0.16, p 0.86) and the module effect is about zero. This is a quality concern, not a case-control signal.\", \"_note\": \"\"}]}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.005579825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12989,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7912,
+    "output_tokens_details": {
+      "thinking_tokens": 6459
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12989
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7912,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12989,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12989,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21142
+}

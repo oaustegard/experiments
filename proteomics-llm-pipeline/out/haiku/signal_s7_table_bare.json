@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "IFN-gamma-inducible chemokine axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "MIG-CXCL9 ratio 1.70 q=0.0005",
+          "IP-10-CXCL10 ratio 1.57 q=0.006",
+          "I-TAC-CXCL11 ratio 1.67 q=0.009",
+          "IL-18BP ratio 1.35 q=0.006"
+        ],
+        "rationale": "Coherent CXCR3-ligand and IL-18/IFN-gamma pathway induction, all in the same direction with significant q-values, consistent with type-1 immune activation. Effect sizes are modest."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.22 p=0.026 q=0.15",
+          "NAP-2-CXCL7 ratio 2.02 p=0.018 q=0.12",
+          "CD40L soluble ratio 1.91 q=0.078",
+          "PDGF-A-B ratio 1.94 q=0.088"
+        ],
+        "rationale": "Platelet-origin analytes roughly doubled in cases but none pass FDR. This pattern is typical of platelet activation or differing plasma handling; verify the collection protocol."
+      },
+      {
+        "label": "Renal-clearance-sensitive proteins",
+        "proteins": [
+          "B2M",
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "B2M q=0.0011",
+          "Endostatin q=0.0066",
+          "TNF-RII q=0.002",
+          "TNF-RI q=0.009",
+          "Cystatin C p=0.04 q=0.2 (weak shift)"
+        ],
+        "rationale": "These are cleared renally and rise with reduced GFR, and B2M is also interferon-induced. Cystatin C barely shifts, but adjust for eGFR before attributing the change to biology."
+      },
+      {
+        "label": "FABP4 elevation",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 ratio 1.76 q=0.0028"
+        ],
+        "rationale": "Strong adipocyte-derived signal. FABP4 tracks adiposity and metabolic state, so it could reflect disease biology or a BMI imbalance between groups. Needs BMI adjustment."
+      },
+      {
+        "label": "PRDX-6 reduction",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "PRDX-6 ratio 0.65 q=0.037",
+          "5% of samples below LLOD"
+        ],
+        "rationale": "Modest, borderline-significant decrease with some values near detection limit. Biology is unclear and it could reflect sample handling. Replicate before interpreting."
+      }
+    ],
+    "summary": "Ten assays pass BH q<0.05, and Proteinase 3 sits at 0.05. The most coherent signal is an IFN-gamma-inducible chemokine axis (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11, IL-18BP), which supports disease biology. Platelet-derived proteins are about 2-fold higher but not significant after correction, suggesting preanalytical platelet activation; check sample processing. B2M, Endostatin, TNF receptors and FABP4 need adjustment for eGFR and BMI first. Analytes near LLOD (IFN-g, IL-2, most cytokines) are uninterpretable. Results are unadjusted and unreplicated, with n=50 per group."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"IFN-gamma-inducible chemokine axis\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"MIG-CXCL9 ratio 1.70 q=0.0005\", \"IP-10-CXCL10 ratio 1.57 q=0.006\", \"I-TAC-CXCL11 ratio 1.67 q=0.009\", \"IL-18BP ratio 1.35 q=0.006\"], \"rationale\": \"Coherent CXCR3-ligand and IL-18/IFN-gamma pathway induction, all in the same direction with significant q-values, consistent with type-1 immune activation. Effect sizes are modest.\"}, {\"label\": \"Platelet-derived proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4 ratio 2.22 p=0.026 q=0.15\", \"NAP-2-CXCL7 ratio 2.02 p=0.018 q=0.12\", \"CD40L soluble ratio 1.91 q=0.078\", \"PDGF-A-B ratio 1.94 q=0.088\"], \"rationale\": \"Platelet-origin analytes roughly doubled in cases but none pass FDR. This pattern is typical of platelet activation or differing plasma handling; verify the collection protocol.\"}, {\"label\": \"Renal-clearance-sensitive proteins\", \"proteins\": [\"B2M\", \"Endostatin\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"B2M q=0.0011\", \"Endostatin q=0.0066\", \"TNF-RII q=0.002\", \"TNF-RI q=0.009\", \"Cystatin C p=0.04 q=0.2 (weak shift)\"], \"rationale\": \"These are cleared renally and rise with reduced GFR, and B2M is also interferon-induced. Cystatin C barely shifts, but adjust for eGFR before attributing the change to biology.\"}, {\"label\": \"FABP4 elevation\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FABP4 ratio 1.76 q=0.0028\"], \"rationale\": \"Strong adipocyte-derived signal. FABP4 tracks adiposity and metabolic state, so it could reflect disease biology or a BMI imbalance between groups. Needs BMI adjustment.\"}, {\"label\": \"PRDX-6 reduction\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"PRDX-6 ratio 0.65 q=0.037\", \"5% of samples below LLOD\"], \"rationale\": \"Modest, borderline-significant decrease with some values near detection limit. Biology is unclear and it could reflect sample handling. Replicate before interpreting.\"}], \"summary\": \"Ten assays pass BH q<0.05, and Proteinase 3 sits at 0.05. The most coherent signal is an IFN-gamma-inducible chemokine axis (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11, IL-18BP), which supports disease biology. Platelet-derived proteins are about 2-fold higher but not significant after correction, suggesting preanalytical platelet activation; check sample processing. B2M, Endostatin, TNF receptors and FABP4 need adjustment for eGFR and BMI first. Analytes near LLOD (IFN-g, IL-2, most cytokines) are uninterpretable. Results are unadjusted and unreplicated, with n=50 per group.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.00427745,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5966,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7063,
+    "output_tokens_details": {
+      "thinking_tokens": 5607
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5966
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7063,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5966,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5966,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6564
+}

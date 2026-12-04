@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "NGAL-LCN2 q_bh 1.7e-09",
+          "HAVCR1-KIM-1 q_bh 1.7e-09",
+          "pct_below_llod 0 and 3"
+        ],
+        "rationale": "Canonical tubular injury markers, strongly elevated with negligible detection-limit issues. Real kidney-related biology; the specific disease link depends on cohort phenotype."
+      },
+      {
+        "label": "GFR-dependent clearance cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "Cystatin C q_bh 0.017",
+          "B2M q_bh 0.00013",
+          "TNF-RI q_bh 9.1e-06",
+          "FGF-23 q_bh 0.0012",
+          "Adiponectin q_bh 0.017",
+          "TNF-RII q_bh 0.05",
+          "median Cystatin C 1.05 vs 0.83 mg/L"
+        ],
+        "rationale": "Glomerular-filtered or renally cleared proteins rise as GFR falls. Cystatin C 1.05 vs 0.83 mg/L and B2M 2.66 mg/L suggest reduced eGFR in cases. Adjust for eGFR before claiming disease biology."
+      },
+      {
+        "label": "Platelet-derived analytes, possible pre-analytical effect",
+        "proteins": [
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "PDGF-A-B q_bh 0.12",
+          "CD40L soluble q_bh 0.26",
+          "PF-4-CXCL4 q_bh 0.32",
+          "NAP-2-CXCL7 q_bh 0.36"
+        ],
+        "rationale": "Platelet-derived or serum-enriched analytes trend up but none survive correction. Could reflect platelet activation or serum-type collection differences; check handling logs."
+      },
+      {
+        "label": "Renal-associated stress markers, weak",
+        "proteins": [
+          "GDF-15",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "GDF-15 q_bh 0.07",
+          "Osteopontin q_bh 0.059"
+        ],
+        "rationale": "Nominally significant renal-associated stress markers (q 0.06 to 0.07). Plausibly partly eGFR-driven; supportive at most, not independent evidence."
+      }
+    ],
+    "summary": "Seven assays pass BH correction (q at most 0.017), forming a coherent kidney signature: tubular injury markers (NGAL-LCN2, HAVCR1-KIM-1) and renally cleared proteins (Cystatin C, B2M, TNF-RI, FGF-23, Adiponectin). This suggests a real case-control difference, most plausibly reduced GFR or tubular injury. Check eGFR and the disease definition before attributing biology. Platelet-derived analytes trend up but are not significant. Low-abundance cytokines are mostly below LLOD, so their ratios are uninformative. About 22 assays reach p<0.05 versus about 5 expected by chance; treat the weaker hits as hypotheses. Validate with eGFR adjustment in an independent cohort."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"NGAL-LCN2 q_bh 1.7e-09\", \"HAVCR1-KIM-1 q_bh 1.7e-09\", \"pct_below_llod 0 and 3\"], \"rationale\": \"Canonical tubular injury markers, strongly elevated with negligible detection-limit issues. Real kidney-related biology; the specific disease link depends on cohort phenotype.\"}, {\"label\": \"GFR-dependent clearance cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"Cystatin C q_bh 0.017\", \"B2M q_bh 0.00013\", \"TNF-RI q_bh 9.1e-06\", \"FGF-23 q_bh 0.0012\", \"Adiponectin q_bh 0.017\", \"TNF-RII q_bh 0.05\", \"median Cystatin C 1.05 vs 0.83 mg/L\"], \"rationale\": \"Glomerular-filtered or renally cleared proteins rise as GFR falls. Cystatin C 1.05 vs 0.83 mg/L and B2M 2.66 mg/L suggest reduced eGFR in cases. Adjust for eGFR before claiming disease biology.\"}, {\"label\": \"Platelet-derived analytes, possible pre-analytical effect\", \"proteins\": [\"PDGF-A-B\", \"CD40L soluble\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"PDGF-A-B q_bh 0.12\", \"CD40L soluble q_bh 0.26\", \"PF-4-CXCL4 q_bh 0.32\", \"NAP-2-CXCL7 q_bh 0.36\"], \"rationale\": \"Platelet-derived or serum-enriched analytes trend up but none survive correction. Could reflect platelet activation or serum-type collection differences; check handling logs.\"}, {\"label\": \"Renal-associated stress markers, weak\", \"proteins\": [\"GDF-15\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"GDF-15 q_bh 0.07\", \"Osteopontin q_bh 0.059\"], \"rationale\": \"Nominally significant renal-associated stress markers (q 0.06 to 0.07). Plausibly partly eGFR-driven; supportive at most, not independent evidence.\"}], \"summary\": \"Seven assays pass BH correction (q at most 0.017), forming a coherent kidney signature: tubular injury markers (NGAL-LCN2, HAVCR1-KIM-1) and renally cleared proteins (Cystatin C, B2M, TNF-RI, FGF-23, Adiponectin). This suggests a real case-control difference, most plausibly reduced GFR or tubular injury. Check eGFR and the disease definition before attributing biology. Platelet-derived analytes trend up but are not significant. Low-abundance cytokines are mostly below LLOD, so their ratios are uninformative. About 22 assays reach p<0.05 versus about 5 expected by chance; treat the weaker hits as hypotheses. Validate with eGFR adjustment in an independent cohort.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0045652,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5968,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7638,
+    "output_tokens_details": {
+      "thinking_tokens": 6327
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5968
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7638,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5968,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5968,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6554
+}

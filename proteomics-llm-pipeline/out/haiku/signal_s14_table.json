@@ -1,0 +1,149 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.58 q 0.0048",
+          "NAP-2-CXCL7 ratio 3.21 q 0.0021",
+          "CD40L soluble ratio 2.18 q 0.0021",
+          "PDGF-A-B ratio 2.20 q 0.0067",
+          "RANTES ratio 2.07 q 0.022"
+        ],
+        "rationale": "Coordinated release of platelet alpha-granule proteins (ratios 2 to 3.6) is the classic signature of ex vivo platelet activation from delayed or traumatic processing. Disease-driven activation cannot be excluded without handling metadata."
+      },
+      {
+        "label": "Renal clearance and eGFR-linked markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "Resistin",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "cohort eGFR 70.7 vs 84.7",
+          "Cystatin C ratio 1.28 q 0.025",
+          "B2M ratio 1.29 q 0.0014",
+          "TNF-RII ratio 1.47 q 0.00015",
+          "Resistin q 0.031",
+          "Endostatin q 0.11"
+        ],
+        "rationale": "These are renally cleared or eGFR-correlated markers, and cases have markedly lower eGFR. The top-ranked TNF-RII and B2M hits are most likely explained by kidney function rather than disease."
+      },
+      {
+        "label": "Interferon-gamma chemokine axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "PD-L1 epitope 1",
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "MIG-CXCL9 ratio 1.48 q 0.0031",
+          "IP-10-CXCL10 ratio 1.52 q 0.0014",
+          "I-TAC-CXCL11 ratio 1.47 q 0.045",
+          "IL-18BP q 0.034",
+          "PD-L1 epitope 1 q 0.014",
+          "IL-2Ra q 0.0081"
+        ],
+        "rationale": "Coherent IFN-gamma-induced pattern is the only candidate for disease biology, but CXCL9/10 also rise with lower eGFR and site is imbalanced (B: 36 vs 11). Not separable with this export."
+      },
+      {
+        "label": "NGAL kidney-injury marker",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 ratio 1.38 q 0.014"
+        ],
+        "rationale": "NGAL reflects tubular injury (a renal-function confounder) but also neutrophil activation (possible disease biology). The modest ratio cannot be assigned to one pathway without an eGFR-adjusted analysis."
+      },
+      {
+        "label": "Nominal hits without FDR support",
+        "proteins": [
+          "GFAP",
+          "TIMP-1",
+          "Calbindin",
+          "MMP-3",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "GFAP q 0.13",
+          "TIMP-1 q 0.13",
+          "Calbindin q 0.37",
+          "MMP-3 q 0.24",
+          "PRDX-1 q 0.17"
+        ],
+        "rationale": "Nominal p-values only, none surviving FDR, with mixed directions (GFAP, TIMP-1, Calbindin and MMP-3 down; PRDX-1 up). No coherent biology; treat as noise pending replication."
+      }
+    ],
+    "summary": "Most FDR-significant differences are explained by three non-disease sources: platelet alpha-granule release (likely preanalytical), lower eGFR in cases (70.7 vs 84.7) driving renal-cleared markers including cystatin C, B2M and TNF-RII, and strong site imbalance (site B 36 vs 11). The IFN-gamma chemokine axis (CXCL9/10/11, IL-18BP, PD-L1) is the only coherent candidate for disease biology, but it cannot be separated from eGFR or site here. Most ratios are modest (1.2 to 1.5). Recommend adjusting for eGFR, site, age and sex, obtaining processing time, tube type and platelet counts, then rerunning. No disease signal is established yet."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"PF-4-CXCL4 ratio 3.58 q 0.0048\", \"NAP-2-CXCL7 ratio 3.21 q 0.0021\", \"CD40L soluble ratio 2.18 q 0.0021\", \"PDGF-A-B ratio 2.20 q 0.0067\", \"RANTES ratio 2.07 q 0.022\"], \"rationale\": \"Coordinated release of platelet alpha-granule proteins (ratios 2 to 3.6) is the classic signature of ex vivo platelet activation from delayed or traumatic processing. Disease-driven activation cannot be excluded without handling metadata.\"}, {\"label\": \"Renal clearance and eGFR-linked markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"Resistin\", \"Endostatin\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"cohort eGFR 70.7 vs 84.7\", \"Cystatin C ratio 1.28 q 0.025\", \"B2M ratio 1.29 q 0.0014\", \"TNF-RII ratio 1.47 q 0.00015\", \"Resistin q 0.031\", \"Endostatin q 0.11\"], \"rationale\": \"These are renally cleared or eGFR-correlated markers, and cases have markedly lower eGFR. The top-ranked TNF-RII and B2M hits are most likely explained by kidney function rather than disease.\"}, {\"label\": \"Interferon-gamma chemokine axis\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\", \"PD-L1 epitope 1\", \"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"MIG-CXCL9 ratio 1.48 q 0.0031\", \"IP-10-CXCL10 ratio 1.52 q 0.0014\", \"I-TAC-CXCL11 ratio 1.47 q 0.045\", \"IL-18BP q 0.034\", \"PD-L1 epitope 1 q 0.014\", \"IL-2Ra q 0.0081\"], \"rationale\": \"Coherent IFN-gamma-induced pattern is the only candidate for disease biology, but CXCL9/10 also rise with lower eGFR and site is imbalanced (B: 36 vs 11). Not separable with this export.\"}, {\"label\": \"NGAL kidney-injury marker\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 ratio 1.38 q 0.014\"], \"rationale\": \"NGAL reflects tubular injury (a renal-function confounder) but also neutrophil activation (possible disease biology). The modest ratio cannot be assigned to one pathway without an eGFR-adjusted analysis.\"}, {\"label\": \"Nominal hits without FDR support\", \"proteins\": [\"GFAP\", \"TIMP-1\", \"Calbindin\", \"MMP-3\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"GFAP q 0.13\", \"TIMP-1 q 0.13\", \"Calbindin q 0.37\", \"MMP-3 q 0.24\", \"PRDX-1 q 0.17\"], \"rationale\": \"Nominal p-values only, none surviving FDR, with mixed directions (GFAP, TIMP-1, Calbindin and MMP-3 down; PRDX-1 up). No coherent biology; treat as noise pending replication.\"}], \"summary\": \"Most FDR-significant differences are explained by three non-disease sources: platelet alpha-granule release (likely preanalytical), lower eGFR in cases (70.7 vs 84.7) driving renal-cleared markers including cystatin C, B2M and TNF-RII, and strong site imbalance (site B 36 vs 11). The IFN-gamma chemokine axis (CXCL9/10/11, IL-18BP, PD-L1) is the only coherent candidate for disease biology, but it cannot be separated from eGFR or site here. Most ratios are modest (1.2 to 1.5). Recommend adjusting for eGFR, site, age and sex, obtaining processing time, tube type and platelet counts, then rerunning. No disease signal is established yet.\"}",
+  "cost_usd": 0.0052417,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6308,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8906,
+    "output_tokens_details": {
+      "thinking_tokens": 7225
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6308
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8906,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6308,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6308,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7424
+}

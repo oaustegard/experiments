@@ -1,0 +1,114 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Renal function / age-related marker cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII",
+          "IGFBP-2"
+        ],
+        "rationale": "Cystatin C, B2M, NGAL, TNF receptors and GDF-15 rise together with reduced eGFR and older age. This points to case-control imbalance in kidney function or age, not a disease-specific signal. Adjust for eGFR and age."
+      },
+      {
+        "label": "Platelet activation / release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together, with NAP-2 largest at 2.2x. This pattern is typical of ex vivo platelet activation from differences in collection, centrifugation or delay. Check processing metadata."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31",
+          "IL-5",
+          "IL-13"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31",
+          "IL-13"
+        ],
+        "rationale": "Many values are below LLOD (up to 69%). IFN-b has identical medians, so its p-value reflects censoring, not a real shift. None pass FDR. Treat as noise."
+      }
+    ],
+    "summary": "The significant results are best explained by confounding and preanalytical effects. The strongest hits (Cystatin C, GDF-15, B2M, NGAL, TNF-RI/II, IGFBP-2) form a renal-function/age cluster. The NAP-2, PF-4, RANTES, CD40L and PDGF-AB cluster indicates platelet activation during sample handling. Low-abundance cytokines near LLOD give unreliable p-values and none pass FDR. Classic inflammatory markers (IL-6, SAA, CRP-like) show no increase. Any true disease signal is therefore unproven. Re-analyze adjusting for eGFR, age and sex, and check collection or processing metadata."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.25,\n  \"findings\": [\n    {\n      \"label\": \"Renal function / age-related marker cluster\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"NGAL-LCN2\", \"TNF-RI\", \"TNF-RII\", \"IGFBP-2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"NGAL-LCN2\", \"TNF-RI\", \"TNF-RII\", \"IGFBP-2\"],\n      \"rationale\": \"Cystatin C, B2M, NGAL, TNF receptors and GDF-15 rise together with reduced eGFR and older age. This points to case-control imbalance in kidney function or age, not a disease-specific signal. Adjust for eGFR and age.\"\n    },\n    {\n      \"label\": \"Platelet activation / release cluster\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\n      \"rationale\": \"Platelet alpha-granule proteins rise together, with NAP-2 largest at 2.2x. This pattern is typical of ex vivo platelet activation from differences in collection, centrifugation or delay. Check processing metadata.\"\n    },\n    {\n      \"label\": \"Low-abundance cytokines near LLOD\",\n      \"proteins\": [\"IL-1b\", \"IFN-b\", \"IL-31\", \"IL-5\", \"IL-13\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.2,\n      \"evidence\": [\"IL-1b\", \"IFN-b\", \"IL-31\", \"IL-13\"],\n      \"rationale\": \"Many values are below LLOD (up to 69%). IFN-b has identical medians, so its p-value reflects censoring, not a real shift. None pass FDR. Treat as noise.\"\n    }\n  ],\n  \"summary\": \"The significant results are best explained by confounding and preanalytical effects. The strongest hits (Cystatin C, GDF-15, B2M, NGAL, TNF-RI/II, IGFBP-2) form a renal-function/age cluster. The NAP-2, PF-4, RANTES, CD40L and PDGF-AB cluster indicates platelet activation during sample handling. Low-abundance cytokines near LLOD give unreliable p-values and none pass FDR. Classic inflammatory markers (IL-6, SAA, CRP-like) show no increase. Any true disease signal is therefore unproven. Re-analyze adjusting for eGFR, age and sex, and check collection or processing metadata.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0361615,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5935,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2132,
+    "output_tokens_details": {
+      "thinking_tokens": 1058
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5935
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2132,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5935,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5935,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6537
+}

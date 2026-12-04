@@ -1,0 +1,172 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine response (MIG-CXCL9-led)",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "PD-L1 epitope 1",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P001",
+          "M01",
+          "P007",
+          "P009",
+          "P004",
+          "P021",
+          "AX1"
+        ],
+        "rationale": "MIG-CXCL9 up 1.87x, fold change unchanged after adjustment, adjusted q 0.016. Module q_adj 2.2e-5 rests on one member; others not significant. IFN-gamma chemokines also rise with inflammation, so disease-specificity is unproven."
+      },
+      {
+        "label": "Kidney filtration (eGFR) confounding",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.95,
+        "evidence": [
+          "M02",
+          "P002",
+          "P003",
+          "P006",
+          "P014",
+          "P020",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Up unadjusted, but eGFR is lower in cases (66.9 vs 83.1, p=1e-7). Module adjusted z -0.007, q 0.93; B2M fold change falls 1.37 to 1.09 after adjustment, and eGFR is its strongest covariate."
+      },
+      {
+        "label": "Platelet activation (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M06",
+          "qc.preanalytical_scores.platelet_release",
+          "P012",
+          "P017",
+          "P019",
+          "P025",
+          "AX1"
+        ],
+        "rationale": "Platelet score higher in cases (0.47 vs 0.06, p=0.009) and strongly tied to site B (mean 0.94 vs -0.49); cases are mostly site B. Module effect disappears after adjustment (q 0.61). Likely ex vivo activation; disease-driven activation not excluded."
+      },
+      {
+        "label": "Erythrocyte lysis (handling difference)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M05",
+          "qc.preanalytical_scores.erythrocyte_lysis",
+          "P011",
+          "AX2"
+        ],
+        "rationale": "Cases show lower lysis score (-0.42 vs 0.05). Adjusted effect is significant (q 0.009), but residual correlation -0.5 signals model misfit. Two flagged samples. Treat as handling difference, not biology, pending reanalysis."
+      },
+      {
+        "label": "Adipokine / FABP4 (sex and adiposity)",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "M03",
+          "P005",
+          "covariate_balance.sex"
+        ],
+        "rationale": "FABP4 up unadjusted (1.66, q 0.004), but female sex is its strongest covariate (p 3e-4). Module adjusted q 0.51; leptin, adiponectin and resistin not significant. Reads as sex/adiposity-linked rather than an established disease signal."
+      },
+      {
+        "label": "Neutrophil degranulation (weak, unresolved)",
+        "proteins": [
+          "Proteinase 3",
+          "NGAL-LCN2",
+          "MPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M04",
+          "P010",
+          "P013"
+        ],
+        "rationale": "Modest unadjusted rise (module q 0.018) that is lost after adjustment (q 0.61). Proteinase 3 tracks BMI most strongly. Neutrophil granule proteins also release with delayed processing, so the source cannot be assigned."
+      }
+    ],
+    "summary": "Only a modest, single-assay disease-linked signal: MIG-CXCL9 is up 1.87x with stable fold change after adjustment (q 0.016). The IFN-gamma module is significant (q 2e-5) but rests on that one member; IP-10, I-TAC and PD-L1 are directionally up but non-significant. Kidney (eGFR), platelet/site and sex-linked differences are confounding or preanalytical. The adjusted erythrocyte-lysis difference is a handling-artefact candidate. Most other modules are null after adjustment. Replication is needed before claiming a disease signal; 24 low-quantifiability assays were dropped."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"IFN-gamma chemokine response (MIG-CXCL9-led)\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\", \"PD-L1 epitope 1\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"P001\", \"M01\", \"P007\", \"P009\", \"P004\", \"P021\", \"AX1\"], \"rationale\": \"MIG-CXCL9 up 1.87x, fold change unchanged after adjustment, adjusted q 0.016. Module q_adj 2.2e-5 rests on one member; others not significant. IFN-gamma chemokines also rise with inflammation, so disease-specificity is unproven.\"}, {\"label\": \"Kidney filtration (eGFR) confounding\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.95, \"evidence\": [\"M02\", \"P002\", \"P003\", \"P006\", \"P014\", \"P020\", \"covariate_balance.egfr\"], \"rationale\": \"Up unadjusted, but eGFR is lower in cases (66.9 vs 83.1, p=1e-7). Module adjusted z -0.007, q 0.93; B2M fold change falls 1.37 to 1.09 after adjustment, and eGFR is its strongest covariate.\"}, {\"label\": \"Platelet activation (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M06\", \"qc.preanalytical_scores.platelet_release\", \"P012\", \"P017\", \"P019\", \"P025\", \"AX1\"], \"rationale\": \"Platelet score higher in cases (0.47 vs 0.06, p=0.009) and strongly tied to site B (mean 0.94 vs -0.49); cases are mostly site B. Module effect disappears after adjustment (q 0.61). Likely ex vivo activation; disease-driven activation not excluded.\"}, {\"label\": \"Erythrocyte lysis (handling difference)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M05\", \"qc.preanalytical_scores.erythrocyte_lysis\", \"P011\", \"AX2\"], \"rationale\": \"Cases show lower lysis score (-0.42 vs 0.05). Adjusted effect is significant (q 0.009), but residual correlation -0.5 signals model misfit. Two flagged samples. Treat as handling difference, not biology, pending reanalysis.\"}, {\"label\": \"Adipokine / FABP4 (sex and adiposity)\", \"proteins\": [\"FABP4\", \"Leptin\", \"Adiponectin\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"M03\", \"P005\", \"covariate_balance.sex\"], \"rationale\": \"FABP4 up unadjusted (1.66, q 0.004), but female sex is its strongest covariate (p 3e-4). Module adjusted q 0.51; leptin, adiponectin and resistin not significant. Reads as sex/adiposity-linked rather than an established disease signal.\"}, {\"label\": \"Neutrophil degranulation (weak, unresolved)\", \"proteins\": [\"Proteinase 3\", \"NGAL-LCN2\", \"MPO\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M04\", \"P010\", \"P013\"], \"rationale\": \"Modest unadjusted rise (module q 0.018) that is lost after adjustment (q 0.61). Proteinase 3 tracks BMI most strongly. Neutrophil granule proteins also release with delayed processing, so the source cannot be assigned.\"}], \"summary\": \"Only a modest, single-assay disease-linked signal: MIG-CXCL9 is up 1.87x with stable fold change after adjustment (q 0.016). The IFN-gamma module is significant (q 2e-5) but rests on that one member; IP-10, I-TAC and PD-L1 are directionally up but non-significant. Kidney (eGFR), platelet/site and sex-linked differences are confounding or preanalytical. The adjusted erythrocyte-lysis difference is a handling-artefact candidate. Most other modules are null after adjustment. Replication is needed before claiming a disease signal; 24 low-quantifiability assays were dropped.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.007370949999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12770,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11549,
+    "output_tokens_details": {
+      "thinking_tokens": 9812
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12770
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11549,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12770,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12770,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20745
+}

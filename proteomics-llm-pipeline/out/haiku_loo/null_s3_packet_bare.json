@@ -1,0 +1,178 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "P012",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86, p=6e-8). Module q falls from 0.0004 to 0.94 after eGFR adjustment, so the signal is filtration. Caveat: if disease caused the eGFR loss, adjustment over-corrects."
+      },
+      {
+        "label": "Platelet alpha-granule release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P004",
+          "P007",
+          "P010",
+          "P006",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is 0.64 in cases vs 0.12 in controls with zero flagged samples, and it tracks the top axis (rho 0.83). Unadjusted FCs of about 1.7-1.8 collapse after adjustment, and PF-4 flips."
+      },
+      {
+        "label": "Site B batch imbalance",
+        "proteins": [
+          "RANTES",
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "M02",
+          "P006",
+          "P025"
+        ],
+        "rationale": "Site B hosts 72% of cases vs 32% of controls (p=1e-4), sits on the platelet axis (rho 0.76), and is top covariate for RANTES. Batch artifact; model or match site."
+      },
+      {
+        "label": "BMI-linked adipokine signal",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P008",
+          "M04",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 is up unadjusted (FC 1.43) but flat after BMI adjustment (FC 1.00, q=0.99). Cases are heavier (28.2 vs 26.4 kg/m2, p=0.02). Adipokine module adjusted z is -0.03."
+      },
+      {
+        "label": "Nominal adjusted protein shifts (not significant)",
+        "proteins": [
+          "PDGF-A-B",
+          "RANTES",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P004",
+          "P006",
+          "P003",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Adjusted fold changes are 1.1 to 1.4, but q is 0.78 to 0.96 and nothing passes q<0.10. RANTES is also site-confounded. Treat as noise, not a replicable signal."
+      },
+      {
+        "label": "Iron/erythropoiesis module (directionally consistent)",
+        "proteins": [
+          "Ferritin",
+          "Hepcidin",
+          "EPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "All three members point the same way (adjusted z 0.31, 3/3 concordant), but q=0.94 and Ferritin is absent from the top-30. Could be inflammation or anaemia; too weak to call."
+      },
+      {
+        "label": "Hemolysis QC (not differential)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M13",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Two samples flagged, one per group; erythrocyte score is 0.08 vs 0.15 (p=0.997). Lysis is not differential, so it does not explain the case signal. Run a sensitivity analysis excluding flagged samples."
+      }
+    ],
+    "summary": "No protein or module survives covariate adjustment (no q_adj<0.05; none below 0.10). Unadjusted case signals in kidney filtration (Cystatin C, B2M, TNF-RII), platelet release (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B), and FABP4 are explained by eGFR, platelet/site batch, and BMI. Cases are 72% site B versus 32% of controls, a major batch imbalance. Hemolysis is not differential. Caveats: eGFR may lie on the disease pathway, so adjustment could mask real kidney biology. 22 of 124 assays were dropped, including IL-1b and IFN-g. Re-analyse with site stratification and eGFR-matched controls, and confirm processing times."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-linked kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P011\", \"P012\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 86, p=6e-8). Module q falls from 0.0004 to 0.94 after eGFR adjustment, so the signal is filtration. Caveat: if disease caused the eGFR loss, adjustment over-corrects.\"}, {\"label\": \"Platelet alpha-granule release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"P004\", \"P007\", \"P010\", \"P006\", \"platelet_release\"], \"rationale\": \"Platelet score is 0.64 in cases vs 0.12 in controls with zero flagged samples, and it tracks the top axis (rho 0.83). Unadjusted FCs of about 1.7-1.8 collapse after adjustment, and PF-4 flips.\"}, {\"label\": \"Site B batch imbalance\", \"proteins\": [\"RANTES\", \"VEGF-A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"M02\", \"P006\", \"P025\"], \"rationale\": \"Site B hosts 72% of cases vs 32% of controls (p=1e-4), sits on the platelet axis (rho 0.76), and is top covariate for RANTES. Batch artifact; model or match site.\"}, {\"label\": \"BMI-linked adipokine signal\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P008\", \"M04\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 is up unadjusted (FC 1.43) but flat after BMI adjustment (FC 1.00, q=0.99). Cases are heavier (28.2 vs 26.4 kg/m2, p=0.02). Adipokine module adjusted z is -0.03.\"}, {\"label\": \"Nominal adjusted protein shifts (not significant)\", \"proteins\": [\"PDGF-A-B\", \"RANTES\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P004\", \"P006\", \"P003\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Adjusted fold changes are 1.1 to 1.4, but q is 0.78 to 0.96 and nothing passes q<0.10. RANTES is also site-confounded. Treat as noise, not a replicable signal.\"}, {\"label\": \"Iron/erythropoiesis module (directionally consistent)\", \"proteins\": [\"Ferritin\", \"Hepcidin\", \"EPO\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\", \"AX2\", \"AX3\"], \"rationale\": \"All three members point the same way (adjusted z 0.31, 3/3 concordant), but q=0.94 and Ferritin is absent from the top-30. Could be inflammation or anaemia; too weak to call.\"}, {\"label\": \"Hemolysis QC (not differential)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M13\", \"erythrocyte_lysis\"], \"rationale\": \"Two samples flagged, one per group; erythrocyte score is 0.08 vs 0.15 (p=0.997). Lysis is not differential, so it does not explain the case signal. Run a sensitivity analysis excluding flagged samples.\"}], \"summary\": \"No protein or module survives covariate adjustment (no q_adj<0.05; none below 0.10). Unadjusted case signals in kidney filtration (Cystatin C, B2M, TNF-RII), platelet release (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B), and FABP4 are explained by eGFR, platelet/site batch, and BMI. Cases are 72% site B versus 32% of controls, a major batch imbalance. Hemolysis is not differential. Caveats: eGFR may lie on the disease pathway, so adjustment could mask real kidney biology. 22 of 124 assays were dropped, including IL-1b and IFN-g. Re-analyse with site stratification and eGFR-matched controls, and confirm processing times.\"}",
+  "cost_usd": 0.007202699999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12336,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11321,
+    "output_tokens_details": {
+      "thinking_tokens": 9564
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12336
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11321,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12336,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12336,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19865
+}

@@ -12,7 +12,23 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
+import json
+from pathlib import Path
+
 from panel import ASSAYS, LOADINGS
+
+BLIND = Path(__file__).resolve().parent / "blind" / "scenarios.json"
+
+
+def blind_scenario(scenario):
+    """'blind-<id>' -> that scenario from blind/scenarios.json (written by an outside author), else None."""
+    if not scenario.startswith("blind-"):
+        return None
+    sid = scenario[len("blind-"):]
+    for sc in json.loads(BLIND.read_text())["scenarios"]:
+        if sc["id"] == sid:
+            return sc
+    raise KeyError(scenario)
 
 N_PER_GROUP = 50
 
@@ -35,12 +51,15 @@ def simulate(scenario, seed, n_per_group=N_PER_GROUP):
     is_case = group == "case"
     permute = scenario == "perm"
     signal = scenario in ("signal", "perm")
+    blind = blind_scenario(scenario)
 
     age = rng.normal(62, 9, n).clip(35, 85)
     female = rng.random(n) < 0.5
     bmi = rng.normal(27, 4.5, n).clip(17, 45)
-    egfr = np.where(is_case, rng.normal(68, 15, n), rng.normal(85, 13, n)).clip(15, 120)
-    site_b = rng.random(n) < np.where(is_case, 0.7, 0.3)
+    case_egfr = blind["case_egfr_mean"] if blind else 68
+    case_site_b = blind["case_site_b_frac"] if blind else 0.7
+    egfr = np.where(is_case, rng.normal(case_egfr, 15, n), rng.normal(85, 13, n)).clip(15, 120)
+    site_b = rng.random(n) < np.where(is_case, case_site_b, 0.3)
     platelet = np.where(site_b, 2.0, 0.0) + rng.normal(0, 0.5, n)
     hemolysis = np.where(rng.random(n) < 0.08, rng.uniform(1, 3, n), 0.0)
     inflam = rng.normal(0, 1, n)
@@ -51,12 +70,15 @@ def simulate(scenario, seed, n_per_group=N_PER_GROUP):
                "F": female.astype(float), "P": platelet, "H": hemolysis, "I": inflam, "D": disease, "R": renal}
 
     info = _assay_limits()
+    blind_shift = {x["assay"]: x["log10_shift"] for x in blind["loadings"]} if blind else {}
     plate_of = rng.integers(0, 2, n)  # two plates per dilution, samples randomised
     records = []
     for _, a in info.iterrows():
         logc = a.mu + rng.normal(0, a.sd, n)
         for f, x in factors.items():
             logc = logc + LOADINGS[f].get(a.assay, 0.0) * x
+        if blind:
+            logc = logc + blind_shift.get(a.assay, 0.0) * is_case
         logc = logc + rng.normal(0, 0.03) * (plate_of == 1)  # small plate offset
         # measurement noise: ~7% CV, rising toward the detection limit
         dist = np.maximum(logc - np.log10(a.llod), 0.05)

@@ -1,0 +1,115 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renally cleared markers tracking eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin",
+          "cohort eGFR: case 38.8 vs control 83.3"
+        ],
+        "rationale": "Ratios 1.6-2.3 across renally cleared markers match eGFR 39 vs 83 (about 2-fold GFR gap). Cystatin C ratio 2.09 fits GFR-driven rise. Cannot be called disease biology until eGFR-adjusted."
+      },
+      {
+        "label": "Platelet alpha-granule release proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "site distribution: A 18 vs 34, B 32 vs 16"
+        ],
+        "rationale": "CXCL7, CXCL4, CCL5 and soluble CD40L are platelet alpha-granule products that rise with ex vivo activation from slow or variable processing. Site is imbalanced, so processing differences are plausible. Disease platelet activation not excluded."
+      },
+      {
+        "label": "Small residual signals after renal markers",
+        "proteins": [
+          "FABP4",
+          "IGFBP-1",
+          "IL1RL1-ST2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4",
+          "IGFBP-1",
+          "IL1RL1-ST2"
+        ],
+        "rationale": "Small, q<0.05 for FABP4 and IGFBP-1 (ST2 q=0.059); plausibly residual eGFR confounding. Needs eGFR-adjusted, site-stratified regression before any disease claim."
+      }
+    ],
+    "summary": "Cases have much lower eGFR (38.8 vs 83.3). The strongest hits are renally cleared markers (Cystatin C, B2M, NGAL-LCN2, KIM-1, TNF-RI/RII, GDF-15, FGF-23, Endostatin) with about 2-fold ratios matching that GFR gap. This is confounding, not demonstrated disease biology. Platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, RANTES, soluble CD40L) suggest possible preanalytical activation, complicated by site imbalance (A 18 vs 34; B 32 vs 16). Small residual signals (FABP4, IGFBP-1, IL1RL1-ST2) need eGFR-adjusted, site-stratified analysis. Most cytokines are largely below LLOD and unreliable. No disease signal is established without covariate adjustment."
+  },
+  "raw": "```json\n{\"p_disease_signal\": 0.2,\n \"findings\": [{\"label\": \"Renally cleared markers tracking eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\", \"Endostatin\", \"cohort eGFR: case 38.8 vs control 83.3\"], \"rationale\": \"Ratios 1.6-2.3 across renally cleared markers match eGFR 39 vs 83 (about 2-fold GFR gap). Cystatin C ratio 2.09 fits GFR-driven rise. Cannot be called disease biology until eGFR-adjusted.\"},\n{\"label\": \"Platelet alpha-granule release proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"site distribution: A 18 vs 34, B 32 vs 16\"], \"rationale\": \"CXCL7, CXCL4, CCL5 and soluble CD40L are platelet alpha-granule products that rise with ex vivo activation from slow or variable processing. Site is imbalanced, so processing differences are plausible. Disease platelet activation not excluded.\"},\n{\"label\": \"Small residual signals after renal markers\", \"proteins\": [\"FABP4\", \"IGFBP-1\", \"IL1RL1-ST2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4\", \"IGFBP-1\", \"IL1RL1-ST2\"], \"rationale\": \"Small, q<0.05 for FABP4 and IGFBP-1 (ST2 q=0.059); plausibly residual eGFR confounding. Needs eGFR-adjusted, site-stratified regression before any disease claim.\"}],\n \"summary\": \"Cases have much lower eGFR (38.8 vs 83.3). The strongest hits are renally cleared markers (Cystatin C, B2M, NGAL-LCN2, KIM-1, TNF-RI/RII, GDF-15, FGF-23, Endostatin) with about 2-fold ratios matching that GFR gap. This is confounding, not demonstrated disease biology. Platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, RANTES, soluble CD40L) suggest possible preanalytical activation, complicated by site imbalance (A 18 vs 34; B 32 vs 16). Small residual signals (FABP4, IGFBP-1, IL1RL1-ST2) need eGFR-adjusted, site-stratified analysis. Most cytokines are largely below LLOD and unreliable. No disease signal is established without covariate adjustment.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)\n```",
+  "cost_usd": 0.004448075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6327,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7314,
+    "output_tokens_details": {
+      "thinking_tokens": 6126
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6327
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7314,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6327,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6327,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7449
+}

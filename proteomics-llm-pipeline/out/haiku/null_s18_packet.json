@@ -1,0 +1,187 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Kidney filtration (eGFR-driven)",
+        "proteins": [
+          "TNF-RII",
+          "Cystatin C",
+          "TNF-RI",
+          "B2M",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.92,
+        "evidence": [
+          "M01",
+          "P001",
+          "P003",
+          "P004",
+          "P007",
+          "P013",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted case-up signal tracks lower eGFR (67 vs 86, p=7.5e-9). Adjusting for eGFR reduces fold changes to 0.97-1.07 with q_adj>=0.97. Module adjusted effect is -0.04 (q_adj 0.87)."
+      },
+      {
+        "label": "Endostatin residual",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P002",
+          "M05",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Adjusted fold change 1.19 but q_adj 0.37. Endostatin is renally cleared and strongly eGFR-associated (p=0.0018), so a residual kidney effect cannot be excluded."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "PDGF-C",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "P008",
+          "P009",
+          "P014",
+          "P019",
+          "P027",
+          "QC.platelet_release",
+          "AX3"
+        ],
+        "rationale": "Platelet score higher in cases (0.37 vs 0.08, p=0.035) and at site B. PF-4-CXCL4 and CD40L soluble track platelet_score (p<=2.6e-10). Likely ex vivo activation; adjusted module effect -0.04."
+      },
+      {
+        "label": "Site B batch axis (AX1)",
+        "proteins": [
+          "CA1",
+          "NGAL-LCN2",
+          "PRDX-1",
+          "BAFF",
+          "PDGF-C",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "AX1",
+          "covariate_balance.site",
+          "QC.platelet_release.mean_score_by_site"
+        ],
+        "rationale": "AX1 correlates with site_B (rho -0.52), platelet_score (-0.61) and hemolysis_score (-0.53). Cases are concentrated at site B (33 vs 19), which carries higher platelet and hemolysis scores. Batch-like structure, not disease."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M07",
+          "P023",
+          "QC.erythrocyte_lysis",
+          "AX1"
+        ],
+        "rationale": "CA1 tracks hemolysis_score (p=3.3e-22). Six samples flagged, balanced by group (3/3) but five at site B. Adjusted module effect 0.03 (q_adj 0.94), so no group-specific signal."
+      },
+      {
+        "label": "IFN-gamma chemokine (weak residual)",
+        "proteins": [
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P005",
+          "M06",
+          "covariate_balance.age"
+        ],
+        "rationale": "Only residual candidate: unadjusted fold change 0.70 (q 0.032) becomes 0.74 after adjustment (q_adj 0.65). Module q_adj is 0.87. Renal clearance would predict a rise, arguing against a kidney explanation. Underpowered."
+      },
+      {
+        "label": "Neutrophil degranulation",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M02",
+          "P018",
+          "P006"
+        ],
+        "rationale": "Unadjusted module q 0.05, all members same direction, but adjusted effect 0.21 (q_adj 0.87). Granule proteins also release with delayed processing, and NGAL tracks eGFR. Biology and artefact cannot be separated."
+      }
+    ],
+    "summary": "No reliable disease signal. Unadjusted case-control differences (TNF-RII, Cystatin C, B2M, PF-4-CXCL4) are explained by eGFR (cases 67 vs 86), platelet and hemolysis scores, and site imbalance (33 vs 19 at site B). After adjustment, no protein reaches q_adj<0.10 and all modules have q_adj>=0.87. Residual candidates (MIG-CXCL9, neutrophil degranulation) are underpowered and ambiguous. With n=50/50, modest effects may be missed, so absence of signal is not proof of absence. Recommend site-stratified analysis, eGFR-aware adjustment, and a sensitivity analysis excluding flagged samples."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Kidney filtration (eGFR-driven)\", \"proteins\": [\"TNF-RII\", \"Cystatin C\", \"TNF-RI\", \"B2M\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.92, \"evidence\": [\"M01\", \"P001\", \"P003\", \"P004\", \"P007\", \"P013\", \"P015\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted case-up signal tracks lower eGFR (67 vs 86, p=7.5e-9). Adjusting for eGFR reduces fold changes to 0.97-1.07 with q_adj>=0.97. Module adjusted effect is -0.04 (q_adj 0.87).\"}, {\"label\": \"Endostatin residual\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P002\", \"M05\", \"covariate_balance.egfr\"], \"rationale\": \"Adjusted fold change 1.19 but q_adj 0.37. Endostatin is renally cleared and strongly eGFR-associated (p=0.0018), so a residual kidney effect cannot be excluded.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"PDGF-C\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"P008\", \"P009\", \"P014\", \"P019\", \"P027\", \"QC.platelet_release\", \"AX3\"], \"rationale\": \"Platelet score higher in cases (0.37 vs 0.08, p=0.035) and at site B. PF-4-CXCL4 and CD40L soluble track platelet_score (p<=2.6e-10). Likely ex vivo activation; adjusted module effect -0.04.\"}, {\"label\": \"Site B batch axis (AX1)\", \"proteins\": [\"CA1\", \"NGAL-LCN2\", \"PRDX-1\", \"BAFF\", \"PDGF-C\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"AX1\", \"covariate_balance.site\", \"QC.platelet_release.mean_score_by_site\"], \"rationale\": \"AX1 correlates with site_B (rho -0.52), platelet_score (-0.61) and hemolysis_score (-0.53). Cases are concentrated at site B (33 vs 19), which carries higher platelet and hemolysis scores. Batch-like structure, not disease.\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M07\", \"P023\", \"QC.erythrocyte_lysis\", \"AX1\"], \"rationale\": \"CA1 tracks hemolysis_score (p=3.3e-22). Six samples flagged, balanced by group (3/3) but five at site B. Adjusted module effect 0.03 (q_adj 0.94), so no group-specific signal.\"}, {\"label\": \"IFN-gamma chemokine (weak residual)\", \"proteins\": [\"MIG-CXCL9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P005\", \"M06\", \"covariate_balance.age\"], \"rationale\": \"Only residual candidate: unadjusted fold change 0.70 (q 0.032) becomes 0.74 after adjustment (q_adj 0.65). Module q_adj is 0.87. Renal clearance would predict a rise, arguing against a kidney explanation. Underpowered.\"}, {\"label\": \"Neutrophil degranulation\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M02\", \"P018\", \"P006\"], \"rationale\": \"Unadjusted module q 0.05, all members same direction, but adjusted effect 0.21 (q_adj 0.87). Granule proteins also release with delayed processing, and NGAL tracks eGFR. Biology and artefact cannot be separated.\"}], \"summary\": \"No reliable disease signal. Unadjusted case-control differences (TNF-RII, Cystatin C, B2M, PF-4-CXCL4) are explained by eGFR (cases 67 vs 86), platelet and hemolysis scores, and site imbalance (33 vs 19 at site B). After adjustment, no protein reaches q_adj<0.10 and all modules have q_adj>=0.87. Residual candidates (MIG-CXCL9, neutrophil degranulation) are underpowered and ambiguous. With n=50/50, modest effects may be missed, so absence of signal is not proof of absence. Recommend site-stratified analysis, eGFR-aware adjustment, and a sensitivity analysis excluding flagged samples.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.85)",
+  "cost_usd": 0.0062479499999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12550,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9358,
+    "output_tokens_details": {
+      "thinking_tokens": 7460
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12550
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9358,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12550,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12550,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20404
+}

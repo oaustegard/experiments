@@ -1,0 +1,177 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "platelet release (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P003",
+          "P004",
+          "P010",
+          "platelet_release",
+          "platelet_score"
+        ],
+        "rationale": "Platelet score differs sharply by group (0.73 vs 0.08, p=1.7e-4). Markers track it (p down to 2e-18), and adjusted effects vanish. QC flagged no samples, consistent with ex vivo platelet activation."
+      },
+      {
+        "label": "kidney filtration (eGFR-linked)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "covariate_balance.egfr",
+          "AX1"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86; p=1e-7). Filtration markers rise as eGFR falls, and the adjusted module effect is ~0 (q=0.75). If the disease itself lowers eGFR, this is disease biology that adjustment removes."
+      },
+      {
+        "label": "site B imbalance",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "covariate_balance.site",
+          "P023",
+          "P013",
+          "P007"
+        ],
+        "rationale": "Site is confounded with group (site B: 35 cases vs 9 controls). I-TAC-CXCL11's largest adjusted fold change (1.65) is driven by site_B (p=0.0009), not case. Treat as batch-linked."
+      },
+      {
+        "label": "tubular injury",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P012"
+        ],
+        "rationale": "Direction flips: unadjusted up (q=0.10), adjusted down (q=0.49). KIM-1 is eGFR-linked (p=0.003). No member reaches q<0.05, so there is no reliable tubular signal."
+      },
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M05",
+          "P023",
+          "P030",
+          "P024"
+        ],
+        "rationale": "Consistent but non-significant upward trend (adjusted z 0.13, q=0.49; no member q<0.05). Biologically plausible, but it overlaps the site-driven I-TAC-CXCL11 signal. Replicate before interpreting."
+      },
+      {
+        "label": "IGF binding proteins",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2",
+          "IGFBP-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06",
+          "P029"
+        ],
+        "rationale": "Largest adjusted module effect (z 0.29), with all members in the same direction, yet q=0.49. BMI is balanced, so adiposity is unlikely to explain it. Underpowered, not established."
+      },
+      {
+        "label": "erythrocyte lysis (handling artifact)",
+        "proteins": [
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M12",
+          "P025",
+          "erythrocyte_lysis",
+          "hemolysis_score"
+        ],
+        "rationale": "Hemolysis is not group-linked (-0.07 vs 0.07, p=0.69), so it is not a case confounder. PRDX-6 tracks hemolysis (p=9e-16). This is a handling artifact, not a disease signal; one control was flagged."
+      }
+    ],
+    "summary": "After adjusting for eGFR, site, platelet and hemolysis scores, no protein or module passes FDR (adjusted protein q\u22650.27, module q\u22650.49). Unadjusted top hits (B2M, Cystatin C, TNF-RII) reflect lower eGFR in cases. Platelet-release markers (PF-4-CXCL4, NAP-2-CXCL7, CD40L soluble) show the strongest preanalytical artifact, which QC missed. Site B imbalance (35 vs 9) adds confounding. Weak IFN-gamma and IGFBP trends are non-significant. Any real signal is weak and confounded. If disease lowers eGFR, adjustment may remove true biology. Recommend a matched design, re-processing with platelet-poor plasma, and sensitivity analyses without eGFR."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"platelet release (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX2\", \"P003\", \"P004\", \"P010\", \"platelet_release\", \"platelet_score\"], \"rationale\": \"Platelet score differs sharply by group (0.73 vs 0.08, p=1.7e-4). Markers track it (p down to 2e-18), and adjusted effects vanish. QC flagged no samples, consistent with ex vivo platelet activation.\"}, {\"label\": \"kidney filtration (eGFR-linked)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"covariate_balance.egfr\", \"AX1\"], \"rationale\": \"Cases have lower eGFR (69 vs 86; p=1e-7). Filtration markers rise as eGFR falls, and the adjusted module effect is ~0 (q=0.75). If the disease itself lowers eGFR, this is disease biology that adjustment removes.\"}, {\"label\": \"site B imbalance\", \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"covariate_balance.site\", \"P023\", \"P013\", \"P007\"], \"rationale\": \"Site is confounded with group (site B: 35 cases vs 9 controls). I-TAC-CXCL11's largest adjusted fold change (1.65) is driven by site_B (p=0.0009), not case. Treat as batch-linked.\"}, {\"label\": \"tubular injury\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P012\"], \"rationale\": \"Direction flips: unadjusted up (q=0.10), adjusted down (q=0.49). KIM-1 is eGFR-linked (p=0.003). No member reaches q<0.05, so there is no reliable tubular signal.\"}, {\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M05\", \"P023\", \"P030\", \"P024\"], \"rationale\": \"Consistent but non-significant upward trend (adjusted z 0.13, q=0.49; no member q<0.05). Biologically plausible, but it overlaps the site-driven I-TAC-CXCL11 signal. Replicate before interpreting.\"}, {\"label\": \"IGF binding proteins\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\", \"IGFBP-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\", \"P029\"], \"rationale\": \"Largest adjusted module effect (z 0.29), with all members in the same direction, yet q=0.49. BMI is balanced, so adiposity is unlikely to explain it. Underpowered, not established.\"}, {\"label\": \"erythrocyte lysis (handling artifact)\", \"proteins\": [\"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M12\", \"P025\", \"erythrocyte_lysis\", \"hemolysis_score\"], \"rationale\": \"Hemolysis is not group-linked (-0.07 vs 0.07, p=0.69), so it is not a case confounder. PRDX-6 tracks hemolysis (p=9e-16). This is a handling artifact, not a disease signal; one control was flagged.\"}], \"summary\": \"After adjusting for eGFR, site, platelet and hemolysis scores, no protein or module passes FDR (adjusted protein q\u22650.27, module q\u22650.49). Unadjusted top hits (B2M, Cystatin C, TNF-RII) reflect lower eGFR in cases. Platelet-release markers (PF-4-CXCL4, NAP-2-CXCL7, CD40L soluble) show the strongest preanalytical artifact, which QC missed. Site B imbalance (35 vs 9) adds confounding. Weak IFN-gamma and IGFBP trends are non-significant. Any real signal is weak and confounded. If disease lowers eGFR, adjustment may remove true biology. Recommend a matched design, re-processing with platelet-poor plasma, and sensitivity analyses without eGFR.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0061074499999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12646,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9053,
+    "output_tokens_details": {
+      "thinking_tokens": 7275
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12646
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9053,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12646,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12646,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20380
+}

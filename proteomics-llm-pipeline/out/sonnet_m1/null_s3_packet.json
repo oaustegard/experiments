@@ -1,0 +1,123 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.07,
+    "findings": [
+      {
+        "label": "eGFR-driven renal filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.92,
+        "evidence": [
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "P003",
+          "M01",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=6e-8). Fold changes collapse to about 1.0 after adjustment (Cystatin C 1.33 to 1.02), and the kidney_filtration module goes from q=0.0004 to q=0.95."
+      },
+      {
+        "label": "Platelet-release proteins tied to site B / processing",
+        "proteins": [
+          "PDGF-A-B",
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.82,
+        "evidence": [
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "AX1 tracks platelet_score (0.83) and site_B (0.76). Cases are mostly site B (36/50 vs 16/50 controls) and have higher platelet scores. The module effect vanishes after adjustment (q=0.95). Site and handling are inseparable here."
+      },
+      {
+        "label": "Adiposity-related FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P008",
+          "M05"
+        ],
+        "rationale": "FABP4 tracks BMI (p=1e-9), and cases have higher BMI. Adjusted fold change is 0.998, and the adipokine module is null after adjustment."
+      },
+      {
+        "label": "Tubular injury markers explained by eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P012",
+          "P018",
+          "M03"
+        ],
+        "rationale": "Nominal elevation is tied to eGFR. Adjusted fold changes are about 1.0 and the module goes from q=0.037 to q=0.95. This could be real renal injury lying on the eGFR pathway, but the data cannot show that."
+      }
+    ],
+    "summary": "No protein reaches adjusted q<0.10 and no biology module is significant after adjustment. Unadjusted differences are explained by covariate imbalance: lower eGFR in cases (kidney markers, tubular injury markers), higher BMI (FABP4), and site B / platelet activation (PF-4, NAP-2, RANTES, PDGF-A-B), with site and platelet score confounded with case status. Residual trends, such as iron_erythropoiesis (adjusted z 0.31, q=0.95) and RANTES (adjusted fold change 1.37, q=0.72), are not supported. The data do not support a disease-related protein signal. Confounding by site and eGFR limits power."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.07,\n  \"findings\": [\n    {\n      \"label\": \"eGFR-driven renal filtration markers\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.92,\n      \"evidence\": [\"P001\", \"P002\", \"P005\", \"P011\", \"P003\", \"M01\", \"AX2\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=6e-8). Fold changes collapse to about 1.0 after adjustment (Cystatin C 1.33 to 1.02), and the kidney_filtration module goes from q=0.0004 to q=0.95.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins tied to site B / processing\",\n      \"proteins\": [\"PDGF-A-B\", \"RANTES\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.82,\n      \"evidence\": [\"P004\", \"P006\", \"P007\", \"P010\", \"M02\", \"AX1\"],\n      \"rationale\": \"AX1 tracks platelet_score (0.83) and site_B (0.76). Cases are mostly site B (36/50 vs 16/50 controls) and have higher platelet scores. The module effect vanishes after adjustment (q=0.95). Site and handling are inseparable here.\"\n    },\n    {\n      \"label\": \"Adiposity-related FABP4\",\n      \"proteins\": [\"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"P008\", \"M05\"],\n      \"rationale\": \"FABP4 tracks BMI (p=1e-9), and cases have higher BMI. Adjusted fold change is 0.998, and the adipokine module is null after adjustment.\"\n    },\n    {\n      \"label\": \"Tubular injury markers explained by eGFR\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.75,\n      \"evidence\": [\"P012\", \"P018\", \"M03\"],\n      \"rationale\": \"Nominal elevation is tied to eGFR. Adjusted fold changes are about 1.0 and the module goes from q=0.037 to q=0.95. This could be real renal injury lying on the eGFR pathway, but the data cannot show that.\"\n    }\n  ],\n  \"summary\": \"No protein reaches adjusted q<0.10 and no biology module is significant after adjustment. Unadjusted differences are explained by covariate imbalance: lower eGFR in cases (kidney markers, tubular injury markers), higher BMI (FABP4), and site B / platelet activation (PF-4, NAP-2, RANTES, PDGF-A-B), with site and platelet score confounded with case status. Residual trends, such as iron_erythropoiesis (adjusted z 0.31, q=0.95) and RANTES (adjusted fold change 1.37, q=0.72), are not supported. The data do not support a disease-related protein signal. Confounding by site and eGFR limits power.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0515115,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12715,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1972,
+    "output_tokens_details": {
+      "thinking_tokens": 787
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12715
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1972,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12715,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12715,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20830
+}

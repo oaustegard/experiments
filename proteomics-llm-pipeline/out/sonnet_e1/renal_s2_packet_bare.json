@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P004",
+          "P006",
+          "P009",
+          "P015",
+          "P007",
+          "AX1",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83). Effects vanish after adjustment (module q_adj 0.18; Cystatin C, B2M, TNF-RI and TNF-RII fc_adj near 1). Reflects reduced filtration, not disease-specific biology."
+      },
+      {
+        "label": "Platelet release tied to site B",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P005",
+          "P017",
+          "P010",
+          "P011",
+          "P018",
+          "P019",
+          "AX1",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is much higher at site B (1.0 vs -0.41), and cases are enriched at B (32 of 50). Fold changes collapse after adjusting for platelet score and site (M03 q_adj 0.53), consistent with ex vivo platelet activation."
+      },
+      {
+        "label": "Residual tubular injury / stress signal",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "M02",
+          "singletons"
+        ],
+        "rationale": "NGAL survives adjustment (q_adj 0.00027; eGFR-only q 1.8e-5). KIM-1 is borderline (q_adj 0.068) and GDF-15 is fragile (eGFR-only q 0.18). Could be real renal pathology, residual eGFR confounding, neutrophil ex vivo release, or a single-assay artifact."
+      },
+      {
+        "label": "PRDX-6 hemolysis-adjusted effect",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P016",
+          "M15",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis score dominates PRDX-6 (p 1e-11). The adjusted effect (q 0.068) is absent in the unadjusted analysis (q 0.18) and in the eGFR-only model (q 0.63), and the lysis module is null."
+      }
+    ],
+    "summary": "Most case-control differences are explained by confounding. Cases have lower eGFR, so Cystatin C, B2M, TNF-RI and TNF-RII are inflated and disappear on adjustment. Cases are also enriched at site B, which has higher platelet-release scores, so platelet proteins are likely preanalytical artifacts. The one robust residual is NGAL-LCN2 (q_adj 0.00027), with weaker KIM-1 and GDF-15. It may reflect renal tubular injury or neutrophil release, and it is a single-assay result. All biology modules (inflammation, IFN-\u03b3, ECM, angiogenesis, neuro, tumour-shed) are null. Evidence for a specific disease signal is weak."
+  },
+  "raw": "{\"p_disease_signal\":0.3,\"findings\":[{\"label\":\"eGFR-driven kidney filtration markers\",\"proteins\":[\"Cystatin C\",\"B2M\",\"TNF-RI\",\"TNF-RII\",\"FGF-23\"],\"direction_in_cases\":\"up\",\"interpretation\":\"confounder\",\"confidence\":0.9,\"evidence\":[\"M01\",\"P004\",\"P006\",\"P009\",\"P015\",\"P007\",\"AX1\",\"AX2\",\"covariate_balance.egfr\"],\"rationale\":\"Cases have lower eGFR (68 vs 83). Effects vanish after adjustment (module q_adj 0.18; Cystatin C, B2M, TNF-RI and TNF-RII fc_adj near 1). Reflects reduced filtration, not disease-specific biology.\"},{\"label\":\"Platelet release tied to site B\",\"proteins\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"CD40L soluble\",\"RANTES\",\"PDGF-A-B\",\"PDGF-C\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.85,\"evidence\":[\"M03\",\"P005\",\"P017\",\"P010\",\"P011\",\"P018\",\"P019\",\"AX1\",\"preanalytical_scores.platelet_release\"],\"rationale\":\"Platelet score is much higher at site B (1.0 vs -0.41), and cases are enriched at B (32 of 50). Fold changes collapse after adjusting for platelet score and site (M03 q_adj 0.53), consistent with ex vivo platelet activation.\"},{\"label\":\"Residual tubular injury / stress signal\",\"proteins\":[\"NGAL-LCN2\",\"HAVCR1-KIM-1\",\"GDF-15\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.35,\"evidence\":[\"P001\",\"P002\",\"P003\",\"M02\",\"singletons\"],\"rationale\":\"NGAL survives adjustment (q_adj 0.00027; eGFR-only q 1.8e-5). KIM-1 is borderline (q_adj 0.068) and GDF-15 is fragile (eGFR-only q 0.18). Could be real renal pathology, residual eGFR confounding, neutrophil ex vivo release, or a single-assay artifact.\"},{\"label\":\"PRDX-6 hemolysis-adjusted effect\",\"proteins\":[\"PRDX-6\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.5,\"evidence\":[\"P016\",\"M15\",\"preanalytical_scores.erythrocyte_lysis\"],\"rationale\":\"Hemolysis score dominates PRDX-6 (p 1e-11). The adjusted effect (q 0.068) is absent in the unadjusted analysis (q 0.18) and in the eGFR-only model (q 0.63), and the lysis module is null.\"}],\"summary\":\"Most case-control differences are explained by confounding. Cases have lower eGFR, so Cystatin C, B2M, TNF-RI and TNF-RII are inflated and disappear on adjustment. Cases are also enriched at site B, which has higher platelet-release scores, so platelet proteins are likely preanalytical artifacts. The one robust residual is NGAL-LCN2 (q_adj 0.00027), with weaker KIM-1 and GDF-15. It may reflect renal tubular injury or neutrophil release, and it is a single-assay result. All biology modules (inflammation, IFN-\u03b3, ECM, angiogenesis, neuro, tumour-shed) are null. Evidence for a specific disease signal is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.066984,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14584,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3052,
+    "output_tokens_details": {
+      "thinking_tokens": 1835
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14584
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3052,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14584,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14584,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23389
+}

@@ -1,0 +1,181 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Platelet-release preanalytical signal",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "platelet_score",
+          "P006",
+          "P012",
+          "P013",
+          "P019",
+          "P020"
+        ],
+        "rationale": "Module adjusted q=0.76 versus unadjusted 0.0057; platelet_score tracks case status and site B, and AX1 correlates with it at -0.82. Pattern fits ex vivo platelet activation."
+      },
+      {
+        "label": "Kidney filtration confounding",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P002",
+          "P007",
+          "P011",
+          "P017",
+          "egfr_only_model"
+        ],
+        "rationale": "Module unadjusted q=1.5e-5 falls to adjusted q=0.76. Cases have lower eGFR (68 vs 83, p=7e-6), so filtration explains the signal."
+      },
+      {
+        "label": "Tubular injury tracks eGFR",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P009"
+        ],
+        "rationale": "Tubular module adjusted q=0.96; NGAL fold change drops from 1.23 to 1.06 after adjustment. Likely reflects kidney function, though tubular injury is real biology in CKD."
+      },
+      {
+        "label": "GDF-15 kidney-linked stress marker",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "egfr_only_model",
+          "M01"
+        ],
+        "rationale": "Adjusted q=0.022 but q=0.15 with eGFR alone; eGFR is the strongest covariate. GDF-15 also rises with falling clearance, so residual confounding cannot be excluded."
+      },
+      {
+        "label": "Adiponectin reduction",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P003",
+          "M09"
+        ],
+        "rationale": "Robust to full and eGFR-only adjustment (q=0.0017, 0.0031); BMI is not imbalanced. CKD raises adiponectin, so eGFR cannot explain this direction. Single assay; needs replication."
+      },
+      {
+        "label": "Hemolysis-linked PRDX-6",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P018",
+          "M16",
+          "hemolysis_score"
+        ],
+        "rationale": "Hemolysis score strongly predicts PRDX-6 (p=1.4e-11); adjusted q=0.055 versus unadjusted 0.16. Erythrocyte lysis module shows no case difference, pointing to handling artifact."
+      },
+      {
+        "label": "FGF-21 single-assay signal",
+        "proteins": [
+          "FGF-21"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P004",
+          "singletons"
+        ],
+        "rationale": "Adjusted q=0.0075 but not in any module. FGF-21 rises with falling eGFR, and site B is its strongest covariate (p=0.015). Replication and plate-level QC needed."
+      },
+      {
+        "label": "CD163 single-assay signal",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P005",
+          "singletons"
+        ],
+        "rationale": "Adjusted q=0.026 and eGFR-only q=0.022; a macrophage activation marker that could be disease-related. Not in any module and single-assay, so plate or binding artifact is not excluded."
+      }
+    ],
+    "summary": "Case-control differences are dominated by preanalytical and renal signals. Platelet-release proteins and kidney-filtration markers (cystatin C, B2M) lose significance after adjusting for platelet_score and eGFR. Cases also differ by site (p=0.003) and eGFR (p=7e-6), so the design is confounded. All module-level adjusted q values are at least 0.33. The most credible residual candidate is adiponectin, which is down in cases and robust across both adjustment models; its direction is not explained by eGFR. FGF-21, CD163 and GDF-15 are single-assay or kidney-linked candidates needing replication. Overall signal is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Platelet-release preanalytical signal\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX1\", \"platelet_score\", \"P006\", \"P012\", \"P013\", \"P019\", \"P020\"], \"rationale\": \"Module adjusted q=0.76 versus unadjusted 0.0057; platelet_score tracks case status and site B, and AX1 correlates with it at -0.82. Pattern fits ex vivo platelet activation.\"}, {\"label\": \"Kidney filtration confounding\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P002\", \"P007\", \"P011\", \"P017\", \"egfr_only_model\"], \"rationale\": \"Module unadjusted q=1.5e-5 falls to adjusted q=0.76. Cases have lower eGFR (68 vs 83, p=7e-6), so filtration explains the signal.\"}, {\"label\": \"Tubular injury tracks eGFR\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P009\"], \"rationale\": \"Tubular module adjusted q=0.96; NGAL fold change drops from 1.23 to 1.06 after adjustment. Likely reflects kidney function, though tubular injury is real biology in CKD.\"}, {\"label\": \"GDF-15 kidney-linked stress marker\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"egfr_only_model\", \"M01\"], \"rationale\": \"Adjusted q=0.022 but q=0.15 with eGFR alone; eGFR is the strongest covariate. GDF-15 also rises with falling clearance, so residual confounding cannot be excluded.\"}, {\"label\": \"Adiponectin reduction\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"P003\", \"M09\"], \"rationale\": \"Robust to full and eGFR-only adjustment (q=0.0017, 0.0031); BMI is not imbalanced. CKD raises adiponectin, so eGFR cannot explain this direction. Single assay; needs replication.\"}, {\"label\": \"Hemolysis-linked PRDX-6\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P018\", \"M16\", \"hemolysis_score\"], \"rationale\": \"Hemolysis score strongly predicts PRDX-6 (p=1.4e-11); adjusted q=0.055 versus unadjusted 0.16. Erythrocyte lysis module shows no case difference, pointing to handling artifact.\"}, {\"label\": \"FGF-21 single-assay signal\", \"proteins\": [\"FGF-21\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P004\", \"singletons\"], \"rationale\": \"Adjusted q=0.0075 but not in any module. FGF-21 rises with falling eGFR, and site B is its strongest covariate (p=0.015). Replication and plate-level QC needed.\"}, {\"label\": \"CD163 single-assay signal\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P005\", \"singletons\"], \"rationale\": \"Adjusted q=0.026 and eGFR-only q=0.022; a macrophage activation marker that could be disease-related. Not in any module and single-assay, so plate or binding artifact is not excluded.\"}], \"summary\": \"Case-control differences are dominated by preanalytical and renal signals. Platelet-release proteins and kidney-filtration markers (cystatin C, B2M) lose significance after adjusting for platelet_score and eGFR. Cases also differ by site (p=0.003) and eGFR (p=7e-6), so the design is confounded. All module-level adjusted q values are at least 0.33. The most credible residual candidate is adiponectin, which is down in cases and robust across both adjustment models; its direction is not explained by eGFR. FGF-21, CD163 and GDF-15 are single-assay or kidney-linked candidates needing replication. Overall signal is weak.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005561450000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15150,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7335,
+    "output_tokens_details": {
+      "thinking_tokens": 5619
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15150
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7335,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15150,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15150,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 24519
+}

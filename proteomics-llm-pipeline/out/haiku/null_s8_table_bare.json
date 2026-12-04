@@ -1,0 +1,105 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal filtration signature",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "rationale": "Co-elevated cystatin C and B2M plus TNF receptors and GDF-15 match reduced GFR. Likely confounder unless disease is renal; adjust for eGFR before claiming disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "rationale": "Platelet-granule proteins are released during clotting or handling; PF-4-CXCL4 ratio is 3.6. Check tube type, processing delay, and platelet counts by group; may still be genuine activation."
+      },
+      {
+        "label": "Neutrophil granule proteins (weak)",
+        "proteins": [
+          "MPO",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "MPO",
+          "NGAL-LCN2"
+        ],
+        "rationale": "Nominal p=0.007 and 0.013 but q=0.08 and 0.12; not significant after correction. Insufficient to call without replication."
+      }
+    ],
+    "summary": "Nine proteins meet q\u22640.05, led by Cystatin C and B2M (q<0.005). Two patterns dominate: a renal-filtration signature (Cystatin C, B2M, TNF-RI, TNF-RII, GDF-15) that likely reflects GFR unless the condition is renal, and a platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble, RANTES) that may be preanalytical. No inflammatory cytokine signal. Assays with roughly 45\u201355% below LLOD (TSLP, IL-2, TNF-b, IL-17E-IL-25) show large ratios but are unreliable. Sub-threshold results should not be interpreted. A disease label, eGFR, and collection metadata are needed to decide."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal filtration signature\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"rationale\": \"Co-elevated cystatin C and B2M plus TNF receptors and GDF-15 match reduced GFR. Likely confounder unless disease is renal; adjust for eGFR before claiming disease biology.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"rationale\": \"Platelet-granule proteins are released during clotting or handling; PF-4-CXCL4 ratio is 3.6. Check tube type, processing delay, and platelet counts by group; may still be genuine activation.\"}, {\"label\": \"Neutrophil granule proteins (weak)\", \"proteins\": [\"MPO\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"MPO\", \"NGAL-LCN2\"], \"rationale\": \"Nominal p=0.007 and 0.013 but q=0.08 and 0.12; not significant after correction. Insufficient to call without replication.\"}], \"summary\": \"Nine proteins meet q\u22640.05, led by Cystatin C and B2M (q<0.005). Two patterns dominate: a renal-filtration signature (Cystatin C, B2M, TNF-RI, TNF-RII, GDF-15) that likely reflects GFR unless the condition is renal, and a platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble, RANTES) that may be preanalytical. No inflammatory cytokine signal. Assays with roughly 45\u201355% below LLOD (TSLP, IL-2, TNF-b, IL-17E-IL-25) show large ratios but are unreliable. Sub-threshold results should not be interpreted. A disease label, eGFR, and collection metadata are needed to decide.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.004099075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5955,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6709,
+    "output_tokens_details": {
+      "thinking_tokens": 5762
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5955
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6709,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5955,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5955,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6521
+}

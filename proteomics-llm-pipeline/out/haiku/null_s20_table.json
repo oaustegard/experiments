@@ -1,0 +1,127 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Kidney-clearance markers co-varying with lower eGFR",
+        "proteins": [
+          "Cystatin C",
+          "HAVCR1-KIM-1",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Neurofilament L",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "cohort eGFR case 68.8 vs control 87.7",
+          "Cystatin C q_bh 0.041",
+          "HAVCR1-KIM-1 q_bh 0.077",
+          "B2M q_bh 0.1"
+        ],
+        "rationale": "Filtration and tubular markers all rise together, matching the eGFR gap between groups. The signal is most plausibly renal confounding, unless the disease itself is renal."
+      },
+      {
+        "label": "Platelet activation marker, nonsignificant",
+        "proteins": [
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "PF-4-CXCL4 ratio 1.655, p 0.1, q 0.51"
+        ],
+        "rationale": "Large fold change but not significant. Could reflect preanalytical platelet activation or true biology; the data cannot separate these."
+      },
+      {
+        "label": "SAA lower in cases, nominal only",
+        "proteins": [
+          "SAA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "SAA ratio 0.659, p 0.018, q 0.35"
+        ],
+        "rationale": "Nominal p-value does not survive FDR correction. Direction could be biological or noise; no supporting evidence from other acute-phase markers."
+      },
+      {
+        "label": "Nominal low-p cytokines consistent with chance",
+        "proteins": [
+          "IL-18BP",
+          "IL-15",
+          "GRO-a",
+          "Eotaxin-3",
+          "IL-17A"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "p between 0.02 and 0.05",
+          "q_bh at least 0.35",
+          "IL-15 9% and IL-17A 25% below LLOD"
+        ],
+        "rationale": "Small, mixed effects with q at least 0.35 and high below-LLOD fractions. Consistent with multiple-testing noise across about 92 assays."
+      },
+      {
+        "label": "Site imbalance between groups",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "site A case 17 vs control 27",
+          "site B case 33 vs control 23"
+        ],
+        "rationale": "Site distribution differs markedly between groups. Batch or collection effects cannot be excluded without site-stratified analysis."
+      }
+    ],
+    "summary": "Cystatin C is the only FDR-significant protein (q=0.041), but cases have markedly lower eGFR (68.8 vs 87.7). Cystatin C, KIM-1, B2M, TNF-RI/RII, NfL and GDF-15 move together, so the differences are most plausibly eGFR confounding, unless the disease itself is renal, which the data cannot establish. Remaining nominal hits (p 0.02 to 0.05) have q at least 0.35 and are consistent with chance across roughly 92 assays. Site is unbalanced between groups. No disease-specific signal is supported. Recommended next steps: eGFR-adjusted models, site adjustment, and careful LLOD handling."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Kidney-clearance markers co-varying with lower eGFR\", \"proteins\": [\"Cystatin C\", \"HAVCR1-KIM-1\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Neurofilament L\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"cohort eGFR case 68.8 vs control 87.7\", \"Cystatin C q_bh 0.041\", \"HAVCR1-KIM-1 q_bh 0.077\", \"B2M q_bh 0.1\"], \"rationale\": \"Filtration and tubular markers all rise together, matching the eGFR gap between groups. The signal is most plausibly renal confounding, unless the disease itself is renal.\"}, {\"label\": \"Platelet activation marker, nonsignificant\", \"proteins\": [\"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"PF-4-CXCL4 ratio 1.655, p 0.1, q 0.51\"], \"rationale\": \"Large fold change but not significant. Could reflect preanalytical platelet activation or true biology; the data cannot separate these.\"}, {\"label\": \"SAA lower in cases, nominal only\", \"proteins\": [\"SAA\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"SAA ratio 0.659, p 0.018, q 0.35\"], \"rationale\": \"Nominal p-value does not survive FDR correction. Direction could be biological or noise; no supporting evidence from other acute-phase markers.\"}, {\"label\": \"Nominal low-p cytokines consistent with chance\", \"proteins\": [\"IL-18BP\", \"IL-15\", \"GRO-a\", \"Eotaxin-3\", \"IL-17A\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"p between 0.02 and 0.05\", \"q_bh at least 0.35\", \"IL-15 9% and IL-17A 25% below LLOD\"], \"rationale\": \"Small, mixed effects with q at least 0.35 and high below-LLOD fractions. Consistent with multiple-testing noise across about 92 assays.\"}, {\"label\": \"Site imbalance between groups\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"site A case 17 vs control 27\", \"site B case 33 vs control 23\"], \"rationale\": \"Site distribution differs markedly between groups. Batch or collection effects cannot be excluded without site-stratified analysis.\"}], \"summary\": \"Cystatin C is the only FDR-significant protein (q=0.041), but cases have markedly lower eGFR (68.8 vs 87.7). Cystatin C, KIM-1, B2M, TNF-RI/RII, NfL and GDF-15 move together, so the differences are most plausibly eGFR confounding, unless the disease itself is renal, which the data cannot establish. Remaining nominal hits (p 0.02 to 0.05) have q at least 0.35 and are consistent with chance across roughly 92 assays. Site is unbalanced between groups. No disease-specific signal is supported. Recommended next steps: eGFR-adjusted models, site adjustment, and careful LLOD handling.\"}",
+  "cost_usd": 0.003388075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6275,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5207,
+    "output_tokens_details": {
+      "thinking_tokens": 4011
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6275
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5207,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6275,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6275,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7368
+}

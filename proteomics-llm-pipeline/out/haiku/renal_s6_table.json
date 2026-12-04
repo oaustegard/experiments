@@ -1,0 +1,150 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Kidney filtration/injury markers tracking lower eGFR",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "Cystatin C",
+          "FGF-23",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "Cystatin C",
+          "FGF-23",
+          "TNF-RII",
+          "Endostatin",
+          "cohort:egfr"
+        ],
+        "rationale": "Cases have lower eGFR (67.8 vs 83.6); these renally cleared or injury markers rise as filtration falls, so elevation likely reflects kidney function. Adjust for eGFR before reading as disease."
+      },
+      {
+        "label": "Platelet alpha-granule release cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "cohort:site"
+        ],
+        "rationale": "Co-elevated platelet-specific proteins match ex vivo platelet activation from slow or delayed processing. Real platelet activation is possible, but processing and hemolysis data are absent and site is imbalanced."
+      },
+      {
+        "label": "GFAP lower in cases, unexplained",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "GFAP",
+          "cohort:egfr",
+          "cohort:site"
+        ],
+        "rationale": "Lower in cases despite lower eGFR, which would normally raise GFAP, so kidney function does not explain it. No plausible biology identified; check site or batch effects first."
+      },
+      {
+        "label": "Nominal rises with mixed origin",
+        "proteins": [
+          "Osteopontin",
+          "PDGF-C",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Osteopontin",
+          "PDGF-C",
+          "MMP-9 total",
+          "cohort:egfr"
+        ],
+        "rationale": "Nominal rises (p\u22640.05) with mixed origins: platelet, inflammatory, or kidney-related. Cannot be separated from eGFR or platelet activation with these data."
+      },
+      {
+        "label": "Large ratios in low-detect analytes",
+        "proteins": [
+          "IL-5",
+          "IL-1b",
+          "IL-33",
+          "IL-23",
+          "IL-17E-IL-25",
+          "IL-9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "IL-5",
+          "IL-1b",
+          "IL-33",
+          "IL-23",
+          "IL-17E-IL-25",
+          "IL-9"
+        ],
+        "rationale": "Large fold changes occur where 33\u201355% of samples are below LLOD, and none is significant (q\u22650.2). Ratios are unstable and should not be read as signal."
+      }
+    ],
+    "summary": "No robust disease signal is supported. Twelve assays pass BH q<0.05, but most reflect eGFR differences (cases 67.8 vs controls 83.6) or a platelet-release cluster (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B, sCD40L) suggesting preanalytical activation, possibly site-driven (site A 10 vs 36; site B 40 vs 14). GFAP is lower in cases and not explained by eGFR. Low-detect analytes show large ratios without support. Re-analysis should adjust for eGFR, age, site, and processing time, and add hemolysis and platelet-count data, which are absent here."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Kidney filtration/injury markers tracking lower eGFR\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"Cystatin C\", \"FGF-23\", \"TNF-RII\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"Cystatin C\", \"FGF-23\", \"TNF-RII\", \"Endostatin\", \"cohort:egfr\"], \"rationale\": \"Cases have lower eGFR (67.8 vs 83.6); these renally cleared or injury markers rise as filtration falls, so elevation likely reflects kidney function. Adjust for eGFR before reading as disease.\"}, {\"label\": \"Platelet alpha-granule release cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"cohort:site\"], \"rationale\": \"Co-elevated platelet-specific proteins match ex vivo platelet activation from slow or delayed processing. Real platelet activation is possible, but processing and hemolysis data are absent and site is imbalanced.\"}, {\"label\": \"GFAP lower in cases, unexplained\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"GFAP\", \"cohort:egfr\", \"cohort:site\"], \"rationale\": \"Lower in cases despite lower eGFR, which would normally raise GFAP, so kidney function does not explain it. No plausible biology identified; check site or batch effects first.\"}, {\"label\": \"Nominal rises with mixed origin\", \"proteins\": [\"Osteopontin\", \"PDGF-C\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Osteopontin\", \"PDGF-C\", \"MMP-9 total\", \"cohort:egfr\"], \"rationale\": \"Nominal rises (p\u22640.05) with mixed origins: platelet, inflammatory, or kidney-related. Cannot be separated from eGFR or platelet activation with these data.\"}, {\"label\": \"Large ratios in low-detect analytes\", \"proteins\": [\"IL-5\", \"IL-1b\", \"IL-33\", \"IL-23\", \"IL-17E-IL-25\", \"IL-9\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"IL-5\", \"IL-1b\", \"IL-33\", \"IL-23\", \"IL-17E-IL-25\", \"IL-9\"], \"rationale\": \"Large fold changes occur where 33\u201355% of samples are below LLOD, and none is significant (q\u22650.2). Ratios are unstable and should not be read as signal.\"}], \"summary\": \"No robust disease signal is supported. Twelve assays pass BH q<0.05, but most reflect eGFR differences (cases 67.8 vs controls 83.6) or a platelet-release cluster (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B, sCD40L) suggesting preanalytical activation, possibly site-driven (site A 10 vs 36; site B 40 vs 14). GFAP is lower in cases and not explained by eGFR. Low-detect analytes show large ratios without support. Re-analysis should adjust for eGFR, age, site, and processing time, and add hemolysis and platelet-count data, which are absent here.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.004882075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6307,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8187,
+    "output_tokens_details": {
+      "thinking_tokens": 6803
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6307
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8187,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6307,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6307,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7403
+}

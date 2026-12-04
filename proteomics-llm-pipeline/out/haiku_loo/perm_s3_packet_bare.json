@@ -1,0 +1,200 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet-release and site B preanalytical axis",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "AX1",
+          "M03",
+          "P008",
+          "P019",
+          "site_B",
+          "platelet_score"
+        ],
+        "rationale": "AX1 is dominated by platelet-release proteins correlating with platelet_score (0.68) and site_B (0.68). NAP-2-CXCL7 site_B p=0.00017. Points to ex vivo platelet activation, not disease."
+      },
+      {
+        "label": "Site B chemokine batch effect",
+        "proteins": [
+          "MIP-3a",
+          "Eotaxin",
+          "ICAM-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P007",
+          "P013",
+          "P012",
+          "site_B"
+        ],
+        "rationale": "Site_B associations (p 0.0045 to 0.04) run in opposing directions. Site is imbalanced (28 vs 24 in site B). Pattern is site-driven scatter, not coherent biology."
+      },
+      {
+        "label": "BMI confounding of FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P018",
+          "M07",
+          "AX5",
+          "bmi"
+        ],
+        "rationale": "FABP4 tracks BMI (p=1.3e-9). Fold change falls from 1.195 to 1.072 after adjustment. Adipokine signal reflects adiposity; cases are slightly heavier (27.9 vs 26.7)."
+      },
+      {
+        "label": "eGFR-linked NGAL-LCN2 and IL-18BP",
+        "proteins": [
+          "NGAL-LCN2",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P002",
+          "P021",
+          "M04",
+          "egfr"
+        ],
+        "rationale": "Both track eGFR (p=0.0039, 0.00022); cases have lower eGFR (75.7 vs 80.1). NGAL fc 1.20 persists after adjustment (q 0.46). eGFR may sit on the disease path, so adjusting may over-correct."
+      },
+      {
+        "label": "Adjusted endothelial adhesion decrease",
+        "proteins": [
+          "ICAM-1",
+          "VCAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M01",
+          "P012",
+          "P004"
+        ],
+        "rationale": "Module effect -0.27 SD adjusted, 67% same direction, but q_adj 0.89 and no member reaches q<0.05. Biologically coherent but unconfirmed; ICAM-1 is also site_B-linked."
+      },
+      {
+        "label": "Erythrocyte lysis score rising after adjustment",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "M05",
+          "P028",
+          "AX3",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Module effect rises from 0.181 to 0.223 after adjustment, all members same direction. Scores higher in cases (0.22 vs 0.04, p=0.16). Both flagged samples are controls; sensitivity check warranted."
+      },
+      {
+        "label": "TNF-a decrease, low abundance",
+        "proteins": [
+          "TNF-a"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P001",
+          "AX4"
+        ],
+        "rationale": "Largest adjusted fold change (0.72) but q_adj 0.24 and 6% below LLOD. Platelet_score association (p=0.011) runs opposite to the platelet artifact direction. Needs replication."
+      },
+      {
+        "label": "Glucagon increase in a labile analyte",
+        "proteins": [
+          "Glucagon"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P003"
+        ],
+        "rationale": "Adjusted fold change 1.36 but q_adj 0.66 and 9% below LLOD. Glucagon is labile ex vivo and assay-dependent; platelet_score p=0.015 hints at preanalytical contribution."
+      },
+      {
+        "label": "Interferon-gamma module flat after adjustment",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IFN-g"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M06",
+          "P016",
+          "AX1"
+        ],
+        "rationale": "Module effect vanishes after adjustment (0.004, q 0.99). Same-direction fraction 0.57. MIG-CXCL9 down (adjusted 0.775, q 0.66) is hemolysis-linked. No coherent interferon signature."
+      }
+    ],
+    "summary": "No assay or module survives FDR: no protein has q_adj below 0.10, and all module q_adj are at least 0.89 (best protein q_adj 0.24, TNF-a). The leading axis AX1 reflects preanalytical platelet release and site B, not disease. FABP4 is BMI-driven. NGAL-LCN2 tracks eGFR, which may lie on the disease path, so adjusting may over-correct. Erythrocyte lysis rises after adjustment and needs a sensitivity check. Remaining signals (endothelial adhesion down, TNF-a down) are underpowered hypotheses. With 50 versus 50 and 103 assays, the null is weak evidence of absence. Recommend site-stratified models, hemolysis and platelet sensitivity analyses, and replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Platelet-release and site B preanalytical axis\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"AX1\", \"M03\", \"P008\", \"P019\", \"site_B\", \"platelet_score\"], \"rationale\": \"AX1 is dominated by platelet-release proteins correlating with platelet_score (0.68) and site_B (0.68). NAP-2-CXCL7 site_B p=0.00017. Points to ex vivo platelet activation, not disease.\"}, {\"label\": \"Site B chemokine batch effect\", \"proteins\": [\"MIP-3a\", \"Eotaxin\", \"ICAM-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P007\", \"P013\", \"P012\", \"site_B\"], \"rationale\": \"Site_B associations (p 0.0045 to 0.04) run in opposing directions. Site is imbalanced (28 vs 24 in site B). Pattern is site-driven scatter, not coherent biology.\"}, {\"label\": \"BMI confounding of FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"P018\", \"M07\", \"AX5\", \"bmi\"], \"rationale\": \"FABP4 tracks BMI (p=1.3e-9). Fold change falls from 1.195 to 1.072 after adjustment. Adipokine signal reflects adiposity; cases are slightly heavier (27.9 vs 26.7).\"}, {\"label\": \"eGFR-linked NGAL-LCN2 and IL-18BP\", \"proteins\": [\"NGAL-LCN2\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P002\", \"P021\", \"M04\", \"egfr\"], \"rationale\": \"Both track eGFR (p=0.0039, 0.00022); cases have lower eGFR (75.7 vs 80.1). NGAL fc 1.20 persists after adjustment (q 0.46). eGFR may sit on the disease path, so adjusting may over-correct.\"}, {\"label\": \"Adjusted endothelial adhesion decrease\", \"proteins\": [\"ICAM-1\", \"VCAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M01\", \"P012\", \"P004\"], \"rationale\": \"Module effect -0.27 SD adjusted, 67% same direction, but q_adj 0.89 and no member reaches q<0.05. Biologically coherent but unconfirmed; ICAM-1 is also site_B-linked.\"}, {\"label\": \"Erythrocyte lysis score rising after adjustment\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"M05\", \"P028\", \"AX3\", \"erythrocyte_lysis\"], \"rationale\": \"Module effect rises from 0.181 to 0.223 after adjustment, all members same direction. Scores higher in cases (0.22 vs 0.04, p=0.16). Both flagged samples are controls; sensitivity check warranted.\"}, {\"label\": \"TNF-a decrease, low abundance\", \"proteins\": [\"TNF-a\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P001\", \"AX4\"], \"rationale\": \"Largest adjusted fold change (0.72) but q_adj 0.24 and 6% below LLOD. Platelet_score association (p=0.011) runs opposite to the platelet artifact direction. Needs replication.\"}, {\"label\": \"Glucagon increase in a labile analyte\", \"proteins\": [\"Glucagon\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P003\"], \"rationale\": \"Adjusted fold change 1.36 but q_adj 0.66 and 9% below LLOD. Glucagon is labile ex vivo and assay-dependent; platelet_score p=0.015 hints at preanalytical contribution.\"}, {\"label\": \"Interferon-gamma module flat after adjustment\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IFN-g\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M06\", \"P016\", \"AX1\"], \"rationale\": \"Module effect vanishes after adjustment (0.004, q 0.99). Same-direction fraction 0.57. MIG-CXCL9 down (adjusted 0.775, q 0.66) is hemolysis-linked. No coherent interferon signature.\"}], \"summary\": \"No assay or module survives FDR: no protein has q_adj below 0.10, and all module q_adj are at least 0.89 (best protein q_adj 0.24, TNF-a). The leading axis AX1 reflects preanalytical platelet release and site B, not disease. FABP4 is BMI-driven. NGAL-LCN2 tracks eGFR, which may lie on the disease path, so adjusting may over-correct. Erythrocyte lysis rises after adjustment and needs a sensitivity check. Remaining signals (endothelial adhesion down, TNF-a down) are underpowered hypotheses. With 50 versus 50 and 103 assays, the null is weak evidence of absence. Recommend site-stratified models, hemolysis and platelet sensitivity analyses, and replication.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.006675324999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12333,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10267,
+    "output_tokens_details": {
+      "thinking_tokens": 8199
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12333
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10267,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12333,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12333,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19814
+}

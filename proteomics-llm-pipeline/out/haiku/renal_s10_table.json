@@ -1,0 +1,117 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney-clearance cluster",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "eGFR cohort description (68.5 vs 86.0)",
+          "HAVCR1-KIM-1 q_bh 1.3e-7",
+          "NGAL-LCN2 q_bh 8.2e-7",
+          "Cystatin C q_bh 0.00017",
+          "B2M q_bh 0.0099",
+          "TNF-RII q_bh 0.0097",
+          "TNF-RI q_bh 0.017"
+        ],
+        "rationale": "Cystatin C and B2M are renally cleared; TNF-RI/II and KIM-1/NGAL also track eGFR. Cases have eGFR 68.5 vs 86.0, so kidney function explains this cluster before any disease effect is considered."
+      },
+      {
+        "label": "Platelet-release trio",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.32, q_bh 0.029",
+          "NAP-2-CXCL7 ratio 2.50, q_bh 0.0021",
+          "CD40L soluble ratio 2.06, q_bh 0.0076"
+        ],
+        "rationale": "Platelet alpha-granule and CD40L release rising 2-2.5-fold is the classic pattern of delayed processing or platelet activation during collection. Processing-time data are needed to separate artifact from disease-related platelet activation."
+      },
+      {
+        "label": "FABP4 modest rise",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "FABP4 ratio 1.50, q_bh 0.024",
+          "BMI cohort description (26.1 vs 26.9)"
+        ],
+        "rationale": "Modest, FDR-significant rise, but BMI is similar (26.1 vs 26.9) and FABP4 is also CKD-linked, so the source is unclear."
+      },
+      {
+        "label": "IL-10 near detection limit",
+        "proteins": [
+          "IL-10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-10 pct_below_llod 29.0",
+          "IL-10 ratio 0.669, q_bh 0.029"
+        ],
+        "rationale": "Down about 33%, but 29% of values are below LLOD. This is detection-limit noise, not a reliable signal."
+      }
+    ],
+    "summary": "The q<0.05 hits are dominated by a kidney-clearance cluster (Cystatin C, B2M, TNF-RI/II, HAVCR1-KIM-1, NGAL-LCN2) that tracks the 17.5-point eGFR gap, so it is best treated as confounding, not disease biology. If cases have kidney disease, eGFR could itself be disease biology. A platelet-release trio (PF-4-CXCL4, NAP-2-CXCL7, CD40L soluble) rising 2-2.5-fold fits pre-analytical handling, but no processing-time data exclude disease-related platelet activation. FABP4 is a weak residual candidate. IL-10 is near LLOD and not interpretable. Site is imbalanced (A 12 vs 31, B 38 vs 19), and no site-stratified or eGFR-adjusted analysis is provided, so no unconfounded disease signal can be confirmed."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Kidney-clearance cluster\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"eGFR cohort description (68.5 vs 86.0)\", \"HAVCR1-KIM-1 q_bh 1.3e-7\", \"NGAL-LCN2 q_bh 8.2e-7\", \"Cystatin C q_bh 0.00017\", \"B2M q_bh 0.0099\", \"TNF-RII q_bh 0.0097\", \"TNF-RI q_bh 0.017\"], \"rationale\": \"Cystatin C and B2M are renally cleared; TNF-RI/II and KIM-1/NGAL also track eGFR. Cases have eGFR 68.5 vs 86.0, so kidney function explains this cluster before any disease effect is considered.\"}, {\"label\": \"Platelet-release trio\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 2.32, q_bh 0.029\", \"NAP-2-CXCL7 ratio 2.50, q_bh 0.0021\", \"CD40L soluble ratio 2.06, q_bh 0.0076\"], \"rationale\": \"Platelet alpha-granule and CD40L release rising 2-2.5-fold is the classic pattern of delayed processing or platelet activation during collection. Processing-time data are needed to separate artifact from disease-related platelet activation.\"}, {\"label\": \"FABP4 modest rise\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"FABP4 ratio 1.50, q_bh 0.024\", \"BMI cohort description (26.1 vs 26.9)\"], \"rationale\": \"Modest, FDR-significant rise, but BMI is similar (26.1 vs 26.9) and FABP4 is also CKD-linked, so the source is unclear.\"}, {\"label\": \"IL-10 near detection limit\", \"proteins\": [\"IL-10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-10 pct_below_llod 29.0\", \"IL-10 ratio 0.669, q_bh 0.029\"], \"rationale\": \"Down about 33%, but 29% of values are below LLOD. This is detection-limit noise, not a reliable signal.\"}], \"summary\": \"The q<0.05 hits are dominated by a kidney-clearance cluster (Cystatin C, B2M, TNF-RI/II, HAVCR1-KIM-1, NGAL-LCN2) that tracks the 17.5-point eGFR gap, so it is best treated as confounding, not disease biology. If cases have kidney disease, eGFR could itself be disease biology. A platelet-release trio (PF-4-CXCL4, NAP-2-CXCL7, CD40L soluble) rising 2-2.5-fold fits pre-analytical handling, but no processing-time data exclude disease-related platelet activation. FABP4 is a weak residual candidate. IL-10 is near LLOD and not interpretable. Site is imbalanced (A 12 vs 31, B 38 vs 19), and no site-stratified or eGFR-adjusted analysis is provided, so no unconfounded disease signal can be confirmed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.0044207,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6300,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7266,
+    "output_tokens_details": {
+      "thinking_tokens": 5952
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6300
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7266,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6300,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6300,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7398
+}

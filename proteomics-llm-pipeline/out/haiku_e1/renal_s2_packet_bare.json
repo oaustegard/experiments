@@ -1,0 +1,142 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "Kidney filtration (eGFR-driven) difference",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P004",
+          "P006",
+          "P002",
+          "P009",
+          "covariate_balance.egfr",
+          "fc_adj_egfr_only"
+        ],
+        "rationale": "Cases have much lower eGFR (68 vs 83, p\u22487e-6). Module effect falls from z 0.78 (q 5e-7) to 0.23 (q 0.18) after adjustment; Cystatin C and B2M lose nearly all effect."
+      },
+      {
+        "label": "NGAL-LCN2 persists after eGFR and full adjustment",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "M02",
+          "singletons.P001",
+          "fc_adj_egfr_only",
+          "q_adj_egfr_only"
+        ],
+        "rationale": "Survives eGFR-only (q 1.8e-5) and full adjustment (fc 1.49, q 2.7e-4). Plausible kidney or neutrophil injury, but it is a single assay with no module-level support (M02 q_adj 0.23)."
+      },
+      {
+        "label": "GDF-15 borderline after full adjustment",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P003",
+          "M01",
+          "singletons.P003",
+          "fc_adj_egfr_only"
+        ],
+        "rationale": "Full-model q 0.033 but eGFR-only q 0.18, so the signal depends on which covariates are included. Could reflect filtration, stress biology or assay artifact."
+      },
+      {
+        "label": "Platelet release, preanalytical and site-linked",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site",
+          "AX1",
+          "P005"
+        ],
+        "rationale": "Platelet score is higher in cases (0.54 vs -0.01) and strongly tracks site B (mean 1.0 vs -0.41). Module effect falls to q 0.53 after adjustment, consistent with ex vivo platelet activation."
+      },
+      {
+        "label": "PRDX-6 erythrocyte signal from hemolysis",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P016",
+          "M15",
+          "AX5",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Adjusted fc rises to 1.54 with hemolysis_score p=1.4e-11, and the erythrocyte module residual correlation is -0.49. Artifact-driven and not significant (q 0.068)."
+      }
+    ],
+    "summary": "Cases have markedly lower eGFR (68 vs 83, p\u22487e-6). Most unadjusted case differences (kidney-filtration module, Cystatin C, B2M, KIM-1) collapse after eGFR adjustment, so they mainly reflect filtration. Platelet-release proteins track site B and ex vivo activation, a preanalytical artifact. Only NGAL-LCN2 stays significant after full adjustment (q=2.7e-4), with GDF-15 borderline; both are single assays. Adjusting for eGFR may remove genuine disease biology if kidney function lies on the disease pathway. Case-control site imbalance (64% of cases at site B) needs stratified confirmation."
+  },
+  "raw": "{\"p_disease_signal\": 0.55, \"findings\": [{\"label\": \"Kidney filtration (eGFR-driven) difference\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P004\", \"P006\", \"P002\", \"P009\", \"covariate_balance.egfr\", \"fc_adj_egfr_only\"], \"rationale\": \"Cases have much lower eGFR (68 vs 83, p\u22487e-6). Module effect falls from z 0.78 (q 5e-7) to 0.23 (q 0.18) after adjustment; Cystatin C and B2M lose nearly all effect.\"}, {\"label\": \"NGAL-LCN2 persists after eGFR and full adjustment\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"M02\", \"singletons.P001\", \"fc_adj_egfr_only\", \"q_adj_egfr_only\"], \"rationale\": \"Survives eGFR-only (q 1.8e-5) and full adjustment (fc 1.49, q 2.7e-4). Plausible kidney or neutrophil injury, but it is a single assay with no module-level support (M02 q_adj 0.23).\"}, {\"label\": \"GDF-15 borderline after full adjustment\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P003\", \"M01\", \"singletons.P003\", \"fc_adj_egfr_only\"], \"rationale\": \"Full-model q 0.033 but eGFR-only q 0.18, so the signal depends on which covariates are included. Could reflect filtration, stress biology or assay artifact.\"}, {\"label\": \"Platelet release, preanalytical and site-linked\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\", \"AX1\", \"P005\"], \"rationale\": \"Platelet score is higher in cases (0.54 vs -0.01) and strongly tracks site B (mean 1.0 vs -0.41). Module effect falls to q 0.53 after adjustment, consistent with ex vivo platelet activation.\"}, {\"label\": \"PRDX-6 erythrocyte signal from hemolysis\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P016\", \"M15\", \"AX5\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Adjusted fc rises to 1.54 with hemolysis_score p=1.4e-11, and the erythrocyte module residual correlation is -0.49. Artifact-driven and not significant (q 0.068).\"}], \"summary\": \"Cases have markedly lower eGFR (68 vs 83, p\u22487e-6). Most unadjusted case differences (kidney-filtration module, Cystatin C, B2M, KIM-1) collapse after eGFR adjustment, so they mainly reflect filtration. Platelet-release proteins track site B and ex vivo activation, a preanalytical artifact. Only NGAL-LCN2 stays significant after full adjustment (q=2.7e-4), with GDF-15 borderline; both are single assays. Adjusting for eGFR may remove genuine disease biology if kidney function lies on the disease pathway. Case-control site imbalance (64% of cases at site B) needs stratified confirmation.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00486445,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14606,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6077,
+    "output_tokens_details": {
+      "thinking_tokens": 4682
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14606
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6077,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14606,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14606,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23389
+}

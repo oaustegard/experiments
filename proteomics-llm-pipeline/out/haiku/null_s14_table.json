@@ -1,0 +1,163 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Platelet-release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 3.21 q=0.0054",
+          "PF-4-CXCL4 ratio 3.58 q=0.011",
+          "CD40L soluble ratio 2.18 q=0.0054",
+          "PDGF-A-B ratio 2.20 q=0.011",
+          "RANTES ratio 2.07 q=0.035"
+        ],
+        "rationale": "Coordinated alpha-granule proteins 2-3.6x higher in cases, the platelet-activation pattern expected from delayed processing or traumatic collection. Confirm with platelet-poor plasma and processing-time records."
+      },
+      {
+        "label": "Kidney-function cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "TNF-RII",
+          "TNF-RI",
+          "Resistin",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "Cystatin C ratio 1.28 q=0.039",
+          "B2M ratio 1.17 q=0.061",
+          "NGAL-LCN2 ratio 1.38 q=0.024",
+          "TNF-RII ratio 1.31 q=0.011",
+          "cohort eGFR case 70.7 vs control 84.7"
+        ],
+        "rationale": "Cystatin C and B2M are direct eGFR markers; cases have lower eGFR, so these modest elevations track kidney function rather than disease. Adjust for eGFR before interpreting."
+      },
+      {
+        "label": "Collection-site imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "cohort site A: 14 case, 39 control",
+          "cohort site B: 36 case, 11 control"
+        ],
+        "rationale": "Case status is largely aligned with site B, so any site-specific handling or batch effect would appear as a case difference. No site-stratified analysis was supplied."
+      },
+      {
+        "label": "Mostly below LLOD (uninformative)",
+        "proteins": [
+          "IL-2",
+          "IL-4",
+          "IL-31",
+          "IL-21",
+          "IL-3",
+          "GM-CSF",
+          "IL-23",
+          "IL-12p70",
+          "TSLP",
+          "IL-1a",
+          "IL-9",
+          "IFN-b",
+          "IL-29-IFN-L1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "pct_below_llod 50-77%",
+          "identical or near-identical medians (ratio 1.0 or 0.48)"
+        ],
+        "rationale": "Most samples fall below LLOD with substituted medians, so ratios are not interpretable. Exclude these analytes from inference."
+      },
+      {
+        "label": "Nominal up, unresolved",
+        "proteins": [
+          "GDF-15",
+          "PRDX-1",
+          "MMP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "GDF-15 ratio 1.39 p=0.033 q=0.24",
+          "PRDX-1 ratio 1.66 p=0.031 q=0.24",
+          "MMP-1 ratio 1.39 p=0.051 q=0.3"
+        ],
+        "rationale": "Nominal only (q at least 0.24). GDF-15 tracks eGFR and age; PRDX-1 could be platelet or erythrocyte-derived. Cannot assign to disease without adjustment."
+      },
+      {
+        "label": "Nominal decreases",
+        "proteins": [
+          "GFAP",
+          "TIMP-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "GFAP ratio 0.79 p=0.02 q=0.19",
+          "TIMP-1 ratio 0.89 p=0.023 q=0.2"
+        ],
+        "rationale": "Nominal p=0.02 only (q about 0.2) with no coherent pathway. Could be chance or site effect; insufficient to call disease biology."
+      }
+    ],
+    "summary": "The data do not support a disease-specific protein signal. The only q<0.05 hits are a platelet-release cluster (NAP-2-CXCL7, PF-4-CXCL4, CD40L soluble, PDGF-A-B, RANTES), most consistent with preanalytical platelet activation. Cystatin C, B2M, NGAL-LCN2 and TNF receptors track the eGFR gap (70.7 vs 84.7), a confounder. Site is severely imbalanced (36 of 50 cases at site B vs 11 controls), so site effects are confounded with case status and no site-adjusted analysis is provided. Many analytes are mostly below LLOD and uninformative. Reanalysis needs site and eGFR adjustment plus pre-analytical QC such as processing time and platelet-poor plasma."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Platelet-release cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"NAP-2-CXCL7 ratio 3.21 q=0.0054\", \"PF-4-CXCL4 ratio 3.58 q=0.011\", \"CD40L soluble ratio 2.18 q=0.0054\", \"PDGF-A-B ratio 2.20 q=0.011\", \"RANTES ratio 2.07 q=0.035\"], \"rationale\": \"Coordinated alpha-granule proteins 2-3.6x higher in cases, the platelet-activation pattern expected from delayed processing or traumatic collection. Confirm with platelet-poor plasma and processing-time records.\"}, {\"label\": \"Kidney-function cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"TNF-RII\", \"TNF-RI\", \"Resistin\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"Cystatin C ratio 1.28 q=0.039\", \"B2M ratio 1.17 q=0.061\", \"NGAL-LCN2 ratio 1.38 q=0.024\", \"TNF-RII ratio 1.31 q=0.011\", \"cohort eGFR case 70.7 vs control 84.7\"], \"rationale\": \"Cystatin C and B2M are direct eGFR markers; cases have lower eGFR, so these modest elevations track kidney function rather than disease. Adjust for eGFR before interpreting.\"}, {\"label\": \"Collection-site imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"cohort site A: 14 case, 39 control\", \"cohort site B: 36 case, 11 control\"], \"rationale\": \"Case status is largely aligned with site B, so any site-specific handling or batch effect would appear as a case difference. No site-stratified analysis was supplied.\"}, {\"label\": \"Mostly below LLOD (uninformative)\", \"proteins\": [\"IL-2\", \"IL-4\", \"IL-31\", \"IL-21\", \"IL-3\", \"GM-CSF\", \"IL-23\", \"IL-12p70\", \"TSLP\", \"IL-1a\", \"IL-9\", \"IFN-b\", \"IL-29-IFN-L1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"pct_below_llod 50-77%\", \"identical or near-identical medians (ratio 1.0 or 0.48)\"], \"rationale\": \"Most samples fall below LLOD with substituted medians, so ratios are not interpretable. Exclude these analytes from inference.\"}, {\"label\": \"Nominal up, unresolved\", \"proteins\": [\"GDF-15\", \"PRDX-1\", \"MMP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"GDF-15 ratio 1.39 p=0.033 q=0.24\", \"PRDX-1 ratio 1.66 p=0.031 q=0.24\", \"MMP-1 ratio 1.39 p=0.051 q=0.3\"], \"rationale\": \"Nominal only (q at least 0.24). GDF-15 tracks eGFR and age; PRDX-1 could be platelet or erythrocyte-derived. Cannot assign to disease without adjustment.\"}, {\"label\": \"Nominal decreases\", \"proteins\": [\"GFAP\", \"TIMP-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"GFAP ratio 0.79 p=0.02 q=0.19\", \"TIMP-1 ratio 0.89 p=0.023 q=0.2\"], \"rationale\": \"Nominal p=0.02 only (q about 0.2) with no coherent pathway. Could be chance or site effect; insufficient to call disease biology.\"}], \"summary\": \"The data do not support a disease-specific protein signal. The only q<0.05 hits are a platelet-release cluster (NAP-2-CXCL7, PF-4-CXCL4, CD40L soluble, PDGF-A-B, RANTES), most consistent with preanalytical platelet activation. Cystatin C, B2M, NGAL-LCN2 and TNF receptors track the eGFR gap (70.7 vs 84.7), a confounder. Site is severely imbalanced (36 of 50 cases at site B vs 11 controls), so site effects are confounded with case status and no site-adjusted analysis is provided. Many analytes are mostly below LLOD and uninformative. Reanalysis needs site and eGFR adjustment plus pre-analytical QC such as processing time and platelet-poor plasma.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0048457,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6288,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8119,
+    "output_tokens_details": {
+      "thinking_tokens": 6332
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6288
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8119,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6288,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6288,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7397
+}

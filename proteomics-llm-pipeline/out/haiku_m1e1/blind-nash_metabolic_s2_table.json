@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney-clearance cluster (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "FGF-21",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "FGF-21",
+          "NGAL-LCN2",
+          "cohort: egfr case 68.4 vs control 83.3"
+        ],
+        "rationale": "Cystatin C, B2M and NGAL are filtration-cleared, and GDF-15 and FGF-21 rise with falling eGFR. Cases have about 15 lower eGFR, so these rises are expected without disease-specific biology."
+      },
+      {
+        "label": "Platelet-release proteins (possible preanalytical activation)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "rationale": "These are alpha-granule or platelet-released proteins that rise with slow processing or platelet activation. No handling metadata is available, so this cannot be confirmed."
+      },
+      {
+        "label": "Adiponectin decrease",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "Adiponectin",
+          "cohort: bmi case 25.9 vs control 26.8",
+          "cohort: site imbalance"
+        ],
+        "rationale": "Strong BH-significant decrease, but BMI is similar and CKD would raise adiponectin. Site imbalance (A vs B) is unadjusted and could drive it."
+      },
+      {
+        "label": "CD163 increase",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "CD163",
+          "cohort: site imbalance"
+        ],
+        "rationale": "Plausible macrophage-activation signal (q=0.004), but unadjusted for site and renal function, so it cannot be attributed to disease."
+      }
+    ],
+    "summary": "Seven assays pass BH q<0.05, but most of the pattern is not disease-specific. Cystatin C, B2M, GDF-15, FGF-21 and NGAL track kidney clearance, consistent with cases' lower eGFR (68 vs 83). Four platelet-release proteins (NAP-2-CXCL7, PF-4-CXCL4, soluble CD40L, RANTES) suggest preanalytical platelet activation, which cannot be checked without handling data. Site is strongly imbalanced (case-heavy in site B), and no analysis is adjusted, so site effects cannot be excluded. Adiponectin (lower) and CD163 (higher) remain uncertain. Many analytes are mostly below LLOD and were not interpreted."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Kidney-clearance cluster (eGFR-linked)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"FGF-21\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"FGF-21\", \"NGAL-LCN2\", \"cohort: egfr case 68.4 vs control 83.3\"], \"rationale\": \"Cystatin C, B2M and NGAL are filtration-cleared, and GDF-15 and FGF-21 rise with falling eGFR. Cases have about 15 lower eGFR, so these rises are expected without disease-specific biology.\"}, {\"label\": \"Platelet-release proteins (possible preanalytical activation)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\"], \"rationale\": \"These are alpha-granule or platelet-released proteins that rise with slow processing or platelet activation. No handling metadata is available, so this cannot be confirmed.\"}, {\"label\": \"Adiponectin decrease\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"Adiponectin\", \"cohort: bmi case 25.9 vs control 26.8\", \"cohort: site imbalance\"], \"rationale\": \"Strong BH-significant decrease, but BMI is similar and CKD would raise adiponectin. Site imbalance (A vs B) is unadjusted and could drive it.\"}, {\"label\": \"CD163 increase\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"CD163\", \"cohort: site imbalance\"], \"rationale\": \"Plausible macrophage-activation signal (q=0.004), but unadjusted for site and renal function, so it cannot be attributed to disease.\"}], \"summary\": \"Seven assays pass BH q<0.05, but most of the pattern is not disease-specific. Cystatin C, B2M, GDF-15, FGF-21 and NGAL track kidney clearance, consistent with cases' lower eGFR (68 vs 83). Four platelet-release proteins (NAP-2-CXCL7, PF-4-CXCL4, soluble CD40L, RANTES) suggest preanalytical platelet activation, which cannot be checked without handling data. Site is strongly imbalanced (case-heavy in site B), and no analysis is adjusted, so site effects cannot be excluded. Adiponectin (lower) and CD163 (higher) remain uncertain. Many analytes are mostly below LLOD and were not interpreted.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.003542575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6291,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5512,
+    "output_tokens_details": {
+      "thinking_tokens": 4418
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6291
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5512,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6291,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6291,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7407
+}

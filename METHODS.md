@@ -4263,7 +4263,13 @@ the kidney, a module file that listed KIM-1 as a kidney-filtration nuisance led 
 explain the injury away: 1 of 18 runs that saw the packet or the cohort's eGFR detected it
 (3 arms x 3 seeds x 2 models), against 6 of 6 from the bare table. A module file listing KIM-1 and
 NGAL as tubular injury, with each protein's effect also adjusted for eGFR alone, gave 5 of 6 per
-model, but its note stated the simulator's rule, so that shows deference, not curation. Test the module file on a scenario where its nuisance labels are wrong.
+model, but its note stated the simulator's rule, so that shows deference, not curation. An
+ablation showed the module label did the work and an eGFR-only statistic alone did nothing. Over
+20 seeds the packet's P(signal) separated signal from null perfectly (AUROC 1.0) where the bare
+table claimed a signal on 16 of 20 nulls, so the bare table's kidney-injury detections were
+overcalling. And a disease that is itself kidney failure cannot be scored as disease while the
+instructions define eGFR as a confounder. Test the module file on a scenario where its nuisance
+labels are wrong, and include one where a usual confounder is the disease.
 
 ### Frozen decision-model [MASK] vectors learn a listener's taste far slower than counted features (strudel-taste)
 

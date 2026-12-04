@@ -1,0 +1,128 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "Platelet activation/release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "rationale": "Platelet-granule proteins rise together (ratios ~1.6-2.2) across dilutions. This pattern typically reflects ex vivo platelet activation or carryover from differing collection, centrifugation, or storage between groups, not disease."
+      },
+      {
+        "label": "Renal function / filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "B2M and cystatin C are the strongest hits and are classic eGFR markers. TNF receptors, FGF-23 and KIM-1 also track kidney function, so renal function or age imbalance between groups is likely."
+      },
+      {
+        "label": "Adiposity / insulin-resistance axis",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "FGF-21",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "FABP4",
+          "Adiponectin",
+          "FGF-21",
+          "IGFBP-1"
+        ],
+        "rationale": "FABP4 and FGF-21 up with adiponectin and IGFBP-1 down is a coherent metabolic pattern. It could be BMI or metabolic-status imbalance, or true disease biology; leptin is unchanged, which weakens the adiposity explanation."
+      },
+      {
+        "label": "Macrophage / tissue-remodeling markers",
+        "proteins": [
+          "CD163",
+          "YKL-40",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "CD163",
+          "YKL-40",
+          "Osteopontin"
+        ],
+        "rationale": "Macrophage-activation markers are modestly elevated (CD163 q=0.001). They may reflect real inflammatory disease biology, but they are also confounded by age, kidney function and metabolic status."
+      }
+    ],
+    "summary": "Several robust group differences exist (B2M, CD163, FGF-21, Cystatin C, FABP4, q<0.01), so a real difference between cases and controls is likely. Most of it looks non-specific. A platelet-granule cluster (NAP-2, PF-4, PDGF-A-B, sCD40L, RANTES) suggests preanalytical platelet activation. A renal cluster (B2M, Cystatin C, TNF-RI/II, FGF-23, KIM-1) suggests an eGFR imbalance. The FABP4/adiponectin/FGF-21 pattern suggests a metabolic imbalance. The macrophage markers are the most plausible disease biology but remain confounded. Low-abundance cytokines are mostly below LLOD and uninformative. Check sample handling, eGFR, BMI and age before interpreting disease specificity."
+  },
+  "raw": "{\"p_disease_signal\": 0.75,\n\"findings\": [\n{\"label\": \"Platelet activation/release cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"rationale\": \"Platelet-granule proteins rise together (ratios ~1.6-2.2) across dilutions. This pattern typically reflects ex vivo platelet activation or carryover from differing collection, centrifugation, or storage between groups, not disease.\"},\n{\"label\": \"Renal function / filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\"], \"rationale\": \"B2M and cystatin C are the strongest hits and are classic eGFR markers. TNF receptors, FGF-23 and KIM-1 also track kidney function, so renal function or age imbalance between groups is likely.\"},\n{\"label\": \"Adiposity / insulin-resistance axis\", \"proteins\": [\"FABP4\", \"Adiponectin\", \"FGF-21\", \"IGFBP-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"FABP4\", \"Adiponectin\", \"FGF-21\", \"IGFBP-1\"], \"rationale\": \"FABP4 and FGF-21 up with adiponectin and IGFBP-1 down is a coherent metabolic pattern. It could be BMI or metabolic-status imbalance, or true disease biology; leptin is unchanged, which weakens the adiposity explanation.\"},\n{\"label\": \"Macrophage / tissue-remodeling markers\", \"proteins\": [\"CD163\", \"YKL-40\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"CD163\", \"YKL-40\", \"Osteopontin\"], \"rationale\": \"Macrophage-activation markers are modestly elevated (CD163 q=0.001). They may reflect real inflammatory disease biology, but they are also confounded by age, kidney function and metabolic status.\"}\n],\n\"summary\": \"Several robust group differences exist (B2M, CD163, FGF-21, Cystatin C, FABP4, q<0.01), so a real difference between cases and controls is likely. Most of it looks non-specific. A platelet-granule cluster (NAP-2, PF-4, PDGF-A-B, sCD40L, RANTES) suggests preanalytical platelet activation. A renal cluster (B2M, Cystatin C, TNF-RI/II, FGF-23, KIM-1) suggests an eGFR imbalance. The FABP4/adiponectin/FGF-21 pattern suggests a metabolic imbalance. The macrophage markers are the most plausible disease biology but remain confounded. Low-abundance cytokines are mostly below LLOD and uninformative. Check sample handling, eGFR, BMI and age before interpreting disease specificity.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0401165,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5949,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2524,
+    "output_tokens_details": {
+      "thinking_tokens": 1269
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5949
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2524,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5949,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5949,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6564
+}

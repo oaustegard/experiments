@@ -1,0 +1,166 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney clearance signal",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 86). Module z falls 0.85 to 0.03 after adjustment; B2M, Cystatin C, TNF-RII lose significance. Residual B2M fold change 1.22 likely reflects incomplete eGFR control."
+      },
+      {
+        "label": "Platelet-release preanalytical signal",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "P003",
+          "P004",
+          "P010",
+          "P028",
+          "AX2",
+          "AX3",
+          "covariate_balance.site",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet_score is higher in cases (0.73 vs 0.08) and tracks site B (1.16 vs -0.19). Adjusted fold changes shrink toward 1 (NAP-2-CXCL7 1.00). Ex vivo platelet activation likely; platelet score may partly be disease biology."
+      },
+      {
+        "label": "Site B batch structure",
+        "proteins": [
+          "PDGF-C",
+          "I-TAC-CXCL11",
+          "PDGF-A-B",
+          "FGF-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "P023",
+          "P013",
+          "P008",
+          "P007"
+        ],
+        "rationale": "Site is strongly case-imbalanced (35 of 50 cases at B vs 9 of 50 controls); these proteins associate with site_B (p 0.0009-0.07). Adjusting for site shifts fold changes in both directions; estimates are unstable."
+      },
+      {
+        "label": "IFN-gamma chemokine axis (non-significant)",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P023",
+          "P030"
+        ],
+        "rationale": "Biologically plausible IFN-gamma axis; module adjusted effect 0.13 with q 0.53, no members q<0.05. I-TAC-CXCL11 adjusted fold change 1.65 (q 0.27) is site-sensitive. Not evidence of signal."
+      },
+      {
+        "label": "FGF-23 residual kidney-related signal",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P007",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Adjusted fold change 1.48 (q 0.44), 6% below LLOD. FGF-23 rises as kidney function declines, so residual CKD confounding after linear eGFR adjustment is possible. Underpowered."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis) noise",
+        "proteins": [
+          "PRDX-6",
+          "CA1",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M11",
+          "P025",
+          "AX4"
+        ],
+        "rationale": "Hemolysis score tracks PRDX-6 (p=0.00025) but is balanced by group (case -0.07, control 0.07; one flagged control). Not a case-control confounder, but adds noise to red-cell proteins; no q<0.05 signal."
+      }
+    ],
+    "summary": "No assay reaches q_adj<0.10 (0 of 99), and all module-level adjusted effects are non-significant. The unadjusted signals (B2M, Cystatin C, TNF-RII, platelet-release proteins) are explained by lower eGFR in cases (69 vs 86), the platelet-release preanalytical score, and site imbalance (35 of 50 cases at site B vs 9 of 50 controls). Adjustment cannot fully separate these: the site and eGFR gaps are large and collinear, and platelet_score may carry disease biology. Residual candidates (I-TAC-CXCL11, FGF-23) remain uncertain. Priorities: site-balanced or matched recollection, pre-specified eGFR handling, and platelet-poor plasma re-measurement."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"eGFR-driven kidney clearance signal\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have markedly lower eGFR (69 vs 86). Module z falls 0.85 to 0.03 after adjustment; B2M, Cystatin C, TNF-RII lose significance. Residual B2M fold change 1.22 likely reflects incomplete eGFR control.\"}, {\"label\": \"Platelet-release preanalytical signal\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"P003\", \"P004\", \"P010\", \"P028\", \"AX2\", \"AX3\", \"covariate_balance.site\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet_score is higher in cases (0.73 vs 0.08) and tracks site B (1.16 vs -0.19). Adjusted fold changes shrink toward 1 (NAP-2-CXCL7 1.00). Ex vivo platelet activation likely; platelet score may partly be disease biology.\"}, {\"label\": \"Site B batch structure\", \"proteins\": [\"PDGF-C\", \"I-TAC-CXCL11\", \"PDGF-A-B\", \"FGF-23\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"P023\", \"P013\", \"P008\", \"P007\"], \"rationale\": \"Site is strongly case-imbalanced (35 of 50 cases at B vs 9 of 50 controls); these proteins associate with site_B (p 0.0009-0.07). Adjusting for site shifts fold changes in both directions; estimates are unstable.\"}, {\"label\": \"IFN-gamma chemokine axis (non-significant)\", \"proteins\": [\"I-TAC-CXCL11\", \"MIG-CXCL9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P023\", \"P030\"], \"rationale\": \"Biologically plausible IFN-gamma axis; module adjusted effect 0.13 with q 0.53, no members q<0.05. I-TAC-CXCL11 adjusted fold change 1.65 (q 0.27) is site-sensitive. Not evidence of signal.\"}, {\"label\": \"FGF-23 residual kidney-related signal\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P007\", \"covariate_balance.egfr\"], \"rationale\": \"Adjusted fold change 1.48 (q 0.44), 6% below LLOD. FGF-23 rises as kidney function declines, so residual CKD confounding after linear eGFR adjustment is possible. Underpowered.\"}, {\"label\": \"Erythrocyte lysis (hemolysis) noise\", \"proteins\": [\"PRDX-6\", \"CA1\", \"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M11\", \"P025\", \"AX4\"], \"rationale\": \"Hemolysis score tracks PRDX-6 (p=0.00025) but is balanced by group (case -0.07, control 0.07; one flagged control). Not a case-control confounder, but adds noise to red-cell proteins; no q<0.05 signal.\"}], \"summary\": \"No assay reaches q_adj<0.10 (0 of 99), and all module-level adjusted effects are non-significant. The unadjusted signals (B2M, Cystatin C, TNF-RII, platelet-release proteins) are explained by lower eGFR in cases (69 vs 86), the platelet-release preanalytical score, and site imbalance (35 of 50 cases at site B vs 9 of 50 controls). Adjustment cannot fully separate these: the site and eGFR gaps are large and collinear, and platelet_score may carry disease biology. Residual candidates (I-TAC-CXCL11, FGF-23) remain uncertain. Priorities: site-balanced or matched recollection, pre-specified eGFR handling, and platelet-poor plasma re-measurement.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0065505749999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12423,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9995,
+    "output_tokens_details": {
+      "thinking_tokens": 8314
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12423
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9995,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12423,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12423,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19941
+}

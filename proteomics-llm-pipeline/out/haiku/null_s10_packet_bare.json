@@ -1,0 +1,147 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney clearance",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P004",
+          "P005",
+          "P006",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted elevation tracks lower eGFR in cases (68.5 vs 86.0). Adjusted module z 0.18, q 0.31; no member has q_adj<0.05. Adjustment may also remove true CKD-linked biology."
+      },
+      {
+        "label": "platelet activation confounded with site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P002",
+          "P003",
+          "P008",
+          "AX1",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score is higher in cases (0.6 vs 0.05) but tracks site B, where 38/50 cases sit. No samples flagged; adjusted effect ~0 (q 0.85). Could be real platelet activation; unresolved."
+      },
+      {
+        "label": "adipokine module, unadjusted only",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "M03",
+          "P007",
+          "P022"
+        ],
+        "rationale": "Nominally significant unadjusted (q 0.0055) but adjusted z 0.18, q 0.78. FABP4 tracks eGFR (p 0.006) and adiposity; likely covariate-driven."
+      },
+      {
+        "label": "acute-phase/IL-6 axis, weak",
+        "proteins": [
+          "SAA",
+          "IL-6",
+          "LBP",
+          "Pentraxin 3",
+          "IL-1Ra",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M04",
+          "P021",
+          "P023"
+        ],
+        "rationale": "Adjusted z 0.28, q 0.31; nothing significant. IL-6 is 20% below LLOD, so modelled values are unreliable at this n."
+      },
+      {
+        "label": "no hemolysis signal (negative control)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.1,
+        "evidence": [
+          "M14",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Erythrocyte lysis score does not differ (0.05 vs 0.02, p 0.89); no samples flagged; module effect z 0.03. Argues against draw-related red-cell contamination."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are mostly explained by covariates. Cases have markedly lower eGFR (68.5 vs 86.0), so kidney-clearance proteins (Cystatin C, B2M, TNF-RI/II) dominate and vanish after adjustment (module M01 q_adj 0.31). Platelet-release proteins are elevated in cases, but the platelet score tracks site B, which holds 38 of 50 cases, and the adjusted effect is nil. Hemolysis is not elevated. No protein passes q_adj<0.10. Evidence for a disease-specific protein signal is weak. Site and eGFR are confounded with group, so rerun with site-stratified analysis or matched controls."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-driven kidney clearance\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P004\", \"P005\", \"P006\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted elevation tracks lower eGFR in cases (68.5 vs 86.0). Adjusted module z 0.18, q 0.31; no member has q_adj<0.05. Adjustment may also remove true CKD-linked biology.\"}, {\"label\": \"platelet activation confounded with site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"M02\", \"P002\", \"P003\", \"P008\", \"AX1\", \"covariate_balance.site\"], \"rationale\": \"Platelet score is higher in cases (0.6 vs 0.05) but tracks site B, where 38/50 cases sit. No samples flagged; adjusted effect ~0 (q 0.85). Could be real platelet activation; unresolved.\"}, {\"label\": \"adipokine module, unadjusted only\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"M03\", \"P007\", \"P022\"], \"rationale\": \"Nominally significant unadjusted (q 0.0055) but adjusted z 0.18, q 0.78. FABP4 tracks eGFR (p 0.006) and adiposity; likely covariate-driven.\"}, {\"label\": \"acute-phase/IL-6 axis, weak\", \"proteins\": [\"SAA\", \"IL-6\", \"LBP\", \"Pentraxin 3\", \"IL-1Ra\", \"Hepcidin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M04\", \"P021\", \"P023\"], \"rationale\": \"Adjusted z 0.28, q 0.31; nothing significant. IL-6 is 20% below LLOD, so modelled values are unreliable at this n.\"}, {\"label\": \"no hemolysis signal (negative control)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.1, \"evidence\": [\"M14\", \"erythrocyte_lysis\"], \"rationale\": \"Erythrocyte lysis score does not differ (0.05 vs 0.02, p 0.89); no samples flagged; module effect z 0.03. Argues against draw-related red-cell contamination.\"}], \"summary\": \"Unadjusted case-control differences are mostly explained by covariates. Cases have markedly lower eGFR (68.5 vs 86.0), so kidney-clearance proteins (Cystatin C, B2M, TNF-RI/II) dominate and vanish after adjustment (module M01 q_adj 0.31). Platelet-release proteins are elevated in cases, but the platelet score tracks site B, which holds 38 of 50 cases, and the adjusted effect is nil. Hemolysis is not elevated. No protein passes q_adj<0.10. Evidence for a disease-specific protein signal is weak. Site and eGFR are confounded with group, so rerun with site-stratified analysis or matched controls.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0048507,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12420,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6596,
+    "output_tokens_details": {
+      "thinking_tokens": 5278
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12420
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6596,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12420,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12420,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19957
+}

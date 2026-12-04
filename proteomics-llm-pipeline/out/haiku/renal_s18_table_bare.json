@@ -1,0 +1,149 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Renal tubular injury axis",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "NGAL-LCN2 16000X p=6.7e-10 q=8.3e-08",
+          "HAVCR1-KIM-1 2X p=5.5e-07 q=3.4e-05"
+        ],
+        "rationale": "Strongest and most significant hits; NGAL and KIM-1 are established acute tubular injury markers, both elevated ~2-fold. KIM-1 is partly near LLOD (7%), so magnitude less certain."
+      },
+      {
+        "label": "Renal clearance / eGFR-sensitive proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C 16000X q=0.012",
+          "B2M 16000X q=0.071",
+          "TNF-RI 800X q=0.012",
+          "TNF-RII 800X q=0.0027",
+          "Endostatin 16000X q=0.0014",
+          "FGF-23 2X q=0.038"
+        ],
+        "rationale": "Co-elevated filtration-dependent markers (cystatin C, B2M, TNF receptors, endostatin, FGF-23) suggest reduced GFR in cases. Unless the disease is renal, this is a confounder; adjust for eGFR before biological claims."
+      },
+      {
+        "label": "Platelet-release markers, possibly preanalytical",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 800X ratio 3.29 p=0.0044 q=0.06",
+          "CD40L soluble p=0.035 q=0.29",
+          "MMP-9 total p=0.035 q=0.29"
+        ],
+        "rationale": "PF-4 rises 3.3-fold but is not significant after BH (q=0.06). Platelet alpha-granule release occurs ex vivo during collection and processing; verify tube type, processing delay, and platelet counts before interpretation."
+      },
+      {
+        "label": "IFN-\u03b3-inducible chemokine decrease",
+        "proteins": [
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "MIG-CXCL9 40X ratio 0.68 p=0.0033 q=0.051"
+        ],
+        "rationale": "Nominal decrease (p=0.003) at borderline significance (q=0.051); could reflect interferon-pathway biology, but a single assay with no corroborating analytes is weak evidence."
+      },
+      {
+        "label": "Ferritin decrease",
+        "proteins": [
+          "Ferritin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "Ferritin 16000X p=0.036 q=0.29"
+        ],
+        "rationale": "Nominal only (q=0.29) and opposite to expected acute-phase direction; not interpretable without iron and inflammation context."
+      },
+      {
+        "label": "Near-LLOD analytes, noise-dominated",
+        "proteins": [
+          "IL-17C",
+          "IL-17E-IL-25",
+          "IL-23",
+          "IL-33",
+          "IL-10"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "IL-17C pct_below_llod 39",
+          "IL-33 pct_below_llod 54",
+          "IL-23 pct_below_llod 51",
+          "IL-10 p=0.037 q=0.29"
+        ],
+        "rationale": "Majority-below-LLOD values (IL-33 54%, IL-23 51%) make ratios unreliable; the IL-17C p=0.007 hit is not significant after correction (q=0.08)."
+      }
+    ],
+    "summary": "Cases show a coherent, strongly significant renal-injury pattern: NGAL-LCN2 (q=8e-8) and KIM-1 (q=3e-5) are up ~2-fold, with several filtration-sensitive markers (cystatin C, B2M, TNF-RI/RII, endostatin, FGF-23) also elevated. The latter may reflect reduced GFR rather than disease unless kidney involvement is expected. Seven assays pass BH q<0.05. PF-4, CD40L and MMP-9 elevations suggest platelet activation that may be preanalytical. Many analytes are below LLOD or show identical medians, so they carry no information. Collection, renal function, and medication metadata are needed before biological claims."
+  },
+  "raw": "{\"p_disease_signal\": 0.9, \"findings\": [{\"label\": \"Renal tubular injury axis\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"NGAL-LCN2 16000X p=6.7e-10 q=8.3e-08\", \"HAVCR1-KIM-1 2X p=5.5e-07 q=3.4e-05\"], \"rationale\": \"Strongest and most significant hits; NGAL and KIM-1 are established acute tubular injury markers, both elevated ~2-fold. KIM-1 is partly near LLOD (7%), so magnitude less certain.\"}, {\"label\": \"Renal clearance / eGFR-sensitive proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C 16000X q=0.012\", \"B2M 16000X q=0.071\", \"TNF-RI 800X q=0.012\", \"TNF-RII 800X q=0.0027\", \"Endostatin 16000X q=0.0014\", \"FGF-23 2X q=0.038\"], \"rationale\": \"Co-elevated filtration-dependent markers (cystatin C, B2M, TNF receptors, endostatin, FGF-23) suggest reduced GFR in cases. Unless the disease is renal, this is a confounder; adjust for eGFR before biological claims.\"}, {\"label\": \"Platelet-release markers, possibly preanalytical\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 800X ratio 3.29 p=0.0044 q=0.06\", \"CD40L soluble p=0.035 q=0.29\", \"MMP-9 total p=0.035 q=0.29\"], \"rationale\": \"PF-4 rises 3.3-fold but is not significant after BH (q=0.06). Platelet alpha-granule release occurs ex vivo during collection and processing; verify tube type, processing delay, and platelet counts before interpretation.\"}, {\"label\": \"IFN-\u03b3-inducible chemokine decrease\", \"proteins\": [\"MIG-CXCL9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"MIG-CXCL9 40X ratio 0.68 p=0.0033 q=0.051\"], \"rationale\": \"Nominal decrease (p=0.003) at borderline significance (q=0.051); could reflect interferon-pathway biology, but a single assay with no corroborating analytes is weak evidence.\"}, {\"label\": \"Ferritin decrease\", \"proteins\": [\"Ferritin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"Ferritin 16000X p=0.036 q=0.29\"], \"rationale\": \"Nominal only (q=0.29) and opposite to expected acute-phase direction; not interpretable without iron and inflammation context.\"}, {\"label\": \"Near-LLOD analytes, noise-dominated\", \"proteins\": [\"IL-17C\", \"IL-17E-IL-25\", \"IL-23\", \"IL-33\", \"IL-10\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"IL-17C pct_below_llod 39\", \"IL-33 pct_below_llod 54\", \"IL-23 pct_below_llod 51\", \"IL-10 p=0.037 q=0.29\"], \"rationale\": \"Majority-below-LLOD values (IL-33 54%, IL-23 51%) make ratios unreliable; the IL-17C p=0.007 hit is not significant after correction (q=0.08).\"}], \"summary\": \"Cases show a coherent, strongly significant renal-injury pattern: NGAL-LCN2 (q=8e-8) and KIM-1 (q=3e-5) are up ~2-fold, with several filtration-sensitive markers (cystatin C, B2M, TNF-RI/RII, endostatin, FGF-23) also elevated. The latter may reflect reduced GFR rather than disease unless kidney involvement is expected. Seven assays pass BH q<0.05. PF-4, CD40L and MMP-9 elevations suggest platelet activation that may be preanalytical. Many analytes are below LLOD or show identical medians, so they carry no information. Collection, renal function, and medication metadata are needed before biological claims.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0048204499999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5966,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8149,
+    "output_tokens_details": {
+      "thinking_tokens": 6465
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5966
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8149,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5966,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5966,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6540
+}

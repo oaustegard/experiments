@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Filtration-clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P003",
+          "P004",
+          "P007",
+          "P009",
+          "egfr"
+        ],
+        "rationale": "Unadjusted up in cases, but kidney_filtration module falls from q 2.4e-8 to 0.93 after eGFR adjustment. Cases have much lower eGFR (66.8 vs 85.5)."
+      },
+      {
+        "label": "Tubular injury: HAVCR1-KIM-1",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "M01",
+          "AX1",
+          "singletons"
+        ],
+        "rationale": "Largest effect (fc 2.36) and still q_adj 0.012 (fc 1.84) after eGFR adjustment. But it is a flagged singleton (possible cross-reactivity or plate effect), and residual eGFR confounding is possible."
+      },
+      {
+        "label": "NGAL-driven neutrophil granule module",
+        "proteins": [
+          "NGAL-LCN2",
+          "Elastase-2",
+          "Proteinase 3",
+          "MPO",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "M02",
+          "P002",
+          "P014",
+          "P010",
+          "P015",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Module q_adj 0.019 is driven by NGAL-LCN2 (q_adj 0.015); other members are not individually significant. Neutrophil granule proteins also rise with delayed processing, and eGFR adjustment may be incomplete."
+      },
+      {
+        "label": "Platelet-release / site B processing signature",
+        "proteins": [
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M04",
+          "AX2",
+          "platelet_release",
+          "site_B",
+          "P023",
+          "P024",
+          "P030"
+        ],
+        "rationale": "Platelet score tracks site B (AX2 rho 0.79), and site is imbalanced by case (p 0.016). Module q falls from 0.37 to 0.93 after adjustment. Pattern fits ex vivo platelet activation."
+      },
+      {
+        "label": "Resistin (adipokine module)",
+        "proteins": [
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P005",
+          "M03"
+        ],
+        "rationale": "Nominal unadjusted q 0.004, but adjusted q 0.45. Resistin is renally cleared, and the adipokine module is null after adjustment (q 0.93)."
+      },
+      {
+        "label": "Erythrocyte lysis axis",
+        "proteins": [
+          "PRDX-1",
+          "CA1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M15",
+          "AX4",
+          "hemolysis_score"
+        ],
+        "rationale": "Hemolysis score drives the PRDX-1 axis (AX4 rho 0.55). It is not case-associated (score p 0.86; 3 vs 2 flagged) and the module effect is about 0 after adjustment."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are largely explained by renal function: cases have markedly lower eGFR, and the kidney-filtration module collapses after adjustment. Platelet-release and site B imbalance reflect processing rather than disease. Two tubular-injury proteins, HAVCR1-KIM-1 and NGAL-LCN2, survive eGFR adjustment (q 0.012, 0.015) and are the only candidates worth follow-up. KIM-1 is a flagged singleton, and NGAL is sensitive to ex vivo release. Most dropped cytokines leave little inflammatory coverage, so the absence of cytokine signal is uninformative. Replication, a nonlinear or eGFR-matched analysis, and site sensitivity analyses are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Filtration-clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P003\", \"P004\", \"P007\", \"P009\", \"egfr\"], \"rationale\": \"Unadjusted up in cases, but kidney_filtration module falls from q 2.4e-8 to 0.93 after eGFR adjustment. Cases have much lower eGFR (66.8 vs 85.5).\"}, {\"label\": \"Tubular injury: HAVCR1-KIM-1\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"M01\", \"AX1\", \"singletons\"], \"rationale\": \"Largest effect (fc 2.36) and still q_adj 0.012 (fc 1.84) after eGFR adjustment. But it is a flagged singleton (possible cross-reactivity or plate effect), and residual eGFR confounding is possible.\"}, {\"label\": \"NGAL-driven neutrophil granule module\", \"proteins\": [\"NGAL-LCN2\", \"Elastase-2\", \"Proteinase 3\", \"MPO\", \"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"M02\", \"P002\", \"P014\", \"P010\", \"P015\", \"erythrocyte_lysis\"], \"rationale\": \"Module q_adj 0.019 is driven by NGAL-LCN2 (q_adj 0.015); other members are not individually significant. Neutrophil granule proteins also rise with delayed processing, and eGFR adjustment may be incomplete.\"}, {\"label\": \"Platelet-release / site B processing signature\", \"proteins\": [\"PDGF-A-B\", \"CD40L soluble\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M04\", \"AX2\", \"platelet_release\", \"site_B\", \"P023\", \"P024\", \"P030\"], \"rationale\": \"Platelet score tracks site B (AX2 rho 0.79), and site is imbalanced by case (p 0.016). Module q falls from 0.37 to 0.93 after adjustment. Pattern fits ex vivo platelet activation.\"}, {\"label\": \"Resistin (adipokine module)\", \"proteins\": [\"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P005\", \"M03\"], \"rationale\": \"Nominal unadjusted q 0.004, but adjusted q 0.45. Resistin is renally cleared, and the adipokine module is null after adjustment (q 0.93).\"}, {\"label\": \"Erythrocyte lysis axis\", \"proteins\": [\"PRDX-1\", \"CA1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M15\", \"AX4\", \"hemolysis_score\"], \"rationale\": \"Hemolysis score drives the PRDX-1 axis (AX4 rho 0.55). It is not case-associated (score p 0.86; 3 vs 2 flagged) and the module effect is about 0 after adjustment.\"}], \"summary\": \"Unadjusted case-control differences are largely explained by renal function: cases have markedly lower eGFR, and the kidney-filtration module collapses after adjustment. Platelet-release and site B imbalance reflect processing rather than disease. Two tubular-injury proteins, HAVCR1-KIM-1 and NGAL-LCN2, survive eGFR adjustment (q 0.012, 0.015) and are the only candidates worth follow-up. KIM-1 is a flagged singleton, and NGAL is sensitive to ex vivo release. Most dropped cytokines leave little inflammatory coverage, so the absence of cytokine signal is uninformative. Replication, a nonlinear or eGFR-matched analysis, and site sensitivity analyses are needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005626325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12861,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8037,
+    "output_tokens_details": {
+      "thinking_tokens": 6518
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12861
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8037,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12861,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12861,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20653
+}

@@ -1,0 +1,164 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "IFN-gamma-inducible chemokine axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "IP-10-CXCL10 q_bh=4.9e-05",
+          "MIG-CXCL9 q_bh=0.0015",
+          "I-TAC-CXCL11 q_bh=0.0042"
+        ],
+        "rationale": "Three concordant IFN-gamma-induced chemokines, all up 1.5-1.8x and significant after BH correction. Coherent pathway-level pattern suggests genuine type II interferon-driven immune activation rather than chance."
+      },
+      {
+        "label": "Renal-clearance-like pattern",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M q_bh=5.1e-09",
+          "Cystatin C q_bh=0.00023",
+          "Endostatin q_bh=0.0081"
+        ],
+        "rationale": "B2M and cystatin C are the strongest hits and are primarily cleared by the kidney. Their elevation suggests reduced GFR. Adjust for eGFR before attributing these to disease biology."
+      },
+      {
+        "label": "TNF receptor axis",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "TNF-RII q_bh=2.1e-07",
+          "TNF-RI q_bh=4.9e-05"
+        ],
+        "rationale": "TNF-RII is the second-strongest hit and TNF-RI is also significant. Both are inflammatory markers but are also strongly eGFR-sensitive, so they are hard to separate from renal confounding."
+      },
+      {
+        "label": "Platelet-release markers",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "RANTES q_bh=0.0042",
+          "PF-4-CXCL4 q_bh=0.076",
+          "PDGF-A-B q_bh=0.076",
+          "CD40L soluble q_bh=0.078"
+        ],
+        "rationale": "Platelet-derived proteins rising together suggests platelet activation during collection or processing. Only RANTES passes correction, so verify sample matrix and handling before biological interpretation."
+      },
+      {
+        "label": "GDF-15 elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "GDF-15 q_bh=0.001"
+        ],
+        "rationale": "Significant after correction and a known stress-response marker. It also rises with age and reduced kidney function, so its specificity to the disease is unclear."
+      },
+      {
+        "label": "MPO decrease",
+        "proteins": [
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "MPO ratio 0.70 q_bh=0.019"
+        ],
+        "rationale": "Significant decrease in a neutrophil granule protein. Effect is moderate and single-analyte, so its biological basis and possible medication or sampling effects need checking."
+      },
+      {
+        "label": "Low-abundance analytes below LLOD",
+        "proteins": [
+          "IL-23",
+          "IL-17E-IL-25",
+          "IL-3",
+          "IFN-b",
+          "IL-12p70",
+          "GM-CSF",
+          "IL-2",
+          "IL-29-IFN-L1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "pct_below_llod 40-83%",
+          "p_mannwhitney >=0.047 with q_bh >=0.23"
+        ],
+        "rationale": "Large apparent ratios such as IL-23 2.78x come from heavily censored data where medians sit at the detection limit. None is significant after correction, so treat these as noise."
+      }
+    ],
+    "summary": "Fifteen of roughly 90 analytes pass BH q<0.05. The strongest are B2M, TNF-RII, TNF-RI, IP-10-CXCL10 and Cystatin C. Concordant IFN-gamma-inducible chemokines (IP-10, MIG, I-TAC) suggest a genuine immune signal. B2M, cystatin C, TNF receptors and GDF-15 are also classic eGFR-sensitive markers, so renal function is a major confounder to adjust for. Platelet-release proteins (PF-4, CXCL7, RANTES) hint at collection-related activation. Analytes that are mostly below LLOD (IL-23, IL-17E, IL-3, IFN-b) show large ratios without statistical support and should be disregarded. Verify eGFR, sample handling and medication use before interpreting."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"IFN-gamma-inducible chemokine axis\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"IP-10-CXCL10 q_bh=4.9e-05\", \"MIG-CXCL9 q_bh=0.0015\", \"I-TAC-CXCL11 q_bh=0.0042\"], \"rationale\": \"Three concordant IFN-gamma-induced chemokines, all up 1.5-1.8x and significant after BH correction. Coherent pathway-level pattern suggests genuine type II interferon-driven immune activation rather than chance.\"}, {\"label\": \"Renal-clearance-like pattern\", \"proteins\": [\"B2M\", \"Cystatin C\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M q_bh=5.1e-09\", \"Cystatin C q_bh=0.00023\", \"Endostatin q_bh=0.0081\"], \"rationale\": \"B2M and cystatin C are the strongest hits and are primarily cleared by the kidney. Their elevation suggests reduced GFR. Adjust for eGFR before attributing these to disease biology.\"}, {\"label\": \"TNF receptor axis\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"TNF-RII q_bh=2.1e-07\", \"TNF-RI q_bh=4.9e-05\"], \"rationale\": \"TNF-RII is the second-strongest hit and TNF-RI is also significant. Both are inflammatory markers but are also strongly eGFR-sensitive, so they are hard to separate from renal confounding.\"}, {\"label\": \"Platelet-release markers\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"RANTES q_bh=0.0042\", \"PF-4-CXCL4 q_bh=0.076\", \"PDGF-A-B q_bh=0.076\", \"CD40L soluble q_bh=0.078\"], \"rationale\": \"Platelet-derived proteins rising together suggests platelet activation during collection or processing. Only RANTES passes correction, so verify sample matrix and handling before biological interpretation.\"}, {\"label\": \"GDF-15 elevation\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"GDF-15 q_bh=0.001\"], \"rationale\": \"Significant after correction and a known stress-response marker. It also rises with age and reduced kidney function, so its specificity to the disease is unclear.\"}, {\"label\": \"MPO decrease\", \"proteins\": [\"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"MPO ratio 0.70 q_bh=0.019\"], \"rationale\": \"Significant decrease in a neutrophil granule protein. Effect is moderate and single-analyte, so its biological basis and possible medication or sampling effects need checking.\"}, {\"label\": \"Low-abundance analytes below LLOD\", \"proteins\": [\"IL-23\", \"IL-17E-IL-25\", \"IL-3\", \"IFN-b\", \"IL-12p70\", \"GM-CSF\", \"IL-2\", \"IL-29-IFN-L1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"pct_below_llod 40-83%\", \"p_mannwhitney >=0.047 with q_bh >=0.23\"], \"rationale\": \"Large apparent ratios such as IL-23 2.78x come from heavily censored data where medians sit at the detection limit. None is significant after correction, so treat these as noise.\"}], \"summary\": \"Fifteen of roughly 90 analytes pass BH q<0.05. The strongest are B2M, TNF-RII, TNF-RI, IP-10-CXCL10 and Cystatin C. Concordant IFN-gamma-inducible chemokines (IP-10, MIG, I-TAC) suggest a genuine immune signal. B2M, cystatin C, TNF receptors and GDF-15 are also classic eGFR-sensitive markers, so renal function is a major confounder to adjust for. Platelet-release proteins (PF-4, CXCL7, RANTES) hint at collection-related activation. Analytes that are mostly below LLOD (IL-23, IL-17E, IL-3, IFN-b) show large ratios without statistical support and should be disregarded. Verify eGFR, sample handling and medication use before interpreting.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0039677,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5984,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6439,
+    "output_tokens_details": {
+      "thinking_tokens": 4665
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5984
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6439,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5984,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5984,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6572
+}

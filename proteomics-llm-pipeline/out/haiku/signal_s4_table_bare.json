@@ -1,0 +1,153 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Renal-clearance cluster",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "B2M q=7.3e-08",
+          "Cystatin C q=2.7e-04",
+          "TNF-RII q=2.7e-04",
+          "NGAL-LCN2 q=0.046",
+          "HAVCR1-KIM-1 p=0.0094"
+        ],
+        "rationale": "Co-elevated filtration markers (B2M, Cystatin C) plus TNF receptors, NGAL and KIM-1 suggest reduced GFR. Adjust for eGFR before attributing these to disease."
+      },
+      {
+        "label": "IFN-gamma chemokine and IL-18 axis",
+        "proteins": [
+          "IL-18BP",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "IL-18BP q=8.2e-05",
+          "MIG-CXCL9 q=0.014",
+          "I-TAC-CXCL11 p=0.0067",
+          "IP-10-CXCL10 p=0.015"
+        ],
+        "rationale": "A coherent IFN-gamma-inducible chemokine pattern with IL-18BP is the most plausible disease biology. SAA is unchanged, arguing against generic inflammation."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.29",
+          "NAP-2-CXCL7 ratio 2.80",
+          "PF-4-CXCL4 q=0.0039"
+        ],
+        "rationale": "Large fold changes in platelet-derived proteins suggest ex vivo platelet activation or differing platelet contamination during plasma prep. Check platelet counts and collection; real thrombotic biology remains possible."
+      },
+      {
+        "label": "Adiposity and sex-linked leptin",
+        "proteins": [
+          "Leptin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "Leptin q=0.046",
+          "Leptin ratio 1.56"
+        ],
+        "rationale": "Leptin tracks adiposity and sex strongly, so this nominal signal may reflect BMI or sex imbalance between groups. Adjust before interpreting."
+      },
+      {
+        "label": "Galectin-9 modest shift",
+        "proteins": [
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Galectin-9 q=0.027",
+          "Galectin-9 ratio 1.24"
+        ],
+        "rationale": "Immunoregulatory protein with a modest 1.24-fold change. Plausible but weak and unreplicated; needs covariate-adjusted confirmation."
+      },
+      {
+        "label": "Below-LLOD analytes",
+        "proteins": [
+          "IL-1a",
+          "GM-CSF",
+          "IL-23",
+          "IFN-b"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "IL-1a 50% below LLOD",
+          "GM-CSF 56% below LLOD",
+          "IL-23 50% below LLOD",
+          "IFN-b 68% below LLOD"
+        ],
+        "rationale": "Medians sit at or below the detection limit, so fold changes such as IL-1a 2.3x are unreliable. Exclude these from interpretation."
+      }
+    ],
+    "summary": "Only B2M clearly survives FDR (q=7e-8), but the strongest hits cluster around renal clearance (B2M, Cystatin C, TNF receptors, NGAL, KIM-1), so eGFR confounding must be ruled out first. The most plausible disease biology is the IFN-gamma-driven axis (IL-18BP, MIG-CXCL9, IP-10, I-TAC), though its q-values are modest. PF-4 and NAP-2 likely reflect platelet activation or preanalytical handling. Analytes with medians at the detection limit are uninformative. Next steps: adjust for eGFR, platelet count, sex, BMI, and fasting status, then seek replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Renal-clearance cluster\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"B2M q=7.3e-08\", \"Cystatin C q=2.7e-04\", \"TNF-RII q=2.7e-04\", \"NGAL-LCN2 q=0.046\", \"HAVCR1-KIM-1 p=0.0094\"], \"rationale\": \"Co-elevated filtration markers (B2M, Cystatin C) plus TNF receptors, NGAL and KIM-1 suggest reduced GFR. Adjust for eGFR before attributing these to disease.\"}, {\"label\": \"IFN-gamma chemokine and IL-18 axis\", \"proteins\": [\"IL-18BP\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"IL-18BP q=8.2e-05\", \"MIG-CXCL9 q=0.014\", \"I-TAC-CXCL11 p=0.0067\", \"IP-10-CXCL10 p=0.015\"], \"rationale\": \"A coherent IFN-gamma-inducible chemokine pattern with IL-18BP is the most plausible disease biology. SAA is unchanged, arguing against generic inflammation.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"PF-4-CXCL4 ratio 3.29\", \"NAP-2-CXCL7 ratio 2.80\", \"PF-4-CXCL4 q=0.0039\"], \"rationale\": \"Large fold changes in platelet-derived proteins suggest ex vivo platelet activation or differing platelet contamination during plasma prep. Check platelet counts and collection; real thrombotic biology remains possible.\"}, {\"label\": \"Adiposity and sex-linked leptin\", \"proteins\": [\"Leptin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"Leptin q=0.046\", \"Leptin ratio 1.56\"], \"rationale\": \"Leptin tracks adiposity and sex strongly, so this nominal signal may reflect BMI or sex imbalance between groups. Adjust before interpreting.\"}, {\"label\": \"Galectin-9 modest shift\", \"proteins\": [\"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Galectin-9 q=0.027\", \"Galectin-9 ratio 1.24\"], \"rationale\": \"Immunoregulatory protein with a modest 1.24-fold change. Plausible but weak and unreplicated; needs covariate-adjusted confirmation.\"}, {\"label\": \"Below-LLOD analytes\", \"proteins\": [\"IL-1a\", \"GM-CSF\", \"IL-23\", \"IFN-b\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"IL-1a 50% below LLOD\", \"GM-CSF 56% below LLOD\", \"IL-23 50% below LLOD\", \"IFN-b 68% below LLOD\"], \"rationale\": \"Medians sit at or below the detection limit, so fold changes such as IL-1a 2.3x are unreliable. Exclude these from interpretation.\"}], \"summary\": \"Only B2M clearly survives FDR (q=7e-8), but the strongest hits cluster around renal clearance (B2M, Cystatin C, TNF receptors, NGAL, KIM-1), so eGFR confounding must be ruled out first. The most plausible disease biology is the IFN-gamma-driven axis (IL-18BP, MIG-CXCL9, IP-10, I-TAC), though its q-values are modest. PF-4 and NAP-2 likely reflect platelet activation or preanalytical handling. Analytes with medians at the detection limit are uninformative. Next steps: adjust for eGFR, platelet count, sex, BMI, and fasting status, then seek replication.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0047547,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5972,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8016,
+    "output_tokens_details": {
+      "thinking_tokens": 6422
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5972
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8016,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5972,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6556
+}

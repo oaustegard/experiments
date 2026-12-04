@@ -1,0 +1,137 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration signal",
+        "proteins": [
+          "TNF-RI",
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P004",
+          "P006",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted module signal (q 3e-8) disappears after eGFR adjustment (adj z 0.06, q 0.7); cases have much lower eGFR. If disease causes CKD, eGFR is a mediator and adjustment may overcorrect."
+      },
+      {
+        "label": "Ex vivo platelet activation, preanalytical",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P010",
+          "P016",
+          "P024",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases (0.49 vs 0.07, p=0.019) and tracks these alpha-granule proteins. Module q is 0.074 unadjusted and 0.65 adjusted. Likely a sample-handling difference, possibly site-linked."
+      },
+      {
+        "label": "Adiponectin elevation, unadjusted only",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P005",
+          "M03"
+        ],
+        "rationale": "Fold change 1.50 (q 0.011) falls to 1.11 (q 0.91) after adjustment. Adiponectin is renally cleared and BMI-linked, so eGFR imbalance is a plausible driver."
+      },
+      {
+        "label": "GLP-1 total, unstable adjusted signal",
+        "proteins": [
+          "GLP-1 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P011"
+        ],
+        "rationale": "Largest adjusted fold change (1.91) but q_adj 0.18, 22% of values below LLOD, and eGFR-associated (p 0.051). Not reliable evidence of a signal."
+      },
+      {
+        "label": "Endothelial adhesion molecules, non-significant",
+        "proteins": [
+          "ICAM-1",
+          "VCAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M05",
+          "P018"
+        ],
+        "rationale": "All module members point down, but adjusted module q is 0.65 and ICAM-1 q_adj is 0.64. Insufficient evidence for endothelial biology."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: no assay has q_adj < 0.10 and all module q_adj values are at least 0.65. The dominant unadjusted kidney_filtration signal (TNF-RI, B2M, Cystatin C) reflects eGFR imbalance (cases 68.8 vs controls 87.1). Platelet_release differs by group (p=0.019) and by site, pointing to preanalytical handling and site confounding. Erythrocyte_lysis shows no group difference. Adiponectin and GLP-1 total are not robust. Recommend eGFR-aware modelling, a handling audit, and independent confirmation before claiming disease biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-driven kidney filtration signal\", \"proteins\": [\"TNF-RI\", \"B2M\", \"Cystatin C\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P004\", \"P006\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted module signal (q 3e-8) disappears after eGFR adjustment (adj z 0.06, q 0.7); cases have much lower eGFR. If disease causes CKD, eGFR is a mediator and adjustment may overcorrect.\"}, {\"label\": \"Ex vivo platelet activation, preanalytical\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"AX2\", \"P010\", \"P016\", \"P024\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score is higher in cases (0.49 vs 0.07, p=0.019) and tracks these alpha-granule proteins. Module q is 0.074 unadjusted and 0.65 adjusted. Likely a sample-handling difference, possibly site-linked.\"}, {\"label\": \"Adiponectin elevation, unadjusted only\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P005\", \"M03\"], \"rationale\": \"Fold change 1.50 (q 0.011) falls to 1.11 (q 0.91) after adjustment. Adiponectin is renally cleared and BMI-linked, so eGFR imbalance is a plausible driver.\"}, {\"label\": \"GLP-1 total, unstable adjusted signal\", \"proteins\": [\"GLP-1 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P011\"], \"rationale\": \"Largest adjusted fold change (1.91) but q_adj 0.18, 22% of values below LLOD, and eGFR-associated (p 0.051). Not reliable evidence of a signal.\"}, {\"label\": \"Endothelial adhesion molecules, non-significant\", \"proteins\": [\"ICAM-1\", \"VCAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M05\", \"P018\"], \"rationale\": \"All module members point down, but adjusted module q is 0.65 and ICAM-1 q_adj is 0.64. Insufficient evidence for endothelial biology.\"}], \"summary\": \"No protein or module survives adjustment: no assay has q_adj < 0.10 and all module q_adj values are at least 0.65. The dominant unadjusted kidney_filtration signal (TNF-RI, B2M, Cystatin C) reflects eGFR imbalance (cases 68.8 vs controls 87.1). Platelet_release differs by group (p=0.019) and by site, pointing to preanalytical handling and site confounding. Erythrocyte_lysis shows no group difference. Adiponectin and GLP-1 total are not robust. Recommend eGFR-aware modelling, a handling audit, and independent confirmation before claiming disease biology.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005013325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12369,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6934,
+    "output_tokens_details": {
+      "thinking_tokens": 5666
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12369
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6934,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12369,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12369,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19843
+}

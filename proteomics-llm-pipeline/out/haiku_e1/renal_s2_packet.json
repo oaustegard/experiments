@@ -1,0 +1,169 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney-filtration module (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P004",
+          "P006",
+          "P015",
+          "P009",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted module strong (z 0.78, q 5e-7) but adjusted z 0.23, q 0.18. eGFR is lower in cases (68 vs 83, p 7e-6); eGFR-only fold changes are near 1 (Cystatin C 1.065, B2M 1.027)."
+      },
+      {
+        "label": "Platelet-release (alpha-granule) signal",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P005",
+          "P010",
+          "P011",
+          "P017",
+          "P018",
+          "P019",
+          "AX1",
+          "covariate_balance.site",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is 1.0 at site B vs -0.41 at site A, and 64% of cases are at site B. Module collapses after adjustment (adj z 0.11, q 0.53); NAP-2-CXCL7 tracks platelet_score (p 1e-9). No samples flagged, so a batch-level processing shift is likely."
+      },
+      {
+        "label": "NGAL-LCN2 survives eGFR adjustment",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M02",
+          "singletons.P001"
+        ],
+        "rationale": "Largest robust effect (adj fc 1.49, q 2.7e-4; eGFR-only q 1.8e-5). However it is a singleton with possible assay or plate artefact, and the neutrophil module is not significant after adjustment (q 0.23)."
+      },
+      {
+        "label": "GDF-15 borderline after full adjustment",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P003",
+          "M01",
+          "singletons.P003"
+        ],
+        "rationale": "Adjusted q 0.033 but eGFR-only q 0.18. GDF-15 is a generic stress marker that rises with age and falling eGFR, so residual confounding is plausible."
+      },
+      {
+        "label": "HAVCR1-KIM-1 attenuated by eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "M01"
+        ],
+        "rationale": "Unadjusted fc 2.13 falls to 1.64 after full adjustment and 1.62 eGFR-only; q is 0.068 and 0.059, not significant. Kidney injury is partly explained by eGFR, but a residual tubular-injury signal cannot be excluded."
+      },
+      {
+        "label": "PRDX-6 hemolysis-sensitive",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P016",
+          "M15",
+          "AX5"
+        ],
+        "rationale": "Strongly tied to hemolysis_score (p 1.4e-11). Adjusted fc rises to 1.54 with q 0.068, not significant. The erythrocyte-lysis module does not differ by group (0.07 vs 0.04), so the cause is unclear."
+      },
+      {
+        "label": "IGFBP-2 growth-factor signal, not supported",
+        "proteins": [
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P013",
+          "M04"
+        ],
+        "rationale": "Unadjusted q 0.15, adjusted q 0.5, and the growth-factor module is not significant (adj q 0.23). BMI is balanced, so a BMI-driven explanation is unlikely; treat as noise."
+      }
+    ],
+    "summary": "Groups differ most in eGFR (68 vs 83) and in site and platelet score (64% of cases at site B, where platelet score is higher). The kidney-filtration and platelet-release modules track these confounders and collapse after adjustment; no module is significant after full adjustment. NGAL-LCN2 and GDF-15 survive partial adjustment but are weak, possibly technical or residually confounded. No sample was flagged despite a site-level platelet shift, so processing batches need review. Adjusting for eGFR may over-adjust if the disease affects kidney function. Evidence for a real disease proteomic signal is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Kidney-filtration module (eGFR-linked)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P004\", \"P006\", \"P015\", \"P009\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted module strong (z 0.78, q 5e-7) but adjusted z 0.23, q 0.18. eGFR is lower in cases (68 vs 83, p 7e-6); eGFR-only fold changes are near 1 (Cystatin C 1.065, B2M 1.027).\"}, {\"label\": \"Platelet-release (alpha-granule) signal\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P005\", \"P010\", \"P011\", \"P017\", \"P018\", \"P019\", \"AX1\", \"covariate_balance.site\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score is 1.0 at site B vs -0.41 at site A, and 64% of cases are at site B. Module collapses after adjustment (adj z 0.11, q 0.53); NAP-2-CXCL7 tracks platelet_score (p 1e-9). No samples flagged, so a batch-level processing shift is likely.\"}, {\"label\": \"NGAL-LCN2 survives eGFR adjustment\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"M02\", \"singletons.P001\"], \"rationale\": \"Largest robust effect (adj fc 1.49, q 2.7e-4; eGFR-only q 1.8e-5). However it is a singleton with possible assay or plate artefact, and the neutrophil module is not significant after adjustment (q 0.23).\"}, {\"label\": \"GDF-15 borderline after full adjustment\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P003\", \"M01\", \"singletons.P003\"], \"rationale\": \"Adjusted q 0.033 but eGFR-only q 0.18. GDF-15 is a generic stress marker that rises with age and falling eGFR, so residual confounding is plausible.\"}, {\"label\": \"HAVCR1-KIM-1 attenuated by eGFR\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P002\", \"M01\"], \"rationale\": \"Unadjusted fc 2.13 falls to 1.64 after full adjustment and 1.62 eGFR-only; q is 0.068 and 0.059, not significant. Kidney injury is partly explained by eGFR, but a residual tubular-injury signal cannot be excluded.\"}, {\"label\": \"PRDX-6 hemolysis-sensitive\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P016\", \"M15\", \"AX5\"], \"rationale\": \"Strongly tied to hemolysis_score (p 1.4e-11). Adjusted fc rises to 1.54 with q 0.068, not significant. The erythrocyte-lysis module does not differ by group (0.07 vs 0.04), so the cause is unclear.\"}, {\"label\": \"IGFBP-2 growth-factor signal, not supported\", \"proteins\": [\"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P013\", \"M04\"], \"rationale\": \"Unadjusted q 0.15, adjusted q 0.5, and the growth-factor module is not significant (adj q 0.23). BMI is balanced, so a BMI-driven explanation is unlikely; treat as noise.\"}], \"summary\": \"Groups differ most in eGFR (68 vs 83) and in site and platelet score (64% of cases at site B, where platelet score is higher). The kidney-filtration and platelet-release modules track these confounders and collapse after adjustment; no module is significant after full adjustment. NGAL-LCN2 and GDF-15 survive partial adjustment but are weak, possibly technical or residually confounded. No sample was flagged despite a site-level platelet shift, so processing batches need review. Adjusting for eGFR may over-adjust if the disease affects kidney function. Evidence for a real disease proteomic signal is weak.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0080752,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14776,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12456,
+    "output_tokens_details": {
+      "thinking_tokens": 10726
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14776
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12456,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14776,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14776,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23920
+}

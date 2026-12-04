@@ -1,0 +1,173 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "IFN-\u03b3-induced chemokine axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "MIG-CXCL9 ratio 2.07 q_bh 0.00014",
+          "IP-10-CXCL10 ratio 1.38 q_bh 0.017",
+          "I-TAC-CXCL11 ratio 1.63 q_bh 0.013 pct_below_llod 4"
+        ],
+        "rationale": "Coordinated CXCL9/CXCL10/CXCL11 rise, the canonical IFN-\u03b3 transcriptional readout, with the strongest effect in the panel. Biologically coherent; still needs replication."
+      },
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.90 q_bh 0.00037",
+          "NAP-2-CXCL7 ratio 2.49 q_bh 0.00076",
+          "RANTES ratio 2.36 q_bh 0.019",
+          "CD40L soluble ratio 1.85 q_bh 0.017",
+          "PDGF-A-B ratio 1.79 q_bh 0.038"
+        ],
+        "rationale": "Platelet-stored proteins rising together suggests ex vivo platelet activation or platelet contamination from collection or processing. Verify tube type, spin protocol and delay before calling it disease biology."
+      },
+      {
+        "label": "Renal-clearance markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "B2M ratio 1.45 q_bh 0.00043",
+          "Cystatin C ratio 1.18 q_bh 0.0097",
+          "TNF-RI ratio 1.36 q_bh 0.013",
+          "TNF-RII ratio 1.55 q_bh 0.00037"
+        ],
+        "rationale": "These are cleared by the kidney and rise with reduced eGFR. Adjust for eGFR before interpreting; B2M is also IFN-inducible, so this is not purely a confounder."
+      },
+      {
+        "label": "IL-18BP and Galectin-9",
+        "proteins": [
+          "IL-18BP",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "IL-18BP ratio 1.46 q_bh 0.00099",
+          "Galectin-9 ratio 1.42 q_bh 0.0041"
+        ],
+        "rationale": "Plausibly IFN-\u03b3/inflammation-responsive and moving with the chemokine axis, with no obvious platelet or renal explanation. Effects are modest."
+      },
+      {
+        "label": "Near-LLOD analytes with inflated ratios",
+        "proteins": [
+          "IL-1a",
+          "GM-CSF",
+          "IL-31",
+          "IL-21"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-1a pct_below_llod 56 q_bh 0.062",
+          "GM-CSF pct_below_llod 54 q_bh 0.25",
+          "IL-31 pct_below_llod 57 q_bh 0.35",
+          "IL-21 pct_below_llod 55 q_bh 0.55"
+        ],
+        "rationale": "Over half of values sit below LLOD, so medians and ratios lie at the detection floor. Nominal p-values are not interpretable; do not report as signal."
+      },
+      {
+        "label": "LLOD-imputed analytes with identical medians",
+        "proteins": [
+          "IL-3",
+          "IL-4",
+          "IL-2",
+          "IL-12p70",
+          "TSLP",
+          "IL-9",
+          "IFN-b",
+          "IL-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "identical case and control medians, ratio 1.0",
+          "pct_below_llod 50-78"
+        ],
+        "rationale": "Case and control medians are identical at the imputed LOD value, so ratios are 1 and p-values are uninformative. Treat as non-detections, not as evidence of absence."
+      },
+      {
+        "label": "Tau total, nominal only",
+        "proteins": [
+          "Tau total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "Tau total ratio 1.72 p 0.043 q_bh 0.18 pct_below_llod 36"
+        ],
+        "rationale": "Nominal p=0.043 only, q=0.18, and over a third of values below LLOD. Neurological relevance is plausible but not supported by these data."
+      }
+    ],
+    "summary": "Eighteen assays pass BH q<0.05, forming two coherent groups. IFN-\u03b3-induced chemokines (MIG-CXCL9 strongest, IP-10, I-TAC) plus IL-18BP and Galectin-9 suggest genuine immune activation. Platelet \u03b1-granule proteins (PF-4, NAP-2/CXCL7, RANTES, sCD40L, PDGF-AB) rising together suggest ex vivo platelet activation or contamination; check tube type, processing delay and platelet counts before attributing to disease. Renal-clearance markers (B2M, cystatin C, TNF-RI/II) need eGFR adjustment. Analytes with over half of values below LLOD are not interpretable."
+  },
+  "raw": "{\"p_disease_signal\": 0.75,\"findings\": [{\"label\": \"IFN-\u03b3-induced chemokine axis\",\"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"],\"direction_in_cases\": \"up\",\"interpretation\": \"disease_biology\",\"confidence\": 0.7,\"evidence\": [\"MIG-CXCL9 ratio 2.07 q_bh 0.00014\", \"IP-10-CXCL10 ratio 1.38 q_bh 0.017\", \"I-TAC-CXCL11 ratio 1.63 q_bh 0.013 pct_below_llod 4\"],\"rationale\": \"Coordinated CXCL9/CXCL10/CXCL11 rise, the canonical IFN-\u03b3 transcriptional readout, with the strongest effect in the panel. Biologically coherent; still needs replication.\"},{\"label\": \"Platelet alpha-granule cluster\",\"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\"direction_in_cases\": \"up\",\"interpretation\": \"preanalytical_artifact\",\"confidence\": 0.6,\"evidence\": [\"PF-4-CXCL4 ratio 2.90 q_bh 0.00037\", \"NAP-2-CXCL7 ratio 2.49 q_bh 0.00076\", \"RANTES ratio 2.36 q_bh 0.019\", \"CD40L soluble ratio 1.85 q_bh 0.017\", \"PDGF-A-B ratio 1.79 q_bh 0.038\"],\"rationale\": \"Platelet-stored proteins rising together suggests ex vivo platelet activation or platelet contamination from collection or processing. Verify tube type, spin protocol and delay before calling it disease biology.\"},{\"label\": \"Renal-clearance markers\",\"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\"],\"direction_in_cases\": \"up\",\"interpretation\": \"confounder\",\"confidence\": 0.4,\"evidence\": [\"B2M ratio 1.45 q_bh 0.00043\", \"Cystatin C ratio 1.18 q_bh 0.0097\", \"TNF-RI ratio 1.36 q_bh 0.013\", \"TNF-RII ratio 1.55 q_bh 0.00037\"],\"rationale\": \"These are cleared by the kidney and rise with reduced eGFR. Adjust for eGFR before interpreting; B2M is also IFN-inducible, so this is not purely a confounder.\"},{\"label\": \"IL-18BP and Galectin-9\",\"proteins\": [\"IL-18BP\", \"Galectin-9\"],\"direction_in_cases\": \"up\",\"interpretation\": \"disease_biology\",\"confidence\": 0.45,\"evidence\": [\"IL-18BP ratio 1.46 q_bh 0.00099\", \"Galectin-9 ratio 1.42 q_bh 0.0041\"],\"rationale\": \"Plausibly IFN-\u03b3/inflammation-responsive and moving with the chemokine axis, with no obvious platelet or renal explanation. Effects are modest.\"},{\"label\": \"Near-LLOD analytes with inflated ratios\",\"proteins\": [\"IL-1a\", \"GM-CSF\", \"IL-31\", \"IL-21\"],\"direction_in_cases\": \"up\",\"interpretation\": \"uncertain\",\"confidence\": 0.15,\"evidence\": [\"IL-1a pct_below_llod 56 q_bh 0.062\", \"GM-CSF pct_below_llod 54 q_bh 0.25\", \"IL-31 pct_below_llod 57 q_bh 0.35\", \"IL-21 pct_below_llod 55 q_bh 0.55\"],\"rationale\": \"Over half of values sit below LLOD, so medians and ratios lie at the detection floor. Nominal p-values are not interpretable; do not report as signal.\"},{\"label\": \"LLOD-imputed analytes with identical medians\",\"proteins\": [\"IL-3\", \"IL-4\", \"IL-2\", \"IL-12p70\", \"TSLP\", \"IL-9\", \"IFN-b\", \"IL-23\"],\"direction_in_cases\": \"mixed\",\"interpretation\": \"uncertain\",\"confidence\": 0.9,\"evidence\": [\"identical case and control medians, ratio 1.0\", \"pct_below_llod 50-78\"],\"rationale\": \"Case and control medians are identical at the imputed LOD value, so ratios are 1 and p-values are uninformative. Treat as non-detections, not as evidence of absence.\"},{\"label\": \"Tau total, nominal only\",\"proteins\": [\"Tau total\"],\"direction_in_cases\": \"up\",\"interpretation\": \"uncertain\",\"confidence\": 0.2,\"evidence\": [\"Tau total ratio 1.72 p 0.043 q_bh 0.18 pct_below_llod 36\"],\"rationale\": \"Nominal p=0.043 only, q=0.18, and over a third of values below LLOD. Neurological relevance is plausible but not supported by these data.\"}],\"summary\": \"Eighteen assays pass BH q<0.05, forming two coherent groups. IFN-\u03b3-induced chemokines (MIG-CXCL9 strongest, IP-10, I-TAC) plus IL-18BP and Galectin-9 suggest genuine immune activation. Platelet \u03b1-granule proteins (PF-4, NAP-2/CXCL7, RANTES, sCD40L, PDGF-AB) rising together suggest ex vivo platelet activation or contamination; check tube type, processing delay and platelet counts before attributing to disease. Renal-clearance markers (B2M, cystatin C, TNF-RI/II) need eGFR adjustment. Analytes with over half of values below LLOD are not interpretable.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.005473575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5979,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9452,
+    "output_tokens_details": {
+      "thinking_tokens": 7481
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5979
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9452,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5979,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5979,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6600
+}

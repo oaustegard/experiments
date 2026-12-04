@@ -1,0 +1,159 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Renal filtration markers tracking eGFR gap",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C 16000X q=0.002",
+          "B2M q=0.074",
+          "TNF-RI q=0.16",
+          "TNF-RII q=0.13",
+          "cohort eGFR 68.4 case vs 83.3 control"
+        ],
+        "rationale": "Renally cleared markers rise with the 15-unit eGFR gap. Cystatin C is a direct GFR marker. Disease-driven CKD cannot be separated from confounding without eGFR adjustment."
+      },
+      {
+        "label": "GDF-15 stress marker",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "GDF-15 40X q=0.0023",
+          "cohort eGFR 68.4 vs 83.3"
+        ],
+        "rationale": "Strongest FDR-surviving protein, but GDF-15 rises with declining kidney function and age-related stress. The eGFR gap makes confounding most likely."
+      },
+      {
+        "label": "Tubular injury marker",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NGAL-LCN2 16000X q=0.1",
+          "cohort eGFR 68.4 vs 83.3"
+        ],
+        "rationale": "Tubular injury marker that can reflect real kidney injury (disease biology) or lower eGFR (confounder). Ratio 1.26 at q=0.10 does not separate the two."
+      },
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.024",
+          "PF-4-CXCL4 q=0.13",
+          "RANTES q=0.16",
+          "CD40L soluble q=0.12",
+          "PDGF-A-B q=0.32",
+          "site imbalance A 18 vs 34, B 32 vs 16"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together, a pattern typical of ex vivo activation during slow processing. Site imbalance may track processing protocol. No pre-analytical data available to confirm."
+      },
+      {
+        "label": "Collection-site imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "site A: 18 case vs 34 control",
+          "site B: 32 case vs 16 control"
+        ],
+        "rationale": "Site is strongly imbalanced across groups. Site-specific handling could generate between-group differences for many assays, so site must be adjusted for."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-1b",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-1b 2X 54% below LLOD q=0.1",
+          "IL-31 2X 54% below LLOD q=0.16"
+        ],
+        "rationale": "Medians sit at or near LLOD (54% below LLOD), so the 2.3-fold ratios are not interpretable. Neither survives FDR correction."
+      },
+      {
+        "label": "MIP-3a decrease",
+        "proteins": [
+          "MIP-3a"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "MIP-3a 2X ratio 0.66 q=0.13",
+          "12% below LLOD"
+        ],
+        "rationale": "Lower in cases (ratio 0.66, q=0.13) with 12% of values below LLOD. Not significant after FDR, and no mechanism can be attributed."
+      }
+    ],
+    "summary": "No finding clearly reflects disease-specific biology. Only Cystatin C, GDF-15 and NAP-2-CXCL7 pass BH q<0.05. Cystatin C and GDF-15 track the 15-unit eGFR gap (68 vs 83), and B2M and TNF-RI/RII follow the same pattern. The NAP-2-CXCL7, PF-4-CXCL4, RANTES, sCD40L and PDGF-AB cluster suggests pre-analytical platelet activation. Site is strongly imbalanced, and no processing data exist to test it. Age, sex and BMI are balanced. The disease signal is not supported. Adjust for eGFR and site, and audit processing times."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Renal filtration markers tracking eGFR gap\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C 16000X q=0.002\", \"B2M q=0.074\", \"TNF-RI q=0.16\", \"TNF-RII q=0.13\", \"cohort eGFR 68.4 case vs 83.3 control\"], \"rationale\": \"Renally cleared markers rise with the 15-unit eGFR gap. Cystatin C is a direct GFR marker. Disease-driven CKD cannot be separated from confounding without eGFR adjustment.\"}, {\"label\": \"GDF-15 stress marker\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"GDF-15 40X q=0.0023\", \"cohort eGFR 68.4 vs 83.3\"], \"rationale\": \"Strongest FDR-surviving protein, but GDF-15 rises with declining kidney function and age-related stress. The eGFR gap makes confounding most likely.\"}, {\"label\": \"Tubular injury marker\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NGAL-LCN2 16000X q=0.1\", \"cohort eGFR 68.4 vs 83.3\"], \"rationale\": \"Tubular injury marker that can reflect real kidney injury (disease biology) or lower eGFR (confounder). Ratio 1.26 at q=0.10 does not separate the two.\"}, {\"label\": \"Platelet alpha-granule cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q=0.024\", \"PF-4-CXCL4 q=0.13\", \"RANTES q=0.16\", \"CD40L soluble q=0.12\", \"PDGF-A-B q=0.32\", \"site imbalance A 18 vs 34, B 32 vs 16\"], \"rationale\": \"Platelet alpha-granule proteins rise together, a pattern typical of ex vivo activation during slow processing. Site imbalance may track processing protocol. No pre-analytical data available to confirm.\"}, {\"label\": \"Collection-site imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"site A: 18 case vs 34 control\", \"site B: 32 case vs 16 control\"], \"rationale\": \"Site is strongly imbalanced across groups. Site-specific handling could generate between-group differences for many assays, so site must be adjusted for.\"}, {\"label\": \"Low-abundance cytokines near LLOD\", \"proteins\": [\"IL-1b\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-1b 2X 54% below LLOD q=0.1\", \"IL-31 2X 54% below LLOD q=0.16\"], \"rationale\": \"Medians sit at or near LLOD (54% below LLOD), so the 2.3-fold ratios are not interpretable. Neither survives FDR correction.\"}, {\"label\": \"MIP-3a decrease\", \"proteins\": [\"MIP-3a\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"MIP-3a 2X ratio 0.66 q=0.13\", \"12% below LLOD\"], \"rationale\": \"Lower in cases (ratio 0.66, q=0.13) with 12% of values below LLOD. Not significant after FDR, and no mechanism can be attributed.\"}], \"summary\": \"No finding clearly reflects disease-specific biology. Only Cystatin C, GDF-15 and NAP-2-CXCL7 pass BH q<0.05. Cystatin C and GDF-15 track the 15-unit eGFR gap (68 vs 83), and B2M and TNF-RI/RII follow the same pattern. The NAP-2-CXCL7, PF-4-CXCL4, RANTES, sCD40L and PDGF-AB cluster suggests pre-analytical platelet activation. Site is strongly imbalanced, and no processing data exist to test it. Age, sex and BMI are balanced. The disease signal is not supported. Adjust for eGFR and site, and audit processing times.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004514825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6285,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7458,
+    "output_tokens_details": {
+      "thinking_tokens": 5772
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6285
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7458,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6285,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6285,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7387
+}

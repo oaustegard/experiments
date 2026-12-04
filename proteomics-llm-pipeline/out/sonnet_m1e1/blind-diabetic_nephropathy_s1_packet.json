@@ -1,0 +1,148 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.08,
+    "findings": [
+      {
+        "label": "Kidney filtration markers (eGFR-driven)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.93,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P006",
+          "P007"
+        ],
+        "rationale": "Large unadjusted effects (M01 q=1e-26) vanish after adjusting for eGFR (q_adj 0.82). Cases have much lower eGFR (39 vs 85). AX1 tracks eGFR at rho 0.94. This is a filtration effect, not disease biology."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P005",
+          "P009"
+        ],
+        "rationale": "Strong unadjusted rise disappears with eGFR adjustment (M02 q_adj 0.73; eGFR-only q about 0.9). Collinearity of case with eGFR limits power, so a true renal-injury component cannot be fully excluded."
+      },
+      {
+        "label": "Platelet activation / site B processing",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M04",
+          "AX2",
+          "P013",
+          "P014",
+          "P017",
+          "P019"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B (35/50 cases vs 9/50 controls). Platelet proteins are driven by that score (p down to 2e-18) and are null after adjustment. This reflects handling, not disease."
+      },
+      {
+        "label": "Adipokines and IGFBPs (BMI/sex-related)",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M03",
+          "M06",
+          "P010",
+          "P015",
+          "P016",
+          "P021"
+        ],
+        "rationale": "Modest unadjusted rises track BMI and sex, which are balanced between groups. Adjusted effects are null (q_adj 0.71-0.73), so there is no supported case effect. Likely residual eGFR confounding."
+      },
+      {
+        "label": "Interferon-gamma / site-linked chemokines",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M05",
+          "P011",
+          "P030"
+        ],
+        "rationale": "Weak unadjusted module signal (q 0.005) disappears after adjustment (q_adj 0.89). I-TAC varies with site B. No consistent direction or evidence of disease origin."
+      }
+    ],
+    "summary": "Cases and controls differ strongly in eGFR (39 vs 85) and site (case mostly B, control mostly A). Nearly all unadjusted differences are kidney-filtration markers, which disappear after eGFR adjustment. Platelet-release proteins track a platelet-activation score that is higher at site B and in cases, which points to a handling artifact. No protein reaches q_adj<0.10 and no biology module is significant after adjustment. The data do not support a disease-specific signal. Case, eGFR and site are strongly collinear, so power is limited and a small true effect cannot be excluded."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.08,\n  \"findings\": [\n    {\n      \"label\": \"Kidney filtration markers (eGFR-driven)\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"FGF-23\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.93,\n      \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P006\", \"P007\"],\n      \"rationale\": \"Large unadjusted effects (M01 q=1e-26) vanish after adjusting for eGFR (q_adj 0.82). Cases have much lower eGFR (39 vs 85). AX1 tracks eGFR at rho 0.94. This is a filtration effect, not disease biology.\"\n    },\n    {\n      \"label\": \"Tubular injury markers\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M02\", \"P005\", \"P009\"],\n      \"rationale\": \"Strong unadjusted rise disappears with eGFR adjustment (M02 q_adj 0.73; eGFR-only q about 0.9). Collinearity of case with eGFR limits power, so a true renal-injury component cannot be fully excluded.\"\n    },\n    {\n      \"label\": \"Platelet activation / site B processing\",\n      \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M04\", \"AX2\", \"P013\", \"P014\", \"P017\", \"P019\"],\n      \"rationale\": \"Platelet score is higher in cases and at site B (35/50 cases vs 9/50 controls). Platelet proteins are driven by that score (p down to 2e-18) and are null after adjustment. This reflects handling, not disease.\"\n    },\n    {\n      \"label\": \"Adipokines and IGFBPs (BMI/sex-related)\",\n      \"proteins\": [\"FABP4\", \"Leptin\", \"Adiponectin\", \"Resistin\", \"IGFBP-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"M03\", \"M06\", \"P010\", \"P015\", \"P016\", \"P021\"],\n      \"rationale\": \"Modest unadjusted rises track BMI and sex, which are balanced between groups. Adjusted effects are null (q_adj 0.71-0.73), so there is no supported case effect. Likely residual eGFR confounding.\"\n    },\n    {\n      \"label\": \"Interferon-gamma / site-linked chemokines\",\n      \"proteins\": [\"I-TAC-CXCL11\", \"IL-18BP\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"M05\", \"P011\", \"P030\"],\n      \"rationale\": \"Weak unadjusted module signal (q 0.005) disappears after adjustment (q_adj 0.89). I-TAC varies with site B. No consistent direction or evidence of disease origin.\"\n    }\n  ],\n  \"summary\": \"Cases and controls differ strongly in eGFR (39 vs 85) and site (case mostly B, control mostly A). Nearly all unadjusted differences are kidney-filtration markers, which disappear after eGFR adjustment. Platelet-release proteins track a platelet-activation score that is higher at site B and in cases, which points to a handling artifact. No protein reaches q_adj<0.10 and no biology module is significant after adjustment. The data do not support a disease-specific signal. Case, eGFR and site are strongly collinear, so power is limited and a small true effect cannot be excluded.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.055516499999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14037,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2042,
+    "output_tokens_details": {
+      "thinking_tokens": 637
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14037
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2042,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14037,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14037,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22716
+}

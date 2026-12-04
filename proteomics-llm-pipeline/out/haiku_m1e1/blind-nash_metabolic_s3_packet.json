@@ -1,0 +1,181 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release tracks site B and platelet score",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P015",
+          "P009",
+          "P010",
+          "P007",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score higher in cases (p=0.002) but tracks site B (AX1 site_B rho 0.77). Effects vanish after platelet_score adjustment; egfr-only model wrongly shows significance. Pattern fits slow processing or site handling, not disease."
+      },
+      {
+        "label": "Renally cleared markers track eGFR imbalance",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P003",
+          "P004",
+          "P008",
+          "P016",
+          "AX2"
+        ],
+        "rationale": "Cystatin C, B2M, TNF-RI/II, GDF-15 are renally cleared; cases have lower eGFR (69 vs 86, p=6e-8). Module effect falls from q 0.00042 to q 0.86 after eGFR adjustment (M01). Reflects filtration, not disease biology."
+      },
+      {
+        "label": "Tubular injury markers track eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P017",
+          "P023"
+        ],
+        "rationale": "KIM-1 and NGAL track eGFR (KIM-1 p=1.5e-5); module effect nil after adjustment (q 0.93). Tubular injury may be a genuine disease marker if kidney decline is part of disease, so over-adjustment is possible."
+      },
+      {
+        "label": "FABP4 explained by BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P001",
+          "M10"
+        ],
+        "rationale": "FC 1.98 unadjusted falls to 1.38 (q 0.28) after BMI adjustment; strongest covariate BMI p=1e-9. Cases heavier (28.2 vs 26.4). Adipose hormone tracking fat mass, not disease-specific."
+      },
+      {
+        "label": "CD163 robust single-assay increase",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P002",
+          "singletons:P002"
+        ],
+        "rationale": "Up 1.4x unadjusted, 1.6x adjusted (q 0.00035); stable under eGFR adjustment. Not in any module and flagged single-assay (binding variant, cross-reactivity, plate). Needs orthogonal confirmation before biological claim."
+      },
+      {
+        "label": "YKL-40 single-assay increase",
+        "proteins": [
+          "YKL-40"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P011",
+          "singletons:P011"
+        ],
+        "rationale": "Adjusted FC 1.95 (q 0.021), but unadjusted q only 0.044 and strongest covariate is sex (p=0.036). No module support; single-assay flag. Inflammatory biology plausible but unconfirmed."
+      },
+      {
+        "label": "IGFBP-1 decrease, possible insulin resistance",
+        "proteins": [
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P012",
+          "M06",
+          "singletons:P012"
+        ],
+        "rationale": "Down 0.45x adjusted (q 0.024); eGFR adjustment strengthens rather than explains it. Module growth_factor_igf null (q 0.86); single-assay flag. Insulin-resistance link plausible, but fasting status is not reported."
+      },
+      {
+        "label": "Adiponectin decrease after BMI adjustment",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P005",
+          "M10",
+          "singletons:P005"
+        ],
+        "rationale": "Down 0.69x after BMI adjustment (q 0.041); egfr-only model stronger (q 0.0012). Module adipokines null (q 0.86); single-assay flag. Metabolic signal possible, but residual confounding by BMI not excluded."
+      }
+    ],
+    "summary": "Case-control differences are mostly nuisance structure. The platelet_release signal tracks site B (36/50 cases vs 16/50 controls) and the platelet score, and vanishes after adjustment. Kidney and tubular markers track the eGFR imbalance (69 vs 86) and also vanish or weaken. FABP4 is explained by BMI. Hemolysis shows no group difference. Four single assays (CD163, YKL-40, IGFBP-1, adiponectin) survive adjustment with q<0.05, but none has module support and all carry single-assay flags. The sample is small, site-confounded and eGFR-imbalanced. Evidence for a disease signal is weak; CD163 is the most robust candidate and needs orthogonal confirmation."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Platelet alpha-granule release tracks site B and platelet score\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"P015\", \"P009\", \"P010\", \"P007\", \"platelet_release\"], \"rationale\": \"Platelet score higher in cases (p=0.002) but tracks site B (AX1 site_B rho 0.77). Effects vanish after platelet_score adjustment; egfr-only model wrongly shows significance. Pattern fits slow processing or site handling, not disease.\"}, {\"label\": \"Renally cleared markers track eGFR imbalance\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P003\", \"P004\", \"P008\", \"P016\", \"AX2\"], \"rationale\": \"Cystatin C, B2M, TNF-RI/II, GDF-15 are renally cleared; cases have lower eGFR (69 vs 86, p=6e-8). Module effect falls from q 0.00042 to q 0.86 after eGFR adjustment (M01). Reflects filtration, not disease biology.\"}, {\"label\": \"Tubular injury markers track eGFR\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P017\", \"P023\"], \"rationale\": \"KIM-1 and NGAL track eGFR (KIM-1 p=1.5e-5); module effect nil after adjustment (q 0.93). Tubular injury may be a genuine disease marker if kidney decline is part of disease, so over-adjustment is possible.\"}, {\"label\": \"FABP4 explained by BMI\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P001\", \"M10\"], \"rationale\": \"FC 1.98 unadjusted falls to 1.38 (q 0.28) after BMI adjustment; strongest covariate BMI p=1e-9. Cases heavier (28.2 vs 26.4). Adipose hormone tracking fat mass, not disease-specific.\"}, {\"label\": \"CD163 robust single-assay increase\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P002\", \"singletons:P002\"], \"rationale\": \"Up 1.4x unadjusted, 1.6x adjusted (q 0.00035); stable under eGFR adjustment. Not in any module and flagged single-assay (binding variant, cross-reactivity, plate). Needs orthogonal confirmation before biological claim.\"}, {\"label\": \"YKL-40 single-assay increase\", \"proteins\": [\"YKL-40\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P011\", \"singletons:P011\"], \"rationale\": \"Adjusted FC 1.95 (q 0.021), but unadjusted q only 0.044 and strongest covariate is sex (p=0.036). No module support; single-assay flag. Inflammatory biology plausible but unconfirmed.\"}, {\"label\": \"IGFBP-1 decrease, possible insulin resistance\", \"proteins\": [\"IGFBP-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P012\", \"M06\", \"singletons:P012\"], \"rationale\": \"Down 0.45x adjusted (q 0.024); eGFR adjustment strengthens rather than explains it. Module growth_factor_igf null (q 0.86); single-assay flag. Insulin-resistance link plausible, but fasting status is not reported.\"}, {\"label\": \"Adiponectin decrease after BMI adjustment\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P005\", \"M10\", \"singletons:P005\"], \"rationale\": \"Down 0.69x after BMI adjustment (q 0.041); egfr-only model stronger (q 0.0012). Module adipokines null (q 0.86); single-assay flag. Metabolic signal possible, but residual confounding by BMI not excluded.\"}], \"summary\": \"Case-control differences are mostly nuisance structure. The platelet_release signal tracks site B (36/50 cases vs 16/50 controls) and the platelet score, and vanishes after adjustment. Kidney and tubular markers track the eGFR imbalance (69 vs 86) and also vanish or weaken. FABP4 is explained by BMI. Hemolysis shows no group difference. Four single assays (CD163, YKL-40, IGFBP-1, adiponectin) survive adjustment with q<0.05, but none has module support and all carry single-assay flags. The sample is small, site-confounded and eGFR-imbalanced. Evidence for a disease signal is weak; CD163 is the most robust candidate and needs orthogonal confirmation.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00842545,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15130,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13068,
+    "output_tokens_details": {
+      "thinking_tokens": 11151
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15130
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13068,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15130,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15130,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 24749
+}

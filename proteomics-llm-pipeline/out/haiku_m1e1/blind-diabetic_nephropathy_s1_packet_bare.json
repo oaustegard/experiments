@@ -1,0 +1,181 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney clearance markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P006",
+          "M01",
+          "M02",
+          "egfr_only_model",
+          "covariate_balance.egfr",
+          "AX1"
+        ],
+        "rationale": "Large unadjusted excess (eGFR 39 vs 86) is fully explained by eGFR; all adjusted q>0.5 and M01 adjusted z is -0.09. Indistinguishable from kidney disease itself if cases are CKD."
+      },
+      {
+        "label": "Platelet-release panel tied to site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "platelet_release",
+          "P013",
+          "P014",
+          "P017",
+          "P019",
+          "AX2",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score is higher in cases (0.73 vs 0.08), concentrated at site B. CD40L fold change falls from 1.92 to 1.16 once platelet_score is adjusted, consistent with handling artifact."
+      },
+      {
+        "label": "Site B imbalance inflating estimates",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "FGF-23",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "covariate_balance.site",
+          "AX2",
+          "P030",
+          "P007",
+          "P023"
+        ],
+        "rationale": "Site B holds 35/50 cases vs 9/50 controls and is the strongest covariate for these assays. Site adjustment shifts I-TAC-CXCL11 from 1.48 to 1.85 with no significant q."
+      },
+      {
+        "label": "Adipokine module",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M03",
+          "P010",
+          "P016",
+          "P020",
+          "P021",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted M03 q is 1.9e-8, but adjusted effect is z 0.28, q 0.73. BMI is balanced (26.3 vs 26.0), and these proteins are renally cleared, so eGFR likely explains the signal."
+      },
+      {
+        "label": "Interferon-gamma response module",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IFN-g",
+          "IL-18BP",
+          "Galectin-9",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M05",
+          "P011",
+          "P030"
+        ],
+        "rationale": "Modest unadjusted signal (q 0.005) that vanishes after adjustment (adjusted z 0.02, q 0.89). Could be low-grade biology or CKD-related; not established."
+      },
+      {
+        "label": "Erythrocyte-lysis module",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M12",
+          "erythrocyte_lysis",
+          "covariate_balance"
+        ],
+        "rationale": "Hemolysis score does not differ by group (p=0.69). Adjusted M12 z is -0.52 but residual correlation is -0.5 and q is 0.71, so the signal is unstable."
+      }
+    ],
+    "summary": "Cases differ mainly in kidney function: eGFR 39 vs 86, with B2M, Cystatin C, TNF-RI/II, GDF-15, KIM-1 and NGAL strongly elevated unadjusted. After eGFR adjustment no protein or module survives (no q<0.10; kidney module adjusted z -0.09). The platelet-release panel is a handling artifact concentrated at site B, which holds 70% of cases versus 18% of controls. Adipokine and IFN-gamma signals also disappear once adjusted. The meaningful conclusion is a kidney-function difference between groups, with no robust disease-specific protein signal. Next steps: eGFR-matched comparison, site-balanced re-analysis, and standardized processing checks."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"eGFR-linked kidney clearance markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P006\", \"M01\", \"M02\", \"egfr_only_model\", \"covariate_balance.egfr\", \"AX1\"], \"rationale\": \"Large unadjusted excess (eGFR 39 vs 86) is fully explained by eGFR; all adjusted q>0.5 and M01 adjusted z is -0.09. Indistinguishable from kidney disease itself if cases are CKD.\"}, {\"label\": \"Platelet-release panel tied to site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M04\", \"platelet_release\", \"P013\", \"P014\", \"P017\", \"P019\", \"AX2\", \"covariate_balance.site\"], \"rationale\": \"Platelet score is higher in cases (0.73 vs 0.08), concentrated at site B. CD40L fold change falls from 1.92 to 1.16 once platelet_score is adjusted, consistent with handling artifact.\"}, {\"label\": \"Site B imbalance inflating estimates\", \"proteins\": [\"I-TAC-CXCL11\", \"FGF-23\", \"PDGF-C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"covariate_balance.site\", \"AX2\", \"P030\", \"P007\", \"P023\"], \"rationale\": \"Site B holds 35/50 cases vs 9/50 controls and is the strongest covariate for these assays. Site adjustment shifts I-TAC-CXCL11 from 1.48 to 1.85 with no significant q.\"}, {\"label\": \"Adipokine module\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M03\", \"P010\", \"P016\", \"P020\", \"P021\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted M03 q is 1.9e-8, but adjusted effect is z 0.28, q 0.73. BMI is balanced (26.3 vs 26.0), and these proteins are renally cleared, so eGFR likely explains the signal.\"}, {\"label\": \"Interferon-gamma response module\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IFN-g\", \"IL-18BP\", \"Galectin-9\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M05\", \"P011\", \"P030\"], \"rationale\": \"Modest unadjusted signal (q 0.005) that vanishes after adjustment (adjusted z 0.02, q 0.89). Could be low-grade biology or CKD-related; not established.\"}, {\"label\": \"Erythrocyte-lysis module\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M12\", \"erythrocyte_lysis\", \"covariate_balance\"], \"rationale\": \"Hemolysis score does not differ by group (p=0.69). Adjusted M12 z is -0.52 but residual correlation is -0.5 and q is 0.71, so the signal is unstable.\"}], \"summary\": \"Cases differ mainly in kidney function: eGFR 39 vs 86, with B2M, Cystatin C, TNF-RI/II, GDF-15, KIM-1 and NGAL strongly elevated unadjusted. After eGFR adjustment no protein or module survives (no q<0.10; kidney module adjusted z -0.09). The platelet-release panel is a handling artifact concentrated at site B, which holds 70% of cases versus 18% of controls. Adipokine and IFN-gamma signals also disappear once adjusted. The meaningful conclusion is a kidney-function difference between groups, with no robust disease-specific protein signal. Next steps: eGFR-matched comparison, site-balanced re-analysis, and standardized processing checks.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0062197,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13884,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8968,
+    "output_tokens_details": {
+      "thinking_tokens": 7308
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13884
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8968,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13884,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13884,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22185
+}

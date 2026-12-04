@@ -137,3 +137,66 @@ follow a correct knowledge base, not whether a curator would have got it right.
   by more than 0.1, and at most 1 of 12 null runs is a false signal (P >= 0.5).
 - P13. Detection is strongest on seeds 2 and 3, where NGAL's adjusted q is below 0.05; seed 1
   (KIM-1 q 0.14, NGAL q 0.55) is the one most likely to stay undetected.
+
+## Round 6 (added before running it): ablation, leave-one-out scores, 20 seeds
+
+From the Gemini 4 Neon review (RESULTS.md, External review). Three parts:
+
+1. **Ablation of Round 5**, with neutral wording. `modules_v3.yaml` is v2 with the tubular
+   module's note reduced to what a curator would write ("proteins shed by renal tubular
+   epithelium; established plasma markers of acute and chronic tubular injury"); the eGFR-only
+   design note says only how the column is computed. Variants: m1 (module only), e1 (eGFR-only
+   columns only), m1e1 (both). Packet arms, renal and null, seeds 1-3, both models: 72 calls.
+2. **Leave-one-out artifact scores** (variant loo): when a platelet or hemolysis marker is
+   modelled, its own artifact score omits it. Packet arms, signal/null/perm, seeds 1-3, both
+   models: 36 calls. Observed before running: the change is small (signal seed 1: PF-4
+   fc_adj 0.98 -> 0.93, NAP-2 1.04 -> 1.00, RANTES 0.80 -> 0.75; CXCL9 unchanged at 1.83).
+3. **20 seeds on Haiku**, v1 pipeline, all four arms, signal/null/renal: 240 runs, 36 cached.
+   AUROC of P(signal) for signal vs null and renal vs null, and Brier score with truth 1 for
+   signal and renal, 0 for null.
+
+Predictions:
+- P14. m1 alone detects renal injury in at least 4 of 6 runs per model: the module label is
+  what the models deferred to in Round 4. e1 alone detects at most 3 of 6 per model, since in
+  Round 4 they discounted significant adjusted statistics. m1e1 does at least as well as m1.
+- P15. Each ablation variant has at most 1 of 12 null runs at P(signal) >= 0.5.
+- P16. loo changes no LLM outcome beyond noise: interferon detection within 1 of the v1 count
+  per arm, 0 misattributed runs, platelet still labelled an artifact in every signal and null run.
+- P17. Over 20 seeds, signal-vs-null AUROC is at least 0.9 for both packet arms and below 0.8
+  for table_bare (it overcalls null). Renal-vs-null AUROC is highest for table_bare.
+- P18. Brier score on signal+null is lower for packet than for table_bare.
+
+## Round 7 (added before the scenarios were read or run): blinded scenarios by Gemini 4 Carbon
+
+The circularity fix from the review. Gemini 4 Carbon, given only the panel and the simulator's
+confounding (`blind/author_task.md`; nothing from the module files, pipeline or results), wrote
+4 disease scenarios with their truth into `blind/scenarios.json`. A subagent made the call and
+validated names; the experimenter has not read the file and does not until the scores are in.
+The scorer reads it (`detected_blind`: a disease_biology finding at confidence >= 0.5 naming at
+least two truth_core proteins, or all of them if fewer, in the truth direction).
+
+The pipeline is frozen at variant m1e1 (neutral tubular module, eGFR-only columns, neutral
+notes) before the scenarios exist. Runs: all four arms, each blind scenario, seeds 1-3, Sonnet
+and Haiku: 96 calls. Null for m1e1 comes from Round 6.
+
+The author was asked for one scenario that acts mainly by lowering kidney function (a), one
+overlapping confounder proteins (b), one with small spread effects (c), one with a protein down
+in cases (d). Which id is which is unknown until unblinding.
+
+- P19. Over all four scenarios, the packet arms detect at least as often as the table arms with
+  the same instruction (packet >= table, packet_bare >= table_bare), per model.
+- P20. On the kidney-function scenario (a), the packet arms detect it in at most 1 of 6 runs per
+  model: the pipeline adjusts for eGFR, and both instructions frame eGFR as a confounder.
+- P21. The small-effect scenario (c) has the lowest detection rate of the four, pooled over arms.
+
+`blind/author_task.md` is the author prompt verbatim; `blind/schema.json` is the response schema
+sent with it (model carbon, thinking budget 1024, temperature 0.7). Gaps in that prompt, found by
+a fresh-eyes read after it was sent: it gives no age, BMI or sex distributions by group, leaves
+"SD 15/13" ambiguous, omits detection limits, and does not say how an analyst should tell a
+disease that lowers kidney function (a) from the default kidney confounding, which every scenario
+also has. Scenario (a) is therefore partly a test of how the author defined its truth.
+
+Partial unblinding before the run: the subagent's report gave the scenario ids, which name the
+diseases (diabetic_nephropathy, sle_flare, nash_metabolic, mild_atopic_asthma) and the number of
+direct shifts in each (1, 6, 6, 6). Proteins, shifts, eGFR and truth sets stayed unread. The
+pipeline had been frozen at m1e1 before the ids were known.

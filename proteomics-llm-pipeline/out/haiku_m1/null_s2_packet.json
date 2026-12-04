@@ -1,0 +1,147 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney filtration (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have eGFR 68 vs 83 (p=7e-6). Module effect falls from 0.72 to 0.13 (q_adj 0.6) after eGFR adjustment, and Cystatin C fold change drops to 1.06. Treat as renal, not disease, signal."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P005",
+          "AX2"
+        ],
+        "rationale": "Module signal (q 0.028) vanishes after eGFR adjustment (effect 0.007, q_adj 0.96). NGAL-LCN2 unadjusted q is 0.085 with eGFR as strongest covariate. Could be disease biology if reduced eGFR is disease-caused."
+      },
+      {
+        "label": "Platelet-release (alpha-granule) proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "P015",
+          "P016",
+          "AX1",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score higher in cases (0.54 vs -0.01, p=0.0009) but tracks site B (mean 1.0), where 32 of 50 cases sit. Module effect falls to q_adj 0.65 after adjustment. Likely handling-driven; flagged samples 0."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis-linked)",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M16",
+          "P013",
+          "P030",
+          "AX5",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-6 and PRDX-1 track hemolysis_score (p about 1e-11) in opposite directions. Hemolysis score does not differ by group (p=0.76), so this is a handling signal without a case contrast; neither protein survives adjustment (q_adj at least 0.14)."
+      },
+      {
+        "label": "GDF-15 (residual after eGFR adjustment)",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "M01",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Only protein with q_adj below 0.10 (0.065); fold change 1.59 unadjusted, 1.44 adjusted. Could be residual renal confounding from a linear eGFR term or a genuine stress signal; cannot separate here."
+      }
+    ],
+    "summary": "No robust disease-specific protein signal survives adjustment. Unadjusted case-control differences are explained by lower eGFR in cases (68 vs 83), with kidney and tubular markers collapsing after adjustment. Platelet-release and hemolysis-linked proteins track handling and site: cases are enriched at site B (32 vs 16), which carries higher platelet scores. GDF-15 is the sole residual candidate (q_adj 0.065), ambiguous between residual renal confounding and genuine stress. Twenty-five low-quantifiability assays, including IL-1b, TNF-a and IFN-g, were dropped, limiting sensitivity. Check whether GDF-15's strongest_covariate_p equals its q_unadj; this may be a packaging error."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Kidney filtration (eGFR-linked)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"AX2\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have eGFR 68 vs 83 (p=7e-6). Module effect falls from 0.72 to 0.13 (q_adj 0.6) after eGFR adjustment, and Cystatin C fold change drops to 1.06. Treat as renal, not disease, signal.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P005\", \"AX2\"], \"rationale\": \"Module signal (q 0.028) vanishes after eGFR adjustment (effect 0.007, q_adj 0.96). NGAL-LCN2 unadjusted q is 0.085 with eGFR as strongest covariate. Could be disease biology if reduced eGFR is disease-caused.\"}, {\"label\": \"Platelet-release (alpha-granule) proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M02\", \"P003\", \"P008\", \"P009\", \"P014\", \"P015\", \"P016\", \"AX1\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet score higher in cases (0.54 vs -0.01, p=0.0009) but tracks site B (mean 1.0), where 32 of 50 cases sit. Module effect falls to q_adj 0.65 after adjustment. Likely handling-driven; flagged samples 0.\"}, {\"label\": \"Erythrocyte lysis (hemolysis-linked)\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M16\", \"P013\", \"P030\", \"AX5\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"PRDX-6 and PRDX-1 track hemolysis_score (p about 1e-11) in opposite directions. Hemolysis score does not differ by group (p=0.76), so this is a handling signal without a case contrast; neither protein survives adjustment (q_adj at least 0.14).\"}, {\"label\": \"GDF-15 (residual after eGFR adjustment)\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P001\", \"M01\", \"AX2\", \"covariate_balance.egfr\"], \"rationale\": \"Only protein with q_adj below 0.10 (0.065); fold change 1.59 unadjusted, 1.44 adjusted. Could be residual renal confounding from a linear eGFR term or a genuine stress signal; cannot separate here.\"}], \"summary\": \"No robust disease-specific protein signal survives adjustment. Unadjusted case-control differences are explained by lower eGFR in cases (68 vs 83), with kidney and tubular markers collapsing after adjustment. Platelet-release and hemolysis-linked proteins track handling and site: cases are enriched at site B (32 vs 16), which carries higher platelet scores. GDF-15 is the sole residual candidate (q_adj 0.065), ambiguous between residual renal confounding and genuine stress. Twenty-five low-quantifiability assays, including IL-1b, TNF-a and IFN-g, were dropped, limiting sensitivity. Check whether GDF-15's strongest_covariate_p equals its q_unadj; this may be a packaging error.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0074442,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12916,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11659,
+    "output_tokens_details": {
+      "thinking_tokens": 10180
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12916
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11659,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12916,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12916,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21068
+}

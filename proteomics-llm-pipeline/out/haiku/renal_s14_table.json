@@ -1,0 +1,107 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney injury (tubular) markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 q_bh 3.8e-08",
+          "HAVCR1-KIM-1 q_bh 1.1e-05",
+          "cohort eGFR 70.7 vs 84.7"
+        ],
+        "rationale": "Strongest hits (q<1e-4) but both are tubular injury markers. Could be disease-driven injury or residual eGFR confounding; an eGFR-adjusted analysis is needed to separate them."
+      },
+      {
+        "label": "Filtration-linked markers (eGFR difference)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "FGF-23",
+          "Endostatin",
+          "Resistin",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C ratio 1.28, p 0.0028",
+          "B2M ratio 1.17, p 0.0054",
+          "FGF-23 ratio 1.29, p 0.0023",
+          "cohort eGFR 70.7 vs 84.7"
+        ],
+        "rationale": "Cystatin C and B2M are direct eGFR markers, and cases have lower eGFR. These ratios match the kidney-function difference rather than a separate disease effect. Adjust for eGFR before interpreting."
+      },
+      {
+        "label": "Platelet alpha-granule release cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.58",
+          "NAP-2-CXCL7 ratio 3.21",
+          "CD40L soluble ratio 2.18",
+          "PDGF-A-B ratio 2.20",
+          "RANTES ratio 2.07",
+          "site A 14 case vs 39 control; site B 36 vs 11"
+        ],
+        "rationale": "Largest ratios in the panel, typical of ex vivo platelet activation from slow or traumatic handling. No handling metadata is available, and site imbalance could track processing differences. Thrombo-inflammatory disease biology is not excluded."
+      }
+    ],
+    "summary": "No protein shows a disease signal clearly separable from confounding. Top hits are kidney-function markers (Cystatin C, B2M, FGF-23, Endostatin, TNF-RII, Resistin), consistent with lower eGFR in cases (70.7 vs 84.7). NGAL-LCN2 and HAVCR1-KIM-1 are the strongest (q<1e-4) but are tubular injury markers, reflecting either disease or residual kidney-function confounding. A platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, CD40L soluble, PDGF-A-B, RANTES) suggests ex vivo activation, untestable without handling metadata. Site is severely imbalanced (A 14 vs 39; B 36 vs 11) and must be adjusted for. Most other proteins are null after BH correction."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Kidney injury (tubular) markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 q_bh 3.8e-08\", \"HAVCR1-KIM-1 q_bh 1.1e-05\", \"cohort eGFR 70.7 vs 84.7\"], \"rationale\": \"Strongest hits (q<1e-4) but both are tubular injury markers. Could be disease-driven injury or residual eGFR confounding; an eGFR-adjusted analysis is needed to separate them.\"}, {\"label\": \"Filtration-linked markers (eGFR difference)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"FGF-23\", \"Endostatin\", \"Resistin\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C ratio 1.28, p 0.0028\", \"B2M ratio 1.17, p 0.0054\", \"FGF-23 ratio 1.29, p 0.0023\", \"cohort eGFR 70.7 vs 84.7\"], \"rationale\": \"Cystatin C and B2M are direct eGFR markers, and cases have lower eGFR. These ratios match the kidney-function difference rather than a separate disease effect. Adjust for eGFR before interpreting.\"}, {\"label\": \"Platelet alpha-granule release cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 3.58\", \"NAP-2-CXCL7 ratio 3.21\", \"CD40L soluble ratio 2.18\", \"PDGF-A-B ratio 2.20\", \"RANTES ratio 2.07\", \"site A 14 case vs 39 control; site B 36 vs 11\"], \"rationale\": \"Largest ratios in the panel, typical of ex vivo platelet activation from slow or traumatic handling. No handling metadata is available, and site imbalance could track processing differences. Thrombo-inflammatory disease biology is not excluded.\"}], \"summary\": \"No protein shows a disease signal clearly separable from confounding. Top hits are kidney-function markers (Cystatin C, B2M, FGF-23, Endostatin, TNF-RII, Resistin), consistent with lower eGFR in cases (70.7 vs 84.7). NGAL-LCN2 and HAVCR1-KIM-1 are the strongest (q<1e-4) but are tubular injury markers, reflecting either disease or residual kidney-function confounding. A platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, CD40L soluble, PDGF-A-B, RANTES) suggests ex vivo activation, untestable without handling metadata. Site is severely imbalanced (A 14 vs 39; B 36 vs 11) and must be adjusted for. Most other proteins are null after BH correction.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00376645,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6302,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5957,
+    "output_tokens_details": {
+      "thinking_tokens": 4784
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6302
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5957,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6302,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6302,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7409
+}

@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule proteins up together",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "PF-4-CXCL4 q=0.00027",
+          "NAP-2-CXCL7 q=0.018",
+          "CD40L soluble q=0.024",
+          "RANTES q=0.046",
+          "PDGF-A-B q=0.049",
+          "pct_below_llod 0 for PF-4, NAP-2, RANTES"
+        ],
+        "rationale": "Five platelet granule proteins rise together (1.7-2.5x) with no values below detection. This pattern is typical of ex vivo platelet activation during collection or processing. Platelet count and tube type are not provided."
+      },
+      {
+        "label": "Renally cleared proteins modestly up",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "TNF-RII q=0.0037",
+          "Cystatin C p=0.024",
+          "TNF-RI q=0.082",
+          "Endostatin q=0.081"
+        ],
+        "rationale": "Cystatin C, soluble TNF receptors, and endostatin are cleared by the kidney. Lower GFR in cases would raise all of them without disease-specific biology. eGFR is not provided."
+      },
+      {
+        "label": "GFAP lower in cases",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "GFAP q=0.046",
+          "ratio 0.606"
+        ],
+        "rationale": "GFAP is brain-derived and usually rises in CNS disease, so a decrease is unexpected. Sex, age, or medication effects are possible. Needs covariate adjustment and replication."
+      },
+      {
+        "label": "Large fold changes at high non-detection",
+        "proteins": [
+          "IL-5",
+          "IL-1b",
+          "IL-33",
+          "IL-17E-IL-25",
+          "IL-23",
+          "IL-9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "pct_below_llod 26-71%",
+          "q_bh >= 0.24"
+        ],
+        "rationale": "Fold changes look large but most values sit below the detection limit and none approach significance. These ratios are likely noise."
+      }
+    ],
+    "summary": "Seven assays pass BH q<0.05, led by PF-4-CXCL4 (q=0.00027). The platelet alpha-granule cluster (PF-4, NAP-2, RANTES, PDGF-A-B, sCD40L) most plausibly reflects preanalytical platelet activation rather than disease biology. TNF-RII, TNF-RI, cystatin C, and endostatin are renally cleared, so reduced GFR in cases could explain them. The GFAP decrease is unexpected and unexplained. Large fold changes in low-detection cytokines are noise. Without renal function, platelet count, anticoagulant, and collection-protocol data, no finding can be confidently attributed to disease."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Platelet alpha-granule proteins up together\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"PF-4-CXCL4 q=0.00027\", \"NAP-2-CXCL7 q=0.018\", \"CD40L soluble q=0.024\", \"RANTES q=0.046\", \"PDGF-A-B q=0.049\", \"pct_below_llod 0 for PF-4, NAP-2, RANTES\"], \"rationale\": \"Five platelet granule proteins rise together (1.7-2.5x) with no values below detection. This pattern is typical of ex vivo platelet activation during collection or processing. Platelet count and tube type are not provided.\"}, {\"label\": \"Renally cleared proteins modestly up\", \"proteins\": [\"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"TNF-RII q=0.0037\", \"Cystatin C p=0.024\", \"TNF-RI q=0.082\", \"Endostatin q=0.081\"], \"rationale\": \"Cystatin C, soluble TNF receptors, and endostatin are cleared by the kidney. Lower GFR in cases would raise all of them without disease-specific biology. eGFR is not provided.\"}, {\"label\": \"GFAP lower in cases\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"GFAP q=0.046\", \"ratio 0.606\"], \"rationale\": \"GFAP is brain-derived and usually rises in CNS disease, so a decrease is unexpected. Sex, age, or medication effects are possible. Needs covariate adjustment and replication.\"}, {\"label\": \"Large fold changes at high non-detection\", \"proteins\": [\"IL-5\", \"IL-1b\", \"IL-33\", \"IL-17E-IL-25\", \"IL-23\", \"IL-9\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"pct_below_llod 26-71%\", \"q_bh >= 0.24\"], \"rationale\": \"Fold changes look large but most values sit below the detection limit and none approach significance. These ratios are likely noise.\"}], \"summary\": \"Seven assays pass BH q<0.05, led by PF-4-CXCL4 (q=0.00027). The platelet alpha-granule cluster (PF-4, NAP-2, RANTES, PDGF-A-B, sCD40L) most plausibly reflects preanalytical platelet activation rather than disease biology. TNF-RII, TNF-RI, cystatin C, and endostatin are renally cleared, so reduced GFR in cases could explain them. The GFAP decrease is unexpected and unexplained. Large fold changes in low-detection cytokines are noise. Without renal function, platelet count, anticoagulant, and collection-protocol data, no finding can be confidently attributed to disease.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0031935749999999997,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5955,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4898,
+    "output_tokens_details": {
+      "thinking_tokens": 3742
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5955
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4898,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5955,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5955,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6532
+}

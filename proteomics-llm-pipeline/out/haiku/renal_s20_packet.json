@@ -1,0 +1,235 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration module",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P003",
+          "P005",
+          "P007",
+          "P008",
+          "P023"
+        ],
+        "rationale": "Module z falls from 0.81 unadjusted to 0.12 after eGFR adjustment (q 0.45). Cases have lower eGFR (68.8 vs 87.7, p=1.3e-7), and Cystatin C's eGFR p is 1.1e-15."
+      },
+      {
+        "label": "Renally cleared proteins tracking eGFR",
+        "proteins": [
+          "FGF-23",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P004",
+          "P006",
+          "eGFR covariate p values"
+        ],
+        "rationale": "Unadjusted fold changes of 1.44 and 1.44 shrink to 1.25 and 1.02 after eGFR adjustment, with q_adj 0.75 and 0.96. Strongest covariate is eGFR."
+      },
+      {
+        "label": "Residual HAVCR1-KIM-1 signal",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M01",
+          "singletons P001"
+        ],
+        "rationale": "Largest adjusted effect (FC 2.21, q 0.00038), but it is a kidney tubular marker with eGFR as strongest covariate and is singleton-flagged for possible assay artefact. Disease and kidney function cannot be separated."
+      },
+      {
+        "label": "Residual NGAL-LCN2 signal",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P002",
+          "M03",
+          "singletons P002"
+        ],
+        "rationale": "Adjusted FC 1.39, q 0.021, but it is a kidney-injury and neutrophil granule marker, eGFR-associated and singleton-flagged. Its parent module is not significant (q 0.45)."
+      },
+      {
+        "label": "Erythrocyte hemolysis imbalance",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M06",
+          "P022",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Four hemolysis-flagged samples, all cases and no controls. PRDX-1 tracks hemolysis score (p=1.8e-12). Module is not significant after adjustment, but the imbalance points to a case-arm handling or collection difference."
+      },
+      {
+        "label": "Neutrophil granule proteins with mixed direction",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M03",
+          "P015",
+          "P020"
+        ],
+        "rationale": "Module not significant (q 0.45) and only 60% of members share a direction. Granule proteins also rise with delayed processing, so disease and pre-analytical effects cannot be separated."
+      },
+      {
+        "label": "Platelet release module, no detectable artefact",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M12",
+          "preanalytical_scores.platelet_release",
+          "AX2",
+          "AX4"
+        ],
+        "rationale": "No samples flagged and no meaningful case difference (p=0.35, adjusted q 0.45). Platelet score loads on AX2 and AX4, but there is no evidence of case-biased platelet activation."
+      },
+      {
+        "label": "Adipokines confounded by kidney function",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "M07",
+          "P030",
+          "BMI covariate balance"
+        ],
+        "rationale": "Module sign flips from 0.23 unadjusted to -0.15 after eGFR adjustment. BMI is balanced (p=0.63), and Resistin's eGFR p is 0.00094. Differences look renal rather than adiposity-driven."
+      },
+      {
+        "label": "Acute-phase module, non-significant downward trend",
+        "proteins": [
+          "SAA",
+          "IL-6",
+          "LBP",
+          "Pentraxin 3",
+          "IL-1Ra",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M05",
+          "P009"
+        ],
+        "rationale": "All members point the same way (100%) with adjusted effect -0.29, but q is 0.31 and SAA q is 0.095. No clear biological explanation given BMI balance."
+      },
+      {
+        "label": "Neurofilament L confounded by age and eGFR",
+        "proteins": [
+          "Neurofilament L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P010",
+          "M14"
+        ],
+        "rationale": "Unadjusted FC 1.28 shrinks to 1.17 after adjustment (q 0.78). Age is strongly associated (p=3e-7) and NfL rises with falling eGFR. The neuro_injury module is null."
+      },
+      {
+        "label": "IL-15 weak adjusted trend",
+        "proteins": [
+          "IL-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P016",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Adjusted FC 1.53 but q_adj 0.069, above the 0.05 threshold and only inside 0.10. Unadjusted q is 0.35, and 9% of values are below LLOD."
+      }
+    ],
+    "summary": "Little robust disease signal. Unadjusted case differences are dominated by eGFR (68.8 vs 87.7). After adjustment, kidney and most module signals vanish (M01 q=0.45). The residual signals are HAVCR1-KIM-1 (q=0.0004) and NGAL-LCN2 (q=0.021). Both are kidney or neutrophil markers, singleton-flagged, and possibly mediated by eGFR, so they remain uncertain. Four hemolysis-flagged samples, all cases, are a preanalytical concern to review. Adjusting for eGFR may over-adjust if disease lowers eGFR."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"eGFR-driven kidney filtration module\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P003\", \"P005\", \"P007\", \"P008\", \"P023\"], \"rationale\": \"Module z falls from 0.81 unadjusted to 0.12 after eGFR adjustment (q 0.45). Cases have lower eGFR (68.8 vs 87.7, p=1.3e-7), and Cystatin C's eGFR p is 1.1e-15.\"}, {\"label\": \"Renally cleared proteins tracking eGFR\", \"proteins\": [\"FGF-23\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P004\", \"P006\", \"eGFR covariate p values\"], \"rationale\": \"Unadjusted fold changes of 1.44 and 1.44 shrink to 1.25 and 1.02 after eGFR adjustment, with q_adj 0.75 and 0.96. Strongest covariate is eGFR.\"}, {\"label\": \"Residual HAVCR1-KIM-1 signal\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"M01\", \"singletons P001\"], \"rationale\": \"Largest adjusted effect (FC 2.21, q 0.00038), but it is a kidney tubular marker with eGFR as strongest covariate and is singleton-flagged for possible assay artefact. Disease and kidney function cannot be separated.\"}, {\"label\": \"Residual NGAL-LCN2 signal\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P002\", \"M03\", \"singletons P002\"], \"rationale\": \"Adjusted FC 1.39, q 0.021, but it is a kidney-injury and neutrophil granule marker, eGFR-associated and singleton-flagged. Its parent module is not significant (q 0.45).\"}, {\"label\": \"Erythrocyte hemolysis imbalance\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M06\", \"P022\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Four hemolysis-flagged samples, all cases and no controls. PRDX-1 tracks hemolysis score (p=1.8e-12). Module is not significant after adjustment, but the imbalance points to a case-arm handling or collection difference.\"}, {\"label\": \"Neutrophil granule proteins with mixed direction\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M03\", \"P015\", \"P020\"], \"rationale\": \"Module not significant (q 0.45) and only 60% of members share a direction. Granule proteins also rise with delayed processing, so disease and pre-analytical effects cannot be separated.\"}, {\"label\": \"Platelet release module, no detectable artefact\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M12\", \"preanalytical_scores.platelet_release\", \"AX2\", \"AX4\"], \"rationale\": \"No samples flagged and no meaningful case difference (p=0.35, adjusted q 0.45). Platelet score loads on AX2 and AX4, but there is no evidence of case-biased platelet activation.\"}, {\"label\": \"Adipokines confounded by kidney function\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"M07\", \"P030\", \"BMI covariate balance\"], \"rationale\": \"Module sign flips from 0.23 unadjusted to -0.15 after eGFR adjustment. BMI is balanced (p=0.63), and Resistin's eGFR p is 0.00094. Differences look renal rather than adiposity-driven.\"}, {\"label\": \"Acute-phase module, non-significant downward trend\", \"proteins\": [\"SAA\", \"IL-6\", \"LBP\", \"Pentraxin 3\", \"IL-1Ra\", \"Hepcidin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M05\", \"P009\"], \"rationale\": \"All members point the same way (100%) with adjusted effect -0.29, but q is 0.31 and SAA q is 0.095. No clear biological explanation given BMI balance.\"}, {\"label\": \"Neurofilament L confounded by age and eGFR\", \"proteins\": [\"Neurofilament L\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P010\", \"M14\"], \"rationale\": \"Unadjusted FC 1.28 shrinks to 1.17 after adjustment (q 0.78). Age is strongly associated (p=3e-7) and NfL rises with falling eGFR. The neuro_injury module is null.\"}, {\"label\": \"IL-15 weak adjusted trend\", \"proteins\": [\"IL-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P016\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Adjusted FC 1.53 but q_adj 0.069, above the 0.05 threshold and only inside 0.10. Unadjusted q is 0.35, and 9% of values are below LLOD.\"}], \"summary\": \"Little robust disease signal. Unadjusted case differences are dominated by eGFR (68.8 vs 87.7). After adjustment, kidney and most module signals vanish (M01 q=0.45). The residual signals are HAVCR1-KIM-1 (q=0.0004) and NGAL-LCN2 (q=0.021). Both are kidney or neutrophil markers, singleton-flagged, and possibly mediated by eGFR, so they remain uncertain. Four hemolysis-flagged samples, all cases, are a preanalytical concern to review. Adjusting for eGFR may over-adjust if disease lowers eGFR.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.006804825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13225,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10303,
+    "output_tokens_details": {
+      "thinking_tokens": 7918
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13225
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10303,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13225,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13225,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21537
+}

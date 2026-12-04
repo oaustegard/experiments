@@ -1,0 +1,172 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P006"
+        ],
+        "rationale": "Survives full and eGFR-only adjustment (adj z 0.71, q 5e-9; 86% same direction), with near-zero residual correlation to nuisance modules. Adjusted fold-changes exceed unadjusted, arguing against site artefact. Non-specific IFN-\u03b3 biology."
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P008",
+          "P005",
+          "P011",
+          "P020",
+          "AX1"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86, p\u22481e-7). Unadjusted differences attenuate or vanish after eGFR adjustment (Cystatin C adj FC 1.03, q 0.91; module adj q 0.25). Explained by filtration, not disease."
+      },
+      {
+        "label": "TNF-RII residual signal",
+        "proteins": [
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "singletons",
+          "M02"
+        ],
+        "rationale": "Survives eGFR adjustment (adj FC 1.38, q 0.005; eGFR-only q 8e-5), but is a canonical filtration marker and a single-assay singleton with a technical-cause flag. Residual kidney confounding cannot be excluded."
+      },
+      {
+        "label": "Platelet-release module",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "P009",
+          "P010",
+          "P013",
+          "P015",
+          "platelet_release"
+        ],
+        "rationale": "Raw differences vanish after platelet-score adjustment (module adj z -0.13, q 0.73). Platelet score is higher in cases (0.73 vs 0.08) and site B (1.16 vs -0.19): ex vivo activation confounded with site."
+      },
+      {
+        "label": "FGF-23 eGFR-linked signal",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P012",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted q 0.037 loses support with adjustment (q 0.27) and eGFR-only adjustment (q 0.64). FGF-23 rises as kidney function declines, so filtration is the likely driver."
+      },
+      {
+        "label": "AX1 nuisance-entangled global axis",
+        "proteins": [
+          "B2M",
+          "TNF-RII",
+          "Cystatin C",
+          "CD40L soluble",
+          "TNF-RI",
+          "PDGF-A-B",
+          "Galectin-9",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "AX1",
+          "AX1.metadata_spearman"
+        ],
+        "rationale": "Top axis (7.7% variance) correlates with case (\u03c1 -0.73) but more strongly with eGFR (0.75) and site B (-0.63). Loadings mix kidney and platelet proteins. Treat as nuisance-entangled, not disease-specific."
+      },
+      {
+        "label": "BAFF single-assay effect",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P003",
+          "singletons"
+        ],
+        "rationale": "Survives full (adj FC 1.64, q 1e-4) and eGFR-only adjustment, but sits in no module and is flagged single-assay (binding variant, cross-reactivity, plate effect). Plausible B-cell activation, yet unverified."
+      }
+    ],
+    "summary": "Cases show one robust, adjusted disease-related signal: the IFN-\u03b3 chemokine module (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11; adjusted q\u22485e-9). It is stable across eGFR-only and full models and uncorrelated with nuisance residuals, but IFN-\u03b3 rises in many conditions, so specificity is limited. Unadjusted kidney-filtration and platelet-release differences are explained by eGFR and platelet activation, which is confounded with site B. TNF-RII and BAFF survive adjustment but are single-assay effects with possible technical causes, so they remain uncertain. Hemolysis shows no group difference. Site B has only 9 controls, so site-adjusted estimates are fragile."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P006\"], \"rationale\": \"Survives full and eGFR-only adjustment (adj z 0.71, q 5e-9; 86% same direction), with near-zero residual correlation to nuisance modules. Adjusted fold-changes exceed unadjusted, arguing against site artefact. Non-specific IFN-\u03b3 biology.\"}, {\"label\": \"Kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P008\", \"P005\", \"P011\", \"P020\", \"AX1\"], \"rationale\": \"Cases have lower eGFR (69 vs 86, p\u22481e-7). Unadjusted differences attenuate or vanish after eGFR adjustment (Cystatin C adj FC 1.03, q 0.91; module adj q 0.25). Explained by filtration, not disease.\"}, {\"label\": \"TNF-RII residual signal\", \"proteins\": [\"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"singletons\", \"M02\"], \"rationale\": \"Survives eGFR adjustment (adj FC 1.38, q 0.005; eGFR-only q 8e-5), but is a canonical filtration marker and a single-assay singleton with a technical-cause flag. Residual kidney confounding cannot be excluded.\"}, {\"label\": \"Platelet-release module\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"P009\", \"P010\", \"P013\", \"P015\", \"platelet_release\"], \"rationale\": \"Raw differences vanish after platelet-score adjustment (module adj z -0.13, q 0.73). Platelet score is higher in cases (0.73 vs 0.08) and site B (1.16 vs -0.19): ex vivo activation confounded with site.\"}, {\"label\": \"FGF-23 eGFR-linked signal\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P012\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted q 0.037 loses support with adjustment (q 0.27) and eGFR-only adjustment (q 0.64). FGF-23 rises as kidney function declines, so filtration is the likely driver.\"}, {\"label\": \"AX1 nuisance-entangled global axis\", \"proteins\": [\"B2M\", \"TNF-RII\", \"Cystatin C\", \"CD40L soluble\", \"TNF-RI\", \"PDGF-A-B\", \"Galectin-9\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"AX1\", \"AX1.metadata_spearman\"], \"rationale\": \"Top axis (7.7% variance) correlates with case (\u03c1 -0.73) but more strongly with eGFR (0.75) and site B (-0.63). Loadings mix kidney and platelet proteins. Treat as nuisance-entangled, not disease-specific.\"}, {\"label\": \"BAFF single-assay effect\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P003\", \"singletons\"], \"rationale\": \"Survives full (adj FC 1.64, q 1e-4) and eGFR-only adjustment, but sits in no module and is flagged single-assay (binding variant, cross-reactivity, plate effect). Plausible B-cell activation, yet unverified.\"}], \"summary\": \"Cases show one robust, adjusted disease-related signal: the IFN-\u03b3 chemokine module (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11; adjusted q\u22485e-9). It is stable across eGFR-only and full models and uncorrelated with nuisance residuals, but IFN-\u03b3 rises in many conditions, so specificity is limited. Unadjusted kidney-filtration and platelet-release differences are explained by eGFR and platelet activation, which is confounded with site B. TNF-RII and BAFF survive adjustment but are single-assay effects with possible technical causes, so they remain uncertain. Hemolysis shows no group difference. Site B has only 9 controls, so site-adjusted estimates are fragile.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.007504075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15619,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11103,
+    "output_tokens_details": {
+      "thinking_tokens": 9348
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15619
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11103,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15619,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15619,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 25347
+}

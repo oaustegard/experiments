@@ -1,0 +1,175 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "NGAL-LCN2 elevated in cases after adjustment",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "M02",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Only assay surviving adjustment (fc 1.64, q_adj 2.2e-5), barely attenuated by eGFR. Cases have much lower eGFR, so kidney-injury biology and residual eGFR confounding cannot be separated."
+      },
+      {
+        "label": "Kidney filtration (eGFR) module",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P005",
+          "P003",
+          "P012",
+          "P007",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Strong unadjusted rise tracks eGFR (cases 68.7 vs controls 86.5). Module adjusted effect 0.21, q_adj 0.12; B2M fc_adj 1.00. Covariate artifact, not disease signal."
+      },
+      {
+        "label": "Platelet release tied to site B and handling",
+        "proteins": [
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M06",
+          "P011",
+          "P014",
+          "P018",
+          "AX2",
+          "platelet_release"
+        ],
+        "rationale": "Platelet scores track site B (cases 70% B vs controls 38%) and reverse sign after adjustment (q_adj 0.37). Consistent with ex vivo platelet activation from handling differences."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis) markers",
+        "proteins": [
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M05",
+          "P010",
+          "P021",
+          "AX3",
+          "erythrocyte_lysis flagged_by_group"
+        ],
+        "rationale": "All four hemolysis-flagged samples are controls, so red-cell proteins are inflated in controls and mimic a case reduction. CA1 and PRDX-6 track hemolysis score (p as low as 1e-27)."
+      },
+      {
+        "label": "Osteopontin borderline elevation",
+        "proteins": [
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P004",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Fold change persists after adjustment (1.53) with q_unadj 6e-4, but q_adj 0.062 misses 0.05. Age-linked and pleiotropic, so specificity is low."
+      },
+      {
+        "label": "Neutrophil degranulation module, driven by NGAL-LCN2",
+        "proteins": [
+          "NGAL-LCN2",
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M02",
+          "P015",
+          "P028"
+        ],
+        "rationale": "Module passes q_adj 0.033 only through NGAL-LCN2; Elastase-2 falls and Calprotectin is nonsignificant. Neutrophil granule proteins also rise with delayed processing."
+      },
+      {
+        "label": "Adipokine module collapses on BMI adjustment",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P009",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted module signal (q 0.017) collapses on adjustment (q_adj 0.68). FABP4 tracks BMI (p 1.7e-4), so this likely reflects adiposity rather than case status."
+      }
+    ],
+    "summary": "Only NGAL-LCN2 (adjusted fc 1.64, q_adj 2e-5) survives adjustment with a clear case difference, but cases have much lower eGFR, so kidney biology and residual confounding cannot be separated. The kidney filtration module (B2M, TNF-RI, Cystatin C) is eGFR confounding and collapses on adjustment. Platelet-release and erythrocyte-lysis signals are preanalytical: platelet scores track site B, which is concentrated in cases, and all hemolysis-flagged samples are controls. Osteopontin and HAVCR1-KIM-1 are borderline (q_adj 0.062). Twenty-two low-quantifiability assays, mostly cytokines, were dropped, so the inflammatory axis is largely untestable."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"NGAL-LCN2 elevated in cases after adjustment\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"M02\", \"covariate_balance.egfr\"], \"rationale\": \"Only assay surviving adjustment (fc 1.64, q_adj 2.2e-5), barely attenuated by eGFR. Cases have much lower eGFR, so kidney-injury biology and residual eGFR confounding cannot be separated.\"}, {\"label\": \"Kidney filtration (eGFR) module\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P005\", \"P003\", \"P012\", \"P007\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Strong unadjusted rise tracks eGFR (cases 68.7 vs controls 86.5). Module adjusted effect 0.21, q_adj 0.12; B2M fc_adj 1.00. Covariate artifact, not disease signal.\"}, {\"label\": \"Platelet release tied to site B and handling\", \"proteins\": [\"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M06\", \"P011\", \"P014\", \"P018\", \"AX2\", \"platelet_release\"], \"rationale\": \"Platelet scores track site B (cases 70% B vs controls 38%) and reverse sign after adjustment (q_adj 0.37). Consistent with ex vivo platelet activation from handling differences.\"}, {\"label\": \"Erythrocyte lysis (hemolysis) markers\", \"proteins\": [\"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M05\", \"P010\", \"P021\", \"AX3\", \"erythrocyte_lysis flagged_by_group\"], \"rationale\": \"All four hemolysis-flagged samples are controls, so red-cell proteins are inflated in controls and mimic a case reduction. CA1 and PRDX-6 track hemolysis score (p as low as 1e-27).\"}, {\"label\": \"Osteopontin borderline elevation\", \"proteins\": [\"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P004\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Fold change persists after adjustment (1.53) with q_unadj 6e-4, but q_adj 0.062 misses 0.05. Age-linked and pleiotropic, so specificity is low.\"}, {\"label\": \"Neutrophil degranulation module, driven by NGAL-LCN2\", \"proteins\": [\"NGAL-LCN2\", \"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M02\", \"P015\", \"P028\"], \"rationale\": \"Module passes q_adj 0.033 only through NGAL-LCN2; Elastase-2 falls and Calprotectin is nonsignificant. Neutrophil granule proteins also rise with delayed processing.\"}, {\"label\": \"Adipokine module collapses on BMI adjustment\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P009\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted module signal (q 0.017) collapses on adjustment (q_adj 0.68). FABP4 tracks BMI (p 1.7e-4), so this likely reflects adiposity rather than case status.\"}], \"summary\": \"Only NGAL-LCN2 (adjusted fc 1.64, q_adj 2e-5) survives adjustment with a clear case difference, but cases have much lower eGFR, so kidney biology and residual confounding cannot be separated. The kidney filtration module (B2M, TNF-RI, Cystatin C) is eGFR confounding and collapses on adjustment. Platelet-release and erythrocyte-lysis signals are preanalytical: platelet scores track site B, which is concentrated in cases, and all hemolysis-flagged samples are controls. Osteopontin and HAVCR1-KIM-1 are borderline (q_adj 0.062). Twenty-two low-quantifiability assays, mostly cytokines, were dropped, so the inflammatory axis is largely untestable.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.0067483249999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12829,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10289,
+    "output_tokens_details": {
+      "thinking_tokens": 8543
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12829
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10289,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12829,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12829,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20617
+}

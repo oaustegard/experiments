@@ -1,0 +1,125 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal filtration and tubular injury axis",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "HAVCR1-KIM-1",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q=0.041",
+          "B2M p=0.0025",
+          "HAVCR1-KIM-1 p=0.0012",
+          "TNF-RII p=0.0079",
+          "TNF-RI p=0.029"
+        ],
+        "rationale": "Coherent renal-marker cluster, all higher in cases. Pattern matches reduced eGFR. Only Cystatin C survives BH. Disease biology only if the condition is renal."
+      },
+      {
+        "label": "Neuroaxonal damage marker, nominal",
+        "proteins": [
+          "Neurofilament L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Neurofilament L ratio 1.334, p=0.029, q=0.35"
+        ],
+        "rationale": "Nominal increase, not FDR-significant. NfL also rises with reduced kidney function, so it may track the renal axis."
+      },
+      {
+        "label": "Acute-phase protein lower in cases, nominal",
+        "proteins": [
+          "SAA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "SAA ratio 0.659, p=0.018, q=0.35"
+        ],
+        "rationale": "Lower in cases but not FDR-significant. Acute-phase proteins are highly variable, so medication or sampling effects are plausible."
+      },
+      {
+        "label": "Platelet-derived marker, nonsignificant",
+        "proteins": [
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.15,
+        "evidence": [
+          "PF-4-CXCL4 ratio 1.655, p=0.1, q=0.51"
+        ],
+        "rationale": "Large ratio but not significant. PF-4 is released by platelets, so platelet activation or contamination during collection is a possible artifact."
+      },
+      {
+        "label": "Low-detectability cytokines, noise",
+        "proteins": [
+          "IL-1a",
+          "IL-23",
+          "IL-17A"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1a pct_below_llod 54%, q=0.45",
+          "IL-23 pct_below_llod 48%, q=0.53",
+          "IL-17A pct_below_llod 25%, q=0.43"
+        ],
+        "rationale": "Large fold changes are driven by values near or below LLOD, so they are likely noise rather than signal."
+      }
+    ],
+    "summary": "Only Cystatin C survives BH correction (q=0.041). The nominal hits form a coherent renal-filtration and tubular-injury cluster (Cystatin C, B2M, HAVCR1-KIM-1, TNF-RI/RII), all higher in cases. This most likely reflects reduced eGFR rather than specific disease biology, unless the condition is renal. All other q-values are at least 0.35 across roughly 170 tests, which looks close to null. Neurofilament L and lower SAA are nominal only. Before interpreting, adjust for eGFR and check medications, fasting status and sample handling."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renal filtration and tubular injury axis\", \"proteins\": [\"Cystatin C\", \"B2M\", \"HAVCR1-KIM-1\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q=0.041\", \"B2M p=0.0025\", \"HAVCR1-KIM-1 p=0.0012\", \"TNF-RII p=0.0079\", \"TNF-RI p=0.029\"], \"rationale\": \"Coherent renal-marker cluster, all higher in cases. Pattern matches reduced eGFR. Only Cystatin C survives BH. Disease biology only if the condition is renal.\"}, {\"label\": \"Neuroaxonal damage marker, nominal\", \"proteins\": [\"Neurofilament L\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Neurofilament L ratio 1.334, p=0.029, q=0.35\"], \"rationale\": \"Nominal increase, not FDR-significant. NfL also rises with reduced kidney function, so it may track the renal axis.\"}, {\"label\": \"Acute-phase protein lower in cases, nominal\", \"proteins\": [\"SAA\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"SAA ratio 0.659, p=0.018, q=0.35\"], \"rationale\": \"Lower in cases but not FDR-significant. Acute-phase proteins are highly variable, so medication or sampling effects are plausible.\"}, {\"label\": \"Platelet-derived marker, nonsignificant\", \"proteins\": [\"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.15, \"evidence\": [\"PF-4-CXCL4 ratio 1.655, p=0.1, q=0.51\"], \"rationale\": \"Large ratio but not significant. PF-4 is released by platelets, so platelet activation or contamination during collection is a possible artifact.\"}, {\"label\": \"Low-detectability cytokines, noise\", \"proteins\": [\"IL-1a\", \"IL-23\", \"IL-17A\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1a pct_below_llod 54%, q=0.45\", \"IL-23 pct_below_llod 48%, q=0.53\", \"IL-17A pct_below_llod 25%, q=0.43\"], \"rationale\": \"Large fold changes are driven by values near or below LLOD, so they are likely noise rather than signal.\"}], \"summary\": \"Only Cystatin C survives BH correction (q=0.041). The nominal hits form a coherent renal-filtration and tubular-injury cluster (Cystatin C, B2M, HAVCR1-KIM-1, TNF-RI/RII), all higher in cases. This most likely reflects reduced eGFR rather than specific disease biology, unless the condition is renal. All other q-values are at least 0.35 across roughly 170 tests, which looks close to null. Neurofilament L and lower SAA are nominal only. Before interpreting, adjust for eGFR and check medications, fasting status and sample handling.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0027398250000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5941,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3994,
+    "output_tokens_details": {
+      "thinking_tokens": 2812
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5941
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3994,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5941,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5941,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6518
+}

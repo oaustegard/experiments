@@ -1,0 +1,140 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal-clearance cluster",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "B2M",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "TNF-RI q=0.0058",
+          "TNF-RII q=0.0065",
+          "B2M q=0.0065",
+          "NGAL-LCN2 q=0.013",
+          "Endostatin q=0.0065",
+          "Cystatin C p=0.004"
+        ],
+        "rationale": "Classic eGFR-linked markers rising 1.2-1.5x together suggest reduced renal clearance. Confounder unless the disease is renal, in which case this is disease biology. Adjust for eGFR."
+      },
+      {
+        "label": "FABP4 elevation",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 q=0.021",
+          "FABP4 ratio 1.48"
+        ],
+        "rationale": "Survives FDR, but FABP4 tracks adiposity and metabolic state. Could be disease biology or BMI imbalance. Needs BMI adjustment."
+      },
+      {
+        "label": "Platelet-release proteins",
+        "proteins": [
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "CD40L soluble p=0.0041 q=0.064",
+          "PDGF-A-B p=0.029",
+          "RANTES p=0.024",
+          "PF-4-CXCL4 p=0.56",
+          "NAP-2-CXCL7 p=0.36"
+        ],
+        "rationale": "All platelet-derived and directionally coherent, but mostly non-significant after FDR. Pattern is consistent with platelet activation during collection or processing. Check handling SOPs."
+      },
+      {
+        "label": "Near-LLOD analytes with large ratios",
+        "proteins": [
+          "IL-9",
+          "IL-1b",
+          "TNF-b"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-9 ratio 2.24, 55% below LLOD",
+          "IL-1b ratio 2.16, 53% below LLOD",
+          "TNF-b ratio 2.30, 46% below LLOD"
+        ],
+        "rationale": "Large ratios come from values near or below detection limit, where medians are unstable. Treat as noise, not signal."
+      },
+      {
+        "label": "Nominal down-regulated hits",
+        "proteins": [
+          "PRDX-6",
+          "Elastase-2",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "PRDX-6 p=0.016 q=0.16",
+          "Elastase-2 p=0.04 q=0.27",
+          "IP-10-CXCL10 p=0.056 q=0.35"
+        ],
+        "rationale": "Nominal p-values only with no shared biology and q well above 0.05. Hypothesis-generating at most; do not interpret."
+      }
+    ],
+    "summary": "Six proteins survive BH FDR<0.05: TNF-RI, Endostatin, TNF-RII, B2M, NGAL-LCN2, and FABP4, all up 1.2-1.5x. Most are renal-clearance markers, so cases may differ in kidney function. This is a confounder unless the disease is renal. FABP4 may reflect adiposity. Platelet-release proteins are directionally coherent but not significant after correction, suggesting possible preanalytical effects. Many large ratios (IL-9, IL-1b, TNF-b) rest on near-LLOD values and are unreliable. Nominal down-regulated hits lack support. Before any disease claim, adjust for eGFR, age, sex, and BMI, and review pre-analytical handling."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal-clearance cluster\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"B2M\", \"Cystatin C\", \"NGAL-LCN2\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"TNF-RI q=0.0058\", \"TNF-RII q=0.0065\", \"B2M q=0.0065\", \"NGAL-LCN2 q=0.013\", \"Endostatin q=0.0065\", \"Cystatin C p=0.004\"], \"rationale\": \"Classic eGFR-linked markers rising 1.2-1.5x together suggest reduced renal clearance. Confounder unless the disease is renal, in which case this is disease biology. Adjust for eGFR.\"}, {\"label\": \"FABP4 elevation\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FABP4 q=0.021\", \"FABP4 ratio 1.48\"], \"rationale\": \"Survives FDR, but FABP4 tracks adiposity and metabolic state. Could be disease biology or BMI imbalance. Needs BMI adjustment.\"}, {\"label\": \"Platelet-release proteins\", \"proteins\": [\"CD40L soluble\", \"PDGF-A-B\", \"RANTES\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"CD40L soluble p=0.0041 q=0.064\", \"PDGF-A-B p=0.029\", \"RANTES p=0.024\", \"PF-4-CXCL4 p=0.56\", \"NAP-2-CXCL7 p=0.36\"], \"rationale\": \"All platelet-derived and directionally coherent, but mostly non-significant after FDR. Pattern is consistent with platelet activation during collection or processing. Check handling SOPs.\"}, {\"label\": \"Near-LLOD analytes with large ratios\", \"proteins\": [\"IL-9\", \"IL-1b\", \"TNF-b\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-9 ratio 2.24, 55% below LLOD\", \"IL-1b ratio 2.16, 53% below LLOD\", \"TNF-b ratio 2.30, 46% below LLOD\"], \"rationale\": \"Large ratios come from values near or below detection limit, where medians are unstable. Treat as noise, not signal.\"}, {\"label\": \"Nominal down-regulated hits\", \"proteins\": [\"PRDX-6\", \"Elastase-2\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"PRDX-6 p=0.016 q=0.16\", \"Elastase-2 p=0.04 q=0.27\", \"IP-10-CXCL10 p=0.056 q=0.35\"], \"rationale\": \"Nominal p-values only with no shared biology and q well above 0.05. Hypothesis-generating at most; do not interpret.\"}], \"summary\": \"Six proteins survive BH FDR<0.05: TNF-RI, Endostatin, TNF-RII, B2M, NGAL-LCN2, and FABP4, all up 1.2-1.5x. Most are renal-clearance markers, so cases may differ in kidney function. This is a confounder unless the disease is renal. FABP4 may reflect adiposity. Platelet-release proteins are directionally coherent but not significant after correction, suggesting possible preanalytical effects. Many large ratios (IL-9, IL-1b, TNF-b) rest on near-LLOD values and are unreliable. Nominal down-regulated hits lack support. Before any disease claim, adjust for eGFR, age, sex, and BMI, and review pre-analytical handling.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0033206999999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5952,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5153,
+    "output_tokens_details": {
+      "thinking_tokens": 3745
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5952
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5153,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5952,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5952,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6545
+}

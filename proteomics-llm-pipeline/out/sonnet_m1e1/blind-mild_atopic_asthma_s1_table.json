@@ -1,0 +1,116 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renal function markers (eGFR imbalance)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "egfr 69.3 vs 85.5"
+        ],
+        "rationale": "B2M and Cystatin C are classic filtration markers and are the top hits. Cases have lower eGFR. TNF receptors, KIM-1, FGF-23 and Endostatin also rise with reduced clearance, so the pattern fits kidney function, not disease."
+      },
+      {
+        "label": "Platelet activation cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES",
+          "site A 41/50 controls vs site B 35/50 cases"
+        ],
+        "rationale": "Platelet-granule proteins rise together, with ratios of 1.6-2.2. This suggests slow or incomplete platelet removal, likely at site B, which holds most cases. Site is confounded with case status, so a disease effect cannot be separated."
+      },
+      {
+        "label": "Chemokines and growth factors with unclear drivers",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-3",
+          "MDC",
+          "MCP-4",
+          "PDGF-C",
+          "EGFR"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Eotaxin",
+          "Eotaxin-3",
+          "MDC",
+          "MCP-4",
+          "PDGF-C",
+          "EGFR"
+        ],
+        "rationale": "Nominally significant, mostly up. These could reflect platelet release, site or batch effects, or renal clearance. The data cannot separate these causes from true disease biology without adjustment."
+      }
+    ],
+    "summary": "Many assays differ between cases and controls, but none can be confidently attributed to disease. Cases are strongly confounded with site (70% site B vs 18% of controls) and have lower eGFR (69 vs 86). The top hits B2M and Cystatin C, plus the TNF receptors, KIM-1 and FGF-23, are explained by kidney function. The platelet-granule proteins (NAP-2, PF-4, CD40L, PDGF-AB, RANTES) point to a handling artifact. CA1 is unchanged, so hemolysis is unlikely. Core inflammatory markers (IL-6, SAA, calprotectin, MPO) are flat. Evidence for true disease biology is weak."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.2,\n  \"findings\": [\n    {\n      \"label\": \"Renal function markers (eGFR imbalance)\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"FGF-23\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"egfr 69.3 vs 85.5\"],\n      \"rationale\": \"B2M and Cystatin C are classic filtration markers and are the top hits. Cases have lower eGFR. TNF receptors, KIM-1, FGF-23 and Endostatin also rise with reduced clearance, so the pattern fits kidney function, not disease.\"\n    },\n    {\n      \"label\": \"Platelet activation cluster\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.75,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\", \"site A 41/50 controls vs site B 35/50 cases\"],\n      \"rationale\": \"Platelet-granule proteins rise together, with ratios of 1.6-2.2. This suggests slow or incomplete platelet removal, likely at site B, which holds most cases. Site is confounded with case status, so a disease effect cannot be separated.\"\n    },\n    {\n      \"label\": \"Chemokines and growth factors with unclear drivers\",\n      \"proteins\": [\"Eotaxin\", \"Eotaxin-3\", \"MDC\", \"MCP-4\", \"PDGF-C\", \"EGFR\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"Eotaxin\", \"Eotaxin-3\", \"MDC\", \"MCP-4\", \"PDGF-C\", \"EGFR\"],\n      \"rationale\": \"Nominally significant, mostly up. These could reflect platelet release, site or batch effects, or renal clearance. The data cannot separate these causes from true disease biology without adjustment.\"\n    }\n  ],\n  \"summary\": \"Many assays differ between cases and controls, but none can be confidently attributed to disease. Cases are strongly confounded with site (70% site B vs 18% of controls) and have lower eGFR (69 vs 86). The top hits B2M and Cystatin C, plus the TNF receptors, KIM-1 and FGF-23, are explained by kidney function. The platelet-granule proteins (NAP-2, PF-4, CD40L, PDGF-AB, RANTES) point to a handling artifact. CA1 is unchanged, so hemolysis is unlikely. Core inflammatory markers (IL-6, SAA, calprotectin, MPO) are flat. Evidence for true disease biology is weak.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0366415,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6275,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2095,
+    "output_tokens_details": {
+      "thinking_tokens": 967
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6275
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2095,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6275,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6275,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7403
+}

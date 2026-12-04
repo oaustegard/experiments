@@ -1,0 +1,183 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release (preanalytical/site)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P007",
+          "P009",
+          "P010",
+          "P015",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score is site-driven (B 1.09 vs A -0.39; 36/50 cases are site B). Fold changes shrink toward 1 after platelet_score adjustment, consistent with ex vivo platelet activation."
+      },
+      {
+        "label": "Kidney filtration (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P003",
+          "P004",
+          "P008",
+          "P016",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 86). These filtration-cleared markers track eGFR, and the unadjusted effects vanish after adjustment (module adj q 0.86)."
+      },
+      {
+        "label": "Tubular injury (eGFR-linked)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P017",
+          "P023",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted q 0.037 falls to adj q 0.93 with effect near zero. Shedding markers rise as eGFR falls, so this is likely eGFR-driven, though true CKD-related injury cannot be excluded."
+      },
+      {
+        "label": "FABP4 adiposity confounding",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P001",
+          "AX3",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 tracks fat mass, and cases have higher BMI (28.2 vs 26.4). Strong unadjusted effect (q 4.5e-5) loses significance after BMI adjustment (adj q 0.28)."
+      },
+      {
+        "label": "Adiponectin decrease",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P005",
+          "M10"
+        ],
+        "rationale": "Nominally significant after full adjustment (q 0.041) and stronger in the eGFR-only model (q 0.0012). BMI is the strongest covariate and the module is not significant, so residual adiposity confounding is plausible."
+      },
+      {
+        "label": "CD163 robust single-assay effect",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P002",
+          "singletons",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "The only effect robust to all adjustments (adj q 3.5e-4; eGFR-only q 5.5e-4) with weak covariate association. Not in any module and single-assay, so verify binding, plate and handling first."
+      },
+      {
+        "label": "YKL-40 single-assay effect",
+        "proteins": [
+          "YKL-40"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P011",
+          "singletons"
+        ],
+        "rationale": "Adjusted q 0.021 but unadjusted q 0.044, single assay, no module support, and strongest covariate is female (p 0.036). Needs replication."
+      },
+      {
+        "label": "IGFBP-1 decrease",
+        "proteins": [
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P012",
+          "M06",
+          "singletons"
+        ],
+        "rationale": "Lower in cases and strengthens after adjustment (adj q 0.024). It is acutely regulated by insulin and fasting, which are not modelled, and the module-level signal is not significant."
+      }
+    ],
+    "summary": "Most unadjusted hits are explained by confounding or pre-analytics. Platelet alpha-granule proteins track site B (72% of cases), consistent with ex vivo platelet activation. Kidney and tubular markers track eGFR (69 vs 86), and FABP4 tracks BMI. Hemolysis shows no signal. The only robust signal is CD163 (adjusted q 3.5e-4, stable across models), but it is a single assay with no module support, so verify technically first. Adiponectin, YKL-40 and IGFBP-1 remain nominally significant after adjustment but are uncertain. Site and eGFR are unbalanced, so a rematched or site-stratified re-analysis is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Platelet alpha-granule release (preanalytical/site)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX1\", \"P007\", \"P009\", \"P010\", \"P015\", \"covariate_balance.site\"], \"rationale\": \"Platelet score is site-driven (B 1.09 vs A -0.39; 36/50 cases are site B). Fold changes shrink toward 1 after platelet_score adjustment, consistent with ex vivo platelet activation.\"}, {\"label\": \"Kidney filtration (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P003\", \"P004\", \"P008\", \"P016\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have markedly lower eGFR (69 vs 86). These filtration-cleared markers track eGFR, and the unadjusted effects vanish after adjustment (module adj q 0.86).\"}, {\"label\": \"Tubular injury (eGFR-linked)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P017\", \"P023\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted q 0.037 falls to adj q 0.93 with effect near zero. Shedding markers rise as eGFR falls, so this is likely eGFR-driven, though true CKD-related injury cannot be excluded.\"}, {\"label\": \"FABP4 adiposity confounding\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P001\", \"AX3\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 tracks fat mass, and cases have higher BMI (28.2 vs 26.4). Strong unadjusted effect (q 4.5e-5) loses significance after BMI adjustment (adj q 0.28).\"}, {\"label\": \"Adiponectin decrease\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P005\", \"M10\"], \"rationale\": \"Nominally significant after full adjustment (q 0.041) and stronger in the eGFR-only model (q 0.0012). BMI is the strongest covariate and the module is not significant, so residual adiposity confounding is plausible.\"}, {\"label\": \"CD163 robust single-assay effect\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P002\", \"singletons\", \"covariate_balance.egfr\"], \"rationale\": \"The only effect robust to all adjustments (adj q 3.5e-4; eGFR-only q 5.5e-4) with weak covariate association. Not in any module and single-assay, so verify binding, plate and handling first.\"}, {\"label\": \"YKL-40 single-assay effect\", \"proteins\": [\"YKL-40\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P011\", \"singletons\"], \"rationale\": \"Adjusted q 0.021 but unadjusted q 0.044, single assay, no module support, and strongest covariate is female (p 0.036). Needs replication.\"}, {\"label\": \"IGFBP-1 decrease\", \"proteins\": [\"IGFBP-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P012\", \"M06\", \"singletons\"], \"rationale\": \"Lower in cases and strengthens after adjustment (adj q 0.024). It is acutely regulated by insulin and fasting, which are not modelled, and the module-level signal is not significant.\"}], \"summary\": \"Most unadjusted hits are explained by confounding or pre-analytics. Platelet alpha-granule proteins track site B (72% of cases), consistent with ex vivo platelet activation. Kidney and tubular markers track eGFR (69 vs 86), and FABP4 tracks BMI. Hemolysis shows no signal. The only robust signal is CD163 (adjusted q 3.5e-4, stable across models), but it is a single assay with no module support, so verify technically first. Adiponectin, YKL-40 and IGFBP-1 remain nominally significant after adjustment but are uncertain. Site and eGFR are unbalanced, so a rematched or site-stratified re-analysis is needed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.006752075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14959,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9764,
+    "output_tokens_details": {
+      "thinking_tokens": 8011
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14959
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9764,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14959,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14959,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 24218
+}

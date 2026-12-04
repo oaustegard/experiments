@@ -1,0 +1,184 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney clearance proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "P005",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted case-up signal collapses after eGFR adjustment (M01 effect 0.641 to 0.088). Cases have lower eGFR (68 vs 83, p=7e-6). Caveat: if disease lowers eGFR, eGFR is a mediator and adjustment removes real biology."
+      },
+      {
+        "label": "Alpha-granule platelet release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P014",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.54 vs -0.01, p=0.0009) and tracks site B and platelet handling (AX1). Module effect falls from 0.543 to 0.109 after adjustment, so it is not supported as disease biology."
+      },
+      {
+        "label": "Site B over-representation",
+        "proteins": [
+          "RANTES",
+          "PDGF-A-B",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "covariate_balance.site",
+          "P009",
+          "P015",
+          "P003"
+        ],
+        "rationale": "Cases are 32/50 site B versus 16/50 controls (p=0.003). These proteins have site_B as strongest covariate (p=5e-5 to 0.0007), so site handling, rather than disease, may drive their unadjusted case difference."
+      },
+      {
+        "label": "GDF-15 residual after adjustment",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Only assay with q_adj below 0.10 (0.065); fold change 1.44 after adjustment. eGFR is its strongest covariate, so residual kidney confounding is possible. Could also reflect stress biology; not significant at 0.05."
+      },
+      {
+        "label": "PRDX-6 red-cell protein",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P013",
+          "M15",
+          "AX5"
+        ],
+        "rationale": "Red-cell protein, nominally higher in cases (fold 1.53 adjusted, q 0.58). Erythrocyte-lysis module is null and hemolysis scores do not differ by group (p=0.76), so a hemolysis artefact is unproven."
+      },
+      {
+        "label": "IGF-binding proteins",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P011",
+          "P019"
+        ],
+        "rationale": "Nominal upward trend that survives adjustment (module adj effect 0.269) but q=0.43 and 0.64. IGFBP-1/2 respond to insulin and adiposity; BMI and age are strong covariates, so attribution is not possible."
+      },
+      {
+        "label": "Null adjusted inflammatory and tissue modules",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "IL-6",
+          "SAA",
+          "Neurofilament L",
+          "MPO",
+          "MMP-1",
+          "Eotaxin-3"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "M05",
+          "M06",
+          "M09",
+          "M11",
+          "M12",
+          "M07"
+        ],
+        "rationale": "Interferon-gamma, acute-phase, neutrophil, neuro-injury, type-2 and ECM modules all have adjusted q of at least 0.71, with no members below 0.05. No disease biology is supported in these pathways, though power is limited."
+      }
+    ],
+    "summary": "No protein or module survives covariate adjustment at q<0.05. GDF-15 is nearest (adjusted q 0.065, fold 1.44) and is the only candidate for a disease-related signal, but eGFR and residual confounding weaken it. The unadjusted case-up profile (Cystatin C, B2M, TNF receptors, platelet-release proteins) is largely explained by lower eGFR in cases (68 vs 83) and site B over-representation with platelet-handling differences. Caveat: if disease lowers eGFR, eGFR is a mediator and over-adjustment is possible. Recommend site-stratified analysis and replication of GDF-15 with consistent sample handling."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-linked kidney clearance proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"P005\", \"AX2\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted case-up signal collapses after eGFR adjustment (M01 effect 0.641 to 0.088). Cases have lower eGFR (68 vs 83, p=7e-6). Caveat: if disease lowers eGFR, eGFR is a mediator and adjustment removes real biology.\"}, {\"label\": \"Alpha-granule platelet release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P014\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet-release score is higher in cases (0.54 vs -0.01, p=0.0009) and tracks site B and platelet handling (AX1). Module effect falls from 0.543 to 0.109 after adjustment, so it is not supported as disease biology.\"}, {\"label\": \"Site B over-representation\", \"proteins\": [\"RANTES\", \"PDGF-A-B\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"covariate_balance.site\", \"P009\", \"P015\", \"P003\"], \"rationale\": \"Cases are 32/50 site B versus 16/50 controls (p=0.003). These proteins have site_B as strongest covariate (p=5e-5 to 0.0007), so site handling, rather than disease, may drive their unadjusted case difference.\"}, {\"label\": \"GDF-15 residual after adjustment\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"M01\", \"covariate_balance.egfr\"], \"rationale\": \"Only assay with q_adj below 0.10 (0.065); fold change 1.44 after adjustment. eGFR is its strongest covariate, so residual kidney confounding is possible. Could also reflect stress biology; not significant at 0.05.\"}, {\"label\": \"PRDX-6 red-cell protein\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P013\", \"M15\", \"AX5\"], \"rationale\": \"Red-cell protein, nominally higher in cases (fold 1.53 adjusted, q 0.58). Erythrocyte-lysis module is null and hemolysis scores do not differ by group (p=0.76), so a hemolysis artefact is unproven.\"}, {\"label\": \"IGF-binding proteins\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P011\", \"P019\"], \"rationale\": \"Nominal upward trend that survives adjustment (module adj effect 0.269) but q=0.43 and 0.64. IGFBP-1/2 respond to insulin and adiposity; BMI and age are strong covariates, so attribution is not possible.\"}, {\"label\": \"Null adjusted inflammatory and tissue modules\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"IL-6\", \"SAA\", \"Neurofilament L\", \"MPO\", \"MMP-1\", \"Eotaxin-3\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"M05\", \"M06\", \"M09\", \"M11\", \"M12\", \"M07\"], \"rationale\": \"Interferon-gamma, acute-phase, neutrophil, neuro-injury, type-2 and ECM modules all have adjusted q of at least 0.71, with no members below 0.05. No disease biology is supported in these pathways, though power is limited.\"}], \"summary\": \"No protein or module survives covariate adjustment at q<0.05. GDF-15 is nearest (adjusted q 0.065, fold 1.44) and is the only candidate for a disease-related signal, but eGFR and residual confounding weaken it. The unadjusted case-up profile (Cystatin C, B2M, TNF receptors, platelet-release proteins) is largely explained by lower eGFR in cases (68 vs 83) and site B over-representation with platelet-handling differences. Caveat: if disease lowers eGFR, eGFR is a mediator and over-adjustment is possible. Recommend site-stratified analysis and replication of GDF-15 with consistent sample handling.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.008114449999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12662,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13063,
+    "output_tokens_details": {
+      "thinking_tokens": 11267
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12662
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13063,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12662,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12662,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20566
+}

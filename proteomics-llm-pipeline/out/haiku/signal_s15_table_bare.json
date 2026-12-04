@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "Reduced-GFR / renal clearance signature",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "Adiponectin",
+          "IL-2Ra",
+          "IL-18BP",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "Adiponectin",
+          "IL-2Ra",
+          "IL-18BP"
+        ],
+        "rationale": "Coordinated rise in filtration-dependent markers suggests lower GFR in cases. Likely confounder unless the disease is renal. Requires eGFR or cystatin C adjustment to resolve."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokine axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "rationale": "Coordinated IFN-gamma-driven chemokine rise, biologically distinct from clearance, though CXCL10 also rises with reduced GFR. Could be disease biology; decide after eGFR adjustment."
+      },
+      {
+        "label": "Below-LLOD analytes, uninformative",
+        "proteins": [
+          "IL-4",
+          "IL-3",
+          "IL-12p70",
+          "GM-CSF",
+          "IL-1a",
+          "IL-9",
+          "IL-21",
+          "IFN-b",
+          "IL-1b",
+          "IL-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "IL-4",
+          "IL-3",
+          "IL-12p70",
+          "GM-CSF",
+          "IL-1a",
+          "IL-9",
+          "IL-21",
+          "IFN-b",
+          "IL-1b",
+          "IL-23"
+        ],
+        "rationale": "Identical medians in both groups (ratio 1.0) and 57 to 84 percent below LLOD. Values are imputed or floor-limited, so no inference is possible."
+      },
+      {
+        "label": "GLP-1 total, nominal only",
+        "proteins": [
+          "GLP-1 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "GLP-1 total"
+        ],
+        "rationale": "Nominal p=0.012 but q=0.1 and 22 percent of values below LLOD. Not reliable enough to interpret."
+      }
+    ],
+    "summary": "Eleven analytes pass q<0.05 and form two coherent patterns. A renal-clearance signature (B2M, Cystatin C, TNF-RI/RII, NGAL-LCN2, HAVCR1-KIM-1, Adiponectin, IL-2Ra, IL-18BP) suggests lower GFR in cases, making it a likely confounder unless the disease is renal. An IFN-gamma-inducible chemokine rise (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11) is biologically distinct and uncertain. GLP-1 total is unreliable (22 percent below LLOD, q=0.1). Ratio-1.0 analytes below LLOD are uninformative. Adjust for eGFR or cystatin C, age, and sex, and report effect sizes with confidence intervals."
+  },
+  "raw": "{\"p_disease_signal\": 0.75,\"findings\":[{\"label\":\"Reduced-GFR / renal clearance signature\",\"proteins\":[\"B2M\",\"TNF-RI\",\"TNF-RII\",\"Cystatin C\",\"NGAL-LCN2\",\"HAVCR1-KIM-1\",\"Adiponectin\",\"IL-2Ra\",\"IL-18BP\",\"GDF-15\"],\"direction_in_cases\":\"up\",\"interpretation\":\"confounder\",\"confidence\":0.6,\"evidence\":[\"B2M\",\"TNF-RI\",\"TNF-RII\",\"Cystatin C\",\"NGAL-LCN2\",\"HAVCR1-KIM-1\",\"Adiponectin\",\"IL-2Ra\",\"IL-18BP\"],\"rationale\":\"Coordinated rise in filtration-dependent markers suggests lower GFR in cases. Likely confounder unless the disease is renal. Requires eGFR or cystatin C adjustment to resolve.\"},{\"label\":\"IFN-gamma-inducible chemokine axis\",\"proteins\":[\"IP-10-CXCL10\",\"MIG-CXCL9\",\"I-TAC-CXCL11\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.5,\"evidence\":[\"IP-10-CXCL10\",\"MIG-CXCL9\",\"I-TAC-CXCL11\"],\"rationale\":\"Coordinated IFN-gamma-driven chemokine rise, biologically distinct from clearance, though CXCL10 also rises with reduced GFR. Could be disease biology; decide after eGFR adjustment.\"},{\"label\":\"Below-LLOD analytes, uninformative\",\"proteins\":[\"IL-4\",\"IL-3\",\"IL-12p70\",\"GM-CSF\",\"IL-1a\",\"IL-9\",\"IL-21\",\"IFN-b\",\"IL-1b\",\"IL-23\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"uncertain\",\"confidence\":0.9,\"evidence\":[\"IL-4\",\"IL-3\",\"IL-12p70\",\"GM-CSF\",\"IL-1a\",\"IL-9\",\"IL-21\",\"IFN-b\",\"IL-1b\",\"IL-23\"],\"rationale\":\"Identical medians in both groups (ratio 1.0) and 57 to 84 percent below LLOD. Values are imputed or floor-limited, so no inference is possible.\"},{\"label\":\"GLP-1 total, nominal only\",\"proteins\":[\"GLP-1 total\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.7,\"evidence\":[\"GLP-1 total\"],\"rationale\":\"Nominal p=0.012 but q=0.1 and 22 percent of values below LLOD. Not reliable enough to interpret.\"}],\"summary\":\"Eleven analytes pass q<0.05 and form two coherent patterns. A renal-clearance signature (B2M, Cystatin C, TNF-RI/RII, NGAL-LCN2, HAVCR1-KIM-1, Adiponectin, IL-2Ra, IL-18BP) suggests lower GFR in cases, making it a likely confounder unless the disease is renal. An IFN-gamma-inducible chemokine rise (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11) is biologically distinct and uncertain. GLP-1 total is unreliable (22 percent below LLOD, q=0.1). Ratio-1.0 analytes below LLOD are uninformative. Adjust for eGFR or cystatin C, age, and sex, and report effect sizes with confidence intervals.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.004461825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5973,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7430,
+    "output_tokens_details": {
+      "thinking_tokens": 6225
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5973
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7430,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5973,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5973,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6569
+}

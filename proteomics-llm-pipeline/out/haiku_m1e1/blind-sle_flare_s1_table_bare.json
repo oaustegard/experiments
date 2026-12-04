@@ -1,0 +1,165 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma/type I chemokine axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "IP-10-CXCL10 q_bh 3.6e-06 ratio 1.97",
+          "MIG-CXCL9 q_bh 3.4e-06 ratio 1.85",
+          "I-TAC-CXCL11 q_bh 3.4e-05 ratio 2.02"
+        ],
+        "rationale": "Coordinated 1.85-2.0x rise in interferon-induced chemokines, all in the same direction, is a classic interferon signature. Consistent with autoimmune or viral IFN activity, not a single-analyte artifact."
+      },
+      {
+        "label": "IFN- and B-cell-linked mediators",
+        "proteins": [
+          "BAFF",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "BAFF q_bh 3.3e-06 ratio 1.58",
+          "Galectin-9 q_bh 0.00014 ratio 1.53"
+        ],
+        "rationale": "BAFF and galectin-9 respond to interferon and B-cell activation and move with the chemokine axis, supporting a shared immune-activation program."
+      },
+      {
+        "label": "TNF receptor axis",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "TNF-RII q_bh 4.4e-09 ratio 1.72",
+          "TNF-RI q_bh 0.079 ratio 1.29"
+        ],
+        "rationale": "TNF-RII is strongly elevated and TNF-RI less so. Soluble TNF receptors also rise with declining GFR, so biology versus renal confounding is unresolved."
+      },
+      {
+        "label": "Renal clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q_bh 0.00095 ratio 1.33",
+          "B2M q_bh 1.7e-05 ratio 1.37"
+        ],
+        "rationale": "Both are renally cleared; a ~1.35x rise suggests lower eGFR in cases. B2M is also interferon-induced, so it partly overlaps the chemokine axis."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "NAP-2-CXCL7 q_bh 0.0052 ratio 2.17",
+          "PF-4-CXCL4 q_bh 0.053 ratio 1.90",
+          "PDGF-A-B q_bh 0.026 ratio 2.25",
+          "CD40L soluble q_bh 0.0052 ratio 1.78"
+        ],
+        "rationale": "Alpha-granule proteins rising together suggest platelet activation or release during collection or processing. Disease-linked platelet activation is possible but should be excluded first."
+      },
+      {
+        "label": "Classic inflammatory cytokines null",
+        "proteins": [
+          "IL-6",
+          "TNF-a",
+          "IL-1b"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "IL-6 q_bh 0.55",
+          "TNF-a q_bh 0.19",
+          "IL-1b q_bh 0.58"
+        ],
+        "rationale": "Small, nonsignificant rises (q 0.19 or higher) with no classic inflammatory cytokine signal argue against generic systemic inflammation as the main driver."
+      },
+      {
+        "label": "Below-LLOD low-abundance analytes",
+        "proteins": [
+          "IL-2",
+          "IL-12p70",
+          "IL-9",
+          "IL-4",
+          "IL-1a"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "IL-2 pct_below_llod 54",
+          "IL-12p70 pct_below_llod 65",
+          "IL-9 pct_below_llod 61"
+        ],
+        "rationale": "Most values sit at or near the LLOD with 40-70% censored. Ratios such as IL-2 at 2.4x (p=0.06) are unreliable and should not be interpreted."
+      }
+    ],
+    "summary": "The strongest coherent signal is an interferon-gamma/type I chemokine axis (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11), with BAFF and Galectin-9, all up about 1.5-2x at q<0.001. This fits disease biology such as autoimmune or viral IFN activity. Cystatin C and B2M rise about 1.3x, and the TNF receptors may reflect reduced GFR, so adjust for eGFR. Platelet-derived proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, CD40L soluble) suggest pre-analytical platelet activation until handling is verified. Classic cytokines (IL-6, TNF-a, IL-1b) are null, and many low-abundance analytes are mostly below LLOD and uninformative. Verify age, sex, eGFR and sample processing before interpreting."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"IFN-gamma/type I chemokine axis\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"IP-10-CXCL10 q_bh 3.6e-06 ratio 1.97\", \"MIG-CXCL9 q_bh 3.4e-06 ratio 1.85\", \"I-TAC-CXCL11 q_bh 3.4e-05 ratio 2.02\"], \"rationale\": \"Coordinated 1.85-2.0x rise in interferon-induced chemokines, all in the same direction, is a classic interferon signature. Consistent with autoimmune or viral IFN activity, not a single-analyte artifact.\"}, {\"label\": \"IFN- and B-cell-linked mediators\", \"proteins\": [\"BAFF\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"BAFF q_bh 3.3e-06 ratio 1.58\", \"Galectin-9 q_bh 0.00014 ratio 1.53\"], \"rationale\": \"BAFF and galectin-9 respond to interferon and B-cell activation and move with the chemokine axis, supporting a shared immune-activation program.\"}, {\"label\": \"TNF receptor axis\", \"proteins\": [\"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"TNF-RII q_bh 4.4e-09 ratio 1.72\", \"TNF-RI q_bh 0.079 ratio 1.29\"], \"rationale\": \"TNF-RII is strongly elevated and TNF-RI less so. Soluble TNF receptors also rise with declining GFR, so biology versus renal confounding is unresolved.\"}, {\"label\": \"Renal clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q_bh 0.00095 ratio 1.33\", \"B2M q_bh 1.7e-05 ratio 1.37\"], \"rationale\": \"Both are renally cleared; a ~1.35x rise suggests lower eGFR in cases. B2M is also interferon-induced, so it partly overlaps the chemokine axis.\"}, {\"label\": \"Platelet-derived proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"NAP-2-CXCL7 q_bh 0.0052 ratio 2.17\", \"PF-4-CXCL4 q_bh 0.053 ratio 1.90\", \"PDGF-A-B q_bh 0.026 ratio 2.25\", \"CD40L soluble q_bh 0.0052 ratio 1.78\"], \"rationale\": \"Alpha-granule proteins rising together suggest platelet activation or release during collection or processing. Disease-linked platelet activation is possible but should be excluded first.\"}, {\"label\": \"Classic inflammatory cytokines null\", \"proteins\": [\"IL-6\", \"TNF-a\", \"IL-1b\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"IL-6 q_bh 0.55\", \"TNF-a q_bh 0.19\", \"IL-1b q_bh 0.58\"], \"rationale\": \"Small, nonsignificant rises (q 0.19 or higher) with no classic inflammatory cytokine signal argue against generic systemic inflammation as the main driver.\"}, {\"label\": \"Below-LLOD low-abundance analytes\", \"proteins\": [\"IL-2\", \"IL-12p70\", \"IL-9\", \"IL-4\", \"IL-1a\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"IL-2 pct_below_llod 54\", \"IL-12p70 pct_below_llod 65\", \"IL-9 pct_below_llod 61\"], \"rationale\": \"Most values sit at or near the LLOD with 40-70% censored. Ratios such as IL-2 at 2.4x (p=0.06) are unreliable and should not be interpreted.\"}], \"summary\": \"The strongest coherent signal is an interferon-gamma/type I chemokine axis (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11), with BAFF and Galectin-9, all up about 1.5-2x at q<0.001. This fits disease biology such as autoimmune or viral IFN activity. Cystatin C and B2M rise about 1.3x, and the TNF receptors may reflect reduced GFR, so adjust for eGFR. Platelet-derived proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, CD40L soluble) suggest pre-analytical platelet activation until handling is verified. Classic cytokines (IL-6, TNF-a, IL-1b) are null, and many low-abundance analytes are mostly below LLOD and uninformative. Verify age, sex, eGFR and sample processing before interpreting.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.004959824999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5993,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8421,
+    "output_tokens_details": {
+      "thinking_tokens": 6490
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5993
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8421,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5993,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5993,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6586
+}

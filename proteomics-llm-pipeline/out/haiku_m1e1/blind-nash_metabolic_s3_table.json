@@ -1,0 +1,165 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule proteins co-elevated",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.218 q=0.031",
+          "PF-4-CXCL4 ratio 2.057 q=0.11",
+          "PDGF-A-B ratio 2.134 q=0.031",
+          "RANTES ratio 1.701 q=0.031",
+          "cohort site distribution"
+        ],
+        "rationale": "Platelet-released chemokines rising together suggests ex vivo platelet activation or release from slow or variable processing. Site B is over-represented in cases, so handling differences are plausible. Needs processing-time and platelet-count data."
+      },
+      {
+        "label": "Renal clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C ratio 1.366 q=0.0037",
+          "B2M ratio 1.343 q=0.0094",
+          "TNF-RII ratio 1.37 q=0.023",
+          "eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "Cystatin C and \u03b22-microglobulin are filtered and catabolised by the kidney. Cases have markedly lower eGFR, which alone explains higher levels. TNF-RII is also renally cleared."
+      },
+      {
+        "label": "Adipokine FABP4 elevated",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "FABP4 ratio 2.021 q=9.4e-5",
+          "BMI 28.2 vs 26.4"
+        ],
+        "rationale": "FABP4 is adipocyte-derived and tracks adiposity. The modest BMI difference between groups is a plausible explanation for the strongest protein hit in the panel."
+      },
+      {
+        "label": "Adiposity and insulin-resistance markers",
+        "proteins": [
+          "Adiponectin",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "Adiponectin ratio 0.685 q=0.0037",
+          "IGFBP-1 ratio 0.508 q=0.059",
+          "BMI 28.2 vs 26.4"
+        ],
+        "rationale": "Adiponectin falls with adiposity and IGFBP-1 is insulin-regulated. Both are consistent with the higher BMI in cases and do not point to a specific disease process."
+      },
+      {
+        "label": "Monocyte and macrophage activation markers",
+        "proteins": [
+          "CD163",
+          "CD14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "CD163 ratio 1.361 q=0.0024",
+          "CD14 ratio 1.118 q=0.077",
+          "eGFR and BMI imbalance",
+          "site imbalance"
+        ],
+        "rationale": "CD163 is the strongest non-platelet hit, but soluble CD163 also rises with lower eGFR, obesity and site effects. Cannot separate disease inflammation from these."
+      },
+      {
+        "label": "Kidney injury markers, not significant after correction",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "YKL-40"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "HAVCR1-KIM-1 ratio 1.382 p=0.028 q=0.19",
+          "YKL-40 ratio 1.331 p=0.021 q=0.16",
+          "eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "Both rise with tubular injury and reduced eGFR. Neither survives multiple-testing correction, so they are weak evidence only."
+      },
+      {
+        "label": "Metabolic markers, weak and non-significant",
+        "proteins": [
+          "FGF-21",
+          "Glucagon"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "FGF-21 ratio 1.712 p=0.014 q=0.12",
+          "Glucagon ratio 1.376 p=0.047 q=0.26",
+          "eGFR and BMI imbalance"
+        ],
+        "rationale": "Nominal p-values only, not significant after correction. FGF-21 also rises with lower eGFR and adiposity, so no disease signal can be inferred."
+      }
+    ],
+    "summary": "No protein survives correction as a clear disease-specific signal. Cases have lower eGFR (69 vs 86), higher BMI, and a strong site imbalance (site B is case-heavy), so renal (cystatin C, B2M) and adiposity (FABP4, adiponectin, IGFBP-1) markers are confounded. The co-elevated platelet-release proteins (PF-4, CXCL7, PDGF-AB, RANTES) look like preanalytical artifact. Adjust for eGFR, BMI, site, sex and age, and audit processing time and platelet counts before interpreting any residual difference."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Platelet alpha-granule proteins co-elevated\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"NAP-2-CXCL7 ratio 2.218 q=0.031\", \"PF-4-CXCL4 ratio 2.057 q=0.11\", \"PDGF-A-B ratio 2.134 q=0.031\", \"RANTES ratio 1.701 q=0.031\", \"cohort site distribution\"], \"rationale\": \"Platelet-released chemokines rising together suggests ex vivo platelet activation or release from slow or variable processing. Site B is over-represented in cases, so handling differences are plausible. Needs processing-time and platelet-count data.\"}, {\"label\": \"Renal clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C ratio 1.366 q=0.0037\", \"B2M ratio 1.343 q=0.0094\", \"TNF-RII ratio 1.37 q=0.023\", \"eGFR 69.4 vs 86.3\"], \"rationale\": \"Cystatin C and \u03b22-microglobulin are filtered and catabolised by the kidney. Cases have markedly lower eGFR, which alone explains higher levels. TNF-RII is also renally cleared.\"}, {\"label\": \"Adipokine FABP4 elevated\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"FABP4 ratio 2.021 q=9.4e-5\", \"BMI 28.2 vs 26.4\"], \"rationale\": \"FABP4 is adipocyte-derived and tracks adiposity. The modest BMI difference between groups is a plausible explanation for the strongest protein hit in the panel.\"}, {\"label\": \"Adiposity and insulin-resistance markers\", \"proteins\": [\"Adiponectin\", \"IGFBP-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"Adiponectin ratio 0.685 q=0.0037\", \"IGFBP-1 ratio 0.508 q=0.059\", \"BMI 28.2 vs 26.4\"], \"rationale\": \"Adiponectin falls with adiposity and IGFBP-1 is insulin-regulated. Both are consistent with the higher BMI in cases and do not point to a specific disease process.\"}, {\"label\": \"Monocyte and macrophage activation markers\", \"proteins\": [\"CD163\", \"CD14\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"CD163 ratio 1.361 q=0.0024\", \"CD14 ratio 1.118 q=0.077\", \"eGFR and BMI imbalance\", \"site imbalance\"], \"rationale\": \"CD163 is the strongest non-platelet hit, but soluble CD163 also rises with lower eGFR, obesity and site effects. Cannot separate disease inflammation from these.\"}, {\"label\": \"Kidney injury markers, not significant after correction\", \"proteins\": [\"HAVCR1-KIM-1\", \"YKL-40\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"HAVCR1-KIM-1 ratio 1.382 p=0.028 q=0.19\", \"YKL-40 ratio 1.331 p=0.021 q=0.16\", \"eGFR 69.4 vs 86.3\"], \"rationale\": \"Both rise with tubular injury and reduced eGFR. Neither survives multiple-testing correction, so they are weak evidence only.\"}, {\"label\": \"Metabolic markers, weak and non-significant\", \"proteins\": [\"FGF-21\", \"Glucagon\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"FGF-21 ratio 1.712 p=0.014 q=0.12\", \"Glucagon ratio 1.376 p=0.047 q=0.26\", \"eGFR and BMI imbalance\"], \"rationale\": \"Nominal p-values only, not significant after correction. FGF-21 also rises with lower eGFR and adiposity, so no disease signal can be inferred.\"}], \"summary\": \"No protein survives correction as a clear disease-specific signal. Cases have lower eGFR (69 vs 86), higher BMI, and a strong site imbalance (site B is case-heavy), so renal (cystatin C, B2M) and adiposity (FABP4, adiponectin, IGFBP-1) markers are confounded. The co-elevated platelet-release proteins (PF-4, CXCL7, PDGF-AB, RANTES) look like preanalytical artifact. Adjust for eGFR, BMI, site, sex and age, and audit processing time and platelet counts before interpreting any residual difference.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0036308250000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6297,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5687,
+    "output_tokens_details": {
+      "thinking_tokens": 3871
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6297
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5687,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6297,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6297,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7406
+}

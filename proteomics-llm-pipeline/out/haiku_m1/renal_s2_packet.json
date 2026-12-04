@@ -1,0 +1,158 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Tubular injury (NGAL-LCN2, KIM-1)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "AX1"
+        ],
+        "rationale": "Survives eGFR adjustment (NGAL-LCN2 adjusted q 0.00027; module q_adj 7.4e-8). HAVCR1-KIM-1 adjusted q 0.068 is borderline. eGFR may partly mediate disease, so adjustment may be conservative."
+      },
+      {
+        "label": "GDF-15 single-assay effect",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P003",
+          "singletons",
+          "M02"
+        ],
+        "rationale": "Adjusted q 0.033, but it is a singleton with flagged possible technical causes. GDF-15 also rises with CKD, age and stress, so residual eGFR confounding is plausible. Needs replication."
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P015",
+          "P009",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted elevation tracks lower eGFR (case p 6.8e-6). Module adjusted q is 0.4 and Cystatin C adjusted FC is 1.06. Explained by renal filtration, not disease-specific."
+      },
+      {
+        "label": "Platelet release module",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "P005",
+          "P017",
+          "P011",
+          "P010",
+          "P018",
+          "AX1",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Unadjusted rise. platelet_score is higher in cases (p 0.0009) and at site B, where cases are concentrated. PF-4 reverses after adjustment. No flagged samples. Consistent with ex vivo activation from site processing differences."
+      },
+      {
+        "label": "Neutrophil degranulation module",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M03",
+          "P001"
+        ],
+        "rationale": "Unadjusted q 0.00055, but module adjusted q is 0.24. Only NGAL-LCN2 survives adjustment. Could reflect eGFR, site, or delayed-processing granule release. Not independently supported."
+      },
+      {
+        "label": "PRDX-6 hemolysis-adjusted shift",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P016",
+          "M16",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Erythrocyte-lysis module is null (q 0.85) and hemolysis score does not differ by group (p 0.76). The adjusted PRDX-6 shift (q 0.068) reflects covariate adjustment; treat as noise."
+      }
+    ],
+    "summary": "Case-control differences are dominated by renal function and processing structure. Cases have lower eGFR (68 vs 83) and sit mostly at site B, where platelet-release scores are high. Platelet-release proteins rise unadjusted and largely collapse after adjustment, pointing to preanalytical or site effects. Kidney-filtration markers reflect eGFR and vanish after adjustment. The most credible disease-related signal is tubular injury (NGAL-LCN2 adjusted q 0.00027; KIM-1 borderline). GDF-15 is a single-assay result needing technical checks. Hemolysis does not differ by group. Adjusting for eGFR may over-adjust if kidney injury is part of the disease."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Tubular injury (NGAL-LCN2, KIM-1)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M01\", \"P001\", \"P002\", \"AX1\"], \"rationale\": \"Survives eGFR adjustment (NGAL-LCN2 adjusted q 0.00027; module q_adj 7.4e-8). HAVCR1-KIM-1 adjusted q 0.068 is borderline. eGFR may partly mediate disease, so adjustment may be conservative.\"}, {\"label\": \"GDF-15 single-assay effect\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P003\", \"singletons\", \"M02\"], \"rationale\": \"Adjusted q 0.033, but it is a singleton with flagged possible technical causes. GDF-15 also rises with CKD, age and stress, so residual eGFR confounding is plausible. Needs replication.\"}, {\"label\": \"Kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P004\", \"P006\", \"P015\", \"P009\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted elevation tracks lower eGFR (case p 6.8e-6). Module adjusted q is 0.4 and Cystatin C adjusted FC is 1.06. Explained by renal filtration, not disease-specific.\"}, {\"label\": \"Platelet release module\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"P005\", \"P017\", \"P011\", \"P010\", \"P018\", \"AX1\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Unadjusted rise. platelet_score is higher in cases (p 0.0009) and at site B, where cases are concentrated. PF-4 reverses after adjustment. No flagged samples. Consistent with ex vivo activation from site processing differences.\"}, {\"label\": \"Neutrophil degranulation module\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M03\", \"P001\"], \"rationale\": \"Unadjusted q 0.00055, but module adjusted q is 0.24. Only NGAL-LCN2 survives adjustment. Could reflect eGFR, site, or delayed-processing granule release. Not independently supported.\"}, {\"label\": \"PRDX-6 hemolysis-adjusted shift\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P016\", \"M16\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Erythrocyte-lysis module is null (q 0.85) and hemolysis score does not differ by group (p 0.76). The adjusted PRDX-6 shift (q 0.068) reflects covariate adjustment; treat as noise.\"}], \"summary\": \"Case-control differences are dominated by renal function and processing structure. Cases have lower eGFR (68 vs 83) and sit mostly at site B, where platelet-release scores are high. Platelet-release proteins rise unadjusted and largely collapse after adjustment, pointing to preanalytical or site effects. Kidney-filtration markers reflect eGFR and vanish after adjustment. The most credible disease-related signal is tubular injury (NGAL-LCN2 adjusted q 0.00027; KIM-1 borderline). GDF-15 is a single-assay result needing technical checks. Hemolysis does not differ by group. Adjusting for eGFR may over-adjust if kidney injury is part of the disease.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.005769824999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13513,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8161,
+    "output_tokens_details": {
+      "thinking_tokens": 6627
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13513
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8161,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13513,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13513,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22060
+}

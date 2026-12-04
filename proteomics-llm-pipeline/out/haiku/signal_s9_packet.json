@@ -1,0 +1,155 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine/checkpoint response",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "IL-18BP",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P004",
+          "P005",
+          "P002",
+          "P019"
+        ],
+        "rationale": "Coherent module, all members up, survives full adjustment (q_adj 3.8e-5). No member reaches q_adj<0.05; IFN-gamma response is nonspecific (infection, autoimmunity) and IP-10 tracks site_B."
+      },
+      {
+        "label": "IL-2 receptor alpha elevation",
+        "proteins": [
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P008",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "fc_adj 1.40 with q_adj 0.06, but a single assay outside any module, and platelet_score is borderline (p=0.053). Needs replication before attributing to disease."
+      },
+      {
+        "label": "eGFR-driven kidney filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P001",
+          "P007",
+          "P011"
+        ],
+        "rationale": "Cases have lower eGFR (68.6 vs 82.8, p=6e-6). B2M's unadjusted FC 1.37 falls to 1.06 after eGFR adjustment; M02 adjusted q 0.86. eGFR may partly lie on the causal path."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P003",
+          "P012",
+          "P006",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score higher in cases (0.5 vs 0.0, p=1.4e-4); 30 of 50 cases are at site B (mean score 0.88). PF-4 FC falls from 2.5 to 1.34 after platelet adjustment. Could partly reflect in-vivo activation."
+      },
+      {
+        "label": "Adipokines (resistin, FABP4)",
+        "proteins": [
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M04",
+          "P021",
+          "P030"
+        ],
+        "rationale": "Module effect 0.31 (q 0.047) unadjusted, falls to 0.03 after adjustment. FABP4 tracks eGFR (p=1.1e-6). BMI is balanced, so the drop likely reflects kidney function, not adiposity."
+      },
+      {
+        "label": "Site B enrichment of cases",
+        "proteins": [
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P005",
+          "covariate_balance.site"
+        ],
+        "rationale": "Site B holds 30 of 50 cases vs 14 of 50 controls. IP-10 is most associated with site_B (p=0.006). Adjustment leaves the IFN-gamma signal, but residual site effects remain possible."
+      }
+    ],
+    "summary": "The only robust adjusted case-control signal is an IFN-gamma chemokine/checkpoint module (M01, q_adj 3.8e-5), up in cases, with IL-18BP, IP-10 and MIG-CXCL9 consistent, though no member reaches q_adj<0.05 and the response is nonspecific. Kidney-filtration proteins (B2M, Cystatin C) are explained by eGFR imbalance (p=6e-6). Platelet-release proteins reflect platelet score and site B enrichment, likely preanalytical. Hemolysis shows no group difference. Adjusting for eGFR may remove real biology, since reduced eGFR may be on the causal path; stratify and run sensitivity analyses without eGFR and platelet terms."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma chemokine/checkpoint response\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"IL-18BP\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P004\", \"P005\", \"P002\", \"P019\"], \"rationale\": \"Coherent module, all members up, survives full adjustment (q_adj 3.8e-5). No member reaches q_adj<0.05; IFN-gamma response is nonspecific (infection, autoimmunity) and IP-10 tracks site_B.\"}, {\"label\": \"IL-2 receptor alpha elevation\", \"proteins\": [\"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P008\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"fc_adj 1.40 with q_adj 0.06, but a single assay outside any module, and platelet_score is borderline (p=0.053). Needs replication before attributing to disease.\"}, {\"label\": \"eGFR-driven kidney filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX1\", \"P001\", \"P007\", \"P011\"], \"rationale\": \"Cases have lower eGFR (68.6 vs 82.8, p=6e-6). B2M's unadjusted FC 1.37 falls to 1.06 after eGFR adjustment; M02 adjusted q 0.86. eGFR may partly lie on the causal path.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"AX2\", \"P003\", \"P012\", \"P006\", \"platelet_release\"], \"rationale\": \"Platelet score higher in cases (0.5 vs 0.0, p=1.4e-4); 30 of 50 cases are at site B (mean score 0.88). PF-4 FC falls from 2.5 to 1.34 after platelet adjustment. Could partly reflect in-vivo activation.\"}, {\"label\": \"Adipokines (resistin, FABP4)\", \"proteins\": [\"Resistin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M04\", \"P021\", \"P030\"], \"rationale\": \"Module effect 0.31 (q 0.047) unadjusted, falls to 0.03 after adjustment. FABP4 tracks eGFR (p=1.1e-6). BMI is balanced, so the drop likely reflects kidney function, not adiposity.\"}, {\"label\": \"Site B enrichment of cases\", \"proteins\": [\"IP-10-CXCL10\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P005\", \"covariate_balance.site\"], \"rationale\": \"Site B holds 30 of 50 cases vs 14 of 50 controls. IP-10 is most associated with site_B (p=0.006). Adjustment leaves the IFN-gamma signal, but residual site effects remain possible.\"}], \"summary\": \"The only robust adjusted case-control signal is an IFN-gamma chemokine/checkpoint module (M01, q_adj 3.8e-5), up in cases, with IL-18BP, IP-10 and MIG-CXCL9 consistent, though no member reaches q_adj<0.05 and the response is nonspecific. Kidney-filtration proteins (B2M, Cystatin C) are explained by eGFR imbalance (p=6e-6). Platelet-release proteins reflect platelet score and site B enrichment, likely preanalytical. Hemolysis shows no group difference. Adjusting for eGFR may remove real biology, since reduced eGFR may be on the causal path; stratify and run sensitivity analyses without eGFR and platelet terms.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.007928825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12781,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12662,
+    "output_tokens_details": {
+      "thinking_tokens": 11130
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12781
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12662,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12781,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12781,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20818
+}

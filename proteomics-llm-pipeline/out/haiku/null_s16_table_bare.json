@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release (core)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.896, q=0.00082",
+          "NAP-2-CXCL7 ratio 2.489, q=0.0019"
+        ],
+        "rationale": "Strongest signals are platelet-specific chemokines released during clotting or activation. This pattern suggests serum-like handling or collection and processing differences between groups rather than disease biology. Verify tube type and processing times."
+      },
+      {
+        "label": "Platelet/clotting-associated extended set",
+        "proteins": [
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "RANTES q=0.035",
+          "CD40L soluble q=0.035",
+          "PDGF-A-B q=0.068",
+          "MMP-9 total q=0.17"
+        ],
+        "rationale": "Partly platelet-derived, but also made by leukocytes and endothelium, so some may reflect real disease biology. Interpret only after checking the platelet-core handling artifact."
+      },
+      {
+        "label": "Renal clearance pattern",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q=0.027",
+          "B2M q=0.027",
+          "TNF-RI q=0.027",
+          "TNF-RII q=0.035",
+          "NGAL-LCN2 ratio 1.208",
+          "HAVCR1-KIM-1 q=0.084"
+        ],
+        "rationale": "Coherent renal-clearance pattern (ratios 1.18-1.49) typical of lower GFR in cases. Likely confounding by kidney function unless the disease itself is renal. Adjust for creatinine or eGFR."
+      },
+      {
+        "label": "Low-detect analytes (noise)",
+        "proteins": [
+          "Tau total",
+          "IL-1a",
+          "GM-CSF",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "pct_below_llod 36, 56, 54, 57",
+          "q_bh 0.11 to 0.4"
+        ],
+        "rationale": "Ratios of 1.7 to 2.4 rest on values where 36 to 57 percent fall below the LLOD. None survive multiple-testing correction. Treat as noise."
+      },
+      {
+        "label": "Nominal downregulated hits (noise)",
+        "proteins": [
+          "PRDX-1",
+          "MDC",
+          "MIP-1a",
+          "Pentraxin 3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "PRDX-1 p=0.025, q=0.19",
+          "MDC p=0.026, q=0.19",
+          "MIP-1a p=0.027, q=0.19",
+          "Pentraxin 3 p=0.036, q=0.23"
+        ],
+        "rationale": "Nominal p-values of 0.025 to 0.036 with modest ratios (0.71 to 0.76). Not significant after BH correction across about 90 tests, consistent with chance."
+      }
+    ],
+    "summary": "Eight analytes pass q<0.05, but they form two clusters that look non-disease. PF-4-CXCL4, NAP-2-CXCL7, RANTES, CD40L soluble and PDGF-A-B are platelet-granule proteins released during clotting or activation. This points to preanalytical handling differences between groups, such as serum-like release, collection, or processing time. Cystatin C, B2M, and TNF-RI/RII track renal clearance, suggesting eGFR confounding unless the disease is renal. No cytokine shows coherent disease biology. Below-LLOD analytes and nominal downregulated hits are likely noise. Before interpreting, check collection and processing metadata, creatinine or eGFR, and batch by group. The 50 versus 50 design is underpowered for small effects."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Platelet alpha-granule release (core)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"PF-4-CXCL4 ratio 2.896, q=0.00082\", \"NAP-2-CXCL7 ratio 2.489, q=0.0019\"], \"rationale\": \"Strongest signals are platelet-specific chemokines released during clotting or activation. This pattern suggests serum-like handling or collection and processing differences between groups rather than disease biology. Verify tube type and processing times.\"}, {\"label\": \"Platelet/clotting-associated extended set\", \"proteins\": [\"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"RANTES q=0.035\", \"CD40L soluble q=0.035\", \"PDGF-A-B q=0.068\", \"MMP-9 total q=0.17\"], \"rationale\": \"Partly platelet-derived, but also made by leukocytes and endothelium, so some may reflect real disease biology. Interpret only after checking the platelet-core handling artifact.\"}, {\"label\": \"Renal clearance pattern\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q=0.027\", \"B2M q=0.027\", \"TNF-RI q=0.027\", \"TNF-RII q=0.035\", \"NGAL-LCN2 ratio 1.208\", \"HAVCR1-KIM-1 q=0.084\"], \"rationale\": \"Coherent renal-clearance pattern (ratios 1.18-1.49) typical of lower GFR in cases. Likely confounding by kidney function unless the disease itself is renal. Adjust for creatinine or eGFR.\"}, {\"label\": \"Low-detect analytes (noise)\", \"proteins\": [\"Tau total\", \"IL-1a\", \"GM-CSF\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"pct_below_llod 36, 56, 54, 57\", \"q_bh 0.11 to 0.4\"], \"rationale\": \"Ratios of 1.7 to 2.4 rest on values where 36 to 57 percent fall below the LLOD. None survive multiple-testing correction. Treat as noise.\"}, {\"label\": \"Nominal downregulated hits (noise)\", \"proteins\": [\"PRDX-1\", \"MDC\", \"MIP-1a\", \"Pentraxin 3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"PRDX-1 p=0.025, q=0.19\", \"MDC p=0.026, q=0.19\", \"MIP-1a p=0.027, q=0.19\", \"Pentraxin 3 p=0.036, q=0.23\"], \"rationale\": \"Nominal p-values of 0.025 to 0.036 with modest ratios (0.71 to 0.76). Not significant after BH correction across about 90 tests, consistent with chance.\"}], \"summary\": \"Eight analytes pass q<0.05, but they form two clusters that look non-disease. PF-4-CXCL4, NAP-2-CXCL7, RANTES, CD40L soluble and PDGF-A-B are platelet-granule proteins released during clotting or activation. This points to preanalytical handling differences between groups, such as serum-like release, collection, or processing time. Cystatin C, B2M, and TNF-RI/RII track renal clearance, suggesting eGFR confounding unless the disease is renal. No cytokine shows coherent disease biology. Below-LLOD analytes and nominal downregulated hits are likely noise. Before interpreting, check collection and processing metadata, creatinine or eGFR, and batch by group. The 50 versus 50 design is underpowered for small effects.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.003982325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5953,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6476,
+    "output_tokens_details": {
+      "thinking_tokens": 4980
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5953
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6476,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5953,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5953,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6534
+}

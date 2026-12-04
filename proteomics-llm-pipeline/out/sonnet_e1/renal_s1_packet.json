@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Kidney filtration markers raised (eGFR imbalance)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.93,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P003",
+          "P005",
+          "P009",
+          "P010",
+          "P017",
+          "AX1"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 85, p=1e-7). Module effect vanishes after adjustment (q 3.3e-8 to 0.46). Cystatin C, TNF-RI and TNF-RII fold changes fall to about 1. AX1 tracks eGFR (rho 0.75)."
+      },
+      {
+        "label": "Platelet alpha-granule release (site B / processing)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P007",
+          "P008",
+          "P011",
+          "P013",
+          "P029",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, which holds 35 of 50 cases but 9 of 50 controls. Individual assays are tied to the score (p down to 1e-18). Module effect disappears after adjustment (q 0.75)."
+      },
+      {
+        "label": "Neutrophil granule proteins mildly raised",
+        "proteins": [
+          "NGAL-LCN2",
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "M03",
+          "P002",
+          "AX1"
+        ],
+        "rationale": "Unadjusted effect is modest (q 0.011) and disappears after adjustment (q 0.75). NGAL tracks eGFR, and delayed processing at site B can release neutrophil granules. Cannot fully separate eGFR from processing."
+      },
+      {
+        "label": "FGF-23 singleton elevation",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Only adjusted hit (fc 1.91, q 0.044), in no module, and at best marginal across 99 assays. FGF-23 rises strongly as eGFR falls, so residual eGFR confounding is likely. A single-assay technical effect is also possible."
+      }
+    ],
+    "summary": "Apparent case-control differences are mostly explained by imbalance. Cases have lower eGFR and are concentrated at site B, which has higher platelet-release scores. Kidney-filtration and platelet-release modules are strong unadjusted but vanish after adjustment (q 0.46 and 0.75). Hemolysis is balanced. No biology module survives adjustment. FGF-23 is the only adjusted hit (q 0.044), a marginal singleton with likely residual eGFR confounding, so it is uncertain. The data do not support a convincing disease-specific signal. Case and site are heavily confounded, which limits any conclusion."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.15,\n \"findings\": [\n  {\n   \"label\": \"Kidney filtration markers raised (eGFR imbalance)\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.93,\n   \"evidence\": [\"M01\", \"P001\", \"P002\", \"P003\", \"P005\", \"P009\", \"P010\", \"P017\", \"AX1\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 85, p=1e-7). Module effect vanishes after adjustment (q 3.3e-8 to 0.46). Cystatin C, TNF-RI and TNF-RII fold changes fall to about 1. AX1 tracks eGFR (rho 0.75).\"\n  },\n  {\n   \"label\": \"Platelet alpha-granule release (site B / processing)\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M02\", \"P007\", \"P008\", \"P011\", \"P013\", \"P029\", \"AX1\", \"AX2\"],\n   \"rationale\": \"Platelet score is higher in cases and at site B, which holds 35 of 50 cases but 9 of 50 controls. Individual assays are tied to the score (p down to 1e-18). Module effect disappears after adjustment (q 0.75).\"\n  },\n  {\n   \"label\": \"Neutrophil granule proteins mildly raised\",\n   \"proteins\": [\"NGAL-LCN2\", \"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"M03\", \"P002\", \"AX1\"],\n   \"rationale\": \"Unadjusted effect is modest (q 0.011) and disappears after adjustment (q 0.75). NGAL tracks eGFR, and delayed processing at site B can release neutrophil granules. Cannot fully separate eGFR from processing.\"\n  },\n  {\n   \"label\": \"FGF-23 singleton elevation\",\n   \"proteins\": [\"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P004\"],\n   \"rationale\": \"Only adjusted hit (fc 1.91, q 0.044), in no module, and at best marginal across 99 assays. FGF-23 rises strongly as eGFR falls, so residual eGFR confounding is likely. A single-assay technical effect is also possible.\"\n  }\n ],\n \"summary\": \"Apparent case-control differences are mostly explained by imbalance. Cases have lower eGFR and are concentrated at site B, which has higher platelet-release scores. Kidney-filtration and platelet-release modules are strong unadjusted but vanish after adjustment (q 0.46 and 0.75). Hemolysis is balanced. No biology module survives adjustment. FGF-23 is the only adjusted hit (q 0.044), a marginal singleton with likely residual eGFR confounding, so it is uncertain. The data do not support a convincing disease-specific signal. Case and site are heavily confounded, which limits any conclusion.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.055384,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14104,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2012,
+    "output_tokens_details": {
+      "thinking_tokens": 752
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14104
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2012,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14104,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14104,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22869
+}

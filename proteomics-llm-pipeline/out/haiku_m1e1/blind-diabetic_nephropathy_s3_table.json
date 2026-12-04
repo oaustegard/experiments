@@ -1,0 +1,176 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renal-clearance signature (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "cohort.egfr",
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23",
+          "GDF-15"
+        ],
+        "rationale": "Cases have eGFR 39.9 vs 86.3. Filtration-cleared proteins rise about 1.4 to 2.2-fold, matching reduced clearance. Unless the disease is itself kidney disease, this is confounding, and it needs eGFR adjustment."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "cohort.egfr"
+        ],
+        "rationale": "KIM-1 and NGAL rise about 1.5 to 2.5-fold. They can reflect tubular injury from the disease or CKD-related injury. Without eGFR adjustment or a disease definition, the source cannot be separated."
+      },
+      {
+        "label": "Platelet activation pattern",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "cohort.site"
+        ],
+        "rationale": "Alpha-granule proteins rise about 1.7 to 2.2-fold, a pattern of ex vivo platelet activation. Processing delay is not recorded and PF-4 is not significant after correction. Site effects could also drive it."
+      },
+      {
+        "label": "Adiposity-linked adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4",
+          "cohort.bmi",
+          "cohort.egfr"
+        ],
+        "rationale": "FABP4 is about 2.1-fold higher with q around 5e-6. BMI differs by only 1.8 kg/m2, and FABP4 also rises with renal impairment, so the cause is unresolved."
+      },
+      {
+        "label": "Weak nominal signals",
+        "proteins": [
+          "Osteopontin",
+          "Resistin",
+          "IL-18BP",
+          "CD14",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "Osteopontin",
+          "Resistin",
+          "IL-18BP",
+          "CD14",
+          "Adiponectin"
+        ],
+        "rationale": "Ratios are 1.1 to 1.4 with q between 0.04 and 0.07. Several also track renal clearance, so a true disease signal cannot be claimed."
+      },
+      {
+        "label": "Collection-site imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "cohort.site"
+        ],
+        "rationale": "Site A has 14 cases and 34 controls, while site B has 36 and 16. Site processing differences could shift any protein, so site must be modelled."
+      },
+      {
+        "label": "Low-detect or null assays",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "rationale": "These assays are 32% to 77% below LLOD, or have identical medians. Their group comparisons are dominated by detection limits and carry no interpretable biology."
+      }
+    ],
+    "summary": "The strongest differences (cystatin C, B2M, TNF-RI/RII, KIM-1, NGAL, FGF-23, GDF-15, endostatin) track the eGFR gap (39.9 vs 86.3) and are best read as renal-clearance confounding, not disease biology. Collection site is strongly imbalanced (A 14/34, B 36/16). Platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, RANTES) suggest possible preanalytical activation, which is unverified because processing time and hemolysis were not recorded. FABP4 is large but partly BMI- and kidney-linked. After accounting for kidney and site effects, no robust disease-specific signal remains. Rerun with eGFR, site and processing covariates, and run a sensitivity analysis before concluding."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Renal-clearance signature (eGFR imbalance)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"cohort.egfr\", \"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\", \"GDF-15\"], \"rationale\": \"Cases have eGFR 39.9 vs 86.3. Filtration-cleared proteins rise about 1.4 to 2.2-fold, matching reduced clearance. Unless the disease is itself kidney disease, this is confounding, and it needs eGFR adjustment.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"cohort.egfr\"], \"rationale\": \"KIM-1 and NGAL rise about 1.5 to 2.5-fold. They can reflect tubular injury from the disease or CKD-related injury. Without eGFR adjustment or a disease definition, the source cannot be separated.\"}, {\"label\": \"Platelet activation pattern\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"cohort.site\"], \"rationale\": \"Alpha-granule proteins rise about 1.7 to 2.2-fold, a pattern of ex vivo platelet activation. Processing delay is not recorded and PF-4 is not significant after correction. Site effects could also drive it.\"}, {\"label\": \"Adiposity-linked adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"FABP4\", \"cohort.bmi\", \"cohort.egfr\"], \"rationale\": \"FABP4 is about 2.1-fold higher with q around 5e-6. BMI differs by only 1.8 kg/m2, and FABP4 also rises with renal impairment, so the cause is unresolved.\"}, {\"label\": \"Weak nominal signals\", \"proteins\": [\"Osteopontin\", \"Resistin\", \"IL-18BP\", \"CD14\", \"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"Osteopontin\", \"Resistin\", \"IL-18BP\", \"CD14\", \"Adiponectin\"], \"rationale\": \"Ratios are 1.1 to 1.4 with q between 0.04 and 0.07. Several also track renal clearance, so a true disease signal cannot be claimed.\"}, {\"label\": \"Collection-site imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"cohort.site\"], \"rationale\": \"Site A has 14 cases and 34 controls, while site B has 36 and 16. Site processing differences could shift any protein, so site must be modelled.\"}, {\"label\": \"Low-detect or null assays\", \"proteins\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\"], \"rationale\": \"These assays are 32% to 77% below LLOD, or have identical medians. Their group comparisons are dominated by detection limits and carry no interpretable biology.\"}], \"summary\": \"The strongest differences (cystatin C, B2M, TNF-RI/RII, KIM-1, NGAL, FGF-23, GDF-15, endostatin) track the eGFR gap (39.9 vs 86.3) and are best read as renal-clearance confounding, not disease biology. Collection site is strongly imbalanced (A 14/34, B 36/16). Platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, RANTES) suggest possible preanalytical activation, which is unverified because processing time and hemolysis were not recorded. FABP4 is large but partly BMI- and kidney-linked. After accounting for kidney and site effects, no robust disease-specific signal remains. Rerun with eGFR, site and processing covariates, and run a sensitivity analysis before concluding.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.003713825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6341,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5842,
+    "output_tokens_details": {
+      "thinking_tokens": 4098
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6341
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5842,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6341,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6341,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7450
+}

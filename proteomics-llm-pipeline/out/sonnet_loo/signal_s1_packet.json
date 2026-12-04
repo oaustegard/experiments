@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "IFN-gamma response axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "IL-18BP",
+          "PD-L1 epitope 1",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P006",
+          "P007",
+          "P008",
+          "P018"
+        ],
+        "rationale": "Coherent module, all members same direction, adjusted q=1.3e-8. MIG-CXCL9 and I-TAC survive adjustment for eGFR, site and preanalytical scores. Site is strongly collinear with case, so some residual confounding remains."
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P005",
+          "P012",
+          "P020",
+          "P023"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86). Unadjusted effects vanish after adjustment (module q_adj=0.46, fold changes near 1), and each protein tracks eGFR strongly."
+      },
+      {
+        "label": "Platelet release / ex vivo activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P009",
+          "P010",
+          "P014",
+          "P017"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, where most cases were collected. The module effect disappears after adjustment (q_adj=0.75). This reflects handling or site, not disease."
+      },
+      {
+        "label": "B2M single-assay residual",
+        "proteins": [
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "B2M stays significant after adjustment (fc 1.33, q=0.0025), but it is the only kidney-module member that does. It is tightly eGFR-linked, so incomplete eGFR adjustment is likely. IFN-driven B2M induction is also plausible."
+      }
+    ],
+    "summary": "Cases and controls are badly imbalanced on eGFR and collection site (cases mostly site B, controls mostly site A). Kidney markers and platelet-release proteins look elevated in cases, but both effects vanish after adjustment, so they are confounding and preanalytical artifact. The one coherent signal that survives adjustment is an interferon-gamma response (MIG-CXCL9, I-TAC-CXCL11; module adjusted q=1.3e-8, all members same direction). It is probably real, but site collinearity limits confidence. B2M is ambiguous because its adjusted effect is likely residual eGFR confounding or IFN-driven induction. No other biology modules are supported."
+  },
+  "raw": "{\n  \"p_disease_signal\": 0.8,\n  \"findings\": [\n    {\n      \"label\": \"IFN-gamma response axis\",\n      \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"IL-18BP\", \"PD-L1 epitope 1\", \"Galectin-9\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"M01\", \"P002\", \"P004\", \"P006\", \"P007\", \"P008\", \"P018\"],\n      \"rationale\": \"Coherent module, all members same direction, adjusted q=1.3e-8. MIG-CXCL9 and I-TAC survive adjustment for eGFR, site and preanalytical scores. Site is strongly collinear with case, so some residual confounding remains.\"\n    },\n    {\n      \"label\": \"Kidney filtration markers\",\n      \"proteins\": [\"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P005\", \"P012\", \"P020\", \"P023\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86). Unadjusted effects vanish after adjustment (module q_adj=0.46, fold changes near 1), and each protein tracks eGFR strongly.\"\n    },\n    {\n      \"label\": \"Platelet release / ex vivo activation\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M03\", \"AX2\", \"P009\", \"P010\", \"P014\", \"P017\"],\n      \"rationale\": \"Platelet score is higher in cases and at site B, where most cases were collected. The module effect disappears after adjustment (q_adj=0.75). This reflects handling or site, not disease.\"\n    },\n    {\n      \"label\": \"B2M single-assay residual\",\n      \"proteins\": [\"B2M\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"P001\", \"M02\", \"AX1\"],\n      \"rationale\": \"B2M stays significant after adjustment (fc 1.33, q=0.0025), but it is the only kidney-module member that does. It is tightly eGFR-linked, so incomplete eGFR adjustment is likely. IFN-driven B2M induction is also plausible.\"\n    }\n  ],\n  \"summary\": \"Cases and controls are badly imbalanced on eGFR and collection site (cases mostly site B, controls mostly site A). Kidney markers and platelet-release proteins look elevated in cases, but both effects vanish after adjustment, so they are confounding and preanalytical artifact. The one coherent signal that survives adjustment is an interferon-gamma response (MIG-CXCL9, I-TAC-CXCL11; module adjusted q=1.3e-8, all members same direction). It is probably real, but site collinearity limits confidence. B2M is ambiguous because its adjusted effect is likely residual eGFR confounding or IFN-driven induction. No other biology modules are supported.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.055196499999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13149,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2232,
+    "output_tokens_details": {
+      "thinking_tokens": 1018
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13149
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2232,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13149,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13149,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21463
+}

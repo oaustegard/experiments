@@ -1,0 +1,143 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release signal",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "platelet_release"
+        ],
+        "rationale": "Unadjusted FC 1.7-1.8 falls to 0.8-1.4 after platelet_score adjustment; platelet_score is higher in cases and tracks site B. Ex vivo platelet activation is plausible; disease-driven activation not excluded."
+      },
+      {
+        "label": "Kidney-filtration markers (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "covariate_balance.egfr",
+          "P001",
+          "P002",
+          "P005",
+          "P012",
+          "P003"
+        ],
+        "rationale": "Unadjusted FC 1.2-1.3 becomes about 1.0 after eGFR adjustment (all q>=0.97). Cases have lower eGFR (69 vs 86). If reduced eGFR is part of the disease, adjustment over-corrects."
+      },
+      {
+        "label": "Site B collection imbalance",
+        "proteins": [
+          "VEGF-A",
+          "VCAM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "P025"
+        ],
+        "rationale": "Site B holds 36 of 50 cases vs 16 of 50 controls (p=1.4e-4), with higher platelet scores. VEGF-A's unadjusted rise (q=0.47) is non-significant and site-linked."
+      },
+      {
+        "label": "BMI-linked adipokine difference",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P008",
+          "covariate_balance.bmi",
+          "M04",
+          "AX3"
+        ],
+        "rationale": "Unadjusted FC 1.43 (q=0.073) falls to 1.00 after BMI adjustment; cases have higher BMI (28.2 vs 26.4, p=0.02). Adipokine module adjusted effect is null (q=0.94)."
+      },
+      {
+        "label": "Iron/erythropoiesis module (non-significant)",
+        "proteins": [
+          "Ferritin",
+          "Hepcidin",
+          "EPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "Adjusted module effect is positive (z=0.31, same-direction 1.0) but q=0.94. Ferritin loads on AX2/AX3 alongside eGFR, so the direction is unresolved and not a credible signal."
+      }
+    ],
+    "summary": "No protein reaches q<0.10 after full adjustment; all top-30 unadjusted hits have q_adj>=0.72, so no disease-specific protein signal is supported. Unadjusted kidney markers (Cystatin C, B2M, TNF-RII) track lower eGFR in cases (69 vs 86). Platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B) track platelet_score, which is confounded with site B (36 vs 16 cases). FABP4 tracks BMI. Hemolysis does not differ between groups. Caveat: eGFR and platelet activation may be partly disease-mediated, so full adjustment could remove real effects. Recommend site-stratified analysis and a processing-time audit."
+  },
+  "raw": "{\"p_disease_signal\": 0.12, \"findings\": [{\"label\": \"Platelet alpha-granule release signal\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"M02\", \"AX1\", \"P004\", \"P006\", \"P007\", \"P010\", \"platelet_release\"], \"rationale\": \"Unadjusted FC 1.7-1.8 falls to 0.8-1.4 after platelet_score adjustment; platelet_score is higher in cases and tracks site B. Ex vivo platelet activation is plausible; disease-driven activation not excluded.\"}, {\"label\": \"Kidney-filtration markers (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"covariate_balance.egfr\", \"P001\", \"P002\", \"P005\", \"P012\", \"P003\"], \"rationale\": \"Unadjusted FC 1.2-1.3 becomes about 1.0 after eGFR adjustment (all q>=0.97). Cases have lower eGFR (69 vs 86). If reduced eGFR is part of the disease, adjustment over-corrects.\"}, {\"label\": \"Site B collection imbalance\", \"proteins\": [\"VEGF-A\", \"VCAM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"P025\"], \"rationale\": \"Site B holds 36 of 50 cases vs 16 of 50 controls (p=1.4e-4), with higher platelet scores. VEGF-A's unadjusted rise (q=0.47) is non-significant and site-linked.\"}, {\"label\": \"BMI-linked adipokine difference\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P008\", \"covariate_balance.bmi\", \"M04\", \"AX3\"], \"rationale\": \"Unadjusted FC 1.43 (q=0.073) falls to 1.00 after BMI adjustment; cases have higher BMI (28.2 vs 26.4, p=0.02). Adipokine module adjusted effect is null (q=0.94).\"}, {\"label\": \"Iron/erythropoiesis module (non-significant)\", \"proteins\": [\"Ferritin\", \"Hepcidin\", \"EPO\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\", \"AX2\", \"AX3\"], \"rationale\": \"Adjusted module effect is positive (z=0.31, same-direction 1.0) but q=0.94. Ferritin loads on AX2/AX3 alongside eGFR, so the direction is unresolved and not a credible signal.\"}], \"summary\": \"No protein reaches q<0.10 after full adjustment; all top-30 unadjusted hits have q_adj>=0.72, so no disease-specific protein signal is supported. Unadjusted kidney markers (Cystatin C, B2M, TNF-RII) track lower eGFR in cases (69 vs 86). Platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B) track platelet_score, which is confounded with site B (36 vs 16 cases). FABP4 tracks BMI. Hemolysis does not differ between groups. Caveat: eGFR and platelet activation may be partly disease-mediated, so full adjustment could remove real effects. Recommend site-stratified analysis and a processing-time audit.\"}",
+  "cost_usd": 0.006547575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13739,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9660,
+    "output_tokens_details": {
+      "thinking_tokens": 8316
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13739
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9660,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13739,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13739,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22243
+}

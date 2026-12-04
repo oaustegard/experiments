@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "Interferon-gamma chemokine module survives adjustment",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P007",
+          "P004",
+          "P014"
+        ],
+        "rationale": "Only module surviving adjustment (adj z 0.46, q 3.9e-5; 86% members concordant). eGFR barely changes IP-10 (FC 1.64 to 1.55). Individually weak: only IP-10-CXCL10 reaches q_adj<0.10 (0.087); no member q_adj<0.05."
+      },
+      {
+        "label": "Kidney filtration difference (eGFR)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P001",
+          "P005",
+          "P003",
+          "P017",
+          "P008",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Kidney-filtration module unadjusted z 0.61 (q 5.8e-6) falls to adj z 0.04 (q 0.94) after eGFR adjustment. Cases have lower eGFR (69 vs 86), explaining clearance-marker elevation. Check whether CKD is part of the disease."
+      },
+      {
+        "label": "Platelet alpha-granule release, site-driven",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P011",
+          "P010",
+          "P009",
+          "P015",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score differs (0.64 vs 0.12) but tracks site B (1.09 vs -0.39); site mix alone reproduces the gap. No flagged samples. Adjusted effect vanishes (adj z 0.04). Likely handling or site effect; in-vivo activation not excluded."
+      },
+      {
+        "label": "BMI-linked FABP4 difference",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P012",
+          "M05",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 unadjusted FC 1.43 (q 0.049) falls to 1.00 after BMI adjustment; strongest covariate BMI p 1.2e-9. Adipokine module adj z -0.03 (q 0.94). Cases are heavier (28.2 vs 26.4)."
+      }
+    ],
+    "summary": "Cases show one candidate disease-related signal: the interferon-gamma chemokine module (M01) survives adjustment (adj z 0.46, q 3.9e-5; 86% members concordant). No member reaches q_adj<0.05, and only IP-10-CXCL10 reaches q_adj<0.10 (0.087), so the signal is modest and disease-nonspecific. Kidney filtration (eGFR), platelet release (site-driven, no flagged samples) and BMI (FABP4) differences are explained by confounders or handling. Hemolysis markers do not differ. Nothing survives FDR after adjustment, so treat this as a hypothesis needing replication, with medication and infection history checked."
+  },
+  "raw": "{\"p_disease_signal\": 0.55, \"findings\": [{\"label\": \"Interferon-gamma chemokine module survives adjustment\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M01\", \"P002\", \"P006\", \"P007\", \"P004\", \"P014\"], \"rationale\": \"Only module surviving adjustment (adj z 0.46, q 3.9e-5; 86% members concordant). eGFR barely changes IP-10 (FC 1.64 to 1.55). Individually weak: only IP-10-CXCL10 reaches q_adj<0.10 (0.087); no member q_adj<0.05.\"}, {\"label\": \"Kidney filtration difference (eGFR)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P001\", \"P005\", \"P003\", \"P017\", \"P008\", \"covariate_balance.egfr\"], \"rationale\": \"Kidney-filtration module unadjusted z 0.61 (q 5.8e-6) falls to adj z 0.04 (q 0.94) after eGFR adjustment. Cases have lower eGFR (69 vs 86), explaining clearance-marker elevation. Check whether CKD is part of the disease.\"}, {\"label\": \"Platelet alpha-granule release, site-driven\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.65, \"evidence\": [\"M03\", \"AX1\", \"P011\", \"P010\", \"P009\", \"P015\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score differs (0.64 vs 0.12) but tracks site B (1.09 vs -0.39); site mix alone reproduces the gap. No flagged samples. Adjusted effect vanishes (adj z 0.04). Likely handling or site effect; in-vivo activation not excluded.\"}, {\"label\": \"BMI-linked FABP4 difference\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"P012\", \"M05\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 unadjusted FC 1.43 (q 0.049) falls to 1.00 after BMI adjustment; strongest covariate BMI p 1.2e-9. Adipokine module adj z -0.03 (q 0.94). Cases are heavier (28.2 vs 26.4).\"}], \"summary\": \"Cases show one candidate disease-related signal: the interferon-gamma chemokine module (M01) survives adjustment (adj z 0.46, q 3.9e-5; 86% members concordant). No member reaches q_adj<0.05, and only IP-10-CXCL10 reaches q_adj<0.10 (0.087), so the signal is modest and disease-nonspecific. Kidney filtration (eGFR), platelet release (site-driven, no flagged samples) and BMI (FABP4) differences are explained by confounders or handling. Hemolysis markers do not differ. Nothing survives FDR after adjustment, so treat this as a hypothesis needing replication, with medication and infection history checked.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0061829499999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12678,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9196,
+    "output_tokens_details": {
+      "thinking_tokens": 7913
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12678
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9196,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12678,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12678,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20654
+}

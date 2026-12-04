@@ -1,0 +1,125 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Filtration-clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q_bh 0.0012",
+          "B2M q_bh 0.0021"
+        ],
+        "rationale": "Both are glomerular filtered and tubularly reabsorbed, so levels track reduced eGFR. Likely reflects a kidney function difference between groups unless the disease is renal. Adjust for eGFR before attributing biology."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 q_bh 6.3e-05",
+          "HAVCR1-KIM-1 q_bh 0.0021"
+        ],
+        "rationale": "Strongest and most significant hits; proximal tubular injury markers rising with kidney stress. Could be disease biology if the condition involves kidney injury, or a downstream renal effect. Needs eGFR and disease context."
+      },
+      {
+        "label": "Kidney-function-associated FGF-23 and TNF-RI",
+        "proteins": [
+          "FGF-23",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "FGF-23 q_bh 0.0011",
+          "TNF-RI q_bh 0.038"
+        ],
+        "rationale": "Both rise with declining eGFR, and FGF-23 is CKD-linked. Effects are modest and TNF-RI is only marginally significant. Consistent with the renal pattern rather than independent biology."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 1.99 q_bh 0.013",
+          "PDGF-A-B ratio 2.18 q_bh 0.019",
+          "PF-4-CXCL4 ratio 2.46 q_bh 0.22"
+        ],
+        "rationale": "Three co-varying platelet granule proteins at about 2-fold. Suggests ex vivo platelet activation during collection or true platelet activation. PF-4 is not significant after correction; check tube type and processing delay."
+      },
+      {
+        "label": "Endothelial adhesion markers, nominal only",
+        "proteins": [
+          "ICAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "ICAM-1 q_bh 0.1",
+          "E-Selectin q_bh 0.13"
+        ],
+        "rationale": "Nominal p below 0.01, but q values are at or above 0.1 after multiple-testing correction. Not reliable without replication."
+      }
+    ],
+    "summary": "The strongest signal is a coherent kidney cluster (NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, B2M, FGF-23, TNF-RI), with NGAL-LCN2 very robust after correction. Whether this is disease biology or renal-function confounding cannot be settled without disease context and eGFR. A platelet alpha-granule group (NAP-2-CXCL7, PDGF-A-B, PF-4-CXCL4) is about 2-fold higher and may reflect collection artifacts; PF-4 is not significant. Most of the panel, including cytokines with high below-LLOD fractions, shows no difference. ICAM-1 and E-Selectin are nominal only. Adjust for eGFR, check pre-analytics, and confirm in an independent cohort."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Filtration-clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q_bh 0.0012\", \"B2M q_bh 0.0021\"], \"rationale\": \"Both are glomerular filtered and tubularly reabsorbed, so levels track reduced eGFR. Likely reflects a kidney function difference between groups unless the disease is renal. Adjust for eGFR before attributing biology.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 q_bh 6.3e-05\", \"HAVCR1-KIM-1 q_bh 0.0021\"], \"rationale\": \"Strongest and most significant hits; proximal tubular injury markers rising with kidney stress. Could be disease biology if the condition involves kidney injury, or a downstream renal effect. Needs eGFR and disease context.\"}, {\"label\": \"Kidney-function-associated FGF-23 and TNF-RI\", \"proteins\": [\"FGF-23\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"FGF-23 q_bh 0.0011\", \"TNF-RI q_bh 0.038\"], \"rationale\": \"Both rise with declining eGFR, and FGF-23 is CKD-linked. Effects are modest and TNF-RI is only marginally significant. Consistent with the renal pattern rather than independent biology.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"NAP-2-CXCL7 ratio 1.99 q_bh 0.013\", \"PDGF-A-B ratio 2.18 q_bh 0.019\", \"PF-4-CXCL4 ratio 2.46 q_bh 0.22\"], \"rationale\": \"Three co-varying platelet granule proteins at about 2-fold. Suggests ex vivo platelet activation during collection or true platelet activation. PF-4 is not significant after correction; check tube type and processing delay.\"}, {\"label\": \"Endothelial adhesion markers, nominal only\", \"proteins\": [\"ICAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"ICAM-1 q_bh 0.1\", \"E-Selectin q_bh 0.13\"], \"rationale\": \"Nominal p below 0.01, but q values are at or above 0.1 after multiple-testing correction. Not reliable without replication.\"}], \"summary\": \"The strongest signal is a coherent kidney cluster (NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, B2M, FGF-23, TNF-RI), with NGAL-LCN2 very robust after correction. Whether this is disease biology or renal-function confounding cannot be settled without disease context and eGFR. A platelet alpha-granule group (NAP-2-CXCL7, PDGF-A-B, PF-4-CXCL4) is about 2-fold higher and may reflect collection artifacts; PF-4 is not significant. Most of the panel, including cytokines with high below-LLOD fractions, shows no difference. ICAM-1 and E-Selectin are nominal only. Adjust for eGFR, check pre-analytics, and confirm in an independent cohort.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0045477,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5964,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7604,
+    "output_tokens_details": {
+      "thinking_tokens": 6246
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5964
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7604,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5964,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5964,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6524
+}

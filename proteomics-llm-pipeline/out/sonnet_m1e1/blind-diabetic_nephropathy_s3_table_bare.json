@@ -1,0 +1,154 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.93,
+    "findings": [
+      {
+        "label": "Renal filtration / CKD-type retention cluster",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23",
+          "GDF-15",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23",
+          "GDF-15",
+          "IL-18BP"
+        ],
+        "rationale": "Classic eGFR-sensitive proteins rise together about 1.4-2.2x with the strongest p-values. This pattern suggests reduced GFR in cases, so adjust for eGFR or creatinine. It is true disease biology only if the disease itself is renal."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "rationale": "KIM-1 and NGAL are kidney injury markers and may reflect real renal pathology, but they also rise with reduced GFR. Without eGFR data they cannot be separated from the filtration cluster."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together about 1.7-2.2x at moderate p-values, a typical sign of platelet activation or incomplete platelet removal. Likely case/control differences in collection or processing. Check batch and processing times."
+      },
+      {
+        "label": "Adipokines / metabolic and bone markers",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin",
+          "Leptin",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin",
+          "Osteopontin",
+          "Leptin"
+        ],
+        "rationale": "These adipose and metabolic proteins are partly cleared by the kidney and track adiposity (BMI), so they could be confounded by renal function or BMI. Leptin is only nominal. Effects are modest and need adjustment."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "GM-CSF",
+          "IL-4",
+          "IL-8"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "rationale": "Many samples are below LLOD (30-79%). Medians are often imputed (ratio 1.0), and nominal p-values do not survive FDR (q > 0.05). Directions are inconsistent, so this is not reliable evidence."
+      }
+    ],
+    "summary": "A strong, coherent signal sits in eGFR-sensitive proteins (B2M, Cystatin C, TNF receptors, Endostatin, FGF-23, GDF-15, IL-18BP), all up about 1.4-2.2x with q < 1e-4. This points to reduced kidney function in cases. It is a confounder unless the disease is renal; KIM-1 and NGAL may add real tubular injury. A separate platelet cluster (RANTES, CXCL7, PDGF-A-B, PF-4) suggests a preanalytical artifact. Adipokines are ambiguous. Cytokines near LLOD are noise. Adjust for eGFR and BMI, check processing batches, and re-test the remaining signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.93,\n \"findings\": [\n  {\"label\": \"Renal filtration / CKD-type retention cluster\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\", \"GDF-15\", \"IL-18BP\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\", \"GDF-15\", \"IL-18BP\"],\n   \"rationale\": \"Classic eGFR-sensitive proteins rise together about 1.4-2.2x with the strongest p-values. This pattern suggests reduced GFR in cases, so adjust for eGFR or creatinine. It is true disease biology only if the disease itself is renal.\"},\n  {\"label\": \"Tubular injury markers\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"rationale\": \"KIM-1 and NGAL are kidney injury markers and may reflect real renal pathology, but they also rise with reduced GFR. Without eGFR data they cannot be separated from the filtration cluster.\"},\n  {\"label\": \"Platelet-derived proteins\",\n   \"proteins\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"],\n   \"rationale\": \"Platelet alpha-granule proteins rise together about 1.7-2.2x at moderate p-values, a typical sign of platelet activation or incomplete platelet removal. Likely case/control differences in collection or processing. Check batch and processing times.\"},\n  {\"label\": \"Adipokines / metabolic and bone markers\",\n   \"proteins\": [\"FABP4\", \"Adiponectin\", \"Resistin\", \"Leptin\", \"Osteopontin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"FABP4\", \"Adiponectin\", \"Resistin\", \"Osteopontin\", \"Leptin\"],\n   \"rationale\": \"These adipose and metabolic proteins are partly cleared by the kidney and track adiposity (BMI), so they could be confounded by renal function or BMI. Leptin is only nominal. Effects are modest and need adjustment.\"},\n  {\"label\": \"Low-abundance cytokines near LLOD\",\n   \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"GM-CSF\", \"IL-4\", \"IL-8\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.1,\n   \"evidence\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"GM-CSF\", \"IL-4\"],\n   \"rationale\": \"Many samples are below LLOD (30-79%). Medians are often imputed (ratio 1.0), and nominal p-values do not survive FDR (q > 0.05). Directions are inconsistent, so this is not reliable evidence.\"}\n ],\n \"summary\": \"A strong, coherent signal sits in eGFR-sensitive proteins (B2M, Cystatin C, TNF receptors, Endostatin, FGF-23, GDF-15, IL-18BP), all up about 1.4-2.2x with q < 1e-4. This points to reduced kidney function in cases. It is a confounder unless the disease is renal; KIM-1 and NGAL may add real tubular injury. A separate platelet cluster (RANTES, CXCL7, PDGF-A-B, PF-4) suggests a preanalytical artifact. Adipokines are ambiguous. Cytokines near LLOD are noise. Adjust for eGFR and BMI, check processing batches, and re-test the remaining signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.043829,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5990,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2885,
+    "output_tokens_details": {
+      "thinking_tokens": 1351
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5990
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2885,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5990,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5990,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6600
+}

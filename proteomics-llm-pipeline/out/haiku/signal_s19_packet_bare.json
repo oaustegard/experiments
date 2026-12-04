@@ -1,0 +1,160 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma response module",
+        "proteins": [
+          "MIG-CXCL9",
+          "PD-L1 epitope 1",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M01",
+          "P003",
+          "P005",
+          "P023",
+          "P008"
+        ],
+        "rationale": "Module survives adjustment (effect_adj_z 0.60, q_adj 1.8e-5; all members same direction). MIG-CXCL9 and PD-L1 epitope 1 each q_adj 0.02. Effect does not attenuate after eGFR adjustment."
+      },
+      {
+        "label": "Kidney filtration (eGFR) axis",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P001",
+          "P002",
+          "P010",
+          "egfr covariate balance"
+        ],
+        "rationale": "Module effect 0.79 unadjusted (q 2.7e-6) falls to 0.04 after eGFR adjustment (q 0.9). Cases have lower eGFR (68 vs 85, p 7e-8). Filtration physiology, not case-specific biology. TNF-RII q_adj 0.1 needs caution."
+      },
+      {
+        "label": "NGAL-LCN2 unadjusted signal",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P007",
+          "M06"
+        ],
+        "rationale": "Unadjusted q 0.02 disappears after eGFR adjustment (fc 0.98, q_adj 0.97). Neutrophil module null (q_adj 0.99). Likely kidney clearance, not disease biology."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "P009",
+          "P012",
+          "P019",
+          "P026",
+          "AX2",
+          "preanalytical platelet_release"
+        ],
+        "rationale": "Case-associated (score 0.56 vs 0.07, p 0.004) and tracks site B (AX2 site_B r -0.59). PF-4-CXCL4 platelet_score p 1e-13. Adjusted module effect null (q_adj 0.9). Likely handling imbalance."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M11",
+          "erythrocyte_lysis flags",
+          "AX5"
+        ],
+        "rationale": "Three flagged samples, all cases and all site B. Group score difference not significant (p 0.66). Module null after adjustment (q_adj 0.91). Minor contributor; test excluding flagged samples."
+      },
+      {
+        "label": "CD163 borderline signal",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Unadjusted q 0.0023 weakens to q_adj 0.16 after adjustment. Borderline platelet_score association (p 0.044). Could be monocyte biology or platelet-linked. Not reliable."
+      }
+    ],
+    "summary": "Most unadjusted case signal is confounded. eGFR (68 vs 85, p 7e-8) drives the kidney-filtration module, which collapses after adjustment (q_adj 0.9), along with B2M, Cystatin C, TNF-RII and GDF-15. Platelet-release proteins track case status through site B enrichment (32 vs 13 cases) and the platelet score, and become null after adjustment, so treat them as preanalytical. Hemolysis affects only three samples, all cases, and is non-significant. The one biology signal that survives adjustment is the IFN-gamma response module (module q_adj 1.8e-5; MIG-CXCL9 and PD-L1 epitope 1 q_adj 0.02). Residual CKD-related chemokine elevation remains possible, so confirmation is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma response module\", \"proteins\": [\"MIG-CXCL9\", \"PD-L1 epitope 1\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"M01\", \"P003\", \"P005\", \"P023\", \"P008\"], \"rationale\": \"Module survives adjustment (effect_adj_z 0.60, q_adj 1.8e-5; all members same direction). MIG-CXCL9 and PD-L1 epitope 1 each q_adj 0.02. Effect does not attenuate after eGFR adjustment.\"}, {\"label\": \"Kidney filtration (eGFR) axis\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"AX1\", \"P001\", \"P002\", \"P010\", \"egfr covariate balance\"], \"rationale\": \"Module effect 0.79 unadjusted (q 2.7e-6) falls to 0.04 after eGFR adjustment (q 0.9). Cases have lower eGFR (68 vs 85, p 7e-8). Filtration physiology, not case-specific biology. TNF-RII q_adj 0.1 needs caution.\"}, {\"label\": \"NGAL-LCN2 unadjusted signal\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P007\", \"M06\"], \"rationale\": \"Unadjusted q 0.02 disappears after eGFR adjustment (fc 0.98, q_adj 0.97). Neutrophil module null (q_adj 0.99). Likely kidney clearance, not disease biology.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M04\", \"P009\", \"P012\", \"P019\", \"P026\", \"AX2\", \"preanalytical platelet_release\"], \"rationale\": \"Case-associated (score 0.56 vs 0.07, p 0.004) and tracks site B (AX2 site_B r -0.59). PF-4-CXCL4 platelet_score p 1e-13. Adjusted module effect null (q_adj 0.9). Likely handling imbalance.\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M11\", \"erythrocyte_lysis flags\", \"AX5\"], \"rationale\": \"Three flagged samples, all cases and all site B. Group score difference not significant (p 0.66). Module null after adjustment (q_adj 0.91). Minor contributor; test excluding flagged samples.\"}, {\"label\": \"CD163 borderline signal\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P004\"], \"rationale\": \"Unadjusted q 0.0023 weakens to q_adj 0.16 after adjustment. Borderline platelet_score association (p 0.044). Could be monocyte biology or platelet-linked. Not reliable.\"}], \"summary\": \"Most unadjusted case signal is confounded. eGFR (68 vs 85, p 7e-8) drives the kidney-filtration module, which collapses after adjustment (q_adj 0.9), along with B2M, Cystatin C, TNF-RII and GDF-15. Platelet-release proteins track case status through site B enrichment (32 vs 13 cases) and the platelet score, and become null after adjustment, so treat them as preanalytical. Hemolysis affects only three samples, all cases, and is non-significant. The one biology signal that survives adjustment is the IFN-gamma response module (module q_adj 1.8e-5; MIG-CXCL9 and PD-L1 epitope 1 q_adj 0.02). Residual CKD-related chemokine elevation remains possible, so confirmation is needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.005913574999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12743,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8641,
+    "output_tokens_details": {
+      "thinking_tokens": 7019
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12743
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8641,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12743,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12743,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20413
+}

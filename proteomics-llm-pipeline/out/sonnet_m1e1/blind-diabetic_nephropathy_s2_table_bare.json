@@ -1,0 +1,163 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Renal filtration / kidney function cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "rationale": "Cystatin C, B2M, TNF receptors, GDF-15, FGF-23 and endostatin are retained when GFR falls. A coherent, strong 1.2-2.3x rise suggests reduced eGFR in cases, which may be confounding or the disease itself if it is renal."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "NGAL and KIM-1 rise about 1.7-2.3x and are specific for tubular injury, so they support true kidney involvement. They co-vary with the filtration markers and cannot be separated from CKD without eGFR."
+      },
+      {
+        "label": "Platelet activation / release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "rationale": "These platelet alpha-granule proteins rise together. This pattern typically comes from platelet activation or carryover during collection, centrifugation or freeze-thaw, so a case-control handling difference is plausible. Check sample metadata."
+      },
+      {
+        "label": "Metabolic / adipose-hepatic markers",
+        "proteins": [
+          "FABP4",
+          "IGFBP-1",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4",
+          "IGFBP-1",
+          "Resistin"
+        ],
+        "rationale": "FABP4 and resistin are renally cleared and track adiposity. IGFBP-1 reflects fasting state and liver insulin signaling. These could be secondary to kidney function, BMI or fasting differences rather than disease biology."
+      },
+      {
+        "label": "Mild inflammatory / immune activation",
+        "proteins": [
+          "IL1RL1-ST2",
+          "IL-18BP",
+          "BAFF",
+          "Osteopontin",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IL1RL1-ST2",
+          "IL-18BP",
+          "BAFF",
+          "Osteopontin"
+        ],
+        "rationale": "Modest 1.2-1.3x rises with q about 0.06-0.12 are nominal or borderline and non-specific. They may reflect general inflammation or reduced clearance."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31"
+        ],
+        "rationale": "More than half of values are below LLOD (54-69%), and IFN-b has identical medians (ratio 1.0) despite a nominal p. Rank-test differences here are driven by censored or imputed values and are unreliable. None pass q<0.05."
+      }
+    ],
+    "summary": "The dominant, highly significant signal (q<1e-7) is a coherent kidney-handling cluster: Cystatin C, B2M, GDF-15, TNF-RI/II, NGAL, KIM-1, FGF-23 and Endostatin, all up 1.2-2.3x in cases. This most likely reflects reduced GFR or kidney injury, so eGFR or creatinine adjustment is needed to tell confounding from disease. A separate platelet-release cluster (NAP-2, PF4, CD40L, RANTES) suggests a preanalytical artifact and needs sample-handling checks. Most cytokines are mostly below LLOD and should not be interpreted. The overall case-control difference is real, but its disease specificity is unproven."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.85,\n  \"findings\": [\n    {\n      \"label\": \"Renal filtration / kidney function cluster\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.65,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"FGF-23\", \"Endostatin\"],\n      \"rationale\": \"Cystatin C, B2M, TNF receptors, GDF-15, FGF-23 and endostatin are retained when GFR falls. A coherent, strong 1.2-2.3x rise suggests reduced eGFR in cases, which may be confounding or the disease itself if it is renal.\"\n    },\n    {\n      \"label\": \"Tubular injury markers\",\n      \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n      \"rationale\": \"NGAL and KIM-1 rise about 1.7-2.3x and are specific for tubular injury, so they support true kidney involvement. They co-vary with the filtration markers and cannot be separated from CKD without eGFR.\"\n    },\n    {\n      \"label\": \"Platelet activation / release cluster\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"],\n      \"rationale\": \"These platelet alpha-granule proteins rise together. This pattern typically comes from platelet activation or carryover during collection, centrifugation or freeze-thaw, so a case-control handling difference is plausible. Check sample metadata.\"\n    },\n    {\n      \"label\": \"Metabolic / adipose-hepatic markers\",\n      \"proteins\": [\"FABP4\", \"IGFBP-1\", \"Resistin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.35,\n      \"evidence\": [\"FABP4\", \"IGFBP-1\", \"Resistin\"],\n      \"rationale\": \"FABP4 and resistin are renally cleared and track adiposity. IGFBP-1 reflects fasting state and liver insulin signaling. These could be secondary to kidney function, BMI or fasting differences rather than disease biology.\"\n    },\n    {\n      \"label\": \"Mild inflammatory / immune activation\",\n      \"proteins\": [\"IL1RL1-ST2\", \"IL-18BP\", \"BAFF\", \"Osteopontin\", \"IGFBP-2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"IL1RL1-ST2\", \"IL-18BP\", \"BAFF\", \"Osteopontin\"],\n      \"rationale\": \"Modest 1.2-1.3x rises with q about 0.06-0.12 are nominal or borderline and non-specific. They may reflect general inflammation or reduced clearance.\"\n    },\n    {\n      \"label\": \"Low-abundance cytokines near LLOD\",\n      \"proteins\": [\"IL-1b\", \"IFN-b\", \"IL-31\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.15,\n      \"evidence\": [\"IL-1b\", \"IFN-b\", \"IL-31\"],\n      \"rationale\": \"More than half of values are below LLOD (54-69%), and IFN-b has identical medians (ratio 1.0) despite a nominal p. Rank-test differences here are driven by censored or imputed values and are unreliable. None pass q<0.05.\"\n    }\n  ],\n  \"summary\": \"The dominant, highly significant signal (q<1e-7) is a coherent kidney-handling cluster: Cystatin C, B2M, GDF-15, TNF-RI/II, NGAL, KIM-1, FGF-23 and Endostatin, all up 1.2-2.3x in cases. This most likely reflects reduced GFR or kidney injury, so eGFR or creatinine adjustment is needed to tell confounding from disease. A separate platelet-release cluster (NAP-2, PF4, CD40L, RANTES) suggests a preanalytical artifact and needs sample-handling checks. Most cytokines are mostly below LLOD and should not be interpreted. The overall case-control difference is real, but its disease specificity is unproven.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0421065,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5977,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2716,
+    "output_tokens_details": {
+      "thinking_tokens": 973
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5977
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2716,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5977,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5977,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6599
+}

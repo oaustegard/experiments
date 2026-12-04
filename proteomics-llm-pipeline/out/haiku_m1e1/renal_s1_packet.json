@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule proteins (platelet activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "AX2",
+          "AX3",
+          "qc.preanalytical_scores.platelet_release",
+          "P007",
+          "P008",
+          "P011",
+          "P013"
+        ],
+        "rationale": "Module rises in cases (unadj q=0.0012) and tracks site B (mean score 1.16 vs -0.19). Adjusted effect vanishes (q=0.75). No QC flags, so ex vivo activation is unverified; in vivo activation is not excluded."
+      },
+      {
+        "label": "eGFR-driven filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "covariate_balance.egfr",
+          "P003",
+          "P005",
+          "P009",
+          "P010",
+          "P017"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 85.5, p=1.3e-7). Module effect collapses after adjustment (adj z 0.05, q=0.75) and tracks AX1 (eGFR rho 0.75). Differences reflect renal clearance rather than a separate disease signal."
+      },
+      {
+        "label": "Tubular injury markers (KIM-1, NGAL)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002"
+        ],
+        "rationale": "Only module surviving full adjustment (q=0.016), yet no member has q<0.05 (KIM-1 q=0.14). eGFR may partly mediate disease, so adjustment could over-correct. Plausible kidney injury; needs confirmation."
+      },
+      {
+        "label": "Site B case enrichment (site-linked proteins)",
+        "proteins": [
+          "FGF-23",
+          "I-TAC-CXCL11",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "P004",
+          "P015",
+          "P024"
+        ],
+        "rationale": "Site B holds 35 of 50 cases but 9 of 50 controls (p=4.7e-7) and has higher platelet scores. Site-associated shifts can mimic case effects; I-TAC-CXCL11 and PDGF-C fold changes move substantially after site adjustment."
+      },
+      {
+        "label": "FGF-23 single-assay signal",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P004",
+          "singletons"
+        ],
+        "rationale": "Nominal q=0.044 only in the full model; eGFR-only model gives q=0.079. Not in any module. FGF-23 also rises with falling eGFR and is site-linked. Possible assay or plate artefact; needs replication."
+      },
+      {
+        "label": "Neutrophil granule proteins (unadjusted only)",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04"
+        ],
+        "rationale": "Module is nominal unadjusted (q=0.0088) but adjusted effect is near zero (q=0.75), with no significant members. Ex vivo degranulation from delayed processing is also possible. Treat as unsupported."
+      }
+    ],
+    "summary": "Little credible disease signal. Most case-control differences are explained by eGFR (filtration markers such as Cystatin C, B2M, TNF-RI/II, GDF-15), site imbalance (35 of 50 cases at site B), and platelet activation (flagged by site B; vanishes after adjustment). The only module surviving full adjustment is tubular injury (M01, adj q=0.016), but no member is individually significant and eGFR may partly mediate disease, so adjustment may over-correct. FGF-23 (q=0.044) is an unreplicated singleton. Treat tubular injury as a hypothesis needing replication with site-balanced, eGFR-matched samples and processing-time data. 25 low-quantifiability assays were excluded."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Platelet alpha-granule proteins (platelet activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"AX2\", \"AX3\", \"qc.preanalytical_scores.platelet_release\", \"P007\", \"P008\", \"P011\", \"P013\"], \"rationale\": \"Module rises in cases (unadj q=0.0012) and tracks site B (mean score 1.16 vs -0.19). Adjusted effect vanishes (q=0.75). No QC flags, so ex vivo activation is unverified; in vivo activation is not excluded.\"}, {\"label\": \"eGFR-driven filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX1\", \"covariate_balance.egfr\", \"P003\", \"P005\", \"P009\", \"P010\", \"P017\"], \"rationale\": \"Cases have lower eGFR (69 vs 85.5, p=1.3e-7). Module effect collapses after adjustment (adj z 0.05, q=0.75) and tracks AX1 (eGFR rho 0.75). Differences reflect renal clearance rather than a separate disease signal.\"}, {\"label\": \"Tubular injury markers (KIM-1, NGAL)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M01\", \"P001\", \"P002\"], \"rationale\": \"Only module surviving full adjustment (q=0.016), yet no member has q<0.05 (KIM-1 q=0.14). eGFR may partly mediate disease, so adjustment could over-correct. Plausible kidney injury; needs confirmation.\"}, {\"label\": \"Site B case enrichment (site-linked proteins)\", \"proteins\": [\"FGF-23\", \"I-TAC-CXCL11\", \"PDGF-C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"P004\", \"P015\", \"P024\"], \"rationale\": \"Site B holds 35 of 50 cases but 9 of 50 controls (p=4.7e-7) and has higher platelet scores. Site-associated shifts can mimic case effects; I-TAC-CXCL11 and PDGF-C fold changes move substantially after site adjustment.\"}, {\"label\": \"FGF-23 single-assay signal\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P004\", \"singletons\"], \"rationale\": \"Nominal q=0.044 only in the full model; eGFR-only model gives q=0.079. Not in any module. FGF-23 also rises with falling eGFR and is site-linked. Possible assay or plate artefact; needs replication.\"}, {\"label\": \"Neutrophil granule proteins (unadjusted only)\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\"], \"rationale\": \"Module is nominal unadjusted (q=0.0088) but adjusted effect is near zero (q=0.75), with no significant members. Ex vivo degranulation from delayed processing is also possible. Treat as unsupported.\"}], \"summary\": \"Little credible disease signal. Most case-control differences are explained by eGFR (filtration markers such as Cystatin C, B2M, TNF-RI/II, GDF-15), site imbalance (35 of 50 cases at site B), and platelet activation (flagged by site B; vanishes after adjustment). The only module surviving full adjustment is tubular injury (M01, adj q=0.016), but no member is individually significant and eGFR may partly mediate disease, so adjustment may over-correct. FGF-23 (q=0.044) is an unreplicated singleton. Treat tubular injury as a hypothesis needing replication with site-balanced, eGFR-matched samples and processing-time data. 25 low-quantifiability assays were excluded.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0067370749999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14343,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9888,
+    "output_tokens_details": {
+      "thinking_tokens": 8269
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14343
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9888,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14343,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14343,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23291
+}

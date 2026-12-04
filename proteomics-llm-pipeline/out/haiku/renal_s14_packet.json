@@ -1,0 +1,196 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P003",
+          "P004",
+          "P007",
+          "P008",
+          "P012",
+          "platelet_release score by group",
+          "site counts"
+        ],
+        "rationale": "Unadjusted fold changes collapse to about 1 after adjustment (q_adj 0.99). platelet_score is the strongest covariate. Score is higher in site B, which is also enriched in cases. Consistent with handling-induced activation."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M06",
+          "AX3",
+          "P020",
+          "erythrocyte_lysis flagged_by_group",
+          "hemolysis_score covariate"
+        ],
+        "rationale": "PRDX-1 tracks hemolysis_score (p 2.8e-19). AX3 loads on hemolysis (0.62). Five flagged samples, with more cases than controls. Red-cell proteins indicate hemolysis during draw or handling, not disease."
+      },
+      {
+        "label": "Kidney filtration (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P010",
+          "P013",
+          "P005",
+          "P002",
+          "P029",
+          "P017",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (70.7 vs 84.7, p 1.5e-6). Module effect falls from z 0.74 (q 6e-5) to z 0.16 (q_adj 0.59) after eGFR adjustment. These are renally cleared markers."
+      },
+      {
+        "label": "Site B imbalance",
+        "proteins": [
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P006",
+          "covariate_balance.site"
+        ],
+        "rationale": "Site B holds 36 of 50 cases but 11 of 50 controls. PDGF-C is strongly site-associated (p 0.002). Fold change falls from 1.74 to 1.24 after adjustment (q_adj 0.92)."
+      },
+      {
+        "label": "NGAL-LCN2 single-assay signal",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "singletons",
+          "M03",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Survives eGFR adjustment (fc 1.6, q_adj 3.7e-5), but is a flagged single-assay effect. Neutrophil module is not significant after adjustment (q_adj 0.59). Could be kidney-injury biology or residual confounding."
+      },
+      {
+        "label": "MMP-3 single-assay signal",
+        "proteins": [
+          "MMP-3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P015",
+          "singletons",
+          "M13"
+        ],
+        "rationale": "Only adjusted hit in the ECM module, but unadjusted q is 0.12 and the module is not significant (q_adj 0.58). Fold change shifts from 0.73 to 0.55 after adjustment. Single-assay flag suggests technical fragility."
+      },
+      {
+        "label": "Angiogenesis module (non-significant)",
+        "proteins": [
+          "VEGF-A",
+          "VEGF-C",
+          "VEGF-D",
+          "Ang-2",
+          "Tie-2",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P028",
+          "P014"
+        ],
+        "rationale": "All members move in the same direction (same_direction_frac 1.0), but module effect shrinks after adjustment (z 0.14) and q_adj is 0.70. Not distinguishable from noise."
+      },
+      {
+        "label": "FGF-23 (non-robust)",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P009"
+        ],
+        "rationale": "Nominal unadjusted q 0.015 falls to q_adj 0.72. Weak platelet_score association (p 0.04) may be residual confounding. Not a reliable disease signal."
+      }
+    ],
+    "summary": "Most unadjusted differences are explained by non-disease structure. Platelet-release proteins and PRDX-1 reflect preanalytical activation and hemolysis. Kidney-filtration markers reflect the eGFR imbalance (cases 70.7 vs controls 84.7). PDGF-C reflects a strong site B imbalance. Only NGAL-LCN2 and MMP-3 survive adjustment, and both are single-assay flagged and uncorroborated by their modules. No module retains a significant adjusted effect (all q_adj at least 0.58). The design is heavily confounded by site, eGFR and sample handling, so no robust disease-related protein signal can be claimed. Recommend re-analysis with matched groups, a sample-handling audit and assay checks for NGAL-LCN2 and MMP-3."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"AX2\", \"P003\", \"P004\", \"P007\", \"P008\", \"P012\", \"platelet_release score by group\", \"site counts\"], \"rationale\": \"Unadjusted fold changes collapse to about 1 after adjustment (q_adj 0.99). platelet_score is the strongest covariate. Score is higher in site B, which is also enriched in cases. Consistent with handling-induced activation.\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M06\", \"AX3\", \"P020\", \"erythrocyte_lysis flagged_by_group\", \"hemolysis_score covariate\"], \"rationale\": \"PRDX-1 tracks hemolysis_score (p 2.8e-19). AX3 loads on hemolysis (0.62). Five flagged samples, with more cases than controls. Red-cell proteins indicate hemolysis during draw or handling, not disease.\"}, {\"label\": \"Kidney filtration (eGFR imbalance)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P010\", \"P013\", \"P005\", \"P002\", \"P029\", \"P017\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (70.7 vs 84.7, p 1.5e-6). Module effect falls from z 0.74 (q 6e-5) to z 0.16 (q_adj 0.59) after eGFR adjustment. These are renally cleared markers.\"}, {\"label\": \"Site B imbalance\", \"proteins\": [\"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P006\", \"covariate_balance.site\"], \"rationale\": \"Site B holds 36 of 50 cases but 11 of 50 controls. PDGF-C is strongly site-associated (p 0.002). Fold change falls from 1.74 to 1.24 after adjustment (q_adj 0.92).\"}, {\"label\": \"NGAL-LCN2 single-assay signal\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"singletons\", \"M03\", \"covariate_balance.egfr\"], \"rationale\": \"Survives eGFR adjustment (fc 1.6, q_adj 3.7e-5), but is a flagged single-assay effect. Neutrophil module is not significant after adjustment (q_adj 0.59). Could be kidney-injury biology or residual confounding.\"}, {\"label\": \"MMP-3 single-assay signal\", \"proteins\": [\"MMP-3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P015\", \"singletons\", \"M13\"], \"rationale\": \"Only adjusted hit in the ECM module, but unadjusted q is 0.12 and the module is not significant (q_adj 0.58). Fold change shifts from 0.73 to 0.55 after adjustment. Single-assay flag suggests technical fragility.\"}, {\"label\": \"Angiogenesis module (non-significant)\", \"proteins\": [\"VEGF-A\", \"VEGF-C\", \"VEGF-D\", \"Ang-2\", \"Tie-2\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P028\", \"P014\"], \"rationale\": \"All members move in the same direction (same_direction_frac 1.0), but module effect shrinks after adjustment (z 0.14) and q_adj is 0.70. Not distinguishable from noise.\"}, {\"label\": \"FGF-23 (non-robust)\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P009\"], \"rationale\": \"Nominal unadjusted q 0.015 falls to q_adj 0.72. Weak platelet_score association (p 0.04) may be residual confounding. Not a reliable disease signal.\"}], \"summary\": \"Most unadjusted differences are explained by non-disease structure. Platelet-release proteins and PRDX-1 reflect preanalytical activation and hemolysis. Kidney-filtration markers reflect the eGFR imbalance (cases 70.7 vs controls 84.7). PDGF-C reflects a strong site B imbalance. Only NGAL-LCN2 and MMP-3 survive adjustment, and both are single-assay flagged and uncorroborated by their modules. No module retains a significant adjusted effect (all q_adj at least 0.58). The design is heavily confounded by site, eGFR and sample handling, so no robust disease-related protein signal can be claimed. Recommend re-analysis with matched groups, a sample-handling audit and assay checks for NGAL-LCN2 and MMP-3.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.005273075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13111,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7268,
+    "output_tokens_details": {
+      "thinking_tokens": 5295
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13111
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7268,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13111,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13111,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21392
+}

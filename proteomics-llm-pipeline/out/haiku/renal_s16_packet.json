@@ -1,0 +1,175 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Platelet-release proteins track platelet score and site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P003",
+          "P004",
+          "P008",
+          "P012",
+          "P009",
+          "P014",
+          "platelet_release.mean_score_by_site",
+          "covariate_balance.site"
+        ],
+        "rationale": "Unadjusted cases are higher, but the signal sits on platelet_score (p 6.9e-9) and site B, which holds 41 cases vs 16 controls. Adjusted module q=0.76; consistent with ex vivo platelet activation."
+      },
+      {
+        "label": "Kidney-filtration markers explained by eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P006",
+          "P007",
+          "P011",
+          "P010",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted FC 1.25 to 1.29; adjusted FC is about 1.0 for Cystatin C and B2M (q_adj 1.0). Cases have lower eGFR (67 vs 82, p 2.5e-7), and the module adjusted q is 0.34."
+      },
+      {
+        "label": "Tubular-injury markers surviving eGFR adjustment",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "P002",
+          "singletons",
+          "M01",
+          "M03"
+        ],
+        "rationale": "Adjusted FC 1.92 and 1.50 with q_adj 0.007 and 0.002. Could be real kidney injury, but both are single-assay effects with possible technical causes, and eGFR may be a mediator."
+      },
+      {
+        "label": "Neutrophil-granule module, weak after adjustment",
+        "proteins": [
+          "NGAL-LCN2",
+          "Elastase-2",
+          "Calprotectin",
+          "MPO",
+          "Proteinase 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M03",
+          "P002"
+        ],
+        "rationale": "Unadjusted module q=0.005 but adjusted q=0.59. The module notes ex vivo release with delayed processing, and no processing metadata is available to separate biology from handling."
+      },
+      {
+        "label": "PRDX-1 lower with hemolysis",
+        "proteins": [
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.35,
+        "evidence": [
+          "P015",
+          "M06",
+          "hemolysis_score covariate"
+        ],
+        "rationale": "Lower in cases (FC 0.69), with hemolysis_score the strongest covariate (p 6.3e-15). Adjusted FC 0.88, q 0.94. The erythrocyte_lysis module does not differ (q 0.3), so attribution is tentative."
+      },
+      {
+        "label": "IGFBP-1 elevation explained by BMI",
+        "proteins": [
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P021",
+          "M10",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted FC 1.38 (q 0.21) falls to 1.07 after adjustment (q 1.0). BMI is the strongest covariate (p 7.9e-5), and cases have lower BMI (25.9 vs 28.0)."
+      },
+      {
+        "label": "MDC borderline after adjustment",
+        "proteins": [
+          "MDC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P017",
+          "M13"
+        ],
+        "rationale": "Adjusted FC 0.70 with q_adj 0.091, just above 0.05; eGFR p 0.038. The type-2 chemokine module is not significant (q_adj 0.59), so this signal is weak."
+      }
+    ],
+    "summary": "Most unadjusted differences are explained by nuisance structure. Platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES) track platelet_score and site B, which holds 41 of 50 cases vs 16 of 50 controls; after adjustment they are null (M02 q_adj 0.76). Cystatin C, B2M and TNF-R markers reflect eGFR (cases 67 vs 82). Only HAVCR1-KIM-1 and NGAL-LCN2 survive adjustment (q_adj 0.007, 0.002), but both are single-assay signals with possible technical causes, and eGFR may be a mediator, so they remain uncertain. No biology module survives adjustment (all q_adj at least 0.26). Recommend site-stratified reanalysis, re-assay of KIM-1 and NGAL, and sensitivity models without eGFR."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"Platelet-release proteins track platelet score and site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P003\", \"P004\", \"P008\", \"P012\", \"P009\", \"P014\", \"platelet_release.mean_score_by_site\", \"covariate_balance.site\"], \"rationale\": \"Unadjusted cases are higher, but the signal sits on platelet_score (p 6.9e-9) and site B, which holds 41 cases vs 16 controls. Adjusted module q=0.76; consistent with ex vivo platelet activation.\"}, {\"label\": \"Kidney-filtration markers explained by eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P006\", \"P007\", \"P011\", \"P010\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted FC 1.25 to 1.29; adjusted FC is about 1.0 for Cystatin C and B2M (q_adj 1.0). Cases have lower eGFR (67 vs 82, p 2.5e-7), and the module adjusted q is 0.34.\"}, {\"label\": \"Tubular-injury markers surviving eGFR adjustment\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"P002\", \"singletons\", \"M01\", \"M03\"], \"rationale\": \"Adjusted FC 1.92 and 1.50 with q_adj 0.007 and 0.002. Could be real kidney injury, but both are single-assay effects with possible technical causes, and eGFR may be a mediator.\"}, {\"label\": \"Neutrophil-granule module, weak after adjustment\", \"proteins\": [\"NGAL-LCN2\", \"Elastase-2\", \"Calprotectin\", \"MPO\", \"Proteinase 3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M03\", \"P002\"], \"rationale\": \"Unadjusted module q=0.005 but adjusted q=0.59. The module notes ex vivo release with delayed processing, and no processing metadata is available to separate biology from handling.\"}, {\"label\": \"PRDX-1 lower with hemolysis\", \"proteins\": [\"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.35, \"evidence\": [\"P015\", \"M06\", \"hemolysis_score covariate\"], \"rationale\": \"Lower in cases (FC 0.69), with hemolysis_score the strongest covariate (p 6.3e-15). Adjusted FC 0.88, q 0.94. The erythrocyte_lysis module does not differ (q 0.3), so attribution is tentative.\"}, {\"label\": \"IGFBP-1 elevation explained by BMI\", \"proteins\": [\"IGFBP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P021\", \"M10\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted FC 1.38 (q 0.21) falls to 1.07 after adjustment (q 1.0). BMI is the strongest covariate (p 7.9e-5), and cases have lower BMI (25.9 vs 28.0).\"}, {\"label\": \"MDC borderline after adjustment\", \"proteins\": [\"MDC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P017\", \"M13\"], \"rationale\": \"Adjusted FC 0.70 with q_adj 0.091, just above 0.05; eGFR p 0.038. The type-2 chemokine module is not significant (q_adj 0.59), so this signal is weak.\"}], \"summary\": \"Most unadjusted differences are explained by nuisance structure. Platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES) track platelet_score and site B, which holds 41 of 50 cases vs 16 of 50 controls; after adjustment they are null (M02 q_adj 0.76). Cystatin C, B2M and TNF-R markers reflect eGFR (cases 67 vs 82). Only HAVCR1-KIM-1 and NGAL-LCN2 survive adjustment (q_adj 0.007, 0.002), but both are single-assay signals with possible technical causes, and eGFR may be a mediator, so they remain uncertain. No biology module survives adjustment (all q_adj at least 0.26). Recommend site-stratified reanalysis, re-assay of KIM-1 and NGAL, and sensitivity models without eGFR.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00656645,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13286,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9811,
+    "output_tokens_details": {
+      "thinking_tokens": 8010
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13286
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9811,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13286,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13286,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21674
+}

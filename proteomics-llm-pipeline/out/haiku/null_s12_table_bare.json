@@ -1,0 +1,161 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Renal filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "rationale": "B2M and cystatin C are freely filtered and renally cleared; joint elevation tracks reduced eGFR. Likely reflects group imbalance in kidney function unless the disease is renal; adjust for creatinine/eGFR."
+      },
+      {
+        "label": "TNF receptor axis",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.55,
+        "evidence": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "rationale": "TNF-RI passes FDR (q=0.00068; 1.35x). TNFR1/2 are renally cleared and track eGFR, so an inflammatory interpretation requires eGFR adjustment first."
+      },
+      {
+        "label": "Resistin",
+        "proteins": [
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Resistin"
+        ],
+        "rationale": "Passes FDR (q=0.031; 1.28x). Plausible inflammatory adipokine, but it also rises with reduced kidney function; verify after eGFR adjustment."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "rationale": "All four platelet-derived proteins rise 1.6-2.1x, none FDR-significant. Coordinated pattern suggests ex vivo platelet activation from collection or processing differences; genuine platelet activation remains possible."
+      },
+      {
+        "label": "Neutrophil granule proteins",
+        "proteins": [
+          "Calprotectin",
+          "MPO",
+          "Elastase-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Calprotectin",
+          "MPO",
+          "Elastase-2"
+        ],
+        "rationale": "Modest rises (1.16-1.37x; p 0.045-0.064; q at least 0.36). Consistent with neutrophil activation or infection, but nominal and not FDR-significant; treat as hypothesis only."
+      },
+      {
+        "label": "GLP-1 total decrease",
+        "proteins": [
+          "GLP-1 total"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "GLP-1 total"
+        ],
+        "rationale": "Down 28% (p=0.012, q=0.24) with 14% below LLOD. The peptide degrades quickly ex vivo and medication use may differ; handling metadata is needed."
+      },
+      {
+        "label": "Near-LLOD cytokines (not interpretable)",
+        "proteins": [
+          "IL-29-IFN-L1",
+          "IL-1a",
+          "IL-1b"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "IL-29-IFN-L1",
+          "IL-1a",
+          "IL-1b"
+        ],
+        "rationale": "IL-29 ratio 2.49 but 50% below LLOD; IL-1a and IL-1b show ratios near 0.46 with about half censored. Medians of censored data are unreliable; no biological inference."
+      }
+    ],
+    "summary": "Three proteins pass BH correction: TNF-RI (q=0.00068), B2M (q=0.0015) and resistin (q=0.031). B2M, cystatin C, KIM-1, NGAL and the TNF receptors are renally cleared, so an eGFR imbalance between groups is the leading alternative explanation; adjust for creatinine/eGFR before claiming inflammatory biology. Four platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, soluble CD40L) are all up 1.6-2.1-fold, suggesting ex vivo platelet activation; review collection and processing. Many analytes sit near or below LLOD (e.g., IL-29, IL-1a, GM-CSF), so their ratios are uninterpretable. Replication and covariate-adjusted models are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"Renal filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M\", \"Cystatin C\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"rationale\": \"B2M and cystatin C are freely filtered and renally cleared; joint elevation tracks reduced eGFR. Likely reflects group imbalance in kidney function unless the disease is renal; adjust for creatinine/eGFR.\"}, {\"label\": \"TNF receptor axis\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.55, \"evidence\": [\"TNF-RI\", \"TNF-RII\"], \"rationale\": \"TNF-RI passes FDR (q=0.00068; 1.35x). TNFR1/2 are renally cleared and track eGFR, so an inflammatory interpretation requires eGFR adjustment first.\"}, {\"label\": \"Resistin\", \"proteins\": [\"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"Resistin\"], \"rationale\": \"Passes FDR (q=0.031; 1.28x). Plausible inflammatory adipokine, but it also rises with reduced kidney function; verify after eGFR adjustment.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"rationale\": \"All four platelet-derived proteins rise 1.6-2.1x, none FDR-significant. Coordinated pattern suggests ex vivo platelet activation from collection or processing differences; genuine platelet activation remains possible.\"}, {\"label\": \"Neutrophil granule proteins\", \"proteins\": [\"Calprotectin\", \"MPO\", \"Elastase-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Calprotectin\", \"MPO\", \"Elastase-2\"], \"rationale\": \"Modest rises (1.16-1.37x; p 0.045-0.064; q at least 0.36). Consistent with neutrophil activation or infection, but nominal and not FDR-significant; treat as hypothesis only.\"}, {\"label\": \"GLP-1 total decrease\", \"proteins\": [\"GLP-1 total\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"GLP-1 total\"], \"rationale\": \"Down 28% (p=0.012, q=0.24) with 14% below LLOD. The peptide degrades quickly ex vivo and medication use may differ; handling metadata is needed.\"}, {\"label\": \"Near-LLOD cytokines (not interpretable)\", \"proteins\": [\"IL-29-IFN-L1\", \"IL-1a\", \"IL-1b\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"IL-29-IFN-L1\", \"IL-1a\", \"IL-1b\"], \"rationale\": \"IL-29 ratio 2.49 but 50% below LLOD; IL-1a and IL-1b show ratios near 0.46 with about half censored. Medians of censored data are unreliable; no biological inference.\"}], \"summary\": \"Three proteins pass BH correction: TNF-RI (q=0.00068), B2M (q=0.0015) and resistin (q=0.031). B2M, cystatin C, KIM-1, NGAL and the TNF receptors are renally cleared, so an eGFR imbalance between groups is the leading alternative explanation; adjust for creatinine/eGFR before claiming inflammatory biology. Four platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, soluble CD40L) are all up 1.6-2.1-fold, suggesting ex vivo platelet activation; review collection and processing. Many analytes sit near or below LLOD (e.g., IL-29, IL-1a, GM-CSF), so their ratios are uninterpretable. Replication and covariate-adjusted models are needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.006670075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5947,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11853,
+    "output_tokens_details": {
+      "thinking_tokens": 10194
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5947
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11853,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5947,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5947,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6538
+}

@@ -1,0 +1,143 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Kidney-clearance proteins track eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P008",
+          "P014",
+          "AX2"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83). The unadjusted module effect (q=1.5e-5) vanishes after adjustment (q=0.48). Fold changes fall to about 1.0 once eGFR is in the model."
+      },
+      {
+        "label": "Platelet-release proteins track site and processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P003",
+          "P009",
+          "P011",
+          "P016",
+          "P018",
+          "P019",
+          "AX1"
+        ],
+        "rationale": "Platelet score follows site B (1.0 vs -0.41), and cases are enriched at site B (32 vs 16 controls). AX1 correlates 0.83 with platelet score and 0.76 with site B. The module is null after adjustment (q=0.65)."
+      },
+      {
+        "label": "Tubular injury markers explained by eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "M04",
+          "P006"
+        ],
+        "rationale": "The unadjusted effect (q=0.021) disappears after adjustment (effect 0.007, q=0.96). NGAL-LCN2 is strongly associated with eGFR (p=0.00024), so this reflects reduced kidney function, not a disease effect."
+      },
+      {
+        "label": "Type-2 chemokine module, possible weak signal",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC",
+          "IL-5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M03",
+          "P010",
+          "P017",
+          "P030"
+        ],
+        "rationale": "All members move up, and the effect persists after adjustment (0.35 z, q=0.066) without a covariate explanation. No member is significant alone, and IL-5 has 17% below LLOD and a hemolysis association. Suggestive only."
+      },
+      {
+        "label": "GDF-15 elevation, partly eGFR-linked",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Adjusted FC is 1.44 with q=0.066, but q is 0.35 in the eGFR-only model. GDF-15 is strongly eGFR-dependent, so residual confounding cannot be excluded. It is the only protein under q<0.10, and not significant."
+      }
+    ],
+    "summary": "Nearly all unadjusted case-control differences are explained by covariates or handling. Cases have lower eGFR, which produces the kidney-clearance and tubular-injury signals; both vanish after adjustment. Cases are also enriched at site B, where platelet-release proteins are higher, so the platelet signal is a site or processing artifact. No protein passes q<0.05 after adjustment. Two weak, unconfirmed leads remain: the type-2 chemokine module (q=0.066, consistent direction) and GDF-15 (q=0.066, eGFR-sensitive). Overall evidence for a real disease protein signal is weak. Site and eGFR imbalance limits what this design can support."
+  },
+  "raw": "{\"p_disease_signal\": 0.25,\n \"findings\": [\n  {\"label\": \"Kidney-clearance proteins track eGFR\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"P002\", \"P004\", \"P008\", \"P014\", \"AX2\"],\n   \"rationale\": \"Cases have lower eGFR (68 vs 83). The unadjusted module effect (q=1.5e-5) vanishes after adjustment (q=0.48). Fold changes fall to about 1.0 once eGFR is in the model.\"},\n  {\"label\": \"Platelet-release proteins track site and processing\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M02\", \"P003\", \"P009\", \"P011\", \"P016\", \"P018\", \"P019\", \"AX1\"],\n   \"rationale\": \"Platelet score follows site B (1.0 vs -0.41), and cases are enriched at site B (32 vs 16 controls). AX1 correlates 0.83 with platelet score and 0.76 with site B. The module is null after adjustment (q=0.65).\"},\n  {\"label\": \"Tubular injury markers explained by eGFR\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"M04\", \"P006\"],\n   \"rationale\": \"The unadjusted effect (q=0.021) disappears after adjustment (effect 0.007, q=0.96). NGAL-LCN2 is strongly associated with eGFR (p=0.00024), so this reflects reduced kidney function, not a disease effect.\"},\n  {\"label\": \"Type-2 chemokine module, possible weak signal\",\n   \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\", \"IL-5\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"M03\", \"P010\", \"P017\", \"P030\"],\n   \"rationale\": \"All members move up, and the effect persists after adjustment (0.35 z, q=0.066) without a covariate explanation. No member is significant alone, and IL-5 has 17% below LLOD and a hemolysis association. Suggestive only.\"},\n  {\"label\": \"GDF-15 elevation, partly eGFR-linked\",\n   \"proteins\": [\"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P001\", \"M01\"],\n   \"rationale\": \"Adjusted FC is 1.44 with q=0.066, but q is 0.35 in the eGFR-only model. GDF-15 is strongly eGFR-dependent, so residual confounding cannot be excluded. It is the only protein under q<0.10, and not significant.\"}\n ],\n \"summary\": \"Nearly all unadjusted case-control differences are explained by covariates or handling. Cases have lower eGFR, which produces the kidney-clearance and tubular-injury signals; both vanish after adjustment. Cases are also enriched at site B, where platelet-release proteins are higher, so the platelet signal is a site or processing artifact. No protein passes q<0.05 after adjustment. Two weak, unconfirmed leads remain: the type-2 chemokine module (q=0.066, consistent direction) and GDF-15 (q=0.066, eGFR-sensitive). Overall evidence for a real disease protein signal is weak. Site and eGFR imbalance limits what this design can support.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.060366500000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14161,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2496,
+    "output_tokens_details": {
+      "thinking_tokens": 1084
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14161
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2496,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14161,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14161,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22950
+}

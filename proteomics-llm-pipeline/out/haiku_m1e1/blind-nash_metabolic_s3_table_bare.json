@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Adipometabolic axis",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "FABP4 q=9.4e-5, ratio 2.02",
+          "Adiponectin q=0.0037, ratio 0.685",
+          "IGFBP-1 q=0.059, ratio 0.508"
+        ],
+        "rationale": "Up FABP4 with down adiponectin and IGFBP-1 mirrors adiposity, insulin resistance, or fasting state. Could be disease biology if the disease is cardiometabolic. Adjust for BMI and fasting status."
+      },
+      {
+        "label": "Renal filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q=0.0037, ratio 1.37",
+          "B2M q=0.0094, ratio 1.34",
+          "TNF-RII q=0.023, ratio 1.37"
+        ],
+        "rationale": "Cystatin C, B2M and soluble TNF-RII are classic eGFR-dependent markers. Coordinated elevation suggests lower filtration in cases. Adjust for eGFR; if CKD is the disease, this is disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.031, ratio 2.22",
+          "PDGF-A-B q=0.031, ratio 2.13",
+          "RANTES q=0.031, ratio 1.70",
+          "PF-4-CXCL4 q=0.11, ratio 2.06"
+        ],
+        "rationale": "Platelet-derived chemokines and growth factors rise with ex vivo platelet activation during collection or processing. Check platelet count, tube type, and processing delay before calling this biology."
+      },
+      {
+        "label": "CD163 macrophage activation",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "CD163 q=0.0024, ratio 1.36"
+        ],
+        "rationale": "Soluble CD163 is shed by activated monocytes and macrophages, a plausible inflammatory signal. Effect is modest and may partly overlap with renal or adiposity covariates."
+      },
+      {
+        "label": "Near-LLOD analytes, uninformative",
+        "proteins": [
+          "GM-CSF",
+          "IL-4",
+          "IL-12p70",
+          "IL-23",
+          "IL-17C",
+          "IL-1b",
+          "IL-1a"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "pct_below_llod 32-77 percent",
+          "identical or near-identical case and control medians"
+        ],
+        "rationale": "Most values sit at or below detection limit, with identical or near-identical medians. Nominal p-values from these analytes are noise and should not be interpreted."
+      }
+    ],
+    "summary": "Nine analytes pass BH q<0.05 and form coherent clusters: adipometabolic (FABP4 up; Adiponectin and IGFBP-1 down), renal filtration (Cystatin C, B2M, TNF-RII up), and platelet alpha-granule proteins (NAP-2-CXCL7, PDGF-A-B, RANTES up; PF-4-CXCL4 nominal). CD163 is up independently. Most of the panel is near or below LLOD with identical medians and should be ignored. The differences look real but are plausibly confounded by adiposity, renal function, fasting, and sample handling. Adjust for BMI, eGFR, fasting status, platelet count, and processing time before attributing any signal to disease."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Adipometabolic axis\", \"proteins\": [\"FABP4\", \"Adiponectin\", \"IGFBP-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"FABP4 q=9.4e-5, ratio 2.02\", \"Adiponectin q=0.0037, ratio 0.685\", \"IGFBP-1 q=0.059, ratio 0.508\"], \"rationale\": \"Up FABP4 with down adiponectin and IGFBP-1 mirrors adiposity, insulin resistance, or fasting state. Could be disease biology if the disease is cardiometabolic. Adjust for BMI and fasting status.\"}, {\"label\": \"Renal filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q=0.0037, ratio 1.37\", \"B2M q=0.0094, ratio 1.34\", \"TNF-RII q=0.023, ratio 1.37\"], \"rationale\": \"Cystatin C, B2M and soluble TNF-RII are classic eGFR-dependent markers. Coordinated elevation suggests lower filtration in cases. Adjust for eGFR; if CKD is the disease, this is disease biology.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"NAP-2-CXCL7 q=0.031, ratio 2.22\", \"PDGF-A-B q=0.031, ratio 2.13\", \"RANTES q=0.031, ratio 1.70\", \"PF-4-CXCL4 q=0.11, ratio 2.06\"], \"rationale\": \"Platelet-derived chemokines and growth factors rise with ex vivo platelet activation during collection or processing. Check platelet count, tube type, and processing delay before calling this biology.\"}, {\"label\": \"CD163 macrophage activation\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"CD163 q=0.0024, ratio 1.36\"], \"rationale\": \"Soluble CD163 is shed by activated monocytes and macrophages, a plausible inflammatory signal. Effect is modest and may partly overlap with renal or adiposity covariates.\"}, {\"label\": \"Near-LLOD analytes, uninformative\", \"proteins\": [\"GM-CSF\", \"IL-4\", \"IL-12p70\", \"IL-23\", \"IL-17C\", \"IL-1b\", \"IL-1a\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"pct_below_llod 32-77 percent\", \"identical or near-identical case and control medians\"], \"rationale\": \"Most values sit at or below detection limit, with identical or near-identical medians. Nominal p-values from these analytes are noise and should not be interpreted.\"}], \"summary\": \"Nine analytes pass BH q<0.05 and form coherent clusters: adipometabolic (FABP4 up; Adiponectin and IGFBP-1 down), renal filtration (Cystatin C, B2M, TNF-RII up), and platelet alpha-granule proteins (NAP-2-CXCL7, PDGF-A-B, RANTES up; PF-4-CXCL4 nominal). CD163 is up independently. Most of the panel is near or below LLOD with identical medians and should be ignored. The differences look real but are plausibly confounded by adiposity, renal function, fasting, and sample handling. Adjust for BMI, eGFR, fasting status, platelet count, and processing time before attributing any signal to disease.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.004290325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5965,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7089,
+    "output_tokens_details": {
+      "thinking_tokens": 5678
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5965
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7089,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5965,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5965,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6556
+}

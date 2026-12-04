@@ -1,0 +1,124 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Renally cleared filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "eGFR 39.4 vs 85.5",
+          "Cystatin C q=1.5e-12",
+          "B2M q=6.2e-14",
+          "TNF-RII q=5.5e-11"
+        ],
+        "rationale": "Classic glomerular-clearance proteins that track eGFR. Cases have much lower eGFR, so these mostly reflect kidney function, not a disease-specific mechanism, unless eGFR is itself part of the disease."
+      },
+      {
+        "label": "Kidney injury and CKD-mineral markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23",
+          "GDF-15",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "eGFR 39.4 vs 85.5",
+          "HAVCR1-KIM-1 q=3.8e-08",
+          "FGF-23 q=9.3e-07",
+          "GDF-15 q=7.1e-07"
+        ],
+        "rationale": "These markers rise with reduced eGFR and with inflammation. They could partly reflect disease if kidney injury defines the cases, so eGFR-adjusted analysis is required before attributing them to disease."
+      },
+      {
+        "label": "Platelet alpha-granule release cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.0037",
+          "CD40L soluble q=0.0037",
+          "PDGF-A-B q=0.019",
+          "PF-4-CXCL4 q=0.037"
+        ],
+        "rationale": "Coherent release of platelet-granule proteins suggests platelet activation during collection or processing. CKD-associated platelet activation is a competing explanation, so confidence is moderate."
+      },
+      {
+        "label": "Adipose and insulin-regulated candidates",
+        "proteins": [
+          "FABP4",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "FABP4 q=0.00032",
+          "IGFBP-1 q=0.03",
+          "BMI 26.3 vs 26.0"
+        ],
+        "rationale": "Both are elevated, yet BMI is balanced and both may track kidney function. Their biological source cannot be assigned from this export alone."
+      }
+    ],
+    "summary": "The case-control difference is dominated by renal filtration: cases have eGFR 39 vs 86, and most top hits are renally cleared or kidney-injury proteins, so they cannot be attributed to disease without eGFR adjustment. A platelet-release cluster (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble) suggests preanalytical activation or CKD-related platelet activity. Site is severely imbalanced (A: 15 cases vs 41 controls; B: 35 vs 9), so batch effects are plausible and need adjustment. Age, sex and BMI are balanced. Inflammatory cytokines are largely null, and many analytes are below LLOD. No disease-specific signal is supported without eGFR, site and sample-handling adjustment."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Renally cleared filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"eGFR 39.4 vs 85.5\", \"Cystatin C q=1.5e-12\", \"B2M q=6.2e-14\", \"TNF-RII q=5.5e-11\"], \"rationale\": \"Classic glomerular-clearance proteins that track eGFR. Cases have much lower eGFR, so these mostly reflect kidney function, not a disease-specific mechanism, unless eGFR is itself part of the disease.\"}, {\"label\": \"Kidney injury and CKD-mineral markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FGF-23\", \"GDF-15\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"eGFR 39.4 vs 85.5\", \"HAVCR1-KIM-1 q=3.8e-08\", \"FGF-23 q=9.3e-07\", \"GDF-15 q=7.1e-07\"], \"rationale\": \"These markers rise with reduced eGFR and with inflammation. They could partly reflect disease if kidney injury defines the cases, so eGFR-adjusted analysis is required before attributing them to disease.\"}, {\"label\": \"Platelet alpha-granule release cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q=0.0037\", \"CD40L soluble q=0.0037\", \"PDGF-A-B q=0.019\", \"PF-4-CXCL4 q=0.037\"], \"rationale\": \"Coherent release of platelet-granule proteins suggests platelet activation during collection or processing. CKD-associated platelet activation is a competing explanation, so confidence is moderate.\"}, {\"label\": \"Adipose and insulin-regulated candidates\", \"proteins\": [\"FABP4\", \"IGFBP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"FABP4 q=0.00032\", \"IGFBP-1 q=0.03\", \"BMI 26.3 vs 26.0\"], \"rationale\": \"Both are elevated, yet BMI is balanced and both may track kidney function. Their biological source cannot be assigned from this export alone.\"}], \"summary\": \"The case-control difference is dominated by renal filtration: cases have eGFR 39 vs 86, and most top hits are renally cleared or kidney-injury proteins, so they cannot be attributed to disease without eGFR adjustment. A platelet-release cluster (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble) suggests preanalytical activation or CKD-related platelet activity. Site is severely imbalanced (A: 15 cases vs 41 controls; B: 35 vs 9), so batch effects are plausible and need adjustment. Age, sex and BMI are balanced. Inflammatory cytokines are largely null, and many analytes are below LLOD. No disease-specific signal is supported without eGFR, site and sample-handling adjustment.\"}",
+  "cost_usd": 0.0042087,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6340,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6832,
+    "output_tokens_details": {
+      "thinking_tokens": 5594
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6340
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6832,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6340,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6340,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7445
+}

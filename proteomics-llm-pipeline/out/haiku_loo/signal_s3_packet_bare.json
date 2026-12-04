@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine/checkpoint module, up in cases, survives adjustment",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IFN-g",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P007",
+          "P004",
+          "P014"
+        ],
+        "rationale": "Module survives adjustment (adj z 0.46, q 3.9e-5; 86% same direction; residual corr -0.02). No member reaches q<0.05; IP-10 q_adj 0.087. Coherent but modest; not disease-specific."
+      },
+      {
+        "label": "Renally cleared proteins tracking lower eGFR in cases",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P001",
+          "P003",
+          "P005",
+          "P016",
+          "P017",
+          "P008",
+          "P026",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Raw up-shifts track lower eGFR in cases (69 vs 86, p=6e-8). Module adjusted effect vanishes (adj z 0.044, q 0.94); all individual adjusted q values are 0.45 or higher."
+      },
+      {
+        "label": "Platelet-release axis tied to handling score and site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "platelet_release",
+          "P015",
+          "P011",
+          "P010",
+          "P009",
+          "AX1",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and tracks site B (AX1 r=0.75); site B holds 36 of 50 cases. Zero flagged samples, so handling effect is graded. Adjusted effects vanish."
+      },
+      {
+        "label": "FABP4 tracking BMI imbalance",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P012",
+          "M05",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted up, but BMI differs (28.2 vs 26.4) and FABP4 tracks BMI (p=1.2e-9). Adjusted fc 0.998, q 0.99; adipokine module adj z -0.03."
+      }
+    ],
+    "summary": "Most raw signals are confounding or pre-analytical. Renally cleared proteins (B2M, Cystatin C, TNF receptors) track lower eGFR in cases; platelet-release proteins track the platelet handling score and site B, which holds 36 of 50 cases; FABP4 tracks BMI. Their adjusted effects vanish. The one residual signal is the IFN-gamma chemokine/checkpoint module (adj q 3.9e-5, 86% consistent), modest and without any member passing FDR. Residual eGFR confounding of CXCL10 and the imbalanced site design need checks. Hemolysis is not differential. Treat as a hypothesis needing replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma chemokine/checkpoint module, up in cases, survives adjustment\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IFN-g\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P002\", \"P006\", \"P007\", \"P004\", \"P014\"], \"rationale\": \"Module survives adjustment (adj z 0.46, q 3.9e-5; 86% same direction; residual corr -0.02). No member reaches q<0.05; IP-10 q_adj 0.087. Coherent but modest; not disease-specific.\"}, {\"label\": \"Renally cleared proteins tracking lower eGFR in cases\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\", \"Endostatin\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P001\", \"P003\", \"P005\", \"P016\", \"P017\", \"P008\", \"P026\", \"covariate_balance.egfr\"], \"rationale\": \"Raw up-shifts track lower eGFR in cases (69 vs 86, p=6e-8). Module adjusted effect vanishes (adj z 0.044, q 0.94); all individual adjusted q values are 0.45 or higher.\"}, {\"label\": \"Platelet-release axis tied to handling score and site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"platelet_release\", \"P015\", \"P011\", \"P010\", \"P009\", \"AX1\", \"covariate_balance.site\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and tracks site B (AX1 r=0.75); site B holds 36 of 50 cases. Zero flagged samples, so handling effect is graded. Adjusted effects vanish.\"}, {\"label\": \"FABP4 tracking BMI imbalance\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P012\", \"M05\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted up, but BMI differs (28.2 vs 26.4) and FABP4 tracks BMI (p=1.2e-9). Adjusted fc 0.998, q 0.99; adipokine module adj z -0.03.\"}], \"summary\": \"Most raw signals are confounding or pre-analytical. Renally cleared proteins (B2M, Cystatin C, TNF receptors) track lower eGFR in cases; platelet-release proteins track the platelet handling score and site B, which holds 36 of 50 cases; FABP4 tracks BMI. Their adjusted effects vanish. The one residual signal is the IFN-gamma chemokine/checkpoint module (adj q 3.9e-5, 86% consistent), modest and without any member passing FDR. Residual eGFR confounding of CXCL10 and the imbalanced site design need checks. Hemolysis is not differential. Treat as a hypothesis needing replication.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.005984075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12507,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8841,
+    "output_tokens_details": {
+      "thinking_tokens": 7574
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12507
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8841,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12507,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12507,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20123
+}

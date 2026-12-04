@@ -1,0 +1,151 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Kidney filtration markers, eGFR-confounded",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "egfr case 67.2 vs control 82.3"
+        ],
+        "rationale": "Both are renally cleared. Cases have about 15 units lower eGFR, so these small increases most likely track kidney function rather than disease."
+      },
+      {
+        "label": "Tubular kidney-injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "egfr case 67.2 vs control 82.3"
+        ],
+        "rationale": "Strongest q-values, but both are kidney-injury markers and cases have clearly lower eGFR. A true tubular-injury disease effect cannot be excluded without eGFR adjustment."
+      },
+      {
+        "label": "Renal-clearance receptors and FGF-23",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "egfr case 67.2 vs control 82.3"
+        ],
+        "rationale": "TNF receptors and FGF-23 rise as GFR falls, so their significant q-values are expected from the eGFR gap alone."
+      },
+      {
+        "label": "Platelet alpha-granule release pattern",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "rationale": "Coordinated platelet-derived proteins (ratios 1.8 to 2.9) suggest ex vivo platelet activation from processing delay or tube handling. Real platelet activation in disease is not excluded. PDGF-A-B is not significant after correction."
+      },
+      {
+        "label": "Site imbalance and batch",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "site A: case 9, control 34",
+          "site B: case 41, control 16"
+        ],
+        "rationale": "Site is strongly unbalanced. Batch or collection differences could drive any group difference, and no site-adjusted analysis is reported."
+      },
+      {
+        "label": "Low-detection assays, unreliable",
+        "proteins": [
+          "IL-1a",
+          "GM-CSF",
+          "IL-31",
+          "Tau total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1a pct_below_llod 56",
+          "GM-CSF pct_below_llod 54",
+          "IL-31 pct_below_llod 57",
+          "Tau total pct_below_llod 36",
+          "Tau total q_bh 0.23"
+        ],
+        "rationale": "Large ratios but over a third to over half of values are below LLOD, and Tau is not significant after correction. These cannot support a conclusion."
+      }
+    ],
+    "summary": "No protein difference is clearly disease-specific. The strongest signals (KIM-1, NGAL, cystatin C, B2M, TNF receptors, FGF-23) track the roughly 15-unit eGFR gap. A platelet cluster (PF-4, CXCL7, RANTES, sCD40L, PDGF-AB) suggests preanalytical activation. Strong site imbalance (A: 9 vs 34; B: 41 vs 16) could amplify both patterns. Age and BMI are similar or modestly different, and sex is imbalanced. Several low-detection assays show large ratios but are unreliable. Re-analysis should adjust for eGFR, site, sex and BMI, and should test platelet markers against processing time and hemolysis data before claiming disease biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Kidney filtration markers, eGFR-confounded\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C\", \"B2M\", \"egfr case 67.2 vs control 82.3\"], \"rationale\": \"Both are renally cleared. Cases have about 15 units lower eGFR, so these small increases most likely track kidney function rather than disease.\"}, {\"label\": \"Tubular kidney-injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"egfr case 67.2 vs control 82.3\"], \"rationale\": \"Strongest q-values, but both are kidney-injury markers and cases have clearly lower eGFR. A true tubular-injury disease effect cannot be excluded without eGFR adjustment.\"}, {\"label\": \"Renal-clearance receptors and FGF-23\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"egfr case 67.2 vs control 82.3\"], \"rationale\": \"TNF receptors and FGF-23 rise as GFR falls, so their significant q-values are expected from the eGFR gap alone.\"}, {\"label\": \"Platelet alpha-granule release pattern\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"rationale\": \"Coordinated platelet-derived proteins (ratios 1.8 to 2.9) suggest ex vivo platelet activation from processing delay or tube handling. Real platelet activation in disease is not excluded. PDGF-A-B is not significant after correction.\"}, {\"label\": \"Site imbalance and batch\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"site A: case 9, control 34\", \"site B: case 41, control 16\"], \"rationale\": \"Site is strongly unbalanced. Batch or collection differences could drive any group difference, and no site-adjusted analysis is reported.\"}, {\"label\": \"Low-detection assays, unreliable\", \"proteins\": [\"IL-1a\", \"GM-CSF\", \"IL-31\", \"Tau total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1a pct_below_llod 56\", \"GM-CSF pct_below_llod 54\", \"IL-31 pct_below_llod 57\", \"Tau total pct_below_llod 36\", \"Tau total q_bh 0.23\"], \"rationale\": \"Large ratios but over a third to over half of values are below LLOD, and Tau is not significant after correction. These cannot support a conclusion.\"}], \"summary\": \"No protein difference is clearly disease-specific. The strongest signals (KIM-1, NGAL, cystatin C, B2M, TNF receptors, FGF-23) track the roughly 15-unit eGFR gap. A platelet cluster (PF-4, CXCL7, RANTES, sCD40L, PDGF-AB) suggests preanalytical activation. Strong site imbalance (A: 9 vs 34; B: 41 vs 16) could amplify both patterns. Age and BMI are similar or modestly different, and sex is imbalanced. Several low-detection assays show large ratios but are unreliable. Re-analysis should adjust for eGFR, site, sex and BMI, and should test platelet markers against processing time and hemolysis data before claiming disease biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0039917,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6296,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6409,
+    "output_tokens_details": {
+      "thinking_tokens": 4915
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6296
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6409,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6296,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6296,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7400
+}

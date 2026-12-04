@@ -1,0 +1,172 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Kidney filtration markers (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P004",
+          "P005",
+          "AX1"
+        ],
+        "rationale": "Large unadjusted effects fall to about 1.0 once adjusted. Cases have eGFR 38.8 vs 83.3, and AX1 tracks eGFR (rho -0.94)."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007",
+          "AX1"
+        ],
+        "rationale": "Strong unadjusted elevation (FC 2.27 and 1.69) vanishes after eGFR and covariate adjustment (fc_adj 1.01 and 1.10). Tubular markers track filtration loss; they would be disease biology only if cases are defined as kidney disease."
+      },
+      {
+        "label": "Residual GDF-15 elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P003"
+        ],
+        "rationale": "Adjusted FC is 1.66 but q=0.30, and q=0.46 in the eGFR-only model. GDF-15 is a stress marker that also rises with age and renal decline, so it cannot be separated."
+      },
+      {
+        "label": "Platelet-release pattern (site B processing)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "AX2",
+          "P010",
+          "P017",
+          "P018",
+          "platelet_release"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.54 vs -0.01, p<0.001) with zero samples flagged. It tracks site B (AX2 rho 0.63), which holds 64% of cases vs 32% of controls. Likely processing-driven."
+      },
+      {
+        "label": "Adipokine module (BMI-linked)",
+        "proteins": [
+          "FABP4",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M04",
+          "P011",
+          "P015"
+        ],
+        "rationale": "Unadjusted adipokine elevation (module q=0.0012) reverses after adjustment (adj z -0.145, q 0.72). FABP4 and Resistin track BMI, and FABP4 falls to FC 0.72 adjusted."
+      },
+      {
+        "label": "IGF binding proteins (possible residual)",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06",
+          "P012",
+          "P020"
+        ],
+        "rationale": "Direction is consistent (same-direction fraction 1.0) and adjusted FC is about 1.4 to 1.5, but nothing reaches FDR significance (module q 0.43). IGFBP-1 tracks age and insulin resistance, so it cannot be classified."
+      },
+      {
+        "label": "Neutrophil granule module",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M03",
+          "AX3"
+        ],
+        "rationale": "Small unadjusted effect (z 0.36, q 0.001) disappears after adjustment (z -0.025, q 0.88). The module is sensitive to delayed processing, but no link to flagged samples is shown."
+      }
+    ],
+    "summary": "No protein passes q<0.10 and no module reaches q<0.05 after full adjustment, so this panel shows no adjusted disease signal. Unadjusted case differences are mainly eGFR (39 vs 83 mL/min; AX1 rho -0.94), covering kidney and tubular markers that are confounders under this framework. The platelet-release elevation is a preanalytical pattern entangled with site B, which holds 64% of cases vs 32% of controls. Hemolysis shows no case difference. Caveat: case status is nearly collinear with eGFR, so adjustment removes filtration-driven signal and limits power. If cases are defined as kidney disease, the kidney markers would be disease biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Kidney filtration markers (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P004\", \"P005\", \"AX1\"], \"rationale\": \"Large unadjusted effects fall to about 1.0 once adjusted. Cases have eGFR 38.8 vs 83.3, and AX1 tracks eGFR (rho -0.94).\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"P006\", \"P007\", \"AX1\"], \"rationale\": \"Strong unadjusted elevation (FC 2.27 and 1.69) vanishes after eGFR and covariate adjustment (fc_adj 1.01 and 1.10). Tubular markers track filtration loss; they would be disease biology only if cases are defined as kidney disease.\"}, {\"label\": \"Residual GDF-15 elevation\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P003\"], \"rationale\": \"Adjusted FC is 1.66 but q=0.30, and q=0.46 in the eGFR-only model. GDF-15 is a stress marker that also rises with age and renal decline, so it cannot be separated.\"}, {\"label\": \"Platelet-release pattern (site B processing)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"AX2\", \"P010\", \"P017\", \"P018\", \"platelet_release\"], \"rationale\": \"Platelet-release score is higher in cases (0.54 vs -0.01, p<0.001) with zero samples flagged. It tracks site B (AX2 rho 0.63), which holds 64% of cases vs 32% of controls. Likely processing-driven.\"}, {\"label\": \"Adipokine module (BMI-linked)\", \"proteins\": [\"FABP4\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M04\", \"P011\", \"P015\"], \"rationale\": \"Unadjusted adipokine elevation (module q=0.0012) reverses after adjustment (adj z -0.145, q 0.72). FABP4 and Resistin track BMI, and FABP4 falls to FC 0.72 adjusted.\"}, {\"label\": \"IGF binding proteins (possible residual)\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\", \"P012\", \"P020\"], \"rationale\": \"Direction is consistent (same-direction fraction 1.0) and adjusted FC is about 1.4 to 1.5, but nothing reaches FDR significance (module q 0.43). IGFBP-1 tracks age and insulin resistance, so it cannot be classified.\"}, {\"label\": \"Neutrophil granule module\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M03\", \"AX3\"], \"rationale\": \"Small unadjusted effect (z 0.36, q 0.001) disappears after adjustment (z -0.025, q 0.88). The module is sensitive to delayed processing, but no link to flagged samples is shown.\"}], \"summary\": \"No protein passes q<0.10 and no module reaches q<0.05 after full adjustment, so this panel shows no adjusted disease signal. Unadjusted case differences are mainly eGFR (39 vs 83 mL/min; AX1 rho -0.94), covering kidney and tubular markers that are confounders under this framework. The platelet-release elevation is a preanalytical pattern entangled with site B, which holds 64% of cases vs 32% of controls. Hemolysis shows no case difference. Caveat: case status is nearly collinear with eGFR, so adjustment removes filtration-driven signal and limits power. If cases are defined as kidney disease, the kidney markers would be disease biology.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.007280325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14041,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11050,
+    "output_tokens_details": {
+      "thinking_tokens": 9389
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14041
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11050,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14041,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14041,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22693
+}

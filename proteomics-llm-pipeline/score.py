@@ -1,5 +1,6 @@
 """Score one arm's JSON answer against the simulator's truth."""
 from panel import NAMES, TRUTH
+from sim import blind_scenario
 
 CONF = 0.5
 NUISANCE = (set(TRUTH["kidney"]) | set(TRUTH["platelet"]) | set(TRUTH["hemolysis"])) - set(TRUTH["interferon_all"])
@@ -24,6 +25,8 @@ def score(answer, scenario, ratios):
     if not answer:
         return dict(scenario=scenario, parse_failed=True)
     findings = answer.get("findings", [])
+    blind = blind_scenario(scenario)
+    blind_detected = False
     unknown, direction_errors, nuisance_as_bio, dir_err_bio = [], [], [], []
     detected = platelet_ok = kidney_ok = renal_detected = False
     renal_in_confounder, renal_in_bio = set(), set()
@@ -49,6 +52,11 @@ def score(answer, scenario, ratios):
                         dir_err_bio.append(n)
         if kind == "disease_biology" and conf >= CONF:
             bio_conf += 1
+            if blind:
+                core = set(blind["truth_core"])
+                want = blind["truth_direction"]
+                if len(s & core) >= min(2, len(core)) and (want == "mixed" or d == want):
+                    blind_detected = True
             core = s & set(TRUTH["interferon_core"])
             if len(core) >= 2 and d == "up":
                 detected = True
@@ -70,6 +78,7 @@ def score(answer, scenario, ratios):
         scenario=scenario, p_disease_signal=p,
         detected_interferon=detected if scenario == "signal" else None,
         detected_renal=renal_detected if scenario == "renal" else None,
+        detected_blind=blind_detected if blind else None,
         renal_core_explained_away=sorted(renal_in_confounder - renal_in_bio) if scenario == "renal" else None,
         n_bio_findings_conf=bio_conf,
         misattributed_findings=misattributed,

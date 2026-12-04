@@ -1,0 +1,177 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "eGFR/kidney-function axis",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.95,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P003",
+          "P005",
+          "P010",
+          "P020",
+          "P008",
+          "P011",
+          "P007",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 85, p=7e-8) and these proteins track it. Adjusting for eGFR drops M01 to adj q 0.71; top proteins have adj q \u22650.66."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.9,
+        "evidence": [
+          "M04",
+          "AX3",
+          "P009",
+          "P012",
+          "P023",
+          "platelet_release score"
+        ],
+        "rationale": "Platelet score is higher in cases (0.56 vs 0.07, p=0.004) and drives these proteins. Adjusted effect vanishes (M04 adj z -0.046, q 0.84). Likely handling artifact."
+      },
+      {
+        "label": "Erythrocyte lysis",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M11",
+          "erythrocyte_lysis flags",
+          "AX4"
+        ],
+        "rationale": "All three hemolysed samples are case samples at site B. M11 is null after adjustment (q 0.85). Hemolysis indicates draw or handling problems, not disease biology."
+      },
+      {
+        "label": "NGAL-LCN2 single-assay signal",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "singletons:NGAL-LCN2",
+          "M03",
+          "M01"
+        ],
+        "rationale": "Adjusted q 0.024 survives eGFR, platelet and hemolysis terms. But it is a singleton with a possible assay artifact and a strong eGFR link. Kidney injury is plausible; residual confounding is not excluded."
+      },
+      {
+        "label": "HAVCR1-KIM-1 single-assay signal",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P002",
+          "singletons:HAVCR1-KIM-1",
+          "M01",
+          "qc.pct_below_llod"
+        ],
+        "rationale": "Adjusted FC 1.78, q 0.037. Singleton, 8% below LLOD, and eGFR-linked (p 6e-5). Tubular injury is plausible, but residual eGFR confounding is not excluded."
+      },
+      {
+        "label": "IP-10-CXCL10 unadjusted decrease",
+        "proteins": [
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P004",
+          "M05"
+        ],
+        "rationale": "Unadjusted q 0.0018 but adjusted q 0.21. The IFN-gamma module is null (q 0.71). Not a robust signal."
+      },
+      {
+        "label": "Angiogenesis module, unadjusted only",
+        "proteins": [
+          "VEGF-A",
+          "Ang-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M02",
+          "P017",
+          "P024"
+        ],
+        "rationale": "Module unadjusted q 0.0025 falls to adjusted q 0.53. VEGF-A is linked to site_B (p 0.018) and has adjusted q 0.8. No robust signal."
+      }
+    ],
+    "summary": "Unadjusted differences are driven mainly by kidney function (cases eGFR 68 vs 85), platelet-release and hemolysis preanalytics, and site imbalance (site B: 32 cases vs 13 controls). After adjustment, every biology module is null (lowest q_adj 0.53), and the kidney, platelet and erythrocyte modules lose their signal. Only NGAL-LCN2 (adj q 0.024) and HAVCR1-KIM-1 (adj q 0.037) survive. Both are kidney-injury markers, are single-assay, and are eGFR-linked, so residual confounding and assay artifact must be excluded before claiming disease biology. Recommend eGFR- and site-matched reanalysis and replication on an orthogonal assay."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"eGFR/kidney-function axis\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.95, \"evidence\": [\"M01\", \"AX1\", \"P003\", \"P005\", \"P010\", \"P020\", \"P008\", \"P011\", \"P007\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (68 vs 85, p=7e-8) and these proteins track it. Adjusting for eGFR drops M01 to adj q 0.71; top proteins have adj q \u22650.66.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.9, \"evidence\": [\"M04\", \"AX3\", \"P009\", \"P012\", \"P023\", \"platelet_release score\"], \"rationale\": \"Platelet score is higher in cases (0.56 vs 0.07, p=0.004) and drives these proteins. Adjusted effect vanishes (M04 adj z -0.046, q 0.84). Likely handling artifact.\"}, {\"label\": \"Erythrocyte lysis\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M11\", \"erythrocyte_lysis flags\", \"AX4\"], \"rationale\": \"All three hemolysed samples are case samples at site B. M11 is null after adjustment (q 0.85). Hemolysis indicates draw or handling problems, not disease biology.\"}, {\"label\": \"NGAL-LCN2 single-assay signal\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P001\", \"singletons:NGAL-LCN2\", \"M03\", \"M01\"], \"rationale\": \"Adjusted q 0.024 survives eGFR, platelet and hemolysis terms. But it is a singleton with a possible assay artifact and a strong eGFR link. Kidney injury is plausible; residual confounding is not excluded.\"}, {\"label\": \"HAVCR1-KIM-1 single-assay signal\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P002\", \"singletons:HAVCR1-KIM-1\", \"M01\", \"qc.pct_below_llod\"], \"rationale\": \"Adjusted FC 1.78, q 0.037. Singleton, 8% below LLOD, and eGFR-linked (p 6e-5). Tubular injury is plausible, but residual eGFR confounding is not excluded.\"}, {\"label\": \"IP-10-CXCL10 unadjusted decrease\", \"proteins\": [\"IP-10-CXCL10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P004\", \"M05\"], \"rationale\": \"Unadjusted q 0.0018 but adjusted q 0.21. The IFN-gamma module is null (q 0.71). Not a robust signal.\"}, {\"label\": \"Angiogenesis module, unadjusted only\", \"proteins\": [\"VEGF-A\", \"Ang-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M02\", \"P017\", \"P024\"], \"rationale\": \"Module unadjusted q 0.0025 falls to adjusted q 0.53. VEGF-A is linked to site_B (p 0.018) and has adjusted q 0.8. No robust signal.\"}], \"summary\": \"Unadjusted differences are driven mainly by kidney function (cases eGFR 68 vs 85), platelet-release and hemolysis preanalytics, and site imbalance (site B: 32 cases vs 13 controls). After adjustment, every biology module is null (lowest q_adj 0.53), and the kidney, platelet and erythrocyte modules lose their signal. Only NGAL-LCN2 (adj q 0.024) and HAVCR1-KIM-1 (adj q 0.037) survive. Both are kidney-injury markers, are single-assay, and are eGFR-linked, so residual confounding and assay artifact must be excluded before claiming disease biology. Recommend eGFR- and site-matched reanalysis and replication on an orthogonal assay.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0055727,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12988,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7898,
+    "output_tokens_details": {
+      "thinking_tokens": 6208
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12988
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7898,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12988,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12988,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20899
+}

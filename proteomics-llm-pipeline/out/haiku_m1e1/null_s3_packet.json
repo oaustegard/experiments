@@ -1,0 +1,171 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "AX1",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score higher in cases (0.64 vs 0.12, p=0.002) but tracks site B (AX1 site_B 0.76); adjusted effects vanish. No samples flagged, so this is a sub-threshold handling shift."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "qc.covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69.4 vs 86.3, p=5.6e-8). Unadjusted fold changes 1.26-1.33 fall to about 1.0 after eGFR adjustment (M01 q_adj 0.95). Cystatin C is itself an eGFR marker."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M03",
+          "P012",
+          "P018",
+          "AX2"
+        ],
+        "rationale": "Modest unadjusted module signal (q 0.037) disappears after eGFR adjustment (M03 q_adj 0.95). These are genuine tubular injury markers, so eGFR may be a mediator rather than a confounder; the data cannot separate these."
+      },
+      {
+        "label": "Endostatin (renally cleared angiogenesis marker)",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P003",
+          "M04"
+        ],
+        "rationale": "Unadjusted fold change 1.21 (q 0.046) is not retained after adjustment (q_adj 0.97). Endostatin is renally cleared, and eGFR is its strongest covariate (p=0.006)."
+      },
+      {
+        "label": "Adipokine marker (BMI-linked)",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P008",
+          "M05",
+          "qc.covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted q 0.073 but adjusted fold change 0.998. BMI is the strongest covariate (p=1.2e-9), and cases have higher BMI (28.2 vs 26.4)."
+      },
+      {
+        "label": "Acute-phase and inflammatory markers",
+        "proteins": [
+          "SAA",
+          "IL-8",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M10",
+          "M09",
+          "P013",
+          "P014",
+          "P015"
+        ],
+        "rationale": "No reliable case difference: M10 q_adj 0.95, SAA q_adj 0.94, IL-8 q_adj 0.99. Disease-biology assignment is not supported by these data."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M14",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "No group difference (score p=0.997; 2 flagged samples, one per group). Hemolysis is not driving case-control differences; retained as a covariate."
+      }
+    ],
+    "summary": "No protein survives FDR: no q_adj<0.10 and no module member has q_adj<0.05. Unadjusted hits (Cystatin C, B2M, TNF-RII, Endostatin, platelet proteins) are explained by eGFR, platelet/site handling, or BMI. The platelet signal is preanalytical and confounded with site B (36 cases vs 16 controls), limiting within-site comparison. Caveat: if the disease is kidney-related, eGFR lies on the causal path and adjusting for it could mask real signal. No disease biology is supported; replication with handling- and site-matched sampling is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Platelet alpha-granule release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P004\", \"P006\", \"P007\", \"P010\", \"AX1\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score higher in cases (0.64 vs 0.12, p=0.002) but tracks site B (AX1 site_B 0.76); adjusted effects vanish. No samples flagged, so this is a sub-threshold handling shift.\"}, {\"label\": \"Kidney filtration markers (eGFR-linked)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"qc.covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69.4 vs 86.3, p=5.6e-8). Unadjusted fold changes 1.26-1.33 fall to about 1.0 after eGFR adjustment (M01 q_adj 0.95). Cystatin C is itself an eGFR marker.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"M03\", \"P012\", \"P018\", \"AX2\"], \"rationale\": \"Modest unadjusted module signal (q 0.037) disappears after eGFR adjustment (M03 q_adj 0.95). These are genuine tubular injury markers, so eGFR may be a mediator rather than a confounder; the data cannot separate these.\"}, {\"label\": \"Endostatin (renally cleared angiogenesis marker)\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P003\", \"M04\"], \"rationale\": \"Unadjusted fold change 1.21 (q 0.046) is not retained after adjustment (q_adj 0.97). Endostatin is renally cleared, and eGFR is its strongest covariate (p=0.006).\"}, {\"label\": \"Adipokine marker (BMI-linked)\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P008\", \"M05\", \"qc.covariate_balance.bmi\"], \"rationale\": \"Unadjusted q 0.073 but adjusted fold change 0.998. BMI is the strongest covariate (p=1.2e-9), and cases have higher BMI (28.2 vs 26.4).\"}, {\"label\": \"Acute-phase and inflammatory markers\", \"proteins\": [\"SAA\", \"IL-8\", \"IL-18BP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M10\", \"M09\", \"P013\", \"P014\", \"P015\"], \"rationale\": \"No reliable case difference: M10 q_adj 0.95, SAA q_adj 0.94, IL-8 q_adj 0.99. Disease-biology assignment is not supported by these data.\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"M14\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"No group difference (score p=0.997; 2 flagged samples, one per group). Hemolysis is not driving case-control differences; retained as a covariate.\"}], \"summary\": \"No protein survives FDR: no q_adj<0.10 and no module member has q_adj<0.05. Unadjusted hits (Cystatin C, B2M, TNF-RII, Endostatin, platelet proteins) are explained by eGFR, platelet/site handling, or BMI. The platelet signal is preanalytical and confounded with site B (36 cases vs 16 controls), limiting within-site comparison. Caveat: if the disease is kidney-related, eGFR lies on the causal path and adjusting for it could mask real signal. No disease biology is supported; replication with handling- and site-matched sampling is needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.006305824999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13957,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9122,
+    "output_tokens_details": {
+      "thinking_tokens": 7477
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13957
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9122,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13957,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13957,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22669
+}

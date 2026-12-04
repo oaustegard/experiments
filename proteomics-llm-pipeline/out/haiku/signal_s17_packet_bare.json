@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module, up in cases",
+        "proteins": [
+          "IP-10-CXCL10",
+          "IL-18BP",
+          "MIG-CXCL9",
+          "Galectin-9",
+          "PD-L1 epitope 1",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P004",
+          "P003",
+          "P005"
+        ],
+        "rationale": "Coherent module, all members up; adjusted q=3e-7. IP-10-CXCL10 and IL-18BP survive adjustment (q_adj 0.043). IFN-gamma biology is nonspecific (infection, autoimmunity); needs within-site check."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "P007",
+          "P017",
+          "P011",
+          "AX2",
+          "platelet_score"
+        ],
+        "rationale": "NAP-2-CXCL7 tracks platelet_score (p=2e-14) and keeps q_adj 0.043 only partly; PF-4-CXCL4 and PDGF-A-B lose signal after adjustment. Platelet_score is higher at site B: likely ex vivo activation."
+      },
+      {
+        "label": "Kidney filtration (eGFR-driven)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P001",
+          "P002",
+          "P010",
+          "P006",
+          "egfr"
+        ],
+        "rationale": "Cases have lower eGFR (73.5 vs 85.9, p=6e-5). B2M and Cystatin C effects attenuate after eGFR adjustment (q_adj 0.42, 0.68). Caveat: if kidney dysfunction is part of the disease, eGFR is a mediator, not a confounder."
+      },
+      {
+        "label": "Case-site imbalance and batch structure",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "covariate_balance.site",
+          "AX2",
+          "platelet_release"
+        ],
+        "rationale": "Cases are 74% site B vs 32% controls (p=6e-5). Site B also has higher platelet scores and correlates with AX2 (rho -0.73), so batch or processing effects can mimic case differences. A single site term may be insufficient."
+      },
+      {
+        "label": "Endothelial adhesion molecules, down in cases",
+        "proteins": [
+          "ICAM-1",
+          "VCAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M03",
+          "P012",
+          "P016"
+        ],
+        "rationale": "Adjusted module effect strengthens (z -0.37 to -0.56, q_adj 0.008) with all members down, but only three members and none passes q<0.05 after adjustment. Replicate before interpreting."
+      },
+      {
+        "label": "Unconfirmed single-assay hits",
+        "proteins": [
+          "TIMP-2",
+          "BAFF",
+          "Eotaxin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "singletons",
+          "P013",
+          "P008",
+          "P020",
+          "M05",
+          "M11"
+        ],
+        "rationale": "Adjusted q=0.043 hits outside significant modules. Eotaxin's effect grows after adjustment (1.25 to 1.48), which warrants checking. TIMP-2 is renally cleared. Single-assay artifacts are plausible; unconfirmed."
+      }
+    ],
+    "summary": "The most credible signal is an IFN-gamma chemokine module (IP-10-CXCL10, IL-18BP, MIG-CXCL9) elevated in cases that survives covariate adjustment, though its specificity is limited. Platelet-release and kidney-clearance signals are mainly preanalytical or eGFR confounding; eGFR could be a mediator if kidney dysfunction is part of the disease. Site is severely confounded with case (37/50 cases at site B), so residual batch effects are the main risk; verify IFN-gamma within site and by plate. Endothelial adhesion molecules show weak adjusted support. Single-assay hits are unconfirmed. Th17/IL-23 was not testable after assay dropout."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma chemokine module, up in cases\", \"proteins\": [\"IP-10-CXCL10\", \"IL-18BP\", \"MIG-CXCL9\", \"Galectin-9\", \"PD-L1 epitope 1\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"P004\", \"P003\", \"P005\"], \"rationale\": \"Coherent module, all members up; adjusted q=3e-7. IP-10-CXCL10 and IL-18BP survive adjustment (q_adj 0.043). IFN-gamma biology is nonspecific (infection, autoimmunity); needs within-site check.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M04\", \"P007\", \"P017\", \"P011\", \"AX2\", \"platelet_score\"], \"rationale\": \"NAP-2-CXCL7 tracks platelet_score (p=2e-14) and keeps q_adj 0.043 only partly; PF-4-CXCL4 and PDGF-A-B lose signal after adjustment. Platelet_score is higher at site B: likely ex vivo activation.\"}, {\"label\": \"Kidney filtration (eGFR-driven)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"P001\", \"P002\", \"P010\", \"P006\", \"egfr\"], \"rationale\": \"Cases have lower eGFR (73.5 vs 85.9, p=6e-5). B2M and Cystatin C effects attenuate after eGFR adjustment (q_adj 0.42, 0.68). Caveat: if kidney dysfunction is part of the disease, eGFR is a mediator, not a confounder.\"}, {\"label\": \"Case-site imbalance and batch structure\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"covariate_balance.site\", \"AX2\", \"platelet_release\"], \"rationale\": \"Cases are 74% site B vs 32% controls (p=6e-5). Site B also has higher platelet scores and correlates with AX2 (rho -0.73), so batch or processing effects can mimic case differences. A single site term may be insufficient.\"}, {\"label\": \"Endothelial adhesion molecules, down in cases\", \"proteins\": [\"ICAM-1\", \"VCAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M03\", \"P012\", \"P016\"], \"rationale\": \"Adjusted module effect strengthens (z -0.37 to -0.56, q_adj 0.008) with all members down, but only three members and none passes q<0.05 after adjustment. Replicate before interpreting.\"}, {\"label\": \"Unconfirmed single-assay hits\", \"proteins\": [\"TIMP-2\", \"BAFF\", \"Eotaxin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"singletons\", \"P013\", \"P008\", \"P020\", \"M05\", \"M11\"], \"rationale\": \"Adjusted q=0.043 hits outside significant modules. Eotaxin's effect grows after adjustment (1.25 to 1.48), which warrants checking. TIMP-2 is renally cleared. Single-assay artifacts are plausible; unconfirmed.\"}], \"summary\": \"The most credible signal is an IFN-gamma chemokine module (IP-10-CXCL10, IL-18BP, MIG-CXCL9) elevated in cases that survives covariate adjustment, though its specificity is limited. Platelet-release and kidney-clearance signals are mainly preanalytical or eGFR confounding; eGFR could be a mediator if kidney dysfunction is part of the disease. Site is severely confounded with case (37/50 cases at site B), so residual batch effects are the main risk; verify IFN-gamma within site and by plate. Endothelial adhesion molecules show weak adjusted support. Single-assay hits are unconfirmed. Th17/IL-23 was not testable after assay dropout.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.009468575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13603,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 15536,
+    "output_tokens_details": {
+      "thinking_tokens": 13919
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13603
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 15536,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13603,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13603,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22046
+}

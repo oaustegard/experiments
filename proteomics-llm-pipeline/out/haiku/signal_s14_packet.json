@@ -1,0 +1,159 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma response module survives adjustment",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P004",
+          "P002",
+          "P007",
+          "AX1"
+        ],
+        "rationale": "Coherent module: 86% members same direction, adjusted q 5e-8, residual correlation near zero; survives eGFR, platelet and site adjustment. Caveats: three members, PD-L1 12% below LLOD, poor site overlap."
+      },
+      {
+        "label": "Platelet-release ex vivo activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "preanalytical_scores.platelet_release",
+          "AX2",
+          "P010",
+          "P006",
+          "P016",
+          "P005",
+          "P009"
+        ],
+        "rationale": "Case platelet score 0.84 vs 0.02 controls, yet zero samples flagged. Module effect collapses once platelet_score is adjusted (adj z 0.01), and the score is tied to site B."
+      },
+      {
+        "label": "eGFR-driven kidney filtration proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RI",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "covariate_balance.egfr",
+          "AX1",
+          "P003",
+          "P018",
+          "P022"
+        ],
+        "rationale": "Cases have lower eGFR (70.7 vs 84.7, p=1.5e-6). Module adjusted z falls to 0.18 (q 0.56); B2M and Cystatin C fold changes drop to about 1.09 and 0.97 after adjustment."
+      },
+      {
+        "label": "TNF-RII residual after eGFR adjustment",
+        "proteins": [
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "singletons.P001",
+          "M02"
+        ],
+        "rationale": "Adjusted fc 1.32, q 0.02, but eGFR is its strongest covariate (p=2.3e-10). It is kidney-cleared, absent from any supporting biology module, and flagged as a single-assay effect."
+      },
+      {
+        "label": "Hemolysis-linked PRDX-1",
+        "proteins": [
+          "PRDX-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M06",
+          "AX3",
+          "P025",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis score strongly tracks PRDX-1 (p=2.8e-19). Group-level hemolysis difference is not significant (p=0.096, 5 flagged samples), and the module is null after adjustment (q 0.56)."
+      },
+      {
+        "label": "MMP-3 singleton after adjustment",
+        "proteins": [
+          "MMP-3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P020",
+          "singletons.P020",
+          "M14"
+        ],
+        "rationale": "Adjusted q 0.02 but unadjusted q 0.088 and fc 0.55 only after adjustment. Flagged as a single-assay effect with possible technical cause; ECM module is null (q 0.29)."
+      }
+    ],
+    "summary": "The most credible disease signal is a coherent IFN-gamma response (M01: MIG-CXCL9, IP-10-CXCL10, PD-L1 epitope 1) that persists after adjustment, though it rests on three members, PD-L1 is 12% censored, and site overlap is poor (11 site-B controls). Most unadjusted differences are artefacts: platelet-release proteins (case score 0.84 vs 0.02, zero flagged) collapse after platelet adjustment, and kidney proteins reflect the eGFR imbalance (70.7 vs 84.7). TNF-RII and MMP-3 survive adjustment only as singleton effects with possible technical causes. Hemolysis effects are not significant at group level. A site-stratified analysis and a nonlinear eGFR term are needed before strong claims."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma response module survives adjustment\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P004\", \"P002\", \"P007\", \"AX1\"], \"rationale\": \"Coherent module: 86% members same direction, adjusted q 5e-8, residual correlation near zero; survives eGFR, platelet and site adjustment. Caveats: three members, PD-L1 12% below LLOD, poor site overlap.\"}, {\"label\": \"Platelet-release ex vivo activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"preanalytical_scores.platelet_release\", \"AX2\", \"P010\", \"P006\", \"P016\", \"P005\", \"P009\"], \"rationale\": \"Case platelet score 0.84 vs 0.02 controls, yet zero samples flagged. Module effect collapses once platelet_score is adjusted (adj z 0.01), and the score is tied to site B.\"}, {\"label\": \"eGFR-driven kidney filtration proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RI\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"covariate_balance.egfr\", \"AX1\", \"P003\", \"P018\", \"P022\"], \"rationale\": \"Cases have lower eGFR (70.7 vs 84.7, p=1.5e-6). Module adjusted z falls to 0.18 (q 0.56); B2M and Cystatin C fold changes drop to about 1.09 and 0.97 after adjustment.\"}, {\"label\": \"TNF-RII residual after eGFR adjustment\", \"proteins\": [\"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P001\", \"singletons.P001\", \"M02\"], \"rationale\": \"Adjusted fc 1.32, q 0.02, but eGFR is its strongest covariate (p=2.3e-10). It is kidney-cleared, absent from any supporting biology module, and flagged as a single-assay effect.\"}, {\"label\": \"Hemolysis-linked PRDX-1\", \"proteins\": [\"PRDX-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M06\", \"AX3\", \"P025\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Hemolysis score strongly tracks PRDX-1 (p=2.8e-19). Group-level hemolysis difference is not significant (p=0.096, 5 flagged samples), and the module is null after adjustment (q 0.56).\"}, {\"label\": \"MMP-3 singleton after adjustment\", \"proteins\": [\"MMP-3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P020\", \"singletons.P020\", \"M14\"], \"rationale\": \"Adjusted q 0.02 but unadjusted q 0.088 and fc 0.55 only after adjustment. Flagged as a single-assay effect with possible technical cause; ECM module is null (q 0.29).\"}], \"summary\": \"The most credible disease signal is a coherent IFN-gamma response (M01: MIG-CXCL9, IP-10-CXCL10, PD-L1 epitope 1) that persists after adjustment, though it rests on three members, PD-L1 is 12% censored, and site overlap is poor (11 site-B controls). Most unadjusted differences are artefacts: platelet-release proteins (case score 0.84 vs 0.02, zero flagged) collapse after platelet adjustment, and kidney proteins reflect the eGFR imbalance (70.7 vs 84.7). TNF-RII and MMP-3 survive adjustment only as singleton effects with possible technical causes. Hemolysis effects are not significant at group level. A site-stratified analysis and a nonlinear eGFR term are needed before strong claims.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.00554245,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13566,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7693,
+    "output_tokens_details": {
+      "thinking_tokens": 6117
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13566
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7693,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13566,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13566,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22149
+}

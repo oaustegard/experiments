@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal clearance and tubular injury axis",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M q=0.0045",
+          "TNF-RII q=0.0022",
+          "NGAL-LCN2 q=0.031",
+          "Cystatin C q=0.074",
+          "HAVCR1-KIM-1 p=0.015",
+          "TNF-RI q=0.074",
+          "TNF-a unchanged ratio 0.877"
+        ],
+        "rationale": "Filtered or tubular-injury markers rising together, with TNF-a unchanged, suggests reduced eGFR or kidney injury. Check creatinine/eGFR and adjust before attributing the signal to disease."
+      },
+      {
+        "label": "Platelet-derived chemokines",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "PF-4-CXCL4 q=0.068",
+          "NAP-2-CXCL7 q=0.088",
+          "RANTES p=0.042"
+        ],
+        "rationale": "Platelet alpha-granule proteins released during collection or processing. None is FDR-significant. Verify platelet counts, processing delay, and centrifugation protocol before interpreting."
+      },
+      {
+        "label": "Resistin elevation",
+        "proteins": [
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "Resistin q=0.014",
+          "ratio 1.337"
+        ],
+        "rationale": "Passes FDR with a modest ratio of 1.34. As a renally cleared adipokine it may overlap with the renal axis. Needs replication and adjustment for BMI and kidney function."
+      },
+      {
+        "label": "Interferon-inducible chemokine decrease",
+        "proteins": [
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IP-10-CXCL10 q=0.0045",
+          "ratio 0.663"
+        ],
+        "rationale": "Passes FDR but opposes the renal pattern, since CXCL10 usually rises with kidney dysfunction. Medication, sampling time, or interferon biology could explain it. Needs replication."
+      },
+      {
+        "label": "LLOD-limited analytes",
+        "proteins": [
+          "IL-31",
+          "IL-1a",
+          "IL-13"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "IL-31 58% below LLOD",
+          "IL-1a 54% below LLOD",
+          "IL-13 51% below LLOD"
+        ],
+        "rationale": "Most values fall below the detection limit, so ratios and p-values are unreliable. Exclude these from biological interpretation and treat them as non-informative."
+      }
+    ],
+    "summary": "Five analytes pass BH q<0.05: TNF-RII, B2M, IP-10-CXCL10, Resistin, and NGAL-LCN2, all with modest ratios (1.2 to 1.5, except CXCL10 at 0.66). Most hits are case-up and cluster around renal clearance and tubular injury (B2M, Cystatin C, TNF receptors, NGAL, KIM-1). This suggests reduced kidney function may confound or drive the signal; B2M of about 2.7 vs 2.0 mg/L is notable. Platelet chemokines (CXCL4, CXCL7) need preanalytical checks. CXCL10 opposes the renal pattern. Many analytes are LLOD-limited and uninterpretable. Adjust for eGFR, age, sex, and medications, and replicate before making any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.6,\n\"findings\": [\n{\"label\": \"Renal clearance and tubular injury axis\", \"proteins\": [\"B2M\", \"Cystatin C\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M q=0.0045\", \"TNF-RII q=0.0022\", \"NGAL-LCN2 q=0.031\", \"Cystatin C q=0.074\", \"HAVCR1-KIM-1 p=0.015\", \"TNF-RI q=0.074\", \"TNF-a unchanged ratio 0.877\"], \"rationale\": \"Filtered or tubular-injury markers rising together, with TNF-a unchanged, suggests reduced eGFR or kidney injury. Check creatinine/eGFR and adjust before attributing the signal to disease.\"},\n{\"label\": \"Platelet-derived chemokines\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"PF-4-CXCL4 q=0.068\", \"NAP-2-CXCL7 q=0.088\", \"RANTES p=0.042\"], \"rationale\": \"Platelet alpha-granule proteins released during collection or processing. None is FDR-significant. Verify platelet counts, processing delay, and centrifugation protocol before interpreting.\"},\n{\"label\": \"Resistin elevation\", \"proteins\": [\"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"Resistin q=0.014\", \"ratio 1.337\"], \"rationale\": \"Passes FDR with a modest ratio of 1.34. As a renally cleared adipokine it may overlap with the renal axis. Needs replication and adjustment for BMI and kidney function.\"},\n{\"label\": \"Interferon-inducible chemokine decrease\", \"proteins\": [\"IP-10-CXCL10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IP-10-CXCL10 q=0.0045\", \"ratio 0.663\"], \"rationale\": \"Passes FDR but opposes the renal pattern, since CXCL10 usually rises with kidney dysfunction. Medication, sampling time, or interferon biology could explain it. Needs replication.\"},\n{\"label\": \"LLOD-limited analytes\", \"proteins\": [\"IL-31\", \"IL-1a\", \"IL-13\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"IL-31 58% below LLOD\", \"IL-1a 54% below LLOD\", \"IL-13 51% below LLOD\"], \"rationale\": \"Most values fall below the detection limit, so ratios and p-values are unreliable. Exclude these from biological interpretation and treat them as non-informative.\"}\n],\n\"summary\": \"Five analytes pass BH q<0.05: TNF-RII, B2M, IP-10-CXCL10, Resistin, and NGAL-LCN2, all with modest ratios (1.2 to 1.5, except CXCL10 at 0.66). Most hits are case-up and cluster around renal clearance and tubular injury (B2M, Cystatin C, TNF receptors, NGAL, KIM-1). This suggests reduced kidney function may confound or drive the signal; B2M of about 2.7 vs 2.0 mg/L is notable. Platelet chemokines (CXCL4, CXCL7) need preanalytical checks. CXCL10 opposes the renal pattern. Many analytes are LLOD-limited and uninterpretable. Adjust for eGFR, age, sex, and medications, and replicate before making any disease claim.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.00481745,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5954,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8146,
+    "output_tokens_details": {
+      "thinking_tokens": 6762
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5954
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8146,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5954,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5954,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6559
+}

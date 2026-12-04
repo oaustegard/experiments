@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "IFN-\u03b3-inducible chemokine triad",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "IP-10-CXCL10 ratio 1.658, q 2.7e-05",
+          "MIG-CXCL9 ratio 1.722, q 0.0014",
+          "I-TAC-CXCL11 ratio 1.445, q 0.013",
+          "cohort eGFR 68.5 vs 86.0"
+        ],
+        "rationale": "Coherent CXCR3-ligand signal, all three up, consistent with type II interferon activity. CXCL9/10 also rise with lower eGFR and site is imbalanced; needs eGFR- and site-adjusted reanalysis."
+      },
+      {
+        "label": "Renally cleared proteins (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C ratio 1.353, q 0.00017",
+          "B2M ratio 1.482, q 0.0004",
+          "TNF-RII ratio 1.431, q 0.00012",
+          "TNF-RI ratio 1.255, q 0.013",
+          "cohort eGFR 68.5 vs 86.0"
+        ],
+        "rationale": "Glomerular-filtration-cleared markers; cases have about 17 units lower eGFR. Cystatin C is itself an eGFR surrogate, so these shifts likely reflect kidney function unless eGFR-adjusted."
+      },
+      {
+        "label": "Platelet-derived proteins (possible preanalytical activation)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.501, q 0.0014",
+          "PF-4-CXCL4 ratio 2.321, q 0.023",
+          "CD40L soluble ratio 2.061, q 0.0054"
+        ],
+        "rationale": "Large fold changes in platelet-released proteins suggest platelet activation during collection or processing. Check processing delay, tube type and platelet counts before attributing to disease."
+      },
+      {
+        "label": "IL-10 decrease (LLOD-censored)",
+        "proteins": [
+          "IL-10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-10 ratio 0.669, q 0.023, pct_below_llod 29.0"
+        ],
+        "rationale": "Nominally significant, but 29% of values are below LLOD, so medians and ranks are unreliable. Treat as unconfirmed until censored-data methods or re-measurement."
+      },
+      {
+        "label": "Immune-activation markers (Galectin-9, IL-2Ra)",
+        "proteins": [
+          "Galectin-9",
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Galectin-9 ratio 1.289, q 0.012",
+          "IL-2Ra ratio 1.382, q 0.018"
+        ],
+        "rationale": "Modest FDR-significant increases, plausible for immune activation, but small effects with no pathway coherence and no eGFR or site adjustment."
+      },
+      {
+        "label": "FABP4 increase",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "FABP4 ratio 1.504, q 0.018",
+          "BMI 26.1 vs 26.9"
+        ],
+        "rationale": "FDR-significant 1.5-fold rise. BMI is similar, so adiposity does not obviously explain it, but renal and site effects are untested."
+      }
+    ],
+    "summary": "Most FDR-significant differences are explained by eGFR (cases 68.5 vs 86.0), platelet-type handling signals, or are not clearly disease-driven. The IFN-\u03b3-inducible chemokine triad (CXCL10, CXCL9, CXCL11, all up; CXCL10 q=2.7e-5) is the most coherent candidate for disease biology, but it needs eGFR- and site-adjusted reanalysis, since site is strongly imbalanced (A 12 vs 31; B 38 vs 19). Cystatin C, B2M, TNF-RII and TNF-RI track kidney function. Platelet proteins (CXCL7, CXCL4, soluble CD40L) suggest preanalytical activation to check. Many analytes sit at LLOD and are uninformative. No adjusted models were supplied, so no disease signal is established."
+  },
+  "raw": "{\"p_disease_signal\": 0.55, \"findings\": [{\"label\": \"IFN-\u03b3-inducible chemokine triad\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"IP-10-CXCL10 ratio 1.658, q 2.7e-05\", \"MIG-CXCL9 ratio 1.722, q 0.0014\", \"I-TAC-CXCL11 ratio 1.445, q 0.013\", \"cohort eGFR 68.5 vs 86.0\"], \"rationale\": \"Coherent CXCR3-ligand signal, all three up, consistent with type II interferon activity. CXCL9/10 also rise with lower eGFR and site is imbalanced; needs eGFR- and site-adjusted reanalysis.\"}, {\"label\": \"Renally cleared proteins (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C ratio 1.353, q 0.00017\", \"B2M ratio 1.482, q 0.0004\", \"TNF-RII ratio 1.431, q 0.00012\", \"TNF-RI ratio 1.255, q 0.013\", \"cohort eGFR 68.5 vs 86.0\"], \"rationale\": \"Glomerular-filtration-cleared markers; cases have about 17 units lower eGFR. Cystatin C is itself an eGFR surrogate, so these shifts likely reflect kidney function unless eGFR-adjusted.\"}, {\"label\": \"Platelet-derived proteins (possible preanalytical activation)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"NAP-2-CXCL7 ratio 2.501, q 0.0014\", \"PF-4-CXCL4 ratio 2.321, q 0.023\", \"CD40L soluble ratio 2.061, q 0.0054\"], \"rationale\": \"Large fold changes in platelet-released proteins suggest platelet activation during collection or processing. Check processing delay, tube type and platelet counts before attributing to disease.\"}, {\"label\": \"IL-10 decrease (LLOD-censored)\", \"proteins\": [\"IL-10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-10 ratio 0.669, q 0.023, pct_below_llod 29.0\"], \"rationale\": \"Nominally significant, but 29% of values are below LLOD, so medians and ranks are unreliable. Treat as unconfirmed until censored-data methods or re-measurement.\"}, {\"label\": \"Immune-activation markers (Galectin-9, IL-2Ra)\", \"proteins\": [\"Galectin-9\", \"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Galectin-9 ratio 1.289, q 0.012\", \"IL-2Ra ratio 1.382, q 0.018\"], \"rationale\": \"Modest FDR-significant increases, plausible for immune activation, but small effects with no pathway coherence and no eGFR or site adjustment.\"}, {\"label\": \"FABP4 increase\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"FABP4 ratio 1.504, q 0.018\", \"BMI 26.1 vs 26.9\"], \"rationale\": \"FDR-significant 1.5-fold rise. BMI is similar, so adiposity does not obviously explain it, but renal and site effects are untested.\"}], \"summary\": \"Most FDR-significant differences are explained by eGFR (cases 68.5 vs 86.0), platelet-type handling signals, or are not clearly disease-driven. The IFN-\u03b3-inducible chemokine triad (CXCL10, CXCL9, CXCL11, all up; CXCL10 q=2.7e-5) is the most coherent candidate for disease biology, but it needs eGFR- and site-adjusted reanalysis, since site is strongly imbalanced (A 12 vs 31; B 38 vs 19). Cystatin C, B2M, TNF-RII and TNF-RI track kidney function. Platelet proteins (CXCL7, CXCL4, soluble CD40L) suggest preanalytical activation to check. Many analytes sit at LLOD and are uninformative. No adjusted models were supplied, so no disease signal is established.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005232074999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6303,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8888,
+    "output_tokens_details": {
+      "thinking_tokens": 7185
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6303
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8888,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6303,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6303,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7415
+}

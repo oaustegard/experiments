@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P006",
+          "P007",
+          "P010",
+          "P011",
+          "covariate_balance.egfr",
+          "AX1"
+        ],
+        "rationale": "Module z falls from 0.85 to 0.22 after adjustment (q 0.34); Cystatin C fold change 1.25 to 1.00. Cases have lower eGFR (67 vs 82), so filtration markers track renal function, not disease."
+      },
+      {
+        "label": "Platelet alpha-granule proteins (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "P003",
+          "P004",
+          "P008",
+          "P009",
+          "P012",
+          "platelet_release preanalytical score",
+          "covariate_balance.site",
+          "AX2"
+        ],
+        "rationale": "Platelet score is 0.78 in cases vs 0.08 controls, with case p 1.3e-5 yet zero flags. Site B holds 41 of 50 cases, and adjusted q is 0.76. Pattern fits delayed or poor processing."
+      },
+      {
+        "label": "NGAL, neutrophil and tubular injury marker",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P002",
+          "M03",
+          "singletons P002",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Survives adjustment (fold 1.50, q 0.0018) and is the only neutrophil-module member passing. Possibly genuine tubular or neutrophil injury, but eGFR and site remain confounded and it is a single assay."
+      },
+      {
+        "label": "KIM-1, tubular injury marker",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P001",
+          "M01",
+          "singletons P001"
+        ],
+        "rationale": "Largest unadjusted effect (fold 2.67) and still q 0.007 after adjustment (fold 1.92). Tubular injury is plausible biology, but it is eGFR-correlated, single-assay, and flagged for possible technical cause."
+      },
+      {
+        "label": "MDC, type-2 chemokine (marginal)",
+        "proteins": [
+          "MDC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P017",
+          "M13"
+        ],
+        "rationale": "Adjusted q 0.091 is borderline and the type-2 module is null (q 0.59). Direction is opposite to eGFR-driven bias, so not simply renal, but evidence is weak; treat as a hypothesis only."
+      }
+    ],
+    "summary": "Most unadjusted signal is confounded. The kidney-filtration module (Cystatin C, B2M, TNF-RI/RII, GDF-15) tracks eGFR (cases 67 vs controls 82) and vanishes after adjustment (q 0.34). The platelet-release module tracks site B (41 of 50 cases) and platelet_score, with zero preanalytical flags, so it is most likely a handling artifact (adjusted q 0.76). Only HAVCR1-KIM-1 and NGAL-LCN2 survive adjustment (q 0.007 and 0.002, about 1.5 to 1.9-fold higher). Tubular injury is plausible, but both are single assays with residual eGFR and site confounding, so they are uncertain. Hemolysis, erythrocyte, and IFN-gamma signals are null. Evidence for a real disease signal is weak and needs site-stratified, eGFR-robust replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"eGFR-driven kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P006\", \"P007\", \"P010\", \"P011\", \"covariate_balance.egfr\", \"AX1\"], \"rationale\": \"Module z falls from 0.85 to 0.22 after adjustment (q 0.34); Cystatin C fold change 1.25 to 1.00. Cases have lower eGFR (67 vs 82), so filtration markers track renal function, not disease.\"}, {\"label\": \"Platelet alpha-granule proteins (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"P003\", \"P004\", \"P008\", \"P009\", \"P012\", \"platelet_release preanalytical score\", \"covariate_balance.site\", \"AX2\"], \"rationale\": \"Platelet score is 0.78 in cases vs 0.08 controls, with case p 1.3e-5 yet zero flags. Site B holds 41 of 50 cases, and adjusted q is 0.76. Pattern fits delayed or poor processing.\"}, {\"label\": \"NGAL, neutrophil and tubular injury marker\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P002\", \"M03\", \"singletons P002\", \"covariate_balance.egfr\"], \"rationale\": \"Survives adjustment (fold 1.50, q 0.0018) and is the only neutrophil-module member passing. Possibly genuine tubular or neutrophil injury, but eGFR and site remain confounded and it is a single assay.\"}, {\"label\": \"KIM-1, tubular injury marker\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"P001\", \"M01\", \"singletons P001\"], \"rationale\": \"Largest unadjusted effect (fold 2.67) and still q 0.007 after adjustment (fold 1.92). Tubular injury is plausible biology, but it is eGFR-correlated, single-assay, and flagged for possible technical cause.\"}, {\"label\": \"MDC, type-2 chemokine (marginal)\", \"proteins\": [\"MDC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P017\", \"M13\"], \"rationale\": \"Adjusted q 0.091 is borderline and the type-2 module is null (q 0.59). Direction is opposite to eGFR-driven bias, so not simply renal, but evidence is weak; treat as a hypothesis only.\"}], \"summary\": \"Most unadjusted signal is confounded. The kidney-filtration module (Cystatin C, B2M, TNF-RI/RII, GDF-15) tracks eGFR (cases 67 vs controls 82) and vanishes after adjustment (q 0.34). The platelet-release module tracks site B (41 of 50 cases) and platelet_score, with zero preanalytical flags, so it is most likely a handling artifact (adjusted q 0.76). Only HAVCR1-KIM-1 and NGAL-LCN2 survive adjustment (q 0.007 and 0.002, about 1.5 to 1.9-fold higher). Tubular injury is plausible, but both are single assays with residual eGFR and site confounding, so they are uncertain. Hemolysis, erythrocyte, and IFN-gamma signals are null. Evidence for a real disease signal is weak and needs site-stratified, eGFR-robust replication.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006234575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13115,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9190,
+    "output_tokens_details": {
+      "thinking_tokens": 7773
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13115
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9190,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13115,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13115,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21143
+}

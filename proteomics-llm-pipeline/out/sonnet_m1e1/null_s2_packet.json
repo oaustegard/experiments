@@ -1,0 +1,111 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Renal clearance proteins (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "M03",
+          "P002",
+          "P004",
+          "P005",
+          "P007",
+          "P012",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (68 vs 83, p=7e-6). Module effects (M01 q=1.5e-5, M03 q=0.028) vanish after adjustment (q 0.6 and 0.96), and fold changes fall to about 1.0."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "P015",
+          "P016"
+        ],
+        "rationale": "Platelet score tracks site B (mean 1.0 vs -0.41), and cases are enriched at site B (32/50 vs 16/50). Platelet score is higher in cases (p=0.0009). Effects vanish after adjustment (M02 q_adj 0.65; fc_adj about 1.0)."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Only protein with q_adj<0.10 (fc_adj 1.44, q_adj 0.065), but it is strongly eGFR-linked, and the eGFR-only model gives q=0.35. It is borderline and may reflect residual eGFR confounding or a weak real signal."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are explained by non-disease factors. Cases have lower eGFR, which drives the kidney-clearance proteins (Cystatin C, B2M, TNF-RI/II). Cases are also over-represented at site B, which has higher platelet-release scores. That produces the platelet protein elevations (NAP-2-CXCL7, PF-4-CXCL4, CD40L soluble, RANTES), which are likely preanalytical. After adjustment no module is significant, and only GDF-15 approaches q<0.10 (q=0.065) while remaining entangled with eGFR. The data do not support a clear disease-biology signal; GDF-15 is the only weak candidate."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.15,\n  \"findings\": [\n    {\n      \"label\": \"Renal clearance proteins (eGFR imbalance)\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"M03\", \"P002\", \"P004\", \"P005\", \"P007\", \"P012\", \"AX2\"],\n      \"rationale\": \"Cases have much lower eGFR (68 vs 83, p=7e-6). Module effects (M01 q=1.5e-5, M03 q=0.028) vanish after adjustment (q 0.6 and 0.96), and fold changes fall to about 1.0.\"\n    },\n    {\n      \"label\": \"Platelet alpha-granule release\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P008\", \"P009\", \"P014\", \"P015\", \"P016\"],\n      \"rationale\": \"Platelet score tracks site B (mean 1.0 vs -0.41), and cases are enriched at site B (32/50 vs 16/50). Platelet score is higher in cases (p=0.0009). Effects vanish after adjustment (M02 q_adj 0.65; fc_adj about 1.0).\"\n    },\n    {\n      \"label\": \"GDF-15 residual elevation\",\n      \"proteins\": [\"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P001\", \"M01\"],\n      \"rationale\": \"Only protein with q_adj<0.10 (fc_adj 1.44, q_adj 0.065), but it is strongly eGFR-linked, and the eGFR-only model gives q=0.35. It is borderline and may reflect residual eGFR confounding or a weak real signal.\"\n    }\n  ],\n  \"summary\": \"Most unadjusted case-control differences are explained by non-disease factors. Cases have lower eGFR, which drives the kidney-clearance proteins (Cystatin C, B2M, TNF-RI/II). Cases are also over-represented at site B, which has higher platelet-release scores. That produces the platelet protein elevations (NAP-2-CXCL7, PF-4-CXCL4, CD40L soluble, RANTES), which are likely preanalytical. After adjustment no module is significant, and only GDF-15 approaches q<0.10 (q=0.065) while remaining entangled with eGFR. The data do not support a clear disease-biology signal; GDF-15 is the only weak candidate.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.05487650000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14161,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1947,
+    "output_tokens_details": {
+      "thinking_tokens": 903
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14161
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1947,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14161,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14161,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22966
+}

@@ -1,0 +1,152 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine and checkpoint module",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "P006",
+          "P007",
+          "P015",
+          "P004",
+          "P001",
+          "P012",
+          "AX1"
+        ],
+        "rationale": "Module survives eGFR, site, platelet and hemolysis adjustment (effect 0.738 to 0.656; q_adj 1.4e-6), all members same direction. No member q_adj<0.05; IFN-gamma itself was dropped. Near-zero residual correlation raises batch concern."
+      },
+      {
+        "label": "Kidney filtration markers explained by eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P002",
+          "P003",
+          "P005",
+          "P008",
+          "P009",
+          "P029",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted elevation disappears after eGFR adjustment (M02 effect_adj_z 0.019, q_adj 0.95; all fc_adj near 1). Cases eGFR 68.8 vs 87.7. If disease lowers eGFR, this is mediation, not confounding."
+      },
+      {
+        "label": "Hemolysis-linked red-cell proteins",
+        "proteins": [
+          "PRDX-1",
+          "CA1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "M06",
+          "P028",
+          "erythrocyte_lysis",
+          "AX3"
+        ],
+        "rationale": "Four of four flagged hemolysed samples are cases, zero controls (score p=0.21, not significant). PRDX-1 tracks hemolysis score (p=1.8e-12). Module members weakly coherent (residual correlation -0.49)."
+      },
+      {
+        "label": "Platelet-release signal tracks processing site",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.35,
+        "evidence": [
+          "M11",
+          "AX2",
+          "AX5",
+          "platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet-release score differs by processing site (A -0.56, B +0.56) but not case status (p=0.35); adjusted module effect -0.13, q 0.49. No case-control platelet artifact detected."
+      },
+      {
+        "label": "Unadjusted SAA decrease not robust",
+        "proteins": [
+          "SAA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P011",
+          "M05"
+        ],
+        "rationale": "SAA lower in cases unadjusted (fc 0.66, q 0.078), but acute-phase module not significant after adjustment (q_adj 0.15). Direction opposes the IL-6-driven expectation. Not a reliable disease signal."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are largely explained by eGFR (cases 68.8 vs controls 87.7). Kidney markers (Cystatin C, B2M, TNF-RI/RII, KIM-1, GDF-15) lose all effect after adjustment. No individual protein reaches q_adj<0.10. The IFN-gamma chemokine module stays elevated after adjustment (q_adj 1.4e-6), the only candidate disease signal, though weak per protein and IFN-gamma itself was dropped. Hemolysis is imbalanced (4 flagged cases, 0 controls, not significant) and may bias PRDX-1 and CA1. Platelet release tracks site, not case. Ep-CAM (31% below LLOD) is uninterpretable."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"IFN-gamma chemokine and checkpoint module\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"P006\", \"P007\", \"P015\", \"P004\", \"P001\", \"P012\", \"AX1\"], \"rationale\": \"Module survives eGFR, site, platelet and hemolysis adjustment (effect 0.738 to 0.656; q_adj 1.4e-6), all members same direction. No member q_adj<0.05; IFN-gamma itself was dropped. Near-zero residual correlation raises batch concern.\"}, {\"label\": \"Kidney filtration markers explained by eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P002\", \"P003\", \"P005\", \"P008\", \"P009\", \"P029\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted elevation disappears after eGFR adjustment (M02 effect_adj_z 0.019, q_adj 0.95; all fc_adj near 1). Cases eGFR 68.8 vs 87.7. If disease lowers eGFR, this is mediation, not confounding.\"}, {\"label\": \"Hemolysis-linked red-cell proteins\", \"proteins\": [\"PRDX-1\", \"CA1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"M06\", \"P028\", \"erythrocyte_lysis\", \"AX3\"], \"rationale\": \"Four of four flagged hemolysed samples are cases, zero controls (score p=0.21, not significant). PRDX-1 tracks hemolysis score (p=1.8e-12). Module members weakly coherent (residual correlation -0.49).\"}, {\"label\": \"Platelet-release signal tracks processing site\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.35, \"evidence\": [\"M11\", \"AX2\", \"AX5\", \"platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet-release score differs by processing site (A -0.56, B +0.56) but not case status (p=0.35); adjusted module effect -0.13, q 0.49. No case-control platelet artifact detected.\"}, {\"label\": \"Unadjusted SAA decrease not robust\", \"proteins\": [\"SAA\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P011\", \"M05\"], \"rationale\": \"SAA lower in cases unadjusted (fc 0.66, q 0.078), but acute-phase module not significant after adjustment (q_adj 0.15). Direction opposes the IL-6-driven expectation. Not a reliable disease signal.\"}], \"summary\": \"Unadjusted case-control differences are largely explained by eGFR (cases 68.8 vs controls 87.7). Kidney markers (Cystatin C, B2M, TNF-RI/RII, KIM-1, GDF-15) lose all effect after adjustment. No individual protein reaches q_adj<0.10. The IFN-gamma chemokine module stays elevated after adjustment (q_adj 1.4e-6), the only candidate disease signal, though weak per protein and IFN-gamma itself was dropped. Hemolysis is imbalanced (4 flagged cases, 0 controls, not significant) and may bias PRDX-1 and CA1. Platelet release tracks site, not case. Ep-CAM (31% below LLOD) is uninterpretable.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.007549324999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12541,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11963,
+    "output_tokens_details": {
+      "thinking_tokens": 10493
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12541
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11963,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12541,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12541,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20361
+}

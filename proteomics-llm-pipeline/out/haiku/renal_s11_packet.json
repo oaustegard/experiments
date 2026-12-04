@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "platelet_alpha_granule_release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "AX3",
+          "P008",
+          "P009",
+          "P010",
+          "P019"
+        ],
+        "rationale": "Case excess vanishes after adjustment (module adj z 0.027, q 0.86). Platelet score tracks site B (0.99 vs -0.24), where 34 of 50 cases sit. Pattern indicates ex vivo platelet activation during processing."
+      },
+      {
+        "label": "kidney_filtration_eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P004",
+          "P003",
+          "P011",
+          "P007",
+          "P006"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 85, p=5e-7); AX1 tracks eGFR (r=0.76). Module z falls 0.95 to 0.31 after adjustment, residual q=0.032. Caveat: if disease lowers eGFR, adjustment strips true biology."
+      },
+      {
+        "label": "HAVCR1-KIM-1 residual signal",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "M01"
+        ],
+        "rationale": "FC 2.53 unadjusted, 2.13 after eGFR adjustment (q_adj 0.0017), so not explained by eGFR alone. Could be tubular injury (disease) or residual confounding from eGFR as mediator. Needs disease-stratified check."
+      },
+      {
+        "label": "neutrophil_degranulation",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M02",
+          "P001"
+        ],
+        "rationale": "Module survives adjustment (q 0.032, all members same direction) but no member passes q<0.05 and NGAL adj q 0.073. Neutrophil granule proteins also rise with delayed processing; site and platelet score are only partly adjusted."
+      },
+      {
+        "label": "endostatin_hemolysis_covariate",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P005",
+          "M04"
+        ],
+        "rationale": "Unadjusted FC 1.24 (q 0.006) falls to 1.17 (q 0.48) after adjustment; hemolysis score is its strongest covariate. Angiogenesis module null (q_adj 0.86). Not a reliable disease signal."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are largely explained by eGFR (69 vs 85) and sample processing. Platelet-release proteins track site B, where most cases were collected (34/50), and show no residual effect after adjustment. HAVCR1-KIM-1 stays significant after adjustment (q 0.0017), and neutrophil degranulation weakly so; these may reflect tubular injury or residual eGFR confounding, since eGFR may be a mediator. Erythrocyte lysis does not differ by group. The site imbalance (A 16/36, B 34/14) needs protocol review. Dropped low-quantifiability cytokines may hide signal. Disease-stratified analysis is recommended."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"platelet_alpha_granule_release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"AX3\", \"P008\", \"P009\", \"P010\", \"P019\"], \"rationale\": \"Case excess vanishes after adjustment (module adj z 0.027, q 0.86). Platelet score tracks site B (0.99 vs -0.24), where 34 of 50 cases sit. Pattern indicates ex vivo platelet activation during processing.\"}, {\"label\": \"kidney_filtration_eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"AX1\", \"P004\", \"P003\", \"P011\", \"P007\", \"P006\"], \"rationale\": \"Cases have lower eGFR (69 vs 85, p=5e-7); AX1 tracks eGFR (r=0.76). Module z falls 0.95 to 0.31 after adjustment, residual q=0.032. Caveat: if disease lowers eGFR, adjustment strips true biology.\"}, {\"label\": \"HAVCR1-KIM-1 residual signal\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P002\", \"M01\"], \"rationale\": \"FC 2.53 unadjusted, 2.13 after eGFR adjustment (q_adj 0.0017), so not explained by eGFR alone. Could be tubular injury (disease) or residual confounding from eGFR as mediator. Needs disease-stratified check.\"}, {\"label\": \"neutrophil_degranulation\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M02\", \"P001\"], \"rationale\": \"Module survives adjustment (q 0.032, all members same direction) but no member passes q<0.05 and NGAL adj q 0.073. Neutrophil granule proteins also rise with delayed processing; site and platelet score are only partly adjusted.\"}, {\"label\": \"endostatin_hemolysis_covariate\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P005\", \"M04\"], \"rationale\": \"Unadjusted FC 1.24 (q 0.006) falls to 1.17 (q 0.48) after adjustment; hemolysis score is its strongest covariate. Angiogenesis module null (q_adj 0.86). Not a reliable disease signal.\"}], \"summary\": \"Unadjusted case-control differences are largely explained by eGFR (69 vs 85) and sample processing. Platelet-release proteins track site B, where most cases were collected (34/50), and show no residual effect after adjustment. HAVCR1-KIM-1 stays significant after adjustment (q 0.0017), and neutrophil degranulation weakly so; these may reflect tubular injury or residual eGFR confounding, since eGFR may be a mediator. Erythrocyte lysis does not differ by group. The site imbalance (A 16/36, B 34/14) needs protocol review. Dropped low-quantifiability cytokines may hide signal. Disease-stratified analysis is recommended.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005927449999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12854,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8641,
+    "output_tokens_details": {
+      "thinking_tokens": 7312
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12854
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8641,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12854,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12854,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20905
+}

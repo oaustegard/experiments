@@ -1,0 +1,126 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "tubular_injury_residual",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "AX4"
+        ],
+        "rationale": "Both markers rise in cases and remain significant after full adjustment (module q_adj 2.9e-6; NGAL q_adj 0.013, KIM-1 0.027). Residual signal after eGFR adjustment, though eGFR may sit on the causal path."
+      },
+      {
+        "label": "platelet_release_ex_vivo",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P007",
+          "P009",
+          "P010",
+          "P014",
+          "AX1",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet-release proteins are higher in cases (platelet score 0.64 vs 0.12, p=0.002), but adjusted effects collapse (M03 adj q 0.86; NAP-2-CXCL7 adj FC 1.03). Score tracks site B, consistent with ex vivo activation."
+      },
+      {
+        "label": "egfr_filtration_markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P003",
+          "P005",
+          "P008",
+          "P006",
+          "P004",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86, p=6e-8). Filtration-cleared proteins rise unadjusted but collapse after eGFR adjustment (Cystatin C adj FC 1.02, q 0.98; M02 adj q 0.86)."
+      },
+      {
+        "label": "bmi_adiposity_FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P012",
+          "M05",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted FC 1.43 (q 0.049) disappears after BMI adjustment (adj FC 0.998, q 0.99). BMI is the strongest covariate (p 1.2e-9); adipokine module adjusted q 0.87."
+      }
+    ],
+    "summary": "Only residual signal after adjustment is tubular injury (KIM-1, NGAL; module q_adj 2.9e-6), which may reflect kidney disease itself. Platelet-release proteins are a sample-handling artifact tied to site B and platelet score; their adjusted effects vanish. eGFR, BMI and filtration markers are confounders. Caveats: if the disease is CKD, eGFR is a mediator and adjusting for it removes real biology; platelet_score may also absorb genuine platelet activation. Site is strongly imbalanced (36/50 cases in B). Hemolysis is negligible. Most assays were dropped for low quantifiability, limiting coverage."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"tubular_injury_residual\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P001\", \"P002\", \"AX4\"], \"rationale\": \"Both markers rise in cases and remain significant after full adjustment (module q_adj 2.9e-6; NGAL q_adj 0.013, KIM-1 0.027). Residual signal after eGFR adjustment, though eGFR may sit on the causal path.\"}, {\"label\": \"platelet_release_ex_vivo\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"P007\", \"P009\", \"P010\", \"P014\", \"AX1\", \"covariate_balance.site\"], \"rationale\": \"Platelet-release proteins are higher in cases (platelet score 0.64 vs 0.12, p=0.002), but adjusted effects collapse (M03 adj q 0.86; NAP-2-CXCL7 adj FC 1.03). Score tracks site B, consistent with ex vivo activation.\"}, {\"label\": \"egfr_filtration_markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"Endostatin\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P003\", \"P005\", \"P008\", \"P006\", \"P004\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 86, p=6e-8). Filtration-cleared proteins rise unadjusted but collapse after eGFR adjustment (Cystatin C adj FC 1.02, q 0.98; M02 adj q 0.86).\"}, {\"label\": \"bmi_adiposity_FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"P012\", \"M05\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted FC 1.43 (q 0.049) disappears after BMI adjustment (adj FC 0.998, q 0.99). BMI is the strongest covariate (p 1.2e-9); adipokine module adjusted q 0.87.\"}], \"summary\": \"Only residual signal after adjustment is tubular injury (KIM-1, NGAL; module q_adj 2.9e-6), which may reflect kidney disease itself. Platelet-release proteins are a sample-handling artifact tied to site B and platelet score; their adjusted effects vanish. eGFR, BMI and filtration markers are confounders. Caveats: if the disease is CKD, eGFR is a mediator and adjusting for it removes real biology; platelet_score may also absorb genuine platelet activation. Site is strongly imbalanced (36/50 cases in B). Hemolysis is negligible. Most assays were dropped for low quantifiability, limiting coverage.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.00541545,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13090,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7558,
+    "output_tokens_details": {
+      "thinking_tokens": 6399
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13090
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7558,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13090,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13090,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21384
+}

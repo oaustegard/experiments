@@ -1,0 +1,163 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Kidney filtration / eGFR confounding",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P003",
+          "P009",
+          "P006",
+          "P020",
+          "P016",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Case eGFR 69 vs 85.5 (p=1e-7). Kidney-filtration module collapses after eGFR adjustment (adj z 0.05, q 0.75); B2M, Cystatin C, TNF-RI and TNF-RII lose significance. Filtration effect, not disease-specific."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P014",
+          "P005",
+          "P004",
+          "P011",
+          "AX1",
+          "AX2",
+          "qc.preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet-release score higher in cases (0.73 vs 0.08, p=2e-4) and in site B (1.16 vs -0.19). Adjusted case effects null (q\u22650.55). Ex vivo platelet activation from handling is the likely source, though disease-driven activation cannot be fully excluded."
+      },
+      {
+        "label": "Site B imbalance",
+        "proteins": [
+          "MDC",
+          "PDGF-C",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "covariate_balance.site",
+          "P008",
+          "P017",
+          "P027"
+        ],
+        "rationale": "Cases are skewed to site B (35 vs 9 controls). MDC, PDGF-C and I-TAC-CXCL11 have site_B as strongest covariate and change sign or size after site adjustment; none reaches q<0.05."
+      },
+      {
+        "label": "Eotaxin / type-2 chemokine elevation",
+        "proteins": [
+          "Eotaxin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P002",
+          "M02",
+          "fc_adj_egfr_only",
+          "design.adjusted_model"
+        ],
+        "rationale": "Eotaxin up after full adjustment (fc 1.56, q 0.046), robust to eGFR-only model (q 0.028) and not hemolysis-linked (p=0.27). Only protein passing q<0.05 among 100 kept assays; module q 0.0004 rests on Eotaxin alone. Fragile; needs replication."
+      },
+      {
+        "label": "Hemolysis-linked handling effect on PRDX-6",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M12",
+          "P029",
+          "AX4",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "No case-control hemolysis difference (p=0.69; one control flagged). PRDX-6 tracks hemolysis score (p=9e-16); its unadjusted fold change (0.79) disappears after adjustment (1.03, q 0.92). Handling artifact, not disease."
+      },
+      {
+        "label": "IFN-gamma chemokines (non-significant)",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06",
+          "P027"
+        ],
+        "rationale": "IFN-gamma module adjusted q 0.49, same-direction fraction 0.57. I-TAC-CXCL11 (adj fc 1.65, q 0.14) is site-entangled and not significant. Insufficient evidence for or against disease involvement."
+      }
+    ],
+    "summary": "Only Eotaxin survives full adjustment (q=0.046; eGFR-only q=0.028), a single borderline hit among 100 assays, so disease signal is weak. Kidney-filtration markers (B2M, Cystatin C, TNF-RI/RII) reflect lower eGFR in cases (69 vs 86) and attenuate to null after adjustment. Platelet-release proteins track platelet score, which is higher in cases and strongly tied to site B; likely handling artifact, though disease-driven platelet activation is not excluded. Site imbalance (B: 35 vs 9) limits all comparisons. Adjusting for platelet score may also absorb genuine disease biology. Replication in a site-balanced cohort with uniform processing is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"Kidney filtration / eGFR confounding\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P003\", \"P009\", \"P006\", \"P020\", \"P016\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Case eGFR 69 vs 85.5 (p=1e-7). Kidney-filtration module collapses after eGFR adjustment (adj z 0.05, q 0.75); B2M, Cystatin C, TNF-RI and TNF-RII lose significance. Filtration effect, not disease-specific.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P014\", \"P005\", \"P004\", \"P011\", \"AX1\", \"AX2\", \"qc.preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet-release score higher in cases (0.73 vs 0.08, p=2e-4) and in site B (1.16 vs -0.19). Adjusted case effects null (q\u22650.55). Ex vivo platelet activation from handling is the likely source, though disease-driven activation cannot be fully excluded.\"}, {\"label\": \"Site B imbalance\", \"proteins\": [\"MDC\", \"PDGF-C\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"covariate_balance.site\", \"P008\", \"P017\", \"P027\"], \"rationale\": \"Cases are skewed to site B (35 vs 9 controls). MDC, PDGF-C and I-TAC-CXCL11 have site_B as strongest covariate and change sign or size after site adjustment; none reaches q<0.05.\"}, {\"label\": \"Eotaxin / type-2 chemokine elevation\", \"proteins\": [\"Eotaxin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"P002\", \"M02\", \"fc_adj_egfr_only\", \"design.adjusted_model\"], \"rationale\": \"Eotaxin up after full adjustment (fc 1.56, q 0.046), robust to eGFR-only model (q 0.028) and not hemolysis-linked (p=0.27). Only protein passing q<0.05 among 100 kept assays; module q 0.0004 rests on Eotaxin alone. Fragile; needs replication.\"}, {\"label\": \"Hemolysis-linked handling effect on PRDX-6\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M12\", \"P029\", \"AX4\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"No case-control hemolysis difference (p=0.69; one control flagged). PRDX-6 tracks hemolysis score (p=9e-16); its unadjusted fold change (0.79) disappears after adjustment (1.03, q 0.92). Handling artifact, not disease.\"}, {\"label\": \"IFN-gamma chemokines (non-significant)\", \"proteins\": [\"I-TAC-CXCL11\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\", \"P027\"], \"rationale\": \"IFN-gamma module adjusted q 0.49, same-direction fraction 0.57. I-TAC-CXCL11 (adj fc 1.65, q 0.14) is site-entangled and not significant. Insufficient evidence for or against disease involvement.\"}], \"summary\": \"Only Eotaxin survives full adjustment (q=0.046; eGFR-only q=0.028), a single borderline hit among 100 assays, so disease signal is weak. Kidney-filtration markers (B2M, Cystatin C, TNF-RI/RII) reflect lower eGFR in cases (69 vs 86) and attenuate to null after adjustment. Platelet-release proteins track platelet score, which is higher in cases and strongly tied to site B; likely handling artifact, though disease-driven platelet activation is not excluded. Site imbalance (B: 35 vs 9) limits all comparisons. Adjusting for platelet score may also absorb genuine disease biology. Replication in a site-balanced cohort with uniform processing is needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00833045,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14226,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13104,
+    "output_tokens_details": {
+      "thinking_tokens": 11388
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14226
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13104,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14226,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14226,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23078
+}

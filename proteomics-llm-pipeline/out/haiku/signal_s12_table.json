@@ -1,0 +1,183 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renally cleared marker B2M",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M q_bh=2.5e-05",
+          "Cystatin C ratio=1.206",
+          "cohort egfr 66.8 vs 85.5"
+        ],
+        "rationale": "Renally cleared; the cases' lower eGFR likely explains the elevation. The strongest hit (q=2.5e-5) is probably confounded by kidney function."
+      },
+      {
+        "label": "TNF receptor axis (eGFR-associated)",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "TNF-RI q_bh=0.00032",
+          "TNF-RII q_bh=0.0014",
+          "Resistin q_bh=0.018",
+          "cohort egfr 66.8 vs 85.5"
+        ],
+        "rationale": "Known eGFR-associated markers that rise as kidney function falls. Lower eGFR is a sufficient explanation, though some inflammatory contribution cannot be excluded."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NGAL-LCN2 p_mannwhitney=0.032",
+          "HAVCR1-KIM-1 p_mannwhitney=0.018",
+          "cohort egfr 66.8 vs 85.5"
+        ],
+        "rationale": "Kidney-injury markers that could reflect disease-driven injury or the eGFR difference. Not significant after BH correction (q>0.17)."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokine axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IP-10-CXCL10 q_bh=0.076",
+          "MIG-CXCL9 q_bh=0.084",
+          "I-TAC-CXCL11 q_bh=0.13",
+          "IL-18BP q_bh=0.00032"
+        ],
+        "rationale": "Coherent interferon-gamma pattern, but CXCL9/10/11 are also renally cleared. Chemokine q-values are not significant and need eGFR adjustment."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "PF-4-CXCL4 p=0.16",
+          "NAP-2-CXCL7 p=0.18",
+          "PDGF-A-B p=0.051",
+          "CD40L soluble p=0.097"
+        ],
+        "rationale": "Coherent platelet-activation direction, a typical preanalytical artifact. Not significant, and no processing-time or platelet-poor-plasma metadata is available."
+      },
+      {
+        "label": "Neutrophil granule proteins",
+        "proteins": [
+          "Calprotectin",
+          "MPO",
+          "Elastase-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "Calprotectin q_bh=0.28",
+          "MPO q_bh=0.28",
+          "Elastase-2 q_bh=0.32"
+        ],
+        "rationale": "Modest, non-significant increases. Could be disease inflammation or sample handling; the data cannot distinguish these."
+      },
+      {
+        "label": "Total GLP-1 decrease (low detectability)",
+        "proteins": [
+          "GLP-1 total"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "GLP-1 total ratio=0.718",
+          "GLP-1 total q_bh=0.13",
+          "GLP-1 total pct_below_llod=14"
+        ],
+        "rationale": "Nominal decrease with some values below LLOD and q=0.13. Not robust enough to support a disease claim."
+      },
+      {
+        "label": "IL-29-IFN-L1 (unreliable)",
+        "proteins": [
+          "IL-29-IFN-L1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "IL-29-IFN-L1 ratio=2.49",
+          "IL-29-IFN-L1 pct_below_llod=50",
+          "IL-29-IFN-L1 q_bh=0.19"
+        ],
+        "rationale": "Large ratio, but half the values are below LLOD, so the estimate is unreliable and not significant."
+      }
+    ],
+    "summary": "Cases have markedly lower eGFR (66.8 vs 85.5), and the strongest hits are classic renally cleared markers (B2M, Cystatin C, TNF-RI/RII, Resistin, KIM-1, NGAL). Most of the signal is likely confounded by kidney function. Residual trends (IFN-gamma chemokines, platelet-granule proteins, neutrophil granule proteins) are not significant after BH correction and cannot be attributed to disease or to preanalytical handling without eGFR-adjusted models and processing metadata. Site is strongly imbalanced (A 18/31, B 32/19), a batch risk to adjust for. Caveat: if the disease itself lowers kidney function, eGFR is a mediator and adjusting for it would remove real disease biology. Recommend eGFR- and site-adjusted regression before any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renally cleared marker B2M\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M q_bh=2.5e-05\", \"Cystatin C ratio=1.206\", \"cohort egfr 66.8 vs 85.5\"], \"rationale\": \"Renally cleared; the cases' lower eGFR likely explains the elevation. The strongest hit (q=2.5e-5) is probably confounded by kidney function.\"}, {\"label\": \"TNF receptor axis (eGFR-associated)\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"TNF-RI q_bh=0.00032\", \"TNF-RII q_bh=0.0014\", \"Resistin q_bh=0.018\", \"cohort egfr 66.8 vs 85.5\"], \"rationale\": \"Known eGFR-associated markers that rise as kidney function falls. Lower eGFR is a sufficient explanation, though some inflammatory contribution cannot be excluded.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NGAL-LCN2 p_mannwhitney=0.032\", \"HAVCR1-KIM-1 p_mannwhitney=0.018\", \"cohort egfr 66.8 vs 85.5\"], \"rationale\": \"Kidney-injury markers that could reflect disease-driven injury or the eGFR difference. Not significant after BH correction (q>0.17).\"}, {\"label\": \"IFN-gamma-inducible chemokine axis\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IP-10-CXCL10 q_bh=0.076\", \"MIG-CXCL9 q_bh=0.084\", \"I-TAC-CXCL11 q_bh=0.13\", \"IL-18BP q_bh=0.00032\"], \"rationale\": \"Coherent interferon-gamma pattern, but CXCL9/10/11 are also renally cleared. Chemokine q-values are not significant and need eGFR adjustment.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"PF-4-CXCL4 p=0.16\", \"NAP-2-CXCL7 p=0.18\", \"PDGF-A-B p=0.051\", \"CD40L soluble p=0.097\"], \"rationale\": \"Coherent platelet-activation direction, a typical preanalytical artifact. Not significant, and no processing-time or platelet-poor-plasma metadata is available.\"}, {\"label\": \"Neutrophil granule proteins\", \"proteins\": [\"Calprotectin\", \"MPO\", \"Elastase-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"Calprotectin q_bh=0.28\", \"MPO q_bh=0.28\", \"Elastase-2 q_bh=0.32\"], \"rationale\": \"Modest, non-significant increases. Could be disease inflammation or sample handling; the data cannot distinguish these.\"}, {\"label\": \"Total GLP-1 decrease (low detectability)\", \"proteins\": [\"GLP-1 total\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"GLP-1 total ratio=0.718\", \"GLP-1 total q_bh=0.13\", \"GLP-1 total pct_below_llod=14\"], \"rationale\": \"Nominal decrease with some values below LLOD and q=0.13. Not robust enough to support a disease claim.\"}, {\"label\": \"IL-29-IFN-L1 (unreliable)\", \"proteins\": [\"IL-29-IFN-L1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"IL-29-IFN-L1 ratio=2.49\", \"IL-29-IFN-L1 pct_below_llod=50\", \"IL-29-IFN-L1 q_bh=0.19\"], \"rationale\": \"Large ratio, but half the values are below LLOD, so the estimate is unreliable and not significant.\"}], \"summary\": \"Cases have markedly lower eGFR (66.8 vs 85.5), and the strongest hits are classic renally cleared markers (B2M, Cystatin C, TNF-RI/RII, Resistin, KIM-1, NGAL). Most of the signal is likely confounded by kidney function. Residual trends (IFN-gamma chemokines, platelet-granule proteins, neutrophil granule proteins) are not significant after BH correction and cannot be attributed to disease or to preanalytical handling without eGFR-adjusted models and processing metadata. Site is strongly imbalanced (A 18/31, B 32/19), a batch risk to adjust for. Caveat: if the disease itself lowers kidney function, eGFR is a mediator and adjusting for it would remove real disease biology. Recommend eGFR- and site-adjusted regression before any disease claim.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0048817,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6288,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8191,
+    "output_tokens_details": {
+      "thinking_tokens": 6185
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6288
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8191,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6288,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6288,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7393
+}

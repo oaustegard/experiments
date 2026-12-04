@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal clearance markers (eGFR-linked)",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI",
+          "B2M",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "Endostatin",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "TNF-RII q=1.8e-05",
+          "B2M q=0.0069",
+          "Cystatin C q=0.012",
+          "egfr case 67.1 vs control 86.2"
+        ],
+        "rationale": "Renally cleared proteins that rise as eGFR falls. Seven of the eight q<0.05 hits belong to this group, so the signal most likely reflects kidney function rather than disease."
+      },
+      {
+        "label": "IP-10-CXCL10 (interferon-inducible chemokine)",
+        "proteins": [
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "IP-10-CXCL10 q=0.00059",
+          "egfr imbalance",
+          "site imbalance"
+        ],
+        "rationale": "Only BH-significant hit not explained by renal clearance. CXCL10 also rises with CKD, and site is imbalanced, so adjustment is needed before any disease claim."
+      },
+      {
+        "label": "Platelet-derived markers (possible pre-analytical activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.29, p=0.0044, q=0.06",
+          "CD40L soluble p=0.035",
+          "NAP-2-CXCL7 p=0.099"
+        ],
+        "rationale": "Large PF-4 rise without a matching CXCL7 rise suggests platelet activation from processing or collection. Check processing time, hemolysis, and platelet-poor plasma handling before reading it as disease."
+      },
+      {
+        "label": "Ferritin decrease",
+        "proteins": [
+          "Ferritin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "Ferritin p=0.036, q=0.25"
+        ],
+        "rationale": "Nominal only (q=0.25). Direction runs opposite to typical inflammatory signals, so it is not interpretable without replication or adjustment."
+      },
+      {
+        "label": "Nominal non-significant hits",
+        "proteins": [
+          "CA1",
+          "IL-10",
+          "PDGF-C",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "CA1 p=0.04, q=0.26",
+          "IL-10 p=0.037, q=0.25",
+          "PDGF-C p=0.02, q=0.19"
+        ],
+        "rationale": "Nominal p-values only, with all q-values above 0.1. Consistent with chance across roughly 90 tests, so not reported as disease signal."
+      }
+    ],
+    "summary": "Most BH-significant differences (7 of 8 at q<0.05) are renal clearance markers such as TNF-RII, B2M, Cystatin C and NGAL-LCN2. They track the large eGFR gap (67 vs 86) and are confounded by kidney function, not evidence of disease biology. Site (A 17 vs 31; B 33 vs 19) and sex imbalance also need adjustment. IP-10-CXCL10 is the only non-renal BH hit and remains uncertain. PF-4-CXCL4 elevation without a CXCL7 rise suggests platelet activation, possibly pre-analytical. Analytes with over 40% below LLOD (IL-17C, IL-33, IL-23) are unreliable. Use eGFR- and site-adjusted models and audit sample handling before claiming a disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renal clearance markers (eGFR-linked)\", \"proteins\": [\"TNF-RII\", \"TNF-RI\", \"B2M\", \"Cystatin C\", \"NGAL-LCN2\", \"Endostatin\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"TNF-RII q=1.8e-05\", \"B2M q=0.0069\", \"Cystatin C q=0.012\", \"egfr case 67.1 vs control 86.2\"], \"rationale\": \"Renally cleared proteins that rise as eGFR falls. Seven of the eight q<0.05 hits belong to this group, so the signal most likely reflects kidney function rather than disease.\"}, {\"label\": \"IP-10-CXCL10 (interferon-inducible chemokine)\", \"proteins\": [\"IP-10-CXCL10\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"IP-10-CXCL10 q=0.00059\", \"egfr imbalance\", \"site imbalance\"], \"rationale\": \"Only BH-significant hit not explained by renal clearance. CXCL10 also rises with CKD, and site is imbalanced, so adjustment is needed before any disease claim.\"}, {\"label\": \"Platelet-derived markers (possible pre-analytical activation)\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"PF-4-CXCL4 ratio 3.29, p=0.0044, q=0.06\", \"CD40L soluble p=0.035\", \"NAP-2-CXCL7 p=0.099\"], \"rationale\": \"Large PF-4 rise without a matching CXCL7 rise suggests platelet activation from processing or collection. Check processing time, hemolysis, and platelet-poor plasma handling before reading it as disease.\"}, {\"label\": \"Ferritin decrease\", \"proteins\": [\"Ferritin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"Ferritin p=0.036, q=0.25\"], \"rationale\": \"Nominal only (q=0.25). Direction runs opposite to typical inflammatory signals, so it is not interpretable without replication or adjustment.\"}, {\"label\": \"Nominal non-significant hits\", \"proteins\": [\"CA1\", \"IL-10\", \"PDGF-C\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"CA1 p=0.04, q=0.26\", \"IL-10 p=0.037, q=0.25\", \"PDGF-C p=0.02, q=0.19\"], \"rationale\": \"Nominal p-values only, with all q-values above 0.1. Consistent with chance across roughly 90 tests, so not reported as disease signal.\"}], \"summary\": \"Most BH-significant differences (7 of 8 at q<0.05) are renal clearance markers such as TNF-RII, B2M, Cystatin C and NGAL-LCN2. They track the large eGFR gap (67 vs 86) and are confounded by kidney function, not evidence of disease biology. Site (A 17 vs 31; B 33 vs 19) and sex imbalance also need adjustment. IP-10-CXCL10 is the only non-renal BH hit and remains uncertain. PF-4-CXCL4 elevation without a CXCL7 rise suggests platelet activation, possibly pre-analytical. Analytes with over 40% below LLOD (IL-17C, IL-33, IL-23) are unreliable. Use eGFR- and site-adjusted models and audit sample handling before claiming a disease signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0039387,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6292,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6304,
+    "output_tokens_details": {
+      "thinking_tokens": 4930
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6292
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6304,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6292,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6292,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7390
+}

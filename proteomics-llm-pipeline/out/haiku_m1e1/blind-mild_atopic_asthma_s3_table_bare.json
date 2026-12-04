@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal-clearance cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "Cystatin C, B2M and TNF-RII are renally cleared and rise together with reduced GFR. KIM-1 is directionally concordant but not significant. Adjust for eGFR before attributing to disease."
+      },
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "rationale": "NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B and RANTES are platelet alpha-granule proteins, all roughly 1.7\u20132.2-fold higher. Pattern suggests platelet activation or pre-collection release (serum, delayed processing). Check sample handling and platelet counts first."
+      },
+      {
+        "label": "MDC chemokine signal",
+        "proteins": [
+          "MDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "MDC"
+        ],
+        "rationale": "Lowest p-value (0.00011, q=0.007), ratio 1.45, with no renal or platelet explanation. Could be genuine immune chemokine signal or an unmeasured confounder; needs replication before interpretation."
+      },
+      {
+        "label": "Adipose-derived FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4"
+        ],
+        "rationale": "Borderline q=0.052 (ratio 1.46). Adipose-derived, strongly tracks BMI and metabolic state; probably confounded by adiposity unless matched. Treat as hypothesis-generating."
+      },
+      {
+        "label": "Censored low-level cytokines",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "pct_below_llod"
+        ],
+        "rationale": "Substantially below LLOD (IL-17C 32%, IL-23 49%, IL-9 52%, TSLP 56%). Medians sit at substituted values, so ratios reflect censoring, not biology. None pass FDR 0.05."
+      }
+    ],
+    "summary": "Of 124 assays, seven pass BH q<0.05: MDC, Cystatin C, B2M, TNF-RII, RANTES, NAP-2-CXCL7, PDGF-A-B; FABP4 is borderline (q=0.052). Three groups stand out: (1) renally cleared proteins (Cystatin C, B2M, TNF-RII) rising together, consistent with reduced GFR; (2) platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) about 1.7\u20132.2-fold higher, suggesting activation or pre-analytical release; (3) MDC, with the strongest p-value but no explanation. Censored low-level cytokines are uninformative. Adjust for eGFR, age and BMI; audit sample handling and platelet counts; replicate in an independent cohort."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal-clearance cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"rationale\": \"Cystatin C, B2M and TNF-RII are renally cleared and rise together with reduced GFR. KIM-1 is directionally concordant but not significant. Adjust for eGFR before attributing to disease.\"}, {\"label\": \"Platelet alpha-granule cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"rationale\": \"NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B and RANTES are platelet alpha-granule proteins, all roughly 1.7\u20132.2-fold higher. Pattern suggests platelet activation or pre-collection release (serum, delayed processing). Check sample handling and platelet counts first.\"}, {\"label\": \"MDC chemokine signal\", \"proteins\": [\"MDC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"MDC\"], \"rationale\": \"Lowest p-value (0.00011, q=0.007), ratio 1.45, with no renal or platelet explanation. Could be genuine immune chemokine signal or an unmeasured confounder; needs replication before interpretation.\"}, {\"label\": \"Adipose-derived FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"FABP4\"], \"rationale\": \"Borderline q=0.052 (ratio 1.46). Adipose-derived, strongly tracks BMI and metabolic state; probably confounded by adiposity unless matched. Treat as hypothesis-generating.\"}, {\"label\": \"Censored low-level cytokines\", \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"pct_below_llod\"], \"rationale\": \"Substantially below LLOD (IL-17C 32%, IL-23 49%, IL-9 52%, TSLP 56%). Medians sit at substituted values, so ratios reflect censoring, not biology. None pass FDR 0.05.\"}], \"summary\": \"Of 124 assays, seven pass BH q<0.05: MDC, Cystatin C, B2M, TNF-RII, RANTES, NAP-2-CXCL7, PDGF-A-B; FABP4 is borderline (q=0.052). Three groups stand out: (1) renally cleared proteins (Cystatin C, B2M, TNF-RII) rising together, consistent with reduced GFR; (2) platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) about 1.7\u20132.2-fold higher, suggesting activation or pre-analytical release; (3) MDC, with the strongest p-value but no explanation. Censored low-level cytokines are uninformative. Adjust for eGFR, age and BMI; audit sample handling and platelet counts; replicate in an independent cohort.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.00741495,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5954,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13341,
+    "output_tokens_details": {
+      "thinking_tokens": 11997
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5954
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13341,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5954,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5954,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6545
+}

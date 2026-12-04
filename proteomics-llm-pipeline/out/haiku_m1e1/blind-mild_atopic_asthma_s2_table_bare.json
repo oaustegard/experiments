@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Renal clearance axis",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "Cystatin C q_bh 0.002",
+          "B2M q_bh 0.074",
+          "NGAL-LCN2 q_bh 0.1",
+          "TNF-RI p 0.024",
+          "TNF-RII p 0.015"
+        ],
+        "rationale": "Renally cleared markers all rise together, consistent with lower eGFR in cases. Likely reflects kidney function imbalance rather than primary disease biology."
+      },
+      {
+        "label": "GDF-15 elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "GDF-15 ratio 1.461",
+          "GDF-15 q_bh 0.0023"
+        ],
+        "rationale": "Survives FDR with a strong effect. Could be disease-related stress biology, but GDF-15 is strongly driven by age and renal function, so adjustment is needed."
+      },
+      {
+        "label": "Platelet-release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7 q_bh 0.024 ratio 2.181",
+          "PF-4-CXCL4 p 0.016",
+          "RANTES p 0.024",
+          "CD40L soluble p 0.011"
+        ],
+        "rationale": "Platelet-derived proteins co-elevated suggests platelet activation or contamination during collection or processing. Check platelet counts and processing delay."
+      },
+      {
+        "label": "Near-LLOD analytes with large ratios",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IL-5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-1b 54% below LLOD",
+          "IL-31 54% below LLOD",
+          "IL-5 17% below LLOD",
+          "all q_bh at or above 0.1"
+        ],
+        "rationale": "Ratios of 1.5 to 2.3 are driven by values at or near the detection limit. Not interpretable as signal."
+      },
+      {
+        "label": "MIP-3a decrease",
+        "proteins": [
+          "MIP-3a"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "MIP-3a ratio 0.664",
+          "MIP-3a p 0.014 q_bh 0.13",
+          "12% below LLOD"
+        ],
+        "rationale": "Nominal p-value only, q above 0.1, and substantial below-LLOD fraction. Insufficient evidence for a real change."
+      }
+    ],
+    "summary": "Only three assays pass BH FDR below 0.05: Cystatin C, GDF-15, and NAP-2-CXCL7. Cystatin C with B2M, NGAL-LCN2, and TNF receptors forms a renal-clearance pattern. NAP-2-CXCL7 with PF-4-CXCL4, RANTES, and soluble CD40L forms a platelet-release pattern. Both point to confounding by kidney function or sample handling rather than clear disease biology. GDF-15 is the most plausible disease-linked candidate but is also sensitive to age and renal function. Low-detection analytes (IL-1b, IL-31, IL-5, MIP-3a) have large or nominal ratios that are not interpretable. Next steps: adjust for eGFR, age, sex, platelet count, and processing timing, then verify in an independent cohort."
+  },
+  "raw": "{\"p_disease_signal\": 0.4,\n \"findings\": [\n  {\"label\": \"Renal clearance axis\", \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"Cystatin C q_bh 0.002\", \"B2M q_bh 0.074\", \"NGAL-LCN2 q_bh 0.1\", \"TNF-RI p 0.024\", \"TNF-RII p 0.015\"], \"rationale\": \"Renally cleared markers all rise together, consistent with lower eGFR in cases. Likely reflects kidney function imbalance rather than primary disease biology.\"},\n  {\"label\": \"GDF-15 elevation\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"GDF-15 ratio 1.461\", \"GDF-15 q_bh 0.0023\"], \"rationale\": \"Survives FDR with a strong effect. Could be disease-related stress biology, but GDF-15 is strongly driven by age and renal function, so adjustment is needed.\"},\n  {\"label\": \"Platelet-release cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"NAP-2-CXCL7 q_bh 0.024 ratio 2.181\", \"PF-4-CXCL4 p 0.016\", \"RANTES p 0.024\", \"CD40L soluble p 0.011\"], \"rationale\": \"Platelet-derived proteins co-elevated suggests platelet activation or contamination during collection or processing. Check platelet counts and processing delay.\"},\n  {\"label\": \"Near-LLOD analytes with large ratios\", \"proteins\": [\"IL-1b\", \"IL-31\", \"IL-5\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"IL-1b 54% below LLOD\", \"IL-31 54% below LLOD\", \"IL-5 17% below LLOD\", \"all q_bh at or above 0.1\"], \"rationale\": \"Ratios of 1.5 to 2.3 are driven by values at or near the detection limit. Not interpretable as signal.\"},\n  {\"label\": \"MIP-3a decrease\", \"proteins\": [\"MIP-3a\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"MIP-3a ratio 0.664\", \"MIP-3a p 0.014 q_bh 0.13\", \"12% below LLOD\"], \"rationale\": \"Nominal p-value only, q above 0.1, and substantial below-LLOD fraction. Insufficient evidence for a real change.\"}\n ],\n \"summary\": \"Only three assays pass BH FDR below 0.05: Cystatin C, GDF-15, and NAP-2-CXCL7. Cystatin C with B2M, NGAL-LCN2, and TNF receptors forms a renal-clearance pattern. NAP-2-CXCL7 with PF-4-CXCL4, RANTES, and soluble CD40L forms a platelet-release pattern. Both point to confounding by kidney function or sample handling rather than clear disease biology. GDF-15 is the most plausible disease-linked candidate but is also sensitive to age and renal function. Low-detection analytes (IL-1b, IL-31, IL-5, MIP-3a) have large or nominal ratios that are not interpretable. Next steps: adjust for eGFR, age, sex, platelet count, and processing timing, then verify in an independent cohort.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0034109500000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5954,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5333,
+    "output_tokens_details": {
+      "thinking_tokens": 3985
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5954
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5333,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5954,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5954,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6537
+}

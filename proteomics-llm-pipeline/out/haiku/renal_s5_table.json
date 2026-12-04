@@ -1,0 +1,169 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII",
+          "eGFR 66.9 vs 88.2"
+        ],
+        "rationale": "Renally cleared, eGFR-sensitive markers rise as filtration falls. Cases have eGFR about 21 units lower and no adjustment was made, so these likely reflect kidney function rather than disease."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "eGFR 66.9 vs 88.2"
+        ],
+        "rationale": "Strongly elevated and tracking the eGFR gap. Kidney injury could itself be disease-driven, a mediator rather than a confounder, so attribution is uncertain without eGFR adjustment."
+      },
+      {
+        "label": "CKD-responsive FGF-23 and GDF-15",
+        "proteins": [
+          "FGF-23",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "FGF-23",
+          "GDF-15",
+          "eGFR 66.9 vs 88.2",
+          "age 60.9 vs 59.0"
+        ],
+        "rationale": "FGF-23 rises with declining kidney function, and GDF-15 rises with renal decline and age. Both are unadjusted, and the eGFR gap is the most plausible driver."
+      },
+      {
+        "label": "Platelet-release cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "PF-4-CXCL4",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "site A 14 vs 38, site B 36 vs 12"
+        ],
+        "rationale": "Platelet-granule proteins are about 1.6 to 2.1 times higher in cases, which fits platelet activation during collection or processing. Site B is enriched in cases, so handling differences may explain this."
+      },
+      {
+        "label": "Inflammatory IL-6",
+        "proteins": [
+          "IL-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "IL-6"
+        ],
+        "rationale": "Nominal p=0.043 and ratio 1.6, but q=0.27 and 17% of values are below LLOD. Cannot be separated from noise or eGFR-related accumulation."
+      },
+      {
+        "label": "Neutrophil granule MPO",
+        "proteins": [
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "MPO",
+          "q_bh 0.019"
+        ],
+        "rationale": "Survives FDR at q=0.019, with about 30% lower levels in cases. No clear link to eGFR or platelet pathways, and site imbalance could drive it. Needs adjustment."
+      },
+      {
+        "label": "Weak non-robust candidates",
+        "proteins": [
+          "MMP-3",
+          "Tie-2",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "MMP-3",
+          "Tie-2",
+          "FABP4"
+        ],
+        "rationale": "Nominal p at most 0.008 and q of 0.046 to 0.074, with modest ratios of 1.24 to 1.39. Likely overlap with kidney or site effects and not reliable without adjustment."
+      }
+    ],
+    "summary": "Thirteen assays pass BH q<0.05, but the strongest signals (B2M, cystatin C, TNF-RI/RII, KIM-1, NGAL, FGF-23, endostatin, GDF-15) match the eGFR gap (66.9 vs 88.2). A platelet-release cluster (PF-4, RANTES, PDGF-AB, sCD40L) suggests a handling artefact. Site is strongly imbalanced (B: 36 vs 12), and nothing was adjusted. No disease-specific signal is established. Next step: regress each protein on case status, adjusting for eGFR, site, age, sex, BMI, and platelet count or processing time."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renal filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"Endostatin\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"B2M\", \"Cystatin C\", \"Endostatin\", \"TNF-RI\", \"TNF-RII\", \"eGFR 66.9 vs 88.2\"], \"rationale\": \"Renally cleared, eGFR-sensitive markers rise as filtration falls. Cases have eGFR about 21 units lower and no adjustment was made, so these likely reflect kidney function rather than disease.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"eGFR 66.9 vs 88.2\"], \"rationale\": \"Strongly elevated and tracking the eGFR gap. Kidney injury could itself be disease-driven, a mediator rather than a confounder, so attribution is uncertain without eGFR adjustment.\"}, {\"label\": \"CKD-responsive FGF-23 and GDF-15\", \"proteins\": [\"FGF-23\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"FGF-23\", \"GDF-15\", \"eGFR 66.9 vs 88.2\", \"age 60.9 vs 59.0\"], \"rationale\": \"FGF-23 rises with declining kidney function, and GDF-15 rises with renal decline and age. Both are unadjusted, and the eGFR gap is the most plausible driver.\"}, {\"label\": \"Platelet-release cluster\", \"proteins\": [\"PF-4-CXCL4\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"PF-4-CXCL4\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"NAP-2-CXCL7\", \"site A 14 vs 38, site B 36 vs 12\"], \"rationale\": \"Platelet-granule proteins are about 1.6 to 2.1 times higher in cases, which fits platelet activation during collection or processing. Site B is enriched in cases, so handling differences may explain this.\"}, {\"label\": \"Inflammatory IL-6\", \"proteins\": [\"IL-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"IL-6\"], \"rationale\": \"Nominal p=0.043 and ratio 1.6, but q=0.27 and 17% of values are below LLOD. Cannot be separated from noise or eGFR-related accumulation.\"}, {\"label\": \"Neutrophil granule MPO\", \"proteins\": [\"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"MPO\", \"q_bh 0.019\"], \"rationale\": \"Survives FDR at q=0.019, with about 30% lower levels in cases. No clear link to eGFR or platelet pathways, and site imbalance could drive it. Needs adjustment.\"}, {\"label\": \"Weak non-robust candidates\", \"proteins\": [\"MMP-3\", \"Tie-2\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"MMP-3\", \"Tie-2\", \"FABP4\"], \"rationale\": \"Nominal p at most 0.008 and q of 0.046 to 0.074, with modest ratios of 1.24 to 1.39. Likely overlap with kidney or site effects and not reliable without adjustment.\"}], \"summary\": \"Thirteen assays pass BH q<0.05, but the strongest signals (B2M, cystatin C, TNF-RI/RII, KIM-1, NGAL, FGF-23, endostatin, GDF-15) match the eGFR gap (66.9 vs 88.2). A platelet-release cluster (PF-4, RANTES, PDGF-AB, sCD40L) suggests a handling artefact. Site is strongly imbalanced (B: 36 vs 12), and nothing was adjusted. No disease-specific signal is established. Next step: regress each protein on case status, adjusting for eGFR, site, age, sex, BMI, and platelet count or processing time.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0042212000000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6316,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6863,
+    "output_tokens_details": {
+      "thinking_tokens": 5215
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6316
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6863,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6316,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6316,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7426
+}

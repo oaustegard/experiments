@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Renal clearance markers tracking eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX2",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "P005",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68 vs 83). Unadjusted elevation (module q=5.8e-05) vanishes after adjustment (q=0.71) and in the eGFR-only model (fc ~1.0-1.07)."
+      },
+      {
+        "label": "Platelet-release proteins, site and processing linked",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.88,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "P015",
+          "P016",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and site B, and cases are over-represented at site B (32 vs 16). Effects vanish after adjustment (fc ~1.0, module q=0.71). AX1 tracks platelet score at rho -0.84."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Only protein near threshold (adj q=0.065, fc 1.44), but it is strongly eGFR-related and the eGFR-only model is non-significant (q=0.35). Possible weak biology, not supported at this sample size."
+      },
+      {
+        "label": "Hemolysis-sensitive red-cell proteins",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P013",
+          "P030",
+          "M15",
+          "AX5",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Both assays track hemolysis score strongly, but case effects go opposite ways and are non-significant. Hemolysis score does not differ by group and the module is null. No disease claim supported."
+      }
+    ],
+    "summary": "No robust disease-related protein signal. Unadjusted differences are explained by two imbalances. Cases have lower eGFR, which drives the renal markers (Cystatin C, B2M, TNF-RI/II). Cases are also over-represented at site B, where platelet-release proteins are higher, which drives NAP-2, PF-4, CD40L, RANTES and PDGF. After adjustment both modules are null. Only GDF-15 approaches significance (adj q=0.065) and it is eGFR-linked and fragile. Biology modules are all non-significant. Hemolysis is negligible and balanced between groups."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.12,\n  \"findings\": [\n    {\n      \"label\": \"Renal clearance markers tracking eGFR\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"AX2\", \"P002\", \"P004\", \"P007\", \"P012\", \"P005\", \"covariate_balance.egfr\"],\n      \"rationale\": \"Cases have markedly lower eGFR (68 vs 83). Unadjusted elevation (module q=5.8e-05) vanishes after adjustment (q=0.71) and in the eGFR-only model (fc ~1.0-1.07).\"\n    },\n    {\n      \"label\": \"Platelet-release proteins, site and processing linked\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.88,\n      \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P008\", \"P009\", \"P014\", \"P015\", \"P016\", \"qc.preanalytical_scores.platelet_release\"],\n      \"rationale\": \"Platelet score is higher in cases and site B, and cases are over-represented at site B (32 vs 16). Effects vanish after adjustment (fc ~1.0, module q=0.71). AX1 tracks platelet score at rho -0.84.\"\n    },\n    {\n      \"label\": \"GDF-15 residual elevation\",\n      \"proteins\": [\"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P001\", \"M01\"],\n      \"rationale\": \"Only protein near threshold (adj q=0.065, fc 1.44), but it is strongly eGFR-related and the eGFR-only model is non-significant (q=0.35). Possible weak biology, not supported at this sample size.\"\n    },\n    {\n      \"label\": \"Hemolysis-sensitive red-cell proteins\",\n      \"proteins\": [\"PRDX-6\", \"PRDX-1\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.25,\n      \"evidence\": [\"P013\", \"P030\", \"M15\", \"AX5\", \"qc.preanalytical_scores.erythrocyte_lysis\"],\n      \"rationale\": \"Both assays track hemolysis score strongly, but case effects go opposite ways and are non-significant. Hemolysis score does not differ by group and the module is null. No disease claim supported.\"\n    }\n  ],\n  \"summary\": \"No robust disease-related protein signal. Unadjusted differences are explained by two imbalances. Cases have lower eGFR, which drives the renal markers (Cystatin C, B2M, TNF-RI/II). Cases are also over-represented at site B, where platelet-release proteins are higher, which drives NAP-2, PF-4, CD40L, RANTES and PDGF. After adjustment both modules are null. Only GDF-15 approaches significance (adj q=0.065) and it is eGFR-linked and fragile. Biology modules are all non-significant. Hemolysis is negligible and balanced between groups.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.05481900000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13938,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1997,
+    "output_tokens_details": {
+      "thinking_tokens": 785
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13938
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1997,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13938,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13938,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22527
+}

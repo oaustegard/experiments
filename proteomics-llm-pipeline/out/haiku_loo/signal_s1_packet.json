@@ -1,0 +1,150 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "IFN-g",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P006",
+          "P008",
+          "P007"
+        ],
+        "rationale": "Module survives adjustment (q_adj 1.3e-8), all members concordant, residual correlation about 0. MIG-CXCL9 and I-TAC-CXCL11 are FDR<0.05 after adjustment. Site B imbalance is a caveat."
+      },
+      {
+        "label": "Platelet-release signal (preanalytical)",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "M03",
+          "P009",
+          "P010",
+          "P017",
+          "P014",
+          "AX3"
+        ],
+        "rationale": "Platelet score is higher in cases (0.73 vs 0.08) and concentrated in site B. Module loses significance after platelet_score adjustment (q_adj 0.75). Likely ex vivo activation; in vivo activation not excluded."
+      },
+      {
+        "label": "eGFR-driven kidney filtration markers",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P003",
+          "P012",
+          "P005",
+          "P023",
+          "P020",
+          "AX1"
+        ],
+        "rationale": "Module z falls from 0.98 to 0.16 (q_adj 0.46) after eGFR adjustment. Cases have lower eGFR (69 vs 86, p=1.3e-7). Signal reflects filtration, not disease."
+      },
+      {
+        "label": "B2M residual after eGFR adjustment",
+        "proteins": [
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "singletons",
+          "AX1"
+        ],
+        "rationale": "Strongest AX1 loading and remains significant after eGFR adjustment (fc 1.33, q 0.0025). B2M is a classic eGFR marker and a single-assay hit, so residual eGFR confounding or assay artifact is possible."
+      },
+      {
+        "label": "Site B collection batch",
+        "proteins": [
+          "PDGF-A-B",
+          "PDGF-C",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P014",
+          "P021",
+          "P004",
+          "AX1"
+        ],
+        "rationale": "Site B holds 35/50 cases vs 9/50 controls (p=4.7e-7). PDGF-A-B, PDGF-C and I-TAC-CXCL11 track site B. Site and group are nearly collinear, so adjustment is weakly identified."
+      }
+    ],
+    "summary": "A robust IFN-gamma chemokine module (MIG-CXCL9, I-TAC-CXCL11) survives adjustment and is independent of nuisance axes, supporting a plausible disease signal, though site confounding is a serious caveat. Kidney-filtration markers (TNF-RI/II, Cystatin C, GDF-15) reflect eGFR differences; B2M remains uncertain. The platelet-release elevation tracks site B and platelet score, most likely preanalytical. Site and case are strongly collinear (70% vs 18% site B), limiting adjustment. Recommend site-stratified analysis, checking whether platelet_score is a mediator, and confirming B2M on a second assay. Other biology modules are null (q_adj at least 0.36)."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"IFN-g\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P006\", \"P008\", \"P007\"], \"rationale\": \"Module survives adjustment (q_adj 1.3e-8), all members concordant, residual correlation about 0. MIG-CXCL9 and I-TAC-CXCL11 are FDR<0.05 after adjustment. Site B imbalance is a caveat.\"}, {\"label\": \"Platelet-release signal (preanalytical)\", \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.65, \"evidence\": [\"M03\", \"P009\", \"P010\", \"P017\", \"P014\", \"AX3\"], \"rationale\": \"Platelet score is higher in cases (0.73 vs 0.08) and concentrated in site B. Module loses significance after platelet_score adjustment (q_adj 0.75). Likely ex vivo activation; in vivo activation not excluded.\"}, {\"label\": \"eGFR-driven kidney filtration markers\", \"proteins\": [\"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P003\", \"P012\", \"P005\", \"P023\", \"P020\", \"AX1\"], \"rationale\": \"Module z falls from 0.98 to 0.16 (q_adj 0.46) after eGFR adjustment. Cases have lower eGFR (69 vs 86, p=1.3e-7). Signal reflects filtration, not disease.\"}, {\"label\": \"B2M residual after eGFR adjustment\", \"proteins\": [\"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"singletons\", \"AX1\"], \"rationale\": \"Strongest AX1 loading and remains significant after eGFR adjustment (fc 1.33, q 0.0025). B2M is a classic eGFR marker and a single-assay hit, so residual eGFR confounding or assay artifact is possible.\"}, {\"label\": \"Site B collection batch\", \"proteins\": [\"PDGF-A-B\", \"PDGF-C\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P014\", \"P021\", \"P004\", \"AX1\"], \"rationale\": \"Site B holds 35/50 cases vs 9/50 controls (p=4.7e-7). PDGF-A-B, PDGF-C and I-TAC-CXCL11 track site B. Site and group are nearly collinear, so adjustment is weakly identified.\"}], \"summary\": \"A robust IFN-gamma chemokine module (MIG-CXCL9, I-TAC-CXCL11) survives adjustment and is independent of nuisance axes, supporting a plausible disease signal, though site confounding is a serious caveat. Kidney-filtration markers (TNF-RI/II, Cystatin C, GDF-15) reflect eGFR differences; B2M remains uncertain. The platelet-release elevation tracks site B and platelet score, most likely preanalytical. Site and case are strongly collinear (70% vs 18% site B), limiting adjustment. Recommend site-stratified analysis, checking whether platelet_score is a mediator, and confirming B2M on a second assay. Other biology modules are null (q_adj at least 0.36).\"}",
+  "cost_usd": 0.00604395,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13170,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8795,
+    "output_tokens_details": {
+      "thinking_tokens": 7411
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13170
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8795,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13170,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13170,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21463
+}

@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal-filtration markers raised via lower eGFR in cases",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P005",
+          "P009",
+          "P010",
+          "P020",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 85, p=1e-7). Module effect goes from q=3e-6 to q=0.84 after adjustment, and the member fold changes collapse to about 1. This is not disease-specific biology."
+      },
+      {
+        "label": "Platelet-release signature tracking site B and processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "AX2",
+          "P006",
+          "P008",
+          "P012",
+          "P015",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, and cases are mostly site B (35 vs 9). Effects vanish after adjustment (q=0.84). Ex vivo platelet activation confounded with site is likely."
+      },
+      {
+        "label": "CD163 singleton elevation",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "singletons"
+        ],
+        "rationale": "Only protein robust to all adjustments (fc 1.55, q_adj 0.019, eGFR-only q 0.007), and it is plausible macrophage biology. But it is a single assay outside any module, so assay artifact or chance is possible."
+      },
+      {
+        "label": "Metabolic/adipose pattern (adiponectin down, FGF-21 and FABP4 up)",
+        "proteins": [
+          "Adiponectin",
+          "FGF-21",
+          "FABP4",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P007",
+          "P004",
+          "P003",
+          "P021",
+          "M07"
+        ],
+        "rationale": "Directions agree with an insulin-resistance pattern and BMI is balanced. However, adjusted q-values are borderline (FGF-21 0.096, FABP4 0.11), the adipokine module is null, and sex and BMI are strong covariates. Could be a metabolic difference rather than disease."
+      }
+    ],
+    "summary": "Most unadjusted signal is confounding. Cases have lower eGFR and are mostly from site B with higher platelet-release scores, so kidney-filtration and platelet proteins lose all significance after adjustment. No biology module is significant after adjustment. CD163 (up) and adiponectin (down) survive at q<0.05, with FGF-21 and FABP4 borderline in a metabolic-looking direction. These are weak, single-assay or covariate-sensitive findings. Because site is nearly collinear with case, adjustment is fragile, so any disease signal is modest and unconfirmed."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.3,\n  \"findings\": [\n    {\n      \"label\": \"Renal-filtration markers raised via lower eGFR in cases\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P005\", \"P009\", \"P010\", \"P020\", \"covariate_balance.egfr\"],\n      \"rationale\": \"Cases have markedly lower eGFR (69 vs 85, p=1e-7). Module effect goes from q=3e-6 to q=0.84 after adjustment, and the member fold changes collapse to about 1. This is not disease-specific biology.\"\n    },\n    {\n      \"label\": \"Platelet-release signature tracking site B and processing\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M02\", \"AX1\", \"AX2\", \"P006\", \"P008\", \"P012\", \"P015\", \"preanalytical_scores.platelet_release\"],\n      \"rationale\": \"Platelet score is higher in cases and at site B, and cases are mostly site B (35 vs 9). Effects vanish after adjustment (q=0.84). Ex vivo platelet activation confounded with site is likely.\"\n    },\n    {\n      \"label\": \"CD163 singleton elevation\",\n      \"proteins\": [\"CD163\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"P002\", \"singletons\"],\n      \"rationale\": \"Only protein robust to all adjustments (fc 1.55, q_adj 0.019, eGFR-only q 0.007), and it is plausible macrophage biology. But it is a single assay outside any module, so assay artifact or chance is possible.\"\n    },\n    {\n      \"label\": \"Metabolic/adipose pattern (adiponectin down, FGF-21 and FABP4 up)\",\n      \"proteins\": [\"Adiponectin\", \"FGF-21\", \"FABP4\", \"IGFBP-1\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P007\", \"P004\", \"P003\", \"P021\", \"M07\"],\n      \"rationale\": \"Directions agree with an insulin-resistance pattern and BMI is balanced. However, adjusted q-values are borderline (FGF-21 0.096, FABP4 0.11), the adipokine module is null, and sex and BMI are strong covariates. Could be a metabolic difference rather than disease.\"\n    }\n  ],\n  \"summary\": \"Most unadjusted signal is confounding. Cases have lower eGFR and are mostly from site B with higher platelet-release scores, so kidney-filtration and platelet proteins lose all significance after adjustment. No biology module is significant after adjustment. CD163 (up) and adiponectin (down) survive at q<0.05, with FGF-21 and FABP4 borderline in a metabolic-looking direction. These are weak, single-assay or covariate-sensitive findings. Because site is nearly collinear with case, adjustment is fragile, so any disease signal is modest and unconfirmed.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.057036500000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14589,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2056,
+    "output_tokens_details": {
+      "thinking_tokens": 822
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14589
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2056,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14589,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14589,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23555
+}

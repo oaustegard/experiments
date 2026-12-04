@@ -1,0 +1,146 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Kidney filtration markers (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.93,
+        "evidence": [
+          "P001",
+          "P002",
+          "P004",
+          "P005",
+          "P008",
+          "P009",
+          "M01",
+          "AX1"
+        ],
+        "rationale": "Cases have far lower eGFR (38.8 vs 83.3). Unadjusted FC is about 2 but falls to about 1 after adjustment (q_adj about 0.98). The eGFR-only model also removes the effect. AX1 tracks eGFR (rho -0.94)."
+      },
+      {
+        "label": "Tubular injury markers tracking eGFR",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P006",
+          "P007",
+          "M02",
+          "M03",
+          "AX1"
+        ],
+        "rationale": "Strong unadjusted rise disappears after adjustment for eGFR (FC 1.0-1.1, q_adj 0.98; module q_adj 0.81). The data cannot separate renal injury as a disease consequence from simple eGFR imbalance, so no disease claim."
+      },
+      {
+        "label": "Platelet activation / site-B handling",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "P010",
+          "P017",
+          "P018",
+          "P023",
+          "P024",
+          "P025",
+          "M05",
+          "AX2"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, and cases are enriched at site B (32 vs 16). AX2 tracks platelet score and site, not case status. Effects vanish after adjustment (module q_adj 0.81)."
+      },
+      {
+        "label": "Adiposity-related markers",
+        "proteins": [
+          "FABP4",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P011",
+          "P015",
+          "M04"
+        ],
+        "rationale": "Weak unadjusted rise (q 0.01-0.03) with BMI as the strongest covariate. FC falls to about 1 or below after adjustment (q_adj 0.73-0.98)."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P003",
+          "M01"
+        ],
+        "rationale": "Adjusted FC stays at 1.66 but q_adj is 0.30, so it is not significant. eGFR strongly confounds GDF-15, and with only 100 samples nothing here can be called a disease signal."
+      }
+    ],
+    "summary": "No protein reaches q_adj<0.10 and no module is significant after adjustment. The large unadjusted differences (Cystatin C, B2M, TNF receptors, KIM-1, NGAL) come from the strong eGFR imbalance between cases and controls and vanish once eGFR is modelled. Platelet-release proteins reflect handling differences, since cases are enriched at site B where platelet scores are higher. Adiposity markers follow BMI. Because eGFR is nearly collinear with case status, a true kidney-related disease effect cannot be excluded. The data do not support a specific disease-biology signal."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.1,\n  \"findings\": [\n    {\n      \"label\": \"Kidney filtration markers (eGFR-driven)\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.93,\n      \"evidence\": [\"P001\", \"P002\", \"P004\", \"P005\", \"P008\", \"P009\", \"M01\", \"AX1\"],\n      \"rationale\": \"Cases have far lower eGFR (38.8 vs 83.3). Unadjusted FC is about 2 but falls to about 1 after adjustment (q_adj about 0.98). The eGFR-only model also removes the effect. AX1 tracks eGFR (rho -0.94).\"\n    },\n    {\n      \"label\": \"Tubular injury markers tracking eGFR\",\n      \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"P006\", \"P007\", \"M02\", \"M03\", \"AX1\"],\n      \"rationale\": \"Strong unadjusted rise disappears after adjustment for eGFR (FC 1.0-1.1, q_adj 0.98; module q_adj 0.81). The data cannot separate renal injury as a disease consequence from simple eGFR imbalance, so no disease claim.\"\n    },\n    {\n      \"label\": \"Platelet activation / site-B handling\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"P010\", \"P017\", \"P018\", \"P023\", \"P024\", \"P025\", \"M05\", \"AX2\"],\n      \"rationale\": \"Platelet score is higher in cases and at site B, and cases are enriched at site B (32 vs 16). AX2 tracks platelet score and site, not case status. Effects vanish after adjustment (module q_adj 0.81).\"\n    },\n    {\n      \"label\": \"Adiposity-related markers\",\n      \"proteins\": [\"FABP4\", \"Resistin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"P011\", \"P015\", \"M04\"],\n      \"rationale\": \"Weak unadjusted rise (q 0.01-0.03) with BMI as the strongest covariate. FC falls to about 1 or below after adjustment (q_adj 0.73-0.98).\"\n    },\n    {\n      \"label\": \"GDF-15 residual elevation\",\n      \"proteins\": [\"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P003\", \"M01\"],\n      \"rationale\": \"Adjusted FC stays at 1.66 but q_adj is 0.30, so it is not significant. eGFR strongly confounds GDF-15, and with only 100 samples nothing here can be called a disease signal.\"\n    }\n  ],\n  \"summary\": \"No protein reaches q_adj<0.10 and no module is significant after adjustment. The large unadjusted differences (Cystatin C, B2M, TNF receptors, KIM-1, NGAL) come from the strong eGFR imbalance between cases and controls and vanish once eGFR is modelled. Platelet-release proteins reflect handling differences, since cases are enriched at site B where platelet scores are higher. Adiposity markers follow BMI. Because eGFR is nearly collinear with case status, a true kidney-related disease effect cannot be excluded. The data do not support a specific disease-biology signal.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0570765,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14021,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2202,
+    "output_tokens_details": {
+      "thinking_tokens": 821
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14021
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2202,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14021,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14021,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22693
+}

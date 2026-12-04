@@ -1,0 +1,161 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Kidney filtration markers (eGFR imbalance)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P004",
+          "P016",
+          "P002",
+          "P011",
+          "P009",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (66.9 vs 83.1, p=1.2e-7). Module effect falls from +0.56 unadjusted to -0.13 adjusted (q 0.61). Filtration-dependent proteins explain the unadjusted difference."
+      },
+      {
+        "label": "Platelet release / ex vivo activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "P013",
+          "P007",
+          "P015",
+          "P020",
+          "AX1",
+          "qc.preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score is higher in cases (0.47 vs 0.06, p=0.009) and tracks site B (0.94 vs -0.49). Cases are 70% site B. Adjusted module effect is near zero (q 0.61). In vivo activation is not fully excluded."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis) module",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "P006",
+          "P027",
+          "qc.preanalytical_scores.erythrocyte_lysis",
+          "AX3"
+        ],
+        "rationale": "Erythrocyte module is lower in cases (unadjusted z -0.48). Adjusted q is 0.018, but residual correlation of -0.5 signals model misfit. CA1 and PRDX-6 track hemolysis_score (p about 1e-19). Treat as handling, not disease."
+      },
+      {
+        "label": "Adipokine / FABP4 signal",
+        "proteins": [
+          "FABP4",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M02",
+          "P001",
+          "P024",
+          "AX4"
+        ],
+        "rationale": "FABP4 is up unadjusted (fc 1.66, q 0.011) but is strongly sex-linked (p=0.0003). After sex and BMI adjustment, fc is 1.42 with q 0.6. Residual adiposity confounding is plausible. Not a robust disease signal."
+      },
+      {
+        "label": "Neutrophil granule protease trend",
+        "proteins": [
+          "Proteinase 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P005"
+        ],
+        "rationale": "Proteinase 3 is up (fc 1.37, q 0.08; adjusted fc 1.46, q 0.27). Could reflect neutrophil activation, but the estimate is imprecise. Neutrophil granule proteins also release with delayed processing, and no neutrophil preanalytical score was adjusted for."
+      },
+      {
+        "label": "Weak residual trends in low-detection assays",
+        "proteins": [
+          "FGF-21",
+          "IL-5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "P030",
+          "P025"
+        ],
+        "rationale": "Adjusted fold changes are about 1.4 to 1.6, but q_adj is 0.87. IL-5 is 21% below LLOD, so LLOD/2 imputation distorts its estimate. No support for a disease signal."
+      }
+    ],
+    "summary": "Unadjusted differences are mostly explained by eGFR imbalance (66.9 vs 83.1) and by sample handling that tracks site B (cases 70% site B versus 36% of controls). Platelet-release and kidney-filtration modules lose significance after adjustment. Erythrocyte-lysis (M04) remains nominally significant but is a nuisance module with residual correlation -0.5, indicating misfit. No protein reaches q<0.10 and no biology module is significant after adjustment. Residual FABP4 and Proteinase 3 trends are imprecise (adjusted q 0.27-0.6). The data do not support a disease-related protein signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Kidney filtration markers (eGFR imbalance)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P004\", \"P016\", \"P002\", \"P011\", \"P009\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (66.9 vs 83.1, p=1.2e-7). Module effect falls from +0.56 unadjusted to -0.13 adjusted (q 0.61). Filtration-dependent proteins explain the unadjusted difference.\"}, {\"label\": \"Platelet release / ex vivo activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"P013\", \"P007\", \"P015\", \"P020\", \"AX1\", \"qc.preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet score is higher in cases (0.47 vs 0.06, p=0.009) and tracks site B (0.94 vs -0.49). Cases are 70% site B. Adjusted module effect is near zero (q 0.61). In vivo activation is not fully excluded.\"}, {\"label\": \"Erythrocyte lysis (hemolysis) module\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"P006\", \"P027\", \"qc.preanalytical_scores.erythrocyte_lysis\", \"AX3\"], \"rationale\": \"Erythrocyte module is lower in cases (unadjusted z -0.48). Adjusted q is 0.018, but residual correlation of -0.5 signals model misfit. CA1 and PRDX-6 track hemolysis_score (p about 1e-19). Treat as handling, not disease.\"}, {\"label\": \"Adipokine / FABP4 signal\", \"proteins\": [\"FABP4\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M02\", \"P001\", \"P024\", \"AX4\"], \"rationale\": \"FABP4 is up unadjusted (fc 1.66, q 0.011) but is strongly sex-linked (p=0.0003). After sex and BMI adjustment, fc is 1.42 with q 0.6. Residual adiposity confounding is plausible. Not a robust disease signal.\"}, {\"label\": \"Neutrophil granule protease trend\", \"proteins\": [\"Proteinase 3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P005\"], \"rationale\": \"Proteinase 3 is up (fc 1.37, q 0.08; adjusted fc 1.46, q 0.27). Could reflect neutrophil activation, but the estimate is imprecise. Neutrophil granule proteins also release with delayed processing, and no neutrophil preanalytical score was adjusted for.\"}, {\"label\": \"Weak residual trends in low-detection assays\", \"proteins\": [\"FGF-21\", \"IL-5\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"P030\", \"P025\"], \"rationale\": \"Adjusted fold changes are about 1.4 to 1.6, but q_adj is 0.87. IL-5 is 21% below LLOD, so LLOD/2 imputation distorts its estimate. No support for a disease signal.\"}], \"summary\": \"Unadjusted differences are mostly explained by eGFR imbalance (66.9 vs 83.1) and by sample handling that tracks site B (cases 70% site B versus 36% of controls). Platelet-release and kidney-filtration modules lose significance after adjustment. Erythrocyte-lysis (M04) remains nominally significant but is a nuisance module with residual correlation -0.5, indicating misfit. No protein reaches q<0.10 and no biology module is significant after adjustment. Residual FABP4 and Proteinase 3 trends are imprecise (adjusted q 0.27-0.6). The data do not support a disease-related protein signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006623074999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12575,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10102,
+    "output_tokens_details": {
+      "thinking_tokens": 8490
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12575
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10102,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12575,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12575,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20454
+}

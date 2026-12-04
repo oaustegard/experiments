@@ -1,0 +1,124 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Renal filtration markers track eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P005",
+          "P011",
+          "M01",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=6e-8). Fold changes collapse to about 1.0 after adjustment (Cystatin C 1.33 to 1.02, q_adj 0.99). Module M01 effect is z=0.54 unadjusted and -0.07 adjusted."
+      },
+      {
+        "label": "Platelet alpha-granule release, site-linked",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "M02",
+          "AX1",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and strongly tied to site B (AX1 rho 0.76), where 72% of cases were drawn. Effects vanish after adjustment (M02 q_adj 0.95). Site and case are confounded, so the adjustment is imperfect."
+      },
+      {
+        "label": "FABP4 reflects adiposity",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P008",
+          "AX3"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). FABP4 tracks fat mass (BMI p=1e-9). The adjusted fold change is 0.998."
+      },
+      {
+        "label": "Tubular injury markers explained by eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P012",
+          "P018",
+          "M03"
+        ],
+        "rationale": "Both rise unadjusted but are driven by low eGFR. Adjusted effect is null (M03 z=0.02, q_adj 0.95). True tubular pathology can't be excluded, because eGFR may partly be on the disease pathway."
+      }
+    ],
+    "summary": "No protein or module reaches q_adj<0.10 (102 assays kept). Unadjusted signals come from case-control imbalance: cases have lower eGFR, higher BMI, and 72% were drawn at site B, versus 32% of controls. They also have a higher platelet-release score. Kidney-clearance markers, platelet-granule proteins and FABP4 all lose their effect after adjustment. Residual patterns, such as iron/erythropoiesis (adjusted z=0.31, q 0.95) and RANTES (fc_adj 1.37, q 0.72), are not significant. Site/case collinearity limits adjustment power. No disease-specific biology is supported."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.1,\n  \"findings\": [\n    {\n      \"label\": \"Renal filtration markers track eGFR\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"P001\", \"P002\", \"P003\", \"P005\", \"P011\", \"M01\", \"AX2\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=6e-8). Fold changes collapse to about 1.0 after adjustment (Cystatin C 1.33 to 1.02, q_adj 0.99). Module M01 effect is z=0.54 unadjusted and -0.07 adjusted.\"\n    },\n    {\n      \"label\": \"Platelet alpha-granule release, site-linked\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"P004\", \"P006\", \"P007\", \"P010\", \"M02\", \"AX1\", \"platelet_release\"],\n      \"rationale\": \"Platelet score is higher in cases and strongly tied to site B (AX1 rho 0.76), where 72% of cases were drawn. Effects vanish after adjustment (M02 q_adj 0.95). Site and case are confounded, so the adjustment is imperfect.\"\n    },\n    {\n      \"label\": \"FABP4 reflects adiposity\",\n      \"proteins\": [\"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"P008\", \"AX3\"],\n      \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). FABP4 tracks fat mass (BMI p=1e-9). The adjusted fold change is 0.998.\"\n    },\n    {\n      \"label\": \"Tubular injury markers explained by eGFR\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"P012\", \"P018\", \"M03\"],\n      \"rationale\": \"Both rise unadjusted but are driven by low eGFR. Adjusted effect is null (M03 z=0.02, q_adj 0.95). True tubular pathology can't be excluded, because eGFR may partly be on the disease pathway.\"\n    }\n  ],\n  \"summary\": \"No protein or module reaches q_adj<0.10 (102 assays kept). Unadjusted signals come from case-control imbalance: cases have lower eGFR, higher BMI, and 72% were drawn at site B, versus 32% of controls. They also have a higher platelet-release score. Kidney-clearance markers, platelet-granule proteins and FABP4 all lose their effect after adjustment. Residual patterns, such as iron/erythropoiesis (adjusted z=0.31, q 0.95) and RANTES (fc_adj 1.37, q 0.72), are not significant. Site/case collinearity limits adjustment power. No disease-specific biology is supported.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.051449,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12542,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2009,
+    "output_tokens_details": {
+      "thinking_tokens": 815
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12542
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2009,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12542,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12542,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20299
+}

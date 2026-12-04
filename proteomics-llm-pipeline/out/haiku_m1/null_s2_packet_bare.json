@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet/alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P014",
+          "covariate_balance.site",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score differs strongly by site (B 1.0 vs A -0.41), and 64% of cases are site B. Adjusted module q=0.65; NAP-2 platelet_score p\u22481e-9. Consistent with ex vivo platelet activation during processing."
+      },
+      {
+        "label": "Kidney filtration (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX2",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83, p<1e-5), and filtration markers rise as eGFR falls. Module effect falls from 0.72 to 0.13 (q=0.6) after adjustment. If disease lowers eGFR, adjustment over-corrects."
+      },
+      {
+        "label": "Tubular injury",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P005"
+        ],
+        "rationale": "Unadjusted module q=0.028, but adjusted effect 0.007 (q=0.96). NGAL-LCN2 unadjusted FC 1.23 (q=0.085) tracks eGFR. Signal is largely explained by kidney function."
+      },
+      {
+        "label": "GDF-15 residual signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Largest unadjusted effect (FC 1.59, q=0.0007). Adjusted FC 1.44 remains, but q=0.065 is above 0.05. Nonspecific stress, CKD and ageing marker; residual signal could be disease-related."
+      },
+      {
+        "label": "Erythrocyte/hemolysis-linked peroxiredoxins",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P013",
+          "P030",
+          "M16",
+          "AX5",
+          "hemolysis_score"
+        ],
+        "rationale": "Both track hemolysis_score (p\u22481e-11) but move in opposite directions (PRDX-6 up, PRDX-1 down), which is inconsistent with a single hemolysis effect. One control sample was flagged. Interpret cautiously."
+      }
+    ],
+    "summary": "No assay or module reaches q<0.05 after adjustment; the nearest is GDF-15 (adjusted FC 1.44, q=0.065), a nonspecific stress marker. Most unadjusted signal is nuisance structure. Cases have lower eGFR (68 vs 83) and are enriched for site B (32 vs 16), which drives kidney-filtration markers and platelet-release proteins. Platelet proteins track ex vivo activation and site, and PRDX-6/PRDX-1 track hemolysis with inconsistent direction. Caveat: if the disease itself lowers eGFR, adjusting for eGFR over-corrects, so kidney signals may be disease biology. Recommend site-stratified reanalysis and review of collection SOPs."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Platelet/alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P014\", \"covariate_balance.site\", \"platelet_release\"], \"rationale\": \"Platelet score differs strongly by site (B 1.0 vs A -0.41), and 64% of cases are site B. Adjusted module q=0.65; NAP-2 platelet_score p\u22481e-9. Consistent with ex vivo platelet activation during processing.\"}, {\"label\": \"Kidney filtration (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX2\", \"P002\", \"P004\", \"P007\", \"P012\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (68 vs 83, p<1e-5), and filtration markers rise as eGFR falls. Module effect falls from 0.72 to 0.13 (q=0.6) after adjustment. If disease lowers eGFR, adjustment over-corrects.\"}, {\"label\": \"Tubular injury\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P005\"], \"rationale\": \"Unadjusted module q=0.028, but adjusted effect 0.007 (q=0.96). NGAL-LCN2 unadjusted FC 1.23 (q=0.085) tracks eGFR. Signal is largely explained by kidney function.\"}, {\"label\": \"GDF-15 residual signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"M01\"], \"rationale\": \"Largest unadjusted effect (FC 1.59, q=0.0007). Adjusted FC 1.44 remains, but q=0.065 is above 0.05. Nonspecific stress, CKD and ageing marker; residual signal could be disease-related.\"}, {\"label\": \"Erythrocyte/hemolysis-linked peroxiredoxins\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"P013\", \"P030\", \"M16\", \"AX5\", \"hemolysis_score\"], \"rationale\": \"Both track hemolysis_score (p\u22481e-11) but move in opposite directions (PRDX-6 up, PRDX-1 down), which is inconsistent with a single hemolysis effect. One control sample was flagged. Interpret cautiously.\"}], \"summary\": \"No assay or module reaches q<0.05 after adjustment; the nearest is GDF-15 (adjusted FC 1.44, q=0.065), a nonspecific stress marker. Most unadjusted signal is nuisance structure. Cases have lower eGFR (68 vs 83) and are enriched for site B (32 vs 16), which drives kidney-filtration markers and platelet-release proteins. Platelet proteins track ex vivo activation and site, and PRDX-6/PRDX-1 track hemolysis with inconsistent direction. Caveat: if the disease itself lowers eGFR, adjusting for eGFR over-corrects, so kidney signals may be disease biology. Recommend site-stratified reanalysis and review of collection SOPs.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005773825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12745,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8361,
+    "output_tokens_details": {
+      "thinking_tokens": 6997
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12745
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8361,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12745,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12745,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20537
+}

@@ -1,0 +1,150 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Kidney clearance / eGFR-linked proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "cohort eGFR: case 69.3 vs control 85.5"
+        ],
+        "rationale": "Cystatin C and B2M rise with lower eGFR, and TNF-RI, TNF-RII and FGF-23 are renally cleared or CKD-linked. The eGFR gap alone can explain these. Adjust for eGFR before attributing them to disease."
+      },
+      {
+        "label": "Platelet alpha-granule proteins (possible preanalytical activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 p=0.0054",
+          "NAP-2-CXCL7 q=0.01",
+          "CD40L soluble q=0.01",
+          "PDGF-A-B q=0.041"
+        ],
+        "rationale": "These platelet-derived proteins rise together, a pattern typical of platelet activation during collection or processing. No handling metadata is available to exclude disease-related activation."
+      },
+      {
+        "label": "Collection-site imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "cohort site: A case 15 vs control 41; B case 35 vs control 9"
+        ],
+        "rationale": "Cases are concentrated at site B and controls at site A. Site is a plausible batch effect for any protein, so every case-control difference must survive site adjustment."
+      },
+      {
+        "label": "Eotaxin family",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "Eotaxin q=0.0013",
+          "Eotaxin-3 q=0.029",
+          "cohort age: case 61.0 vs control 61.6",
+          "cohort site imbalance"
+        ],
+        "rationale": "Eotaxin and Eotaxin-3 survive FDR and are not explained by kidney or platelet biology. Site imbalance and missing handling data keep attribution unresolved."
+      },
+      {
+        "label": "HAVCR1-KIM-1 (tubular injury or eGFR difference)",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "HAVCR1-KIM-1 p=0.04, q=0.23",
+          "cohort eGFR: case 69.3 vs control 85.5"
+        ],
+        "rationale": "KIM-1 is up nominally but does not survive FDR. It could reflect tubular injury from disease or simply the lower eGFR in cases."
+      },
+      {
+        "label": "Weak nominal inflammatory shifts",
+        "proteins": [
+          "MDC",
+          "MCP-4",
+          "Osteopontin",
+          "MMP-9 total",
+          "IL-5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "MDC p=0.0067, q=0.075",
+          "MCP-4 p=0.0087, q=0.085",
+          "Osteopontin p=0.026, q=0.19"
+        ],
+        "rationale": "These show only nominal p<0.05 with q>0.1, and IL-5 is largely below LLOD. They are too weak to call and should be treated as hypotheses only."
+      }
+    ],
+    "summary": "Most top hits are not evidence of disease biology. B2M, Cystatin C, TNF-RI and TNF-RII track kidney clearance; cases have markedly lower eGFR (69 vs 86), which alone can explain them. PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B and soluble CD40L point to platelet activation, plausibly preanalytical. Site is strongly imbalanced between groups, a batch risk for all proteins. Eotaxin and Eotaxin-3 survive FDR and are the only candidates not explained by kidney or platelet biology, but remain uncertain pending eGFR and site adjustment and handling metadata. Overall disease signal is weak and unproven."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Kidney clearance / eGFR-linked proteins\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"cohort eGFR: case 69.3 vs control 85.5\"], \"rationale\": \"Cystatin C and B2M rise with lower eGFR, and TNF-RI, TNF-RII and FGF-23 are renally cleared or CKD-linked. The eGFR gap alone can explain these. Adjust for eGFR before attributing them to disease.\"}, {\"label\": \"Platelet alpha-granule proteins (possible preanalytical activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4 p=0.0054\", \"NAP-2-CXCL7 q=0.01\", \"CD40L soluble q=0.01\", \"PDGF-A-B q=0.041\"], \"rationale\": \"These platelet-derived proteins rise together, a pattern typical of platelet activation during collection or processing. No handling metadata is available to exclude disease-related activation.\"}, {\"label\": \"Collection-site imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"cohort site: A case 15 vs control 41; B case 35 vs control 9\"], \"rationale\": \"Cases are concentrated at site B and controls at site A. Site is a plausible batch effect for any protein, so every case-control difference must survive site adjustment.\"}, {\"label\": \"Eotaxin family\", \"proteins\": [\"Eotaxin\", \"Eotaxin-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"Eotaxin q=0.0013\", \"Eotaxin-3 q=0.029\", \"cohort age: case 61.0 vs control 61.6\", \"cohort site imbalance\"], \"rationale\": \"Eotaxin and Eotaxin-3 survive FDR and are not explained by kidney or platelet biology. Site imbalance and missing handling data keep attribution unresolved.\"}, {\"label\": \"HAVCR1-KIM-1 (tubular injury or eGFR difference)\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"HAVCR1-KIM-1 p=0.04, q=0.23\", \"cohort eGFR: case 69.3 vs control 85.5\"], \"rationale\": \"KIM-1 is up nominally but does not survive FDR. It could reflect tubular injury from disease or simply the lower eGFR in cases.\"}, {\"label\": \"Weak nominal inflammatory shifts\", \"proteins\": [\"MDC\", \"MCP-4\", \"Osteopontin\", \"MMP-9 total\", \"IL-5\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"MDC p=0.0067, q=0.075\", \"MCP-4 p=0.0087, q=0.085\", \"Osteopontin p=0.026, q=0.19\"], \"rationale\": \"These show only nominal p<0.05 with q>0.1, and IL-5 is largely below LLOD. They are too weak to call and should be treated as hypotheses only.\"}], \"summary\": \"Most top hits are not evidence of disease biology. B2M, Cystatin C, TNF-RI and TNF-RII track kidney clearance; cases have markedly lower eGFR (69 vs 86), which alone can explain them. PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B and soluble CD40L point to platelet activation, plausibly preanalytical. Site is strongly imbalanced between groups, a batch risk for all proteins. Eotaxin and Eotaxin-3 survive FDR and are the only candidates not explained by kidney or platelet biology, but remain uncertain pending eGFR and site adjustment and handling metadata. Overall disease signal is weak and unproven.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0038953250000000003,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6293,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6217,
+    "output_tokens_details": {
+      "thinking_tokens": 4630
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6293
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6217,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6293,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6293,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7403
+}

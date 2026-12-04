@@ -1,0 +1,160 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release (preanalytical, site B)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P010",
+          "P007",
+          "P006",
+          "P004",
+          "AX1",
+          "platelet_release",
+          "site",
+          "platelet_score"
+        ],
+        "rationale": "Platelet-release score is 0.64 in cases vs 0.12 in controls and tracks site B (1.09 vs -0.39), where 36 of 50 cases sit. Adjusted effects fall to near zero. Consistent with processing delay, not disease."
+      },
+      {
+        "label": "Renal filtration markers (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "egfr",
+          "fc_adj_egfr_only",
+          "AX2"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86). Cystatin C fold change drops from 1.33 to 1.02 after adjustment and to 1.05 with eGFR alone. Caveat: if CKD is the disease, eGFR may lie on the causal path."
+      },
+      {
+        "label": "Endostatin (renally cleared)",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P003",
+          "M04",
+          "egfr"
+        ],
+        "rationale": "Unadjusted q 0.046 disappears after adjustment (q 0.97) and in the eGFR-only model (q 0.84). eGFR is its strongest covariate (p=0.006)."
+      },
+      {
+        "label": "Tubular injury module (eGFR-driven)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "M03",
+          "P012",
+          "P018",
+          "egfr"
+        ],
+        "rationale": "Module unadjusted q 0.037, but members are individually non-significant (q 0.29, 0.37) and adjusted effect is near zero. KIM-1 tracks eGFR (p=1.5e-5). Could be real if CKD is the disease."
+      },
+      {
+        "label": "FABP4 adipokine (BMI confounding)",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P008",
+          "M05",
+          "bmi",
+          "AX3"
+        ],
+        "rationale": "Unadjusted fold change 1.43 (q 0.073) falls to 0.998 after adjustment. BMI is the strongest covariate (p=1.2e-9). Cases have higher BMI (28.2 vs 26.4), so this reflects adipose tissue, not disease."
+      },
+      {
+        "label": "Acute-phase trend (not significant)",
+        "proteins": [
+          "SAA"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P013",
+          "M10",
+          "AX5"
+        ],
+        "rationale": "Unadjusted fold change 1.43 with q 0.29; adjusted q 0.94. Acute_phase module shows no significance. Direction is plausible for inflammation but statistically indistinguishable from noise."
+      }
+    ],
+    "summary": "No protein passes q_adj<0.10 and no module reaches q_adj<0.05 after adjustment. The unadjusted hits are explained by three non-disease factors: kidney function (cases eGFR 69 vs 86), platelet/processing preanalytics concentrated in site B (36 of 50 cases vs 16 controls), and BMI. Hemolysis shows no artifact. Caveats: if CKD is the disease, eGFR adjustment removes real signal; site imbalance limits overlap; 23 assays were dropped for low quantifiability. Recommend re-analysis with balanced processing batches and an eGFR-stratified sensitivity analysis."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Platelet alpha-granule release (preanalytical, site B)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P010\", \"P007\", \"P006\", \"P004\", \"AX1\", \"platelet_release\", \"site\", \"platelet_score\"], \"rationale\": \"Platelet-release score is 0.64 in cases vs 0.12 in controls and tracks site B (1.09 vs -0.39), where 36 of 50 cases sit. Adjusted effects fall to near zero. Consistent with processing delay, not disease.\"}, {\"label\": \"Renal filtration markers (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P011\", \"egfr\", \"fc_adj_egfr_only\", \"AX2\"], \"rationale\": \"Cases have lower eGFR (69 vs 86). Cystatin C fold change drops from 1.33 to 1.02 after adjustment and to 1.05 with eGFR alone. Caveat: if CKD is the disease, eGFR may lie on the causal path.\"}, {\"label\": \"Endostatin (renally cleared)\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P003\", \"M04\", \"egfr\"], \"rationale\": \"Unadjusted q 0.046 disappears after adjustment (q 0.97) and in the eGFR-only model (q 0.84). eGFR is its strongest covariate (p=0.006).\"}, {\"label\": \"Tubular injury module (eGFR-driven)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"M03\", \"P012\", \"P018\", \"egfr\"], \"rationale\": \"Module unadjusted q 0.037, but members are individually non-significant (q 0.29, 0.37) and adjusted effect is near zero. KIM-1 tracks eGFR (p=1.5e-5). Could be real if CKD is the disease.\"}, {\"label\": \"FABP4 adipokine (BMI confounding)\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P008\", \"M05\", \"bmi\", \"AX3\"], \"rationale\": \"Unadjusted fold change 1.43 (q 0.073) falls to 0.998 after adjustment. BMI is the strongest covariate (p=1.2e-9). Cases have higher BMI (28.2 vs 26.4), so this reflects adipose tissue, not disease.\"}, {\"label\": \"Acute-phase trend (not significant)\", \"proteins\": [\"SAA\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P013\", \"M10\", \"AX5\"], \"rationale\": \"Unadjusted fold change 1.43 with q 0.29; adjusted q 0.94. Acute_phase module shows no significance. Direction is plausible for inflammation but statistically indistinguishable from noise.\"}], \"summary\": \"No protein passes q_adj<0.10 and no module reaches q_adj<0.05 after adjustment. The unadjusted hits are explained by three non-disease factors: kidney function (cases eGFR 69 vs 86), platelet/processing preanalytics concentrated in site B (36 of 50 cases vs 16 controls), and BMI. Hemolysis shows no artifact. Caveats: if CKD is the disease, eGFR adjustment removes real signal; site imbalance limits overlap; 23 assays were dropped for low quantifiability. Recommend re-analysis with balanced processing batches and an eGFR-stratified sensitivity analysis.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.005654825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13785,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7863,
+    "output_tokens_details": {
+      "thinking_tokens": 6364
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13785
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7863,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13785,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13785,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22138
+}

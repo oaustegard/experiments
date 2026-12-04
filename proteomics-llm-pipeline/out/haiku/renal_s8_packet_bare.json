@@ -1,0 +1,127 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "eGFR / kidney-filtration axis",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P003",
+          "P004",
+          "P007",
+          "P008",
+          "P002",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted up-shift tracks lower eGFR in cases. Module adjusted effect 0.17 (q 0.47), same-direction fraction 0.5. Adjusting may over-correct if eGFR lies on the disease path."
+      },
+      {
+        "label": "Platelet ex vivo activation signature",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "platelet_release",
+          "P006",
+          "P014",
+          "P010",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Module signal vanishes after platelet_score adjustment (adj q 0.49). Score is higher in cases (0.71 vs 0.10) and site B (0.95 vs -0.27). Zero samples flagged, so QC missed it."
+      },
+      {
+        "label": "NGAL-LCN2 residual neutrophil / kidney-injury signal",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "Only protein surviving adjustment (fc 1.44, adj q 0.014); neutrophil module concordant (adj q 0.012). It loads on the eGFR axis, so residual confounding and ex vivo neutrophil release remain possible."
+      },
+      {
+        "label": "Site B processing-batch imbalance",
+        "proteins": [
+          "VEGF-D",
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "AX2",
+          "P026",
+          "P027"
+        ],
+        "rationale": "Cases are 82% site B versus 28% of controls (p=1.7e-7). Site B also carries higher platelet scores. site_B is the strongest covariate for VEGF-D and MIG-CXCL9."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are largely explained by covariates: eGFR (cases 69.8 vs 86.4), platelet_release score (0.71 vs 0.10), and severe site imbalance (41 of 50 cases at site B). Kidney-filtration and platelet-release modules lose significance after adjustment (adj q 0.47, 0.49). The only surviving protein is NGAL-LCN2 (fc 1.44, adj q 0.014), concordant with the neutrophil module (adj q 0.012). It loads on the eGFR axis, so residual confounding is possible. Treat it as a tentative lead requiring non-linear eGFR adjustment and a better-balanced site design. eGFR may also be a disease consequence, so adjusting for it may over-correct."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"eGFR / kidney-filtration axis\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"AX1\", \"P003\", \"P004\", \"P007\", \"P008\", \"P002\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted up-shift tracks lower eGFR in cases. Module adjusted effect 0.17 (q 0.47), same-direction fraction 0.5. Adjusting may over-correct if eGFR lies on the disease path.\"}, {\"label\": \"Platelet ex vivo activation signature\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"platelet_release\", \"P006\", \"P014\", \"P010\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Module signal vanishes after platelet_score adjustment (adj q 0.49). Score is higher in cases (0.71 vs 0.10) and site B (0.95 vs -0.27). Zero samples flagged, so QC missed it.\"}, {\"label\": \"NGAL-LCN2 residual neutrophil / kidney-injury signal\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"M02\", \"AX1\"], \"rationale\": \"Only protein surviving adjustment (fc 1.44, adj q 0.014); neutrophil module concordant (adj q 0.012). It loads on the eGFR axis, so residual confounding and ex vivo neutrophil release remain possible.\"}, {\"label\": \"Site B processing-batch imbalance\", \"proteins\": [\"VEGF-D\", \"MIG-CXCL9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"AX2\", \"P026\", \"P027\"], \"rationale\": \"Cases are 82% site B versus 28% of controls (p=1.7e-7). Site B also carries higher platelet scores. site_B is the strongest covariate for VEGF-D and MIG-CXCL9.\"}], \"summary\": \"Unadjusted case-control differences are largely explained by covariates: eGFR (cases 69.8 vs 86.4), platelet_release score (0.71 vs 0.10), and severe site imbalance (41 of 50 cases at site B). Kidney-filtration and platelet-release modules lose significance after adjustment (adj q 0.47, 0.49). The only surviving protein is NGAL-LCN2 (fc 1.44, adj q 0.014), concordant with the neutrophil module (adj q 0.012). It loads on the eGFR axis, so residual confounding is possible. Treat it as a tentative lead requiring non-linear eGFR adjustment and a better-balanced site design. eGFR may also be a disease consequence, so adjusting for it may over-correct.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005653699999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12556,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8168,
+    "output_tokens_details": {
+      "thinking_tokens": 6989
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12556
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8168,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12556,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12556,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20119
+}

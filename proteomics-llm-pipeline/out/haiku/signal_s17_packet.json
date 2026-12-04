@@ -1,0 +1,199 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Interferon-gamma response module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M01",
+          "P004",
+          "P003",
+          "P005",
+          "P018",
+          "P009",
+          "P023",
+          "AX1"
+        ],
+        "rationale": "Module survives full adjustment (q_adj 3.1e-7), all members up, no shared residual structure; IP-10-CXCL10 and IL-18BP individually q_adj<0.05. Caveats: CXCL10 rises with CKD; hemolysis association for IL-18BP and MIG-CXCL9; IFN-gamma unmeasured."
+      },
+      {
+        "label": "Kidney filtration module",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P001",
+          "P002",
+          "P006",
+          "P010",
+          "AX1",
+          "egfr"
+        ],
+        "rationale": "Unadjusted rise tracks lower eGFR in cases (73.5 vs 85.9); B2M fold change falls 1.42 to 1.12 after adjustment and module q_adj is 0.93."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M04",
+          "P007",
+          "P011",
+          "P017",
+          "AX2",
+          "platelet_release"
+        ],
+        "rationale": "Cases show higher platelet_score (0.41 vs -0.05), strongly site-dependent (A -0.59, B 0.86). CXCL7 and CXCL4 are ex vivo platelet-release markers. No samples flagged. Score includes NAP-2-CXCL7, so adjustment is circular."
+      },
+      {
+        "label": "Erythrocyte lysis module",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "M07",
+          "AX3",
+          "AX5",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "No significant case difference (score p=0.18); 4 flagged samples split evenly by group and site. hemolysis_score associates with IL-18BP and MIG-CXCL9 (p<0.03), so artefact may contribute to IFN members."
+      },
+      {
+        "label": "Soluble endothelial adhesion molecules",
+        "proteins": [
+          "ICAM-1",
+          "VCAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03",
+          "P012",
+          "P016",
+          "egfr"
+        ],
+        "rationale": "Module q_adj 0.0078, all members down, but no member significant after adjustment (E-Selectin q_adj 0.11). Effect strengthens after full adjustment; adhesion molecules are renally cleared, so direction is hard to interpret."
+      },
+      {
+        "label": "BAFF singleton",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P008",
+          "singletons"
+        ],
+        "rationale": "Single-assay signal (unadjusted q 0.011, adjusted q 0.043), absent from every module and not corroborated; binding variant, cross-reactivity or plate effect are plausible."
+      },
+      {
+        "label": "Eotaxin singleton",
+        "proteins": [
+          "Eotaxin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P020",
+          "M11",
+          "egfr"
+        ],
+        "rationale": "Adjusted q 0.043 but unadjusted q 0.12; type-2 chemokine module null (q_adj 0.9, same-direction fraction 0.5); eGFR covariate p=0.011. Likely single-assay or renal artefact."
+      },
+      {
+        "label": "TIMP-2 singleton",
+        "proteins": [
+          "TIMP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P013",
+          "M05",
+          "egfr"
+        ],
+        "rationale": "Significant only after adjustment (unadjusted q 0.078); ECM module null (q_adj 0.28). Renally cleared, with eGFR covariate p=0.019, so an eGFR-driven or single-assay effect is possible."
+      }
+    ],
+    "summary": "The only robust disease-related signal is the interferon-gamma response module: IP-10-CXCL10 and IL-18BP survive adjustment, the module has q_adj 3e-7, directions are coherent and there is no residual correlation. Overlap with CKD-linked CXCL10 and a hemolysis association warrant caution. Kidney-filtration proteins are explained by eGFR (module q_adj 0.93). Platelet release is preanalytical and confounded with site B, where most cases sit; its covariate is circular with NAP-2-CXCL7. Singletons BAFF, Eotaxin and TIMP-2 are uncorroborated. Site imbalance (37 of 50 cases at site B) limits precision."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Interferon-gamma response module\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"M01\", \"P004\", \"P003\", \"P005\", \"P018\", \"P009\", \"P023\", \"AX1\"], \"rationale\": \"Module survives full adjustment (q_adj 3.1e-7), all members up, no shared residual structure; IP-10-CXCL10 and IL-18BP individually q_adj<0.05. Caveats: CXCL10 rises with CKD; hemolysis association for IL-18BP and MIG-CXCL9; IFN-gamma unmeasured.\"}, {\"label\": \"Kidney filtration module\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P001\", \"P002\", \"P006\", \"P010\", \"AX1\", \"egfr\"], \"rationale\": \"Unadjusted rise tracks lower eGFR in cases (73.5 vs 85.9); B2M fold change falls 1.42 to 1.12 after adjustment and module q_adj is 0.93.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M04\", \"P007\", \"P011\", \"P017\", \"AX2\", \"platelet_release\"], \"rationale\": \"Cases show higher platelet_score (0.41 vs -0.05), strongly site-dependent (A -0.59, B 0.86). CXCL7 and CXCL4 are ex vivo platelet-release markers. No samples flagged. Score includes NAP-2-CXCL7, so adjustment is circular.\"}, {\"label\": \"Erythrocyte lysis module\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"M07\", \"AX3\", \"AX5\", \"erythrocyte_lysis\"], \"rationale\": \"No significant case difference (score p=0.18); 4 flagged samples split evenly by group and site. hemolysis_score associates with IL-18BP and MIG-CXCL9 (p<0.03), so artefact may contribute to IFN members.\"}, {\"label\": \"Soluble endothelial adhesion molecules\", \"proteins\": [\"ICAM-1\", \"VCAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M03\", \"P012\", \"P016\", \"egfr\"], \"rationale\": \"Module q_adj 0.0078, all members down, but no member significant after adjustment (E-Selectin q_adj 0.11). Effect strengthens after full adjustment; adhesion molecules are renally cleared, so direction is hard to interpret.\"}, {\"label\": \"BAFF singleton\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P008\", \"singletons\"], \"rationale\": \"Single-assay signal (unadjusted q 0.011, adjusted q 0.043), absent from every module and not corroborated; binding variant, cross-reactivity or plate effect are plausible.\"}, {\"label\": \"Eotaxin singleton\", \"proteins\": [\"Eotaxin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P020\", \"M11\", \"egfr\"], \"rationale\": \"Adjusted q 0.043 but unadjusted q 0.12; type-2 chemokine module null (q_adj 0.9, same-direction fraction 0.5); eGFR covariate p=0.011. Likely single-assay or renal artefact.\"}, {\"label\": \"TIMP-2 singleton\", \"proteins\": [\"TIMP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P013\", \"M05\", \"egfr\"], \"rationale\": \"Significant only after adjustment (unadjusted q 0.078); ECM module null (q_adj 0.28). Renally cleared, with eGFR covariate p=0.019, so an eGFR-driven or single-assay effect is possible.\"}], \"summary\": \"The only robust disease-related signal is the interferon-gamma response module: IP-10-CXCL10 and IL-18BP survive adjustment, the module has q_adj 3e-7, directions are coherent and there is no residual correlation. Overlap with CKD-linked CXCL10 and a hemolysis association warrant caution. Kidney-filtration proteins are explained by eGFR (module q_adj 0.93). Platelet release is preanalytical and confounded with site B, where most cases sit; its covariate is circular with NAP-2-CXCL7. Singletons BAFF, Eotaxin and TIMP-2 are uncorroborated. Site imbalance (37 of 50 cases at site B) limits precision.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.008362825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13773,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13282,
+    "output_tokens_details": {
+      "thinking_tokens": 11331
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13773
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13282,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13773,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13773,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22577
+}

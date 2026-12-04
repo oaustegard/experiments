@@ -1,0 +1,149 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.541 q=0.00027",
+          "NAP-2-CXCL7 ratio 1.716 q=0.018",
+          "RANTES ratio 2.507 q=0.046",
+          "CD40L soluble ratio 2.03 q=0.024",
+          "PDGF-A-B q=0.049",
+          "PDGF-C q=0.053",
+          "site counts"
+        ],
+        "rationale": "Coordinated alpha-granule proteins rise 1.7\u20132.5-fold, the classic platelet-release pattern from slow or traumatic collection. Site is imbalanced (cases mostly B), so a processing batch is plausible. No processing metadata to confirm."
+      },
+      {
+        "label": "Kidney-clearance markers (eGFR confounding)",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "FGF-23",
+          "GDF-15",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "cohort eGFR 67.8 vs 83.6",
+          "TNF-RII ratio 1.282 q=0.0037",
+          "Cystatin C ratio 1.284",
+          "FGF-23 ratio 1.278",
+          "GDF-15 ratio 1.259",
+          "Endostatin ratio 1.234",
+          "TNF-RI ratio 1.194"
+        ],
+        "rationale": "Renally cleared markers rise in cases, matching their lower eGFR (67.8 vs 83.6). TNF-RII's significance is plausibly driven by this. Adjust for eGFR before any disease interpretation."
+      },
+      {
+        "label": "GFAP lower in cases",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "GFAP ratio 0.606 p=0.002 q=0.046",
+          "eGFR difference"
+        ],
+        "rationale": "Borderline q=0.046. Lower in cases despite lower eGFR, which would predict a rise, so kidney function does not explain it. Site and processing effects are not excluded; replication needed."
+      },
+      {
+        "label": "FABP4 modest elevation",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "FABP4 ratio 1.538 q=0.082",
+          "BMI identical in groups"
+        ],
+        "rationale": "Ratio 1.54 but q=0.082, not significant. BMI is balanced, so adiposity confounding is unlikely, but the signal is too weak to call disease biology."
+      },
+      {
+        "label": "Low-detectability cytokines (not interpretable)",
+        "proteins": [
+          "IL-1b",
+          "IL-33",
+          "IL-17E-IL-25",
+          "IL-23",
+          "IL-9",
+          "IL-21",
+          "IL-12p70",
+          "IL-17A",
+          "IL-13",
+          "IL-5"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1b 55% below LLOD, q=0.45",
+          "IL-33 50% below LLOD, q=0.68",
+          "IL-17E-IL-25 49% below LLOD, q=0.68",
+          "IL-5 33% below LLOD, q=0.24"
+        ],
+        "rationale": "Large ratios (IL-1b 2.08, IL-33 2.42, IL-17E-IL-25 2.27) rest on 49\u201356% below-LLOD values with p\u22650.087 and q\u22650.24. Not interpretable."
+      }
+    ],
+    "summary": "Cases differ mainly in platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES, CD40L soluble, PDGF-A-B, PDGF-C), which points to preanalytical platelet activation rather than a confirmed disease signal. Cases also have lower eGFR (67.8 vs 83.6), which plausibly explains rises in TNF-RII, cystatin C and FGF-23. Site is strongly imbalanced (cases 40/50 site B; controls 14/50), so batch effects cannot be separated from case status. No robust, eGFR- and site-adjusted disease biomarker is supported. Next steps: adjust for eGFR, age and site; obtain processing metadata (time to centrifugation, sample type, platelet count); check hemolysis markers; replicate."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Platelet alpha-granule release cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4 ratio 2.541 q=0.00027\", \"NAP-2-CXCL7 ratio 1.716 q=0.018\", \"RANTES ratio 2.507 q=0.046\", \"CD40L soluble ratio 2.03 q=0.024\", \"PDGF-A-B q=0.049\", \"PDGF-C q=0.053\", \"site counts\"], \"rationale\": \"Coordinated alpha-granule proteins rise 1.7\u20132.5-fold, the classic platelet-release pattern from slow or traumatic collection. Site is imbalanced (cases mostly B), so a processing batch is plausible. No processing metadata to confirm.\"}, {\"label\": \"Kidney-clearance markers (eGFR confounding)\", \"proteins\": [\"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"FGF-23\", \"GDF-15\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"cohort eGFR 67.8 vs 83.6\", \"TNF-RII ratio 1.282 q=0.0037\", \"Cystatin C ratio 1.284\", \"FGF-23 ratio 1.278\", \"GDF-15 ratio 1.259\", \"Endostatin ratio 1.234\", \"TNF-RI ratio 1.194\"], \"rationale\": \"Renally cleared markers rise in cases, matching their lower eGFR (67.8 vs 83.6). TNF-RII's significance is plausibly driven by this. Adjust for eGFR before any disease interpretation.\"}, {\"label\": \"GFAP lower in cases\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"GFAP ratio 0.606 p=0.002 q=0.046\", \"eGFR difference\"], \"rationale\": \"Borderline q=0.046. Lower in cases despite lower eGFR, which would predict a rise, so kidney function does not explain it. Site and processing effects are not excluded; replication needed.\"}, {\"label\": \"FABP4 modest elevation\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"FABP4 ratio 1.538 q=0.082\", \"BMI identical in groups\"], \"rationale\": \"Ratio 1.54 but q=0.082, not significant. BMI is balanced, so adiposity confounding is unlikely, but the signal is too weak to call disease biology.\"}, {\"label\": \"Low-detectability cytokines (not interpretable)\", \"proteins\": [\"IL-1b\", \"IL-33\", \"IL-17E-IL-25\", \"IL-23\", \"IL-9\", \"IL-21\", \"IL-12p70\", \"IL-17A\", \"IL-13\", \"IL-5\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1b 55% below LLOD, q=0.45\", \"IL-33 50% below LLOD, q=0.68\", \"IL-17E-IL-25 49% below LLOD, q=0.68\", \"IL-5 33% below LLOD, q=0.24\"], \"rationale\": \"Large ratios (IL-1b 2.08, IL-33 2.42, IL-17E-IL-25 2.27) rest on 49\u201356% below-LLOD values with p\u22650.087 and q\u22650.24. Not interpretable.\"}], \"summary\": \"Cases differ mainly in platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES, CD40L soluble, PDGF-A-B, PDGF-C), which points to preanalytical platelet activation rather than a confirmed disease signal. Cases also have lower eGFR (67.8 vs 83.6), which plausibly explains rises in TNF-RII, cystatin C and FGF-23. Site is strongly imbalanced (cases 40/50 site B; controls 14/50), so batch effects cannot be separated from case status. No robust, eGFR- and site-adjusted disease biomarker is supported. Next steps: adjust for eGFR, age and site; obtain processing metadata (time to centrifugation, sample type, platelet count); check hemolysis markers; replicate.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004929325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6289,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8286,
+    "output_tokens_details": {
+      "thinking_tokens": 6636
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6289
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8286,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6289,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6289,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7382
+}

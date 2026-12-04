@@ -1,0 +1,167 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "eGFR-tracking kidney-cleared markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P001",
+          "P003",
+          "P004",
+          "P005",
+          "P007",
+          "P008",
+          "P012",
+          "P018",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Case eGFR 68 vs control 85 (p=7e-8). Kidney module effect falls from 0.685 to -0.069 (q_adj 0.9); markers' strongest covariate is eGFR, and no member survives adjustment."
+      },
+      {
+        "label": "Alpha-granule platelet-release proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P006",
+          "P009",
+          "P016",
+          "P021",
+          "P026",
+          "AX2",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score 0.56 vs 0.07 and strongly tracks site B (AX2 site_B 0.53). Protein effects are carried by platelet_score (p<1e-7) and largely vanish when adjusted (M03 q_adj 0.9); PDGF-A-B reverses sign."
+      },
+      {
+        "label": "Site-B-associated VEGF-A",
+        "proteins": [
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P015",
+          "covariate_balance.site"
+        ],
+        "rationale": "Strongest covariate is site_B (p=0.018); site is imbalanced (B: 32 cases vs 13 controls, p=3e-4). Adjusted fold change falls to 1.10 with q_adj 0.84."
+      },
+      {
+        "label": "Erythrocyte-lysis module",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M11",
+          "AX1",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "All 3 hemolysis-flagged samples are cases, all at site B. Module effect is weak (q_unadj 0.37), not significant after adjustment (q_adj 0.91), and the score comparison is null (p=0.66)."
+      },
+      {
+        "label": "IP-10-CXCL10 lower in cases",
+        "proteins": [
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P002",
+          "M04",
+          "AX3"
+        ],
+        "rationale": "Lowest unadjusted q (0.003) but adjusted q is 0.32, and the IFN-gamma module is not significant (q_adj 0.9). The data do not support it as a disease signal."
+      },
+      {
+        "label": "Unadjusted type-2, acute-phase and MMP candidates",
+        "proteins": [
+          "Eotaxin-2",
+          "IL-1Ra",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P010",
+          "P013",
+          "P014",
+          "M05",
+          "M13"
+        ],
+        "rationale": "Each has unadjusted q 0.12. Adjusted fold changes are 1.35-1.45 with q_adj 0.32-0.73. Type-2 and acute-phase module effects are non-significant (q_adj 0.53, 0.9)."
+      }
+    ],
+    "summary": "No assay or module survives adjustment: no q_adj<0.10, and the main modules have q_adj\u22650.5. Unadjusted differences track eGFR (cases 68 vs controls 85) and platelet release, which is itself imbalanced by site B (32 vs 13 cases). IP-10-CXCL10 lower in cases is the only biology-leaning candidate, but q_adj=0.32. Caveat: if disease lowers eGFR, adjusting for it over-adjusts and may remove real signal. With 50 vs 50, null adjusted results are weak evidence of absence. The three hemolysis-flagged cases, all at site B, warrant a sample-handling review."
+  },
+  "raw": "{\"p_disease_signal\": 0.15,\n\"findings\": [\n{\"label\": \"eGFR-tracking kidney-cleared markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"GDF-15\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P001\", \"P003\", \"P004\", \"P005\", \"P007\", \"P008\", \"P012\", \"P018\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Case eGFR 68 vs control 85 (p=7e-8). Kidney module effect falls from 0.685 to -0.069 (q_adj 0.9); markers' strongest covariate is eGFR, and no member survives adjustment.\"},\n{\"label\": \"Alpha-granule platelet-release proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P006\", \"P009\", \"P016\", \"P021\", \"P026\", \"AX2\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score 0.56 vs 0.07 and strongly tracks site B (AX2 site_B 0.53). Protein effects are carried by platelet_score (p<1e-7) and largely vanish when adjusted (M03 q_adj 0.9); PDGF-A-B reverses sign.\"},\n{\"label\": \"Site-B-associated VEGF-A\", \"proteins\": [\"VEGF-A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P015\", \"covariate_balance.site\"], \"rationale\": \"Strongest covariate is site_B (p=0.018); site is imbalanced (B: 32 cases vs 13 controls, p=3e-4). Adjusted fold change falls to 1.10 with q_adj 0.84.\"},\n{\"label\": \"Erythrocyte-lysis module\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M11\", \"AX1\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"All 3 hemolysis-flagged samples are cases, all at site B. Module effect is weak (q_unadj 0.37), not significant after adjustment (q_adj 0.91), and the score comparison is null (p=0.66).\"},\n{\"label\": \"IP-10-CXCL10 lower in cases\", \"proteins\": [\"IP-10-CXCL10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P002\", \"M04\", \"AX3\"], \"rationale\": \"Lowest unadjusted q (0.003) but adjusted q is 0.32, and the IFN-gamma module is not significant (q_adj 0.9). The data do not support it as a disease signal.\"},\n{\"label\": \"Unadjusted type-2, acute-phase and MMP candidates\", \"proteins\": [\"Eotaxin-2\", \"IL-1Ra\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P010\", \"P013\", \"P014\", \"M05\", \"M13\"], \"rationale\": \"Each has unadjusted q 0.12. Adjusted fold changes are 1.35-1.45 with q_adj 0.32-0.73. Type-2 and acute-phase module effects are non-significant (q_adj 0.53, 0.9).\"}\n],\n\"summary\": \"No assay or module survives adjustment: no q_adj<0.10, and the main modules have q_adj\u22650.5. Unadjusted differences track eGFR (cases 68 vs controls 85) and platelet release, which is itself imbalanced by site B (32 vs 13 cases). IP-10-CXCL10 lower in cases is the only biology-leaning candidate, but q_adj=0.32. Caveat: if disease lowers eGFR, adjusting for it over-adjusts and may remove real signal. With 50 vs 50, null adjusted results are weak evidence of absence. The three hemolysis-flagged cases, all at site B, warrant a sample-handling review.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0060198249999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12585,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8893,
+    "output_tokens_details": {
+      "thinking_tokens": 7302
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12585
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8893,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12585,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12585,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20443
+}

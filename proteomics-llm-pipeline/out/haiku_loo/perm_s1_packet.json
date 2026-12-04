@@ -1,0 +1,196 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Platelet-release axis (CD40L soluble)",
+        "proteins": [
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M08",
+          "P011",
+          "AX5",
+          "platelet_score"
+        ],
+        "rationale": "CD40L soluble is up unadjusted (FC 1.31) but tracks platelet_score (p=7.7e-6). Module effect falls from 0.091 to -0.017 after adjustment. Platelet score is higher at site B. Consistent with ex vivo activation."
+      },
+      {
+        "label": "eGFR-sensitive clearance markers (TNF-RII, NGAL-LCN2)",
+        "proteins": [
+          "TNF-RII",
+          "NGAL-LCN2",
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P014",
+          "P001",
+          "M10",
+          "AX1"
+        ],
+        "rationale": "Strongly eGFR-dependent (TNF-RII p=6.6e-11; NGAL-LCN2 p=3.2e-5). Case and control eGFR means match (77.7 vs 77.1), and adjustment barely moves the shifts, so eGFR does not explain them. All q_adj \u22650.77."
+      },
+      {
+        "label": "Neurofilament L (age-sensitive)",
+        "proteins": [
+          "Neurofilament L",
+          "GFAP",
+          "S100B"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P019",
+          "M11"
+        ],
+        "rationale": "NfL is lower in cases (adjusted FC 0.85) and strongly age-dependent (p=4e-7), but age is balanced (61.6 vs 61.0). Module q_adj=0.84; no neuro-injury signal is supported."
+      },
+      {
+        "label": "Type-2 chemokines (eotaxins, MDC)",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P003",
+          "M04"
+        ],
+        "rationale": "Eotaxin is up (adjusted FC 1.24) and 75% of module members point the same way, but q_adj=0.54 and module q_adj=0.83. Not significant, and not explained by eGFR (p=0.32)."
+      },
+      {
+        "label": "ECM remodelling (MMP-1, MMP-3, MMP-9 total)",
+        "proteins": [
+          "MMP-1",
+          "MMP-3",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "P002",
+          "P021",
+          "P010",
+          "M01"
+        ],
+        "rationale": "MMP-1 is up (adjusted FC 1.42, q 0.54) while MMP-9 total is down (FC 0.79). Module q_adj=0.83 and no member reaches q<0.05. Not supported by the data."
+      },
+      {
+        "label": "Neutrophil degranulation (NGAL-LCN2, Proteinase 3, Calprotectin)",
+        "proteins": [
+          "NGAL-LCN2",
+          "Proteinase 3",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M02",
+          "P001",
+          "P029",
+          "P024"
+        ],
+        "rationale": "Module is lower in cases (adjusted z -0.15, q 0.83), but members diverge: NGAL-LCN2 and Proteinase 3 are lower, Calprotectin higher. Granule proteins also rise with delayed processing. No member clears q<0.05."
+      },
+      {
+        "label": "Acute-phase module (IL-6 axis)",
+        "proteins": [
+          "IL-6",
+          "IL-1Ra",
+          "Pentraxin 3",
+          "LBP",
+          "SAA",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "AX3"
+        ],
+        "rationale": "Module is lower in cases (adjusted z -0.11, q 0.83) but only 67% of members agree in direction. IL-6 loads on AX3, which correlates with hemolysis (rho 0.38). No signal survives FDR."
+      },
+      {
+        "label": "Erythrocyte lysis axis (CA1, PRDX-1, PRDX-6)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M13",
+          "AX2",
+          "AX3",
+          "AX4",
+          "hemolysis_score"
+        ],
+        "rationale": "Hemolysis score drives AX2, AX3 and AX4 (|rho| 0.36\u20130.40), and CA1 loads on five axes. Mean score is equal across groups (0.12), so no case-control difference. Hemolysis also associates with Ang-2 and EGFR (p\u22480.04)."
+      }
+    ],
+    "summary": "No protein or module survives FDR: no assay has q_adj<0.10, all modules have q_adj\u22650.83, and top-30 adjusted fold changes (0.73\u20131.42) have q\u22650.51 at 50 per group. The strongest case-associated signal is preanalytical: CD40L soluble and the platelet-release module track platelet_score, which is higher at site B, and the module disappears after adjustment. eGFR- and age-sensitive proteins show small shifts not explained by matched covariates. Twenty-five assays were dropped, including IL-4, IL-13, IL-10 and IL-17-family members, so Th2 and Th17 pathways are untestable. Before concluding absence of disease biology, audit processing times and plan power."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Platelet-release axis (CD40L soluble)\", \"proteins\": [\"CD40L soluble\", \"PF-4-CXCL4\", \"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M08\", \"P011\", \"AX5\", \"platelet_score\"], \"rationale\": \"CD40L soluble is up unadjusted (FC 1.31) but tracks platelet_score (p=7.7e-6). Module effect falls from 0.091 to -0.017 after adjustment. Platelet score is higher at site B. Consistent with ex vivo activation.\"}, {\"label\": \"eGFR-sensitive clearance markers (TNF-RII, NGAL-LCN2)\", \"proteins\": [\"TNF-RII\", \"NGAL-LCN2\", \"Cystatin C\", \"B2M\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P014\", \"P001\", \"M10\", \"AX1\"], \"rationale\": \"Strongly eGFR-dependent (TNF-RII p=6.6e-11; NGAL-LCN2 p=3.2e-5). Case and control eGFR means match (77.7 vs 77.1), and adjustment barely moves the shifts, so eGFR does not explain them. All q_adj \u22650.77.\"}, {\"label\": \"Neurofilament L (age-sensitive)\", \"proteins\": [\"Neurofilament L\", \"GFAP\", \"S100B\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P019\", \"M11\"], \"rationale\": \"NfL is lower in cases (adjusted FC 0.85) and strongly age-dependent (p=4e-7), but age is balanced (61.6 vs 61.0). Module q_adj=0.84; no neuro-injury signal is supported.\"}, {\"label\": \"Type-2 chemokines (eotaxins, MDC)\", \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P003\", \"M04\"], \"rationale\": \"Eotaxin is up (adjusted FC 1.24) and 75% of module members point the same way, but q_adj=0.54 and module q_adj=0.83. Not significant, and not explained by eGFR (p=0.32).\"}, {\"label\": \"ECM remodelling (MMP-1, MMP-3, MMP-9 total)\", \"proteins\": [\"MMP-1\", \"MMP-3\", \"MMP-9 total\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"P002\", \"P021\", \"P010\", \"M01\"], \"rationale\": \"MMP-1 is up (adjusted FC 1.42, q 0.54) while MMP-9 total is down (FC 0.79). Module q_adj=0.83 and no member reaches q<0.05. Not supported by the data.\"}, {\"label\": \"Neutrophil degranulation (NGAL-LCN2, Proteinase 3, Calprotectin)\", \"proteins\": [\"NGAL-LCN2\", \"Proteinase 3\", \"Calprotectin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M02\", \"P001\", \"P029\", \"P024\"], \"rationale\": \"Module is lower in cases (adjusted z -0.15, q 0.83), but members diverge: NGAL-LCN2 and Proteinase 3 are lower, Calprotectin higher. Granule proteins also rise with delayed processing. No member clears q<0.05.\"}, {\"label\": \"Acute-phase module (IL-6 axis)\", \"proteins\": [\"IL-6\", \"IL-1Ra\", \"Pentraxin 3\", \"LBP\", \"SAA\", \"Hepcidin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"AX3\"], \"rationale\": \"Module is lower in cases (adjusted z -0.11, q 0.83) but only 67% of members agree in direction. IL-6 loads on AX3, which correlates with hemolysis (rho 0.38). No signal survives FDR.\"}, {\"label\": \"Erythrocyte lysis axis (CA1, PRDX-1, PRDX-6)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M13\", \"AX2\", \"AX3\", \"AX4\", \"hemolysis_score\"], \"rationale\": \"Hemolysis score drives AX2, AX3 and AX4 (|rho| 0.36\u20130.40), and CA1 loads on five axes. Mean score is equal across groups (0.12), so no case-control difference. Hemolysis also associates with Ang-2 and EGFR (p\u22480.04).\"}], \"summary\": \"No protein or module survives FDR: no assay has q_adj<0.10, all modules have q_adj\u22650.83, and top-30 adjusted fold changes (0.73\u20131.42) have q\u22650.51 at 50 per group. The strongest case-associated signal is preanalytical: CD40L soluble and the platelet-release module track platelet_score, which is higher at site B, and the module disappears after adjustment. eGFR- and age-sensitive proteins show small shifts not explained by matched covariates. Twenty-five assays were dropped, including IL-4, IL-13, IL-10 and IL-17-family members, so Th2 and Th17 pathways are untestable. Before concluding absence of disease biology, audit processing times and plan power.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0069964499999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12510,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10865,
+    "output_tokens_details": {
+      "thinking_tokens": 8781
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12510
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10865,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12510,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12510,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20354
+}

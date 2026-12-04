@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Kidney function (eGFR) confounding",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "HAVCR1-KIM-1",
+          "TNF-RII",
+          "GDF-15",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "AX1",
+          "covariate_balance.egfr",
+          "P002",
+          "P005"
+        ],
+        "rationale": "Cases have lower eGFR (70.7 vs 84.7). Kidney-filtration module falls to adj q 0.59 (adj z 0.157) after adjustment. If CKD is itself the disease, this would reclassify as disease biology.",
+        "_": ""
+      },
+      {
+        "label": "Platelet activation (ex vivo pre-analytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "platelet_release",
+          "P003",
+          "P004",
+          "P007",
+          "P008",
+          "P012"
+        ],
+        "rationale": "Platelet score 0.84 in cases vs 0.02 in controls (p 4e-5). Unadjusted hits lose significance once platelet_score is adjusted (all adj q at least 0.94). Zero samples were flagged, which indicates a missed threshold.",
+        "_": ""
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M06",
+          "AX3",
+          "P020",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Red-cell proteins track hemolysis_score (PRDX-1 p 2.8e-19). Hemolysis score is higher in cases (0.37 vs 0.06) but not significantly (p 0.096). No adjusted module signal, and residual correlation is odd (-0.48).",
+        "_": ""
+      },
+      {
+        "label": "NGAL-LCN2 residual signal",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "singletons",
+          "M03",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Survives adjustment (fc 1.6, adj q 3.7e-5), but eGFR is its strongest covariate. Flagged single-assay effect; neutrophil module adj q is only 0.59. Could be real tubular injury or residual kidney confounding.",
+        "_": ""
+      },
+      {
+        "label": "MMP-3 single-assay shift",
+        "proteins": [
+          "MMP-3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P015",
+          "singletons",
+          "M13"
+        ],
+        "rationale": "Adjusted q 0.027 (fc 0.55), but unadjusted q is only 0.12 and the fold change moves sharply with covariates. Single-assay effect; ECM module adj q 0.58. Plausibly a binding or plate artefact.",
+        "_": ""
+      },
+      {
+        "label": "Site imbalance with PDGF-C",
+        "proteins": [
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P006",
+          "covariate_balance.site"
+        ],
+        "rationale": "Cases are 36/50 site B vs 11/50 controls. PDGF-C tracks site_B (p 0.002); unadjusted q 0.007 falls to adj q 0.92. Site B also has higher platelet scores, so site and platelet effects are entangled.",
+        "_": ""
+      }
+    ],
+    "summary": "After adjustment, most unadjusted hits are explained by nuisance factors: kidney function (cases have lower eGFR; kidney module adj q 0.59), ex vivo platelet activation (platelet module adj q 0.94), and hemolysis. Site is heavily imbalanced (36/50 cases in site B, which also has higher platelet scores), so site and platelet confounding are entangled. Only NGAL-LCN2 (adj fc 1.6, q 3.7e-5) and MMP-3 (adj q 0.027) survive adjustment, both single-assay and unconfirmed. No adjusted biology module passes. The pipeline flagged zero platelet-release samples despite a large group difference, so flagging thresholds need review."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Kidney function (eGFR) confounding\", \"proteins\": [\"Cystatin C\", \"B2M\", \"HAVCR1-KIM-1\", \"TNF-RII\", \"GDF-15\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"AX1\", \"covariate_balance.egfr\", \"P002\", \"P005\"], \"rationale\": \"Cases have lower eGFR (70.7 vs 84.7). Kidney-filtration module falls to adj q 0.59 (adj z 0.157) after adjustment. If CKD is itself the disease, this would reclassify as disease biology.\", \"_\": \"\"}, {\"label\": \"Platelet activation (ex vivo pre-analytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"platelet_release\", \"P003\", \"P004\", \"P007\", \"P008\", \"P012\"], \"rationale\": \"Platelet score 0.84 in cases vs 0.02 in controls (p 4e-5). Unadjusted hits lose significance once platelet_score is adjusted (all adj q at least 0.94). Zero samples were flagged, which indicates a missed threshold.\", \"_\": \"\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M06\", \"AX3\", \"P020\", \"erythrocyte_lysis\"], \"rationale\": \"Red-cell proteins track hemolysis_score (PRDX-1 p 2.8e-19). Hemolysis score is higher in cases (0.37 vs 0.06) but not significantly (p 0.096). No adjusted module signal, and residual correlation is odd (-0.48).\", \"_\": \"\"}, {\"label\": \"NGAL-LCN2 residual signal\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"singletons\", \"M03\", \"covariate_balance.egfr\"], \"rationale\": \"Survives adjustment (fc 1.6, adj q 3.7e-5), but eGFR is its strongest covariate. Flagged single-assay effect; neutrophil module adj q is only 0.59. Could be real tubular injury or residual kidney confounding.\", \"_\": \"\"}, {\"label\": \"MMP-3 single-assay shift\", \"proteins\": [\"MMP-3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P015\", \"singletons\", \"M13\"], \"rationale\": \"Adjusted q 0.027 (fc 0.55), but unadjusted q is only 0.12 and the fold change moves sharply with covariates. Single-assay effect; ECM module adj q 0.58. Plausibly a binding or plate artefact.\", \"_\": \"\"}, {\"label\": \"Site imbalance with PDGF-C\", \"proteins\": [\"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P006\", \"covariate_balance.site\"], \"rationale\": \"Cases are 36/50 site B vs 11/50 controls. PDGF-C tracks site_B (p 0.002); unadjusted q 0.007 falls to adj q 0.92. Site B also has higher platelet scores, so site and platelet effects are entangled.\", \"_\": \"\"}], \"summary\": \"After adjustment, most unadjusted hits are explained by nuisance factors: kidney function (cases have lower eGFR; kidney module adj q 0.59), ex vivo platelet activation (platelet module adj q 0.94), and hemolysis. Site is heavily imbalanced (36/50 cases in site B, which also has higher platelet scores), so site and platelet confounding are entangled. Only NGAL-LCN2 (adj fc 1.6, q 3.7e-5) and MMP-3 (adj q 0.027) survive adjustment, both single-assay and unconfirmed. No adjusted biology module passes. The pipeline flagged zero platelet-release samples despite a large group difference, so flagging thresholds need review.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005188325000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12937,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7142,
+    "output_tokens_details": {
+      "thinking_tokens": 5538
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12937
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7142,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12937,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12937,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20861
+}

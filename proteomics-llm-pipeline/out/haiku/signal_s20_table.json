@@ -1,0 +1,136 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Renal-clearance cluster (kidney-function confounding)",
+        "proteins": [
+          "IL-18BP",
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "cohort egfr case 68.8 vs control 87.7",
+          "IL-18BP q_bh 0.0016",
+          "B2M q_bh 0.0028",
+          "TNF-RII q_bh 0.0038",
+          "Cystatin C q_bh 0.0069",
+          "HAVCR1-KIM-1 q_bh 0.019",
+          "TNF-RI p 0.029"
+        ],
+        "rationale": "These are renally cleared or kidney-injury markers. Cases have about 19 mL/min lower eGFR, which alone predicts higher levels. Their top ranking most likely reflects filtration, not disease."
+      },
+      {
+        "label": "IFN-gamma-induced chemokine and PD-L1 axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "PD-L1 epitope 1",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IP-10-CXCL10 q_bh 0.0069",
+          "MIG-CXCL9 q_bh 0.017",
+          "Galectin-9 q_bh 0.0069",
+          "PD-L1 epitope 1 q_bh 0.054",
+          "I-TAC-CXCL11 q_bh 0.18",
+          "cohort egfr case 68.8 vs control 87.7"
+        ],
+        "rationale": "A coherent interferon-gamma pattern is the most plausible disease biology. However, CXCL10 and CXCL9 also rise with reduced eGFR, and I-TAC and PD-L1 are weak after FDR. Needs eGFR-adjusted analysis."
+      },
+      {
+        "label": "Platelet-derived protein elevation",
+        "proteins": [
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "PF-4-CXCL4 ratio 1.655",
+          "PF-4-CXCL4 p 0.1",
+          "PF-4-CXCL4 q_bh 0.38"
+        ],
+        "rationale": "Platelet factor 4 is about 65% higher in cases but not significant. Platelet activation from slow processing is a possible artifact, but no handling metadata is provided to test it."
+      },
+      {
+        "label": "Serum amyloid A lower in cases",
+        "proteins": [
+          "SAA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "SAA ratio 0.659",
+          "SAA p 0.018",
+          "SAA q_bh 0.19"
+        ],
+        "rationale": "SAA is lower in cases (ratio 0.66) but not significant after FDR. This is unexpected for active inflammation, so it may reflect chance, treatment, or sampling. Not treated as signal."
+      },
+      {
+        "label": "Collection site imbalance across groups",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "site A: 17 case vs 27 control",
+          "site B: 33 case vs 23 control"
+        ],
+        "rationale": "Site A is under-represented and site B over-represented in cases. Batch or collection effects could shift many assays. No site-stratified data are provided to test this."
+      }
+    ],
+    "summary": "Cases differ from controls on 10 assays at q<0.1, but the strongest hits (IL-18BP, B2M, Cystatin C, TNF-RII, HAVCR1-KIM-1) track kidney function. Cases have eGFR about 19 mL/min lower, and these markers are renally cleared. The interferon-gamma chemokine and PD-L1 axis is the only plausible disease signal, but it is confounded by eGFR and site imbalance and cannot be cleanly separated from them. Unadjusted medians cannot establish disease biology. Needed: eGFR- and site-adjusted regression, plus preanalytical metadata such as processing time and hemolysis."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Renal-clearance cluster (kidney-function confounding)\", \"proteins\": [\"IL-18BP\", \"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"cohort egfr case 68.8 vs control 87.7\", \"IL-18BP q_bh 0.0016\", \"B2M q_bh 0.0028\", \"TNF-RII q_bh 0.0038\", \"Cystatin C q_bh 0.0069\", \"HAVCR1-KIM-1 q_bh 0.019\", \"TNF-RI p 0.029\"], \"rationale\": \"These are renally cleared or kidney-injury markers. Cases have about 19 mL/min lower eGFR, which alone predicts higher levels. Their top ranking most likely reflects filtration, not disease.\"}, {\"label\": \"IFN-gamma-induced chemokine and PD-L1 axis\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"PD-L1 epitope 1\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IP-10-CXCL10 q_bh 0.0069\", \"MIG-CXCL9 q_bh 0.017\", \"Galectin-9 q_bh 0.0069\", \"PD-L1 epitope 1 q_bh 0.054\", \"I-TAC-CXCL11 q_bh 0.18\", \"cohort egfr case 68.8 vs control 87.7\"], \"rationale\": \"A coherent interferon-gamma pattern is the most plausible disease biology. However, CXCL10 and CXCL9 also rise with reduced eGFR, and I-TAC and PD-L1 are weak after FDR. Needs eGFR-adjusted analysis.\"}, {\"label\": \"Platelet-derived protein elevation\", \"proteins\": [\"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"PF-4-CXCL4 ratio 1.655\", \"PF-4-CXCL4 p 0.1\", \"PF-4-CXCL4 q_bh 0.38\"], \"rationale\": \"Platelet factor 4 is about 65% higher in cases but not significant. Platelet activation from slow processing is a possible artifact, but no handling metadata is provided to test it.\"}, {\"label\": \"Serum amyloid A lower in cases\", \"proteins\": [\"SAA\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"SAA ratio 0.659\", \"SAA p 0.018\", \"SAA q_bh 0.19\"], \"rationale\": \"SAA is lower in cases (ratio 0.66) but not significant after FDR. This is unexpected for active inflammation, so it may reflect chance, treatment, or sampling. Not treated as signal.\"}, {\"label\": \"Collection site imbalance across groups\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"site A: 17 case vs 27 control\", \"site B: 33 case vs 23 control\"], \"rationale\": \"Site A is under-represented and site B over-represented in cases. Batch or collection effects could shift many assays. No site-stratified data are provided to test this.\"}], \"summary\": \"Cases differ from controls on 10 assays at q<0.1, but the strongest hits (IL-18BP, B2M, Cystatin C, TNF-RII, HAVCR1-KIM-1) track kidney function. Cases have eGFR about 19 mL/min lower, and these markers are renally cleared. The interferon-gamma chemokine and PD-L1 axis is the only plausible disease signal, but it is confounded by eGFR and site imbalance and cannot be cleanly separated from them. Unadjusted medians cannot establish disease biology. Needed: eGFR- and site-adjusted regression, plus preanalytical metadata such as processing time and hemolysis.\"}",
+  "cost_usd": 0.00401495,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6290,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6457,
+    "output_tokens_details": {
+      "thinking_tokens": 4992
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6290
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6457,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6290,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6290,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7397
+}

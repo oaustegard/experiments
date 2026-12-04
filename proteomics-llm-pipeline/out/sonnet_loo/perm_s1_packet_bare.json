@@ -1,0 +1,104 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.05,
+    "findings": [
+      {
+        "label": "No case-control signal",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "proteins_q_adj_lt_0_10",
+          "M01",
+          "M02",
+          "M03",
+          "M07",
+          "M14"
+        ],
+        "rationale": "No assay has q_adj below 0.10 (best 0.51). All 15 modules have q_adj of 0.83 or higher, and no module has a member with q_adj below 0.05. Top fold changes (MMP-1, Eotaxin, NGAL-LCN2) are small and consistent with noise."
+      },
+      {
+        "label": "eGFR-driven renal-clearance variance",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Cystatin C",
+          "GDF-15",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "AX1",
+          "M10",
+          "P014",
+          "P012"
+        ],
+        "rationale": "The largest axis tracks eGFR (rho 0.75) and is unrelated to case status (rho 0.0). TNF-RII (p 6.6e-11) and IL-18BP are explained by eGFR. The kidney module is null after adjustment."
+      },
+      {
+        "label": "Site-linked platelet release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "AX5",
+          "M08",
+          "P011"
+        ],
+        "rationale": "Platelet score differs by site (A -0.49, B 0.67) but not by case (p 0.62). CD40L's raised unadjusted fold change vanishes in the platelet module after adjustment (0.09 to -0.02). This reflects handling, not disease."
+      }
+    ],
+    "summary": "There is no credible disease signal. No protein reaches q_adj < 0.10, and none of the 15 biology and nuisance modules is significant. Covariates and preanalytical scores are balanced between groups. The main structure in the data is nuisance variation: eGFR-driven clearance proteins (B2M, TNF-RI/II, Cystatin C), and site-linked platelet and hemolysis scores. Both are unrelated to case status. Adjustment removes the small apparent platelet effect. 25 assays were dropped for low quantifiability (e.g. IL-10, IL-15, Tau total), so signal in those cannot be assessed. With n=100 and 99 assays, only large effects are detectable, so small effects cannot be excluded."
+  },
+  "raw": "{\n  \"p_disease_signal\": 0.05,\n  \"findings\": [\n    {\n      \"label\": \"No case-control signal\",\n      \"proteins\": [],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"proteins_q_adj_lt_0_10\", \"M01\", \"M02\", \"M03\", \"M07\", \"M14\"],\n      \"rationale\": \"No assay has q_adj below 0.10 (best 0.51). All 15 modules have q_adj of 0.83 or higher, and no module has a member with q_adj below 0.05. Top fold changes (MMP-1, Eotaxin, NGAL-LCN2) are small and consistent with noise.\"\n    },\n    {\n      \"label\": \"eGFR-driven renal-clearance variance\",\n      \"proteins\": [\"B2M\", \"TNF-RI\", \"TNF-RII\", \"Cystatin C\", \"GDF-15\", \"IL-18BP\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"AX1\", \"M10\", \"P014\", \"P012\"],\n      \"rationale\": \"The largest axis tracks eGFR (rho 0.75) and is unrelated to case status (rho 0.0). TNF-RII (p 6.6e-11) and IL-18BP are explained by eGFR. The kidney module is null after adjustment.\"\n    },\n    {\n      \"label\": \"Site-linked platelet release\",\n      \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"AX5\", \"M08\", \"P011\"],\n      \"rationale\": \"Platelet score differs by site (A -0.49, B 0.67) but not by case (p 0.62). CD40L's raised unadjusted fold change vanishes in the platelet module after adjustment (0.09 to -0.02). This reflects handling, not disease.\"\n    }\n  ],\n  \"summary\": \"There is no credible disease signal. No protein reaches q_adj < 0.10, and none of the 15 biology and nuisance modules is significant. Covariates and preanalytical scores are balanced between groups. The main structure in the data is nuisance variation: eGFR-driven clearance proteins (B2M, TNF-RI/II, Cystatin C), and site-linked platelet and hemolysis scores. Both are unrelated to case status. Adjustment removes the small apparent platelet effect. 25 assays were dropped for low quantifiability (e.g. IL-10, IL-15, Tau total), so signal in those cannot be assessed. With n=100 and 99 assays, only large effects are detectable, so small effects cannot be excluded.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.046749,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12318,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1595,
+    "output_tokens_details": {
+      "thinking_tokens": 583
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12318
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1595,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12318,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12318,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 19823
+}

@@ -1,0 +1,160 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.45,
+    "findings": [
+      {
+        "label": "Kidney filtration (eGFR-driven)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P010",
+          "egfr_only_model"
+        ],
+        "rationale": "Strong unadjusted signal (q 6.5e-24) vanishes after eGFR adjustment (q_adj at least 0.92). Cases have eGFR 40 vs 86. If cases are defined by kidney disease, this is the disease itself and cannot be separated from it."
+      },
+      {
+        "label": "Platelet release (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "AX2",
+          "platelet_release",
+          "P012",
+          "P013",
+          "P014",
+          "P019"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and tracks site B (cases 36/50, controls 16/50). Effects shrink or flip when platelet score is adjusted; none survive adjustment."
+      },
+      {
+        "label": "Adiposity (FABP4, adipokines)",
+        "proteins": [
+          "FABP4",
+          "Resistin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "P008",
+          "P015",
+          "P017",
+          "bmi"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4, p=0.019), and FABP4 is strongly BMI-linked (p=1e-9). Adjusted fold changes are near 1 with no q below 0.92."
+      },
+      {
+        "label": "Tubular injury (KIM-1, NGAL)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007"
+        ],
+        "rationale": "Unadjusted KIM-1 fold change of 2.5 falls to 0.97 after adjustment; NGAL adjusted FC 1.11 (q 0.96). The signal tracks eGFR and is not separable as an independent injury marker."
+      },
+      {
+        "label": "Angiogenesis (VEGF-A, Endostatin)",
+        "proteins": [
+          "VEGF-A",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M04",
+          "P005",
+          "P030",
+          "site_B"
+        ],
+        "rationale": "Only module with a positive adjusted effect (z 0.34), but q_adj is 0.7. VEGF-A is site-confounded (p=0.071) and Endostatin is renally cleared. Not supported as a signal."
+      },
+      {
+        "label": "Iron stores (ferritin)",
+        "proteins": [
+          "Ferritin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M09",
+          "AX3"
+        ],
+        "rationale": "Ferritin loads AX3, but the module adjusted effect (z 0.35, q 0.96) is not significant. Could reflect inflammation or renal function; not interpretable here."
+      }
+    ],
+    "summary": "Crude case-control differences are almost entirely explained by eGFR (cases 40 vs controls 86 mL/min). Kidney-module markers (B2M, Cystatin C, TNF-RI/II, GDF-15, KIM-1) lose their signal after adjustment. Platelet-release proteins are higher in cases, but the platelet score also tracks site B, which is imbalanced between groups, pointing to handling artifact. No protein or module survives FDR after adjustment (all q_adj at least 0.7). The only nominal residual, angiogenesis, is unconvincing. Hemolysis does not differ by group. Cases look like a kidney-impaired group; if the disease is CKD, the kidney signal is the disease itself, but it is not independent biology. Validation should be site- and handling-matched."
+  },
+  "raw": "{\"p_disease_signal\": 0.45,\n \"findings\": [{\"label\": \"Kidney filtration (eGFR-driven)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P010\", \"egfr_only_model\"], \"rationale\": \"Strong unadjusted signal (q 6.5e-24) vanishes after eGFR adjustment (q_adj at least 0.92). Cases have eGFR 40 vs 86. If cases are defined by kidney disease, this is the disease itself and cannot be separated from it.\"},\n {\"label\": \"Platelet release (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"AX2\", \"platelet_release\", \"P012\", \"P013\", \"P014\", \"P019\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and tracks site B (cases 36/50, controls 16/50). Effects shrink or flip when platelet score is adjusted; none survive adjustment.\"},\n {\"label\": \"Adiposity (FABP4, adipokines)\", \"proteins\": [\"FABP4\", \"Resistin\", \"Adiponectin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"P008\", \"P015\", \"P017\", \"bmi\"], \"rationale\": \"Cases have higher BMI (28.2 vs 26.4, p=0.019), and FABP4 is strongly BMI-linked (p=1e-9). Adjusted fold changes are near 1 with no q below 0.92.\"},\n {\"label\": \"Tubular injury (KIM-1, NGAL)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"M02\", \"P006\", \"P007\"], \"rationale\": \"Unadjusted KIM-1 fold change of 2.5 falls to 0.97 after adjustment; NGAL adjusted FC 1.11 (q 0.96). The signal tracks eGFR and is not separable as an independent injury marker.\"},\n {\"label\": \"Angiogenesis (VEGF-A, Endostatin)\", \"proteins\": [\"VEGF-A\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M04\", \"P005\", \"P030\", \"site_B\"], \"rationale\": \"Only module with a positive adjusted effect (z 0.34), but q_adj is 0.7. VEGF-A is site-confounded (p=0.071) and Endostatin is renally cleared. Not supported as a signal.\"},\n {\"label\": \"Iron stores (ferritin)\", \"proteins\": [\"Ferritin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M09\", \"AX3\"], \"rationale\": \"Ferritin loads AX3, but the module adjusted effect (z 0.35, q 0.96) is not significant. Could reflect inflammation or renal function; not interpretable here.\"}],\n \"summary\": \"Crude case-control differences are almost entirely explained by eGFR (cases 40 vs controls 86 mL/min). Kidney-module markers (B2M, Cystatin C, TNF-RI/II, GDF-15, KIM-1) lose their signal after adjustment. Platelet-release proteins are higher in cases, but the platelet score also tracks site B, which is imbalanced between groups, pointing to handling artifact. No protein or module survives FDR after adjustment (all q_adj at least 0.7). The only nominal residual, angiogenesis, is unconvincing. Hemolysis does not differ by group. Cases look like a kidney-impaired group; if the disease is CKD, the kidney signal is the disease itself, but it is not independent biology. Validation should be site- and handling-matched.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0058352,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13828,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8213,
+    "output_tokens_details": {
+      "thinking_tokens": 6688
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13828
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8213,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13828,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13828,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22194
+}

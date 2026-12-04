@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal-filtration cluster (eGFR-tracking analytes)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Adiponectin",
+          "FGF-23",
+          "Osteopontin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C q_bh=0.017",
+          "B2M q_bh=0.00013",
+          "TNF-RI q_bh=9.1e-6",
+          "TNF-RII q_bh=0.05",
+          "cohort egfr 68.8 vs 87.1"
+        ],
+        "rationale": "Cystatin C ratio 1.26 matches the ~21% eGFR drop (87.1 to 68.8); other listed analytes are renally cleared or track filtration. If the disease itself lowers eGFR, this could instead be disease_biology."
+      },
+      {
+        "label": "Tubular injury markers exceeding eGFR-predicted shift",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NGAL-LCN2 q_bh=1.7e-9",
+          "HAVCR1-KIM-1 q_bh=1.7e-9",
+          "cohort egfr 68.8 vs 87.1"
+        ],
+        "rationale": "KIM-1 (2.7x) and NGAL (1.9x) exceed what the modest eGFR shift predicts, hinting at tubular injury. Unadjusted, with no injury history or nephrotoxic exposure data; cannot exclude confounding or inflammation."
+      },
+      {
+        "label": "Platelet-granule proteins (possible preanalytical)",
+        "proteins": [
+          "PDGF-A-B",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "PDGF-A-B q_bh=0.12",
+          "NAP-2-CXCL7 q_bh=0.36",
+          "PF-4-CXCL4 q_bh=0.32",
+          "CD40L soluble q_bh=0.26"
+        ],
+        "rationale": "None reach FDR significance (q>=0.12). Pattern fits platelet activation during slow or variable processing, but no handling metadata is given and site imbalance could produce it."
+      },
+      {
+        "label": "Site imbalance (batch confounding)",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "cohort site A: 17 case, 30 control",
+          "cohort site B: 33 case, 20 control"
+        ],
+        "rationale": "Site differs markedly (A: 17 case vs 30 control; B: 33 vs 20). No site-stratified results are given, so batch effects on any analyte cannot be excluded."
+      },
+      {
+        "label": "Nominal non-renal shifts (not interpretable)",
+        "proteins": [
+          "IGFBP-1",
+          "CD163"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IGFBP-1 p=0.039 q_bh=0.26",
+          "CD163 p=0.032 q_bh=0.26"
+        ],
+        "rationale": "Only nominal p<0.05 (IGFBP-1 p=0.039, CD163 p=0.032), q=0.26, not eGFR-adjusted. Not interpretable as disease biology."
+      }
+    ],
+    "summary": "Every FDR-significant analyte (NGAL-LCN2, HAVCR1-KIM-1, TNF-RI, B2M, FGF-23, Cystatin C, Adiponectin; TNF-RII borderline) tracks renal filtration, and cases have markedly lower eGFR (68.8 vs 87.1). Most are classed as confounder; KIM-1 and NGAL exceed the eGFR-predicted shift and remain uncertain. Platelet-granule markers are nominal only (q>=0.12), possibly preanalytical. Site is imbalanced and untested. No protein shows a disease-specific signal independent of kidney function. Rerun with eGFR and site adjustment, plus platelet-poor plasma timing metadata, before any disease claim."
+  },
+  "raw": "```json\n{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renal-filtration cluster (eGFR-tracking analytes)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Adiponectin\", \"FGF-23\", \"Osteopontin\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C q_bh=0.017\", \"B2M q_bh=0.00013\", \"TNF-RI q_bh=9.1e-6\", \"TNF-RII q_bh=0.05\", \"cohort egfr 68.8 vs 87.1\"], \"rationale\": \"Cystatin C ratio 1.26 matches the ~21% eGFR drop (87.1 to 68.8); other listed analytes are renally cleared or track filtration. If the disease itself lowers eGFR, this could instead be disease_biology.\"}, {\"label\": \"Tubular injury markers exceeding eGFR-predicted shift\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NGAL-LCN2 q_bh=1.7e-9\", \"HAVCR1-KIM-1 q_bh=1.7e-9\", \"cohort egfr 68.8 vs 87.1\"], \"rationale\": \"KIM-1 (2.7x) and NGAL (1.9x) exceed what the modest eGFR shift predicts, hinting at tubular injury. Unadjusted, with no injury history or nephrotoxic exposure data; cannot exclude confounding or inflammation.\"}, {\"label\": \"Platelet-granule proteins (possible preanalytical)\", \"proteins\": [\"PDGF-A-B\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"PDGF-A-B q_bh=0.12\", \"NAP-2-CXCL7 q_bh=0.36\", \"PF-4-CXCL4 q_bh=0.32\", \"CD40L soluble q_bh=0.26\"], \"rationale\": \"None reach FDR significance (q>=0.12). Pattern fits platelet activation during slow or variable processing, but no handling metadata is given and site imbalance could produce it.\"}, {\"label\": \"Site imbalance (batch confounding)\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"cohort site A: 17 case, 30 control\", \"cohort site B: 33 case, 20 control\"], \"rationale\": \"Site differs markedly (A: 17 case vs 30 control; B: 33 vs 20). No site-stratified results are given, so batch effects on any analyte cannot be excluded.\"}, {\"label\": \"Nominal non-renal shifts (not interpretable)\", \"proteins\": [\"IGFBP-1\", \"CD163\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IGFBP-1 p=0.039 q_bh=0.26\", \"CD163 p=0.032 q_bh=0.26\"], \"rationale\": \"Only nominal p<0.05 (IGFBP-1 p=0.039, CD163 p=0.032), q=0.26, not eGFR-adjusted. Not interpretable as disease biology.\"}], \"summary\": \"Every FDR-significant analyte (NGAL-LCN2, HAVCR1-KIM-1, TNF-RI, B2M, FGF-23, Cystatin C, Adiponectin; TNF-RII borderline) tracks renal filtration, and cases have markedly lower eGFR (68.8 vs 87.1). Most are classed as confounder; KIM-1 and NGAL exceed the eGFR-predicted shift and remain uncertain. Platelet-granule markers are nominal only (q>=0.12), possibly preanalytical. Site is imbalanced and untested. No protein shows a disease-specific signal independent of kidney function. Rerun with eGFR and site adjustment, plus platelet-poor plasma timing metadata, before any disease claim.\"}\n```\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0048622,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6300,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8149,
+    "output_tokens_details": {
+      "thinking_tokens": 6625
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6300
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8149,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6300,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6300,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7404
+}

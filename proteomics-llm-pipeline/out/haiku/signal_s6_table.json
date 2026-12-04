@@ -1,0 +1,167 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.54, q=1.3e-4",
+          "NAP-2-CXCL7 q=0.014",
+          "RANTES q=0.031",
+          "CD40L soluble q=0.019",
+          "PDGF-C q=0.039",
+          "site: A 10 vs 36, B 40 vs 14"
+        ],
+        "rationale": "Coordinated rise in platelet-derived proteins suggests platelet activation during handling. Processing time and platelet counts are absent. Site B enrichment in cases could drive it."
+      },
+      {
+        "label": "eGFR-linked TNF-RII elevation",
+        "proteins": [
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "TNF-RII p=1.5e-07, q=1.9e-05",
+          "eGFR 67.8 vs 83.6"
+        ],
+        "rationale": "TNF-RII is strongly eGFR-dependent. The 16 mL/min eGFR gap probably explains much of the elevation, though inflammation may contribute."
+      },
+      {
+        "label": "Renal-clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C p=0.024",
+          "B2M p=0.0076",
+          "FGF-23 p=0.012",
+          "eGFR 67.8 vs 83.6"
+        ],
+        "rationale": "These are filtration-cleared proteins, and cystatin C is itself an eGFR marker. Higher levels track lower kidney function in cases rather than disease."
+      },
+      {
+        "label": "IFN-inducible chemokine pair",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IP-10-CXCL10 ratio 1.50, q=0.002",
+          "MIG-CXCL9 q=0.095",
+          "eGFR gap",
+          "site imbalance"
+        ],
+        "rationale": "A coherent interferon-chemokine pair could reflect real immune activation. CXCL10 also rises with reduced eGFR, and site imbalance is unresolved."
+      },
+      {
+        "label": "GFAP decrease",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "GFAP ratio 0.61, p=0.002, q=0.031",
+          "age 60.8 vs 63.7"
+        ],
+        "rationale": "GFAP rises with age, and cases are about 3 years younger, which predicts this direction. Kidney and site effects are not excluded."
+      },
+      {
+        "label": "Weak nominal chemokine-cytokine shifts",
+        "proteins": [
+          "IL-18BP",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-18BP q=0.028",
+          "Galectin-9 q=0.031"
+        ],
+        "rationale": "Ratios of about 1.3-1.4 with marginal q-values. Too weak, and possibly kidney- or site-linked, to support a disease claim."
+      },
+      {
+        "label": "Sub-LLOD low-abundance cytokines",
+        "proteins": [
+          "IL-5",
+          "IL-1b",
+          "IL-33",
+          "IL-23",
+          "IL-9",
+          "IL-17E-IL-25"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "pct_below_llod 33-55% for listed analytes"
+        ],
+        "rationale": "Large apparent ratios come from mostly sub-LLOD values, so they are not interpretable. Exclude them from conclusions."
+      }
+    ],
+    "summary": "No clean disease signal is supported. The strongest hits are confounded: renal-clearance markers (TNF-RII, cystatin C, B2M, FGF-23) track the 16 mL/min eGFR gap. A platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B, CD40L soluble) suggests preanalytical platelet activation, possibly site-linked given the unbalanced site distribution. IP-10-CXCL10 and MIG-CXCL9 suggest an interferon-chemokine axis that could be biological but is confounded by renal function and site. Younger cases may explain the GFAP decrease. Analytes with heavy sub-LLOD fractions are uninterpretable. Adjustment for eGFR, site, age, platelet count and processing metadata is needed before any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"PF-4-CXCL4 ratio 2.54, q=1.3e-4\", \"NAP-2-CXCL7 q=0.014\", \"RANTES q=0.031\", \"CD40L soluble q=0.019\", \"PDGF-C q=0.039\", \"site: A 10 vs 36, B 40 vs 14\"], \"rationale\": \"Coordinated rise in platelet-derived proteins suggests platelet activation during handling. Processing time and platelet counts are absent. Site B enrichment in cases could drive it.\"}, {\"label\": \"eGFR-linked TNF-RII elevation\", \"proteins\": [\"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"TNF-RII p=1.5e-07, q=1.9e-05\", \"eGFR 67.8 vs 83.6\"], \"rationale\": \"TNF-RII is strongly eGFR-dependent. The 16 mL/min eGFR gap probably explains much of the elevation, though inflammation may contribute.\"}, {\"label\": \"Renal-clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C p=0.024\", \"B2M p=0.0076\", \"FGF-23 p=0.012\", \"eGFR 67.8 vs 83.6\"], \"rationale\": \"These are filtration-cleared proteins, and cystatin C is itself an eGFR marker. Higher levels track lower kidney function in cases rather than disease.\"}, {\"label\": \"IFN-inducible chemokine pair\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IP-10-CXCL10 ratio 1.50, q=0.002\", \"MIG-CXCL9 q=0.095\", \"eGFR gap\", \"site imbalance\"], \"rationale\": \"A coherent interferon-chemokine pair could reflect real immune activation. CXCL10 also rises with reduced eGFR, and site imbalance is unresolved.\"}, {\"label\": \"GFAP decrease\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"GFAP ratio 0.61, p=0.002, q=0.031\", \"age 60.8 vs 63.7\"], \"rationale\": \"GFAP rises with age, and cases are about 3 years younger, which predicts this direction. Kidney and site effects are not excluded.\"}, {\"label\": \"Weak nominal chemokine-cytokine shifts\", \"proteins\": [\"IL-18BP\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-18BP q=0.028\", \"Galectin-9 q=0.031\"], \"rationale\": \"Ratios of about 1.3-1.4 with marginal q-values. Too weak, and possibly kidney- or site-linked, to support a disease claim.\"}, {\"label\": \"Sub-LLOD low-abundance cytokines\", \"proteins\": [\"IL-5\", \"IL-1b\", \"IL-33\", \"IL-23\", \"IL-9\", \"IL-17E-IL-25\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"pct_below_llod 33-55% for listed analytes\"], \"rationale\": \"Large apparent ratios come from mostly sub-LLOD values, so they are not interpretable. Exclude them from conclusions.\"}], \"summary\": \"No clean disease signal is supported. The strongest hits are confounded: renal-clearance markers (TNF-RII, cystatin C, B2M, FGF-23) track the 16 mL/min eGFR gap. A platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B, CD40L soluble) suggests preanalytical platelet activation, possibly site-linked given the unbalanced site distribution. IP-10-CXCL10 and MIG-CXCL9 suggest an interferon-chemokine axis that could be biological but is confounded by renal function and site. Younger cases may explain the GFAP decrease. Analytes with heavy sub-LLOD fractions are uninterpretable. Adjustment for eGFR, site, age, platelet count and processing metadata is needed before any disease claim.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004375825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6297,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7177,
+    "output_tokens_details": {
+      "thinking_tokens": 5426
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6297
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7177,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6297,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6297,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7428
+}

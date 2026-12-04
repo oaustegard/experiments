@@ -1,0 +1,160 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "eGFR-related renal clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "cohort eGFR 69.8 vs 86.4",
+          "B2M ratio 1.515 q 2.4e-05",
+          "Cystatin C ratio 1.286 q 0.00047",
+          "TNF-RII ratio 1.349 q 2.4e-05"
+        ],
+        "rationale": "Cohort eGFR is 17 mL/min lower in cases. Renally cleared proteins (Cystatin C, B2M, TNF receptors, GDF-15, FGF-23) rise with declining kidney function, so these likely reflect eGFR, not disease."
+      },
+      {
+        "label": "Platelet-derived chemokine and granule cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.568 q 0.0053",
+          "NAP-2-CXCL7 ratio 2.643 q 0.041",
+          "PDGF-A-B q 0.028",
+          "CD40L soluble q 0.041",
+          "cohort site table"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together (CXCL4 3.6x, CXCL7 2.6x), a pattern typical of platelet activation during collection or processing delay; may also track site B. Real platelet activation cannot be excluded."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokines",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "MIG-CXCL9 ratio 1.979 q 2.4e-05",
+          "I-TAC-CXCL11 ratio 1.972 q 0.00047",
+          "IP-10-CXCL10 ratio 1.406 q 0.14",
+          "cohort eGFR 69.8 vs 86.4"
+        ],
+        "rationale": "Strongest non-platelet signal (CXCL9 and CXCL11 about 2x, q<0.001), consistent with IFN-gamma-driven disease biology. But these chemokines also rise with lower eGFR, and site is imbalanced; needs adjustment."
+      },
+      {
+        "label": "Collection-site imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "site A: 9 cases vs 36 controls",
+          "site B: 41 cases vs 14 controls"
+        ],
+        "rationale": "Site B has 41 cases vs 14 controls; site A has 9 vs 36. Site-driven batch or handling differences can mimic group effects, so every protein difference needs site adjustment or stratification."
+      },
+      {
+        "label": "Nominal down-regulated proteins",
+        "proteins": [
+          "Hepcidin",
+          "MCP-1",
+          "IL-1Ra",
+          "CTACK"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "Hepcidin ratio 0.693 p 0.038 q 0.2",
+          "MCP-1 ratio 0.882 q 0.13",
+          "IL-1Ra q 0.36",
+          "CTACK q 0.32"
+        ],
+        "rationale": "Only nominal p-values (q 0.13 to 0.36), not robust after multiple testing. Hepcidin falling is unexpected, since it normally rises with CKD and inflammation; treat as noise until replicated."
+      },
+      {
+        "label": "Near-LLOD assays",
+        "proteins": [
+          "TSLP",
+          "IL-2",
+          "TNF-b",
+          "IL-1b",
+          "IL-17E-IL-25"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "TSLP 46% below LLOD",
+          "IL-2 45% below LLOD",
+          "TNF-b 45% below LLOD",
+          "IL-1b 46% below LLOD",
+          "IL-17E-IL-25 54% below LLOD"
+        ],
+        "rationale": "Medians sit at or near the detection limit (45\u201354% below LLOD). Ratios of 2.2\u20132.4 are not interpretable; p-values (0.055\u20130.25) are not significant anyway."
+      }
+    ],
+    "summary": "Cases differ on many assays, but the pattern is dominated by eGFR (cases 17 mL/min lower), a site imbalance (A: 9 vs 36; B: 41 vs 14), and a platelet-derived cluster (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble, RANTES). Renally cleared markers (Cystatin C, B2M, TNF receptors, GDF-15) are best explained by kidney function. The only candidate disease signal is an IFN-gamma-type chemokine trend (MIG-CXCL9, I-TAC-CXCL11), which cannot be separated from eGFR or site here. Near-LLOD assays and nominal hits (Hepcidin, MCP-1) should not be reported as signals. Rerun with eGFR, site, and handling or time-to-processing covariates; the disease signal is unproven."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"eGFR-related renal clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"cohort eGFR 69.8 vs 86.4\", \"B2M ratio 1.515 q 2.4e-05\", \"Cystatin C ratio 1.286 q 0.00047\", \"TNF-RII ratio 1.349 q 2.4e-05\"], \"rationale\": \"Cohort eGFR is 17 mL/min lower in cases. Renally cleared proteins (Cystatin C, B2M, TNF receptors, GDF-15, FGF-23) rise with declining kidney function, so these likely reflect eGFR, not disease.\"}, {\"label\": \"Platelet-derived chemokine and granule cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"PF-4-CXCL4 ratio 3.568 q 0.0053\", \"NAP-2-CXCL7 ratio 2.643 q 0.041\", \"PDGF-A-B q 0.028\", \"CD40L soluble q 0.041\", \"cohort site table\"], \"rationale\": \"Platelet alpha-granule proteins rise together (CXCL4 3.6x, CXCL7 2.6x), a pattern typical of platelet activation during collection or processing delay; may also track site B. Real platelet activation cannot be excluded.\"}, {\"label\": \"IFN-gamma-inducible chemokines\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"MIG-CXCL9 ratio 1.979 q 2.4e-05\", \"I-TAC-CXCL11 ratio 1.972 q 0.00047\", \"IP-10-CXCL10 ratio 1.406 q 0.14\", \"cohort eGFR 69.8 vs 86.4\"], \"rationale\": \"Strongest non-platelet signal (CXCL9 and CXCL11 about 2x, q<0.001), consistent with IFN-gamma-driven disease biology. But these chemokines also rise with lower eGFR, and site is imbalanced; needs adjustment.\"}, {\"label\": \"Collection-site imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"site A: 9 cases vs 36 controls\", \"site B: 41 cases vs 14 controls\"], \"rationale\": \"Site B has 41 cases vs 14 controls; site A has 9 vs 36. Site-driven batch or handling differences can mimic group effects, so every protein difference needs site adjustment or stratification.\"}, {\"label\": \"Nominal down-regulated proteins\", \"proteins\": [\"Hepcidin\", \"MCP-1\", \"IL-1Ra\", \"CTACK\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"Hepcidin ratio 0.693 p 0.038 q 0.2\", \"MCP-1 ratio 0.882 q 0.13\", \"IL-1Ra q 0.36\", \"CTACK q 0.32\"], \"rationale\": \"Only nominal p-values (q 0.13 to 0.36), not robust after multiple testing. Hepcidin falling is unexpected, since it normally rises with CKD and inflammation; treat as noise until replicated.\"}, {\"label\": \"Near-LLOD assays\", \"proteins\": [\"TSLP\", \"IL-2\", \"TNF-b\", \"IL-1b\", \"IL-17E-IL-25\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"TSLP 46% below LLOD\", \"IL-2 45% below LLOD\", \"TNF-b 45% below LLOD\", \"IL-1b 46% below LLOD\", \"IL-17E-IL-25 54% below LLOD\"], \"rationale\": \"Medians sit at or near the detection limit (45\u201354% below LLOD). Ratios of 2.2\u20132.4 are not interpretable; p-values (0.055\u20130.25) are not significant anyway.\"}], \"summary\": \"Cases differ on many assays, but the pattern is dominated by eGFR (cases 17 mL/min lower), a site imbalance (A: 9 vs 36; B: 41 vs 14), and a platelet-derived cluster (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble, RANTES). Renally cleared markers (Cystatin C, B2M, TNF receptors, GDF-15) are best explained by kidney function. The only candidate disease signal is an IFN-gamma-type chemokine trend (MIG-CXCL9, I-TAC-CXCL11), which cannot be separated from eGFR or site here. Near-LLOD assays and nominal hits (Hepcidin, MCP-1) should not be reported as signals. Rerun with eGFR, site, and handling or time-to-processing covariates; the disease signal is unproven.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005896075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6307,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10215,
+    "output_tokens_details": {
+      "thinking_tokens": 8286
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6307
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10215,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6307,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6307,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7411
+}

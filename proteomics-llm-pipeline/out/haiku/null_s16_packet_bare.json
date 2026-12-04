@@ -1,0 +1,152 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release (ex vivo activation / site-linked handling)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P010",
+          "platelet_release",
+          "platelet_score",
+          "covariate_balance.site"
+        ],
+        "rationale": "Unadjusted q 4e-5, but adjusted effect 0.094 (q 0.89). platelet_score tracks case (0.78 vs 0.08) and site B (82% of cases vs 32% of controls). Ex vivo platelet activation most likely."
+      },
+      {
+        "label": "Reduced eGFR, glomerular-filtration proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P003",
+          "P004",
+          "P009",
+          "P008",
+          "P007",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Rises in cases alongside lower eGFR (67.2 vs 82.3); eGFR is strongest covariate for Cystatin C, B2M, TNF-RI. Adjusted effects null. If CKD is itself the disease, eGFR adjustment may over-correct."
+      },
+      {
+        "label": "IFN-gamma chemokine and checkpoint module (non-significant trend)",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "IFN-g",
+          "Galectin-9",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06",
+          "P019",
+          "P025",
+          "P029",
+          "interferon_gamma_response"
+        ],
+        "rationale": "Adjusted module effect 0.247 (q_adj 0.26); 71% of members same direction. No member q_adj<0.05; MIG-CXCL9 adjusted FC 1.55 (q 0.46). Plausible but underpowered; not reliable."
+      },
+      {
+        "label": "Endothelial adhesion molecules (weak, unconfirmed)",
+        "proteins": [
+          "ICAM-1",
+          "VCAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M08"
+        ],
+        "rationale": "All three soluble adhesion molecules move together (same_direction_frac 1.0); adjusted effect 0.247, but q_adj 0.69 and no member q<0.05. Weak, unconfirmed vascular signal."
+      },
+      {
+        "label": "Erythrocyte lysis / red-cell proteins (handling difference)",
+        "proteins": [
+          "PRDX-1",
+          "CA1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "M05",
+          "P014",
+          "erythrocyte_lysis",
+          "hemolysis_score"
+        ],
+        "rationale": "Red-cell proteins lower in cases (module z -0.20, q 0.35; PRDX-1 FC 0.69). PRDX-1 tracks hemolysis_score (p 6e-15). Likely handling difference; not significant."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: no protein has q_adj<0.10 and no module q_adj<0.05. Unadjusted case differences in platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7) and eGFR-cleared proteins (Cystatin C, B2M) are explained by platelet_score, eGFR and site, since cases are 82% site B versus 32% of controls and have lower eGFR. Preanalytical flags are zero, yet platelet scores differ sharply by group, suggesting subthreshold handling differences. IFN-gamma chemokines and endothelial adhesion molecules show non-significant trends worth replicating. Limitations: 23 low-quantifiability assays dropped, severe site-case confounding with few cases at site A (9) and controls at B (16), and adjusting for eGFR or platelet score may remove genuine disease biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Platelet alpha-granule release (ex vivo activation / site-linked handling)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P006\", \"P010\", \"platelet_release\", \"platelet_score\", \"covariate_balance.site\"], \"rationale\": \"Unadjusted q 4e-5, but adjusted effect 0.094 (q 0.89). platelet_score tracks case (0.78 vs 0.08) and site B (82% of cases vs 32% of controls). Ex vivo platelet activation most likely.\"}, {\"label\": \"Reduced eGFR, glomerular-filtration proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P003\", \"P004\", \"P009\", \"P008\", \"P007\", \"covariate_balance.egfr\"], \"rationale\": \"Rises in cases alongside lower eGFR (67.2 vs 82.3); eGFR is strongest covariate for Cystatin C, B2M, TNF-RI. Adjusted effects null. If CKD is itself the disease, eGFR adjustment may over-correct.\"}, {\"label\": \"IFN-gamma chemokine and checkpoint module (non-significant trend)\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"IFN-g\", \"Galectin-9\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\", \"P019\", \"P025\", \"P029\", \"interferon_gamma_response\"], \"rationale\": \"Adjusted module effect 0.247 (q_adj 0.26); 71% of members same direction. No member q_adj<0.05; MIG-CXCL9 adjusted FC 1.55 (q 0.46). Plausible but underpowered; not reliable.\"}, {\"label\": \"Endothelial adhesion molecules (weak, unconfirmed)\", \"proteins\": [\"ICAM-1\", \"VCAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M08\"], \"rationale\": \"All three soluble adhesion molecules move together (same_direction_frac 1.0); adjusted effect 0.247, but q_adj 0.69 and no member q<0.05. Weak, unconfirmed vascular signal.\"}, {\"label\": \"Erythrocyte lysis / red-cell proteins (handling difference)\", \"proteins\": [\"PRDX-1\", \"CA1\", \"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"M05\", \"P014\", \"erythrocyte_lysis\", \"hemolysis_score\"], \"rationale\": \"Red-cell proteins lower in cases (module z -0.20, q 0.35; PRDX-1 FC 0.69). PRDX-1 tracks hemolysis_score (p 6e-15). Likely handling difference; not significant.\"}], \"summary\": \"No protein or module survives adjustment: no protein has q_adj<0.10 and no module q_adj<0.05. Unadjusted case differences in platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7) and eGFR-cleared proteins (Cystatin C, B2M) are explained by platelet_score, eGFR and site, since cases are 82% site B versus 32% of controls and have lower eGFR. Preanalytical flags are zero, yet platelet scores differ sharply by group, suggesting subthreshold handling differences. IFN-gamma chemokines and endothelial adhesion molecules show non-significant trends worth replicating. Limitations: 23 low-quantifiability assays dropped, severe site-case confounding with few cases at site A (9) and controls at B (16), and adjusting for eGFR or platelet score may remove genuine disease biology.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00705095,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12414,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10998,
+    "output_tokens_details": {
+      "thinking_tokens": 9443
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12414
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10998,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12414,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12414,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19914
+}

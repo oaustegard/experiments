@@ -1,0 +1,160 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney filtration module (eGFR-driven)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P005",
+          "P010",
+          "P011",
+          "P003",
+          "P020",
+          "P008"
+        ],
+        "rationale": "Case eGFR is 16 mL/min lower (p=7e-8); module drops from z 0.86 to 0.12 (q_adj 0.71) after adjustment. eGFR may be a disease mediator, so adjustment could over-correct."
+      },
+      {
+        "label": "Residual NGAL-LCN2 and HAVCR1-KIM-1 after eGFR adjustment",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "P002",
+          "singletons"
+        ],
+        "rationale": "Survive eGFR adjustment (q_adj 0.024, 0.037) but are single-assay effects with possible technical causes; KIM-1 is 8% below LLOD; eGFR may be a mediator."
+      },
+      {
+        "label": "Platelet-release signature with site B processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "platelet_release",
+          "AX3",
+          "P009",
+          "P012",
+          "P018",
+          "P023",
+          "P028"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.56 vs 0.07, p=0.004); 32 of 50 cases are at site B; platelet_score explains these proteins (p to 1e-13); adjusted effects vanish (M04 q_adj 0.84)."
+      },
+      {
+        "label": "Hemolysis-flagged case samples",
+        "proteins": [
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.35,
+        "evidence": [
+          "erythrocyte_lysis",
+          "M11",
+          "AX4"
+        ],
+        "rationale": "Low-level hemolysis risk, not disease evidence: three flagged cases (all site B), score difference not significant (p=0.66), M11 q_unadj 0.37."
+      },
+      {
+        "label": "IP-10-CXCL10 lower in cases",
+        "proteins": [
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004",
+          "M05",
+          "AX2",
+          "AX5"
+        ],
+        "rationale": "Lower in cases (FC 0.68, q 0.0018) but adjusted q 0.21; eGFR does not explain it (p=0.3), and the IFN-gamma module is null (q_adj 0.71)."
+      },
+      {
+        "label": "Weak residual angiogenesis signal",
+        "proteins": [
+          "VEGF-A",
+          "Ang-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M02",
+          "P017",
+          "P024"
+        ],
+        "rationale": "Module nominal (q_unadj 0.0025, 83% same direction) but q_adj 0.53 after adjustment; individual assays not significant. Insufficient to claim biology."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are not clearly disease-specific. Kidney-function markers (B2M, Cystatin C, TNF-R, GDF-15) track the 16 mL/min eGFR gap, and platelet-release proteins track site B processing and a higher platelet score in cases; both largely vanish after adjustment. Only NGAL-LCN2 and HAVCR1-KIM-1 stay FDR-significant (q_adj 0.024, 0.037), but they are single-assay effects with possible technical causes, and eGFR may be a disease mediator, so adjustment could over-correct. Site B holds 32 of 50 cases versus 13 of 50 controls, so site remains a major unresolved confounder. Confirm plate, processing time and eGFR causality before claiming disease biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Kidney filtration module (eGFR-driven)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"AX1\", \"P005\", \"P010\", \"P011\", \"P003\", \"P020\", \"P008\"], \"rationale\": \"Case eGFR is 16 mL/min lower (p=7e-8); module drops from z 0.86 to 0.12 (q_adj 0.71) after adjustment. eGFR may be a disease mediator, so adjustment could over-correct.\"}, {\"label\": \"Residual NGAL-LCN2 and HAVCR1-KIM-1 after eGFR adjustment\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"P002\", \"singletons\"], \"rationale\": \"Survive eGFR adjustment (q_adj 0.024, 0.037) but are single-assay effects with possible technical causes; KIM-1 is 8% below LLOD; eGFR may be a mediator.\"}, {\"label\": \"Platelet-release signature with site B processing\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M04\", \"platelet_release\", \"AX3\", \"P009\", \"P012\", \"P018\", \"P023\", \"P028\"], \"rationale\": \"Platelet-release score is higher in cases (0.56 vs 0.07, p=0.004); 32 of 50 cases are at site B; platelet_score explains these proteins (p to 1e-13); adjusted effects vanish (M04 q_adj 0.84).\"}, {\"label\": \"Hemolysis-flagged case samples\", \"proteins\": [\"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.35, \"evidence\": [\"erythrocyte_lysis\", \"M11\", \"AX4\"], \"rationale\": \"Low-level hemolysis risk, not disease evidence: three flagged cases (all site B), score difference not significant (p=0.66), M11 q_unadj 0.37.\"}, {\"label\": \"IP-10-CXCL10 lower in cases\", \"proteins\": [\"IP-10-CXCL10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P004\", \"M05\", \"AX2\", \"AX5\"], \"rationale\": \"Lower in cases (FC 0.68, q 0.0018) but adjusted q 0.21; eGFR does not explain it (p=0.3), and the IFN-gamma module is null (q_adj 0.71).\"}, {\"label\": \"Weak residual angiogenesis signal\", \"proteins\": [\"VEGF-A\", \"Ang-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M02\", \"P017\", \"P024\"], \"rationale\": \"Module nominal (q_unadj 0.0025, 83% same direction) but q_adj 0.53 after adjustment; individual assays not significant. Insufficient to claim biology.\"}], \"summary\": \"Most unadjusted case-control differences are not clearly disease-specific. Kidney-function markers (B2M, Cystatin C, TNF-R, GDF-15) track the 16 mL/min eGFR gap, and platelet-release proteins track site B processing and a higher platelet score in cases; both largely vanish after adjustment. Only NGAL-LCN2 and HAVCR1-KIM-1 stay FDR-significant (q_adj 0.024, 0.037), but they are single-assay effects with possible technical causes, and eGFR may be a disease mediator, so adjustment could over-correct. Site B holds 32 of 50 cases versus 13 of 50 controls, so site remains a major unresolved confounder. Confirm plate, processing time and eGFR causality before claiming disease biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0062549500000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13158,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9220,
+    "output_tokens_details": {
+      "thinking_tokens": 7705
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13158
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9220,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13158,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13158,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21430
+}

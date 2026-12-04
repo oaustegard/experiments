@@ -1,0 +1,140 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "HAVCR1-KIM-1 ratio 2.63, q 4.9e-08",
+          "NGAL-LCN2 ratio 1.71, q 4.9e-08",
+          "NGAL-LCN2 0% below LLOD"
+        ],
+        "rationale": "Strongest, most significant signal; KIM-1 and NGAL are established tubular injury markers. NGAL also rises with systemic inflammation, so it is not kidney-specific."
+      },
+      {
+        "label": "Reduced-GFR / CKD-associated cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "FGF-23",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q 0.015",
+          "B2M q 0.017",
+          "FGF-23 q 0.009",
+          "TNF-RI q 0.017",
+          "TNF-RII q 0.025"
+        ],
+        "rationale": "Coherent pattern of filtration markers (cystatin C, B2M) plus FGF-23 and TNF receptors, all linked to declining kidney function. Effects are modest (1.2 to 1.4x); inflammation can also raise them."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.90, q 0.00027",
+          "NAP-2-CXCL7 ratio 2.49, q 0.00096",
+          "RANTES q 0.026",
+          "CD40L soluble q 0.024",
+          "PDGF-A-B q 0.051"
+        ],
+        "rationale": "Platelet granule proteins rise 1.8 to 2.9x together, suggesting ex vivo platelet activation from collection or processing differences. Could also reflect real thrombo-inflammation. Verify tube type, delay, and platelet counts."
+      },
+      {
+        "label": "Near-LLOD cytokines",
+        "proteins": [
+          "IL-1a",
+          "GM-CSF",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1a 56% below LLOD, q 0.091",
+          "GM-CSF 54% below LLOD",
+          "IL-31 57% below LLOD"
+        ],
+        "rationale": "Ratios of 2.2 to 2.4 are driven by values near the detection limit, with most samples below LLOD. IL-1a is not significant after FDR correction. Not interpretable without replicate measurement."
+      },
+      {
+        "label": "Nominal-only decreases",
+        "proteins": [
+          "PRDX-1",
+          "MDC",
+          "MIP-1a"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "PRDX-1 q 0.18",
+          "MDC q 0.18",
+          "MIP-1a q 0.18"
+        ],
+        "rationale": "Nominal p 0.025 to 0.027 with q about 0.18 is consistent with chance across roughly 90 tests. Ratios of 0.71 to 0.76 are small. Not meaningful."
+      }
+    ],
+    "summary": "Eleven analytes pass BH q<0.05, forming two coherent clusters: kidney injury and filtration markers (KIM-1, NGAL, cystatin C, B2M, FGF-23, TNF-RI/II) and platelet alpha-granule proteins (PF-4, CXCL7, RANTES, soluble CD40L). The kidney cluster is the most plausible disease biology but has modest effect sizes and needs adjustment for eGFR, diabetes, age, and medications. The platelet cluster may be preanalytical; check collection tube, processing delay, and platelet counts before interpreting. PDGF-A-B is borderline. Most other analytes are null, and many cytokines are mostly below LLOD, so their ratios are uninterpretable. Independent replication is needed given n=50 per group."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"HAVCR1-KIM-1 ratio 2.63, q 4.9e-08\", \"NGAL-LCN2 ratio 1.71, q 4.9e-08\", \"NGAL-LCN2 0% below LLOD\"], \"rationale\": \"Strongest, most significant signal; KIM-1 and NGAL are established tubular injury markers. NGAL also rises with systemic inflammation, so it is not kidney-specific.\"}, {\"label\": \"Reduced-GFR / CKD-associated cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"FGF-23\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q 0.015\", \"B2M q 0.017\", \"FGF-23 q 0.009\", \"TNF-RI q 0.017\", \"TNF-RII q 0.025\"], \"rationale\": \"Coherent pattern of filtration markers (cystatin C, B2M) plus FGF-23 and TNF receptors, all linked to declining kidney function. Effects are modest (1.2 to 1.4x); inflammation can also raise them.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 2.90, q 0.00027\", \"NAP-2-CXCL7 ratio 2.49, q 0.00096\", \"RANTES q 0.026\", \"CD40L soluble q 0.024\", \"PDGF-A-B q 0.051\"], \"rationale\": \"Platelet granule proteins rise 1.8 to 2.9x together, suggesting ex vivo platelet activation from collection or processing differences. Could also reflect real thrombo-inflammation. Verify tube type, delay, and platelet counts.\"}, {\"label\": \"Near-LLOD cytokines\", \"proteins\": [\"IL-1a\", \"GM-CSF\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1a 56% below LLOD, q 0.091\", \"GM-CSF 54% below LLOD\", \"IL-31 57% below LLOD\"], \"rationale\": \"Ratios of 2.2 to 2.4 are driven by values near the detection limit, with most samples below LLOD. IL-1a is not significant after FDR correction. Not interpretable without replicate measurement.\"}, {\"label\": \"Nominal-only decreases\", \"proteins\": [\"PRDX-1\", \"MDC\", \"MIP-1a\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"PRDX-1 q 0.18\", \"MDC q 0.18\", \"MIP-1a q 0.18\"], \"rationale\": \"Nominal p 0.025 to 0.027 with q about 0.18 is consistent with chance across roughly 90 tests. Ratios of 0.71 to 0.76 are small. Not meaningful.\"}], \"summary\": \"Eleven analytes pass BH q<0.05, forming two coherent clusters: kidney injury and filtration markers (KIM-1, NGAL, cystatin C, B2M, FGF-23, TNF-RI/II) and platelet alpha-granule proteins (PF-4, CXCL7, RANTES, soluble CD40L). The kidney cluster is the most plausible disease biology but has modest effect sizes and needs adjustment for eGFR, diabetes, age, and medications. The platelet cluster may be preanalytical; check collection tube, processing delay, and platelet counts before interpreting. PDGF-A-B is borderline. Most other analytes are null, and many cytokines are mostly below LLOD, so their ratios are uninterpretable. Independent replication is needed given n=50 per group.\"}",
+  "cost_usd": 0.004977699999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5964,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8464,
+    "output_tokens_details": {
+      "thinking_tokens": 6962
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5964
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8464,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5964,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5964,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6551
+}

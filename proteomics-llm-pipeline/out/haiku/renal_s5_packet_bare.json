@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney filtration markers track eGFR imbalance",
+        "proteins": [
+          "NGAL-LCN2",
+          "B2M",
+          "HAVCR1-KIM-1",
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "GDF-15",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P006",
+          "P007",
+          "P008",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted rises track eGFR (cases 66.9 vs 88.2). After eGFR adjustment, fold-changes fall to about 1.0-1.1 and M01 q_adj 0.032 rests on one member. Possible overadjustment if CKD mediates disease."
+      },
+      {
+        "label": "Platelet-release signal tied to case-enriched processing score",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P009",
+          "P015",
+          "P016",
+          "P017",
+          "P026",
+          "covariate_balance.site",
+          "preanalytical_scores.platelet_release",
+          "AX2"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.55 vs 0.02, p~0.001) and tracks site B. Member effects collapse after adjustment (PF-4 FC 0.97, NAP-2 0.84) and M02 adj q 0.27, pointing to ex vivo platelet activation."
+      },
+      {
+        "label": "MPO lower in cases, singleton",
+        "proteins": [
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P010",
+          "singletons",
+          "M07"
+        ],
+        "rationale": "Lower in cases (adj FC 0.57, q 0.047) but a singleton: module M07 adj q 0.62, eGFR-linked (p 0.046), and flagged for binding variant or plate effect. Needs orthogonal confirmation."
+      },
+      {
+        "label": "HAVCR1-KIM-1 borderline tubular injury",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P003",
+          "M01"
+        ],
+        "rationale": "Tubular-injury marker; adjusted FC 1.77 at q 0.047, the only kidney-module member surviving adjustment. Residual eGFR association (p 0.0018) and borderline q leave it unresolved."
+      },
+      {
+        "label": "M-CSF adjustment-dependent singleton",
+        "proteins": [
+          "M-CSF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P022",
+          "singletons"
+        ],
+        "rationale": "Unadjusted q 0.24; passes only after eGFR adjustment (q 0.047). Singleton outside modules, flagged for cross-reactivity or one-plate issue. Among about 100 tests, likely chance."
+      },
+      {
+        "label": "Tumour-shed module not robust",
+        "proteins": [
+          "EGFR",
+          "HE4-WFDC2",
+          "Mesothelin soluble",
+          "CA9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M03",
+          "P020"
+        ],
+        "rationale": "Module q 0.013 unadjusted falls to 0.64 adjusted. CA9 is 23% below LLOD and the other members show weak effects. Not robust."
+      }
+    ],
+    "summary": "Unadjusted case differences are mostly kidney markers (NGAL-LCN2, B2M, HAVCR1-KIM-1, Cystatin C, TNF-RI/II, GDF-15) that track an eGFR gap of about 21 mL/min; after adjustment most fold-changes fall to about 1.0. Platelet-release proteins reflect a case-enriched platelet/site processing score, a preanalytical signal. Only MPO, M-CSF and HAVCR1-KIM-1 pass adjusted q<0.05, all borderline; MPO and M-CSF are singletons with possible technical causes. Hemolysis is absent. Adjusting for eGFR may over-correct if kidney decline is part of the disease. Next steps: within-site analysis, plate and batch review, orthogonal assays."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Kidney filtration markers track eGFR imbalance\", \"proteins\": [\"NGAL-LCN2\", \"B2M\", \"HAVCR1-KIM-1\", \"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"GDF-15\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P006\", \"P007\", \"P008\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted rises track eGFR (cases 66.9 vs 88.2). After eGFR adjustment, fold-changes fall to about 1.0-1.1 and M01 q_adj 0.032 rests on one member. Possible overadjustment if CKD mediates disease.\"}, {\"label\": \"Platelet-release signal tied to case-enriched processing score\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P009\", \"P015\", \"P016\", \"P017\", \"P026\", \"covariate_balance.site\", \"preanalytical_scores.platelet_release\", \"AX2\"], \"rationale\": \"Platelet-release score is higher in cases (0.55 vs 0.02, p~0.001) and tracks site B. Member effects collapse after adjustment (PF-4 FC 0.97, NAP-2 0.84) and M02 adj q 0.27, pointing to ex vivo platelet activation.\"}, {\"label\": \"MPO lower in cases, singleton\", \"proteins\": [\"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P010\", \"singletons\", \"M07\"], \"rationale\": \"Lower in cases (adj FC 0.57, q 0.047) but a singleton: module M07 adj q 0.62, eGFR-linked (p 0.046), and flagged for binding variant or plate effect. Needs orthogonal confirmation.\"}, {\"label\": \"HAVCR1-KIM-1 borderline tubular injury\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P003\", \"M01\"], \"rationale\": \"Tubular-injury marker; adjusted FC 1.77 at q 0.047, the only kidney-module member surviving adjustment. Residual eGFR association (p 0.0018) and borderline q leave it unresolved.\"}, {\"label\": \"M-CSF adjustment-dependent singleton\", \"proteins\": [\"M-CSF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P022\", \"singletons\"], \"rationale\": \"Unadjusted q 0.24; passes only after eGFR adjustment (q 0.047). Singleton outside modules, flagged for cross-reactivity or one-plate issue. Among about 100 tests, likely chance.\"}, {\"label\": \"Tumour-shed module not robust\", \"proteins\": [\"EGFR\", \"HE4-WFDC2\", \"Mesothelin soluble\", \"CA9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M03\", \"P020\"], \"rationale\": \"Module q 0.013 unadjusted falls to 0.64 adjusted. CA9 is 23% below LLOD and the other members show weak effects. Not robust.\"}], \"summary\": \"Unadjusted case differences are mostly kidney markers (NGAL-LCN2, B2M, HAVCR1-KIM-1, Cystatin C, TNF-RI/II, GDF-15) that track an eGFR gap of about 21 mL/min; after adjustment most fold-changes fall to about 1.0. Platelet-release proteins reflect a case-enriched platelet/site processing score, a preanalytical signal. Only MPO, M-CSF and HAVCR1-KIM-1 pass adjusted q<0.05, all borderline; MPO and M-CSF are singletons with possible technical causes. Hemolysis is absent. Adjusting for eGFR may over-correct if kidney decline is part of the disease. Next steps: within-site analysis, plate and batch review, orthogonal assays.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0069242,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13060,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10583,
+    "output_tokens_details": {
+      "thinking_tokens": 8992
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13060
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10583,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13060,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13060,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21075
+}

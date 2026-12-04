@@ -1,0 +1,186 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma-induced chemokine response",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P001",
+          "P009",
+          "P007",
+          "P004",
+          "P021"
+        ],
+        "rationale": "Only finding surviving eGFR/platelet/site adjustment: module q_adj 2e-5 with all members concordant; MIG-CXCL9 alone passes q_adj<0.05. IL-18BP attenuates with eGFR adjustment, so kidney-related residual confounding remains possible."
+      },
+      {
+        "label": "Kidney filtration (eGFR)",
+        "proteins": [
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "Endostatin",
+          "NGAL-LCN2",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P002",
+          "P003",
+          "P006",
+          "P008",
+          "P020",
+          "P014",
+          "P013",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "eGFR 66.9 vs 83.1 (p=1e-7). Module z falls from 0.685 to -0.007 after adjustment; B2M and most members lose significance once eGFR is modelled. Not disease biology."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M06",
+          "AX1",
+          "preanalytical_scores.platelet_release",
+          "P017",
+          "P012",
+          "P025",
+          "P019"
+        ],
+        "rationale": "Platelet_release score higher in cases (0.47 vs 0.06, p=0.009). Members track platelet_score (p<=1e-9), and module z falls to -0.12 after adjustment. Consistent with delayed or poor processing."
+      },
+      {
+        "label": "Erythrocyte lysis (haemolysis)",
+        "proteins": [
+          "PRDX-6",
+          "CA1",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "P011",
+          "preanalytical_scores.erythrocyte_lysis",
+          "hemolysis_score"
+        ],
+        "rationale": "Cases show less erythrocyte-lysis signal (p=0.0008). PRDX-6 tracks hemolysis_score (p=2e-19). Adjusted q=0.009 reflects conditioning on a near-collinear hemolysis score (residual corr -0.5), not biology."
+      },
+      {
+        "label": "Site B imbalance and composite AX1 axis",
+        "proteins": [
+          "B2M",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "TNF-RII",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "AX1",
+          "AX2",
+          "covariate_balance.site",
+          "metadata_spearman"
+        ],
+        "rationale": "Site B holds 35 cases vs 18 controls (p=0.001) and high platelet scores. AX1 (case rho -0.6) correlates with site_B (-0.63), eGFR (0.77) and platelet_score (-0.66): a composite confounding axis."
+      },
+      {
+        "label": "FABP4 (adipokine, nominal)",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P005",
+          "M03"
+        ],
+        "rationale": "Nominal fold-change 1.66 (q=0.004) attenuates to q=0.38 after adjustment; strongest covariate is sex (p=3e-4). Adipokine module not significant after adjustment (q=0.51)."
+      },
+      {
+        "label": "Proteinase 3 (neutrophil, nominal)",
+        "proteins": [
+          "Proteinase 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P010",
+          "M04"
+        ],
+        "rationale": "Nominal unadjusted hit (q=0.04) loses support after adjustment (q=0.18); neutrophil module q_adj=0.61. BMI is the strongest covariate. Weak evidence."
+      }
+    ],
+    "summary": "One biology-consistent signal survives covariate adjustment: an IFN-gamma-induced chemokine response (MIG-CXCL9 q_adj 0.016; module q_adj 2e-5, all members concordant). IL-18BP attenuates after eGFR adjustment, and residual kidney confounding is possible. The kidney-filtration (eGFR 67 vs 83), platelet-release and erythrocyte-lysis signals are confounded or preanalytical and do not survive proper adjustment. Site imbalance (B: 35 vs 18) and the AX1 axis are confounded. FABP4 and Proteinase 3 are uncertain. IFN-gamma and type-I IFN were dropped for low quantifiability, so the IFN axis is inferred from downstream chemokines."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma-induced chemokine response\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"P001\", \"P009\", \"P007\", \"P004\", \"P021\"], \"rationale\": \"Only finding surviving eGFR/platelet/site adjustment: module q_adj 2e-5 with all members concordant; MIG-CXCL9 alone passes q_adj<0.05. IL-18BP attenuates with eGFR adjustment, so kidney-related residual confounding remains possible.\"}, {\"label\": \"Kidney filtration (eGFR)\", \"proteins\": [\"B2M\", \"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"Endostatin\", \"NGAL-LCN2\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P002\", \"P003\", \"P006\", \"P008\", \"P020\", \"P014\", \"P013\", \"covariate_balance.egfr\"], \"rationale\": \"eGFR 66.9 vs 83.1 (p=1e-7). Module z falls from 0.685 to -0.007 after adjustment; B2M and most members lose significance once eGFR is modelled. Not disease biology.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M06\", \"AX1\", \"preanalytical_scores.platelet_release\", \"P017\", \"P012\", \"P025\", \"P019\"], \"rationale\": \"Platelet_release score higher in cases (0.47 vs 0.06, p=0.009). Members track platelet_score (p<=1e-9), and module z falls to -0.12 after adjustment. Consistent with delayed or poor processing.\"}, {\"label\": \"Erythrocyte lysis (haemolysis)\", \"proteins\": [\"PRDX-6\", \"CA1\", \"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"P011\", \"preanalytical_scores.erythrocyte_lysis\", \"hemolysis_score\"], \"rationale\": \"Cases show less erythrocyte-lysis signal (p=0.0008). PRDX-6 tracks hemolysis_score (p=2e-19). Adjusted q=0.009 reflects conditioning on a near-collinear hemolysis score (residual corr -0.5), not biology.\"}, {\"label\": \"Site B imbalance and composite AX1 axis\", \"proteins\": [\"B2M\", \"CD40L soluble\", \"PDGF-A-B\", \"TNF-RII\", \"Cystatin C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"AX1\", \"AX2\", \"covariate_balance.site\", \"metadata_spearman\"], \"rationale\": \"Site B holds 35 cases vs 18 controls (p=0.001) and high platelet scores. AX1 (case rho -0.6) correlates with site_B (-0.63), eGFR (0.77) and platelet_score (-0.66): a composite confounding axis.\"}, {\"label\": \"FABP4 (adipokine, nominal)\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P005\", \"M03\"], \"rationale\": \"Nominal fold-change 1.66 (q=0.004) attenuates to q=0.38 after adjustment; strongest covariate is sex (p=3e-4). Adipokine module not significant after adjustment (q=0.51).\"}, {\"label\": \"Proteinase 3 (neutrophil, nominal)\", \"proteins\": [\"Proteinase 3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P010\", \"M04\"], \"rationale\": \"Nominal unadjusted hit (q=0.04) loses support after adjustment (q=0.18); neutrophil module q_adj=0.61. BMI is the strongest covariate. Weak evidence.\"}], \"summary\": \"One biology-consistent signal survives covariate adjustment: an IFN-gamma-induced chemokine response (MIG-CXCL9 q_adj 0.016; module q_adj 2e-5, all members concordant). IL-18BP attenuates after eGFR adjustment, and residual kidney confounding is possible. The kidney-filtration (eGFR 67 vs 83), platelet-release and erythrocyte-lysis signals are confounded or preanalytical and do not survive proper adjustment. Site imbalance (B: 35 vs 18) and the AX1 axis are confounded. FABP4 and Proteinase 3 are uncertain. IFN-gamma and type-I IFN were dropped for low quantifiability, so the IFN axis is inferred from downstream chemokines.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0070268249999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12601,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10903,
+    "output_tokens_details": {
+      "thinking_tokens": 9027
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12601
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10903,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12601,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12601,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20214
+}

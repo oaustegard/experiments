@@ -1,0 +1,125 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "eGFR-driven renal marker elevation",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "P005",
+          "AX2"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83, p=7e-6). The kidney module effect falls from z=0.64 to 0.09 after adjustment. Fold changes for the member assays collapse to about 1.0."
+      },
+      {
+        "label": "Platelet-release signature tied to site B / processing",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P003",
+          "P014",
+          "P009",
+          "P015",
+          "P016",
+          "AX1"
+        ],
+        "rationale": "Cases are enriched at site B (32 vs 16 controls), which has a high platelet score. AX1 tracks platelet score (-0.84) and site (-0.77). The module effect vanishes after adjustment (q_adj 0.71)."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Adjusted FC stays 1.44 but q_adj=0.065 is not significant. GDF-15 is eGFR- and age-sensitive, and adjustment may be imperfect. It is the only candidate and is not distinguishable from confounding."
+      },
+      {
+        "label": "IGFBP modest increase",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M03",
+          "P011",
+          "P019"
+        ],
+        "rationale": "Adjusted effects persist (FC about 1.3) but are not significant (module q_adj 0.43). The assays are linked to BMI and age, so this is likely noise or a covariate effect."
+      }
+    ],
+    "summary": "Raw case-control differences are driven by imbalances in eGFR (lower in cases) and collection site (cases over-represented at site B), plus platelet-release markers that track site and processing. After adjustment no module or protein reaches q<0.05; the renal and platelet modules collapse to null. GDF-15 is the only borderline protein (q_adj 0.065, FC 1.44), but it is eGFR- and age-sensitive. The platelet score is collinear with site and case, so adjusting for it may be imperfect. There is no convincing evidence of a disease-specific protein signal."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.15,\n  \"findings\": [\n    {\n      \"label\": \"eGFR-driven renal marker elevation\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"P005\", \"AX2\"],\n      \"rationale\": \"Cases have lower eGFR (68 vs 83, p=7e-6). The kidney module effect falls from z=0.64 to 0.09 after adjustment. Fold changes for the member assays collapse to about 1.0.\"\n    },\n    {\n      \"label\": \"Platelet-release signature tied to site B / processing\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M02\", \"P003\", \"P014\", \"P009\", \"P015\", \"P016\", \"AX1\"],\n      \"rationale\": \"Cases are enriched at site B (32 vs 16 controls), which has a high platelet score. AX1 tracks platelet score (-0.84) and site (-0.77). The module effect vanishes after adjustment (q_adj 0.71).\"\n    },\n    {\n      \"label\": \"GDF-15 residual elevation\",\n      \"proteins\": [\"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P001\", \"M01\"],\n      \"rationale\": \"Adjusted FC stays 1.44 but q_adj=0.065 is not significant. GDF-15 is eGFR- and age-sensitive, and adjustment may be imperfect. It is the only candidate and is not distinguishable from confounding.\"\n    },\n    {\n      \"label\": \"IGFBP modest increase\",\n      \"proteins\": [\"IGFBP-1\", \"IGFBP-2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.15,\n      \"evidence\": [\"M03\", \"P011\", \"P019\"],\n      \"rationale\": \"Adjusted effects persist (FC about 1.3) but are not significant (module q_adj 0.43). The assays are linked to BMI and age, so this is likely noise or a covariate effect.\"\n    }\n  ],\n  \"summary\": \"Raw case-control differences are driven by imbalances in eGFR (lower in cases) and collection site (cases over-represented at site B), plus platelet-release markers that track site and processing. After adjustment no module or protein reaches q<0.05; the renal and platelet modules collapse to null. GDF-15 is the only borderline protein (q_adj 0.065, FC 1.44), but it is eGFR- and age-sensitive. The platelet score is collinear with site and case, so adjusting for it may be imperfect. There is no convincing evidence of a disease-specific protein signal.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.050014,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12644,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1840,
+    "output_tokens_details": {
+      "thinking_tokens": 715
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12644
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1840,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12644,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12644,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20566
+}

@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.62,
+    "findings": [
+      {
+        "label": "Interferon-gamma-axis chemokines with BAFF and Galectin-9",
+        "proteins": [
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "MIG-CXCL9",
+          "BAFF",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "MIG-CXCL9",
+          "BAFF",
+          "Galectin-9"
+        ],
+        "rationale": "Coherent IFN-inducible module with large effects (1.4-2.1x, q<1e-3). These are not platelet-derived and are only weakly eGFR-dependent. Site imbalance cannot be fully excluded, so confidence is moderate."
+      },
+      {
+        "label": "Platelet activation / slow processing signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "rationale": "Classic platelet-granule proteins rise together (1.7-2.2x). Cases are mostly from site B (36 vs 16), so a site-specific processing delay is likely. CD40L soluble also trends up."
+      },
+      {
+        "label": "Reduced kidney function markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "Endostatin",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "Endostatin",
+          "HAVCR1-KIM-1",
+          "egfr 69.4 vs 86.3"
+        ],
+        "rationale": "Cases have markedly lower eGFR. Cystatin C and B2M are filtration markers, and Endostatin and KIM-1 are renally cleared or tubular markers. This is explained by eGFR, not disease."
+      },
+      {
+        "label": "TNF-RII elevation",
+        "proteins": [
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "TNF-RII",
+          "TNF-RI",
+          "egfr 69.4 vs 86.3"
+        ],
+        "rationale": "The 1.93x effect exceeds the ~1.35x eGFR-linked shift in Cystatin C and B2M, suggesting some immune activation. TNF receptors are strongly eGFR-dependent, so it cannot be separated without adjustment."
+      },
+      {
+        "label": "Adiposity/sex-related shift",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "FABP4",
+          "bmi 28.2 vs 26.4",
+          "sex F/M imbalance"
+        ],
+        "rationale": "FABP4 tracks BMI and sex, and cases have higher BMI and more men. FABP4 is also renally cleared. Likely confounded, but this is not testable here."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-4",
+          "GM-CSF",
+          "TSLP",
+          "IL-9",
+          "IL-8"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "TSLP",
+          "IL-9",
+          "pct_below_llod"
+        ],
+        "rationale": "Many are 30-80% below LLOD with imputed medians and no BH significance (q\u22650.07), and directions are inconsistent. They do not support a disease claim."
+      }
+    ],
+    "summary": "The strongest differences are mostly not disease. Platelet proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) are up about 2x in cases, consistent with a processing artifact, and cases are concentrated at site B. Cystatin C, B2M, Endostatin and KIM-1 follow the lower eGFR in cases. The one coherent candidate disease signal is an interferon-inducible chemokine module (IP-10-CXCL10, I-TAC-CXCL11, MIG-CXCL9) with BAFF and Galectin-9, which is not explained by the platelet or kidney clusters. TNF-RII is ambiguous because of eGFR. The sub-LLOD cytokines are noise. Confirmation requires adjustment for site, eGFR, sex and BMI."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.62,\n  \"findings\": [\n    {\n      \"label\": \"Interferon-gamma-axis chemokines with BAFF and Galectin-9\",\n      \"proteins\": [\"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"MIG-CXCL9\", \"BAFF\", \"Galectin-9\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"MIG-CXCL9\", \"BAFF\", \"Galectin-9\"],\n      \"rationale\": \"Coherent IFN-inducible module with large effects (1.4-2.1x, q<1e-3). These are not platelet-derived and are only weakly eGFR-dependent. Site imbalance cannot be fully excluded, so confidence is moderate.\"\n    },\n    {\n      \"label\": \"Platelet activation / slow processing signature\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\", \"CD40L soluble\"],\n      \"rationale\": \"Classic platelet-granule proteins rise together (1.7-2.2x). Cases are mostly from site B (36 vs 16), so a site-specific processing delay is likely. CD40L soluble also trends up.\"\n    },\n    {\n      \"label\": \"Reduced kidney function markers\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"Endostatin\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"Endostatin\", \"HAVCR1-KIM-1\", \"egfr 69.4 vs 86.3\"],\n      \"rationale\": \"Cases have markedly lower eGFR. Cystatin C and B2M are filtration markers, and Endostatin and KIM-1 are renally cleared or tubular markers. This is explained by eGFR, not disease.\"\n    },\n    {\n      \"label\": \"TNF-RII elevation\",\n      \"proteins\": [\"TNF-RII\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"TNF-RII\", \"TNF-RI\", \"egfr 69.4 vs 86.3\"],\n      \"rationale\": \"The 1.93x effect exceeds the ~1.35x eGFR-linked shift in Cystatin C and B2M, suggesting some immune activation. TNF receptors are strongly eGFR-dependent, so it cannot be separated without adjustment.\"\n    },\n    {\n      \"label\": \"Adiposity/sex-related shift\",\n      \"proteins\": [\"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.45,\n      \"evidence\": [\"FABP4\", \"bmi 28.2 vs 26.4\", \"sex F/M imbalance\"],\n      \"rationale\": \"FABP4 tracks BMI and sex, and cases have higher BMI and more men. FABP4 is also renally cleared. Likely confounded, but this is not testable here.\"\n    },\n    {\n      \"label\": \"Low-abundance cytokines near LLOD\",\n      \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-4\", \"GM-CSF\", \"TSLP\", \"IL-9\", \"IL-8\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"IL-17C\", \"IL-23\", \"TSLP\", \"IL-9\", \"pct_below_llod\"],\n      \"rationale\": \"Many are 30-80% below LLOD with imputed medians and no BH significance (q\u22650.07), and directions are inconsistent. They do not support a disease claim.\"\n    }\n  ],\n  \"summary\": \"The strongest differences are mostly not disease. Platelet proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) are up about 2x in cases, consistent with a processing artifact, and cases are concentrated at site B. Cystatin C, B2M, Endostatin and KIM-1 follow the lower eGFR in cases. The one coherent candidate disease signal is an interferon-inducible chemokine module (IP-10-CXCL10, I-TAC-CXCL11, MIG-CXCL9) with BAFF and Galectin-9, which is not explained by the platelet or kidney clusters. TNF-RII is ambiguous because of eGFR. The sub-LLOD cytokines are noise. Confirmation requires adjustment for site, eGFR, sex and BMI.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.046369,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6294,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3063,
+    "output_tokens_details": {
+      "thinking_tokens": 1300
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6294
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3063,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6294,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6294,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7422
+}

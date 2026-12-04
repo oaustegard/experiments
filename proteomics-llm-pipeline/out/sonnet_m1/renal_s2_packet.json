@@ -1,0 +1,142 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "rationale": "Only coherent signal surviving adjustment: NGAL-LCN2 q_adj 0.00027, KIM-1 fc_adj 1.64 (q 0.068), module q_adj 7e-8, all members same direction. Cases have lower eGFR, so residual kidney confounding is possible.",
+        "evidence": [
+          "P001",
+          "P002",
+          "M01",
+          "M03"
+        ]
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "rationale": "Cases have markedly lower eGFR (68 vs 83). Fold changes collapse to ~1 after adjustment (q_adj 0.78-0.92); module q_adj 0.4. Strongest covariate is eGFR.",
+        "evidence": [
+          "P004",
+          "P006",
+          "P009",
+          "P015",
+          "M02",
+          "AX1",
+          "AX2"
+        ]
+      },
+      {
+        "label": "Platelet release signature",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "rationale": "Platelet score is higher at site B and in cases, and cases are enriched at site B (32 vs 16). The effect vanishes after adjustment (module q_adj 0.51). This is a handling/site artifact, not disease.",
+        "evidence": [
+          "P005",
+          "P010",
+          "P011",
+          "P017",
+          "P018",
+          "P019",
+          "M04",
+          "AX1",
+          "preanalytical_scores.platelet_release"
+        ]
+      },
+      {
+        "label": "GDF-15 singleton",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "rationale": "Single assay with q_adj 0.033, but strongly eGFR-linked and not supported by its kidney module (q_adj 0.4). It could be residual eGFR confounding, assay-specific technical effect, or genuine disease biology.",
+        "evidence": [
+          "P003",
+          "M02"
+        ]
+      },
+      {
+        "label": "PRDX-6 isolated rise",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "rationale": "Strongly tied to hemolysis score (p 1e-11), though hemolysis does not differ by group. Other red-cell proteins are unchanged (module q_adj 0.85) and q_adj is 0.068, so there is no coherent hemolysis or disease pattern.",
+        "evidence": [
+          "P016",
+          "M16",
+          "AX5"
+        ]
+      }
+    ],
+    "summary": "The only coherent, adjustment-robust signal is tubular injury (NGAL-LCN2 and KIM-1), which is plausibly disease-related, although cases have lower eGFR so residual kidney confounding cannot be excluded. Kidney filtration markers (Cystatin C, B2M, TNF-RI, TNF-RII) are explained by eGFR. The platelet release signature tracks site B and is a preanalytical artifact. GDF-15 and PRDX-6 are isolated and uncertain. Immune, acute-phase, ECM, angiogenesis and neuro modules show nothing."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.6,\n  \"findings\": [\n    {\n      \"label\": \"Tubular injury markers\",\n      \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.55,\n      \"rationale\": \"Only coherent signal surviving adjustment: NGAL-LCN2 q_adj 0.00027, KIM-1 fc_adj 1.64 (q 0.068), module q_adj 7e-8, all members same direction. Cases have lower eGFR, so residual kidney confounding is possible.\",\n      \"evidence\": [\"P001\", \"P002\", \"M01\", \"M03\"]\n    },\n    {\n      \"label\": \"Kidney filtration markers\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"rationale\": \"Cases have markedly lower eGFR (68 vs 83). Fold changes collapse to ~1 after adjustment (q_adj 0.78-0.92); module q_adj 0.4. Strongest covariate is eGFR.\",\n      \"evidence\": [\"P004\", \"P006\", \"P009\", \"P015\", \"M02\", \"AX1\", \"AX2\"]\n    },\n    {\n      \"label\": \"Platelet release signature\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"rationale\": \"Platelet score is higher at site B and in cases, and cases are enriched at site B (32 vs 16). The effect vanishes after adjustment (module q_adj 0.51). This is a handling/site artifact, not disease.\",\n      \"evidence\": [\"P005\", \"P010\", \"P011\", \"P017\", \"P018\", \"P019\", \"M04\", \"AX1\", \"preanalytical_scores.platelet_release\"]\n    },\n    {\n      \"label\": \"GDF-15 singleton\",\n      \"proteins\": [\"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"rationale\": \"Single assay with q_adj 0.033, but strongly eGFR-linked and not supported by its kidney module (q_adj 0.4). It could be residual eGFR confounding, assay-specific technical effect, or genuine disease biology.\",\n      \"evidence\": [\"P003\", \"M02\"]\n    },\n    {\n      \"label\": \"PRDX-6 isolated rise\",\n      \"proteins\": [\"PRDX-6\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.35,\n      \"rationale\": \"Strongly tied to hemolysis score (p 1e-11), though hemolysis does not differ by group. Other red-cell proteins are unchanged (module q_adj 0.85) and q_adj is 0.068, so there is no coherent hemolysis or disease pattern.\",\n      \"evidence\": [\"P016\", \"M16\", \"AX5\"]\n    }\n  ],\n  \"summary\": \"The only coherent, adjustment-robust signal is tubular injury (NGAL-LCN2 and KIM-1), which is plausibly disease-related, although cases have lower eGFR so residual kidney confounding cannot be excluded. Kidney filtration markers (Cystatin C, B2M, TNF-RI, TNF-RII) are explained by eGFR. The platelet release signature tracks site B and is a preanalytical artifact. GDF-15 and PRDX-6 are isolated and uncertain. Immune, acute-phase, ECM, angiogenesis and neuro modules show nothing.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.059054,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13492,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2532,
+    "output_tokens_details": {
+      "thinking_tokens": 1156
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13492
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2532,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13492,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13492,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22060
+}

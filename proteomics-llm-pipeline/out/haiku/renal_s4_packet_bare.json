@@ -1,0 +1,177 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "Residual tubular-injury signal",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P001",
+          "P002",
+          "singletons",
+          "M01",
+          "M04"
+        ],
+        "rationale": "Both survive eGFR adjustment (adj fc 1.49 and 2.01; q_adj 0.001 and 0.0009), unlike filtration markers. Yet both are singleton-flagged for possible assay artifact, and the neutrophil module is not significant after adjustment."
+      },
+      {
+        "label": "Kidney filtration / eGFR confounding",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "covariate_balance.egfr",
+          "P003",
+          "P004",
+          "P007"
+        ],
+        "rationale": "Cases have lower eGFR (62.9 vs 82.7, p=5e-9). Module effect falls from z 0.955 to 0.249 (q_adj 0.15) after adjustment. Members are eGFR-driven filtration markers, unless eGFR is itself the disease."
+      },
+      {
+        "label": "Platelet activation / preanalytical handling",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "platelet_release",
+          "P005",
+          "P006",
+          "AX2"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.65 vs 0.10, p=0.002) despite zero QC flags, and cases skew to site B (mean score 1.07). Adjusted module effect collapses (q_adj 0.96). Likely ex vivo processing imbalance."
+      },
+      {
+        "label": "Site B imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "70% of cases vs 34% of controls are site B (p=0.0007). Site_B correlates with AX1 (0.58) and AX2 (0.56), tracking the platelet and kidney axes. This is structural confounding, not a protein signal."
+      },
+      {
+        "label": "Adipokine signal",
+        "proteins": [
+          "Leptin",
+          "FABP4",
+          "Resistin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P010",
+          "P019"
+        ],
+        "rationale": "Unadjusted module q=0.0004 falls to q_adj 0.96 (z 0.457 to 0.082) after adjusting for BMI. Leptin's strongest covariate is bmi (p=6.5e-10). Direction is inconsistent (same_direction_frac 0.5), so this reflects adiposity, not disease biology."
+      },
+      {
+        "label": "Null biology modules",
+        "proteins": [
+          "IL-6",
+          "MIG-CXCL9",
+          "E-Selectin",
+          "TIMP-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "M06",
+          "M13",
+          "M10",
+          "M08",
+          "M12"
+        ],
+        "rationale": "Acute-phase, IFN-gamma, endothelial, ECM and neuro-injury modules show no adjusted signal (q_adj 0.86 to 1.0). This argues against a broad inflammatory, endothelial or neuronal disease program in this panel."
+      },
+      {
+        "label": "Neutrophil degranulation (weak)",
+        "proteins": [
+          "MPO",
+          "Calprotectin",
+          "Elastase-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M04",
+          "P001"
+        ],
+        "rationale": "Unadjusted module q=0.008, but adjusted effect is 0.25 (q_adj 0.31). Only NGAL-LCN2 passes individually, and it is already counted under tubular injury. Delayed processing could explain it."
+      }
+    ],
+    "summary": "Cases have markedly lower eGFR (62.9 vs 82.7, p=5e-9). Most apparent case-control signals (Cystatin C, B2M, TNF-R, GDF-15, FGF-23, and adipokines) are filtration or adiposity effects that vanish after adjustment. A platelet-release score is higher in cases despite zero QC flags and is concentrated at site B, suggesting a preanalytical imbalance. The only residual candidates are NGAL-LCN2 and HAVCR1-KIM-1 (eGFR-adjusted fc 1.49 and 2.01). These are plausible tubular-injury markers but need replication and an artifact check. Adjusting for eGFR and platelet score may over-adjust, so causal interpretation is limited."
+  },
+  "raw": "{\"p_disease_signal\": 0.55, \"findings\": [{\"label\": \"Residual tubular-injury signal\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"P001\", \"P002\", \"singletons\", \"M01\", \"M04\"], \"rationale\": \"Both survive eGFR adjustment (adj fc 1.49 and 2.01; q_adj 0.001 and 0.0009), unlike filtration markers. Yet both are singleton-flagged for possible assay artifact, and the neutrophil module is not significant after adjustment.\"}, {\"label\": \"Kidney filtration / eGFR confounding\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX1\", \"covariate_balance.egfr\", \"P003\", \"P004\", \"P007\"], \"rationale\": \"Cases have lower eGFR (62.9 vs 82.7, p=5e-9). Module effect falls from z 0.955 to 0.249 (q_adj 0.15) after adjustment. Members are eGFR-driven filtration markers, unless eGFR is itself the disease.\"}, {\"label\": \"Platelet activation / preanalytical handling\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"platelet_release\", \"P005\", \"P006\", \"AX2\"], \"rationale\": \"Platelet-release score is higher in cases (0.65 vs 0.10, p=0.002) despite zero QC flags, and cases skew to site B (mean score 1.07). Adjusted module effect collapses (q_adj 0.96). Likely ex vivo processing imbalance.\"}, {\"label\": \"Site B imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"AX2\"], \"rationale\": \"70% of cases vs 34% of controls are site B (p=0.0007). Site_B correlates with AX1 (0.58) and AX2 (0.56), tracking the platelet and kidney axes. This is structural confounding, not a protein signal.\"}, {\"label\": \"Adipokine signal\", \"proteins\": [\"Leptin\", \"FABP4\", \"Resistin\", \"Adiponectin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"M02\", \"P010\", \"P019\"], \"rationale\": \"Unadjusted module q=0.0004 falls to q_adj 0.96 (z 0.457 to 0.082) after adjusting for BMI. Leptin's strongest covariate is bmi (p=6.5e-10). Direction is inconsistent (same_direction_frac 0.5), so this reflects adiposity, not disease biology.\"}, {\"label\": \"Null biology modules\", \"proteins\": [\"IL-6\", \"MIG-CXCL9\", \"E-Selectin\", \"TIMP-2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"M06\", \"M13\", \"M10\", \"M08\", \"M12\"], \"rationale\": \"Acute-phase, IFN-gamma, endothelial, ECM and neuro-injury modules show no adjusted signal (q_adj 0.86 to 1.0). This argues against a broad inflammatory, endothelial or neuronal disease program in this panel.\"}, {\"label\": \"Neutrophil degranulation (weak)\", \"proteins\": [\"MPO\", \"Calprotectin\", \"Elastase-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M04\", \"P001\"], \"rationale\": \"Unadjusted module q=0.008, but adjusted effect is 0.25 (q_adj 0.31). Only NGAL-LCN2 passes individually, and it is already counted under tubular injury. Delayed processing could explain it.\"}], \"summary\": \"Cases have markedly lower eGFR (62.9 vs 82.7, p=5e-9). Most apparent case-control signals (Cystatin C, B2M, TNF-R, GDF-15, FGF-23, and adipokines) are filtration or adiposity effects that vanish after adjustment. A platelet-release score is higher in cases despite zero QC flags and is concentrated at site B, suggesting a preanalytical imbalance. The only residual candidates are NGAL-LCN2 and HAVCR1-KIM-1 (eGFR-adjusted fc 1.49 and 2.01). These are plausible tubular-injury markers but need replication and an artifact check. Adjusting for eGFR and platelet score may over-adjust, so causal interpretation is limited.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00672945,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12946,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10222,
+    "output_tokens_details": {
+      "thinking_tokens": 8426
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12946
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10222,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12946,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12946,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20786
+}

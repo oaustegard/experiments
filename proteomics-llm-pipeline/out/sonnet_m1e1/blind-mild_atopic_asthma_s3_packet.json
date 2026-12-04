@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Kidney-function filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P002",
+          "P003",
+          "P007",
+          "P013",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86). Module effect falls from z 0.54 (q 0.0004) to -0.07 (q 0.95) after adjustment. Individual fold changes drop to about 1.0, with eGFR the strongest covariate."
+      },
+      {
+        "label": "Platelet-release proteins tied to site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P006",
+          "P008",
+          "P009",
+          "P012"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, and cases are mostly site B (36/50 vs 16/50). AX1 tracks platelet score (rho 0.82) and site B (0.76). Module effect vanishes after adjustment (q 0.95)."
+      },
+      {
+        "label": "Adiposity-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P010",
+          "M06"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). FABP4 fold change goes from 1.43 to 0.998 after adjustment, with BMI as the strongest covariate (p 1e-9). The adipokine module is null after adjustment."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "P014",
+          "P020"
+        ],
+        "rationale": "Both proteins rise in cases, but the effect disappears after adjustment (module q 0.95, fold changes about 1.0). The eGFR-only model also gives nothing (q 0.98). This reflects the eGFR imbalance, not disease-specific injury."
+      },
+      {
+        "label": "Type-2 chemokines",
+        "proteins": [
+          "MDC",
+          "MCP-4",
+          "Eotaxin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M02",
+          "P001",
+          "P005",
+          "P018"
+        ],
+        "rationale": "The up-shift persists after adjustment (MDC fold change 1.50, module z 0.30) and is not platelet-driven. It is not significant, though (MDC q_adj 0.17, module q_adj 0.12). It is a hypothesis only."
+      }
+    ],
+    "summary": "No protein reaches q_adj < 0.10 and no module is significant after full adjustment. The unadjusted differences are explained by confounding and artifact. Cases have lower eGFR, which accounts for the kidney and tubular markers. Cases are over-represented at site B, and site B shows elevated platelet-release proteins (preanalytical artifact). Higher BMI accounts for FABP4. Only the type-2 chemokine shift (MDC, MCP-4, Eotaxin) survives adjustment, but not at significance, so it is uncertain. Overall evidence for a real disease signal is weak."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.12,\n  \"findings\": [\n    {\n      \"label\": \"Kidney-function filtration markers\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"P002\", \"P003\", \"P007\", \"P013\", \"AX2\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86). Module effect falls from z 0.54 (q 0.0004) to -0.07 (q 0.95) after adjustment. Individual fold changes drop to about 1.0, with eGFR the strongest covariate.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins tied to site B\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M03\", \"AX1\", \"P006\", \"P008\", \"P009\", \"P012\"],\n      \"rationale\": \"Platelet score is higher in cases and at site B, and cases are mostly site B (36/50 vs 16/50). AX1 tracks platelet score (rho 0.82) and site B (0.76). Module effect vanishes after adjustment (q 0.95).\"\n    },\n    {\n      \"label\": \"Adiposity-linked FABP4\",\n      \"proteins\": [\"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"P010\", \"M06\"],\n      \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). FABP4 fold change goes from 1.43 to 0.998 after adjustment, with BMI as the strongest covariate (p 1e-9). The adipokine module is null after adjustment.\"\n    },\n    {\n      \"label\": \"Tubular injury markers\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M04\", \"P014\", \"P020\"],\n      \"rationale\": \"Both proteins rise in cases, but the effect disappears after adjustment (module q 0.95, fold changes about 1.0). The eGFR-only model also gives nothing (q 0.98). This reflects the eGFR imbalance, not disease-specific injury.\"\n    },\n    {\n      \"label\": \"Type-2 chemokines\",\n      \"proteins\": [\"MDC\", \"MCP-4\", \"Eotaxin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"M02\", \"P001\", \"P005\", \"P018\"],\n      \"rationale\": \"The up-shift persists after adjustment (MDC fold change 1.50, module z 0.30) and is not platelet-driven. It is not significant, though (MDC q_adj 0.17, module q_adj 0.12). It is a hypothesis only.\"\n    }\n  ],\n  \"summary\": \"No protein reaches q_adj < 0.10 and no module is significant after full adjustment. The unadjusted differences are explained by confounding and artifact. Cases have lower eGFR, which accounts for the kidney and tubular markers. Cases are over-represented at site B, and site B shows elevated platelet-release proteins (preanalytical artifact). Higher BMI accounts for FABP4. Only the type-2 chemokine shift (MDC, MCP-4, Eotaxin) survives adjustment, but not at significance, so it is uncertain. Overall evidence for a real disease signal is weak.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0573115,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13935,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2247,
+    "output_tokens_details": {
+      "thinking_tokens": 890
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13935
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2247,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13935,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13935,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22673
+}

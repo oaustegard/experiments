@@ -1,0 +1,129 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Kidney filtration (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P003",
+          "P004",
+          "P008",
+          "P007",
+          "P002",
+          "P012"
+        ],
+        "rationale": "Cases have lower eGFR (69.8 vs 86.4, p=3.7e-8). Unadjusted kidney module effect z 0.87 falls to 0.17 after adjustment (q_adj 0.47). These markers track filtration, not disease."
+      },
+      {
+        "label": "Platelet release / site B processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P006",
+          "P014",
+          "P011",
+          "P009",
+          "P010",
+          "platelet_release score"
+        ],
+        "rationale": "Platelet score higher in cases (0.71 vs 0.10, p=4.8e-5) and tracks site B, where 41 of 50 cases were collected. Module effect vanishes after adjustment (q_adj 0.49). Likely processing or site artifact; in-vivo platelet activation cannot be excluded."
+      },
+      {
+        "label": "Residual neutrophil signal (NGAL-LCN2)",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "NGAL-LCN2 stays up after eGFR adjustment (FC 1.44, q_adj 0.014) and M02 is adjusted-significant (q_adj 0.012), but only one member passes. Residual kidney injury or delayed-processing neutrophil release is not excluded."
+      },
+      {
+        "label": "Erythrocyte lysis (no signal)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "M11",
+          "AX4",
+          "erythrocyte_lysis flagged_samples"
+        ],
+        "rationale": "One erythrocyte_lysis flag (case, site B). Group scores are similar (p=0.36) and M11 is null after adjustment (q_adj 0.92). Hemolysis does not explain the results."
+      }
+    ],
+    "summary": "Most unadjusted differences are explained by eGFR, the site B collection imbalance (41 vs 14), and platelet/preanalytical scores. After adjustment, only NGAL-LCN2 (q_adj 0.014) and the neutrophil module (q_adj 0.012) survive, and that signal rests on one protein that is sensitive to eGFR. Acute-phase, angiogenesis, IFN-gamma, adipokine and IGFBP modules are null. The disease signal is weak and low-confidence. Site and processing cannot be fully separated from disease in this 50/50, site-imbalanced design. Platelet score may partly be a mediator, so adjusting for it could remove real biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Kidney filtration (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P003\", \"P004\", \"P008\", \"P007\", \"P002\", \"P012\"], \"rationale\": \"Cases have lower eGFR (69.8 vs 86.4, p=3.7e-8). Unadjusted kidney module effect z 0.87 falls to 0.17 after adjustment (q_adj 0.47). These markers track filtration, not disease.\"}, {\"label\": \"Platelet release / site B processing\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"AX2\", \"P006\", \"P014\", \"P011\", \"P009\", \"P010\", \"platelet_release score\"], \"rationale\": \"Platelet score higher in cases (0.71 vs 0.10, p=4.8e-5) and tracks site B, where 41 of 50 cases were collected. Module effect vanishes after adjustment (q_adj 0.49). Likely processing or site artifact; in-vivo platelet activation cannot be excluded.\"}, {\"label\": \"Residual neutrophil signal (NGAL-LCN2)\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"M02\", \"AX1\"], \"rationale\": \"NGAL-LCN2 stays up after eGFR adjustment (FC 1.44, q_adj 0.014) and M02 is adjusted-significant (q_adj 0.012), but only one member passes. Residual kidney injury or delayed-processing neutrophil release is not excluded.\"}, {\"label\": \"Erythrocyte lysis (no signal)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"M11\", \"AX4\", \"erythrocyte_lysis flagged_samples\"], \"rationale\": \"One erythrocyte_lysis flag (case, site B). Group scores are similar (p=0.36) and M11 is null after adjustment (q_adj 0.92). Hemolysis does not explain the results.\"}], \"summary\": \"Most unadjusted differences are explained by eGFR, the site B collection imbalance (41 vs 14), and platelet/preanalytical scores. After adjustment, only NGAL-LCN2 (q_adj 0.014) and the neutrophil module (q_adj 0.012) survive, and that signal rests on one protein that is sensitive to eGFR. Acute-phase, angiogenesis, IFN-gamma, adipokine and IGFBP modules are null. The disease signal is weak and low-confidence. Site and processing cannot be fully separated from disease in this 50/50, site-imbalanced design. Platelet score may partly be a mediator, so adjusting for it could remove real biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.004695075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12727,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6208,
+    "output_tokens_details": {
+      "thinking_tokens": 5016
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12727
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6208,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12727,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12727,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20650
+}

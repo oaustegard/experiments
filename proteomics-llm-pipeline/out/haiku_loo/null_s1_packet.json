@@ -1,0 +1,150 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "eGFR-linked filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "P012",
+          "AX1"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86). Module effect falls from z 0.85 (q 2e-6) to z 0.03 (q 0.83) after adjustment; B2M fc 1.43 to 1.22, q_adj 0.27. May partly reflect disease-driven CKD, not testable here."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "P003",
+          "P004",
+          "P010",
+          "P008",
+          "P028",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is 0.73 in cases vs 0.08 in controls and tracks site B. Module effect falls from z 0.65 to z -0.13 (q_adj 0.81) once platelet_score is adjusted. Most consistent with ex vivo activation from processing differences."
+      },
+      {
+        "label": "Collection site B imbalance",
+        "proteins": [
+          "PDGF-A-B",
+          "PDGF-C",
+          "I-TAC-CXCL11",
+          "FGF-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "covariate_balance.site",
+          "P008",
+          "P013",
+          "P023",
+          "P007",
+          "AX1"
+        ],
+        "rationale": "Site B holds 35 of 50 cases but 9 of 50 controls, so case and site are nearly inseparable. Site-linked shifts in PDGF-A-B and PDGF-C; I-TAC-CXCL11 adj fc 1.65 remains non-significant (q 0.27) despite poor overlap."
+      },
+      {
+        "label": "IFN-gamma chemokine response (weak, non-significant)",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M04",
+          "P023",
+          "P030"
+        ],
+        "rationale": "Adjusted module effect is small (z 0.13, q 0.53) with no member below q 0.05; I-TAC-CXCL11 adj q 0.27. Direction is plausible for disease, but the data do not support a signal."
+      },
+      {
+        "label": "IGF binding proteins (weak, non-significant)",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2",
+          "IGFBP-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M05",
+          "P029"
+        ],
+        "rationale": "All three members move in one direction (fraction 1.0) with adjusted module z 0.29, but q 0.53 and IGFBP-3 adj q 0.79. Biologically plausible but unsupported; IGFBP-1/2 track insulin resistance, unmeasured here."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: zero assays at q_adj <0.10, no module with q_adj <0.05, no singletons. Unadjusted signals (B2M, Cystatin C, TNF-RI/II, GDF-15, platelet proteins) are explained by eGFR (69 vs 86), a platelet-release preanalytical score, and site B, which holds 35 of 50 cases but 9 of 50 controls. Remaining biology modules show small, non-significant shifts. Power is limited, 25 assays were dropped (including the IL-17/IL-23 axis), and eGFR and site imbalance make adjustment fragile. eGFR may partly sit on the disease pathway, so adjusting for it may over-correct. Re-analysis with balanced sites or matched recollection is needed before any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"eGFR-linked filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"P012\", \"AX1\"], \"rationale\": \"Cases have lower eGFR (69 vs 86). Module effect falls from z 0.85 (q 2e-6) to z 0.03 (q 0.83) after adjustment; B2M fc 1.43 to 1.22, q_adj 0.27. May partly reflect disease-driven CKD, not testable here.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"P003\", \"P004\", \"P010\", \"P008\", \"P028\", \"platelet_release\"], \"rationale\": \"Platelet score is 0.73 in cases vs 0.08 in controls and tracks site B. Module effect falls from z 0.65 to z -0.13 (q_adj 0.81) once platelet_score is adjusted. Most consistent with ex vivo activation from processing differences.\"}, {\"label\": \"Collection site B imbalance\", \"proteins\": [\"PDGF-A-B\", \"PDGF-C\", \"I-TAC-CXCL11\", \"FGF-23\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"covariate_balance.site\", \"P008\", \"P013\", \"P023\", \"P007\", \"AX1\"], \"rationale\": \"Site B holds 35 of 50 cases but 9 of 50 controls, so case and site are nearly inseparable. Site-linked shifts in PDGF-A-B and PDGF-C; I-TAC-CXCL11 adj fc 1.65 remains non-significant (q 0.27) despite poor overlap.\"}, {\"label\": \"IFN-gamma chemokine response (weak, non-significant)\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M04\", \"P023\", \"P030\"], \"rationale\": \"Adjusted module effect is small (z 0.13, q 0.53) with no member below q 0.05; I-TAC-CXCL11 adj q 0.27. Direction is plausible for disease, but the data do not support a signal.\"}, {\"label\": \"IGF binding proteins (weak, non-significant)\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\", \"IGFBP-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M05\", \"P029\"], \"rationale\": \"All three members move in one direction (fraction 1.0) with adjusted module z 0.29, but q 0.53 and IGFBP-3 adj q 0.79. Biologically plausible but unsupported; IGFBP-1/2 track insulin resistance, unmeasured here.\"}], \"summary\": \"No protein or module survives adjustment: zero assays at q_adj <0.10, no module with q_adj <0.05, no singletons. Unadjusted signals (B2M, Cystatin C, TNF-RI/II, GDF-15, platelet proteins) are explained by eGFR (69 vs 86), a platelet-release preanalytical score, and site B, which holds 35 of 50 cases but 9 of 50 controls. Remaining biology modules show small, non-significant shifts. Power is limited, 25 assays were dropped (including the IL-17/IL-23 axis), and eGFR and site imbalance make adjustment fragile. eGFR may partly sit on the disease pathway, so adjusting for it may over-correct. Re-analysis with balanced sites or matched recollection is needed before any disease claim.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.007087075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12595,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11025,
+    "output_tokens_details": {
+      "thinking_tokens": 9535
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12595
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11025,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12595,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12595,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20472
+}

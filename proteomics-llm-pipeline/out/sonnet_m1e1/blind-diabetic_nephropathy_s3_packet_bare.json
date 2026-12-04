@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Renal filtration markers track eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "Endostatin",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P010",
+          "P011",
+          "M01",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Large unadjusted increases (module q 6.5e-24) vanish after eGFR adjustment (q_adj 0.96). Cases have far lower eGFR (40 vs 86), and AX1 correlates -0.91 with eGFR. This is reduced clearance, not a specific disease signature."
+      },
+      {
+        "label": "Tubular injury and FGF-23 rise with renal impairment",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P006",
+          "P007",
+          "P009",
+          "M02"
+        ],
+        "rationale": "Strong unadjusted effect, null after adjustment (q_adj 0.96). It could be true kidney disease biology, but case status and eGFR are nearly collinear, so renal injury cannot be separated from filtration confounding."
+      },
+      {
+        "label": "Platelet-release proteins linked to site B processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "P012",
+          "P013",
+          "P014",
+          "P019",
+          "M05",
+          "AX2",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and site B, which is case-enriched (36 vs 16). Strongest covariate p-values are 1e-7 to 1e-13, and the module is null after adjustment. Likely ex vivo platelet activation."
+      },
+      {
+        "label": "Adipokine differences reflect BMI",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P008",
+          "P015",
+          "P017",
+          "M03"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). FABP4 and adiponectin are driven by BMI (p 1e-9, 2e-5), and the module is null after adjustment."
+      }
+    ],
+    "summary": "No protein survives adjusted testing (none with q_adj < 0.10). Unadjusted signals are explained by confounding: cases have much lower eGFR (40 vs 86), driving the kidney-filtration, tubular and endothelial-type proteins. Site B is enriched in cases, and a platelet-release preanalytical artifact tracks with it. BMI explains the adipokines. eGFR is nearly collinear with case status, so adjustment may also remove true renal-disease signal. No specific disease biology is supported; the design is too confounded to resolve it."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.12,\n \"findings\": [\n  {\n   \"label\": \"Renal filtration markers track eGFR\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"Endostatin\", \"IL-18BP\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P010\", \"P011\", \"M01\", \"AX1\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Large unadjusted increases (module q 6.5e-24) vanish after eGFR adjustment (q_adj 0.96). Cases have far lower eGFR (40 vs 86), and AX1 correlates -0.91 with eGFR. This is reduced clearance, not a specific disease signature.\"\n  },\n  {\n   \"label\": \"Tubular injury and FGF-23 rise with renal impairment\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P006\", \"P007\", \"P009\", \"M02\"],\n   \"rationale\": \"Strong unadjusted effect, null after adjustment (q_adj 0.96). It could be true kidney disease biology, but case status and eGFR are nearly collinear, so renal injury cannot be separated from filtration confounding.\"\n  },\n  {\n   \"label\": \"Platelet-release proteins linked to site B processing\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"P012\", \"P013\", \"P014\", \"P019\", \"M05\", \"AX2\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"Platelet score is higher in cases and site B, which is case-enriched (36 vs 16). Strongest covariate p-values are 1e-7 to 1e-13, and the module is null after adjustment. Likely ex vivo platelet activation.\"\n  },\n  {\n   \"label\": \"Adipokine differences reflect BMI\",\n   \"proteins\": [\"FABP4\", \"Adiponectin\", \"Resistin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"P008\", \"P015\", \"P017\", \"M03\"],\n   \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). FABP4 and adiponectin are driven by BMI (p 1e-9, 2e-5), and the module is null after adjustment.\"\n  }\n ],\n \"summary\": \"No protein survives adjusted testing (none with q_adj < 0.10). Unadjusted signals are explained by confounding: cases have much lower eGFR (40 vs 86), driving the kidney-filtration, tubular and endothelial-type proteins. Site B is enriched in cases, and a platelet-release preanalytical artifact tracks with it. BMI explains the adipokines. eGFR is nearly collinear with case status, so adjustment may also remove true renal-disease signal. No specific disease biology is supported; the design is too confounded to resolve it.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.054016499999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13809,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1949,
+    "output_tokens_details": {
+      "thinking_tokens": 729
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13809
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1949,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13809,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13809,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22194
+}

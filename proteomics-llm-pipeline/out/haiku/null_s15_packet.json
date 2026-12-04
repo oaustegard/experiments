@@ -1,0 +1,142 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P004",
+          "P006",
+          "P007",
+          "P008",
+          "covariate_balance.egfr",
+          "AX1"
+        ],
+        "rationale": "M01 unadjusted z 0.82 (q 3e-8) falls to 0.06 after eGFR adjustment. Cases have lower eGFR (68.8 vs 87.1, p=2e-8). All members have q_adj of 0.9 or higher."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "platelet_release score",
+          "P010",
+          "P016",
+          "P024",
+          "AX2"
+        ],
+        "rationale": "Platelet score is higher in cases (0.49 vs 0.07, p=0.019) with zero samples flagged. PDGF-A-B and CD40L soluble track platelet_score (p<1e-9). PF-4-CXCL4 flips sign after adjustment. Likely ex vivo activation, partly tied to site B."
+      },
+      {
+        "label": "NGAL-LCN2 unadjusted elevation",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P003",
+          "M04",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted q=0.005 (FC 1.33). Adjusted FC drops to 1.17 (q_adj 0.91), and eGFR is its strongest covariate. Neutrophil module M04 is not significant after adjustment (q 0.65). Kidney and neutrophil sources are both plausible."
+      },
+      {
+        "label": "Adiponectin unadjusted elevation",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P005",
+          "M03",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted FC 1.50 (q=0.011) attenuates to 1.11 (q_adj 0.91) after adjustment, with BMI as strongest covariate. Cases have slightly lower BMI (26.4 vs 27.1), consistent with adiponectin's inverse link to adiposity. M03 is not significant."
+      },
+      {
+        "label": "Soluble endothelial adhesion molecules",
+        "proteins": [
+          "ICAM-1",
+          "VCAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M05",
+          "P018"
+        ],
+        "rationale": "ICAM-1 is down (FC 0.86, q 0.21; q_adj 0.64). Module same-direction fraction is 1.0, but no member or module reaches q<0.05. Residual correlation of 0.25 suggests shared technical structure. Evidence is insufficient."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: no q_adj<0.10, and all module q_adj values are 0.65 or higher. Unadjusted case differences are explained by eGFR (kidney markers, NGAL-LCN2), platelet release (PDGF-A-B, CD40L soluble, PF-4 sign flip; platelet score higher in cases despite zero flags, likely sub-threshold preanalytical activation), and BMI (adiponectin). Site B is over-represented in cases. Caveat: eGFR may lie on the disease pathway, so adjusting for it could mask real kidney-related biology. Power at n=50/50 is limited, so a null adjusted result does not prove absence of signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"eGFR-linked kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P004\", \"P006\", \"P007\", \"P008\", \"covariate_balance.egfr\", \"AX1\"], \"rationale\": \"M01 unadjusted z 0.82 (q 3e-8) falls to 0.06 after eGFR adjustment. Cases have lower eGFR (68.8 vs 87.1, p=2e-8). All members have q_adj of 0.9 or higher.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M02\", \"platelet_release score\", \"P010\", \"P016\", \"P024\", \"AX2\"], \"rationale\": \"Platelet score is higher in cases (0.49 vs 0.07, p=0.019) with zero samples flagged. PDGF-A-B and CD40L soluble track platelet_score (p<1e-9). PF-4-CXCL4 flips sign after adjustment. Likely ex vivo activation, partly tied to site B.\"}, {\"label\": \"NGAL-LCN2 unadjusted elevation\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P003\", \"M04\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted q=0.005 (FC 1.33). Adjusted FC drops to 1.17 (q_adj 0.91), and eGFR is its strongest covariate. Neutrophil module M04 is not significant after adjustment (q 0.65). Kidney and neutrophil sources are both plausible.\"}, {\"label\": \"Adiponectin unadjusted elevation\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P005\", \"M03\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted FC 1.50 (q=0.011) attenuates to 1.11 (q_adj 0.91) after adjustment, with BMI as strongest covariate. Cases have slightly lower BMI (26.4 vs 27.1), consistent with adiponectin's inverse link to adiposity. M03 is not significant.\"}, {\"label\": \"Soluble endothelial adhesion molecules\", \"proteins\": [\"ICAM-1\", \"VCAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M05\", \"P018\"], \"rationale\": \"ICAM-1 is down (FC 0.86, q 0.21; q_adj 0.64). Module same-direction fraction is 1.0, but no member or module reaches q<0.05. Residual correlation of 0.25 suggests shared technical structure. Evidence is insufficient.\"}], \"summary\": \"No protein or module survives adjustment: no q_adj<0.10, and all module q_adj values are 0.65 or higher. Unadjusted case differences are explained by eGFR (kidney markers, NGAL-LCN2), platelet release (PDGF-A-B, CD40L soluble, PF-4 sign flip; platelet score higher in cases despite zero flags, likely sub-threshold preanalytical activation), and BMI (adiponectin). Site B is over-represented in cases. Caveat: eGFR may lie on the disease pathway, so adjusting for it could mask real kidney-related biology. Power at n=50/50 is limited, so a null adjusted result does not prove absence of signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005347325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12541,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7559,
+    "output_tokens_details": {
+      "thinking_tokens": 6124
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12541
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7559,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12541,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12541,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20374
+}

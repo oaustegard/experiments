@@ -1,0 +1,170 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR/kidney-filtration proteins",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "GDF-15",
+          "Cystatin C",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "AX2",
+          "P002",
+          "P003",
+          "P004",
+          "P009",
+          "P011",
+          "P016",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted rise tracks lower eGFR in cases (66.9 vs 83.1). Module q falls from 0.0011 to 0.61 after eGFR adjustment, indicating renal clearance. eGFR may lie on the disease path."
+      },
+      {
+        "label": "platelet activation (ex vivo release)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "P013",
+          "P007",
+          "P015",
+          "P020",
+          "AX1",
+          "preanalytical.platelet_release"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.47 vs 0.06, p=0.009) and strongly site-dependent (B 0.94, A -0.49). Module effect falls to -0.12 (q 0.61) after adjustment. Suggests handling differences more than disease biology."
+      },
+      {
+        "label": "erythrocyte lysis (hemolysis) markers",
+        "proteins": [
+          "CA1",
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M04",
+          "P027",
+          "P006",
+          "AX3",
+          "preanalytical.erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis markers are lower in cases. This is the only module reaching q<0.05 after adjustment (q=0.018), but members are incoherent (residual corr -0.5) and none is individually significant. Likely draw or handling differences."
+      },
+      {
+        "label": "FABP4 adipose/sex-linked",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M02",
+          "AX4",
+          "covariate female p=0.00032"
+        ],
+        "rationale": "Largest unadjusted fold change (1.66, q 0.011), strongly sex-linked. Adjusted fold change falls to 1.42 with q 0.6, not significant. BMI and sex balance do not exclude residual adiposity confounding."
+      },
+      {
+        "label": "neutrophil granule proteins",
+        "proteins": [
+          "Proteinase 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P005",
+          "M03",
+          "covariate bmi p=0.003"
+        ],
+        "rationale": "Fold change 1.37 unadjusted (q 0.08) and 1.46 adjusted (q 0.27), not significant. Neutrophil granule proteins also rise with delayed processing, and the BMI covariate is significant. Needs replication."
+      },
+      {
+        "label": "AX1 site/platelet/eGFR composite",
+        "proteins": [
+          "B2M",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES",
+          "PF-4-CXCL4",
+          "MMP-9 total",
+          "Cystatin C",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "M05",
+          "M01"
+        ],
+        "rationale": "Leading axis (6% variance) best matches platelet_release (-0.75) and tracks site_B (-0.69) and eGFR (0.72). Its case association (-0.48) runs through these technical and renal covariates rather than a separate disease factor."
+      }
+    ],
+    "summary": "No protein survives adjustment (none q_adj<0.10), and only one module (erythrocyte_lysis, a nuisance module) does. Unadjusted case differences track confounders: eGFR (cases 66.9 vs 83.1), the platelet-release handling score (higher in cases and site B), hemolysis markers, and site imbalance (B: 35 cases vs 18 controls). Adjustment may over-correct if disease causes renal impairment. Evidence for real disease biology is weak. Next steps: stratify by site, adjust for processing time and batch, run a sensitivity analysis without eGFR, and check the 24 assays dropped for low quantifiability."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR/kidney-filtration proteins\", \"proteins\": [\"B2M\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"GDF-15\", \"Cystatin C\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"AX2\", \"P002\", \"P003\", \"P004\", \"P009\", \"P011\", \"P016\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted rise tracks lower eGFR in cases (66.9 vs 83.1). Module q falls from 0.0011 to 0.61 after eGFR adjustment, indicating renal clearance. eGFR may lie on the disease path.\"}, {\"label\": \"platelet activation (ex vivo release)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"P013\", \"P007\", \"P015\", \"P020\", \"AX1\", \"preanalytical.platelet_release\"], \"rationale\": \"Platelet-release score is higher in cases (0.47 vs 0.06, p=0.009) and strongly site-dependent (B 0.94, A -0.49). Module effect falls to -0.12 (q 0.61) after adjustment. Suggests handling differences more than disease biology.\"}, {\"label\": \"erythrocyte lysis (hemolysis) markers\", \"proteins\": [\"CA1\", \"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M04\", \"P027\", \"P006\", \"AX3\", \"preanalytical.erythrocyte_lysis\"], \"rationale\": \"Hemolysis markers are lower in cases. This is the only module reaching q<0.05 after adjustment (q=0.018), but members are incoherent (residual corr -0.5) and none is individually significant. Likely draw or handling differences.\"}, {\"label\": \"FABP4 adipose/sex-linked\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"M02\", \"AX4\", \"covariate female p=0.00032\"], \"rationale\": \"Largest unadjusted fold change (1.66, q 0.011), strongly sex-linked. Adjusted fold change falls to 1.42 with q 0.6, not significant. BMI and sex balance do not exclude residual adiposity confounding.\"}, {\"label\": \"neutrophil granule proteins\", \"proteins\": [\"Proteinase 3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P005\", \"M03\", \"covariate bmi p=0.003\"], \"rationale\": \"Fold change 1.37 unadjusted (q 0.08) and 1.46 adjusted (q 0.27), not significant. Neutrophil granule proteins also rise with delayed processing, and the BMI covariate is significant. Needs replication.\"}, {\"label\": \"AX1 site/platelet/eGFR composite\", \"proteins\": [\"B2M\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\", \"PF-4-CXCL4\", \"MMP-9 total\", \"Cystatin C\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"AX1\", \"M05\", \"M01\"], \"rationale\": \"Leading axis (6% variance) best matches platelet_release (-0.75) and tracks site_B (-0.69) and eGFR (0.72). Its case association (-0.48) runs through these technical and renal covariates rather than a separate disease factor.\"}], \"summary\": \"No protein survives adjustment (none q_adj<0.10), and only one module (erythrocyte_lysis, a nuisance module) does. Unadjusted case differences track confounders: eGFR (cases 66.9 vs 83.1), the platelet-release handling score (higher in cases and site B), hemolysis markers, and site imbalance (B: 35 cases vs 18 controls). Adjustment may over-correct if disease causes renal impairment. Evidence for real disease biology is weak. Next steps: stratify by site, adjust for processing time and batch, run a sensitivity analysis without eGFR, and check the 24 assays dropped for low quantifiability.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.007078075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12403,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11055,
+    "output_tokens_details": {
+      "thinking_tokens": 9429
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12403
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11055,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12403,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12403,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19923
+}

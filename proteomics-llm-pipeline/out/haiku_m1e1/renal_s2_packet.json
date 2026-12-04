@@ -1,0 +1,164 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "tubular injury (NGAL, KIM-1)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "P001",
+          "P002",
+          "M01"
+        ],
+        "rationale": "NGAL-LCN2 stays up after eGFR-only and full adjustment (q_adj 2.7e-4); tubular module q_adj 7.4e-8, 100% same direction. HAVCR1-KIM-1 borderline (q_adj 0.068). eGFR may be on the causal path."
+      },
+      {
+        "label": "eGFR-explained filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "P004",
+          "P006",
+          "M02",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cystatin C and B2M effects vanish after adjustment (q_adj 0.78, 0.92); kidney_filtration module falls from z 0.72 to 0.13 (q_adj 0.4). Strongest covariate is eGFR (p<=9e-12)."
+      },
+      {
+        "label": "GDF-15 single-assay signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P003",
+          "singletons",
+          "M02"
+        ],
+        "rationale": "Significant only after full adjustment (q_adj 0.033), not eGFR-only (q 0.18). Sits in nuisance module M02 (q_adj 0.4) and is a single-assay signal, so a technical cause is possible."
+      },
+      {
+        "label": "platelet release, site-linked",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M04",
+          "P005",
+          "P017",
+          "P011",
+          "P010",
+          "P018",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score differs by group (0.54 vs -0.01) and site (B 1.0 vs A -0.41) with zero flagged samples; module adj q 0.51. NAP-2-CXCL7 is significant only in eGFR-only model, which omits platelet_score."
+      },
+      {
+        "label": "PRDX-6 hemolysis-sensitive",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P016",
+          "M16",
+          "AX5"
+        ],
+        "rationale": "hemolysis_score strongly predicts PRDX-6 (p 1.4e-11), while erythrocyte_lysis score is similar by group (p 0.76). Unadjusted q 0.18; the case effect shifts only after hemolysis is modelled."
+      },
+      {
+        "label": "collection site imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "platelet_release"
+        ],
+        "rationale": "Cases are mostly site B (32 vs 16), controls mostly site A (34 vs 18; p 0.003). Site B carries higher platelet-release scores and loads on AX1, so site-linked processing can create apparent case differences."
+      },
+      {
+        "label": "neutrophil degranulation module",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03"
+        ],
+        "rationale": "Unadjusted q 5.5e-4 but adjusted q 0.24; NGAL-LCN2 is shared with the tubular module. Neutrophil granule proteins also release with delayed processing, so disease and preanalytical effects cannot be separated."
+      }
+    ],
+    "summary": "Best-supported disease signal is tubular injury: NGAL-LCN2 remains elevated after eGFR-only and full adjustment (q_adj 2.7e-4), and M01 is significant (q_adj 7.4e-8); HAVCR1-KIM-1 is consistent but borderline. Much raw separation is confounded: cases have lower eGFR (p<0.001) and are enriched at site B, which drives platelet-release markers despite zero flagged samples. Cystatin C, B2M and filtration-module differences are eGFR-explained; PRDX-6 tracks hemolysis. GDF-15 is a fragile single-assay finding. Caveat: eGFR may lie on the causal path, so adjusting for it could understate disease effects."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"tubular injury (NGAL, KIM-1)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"P001\", \"P002\", \"M01\"], \"rationale\": \"NGAL-LCN2 stays up after eGFR-only and full adjustment (q_adj 2.7e-4); tubular module q_adj 7.4e-8, 100% same direction. HAVCR1-KIM-1 borderline (q_adj 0.068). eGFR may be on the causal path.\"}, {\"label\": \"eGFR-explained filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"P004\", \"P006\", \"M02\", \"covariate_balance.egfr\"], \"rationale\": \"Cystatin C and B2M effects vanish after adjustment (q_adj 0.78, 0.92); kidney_filtration module falls from z 0.72 to 0.13 (q_adj 0.4). Strongest covariate is eGFR (p<=9e-12).\"}, {\"label\": \"GDF-15 single-assay signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P003\", \"singletons\", \"M02\"], \"rationale\": \"Significant only after full adjustment (q_adj 0.033), not eGFR-only (q 0.18). Sits in nuisance module M02 (q_adj 0.4) and is a single-assay signal, so a technical cause is possible.\"}, {\"label\": \"platelet release, site-linked\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M04\", \"P005\", \"P017\", \"P011\", \"P010\", \"P018\", \"platelet_release\"], \"rationale\": \"Platelet score differs by group (0.54 vs -0.01) and site (B 1.0 vs A -0.41) with zero flagged samples; module adj q 0.51. NAP-2-CXCL7 is significant only in eGFR-only model, which omits platelet_score.\"}, {\"label\": \"PRDX-6 hemolysis-sensitive\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P016\", \"M16\", \"AX5\"], \"rationale\": \"hemolysis_score strongly predicts PRDX-6 (p 1.4e-11), while erythrocyte_lysis score is similar by group (p 0.76). Unadjusted q 0.18; the case effect shifts only after hemolysis is modelled.\"}, {\"label\": \"collection site imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"platelet_release\"], \"rationale\": \"Cases are mostly site B (32 vs 16), controls mostly site A (34 vs 18; p 0.003). Site B carries higher platelet-release scores and loads on AX1, so site-linked processing can create apparent case differences.\"}, {\"label\": \"neutrophil degranulation module\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M03\"], \"rationale\": \"Unadjusted q 5.5e-4 but adjusted q 0.24; NGAL-LCN2 is shared with the tubular module. Neutrophil granule proteins also release with delayed processing, so disease and preanalytical effects cannot be separated.\"}], \"summary\": \"Best-supported disease signal is tubular injury: NGAL-LCN2 remains elevated after eGFR-only and full adjustment (q_adj 2.7e-4), and M01 is significant (q_adj 7.4e-8); HAVCR1-KIM-1 is consistent but borderline. Much raw separation is confounded: cases have lower eGFR (p<0.001) and are enriched at site B, which drives platelet-release markers despite zero flagged samples. Cystatin C, B2M and filtration-module differences are eGFR-explained; PRDX-6 tracks hemolysis. GDF-15 is a fragile single-assay finding. Caveat: eGFR may lie on the causal path, so adjusting for it could understate disease effects.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.008439074999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14899,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13153,
+    "output_tokens_details": {
+      "thinking_tokens": 11457
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14899
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13153,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14899,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14899,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 24137
+}

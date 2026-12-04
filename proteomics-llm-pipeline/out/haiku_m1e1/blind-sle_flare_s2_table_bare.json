@@ -1,0 +1,165 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma-inducible chemokine axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "IP-10-CXCL10 q_bh 4.6e-6",
+          "MIG-CXCL9 q_bh 6.1e-5",
+          "I-TAC-CXCL11 q_bh 0.00013",
+          "IFN-g ratio 0.977"
+        ],
+        "rationale": "Three IFN-\u03b3-inducible chemokines rise together (ratios 1.8\u20132.2, all q<0.001), a coordinated pattern unlikely from one analyte artifact. IFN-\u03b3 itself is flat (ratio 0.98), so chemokines are the readout."
+      },
+      {
+        "label": "Renal-clearance cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "Cystatin C q_bh 0.00029",
+          "TNF-RII q_bh 5.6e-8",
+          "B2M q_bh 0.03",
+          "NGAL-LCN2 q_bh 0.06"
+        ],
+        "rationale": "Cystatin C, B2M, TNF-RI, TNF-RII and NGAL are renally cleared; modest ratios (1.2\u20131.6) mirror eGFR differences. Disease-driven CKD cannot be separated from confounding without eGFR adjustment."
+      },
+      {
+        "label": "B-cell activating factor elevation",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "BAFF ratio 1.762",
+          "BAFF q_bh 1.3e-9"
+        ],
+        "rationale": "BAFF is the most significant analyte (1.76x, q=1e-9). Its B-cell and TNF-family biology fits immune activation, and it is not a recognised renal-clearance marker."
+      },
+      {
+        "label": "Galectin-9 elevation",
+        "proteins": [
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "Galectin-9 ratio 1.545",
+          "Galectin-9 q_bh 2.2e-6"
+        ],
+        "rationale": "Galectin-9 is up 1.55x (q=2e-6), consistent with IFN-driven immune activation. It also responds to general inflammation, so specificity is limited."
+      },
+      {
+        "label": "Stress-responsive cytokine GDF-15",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "GDF-15 ratio 1.461",
+          "GDF-15 q_bh 0.00057"
+        ],
+        "rationale": "GDF-15 is up 1.46x (q=6e-4), but it strongly tracks age, renal function and comorbidity, so its specificity for disease is unclear."
+      },
+      {
+        "label": "Platelet-derived chemokines",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.181",
+          "NAP-2-CXCL7 q_bh 0.0081",
+          "PF-4-CXCL4 ratio 1.601",
+          "PF-4-CXCL4 q_bh 0.11"
+        ],
+        "rationale": "NAP-2-CXCL7 (2.2x) and PF-4 (1.6x) are platelet alpha-granule proteins released during clotting or handling. This suggests sample-preparation differences unless cases truly have platelet activation."
+      },
+      {
+        "label": "Low-abundance cytokines mostly below LLOD",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1b pct_below_llod 54.0",
+          "IL-31 pct_below_llod 54.0",
+          "IFN-b pct_below_llod 69.0",
+          "IL-2 pct_below_llod 67.0",
+          "q_bh >= 0.06"
+        ],
+        "rationale": "IL-1b, IL-31, IFN-b and IL-2 are 54\u201369% below LLOD and not significant after BH (q\u22650.06). Their fold ratios are noise-driven and should not be interpreted."
+      }
+    ],
+    "summary": "Several case-control differences are strong after BH correction (q<0.001 for BAFF, TNF-RII, Galectin-9, IP-10, MIG, I-TAC, Cystatin C, GDF-15), so a real non-null signal is likely. The most coherent biology is an up-regulated IFN-\u03b3-inducible chemokine axis (CXCL10, CXCL9, CXCL11) with BAFF, consistent with immune activation. However, a renal-clearance cluster (Cystatin C, B2M, TNF-RI/RII, NGAL) suggests eGFR differences may confound the results. NAP-2 and PF-4 point to platelet or pre-analytical handling. Most low-abundance analytes are mostly below LLOD and uninterpretable. These are unadjusted medians; covariate adjustment for eGFR, age, sex, medication and sample-handling SOPs is needed before calling a disease-specific signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"IFN-gamma-inducible chemokine axis\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"IP-10-CXCL10 q_bh 4.6e-6\", \"MIG-CXCL9 q_bh 6.1e-5\", \"I-TAC-CXCL11 q_bh 0.00013\", \"IFN-g ratio 0.977\"], \"rationale\": \"Three IFN-\u03b3-inducible chemokines rise together (ratios 1.8\u20132.2, all q<0.001), a coordinated pattern unlikely from one analyte artifact. IFN-\u03b3 itself is flat (ratio 0.98), so chemokines are the readout.\"}, {\"label\": \"Renal-clearance cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"Cystatin C q_bh 0.00029\", \"TNF-RII q_bh 5.6e-8\", \"B2M q_bh 0.03\", \"NGAL-LCN2 q_bh 0.06\"], \"rationale\": \"Cystatin C, B2M, TNF-RI, TNF-RII and NGAL are renally cleared; modest ratios (1.2\u20131.6) mirror eGFR differences. Disease-driven CKD cannot be separated from confounding without eGFR adjustment.\"}, {\"label\": \"B-cell activating factor elevation\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"BAFF ratio 1.762\", \"BAFF q_bh 1.3e-9\"], \"rationale\": \"BAFF is the most significant analyte (1.76x, q=1e-9). Its B-cell and TNF-family biology fits immune activation, and it is not a recognised renal-clearance marker.\"}, {\"label\": \"Galectin-9 elevation\", \"proteins\": [\"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.45, \"evidence\": [\"Galectin-9 ratio 1.545\", \"Galectin-9 q_bh 2.2e-6\"], \"rationale\": \"Galectin-9 is up 1.55x (q=2e-6), consistent with IFN-driven immune activation. It also responds to general inflammation, so specificity is limited.\"}, {\"label\": \"Stress-responsive cytokine GDF-15\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"GDF-15 ratio 1.461\", \"GDF-15 q_bh 0.00057\"], \"rationale\": \"GDF-15 is up 1.46x (q=6e-4), but it strongly tracks age, renal function and comorbidity, so its specificity for disease is unclear.\"}, {\"label\": \"Platelet-derived chemokines\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 ratio 2.181\", \"NAP-2-CXCL7 q_bh 0.0081\", \"PF-4-CXCL4 ratio 1.601\", \"PF-4-CXCL4 q_bh 0.11\"], \"rationale\": \"NAP-2-CXCL7 (2.2x) and PF-4 (1.6x) are platelet alpha-granule proteins released during clotting or handling. This suggests sample-preparation differences unless cases truly have platelet activation.\"}, {\"label\": \"Low-abundance cytokines mostly below LLOD\", \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1b pct_below_llod 54.0\", \"IL-31 pct_below_llod 54.0\", \"IFN-b pct_below_llod 69.0\", \"IL-2 pct_below_llod 67.0\", \"q_bh >= 0.06\"], \"rationale\": \"IL-1b, IL-31, IFN-b and IL-2 are 54\u201369% below LLOD and not significant after BH (q\u22650.06). Their fold ratios are noise-driven and should not be interpreted.\"}], \"summary\": \"Several case-control differences are strong after BH correction (q<0.001 for BAFF, TNF-RII, Galectin-9, IP-10, MIG, I-TAC, Cystatin C, GDF-15), so a real non-null signal is likely. The most coherent biology is an up-regulated IFN-\u03b3-inducible chemokine axis (CXCL10, CXCL9, CXCL11) with BAFF, consistent with immune activation. However, a renal-clearance cluster (Cystatin C, B2M, TNF-RI/RII, NGAL) suggests eGFR differences may confound the results. NAP-2 and PF-4 point to platelet or pre-analytical handling. Most low-abundance analytes are mostly below LLOD and uninterpretable. These are unadjusted medians; covariate adjustment for eGFR, age, sex, medication and sample-handling SOPs is needed before calling a disease-specific signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0047648249999999994,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5985,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8033,
+    "output_tokens_details": {
+      "thinking_tokens": 6067
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5985
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8033,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5985,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5985,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6582
+}

@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Filtration-dependent renal axis",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q_bh=0.00052, ratio 1.35, 1.07 vs 0.79 mg/L",
+          "B2M q_bh=0.014, ratio 1.35",
+          "TNF-RII q_bh=0.014, ratio 1.28",
+          "TNF-RI q_bh=0.022, ratio 1.26"
+        ],
+        "rationale": "Co-elevated markers cleared by the kidney suggest reduced GFR rather than specific disease biology. Cystatin C above about 1 mg/L fits this. Adjust for eGFR or creatinine. If the disease is renal, reinterpret as disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q_bh=0.0041, ratio 2.50",
+          "PF-4-CXCL4 q_bh=0.035, ratio 2.32",
+          "CD40L soluble q_bh=0.013, ratio 2.06"
+        ],
+        "rationale": "Three platelet-derived analytes rise about 2 to 2.5-fold together. This suggests ex vivo platelet activation or platelet carryover from collection or processing. Check platelet counts, processing delay, and tube type before reading it as biology."
+      },
+      {
+        "label": "Adipose-derived FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4 q_bh=0.031, ratio 1.50"
+        ],
+        "rationale": "Modest 1.5-fold rise with q=0.031. FABP4 tracks adiposity and metabolic status. Check BMI before attributing it to disease."
+      },
+      {
+        "label": "IL-10 censored signal",
+        "proteins": [
+          "IL-10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-10 q_bh=0.035",
+          "29% below LLOD",
+          "medians 0.348 vs 0.52 pg/mL"
+        ],
+        "rationale": "Nominally significant, but 29% of values are below LLOD and medians sit near detection limit. Likely a censoring artifact; not interpretable."
+      },
+      {
+        "label": "Nominal-only signals",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "EGFR",
+          "IL-17A",
+          "Ferritin",
+          "IP-10-CXCL10",
+          "Endostatin",
+          "GDF-15",
+          "Galectin-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "nominal p 0.016 to 0.047",
+          "q_bh 0.2 to 0.34"
+        ],
+        "rationale": "Nominal p-values with q of 0.2 to 0.34 are consistent with multiple-testing noise. KIM-1 and GDF-15 would fit kidney or stress biology if confirmed in a replication cohort."
+      }
+    ],
+    "summary": "Nine analytes reach BH q<0.05, all higher in cases except IL-10, which is censored and unreliable. The strongest coherent axes are filtration-dependent markers (Cystatin C, B2M, TNF-RI, TNF-RII), which suggest reduced GFR and are likely a confounder unless the disease is renal. A second axis is platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, CD40L soluble), plausibly from preanalytical platelet activation. Classic inflammatory cytokines show no robust change. Before interpreting disease biology, verify eGFR or creatinine, platelet counts, and collection and processing details."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Filtration-dependent renal axis\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q_bh=0.00052, ratio 1.35, 1.07 vs 0.79 mg/L\", \"B2M q_bh=0.014, ratio 1.35\", \"TNF-RII q_bh=0.014, ratio 1.28\", \"TNF-RI q_bh=0.022, ratio 1.26\"], \"rationale\": \"Co-elevated markers cleared by the kidney suggest reduced GFR rather than specific disease biology. Cystatin C above about 1 mg/L fits this. Adjust for eGFR or creatinine. If the disease is renal, reinterpret as disease biology.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q_bh=0.0041, ratio 2.50\", \"PF-4-CXCL4 q_bh=0.035, ratio 2.32\", \"CD40L soluble q_bh=0.013, ratio 2.06\"], \"rationale\": \"Three platelet-derived analytes rise about 2 to 2.5-fold together. This suggests ex vivo platelet activation or platelet carryover from collection or processing. Check platelet counts, processing delay, and tube type before reading it as biology.\"}, {\"label\": \"Adipose-derived FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4 q_bh=0.031, ratio 1.50\"], \"rationale\": \"Modest 1.5-fold rise with q=0.031. FABP4 tracks adiposity and metabolic status. Check BMI before attributing it to disease.\"}, {\"label\": \"IL-10 censored signal\", \"proteins\": [\"IL-10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-10 q_bh=0.035\", \"29% below LLOD\", \"medians 0.348 vs 0.52 pg/mL\"], \"rationale\": \"Nominally significant, but 29% of values are below LLOD and medians sit near detection limit. Likely a censoring artifact; not interpretable.\"}, {\"label\": \"Nominal-only signals\", \"proteins\": [\"HAVCR1-KIM-1\", \"EGFR\", \"IL-17A\", \"Ferritin\", \"IP-10-CXCL10\", \"Endostatin\", \"GDF-15\", \"Galectin-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"nominal p 0.016 to 0.047\", \"q_bh 0.2 to 0.34\"], \"rationale\": \"Nominal p-values with q of 0.2 to 0.34 are consistent with multiple-testing noise. KIM-1 and GDF-15 would fit kidney or stress biology if confirmed in a replication cohort.\"}], \"summary\": \"Nine analytes reach BH q<0.05, all higher in cases except IL-10, which is censored and unreliable. The strongest coherent axes are filtration-dependent markers (Cystatin C, B2M, TNF-RI, TNF-RII), which suggest reduced GFR and are likely a confounder unless the disease is renal. A second axis is platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, CD40L soluble), plausibly from preanalytical platelet activation. Classic inflammatory cytokines show no robust change. Before interpreting disease biology, verify eGFR or creatinine, platelet counts, and collection and processing details.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0048473249999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5953,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8206,
+    "output_tokens_details": {
+      "thinking_tokens": 6779
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5953
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8206,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5953,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5953,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6533
+}

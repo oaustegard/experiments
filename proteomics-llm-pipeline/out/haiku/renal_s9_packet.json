@@ -1,0 +1,140 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney filtration module (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.95,
+        "evidence": [
+          "M01",
+          "AX1",
+          "covariate_balance.egfr",
+          "P007",
+          "P009",
+          "P011"
+        ],
+        "rationale": "Module effect falls from 0.638 unadjusted to 0.034 adjusted (q 0.86). Cases have lower eGFR (68.6 vs 82.8, p=6e-6); AX1 correlates with eGFR at -0.83. Kidney markers track filtration."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P003",
+          "P010",
+          "P006",
+          "P014",
+          "P018",
+          "preanalytical_scores.platelet_release",
+          "AX2"
+        ],
+        "rationale": "Platelet score is higher in cases (0.5 vs 0) and tracks site B (0.88 vs -0.24). PF-4-CXCL4 fold change falls 2.50 to 1.34 (q 0.52) after adjustment. Consistent with ex vivo activation from slow processing."
+      },
+      {
+        "label": "Neutrophil granule module (residual)",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M02",
+          "P001",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Neutrophil module survives adjustment (q 0.0035) but only NGAL-LCN2 is individually significant. NGAL also tracks kidney function and is released ex vivo with delayed processing, so the source is unresolved."
+      },
+      {
+        "label": "HAVCR1-KIM-1 residual after eGFR adjustment",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P002",
+          "singletons",
+          "AX1"
+        ],
+        "rationale": "Survives eGFR adjustment (fc 1.82, q 0.0025), but is a singleton with possible technical causes such as binding variant or plate issue. Residual eGFR mis-adjustment or genuine tubular injury both fit."
+      },
+      {
+        "label": "Adipokine module (renal clearance)",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "P025",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted signal (z 0.307, q 0.047) vanishes after adjustment (z 0.03, q 0.86). FABP4 tracks eGFR (p 1.1e-6); BMI is balanced (p 0.59), pointing to renal clearance rather than fat mass."
+      }
+    ],
+    "summary": "Cases differ mainly by eGFR (68.6 vs 82.8), site B enrichment (30 vs 14), and a platelet-release score that is higher in cases and driven by site. Kidney-filtration and adipokine signals vanish after eGFR adjustment, and platelet-release proteins look preanalytical. Only NGAL-LCN2 (adj q 0.0016) and HAVCR1-KIM-1 (adj q 0.0025, singleton) survive; both are kidney-tubular markers that may reflect residual eGFR confounding or real injury. No coherent disease-specific biology module survives. The signal is weak and uncertain; eGFR may be a mediator, so verify with stratified analyses, processing-time data and replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Kidney filtration module (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.95, \"evidence\": [\"M01\", \"AX1\", \"covariate_balance.egfr\", \"P007\", \"P009\", \"P011\"], \"rationale\": \"Module effect falls from 0.638 unadjusted to 0.034 adjusted (q 0.86). Cases have lower eGFR (68.6 vs 82.8, p=6e-6); AX1 correlates with eGFR at -0.83. Kidney markers track filtration.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P003\", \"P010\", \"P006\", \"P014\", \"P018\", \"preanalytical_scores.platelet_release\", \"AX2\"], \"rationale\": \"Platelet score is higher in cases (0.5 vs 0) and tracks site B (0.88 vs -0.24). PF-4-CXCL4 fold change falls 2.50 to 1.34 (q 0.52) after adjustment. Consistent with ex vivo activation from slow processing.\"}, {\"label\": \"Neutrophil granule module (residual)\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M02\", \"P001\", \"covariate_balance.egfr\"], \"rationale\": \"Neutrophil module survives adjustment (q 0.0035) but only NGAL-LCN2 is individually significant. NGAL also tracks kidney function and is released ex vivo with delayed processing, so the source is unresolved.\"}, {\"label\": \"HAVCR1-KIM-1 residual after eGFR adjustment\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P002\", \"singletons\", \"AX1\"], \"rationale\": \"Survives eGFR adjustment (fc 1.82, q 0.0025), but is a singleton with possible technical causes such as binding variant or plate issue. Residual eGFR mis-adjustment or genuine tubular injury both fit.\"}, {\"label\": \"Adipokine module (renal clearance)\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"P025\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted signal (z 0.307, q 0.047) vanishes after adjustment (z 0.03, q 0.86). FABP4 tracks eGFR (p 1.1e-6); BMI is balanced (p 0.59), pointing to renal clearance rather than fat mass.\"}], \"summary\": \"Cases differ mainly by eGFR (68.6 vs 82.8), site B enrichment (30 vs 14), and a platelet-release score that is higher in cases and driven by site. Kidney-filtration and adipokine signals vanish after eGFR adjustment, and platelet-release proteins look preanalytical. Only NGAL-LCN2 (adj q 0.0016) and HAVCR1-KIM-1 (adj q 0.0025, singleton) survive; both are kidney-tubular markers that may reflect residual eGFR confounding or real injury. No coherent disease-specific biology module survives. The signal is weak and uncertain; eGFR may be a mediator, so verify with stratified analyses, processing-time data and replication.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006731575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13011,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10210,
+    "output_tokens_details": {
+      "thinking_tokens": 8819
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13011
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10210,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13011,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13011,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21106
+}

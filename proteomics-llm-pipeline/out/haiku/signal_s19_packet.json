@@ -1,0 +1,189 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Interferon-gamma chemokine/checkpoint response",
+        "proteins": [
+          "MIG-CXCL9",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P003",
+          "P005",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Survives covariate adjustment: module q_adj 1.8e-5, all members same direction, no residual correlation; MIG-CXCL9 q_adj 0.02, PD-L1 q_adj 0.02. Only two members significant; pathway is non-specific (infection, autoimmunity)."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P001",
+          "P002",
+          "P010",
+          "P011",
+          "P022",
+          "P014",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted module q 2.7e-6 collapses after adjustment (adj z 0.036, q 0.9); eGFR differs strongly (p 6.8e-8). eGFR may partly lie on the disease pathway, so over-adjustment is possible."
+      },
+      {
+        "label": "Platelet alpha-granule release (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M04",
+          "P009",
+          "P012",
+          "P019",
+          "P026",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score differs by group (0.56 vs 0.07) and site (B 1.09 vs A -0.32); module collapses after adjustment (adj z -0.046). Ex vivo release from slow processing; site B holds most cases."
+      },
+      {
+        "label": "Resistin (eGFR-confounded)",
+        "proteins": [
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P006"
+        ],
+        "rationale": "Unadjusted q 0.011 falls to q_adj 0.64 after adjustment; eGFR p 0.019. Renally cleared, so eGFR plausibly drives the raw difference."
+      },
+      {
+        "label": "NGAL-LCN2 (renal/neutrophil)",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P007",
+          "M06"
+        ],
+        "rationale": "Unadjusted FC 1.30 (q 0.02) becomes null after adjustment (FC 0.98); eGFR p 6e-8. Renally filtered; neutrophil module shows no signal (q_adj 0.99)."
+      },
+      {
+        "label": "CD163 macrophage marker",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Unadjusted q 0.0023, adjusted q 0.16; platelet_score p 0.044. Monocyte/macrophage-shed marker; adjusted effect unsupported, could reflect biology or handling."
+      },
+      {
+        "label": "Angiogenesis module (not robust)",
+        "proteins": [
+          "VEGF-A",
+          "VEGF-C",
+          "VEGF-D",
+          "Ang-2",
+          "Tie-2",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P017",
+          "P027"
+        ],
+        "rationale": "Unadjusted module q 0.0016 falls to q_adj 0.35 after adjustment; VEGF-A tracks site B (p 0.018). Not supported after adjustment."
+      },
+      {
+        "label": "Erythrocyte lysis (flagged samples)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M11",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Three hemolysis-flagged samples, all cases and all site B; score does not differ by group (p 0.66) and module is null after adjustment. Sensitivity analysis excluding flagged samples advised."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are explained by eGFR (68 vs 85, p 6.8e-8) and by platelet-release scores that track site B, which holds 32 cases versus 13 controls. Kidney-filtration and platelet-release modules lose their effect after adjustment (q 0.9). The only signal surviving adjustment is the interferon-gamma-response module (adj z 0.60, q_adj 1.8e-5, all members same direction), driven by MIG-CXCL9 and PD-L1 epitope 1 (q_adj 0.02). This signal is non-specific, rests on two assays, and may carry residual site imbalance. A moderate disease signal is plausible but not established."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Interferon-gamma chemokine/checkpoint response\", \"proteins\": [\"MIG-CXCL9\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P003\", \"P005\", \"proteins_q_adj_lt_0_10\"], \"rationale\": \"Survives covariate adjustment: module q_adj 1.8e-5, all members same direction, no residual correlation; MIG-CXCL9 q_adj 0.02, PD-L1 q_adj 0.02. Only two members significant; pathway is non-specific (infection, autoimmunity).\"}, {\"label\": \"Kidney filtration markers (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P001\", \"P002\", \"P010\", \"P011\", \"P022\", \"P014\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted module q 2.7e-6 collapses after adjustment (adj z 0.036, q 0.9); eGFR differs strongly (p 6.8e-8). eGFR may partly lie on the disease pathway, so over-adjustment is possible.\"}, {\"label\": \"Platelet alpha-granule release (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M04\", \"P009\", \"P012\", \"P019\", \"P026\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score differs by group (0.56 vs 0.07) and site (B 1.09 vs A -0.32); module collapses after adjustment (adj z -0.046). Ex vivo release from slow processing; site B holds most cases.\"}, {\"label\": \"Resistin (eGFR-confounded)\", \"proteins\": [\"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"P006\"], \"rationale\": \"Unadjusted q 0.011 falls to q_adj 0.64 after adjustment; eGFR p 0.019. Renally cleared, so eGFR plausibly drives the raw difference.\"}, {\"label\": \"NGAL-LCN2 (renal/neutrophil)\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P007\", \"M06\"], \"rationale\": \"Unadjusted FC 1.30 (q 0.02) becomes null after adjustment (FC 0.98); eGFR p 6e-8. Renally filtered; neutrophil module shows no signal (q_adj 0.99).\"}, {\"label\": \"CD163 macrophage marker\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P004\"], \"rationale\": \"Unadjusted q 0.0023, adjusted q 0.16; platelet_score p 0.044. Monocyte/macrophage-shed marker; adjusted effect unsupported, could reflect biology or handling.\"}, {\"label\": \"Angiogenesis module (not robust)\", \"proteins\": [\"VEGF-A\", \"VEGF-C\", \"VEGF-D\", \"Ang-2\", \"Tie-2\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P017\", \"P027\"], \"rationale\": \"Unadjusted module q 0.0016 falls to q_adj 0.35 after adjustment; VEGF-A tracks site B (p 0.018). Not supported after adjustment.\"}, {\"label\": \"Erythrocyte lysis (flagged samples)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M11\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Three hemolysis-flagged samples, all cases and all site B; score does not differ by group (p 0.66) and module is null after adjustment. Sensitivity analysis excluding flagged samples advised.\"}], \"summary\": \"Most unadjusted case-control differences are explained by eGFR (68 vs 85, p 6.8e-8) and by platelet-release scores that track site B, which holds 32 cases versus 13 controls. Kidney-filtration and platelet-release modules lose their effect after adjustment (q 0.9). The only signal surviving adjustment is the interferon-gamma-response module (adj z 0.60, q_adj 1.8e-5, all members same direction), driven by MIG-CXCL9 and PD-L1 epitope 1 (q_adj 0.02). This signal is non-specific, rests on two assays, and may carry residual site imbalance. A moderate disease signal is plausible but not established.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.006865574999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12915,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10502,
+    "output_tokens_details": {
+      "thinking_tokens": 8616
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12915
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10502,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12915,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12915,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20944
+}

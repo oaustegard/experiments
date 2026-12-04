@@ -1,0 +1,125 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "B2M 16000X q=1.8e-05",
+          "Cystatin C 16000X q=0.00055"
+        ],
+        "rationale": "Both are glomerular-filtration markers rising together (ratios 1.37 and 1.33), the classic eGFR signature. Unless the disease is kidney-related, this likely reflects renal clearance rather than disease biology. Adjust for eGFR."
+      },
+      {
+        "label": "Soluble TNF receptors",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "TNF-RI 800X q=0.036",
+          "TNF-RII 800X q=0.043"
+        ],
+        "rationale": "Modest, FDR-borderline increases (ratios 1.13 and 1.23). TNFR1 and TNFR2 are among the strongest eGFR-associated plasma markers, so renal function is the first explanation to test."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 800X q=0.0064",
+          "NAP-2-CXCL7 16000X q=0.009"
+        ],
+        "rationale": "Largest fold changes (3.3x, 2.8x), co-directional and FDR-significant. Suggests platelet contamination or differential ex vivo activation. Check platelet counts and processing SOPs before making biological claims."
+      },
+      {
+        "label": "IL-1a near detection limit",
+        "proteins": [
+          "IL-1a"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1a 2X pct_below_llod=50 q=0.073"
+        ],
+        "rationale": "The ratio of 2.34 is driven by values near the LLOD, with half of samples below it. Medians are unreliable, and q=0.073 does not pass FDR."
+      },
+      {
+        "label": "Renal and stress-associated trends (sub-threshold)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "NGAL-LCN2 16000X q=0.063",
+          "HAVCR1-KIM-1 2X q=0.086",
+          "GDF-15 40X q=0.078",
+          "Endostatin 16000X q=0.063"
+        ],
+        "rationale": "Not significant, but directionally consistent with the renal cluster. NGAL, KIM-1 and GDF-15 also reflect tubular injury and age. Interpret only after eGFR adjustment."
+      }
+    ],
+    "summary": "Six proteins pass BH FDR<0.05: B2M, Cystatin C, PF-4-CXCL4, NAP-2-CXCL7, TNF-RI, TNF-RII. The B2M/Cystatin C and TNF-receptor pattern most resembles eGFR-driven variation, and the platelet pair suggests pre-analytical contamination, so neither is yet evidence of disease biology. Most other assays show no difference. Many 2X assays are mostly below LLOD and their ratios (e.g., IL-23, GM-CSF, IL-1a) are unreliable. Disease identity is unspecified and there are no covariates. Needed: adjust for eGFR, age, sex, BMI and medications; check platelet counts and collection SOPs; confirm with replicates or an orthogonal assay."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"B2M 16000X q=1.8e-05\", \"Cystatin C 16000X q=0.00055\"], \"rationale\": \"Both are glomerular-filtration markers rising together (ratios 1.37 and 1.33), the classic eGFR signature. Unless the disease is kidney-related, this likely reflects renal clearance rather than disease biology. Adjust for eGFR.\"}, {\"label\": \"Soluble TNF receptors\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"TNF-RI 800X q=0.036\", \"TNF-RII 800X q=0.043\"], \"rationale\": \"Modest, FDR-borderline increases (ratios 1.13 and 1.23). TNFR1 and TNFR2 are among the strongest eGFR-associated plasma markers, so renal function is the first explanation to test.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 800X q=0.0064\", \"NAP-2-CXCL7 16000X q=0.009\"], \"rationale\": \"Largest fold changes (3.3x, 2.8x), co-directional and FDR-significant. Suggests platelet contamination or differential ex vivo activation. Check platelet counts and processing SOPs before making biological claims.\"}, {\"label\": \"IL-1a near detection limit\", \"proteins\": [\"IL-1a\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1a 2X pct_below_llod=50 q=0.073\"], \"rationale\": \"The ratio of 2.34 is driven by values near the LLOD, with half of samples below it. Medians are unreliable, and q=0.073 does not pass FDR.\"}, {\"label\": \"Renal and stress-associated trends (sub-threshold)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"GDF-15\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"NGAL-LCN2 16000X q=0.063\", \"HAVCR1-KIM-1 2X q=0.086\", \"GDF-15 40X q=0.078\", \"Endostatin 16000X q=0.063\"], \"rationale\": \"Not significant, but directionally consistent with the renal cluster. NGAL, KIM-1 and GDF-15 also reflect tubular injury and age. Interpret only after eGFR adjustment.\"}], \"summary\": \"Six proteins pass BH FDR<0.05: B2M, Cystatin C, PF-4-CXCL4, NAP-2-CXCL7, TNF-RI, TNF-RII. The B2M/Cystatin C and TNF-receptor pattern most resembles eGFR-driven variation, and the platelet pair suggests pre-analytical contamination, so neither is yet evidence of disease biology. Most other assays show no difference. Many 2X assays are mostly below LLOD and their ratios (e.g., IL-23, GM-CSF, IL-1a) are unreliable. Disease identity is unspecified and there are no covariates. Needed: adjust for eGFR, age, sex, BMI and medications; check platelet counts and collection SOPs; confirm with replicates or an orthogonal assay.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.004452575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5963,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7414,
+    "output_tokens_details": {
+      "thinking_tokens": 6062
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5963
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7414,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5963,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5963,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6537
+}

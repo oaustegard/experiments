@@ -1,0 +1,115 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.93,
+    "findings": [
+      {
+        "label": "IFN-gamma-axis immune activation",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "BAFF",
+          "Galectin-9",
+          "TNF-RII",
+          "TNF-RI",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "BAFF",
+          "Galectin-9",
+          "TNF-RII",
+          "B2M"
+        ],
+        "rationale": "Coherent, highly significant increases in the CXCR3 ligands, BAFF, Galectin-9 and TNF receptors. All are detectable (\u22480% below LLOD) and mutually consistent, which fits T-cell/IFN-gamma-driven inflammation rather than noise."
+      },
+      {
+        "label": "Platelet activation / carryover",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "rationale": "Platelet-granule proteins rise together (ratios 1.8\u20132.2), with RANTES trending up. This is the typical signature of differential platelet contamination or activation from collection, centrifugation or storage differences, though real platelet activation is possible."
+      },
+      {
+        "label": "Possible renal function confounding",
+        "proteins": [
+          "Cystatin C",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "B2M",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "Cystatin C, B2M, TNF-RII, FGF-23 and KIM-1 are all sensitive to reduced GFR or kidney injury. Case-control eGFR imbalance could contribute, though IFN-driven B2M and TNF-RII rises overlap. Check creatinine/eGFR."
+      }
+    ],
+    "summary": "Strong, coherent signal: cases show an IFN-gamma/T-cell activation pattern (CXCL9/10/11, BAFF, Galectin-9, TNF-RI/RII, B2M) with highly significant BH q-values, most likely real disease biology. A separate platelet-protein cluster (CXCL7, CXCL4, sCD40L, PDGF-AB) points to a preanalytical platelet artifact and should be checked against sample handling before interpretation. Cystatin C, FGF-23, KIM-1 and B2M may reflect renal-function imbalance; adjust for eGFR/age. Most low-abundance cytokines are largely below LLOD and null, so they carry no information. Validate after adjusting for confounders and platelet markers."
+  },
+  "raw": "{\"p_disease_signal\": 0.93,\n \"findings\": [\n  {\"label\": \"IFN-gamma-axis immune activation\",\n   \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"BAFF\", \"Galectin-9\", \"TNF-RII\", \"TNF-RI\", \"B2M\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"BAFF\", \"Galectin-9\", \"TNF-RII\", \"B2M\"],\n   \"rationale\": \"Coherent, highly significant increases in the CXCR3 ligands, BAFF, Galectin-9 and TNF receptors. All are detectable (\u22480% below LLOD) and mutually consistent, which fits T-cell/IFN-gamma-driven inflammation rather than noise.\"},\n  {\"label\": \"Platelet activation / carryover\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n   \"rationale\": \"Platelet-granule proteins rise together (ratios 1.8\u20132.2), with RANTES trending up. This is the typical signature of differential platelet contamination or activation from collection, centrifugation or storage differences, though real platelet activation is possible.\"},\n  {\"label\": \"Possible renal function confounding\",\n   \"proteins\": [\"Cystatin C\", \"FGF-23\", \"HAVCR1-KIM-1\", \"B2M\", \"TNF-RII\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\"],\n   \"rationale\": \"Cystatin C, B2M, TNF-RII, FGF-23 and KIM-1 are all sensitive to reduced GFR or kidney injury. Case-control eGFR imbalance could contribute, though IFN-driven B2M and TNF-RII rises overlap. Check creatinine/eGFR.\"}\n ],\n \"summary\": \"Strong, coherent signal: cases show an IFN-gamma/T-cell activation pattern (CXCL9/10/11, BAFF, Galectin-9, TNF-RI/RII, B2M) with highly significant BH q-values, most likely real disease biology. A separate platelet-protein cluster (CXCL7, CXCL4, sCD40L, PDGF-AB) points to a preanalytical platelet artifact and should be checked against sample handling before interpretation. Cystatin C, FGF-23, KIM-1 and B2M may reflect renal-function imbalance; adjust for eGFR/age. Most low-abundance cytokines are largely below LLOD and null, so they carry no information. Validate after adjusting for confounders and platelet markers.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.038554,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5972,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2362,
+    "output_tokens_details": {
+      "thinking_tokens": 1195
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5972
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2362,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5972,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6586
+}

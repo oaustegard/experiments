@@ -1,0 +1,129 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.55,
+        "evidence": [
+          "HAVCR1-KIM-1 ratio 2.66, q 1.8e-08",
+          "NGAL-LCN2 ratio 1.552, q 3.5e-05",
+          "0% below LLOD for NGAL-LCN2"
+        ],
+        "rationale": "Strongest FDR-significant signal, with a classic proximal tubular injury pattern. Real disease biology if the disease affects the kidney; otherwise may reflect renal-function imbalance between groups."
+      },
+      {
+        "label": "Filtration (GFR) markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C ratio 1.232, q 0.014",
+          "B2M ratio 1.294, q 0.052"
+        ],
+        "rationale": "Both are cleared by glomerular filtration and rise as eGFR falls. Their pattern suggests cases have lower kidney function, so the signal is likely confounded unless adjusted for eGFR."
+      },
+      {
+        "label": "Mineral/bone-renal axis",
+        "proteins": [
+          "Osteopontin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Osteopontin ratio 1.481, q 0.03",
+          "FGF-23 ratio 1.63, q 0.035"
+        ],
+        "rationale": "Both rise with declining kidney function and inflammation. Borderline FDR significance; FGF-23 is also partly below LLOD in 3% of samples. Interpretation depends on disease context."
+      },
+      {
+        "label": "Neuronal injury trend",
+        "proteins": [
+          "Neurofilament L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "Neurofilament L ratio 1.334, p 0.029, q 0.27"
+        ],
+        "rationale": "Nominal p-value only; does not survive FDR correction. Worth replication if neurological disease is plausible."
+      },
+      {
+        "label": "Low-detect analytes with large ratios",
+        "proteins": [
+          "IL-23",
+          "IL-17E-IL-25",
+          "IL-1b",
+          "IL-31",
+          "IL-17A",
+          "IL-1a"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-23 48% below LLOD, q 0.5",
+          "IL-17E-IL-25 49% below LLOD, q 0.93",
+          "IL-1b 56% below LLOD, q 0.66",
+          "IL-31 54% below LLOD, q 0.57",
+          "IL-17A 25% below LLOD, q 0.36"
+        ],
+        "rationale": "Large fold changes (up to 2.3) are not reliable because most values sit near or below the detection limit. Should not be interpreted biologically."
+      }
+    ],
+    "summary": "Only a small renal cluster reaches FDR significance: KIM-1 and NGAL (tubular injury) and cystatin C (q 0.014). Cystatin C and B2M together suggest reduced filtration in cases, which could confound the disease signal. The remaining proteins are null after correction. Several high-ratio analytes are mostly below LLOD and should be disregarded. Before biological interpretation, adjust for eGFR, age, sex, and medication, and check preanalytical variables (fasting, processing time, hemolysis) and plate effects. With 50 vs 50 samples, the study is underpowered for most analytes. Replication is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.55, \"evidence\": [\"HAVCR1-KIM-1 ratio 2.66, q 1.8e-08\", \"NGAL-LCN2 ratio 1.552, q 3.5e-05\", \"0% below LLOD for NGAL-LCN2\"], \"rationale\": \"Strongest FDR-significant signal, with a classic proximal tubular injury pattern. Real disease biology if the disease affects the kidney; otherwise may reflect renal-function imbalance between groups.\"}, {\"label\": \"Filtration (GFR) markers\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C ratio 1.232, q 0.014\", \"B2M ratio 1.294, q 0.052\"], \"rationale\": \"Both are cleared by glomerular filtration and rise as eGFR falls. Their pattern suggests cases have lower kidney function, so the signal is likely confounded unless adjusted for eGFR.\"}, {\"label\": \"Mineral/bone-renal axis\", \"proteins\": [\"Osteopontin\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"Osteopontin ratio 1.481, q 0.03\", \"FGF-23 ratio 1.63, q 0.035\"], \"rationale\": \"Both rise with declining kidney function and inflammation. Borderline FDR significance; FGF-23 is also partly below LLOD in 3% of samples. Interpretation depends on disease context.\"}, {\"label\": \"Neuronal injury trend\", \"proteins\": [\"Neurofilament L\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"Neurofilament L ratio 1.334, p 0.029, q 0.27\"], \"rationale\": \"Nominal p-value only; does not survive FDR correction. Worth replication if neurological disease is plausible.\"}, {\"label\": \"Low-detect analytes with large ratios\", \"proteins\": [\"IL-23\", \"IL-17E-IL-25\", \"IL-1b\", \"IL-31\", \"IL-17A\", \"IL-1a\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-23 48% below LLOD, q 0.5\", \"IL-17E-IL-25 49% below LLOD, q 0.93\", \"IL-1b 56% below LLOD, q 0.66\", \"IL-31 54% below LLOD, q 0.57\", \"IL-17A 25% below LLOD, q 0.36\"], \"rationale\": \"Large fold changes (up to 2.3) are not reliable because most values sit near or below the detection limit. Should not be interpreted biologically.\"}], \"summary\": \"Only a small renal cluster reaches FDR significance: KIM-1 and NGAL (tubular injury) and cystatin C (q 0.014). Cystatin C and B2M together suggest reduced filtration in cases, which could confound the disease signal. The remaining proteins are null after correction. Several high-ratio analytes are mostly below LLOD and should be disregarded. Before biological interpretation, adjust for eGFR, age, sex, and medication, and check preanalytical variables (fasting, processing time, hemolysis) and plate effects. With 50 vs 50 samples, the study is underpowered for most analytes. Replication is needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0028242000000000002,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5956,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4159,
+    "output_tokens_details": {
+      "thinking_tokens": 2853
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5956
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4159,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5956,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5956,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6534
+}

@@ -1,0 +1,157 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR / renal clearance confounding",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.92,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P004",
+          "P005",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69.8 vs 86.4, p=3.7e-8). These markers rise as clearance falls. Adjusted FC 0.96-1.03, q_adj >= 0.87; module q_adj 0.96."
+      },
+      {
+        "label": "platelet release pre-analytical artifact",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX2",
+          "platelet_release",
+          "P003",
+          "P011",
+          "P007",
+          "P006",
+          "P008"
+        ],
+        "rationale": "Platelet score 0.71 vs 0.10 in cases (p=4.8e-5); site B 0.95 vs A -0.27. Alpha-granule proteins release ex vivo, yet zero samples were flagged. Adjusted FC 0.87-1.13, q_adj >= 0.82."
+      },
+      {
+        "label": "site B batch / collection confounding",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "41 of 50 cases vs 14 of 50 controls are at site B. site_B correlates -0.53 with AX1 and -0.55 with AX2. Group and batch are nearly collinear, so adjustment is weak."
+      },
+      {
+        "label": "neutrophil granule proteins",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M03",
+          "P010",
+          "P012"
+        ],
+        "rationale": "Nominal unadjusted module signal (q=0.0045) disappears after adjustment (q_adj 0.56; MPO q_adj 0.62). Granule proteins also release with delayed processing, so artifact is not excluded."
+      },
+      {
+        "label": "acute-phase / AX4 residual trend",
+        "proteins": [
+          "MIP-3b",
+          "Hepcidin",
+          "SAA",
+          "CD14"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "AX4",
+          "M08",
+          "P023"
+        ],
+        "rationale": "AX4 correlates -0.29 with case status. Site and platelet score do not explain it, but eGFR (0.26) partly does. Acute-phase module q_adj 0.56; Hepcidin q_adj 0.70. Weak."
+      },
+      {
+        "label": "GDF-15 stress marker",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P009",
+          "M01"
+        ],
+        "rationale": "Nominal unadjusted q=0.037 (FC 1.38), but adjusted FC 1.14 with q_adj 0.82. Strongest covariate is age (p=1.6e-5), and GDF-15 also rises as eGFR falls, so it cannot be separated from those."
+      }
+    ],
+    "summary": "No protein survives adjustment: proteins_q_adj_lt_0_10 is empty and every module has q_adj >= 0.56. The unadjusted signal (Cystatin C, B2M, TNF receptors, platelet alpha-granule proteins) is explained by eGFR, pre-analytical platelet release and site, which is almost fully confounded with case status (41/50 cases at site B vs 14/50 controls). The platelet score differs by group (0.71 vs 0.10), yet zero samples were flagged, so QC gave false reassurance. Residual AX4/acute-phase trend is weak. Adjusting for eGFR and platelet score may also remove disease-driven change. Treat as no credible signal; verify processing times and site."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR / renal clearance confounding\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.92, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P004\", \"P005\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69.8 vs 86.4, p=3.7e-8). These markers rise as clearance falls. Adjusted FC 0.96-1.03, q_adj >= 0.87; module q_adj 0.96.\"}, {\"label\": \"platelet release pre-analytical artifact\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX2\", \"platelet_release\", \"P003\", \"P011\", \"P007\", \"P006\", \"P008\"], \"rationale\": \"Platelet score 0.71 vs 0.10 in cases (p=4.8e-5); site B 0.95 vs A -0.27. Alpha-granule proteins release ex vivo, yet zero samples were flagged. Adjusted FC 0.87-1.13, q_adj >= 0.82.\"}, {\"label\": \"site B batch / collection confounding\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"AX2\"], \"rationale\": \"41 of 50 cases vs 14 of 50 controls are at site B. site_B correlates -0.53 with AX1 and -0.55 with AX2. Group and batch are nearly collinear, so adjustment is weak.\"}, {\"label\": \"neutrophil granule proteins\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M03\", \"P010\", \"P012\"], \"rationale\": \"Nominal unadjusted module signal (q=0.0045) disappears after adjustment (q_adj 0.56; MPO q_adj 0.62). Granule proteins also release with delayed processing, so artifact is not excluded.\"}, {\"label\": \"acute-phase / AX4 residual trend\", \"proteins\": [\"MIP-3b\", \"Hepcidin\", \"SAA\", \"CD14\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"AX4\", \"M08\", \"P023\"], \"rationale\": \"AX4 correlates -0.29 with case status. Site and platelet score do not explain it, but eGFR (0.26) partly does. Acute-phase module q_adj 0.56; Hepcidin q_adj 0.70. Weak.\"}, {\"label\": \"GDF-15 stress marker\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P009\", \"M01\"], \"rationale\": \"Nominal unadjusted q=0.037 (FC 1.38), but adjusted FC 1.14 with q_adj 0.82. Strongest covariate is age (p=1.6e-5), and GDF-15 also rises as eGFR falls, so it cannot be separated from those.\"}], \"summary\": \"No protein survives adjustment: proteins_q_adj_lt_0_10 is empty and every module has q_adj >= 0.56. The unadjusted signal (Cystatin C, B2M, TNF receptors, platelet alpha-granule proteins) is explained by eGFR, pre-analytical platelet release and site, which is almost fully confounded with case status (41/50 cases at site B vs 14/50 controls). The platelet score differs by group (0.71 vs 0.10), yet zero samples were flagged, so QC gave false reassurance. Residual AX4/acute-phase trend is weak. Adjusting for eGFR and platelet score may also remove disease-driven change. Treat as no credible signal; verify processing times and site.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.007320575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12387,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11544,
+    "output_tokens_details": {
+      "thinking_tokens": 10027
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12387
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11544,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12387,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12387,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19878
+}

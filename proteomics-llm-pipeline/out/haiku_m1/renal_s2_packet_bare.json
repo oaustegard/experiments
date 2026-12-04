@@ -1,0 +1,143 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Tubular injury (residual after adjustment)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "AX2",
+          "eGFR covariate"
+        ],
+        "rationale": "Survives eGFR and preanalytical adjustment (NGAL-LCN2 q_adj 2.7e-4; module q_adj 7e-8). KIM-1 is borderline (q_adj 0.068). eGFR may be a disease mediator, so adjusting for it could be overly conservative."
+      },
+      {
+        "label": "Platelet release (preanalytical)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M04",
+          "AX1",
+          "P005",
+          "P010",
+          "P011",
+          "P017",
+          "P018",
+          "platelet_release score p=0.0009",
+          "site_B"
+        ],
+        "rationale": "Unadjusted FC 1.6-2.1, but all adjusted effects go to about 1 (q_adj at least 0.51). Platelet score differs by group and tracks site B (mean 1.0). Points to ex vivo platelet activation."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P009",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68.4 vs 83.3, p=7e-6). Cystatin C tracks eGFR (p=1e-15). Module adjusted effect is null (q_adj 0.4), so this reflects filtration, not injury."
+      },
+      {
+        "label": "GDF-15 singleton",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P003",
+          "singletons",
+          "M02"
+        ],
+        "rationale": "Only non-module protein surviving adjustment (q_adj 0.033), but it is a single assay with possible binding, cross-reactivity or plate causes. GDF-15 also rises with age and falling eGFR. Needs replication."
+      },
+      {
+        "label": "Hemolysis-linked red-cell protein",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P016",
+          "M16",
+          "AX5",
+          "hemolysis_score"
+        ],
+        "rationale": "Unadjusted FC 1.41 rises to 1.54 after hemolysis adjustment, but q_adj is 0.068. Hemolysis is strongly associated with PRDX-6 (p=1.4e-11), so the result is unreliable."
+      }
+    ],
+    "summary": "Most of the unadjusted cases-vs-controls signal is preanalytical or confounded. Platelet-release proteins track platelet score, which differs by group and by site, and their adjusted effects vanish. Filtration markers (cystatin C, B2M, TNF-RI/II) reflect lower eGFR in cases. Cases are also site-imbalanced (32 B vs 16 controls), so covariate adjustment is partly collinear. The more credible residual signal is tubular injury (NGAL-LCN2 strongest; KIM-1 borderline), plus the singleton GDF-15. Recommended next steps: check processing time and hemolysis data, run site-stratified models, do sensitivity analyses treating eGFR as a mediator, and validate GDF-15 on an orthogonal assay."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Tubular injury (residual after adjustment)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M01\", \"P001\", \"P002\", \"AX2\", \"eGFR covariate\"], \"rationale\": \"Survives eGFR and preanalytical adjustment (NGAL-LCN2 q_adj 2.7e-4; module q_adj 7e-8). KIM-1 is borderline (q_adj 0.068). eGFR may be a disease mediator, so adjusting for it could be overly conservative.\"}, {\"label\": \"Platelet release (preanalytical)\", \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PF-4-CXCL4\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M04\", \"AX1\", \"P005\", \"P010\", \"P011\", \"P017\", \"P018\", \"platelet_release score p=0.0009\", \"site_B\"], \"rationale\": \"Unadjusted FC 1.6-2.1, but all adjusted effects go to about 1 (q_adj at least 0.51). Platelet score differs by group and tracks site B (mean 1.0). Points to ex vivo platelet activation.\"}, {\"label\": \"Kidney filtration markers (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P004\", \"P006\", \"P009\", \"P015\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have markedly lower eGFR (68.4 vs 83.3, p=7e-6). Cystatin C tracks eGFR (p=1e-15). Module adjusted effect is null (q_adj 0.4), so this reflects filtration, not injury.\"}, {\"label\": \"GDF-15 singleton\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P003\", \"singletons\", \"M02\"], \"rationale\": \"Only non-module protein surviving adjustment (q_adj 0.033), but it is a single assay with possible binding, cross-reactivity or plate causes. GDF-15 also rises with age and falling eGFR. Needs replication.\"}, {\"label\": \"Hemolysis-linked red-cell protein\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P016\", \"M16\", \"AX5\", \"hemolysis_score\"], \"rationale\": \"Unadjusted FC 1.41 rises to 1.54 after hemolysis adjustment, but q_adj is 0.068. Hemolysis is strongly associated with PRDX-6 (p=1.4e-11), so the result is unreliable.\"}], \"summary\": \"Most of the unadjusted cases-vs-controls signal is preanalytical or confounded. Platelet-release proteins track platelet score, which differs by group and by site, and their adjusted effects vanish. Filtration markers (cystatin C, B2M, TNF-RI/II) reflect lower eGFR in cases. Cases are also site-imbalanced (32 B vs 16 controls), so covariate adjustment is partly collinear. The more credible residual signal is tubular injury (NGAL-LCN2 strongest; KIM-1 borderline), plus the singleton GDF-15. Recommended next steps: check processing time and hemolysis data, run site-stratified models, do sensitivity analyses treating eGFR as a mediator, and validate GDF-15 on an orthogonal assay.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005054575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13339,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6774,
+    "output_tokens_details": {
+      "thinking_tokens": 5391
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13339
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6774,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13339,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13339,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21529
+}

@@ -1,0 +1,136 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.68,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002"
+        ],
+        "rationale": "Only coherent biology module surviving adjustment (q_adj 7e-8, all members same direction). Both markers are strongly eGFR-linked, and cases have much lower eGFR, so residual confounding is possible. Neutrophil module not supportive."
+      },
+      {
+        "label": "Platelet release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M04",
+          "AX1",
+          "P005",
+          "P017",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Unadjusted rise vanishes after adjustment (M04 q_adj 0.51). Platelet score tracks site B, which is enriched in cases (32 vs 16). Strong batch/site processing confound."
+      },
+      {
+        "label": "Renal filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P009",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83). Effects collapse after eGFR adjustment (fc_adj about 1, M02 q_adj 0.4), consistent with reduced clearance rather than disease-specific biology."
+      },
+      {
+        "label": "GDF-15 singleton",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P003",
+          "M02"
+        ],
+        "rationale": "Adjusted q 0.033 with fc 1.44, but GDF-15 is eGFR- and age-sensitive and is a single assay in a nuisance module. Could reflect residual renal confounding or general stress; unreplicated."
+      },
+      {
+        "label": "PRDX-6 hemolysis-linked",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P016",
+          "M16",
+          "AX5"
+        ],
+        "rationale": "Adjusted q 0.068 only, strongly driven by hemolysis score (p 1e-11). Rest of the lysis module shows no case effect, so this is likely a handling artifact."
+      }
+    ],
+    "summary": "The case-control differences are dominated by confounding. Cases have lower eGFR and are enriched at site B, where platelet-release scores are high. Platelet-granule proteins and renal-filtration markers (Cystatin C, B2M, TNF-RI/II) look strong unadjusted but vanish after adjustment. The only coherent adjusted signal is tubular injury (NGAL-LCN2, HAVCR1-KIM-1), which is plausibly real but vulnerable to residual eGFR confounding. GDF-15 and PRDX-6 are weak, single-assay or artifact-prone results. Other biology modules show nothing. Overall, a modest chance of true disease signal, mainly renal tubular."
+  },
+  "raw": "{\"p_disease_signal\": 0.68,\n\"findings\": [\n{\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"P001\", \"P002\"], \"rationale\": \"Only coherent biology module surviving adjustment (q_adj 7e-8, all members same direction). Both markers are strongly eGFR-linked, and cases have much lower eGFR, so residual confounding is possible. Neutrophil module not supportive.\"},\n{\"label\": \"Platelet release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M04\", \"AX1\", \"P005\", \"P017\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Unadjusted rise vanishes after adjustment (M04 q_adj 0.51). Platelet score tracks site B, which is enriched in cases (32 vs 16). Strong batch/site processing confound.\"},\n{\"label\": \"Renal filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P004\", \"P006\", \"P009\", \"P015\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (68 vs 83). Effects collapse after eGFR adjustment (fc_adj about 1, M02 q_adj 0.4), consistent with reduced clearance rather than disease-specific biology.\"},\n{\"label\": \"GDF-15 singleton\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P003\", \"M02\"], \"rationale\": \"Adjusted q 0.033 with fc 1.44, but GDF-15 is eGFR- and age-sensitive and is a single assay in a nuisance module. Could reflect residual renal confounding or general stress; unreplicated.\"},\n{\"label\": \"PRDX-6 hemolysis-linked\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P016\", \"M16\", \"AX5\"], \"rationale\": \"Adjusted q 0.068 only, strongly driven by hemolysis score (p 1e-11). Rest of the lysis module shows no case effect, so this is likely a handling artifact.\"}\n],\n\"summary\": \"The case-control differences are dominated by confounding. Cases have lower eGFR and are enriched at site B, where platelet-release scores are high. Platelet-granule proteins and renal-filtration markers (Cystatin C, B2M, TNF-RI/II) look strong unadjusted but vanish after adjustment. The only coherent adjusted signal is tubular injury (NGAL-LCN2, HAVCR1-KIM-1), which is plausibly real but vulnerable to residual eGFR confounding. GDF-15 and PRDX-6 are weak, single-assay or artifact-prone results. Other biology modules show nothing. Overall, a modest chance of true disease signal, mainly renal tubular.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.055089,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13318,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2179,
+    "output_tokens_details": {
+      "thinking_tokens": 937
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13318
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2179,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13318,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13318,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21529
+}

@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Tubular injury markers tracking eGFR",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "NGAL-LCN2 q=8.3e-08",
+          "HAVCR1-KIM-1 q=3.4e-05",
+          "eGFR 67.1 vs 86.2"
+        ],
+        "rationale": "Renal tubular injury markers that rise as eGFR falls. Confounder unless the disease is itself renal; the design cannot separate these."
+      },
+      {
+        "label": "Filtration-cleared markers tracking eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "Cystatin C q=0.012",
+          "TNF-RII q=0.0027",
+          "Endostatin q=0.0014",
+          "FGF-23 q=0.038",
+          "eGFR 67.1 vs 86.2"
+        ],
+        "rationale": "Renally cleared proteins that rise as GFR falls; cystatin C directly reflects filtration. Adjust for eGFR before any disease inference. B2M is nominal only (q=0.071)."
+      },
+      {
+        "label": "Platelet alpha-granule protein elevation",
+        "proteins": [
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.29, q=0.06",
+          "NAP-2-CXCL7 ratio 1.34, p=0.099"
+        ],
+        "rationale": "Large platelet-derived fold change suggests activation during collection or processing. Unchanged CXCL7 argues against this. Needs time-to-spin and site data."
+      },
+      {
+        "label": "IFN-gamma-induced chemokine decrease",
+        "proteins": [
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "MIG-CXCL9 q=0.051"
+        ],
+        "rationale": "Borderline q. The direction opposes the expected CKD effect, so eGFR does not explain it. Site or handling effects are not excluded."
+      },
+      {
+        "label": "Nominal unadjusted signals",
+        "proteins": [
+          "IL-10",
+          "CD40L soluble",
+          "MMP-9 total",
+          "CA1",
+          "Ferritin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "Unadjusted p<0.05 for each",
+          "q\u22650.29 for each"
+        ],
+        "rationale": "Unadjusted p<0.05 but q\u22650.29, with inconsistent direction. Not evidence of disease biology."
+      }
+    ],
+    "summary": "Only seven proteins pass q<0.05, and nearly all are kidney-function markers (NGAL, KIM-1, cystatin C, TNF-RI/RII, endostatin, FGF-23), consistent with the 19 mL/min eGFR gap between groups. This is a confounded signal, not evidence of disease biology. PF-4-CXCL4 (3.3-fold, q=0.06) may reflect platelet activation during processing; handling data are needed. Sites are imbalanced (A: 17 vs 31; B: 33 vs 19), so adjust for eGFR, age, sex, BMI and site. MIG-CXCL9 (down, q=0.051) is the only candidate not explained by eGFR, and it remains uncertain."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Tubular injury markers tracking eGFR\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"NGAL-LCN2 q=8.3e-08\", \"HAVCR1-KIM-1 q=3.4e-05\", \"eGFR 67.1 vs 86.2\"], \"rationale\": \"Renal tubular injury markers that rise as eGFR falls. Confounder unless the disease is itself renal; the design cannot separate these.\"}, {\"label\": \"Filtration-cleared markers tracking eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"Cystatin C q=0.012\", \"TNF-RII q=0.0027\", \"Endostatin q=0.0014\", \"FGF-23 q=0.038\", \"eGFR 67.1 vs 86.2\"], \"rationale\": \"Renally cleared proteins that rise as GFR falls; cystatin C directly reflects filtration. Adjust for eGFR before any disease inference. B2M is nominal only (q=0.071).\"}, {\"label\": \"Platelet alpha-granule protein elevation\", \"proteins\": [\"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"PF-4-CXCL4 ratio 3.29, q=0.06\", \"NAP-2-CXCL7 ratio 1.34, p=0.099\"], \"rationale\": \"Large platelet-derived fold change suggests activation during collection or processing. Unchanged CXCL7 argues against this. Needs time-to-spin and site data.\"}, {\"label\": \"IFN-gamma-induced chemokine decrease\", \"proteins\": [\"MIG-CXCL9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"MIG-CXCL9 q=0.051\"], \"rationale\": \"Borderline q. The direction opposes the expected CKD effect, so eGFR does not explain it. Site or handling effects are not excluded.\"}, {\"label\": \"Nominal unadjusted signals\", \"proteins\": [\"IL-10\", \"CD40L soluble\", \"MMP-9 total\", \"CA1\", \"Ferritin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"Unadjusted p<0.05 for each\", \"q\u22650.29 for each\"], \"rationale\": \"Unadjusted p<0.05 but q\u22650.29, with inconsistent direction. Not evidence of disease biology.\"}], \"summary\": \"Only seven proteins pass q<0.05, and nearly all are kidney-function markers (NGAL, KIM-1, cystatin C, TNF-RI/RII, endostatin, FGF-23), consistent with the 19 mL/min eGFR gap between groups. This is a confounded signal, not evidence of disease biology. PF-4-CXCL4 (3.3-fold, q=0.06) may reflect platelet activation during processing; handling data are needed. Sites are imbalanced (A: 17 vs 31; B: 33 vs 19), so adjust for eGFR, age, sex, BMI and site. MIG-CXCL9 (down, q=0.051) is the only candidate not explained by eGFR, and it remains uncertain.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0044227,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6296,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7271,
+    "output_tokens_details": {
+      "thinking_tokens": 5979
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6296
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7271,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6296,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6296,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7390
+}

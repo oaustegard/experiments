@@ -1,0 +1,127 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Platelet-derived protein elevation",
+        "proteins": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "rationale": "Co-elevated platelet alpha-granule proteins at about 1.7-2.2x, with no matching rise in non-platelet inflammatory cytokines. This pattern suggests ex vivo platelet activation or carryover from handling, not disease. Collection and processing records are needed to confirm."
+      },
+      {
+        "label": "Renal function / filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "TNF-RI",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "TNF-RI"
+        ],
+        "rationale": "Cystatin C, B2M and soluble TNF receptors all rise about 1.3-1.4x, a classic reduced-eGFR signature. Cases likely differ in kidney function or age. Adjust for eGFR before attributing the signal to disease."
+      },
+      {
+        "label": "Adiposity / metabolic axis",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "IGFBP-1",
+          "Leptin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "FABP4",
+          "Adiponectin",
+          "IGFBP-1",
+          "Leptin"
+        ],
+        "rationale": "FABP4 up 2x (top hit), adiponectin and IGFBP-1 down, leptin mildly up. This is the profile of higher adiposity or insulin resistance. BMI imbalance is likely, though it could also be real metabolic disease biology."
+      },
+      {
+        "label": "Monocyte/macrophage activation",
+        "proteins": [
+          "CD163",
+          "CD14",
+          "YKL-40"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "CD163",
+          "CD14",
+          "YKL-40"
+        ],
+        "rationale": "Modest, coherent rise in macrophage markers suggests chronic inflammation. It could also be secondary to adiposity or renal impairment, so it is plausible disease signal but not independent of confounders."
+      }
+    ],
+    "summary": "Group differences are real, with FABP4 at q=9e-5, but they cluster into three structured modules that are probably not disease-specific. Platelet proteins (RANTES, CXCL7, PDGF, PF4) point to a preanalytical artifact. Cystatin C, B2M and the TNF receptors point to a renal-function confounder. FABP4, adiponectin and IGFBP-1 point to an adiposity confounder. Macrophage markers (CD163, CD14, YKL-40) are the best candidate for true disease biology but are entangled with the other modules. Most low-abundance cytokines (IL-23, IL-17C, IL-9, TSLP) are largely below LLOD and should not be interpreted. Brain markers are null. Adjust for BMI, eGFR and age, and check sample handling."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.6,\n  \"findings\": [\n    {\n      \"label\": \"Platelet-derived protein elevation\",\n      \"proteins\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"CD40L soluble\"],\n      \"rationale\": \"Co-elevated platelet alpha-granule proteins at about 1.7-2.2x, with no matching rise in non-platelet inflammatory cytokines. This pattern suggests ex vivo platelet activation or carryover from handling, not disease. Collection and processing records are needed to confirm.\"\n    },\n    {\n      \"label\": \"Renal function / filtration markers\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"TNF-RI\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"TNF-RI\"],\n      \"rationale\": \"Cystatin C, B2M and soluble TNF receptors all rise about 1.3-1.4x, a classic reduced-eGFR signature. Cases likely differ in kidney function or age. Adjust for eGFR before attributing the signal to disease.\"\n    },\n    {\n      \"label\": \"Adiposity / metabolic axis\",\n      \"proteins\": [\"FABP4\", \"Adiponectin\", \"IGFBP-1\", \"Leptin\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"FABP4\", \"Adiponectin\", \"IGFBP-1\", \"Leptin\"],\n      \"rationale\": \"FABP4 up 2x (top hit), adiponectin and IGFBP-1 down, leptin mildly up. This is the profile of higher adiposity or insulin resistance. BMI imbalance is likely, though it could also be real metabolic disease biology.\"\n    },\n    {\n      \"label\": \"Monocyte/macrophage activation\",\n      \"proteins\": [\"CD163\", \"CD14\", \"YKL-40\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"CD163\", \"CD14\", \"YKL-40\"],\n      \"rationale\": \"Modest, coherent rise in macrophage markers suggests chronic inflammation. It could also be secondary to adiposity or renal impairment, so it is plausible disease signal but not independent of confounders.\"\n    }\n  ],\n  \"summary\": \"Group differences are real, with FABP4 at q=9e-5, but they cluster into three structured modules that are probably not disease-specific. Platelet proteins (RANTES, CXCL7, PDGF, PF4) point to a preanalytical artifact. Cystatin C, B2M and the TNF receptors point to a renal-function confounder. FABP4, adiponectin and IGFBP-1 point to an adiposity confounder. Macrophage markers (CD163, CD14, YKL-40) are the best candidate for true disease biology but are entangled with the other modules. Most low-abundance cytokines (IL-23, IL-17C, IL-9, TSLP) are largely below LLOD and should not be interpreted. Brain markers are null. Adjust for BMI, eGFR and age, and check sample handling.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.039484000000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5944,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2462,
+    "output_tokens_details": {
+      "thinking_tokens": 1143
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5944
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2462,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5944,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5944,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6556
+}

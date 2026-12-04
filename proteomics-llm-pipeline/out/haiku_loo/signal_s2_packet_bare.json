@@ -1,0 +1,155 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M01",
+          "P006",
+          "P007",
+          "P009"
+        ],
+        "rationale": "Survives full adjustment (adj z 0.70, q 3.7e-7), all members same direction, IP-10 fc 1.79 after site adjustment. Nonspecific IFN-gamma axis; IFN-gamma itself dropped at QC."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P002",
+          "P004",
+          "P005",
+          "P018",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted q 1.6e-6 collapses to q 0.23 after eGFR adjustment; cases have lower eGFR (68 vs 83, p=7e-6). Rise reflects filtration, not disease biology. Cystatin C adjusted fc 1.06."
+      },
+      {
+        "label": "GDF-15 residual signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P003",
+          "M02"
+        ],
+        "rationale": "Survives eGFR adjustment (fc 1.44, q 0.026) but is a generic stress marker that tracks eGFR (p=0.00073) and sits in the kidney module; residual confounding likely."
+      },
+      {
+        "label": "Platelet release (preanalytical activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "P008",
+          "P014",
+          "P015",
+          "P021",
+          "platelet_release"
+        ],
+        "rationale": "Case platelet score 0.54 vs -0.01 (p=0.0009) with zero flags; module tracks ex vivo activation. Adjusted effect vanishes (q 0.53), so likely handling-driven rather than disease biology."
+      },
+      {
+        "label": "Site B batch imbalance",
+        "proteins": [
+          "RANTES",
+          "PDGF-A-B",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "P015",
+          "P021",
+          "P008"
+        ],
+        "rationale": "Site B holds 64% of cases (32/50) vs 32% of controls (p=0.003), and these assays track site_B strongly (p<=0.001). Site confounds the case contrast; adjusted q values are 0.49 or higher."
+      },
+      {
+        "label": "BAFF single-assay hit",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "singletons"
+        ],
+        "rationale": "Adjusted q 0.026 (fc 1.34), not in any module. Single-assay effects often reflect binding variants or plate effects; needs replication and plate-level QC before biological claims."
+      }
+    ],
+    "summary": "The most credible disease-related signal is the IFN-gamma chemokine module (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11), which survives full adjustment with consistent direction. It is nonspecific, and IFN-gamma itself was dropped at QC. Kidney-filtration markers reflect the eGFR imbalance (cases 68 vs controls 83) and vanish after adjustment. Platelet-release proteins and site-B-linked assays reflect handling and batch imbalance (site B holds 64% of cases) rather than biology. BAFF is an adjusted single-assay hit needing replication. Hemolysis shows no case-control imbalance. The design is confounded; consider site-stratified or matched analysis."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"M01\", \"P006\", \"P007\", \"P009\"], \"rationale\": \"Survives full adjustment (adj z 0.70, q 3.7e-7), all members same direction, IP-10 fc 1.79 after site adjustment. Nonspecific IFN-gamma axis; IFN-gamma itself dropped at QC.\"}, {\"label\": \"Kidney filtration markers (eGFR imbalance)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P002\", \"P004\", \"P005\", \"P018\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted q 1.6e-6 collapses to q 0.23 after eGFR adjustment; cases have lower eGFR (68 vs 83, p=7e-6). Rise reflects filtration, not disease biology. Cystatin C adjusted fc 1.06.\"}, {\"label\": \"GDF-15 residual signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P003\", \"M02\"], \"rationale\": \"Survives eGFR adjustment (fc 1.44, q 0.026) but is a generic stress marker that tracks eGFR (p=0.00073) and sits in the kidney module; residual confounding likely.\"}, {\"label\": \"Platelet release (preanalytical activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"P008\", \"P014\", \"P015\", \"P021\", \"platelet_release\"], \"rationale\": \"Case platelet score 0.54 vs -0.01 (p=0.0009) with zero flags; module tracks ex vivo activation. Adjusted effect vanishes (q 0.53), so likely handling-driven rather than disease biology.\"}, {\"label\": \"Site B batch imbalance\", \"proteins\": [\"RANTES\", \"PDGF-A-B\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"P015\", \"P021\", \"P008\"], \"rationale\": \"Site B holds 64% of cases (32/50) vs 32% of controls (p=0.003), and these assays track site_B strongly (p<=0.001). Site confounds the case contrast; adjusted q values are 0.49 or higher.\"}, {\"label\": \"BAFF single-assay hit\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"singletons\"], \"rationale\": \"Adjusted q 0.026 (fc 1.34), not in any module. Single-assay effects often reflect binding variants or plate effects; needs replication and plate-level QC before biological claims.\"}], \"summary\": \"The most credible disease-related signal is the IFN-gamma chemokine module (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11), which survives full adjustment with consistent direction. It is nonspecific, and IFN-gamma itself was dropped at QC. Kidney-filtration markers reflect the eGFR imbalance (cases 68 vs controls 83) and vanish after adjustment. Platelet-release proteins and site-B-linked assays reflect handling and batch imbalance (site B holds 64% of cases) rather than biology. BAFF is an adjusted single-assay hit needing replication. Hemolysis shows no case-control imbalance. The design is confounded; consider site-stratified or matched analysis.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0056304499999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13314,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7932,
+    "output_tokens_details": {
+      "thinking_tokens": 6446
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13314
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7932,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13314,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13314,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21503
+}

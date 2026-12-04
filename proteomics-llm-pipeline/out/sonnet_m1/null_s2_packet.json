@@ -1,0 +1,126 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Kidney-filtration markers elevated in cases (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "M03",
+          "P002",
+          "P004",
+          "P005",
+          "P007",
+          "P012",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (68 vs 83, p=7e-6). Module M01 effect falls from z=0.72 (q=1.5e-5) to 0.13 (q=0.6) after adjustment. Fold changes collapse to ~1. AX2 tracks eGFR (rho 0.67)."
+      },
+      {
+        "label": "Platelet-release proteins elevated in cases (site B / handling)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.88,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "P015",
+          "P016"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, and cases are enriched at site B (32 vs 16). AX1 aligns with platelet score (rho -0.84) and site. Adjusted effects vanish (M02 q=0.65)."
+      },
+      {
+        "label": "GDF-15 elevation persisting after adjustment",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "The only protein with q_adj<0.10 (FC 1.44, q=0.065) but not below 0.05. GDF-15 is strongly eGFR- and age-dependent, so residual confounding is plausible. A weak real signal cannot be excluded."
+      },
+      {
+        "label": "PRDX-6 elevation tied to hemolysis score",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P013",
+          "M16",
+          "AX5"
+        ],
+        "rationale": "PRDX-6 is strongly associated with the hemolysis score (p=1e-11), but the case-control hemolysis score is balanced and the adjusted effect is not significant (q=0.14). Likely noise or handling, not disease."
+      }
+    ],
+    "summary": "No convincing disease-specific signal. Unadjusted differences come from two sources. Cases have lower eGFR, which drives the kidney-filtration markers (Cystatin C, B2M, TNF-RI/RII, NGAL). Cases are also enriched at site B, which has higher platelet-release scores, driving NAP-2, PF-4, CD40L, RANTES and PDGF. Adjusted modules are all null (q>=0.46). GDF-15 is the only borderline protein (q_adj=0.065) and may reflect residual eGFR or age confounding. Treat the study as unsupported for disease biology; the design is confounded by site and eGFR."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"Kidney-filtration markers elevated in cases (eGFR imbalance)\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"M03\", \"P002\", \"P004\", \"P005\", \"P007\", \"P012\", \"AX2\"],\n   \"rationale\": \"Cases have much lower eGFR (68 vs 83, p=7e-6). Module M01 effect falls from z=0.72 (q=1.5e-5) to 0.13 (q=0.6) after adjustment. Fold changes collapse to ~1. AX2 tracks eGFR (rho 0.67).\"},\n  {\"label\": \"Platelet-release proteins elevated in cases (site B / handling)\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.88,\n   \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P008\", \"P009\", \"P014\", \"P015\", \"P016\"],\n   \"rationale\": \"Platelet score is higher in cases and at site B, and cases are enriched at site B (32 vs 16). AX1 aligns with platelet score (rho -0.84) and site. Adjusted effects vanish (M02 q=0.65).\"},\n  {\"label\": \"GDF-15 elevation persisting after adjustment\",\n   \"proteins\": [\"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"P001\", \"M01\"],\n   \"rationale\": \"The only protein with q_adj<0.10 (FC 1.44, q=0.065) but not below 0.05. GDF-15 is strongly eGFR- and age-dependent, so residual confounding is plausible. A weak real signal cannot be excluded.\"},\n  {\"label\": \"PRDX-6 elevation tied to hemolysis score\",\n   \"proteins\": [\"PRDX-6\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P013\", \"M16\", \"AX5\"],\n   \"rationale\": \"PRDX-6 is strongly associated with the hemolysis score (p=1e-11), but the case-control hemolysis score is balanced and the adjusted effect is not significant (q=0.14). Likely noise or handling, not disease.\"}\n ],\n \"summary\": \"No convincing disease-specific signal. Unadjusted differences come from two sources. Cases have lower eGFR, which drives the kidney-filtration markers (Cystatin C, B2M, TNF-RI/RII, NGAL). Cases are also enriched at site B, which has higher platelet-release scores, driving NAP-2, PF-4, CD40L, RANTES and PDGF. Adjusted modules are all null (q>=0.46). GDF-15 is the only borderline protein (q_adj=0.065) and may reflect residual eGFR or age confounding. Treat the study as unsupported for disease biology; the design is confounded by site and eGFR.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.051306500000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12897,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1906,
+    "output_tokens_details": {
+      "thinking_tokens": 697
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12897
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1906,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12897,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12897,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21068
+}

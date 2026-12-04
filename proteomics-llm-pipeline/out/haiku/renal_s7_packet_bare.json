@@ -1,0 +1,199 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "NGAL-LCN2 singleton",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "singletons:P001",
+          "M02",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Only protein surviving adjustment (q 0.046, FC 1.43), but it is a singleton, eGFR-linked (p=0.0013), and cross-reactivity or plate artifact is possible. Needs confirmatory assay."
+      },
+      {
+        "label": "Kidney filtration axis",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "Endostatin",
+          "GDF-15",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P002",
+          "P007",
+          "P019",
+          "P005",
+          "P006",
+          "P012",
+          "P014",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted signal tracks eGFR (66.9 vs 83.1, p=1e-7). Most adjusted effects collapse (M01 adj q 0.62); KIM-1 remains q 0.10. If disease is renal, eGFR may be a mediator and over-adjusted."
+      },
+      {
+        "label": "Platelet release (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M05",
+          "AX1",
+          "AX2",
+          "P022",
+          "P011",
+          "P016",
+          "P018",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score higher in cases (0.47 vs 0.06, p=0.009) and confounded with site B. Member effects vanish after platelet_score adjustment (M05 adj q 0.62), consistent with ex vivo activation."
+      },
+      {
+        "label": "Erythrocyte lysis module",
+        "proteins": [
+          "CA1",
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M04",
+          "P029",
+          "P010",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Adjusted module q 0.018 is unreliable: members are residually anticorrelated (-0.5), adjusted effect exceeds unadjusted, and cases show lower, not higher, hemolysis scores."
+      },
+      {
+        "label": "Neutrophil degranulation",
+        "proteins": [
+          "NGAL-LCN2",
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M02",
+          "P008",
+          "P001"
+        ],
+        "rationale": "Module adjusted effect +0.26 (q 0.067), with 80% of members in the same direction. Proteinase 3 adjusted FC 1.46 (q 0.13). Could be disease neutrophil activation or delayed-processing release."
+      },
+      {
+        "label": "Site B imbalance",
+        "proteins": [
+          "CA1",
+          "PDGF-A-B",
+          "MMP-9 total",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX2",
+          "covariate_balance.site",
+          "preanalytical_scores.platelet_release.mean_score_by_site"
+        ],
+        "rationale": "Site B holds 35/50 cases vs 18/50 controls (p=0.001) and loads on AX2 (site_B 0.48). Site enters the model as a single term and may drive platelet and erythrocyte scores."
+      },
+      {
+        "label": "FABP4 adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P003",
+          "M03",
+          "covariate_balance.sex"
+        ],
+        "rationale": "Unadjusted q 0.005 but adjusted q 0.40. Strongest covariate is sex (p=3e-4). Adipokine module adjusted q 0.51. Not robust."
+      },
+      {
+        "label": "FGF-23",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Unadjusted FC 1.65 (q 0.005). Adjusted FC 1.42 but q 0.48, with eGFR borderline (p=0.055). Could reflect CKD-mineral biology or residual kidney effect."
+      }
+    ],
+    "summary": "Most unadjusted signal is explained by kidney function (eGFR 66.9 vs 83.1, p=1e-7), platelet and preanalytical scores, or site imbalance. After adjustment, only NGAL-LCN2 reaches q<0.05 (q=0.046), as a singleton with possible technical cause. Neutrophil degranulation trends (q=0.067). The erythrocyte module (q=0.018) is unreliable given residual anticorrelation (-0.5). If the disease is renal, eGFR adjustment may over-adjust a mediator. Confirm NGAL by re-assay with flexible eGFR terms. The 24 low-quantifiability assays cannot be assessed."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"NGAL-LCN2 singleton\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"singletons:P001\", \"M02\", \"covariate_balance.egfr\"], \"rationale\": \"Only protein surviving adjustment (q 0.046, FC 1.43), but it is a singleton, eGFR-linked (p=0.0013), and cross-reactivity or plate artifact is possible. Needs confirmatory assay.\"}, {\"label\": \"Kidney filtration axis\", \"proteins\": [\"HAVCR1-KIM-1\", \"B2M\", \"Cystatin C\", \"TNF-RI\", \"Endostatin\", \"GDF-15\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX1\", \"P002\", \"P007\", \"P019\", \"P005\", \"P006\", \"P012\", \"P014\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted signal tracks eGFR (66.9 vs 83.1, p=1e-7). Most adjusted effects collapse (M01 adj q 0.62); KIM-1 remains q 0.10. If disease is renal, eGFR may be a mediator and over-adjusted.\"}, {\"label\": \"Platelet release (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M05\", \"AX1\", \"AX2\", \"P022\", \"P011\", \"P016\", \"P018\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score higher in cases (0.47 vs 0.06, p=0.009) and confounded with site B. Member effects vanish after platelet_score adjustment (M05 adj q 0.62), consistent with ex vivo activation.\"}, {\"label\": \"Erythrocyte lysis module\", \"proteins\": [\"CA1\", \"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M04\", \"P029\", \"P010\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Adjusted module q 0.018 is unreliable: members are residually anticorrelated (-0.5), adjusted effect exceeds unadjusted, and cases show lower, not higher, hemolysis scores.\"}, {\"label\": \"Neutrophil degranulation\", \"proteins\": [\"NGAL-LCN2\", \"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M02\", \"P008\", \"P001\"], \"rationale\": \"Module adjusted effect +0.26 (q 0.067), with 80% of members in the same direction. Proteinase 3 adjusted FC 1.46 (q 0.13). Could be disease neutrophil activation or delayed-processing release.\"}, {\"label\": \"Site B imbalance\", \"proteins\": [\"CA1\", \"PDGF-A-B\", \"MMP-9 total\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"AX2\", \"covariate_balance.site\", \"preanalytical_scores.platelet_release.mean_score_by_site\"], \"rationale\": \"Site B holds 35/50 cases vs 18/50 controls (p=0.001) and loads on AX2 (site_B 0.48). Site enters the model as a single term and may drive platelet and erythrocyte scores.\"}, {\"label\": \"FABP4 adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P003\", \"M03\", \"covariate_balance.sex\"], \"rationale\": \"Unadjusted q 0.005 but adjusted q 0.40. Strongest covariate is sex (p=3e-4). Adipokine module adjusted q 0.51. Not robust.\"}, {\"label\": \"FGF-23\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P004\"], \"rationale\": \"Unadjusted FC 1.65 (q 0.005). Adjusted FC 1.42 but q 0.48, with eGFR borderline (p=0.055). Could reflect CKD-mineral biology or residual kidney effect.\"}], \"summary\": \"Most unadjusted signal is explained by kidney function (eGFR 66.9 vs 83.1, p=1e-7), platelet and preanalytical scores, or site imbalance. After adjustment, only NGAL-LCN2 reaches q<0.05 (q=0.046), as a singleton with possible technical cause. Neutrophil degranulation trends (q=0.067). The erythrocyte module (q=0.018) is unreliable given residual anticorrelation (-0.5). If the disease is renal, eGFR adjustment may over-adjust a mediator. Confirm NGAL by re-assay with flexible eGFR terms. The 24 low-quantifiability assays cannot be assessed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006794949999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12714,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10411,
+    "output_tokens_details": {
+      "thinking_tokens": 8479
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12714
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10411,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12714,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12714,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20457
+}

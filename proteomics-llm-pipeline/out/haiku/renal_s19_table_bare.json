@@ -1,0 +1,144 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "NGAL-LCN2 q_bh 1.1e-07, ratio 1.875",
+          "HAVCR1-KIM-1 q_bh 4.4e-07, ratio 2.595",
+          "HAVCR1-KIM-1 pct_below_llod 8%"
+        ],
+        "rationale": "Canonical proximal-tubule injury markers, both up 1.9-2.6x with the strongest q-values. This is a specific kidney signal, but NGAL also rises with systemic inflammation, so disease specificity is not certain."
+      },
+      {
+        "label": "Filtration-dependent markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M q_bh 0.0023, ratio 1.349",
+          "TNF-RII q_bh 0.00073, ratio 1.348",
+          "Cystatin C ratio 1.212, q_bh 0.054"
+        ],
+        "rationale": "These clearance-dependent proteins rise as GFR falls, so the pattern tracks renal function. If the disease is not renal, it is likely confounding by kidney function rather than disease biology."
+      },
+      {
+        "label": "CKD-associated mineral and metabolic markers",
+        "proteins": [
+          "FGF-23",
+          "Resistin",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "FGF-23 q_bh 0.011, ratio 1.543",
+          "Resistin q_bh 0.0097, ratio 1.337",
+          "Osteopontin q_bh 0.025, ratio 1.425"
+        ],
+        "rationale": "All three are associated with reduced kidney function and with inflammation. They fit the renal pattern but are less specific than the tubular markers."
+      },
+      {
+        "label": "Platelet-release markers",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 q_bh 0.045, ratio 1.909",
+          "NAP-2-CXCL7 q_bh 0.066, ratio 1.503"
+        ],
+        "rationale": "Both are platelet alpha-granule proteins released during ex vivo clotting or platelet activation. Group differences may reflect collection or processing time rather than disease."
+      },
+      {
+        "label": "IP-10 decrease",
+        "proteins": [
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IP-10-CXCL10 ratio 0.663, q_bh 0.0027"
+        ],
+        "rationale": "Lower CXCL10 runs against the usual interferon and inflammation direction and is not explained by renal function alone. It could reflect medication, sampling timing, or real biology, and needs replication."
+      },
+      {
+        "label": "Sub-LLOD cytokines",
+        "proteins": [
+          "IL-31",
+          "IL-1a",
+          "IL-13",
+          "IL-17E-IL-25"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "IL-31 and IL-1a pct_below_llod 58% and 54%",
+          "All four q_bh >= 0.18"
+        ],
+        "rationale": "Most values sit below the limit of detection, so the apparent fold changes (0.47 to 2.4) are driven by censored values and are not interpretable."
+      }
+    ],
+    "summary": "Nine proteins pass BH q<0.05, with NGAL-LCN2 and HAVCR1-KIM-1 strongest (q about 1e-7 to 4e-7). The coherent pattern is renal: tubular injury markers and filtration-dependent markers (cystatin C, B2M, TNF-RI/RII) are all higher in cases, which can reflect reduced GFR. Whether this is disease biology or confounding depends on the disease under study, which is not specified; if it is renal, treat the whole pattern as disease biology. PF-4-CXCL4 and NAP-2-CXCL7 are platelet-release markers vulnerable to handling. Most low-abundance cytokines are LLOD-limited and should be disregarded. Adjust for eGFR and review collection protocols."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"NGAL-LCN2 q_bh 1.1e-07, ratio 1.875\", \"HAVCR1-KIM-1 q_bh 4.4e-07, ratio 2.595\", \"HAVCR1-KIM-1 pct_below_llod 8%\"], \"rationale\": \"Canonical proximal-tubule injury markers, both up 1.9-2.6x with the strongest q-values. This is a specific kidney signal, but NGAL also rises with systemic inflammation, so disease specificity is not certain.\"}, {\"label\": \"Filtration-dependent markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M q_bh 0.0023, ratio 1.349\", \"TNF-RII q_bh 0.00073, ratio 1.348\", \"Cystatin C ratio 1.212, q_bh 0.054\"], \"rationale\": \"These clearance-dependent proteins rise as GFR falls, so the pattern tracks renal function. If the disease is not renal, it is likely confounding by kidney function rather than disease biology.\"}, {\"label\": \"CKD-associated mineral and metabolic markers\", \"proteins\": [\"FGF-23\", \"Resistin\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"FGF-23 q_bh 0.011, ratio 1.543\", \"Resistin q_bh 0.0097, ratio 1.337\", \"Osteopontin q_bh 0.025, ratio 1.425\"], \"rationale\": \"All three are associated with reduced kidney function and with inflammation. They fit the renal pattern but are less specific than the tubular markers.\"}, {\"label\": \"Platelet-release markers\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 q_bh 0.045, ratio 1.909\", \"NAP-2-CXCL7 q_bh 0.066, ratio 1.503\"], \"rationale\": \"Both are platelet alpha-granule proteins released during ex vivo clotting or platelet activation. Group differences may reflect collection or processing time rather than disease.\"}, {\"label\": \"IP-10 decrease\", \"proteins\": [\"IP-10-CXCL10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IP-10-CXCL10 ratio 0.663, q_bh 0.0027\"], \"rationale\": \"Lower CXCL10 runs against the usual interferon and inflammation direction and is not explained by renal function alone. It could reflect medication, sampling timing, or real biology, and needs replication.\"}, {\"label\": \"Sub-LLOD cytokines\", \"proteins\": [\"IL-31\", \"IL-1a\", \"IL-13\", \"IL-17E-IL-25\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"IL-31 and IL-1a pct_below_llod 58% and 54%\", \"All four q_bh >= 0.18\"], \"rationale\": \"Most values sit below the limit of detection, so the apparent fold changes (0.47 to 2.4) are driven by censored values and are not interpretable.\"}], \"summary\": \"Nine proteins pass BH q<0.05, with NGAL-LCN2 and HAVCR1-KIM-1 strongest (q about 1e-7 to 4e-7). The coherent pattern is renal: tubular injury markers and filtration-dependent markers (cystatin C, B2M, TNF-RI/RII) are all higher in cases, which can reflect reduced GFR. Whether this is disease biology or confounding depends on the disease under study, which is not specified; if it is renal, treat the whole pattern as disease biology. PF-4-CXCL4 and NAP-2-CXCL7 are platelet-release markers vulnerable to handling. Most low-abundance cytokines are LLOD-limited and should be disregarded. Adjust for eGFR and review collection protocols.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.004572825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5969,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7653,
+    "output_tokens_details": {
+      "thinking_tokens": 6052
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5969
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7653,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5969,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5969,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6576
+}

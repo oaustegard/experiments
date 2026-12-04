@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal-clearance and kidney-injury cluster",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "HE4-WFDC2",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "B2M q_bh 0.0004",
+          "Cystatin C q_bh 0.0004",
+          "Endostatin q_bh 0.01",
+          "TNF-RI q_bh 0.15",
+          "NGAL-LCN2 q_bh 0.16"
+        ],
+        "rationale": "Top FDR hits are renally cleared or kidney-injury markers, with a coherent 1.15\u20131.4x rise suggesting lower eGFR in cases. Adjust for eGFR. If the disease is kidney-related, this becomes disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule release cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "VEGF-A",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.43",
+          "NAP-2-CXCL7 ratio 2.01",
+          "PDGF-A-B ratio 2.08",
+          "RANTES ratio 1.81",
+          "VEGF-A ratio 1.86"
+        ],
+        "rationale": "Platelet-granule proteins with ~2-fold rises and nominal p 0.004\u20130.02, but not FDR-significant. Fits ex vivo platelet activation during draw or processing. Check tube type, spin delay, and platelet counts."
+      },
+      {
+        "label": "Below-LLOD or imputed cytokines",
+        "proteins": [
+          "IL-21",
+          "IL-1b",
+          "TSLP",
+          "GM-CSF",
+          "IFN-b",
+          "IL-4",
+          "IL-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "IL-21 pct_below_llod 58",
+          "IL-1b pct_below_llod 50",
+          "TSLP pct_below_llod 69",
+          "IFN-b pct_below_llod 70",
+          "identical case and control medians"
+        ],
+        "rationale": "Most measurements are below LLOD or have identical case and control medians, so values were substituted. Large ratios such as IL-1b 2.20 are noise. Exclude from disease inference."
+      }
+    ],
+    "summary": "Three proteins survive FDR: B2M, Cystatin C, and Endostatin (q\u22640.01), with a coherent 1.2\u20131.4x rise matching renal-clearance biology. This most plausibly reflects an eGFR imbalance between groups, unless the disease is kidney-related. A second cluster of platelet-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B, VEGF-A) shows ~2-fold rises but q\u22480.08\u20130.16. That pattern suggests preanalytical platelet activation and warrants an audit of collection. Most cytokines are below LLOD and uninformative. Next steps: adjust for creatinine-based eGFR, audit sample handling, and check platelet counts."
+  },
+  "raw": "{\"p_disease_signal\": 0.6,\n \"findings\": [\n  {\"label\": \"Renal-clearance and kidney-injury cluster\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"Endostatin\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"HE4-WFDC2\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"B2M q_bh 0.0004\", \"Cystatin C q_bh 0.0004\", \"Endostatin q_bh 0.01\", \"TNF-RI q_bh 0.15\", \"NGAL-LCN2 q_bh 0.16\"],\n   \"rationale\": \"Top FDR hits are renally cleared or kidney-injury markers, with a coherent 1.15\u20131.4x rise suggesting lower eGFR in cases. Adjust for eGFR. If the disease is kidney-related, this becomes disease biology.\"},\n  {\"label\": \"Platelet alpha-granule release cluster\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"VEGF-A\", \"MMP-9 total\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"PF-4-CXCL4 ratio 2.43\", \"NAP-2-CXCL7 ratio 2.01\", \"PDGF-A-B ratio 2.08\", \"RANTES ratio 1.81\", \"VEGF-A ratio 1.86\"],\n   \"rationale\": \"Platelet-granule proteins with ~2-fold rises and nominal p 0.004\u20130.02, but not FDR-significant. Fits ex vivo platelet activation during draw or processing. Check tube type, spin delay, and platelet counts.\"},\n  {\"label\": \"Below-LLOD or imputed cytokines\",\n   \"proteins\": [\"IL-21\", \"IL-1b\", \"TSLP\", \"GM-CSF\", \"IFN-b\", \"IL-4\", \"IL-2\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"IL-21 pct_below_llod 58\", \"IL-1b pct_below_llod 50\", \"TSLP pct_below_llod 69\", \"IFN-b pct_below_llod 70\", \"identical case and control medians\"],\n   \"rationale\": \"Most measurements are below LLOD or have identical case and control medians, so values were substituted. Large ratios such as IL-1b 2.20 are noise. Exclude from disease inference.\"}\n ],\n \"summary\": \"Three proteins survive FDR: B2M, Cystatin C, and Endostatin (q\u22640.01), with a coherent 1.2\u20131.4x rise matching renal-clearance biology. This most plausibly reflects an eGFR imbalance between groups, unless the disease is kidney-related. A second cluster of platelet-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B, VEGF-A) shows ~2-fold rises but q\u22480.08\u20130.16. That pattern suggests preanalytical platelet activation and warrants an audit of collection. Most cytokines are below LLOD and uninformative. Next steps: adjust for creatinine-based eGFR, audit sample handling, and check platelet counts.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0041458250000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5953,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6803,
+    "output_tokens_details": {
+      "thinking_tokens": 5559
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5953
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6803,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5953,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5953,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6532
+}

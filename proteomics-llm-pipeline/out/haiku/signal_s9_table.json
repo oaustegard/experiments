@@ -1,0 +1,169 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "site distribution"
+        ],
+        "rationale": "Alpha-granule proteins PF-4, CXCL7 and PDGF-AB rise about 2-fold together, a pattern of ex vivo platelet activation from handling. Site imbalance may drive it. Platelet count not provided."
+      },
+      {
+        "label": "Filtration-dependent kidney markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "FGF-23",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "B2M",
+          "NGAL-LCN2",
+          "FGF-23",
+          "TNF-RII",
+          "eGFR cohort description"
+        ],
+        "rationale": "Filtration-dependent markers rise together; cases have eGFR 68.6 vs 82.8. Explained by renal function. Adjust for eGFR before any disease claim."
+      },
+      {
+        "label": "IFN-gamma-type chemokine pair",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "eGFR cohort description"
+        ],
+        "rationale": "CXCL9 and CXCL10 form a coherent IFN-gamma pair, plausibly disease biology. Both also accumulate with reduced GFR, and the eGFR gap is large, so they cannot be separated here."
+      },
+      {
+        "label": "IL-18BP elevation",
+        "proteins": [
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IL-18BP"
+        ],
+        "rationale": "Strongest non-platelet signal (ratio 1.41, q 0.0023), but its renal clearance and disease link are not established. eGFR and site confounding remain unresolved."
+      },
+      {
+        "label": "Lymphocyte activation receptors",
+        "proteins": [
+          "IL-2Ra",
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IL-2Ra",
+          "BAFF",
+          "eGFR cohort description"
+        ],
+        "rationale": "IL-2Ra and BAFF rise modestly (q 0.027). Soluble receptor levels also track eGFR, so immune activation is plausible but unproven."
+      },
+      {
+        "label": "Low-detect nominal hits",
+        "proteins": [
+          "GM-CSF",
+          "IL-5"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "GM-CSF",
+          "IL-5",
+          "pct_below_llod"
+        ],
+        "rationale": "GM-CSF is 62% below LLOD with identical medians; IL-5 is 26% below LLOD. Nominal p-values do not survive FDR, so treat as noise."
+      },
+      {
+        "label": "Nominal decreases not surviving FDR",
+        "proteins": [
+          "GFAP",
+          "LBP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "GFAP",
+          "LBP",
+          "Neurofilament L",
+          "S100B"
+        ],
+        "rationale": "GFAP and LBP fall nominally (q 0.27, 0.22) and are not significant after correction. Neural markers NfL and S100B are null, so no coherent biology."
+      }
+    ],
+    "summary": "Ten proteins pass FDR (q<0.05), but they mostly reflect non-disease factors. Platelet alpha-granule proteins (PF-4, CXCL7, PDGF-AB, sCD40L) likely reflect preanalytical activation. Filtration markers (B2M, TNF receptors, NGAL, FGF-23) track the 14 mL/min eGFR gap. Site distribution is also unbalanced. An IFN-gamma chemokine and IL-18BP signal remains plausible but uncertain. Adjustment for eGFR, site, age, sex, BMI, platelet count and processing time is needed, followed by replication. The current data do not establish a disease-specific protein signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"site distribution\"], \"rationale\": \"Alpha-granule proteins PF-4, CXCL7 and PDGF-AB rise about 2-fold together, a pattern of ex vivo platelet activation from handling. Site imbalance may drive it. Platelet count not provided.\"}, {\"label\": \"Filtration-dependent kidney markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"NGAL-LCN2\", \"FGF-23\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"B2M\", \"NGAL-LCN2\", \"FGF-23\", \"TNF-RII\", \"eGFR cohort description\"], \"rationale\": \"Filtration-dependent markers rise together; cases have eGFR 68.6 vs 82.8. Explained by renal function. Adjust for eGFR before any disease claim.\"}, {\"label\": \"IFN-gamma-type chemokine pair\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"eGFR cohort description\"], \"rationale\": \"CXCL9 and CXCL10 form a coherent IFN-gamma pair, plausibly disease biology. Both also accumulate with reduced GFR, and the eGFR gap is large, so they cannot be separated here.\"}, {\"label\": \"IL-18BP elevation\", \"proteins\": [\"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IL-18BP\"], \"rationale\": \"Strongest non-platelet signal (ratio 1.41, q 0.0023), but its renal clearance and disease link are not established. eGFR and site confounding remain unresolved.\"}, {\"label\": \"Lymphocyte activation receptors\", \"proteins\": [\"IL-2Ra\", \"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IL-2Ra\", \"BAFF\", \"eGFR cohort description\"], \"rationale\": \"IL-2Ra and BAFF rise modestly (q 0.027). Soluble receptor levels also track eGFR, so immune activation is plausible but unproven.\"}, {\"label\": \"Low-detect nominal hits\", \"proteins\": [\"GM-CSF\", \"IL-5\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"GM-CSF\", \"IL-5\", \"pct_below_llod\"], \"rationale\": \"GM-CSF is 62% below LLOD with identical medians; IL-5 is 26% below LLOD. Nominal p-values do not survive FDR, so treat as noise.\"}, {\"label\": \"Nominal decreases not surviving FDR\", \"proteins\": [\"GFAP\", \"LBP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"GFAP\", \"LBP\", \"Neurofilament L\", \"S100B\"], \"rationale\": \"GFAP and LBP fall nominally (q 0.27, 0.22) and are not significant after correction. Neural markers NfL and S100B are null, so no coherent biology.\"}], \"summary\": \"Ten proteins pass FDR (q<0.05), but they mostly reflect non-disease factors. Platelet alpha-granule proteins (PF-4, CXCL7, PDGF-AB, sCD40L) likely reflect preanalytical activation. Filtration markers (B2M, TNF receptors, NGAL, FGF-23) track the 14 mL/min eGFR gap. Site distribution is also unbalanced. An IFN-gamma chemokine and IL-18BP signal remains plausible but uncertain. Adjustment for eGFR, site, age, sex, BMI, platelet count and processing time is needed, followed by replication. The current data do not establish a disease-specific protein signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0049352,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6292,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8297,
+    "output_tokens_details": {
+      "thinking_tokens": 6671
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6292
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8297,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6292,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6292,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7402
+}

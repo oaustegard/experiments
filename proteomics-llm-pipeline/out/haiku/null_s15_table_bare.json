@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Filtration/GFR-reduction signature",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "B2M",
+          "Cystatin C",
+          "Adiponectin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "TNF-RI q=2.7e-5",
+          "B2M q=2.7e-4",
+          "Cystatin C q=0.02",
+          "Adiponectin q=0.02",
+          "TNF-RII q=0.057",
+          "GDF-15 q=0.087"
+        ],
+        "rationale": "Coordinated rise in renally cleared or GFR-sensitive markers suggests lower eGFR in cases. Real if disease is renal; otherwise adjust for eGFR before attributing to disease."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "NGAL-LCN2 q=0.017",
+          "HAVCR1-KIM-1 q=0.02"
+        ],
+        "rationale": "Proximal tubular injury markers, each q<0.05 and up roughly 1.3\u20131.6-fold. Consistent with kidney injury, though partly confounded by inflammation and eGFR."
+      },
+      {
+        "label": "Below-LLOD analytes with spurious ratios",
+        "proteins": [
+          "IL-4",
+          "IL-3",
+          "IL-12p70",
+          "GM-CSF",
+          "IL-1a",
+          "IL-1b",
+          "IL-9",
+          "IL-21",
+          "IFN-b",
+          "IL-23",
+          "TSLP",
+          "IL-31",
+          "IL-33",
+          "IL-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "pct_below_llod 46-84%"
+        ],
+        "rationale": "Most values fall below LLOD, so ratios of 1.0 reflect imputation. Large ratios (IL-31, IL-2, IL-33) rest on sparse, noisy values. Do not interpret."
+      },
+      {
+        "label": "Weak nominal signals not surviving correction",
+        "proteins": [
+          "PDGF-A-B",
+          "CD40L soluble",
+          "IGFBP-1",
+          "IFN-g",
+          "GLP-1 total",
+          "ICAM-1",
+          "CD163"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "PDGF-A-B q=0.15",
+          "IGFBP-1 q=0.28",
+          "CD40L soluble q=0.28",
+          "ICAM-1 q=0.28",
+          "CD163 q=0.28"
+        ],
+        "rationale": "Nominal p<0.05 but q\u22650.15 after BH across roughly 90 assays. Too weak to interpret without replication."
+      }
+    ],
+    "summary": "Six assays survive BH correction (q<0.05): TNF-RI, B2M, NGAL-LCN2, HAVCR1-KIM-1, Cystatin C and Adiponectin, all higher in cases. The pattern is renal: filtration markers (TNF-RI, TNF-RII, B2M, cystatin C, adiponectin, GDF-15) plus tubular injury markers (KIM-1, NGAL). This may reflect real kidney disease or reduced eGFR confounding. Check creatinine/eGFR and adjust before claiming disease specificity. Many analytes are mostly below LLOD, so their ratios are uninterpretable. No inflammatory cytokine signal survives correction."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Filtration/GFR-reduction signature\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"B2M\", \"Cystatin C\", \"Adiponectin\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"TNF-RI q=2.7e-5\", \"B2M q=2.7e-4\", \"Cystatin C q=0.02\", \"Adiponectin q=0.02\", \"TNF-RII q=0.057\", \"GDF-15 q=0.087\"], \"rationale\": \"Coordinated rise in renally cleared or GFR-sensitive markers suggests lower eGFR in cases. Real if disease is renal; otherwise adjust for eGFR before attributing to disease.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"NGAL-LCN2 q=0.017\", \"HAVCR1-KIM-1 q=0.02\"], \"rationale\": \"Proximal tubular injury markers, each q<0.05 and up roughly 1.3\u20131.6-fold. Consistent with kidney injury, though partly confounded by inflammation and eGFR.\"}, {\"label\": \"Below-LLOD analytes with spurious ratios\", \"proteins\": [\"IL-4\", \"IL-3\", \"IL-12p70\", \"GM-CSF\", \"IL-1a\", \"IL-1b\", \"IL-9\", \"IL-21\", \"IFN-b\", \"IL-23\", \"TSLP\", \"IL-31\", \"IL-33\", \"IL-2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"pct_below_llod 46-84%\"], \"rationale\": \"Most values fall below LLOD, so ratios of 1.0 reflect imputation. Large ratios (IL-31, IL-2, IL-33) rest on sparse, noisy values. Do not interpret.\"}, {\"label\": \"Weak nominal signals not surviving correction\", \"proteins\": [\"PDGF-A-B\", \"CD40L soluble\", \"IGFBP-1\", \"IFN-g\", \"GLP-1 total\", \"ICAM-1\", \"CD163\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"PDGF-A-B q=0.15\", \"IGFBP-1 q=0.28\", \"CD40L soluble q=0.28\", \"ICAM-1 q=0.28\", \"CD163 q=0.28\"], \"rationale\": \"Nominal p<0.05 but q\u22650.15 after BH across roughly 90 assays. Too weak to interpret without replication.\"}], \"summary\": \"Six assays survive BH correction (q<0.05): TNF-RI, B2M, NGAL-LCN2, HAVCR1-KIM-1, Cystatin C and Adiponectin, all higher in cases. The pattern is renal: filtration markers (TNF-RI, TNF-RII, B2M, cystatin C, adiponectin, GDF-15) plus tubular injury markers (KIM-1, NGAL). This may reflect real kidney disease or reduced eGFR confounding. Check creatinine/eGFR and adjust before claiming disease specificity. Many analytes are mostly below LLOD, so their ratios are uninterpretable. No inflammatory cytokine signal survives correction.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.004143075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5955,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6797,
+    "output_tokens_details": {
+      "thinking_tokens": 5543
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5955
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6797,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5955,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5955,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6540
+}

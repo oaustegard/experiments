@@ -1,0 +1,137 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Renal clearance and eGFR-linked markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "FGF-23",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M q=5.8e-06",
+          "Cystatin C q=0.00027",
+          "FGF-23 q=0.0052",
+          "TNF-RI q=0.023",
+          "TNF-RII q=0.029"
+        ],
+        "rationale": "Filtration-cleared markers rise as eGFR falls. Likely reflects kidney-function imbalance between groups unless the disease is renal. Adjust for eGFR or creatinine."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 q=2.3e-09, ratio 1.66",
+          "HAVCR1-KIM-1 q=6.4e-08, ratio 2.42"
+        ],
+        "rationale": "Strongest signals, and both mark proximal tubular injury. Real biology in cases, though NGAL also responds to inflammation. Confirm with creatinine and urine markers."
+      },
+      {
+        "label": "Platelet alpha-granule chemokines",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "PF-4-CXCL4 q=0.0039, ratio 3.29",
+          "NAP-2-CXCL7 q=0.0052, ratio 2.80"
+        ],
+        "rationale": "Coordinated platelet-release pattern. Could reflect true platelet activation or ex vivo activation from differing clotting, processing time, or sample type. Check pre-analytics."
+      },
+      {
+        "label": "Nominal markers failing FDR",
+        "proteins": [
+          "Leptin",
+          "Endostatin",
+          "GDF-15",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "Leptin q=0.051",
+          "Endostatin q=0.051",
+          "GDF-15 q=0.067",
+          "Resistin q=0.065"
+        ],
+        "rationale": "Modest ratios of 1.2 to 1.6 with q just above 0.05. Overlap renal and metabolic pathways, so they cannot be separated from clearance confounding. Hypothesis-generating only."
+      },
+      {
+        "label": "Cytokines dominated by detection limit",
+        "proteins": [
+          "IL-1a",
+          "GM-CSF",
+          "IL-23",
+          "IL-13"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "IL-1a pct_below_llod 50",
+          "GM-CSF pct_below_llod 56",
+          "IL-23 pct_below_llod 50",
+          "IL-13 pct_below_llod 49"
+        ],
+        "rationale": "Half or more of values fall below LLOD, so fold changes at the detection floor are not interpretable. IL-1a has nominal p=0.0058 but q=0.06."
+      }
+    ],
+    "summary": "Real between-group differences exist: nine assays pass BH q<0.05, led by NGAL-LCN2, HAVCR1-KIM-1, B2M and Cystatin C. The pattern is coherent kidney biology, combining tubular injury with filtration markers. Either cases have kidney dysfunction or eGFR is imbalanced, so check against creatinine/eGFR before attributing it to disease. PF-4-CXCL4 and NAP-2-CXCL7 (platelet release) may be biology or pre-analytical artifact; verify sample type and processing. Cytokines near LLOD carry no interpretable signal. Leptin, endostatin and GDF-15 do not survive FDR. Groups are n=50 each with no covariate adjustment."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Renal clearance and eGFR-linked markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"FGF-23\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M q=5.8e-06\", \"Cystatin C q=0.00027\", \"FGF-23 q=0.0052\", \"TNF-RI q=0.023\", \"TNF-RII q=0.029\"], \"rationale\": \"Filtration-cleared markers rise as eGFR falls. Likely reflects kidney-function imbalance between groups unless the disease is renal. Adjust for eGFR or creatinine.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 q=2.3e-09, ratio 1.66\", \"HAVCR1-KIM-1 q=6.4e-08, ratio 2.42\"], \"rationale\": \"Strongest signals, and both mark proximal tubular injury. Real biology in cases, though NGAL also responds to inflammation. Confirm with creatinine and urine markers.\"}, {\"label\": \"Platelet alpha-granule chemokines\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"PF-4-CXCL4 q=0.0039, ratio 3.29\", \"NAP-2-CXCL7 q=0.0052, ratio 2.80\"], \"rationale\": \"Coordinated platelet-release pattern. Could reflect true platelet activation or ex vivo activation from differing clotting, processing time, or sample type. Check pre-analytics.\"}, {\"label\": \"Nominal markers failing FDR\", \"proteins\": [\"Leptin\", \"Endostatin\", \"GDF-15\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"Leptin q=0.051\", \"Endostatin q=0.051\", \"GDF-15 q=0.067\", \"Resistin q=0.065\"], \"rationale\": \"Modest ratios of 1.2 to 1.6 with q just above 0.05. Overlap renal and metabolic pathways, so they cannot be separated from clearance confounding. Hypothesis-generating only.\"}, {\"label\": \"Cytokines dominated by detection limit\", \"proteins\": [\"IL-1a\", \"GM-CSF\", \"IL-23\", \"IL-13\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"IL-1a pct_below_llod 50\", \"GM-CSF pct_below_llod 56\", \"IL-23 pct_below_llod 50\", \"IL-13 pct_below_llod 49\"], \"rationale\": \"Half or more of values fall below LLOD, so fold changes at the detection floor are not interpretable. IL-1a has nominal p=0.0058 but q=0.06.\"}], \"summary\": \"Real between-group differences exist: nine assays pass BH q<0.05, led by NGAL-LCN2, HAVCR1-KIM-1, B2M and Cystatin C. The pattern is coherent kidney biology, combining tubular injury with filtration markers. Either cases have kidney dysfunction or eGFR is imbalanced, so check against creatinine/eGFR before attributing it to disease. PF-4-CXCL4 and NAP-2-CXCL7 (platelet release) may be biology or pre-analytical artifact; verify sample type and processing. Cytokines near LLOD carry no interpretable signal. Leptin, endostatin and GDF-15 do not survive FDR. Groups are n=50 each with no covariate adjustment.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004415825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5973,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7338,
+    "output_tokens_details": {
+      "thinking_tokens": 5928
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5973
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7338,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5973,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5973,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6537
+}

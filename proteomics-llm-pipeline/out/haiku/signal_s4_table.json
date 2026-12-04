@@ -1,0 +1,170 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal filtration markers (eGFR-linked)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "cohort eGFR 62.9 vs 82.7"
+        ],
+        "rationale": "These are renal-clearance markers that rise as eGFR falls. The strongest FDR-significant hits track the cases' lower eGFR. If the disease itself causes kidney impairment, the effect is disease-mediated rather than independent."
+      },
+      {
+        "label": "Platelet-derived chemokines",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "ratio 3.29 and 2.80, q_BH 0.0039 and 0.006"
+        ],
+        "rationale": "Large, FDR-significant rises in alpha-granule proteins suggest ex vivo platelet activation from processing delay or tube type. Disease-related platelet activation is possible. Check processing time and site."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokines",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IFN-g p=0.23"
+        ],
+        "rationale": "A coordinated chemokine rise could reflect IFN-gamma pathway activation. IFN-gamma itself is unchanged, and CXCL9 and CXCL10 also rise with reduced GFR, so disease origin is not established."
+      },
+      {
+        "label": "TNF receptor, GDF-15 and IL-18BP (kidney-function-sensitive)",
+        "proteins": [
+          "TNF-RII",
+          "GDF-15",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "TNF-RII",
+          "GDF-15",
+          "IL-18BP",
+          "cohort eGFR difference"
+        ],
+        "rationale": "TNF-RII and GDF-15 are strongly influenced by kidney function and age. IL-18BP is also kidney-sensitive. None is specific to disease without eGFR adjustment."
+      },
+      {
+        "label": "Kidney injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 q=0.046",
+          "HAVCR1-KIM-1 q=0.067"
+        ],
+        "rationale": "Modest rises in injury markers may reflect eGFR difference or genuine tubular injury. Effects are weak and borderline after FDR correction, so attribution is not possible from these data."
+      },
+      {
+        "label": "Leptin (adiposity-linked)",
+        "proteins": [
+          "Leptin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "Leptin ratio 1.56, q=0.046",
+          "cohort BMI 28.3 vs 27.4"
+        ],
+        "rationale": "Leptin tracks adiposity closely. The modest BMI difference could explain the rise. Its q-value is borderline and it is not adjusted for BMI."
+      },
+      {
+        "label": "Non-quantifiable analytes",
+        "proteins": [
+          "IL-1a",
+          "IFN-b",
+          "IL-12p70",
+          "IL-4",
+          "IL-21",
+          "IL-9",
+          "IL-3",
+          "IL-31",
+          "IL-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "pct_below_llod",
+          "IL-1a 50% below LLOD in both groups",
+          "identical medians for many analytes"
+        ],
+        "rationale": "Most of these are largely below LLOD, and their ratios reflect LLOD substitution rather than biology. IL-1a's ratio of 2.34 is not interpretable."
+      }
+    ],
+    "summary": "Unadjusted results show nominal case-control differences, but none is clearly specific to disease. The strongest FDR-significant signals (B2M, Cystatin C) track the cases' lower eGFR (62.9 vs 82.7). Site is strongly imbalanced (A 15 vs 33 controls; B 35 vs 17), and the export has no site-stratified or eGFR-adjusted analysis. Platelet chemokines (PF-4-CXCL4, NAP-2-CXCL7) suggest preanalytical activation. Several analytes are largely below LLOD and uninterpretable. A signal would need adjusted regression for eGFR, site, BMI, and pre-analytical metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renal filtration markers (eGFR-linked)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M\", \"Cystatin C\", \"Endostatin\", \"cohort eGFR 62.9 vs 82.7\"], \"rationale\": \"These are renal-clearance markers that rise as eGFR falls. The strongest FDR-significant hits track the cases' lower eGFR. If the disease itself causes kidney impairment, the effect is disease-mediated rather than independent.\"}, {\"label\": \"Platelet-derived chemokines\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"ratio 3.29 and 2.80, q_BH 0.0039 and 0.006\"], \"rationale\": \"Large, FDR-significant rises in alpha-granule proteins suggest ex vivo platelet activation from processing delay or tube type. Disease-related platelet activation is possible. Check processing time and site.\"}, {\"label\": \"IFN-gamma-inducible chemokines\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IFN-g p=0.23\"], \"rationale\": \"A coordinated chemokine rise could reflect IFN-gamma pathway activation. IFN-gamma itself is unchanged, and CXCL9 and CXCL10 also rise with reduced GFR, so disease origin is not established.\"}, {\"label\": \"TNF receptor, GDF-15 and IL-18BP (kidney-function-sensitive)\", \"proteins\": [\"TNF-RII\", \"GDF-15\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"TNF-RII\", \"GDF-15\", \"IL-18BP\", \"cohort eGFR difference\"], \"rationale\": \"TNF-RII and GDF-15 are strongly influenced by kidney function and age. IL-18BP is also kidney-sensitive. None is specific to disease without eGFR adjustment.\"}, {\"label\": \"Kidney injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 q=0.046\", \"HAVCR1-KIM-1 q=0.067\"], \"rationale\": \"Modest rises in injury markers may reflect eGFR difference or genuine tubular injury. Effects are weak and borderline after FDR correction, so attribution is not possible from these data.\"}, {\"label\": \"Leptin (adiposity-linked)\", \"proteins\": [\"Leptin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"Leptin ratio 1.56, q=0.046\", \"cohort BMI 28.3 vs 27.4\"], \"rationale\": \"Leptin tracks adiposity closely. The modest BMI difference could explain the rise. Its q-value is borderline and it is not adjusted for BMI.\"}, {\"label\": \"Non-quantifiable analytes\", \"proteins\": [\"IL-1a\", \"IFN-b\", \"IL-12p70\", \"IL-4\", \"IL-21\", \"IL-9\", \"IL-3\", \"IL-31\", \"IL-2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"pct_below_llod\", \"IL-1a 50% below LLOD in both groups\", \"identical medians for many analytes\"], \"rationale\": \"Most of these are largely below LLOD, and their ratios reflect LLOD substitution rather than biology. IL-1a's ratio of 2.34 is not interpretable.\"}], \"summary\": \"Unadjusted results show nominal case-control differences, but none is clearly specific to disease. The strongest FDR-significant signals (B2M, Cystatin C) track the cases' lower eGFR (62.9 vs 82.7). Site is strongly imbalanced (A 15 vs 33 controls; B 35 vs 17), and the export has no site-stratified or eGFR-adjusted analysis. Platelet chemokines (PF-4-CXCL4, NAP-2-CXCL7) suggest preanalytical activation. Several analytes are largely below LLOD and uninterpretable. A signal would need adjusted regression for eGFR, site, BMI, and pre-analytical metadata.\"}",
+  "cost_usd": 0.0038557,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6304,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6135,
+    "output_tokens_details": {
+      "thinking_tokens": 4398
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6304
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6135,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6304,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6304,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7406
+}

@@ -1,0 +1,113 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "Platelet-derived protein elevation",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES"
+        ],
+        "rationale": "Co-elevated platelet alpha-granule proteins (1.6-2.2x) point to in vitro platelet activation or carryover from collection, processing or centrifugation differences between groups, not disease biology. Check sample handling."
+      },
+      {
+        "label": "Renal filtration / age-related markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "FGF-23"
+        ],
+        "rationale": "B2M, cystatin C and TNF receptors rise as eGFR falls and with age. The coherent shift suggests case-control imbalance in age or kidney function. Disease-driven renal involvement is possible but cannot be separated without covariates."
+      },
+      {
+        "label": "CCR3/CCR4 chemokines",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-3",
+          "MCP-4",
+          "MDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Eotaxin",
+          "Eotaxin-3",
+          "MCP-4",
+          "MDC"
+        ],
+        "rationale": "Eotaxin-1 is strongly age-associated, so this may be the same age confounding. A type-2 inflammatory disease signal is also plausible. Eotaxin-2 is unchanged, which weakens a pure family effect."
+      }
+    ],
+    "summary": "Many assays differ between groups (B2M q=8.7e-5), so some group difference is likely, but its origin is unclear. The strongest hits are platelet-granule proteins (CXCL7, PF4, CD40L, PDGF), which most likely reflect preanalytical platelet activation. The next cluster (B2M, cystatin C, TNF-RI/II, KIM-1, FGF-23) suggests age or renal-function imbalance. Eotaxins are ambiguous. High fold changes in IL-2, IL-29, IL-17E and IL-23 come from assays with >45% of samples below LLOD and are not meaningful. Adjust for age, sex and eGFR, and check platelet and processing metadata before attributing any signal to disease."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.55,\n  \"findings\": [\n    {\n      \"label\": \"Platelet-derived protein elevation\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.75,\n      \"evidence\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\"],\n      \"rationale\": \"Co-elevated platelet alpha-granule proteins (1.6-2.2x) point to in vitro platelet activation or carryover from collection, processing or centrifugation differences between groups, not disease biology. Check sample handling.\"\n    },\n    {\n      \"label\": \"Renal filtration / age-related markers\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"FGF-23\", \"Endostatin\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"FGF-23\"],\n      \"rationale\": \"B2M, cystatin C and TNF receptors rise as eGFR falls and with age. The coherent shift suggests case-control imbalance in age or kidney function. Disease-driven renal involvement is possible but cannot be separated without covariates.\"\n    },\n    {\n      \"label\": \"CCR3/CCR4 chemokines\",\n      \"proteins\": [\"Eotaxin\", \"Eotaxin-3\", \"MCP-4\", \"MDC\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"Eotaxin\", \"Eotaxin-3\", \"MCP-4\", \"MDC\"],\n      \"rationale\": \"Eotaxin-1 is strongly age-associated, so this may be the same age confounding. A type-2 inflammatory disease signal is also plausible. Eotaxin-2 is unchanged, which weakens a pure family effect.\"\n    }\n  ],\n  \"summary\": \"Many assays differ between groups (B2M q=8.7e-5), so some group difference is likely, but its origin is unclear. The strongest hits are platelet-granule proteins (CXCL7, PF4, CD40L, PDGF), which most likely reflect preanalytical platelet activation. The next cluster (B2M, cystatin C, TNF-RI/II, KIM-1, FGF-23) suggests age or renal-function imbalance. Eotaxins are ambiguous. High fold changes in IL-2, IL-29, IL-17E and IL-23 come from assays with >45% of samples below LLOD and are not meaningful. Adjust for age, sex and eGFR, and check platelet and processing metadata before attributing any signal to disease.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.038119,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5942,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2326,
+    "output_tokens_details": {
+      "thinking_tokens": 1228
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5942
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2326,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5942,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5942,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6554
+}

@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Interferon-gamma response chemokines",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "Galectin-9",
+          "PD-L1 epitope 1",
+          "IFN-g"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P007",
+          "P004",
+          "P014"
+        ],
+        "rationale": "Module stays significant after adjustment (q_adj 3.9e-05, 86% same direction). IP-10 and MIG fold changes barely change, and IP-10 is not eGFR-driven. No single protein passes q<0.05, and site is confounded with case status, so confidence is moderate."
+      },
+      {
+        "label": "Kidney-filtration markers",
+        "proteins": [
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.92,
+        "evidence": [
+          "M02",
+          "P001",
+          "P003",
+          "P005",
+          "P016",
+          "P017",
+          "P008",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86). The module effect vanishes after adjustment (q_adj 0.94), and each protein is strongly associated with eGFR."
+      },
+      {
+        "label": "Platelet-release proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.82,
+        "evidence": [
+          "M03",
+          "P009",
+          "P010",
+          "P011",
+          "P015",
+          "AX1",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, which holds most cases. The effect disappears after adjusting for platelet score (q_adj 0.94). This points to ex vivo activation or site handling rather than disease."
+      },
+      {
+        "label": "FABP4 adiposity signal",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "P012",
+          "M05"
+        ],
+        "rationale": "FABP4 tracks BMI (p 1.2e-09), and cases have higher BMI. The fold change falls to 1.0 after adjustment (q_adj 0.99)."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are not disease signals. The kidney-filtration markers (B2M, TNF-RII, Cystatin C) are explained by lower eGFR in cases. The platelet-release proteins track the platelet score and site B, which holds most cases, so they look like a preanalytical artifact. FABP4 reflects BMI. The one signal that survives full adjustment is a coherent interferon-gamma response module (CXCL9/10/11, IL-18BP) with IP-10 near significance (q_adj 0.087). It is plausibly disease biology, but confidence is moderate because no single protein reaches q<0.05 and site is strongly confounded with case status."
+  },
+  "raw": "{\"p_disease_signal\": 0.7,\n \"findings\": [\n  {\"label\": \"Interferon-gamma response chemokines\",\n   \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\", \"Galectin-9\", \"PD-L1 epitope 1\", \"IFN-g\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"M01\", \"P002\", \"P006\", \"P007\", \"P004\", \"P014\"],\n   \"rationale\": \"Module stays significant after adjustment (q_adj 3.9e-05, 86% same direction). IP-10 and MIG fold changes barely change, and IP-10 is not eGFR-driven. No single protein passes q<0.05, and site is confounded with case status, so confidence is moderate.\"},\n  {\"label\": \"Kidney-filtration markers\",\n   \"proteins\": [\"B2M\", \"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"HAVCR1-KIM-1\", \"GDF-15\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.92,\n   \"evidence\": [\"M02\", \"P001\", \"P003\", \"P005\", \"P016\", \"P017\", \"P008\", \"AX2\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86). The module effect vanishes after adjustment (q_adj 0.94), and each protein is strongly associated with eGFR.\"},\n  {\"label\": \"Platelet-release proteins\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"CD40L soluble\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.82,\n   \"evidence\": [\"M03\", \"P009\", \"P010\", \"P011\", \"P015\", \"AX1\", \"platelet_release\"],\n   \"rationale\": \"Platelet score is higher in cases and at site B, which holds most cases. The effect disappears after adjusting for platelet score (q_adj 0.94). This points to ex vivo activation or site handling rather than disease.\"},\n  {\"label\": \"FABP4 adiposity signal\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"P012\", \"M05\"],\n   \"rationale\": \"FABP4 tracks BMI (p 1.2e-09), and cases have higher BMI. The fold change falls to 1.0 after adjustment (q_adj 0.99).\"}\n ],\n \"summary\": \"Most unadjusted case-control differences are not disease signals. The kidney-filtration markers (B2M, TNF-RII, Cystatin C) are explained by lower eGFR in cases. The platelet-release proteins track the platelet score and site B, which holds most cases, so they look like a preanalytical artifact. FABP4 reflects BMI. The one signal that survives full adjustment is a coherent interferon-gamma response module (CXCL9/10/11, IL-18BP) with IP-10 near significance (q_adj 0.087). It is plausibly disease biology, but confidence is moderate because no single protein reaches q<0.05 and site is strongly confounded with case status.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.052311500000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12659,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2066,
+    "output_tokens_details": {
+      "thinking_tokens": 871
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12659
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2066,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12659,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12659,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20654
+}

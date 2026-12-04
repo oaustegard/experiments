@@ -1,0 +1,149 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Filtration-marker elevation (reduced renal clearance)",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "B2M q=2.4e-12",
+          "Cystatin C q=2.4e-12",
+          "Cystatin C median 1.6 vs 0.737 ug/mL"
+        ],
+        "rationale": "Both are renal clearance markers, roughly doubled in cases. Cystatin C near 1.6 mg/L suggests eGFR decline, not a disease-specific protein. Adjust for eGFR."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "HAVCR1-KIM-1 ratio 2.53 q=1.5e-7",
+          "NGAL-LCN2 ratio 1.50 q=2.5e-6"
+        ],
+        "rationale": "KIM-1 and NGAL are proximal tubule injury markers. Could reflect kidney disease, drug effects, or comorbidity. Nonspecific without clinical context."
+      },
+      {
+        "label": "CKD-associated inflammatory and fibrotic axis",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin",
+          "Osteopontin",
+          "Resistin",
+          "IL-18BP",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "TNF-RI q=8.3e-10",
+          "TNF-RII q=8.3e-10",
+          "GDF-15 q=2.2e-5",
+          "FGF-23 q=3.8e-5",
+          "Endostatin q=1.5e-7"
+        ],
+        "rationale": "These rise with falling kidney function and chronic inflammation. Plausibly disease-related, but they overlap heavily with the filtration axis and cannot be separated here."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.02",
+          "PF-4-CXCL4 q=0.077",
+          "PDGF-A-B q=0.02"
+        ],
+        "rationale": "Platelet-released proteins rising about 2x suggest platelet activation or differences in collection and processing. Check tube type, processing delay, and platelet counts before attributing to disease."
+      },
+      {
+        "label": "RANTES modest elevation",
+        "proteins": [
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "RANTES ratio 1.70 q=0.02"
+        ],
+        "rationale": "Modest 1.7x rise at q=0.02. CCL5 is released by platelets and inflamed kidney tissue, so the source is ambiguous and the evidence is weak on its own."
+      },
+      {
+        "label": "Near-LLOD cytokines (unreliable)",
+        "proteins": [
+          "IL-17C",
+          "IL-23"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-17C pct_below_llod 32",
+          "IL-23 pct_below_llod 49"
+        ],
+        "rationale": "Lower medians, but 32 to 49 percent of samples are below LLOD and imputed. Differences are not interpretable and are likely noise."
+      }
+    ],
+    "summary": "The strongest, most coherent signal is a kidney-function axis: B2M and Cystatin C are roughly doubled, with KIM-1, NGAL, TNF receptors, GDF-15, FGF-23 and Endostatin also elevated. This suggests reduced eGFR. Unless the disease itself is kidney-related, it likely reflects confounding by renal function rather than disease-specific biology. Adjust for eGFR and retest. Platelet proteins (CXCL7, CXCL4, PDGF-AB) warrant a preanalytical check. Most other assays show no difference. Many with ratio exactly 1.0 are LLOD-substituted and uninformative. Low-detection cytokines are unreliable."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Filtration-marker elevation (reduced renal clearance)\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"B2M q=2.4e-12\", \"Cystatin C q=2.4e-12\", \"Cystatin C median 1.6 vs 0.737 ug/mL\"], \"rationale\": \"Both are renal clearance markers, roughly doubled in cases. Cystatin C near 1.6 mg/L suggests eGFR decline, not a disease-specific protein. Adjust for eGFR.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"HAVCR1-KIM-1 ratio 2.53 q=1.5e-7\", \"NGAL-LCN2 ratio 1.50 q=2.5e-6\"], \"rationale\": \"KIM-1 and NGAL are proximal tubule injury markers. Could reflect kidney disease, drug effects, or comorbidity. Nonspecific without clinical context.\"}, {\"label\": \"CKD-associated inflammatory and fibrotic axis\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\", \"Endostatin\", \"Osteopontin\", \"Resistin\", \"IL-18BP\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"TNF-RI q=8.3e-10\", \"TNF-RII q=8.3e-10\", \"GDF-15 q=2.2e-5\", \"FGF-23 q=3.8e-5\", \"Endostatin q=1.5e-7\"], \"rationale\": \"These rise with falling kidney function and chronic inflammation. Plausibly disease-related, but they overlap heavily with the filtration axis and cannot be separated here.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q=0.02\", \"PF-4-CXCL4 q=0.077\", \"PDGF-A-B q=0.02\"], \"rationale\": \"Platelet-released proteins rising about 2x suggest platelet activation or differences in collection and processing. Check tube type, processing delay, and platelet counts before attributing to disease.\"}, {\"label\": \"RANTES modest elevation\", \"proteins\": [\"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"RANTES ratio 1.70 q=0.02\"], \"rationale\": \"Modest 1.7x rise at q=0.02. CCL5 is released by platelets and inflamed kidney tissue, so the source is ambiguous and the evidence is weak on its own.\"}, {\"label\": \"Near-LLOD cytokines (unreliable)\", \"proteins\": [\"IL-17C\", \"IL-23\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"IL-17C pct_below_llod 32\", \"IL-23 pct_below_llod 49\"], \"rationale\": \"Lower medians, but 32 to 49 percent of samples are below LLOD and imputed. Differences are not interpretable and are likely noise.\"}], \"summary\": \"The strongest, most coherent signal is a kidney-function axis: B2M and Cystatin C are roughly doubled, with KIM-1, NGAL, TNF receptors, GDF-15, FGF-23 and Endostatin also elevated. This suggests reduced eGFR. Unless the disease itself is kidney-related, it likely reflects confounding by renal function rather than disease-specific biology. Adjust for eGFR and retest. Platelet proteins (CXCL7, CXCL4, PDGF-AB) warrant a preanalytical check. Most other assays show no difference. Many with ratio exactly 1.0 are LLOD-substituted and uninformative. Low-detection cytokines are unreliable.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0045832,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6008,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7664,
+    "output_tokens_details": {
+      "thinking_tokens": 6114
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6008
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7664,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6008,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6008,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6600
+}

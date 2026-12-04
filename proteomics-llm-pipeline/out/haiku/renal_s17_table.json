@@ -1,0 +1,117 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal filtration markers (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "FGF-23",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C q_bh=0.0012",
+          "B2M q_bh=0.0021",
+          "FGF-23 q_bh=0.0011",
+          "TNF-RI q_bh=0.038",
+          "cohort eGFR 73.5 vs 85.9"
+        ],
+        "rationale": "These markers are renally cleared and track eGFR. Cases have lower eGFR (73.5 vs 85.9), which plausibly explains the elevation. Not separable from disease without eGFR adjustment."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "NGAL-LCN2 q_bh=6.3e-05",
+          "HAVCR1-KIM-1 q_bh=0.0021",
+          "cohort eGFR 73.5 vs 85.9"
+        ],
+        "rationale": "Strongest hits, but both are tubular-injury markers that rise with reduced eGFR. Part may be genuine tubular or inflammatory disease biology; the data cannot separate these without eGFR adjustment."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "NAP-2-CXCL7 q_bh=0.013",
+          "PDGF-A-B q_bh=0.019",
+          "PF-4-CXCL4 p=0.021",
+          "site counts A 13 case/34 control, B 37 case/16 control"
+        ],
+        "rationale": "Coordinated platelet-granule proteins rising together suggest platelet activation during collection or processing, which may differ by site. Genuine thrombocytosis or platelet-activating disease cannot be excluded."
+      },
+      {
+        "label": "Endothelial adhesion molecules (non-significant trend)",
+        "proteins": [
+          "ICAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "ICAM-1 q_bh=0.10",
+          "E-Selectin q_bh=0.13"
+        ],
+        "rationale": "Modest decreases that do not survive FDR control at 0.05. Too weak to report as disease biology; treat as a hypothesis only."
+      }
+    ],
+    "summary": "No protein separates cases from controls in a clearly disease-driven way. The significant hits are kidney-clearance markers (Cystatin C, B2M, FGF-23, NGAL-LCN2, HAVCR1-KIM-1, TNF-RI), which track the lower eGFR in cases (73.5 vs 85.9). A platelet alpha-granule cluster (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B) suggests preanalytical activation and may co-vary with site (B is 37 cases vs 16 controls). Nothing survives FDR outside these clusters. IL-29-IFN-L1 is unreliable (48% below LLOD). The unadjusted 50/50 design cannot separate disease from eGFR, site, or processing, so a residual disease signal is not supported. Next steps: adjust for eGFR, site, and processing time, and check the platelet cluster against collection metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renal filtration markers (eGFR-linked)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"FGF-23\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C q_bh=0.0012\", \"B2M q_bh=0.0021\", \"FGF-23 q_bh=0.0011\", \"TNF-RI q_bh=0.038\", \"cohort eGFR 73.5 vs 85.9\"], \"rationale\": \"These markers are renally cleared and track eGFR. Cases have lower eGFR (73.5 vs 85.9), which plausibly explains the elevation. Not separable from disease without eGFR adjustment.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"NGAL-LCN2 q_bh=6.3e-05\", \"HAVCR1-KIM-1 q_bh=0.0021\", \"cohort eGFR 73.5 vs 85.9\"], \"rationale\": \"Strongest hits, but both are tubular-injury markers that rise with reduced eGFR. Part may be genuine tubular or inflammatory disease biology; the data cannot separate these without eGFR adjustment.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"NAP-2-CXCL7 q_bh=0.013\", \"PDGF-A-B q_bh=0.019\", \"PF-4-CXCL4 p=0.021\", \"site counts A 13 case/34 control, B 37 case/16 control\"], \"rationale\": \"Coordinated platelet-granule proteins rising together suggest platelet activation during collection or processing, which may differ by site. Genuine thrombocytosis or platelet-activating disease cannot be excluded.\"}, {\"label\": \"Endothelial adhesion molecules (non-significant trend)\", \"proteins\": [\"ICAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"ICAM-1 q_bh=0.10\", \"E-Selectin q_bh=0.13\"], \"rationale\": \"Modest decreases that do not survive FDR control at 0.05. Too weak to report as disease biology; treat as a hypothesis only.\"}], \"summary\": \"No protein separates cases from controls in a clearly disease-driven way. The significant hits are kidney-clearance markers (Cystatin C, B2M, FGF-23, NGAL-LCN2, HAVCR1-KIM-1, TNF-RI), which track the lower eGFR in cases (73.5 vs 85.9). A platelet alpha-granule cluster (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B) suggests preanalytical activation and may co-vary with site (B is 37 cases vs 16 controls). Nothing survives FDR outside these clusters. IL-29-IFN-L1 is unreliable (48% below LLOD). The unadjusted 50/50 design cannot separate disease from eGFR, site, or processing, so a residual disease signal is not supported. Next steps: adjust for eGFR, site, and processing time, and check the platelet cluster against collection metadata.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0044862,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6296,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7398,
+    "output_tokens_details": {
+      "thinking_tokens": 6108
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6296
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7398,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6296,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6296,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7374
+}

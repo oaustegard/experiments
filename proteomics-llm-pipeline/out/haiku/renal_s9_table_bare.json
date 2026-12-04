@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Tubular kidney injury",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "NGAL-LCN2 ratio 1.742, p 4.7e-9, q_bh 5.9e-07",
+          "HAVCR1-KIM-1 ratio 2.076, p 4.7e-8, q_bh 2.9e-06",
+          "0% and 3% below LLOD"
+        ],
+        "rationale": "Two canonical proximal tubular injury markers, both strongly elevated and surviving BH correction. Pattern fits kidney injury; confirm against eGFR and infection or inflammation status."
+      },
+      {
+        "label": "Mineral-kidney axis",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "FGF-23 ratio 1.703, p 9e-5, q_bh 0.0027"
+        ],
+        "rationale": "FGF-23 rises with declining kidney function and phosphate load, consistent with the tubular cluster. Inflammation also induces it, so it is not kidney-specific."
+      },
+      {
+        "label": "Filtration and clearance markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "B2M ratio 1.256, q_bh 0.028",
+          "Cystatin C ratio 1.084, q_bh 0.25 (not significant)"
+        ],
+        "rationale": "The B2M rise is consistent with reduced glomerular clearance; cystatin C is not significant. Renal function differences could drive or confound the other kidney proteins, so adjust for eGFR."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.254, q_bh 0.0025",
+          "NAP-2-CXCL7 ratio 2.038, q_bh 0.056",
+          "CD40L soluble q_bh 0.02",
+          "PDGF-A-B q_bh 0.26"
+        ],
+        "rationale": "Coordinated platelet-granule proteins with roughly 2-fold rises suggest ex vivo platelet activation from collection or processing differences. True platelet activation is also possible; check tube type, processing delay, and platelet counts."
+      },
+      {
+        "label": "Osteopontin",
+        "proteins": [
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Osteopontin ratio 1.46, p 1.1e-4, q_bh 0.0027"
+        ],
+        "rationale": "Significant after correction but pleiotropic: linked to kidney injury, inflammation, fibrosis and platelets. This panel alone cannot assign specificity."
+      },
+      {
+        "label": "Nominal-only, not significant",
+        "proteins": [
+          "GFAP",
+          "IL-18BP",
+          "IL-5"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "GFAP p 0.041, q_bh 0.33",
+          "IL-18BP p 0.042, q_bh 0.33",
+          "IL-5 p 0.046, q_bh 0.33, 26% below LLOD"
+        ],
+        "rationale": "Nominal p-values near 0.04 do not survive FDR correction across roughly 90 assays. Treat as noise; IL-5 is also near its detection limit."
+      }
+    ],
+    "summary": "The strongest signal is a tubular kidney-injury pattern (NGAL-LCN2, HAVCR1-KIM-1), with FGF-23 and osteopontin, surviving BH correction. The B2M rise suggests reduced clearance that could confound these markers, so eGFR adjustment is needed. A coordinated platelet-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, soluble CD40L) could be preanalytical; verify collection and processing. Most of the panel is null. Many assays are near or below LLOD, and their ratios (e.g., IL-33, IL-9) should not be interpreted. Cystatin C and GFAP are not significant. With 50 vs 50, effect sizes are approximate; replicate and adjust for age, sex, renal function, and medications."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Tubular kidney injury\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"NGAL-LCN2 ratio 1.742, p 4.7e-9, q_bh 5.9e-07\", \"HAVCR1-KIM-1 ratio 2.076, p 4.7e-8, q_bh 2.9e-06\", \"0% and 3% below LLOD\"], \"rationale\": \"Two canonical proximal tubular injury markers, both strongly elevated and surviving BH correction. Pattern fits kidney injury; confirm against eGFR and infection or inflammation status.\"}, {\"label\": \"Mineral-kidney axis\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"FGF-23 ratio 1.703, p 9e-5, q_bh 0.0027\"], \"rationale\": \"FGF-23 rises with declining kidney function and phosphate load, consistent with the tubular cluster. Inflammation also induces it, so it is not kidney-specific.\"}, {\"label\": \"Filtration and clearance markers\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"B2M ratio 1.256, q_bh 0.028\", \"Cystatin C ratio 1.084, q_bh 0.25 (not significant)\"], \"rationale\": \"The B2M rise is consistent with reduced glomerular clearance; cystatin C is not significant. Renal function differences could drive or confound the other kidney proteins, so adjust for eGFR.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 2.254, q_bh 0.0025\", \"NAP-2-CXCL7 ratio 2.038, q_bh 0.056\", \"CD40L soluble q_bh 0.02\", \"PDGF-A-B q_bh 0.26\"], \"rationale\": \"Coordinated platelet-granule proteins with roughly 2-fold rises suggest ex vivo platelet activation from collection or processing differences. True platelet activation is also possible; check tube type, processing delay, and platelet counts.\"}, {\"label\": \"Osteopontin\", \"proteins\": [\"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"Osteopontin ratio 1.46, p 1.1e-4, q_bh 0.0027\"], \"rationale\": \"Significant after correction but pleiotropic: linked to kidney injury, inflammation, fibrosis and platelets. This panel alone cannot assign specificity.\"}, {\"label\": \"Nominal-only, not significant\", \"proteins\": [\"GFAP\", \"IL-18BP\", \"IL-5\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"GFAP p 0.041, q_bh 0.33\", \"IL-18BP p 0.042, q_bh 0.33\", \"IL-5 p 0.046, q_bh 0.33, 26% below LLOD\"], \"rationale\": \"Nominal p-values near 0.04 do not survive FDR correction across roughly 90 assays. Treat as noise; IL-5 is also near its detection limit.\"}], \"summary\": \"The strongest signal is a tubular kidney-injury pattern (NGAL-LCN2, HAVCR1-KIM-1), with FGF-23 and osteopontin, surviving BH correction. The B2M rise suggests reduced clearance that could confound these markers, so eGFR adjustment is needed. A coordinated platelet-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, soluble CD40L) could be preanalytical; verify collection and processing. Most of the panel is null. Many assays are near or below LLOD, and their ratios (e.g., IL-33, IL-9) should not be interpreted. Cystatin C and GFAP are not significant. With 50 vs 50, effect sizes are approximate; replicate and adjust for age, sex, renal function, and medications.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0042585750000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5963,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7026,
+    "output_tokens_details": {
+      "thinking_tokens": 5409
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5963
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7026,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5963,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5963,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6530
+}

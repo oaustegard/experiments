@@ -1,0 +1,126 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Renal-clearance pattern",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M q=4.2e-06 ratio 1.513",
+          "Cystatin C q=0.00027 ratio 1.348",
+          "Endostatin q=0.0051",
+          "TNF-RII q=0.0023"
+        ],
+        "rationale": "Co-elevated B2M and cystatin C, both renally cleared, suggest lower GFR or renal function differences in cases. Unless kidney disease is the condition, adjust for eGFR before reading other markers."
+      },
+      {
+        "label": "IFN-gamma chemokine/T-cell axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "IL-18BP",
+          "IL-2Ra",
+          "IFN-g"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "IP-10-CXCL10 q=0.033",
+          "MIG-CXCL9 q=0.00047",
+          "IL-18BP q=0.00023",
+          "IL-2Ra q=0.012",
+          "IFN-g q=0.039 (29% below LLOD)"
+        ],
+        "rationale": "A coherent interferon-gamma-inducible pattern (CXCL9, CXCL10, IL-18BP, IL-2Ra) suggests interferon-driven immune activation. IFN-g itself is weak and largely below LLOD."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.43 q=0.043",
+          "NAP-2-CXCL7 ratio 2.013 q=0.039",
+          "PDGF-A-B ratio 2.078 q=0.13",
+          "RANTES q=0.039",
+          "VEGF-A ratio 1.856 q=0.039"
+        ],
+        "rationale": "Alpha-granule platelet proteins are several-fold higher, typical of platelet activation or serum-versus-plasma handling. Check matrix, collection tube, and processing delay before biological interpretation."
+      },
+      {
+        "label": "Tubular and neutrophil injury markers (weak)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "NGAL-LCN2 q=0.099",
+          "HAVCR1-KIM-1 q=0.2",
+          "MMP-9 total q=0.11"
+        ],
+        "rationale": "Directionally up, but none pass q<0.05. May overlap the renal pattern or platelet/neutrophil activation; too weak to interpret alone."
+      }
+    ],
+    "summary": "13 assays pass BH q<0.05, so a real between-group difference is likely. The most consistent signal is a renal-clearance pattern (B2M, cystatin C, endostatin, TNF-RII), which likely reflects GFR differences and must be adjusted for before biological interpretation. An IFN-gamma chemokine and IL-18BP axis is the most plausible disease biology. Platelet-derived proteins (PF-4, NAP-2, PDGF-AB, RANTES, VEGF-A) suggest preanalytical differences; verify matrix and processing. Many analytes are floored at LLOD (ratio 1.0, 50-70% below LLOD) and should be ignored. Adjust for age, sex, eGFR, and medications."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"Renal-clearance pattern\", \"proteins\": [\"B2M\", \"Cystatin C\", \"Endostatin\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M q=4.2e-06 ratio 1.513\", \"Cystatin C q=0.00027 ratio 1.348\", \"Endostatin q=0.0051\", \"TNF-RII q=0.0023\"], \"rationale\": \"Co-elevated B2M and cystatin C, both renally cleared, suggest lower GFR or renal function differences in cases. Unless kidney disease is the condition, adjust for eGFR before reading other markers.\"}, {\"label\": \"IFN-gamma chemokine/T-cell axis\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"IL-18BP\", \"IL-2Ra\", \"IFN-g\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"IP-10-CXCL10 q=0.033\", \"MIG-CXCL9 q=0.00047\", \"IL-18BP q=0.00023\", \"IL-2Ra q=0.012\", \"IFN-g q=0.039 (29% below LLOD)\"], \"rationale\": \"A coherent interferon-gamma-inducible pattern (CXCL9, CXCL10, IL-18BP, IL-2Ra) suggests interferon-driven immune activation. IFN-g itself is weak and largely below LLOD.\"}, {\"label\": \"Platelet-derived proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"VEGF-A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"PF-4-CXCL4 ratio 2.43 q=0.043\", \"NAP-2-CXCL7 ratio 2.013 q=0.039\", \"PDGF-A-B ratio 2.078 q=0.13\", \"RANTES q=0.039\", \"VEGF-A ratio 1.856 q=0.039\"], \"rationale\": \"Alpha-granule platelet proteins are several-fold higher, typical of platelet activation or serum-versus-plasma handling. Check matrix, collection tube, and processing delay before biological interpretation.\"}, {\"label\": \"Tubular and neutrophil injury markers (weak)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"NGAL-LCN2 q=0.099\", \"HAVCR1-KIM-1 q=0.2\", \"MMP-9 total q=0.11\"], \"rationale\": \"Directionally up, but none pass q<0.05. May overlap the renal pattern or platelet/neutrophil activation; too weak to interpret alone.\"}], \"summary\": \"13 assays pass BH q<0.05, so a real between-group difference is likely. The most consistent signal is a renal-clearance pattern (B2M, cystatin C, endostatin, TNF-RII), which likely reflects GFR differences and must be adjusted for before biological interpretation. An IFN-gamma chemokine and IL-18BP axis is the most plausible disease biology. Platelet-derived proteins (PF-4, NAP-2, PDGF-AB, RANTES, VEGF-A) suggest preanalytical differences; verify matrix and processing. Many analytes are floored at LLOD (ratio 1.0, 50-70% below LLOD) and should be ignored. Adjust for age, sex, eGFR, and medications.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0049802,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5972,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8467,
+    "output_tokens_details": {
+      "thinking_tokens": 7121
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5972
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8467,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5972,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5972,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6578
+}

@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module up in cases",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IFN-g",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "P004",
+          "P007",
+          "P008",
+          "AX1"
+        ],
+        "rationale": "Module effect survives adjustment (adj z 0.47, q_adj 0.0019, 86% same direction). No single member passes q_adj<0.05, and age is a borderline covariate for chemokines.",
+        "rationale_note": ""
+      },
+      {
+        "label": "Kidney filtration markers track eGFR imbalance",
+        "proteins": [
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "covariate_balance.egfr",
+          "P001",
+          "P002",
+          "P005",
+          "AX1"
+        ],
+        "rationale": "Cases have lower eGFR (66.9 vs 88.2, p=3.7e-11). Top unadjusted hits lose significance after eGFR adjustment (B2M q_adj 0.23, Cystatin C fc_adj 0.99).",
+        "rationale_note": ""
+      },
+      {
+        "label": "Platelet-release signal, site- and preanalytically linked",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "preanalytical_scores.platelet_release",
+          "P010",
+          "P030",
+          "AX2"
+        ],
+        "rationale": "Platelet score differs by group (0.55 vs 0.02, p=0.0009) and site (B=1.0, A=-0.37). Adjusted effect reverses sign (z -0.27, q_adj 0.16). Zero samples flagged.",
+        "rationale_note": ""
+      },
+      {
+        "label": "Neutrophil granule proteins lower in cases (borderline)",
+        "proteins": [
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M11",
+          "P011"
+        ],
+        "rationale": "Module passes q_adj 0.049 but MPO q_adj is 0.069 and not significant at 0.05. Delayed processing would raise, not lower, these proteins, so artifact is less likely.",
+        "rationale_note": ""
+      },
+      {
+        "label": "Site B enrichment in cases",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "covariate_balance.site",
+          "AX2"
+        ],
+        "rationale": "Site B holds 36 of 50 cases but 12 of 50 controls (p=4e-6). Site also drives the platelet axis, so partial adjustment cannot fully separate site from disease.",
+        "rationale_note": ""
+      },
+      {
+        "label": "Tumour-shed markers, not robust",
+        "proteins": [
+          "EGFR",
+          "HE4-WFDC2",
+          "Mesothelin soluble",
+          "CA9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M04",
+          "P024"
+        ],
+        "rationale": "Unadjusted module q=0.011 falls to q_adj 0.6 after adjustment. CA9 is 23% below LLOD, so its values are unreliable.",
+        "rationale_note": ""
+      }
+    ]
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"IFN-gamma chemokine module up in cases\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IFN-g\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M02\", \"P004\", \"P007\", \"P008\", \"AX1\"], \"rationale\": \"Module effect survives adjustment (adj z 0.47, q_adj 0.0019, 86% same direction). No single member passes q_adj<0.05, and age is a borderline covariate for chemokines.\", \"rationale_note\": \"\"}, {\"label\": \"Kidney filtration markers track eGFR imbalance\", \"proteins\": [\"B2M\", \"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"covariate_balance.egfr\", \"P001\", \"P002\", \"P005\", \"AX1\"], \"rationale\": \"Cases have lower eGFR (66.9 vs 88.2, p=3.7e-11). Top unadjusted hits lose significance after eGFR adjustment (B2M q_adj 0.23, Cystatin C fc_adj 0.99).\", \"rationale_note\": \"\"}, {\"label\": \"Platelet-release signal, site- and preanalytically linked\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"preanalytical_scores.platelet_release\", \"P010\", \"P030\", \"AX2\"], \"rationale\": \"Platelet score differs by group (0.55 vs 0.02, p=0.0009) and site (B=1.0, A=-0.37). Adjusted effect reverses sign (z -0.27, q_adj 0.16). Zero samples flagged.\", \"rationale_note\": \"\"}, {\"label\": \"Neutrophil granule proteins lower in cases (borderline)\", \"proteins\": [\"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M11\", \"P011\"], \"rationale\": \"Module passes q_adj 0.049 but MPO q_adj is 0.069 and not significant at 0.05. Delayed processing would raise, not lower, these proteins, so artifact is less likely.\", \"rationale_note\": \"\"}, {\"label\": \"Site B enrichment in cases\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"covariate_balance.site\", \"AX2\"], \"rationale\": \"Site B holds 36 of 50 cases but 12 of 50 controls (p=4e-6). Site also drives the platelet axis, so partial adjustment cannot fully separate site from disease.\", \"rationale_note\": \"\"}, {\"label\": \"Tumour-shed markers, not robust\", \"proteins\": [\"EGFR\", \"HE4-WFDC2\", \"Mesothelin soluble\", \"CA9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M04\", \"P024\"], \"rationale\": \"Unadjusted module q=0.011 falls to q_adj 0.6 after adjustment. CA9 is 23% below LLOD, so its values are unreliable.\", \"rationale_note\": \"\"}]}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00465795,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12674,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6147,
+    "output_tokens_details": {
+      "thinking_tokens": 4836
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12674
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6147,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12674,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12674,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20375
+}

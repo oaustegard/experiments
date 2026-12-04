@@ -1,0 +1,158 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet-release proteins (preanalytical)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P008",
+          "P009",
+          "platelet_release"
+        ],
+        "rationale": "NAP-2-CXCL7 FC 2.06 unadjusted falls to 1.23 once platelet_score and site_B are modelled. platelet_score differs by group (p=0.0009) and site (B mean 1.0 vs A -0.41). Handling artifact, not disease."
+      },
+      {
+        "label": "Kidney filtration (eGFR gap)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "AX2",
+          "egfr_only_model"
+        ],
+        "rationale": "Module z falls from 0.72 to 0.13 (q 1.5e-5 to 0.6) on adjustment. Cystatin C and B2M track eGFR (p<=1e-11). Cases have lower eGFR (68 vs 83), so these mark filtration rather than an independent protein signal."
+      },
+      {
+        "label": "GDF-15 (eGFR-dependent)",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "proteins_q_adj_lt_0_10",
+          "fc_adj_egfr_only"
+        ],
+        "rationale": "Only assay with q_adj under 0.10 (0.065), but egfr-only adjustment gives q 0.35 and eGFR is its strongest covariate. Plausibly a generic stress marker; not robust enough to call disease biology."
+      },
+      {
+        "label": "Tubular injury markers (eGFR-linked)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P005",
+          "tubular_injury"
+        ],
+        "rationale": "Unadjusted module q 0.028 falls to 0.96 after adjustment, and NGAL-LCN2 FC drops from 1.23 to 1.06. These are established tubular markers, but here they track the eGFR gap rather than an independent injury signal."
+      },
+      {
+        "label": "Hemolysis-linked PRDX proteins",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M16",
+          "P013",
+          "P030",
+          "hemolysis_score",
+          "AX5"
+        ],
+        "rationale": "PRDX-6 and PRDX-1 track hemolysis_score (p~1e-11) and move in opposite directions after adjustment. Residual correlation of -0.49 is discordant. Groups do not differ on hemolysis (p=0.76); no member reaches q<0.10."
+      },
+      {
+        "label": "IGF binding proteins (nominal, persistent)",
+        "proteins": [
+          "IGFBP-2",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P011",
+          "P019",
+          "growth_factor_igf"
+        ],
+        "rationale": "Nominal up-shift that persists after adjustment (IGFBP-2 FC 1.29, IGFBP-1 FC 1.32), the largest adjusted biology module effect (z 0.27). Assay q_adj is 0.64 or higher and module q is 0.46. Too weak to call; a replication target."
+      }
+    ],
+    "summary": "No protein survives FDR (q<0.05) after adjustment. GDF-15 is the only assay under q 0.10 (q_adj 0.065), and it is not robust to eGFR-only adjustment (q 0.35). The strongest unadjusted signals are explained by preanalytical platelet activation, site B enrichment in cases (32 vs 16), and lower eGFR in cases (68 vs 83). Hemolysis-linked PRDX proteins are discordant. Re-analysis within site and a review of sample handling are the priorities. The disease signal is weak at best."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Platelet-release proteins (preanalytical)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P008\", \"P009\", \"platelet_release\"], \"rationale\": \"NAP-2-CXCL7 FC 2.06 unadjusted falls to 1.23 once platelet_score and site_B are modelled. platelet_score differs by group (p=0.0009) and site (B mean 1.0 vs A -0.41). Handling artifact, not disease.\"}, {\"label\": \"Kidney filtration (eGFR gap)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"AX2\", \"egfr_only_model\"], \"rationale\": \"Module z falls from 0.72 to 0.13 (q 1.5e-5 to 0.6) on adjustment. Cystatin C and B2M track eGFR (p<=1e-11). Cases have lower eGFR (68 vs 83), so these mark filtration rather than an independent protein signal.\"}, {\"label\": \"GDF-15 (eGFR-dependent)\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"proteins_q_adj_lt_0_10\", \"fc_adj_egfr_only\"], \"rationale\": \"Only assay with q_adj under 0.10 (0.065), but egfr-only adjustment gives q 0.35 and eGFR is its strongest covariate. Plausibly a generic stress marker; not robust enough to call disease biology.\"}, {\"label\": \"Tubular injury markers (eGFR-linked)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P005\", \"tubular_injury\"], \"rationale\": \"Unadjusted module q 0.028 falls to 0.96 after adjustment, and NGAL-LCN2 FC drops from 1.23 to 1.06. These are established tubular markers, but here they track the eGFR gap rather than an independent injury signal.\"}, {\"label\": \"Hemolysis-linked PRDX proteins\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M16\", \"P013\", \"P030\", \"hemolysis_score\", \"AX5\"], \"rationale\": \"PRDX-6 and PRDX-1 track hemolysis_score (p~1e-11) and move in opposite directions after adjustment. Residual correlation of -0.49 is discordant. Groups do not differ on hemolysis (p=0.76); no member reaches q<0.10.\"}, {\"label\": \"IGF binding proteins (nominal, persistent)\", \"proteins\": [\"IGFBP-2\", \"IGFBP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P011\", \"P019\", \"growth_factor_igf\"], \"rationale\": \"Nominal up-shift that persists after adjustment (IGFBP-2 FC 1.29, IGFBP-1 FC 1.32), the largest adjusted biology module effect (z 0.27). Assay q_adj is 0.64 or higher and module q is 0.46. Too weak to call; a replication target.\"}], \"summary\": \"No protein survives FDR (q<0.05) after adjustment. GDF-15 is the only assay under q 0.10 (q_adj 0.065), and it is not robust to eGFR-only adjustment (q 0.35). The strongest unadjusted signals are explained by preanalytical platelet activation, site B enrichment in cases (32 vs 16), and lower eGFR in cases (68 vs 83). Hemolysis-linked PRDX proteins are discordant. Re-analysis within site and a review of sample handling are the priorities. The disease signal is weak at best.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.006849075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14007,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10196,
+    "output_tokens_details": {
+      "thinking_tokens": 8619
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14007
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10196,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14007,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14007,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22435
+}

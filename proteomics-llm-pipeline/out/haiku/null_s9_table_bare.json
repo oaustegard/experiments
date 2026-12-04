@@ -1,0 +1,117 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule cluster (PF-4, NAP-2, soluble CD40L)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 q_bh=0.0074",
+          "NAP-2-CXCL7 p=0.0036",
+          "CD40L soluble p=0.00095"
+        ],
+        "rationale": "Only FDR-surviving signal (PF-4 q=0.007). Three platelet-derived analytes co-elevated 1.7\u20132.3x, a pattern typical of ex vivo platelet release during collection/processing, or of platelet count/activation differences; biology not excluded."
+      },
+      {
+        "label": "Renal/tubular pattern (B2M, NGAL, cystatin C, FGF-23, TNF-RI)",
+        "proteins": [
+          "B2M",
+          "NGAL-LCN2",
+          "Cystatin C",
+          "FGF-23",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.3,
+        "evidence": [
+          "B2M p=0.0016 q=0.065",
+          "NGAL-LCN2 p=0.02",
+          "Cystatin C p=0.022",
+          "FGF-23 p=0.013",
+          "TNF-RI p=0.011"
+        ],
+        "rationale": "Coherent modest rise suggests reduced GFR or tubular stress; none survive FDR. Adjust for eGFR, age, and sex before attributing to disease."
+      },
+      {
+        "label": "Below-LLOD cytokines with nominal p-values",
+        "proteins": [
+          "GM-CSF",
+          "IL-5"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "GM-CSF pct_below_llod=62",
+          "IL-5 pct_below_llod=26",
+          "GM-CSF medians identical at 0.0596"
+        ],
+        "rationale": "Majority of GM-CSF values are at detection floor with identical medians, suggesting LLOD substitution. Nominal p-values reflect imputation and noise, not biology."
+      },
+      {
+        "label": "Nominal-only decreases (LBP, GFAP)",
+        "proteins": [
+          "LBP",
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "LBP p=0.03 q=0.34",
+          "GFAP p=0.041 q=0.38"
+        ],
+        "rationale": "Lower in cases at nominal p\u22480.03\u20130.04 with q\u22650.34. A GFAP decrease is biologically unexpected; treat as likely noise pending replication."
+      }
+    ],
+    "summary": "Of ~124 analytes, only PF-4-CXCL4 survives BH correction (q=0.007, 2.25-fold). It co-varies with NAP-2-CXCL7 and soluble CD40L, all platelet-derived, suggesting platelet activation or pre-analytical release (serum-like handling, processing delay, platelet count differences), not a defined mechanism; confirm sample matrix and collection SOP. A modest renal/tubular pattern (B2M, NGAL-LCN2, Cystatin C, FGF-23) is nominal only (B2M q=0.065), needing eGFR adjustment. Fifteen analytes reach p<0.05 versus ~6 expected by chance, but several (GM-CSF, IL-5) are below LLOD and uninterpretable. With n=50 per arm, treat as hypothesis-generating; validate in an independent cohort with matched handling and adjustment for age, sex, and kidney function."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Platelet alpha-granule cluster (PF-4, NAP-2, soluble CD40L)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4 q_bh=0.0074\", \"NAP-2-CXCL7 p=0.0036\", \"CD40L soluble p=0.00095\"], \"rationale\": \"Only FDR-surviving signal (PF-4 q=0.007). Three platelet-derived analytes co-elevated 1.7\u20132.3x, a pattern typical of ex vivo platelet release during collection/processing, or of platelet count/activation differences; biology not excluded.\"}, {\"label\": \"Renal/tubular pattern (B2M, NGAL, cystatin C, FGF-23, TNF-RI)\", \"proteins\": [\"B2M\", \"NGAL-LCN2\", \"Cystatin C\", \"FGF-23\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.3, \"evidence\": [\"B2M p=0.0016 q=0.065\", \"NGAL-LCN2 p=0.02\", \"Cystatin C p=0.022\", \"FGF-23 p=0.013\", \"TNF-RI p=0.011\"], \"rationale\": \"Coherent modest rise suggests reduced GFR or tubular stress; none survive FDR. Adjust for eGFR, age, and sex before attributing to disease.\"}, {\"label\": \"Below-LLOD cytokines with nominal p-values\", \"proteins\": [\"GM-CSF\", \"IL-5\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"GM-CSF pct_below_llod=62\", \"IL-5 pct_below_llod=26\", \"GM-CSF medians identical at 0.0596\"], \"rationale\": \"Majority of GM-CSF values are at detection floor with identical medians, suggesting LLOD substitution. Nominal p-values reflect imputation and noise, not biology.\"}, {\"label\": \"Nominal-only decreases (LBP, GFAP)\", \"proteins\": [\"LBP\", \"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"LBP p=0.03 q=0.34\", \"GFAP p=0.041 q=0.38\"], \"rationale\": \"Lower in cases at nominal p\u22480.03\u20130.04 with q\u22650.34. A GFAP decrease is biologically unexpected; treat as likely noise pending replication.\"}], \"summary\": \"Of ~124 analytes, only PF-4-CXCL4 survives BH correction (q=0.007, 2.25-fold). It co-varies with NAP-2-CXCL7 and soluble CD40L, all platelet-derived, suggesting platelet activation or pre-analytical release (serum-like handling, processing delay, platelet count differences), not a defined mechanism; confirm sample matrix and collection SOP. A modest renal/tubular pattern (B2M, NGAL-LCN2, Cystatin C, FGF-23) is nominal only (B2M q=0.065), needing eGFR adjustment. Fifteen analytes reach p<0.05 versus ~6 expected by chance, but several (GM-CSF, IL-5) are below LLOD and uninterpretable. With n=50 per arm, treat as hypothesis-generating; validate in an independent cohort with matched handling and adjustment for age, sex, and kidney function.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.004999575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5947,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8512,
+    "output_tokens_details": {
+      "thinking_tokens": 7208
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5947
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8512,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5947,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5947,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6509
+}

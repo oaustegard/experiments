@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Kidney clearance and tubular injury cluster",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "Cystatin C",
+          "B2M",
+          "FGF-23",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "NGAL-LCN2 q=1.2e-08",
+          "HAVCR1-KIM-1 q=4.9e-06",
+          "Cystatin C q=0.00078",
+          "B2M q=0.0019",
+          "FGF-23 q=0.0027",
+          "TNF-RII q=0.0059",
+          "TNF-RI q=0.008"
+        ],
+        "rationale": "Coherent kidney-filtration/tubular-injury pattern; these analytes rise with reduced GFR. Likely confounded by renal function unless the disease is renal. Adjust for eGFR and check creatinine."
+      },
+      {
+        "label": "Platelet alpha-granule release cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 q=0.0053",
+          "NAP-2-CXCL7 q=0.038",
+          "PDGF-A-B q=0.025",
+          "CD40L soluble q=0.038",
+          "RANTES q=0.057"
+        ],
+        "rationale": "Alpha-granule platelet proteins with the largest folds (PF-4 3.6x). Suggests ex vivo platelet activation from collection or processing differences; verify tube type, spin delay, and batch by group. Could be true platelet activation."
+      },
+      {
+        "label": "GDF-15 stress marker",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "GDF-15 q=0.025"
+        ],
+        "rationale": "Stress, aging, CVD and eGFR-sensitive marker; modest 1.43x. Interpretation depends on disease context and renal adjustment; weak evidence on its own."
+      },
+      {
+        "label": "Near-LLOD analytes with large ratios",
+        "proteins": [
+          "TSLP",
+          "IL-2",
+          "TNF-b",
+          "IL-17E-IL-25",
+          "IL-1b",
+          "IL-23",
+          "GM-CSF",
+          "IL-29-IFN-L1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "TSLP pct_below_LLOD 46",
+          "IL-2 pct_below_LLOD 45",
+          "TNF-b pct_below_LLOD 45",
+          "IL-17E-IL-25 pct_below_LLOD 54",
+          "IL-23 pct_below_LLOD 54",
+          "GM-CSF pct_below_LLOD 53",
+          "best q=0.27"
+        ],
+        "rationale": "All have at least 45% of values below LLOD and none pass BH (best q=0.27). Large ratios reflect detection-limit noise, not biology."
+      }
+    ],
+    "summary": "Strongest BH-robust signal (q<0.05 for 12 analytes, all higher in cases) is a kidney-clearance cluster (NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, B2M, FGF-23, TNF receptors), which tracks reduced GFR; adjust for eGFR and creatinine before attributing it to disease. A second, platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble, RANTES) suggests ex vivo platelet activation; check collection and processing by group. GDF-15 passes BH but is nonspecific. No broad inflammatory cytokine signal (IL-6, TNF-a, IL-10 null). High-fold cytokines near the detection limit are noise. Confirm batch and run-order balance across groups."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Kidney clearance and tubular injury cluster\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"Cystatin C\", \"B2M\", \"FGF-23\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"NGAL-LCN2 q=1.2e-08\", \"HAVCR1-KIM-1 q=4.9e-06\", \"Cystatin C q=0.00078\", \"B2M q=0.0019\", \"FGF-23 q=0.0027\", \"TNF-RII q=0.0059\", \"TNF-RI q=0.008\"], \"rationale\": \"Coherent kidney-filtration/tubular-injury pattern; these analytes rise with reduced GFR. Likely confounded by renal function unless the disease is renal. Adjust for eGFR and check creatinine.\"}, {\"label\": \"Platelet alpha-granule release cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 q=0.0053\", \"NAP-2-CXCL7 q=0.038\", \"PDGF-A-B q=0.025\", \"CD40L soluble q=0.038\", \"RANTES q=0.057\"], \"rationale\": \"Alpha-granule platelet proteins with the largest folds (PF-4 3.6x). Suggests ex vivo platelet activation from collection or processing differences; verify tube type, spin delay, and batch by group. Could be true platelet activation.\"}, {\"label\": \"GDF-15 stress marker\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"GDF-15 q=0.025\"], \"rationale\": \"Stress, aging, CVD and eGFR-sensitive marker; modest 1.43x. Interpretation depends on disease context and renal adjustment; weak evidence on its own.\"}, {\"label\": \"Near-LLOD analytes with large ratios\", \"proteins\": [\"TSLP\", \"IL-2\", \"TNF-b\", \"IL-17E-IL-25\", \"IL-1b\", \"IL-23\", \"GM-CSF\", \"IL-29-IFN-L1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"TSLP pct_below_LLOD 46\", \"IL-2 pct_below_LLOD 45\", \"TNF-b pct_below_LLOD 45\", \"IL-17E-IL-25 pct_below_LLOD 54\", \"IL-23 pct_below_LLOD 54\", \"GM-CSF pct_below_LLOD 53\", \"best q=0.27\"], \"rationale\": \"All have at least 45% of values below LLOD and none pass BH (best q=0.27). Large ratios reflect detection-limit noise, not biology.\"}], \"summary\": \"Strongest BH-robust signal (q<0.05 for 12 analytes, all higher in cases) is a kidney-clearance cluster (NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, B2M, FGF-23, TNF receptors), which tracks reduced GFR; adjust for eGFR and creatinine before attributing it to disease. A second, platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble, RANTES) suggests ex vivo platelet activation; check collection and processing by group. GDF-15 passes BH but is nonspecific. No broad inflammatory cytokine signal (IL-6, TNF-a, IL-10 null). High-fold cytokines near the detection limit are noise. Confirm batch and run-order balance across groups.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00624245,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5970,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10992,
+    "output_tokens_details": {
+      "thinking_tokens": 9573
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5970
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10992,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5970,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5970,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6552
+}

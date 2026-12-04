@@ -1,0 +1,140 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Tubular injury (residual kidney-injury signal)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P001 fc_adj_egfr_only q 0.01"
+        ],
+        "rationale": "Module survives adjustment (q 0.016); KIM-1 survives eGFR-only model (q 0.01) but not full model (q 0.14). Consistent with kidney injury; eGFR may lie on the disease pathway, so this may be disease biology rather than confounding."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P005",
+          "P003",
+          "P009",
+          "P010",
+          "AX1"
+        ],
+        "rationale": "Unadjusted signal (module q 1.5e-6) disappears after eGFR adjustment (module q 0.75; Cystatin C fc_adj 1.03). These markers are glomerular filtration readouts, and eGFR differs 69 vs 85.5 between groups."
+      },
+      {
+        "label": "Platelet-release / preanalytical activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "platelet_release score by group p 1.7e-4",
+          "P007",
+          "P008",
+          "P013"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.73 vs 0.08) and site B; alpha-granule proteins rise with slow or poor processing ex vivo. Module adjusted q 0.75 with negative residual correlation (-0.24). More likely preanalytical or batch than disease."
+      },
+      {
+        "label": "Neutrophil granule proteins (unadjusted only)",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M04"
+        ],
+        "rationale": "Modest unadjusted signal (q 0.0088) lost after adjustment (adj q 0.75); no member passes q<0.05. Neutrophil granule proteins also rise with delayed processing, so cannot separate from preanalytical effects."
+      },
+      {
+        "label": "FGF-23 single-assay signal",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P004",
+          "singletons",
+          "P004 fc_adj_egfr_only q 0.079"
+        ],
+        "rationale": "Only assay passing q<0.10 after main adjustment (q 0.044), but egfr-only q 0.079, no module membership, borderline site_B. Single-assay effects may be cross-reactivity or plate artifact; FGF-23 rises nonlinearly as eGFR falls."
+      }
+    ],
+    "summary": "Cases differ strongly in eGFR (69 vs 85.5), site (B: 35 vs 9) and platelet-release score (0.73 vs 0.08). Most unadjusted protein signal is explained by these: kidney-filtration markers (Cystatin C, B2M, TNF receptors) track eGFR, and platelet-release proteins track preanalytical activation and site B. The most credible residual biology is tubular injury (KIM-1, NGAL), which survives adjustment at module level (q=0.016), and KIM-1 survives the eGFR-only model though not the full model. FGF-23 is a borderline single-assay result and remains uncertain. Interpret with caution: eGFR may lie on the disease pathway, and case and site are heavily collinear."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Tubular injury (residual kidney-injury signal)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.45, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P001 fc_adj_egfr_only q 0.01\"], \"rationale\": \"Module survives adjustment (q 0.016); KIM-1 survives eGFR-only model (q 0.01) but not full model (q 0.14). Consistent with kidney injury; eGFR may lie on the disease pathway, so this may be disease biology rather than confounding.\"}, {\"label\": \"Kidney filtration markers (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P005\", \"P003\", \"P009\", \"P010\", \"AX1\"], \"rationale\": \"Unadjusted signal (module q 1.5e-6) disappears after eGFR adjustment (module q 0.75; Cystatin C fc_adj 1.03). These markers are glomerular filtration readouts, and eGFR differs 69 vs 85.5 between groups.\"}, {\"label\": \"Platelet-release / preanalytical activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"platelet_release score by group p 1.7e-4\", \"P007\", \"P008\", \"P013\"], \"rationale\": \"Platelet-release score is higher in cases (0.73 vs 0.08) and site B; alpha-granule proteins rise with slow or poor processing ex vivo. Module adjusted q 0.75 with negative residual correlation (-0.24). More likely preanalytical or batch than disease.\"}, {\"label\": \"Neutrophil granule proteins (unadjusted only)\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M04\"], \"rationale\": \"Modest unadjusted signal (q 0.0088) lost after adjustment (adj q 0.75); no member passes q<0.05. Neutrophil granule proteins also rise with delayed processing, so cannot separate from preanalytical effects.\"}, {\"label\": \"FGF-23 single-assay signal\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P004\", \"singletons\", \"P004 fc_adj_egfr_only q 0.079\"], \"rationale\": \"Only assay passing q<0.10 after main adjustment (q 0.044), but egfr-only q 0.079, no module membership, borderline site_B. Single-assay effects may be cross-reactivity or plate artifact; FGF-23 rises nonlinearly as eGFR falls.\"}], \"summary\": \"Cases differ strongly in eGFR (69 vs 85.5), site (B: 35 vs 9) and platelet-release score (0.73 vs 0.08). Most unadjusted protein signal is explained by these: kidney-filtration markers (Cystatin C, B2M, TNF receptors) track eGFR, and platelet-release proteins track preanalytical activation and site B. The most credible residual biology is tubular injury (KIM-1, NGAL), which survives adjustment at module level (q=0.016), and KIM-1 survives the eGFR-only model though not the full model. FGF-23 is a borderline single-assay result and remains uncertain. Interpret with caution: eGFR may lie on the disease pathway, and case and site are heavily collinear.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.006260325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14169,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8978,
+    "output_tokens_details": {
+      "thinking_tokens": 7543
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14169
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8978,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14169,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14169,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22760
+}

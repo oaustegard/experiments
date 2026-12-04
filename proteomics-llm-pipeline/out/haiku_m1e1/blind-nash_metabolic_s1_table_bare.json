@@ -1,0 +1,137 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal clearance pattern",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M q=8.7e-05",
+          "Cystatin C q=0.0019",
+          "TNF-RII q=0.033",
+          "FGF-23 q=0.058",
+          "TNF-RI q=0.085"
+        ],
+        "rationale": "Renally cleared markers are co-elevated, consistent with lower GFR. Unless the disease is kidney-related, this likely reflects renal function rather than disease biology. Adjust for eGFR."
+      },
+      {
+        "label": "Platelet activation / sample handling",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.0064",
+          "CD40L soluble q=0.0064",
+          "PDGF-A-B q=0.032",
+          "PF-4-CXCL4 q=0.058"
+        ],
+        "rationale": "These are alpha-granule proteins released during ex vivo platelet activation. Check collection tube, time to processing, and platelet counts before attributing them to disease."
+      },
+      {
+        "label": "Adipose-metabolic axis",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "IGFBP-1",
+          "FGF-21"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "FABP4 q=0.002",
+          "Adiponectin q=0.0064",
+          "FGF-21 q=0.0013",
+          "IGFBP-1 q=0.15"
+        ],
+        "rationale": "Coherent adipose and insulin-resistance pattern, but it may reflect adiposity, medication, or renal clearance of FGF-21. Needs BMI and insulin-resistance covariates."
+      },
+      {
+        "label": "Macrophage / monocyte activation",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "CD163 q=0.001"
+        ],
+        "rationale": "Strong statistical signal, but soluble CD163 rises with monocyte activation and reduced renal clearance. Specificity to the disease is unclear."
+      },
+      {
+        "label": "Low-detectability 2X assays",
+        "proteins": [
+          "IL-2",
+          "IL-29-IFN-L1",
+          "IL-17C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-2 pct_below_llod=54",
+          "IL-29-IFN-L1 pct_below_llod=53",
+          "IL-17C pct_below_llod=52"
+        ],
+        "rationale": "Apparent fold changes above 2 come from data more than half below LLOD, so they are not interpretable. Medians often equal the LLOD value."
+      }
+    ],
+    "summary": "Ten assays pass q<0.05, but the pattern is mostly non-specific. Cystatin C and B2M, plus TNF-RI/RII and FGF-23, co-elevate like reduced renal clearance; adjust for eGFR before attributing biology. NAP-2-CXCL7, PF-4, soluble CD40L and PDGF-AB are platelet alpha-granule proteins, suggesting ex vivo activation; check collection and processing. A metabolic cluster (FABP4 up, adiponectin down, IGFBP-1 down, FGF-21 up) may reflect real adipose or insulin-resistance biology, pending BMI and medication adjustment. Many 2X assays are over 40% below LLOD, and ratios of exactly 1.0 are uninformative. Effects are modest (ratios 0.7 to 2.6) in 50 vs 50 samples."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal clearance pattern\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M q=8.7e-05\", \"Cystatin C q=0.0019\", \"TNF-RII q=0.033\", \"FGF-23 q=0.058\", \"TNF-RI q=0.085\"], \"rationale\": \"Renally cleared markers are co-elevated, consistent with lower GFR. Unless the disease is kidney-related, this likely reflects renal function rather than disease biology. Adjust for eGFR.\"}, {\"label\": \"Platelet activation / sample handling\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"NAP-2-CXCL7 q=0.0064\", \"CD40L soluble q=0.0064\", \"PDGF-A-B q=0.032\", \"PF-4-CXCL4 q=0.058\"], \"rationale\": \"These are alpha-granule proteins released during ex vivo platelet activation. Check collection tube, time to processing, and platelet counts before attributing them to disease.\"}, {\"label\": \"Adipose-metabolic axis\", \"proteins\": [\"FABP4\", \"Adiponectin\", \"IGFBP-1\", \"FGF-21\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"FABP4 q=0.002\", \"Adiponectin q=0.0064\", \"FGF-21 q=0.0013\", \"IGFBP-1 q=0.15\"], \"rationale\": \"Coherent adipose and insulin-resistance pattern, but it may reflect adiposity, medication, or renal clearance of FGF-21. Needs BMI and insulin-resistance covariates.\"}, {\"label\": \"Macrophage / monocyte activation\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"CD163 q=0.001\"], \"rationale\": \"Strong statistical signal, but soluble CD163 rises with monocyte activation and reduced renal clearance. Specificity to the disease is unclear.\"}, {\"label\": \"Low-detectability 2X assays\", \"proteins\": [\"IL-2\", \"IL-29-IFN-L1\", \"IL-17C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-2 pct_below_llod=54\", \"IL-29-IFN-L1 pct_below_llod=53\", \"IL-17C pct_below_llod=52\"], \"rationale\": \"Apparent fold changes above 2 come from data more than half below LLOD, so they are not interpretable. Medians often equal the LLOD value.\"}], \"summary\": \"Ten assays pass q<0.05, but the pattern is mostly non-specific. Cystatin C and B2M, plus TNF-RI/RII and FGF-23, co-elevate like reduced renal clearance; adjust for eGFR before attributing biology. NAP-2-CXCL7, PF-4, soluble CD40L and PDGF-AB are platelet alpha-granule proteins, suggesting ex vivo activation; check collection and processing. A metabolic cluster (FABP4 up, adiponectin down, IGFBP-1 down, FGF-21 up) may reflect real adipose or insulin-resistance biology, pending BMI and medication adjustment. Many 2X assays are over 40% below LLOD, and ratios of exactly 1.0 are uninformative. Effects are modest (ratios 0.7 to 2.6) in 50 vs 50 samples.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00417995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5970,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6867,
+    "output_tokens_details": {
+      "thinking_tokens": 5476
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5970
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6867,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5970,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5970,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6564
+}

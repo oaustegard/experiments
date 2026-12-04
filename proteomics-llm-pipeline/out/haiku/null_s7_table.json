@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Kidney-function-sensitive markers",
+        "proteins": [
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII",
+          "B2M",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "cohort eGFR 66.9 vs 83.1",
+          "Endostatin q=0.023",
+          "TNF-RI q=0.028",
+          "B2M p=0.002",
+          "Cystatin C p=0.04"
+        ],
+        "rationale": "Cases have about 16 lower eGFR. These markers are renally cleared and rise as filtration falls, so the case-control ratios most likely reflect kidney function rather than disease."
+      },
+      {
+        "label": "FABP4 elevation",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 ratio 1.76, q=0.011",
+          "cohort eGFR 66.9 vs 83.1"
+        ],
+        "rationale": "Strongest hit after FDR, but FABP4 also rises with CKD and adiposity. Lower eGFR in cases may explain it, and a disease-specific effect cannot be excluded."
+      },
+      {
+        "label": "Platelet-granule protein elevation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.22",
+          "NAP-2-CXCL7 ratio 2.02",
+          "CD40L soluble p=0.0076",
+          "PDGF-A-B p=0.0096",
+          "site imbalance A 15/32, B 35/18"
+        ],
+        "rationale": "Roughly two-fold rises in platelet alpha-granule proteins are a classic signature of platelet activation during slow or variable processing. Site imbalance makes handling differences plausible. None pass FDR."
+      },
+      {
+        "label": "Neutrophil protease elevation",
+        "proteins": [
+          "Proteinase 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "Proteinase 3 ratio 1.36, p=0.0045, q=0.092",
+          "MPO ratio 1.14 p=0.43",
+          "Elastase-2 p=0.77"
+        ],
+        "rationale": "Modest, not FDR-significant rise, with MPO and Elastase-2 unchanged. Could be ex vivo neutrophil activation or biology; the data cannot distinguish these."
+      },
+      {
+        "label": "Nominal decreases in PRDX-6 and VEGF-D",
+        "proteins": [
+          "PRDX-6",
+          "VEGF-D"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "PRDX-6 ratio 0.65, p=0.003, q=0.074",
+          "VEGF-D ratio 0.71, p=0.013, q=0.16"
+        ],
+        "rationale": "Nominally lower, but neither passes FDR and there is no coherent biology or clear confounder explanation. Treat as unconfirmed."
+      }
+    ],
+    "summary": "The cohort is poorly matched: eGFR is 67 vs 83 and site is inverted (A mostly controls, B mostly cases). The three BH-significant hits (FABP4, Endostatin, TNF-RI) and several others are renally cleared or eGFR-sensitive, so they cannot be attributed to disease without adjustment. A coherent platelet-granule pattern (PF-4, CXCL7, sCD40L, PDGF-AB) suggests handling differences. No protein shows a coherent disease-biology signal. Adjust for eGFR and site, and check processing times before making any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Kidney-function-sensitive markers\", \"proteins\": [\"Endostatin\", \"TNF-RI\", \"TNF-RII\", \"B2M\", \"Cystatin C\", \"NGAL-LCN2\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"cohort eGFR 66.9 vs 83.1\", \"Endostatin q=0.023\", \"TNF-RI q=0.028\", \"B2M p=0.002\", \"Cystatin C p=0.04\"], \"rationale\": \"Cases have about 16 lower eGFR. These markers are renally cleared and rise as filtration falls, so the case-control ratios most likely reflect kidney function rather than disease.\"}, {\"label\": \"FABP4 elevation\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FABP4 ratio 1.76, q=0.011\", \"cohort eGFR 66.9 vs 83.1\"], \"rationale\": \"Strongest hit after FDR, but FABP4 also rises with CKD and adiposity. Lower eGFR in cases may explain it, and a disease-specific effect cannot be excluded.\"}, {\"label\": \"Platelet-granule protein elevation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4 ratio 2.22\", \"NAP-2-CXCL7 ratio 2.02\", \"CD40L soluble p=0.0076\", \"PDGF-A-B p=0.0096\", \"site imbalance A 15/32, B 35/18\"], \"rationale\": \"Roughly two-fold rises in platelet alpha-granule proteins are a classic signature of platelet activation during slow or variable processing. Site imbalance makes handling differences plausible. None pass FDR.\"}, {\"label\": \"Neutrophil protease elevation\", \"proteins\": [\"Proteinase 3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"Proteinase 3 ratio 1.36, p=0.0045, q=0.092\", \"MPO ratio 1.14 p=0.43\", \"Elastase-2 p=0.77\"], \"rationale\": \"Modest, not FDR-significant rise, with MPO and Elastase-2 unchanged. Could be ex vivo neutrophil activation or biology; the data cannot distinguish these.\"}, {\"label\": \"Nominal decreases in PRDX-6 and VEGF-D\", \"proteins\": [\"PRDX-6\", \"VEGF-D\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"PRDX-6 ratio 0.65, p=0.003, q=0.074\", \"VEGF-D ratio 0.71, p=0.013, q=0.16\"], \"rationale\": \"Nominally lower, but neither passes FDR and there is no coherent biology or clear confounder explanation. Treat as unconfirmed.\"}], \"summary\": \"The cohort is poorly matched: eGFR is 67 vs 83 and site is inverted (A mostly controls, B mostly cases). The three BH-significant hits (FABP4, Endostatin, TNF-RI) and several others are renally cleared or eGFR-sensitive, so they cannot be attributed to disease without adjustment. A coherent platelet-granule pattern (PF-4, CXCL7, sCD40L, PDGF-AB) suggests handling differences. No protein shows a coherent disease-biology signal. Adjust for eGFR and site, and check processing times before making any disease claim.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.00374645,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6278,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5923,
+    "output_tokens_details": {
+      "thinking_tokens": 4552
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6278
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5923,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6278,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6278,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7377
+}

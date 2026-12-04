@@ -1,0 +1,171 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Platelet-release preanalytical artifact, confounded with site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P003",
+          "P004",
+          "P006",
+          "P007",
+          "P012",
+          "platelet_release score",
+          "site counts"
+        ],
+        "rationale": "Unadjusted FC up to 2.9 and module q 3e-5, but adjusted effect ~0 (q 0.89). Platelet score 0.85 vs 0.07 in cases vs controls; 80% of cases are site B, where platelet score is high. No samples QC-flagged."
+      },
+      {
+        "label": "Renal filtration markers tracking lower eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P002",
+          "P008",
+          "P009",
+          "P014",
+          "P016",
+          "P022",
+          "P025",
+          "eGFR covariate balance"
+        ],
+        "rationale": "Cases have lower eGFR (67.8 vs 83.6, p 6e-7); Cystatin C tracks eGFR (p 2e-11). Module unadjusted q 0.001 falls to adjusted q 0.85. Caveat: if disease is CKD, eGFR may be a mediator and adjustment over-corrects."
+      },
+      {
+        "label": "GFAP nominal decrease, likely age-driven",
+        "proteins": [
+          "GFAP",
+          "S100B"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P005",
+          "M07",
+          "age covariate"
+        ],
+        "rationale": "Nominal drop (FC 0.69, q 0.03) not robust: adjusted FC 0.74, q 0.80. Age is the strongest covariate (p 4e-4) and cases are slightly younger; neuro module unadjusted q 0.43."
+      },
+      {
+        "label": "Adipokine module, nominal only",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M03",
+          "P010",
+          "P027",
+          "P018"
+        ],
+        "rationale": "Module unadjusted q 0.04, but adjusted effect 0.03 (q 0.89). FABP4 and Leptin track BMI, though BMI is balanced across groups. Nominal-only; does not survive adjustment."
+      },
+      {
+        "label": "Low-quantifiability, heavily censored assays",
+        "proteins": [
+          "IL-17A",
+          "IL-10"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "P023",
+          "P030"
+        ],
+        "rationale": "26% and 22% of values below LLOD, so censored at LLOD/2; fold changes unreliable. Unadjusted q 0.45 and 0.6; no adjusted signal. Not interpretable."
+      },
+      {
+        "label": "Null biology modules after adjustment",
+        "proteins": [
+          "MMP-9 total",
+          "VEGF-A",
+          "SAA"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M04",
+          "M05",
+          "M08",
+          "M13",
+          "M14"
+        ],
+        "rationale": "ECM, angiogenesis, interferon-gamma, acute-phase and endothelial modules all have adjusted q >= 0.51, with no member at q < 0.05. Directions are inconsistent. No evidence of disease biology."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are explained by non-disease factors. Platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES, CD40L soluble, PDGF-A-B) are higher in cases, but 80% of cases are site B, where platelet scores run high; adjusted effects vanish. Renal filtration markers (Cystatin C, B2M, TNF-RI, TNF-RII) track lower eGFR in cases and become null after adjustment. GFAP's nominal decrease likely reflects age. No protein or module survives adjustment at q<0.05, and QC flagged no samples. Residual platelet/site collinearity limits adjustment, and the study is small."
+  },
+  "raw": "{\"p_disease_signal\": 0.1, \"findings\": [{\"label\": \"Platelet-release preanalytical artifact, confounded with site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P003\", \"P004\", \"P006\", \"P007\", \"P012\", \"platelet_release score\", \"site counts\"], \"rationale\": \"Unadjusted FC up to 2.9 and module q 3e-5, but adjusted effect ~0 (q 0.89). Platelet score 0.85 vs 0.07 in cases vs controls; 80% of cases are site B, where platelet score is high. No samples QC-flagged.\"}, {\"label\": \"Renal filtration markers tracking lower eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX2\", \"P002\", \"P008\", \"P009\", \"P014\", \"P016\", \"P022\", \"P025\", \"eGFR covariate balance\"], \"rationale\": \"Cases have lower eGFR (67.8 vs 83.6, p 6e-7); Cystatin C tracks eGFR (p 2e-11). Module unadjusted q 0.001 falls to adjusted q 0.85. Caveat: if disease is CKD, eGFR may be a mediator and adjustment over-corrects.\"}, {\"label\": \"GFAP nominal decrease, likely age-driven\", \"proteins\": [\"GFAP\", \"S100B\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P005\", \"M07\", \"age covariate\"], \"rationale\": \"Nominal drop (FC 0.69, q 0.03) not robust: adjusted FC 0.74, q 0.80. Age is the strongest covariate (p 4e-4) and cases are slightly younger; neuro module unadjusted q 0.43.\"}, {\"label\": \"Adipokine module, nominal only\", \"proteins\": [\"FABP4\", \"Leptin\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M03\", \"P010\", \"P027\", \"P018\"], \"rationale\": \"Module unadjusted q 0.04, but adjusted effect 0.03 (q 0.89). FABP4 and Leptin track BMI, though BMI is balanced across groups. Nominal-only; does not survive adjustment.\"}, {\"label\": \"Low-quantifiability, heavily censored assays\", \"proteins\": [\"IL-17A\", \"IL-10\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"P023\", \"P030\"], \"rationale\": \"26% and 22% of values below LLOD, so censored at LLOD/2; fold changes unreliable. Unadjusted q 0.45 and 0.6; no adjusted signal. Not interpretable.\"}, {\"label\": \"Null biology modules after adjustment\", \"proteins\": [\"MMP-9 total\", \"VEGF-A\", \"SAA\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M04\", \"M05\", \"M08\", \"M13\", \"M14\"], \"rationale\": \"ECM, angiogenesis, interferon-gamma, acute-phase and endothelial modules all have adjusted q >= 0.51, with no member at q < 0.05. Directions are inconsistent. No evidence of disease biology.\"}], \"summary\": \"Unadjusted case-control differences are explained by non-disease factors. Platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES, CD40L soluble, PDGF-A-B) are higher in cases, but 80% of cases are site B, where platelet scores run high; adjusted effects vanish. Renal filtration markers (Cystatin C, B2M, TNF-RI, TNF-RII) track lower eGFR in cases and become null after adjustment. GFAP's nominal decrease likely reflects age. No protein or module survives adjustment at q<0.05, and QC flagged no samples. Residual platelet/site collinearity limits adjustment, and the study is small.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.007121074999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12395,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11143,
+    "output_tokens_details": {
+      "thinking_tokens": 9541
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12395
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11143,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12395,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12395,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19883
+}

@@ -1,0 +1,144 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine/checkpoint module up",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P004",
+          "P005",
+          "P020"
+        ],
+        "rationale": "Coherent module (adj q 3.5e-7, residual corr about 0, all members same direction). IP-10 survives eGFR-only adjustment. I-TAC and IL-18BP are not significant after full adjustment, and renal clearance is not fully excluded."
+      },
+      {
+        "label": "Kidney filtration module (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P007",
+          "P008",
+          "P016",
+          "P001"
+        ],
+        "rationale": "Unadjusted q 6.1e-7 falls to adj q 0.95. Cystatin C adj FC 1.018 and eGFR-only FC 1.05. Cases have eGFR 69 vs 86 in controls, consistent with reduced clearance rather than disease biology."
+      },
+      {
+        "label": "Platelet-release / site-B preanalytical signal",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "AX1",
+          "platelet_release",
+          "P010",
+          "P011",
+          "P012",
+          "P015"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and tracks site B (1.09 vs -0.39), which is imbalanced by case status. Module effect vanishes after adjustment (adj q 0.95). No samples flagged."
+      },
+      {
+        "label": "BAFF singleton",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P003",
+          "singletons"
+        ],
+        "rationale": "Robust to full (adj FC 1.685, q 4.7e-5) and eGFR-only adjustment, and not in any module. Single-assay technical causes are flagged, so it needs replication and plate or binding checks before biological interpretation."
+      },
+      {
+        "label": "TNF-RII residual after eGFR adjustment",
+        "proteins": [
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "singletons",
+          "M02"
+        ],
+        "rationale": "Adj FC 1.44 (q 0.0012) persists in eGFR-only model. However, eGFR is its strongest covariate (p 1.1e-7), and it is a kidney-filtration member and flagged single-assay effect, so residual clearance confounding is possible."
+      }
+    ],
+    "summary": "The IFN-gamma chemokine/checkpoint module is the only candidate disease signal. It is coherent and survives full adjustment, and IP-10 is robust to eGFR-only adjustment. BAFF is a robust singleton that needs technical verification. Kidney-filtration proteins reflect eGFR confounding. Platelet-release proteins reflect preanalytical activation confounded with site B (36 of 50 cases), not disease. Hemolysis is balanced. eGFR may lie partly on the disease pathway, so full adjustment may over-correct. Residual site and eGFR confounding remain possible. Th17 cannot be assessed because its assays were dropped."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma chemokine/checkpoint module up\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P002\", \"P006\", \"P004\", \"P005\", \"P020\"], \"rationale\": \"Coherent module (adj q 3.5e-7, residual corr about 0, all members same direction). IP-10 survives eGFR-only adjustment. I-TAC and IL-18BP are not significant after full adjustment, and renal clearance is not fully excluded.\"}, {\"label\": \"Kidney filtration module (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P007\", \"P008\", \"P016\", \"P001\"], \"rationale\": \"Unadjusted q 6.1e-7 falls to adj q 0.95. Cystatin C adj FC 1.018 and eGFR-only FC 1.05. Cases have eGFR 69 vs 86 in controls, consistent with reduced clearance rather than disease biology.\"}, {\"label\": \"Platelet-release / site-B preanalytical signal\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"AX1\", \"platelet_release\", \"P010\", \"P011\", \"P012\", \"P015\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and tracks site B (1.09 vs -0.39), which is imbalanced by case status. Module effect vanishes after adjustment (adj q 0.95). No samples flagged.\"}, {\"label\": \"BAFF singleton\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P003\", \"singletons\"], \"rationale\": \"Robust to full (adj FC 1.685, q 4.7e-5) and eGFR-only adjustment, and not in any module. Single-assay technical causes are flagged, so it needs replication and plate or binding checks before biological interpretation.\"}, {\"label\": \"TNF-RII residual after eGFR adjustment\", \"proteins\": [\"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P001\", \"singletons\", \"M02\"], \"rationale\": \"Adj FC 1.44 (q 0.0012) persists in eGFR-only model. However, eGFR is its strongest covariate (p 1.1e-7), and it is a kidney-filtration member and flagged single-assay effect, so residual clearance confounding is possible.\"}], \"summary\": \"The IFN-gamma chemokine/checkpoint module is the only candidate disease signal. It is coherent and survives full adjustment, and IP-10 is robust to eGFR-only adjustment. BAFF is a robust singleton that needs technical verification. Kidney-filtration proteins reflect eGFR confounding. Platelet-release proteins reflect preanalytical activation confounded with site B (36 of 50 cases), not disease. Hemolysis is balanced. eGFR may lie partly on the disease pathway, so full adjustment may over-correct. Residual site and eGFR confounding remain possible. Th17 cannot be assessed because its assays were dropped.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.005571825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15381,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7298,
+    "output_tokens_details": {
+      "thinking_tokens": 5934
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15381
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7298,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15381,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15381,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 25011
+}

@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Platelet activation / slow processing",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C",
+          "RANTES",
+          "site B 35/50 cases vs 9/50 controls"
+        ],
+        "rationale": "Platelet-granule proteins rise together by 1.6-2.3x. This is the signature of platelet release during delayed or inadequate centrifugation. Cases are concentrated at site B, so a site handling difference is likely."
+      },
+      {
+        "label": "Reduced kidney function (eGFR)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "eGFR 69.3 vs 85.5"
+        ],
+        "rationale": "These are renally cleared or filtration-dependent markers, and cases have markedly lower eGFR. B2M and Cystatin C are direct filtration markers. The rise is expected from eGFR imbalance, not disease."
+      },
+      {
+        "label": "Metabolic / macrophage axis",
+        "proteins": [
+          "CD163",
+          "FGF-21",
+          "FABP4",
+          "Adiponectin",
+          "YKL-40"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "CD163",
+          "FGF-21",
+          "FABP4",
+          "Adiponectin",
+          "YKL-40",
+          "BMI matched",
+          "eGFR imbalance"
+        ],
+        "rationale": "CD163, FGF-21, FABP4 and YKL-40 are up and Adiponectin is down. This is biologically plausible disease signal, but eGFR (FABP4, FGF-21, CD163) and site confounding cannot be excluded. Adiponectin falling runs against the CKD direction."
+      },
+      {
+        "label": "No systemic inflammation signal",
+        "proteins": [
+          "IL-6",
+          "SAA",
+          "Calprotectin",
+          "MPO",
+          "TNF-a"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "IL-6",
+          "SAA",
+          "Calprotectin",
+          "MPO",
+          "Ferritin"
+        ],
+        "rationale": "Core inflammatory markers are not significantly changed, so a broad inflammatory disease signal is not supported. Low-abundance cytokines are largely below the limit of detection."
+      }
+    ],
+    "summary": "Case-control differences are heavily confounded. Cases are mostly from site B and have lower eGFR. The strongest hits are explained by kidney function (B2M, Cystatin C, TNF receptors, FGF-23, KIM-1) or by platelet activation (NAP-2, PF-4, CD40L, PDGF, RANTES), consistent with a site-linked handling difference. A residual metabolic/macrophage pattern (CD163, FGF-21, FABP4, Adiponectin, YKL-40) may be real but is not separable from eGFR and site without adjusted analysis. Inflammatory markers are unchanged. No disease signal is claimed with confidence."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.4,\n  \"findings\": [\n    {\n      \"label\": \"Platelet activation / slow processing\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"PDGF-C\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\", \"RANTES\", \"site B 35/50 cases vs 9/50 controls\"],\n      \"rationale\": \"Platelet-granule proteins rise together by 1.6-2.3x. This is the signature of platelet release during delayed or inadequate centrifugation. Cases are concentrated at site B, so a site handling difference is likely.\"\n    },\n    {\n      \"label\": \"Reduced kidney function (eGFR)\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\", \"eGFR 69.3 vs 85.5\"],\n      \"rationale\": \"These are renally cleared or filtration-dependent markers, and cases have markedly lower eGFR. B2M and Cystatin C are direct filtration markers. The rise is expected from eGFR imbalance, not disease.\"\n    },\n    {\n      \"label\": \"Metabolic / macrophage axis\",\n      \"proteins\": [\"CD163\", \"FGF-21\", \"FABP4\", \"Adiponectin\", \"YKL-40\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"CD163\", \"FGF-21\", \"FABP4\", \"Adiponectin\", \"YKL-40\", \"BMI matched\", \"eGFR imbalance\"],\n      \"rationale\": \"CD163, FGF-21, FABP4 and YKL-40 are up and Adiponectin is down. This is biologically plausible disease signal, but eGFR (FABP4, FGF-21, CD163) and site confounding cannot be excluded. Adiponectin falling runs against the CKD direction.\"\n    },\n    {\n      \"label\": \"No systemic inflammation signal\",\n      \"proteins\": [\"IL-6\", \"SAA\", \"Calprotectin\", \"MPO\", \"TNF-a\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"IL-6\", \"SAA\", \"Calprotectin\", \"MPO\", \"Ferritin\"],\n      \"rationale\": \"Core inflammatory markers are not significantly changed, so a broad inflammatory disease signal is not supported. Low-abundance cytokines are largely below the limit of detection.\"\n    }\n  ],\n  \"summary\": \"Case-control differences are heavily confounded. Cases are mostly from site B and have lower eGFR. The strongest hits are explained by kidney function (B2M, Cystatin C, TNF receptors, FGF-23, KIM-1) or by platelet activation (NAP-2, PF-4, CD40L, PDGF, RANTES), consistent with a site-linked handling difference. A residual metabolic/macrophage pattern (CD163, FGF-21, FABP4, Adiponectin, YKL-40) may be real but is not separable from eGFR and site without adjusted analysis. Inflammatory markers are unchanged. No disease signal is claimed with confidence.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.037644,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6280,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2194,
+    "output_tokens_details": {
+      "thinking_tokens": 828
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6280
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2194,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6280,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6280,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7413
+}

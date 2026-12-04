@@ -1,0 +1,159 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.72,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P004",
+          "P005",
+          "P006",
+          "P003",
+          "AX1"
+        ],
+        "rationale": "Four of five members significant after full adjustment (q<0.05), coherent direction, residual correlation near zero; survives eGFR-only and site-adjusted models. Residual eGFR or site effects remain possible."
+      },
+      {
+        "label": "Kidney-filtration markers explained by eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P008",
+          "P010",
+          "P011",
+          "P016",
+          "egfr covariate balance"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83, p=7e-6); these filtration-cleared markers lose significance after adjustment (Cystatin C q 0.78, B2M q 0.92, NGAL-LCN2 q 0.92). Raw elevation reflects kidney function, not disease-specific biology."
+      },
+      {
+        "label": "Platelet-release proteins tracking site B processing",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P009",
+          "P012",
+          "P018",
+          "P019",
+          "platelet_release score",
+          "site_B"
+        ],
+        "rationale": "Platelet score is higher in cases and site B (mean 1.0 vs -0.41); unadjusted differences vanish once platelet_score is adjusted (module q 0.57). Ex vivo activation at site B is likely, though in-vivo platelet activation is not excluded."
+      },
+      {
+        "label": "BAFF singleton",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "singletons"
+        ],
+        "rationale": "Strong adjusted effect (fc 1.73, q 2e-7) that persists under eGFR-only adjustment, but it sits in no module and is a single-assay effect. Could be real B-cell activation or an assay artifact; needs orthogonal confirmation."
+      },
+      {
+        "label": "Kidney-sensitive residual signal (TNF-RII, GDF-15)",
+        "proteins": [
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "P007",
+          "M02",
+          "egfr strongest covariate"
+        ],
+        "rationale": "Both remain significant after full adjustment (TNF-RII q 2.7e-4; GDF-15 q 0.009), but both are kidney-cleared and eGFR is the strongest covariate. GDF-15 loses significance in the eGFR-only model. Disease biology and residual eGFR confounding are both plausible."
+      },
+      {
+        "label": "Hemolysis-linked erythrocyte protein",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "P017",
+          "M16",
+          "hemolysis_score covariate"
+        ],
+        "rationale": "Erythrocyte protein tracking hemolysis_score (p=1.4e-11) with marginal adjusted q=0.034 and unadjusted q=0.16. The erythrocyte_lysis module is incoherent (residual correlation -0.49), so the signal is fragile and likely hemolysis-driven."
+      }
+    ],
+    "summary": "The interferon-gamma chemokine module (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11, Galectin-9) is the only robust candidate disease signal. It survives full, eGFR-only and site-adjusted models with coherent direction, though IFN-gamma itself was unquantifiable. Cases have lower eGFR (68 vs 83) and are mostly site B (64% vs 32%), so filtration markers (Cystatin C, B2M, NGAL-LCN2) reflect kidney function, and platelet-release excess reflects processing site. PRDX-6 tracks hemolysis. BAFF is a robust but unconfirmed singleton; TNF-RII and GDF-15 persist but remain eGFR-sensitive. Age, sex and BMI are balanced."
+  },
+  "raw": "{\"p_disease_signal\": 0.72, \"findings\": [{\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"P004\", \"P005\", \"P006\", \"P003\", \"AX1\"], \"rationale\": \"Four of five members significant after full adjustment (q<0.05), coherent direction, residual correlation near zero; survives eGFR-only and site-adjusted models. Residual eGFR or site effects remain possible.\"}, {\"label\": \"Kidney-filtration markers explained by eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P008\", \"P010\", \"P011\", \"P016\", \"egfr covariate balance\"], \"rationale\": \"Cases have lower eGFR (68 vs 83, p=7e-6); these filtration-cleared markers lose significance after adjustment (Cystatin C q 0.78, B2M q 0.92, NGAL-LCN2 q 0.92). Raw elevation reflects kidney function, not disease-specific biology.\"}, {\"label\": \"Platelet-release proteins tracking site B processing\", \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P009\", \"P012\", \"P018\", \"P019\", \"platelet_release score\", \"site_B\"], \"rationale\": \"Platelet score is higher in cases and site B (mean 1.0 vs -0.41); unadjusted differences vanish once platelet_score is adjusted (module q 0.57). Ex vivo activation at site B is likely, though in-vivo platelet activation is not excluded.\"}, {\"label\": \"BAFF singleton\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"singletons\"], \"rationale\": \"Strong adjusted effect (fc 1.73, q 2e-7) that persists under eGFR-only adjustment, but it sits in no module and is a single-assay effect. Could be real B-cell activation or an assay artifact; needs orthogonal confirmation.\"}, {\"label\": \"Kidney-sensitive residual signal (TNF-RII, GDF-15)\", \"proteins\": [\"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P002\", \"P007\", \"M02\", \"egfr strongest covariate\"], \"rationale\": \"Both remain significant after full adjustment (TNF-RII q 2.7e-4; GDF-15 q 0.009), but both are kidney-cleared and eGFR is the strongest covariate. GDF-15 loses significance in the eGFR-only model. Disease biology and residual eGFR confounding are both plausible.\"}, {\"label\": \"Hemolysis-linked erythrocyte protein\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"P017\", \"M16\", \"hemolysis_score covariate\"], \"rationale\": \"Erythrocyte protein tracking hemolysis_score (p=1.4e-11) with marginal adjusted q=0.034 and unadjusted q=0.16. The erythrocyte_lysis module is incoherent (residual correlation -0.49), so the signal is fragile and likely hemolysis-driven.\"}], \"summary\": \"The interferon-gamma chemokine module (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11, Galectin-9) is the only robust candidate disease signal. It survives full, eGFR-only and site-adjusted models with coherent direction, though IFN-gamma itself was unquantifiable. Cases have lower eGFR (68 vs 83) and are mostly site B (64% vs 32%), so filtration markers (Cystatin C, B2M, NGAL-LCN2) reflect kidney function, and platelet-release excess reflects processing site. PRDX-6 tracks hemolysis. BAFF is a robust but unconfirmed singleton; TNF-RII and GDF-15 persist but remain eGFR-sensitive. Age, sex and BMI are balanced.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.007244825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15817,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10535,
+    "output_tokens_details": {
+      "thinking_tokens": 8878
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15817
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10535,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15817,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15817,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 25664
+}

@@ -1,0 +1,126 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "eGFR-linked filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23",
+          "eGFR 68.7 vs 86.5"
+        ],
+        "rationale": "These proteins are renally cleared and rise as filtration falls. The case group's eGFR is about 18 units lower, so this pattern tracks kidney function rather than a specific disease signal."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 q=1.4e-09",
+          "HAVCR1-KIM-1 q=4.4e-05",
+          "eGFR 68.7 vs 86.5"
+        ],
+        "rationale": "These are the strongest FDR-significant hits. They may reflect the eGFR imbalance or disease-driven tubular injury; eGFR may be a mediator, so unadjusted data cannot separate these."
+      },
+      {
+        "label": "Osteopontin and FABP4",
+        "proteins": [
+          "Osteopontin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Osteopontin q=0.0021",
+          "FABP4 q=0.014",
+          "eGFR 68.7 vs 86.5",
+          "BMI 26.2 vs 27.0"
+        ],
+        "rationale": "Both are FDR-significant but also associate with kidney function and adiposity. The BMI gap is small, and without eGFR adjustment they cannot be assigned to disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "CD40L soluble q=0.047",
+          "PDGF-A-B p=0.029",
+          "RANTES p=0.024",
+          "PF-4-CXCL4 ratio 1.371",
+          "NAP-2-CXCL7 ratio 1.366"
+        ],
+        "rationale": "The platelet-derived proteins are consistently up, but only CD40L soluble is near the FDR threshold. This could be slow processing or disease, and site is unbalanced, so the two cannot be separated."
+      }
+    ],
+    "summary": "Cases differ strongly on kidney-function-linked proteins (NGAL, KIM-1, B2M, cystatin C, TNF-RI/RII, endostatin, FGF-23). This pattern tracks the eGFR gap (68.7 vs 86.5) and is most plausibly confounding, although disease-caused kidney injury cannot be excluded because eGFR may lie on the causal path. Platelet-granule proteins are modestly up, consistent with preanalytical activation or disease, and cannot be separated here. Site is unbalanced (A 15 case/31 control; B 35/19) and unadjusted. Many analytes are over 50% below LLOD (IL-9, TNF-b, IL-1b) and unreliable. There is no inflammatory signal (SAA, IL-6, TNF-a). Re-analysis needs eGFR, site, and processing-time adjustment."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"eGFR-linked filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\", \"eGFR 68.7 vs 86.5\"], \"rationale\": \"These proteins are renally cleared and rise as filtration falls. The case group's eGFR is about 18 units lower, so this pattern tracks kidney function rather than a specific disease signal.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 q=1.4e-09\", \"HAVCR1-KIM-1 q=4.4e-05\", \"eGFR 68.7 vs 86.5\"], \"rationale\": \"These are the strongest FDR-significant hits. They may reflect the eGFR imbalance or disease-driven tubular injury; eGFR may be a mediator, so unadjusted data cannot separate these.\"}, {\"label\": \"Osteopontin and FABP4\", \"proteins\": [\"Osteopontin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Osteopontin q=0.0021\", \"FABP4 q=0.014\", \"eGFR 68.7 vs 86.5\", \"BMI 26.2 vs 27.0\"], \"rationale\": \"Both are FDR-significant but also associate with kidney function and adiposity. The BMI gap is small, and without eGFR adjustment they cannot be assigned to disease biology.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"CD40L soluble\", \"PDGF-A-B\", \"RANTES\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"CD40L soluble q=0.047\", \"PDGF-A-B p=0.029\", \"RANTES p=0.024\", \"PF-4-CXCL4 ratio 1.371\", \"NAP-2-CXCL7 ratio 1.366\"], \"rationale\": \"The platelet-derived proteins are consistently up, but only CD40L soluble is near the FDR threshold. This could be slow processing or disease, and site is unbalanced, so the two cannot be separated.\"}], \"summary\": \"Cases differ strongly on kidney-function-linked proteins (NGAL, KIM-1, B2M, cystatin C, TNF-RI/RII, endostatin, FGF-23). This pattern tracks the eGFR gap (68.7 vs 86.5) and is most plausibly confounding, although disease-caused kidney injury cannot be excluded because eGFR may lie on the causal path. Platelet-granule proteins are modestly up, consistent with preanalytical activation or disease, and cannot be separated here. Site is unbalanced (A 15 case/31 control; B 35/19) and unadjusted. Many analytes are over 50% below LLOD (IL-9, TNF-b, IL-1b) and unreliable. There is no inflammatory signal (SAA, IL-6, TNF-a). Re-analysis needs eGFR, site, and processing-time adjustment.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00442895,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6302,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7282,
+    "output_tokens_details": {
+      "thinking_tokens": 6003
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6302
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7282,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6302,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6302,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7411
+}

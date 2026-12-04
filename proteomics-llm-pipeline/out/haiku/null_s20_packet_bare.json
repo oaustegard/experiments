@@ -1,0 +1,147 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration signal",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.95,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P021",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68.8 vs 87.7, p=1.3e-7). Unadjusted elevations of filtration markers vanish after adjustment (M01 adj z -0.07, q 0.55; Cystatin C fc_adj 0.98)."
+      },
+      {
+        "label": "Hemolysis-linked peroxiredoxins and CA1",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M05",
+          "P020",
+          "P029",
+          "AX3",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-1 and PRDX-6 track hemolysis score (p=1.8e-12, 2e-14) and lose fold change after adjustment. All four flagged lysis samples are cases, so draw handling may differ by group."
+      },
+      {
+        "label": "Platelet release module, site-linked",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M11",
+          "AX2",
+          "AX5",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score is higher in site B (0.56 vs -0.56), and 66% of cases are site B. Module is weakly up unadjusted but reverses sign adjusted (-0.13, q 0.55)."
+      },
+      {
+        "label": "Acute-phase module down after adjustment",
+        "proteins": [
+          "SAA",
+          "IL-6",
+          "LBP",
+          "Pentraxin 3",
+          "IL-1Ra",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M04",
+          "P006"
+        ],
+        "rationale": "Module effect -0.29 (q 0.31), all members same direction, none individually q<0.05. SAA fc_adj 0.65 (q 0.85) is not robust. Hypothesis-generating only."
+      },
+      {
+        "label": "IL-15 up after adjustment",
+        "proteins": [
+          "IL-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P013",
+          "AX4"
+        ],
+        "rationale": "Largest adjusted fold change among top hits (1.53), but q_adj 0.21 and unadjusted q 0.38. Detection is limited (9% below LLOD). Not convincing evidence."
+      }
+    ],
+    "summary": "No protein or module survives adjustment (no q_adj below 0.10). Unadjusted hits such as cystatin C, B2M, TNF receptors and KIM-1 reflect lower eGFR in cases (68.8 vs 87.7) and vanish after adjustment. PRDX-1, PRDX-6 and CA1 track hemolysis, and all four flagged lysis samples are cases, so pre-analytical handling may differ by group. Platelet release is site-linked, and cases are imbalanced toward site B. The acute-phase module (q 0.31) and IL-15 (q 0.21) are hypothesis-generating only. Recommend eGFR-adjusted and hemolysis-excluded sensitivity analyses, a site-balanced re-analysis, and a check of handling records by group."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"eGFR-driven kidney filtration signal\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.95, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P021\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (68.8 vs 87.7, p=1.3e-7). Unadjusted elevations of filtration markers vanish after adjustment (M01 adj z -0.07, q 0.55; Cystatin C fc_adj 0.98).\"},\n  {\"label\": \"Hemolysis-linked peroxiredoxins and CA1\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M05\", \"P020\", \"P029\", \"AX3\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"PRDX-1 and PRDX-6 track hemolysis score (p=1.8e-12, 2e-14) and lose fold change after adjustment. All four flagged lysis samples are cases, so draw handling may differ by group.\"},\n  {\"label\": \"Platelet release module, site-linked\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M11\", \"AX2\", \"AX5\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet score is higher in site B (0.56 vs -0.56), and 66% of cases are site B. Module is weakly up unadjusted but reverses sign adjusted (-0.13, q 0.55).\"},\n  {\"label\": \"Acute-phase module down after adjustment\", \"proteins\": [\"SAA\", \"IL-6\", \"LBP\", \"Pentraxin 3\", \"IL-1Ra\", \"Hepcidin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M04\", \"P006\"], \"rationale\": \"Module effect -0.29 (q 0.31), all members same direction, none individually q<0.05. SAA fc_adj 0.65 (q 0.85) is not robust. Hypothesis-generating only.\"},\n  {\"label\": \"IL-15 up after adjustment\", \"proteins\": [\"IL-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P013\", \"AX4\"], \"rationale\": \"Largest adjusted fold change among top hits (1.53), but q_adj 0.21 and unadjusted q 0.38. Detection is limited (9% below LLOD). Not convincing evidence.\"}\n ],\n \"summary\": \"No protein or module survives adjustment (no q_adj below 0.10). Unadjusted hits such as cystatin C, B2M, TNF receptors and KIM-1 reflect lower eGFR in cases (68.8 vs 87.7) and vanish after adjustment. PRDX-1, PRDX-6 and CA1 track hemolysis, and all four flagged lysis samples are cases, so pre-analytical handling may differ by group. Platelet release is site-linked, and cases are imbalanced toward site B. The acute-phase module (q 0.31) and IL-15 (q 0.21) are hypothesis-generating only. Recommend eGFR-adjusted and hemolysis-excluded sensitivity analyses, a site-balanced re-analysis, and a check of handling records by group.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00507095,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12358,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7052,
+    "output_tokens_details": {
+      "thinking_tokens": 5655
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12358
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7052,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12358,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12358,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19840
+}

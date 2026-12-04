@@ -1,0 +1,179 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Kidney filtration (eGFR) confounding",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P003",
+          "P004",
+          "P007",
+          "P008",
+          "P009",
+          "P011"
+        ],
+        "rationale": "Kidney module effect falls from 0.955 to 0.249 z after adjustment (q 0.15). Cases have lower eGFR (62.9 vs 82.7; p 5e-9), and AX1 tracks eGFR (rho -0.79)."
+      },
+      {
+        "label": "NGAL-LCN2 and KIM-1 residual kidney-injury signal",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "P002",
+          "M04",
+          "singletons"
+        ],
+        "rationale": "Both survive eGFR adjustment (fc 1.49 and 2.01; q<0.001) but are flagged single-assay effects with possible technical causes. Could be tubular injury or residual eGFR confounding."
+      },
+      {
+        "label": "Platelet release / ex vivo activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P005",
+          "P006",
+          "P018",
+          "P030",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases (0.65 vs 0.10; p=0.002). Cases are mostly site B (70% vs 34%), where scores average 1.07. Adjusted module q 0.96; CD40L soluble reverses sign."
+      },
+      {
+        "label": "Leptin / adipokine nominal signal",
+        "proteins": [
+          "Leptin",
+          "FABP4",
+          "Resistin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "M02",
+          "P010",
+          "P014",
+          "P019"
+        ],
+        "rationale": "Leptin is nominal unadjusted (q 0.033) but q 0.9 adjusted, and it tracks BMI strongly (p 6.5e-10). Adipokine module adjusted effect 0.082, q 0.96. Not robust."
+      },
+      {
+        "label": "Neutrophil granule module",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M04",
+          "P001"
+        ],
+        "rationale": "Module unadjusted q 0.0076 but adjusted effect 0.25 z (q 0.31). Granule proteins also rise with delayed processing, and NGAL overlaps the kidney signal."
+      },
+      {
+        "label": "Remaining biology modules without adjusted support",
+        "proteins": [
+          "IL-6",
+          "Pentraxin 3",
+          "MMP-9 total",
+          "VEGF-A",
+          "IP-10-CXCL10",
+          "Ferritin",
+          "Neurofilament L"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "M06",
+          "M07",
+          "M08",
+          "M09",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14"
+        ],
+        "rationale": "All other biology modules have q_adj of at least 0.86 with near-zero effects. With n=50 per group, this is absence of evidence, not evidence of absence."
+      }
+    ],
+    "summary": "Unadjusted differences are dominated by kidney function (eGFR 63 vs 83) and platelet release. The platelet signal tracks a preanalytical score and is confounded by site B (cases 70% vs controls 34%). Kidney and platelet modules lose their adjusted signal. Only NGAL-LCN2 and HAVCR1-KIM-1 survive eGFR adjustment (q<0.001), but both are flagged singleton effects that may reflect residual eGFR confounding or tubular injury, so attributing them to disease is uncertain. Biology modules show no adjusted support. Confirm with eGFR-stratified and site-stratified analyses and repeat assays before claiming a disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Kidney filtration (eGFR) confounding\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX1\", \"P003\", \"P004\", \"P007\", \"P008\", \"P009\", \"P011\"], \"rationale\": \"Kidney module effect falls from 0.955 to 0.249 z after adjustment (q 0.15). Cases have lower eGFR (62.9 vs 82.7; p 5e-9), and AX1 tracks eGFR (rho -0.79).\"}, {\"label\": \"NGAL-LCN2 and KIM-1 residual kidney-injury signal\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"P002\", \"M04\", \"singletons\"], \"rationale\": \"Both survive eGFR adjustment (fc 1.49 and 2.01; q<0.001) but are flagged single-assay effects with possible technical causes. Could be tubular injury or residual eGFR confounding.\"}, {\"label\": \"Platelet release / ex vivo activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"AX2\", \"P005\", \"P006\", \"P018\", \"P030\", \"platelet_release\"], \"rationale\": \"Platelet score is higher in cases (0.65 vs 0.10; p=0.002). Cases are mostly site B (70% vs 34%), where scores average 1.07. Adjusted module q 0.96; CD40L soluble reverses sign.\"}, {\"label\": \"Leptin / adipokine nominal signal\", \"proteins\": [\"Leptin\", \"FABP4\", \"Resistin\", \"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"M02\", \"P010\", \"P014\", \"P019\"], \"rationale\": \"Leptin is nominal unadjusted (q 0.033) but q 0.9 adjusted, and it tracks BMI strongly (p 6.5e-10). Adipokine module adjusted effect 0.082, q 0.96. Not robust.\"}, {\"label\": \"Neutrophil granule module\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M04\", \"P001\"], \"rationale\": \"Module unadjusted q 0.0076 but adjusted effect 0.25 z (q 0.31). Granule proteins also rise with delayed processing, and NGAL overlaps the kidney signal.\"}, {\"label\": \"Remaining biology modules without adjusted support\", \"proteins\": [\"IL-6\", \"Pentraxin 3\", \"MMP-9 total\", \"VEGF-A\", \"IP-10-CXCL10\", \"Ferritin\", \"Neurofilament L\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"M06\", \"M07\", \"M08\", \"M09\", \"M10\", \"M11\", \"M12\", \"M13\", \"M14\"], \"rationale\": \"All other biology modules have q_adj of at least 0.86 with near-zero effects. With n=50 per group, this is absence of evidence, not evidence of absence.\"}], \"summary\": \"Unadjusted differences are dominated by kidney function (eGFR 63 vs 83) and platelet release. The platelet signal tracks a preanalytical score and is confounded by site B (cases 70% vs controls 34%). Kidney and platelet modules lose their adjusted signal. Only NGAL-LCN2 and HAVCR1-KIM-1 survive eGFR adjustment (q<0.001), but both are flagged singleton effects that may reflect residual eGFR confounding or tubular injury, so attributing them to disease is uncertain. Biology modules show no adjusted support. Confirm with eGFR-stratified and site-stratified analyses and repeat assays before claiming a disease signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0058882,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13116,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8497,
+    "output_tokens_details": {
+      "thinking_tokens": 6899
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13116
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8497,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13116,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13116,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21317
+}

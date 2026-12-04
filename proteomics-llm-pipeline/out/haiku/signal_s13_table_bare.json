@@ -1,0 +1,174 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal-clearance pattern",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "TNF-RII q_bh=2.3e-05",
+          "B2M q_bh=9.4e-05",
+          "Cystatin C q_bh=0.043",
+          "NGAL-LCN2 q_bh=0.008",
+          "Endostatin q_bh=0.002"
+        ],
+        "rationale": "Cystatin C and B2M are filtration markers; TNF-RI/RII, NGAL and endostatin also rise with reduced GFR. Coordinated elevation suggests altered renal clearance unless kidney disease is the studied condition."
+      },
+      {
+        "label": "IFN-gamma-induced chemokines",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "MIG-CXCL9 q_bh=0.0012",
+          "I-TAC-CXCL11 q_bh=0.014",
+          "IP-10-CXCL10 p=0.03, q_bh=0.18"
+        ],
+        "rationale": "Interferon-gamma-driven chemokines are a plausible T-cell activation signal, but CXCL9 and CXCL11 also rise with reduced GFR. IP-10-CXCL10 is not FDR-significant."
+      },
+      {
+        "label": "B-cell and interferon-linked immune activation",
+        "proteins": [
+          "BAFF",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "BAFF q_bh=0.0012",
+          "IL-18BP q_bh=0.0012"
+        ],
+        "rationale": "BAFF supports B-cell survival and IL-18BP is an interferon-induced IL-18 inhibitor. Both pass FDR, supporting immune activation, though renal confounding is not excluded."
+      },
+      {
+        "label": "Adipocyte-derived FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4 q_bh=0.014"
+        ],
+        "rationale": "FABP4 passes FDR and tracks adiposity and cardiometabolic risk. BMI and metabolic status were not reported, so confounding is plausible."
+      },
+      {
+        "label": "Possible platelet-derived preanalytical signal",
+        "proteins": [
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.25,
+        "evidence": [
+          "CD40L soluble q_bh=0.043",
+          "PF-4-CXCL4 p=0.56",
+          "NAP-2-CXCL7 p=0.36"
+        ],
+        "rationale": "Soluble CD40L is released by activated platelets during collection or processing. Platelet granule markers are not significantly raised, so an artifact is possible but weakly supported."
+      },
+      {
+        "label": "Sub-threshold calprotectin trend",
+        "proteins": [
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "Calprotectin p=0.006, q_bh=0.057"
+        ],
+        "rationale": "Ratio 1.49 with p=0.006, but q=0.057 misses the 0.05 threshold. Neutrophil activation is biologically plausible; treat as a hypothesis needing replication."
+      },
+      {
+        "label": "Unreliable low-abundance cytokines",
+        "proteins": [
+          "IL-9",
+          "IL-1b"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "IL-9 ratio 2.24, p=0.061, 55% below LLOD",
+          "IL-1b ratio 2.16, p=0.23, 53% below LLOD"
+        ],
+        "rationale": "Large ratios rest on values where more than half are below the limit of detection, and p-values are not significant. These are most likely noise, not signal."
+      },
+      {
+        "label": "Nominal decrease in PRDX-6 and Elastase-2",
+        "proteins": [
+          "PRDX-6",
+          "Elastase-2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "PRDX-6 p=0.016, q_bh=0.12",
+          "Elastase-2 p=0.04, q_bh=0.21"
+        ],
+        "rationale": "Ratios of 0.77 and 0.80 are nominal only; neither passes FDR. This is at most a hypothesis-generating trend."
+      }
+    ],
+    "summary": "Twelve analytes pass BH q<0.05 with higher levels in cases, forming a coherent pattern. B2M, cystatin C, TNF-RI/RII, NGAL-LCN2 and endostatin point most strongly to reduced renal clearance, the leading confounder unless kidney disease is the condition under study. IFN-gamma chemokines (MIG-CXCL9, I-TAC-CXCL11) and BAFF/IL-18BP suggest immune activation, but overlap with renal effects is likely. Several high-ratio cytokines (IL-9, IL-1b) are unreliable because most values sit below LLOD. Nothing is convincing without adjustment for eGFR/creatinine, BMI, age, sex, medications and pre-analytical variables, plus replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal-clearance pattern\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"TNF-RII q_bh=2.3e-05\", \"B2M q_bh=9.4e-05\", \"Cystatin C q_bh=0.043\", \"NGAL-LCN2 q_bh=0.008\", \"Endostatin q_bh=0.002\"], \"rationale\": \"Cystatin C and B2M are filtration markers; TNF-RI/RII, NGAL and endostatin also rise with reduced GFR. Coordinated elevation suggests altered renal clearance unless kidney disease is the studied condition.\"}, {\"label\": \"IFN-gamma-induced chemokines\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"MIG-CXCL9 q_bh=0.0012\", \"I-TAC-CXCL11 q_bh=0.014\", \"IP-10-CXCL10 p=0.03, q_bh=0.18\"], \"rationale\": \"Interferon-gamma-driven chemokines are a plausible T-cell activation signal, but CXCL9 and CXCL11 also rise with reduced GFR. IP-10-CXCL10 is not FDR-significant.\"}, {\"label\": \"B-cell and interferon-linked immune activation\", \"proteins\": [\"BAFF\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"BAFF q_bh=0.0012\", \"IL-18BP q_bh=0.0012\"], \"rationale\": \"BAFF supports B-cell survival and IL-18BP is an interferon-induced IL-18 inhibitor. Both pass FDR, supporting immune activation, though renal confounding is not excluded.\"}, {\"label\": \"Adipocyte-derived FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"FABP4 q_bh=0.014\"], \"rationale\": \"FABP4 passes FDR and tracks adiposity and cardiometabolic risk. BMI and metabolic status were not reported, so confounding is plausible.\"}, {\"label\": \"Possible platelet-derived preanalytical signal\", \"proteins\": [\"CD40L soluble\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.25, \"evidence\": [\"CD40L soluble q_bh=0.043\", \"PF-4-CXCL4 p=0.56\", \"NAP-2-CXCL7 p=0.36\"], \"rationale\": \"Soluble CD40L is released by activated platelets during collection or processing. Platelet granule markers are not significantly raised, so an artifact is possible but weakly supported.\"}, {\"label\": \"Sub-threshold calprotectin trend\", \"proteins\": [\"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"Calprotectin p=0.006, q_bh=0.057\"], \"rationale\": \"Ratio 1.49 with p=0.006, but q=0.057 misses the 0.05 threshold. Neutrophil activation is biologically plausible; treat as a hypothesis needing replication.\"}, {\"label\": \"Unreliable low-abundance cytokines\", \"proteins\": [\"IL-9\", \"IL-1b\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"IL-9 ratio 2.24, p=0.061, 55% below LLOD\", \"IL-1b ratio 2.16, p=0.23, 53% below LLOD\"], \"rationale\": \"Large ratios rest on values where more than half are below the limit of detection, and p-values are not significant. These are most likely noise, not signal.\"}, {\"label\": \"Nominal decrease in PRDX-6 and Elastase-2\", \"proteins\": [\"PRDX-6\", \"Elastase-2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"PRDX-6 p=0.016, q_bh=0.12\", \"Elastase-2 p=0.04, q_bh=0.21\"], \"rationale\": \"Ratios of 0.77 and 0.80 are nominal only; neither passes FDR. This is at most a hypothesis-generating trend.\"}], \"summary\": \"Twelve analytes pass BH q<0.05 with higher levels in cases, forming a coherent pattern. B2M, cystatin C, TNF-RI/RII, NGAL-LCN2 and endostatin point most strongly to reduced renal clearance, the leading confounder unless kidney disease is the condition under study. IFN-gamma chemokines (MIG-CXCL9, I-TAC-CXCL11) and BAFF/IL-18BP suggest immune activation, but overlap with renal effects is likely. Several high-ratio cytokines (IL-9, IL-1b) are unreliable because most values sit below LLOD. Nothing is convincing without adjustment for eGFR/creatinine, BMI, age, sex, medications and pre-analytical variables, plus replication.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.005426449999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5970,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9360,
+    "output_tokens_details": {
+      "thinking_tokens": 7401
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5970
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9360,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5970,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5970,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6566
+}

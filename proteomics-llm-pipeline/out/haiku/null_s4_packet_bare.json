@@ -1,0 +1,147 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Kidney filtration markers (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "AX1",
+          "eGFR covariate balance"
+        ],
+        "rationale": "Unadjusted elevation vanishes after eGFR adjustment (M01 q_adj 0.96, effect 0.053); cases have markedly lower eGFR (62.9 vs 82.7). If low eGFR is part of disease, adjustment over-controls."
+      },
+      {
+        "label": "Platelet release (pre-analytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "platelet_release",
+          "P003",
+          "P004",
+          "AX1",
+          "site_B balance"
+        ],
+        "rationale": "Platelet score higher in cases (0.65 vs 0.10) and in site B (1.07 vs -0.39), where cases are concentrated (35 vs 17). Matches delayed-processing pattern; PF-4 remains the strongest residual but q_adj 0.23."
+      },
+      {
+        "label": "Acute-phase module (adjusted, weak)",
+        "proteins": [
+          "IL-1Ra",
+          "LBP",
+          "IL-6",
+          "Hepcidin",
+          "SAA",
+          "Pentraxin 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M05",
+          "P013",
+          "P027",
+          "AX3"
+        ],
+        "rationale": "Largest adjusted module effect (0.185) with 83% concordant members, but no member or module reaches q_adj<0.05; IL-1Ra fold change is 1.21 at q 0.96. Possibly real low-grade inflammation, unconfirmed."
+      },
+      {
+        "label": "Leptin/adipokine signal (BMI-linked)",
+        "proteins": [
+          "Leptin",
+          "FABP4",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P008",
+          "M02",
+          "P019",
+          "bmi covariate"
+        ],
+        "rationale": "Leptin unadjusted q 0.04 falls to q_adj 0.96 after BMI; BMI is its strongest covariate (p 6.5e-10). Module M02 adjusted effect 0.082 with 50% concordance; adjusted leptin fold change 1.37 is unconfirmed."
+      },
+      {
+        "label": "IGFBP-1 decrease (adjusted)",
+        "proteins": [
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P017",
+          "M07"
+        ],
+        "rationale": "Largest adjusted decrease (fc 0.58) but q_adj 0.23. IGFBP-1 tracks fasting and insulin status, which the model does not adjust for; treat as hypothesis only."
+      }
+    ],
+    "summary": "No protein or module survives covariate adjustment: all adjusted q-values are at least 0.23 and no module member reaches q_adj below 0.05. Unadjusted case differences in B2M, Cystatin C, TNF receptors, NGAL-LCN2 and leptin track eGFR, BMI or the platelet score. The platelet score differs by case and site B, where cases are concentrated (35 vs 17 controls). Cases have much lower eGFR (62.9 vs 82.7); adjusting for it may over-control if kidney decline is part of disease. Several cytokines (IFN-g, IL-13, IL-23, IL-17 family) were dropped for low quantifiability, so those pathways are unassessed. Residual signals (acute-phase module, IGFBP-1) are weak and need replication."
+  },
+  "raw": "```json\n{\"p_disease_signal\": 0.35,\n \"findings\": [\n  {\"label\": \"Kidney filtration markers (eGFR-linked)\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P006\", \"AX1\", \"eGFR covariate balance\"],\n   \"rationale\": \"Unadjusted elevation vanishes after eGFR adjustment (M01 q_adj 0.96, effect 0.053); cases have markedly lower eGFR (62.9 vs 82.7). If low eGFR is part of disease, adjustment over-controls.\"},\n  {\"label\": \"Platelet release (pre-analytical)\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"M03\", \"platelet_release\", \"P003\", \"P004\", \"AX1\", \"site_B balance\"],\n   \"rationale\": \"Platelet score higher in cases (0.65 vs 0.10) and in site B (1.07 vs -0.39), where cases are concentrated (35 vs 17). Matches delayed-processing pattern; PF-4 remains the strongest residual but q_adj 0.23.\"},\n  {\"label\": \"Acute-phase module (adjusted, weak)\",\n   \"proteins\": [\"IL-1Ra\", \"LBP\", \"IL-6\", \"Hepcidin\", \"SAA\", \"Pentraxin 3\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"M05\", \"P013\", \"P027\", \"AX3\"],\n   \"rationale\": \"Largest adjusted module effect (0.185) with 83% concordant members, but no member or module reaches q_adj<0.05; IL-1Ra fold change is 1.21 at q 0.96. Possibly real low-grade inflammation, unconfirmed.\"},\n  {\"label\": \"Leptin/adipokine signal (BMI-linked)\",\n   \"proteins\": [\"Leptin\", \"FABP4\", \"Resistin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"P008\", \"M02\", \"P019\", \"bmi covariate\"],\n   \"rationale\": \"Leptin unadjusted q 0.04 falls to q_adj 0.96 after BMI; BMI is its strongest covariate (p 6.5e-10). Module M02 adjusted effect 0.082 with 50% concordance; adjusted leptin fold change 1.37 is unconfirmed.\"},\n  {\"label\": \"IGFBP-1 decrease (adjusted)\",\n   \"proteins\": [\"IGFBP-1\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.2,\n   \"evidence\": [\"P017\", \"M07\"],\n   \"rationale\": \"Largest adjusted decrease (fc 0.58) but q_adj 0.23. IGFBP-1 tracks fasting and insulin status, which the model does not adjust for; treat as hypothesis only.\"}\n ],\n \"summary\": \"No protein or module survives covariate adjustment: all adjusted q-values are at least 0.23 and no module member reaches q_adj below 0.05. Unadjusted case differences in B2M, Cystatin C, TNF receptors, NGAL-LCN2 and leptin track eGFR, BMI or the platelet score. The platelet score differs by case and site B, where cases are concentrated (35 vs 17 controls). Cases have much lower eGFR (62.9 vs 82.7); adjusting for it may over-control if kidney decline is part of disease. Several cytokines (IFN-g, IL-13, IL-23, IL-17 family) were dropped for low quantifiability, so those pathways are unassessed. Residual signals (acute-phase module, IGFBP-1) are weak and need replication.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)\n```",
+  "cost_usd": 0.007164325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12365,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11237,
+    "output_tokens_details": {
+      "thinking_tokens": 9732
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12365
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11237,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12365,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12365,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19811
+}

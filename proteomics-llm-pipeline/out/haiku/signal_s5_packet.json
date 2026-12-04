@@ -1,0 +1,182 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.45,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IFN-g",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P004",
+          "P007",
+          "P008",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Only adjusted biology module passing FDR (q_adj 0.0019, 86% same direction) after eGFR, site and platelet adjustment. No member passes alone; overlaps kidney axis AX1, so residual renal confounding is possible."
+      },
+      {
+        "label": "Kidney filtration (eGFR-cleared markers)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Classic eGFR-cleared markers; case gap collapses on eGFR adjustment (B2M fc 1.68 to 1.21, Cystatin C 1.35 to 0.99). Small residual module effect (q_adj 0.041) may reflect incomplete eGFR adjustment or tubular injury."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P019",
+          "P030",
+          "P010",
+          "P016",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet-score gap is site-linked (site B mean 1.0 vs A -0.37), loads on AX2 (case r -0.05), and reverses sign after adjustment (adj z -0.27). Ex vivo platelet activation is likely; no samples flagged."
+      },
+      {
+        "label": "Neutrophil degranulation",
+        "proteins": [
+          "MPO",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M11",
+          "P011",
+          "P023"
+        ],
+        "rationale": "Null unadjusted (q 0.63), borderline only after adjustment (q_adj 0.049); MPO q_adj 0.069. Delayed-processing neutrophil degranulation is a plausible alternative explanation."
+      },
+      {
+        "label": "M-CSF (adjustment-dependent)",
+        "proteins": [
+          "M-CSF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P026",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted effect null (q 0.21); appears only after eGFR adjustment (fc 1.14 to 1.39), with eGFR p 0.017. Possibly renal-linked; unconfirmed."
+      },
+      {
+        "label": "Tumour-shed module",
+        "proteins": [
+          "CA9",
+          "EGFR",
+          "HE4-WFDC2",
+          "Mesothelin soluble"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M04",
+          "P024"
+        ],
+        "rationale": "Unadjusted dip vanishes after adjustment (q_adj 0.6); CA9 is 23% below LLOD, so the signal is censoring-dominated and unreliable."
+      },
+      {
+        "label": "Angiogenesis (Endostatin, Tie-2)",
+        "proteins": [
+          "Endostatin",
+          "Tie-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M05",
+          "P009",
+          "P021"
+        ],
+        "rationale": "Module adjusted q 0.067, not significant. Endostatin gap is renally driven (eGFR p 7.8e-5, fc_adj 1.03), so this is not a clear disease signal."
+      }
+    ],
+    "summary": "Naive case-control differences are mostly artefact. The B2M, TNF-RII and Cystatin C group tracks eGFR (cases 66.9 vs controls 88.2). The platelet-release panel tracks site B (36/50 cases, higher platelet score) and handling. The only adjusted biology surviving FDR is the IFN-gamma chemokine module (q_adj 0.0019, consistent direction), though no member passes alone and it overlaps the eGFR axis AX1, so residual renal confounding is possible. Erythrocyte lysis shows no group difference. Interpretation treats eGFR as a confounder; if CKD lies on the disease pathway, adjusting for eGFR removes real signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.45, \"findings\": [{\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IFN-g\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M02\", \"P004\", \"P007\", \"P008\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Only adjusted biology module passing FDR (q_adj 0.0019, 86% same direction) after eGFR, site and platelet adjustment. No member passes alone; overlaps kidney axis AX1, so residual renal confounding is possible.\"}, {\"label\": \"Kidney filtration (eGFR-cleared markers)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Classic eGFR-cleared markers; case gap collapses on eGFR adjustment (B2M fc 1.68 to 1.21, Cystatin C 1.35 to 0.99). Small residual module effect (q_adj 0.041) may reflect incomplete eGFR adjustment or tubular injury.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"AX2\", \"P019\", \"P030\", \"P010\", \"P016\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet-score gap is site-linked (site B mean 1.0 vs A -0.37), loads on AX2 (case r -0.05), and reverses sign after adjustment (adj z -0.27). Ex vivo platelet activation is likely; no samples flagged.\"}, {\"label\": \"Neutrophil degranulation\", \"proteins\": [\"MPO\", \"NGAL-LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M11\", \"P011\", \"P023\"], \"rationale\": \"Null unadjusted (q 0.63), borderline only after adjustment (q_adj 0.049); MPO q_adj 0.069. Delayed-processing neutrophil degranulation is a plausible alternative explanation.\"}, {\"label\": \"M-CSF (adjustment-dependent)\", \"proteins\": [\"M-CSF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P026\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted effect null (q 0.21); appears only after eGFR adjustment (fc 1.14 to 1.39), with eGFR p 0.017. Possibly renal-linked; unconfirmed.\"}, {\"label\": \"Tumour-shed module\", \"proteins\": [\"CA9\", \"EGFR\", \"HE4-WFDC2\", \"Mesothelin soluble\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M04\", \"P024\"], \"rationale\": \"Unadjusted dip vanishes after adjustment (q_adj 0.6); CA9 is 23% below LLOD, so the signal is censoring-dominated and unreliable.\"}, {\"label\": \"Angiogenesis (Endostatin, Tie-2)\", \"proteins\": [\"Endostatin\", \"Tie-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M05\", \"P009\", \"P021\"], \"rationale\": \"Module adjusted q 0.067, not significant. Endostatin gap is renally driven (eGFR p 7.8e-5, fc_adj 1.03), so this is not a clear disease signal.\"}], \"summary\": \"Naive case-control differences are mostly artefact. The B2M, TNF-RII and Cystatin C group tracks eGFR (cases 66.9 vs controls 88.2). The platelet-release panel tracks site B (36/50 cases, higher platelet score) and handling. The only adjusted biology surviving FDR is the IFN-gamma chemokine module (q_adj 0.0019, consistent direction), though no member passes alone and it overlaps the eGFR axis AX1, so residual renal confounding is possible. Erythrocyte lysis shows no group difference. Interpretation treats eGFR as a confounder; if CKD lies on the disease pathway, adjusting for eGFR removes real signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.008525699999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12844,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13840,
+    "output_tokens_details": {
+      "thinking_tokens": 12067
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12844
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13840,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12844,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12844,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20906
+}

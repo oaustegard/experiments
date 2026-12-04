@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "Tubular injury (adjusted module)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Adjusted module q=0.016 with KIM-1 1.68x and NGAL 1.20x after covariates; consistent with kidney injury. No member alone reaches q<0.05, and lower eGFR in cases may make this downstream of filtration loss."
+      },
+      {
+        "label": "Platelet-release preanalytical artifact",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "AX1",
+          "AX3",
+          "platelet_release",
+          "P007",
+          "P008",
+          "P013"
+        ],
+        "rationale": "Platelet score is 0.73 in cases vs 0.08 in controls and tracks these assays; QC flagged no samples. Likely ex vivo platelet activation from processing differences rather than disease."
+      },
+      {
+        "label": "Filtration-cleared proteins (eGFR confounding)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P005",
+          "P009",
+          "P010",
+          "P017",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 85, p=1e-7); these filtration-cleared proteins rise with eGFR loss and lose significance after adjustment."
+      },
+      {
+        "label": "Site B imbalance",
+        "proteins": [
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "covariate_balance.site",
+          "P024",
+          "M06"
+        ],
+        "rationale": "Site B holds 35 of 50 cases but 9 of 50 controls; I-TAC-CXCL11 tracks site_B (p=0.0009), so its 1.65x adjusted rise is unreliable given near-collinearity with case status."
+      },
+      {
+        "label": "FGF-23 singleton",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004",
+          "singletons"
+        ],
+        "rationale": "Only assay surviving adjusted q<0.05, yet in no module and flagged as a possible single-assay artifact; site_B is its strongest covariate. Plausible CKD biology, but unconfirmed."
+      }
+    ],
+    "summary": "Most unadjusted signal is explained by covariates. Cases have lower eGFR (69 vs 85), higher platelet-release preanalytical scores (0.73 vs 0.08), and are concentrated at site B (35 vs 9). The kidney-filtration and platelet-release modules are nuisance-driven and lose significance after adjustment. The tubular-injury module (KIM-1, NGAL-LCN2) survives adjustment (q=0.016), the only plausible disease biology, though it may reflect reduced filtration. FGF-23 passes q<0.05 as a singleton but is flagged as a possible technical artifact. Preanalytical differences went unflagged by QC. Treat disease claims as unsupported until site and processing are resolved."
+  },
+  "raw": "{\"p_disease_signal\": 0.55, \"findings\": [{\"label\": \"Tubular injury (adjusted module)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"P001\", \"P002\", \"covariate_balance.egfr\"], \"rationale\": \"Adjusted module q=0.016 with KIM-1 1.68x and NGAL 1.20x after covariates; consistent with kidney injury. No member alone reaches q<0.05, and lower eGFR in cases may make this downstream of filtration loss.\"}, {\"label\": \"Platelet-release preanalytical artifact\", \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"AX1\", \"AX3\", \"platelet_release\", \"P007\", \"P008\", \"P013\"], \"rationale\": \"Platelet score is 0.73 in cases vs 0.08 in controls and tracks these assays; QC flagged no samples. Likely ex vivo platelet activation from processing differences rather than disease.\"}, {\"label\": \"Filtration-cleared proteins (eGFR confounding)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P005\", \"P009\", \"P010\", \"P017\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 85, p=1e-7); these filtration-cleared proteins rise with eGFR loss and lose significance after adjustment.\"}, {\"label\": \"Site B imbalance\", \"proteins\": [\"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"covariate_balance.site\", \"P024\", \"M06\"], \"rationale\": \"Site B holds 35 of 50 cases but 9 of 50 controls; I-TAC-CXCL11 tracks site_B (p=0.0009), so its 1.65x adjusted rise is unreliable given near-collinearity with case status.\"}, {\"label\": \"FGF-23 singleton\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P004\", \"singletons\"], \"rationale\": \"Only assay surviving adjusted q<0.05, yet in no module and flagged as a possible single-assay artifact; site_B is its strongest covariate. Plausible CKD biology, but unconfirmed.\"}], \"summary\": \"Most unadjusted signal is explained by covariates. Cases have lower eGFR (69 vs 85), higher platelet-release preanalytical scores (0.73 vs 0.08), and are concentrated at site B (35 vs 9). The kidney-filtration and platelet-release modules are nuisance-driven and lose significance after adjustment. The tubular-injury module (KIM-1, NGAL-LCN2) survives adjustment (q=0.016), the only plausible disease biology, though it may reflect reduced filtration. FGF-23 passes q<0.05 as a singleton but is flagged as a possible technical artifact. Preanalytical differences went unflagged by QC. Treat disease claims as unsupported until site and processing are resolved.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0054442,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12908,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7661,
+    "output_tokens_details": {
+      "thinking_tokens": 6373
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12908
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7661,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12908,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12908,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20856
+}

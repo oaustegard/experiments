@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal clearance axis",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "B2M",
+          "Cystatin C",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "cohort eGFR 68.8 vs 87.1",
+          "TNF-RI q=2.7e-05",
+          "B2M q=0.00027",
+          "Cystatin C q=0.02",
+          "Adiponectin q=0.02"
+        ],
+        "rationale": "These are freely filtered or renally cleared proteins whose plasma levels rise as eGFR falls. Cases have markedly lower eGFR, so this pattern is most likely explained by kidney function rather than the disease."
+      },
+      {
+        "label": "CKD-type stress markers",
+        "proteins": [
+          "GDF-15",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "cohort eGFR 68.8 vs 87.1",
+          "GDF-15 p=0.0056",
+          "FGF-23 p=0.021",
+          "Endostatin p=0.04"
+        ],
+        "rationale": "GDF-15, FGF-23 and endostatin rise with declining kidney function. Their nominal elevations cannot be separated from the eGFR difference in these data."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NGAL-LCN2 q=0.017",
+          "HAVCR1-KIM-1 q=0.02",
+          "cohort eGFR 68.8 vs 87.1"
+        ],
+        "rationale": "Both are proximal tubule injury markers that also rise with reduced eGFR. Without eGFR adjustment, they could reflect disease or lower kidney function."
+      },
+      {
+        "label": "Platelet activation cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "PDGF-A-B p=0.011 q=0.15",
+          "CD40L soluble p=0.03 q=0.28",
+          "PF-4-CXCL4 p=0.076",
+          "NAP-2-CXCL7 p=0.091"
+        ],
+        "rationale": "Platelet-derived proteins are higher in cases, but none survive FDR correction. This could be disease biology or a preanalytical artifact from slow processing; no processing data are given."
+      },
+      {
+        "label": "Macrophage marker decrease",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "CD163 p=0.032 q=0.28"
+        ],
+        "rationale": "A nominal decrease in a macrophage marker that does not survive FDR correction. It could be disease-related or a renal effect, and the data cannot separate these."
+      },
+      {
+        "label": "Below-LLOD analytes",
+        "proteins": [
+          "IL-4",
+          "IL-3",
+          "IL-12p70",
+          "GM-CSF",
+          "IL-1a",
+          "IL-1b",
+          "IL-9",
+          "IL-21",
+          "IFN-b",
+          "IL-23",
+          "TSLP",
+          "IFN-g",
+          "IL-10"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "pct_below_llod 30-84",
+          "median ratio 1.0 or unstable (e.g. TSLP 0.46 at 50% below LLOD)"
+        ],
+        "rationale": "Most of these analytes are largely below the limit of detection, with identical medians or unstable ratios. Their between-group differences are not interpretable and should be excluded."
+      }
+    ],
+    "summary": "The six BH-significant proteins (TNF-RI, B2M, NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, Adiponectin) are renal clearance or tubular injury markers, consistent with the marked eGFR gap (68.8 vs 87.1) rather than specific disease biology. Site is also imbalanced (A: 17 vs 30; B: 33 vs 20), and no adjusted analysis is provided. A platelet-activation cluster is higher in cases but nominal and not FDR-significant; it could be disease or a preanalytical artifact. Many low-abundance analytes are mostly below LLOD and uninterpretable. These data do not support a specific disease signal. Next steps: regress each protein on case status adjusted for eGFR, age, sex, BMI and site, and review pre-analytical records (time to processing, platelet-poor plasma, hemolysis)."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renal clearance axis\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"B2M\", \"Cystatin C\", \"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"cohort eGFR 68.8 vs 87.1\", \"TNF-RI q=2.7e-05\", \"B2M q=0.00027\", \"Cystatin C q=0.02\", \"Adiponectin q=0.02\"], \"rationale\": \"These are freely filtered or renally cleared proteins whose plasma levels rise as eGFR falls. Cases have markedly lower eGFR, so this pattern is most likely explained by kidney function rather than the disease.\"}, {\"label\": \"CKD-type stress markers\", \"proteins\": [\"GDF-15\", \"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"cohort eGFR 68.8 vs 87.1\", \"GDF-15 p=0.0056\", \"FGF-23 p=0.021\", \"Endostatin p=0.04\"], \"rationale\": \"GDF-15, FGF-23 and endostatin rise with declining kidney function. Their nominal elevations cannot be separated from the eGFR difference in these data.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NGAL-LCN2 q=0.017\", \"HAVCR1-KIM-1 q=0.02\", \"cohort eGFR 68.8 vs 87.1\"], \"rationale\": \"Both are proximal tubule injury markers that also rise with reduced eGFR. Without eGFR adjustment, they could reflect disease or lower kidney function.\"}, {\"label\": \"Platelet activation cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"PDGF-A-B p=0.011 q=0.15\", \"CD40L soluble p=0.03 q=0.28\", \"PF-4-CXCL4 p=0.076\", \"NAP-2-CXCL7 p=0.091\"], \"rationale\": \"Platelet-derived proteins are higher in cases, but none survive FDR correction. This could be disease biology or a preanalytical artifact from slow processing; no processing data are given.\"}, {\"label\": \"Macrophage marker decrease\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"CD163 p=0.032 q=0.28\"], \"rationale\": \"A nominal decrease in a macrophage marker that does not survive FDR correction. It could be disease-related or a renal effect, and the data cannot separate these.\"}, {\"label\": \"Below-LLOD analytes\", \"proteins\": [\"IL-4\", \"IL-3\", \"IL-12p70\", \"GM-CSF\", \"IL-1a\", \"IL-1b\", \"IL-9\", \"IL-21\", \"IFN-b\", \"IL-23\", \"TSLP\", \"IFN-g\", \"IL-10\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"pct_below_llod 30-84\", \"median ratio 1.0 or unstable (e.g. TSLP 0.46 at 50% below LLOD)\"], \"rationale\": \"Most of these analytes are largely below the limit of detection, with identical medians or unstable ratios. Their between-group differences are not interpretable and should be excluded.\"}], \"summary\": \"The six BH-significant proteins (TNF-RI, B2M, NGAL-LCN2, HAVCR1-KIM-1, Cystatin C, Adiponectin) are renal clearance or tubular injury markers, consistent with the marked eGFR gap (68.8 vs 87.1) rather than specific disease biology. Site is also imbalanced (A: 17 vs 30; B: 33 vs 20), and no adjusted analysis is provided. A platelet-activation cluster is higher in cases but nominal and not FDR-significant; it could be disease or a preanalytical artifact. Many low-abundance analytes are mostly below LLOD and uninterpretable. These data do not support a specific disease signal. Next steps: regress each protein on case status adjusted for eGFR, age, sex, BMI and site, and review pre-analytical records (time to processing, platelet-poor plasma, hemolysis).\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0044037,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6288,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7235,
+    "output_tokens_details": {
+      "thinking_tokens": 5559
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6288
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7235,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6288,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6288,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7390
+}

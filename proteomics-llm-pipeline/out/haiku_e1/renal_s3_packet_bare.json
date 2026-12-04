@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Platelet-release preanalytical activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "platelet_release",
+          "P014",
+          "P010",
+          "P009"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and tracks site B (rho 0.75). Adjusted fold changes collapse (NAP-2-CXCL7 1.03, PF-4-CXCL4 0.81). The egfr-only model misses this."
+      },
+      {
+        "label": "Site B imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "site_B"
+        ],
+        "rationale": "Cases are concentrated at site B (36/50 vs 16/50, p=1.4e-4). Site B also carries the platelet-release shift, so site and case effects are entangled."
+      },
+      {
+        "label": "eGFR-driven filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P003",
+          "P005",
+          "P008",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86, p=5.6e-8). Kidney_filtration module z falls from 0.64 unadjusted to 0.07 adjusted (q 0.87). Cystatin C fold change falls from 1.33 to 1.02."
+      },
+      {
+        "label": "NGAL-LCN2 residual elevation",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "P001",
+          "singletons.P001",
+          "M05"
+        ],
+        "rationale": "Survives full adjustment (fc 1.44, q 0.013) and eGFR-only adjustment (q 0.003). Consistent with tubular or neutrophil injury, but it is a single-assay effect needing technical verification."
+      },
+      {
+        "label": "HAVCR1-KIM-1 residual elevation",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "singletons.P002",
+          "M01"
+        ],
+        "rationale": "Adjusted fc 1.77, q 0.027, but the kidney module is null after adjustment and 4% of values are censored. Could be kidney-injury biology, residual eGFR confounding, or an assay artefact."
+      }
+    ],
+    "summary": "Most unadjusted case differences are explained by covariates. Kidney-filtration proteins (Cystatin C, B2M, TNF-RII) track eGFR. Platelet-release proteins track a preanalytical score that is higher in cases and at site B; the egfr-only model misses this. No biology module survives adjustment (all q of at least 0.77). Only NGAL-LCN2 (adjusted fc 1.44, q 0.013) and HAVCR1-KIM-1 (adjusted fc 1.77, q 0.027) remain significant. Both are tubular-injury markers and both are single-assay effects. Verify plates, cross-reactivity and handling. eGFR adjustment may over-adjust if kidney injury is part of the disease. No confirmed disease signal yet."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"Platelet-release preanalytical activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"platelet_release\", \"P014\", \"P010\", \"P009\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and tracks site B (rho 0.75). Adjusted fold changes collapse (NAP-2-CXCL7 1.03, PF-4-CXCL4 0.81). The egfr-only model misses this.\"}, {\"label\": \"Site B imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"site_B\"], \"rationale\": \"Cases are concentrated at site B (36/50 vs 16/50, p=1.4e-4). Site B also carries the platelet-release shift, so site and case effects are entangled.\"}, {\"label\": \"eGFR-driven filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P003\", \"P005\", \"P008\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 86, p=5.6e-8). Kidney_filtration module z falls from 0.64 unadjusted to 0.07 adjusted (q 0.87). Cystatin C fold change falls from 1.33 to 1.02.\"}, {\"label\": \"NGAL-LCN2 residual elevation\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.45, \"evidence\": [\"P001\", \"singletons.P001\", \"M05\"], \"rationale\": \"Survives full adjustment (fc 1.44, q 0.013) and eGFR-only adjustment (q 0.003). Consistent with tubular or neutrophil injury, but it is a single-assay effect needing technical verification.\"}, {\"label\": \"HAVCR1-KIM-1 residual elevation\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P002\", \"singletons.P002\", \"M01\"], \"rationale\": \"Adjusted fc 1.77, q 0.027, but the kidney module is null after adjustment and 4% of values are censored. Could be kidney-injury biology, residual eGFR confounding, or an assay artefact.\"}], \"summary\": \"Most unadjusted case differences are explained by covariates. Kidney-filtration proteins (Cystatin C, B2M, TNF-RII) track eGFR. Platelet-release proteins track a preanalytical score that is higher in cases and at site B; the egfr-only model misses this. No biology module survives adjustment (all q of at least 0.77). Only NGAL-LCN2 (adjusted fc 1.44, q 0.013) and HAVCR1-KIM-1 (adjusted fc 1.77, q 0.027) remain significant. Both are tubular-injury markers and both are single-assay effects. Verify plates, cross-reactivity and handling. eGFR adjustment may over-adjust if kidney injury is part of the disease. No confirmed disease signal yet.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0062479499999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14214,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8942,
+    "output_tokens_details": {
+      "thinking_tokens": 7638
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14214
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8942,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14214,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14214,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22814
+}

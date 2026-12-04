@@ -1,0 +1,147 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "kidney filtration (eGFR-driven)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "P012",
+          "covariate_balance.egfr",
+          "P001.fc_adj_egfr_only"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86) and kidney-cleared proteins vanish after adjustment (M01 adj z 0.026, q 0.83). Caveat: if disease impairs kidney function, eGFR is a mediator, not a confounder."
+      },
+      {
+        "label": "platelet release ex vivo",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "P003",
+          "P004",
+          "P010",
+          "P008",
+          "P028",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet-release score 0.73 vs 0.08 and tracks site B (1.16 vs -0.19); no sample QC-flagged. Case effect falls to null once platelet_score is adjusted (CD40L fc 1.27, q 0.73). Could partly reflect real in-vivo activation."
+      },
+      {
+        "label": "site B batch imbalance",
+        "proteins": [
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "covariate_balance.site",
+          "P013",
+          "P013.strongest_covariate_p"
+        ],
+        "rationale": "Site B holds 35 of 50 cases vs 9 controls. PDGF-C case effect falls from 1.38 to 0.86 after site adjustment, and site_B p=0.0019 indicates batch-linked rather than disease-linked variation."
+      },
+      {
+        "label": "erythrocyte lysis (handling)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M11",
+          "P025",
+          "AX4",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Erythrocyte-lysis module is lower in cases (-0.07 vs 0.07) and PRDX-6 tracks hemolysis_score strongly (p 8.8e-16). Handling artifact, not disease; one control flagged. Adjusted module q 0.53, not significant."
+      },
+      {
+        "label": "IFN-gamma chemokine trend (non-significant)",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M04",
+          "P030",
+          "P023"
+        ],
+        "rationale": "Upward but non-significant IFN-gamma chemokine trend (module q_unadj 0.12, q_adj 0.53; I-TAC-CXCL11 adj FC 1.65, q 0.27). Site-B imbalance confounds interpretation; treat as hypothesis only."
+      }
+    ],
+    "summary": "No protein survives adjustment: none reaches q_adj below 0.10, and the kidney (q_adj 0.83) and platelet (q_adj 0.81) modules collapse. Unadjusted case-control differences track eGFR (cases 69 vs 86), site B imbalance (35 vs 9 cases), and platelet-release and hemolysis handling scores. These are confounding or preanalytical rather than disease biology. Caveats: eGFR may be a mediator if disease impairs kidney function, and adjusting for platelet_score may remove genuine in-vivo activation. IFN-gamma chemokines show a non-significant upward trend. Verdict: no supported disease signal; replication needs site-balanced, handling-controlled cohorts."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"kidney filtration (eGFR-driven)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"P012\", \"covariate_balance.egfr\", \"P001.fc_adj_egfr_only\"], \"rationale\": \"Cases have lower eGFR (69 vs 86) and kidney-cleared proteins vanish after adjustment (M01 adj z 0.026, q 0.83). Caveat: if disease impairs kidney function, eGFR is a mediator, not a confounder.\"}, {\"label\": \"platelet release ex vivo\", \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M02\", \"P003\", \"P004\", \"P010\", \"P008\", \"P028\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet-release score 0.73 vs 0.08 and tracks site B (1.16 vs -0.19); no sample QC-flagged. Case effect falls to null once platelet_score is adjusted (CD40L fc 1.27, q 0.73). Could partly reflect real in-vivo activation.\"}, {\"label\": \"site B batch imbalance\", \"proteins\": [\"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"covariate_balance.site\", \"P013\", \"P013.strongest_covariate_p\"], \"rationale\": \"Site B holds 35 of 50 cases vs 9 controls. PDGF-C case effect falls from 1.38 to 0.86 after site adjustment, and site_B p=0.0019 indicates batch-linked rather than disease-linked variation.\"}, {\"label\": \"erythrocyte lysis (handling)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M11\", \"P025\", \"AX4\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Erythrocyte-lysis module is lower in cases (-0.07 vs 0.07) and PRDX-6 tracks hemolysis_score strongly (p 8.8e-16). Handling artifact, not disease; one control flagged. Adjusted module q 0.53, not significant.\"}, {\"label\": \"IFN-gamma chemokine trend (non-significant)\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M04\", \"P030\", \"P023\"], \"rationale\": \"Upward but non-significant IFN-gamma chemokine trend (module q_unadj 0.12, q_adj 0.53; I-TAC-CXCL11 adj FC 1.65, q 0.27). Site-B imbalance confounds interpretation; treat as hypothesis only.\"}], \"summary\": \"No protein survives adjustment: none reaches q_adj below 0.10, and the kidney (q_adj 0.83) and platelet (q_adj 0.81) modules collapse. Unadjusted case-control differences track eGFR (cases 69 vs 86), site B imbalance (35 vs 9 cases), and platelet-release and hemolysis handling scores. These are confounding or preanalytical rather than disease biology. Caveats: eGFR may be a mediator if disease impairs kidney function, and adjusting for platelet_score may remove genuine in-vivo activation. IFN-gamma chemokines show a non-significant upward trend. Verdict: no supported disease signal; replication needs site-balanced, handling-controlled cohorts.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.006105574999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13827,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8754,
+    "output_tokens_details": {
+      "thinking_tokens": 7272
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13827
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8754,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13827,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13827,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22327
+}

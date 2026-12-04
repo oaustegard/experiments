@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P004",
+          "P013",
+          "P008",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Module rises unadjusted but collapses after eGFR adjustment (M01 q_adj 0.9). Cystatin C, B2M and TNF-RI have fc_adj near 1 and egfr as strongest covariate; cases have lower eGFR (73.5 vs 85.9)."
+      },
+      {
+        "label": "Platelet-release / ex vivo activation proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P003",
+          "P005",
+          "P010",
+          "P030",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Higher unadjusted, but platelet_score is strongly site-dependent (B 0.86, A -0.59) and most cases are site B. Adjusted effects reverse for RANTES and PF-4, consistent with handling artefact."
+      },
+      {
+        "label": "Lower endothelial adhesion molecules (nominal adjusted module signal)",
+        "proteins": [
+          "ICAM-1",
+          "VCAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M02",
+          "P006",
+          "P009"
+        ],
+        "rationale": "Only module surviving adjustment (q_adj 0.016, same direction in all members), but no member reaches q<0.05 and it has three members. Residual site or platelet adjustment could explain it."
+      },
+      {
+        "label": "Borderline single-assay hits (Eotaxin, TIMP-2)",
+        "proteins": [
+          "Eotaxin",
+          "TIMP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P012",
+          "P007",
+          "M11",
+          "M04"
+        ],
+        "rationale": "Both reach only q_adj 0.074 with eGFR as strongest covariate. Eotaxin's module (M11) is null with mixed direction, and TIMP-2's ECM module is not significant (q_adj 0.37)."
+      }
+    ],
+    "summary": "Cases differ from controls mainly by eGFR (73.5 vs 85.9) and site (37 of 50 cases at site B). Kidney-filtration markers rise unadjusted but are fully explained by eGFR (M01 q_adj 0.9). Platelet-release proteins (NAP-2-CXCL7, PDGF-A-B, PF-4-CXCL4) track platelet_score, which is site-dependent, so they likely reflect preanalytical handling. The only signal surviving adjustment is a lower endothelial adhesion module (M02, q_adj 0.016), with no individually significant member; Eotaxin and TIMP-2 are borderline (q_adj 0.074). Caveat: eGFR and platelet_score may partly lie on the disease pathway, so adjustment could remove real biology. Evidence for disease biology is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"eGFR-driven kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P004\", \"P013\", \"P008\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Module rises unadjusted but collapses after eGFR adjustment (M01 q_adj 0.9). Cystatin C, B2M and TNF-RI have fc_adj near 1 and egfr as strongest covariate; cases have lower eGFR (73.5 vs 85.9).\"}, {\"label\": \"Platelet-release / ex vivo activation proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.65, \"evidence\": [\"M03\", \"AX2\", \"P003\", \"P005\", \"P010\", \"P030\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Higher unadjusted, but platelet_score is strongly site-dependent (B 0.86, A -0.59) and most cases are site B. Adjusted effects reverse for RANTES and PF-4, consistent with handling artefact.\"}, {\"label\": \"Lower endothelial adhesion molecules (nominal adjusted module signal)\", \"proteins\": [\"ICAM-1\", \"VCAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M02\", \"P006\", \"P009\"], \"rationale\": \"Only module surviving adjustment (q_adj 0.016, same direction in all members), but no member reaches q<0.05 and it has three members. Residual site or platelet adjustment could explain it.\"}, {\"label\": \"Borderline single-assay hits (Eotaxin, TIMP-2)\", \"proteins\": [\"Eotaxin\", \"TIMP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P012\", \"P007\", \"M11\", \"M04\"], \"rationale\": \"Both reach only q_adj 0.074 with eGFR as strongest covariate. Eotaxin's module (M11) is null with mixed direction, and TIMP-2's ECM module is not significant (q_adj 0.37).\"}], \"summary\": \"Cases differ from controls mainly by eGFR (73.5 vs 85.9) and site (37 of 50 cases at site B). Kidney-filtration markers rise unadjusted but are fully explained by eGFR (M01 q_adj 0.9). Platelet-release proteins (NAP-2-CXCL7, PDGF-A-B, PF-4-CXCL4) track platelet_score, which is site-dependent, so they likely reflect preanalytical handling. The only signal surviving adjustment is a lower endothelial adhesion module (M02, q_adj 0.016), with no individually significant member; Eotaxin and TIMP-2 are borderline (q_adj 0.074). Caveat: eGFR and platelet_score may partly lie on the disease pathway, so adjustment could remove real biology. Evidence for disease biology is weak.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.00502045,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12934,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6807,
+    "output_tokens_details": {
+      "thinking_tokens": 5558
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12934
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6807,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12934,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12934,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21064
+}

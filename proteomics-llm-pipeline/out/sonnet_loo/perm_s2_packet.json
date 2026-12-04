@@ -1,0 +1,137 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.08,
+    "findings": [
+      {
+        "label": "IL-1Ra elevation (weak, single assay)",
+        "proteins": [
+          "IL-1Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Only protein with q_adj<0.10 (0.089), and not below 0.05. BMI is strongly associated (p=0.0007) but balanced between groups. The acute_phase module shows no support (q 0.67), so this is a lone, unreplicated hit."
+      },
+      {
+        "label": "Platelet-release proteins lower in cases (site/handling)",
+        "proteins": [
+          "RANTES",
+          "PF-4-CXCL4",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "P015",
+          "P026",
+          "P027",
+          "M03",
+          "AX2"
+        ],
+        "rationale": "Unadjusted decreases vanish after adjustment (RANTES fc 0.73 to 0.86, PF-4 0.77 to 0.99). AX2 tracks platelet_score and site B (r 0.73, 0.65). Cases are over-represented at site A, which has lower platelet scores."
+      },
+      {
+        "label": "Kidney-filtration markers driven by eGFR",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "Cystatin C",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "AX1",
+          "M13",
+          "P011",
+          "P024",
+          "P013"
+        ],
+        "rationale": "AX1 correlates with eGFR (rho -0.78) and not with case status (-0.07). eGFR is balanced between groups (76.2 vs 75.6). The module shows no case effect (q_adj 0.67), so this is a covariate-driven axis, not disease."
+      },
+      {
+        "label": "Sex-linked differences from sex imbalance",
+        "proteins": [
+          "EGFR",
+          "Calbindin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "P002",
+          "P008",
+          "M02"
+        ],
+        "rationale": "Cases are more often female (28/50 vs 17/50, p=0.044). Both assays are most strongly associated with sex (p~0.02). Neither reaches significance (q_adj 0.41), and the tumour_shed module is null."
+      },
+      {
+        "label": "Type-2 chemokines lower (non-significant trend)",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M06",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "All members move in the same direction, but the effect is small (adj z -0.15, q_adj 0.67). Eotaxin-3 loads on the platelet/site axis (AX2), so the trend is not distinguishable from noise or site effects."
+      }
+    ],
+    "summary": "No credible disease signal. No module passes FDR (all q_adj \u22650.67) and only IL-1Ra reaches q_adj 0.089, with no supporting acute-phase module effect. The strongest structure in the data is non-disease: an eGFR-driven kidney axis (AX1) and a platelet/site axis (AX2) that explains the unadjusted lower RANTES and PF-4 in cases. Sex is imbalanced (p=0.044) and may account for minor sex-linked shifts. With 50 vs 50 samples, the data are best read as null; IL-1Ra warrants replication only."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.08,\n \"findings\": [\n  {\n   \"label\": \"IL-1Ra elevation (weak, single assay)\",\n   \"proteins\": [\"IL-1Ra\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P001\", \"M01\"],\n   \"rationale\": \"Only protein with q_adj<0.10 (0.089), and not below 0.05. BMI is strongly associated (p=0.0007) but balanced between groups. The acute_phase module shows no support (q 0.67), so this is a lone, unreplicated hit.\"\n  },\n  {\n   \"label\": \"Platelet-release proteins lower in cases (site/handling)\",\n   \"proteins\": [\"RANTES\", \"PF-4-CXCL4\", \"PDGF-C\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"P015\", \"P026\", \"P027\", \"M03\", \"AX2\"],\n   \"rationale\": \"Unadjusted decreases vanish after adjustment (RANTES fc 0.73 to 0.86, PF-4 0.77 to 0.99). AX2 tracks platelet_score and site B (r 0.73, 0.65). Cases are over-represented at site A, which has lower platelet scores.\"\n  },\n  {\n   \"label\": \"Kidney-filtration markers driven by eGFR\",\n   \"proteins\": [\"B2M\", \"TNF-RI\", \"Cystatin C\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"AX1\", \"M13\", \"P011\", \"P024\", \"P013\"],\n   \"rationale\": \"AX1 correlates with eGFR (rho -0.78) and not with case status (-0.07). eGFR is balanced between groups (76.2 vs 75.6). The module shows no case effect (q_adj 0.67), so this is a covariate-driven axis, not disease.\"\n  },\n  {\n   \"label\": \"Sex-linked differences from sex imbalance\",\n   \"proteins\": [\"EGFR\", \"Calbindin\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"P002\", \"P008\", \"M02\"],\n   \"rationale\": \"Cases are more often female (28/50 vs 17/50, p=0.044). Both assays are most strongly associated with sex (p~0.02). Neither reaches significance (q_adj 0.41), and the tumour_shed module is null.\"\n  },\n  {\n   \"label\": \"Type-2 chemokines lower (non-significant trend)\",\n   \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.15,\n   \"evidence\": [\"M06\", \"AX2\", \"AX3\"],\n   \"rationale\": \"All members move in the same direction, but the effect is small (adj z -0.15, q_adj 0.67). Eotaxin-3 loads on the platelet/site axis (AX2), so the trend is not distinguishable from noise or site effects.\"\n  }\n ],\n \"summary\": \"No credible disease signal. No module passes FDR (all q_adj \u22650.67) and only IL-1Ra reaches q_adj 0.089, with no supporting acute-phase module effect. The strongest structure in the data is non-disease: an eGFR-driven kidney axis (AX1) and a platelet/site axis (AX2) that explains the unadjusted lower RANTES and PF-4 in cases. Sex is imbalanced (p=0.044) and may account for minor sex-linked shifts. With 50 vs 50 samples, the data are best read as null; IL-1Ra warrants replication only.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.053024,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12612,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2149,
+    "output_tokens_details": {
+      "thinking_tokens": 762
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12612
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2149,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12612,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12612,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20541
+}

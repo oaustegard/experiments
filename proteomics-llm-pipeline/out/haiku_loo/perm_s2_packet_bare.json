@@ -1,0 +1,181 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "IL-1Ra up, lead assay",
+        "proteins": [
+          "IL-1Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Only assay with q_adj<0.10 (0.089). FC 1.55 barely changes after adjustment. BMI is the strongest covariate, yet group BMI is balanced. Acute-phase module q_adj is 0.67, so there is no corroboration."
+      },
+      {
+        "label": "Platelet-release panel lower in cases, absorbed by adjustment",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "AX2",
+          "P015",
+          "P026"
+        ],
+        "rationale": "Unadjusted module is down (-0.166), but the adjusted effect is about zero (-0.034) after platelet_score and site_B. Platelet_score tracks site_B. This is an ex vivo platelet-activation pattern, not disease biology."
+      },
+      {
+        "label": "Erythrocyte-lysis signal, mixed direction",
+        "proteins": [
+          "CA1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M04",
+          "AX5",
+          "P009",
+          "P022"
+        ],
+        "rationale": "Lysis score is higher in cases (0.19 vs 0.03, p=0.09), with one flagged control. CA1 is up but PRDX-6 is down, which does not fit pure hemolysis. Review draw and processing metadata."
+      },
+      {
+        "label": "Kidney clearance proteins track eGFR",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "TNF-RII",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "M13",
+          "P024",
+          "P011",
+          "P013"
+        ],
+        "rationale": "AX1 is an eGFR axis (Spearman -0.78). B2M and TNF-RI are extremely eGFR-linked (p=2e-15 and 4e-8). Group eGFR is matched (76.2 vs 75.6), so this variation is noise rather than disease signal."
+      },
+      {
+        "label": "Type-2 chemokine module lower, consistent direction",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M06",
+          "AX2"
+        ],
+        "rationale": "All four members are lower in cases (same-direction fraction 1.0) and the set is biologically coherent. However, module q_adj is 0.67 and no member passes. Eotaxin-3 also loads on platelet-linked AX2. Needs replication."
+      },
+      {
+        "label": "Acute-phase axis weakly case-associated",
+        "proteins": [
+          "LBP",
+          "YKL-40"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "AX3",
+          "M01",
+          "P010"
+        ],
+        "rationale": "AX3 has the strongest case association of any axis (Spearman 0.22). LBP FC is 1.14 with q 0.56. MCP-1 runs opposite (FC 0.92), so the axis is not coherent. Support is as weak as the acute-phase module (q 0.67)."
+      },
+      {
+        "label": "Calbindin lower, sex-imbalanced design",
+        "proteins": [
+          "Calbindin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P008",
+          "covariate_balance.sex"
+        ],
+        "rationale": "FC is 0.72 unadjusted and 0.68 adjusted, q 0.41. Cases contain more women (p=0.044), and female is the strongest covariate (p=0.022). Adjustment strengthens the effect rather than explaining it."
+      },
+      {
+        "label": "GFAP up, age-linked neuro injury",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P029",
+          "M08"
+        ],
+        "rationale": "Adjusted FC is 1.23 with q 0.66. The strongest covariate is age (p=2e-5), and eGFR also shifts GFAP. The neuro_injury module rises modestly (q 0.67). Plausible biology, but confounded by age and kidney function."
+      }
+    ],
+    "summary": "Little credible disease signal. IL-1Ra is the only assay with q_adj<0.10 (0.089, FC 1.55) and it is unreplicated: its module q_adj is 0.67 and BMI is its strongest covariate. No module reaches q_adj<0.05. The apparent platelet-release decrease vanishes after platelet_score and site adjustment, and kidney-clearance proteins track eGFR. The erythrocyte-lysis signal is mixed (CA1 up, PRDX-6 down) and needs preanalytical review of the flagged control. The sex imbalance (p=0.044) and 50 vs 50 size limit power. Treat IL-1Ra and the type-2 chemokine trend as hypotheses for replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"IL-1Ra up, lead assay\", \"proteins\": [\"IL-1Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"M01\"], \"rationale\": \"Only assay with q_adj<0.10 (0.089). FC 1.55 barely changes after adjustment. BMI is the strongest covariate, yet group BMI is balanced. Acute-phase module q_adj is 0.67, so there is no corroboration.\"}, {\"label\": \"Platelet-release panel lower in cases, absorbed by adjustment\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"AX2\", \"P015\", \"P026\"], \"rationale\": \"Unadjusted module is down (-0.166), but the adjusted effect is about zero (-0.034) after platelet_score and site_B. Platelet_score tracks site_B. This is an ex vivo platelet-activation pattern, not disease biology.\"}, {\"label\": \"Erythrocyte-lysis signal, mixed direction\", \"proteins\": [\"CA1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M04\", \"AX5\", \"P009\", \"P022\"], \"rationale\": \"Lysis score is higher in cases (0.19 vs 0.03, p=0.09), with one flagged control. CA1 is up but PRDX-6 is down, which does not fit pure hemolysis. Review draw and processing metadata.\"}, {\"label\": \"Kidney clearance proteins track eGFR\", \"proteins\": [\"B2M\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"TNF-RII\", \"Cystatin C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"AX1\", \"M13\", \"P024\", \"P011\", \"P013\"], \"rationale\": \"AX1 is an eGFR axis (Spearman -0.78). B2M and TNF-RI are extremely eGFR-linked (p=2e-15 and 4e-8). Group eGFR is matched (76.2 vs 75.6), so this variation is noise rather than disease signal.\"}, {\"label\": \"Type-2 chemokine module lower, consistent direction\", \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M06\", \"AX2\"], \"rationale\": \"All four members are lower in cases (same-direction fraction 1.0) and the set is biologically coherent. However, module q_adj is 0.67 and no member passes. Eotaxin-3 also loads on platelet-linked AX2. Needs replication.\"}, {\"label\": \"Acute-phase axis weakly case-associated\", \"proteins\": [\"LBP\", \"YKL-40\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"AX3\", \"M01\", \"P010\"], \"rationale\": \"AX3 has the strongest case association of any axis (Spearman 0.22). LBP FC is 1.14 with q 0.56. MCP-1 runs opposite (FC 0.92), so the axis is not coherent. Support is as weak as the acute-phase module (q 0.67).\"}, {\"label\": \"Calbindin lower, sex-imbalanced design\", \"proteins\": [\"Calbindin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P008\", \"covariate_balance.sex\"], \"rationale\": \"FC is 0.72 unadjusted and 0.68 adjusted, q 0.41. Cases contain more women (p=0.044), and female is the strongest covariate (p=0.022). Adjustment strengthens the effect rather than explaining it.\"}, {\"label\": \"GFAP up, age-linked neuro injury\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P029\", \"M08\"], \"rationale\": \"Adjusted FC is 1.23 with q 0.66. The strongest covariate is age (p=2e-5), and eGFR also shifts GFAP. The neuro_injury module rises modestly (q 0.67). Plausible biology, but confounded by age and kidney function.\"}], \"summary\": \"Little credible disease signal. IL-1Ra is the only assay with q_adj<0.10 (0.089, FC 1.55) and it is unreplicated: its module q_adj is 0.67 and BMI is its strongest covariate. No module reaches q_adj<0.05. The apparent platelet-release decrease vanishes after platelet_score and site adjustment, and kidney-clearance proteins track eGFR. The erythrocyte-lysis signal is mixed (CA1 up, PRDX-6 down) and needs preanalytical review of the flagged control. The sex imbalance (p=0.044) and 50 vs 50 size limit power. Treat IL-1Ra and the type-2 chemokine trend as hypotheses for replication.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.006685574999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12459,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10256,
+    "output_tokens_details": {
+      "thinking_tokens": 8353
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12459
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10256,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12459,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12459,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20010
+}

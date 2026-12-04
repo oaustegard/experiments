@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Kidney filtration markers track eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P004",
+          "P003",
+          "P006",
+          "P007",
+          "P011",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 85, p<1e-6). Module effect falls 0.95 to 0.31 after adjustment; Cystatin C, B2M, GDF-15 and TNF-RII lose significance (q_adj 0.64-0.98). AX1 tracks eGFR (r=0.76)."
+      },
+      {
+        "label": "Platelet-release proteins: preanalytical and site artifact",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "AX3",
+          "platelet_release",
+          "P008",
+          "P009",
+          "P010",
+          "P019"
+        ],
+        "rationale": "Platelet score is higher in cases (0.58 vs 0.12) and site B (0.99 vs -0.24); site B holds 34 of 50 cases. Module effect drops 0.46 to 0.03 after adjustment (q 0.86); PDGF-A-B reverses sign."
+      },
+      {
+        "label": "Residual tubular-injury signal after eGFR adjustment",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P002",
+          "P001",
+          "M01",
+          "members_q_adj_lt_0_05"
+        ],
+        "rationale": "KIM-1 survives eGFR adjustment (fc 2.13, q 0.0017), the only protein passing q<0.05; NGAL is borderline (q 0.073). Tubular injury could be disease biology, but eGFR adjustment may be incomplete or over-adjust if eGFR lies on the causal path."
+      },
+      {
+        "label": "Neutrophil granule module survives adjustment",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M02",
+          "P001"
+        ],
+        "rationale": "Module stays significant after adjustment (q 0.032) with all members pointing the same way, but no member passes q<0.05 and NGAL overlaps the kidney signal. Ex vivo neutrophil degranulation from delayed processing is an alternative."
+      }
+    ],
+    "summary": "Most unadjusted signal is explained by eGFR (cases 69 vs 85), platelet-release preanalytics, and site imbalance (34 of 50 cases at site B). Once adjusted, no protein survives FDR except HAVCR1-KIM-1 (q 0.0017), a tubular-injury marker that may be disease biology or residual eGFR confounding; NGAL is borderline (q 0.073). The neutrophil module stays at q 0.032 but without individual members significant. Acute-phase, IFN-gamma, adipokine, angiogenesis and ECM modules show no signal. Power is modest (n=100) and 23 of 124 assays were dropped. Next: test whether eGFR is a mediator, use measured GFR, model site-by-group interaction, and audit processing times."
+  },
+  "raw": "{\"p_disease_signal\": 0.5,\n \"findings\": [\n  {\"label\": \"Kidney filtration markers track eGFR\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M01\", \"AX1\", \"P004\", \"P003\", \"P006\", \"P007\", \"P011\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have markedly lower eGFR (69 vs 85, p<1e-6). Module effect falls 0.95 to 0.31 after adjustment; Cystatin C, B2M, GDF-15 and TNF-RII lose significance (q_adj 0.64-0.98). AX1 tracks eGFR (r=0.76).\"},\n  {\"label\": \"Platelet-release proteins: preanalytical and site artifact\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M03\", \"AX3\", \"platelet_release\", \"P008\", \"P009\", \"P010\", \"P019\"],\n   \"rationale\": \"Platelet score is higher in cases (0.58 vs 0.12) and site B (0.99 vs -0.24); site B holds 34 of 50 cases. Module effect drops 0.46 to 0.03 after adjustment (q 0.86); PDGF-A-B reverses sign.\"},\n  {\"label\": \"Residual tubular-injury signal after eGFR adjustment\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"P002\", \"P001\", \"M01\", \"members_q_adj_lt_0_05\"],\n   \"rationale\": \"KIM-1 survives eGFR adjustment (fc 2.13, q 0.0017), the only protein passing q<0.05; NGAL is borderline (q 0.073). Tubular injury could be disease biology, but eGFR adjustment may be incomplete or over-adjust if eGFR lies on the causal path.\"},\n  {\"label\": \"Neutrophil granule module survives adjustment\",\n   \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"M02\", \"P001\"],\n   \"rationale\": \"Module stays significant after adjustment (q 0.032) with all members pointing the same way, but no member passes q<0.05 and NGAL overlaps the kidney signal. Ex vivo neutrophil degranulation from delayed processing is an alternative.\"}\n ],\n \"summary\": \"Most unadjusted signal is explained by eGFR (cases 69 vs 85), platelet-release preanalytics, and site imbalance (34 of 50 cases at site B). Once adjusted, no protein survives FDR except HAVCR1-KIM-1 (q 0.0017), a tubular-injury marker that may be disease biology or residual eGFR confounding; NGAL is borderline (q 0.073). The neutrophil module stays at q 0.032 but without individual members significant. Acute-phase, IFN-gamma, adipokine, angiogenesis and ECM modules show no signal. Power is modest (n=100) and 23 of 124 assays were dropped. Next: test whether eGFR is a mediator, use measured GFR, model site-by-group interaction, and audit processing times.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.006664325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12681,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10158,
+    "output_tokens_details": {
+      "thinking_tokens": 8806
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12681
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10158,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12681,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12681,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20374
+}

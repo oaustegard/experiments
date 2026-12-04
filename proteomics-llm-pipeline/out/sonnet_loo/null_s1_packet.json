@@ -1,0 +1,114 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Kidney filtration markers raised in cases",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P012",
+          "P015"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=1e-7). Module effect z=0.85 (q=2e-6) collapses to 0.03 (q=0.83) after adjustment. Individual fold changes fall to about 1."
+      },
+      {
+        "label": "Platelet-release proteins raised in cases",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, where most cases were collected (35 of 50). Signal disappears after adjustment (q_adj=0.81). Site and handling are collinear, so a true platelet effect cannot be fully excluded."
+      },
+      {
+        "label": "Residual adjusted shifts, not significant",
+        "proteins": [
+          "FGF-23",
+          "I-TAC-CXCL11",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P007",
+          "P023",
+          "P011",
+          "proteins_q_adj_lt_0_10"
+        ],
+        "rationale": "Fold changes persist after adjustment (1.4-1.6), but q_adj is 0.27-0.79 and no protein reaches q<0.10. These are consistent with noise, so I do not report them as disease signal."
+      }
+    ],
+    "summary": "Cases differ from controls mainly through confounding and handling, not disease. Cases have lower eGFR and are concentrated at site B, which has higher platelet-release scores. Unadjusted kidney (B2M, Cystatin C, TNF receptors) and platelet (CD40L, PF4, CXCL7) signals vanish after adjustment. No protein has q_adj below 0.10, and no biology module is significant. The design is badly imbalanced by site and eGFR, which limits power to detect a real signal. The data do not support a disease-related protein signal."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.1,\n \"findings\": [\n  {\n   \"label\": \"Kidney filtration markers raised in cases\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P006\", \"P012\", \"P015\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=1e-7). Module effect z=0.85 (q=2e-6) collapses to 0.03 (q=0.83) after adjustment. Individual fold changes fall to about 1.\"\n  },\n  {\n   \"label\": \"Platelet-release proteins raised in cases\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\"],\n   \"rationale\": \"Platelet score is higher in cases and at site B, where most cases were collected (35 of 50). Signal disappears after adjustment (q_adj=0.81). Site and handling are collinear, so a true platelet effect cannot be fully excluded.\"\n  },\n  {\n   \"label\": \"Residual adjusted shifts, not significant\",\n   \"proteins\": [\"FGF-23\", \"I-TAC-CXCL11\", \"MMP-9 total\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.15,\n   \"evidence\": [\"P007\", \"P023\", \"P011\", \"proteins_q_adj_lt_0_10\"],\n   \"rationale\": \"Fold changes persist after adjustment (1.4-1.6), but q_adj is 0.27-0.79 and no protein reaches q<0.10. These are consistent with noise, so I do not report them as disease signal.\"\n  }\n ],\n \"summary\": \"Cases differ from controls mainly through confounding and handling, not disease. Cases have lower eGFR and are concentrated at site B, which has higher platelet-release scores. Unadjusted kidney (B2M, Cystatin C, TNF receptors) and platelet (CD40L, PF4, CXCL7) signals vanish after adjustment. No protein has q_adj below 0.10, and no biology module is significant. The design is badly imbalanced by site and eGFR, which limits power to detect a real signal. The data do not support a disease-related protein signal.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.048919,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12574,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1748,
+    "output_tokens_details": {
+      "thinking_tokens": 769
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12574
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1748,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12574,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12574,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20472
+}

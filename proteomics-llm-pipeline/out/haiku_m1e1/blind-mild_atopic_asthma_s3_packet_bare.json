@@ -1,0 +1,146 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet-release / alpha-granule (processing-related)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P006",
+          "P008",
+          "P009",
+          "P012",
+          "platelet_score",
+          "site_B",
+          "AX1"
+        ],
+        "rationale": "Module q 0.015 unadjusted falls to 0.95 after platelet_score adjustment; case platelet score 0.64 vs 0.12 controls; site B concentrates it. Processing-related platelet activation, not disease."
+      },
+      {
+        "label": "Kidney filtration (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P002",
+          "P003",
+          "P007",
+          "P013",
+          "egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86, p 6e-8). Module q 0.0004 unadjusted, 0.95 after eGFR adjustment; cystatin C and B2M vanish. Could also be a disease mediator."
+      },
+      {
+        "label": "Tubular injury module (eGFR-driven)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "M04",
+          "P014",
+          "P020",
+          "egfr"
+        ],
+        "rationale": "Module q 0.028 unadjusted; members fall to q 0.95 after adjustment. KIM-1 and NGAL effects (fc 1.006, 1.016) disappear once eGFR is accounted for; likely kidney function, not tubular injury per se."
+      },
+      {
+        "label": "Endostatin (renal clearance)",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "P004",
+          "M05",
+          "egfr"
+        ],
+        "rationale": "Unadjusted fc 1.21 (q 0.035) shrinks to 1.08 (q 0.93) after adjustment. Endostatin is renally cleared; eGFR covariate p=0.006. Likely kidney clearance artefact."
+      },
+      {
+        "label": "MDC / type-2 chemokines (candidate)",
+        "proteins": [
+          "MDC",
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M02",
+          "P001",
+          "P018",
+          "fc_adj_egfr_only",
+          "platelet_score"
+        ],
+        "rationale": "MDC fc 1.50 after full adjustment (q 0.17), weakly tied to covariates (platelet p 0.42). Type-2 module adjusted q 0.12. Not significant; possible type-2 biology worth validating."
+      }
+    ],
+    "summary": "No protein or module survives full adjustment (no q_adj<0.05; no protein q_adj<0.10). Unadjusted signal is mostly explained by eGFR (cases 69 vs 86) and platelet-release/processing differences tied to site B (36 vs 16 cases; platelet score 0.64 vs 0.12). Kidney and tubular markers and PDGF-A-B/RANTES effects shrink or inflate with covariate choice. The strongest residual candidate is MDC/type-2 chemokines (fc 1.50, q 0.17; module q 0.12). eGFR may be on the causal path, so adjusting for it could remove real signal. Treat disease signal as weak; validate MDC with site-balanced, processing-matched samples."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Platelet-release / alpha-granule (processing-related)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"P006\", \"P008\", \"P009\", \"P012\", \"platelet_score\", \"site_B\", \"AX1\"], \"rationale\": \"Module q 0.015 unadjusted falls to 0.95 after platelet_score adjustment; case platelet score 0.64 vs 0.12 controls; site B concentrates it. Processing-related platelet activation, not disease.\"}, {\"label\": \"Kidney filtration (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P002\", \"P003\", \"P007\", \"P013\", \"egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 86, p 6e-8). Module q 0.0004 unadjusted, 0.95 after eGFR adjustment; cystatin C and B2M vanish. Could also be a disease mediator.\"}, {\"label\": \"Tubular injury module (eGFR-driven)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"M04\", \"P014\", \"P020\", \"egfr\"], \"rationale\": \"Module q 0.028 unadjusted; members fall to q 0.95 after adjustment. KIM-1 and NGAL effects (fc 1.006, 1.016) disappear once eGFR is accounted for; likely kidney function, not tubular injury per se.\"}, {\"label\": \"Endostatin (renal clearance)\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"P004\", \"M05\", \"egfr\"], \"rationale\": \"Unadjusted fc 1.21 (q 0.035) shrinks to 1.08 (q 0.93) after adjustment. Endostatin is renally cleared; eGFR covariate p=0.006. Likely kidney clearance artefact.\"}, {\"label\": \"MDC / type-2 chemokines (candidate)\", \"proteins\": [\"MDC\", \"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M02\", \"P001\", \"P018\", \"fc_adj_egfr_only\", \"platelet_score\"], \"rationale\": \"MDC fc 1.50 after full adjustment (q 0.17), weakly tied to covariates (platelet p 0.42). Type-2 module adjusted q 0.12. Not significant; possible type-2 biology worth validating.\"}], \"summary\": \"No protein or module survives full adjustment (no q_adj<0.05; no protein q_adj<0.10). Unadjusted signal is mostly explained by eGFR (cases 69 vs 86) and platelet-release/processing differences tied to site B (36 vs 16 cases; platelet score 0.64 vs 0.12). Kidney and tubular markers and PDGF-A-B/RANTES effects shrink or inflate with covariate choice. The strongest residual candidate is MDC/type-2 chemokines (fc 1.50, q 0.17; module q 0.12). eGFR may be on the causal path, so adjusting for it could remove real signal. Treat disease signal as weak; validate MDC with site-balanced, processing-matched samples.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0062897,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13784,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9133,
+    "output_tokens_details": {
+      "thinking_tokens": 7767
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13784
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9133,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13784,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13784,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22142
+}

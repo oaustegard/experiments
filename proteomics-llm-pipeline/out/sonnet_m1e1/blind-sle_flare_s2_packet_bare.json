@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Interferon-gamma response chemokines",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P004",
+          "P003",
+          "P005",
+          "P006",
+          "AX1"
+        ],
+        "rationale": "Four of five members are up with q_adj<0.01, and effects survive adjustment for eGFR, site, platelet and hemolysis scores (IP-10 strengthens). The signal is coherent and not platelet- or kidney-driven, but IFN-gamma response is non-specific to any one disease."
+      },
+      {
+        "label": "BAFF singleton elevation",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P001",
+          "singletons",
+          "AX1"
+        ],
+        "rationale": "Strongest and most adjustment-robust effect (fc_adj 1.73, q_adj 2e-07). BAFF is IFN-inducible and co-loads with MIG on AX1, supporting biology. It is a single assay in no module, so a technical cause cannot be excluded."
+      },
+      {
+        "label": "Renal clearance markers (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "M04",
+          "P008",
+          "P010",
+          "P016",
+          "P011",
+          "AX2"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68 vs 83, p=7e-6). Cystatin C, B2M, TNF-RI, NGAL and the tubular module lose their effect after eGFR adjustment (fc_adj about 1.0)."
+      },
+      {
+        "label": "TNF-RII and GDF-15 residual elevation",
+        "proteins": [
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "P007",
+          "M02"
+        ],
+        "rationale": "Both stay significant after adjustment, but both are strongly eGFR-driven and creatinine-based eGFR is an imperfect proxy. GDF-15 is only q=0.09 in the eGFR-only model. TNF-RII is also immune-activation linked, so residual confounding versus biology is unresolved."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P009",
+          "P012",
+          "P013",
+          "P018",
+          "P019",
+          "AX1"
+        ],
+        "rationale": "Platelet score differs by case (p=0.0009) and site B, and cases are enriched at site B. Effects vanish after adjusting for platelet score. This pattern fits site-linked processing differences, not disease."
+      },
+      {
+        "label": "PRDX-6 hemolysis-driven outlier",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P017",
+          "M16",
+          "singletons"
+        ],
+        "rationale": "PRDX-6 is dominated by hemolysis score (p=1e-11), is not significant unadjusted or in the eGFR-only model, and appears only after heavy covariate adjustment. The hemolysis module does not differ between groups, so this is likely a modelling artifact."
+      }
+    ],
+    "summary": "The one coherent disease-related signal is an interferon-gamma response: IP-10, MIG, I-TAC and Galectin-9 are up and robust to adjustment. BAFF is a strong, robust singleton that is plausibly IFN-linked but unverified. Cystatin C, B2M, TNF-RI and the tubular markers are eGFR confounding, since cases have lower eGFR. TNF-RII and GDF-15 remain after adjustment but may carry residual renal confounding. Platelet-granule proteins are a site-linked preanalytical artifact, and the PRDX-6 hit is hemolysis-related. Case and site are imbalanced, so replication with site-balanced samples is advisable."
+  },
+  "raw": "{\"p_disease_signal\": 0.85,\n \"findings\": [\n  {\"label\": \"Interferon-gamma response chemokines\",\n   \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"Galectin-9\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M01\", \"P004\", \"P003\", \"P005\", \"P006\", \"AX1\"],\n   \"rationale\": \"Four of five members are up with q_adj<0.01, and effects survive adjustment for eGFR, site, platelet and hemolysis scores (IP-10 strengthens). The signal is coherent and not platelet- or kidney-driven, but IFN-gamma response is non-specific to any one disease.\"},\n  {\"label\": \"BAFF singleton elevation\",\n   \"proteins\": [\"BAFF\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"P001\", \"singletons\", \"AX1\"],\n   \"rationale\": \"Strongest and most adjustment-robust effect (fc_adj 1.73, q_adj 2e-07). BAFF is IFN-inducible and co-loads with MIG on AX1, supporting biology. It is a single assay in no module, so a technical cause cannot be excluded.\"},\n  {\"label\": \"Renal clearance markers (eGFR confounding)\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M02\", \"M04\", \"P008\", \"P010\", \"P016\", \"P011\", \"AX2\"],\n   \"rationale\": \"Cases have markedly lower eGFR (68 vs 83, p=7e-6). Cystatin C, B2M, TNF-RI, NGAL and the tubular module lose their effect after eGFR adjustment (fc_adj about 1.0).\"},\n  {\"label\": \"TNF-RII and GDF-15 residual elevation\",\n   \"proteins\": [\"TNF-RII\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"P002\", \"P007\", \"M02\"],\n   \"rationale\": \"Both stay significant after adjustment, but both are strongly eGFR-driven and creatinine-based eGFR is an imperfect proxy. GDF-15 is only q=0.09 in the eGFR-only model. TNF-RII is also immune-activation linked, so residual confounding versus biology is unresolved.\"},\n  {\"label\": \"Platelet alpha-granule release\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M03\", \"P009\", \"P012\", \"P013\", \"P018\", \"P019\", \"AX1\"],\n   \"rationale\": \"Platelet score differs by case (p=0.0009) and site B, and cases are enriched at site B. Effects vanish after adjusting for platelet score. This pattern fits site-linked processing differences, not disease.\"},\n  {\"label\": \"PRDX-6 hemolysis-driven outlier\",\n   \"proteins\": [\"PRDX-6\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"P017\", \"M16\", \"singletons\"],\n   \"rationale\": \"PRDX-6 is dominated by hemolysis score (p=1e-11), is not significant unadjusted or in the eGFR-only model, and appears only after heavy covariate adjustment. The hemolysis module does not differ between groups, so this is likely a modelling artifact.\"}\n ],\n \"summary\": \"The one coherent disease-related signal is an interferon-gamma response: IP-10, MIG, I-TAC and Galectin-9 are up and robust to adjustment. BAFF is a strong, robust singleton that is plausibly IFN-linked but unverified. Cystatin C, B2M, TNF-RI and the tubular markers are eGFR confounding, since cases have lower eGFR. TNF-RII and GDF-15 remain after adjustment but may carry residual renal confounding. Platelet-granule proteins are a site-linked preanalytical artifact, and the PRDX-6 hit is hemolysis-related. Case and site are imbalanced, so replication with site-balanced samples is advisable.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.06817400000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15624,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2911,
+    "output_tokens_details": {
+      "thinking_tokens": 1236
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15624
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2911,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15624,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15624,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 25133
+}

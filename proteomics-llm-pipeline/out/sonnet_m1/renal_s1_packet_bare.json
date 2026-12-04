@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Renal filtration markers (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=1e-7). Unadjusted effects are strong but vanish after adjustment (module q_adj 0.75, fc_adj ~1). This is the expected eGFR-driven pattern, not disease-specific biology.",
+        "evidence": [
+          "M02",
+          "P003",
+          "P005",
+          "P009",
+          "P010",
+          "P017",
+          "P006",
+          "covariate_balance.egfr",
+          "AX1"
+        ]
+      },
+      {
+        "label": "Platelet-release signal (site B / processing artifact)",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.9,
+        "rationale": "Cases are mostly site B (35/50 vs 9/50 controls), and site B has higher platelet scores. Effects vanish after adjustment (fc_adj ~1, q_adj 0.75). This reflects site-linked ex vivo platelet activation, not disease.",
+        "evidence": [
+          "M03",
+          "P007",
+          "P008",
+          "P011",
+          "P013",
+          "P029",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site",
+          "AX1",
+          "AX2"
+        ]
+      },
+      {
+        "label": "Residual tubular injury signal",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "rationale": "Both members stay up after adjustment (module q_adj 0.016), but neither is individually significant (q 0.14, 0.55). The signal is a two-assay module that could be residual eGFR confounding or genuine tubular injury.",
+        "evidence": [
+          "M01",
+          "P001",
+          "P002"
+        ]
+      },
+      {
+        "label": "FGF-23 singleton elevation",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "rationale": "The only assay with q_adj<0.1 (fc_adj 1.91, q 0.044), and its effect is unchanged by adjustment. It belongs to no module, so assay-specific artifact is possible. FGF-23 also tracks renal dysfunction, so residual eGFR confounding is plausible.",
+        "evidence": [
+          "P004",
+          "singletons"
+        ]
+      }
+    ],
+    "summary": "The design is heavily confounded: cases have lower eGFR and are mostly from site B. Unadjusted hits (kidney filtration markers, platelet-granule proteins) are explained by eGFR and site-linked platelet activation, and they vanish after adjustment. The residual signals are a two-member tubular injury module (KIM-1, NGAL; q_adj 0.016, no member significant alone) and singleton FGF-23 (q_adj 0.044). Both could reflect residual renal confounding or real kidney involvement, and neither is robust. Other biology modules are null. Overall evidence for a specific disease signal is weak, and the findings need replication, ideally with site- and eGFR-matched samples."
+  },
+  "raw": "```json\n{\n \"p_disease_signal\": 0.35,\n \"findings\": [\n  {\n   \"label\": \"Renal filtration markers (eGFR confounding)\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"Osteopontin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=1e-7). Unadjusted effects are strong but vanish after adjustment (module q_adj 0.75, fc_adj ~1). This is the expected eGFR-driven pattern, not disease-specific biology.\",\n   \"evidence\": [\"M02\", \"P003\", \"P005\", \"P009\", \"P010\", \"P017\", \"P006\", \"covariate_balance.egfr\", \"AX1\"]\n  },\n  {\n   \"label\": \"Platelet-release signal (site B / processing artifact)\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.9,\n   \"rationale\": \"Cases are mostly site B (35/50 vs 9/50 controls), and site B has higher platelet scores. Effects vanish after adjustment (fc_adj ~1, q_adj 0.75). This reflects site-linked ex vivo platelet activation, not disease.\",\n   \"evidence\": [\"M03\", \"P007\", \"P008\", \"P011\", \"P013\", \"P029\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\", \"AX1\", \"AX2\"]\n  },\n  {\n   \"label\": \"Residual tubular injury signal\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"rationale\": \"Both members stay up after adjustment (module q_adj 0.016), but neither is individually significant (q 0.14, 0.55). The signal is a two-assay module that could be residual eGFR confounding or genuine tubular injury.\",\n   \"evidence\": [\"M01\", \"P001\", \"P002\"]\n  },\n  {\n   \"label\": \"FGF-23 singleton elevation\",\n   \"proteins\": [\"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"rationale\": \"The only assay with q_adj<0.1 (fc_adj 1.91, q 0.044), and its effect is unchanged by adjustment. It belongs to no module, so assay-specific artifact is possible. FGF-23 also tracks renal dysfunction, so residual eGFR confounding is plausible.\",\n   \"evidence\": [\"P004\", \"singletons\"]\n  }\n ],\n \"summary\": \"The design is heavily confounded: cases have lower eGFR and are mostly from site B. Unadjusted hits (kidney filtration markers, platelet-granule proteins) are explained by eGFR and site-linked platelet activation, and they vanish after adjustment. The residual signals are a two-member tubular injury module (KIM-1, NGAL; q_adj 0.016, no member significant alone) and singleton FGF-23 (q_adj 0.044). Both could reflect residual renal confounding or real kidney involvement, and neither is robust. Other biology modules are null. Overall evidence for a specific disease signal is weak, and the findings need replication, ideally with site- and eGFR-matched samples.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.055764,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12888,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2354,
+    "output_tokens_details": {
+      "thinking_tokens": 1066
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12888
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2354,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12888,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12888,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20856
+}

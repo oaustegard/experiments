@@ -1,0 +1,138 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Kidney filtration markers (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX2",
+          "P003",
+          "P005",
+          "P008",
+          "P015",
+          "P006",
+          "P004"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86). Unadjusted elevations vanish after adjustment (module q_adj 0.87; fc_adj about 1.0) and are also lost in the eGFR-only model. This is a filtration effect, not disease."
+      },
+      {
+        "label": "Platelet release / site B processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P007",
+          "P009",
+          "P010",
+          "P014",
+          "P023"
+        ],
+        "rationale": "Cases are mostly at site B (36 of 50), which has a high platelet score. AX1 tracks platelet score (0.81) and site B (0.75). The module effect disappears after adjustment (q_adj 0.87), so this is ex vivo platelet activation."
+      },
+      {
+        "label": "FABP4 adiposity effect",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P012",
+          "M04"
+        ],
+        "rationale": "Cases have higher BMI. FABP4 tracks BMI (p 1e-9), and fc_adj is 0.998 after adjustment."
+      },
+      {
+        "label": "NGAL-LCN2 singleton elevation",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "M05"
+        ],
+        "rationale": "Survives adjustment (fc 1.43, q 0.013). However, the neutrophil module is null, other granule proteins are not elevated, and NGAL is also a tubular marker, so residual eGFR confounding or ex vivo release is possible."
+      },
+      {
+        "label": "KIM-1 singleton elevation",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P002",
+          "M01"
+        ],
+        "rationale": "Survives adjustment (fc 1.77, q 0.027), but it is a tubular injury marker and cases have worse kidney function. Residual renal confounding is likely, and the kidney module is null after adjustment, so disease specificity is unproven."
+      }
+    ],
+    "summary": "Nearly all unadjusted case-control differences are explained by imbalance and handling. Cases have lower eGFR, higher BMI, and are mostly from site B, which has higher platelet-release scores. Kidney filtration proteins and the platelet module lose their effect after adjustment, and FABP4 tracks BMI. Only NGAL-LCN2 and HAVCR1-KIM-1 remain at q<0.05. Both are single assays tied to kidney or neutrophil biology, with no supporting module, so residual eGFR confounding or technical effects cannot be excluded. No coherent disease-biology signal is supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.25,\n \"findings\": [\n  {\"label\": \"Kidney filtration markers (eGFR confounding)\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\", \"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"AX2\", \"P003\", \"P005\", \"P008\", \"P015\", \"P006\", \"P004\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86). Unadjusted elevations vanish after adjustment (module q_adj 0.87; fc_adj about 1.0) and are also lost in the eGFR-only model. This is a filtration effect, not disease.\"},\n  {\"label\": \"Platelet release / site B processing\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M02\", \"AX1\", \"P007\", \"P009\", \"P010\", \"P014\", \"P023\"],\n   \"rationale\": \"Cases are mostly at site B (36 of 50), which has a high platelet score. AX1 tracks platelet score (0.81) and site B (0.75). The module effect disappears after adjustment (q_adj 0.87), so this is ex vivo platelet activation.\"},\n  {\"label\": \"FABP4 adiposity effect\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"P012\", \"M04\"],\n   \"rationale\": \"Cases have higher BMI. FABP4 tracks BMI (p 1e-9), and fc_adj is 0.998 after adjustment.\"},\n  {\"label\": \"NGAL-LCN2 singleton elevation\",\n   \"proteins\": [\"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"P001\", \"M05\"],\n   \"rationale\": \"Survives adjustment (fc 1.43, q 0.013). However, the neutrophil module is null, other granule proteins are not elevated, and NGAL is also a tubular marker, so residual eGFR confounding or ex vivo release is possible.\"},\n  {\"label\": \"KIM-1 singleton elevation\",\n   \"proteins\": [\"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"P002\", \"M01\"],\n   \"rationale\": \"Survives adjustment (fc 1.77, q 0.027), but it is a tubular injury marker and cases have worse kidney function. Residual renal confounding is likely, and the kidney module is null after adjustment, so disease specificity is unproven.\"}\n ],\n \"summary\": \"Nearly all unadjusted case-control differences are explained by imbalance and handling. Cases have lower eGFR, higher BMI, and are mostly from site B, which has higher platelet-release scores. Kidney filtration proteins and the platelet module lose their effect after adjustment, and FABP4 tracks BMI. Only NGAL-LCN2 and HAVCR1-KIM-1 remain at q<0.05. Both are single assays tied to kidney or neutrophil biology, with no supporting module, so residual eGFR confounding or technical effects cannot be excluded. No coherent disease-biology signal is supported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.055583999999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14368,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1966,
+    "output_tokens_details": {
+      "thinking_tokens": 665
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14368
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1966,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14368,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14368,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23345
+}

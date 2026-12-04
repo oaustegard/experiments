@@ -1,0 +1,100 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Renal filtration/injury markers track eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.93,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P006",
+          "P007",
+          "P009",
+          "M01",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "Case eGFR is 39 vs 85 (p~1e-17). Fold changes vanish after eGFR adjustment (M01 q_adj 0.82; eGFR-only q 0.76-0.94). AX1 correlates with eGFR at 0.94 and with case at -0.85. This is renal clearance, not a distinct disease signal."
+      },
+      {
+        "label": "Platelet-release proteins linked to site B and preanalytical handling",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "P013",
+          "P014",
+          "P017",
+          "P019",
+          "M04",
+          "AX2",
+          "platelet_release"
+        ],
+        "rationale": "Cases are mostly site B (35/50) versus controls (9/50), and platelet score is higher at site B and in cases. Effects disappear once platelet score is adjusted (q_adj \u22650.95). Ex vivo platelet activation fits, not disease."
+      }
+    ],
+    "summary": "No protein or module survives adjustment (none at q_adj<0.10). Unadjusted hits are explained by two confounders. First, cases have much lower eGFR (39 vs 85), which drives B2M, Cystatin C, TNF-RI/RII, GDF-15, KIM-1 and NGAL; the eGFR-only models erase them. Second, cases are mostly from site B, which has higher platelet-release scores, inflating CD40L, PF-4, NAP-2 and PDGF-A-B. Case status is nearly collinear with eGFR and site, so a true renal-disease signal cannot be separated from clearance, and low power remains. Adipokine and IFN-g trends follow BMI, sex or site and are not supported. No credible disease-specific signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.12,\n \"findings\": [\n  {\"label\": \"Renal filtration/injury markers track eGFR\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.93,\n   \"evidence\": [\"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P006\", \"P007\", \"P009\", \"M01\", \"M02\", \"AX1\"],\n   \"rationale\": \"Case eGFR is 39 vs 85 (p~1e-17). Fold changes vanish after eGFR adjustment (M01 q_adj 0.82; eGFR-only q 0.76-0.94). AX1 correlates with eGFR at 0.94 and with case at -0.85. This is renal clearance, not a distinct disease signal.\"},\n  {\"label\": \"Platelet-release proteins linked to site B and preanalytical handling\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"P013\", \"P014\", \"P017\", \"P019\", \"M04\", \"AX2\", \"platelet_release\"],\n   \"rationale\": \"Cases are mostly site B (35/50) versus controls (9/50), and platelet score is higher at site B and in cases. Effects disappear once platelet score is adjusted (q_adj \u22650.95). Ex vivo platelet activation fits, not disease.\"}\n ],\n \"summary\": \"No protein or module survives adjustment (none at q_adj<0.10). Unadjusted hits are explained by two confounders. First, cases have much lower eGFR (39 vs 85), which drives B2M, Cystatin C, TNF-RI/RII, GDF-15, KIM-1 and NGAL; the eGFR-only models erase them. Second, cases are mostly from site B, which has higher platelet-release scores, inflating CD40L, PF-4, NAP-2 and PDGF-A-B. Case status is nearly collinear with eGFR and site, so a true renal-disease signal cannot be separated from clearance, and low power remains. Adipokine and IFN-g trends follow BMI, sex or site and are not supported. No credible disease-specific signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0523515,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13863,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1769,
+    "output_tokens_details": {
+      "thinking_tokens": 874
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13863
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1769,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13863,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13863,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22185
+}

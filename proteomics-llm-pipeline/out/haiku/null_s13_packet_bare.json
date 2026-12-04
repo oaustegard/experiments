@@ -1,0 +1,156 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney clearance module (confounder)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P004",
+          "P009",
+          "P010",
+          "AX2",
+          "eGFR covariate balance p=4e-8"
+        ],
+        "rationale": "Unadjusted kidney-module signal is driven by lower eGFR in cases (68.7 vs 86.5). Adjusted module effect is 0.06 (q=0.68), so this is renal clearance rather than disease biology."
+      },
+      {
+        "label": "Platelet-release ex vivo activation with site imbalance",
+        "proteins": [
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M06",
+          "P008",
+          "P012",
+          "P016",
+          "AX1",
+          "platelet_score",
+          "site_B"
+        ],
+        "rationale": "Alpha-granule proteins track platelet_score (p<1e-6), which is higher in cases and in site B. Site is imbalanced (B: 35 vs 19), so this likely reflects handling differences, not disease."
+      },
+      {
+        "label": "Erythrocyte lysis during draw (control-enriched)",
+        "proteins": [
+          "CA1",
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M05",
+          "P007",
+          "P019",
+          "AX3",
+          "erythrocyte_lysis flagged_by_group control=4 case=0"
+        ],
+        "rationale": "Red-cell proteins are lower in cases. All four hemolysis-flagged samples are controls, and hemolysis_score explains CA1 and PRDX-6 (p<1e-17). This is a collection-batch artefact."
+      },
+      {
+        "label": "Neutrophil granule proteins tied to kidney function",
+        "proteins": [
+          "NGAL-LCN2",
+          "Calprotectin",
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P005",
+          "P013",
+          "P030",
+          "P027",
+          "eGFR covariate p=0.028 for NGAL-LCN2"
+        ],
+        "rationale": "Module signal weakens after adjustment (q=0.62) and NGAL-LCN2 also rises with falling eGFR. Direction is inconsistent across members, so no robust biology is supported."
+      },
+      {
+        "label": "Adipokine residual (FABP4)",
+        "proteins": [
+          "FABP4",
+          "Resistin",
+          "Adiponectin",
+          "Leptin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M02",
+          "P006",
+          "P021",
+          "bmi covariate p=0.00017 for FABP4"
+        ],
+        "rationale": "FABP4 stays about 1.33-fold after BMI adjustment but q=0.74. Resistin is renally cleared and its signal is eGFR-driven. Not significant."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: no assay reaches q_adj<0.10, and all module adjusted q values are at least 0.36. Unadjusted signals are explained by confounding or preanalytical artefact. Kidney-clearance markers (Cystatin C, B2M, TNF-RI) track the large eGFR imbalance (68.7 vs 86.5). Platelet-release and erythrocyte-lysis proteins track preanalytical scores that differ by site and group; all hemolysis-flagged samples are controls. Site is imbalanced (A: 15 case vs 31 control; B: 35 vs 19). Caveats: eGFR may be a disease mediator, so adjustment could over-correct. The study is underpowered at 50 vs 50, and 23 low-quantifiability assays were dropped, leaving the Th17 module unassessable. Rerun with site-stratified analysis and matched pre-analytics."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-linked kidney clearance module (confounder)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P004\", \"P009\", \"P010\", \"AX2\", \"eGFR covariate balance p=4e-8\"], \"rationale\": \"Unadjusted kidney-module signal is driven by lower eGFR in cases (68.7 vs 86.5). Adjusted module effect is 0.06 (q=0.68), so this is renal clearance rather than disease biology.\"}, {\"label\": \"Platelet-release ex vivo activation with site imbalance\", \"proteins\": [\"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M06\", \"P008\", \"P012\", \"P016\", \"AX1\", \"platelet_score\", \"site_B\"], \"rationale\": \"Alpha-granule proteins track platelet_score (p<1e-6), which is higher in cases and in site B. Site is imbalanced (B: 35 vs 19), so this likely reflects handling differences, not disease.\"}, {\"label\": \"Erythrocyte lysis during draw (control-enriched)\", \"proteins\": [\"CA1\", \"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M05\", \"P007\", \"P019\", \"AX3\", \"erythrocyte_lysis flagged_by_group control=4 case=0\"], \"rationale\": \"Red-cell proteins are lower in cases. All four hemolysis-flagged samples are controls, and hemolysis_score explains CA1 and PRDX-6 (p<1e-17). This is a collection-batch artefact.\"}, {\"label\": \"Neutrophil granule proteins tied to kidney function\", \"proteins\": [\"NGAL-LCN2\", \"Calprotectin\", \"MPO\", \"Proteinase 3\", \"Elastase-2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P005\", \"P013\", \"P030\", \"P027\", \"eGFR covariate p=0.028 for NGAL-LCN2\"], \"rationale\": \"Module signal weakens after adjustment (q=0.62) and NGAL-LCN2 also rises with falling eGFR. Direction is inconsistent across members, so no robust biology is supported.\"}, {\"label\": \"Adipokine residual (FABP4)\", \"proteins\": [\"FABP4\", \"Resistin\", \"Adiponectin\", \"Leptin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M02\", \"P006\", \"P021\", \"bmi covariate p=0.00017 for FABP4\"], \"rationale\": \"FABP4 stays about 1.33-fold after BMI adjustment but q=0.74. Resistin is renally cleared and its signal is eGFR-driven. Not significant.\"}], \"summary\": \"No protein or module survives adjustment: no assay reaches q_adj<0.10, and all module adjusted q values are at least 0.36. Unadjusted signals are explained by confounding or preanalytical artefact. Kidney-clearance markers (Cystatin C, B2M, TNF-RI) track the large eGFR imbalance (68.7 vs 86.5). Platelet-release and erythrocyte-lysis proteins track preanalytical scores that differ by site and group; all hemolysis-flagged samples are controls. Site is imbalanced (A: 15 case vs 31 control; B: 35 vs 19). Caveats: eGFR may be a disease mediator, so adjustment could over-correct. The study is underpowered at 50 vs 50, and 23 low-quantifiability assays were dropped, leaving the Th17 module unassessable. Rerun with site-stratified analysis and matched pre-analytics.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00518395,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12350,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7280,
+    "output_tokens_details": {
+      "thinking_tokens": 5783
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12350
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7280,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12350,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12350,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19859
+}

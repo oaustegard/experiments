@@ -1,0 +1,137 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "eGFR-dependent renal clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "MDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "MDC",
+          "cohort eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "Cystatin C, B2M and TNF-RII are filtration-dependent, and cases have much lower eGFR (69 vs 86). These top BH hits likely reflect kidney function. MDC is also renally cleared."
+      },
+      {
+        "label": "Platelet-granule release set",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "rationale": "A coordinated platelet alpha-granule set rising 1.7 to 2.2-fold is typical of ex vivo platelet activation from slow or delayed processing. Disease-related activation cannot be excluded without collection metadata."
+      },
+      {
+        "label": "Adiposity-linked adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "FABP4",
+          "cohort BMI 28.2 vs 26.4"
+        ],
+        "rationale": "FABP4 is adipocyte-derived and cases have higher BMI, so this likely tracks adiposity. Nominal p=0.0034, q=0.052, borderline."
+      },
+      {
+        "label": "Nominal-only hits, not BH-significant",
+        "proteins": [
+          "CD14",
+          "Endostatin",
+          "MCP-4",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "CD14",
+          "Endostatin",
+          "MCP-4",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "Nominal p<0.05 only, with q from 0.059 to 0.23. Not separable from noise or from the shared eGFR, site and processing factors."
+      },
+      {
+        "label": "Heavily censored low-abundance analytes",
+        "proteins": [
+          "IL-17C",
+          "IL-23"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "pct_below_llod 32 and 49",
+          "q_bh 0.093 and 0.19"
+        ],
+        "rationale": "Large fractions are below the LLOD (32% and 49%), so ratios are unreliable. Neither is significant after BH correction."
+      }
+    ],
+    "summary": "The strongest BH-significant hits (Cystatin C, B2M, TNF-RII, MDC) track the eGFR gap (69 vs 86) and are best read as confounding, unless the disease itself is renal. Platelet-granule proteins (CXCL7, PF-4, PDGF-AB, RANTES) rise coherently, most consistent with preanalytical activation, though disease-related activation cannot be excluded without collection metadata. Site is strongly imbalanced (A: 14 vs 34; B: 36 vs 16), BMI differs modestly, and 20 proteins reach p<0.05 against about 5 expected. No protein signal survives adjustment for eGFR, site and processing, so disease biology cannot be established."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"eGFR-dependent renal clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"MDC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"MDC\", \"cohort eGFR 69.4 vs 86.3\"], \"rationale\": \"Cystatin C, B2M and TNF-RII are filtration-dependent, and cases have much lower eGFR (69 vs 86). These top BH hits likely reflect kidney function. MDC is also renally cleared.\"}, {\"label\": \"Platelet-granule release set\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"rationale\": \"A coordinated platelet alpha-granule set rising 1.7 to 2.2-fold is typical of ex vivo platelet activation from slow or delayed processing. Disease-related activation cannot be excluded without collection metadata.\"}, {\"label\": \"Adiposity-linked adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"FABP4\", \"cohort BMI 28.2 vs 26.4\"], \"rationale\": \"FABP4 is adipocyte-derived and cases have higher BMI, so this likely tracks adiposity. Nominal p=0.0034, q=0.052, borderline.\"}, {\"label\": \"Nominal-only hits, not BH-significant\", \"proteins\": [\"CD14\", \"Endostatin\", \"MCP-4\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"CD14\", \"Endostatin\", \"MCP-4\", \"HAVCR1-KIM-1\"], \"rationale\": \"Nominal p<0.05 only, with q from 0.059 to 0.23. Not separable from noise or from the shared eGFR, site and processing factors.\"}, {\"label\": \"Heavily censored low-abundance analytes\", \"proteins\": [\"IL-17C\", \"IL-23\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C\", \"IL-23\", \"pct_below_llod 32 and 49\", \"q_bh 0.093 and 0.19\"], \"rationale\": \"Large fractions are below the LLOD (32% and 49%), so ratios are unreliable. Neither is significant after BH correction.\"}], \"summary\": \"The strongest BH-significant hits (Cystatin C, B2M, TNF-RII, MDC) track the eGFR gap (69 vs 86) and are best read as confounding, unless the disease itself is renal. Platelet-granule proteins (CXCL7, PF-4, PDGF-AB, RANTES) rise coherently, most consistent with preanalytical activation, though disease-related activation cannot be excluded without collection metadata. Site is strongly imbalanced (A: 14 vs 34; B: 36 vs 16), BMI differs modestly, and 20 proteins reach p<0.05 against about 5 expected. No protein signal survives adjustment for eGFR, site and processing, so disease biology cannot be established.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00450645,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6286,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7441,
+    "output_tokens_details": {
+      "thinking_tokens": 6163
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6286
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7441,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6286,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6286,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7395
+}

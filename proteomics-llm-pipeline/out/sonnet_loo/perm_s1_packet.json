@@ -1,0 +1,47 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.05,
+    "findings": [],
+    "summary": "No credible case-control difference. No protein reaches q_adj < 0.10 (proteins_q_adj_lt_0_10 is empty; best q_adj is 0.51 for NGAL-LCN2 and 0.54 for MMP-1 and Eotaxin). All 15 modules (M01-M15) have q_adj of at least 0.83, with effect sizes under 0.16 z. The largest axes (AX1-AX5) track eGFR, site, platelet score and hemolysis, not case status (|rho| \u2264 0.2). Age, sex, BMI, eGFR and site are balanced, and platelet and hemolysis scores do not differ by group. Nominal top fold changes (e.g. MMP-1, Eotaxin, NGAL-LCN2) are consistent with noise. Variance from kidney function, site-linked platelet release and hemolysis is not case-related. I report no disease signal, confounder or artifact finding."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.05,\n \"findings\": [],\n \"summary\": \"No credible case-control difference. No protein reaches q_adj < 0.10 (proteins_q_adj_lt_0_10 is empty; best q_adj is 0.51 for NGAL-LCN2 and 0.54 for MMP-1 and Eotaxin). All 15 modules (M01-M15) have q_adj of at least 0.83, with effect sizes under 0.16 z. The largest axes (AX1-AX5) track eGFR, site, platelet score and hemolysis, not case status (|rho| \u2264 0.2). Age, sex, BMI, eGFR and site are balanced, and platelet and hemolysis scores do not differ by group. Nominal top fold changes (e.g. MMP-1, Eotaxin, NGAL-LCN2) are consistent with noise. Variance from kidney function, site-linked platelet release and hemolysis is not case-related. I report no disease signal, confounder or artifact finding.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0405765,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12489,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 935,
+    "output_tokens_details": {
+      "thinking_tokens": 562
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12489
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 935,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12489,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12489,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20354
+}

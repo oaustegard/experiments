@@ -1,0 +1,120 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "eGFR-linked renal clearance and kidney-injury markers",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "B2M",
+          "Endostatin",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "FGF-23",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "TNF-RI p=4.7e-05 q=0.0058",
+          "TNF-RII q=0.0065",
+          "B2M q=0.0065",
+          "Endostatin q=0.0065",
+          "NGAL-LCN2 q=0.013",
+          "Cystatin C p=0.004",
+          "cohort eGFR case 68.7 vs control 86.5"
+        ],
+        "rationale": "Top hits are renally cleared or kidney-injury markers that rise as eGFR falls. Cases have markedly lower eGFR (68.7 vs 86.5), so these differences most likely reflect kidney function, not disease biology."
+      },
+      {
+        "label": "Collection-site imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "site A: case 15 vs control 31",
+          "site B: case 35 vs control 19"
+        ],
+        "rationale": "Sites are strongly unbalanced between groups, but no site-stratified data are given, so I cannot attribute any analyte to site. Site must be modelled before any between-group difference is trusted."
+      },
+      {
+        "label": "Platelet-derived analytes (possible preanalytical activation)",
+        "proteins": [
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "CD40L soluble ratio 1.69 p=0.0041",
+          "RANTES p=0.024",
+          "PDGF-A-B p=0.029",
+          "PF-4-CXCL4 p=0.56",
+          "NAP-2-CXCL7 p=0.36"
+        ],
+        "rationale": "Soluble CD40L, RANTES and PDGF-A-B are platelet-derived and could reflect slow processing or handling. However, the platelet markers PF-4-CXCL4 and NAP-2-CXCL7 are not raised, so an artifact cannot be confirmed or excluded."
+      },
+      {
+        "label": "FABP4 elevation",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4 ratio 1.48 p=0.001 q=0.021",
+          "cohort BMI 26.2 vs 27.0",
+          "cohort eGFR case 68.7 vs control 86.5"
+        ],
+        "rationale": "FABP4 survives BH correction and is an adipose protein, but it is also associated with kidney disease. The BMI difference is small and eGFR is unadjusted, so disease biology cannot be separated from confounding."
+      }
+    ],
+    "summary": "Six analytes pass BH q<0.05 (TNF-RI, Endostatin, TNF-RII, B2M, NGAL-LCN2, FABP4), but most are renal-clearance markers that track the marked eGFR gap (68.7 vs 86.5), so they are best read as confounding by kidney function. Collection site is badly unbalanced (A 15 vs 31; B 35 vs 19) and cannot be assessed without site-stratified data. Platelet-derived analytes are up, which could indicate preanalytical activation, but the platelet markers PF-4-CXCL4 and NAP-2-CXCL7 are not elevated. No analyte shows a clean disease-biology signal. Many panel analytes are largely below LLOD and null. Next steps: eGFR- and site-adjusted models, and sample-handling metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"eGFR-linked renal clearance and kidney-injury markers\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"B2M\", \"Endostatin\", \"Cystatin C\", \"NGAL-LCN2\", \"FGF-23\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"TNF-RI p=4.7e-05 q=0.0058\", \"TNF-RII q=0.0065\", \"B2M q=0.0065\", \"Endostatin q=0.0065\", \"NGAL-LCN2 q=0.013\", \"Cystatin C p=0.004\", \"cohort eGFR case 68.7 vs control 86.5\"], \"rationale\": \"Top hits are renally cleared or kidney-injury markers that rise as eGFR falls. Cases have markedly lower eGFR (68.7 vs 86.5), so these differences most likely reflect kidney function, not disease biology.\"}, {\"label\": \"Collection-site imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"site A: case 15 vs control 31\", \"site B: case 35 vs control 19\"], \"rationale\": \"Sites are strongly unbalanced between groups, but no site-stratified data are given, so I cannot attribute any analyte to site. Site must be modelled before any between-group difference is trusted.\"}, {\"label\": \"Platelet-derived analytes (possible preanalytical activation)\", \"proteins\": [\"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"CD40L soluble ratio 1.69 p=0.0041\", \"RANTES p=0.024\", \"PDGF-A-B p=0.029\", \"PF-4-CXCL4 p=0.56\", \"NAP-2-CXCL7 p=0.36\"], \"rationale\": \"Soluble CD40L, RANTES and PDGF-A-B are platelet-derived and could reflect slow processing or handling. However, the platelet markers PF-4-CXCL4 and NAP-2-CXCL7 are not raised, so an artifact cannot be confirmed or excluded.\"}, {\"label\": \"FABP4 elevation\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4 ratio 1.48 p=0.001 q=0.021\", \"cohort BMI 26.2 vs 27.0\", \"cohort eGFR case 68.7 vs control 86.5\"], \"rationale\": \"FABP4 survives BH correction and is an adipose protein, but it is also associated with kidney disease. The BMI difference is small and eGFR is unadjusted, so disease biology cannot be separated from confounding.\"}], \"summary\": \"Six analytes pass BH q<0.05 (TNF-RI, Endostatin, TNF-RII, B2M, NGAL-LCN2, FABP4), but most are renal-clearance markers that track the marked eGFR gap (68.7 vs 86.5), so they are best read as confounding by kidney function. Collection site is badly unbalanced (A 15 vs 31; B 35 vs 19) and cannot be assessed without site-stratified data. Platelet-derived analytes are up, which could indicate preanalytical activation, but the platelet markers PF-4-CXCL4 and NAP-2-CXCL7 are not elevated. No analyte shows a clean disease-biology signal. Many panel analytes are largely below LLOD and null. Next steps: eGFR- and site-adjusted models, and sample-handling metadata.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004202575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6283,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6834,
+    "output_tokens_details": {
+      "thinking_tokens": 5505
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6283
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6834,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6283,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6283,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7395
+}

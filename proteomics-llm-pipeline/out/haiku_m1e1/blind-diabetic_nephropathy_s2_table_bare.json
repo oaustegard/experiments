@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Renal filtration signature",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "Cystatin C q_bh 4.2e-13, ratio 2.09",
+          "B2M q_bh 1.9e-12, ratio 1.92",
+          "TNF-RI q_bh 4.1e-08, ratio 1.82",
+          "TNF-RII q_bh 2.7e-10, ratio 1.66",
+          "Endostatin q_bh 0.00077, ratio 1.23"
+        ],
+        "rationale": "Renally cleared proteins rising 1.2-2.1x, cystatin C and B2M included, indicate lower GFR in cases. Unless kidney disease is the studied condition, this is likely an eGFR imbalance; adjust for eGFR before attributing."
+      },
+      {
+        "label": "Tubular injury and stress markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 q_bh 4.4e-08",
+          "HAVCR1-KIM-1 q_bh 2.2e-06",
+          "GDF-15 q_bh 9.1e-11",
+          "FGF-23 q_bh 0.00071"
+        ],
+        "rationale": "KIM-1 and NGAL are injury markers, but all four plausibly track eGFR decline, and GDF-15 is nonspecific. Could be real disease biology if injury is the target. Requires eGFR adjustment."
+      },
+      {
+        "label": "Platelet-derived chemokines",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NAP-2-CXCL7 q_bh 0.0073, ratio 2.18",
+          "PF-4-CXCL4 q_bh 0.088, ratio 1.60"
+        ],
+        "rationale": "Co-rising alpha-granule proteins suggest platelet activation or preanalytical platelet release during collection and processing. Check tube type, time to centrifugation, and platelet counts before interpreting as disease biology."
+      },
+      {
+        "label": "Fasting or metabolic state markers",
+        "proteins": [
+          "IGFBP-1",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "IGFBP-1 q_bh 0.031, ratio 2.14",
+          "FABP4 q_bh 0.019, ratio 1.82"
+        ],
+        "rationale": "IGFBP-1 rises sharply with fasting and insulin deficiency; FABP4 tracks adiposity. Both are modest and borderline. Verify fasting status and BMI before interpreting."
+      },
+      {
+        "label": "Sub-LLOD analytes with nominal hits",
+        "proteins": [
+          "IL-1b",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1b q_bh 0.058, pct_below_llod 54",
+          "IL-31 q_bh 0.12, pct_below_llod 54"
+        ],
+        "rationale": "Nominal p 0.006-0.023 but q above 0.05, and more than half of samples sit below LLOD, so ratios are driven by detection-limit values. Not a credible signal."
+      }
+    ],
+    "summary": "Cases show a coherent renal-filtration signature: cystatin C, B2M, TNF-RI/II and endostatin rise 1.2-2.1x (q as low as 4e-13), consistent with reduced GFR. This is real but may be the disease itself (if kidney disease) or an eGFR imbalance; adjust for creatinine/eGFR first. Tubular injury markers (NGAL-LCN2, KIM-1, GDF-15, FGF-23) co-rise and are uncertain. CXCL7 and PF-4 suggest platelet activation or preanalytical release. IGFBP-1 and FABP4 are borderline. Most of the panel is null (q above 0.1). IL-1b, IL-31 and IFN-b hits are not meaningful given detection-limit effects."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Renal filtration signature\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"Cystatin C q_bh 4.2e-13, ratio 2.09\", \"B2M q_bh 1.9e-12, ratio 1.92\", \"TNF-RI q_bh 4.1e-08, ratio 1.82\", \"TNF-RII q_bh 2.7e-10, ratio 1.66\", \"Endostatin q_bh 0.00077, ratio 1.23\"], \"rationale\": \"Renally cleared proteins rising 1.2-2.1x, cystatin C and B2M included, indicate lower GFR in cases. Unless kidney disease is the studied condition, this is likely an eGFR imbalance; adjust for eGFR before attributing.\"}, {\"label\": \"Tubular injury and stress markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 q_bh 4.4e-08\", \"HAVCR1-KIM-1 q_bh 2.2e-06\", \"GDF-15 q_bh 9.1e-11\", \"FGF-23 q_bh 0.00071\"], \"rationale\": \"KIM-1 and NGAL are injury markers, but all four plausibly track eGFR decline, and GDF-15 is nonspecific. Could be real disease biology if injury is the target. Requires eGFR adjustment.\"}, {\"label\": \"Platelet-derived chemokines\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NAP-2-CXCL7 q_bh 0.0073, ratio 2.18\", \"PF-4-CXCL4 q_bh 0.088, ratio 1.60\"], \"rationale\": \"Co-rising alpha-granule proteins suggest platelet activation or preanalytical platelet release during collection and processing. Check tube type, time to centrifugation, and platelet counts before interpreting as disease biology.\"}, {\"label\": \"Fasting or metabolic state markers\", \"proteins\": [\"IGFBP-1\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"IGFBP-1 q_bh 0.031, ratio 2.14\", \"FABP4 q_bh 0.019, ratio 1.82\"], \"rationale\": \"IGFBP-1 rises sharply with fasting and insulin deficiency; FABP4 tracks adiposity. Both are modest and borderline. Verify fasting status and BMI before interpreting.\"}, {\"label\": \"Sub-LLOD analytes with nominal hits\", \"proteins\": [\"IL-1b\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1b q_bh 0.058, pct_below_llod 54\", \"IL-31 q_bh 0.12, pct_below_llod 54\"], \"rationale\": \"Nominal p 0.006-0.023 but q above 0.05, and more than half of samples sit below LLOD, so ratios are driven by detection-limit values. Not a credible signal.\"}], \"summary\": \"Cases show a coherent renal-filtration signature: cystatin C, B2M, TNF-RI/II and endostatin rise 1.2-2.1x (q as low as 4e-13), consistent with reduced GFR. This is real but may be the disease itself (if kidney disease) or an eGFR imbalance; adjust for creatinine/eGFR first. Tubular injury markers (NGAL-LCN2, KIM-1, GDF-15, FGF-23) co-rise and are uncertain. CXCL7 and PF-4 suggest platelet activation or preanalytical release. IGFBP-1 and FABP4 are borderline. Most of the panel is null (q above 0.1). IL-1b, IL-31 and IFN-b hits are not meaningful given detection-limit effects.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.006044325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5997,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10589,
+    "output_tokens_details": {
+      "thinking_tokens": 9049
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5997
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10589,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5997,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5997,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6599
+}

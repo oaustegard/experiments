@@ -1,0 +1,148 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "rationale": "Platelet-granule proteins rise together (1.3-2.2x), which suggests slow or incomplete platelet removal. Cases come mostly from site B (36 of 50), so processing likely differs by site. This is not disease-specific."
+      },
+      {
+        "label": "Reduced kidney function markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "NGAL-LCN2",
+          "egfr 69.4 vs 86.3"
+        ],
+        "rationale": "These are renally cleared or filtration-sensitive proteins. Cases have markedly lower eGFR, so the rise is expected from kidney function rather than disease. It needs eGFR adjustment."
+      },
+      {
+        "label": "Adiposity/renal-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "FABP4",
+          "bmi 28.2 vs 26.4",
+          "egfr 69.4 vs 86.3"
+        ],
+        "rationale": "FABP4 tracks BMI and is renally cleared. Cases have higher BMI and lower eGFR, and the q-value is above 0.05, so a confounded explanation is more likely than disease."
+      },
+      {
+        "label": "Unexplained chemokine/immune elevation",
+        "proteins": [
+          "MDC",
+          "MCP-4",
+          "CD14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "MDC",
+          "MCP-4",
+          "CD14"
+        ],
+        "rationale": "MDC is the top hit (q 0.0073) but could reflect site, sex or platelet effects. MCP-4 and CD14 are modest. Classic inflammation markers (SAA, LBP, calprotectin) are not changed, so there is no convincing disease signal."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "IL-8"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "IL-8"
+        ],
+        "rationale": "Nominal decreases only (q above 0.09). Several have 30-50% of values below LLOD, with imputed medians. Not robust, and likely noise or site effects."
+      }
+    ],
+    "summary": "Most case-control differences are explained by confounding or handling. Cases have lower eGFR and are mostly from site B, with sex imbalance and higher BMI. The strongest hits are renal-clearance markers (Cystatin C, B2M, TNF-RII, TNF-RI, Endostatin, KIM-1, FGF-23), which are confounded by eGFR. A coherent platelet-release signature (CXCL7, PF-4, PDGF-AB, RANTES, CD40L) points to a preanalytical artifact, probably site-linked. MDC is unexplained but unsupported by other inflammatory markers. Low-abundance cytokines are mostly near LLOD and not significant. Little evidence of true disease biology; reanalyse with adjustment for eGFR, site, sex and BMI, and with platelet-contamination QC."
+  },
+  "raw": "{\"p_disease_signal\":0.15,\"findings\":[{\"label\":\"Platelet activation signature\",\"proteins\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"PDGF-A-B\",\"RANTES\",\"CD40L soluble\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.85,\"evidence\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"PDGF-A-B\",\"RANTES\",\"CD40L soluble\"],\"rationale\":\"Platelet-granule proteins rise together (1.3-2.2x), which suggests slow or incomplete platelet removal. Cases come mostly from site B (36 of 50), so processing likely differs by site. This is not disease-specific.\"},{\"label\":\"Reduced kidney function markers\",\"proteins\":[\"Cystatin C\",\"B2M\",\"TNF-RII\",\"TNF-RI\",\"Endostatin\",\"HAVCR1-KIM-1\",\"FGF-23\",\"NGAL-LCN2\"],\"direction_in_cases\":\"up\",\"interpretation\":\"confounder\",\"confidence\":0.85,\"evidence\":[\"Cystatin C\",\"B2M\",\"TNF-RII\",\"TNF-RI\",\"Endostatin\",\"HAVCR1-KIM-1\",\"FGF-23\",\"NGAL-LCN2\",\"egfr 69.4 vs 86.3\"],\"rationale\":\"These are renally cleared or filtration-sensitive proteins. Cases have markedly lower eGFR, so the rise is expected from kidney function rather than disease. It needs eGFR adjustment.\"},{\"label\":\"Adiposity/renal-linked FABP4\",\"proteins\":[\"FABP4\"],\"direction_in_cases\":\"up\",\"interpretation\":\"confounder\",\"confidence\":0.55,\"evidence\":[\"FABP4\",\"bmi 28.2 vs 26.4\",\"egfr 69.4 vs 86.3\"],\"rationale\":\"FABP4 tracks BMI and is renally cleared. Cases have higher BMI and lower eGFR, and the q-value is above 0.05, so a confounded explanation is more likely than disease.\"},{\"label\":\"Unexplained chemokine/immune elevation\",\"proteins\":[\"MDC\",\"MCP-4\",\"CD14\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.35,\"evidence\":[\"MDC\",\"MCP-4\",\"CD14\"],\"rationale\":\"MDC is the top hit (q 0.0073) but could reflect site, sex or platelet effects. MCP-4 and CD14 are modest. Classic inflammation markers (SAA, LBP, calprotectin) are not changed, so there is no convincing disease signal.\"},{\"label\":\"Low-abundance cytokines near LLOD\",\"proteins\":[\"IL-17C\",\"IL-23\",\"IL-9\",\"IL-8\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.2,\"evidence\":[\"IL-17C\",\"IL-23\",\"IL-9\",\"IL-8\"],\"rationale\":\"Nominal decreases only (q above 0.09). Several have 30-50% of values below LLOD, with imputed medians. Not robust, and likely noise or site effects.\"}],\"summary\":\"Most case-control differences are explained by confounding or handling. Cases have lower eGFR and are mostly from site B, with sex imbalance and higher BMI. The strongest hits are renal-clearance markers (Cystatin C, B2M, TNF-RII, TNF-RI, Endostatin, KIM-1, FGF-23), which are confounded by eGFR. A coherent platelet-release signature (CXCL7, PF-4, PDGF-AB, RANTES, CD40L) points to a preanalytical artifact, probably site-linked. MDC is unexplained but unsupported by other inflammatory markers. Low-abundance cytokines are mostly near LLOD and not significant. Little evidence of true disease biology; reanalyse with adjustment for eGFR, site, sex and BMI, and with platelet-contamination QC.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.043599,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6266,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2793,
+    "output_tokens_details": {
+      "thinking_tokens": 1430
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6266
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2793,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6266,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6266,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7395
+}

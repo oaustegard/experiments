@@ -1,0 +1,128 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Platelet-derived protein cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together (ratios 1.7-2.2), the classic signature of platelet activation or carryover from delayed or incomplete centrifugation. Likely case-control handling differences rather than disease."
+      },
+      {
+        "label": "Renal filtration / injury markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "TNF-RI",
+          "NGAL-LCN2"
+        ],
+        "rationale": "Coherent rise of GFR-dependent proteins, including TNF-RI and NGAL-LCN2 in the same direction, suggests lower eGFR or older age in cases. Could be disease-related if renal involvement is part of the disease."
+      },
+      {
+        "label": "MDC and FABP4",
+        "proteins": [
+          "MDC",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "MDC",
+          "FABP4"
+        ],
+        "rationale": "MDC is the top hit but has no clear module partner. FABP4 tracks adiposity and renal function, so it may reflect BMI or kidney confounding. No firm attribution possible."
+      },
+      {
+        "label": "Near-LLOD low-abundance cytokines",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "TSLP",
+          "IL-9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "TSLP",
+          "IL-9"
+        ],
+        "rationale": "Many values are below LLOD (30-79%), and several medians equal the imputed floor. Nominal p-values are fragile, none reach q<0.05, and the pattern is consistent with censoring noise."
+      }
+    ],
+    "summary": "Seven assays reach q<0.05, but they fall into two coherent clusters rather than a single disease pathway. Platelet proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) are elevated together, which points to a pre-analytical platelet-activation artifact. Renal clearance markers (Cystatin C, B2M, TNF-RII, KIM-1) are elevated, which suggests an eGFR or age imbalance that would need adjustment. MDC and FABP4 are unresolved. Low-abundance cytokines with high LLOD fractions are likely noise. Some real group difference exists, but its disease specificity is unproven without covariate adjustment and sample-handling metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.5,\n\"findings\": [\n{\"label\": \"Platelet-derived protein cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\", \"CD40L soluble\"], \"rationale\": \"Platelet alpha-granule proteins rise together (ratios 1.7-2.2), the classic signature of platelet activation or carryover from delayed or incomplete centrifugation. Likely case-control handling differences rather than disease.\"},\n{\"label\": \"Renal filtration / injury markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"TNF-RI\", \"NGAL-LCN2\"], \"rationale\": \"Coherent rise of GFR-dependent proteins, including TNF-RI and NGAL-LCN2 in the same direction, suggests lower eGFR or older age in cases. Could be disease-related if renal involvement is part of the disease.\"},\n{\"label\": \"MDC and FABP4\", \"proteins\": [\"MDC\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"MDC\", \"FABP4\"], \"rationale\": \"MDC is the top hit but has no clear module partner. FABP4 tracks adiposity and renal function, so it may reflect BMI or kidney confounding. No firm attribution possible.\"},\n{\"label\": \"Near-LLOD low-abundance cytokines\", \"proteins\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\", \"TSLP\", \"IL-9\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\", \"TSLP\", \"IL-9\"], \"rationale\": \"Many values are below LLOD (30-79%), and several medians equal the imputed floor. Nominal p-values are fragile, none reach q<0.05, and the pattern is consistent with censoring noise.\"}\n],\n\"summary\": \"Seven assays reach q<0.05, but they fall into two coherent clusters rather than a single disease pathway. Platelet proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) are elevated together, which points to a pre-analytical platelet-activation artifact. Renal clearance markers (Cystatin C, B2M, TNF-RII, KIM-1) are elevated, which suggests an eGFR or age imbalance that would need adjustment. MDC and FABP4 are unresolved. Low-abundance cytokines with high LLOD fractions are likely noise. Some real group difference exists, but its disease specificity is unproven without covariate adjustment and sample-handling metadata.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.037459000000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5934,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2262,
+    "output_tokens_details": {
+      "thinking_tokens": 1090
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5934
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2262,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5934,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5934,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6545
+}

@@ -1,0 +1,144 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.45,
+    "findings": [
+      {
+        "label": "Platelet-release proteins (site B / handling)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "AX1",
+          "P005",
+          "P010",
+          "P011",
+          "P017",
+          "P018",
+          "P019",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Raised unadjusted, but effects vanish after adjusting for platelet score and site (M04 q_adj 0.51). Platelet score tracks site B, and 32/50 cases were collected there. This looks like processing differences, not disease."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P004",
+          "P006",
+          "P007",
+          "P009",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68 vs 83). Unadjusted elevations vanish with adjustment (fc_adj about 1.0, M02 q_adj 0.40), and eGFR is the strongest covariate for each assay."
+      },
+      {
+        "label": "Tubular injury markers independent of eGFR",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002"
+        ],
+        "rationale": "NGAL-LCN2 survives full adjustment (fc 1.49, q 0.00027) and eGFR-only adjustment. KIM-1 agrees in direction (q 0.068). Other neutrophil proteins are flat, so this is not a handling effect. eGFR collinearity and mediation remain caveats."
+      },
+      {
+        "label": "GDF-15 singleton",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P003",
+          "M02"
+        ],
+        "rationale": "Only marginal after full adjustment (q 0.033). It is not significant in the eGFR-only model (q 0.18), and the kidney module is null. A single-assay effect could be technical or residual renal confounding."
+      },
+      {
+        "label": "PRDX-6 adjusted increase",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P016",
+          "M16",
+          "AX5",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Strongly hemolysis-driven (p 1e-11) with a suggestive adjusted effect (q 0.068). Other lysis markers show no case effect (M16 q_adj 0.85), and hemolysis does not differ by group. This is unlikely to be disease."
+      }
+    ],
+    "summary": "Most apparent case-control differences are not disease signals. Platelet-release proteins and kidney-clearance markers are raised unadjusted but disappear after adjustment, reflecting site B and platelet-score imbalance and lower case eGFR. The one adjustment-robust signal is tubular injury: NGAL-LCN2 holds under full and eGFR-only models, with KIM-1 concordant. It is plausibly real but is entangled with the eGFR difference. GDF-15 and PRDX-6 are marginal single-assay effects and stay uncertain. Inflammatory, IFN-gamma, ECM, angiogenesis and neuro-injury modules show no effect."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.45,\n  \"findings\": [\n    {\n      \"label\": \"Platelet-release proteins (site B / handling)\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M04\", \"AX1\", \"P005\", \"P010\", \"P011\", \"P017\", \"P018\", \"P019\", \"qc.preanalytical_scores.platelet_release\"],\n      \"rationale\": \"Raised unadjusted, but effects vanish after adjusting for platelet score and site (M04 q_adj 0.51). Platelet score tracks site B, and 32/50 cases were collected there. This looks like processing differences, not disease.\"\n    },\n    {\n      \"label\": \"Kidney filtration markers (eGFR imbalance)\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M02\", \"AX2\", \"P004\", \"P006\", \"P007\", \"P009\", \"P015\", \"covariate_balance.egfr\"],\n      \"rationale\": \"Cases have markedly lower eGFR (68 vs 83). Unadjusted elevations vanish with adjustment (fc_adj about 1.0, M02 q_adj 0.40), and eGFR is the strongest covariate for each assay.\"\n    },\n    {\n      \"label\": \"Tubular injury markers independent of eGFR\",\n      \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"M01\", \"P001\", \"P002\"],\n      \"rationale\": \"NGAL-LCN2 survives full adjustment (fc 1.49, q 0.00027) and eGFR-only adjustment. KIM-1 agrees in direction (q 0.068). Other neutrophil proteins are flat, so this is not a handling effect. eGFR collinearity and mediation remain caveats.\"\n    },\n    {\n      \"label\": \"GDF-15 singleton\",\n      \"proteins\": [\"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P003\", \"M02\"],\n      \"rationale\": \"Only marginal after full adjustment (q 0.033). It is not significant in the eGFR-only model (q 0.18), and the kidney module is null. A single-assay effect could be technical or residual renal confounding.\"\n    },\n    {\n      \"label\": \"PRDX-6 adjusted increase\",\n      \"proteins\": [\"PRDX-6\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.25,\n      \"evidence\": [\"P016\", \"M16\", \"AX5\", \"qc.preanalytical_scores.erythrocyte_lysis\"],\n      \"rationale\": \"Strongly hemolysis-driven (p 1e-11) with a suggestive adjusted effect (q 0.068). Other lysis markers show no case effect (M16 q_adj 0.85), and hemolysis does not differ by group. This is unlikely to be disease.\"\n    }\n  ],\n  \"summary\": \"Most apparent case-control differences are not disease signals. Platelet-release proteins and kidney-clearance markers are raised unadjusted but disappear after adjustment, reflecting site B and platelet-score imbalance and lower case eGFR. The one adjustment-robust signal is tubular injury: NGAL-LCN2 holds under full and eGFR-only models, with KIM-1 concordant. It is plausibly real but is entangled with the eGFR difference. GDF-15 and PRDX-6 are marginal single-assay effects and stay uncertain. Inflammatory, IFN-gamma, ECM, angiogenesis and neuro-injury modules show no effect.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0657215,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14879,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2852,
+    "output_tokens_details": {
+      "thinking_tokens": 1385
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14879
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2852,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14879,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14879,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 24137
+}

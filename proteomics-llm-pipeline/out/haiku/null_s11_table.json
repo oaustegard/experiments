@@ -1,0 +1,125 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renal clearance cluster (eGFR-linked)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII",
+          "HE4-WFDC2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M q_bh 0.0004",
+          "Cystatin C q_bh 0.0004",
+          "Endostatin q_bh 0.01",
+          "cohort eGFR 69.3 vs 84.6"
+        ],
+        "rationale": "Renally cleared proteins rise as eGFR falls. Cases have markedly lower eGFR, so these top hits mainly reflect kidney function rather than disease biology unless shown otherwise."
+      },
+      {
+        "label": "Kidney injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 p 0.012, q 0.16",
+          "HAVCR1-KIM-1 p 0.033, q 0.24",
+          "cohort eGFR 69.3 vs 84.6"
+        ],
+        "rationale": "These markers track kidney function and tubular damage. Without eGFR adjustment they cannot be separated from the renal confounder, and neither survives FDR correction."
+      },
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "VEGF-A",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.43, q 0.081",
+          "NAP-2-CXCL7 ratio 2.01, q 0.077",
+          "RANTES ratio 1.81, q 0.077",
+          "site imbalance A 16/36, B 34/14"
+        ],
+        "rationale": "A coherent alpha-granule release pattern is typical of platelet activation during slow processing. Site imbalance may track handling. Platelet-driven disease biology is not excluded; platelet counts and processing times are needed."
+      },
+      {
+        "label": "Other nominal, non-significant shifts",
+        "proteins": [
+          "MIP-1a",
+          "Mesothelin soluble",
+          "IL-21",
+          "Ep-CAM"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "MIP-1a p 0.062, q 0.40",
+          "Mesothelin soluble p 0.056, q 0.38",
+          "IL-21 58% below LLOD",
+          "Ep-CAM 29% below LLOD, p 0.083"
+        ],
+        "rationale": "Nominal p-values only, q at least 0.38, and several are censored near the LLOD. No credible disease signal; treat as noise pending replication."
+      }
+    ],
+    "summary": "The strongest differences (B2M, Cystatin C, Endostatin) are renal-clearance markers that track the lower eGFR in cases (69 vs 85), so they are confounded rather than disease signals. A coherent platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B) is more consistent with preanalytical handling or site imbalance (A 16/36, B 34/14), though platelet-driven disease biology remains possible. No other protein survives FDR correction, and the residual nominal shifts are not credible. Next steps: re-run with eGFR, age, sex, and site adjustment; obtain platelet counts and processing times; check whether eGFR lies on the disease pathway before adjusting."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Renal clearance cluster (eGFR-linked)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"Endostatin\", \"TNF-RI\", \"TNF-RII\", \"HE4-WFDC2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M q_bh 0.0004\", \"Cystatin C q_bh 0.0004\", \"Endostatin q_bh 0.01\", \"cohort eGFR 69.3 vs 84.6\"], \"rationale\": \"Renally cleared proteins rise as eGFR falls. Cases have markedly lower eGFR, so these top hits mainly reflect kidney function rather than disease biology unless shown otherwise.\"}, {\"label\": \"Kidney injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 p 0.012, q 0.16\", \"HAVCR1-KIM-1 p 0.033, q 0.24\", \"cohort eGFR 69.3 vs 84.6\"], \"rationale\": \"These markers track kidney function and tubular damage. Without eGFR adjustment they cannot be separated from the renal confounder, and neither survives FDR correction.\"}, {\"label\": \"Platelet alpha-granule cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"VEGF-A\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 2.43, q 0.081\", \"NAP-2-CXCL7 ratio 2.01, q 0.077\", \"RANTES ratio 1.81, q 0.077\", \"site imbalance A 16/36, B 34/14\"], \"rationale\": \"A coherent alpha-granule release pattern is typical of platelet activation during slow processing. Site imbalance may track handling. Platelet-driven disease biology is not excluded; platelet counts and processing times are needed.\"}, {\"label\": \"Other nominal, non-significant shifts\", \"proteins\": [\"MIP-1a\", \"Mesothelin soluble\", \"IL-21\", \"Ep-CAM\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"MIP-1a p 0.062, q 0.40\", \"Mesothelin soluble p 0.056, q 0.38\", \"IL-21 58% below LLOD\", \"Ep-CAM 29% below LLOD, p 0.083\"], \"rationale\": \"Nominal p-values only, q at least 0.38, and several are censored near the LLOD. No credible disease signal; treat as noise pending replication.\"}], \"summary\": \"The strongest differences (B2M, Cystatin C, Endostatin) are renal-clearance markers that track the lower eGFR in cases (69 vs 85), so they are confounded rather than disease signals. A coherent platelet alpha-granule cluster (PF-4-CXCL4, NAP-2-CXCL7, RANTES, PDGF-A-B) is more consistent with preanalytical handling or site imbalance (A 16/36, B 34/14), though platelet-driven disease biology remains possible. No other protein survives FDR correction, and the residual nominal shifts are not credible. Next steps: re-run with eGFR, age, sex, and site adjustment; obtain platelet counts and processing times; check whether eGFR lies on the disease pathway before adjusting.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004294325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6285,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7017,
+    "output_tokens_details": {
+      "thinking_tokens": 5702
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6285
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7017,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6285,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6285,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7382
+}

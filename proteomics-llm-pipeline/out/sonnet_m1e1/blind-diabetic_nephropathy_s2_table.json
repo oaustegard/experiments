@@ -1,0 +1,156 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Renal-function retention cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "Endostatin",
+          "cohort eGFR 38.8 vs 83.3"
+        ],
+        "rationale": "These are classic eGFR-dependent markers, with the strongest hits at the top of the list. Cases have far lower eGFR (38.8 vs 83.3), which accounts for the elevation. It is not separable from any disease effect here."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "site B 32 cases vs 16 controls"
+        ],
+        "rationale": "Platelet-granule proteins rise together, consistent with slow processing or platelet activation. Cases are enriched at site B, so a site-specific handling difference is plausible. Site confounding cannot be excluded."
+      },
+      {
+        "label": "Renally cleared and adipo/metabolic markers",
+        "proteins": [
+          "FABP4",
+          "Resistin",
+          "IL1RL1-ST2",
+          "IL-18BP",
+          "IGFBP-2",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "FABP4",
+          "Resistin",
+          "IL1RL1-ST2",
+          "IL-18BP",
+          "IGFBP-2",
+          "Osteopontin"
+        ],
+        "rationale": "Modest increases in proteins known to accumulate with reduced eGFR. BMI is similar between groups, so reduced clearance is the most parsimonious explanation. Residual disease contribution is untestable without adjustment."
+      },
+      {
+        "label": "IGFBP-1 elevation",
+        "proteins": [
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IGFBP-1"
+        ],
+        "rationale": "A 2.1x increase that survives FDR (q=0.031). It could reflect renal function, fasting state or liver effects, or site. The data do not allow attribution."
+      },
+      {
+        "label": "Near-LLOD cytokines",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13",
+          "pct_below_llod 37-69%"
+        ],
+        "rationale": "Nominal p-values but most samples are below LLOD, so medians are driven by censoring or imputed values. None is significant after BH (q \u2265 0.058). No credible disease signal."
+      }
+    ],
+    "summary": "Cases differ strongly from controls in eGFR (38.8 vs 83.3) and are imbalanced by site (B: 32 cases vs 16 controls). The top hits (Cystatin C, B2M, GDF-15, TNF-RI/RII, NGAL, KIM-1, FGF-23, Endostatin) are renal-function markers, which makes them confounder effects. A platelet-granule cluster (NAP-2, PF-4, sCD40L, RANTES, PDGF-A-B) suggests a handling artifact, possibly site-linked. Low-abundance cytokine hits are censoring-driven and non-significant after FDR. Classical inflammatory markers (IL-6, TNF-a, SAA) show no change. There is no evidence of a disease-specific signal independent of eGFR and site; an eGFR- and site-adjusted reanalysis is needed."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.12,\n  \"findings\": [\n    {\n      \"label\": \"Renal-function retention cluster\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"FGF-23\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"FGF-23\", \"Endostatin\", \"cohort eGFR 38.8 vs 83.3\"],\n      \"rationale\": \"These are classic eGFR-dependent markers, with the strongest hits at the top of the list. Cases have far lower eGFR (38.8 vs 83.3), which accounts for the elevation. It is not separable from any disease effect here.\"\n    },\n    {\n      \"label\": \"Platelet activation signature\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.65,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"site B 32 cases vs 16 controls\"],\n      \"rationale\": \"Platelet-granule proteins rise together, consistent with slow processing or platelet activation. Cases are enriched at site B, so a site-specific handling difference is plausible. Site confounding cannot be excluded.\"\n    },\n    {\n      \"label\": \"Renally cleared and adipo/metabolic markers\",\n      \"proteins\": [\"FABP4\", \"Resistin\", \"IL1RL1-ST2\", \"IL-18BP\", \"IGFBP-2\", \"Osteopontin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"FABP4\", \"Resistin\", \"IL1RL1-ST2\", \"IL-18BP\", \"IGFBP-2\", \"Osteopontin\"],\n      \"rationale\": \"Modest increases in proteins known to accumulate with reduced eGFR. BMI is similar between groups, so reduced clearance is the most parsimonious explanation. Residual disease contribution is untestable without adjustment.\"\n    },\n    {\n      \"label\": \"IGFBP-1 elevation\",\n      \"proteins\": [\"IGFBP-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"IGFBP-1\"],\n      \"rationale\": \"A 2.1x increase that survives FDR (q=0.031). It could reflect renal function, fasting state or liver effects, or site. The data do not allow attribution.\"\n    },\n    {\n      \"label\": \"Near-LLOD cytokines\",\n      \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\", \"pct_below_llod 37-69%\"],\n      \"rationale\": \"Nominal p-values but most samples are below LLOD, so medians are driven by censoring or imputed values. None is significant after BH (q \u2265 0.058). No credible disease signal.\"\n    }\n  ],\n  \"summary\": \"Cases differ strongly from controls in eGFR (38.8 vs 83.3) and are imbalanced by site (B: 32 cases vs 16 controls). The top hits (Cystatin C, B2M, GDF-15, TNF-RI/RII, NGAL, KIM-1, FGF-23, Endostatin) are renal-function markers, which makes them confounder effects. A platelet-granule cluster (NAP-2, PF-4, sCD40L, RANTES, PDGF-A-B) suggests a handling artifact, possibly site-linked. Low-abundance cytokine hits are censoring-driven and non-significant after FDR. Classical inflammatory markers (IL-6, TNF-a, SAA) show no change. There is no evidence of a disease-specific signal independent of eGFR and site; an eGFR- and site-adjusted reanalysis is needed.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.042709,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6310,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2693,
+    "output_tokens_details": {
+      "thinking_tokens": 1081
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6310
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2693,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6310,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6310,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7449
+}

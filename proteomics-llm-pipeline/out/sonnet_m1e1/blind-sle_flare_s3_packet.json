@@ -1,0 +1,171 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Interferon-gamma response chemokines",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P005",
+          "P004"
+        ],
+        "rationale": "Coherent module: all members rise, adjusted q 3.5e-07 and little attenuation after adjustment. Effects hold in the eGFR-only model and are not platelet-linked. Specific cause is non-specific (infection, autoimmunity). Site imbalance is adjusted for."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P010",
+          "P011",
+          "P012",
+          "P015",
+          "qc.platelet_release"
+        ],
+        "rationale": "Unadjusted rise vanishes after adjustment (module q_adj 0.95). Platelet score is higher in cases and site B, which holds most cases. AX1 tracks platelet score (rho 0.75) and site B (0.73). This pattern points to ex vivo platelet activation."
+      },
+      {
+        "label": "Renal filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P007",
+          "P008",
+          "P009",
+          "P016",
+          "AX2"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 86). The effects collapse to fc about 1 once eGFR is modelled (q_adj 0.7-0.99). These are classic eGFR-cleared proteins."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "P017",
+          "P023"
+        ],
+        "rationale": "The module is nominal unadjusted (q 0.028) but null after adjustment (q_adj 0.95). The eGFR-only model also removes the effect. This is explained by the lower eGFR in cases, not by tubular disease."
+      },
+      {
+        "label": "Adiposity marker FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P013",
+          "M06"
+        ],
+        "rationale": "Strongest covariate is BMI (p 1.2e-9), and cases have higher BMI. Adjusted fc is 0.998, so there is no residual case effect."
+      },
+      {
+        "label": "TNF-RII residual elevation",
+        "proteins": [
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "Strong eGFR dependence, yet it survives adjustment (fc_adj 1.44, q 0.0012) while other kidney markers vanish. This could be real TNF/IFN-related biology or residual eGFR or platelet/site confounding. It is a single-assay effect."
+      },
+      {
+        "label": "BAFF singleton",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P003",
+          "singletons"
+        ],
+        "rationale": "Robust across all models (q_adj 4.7e-05, fc strengthens after adjustment) and plausibly IFN-linked. It is not in any module, so a technical single-assay cause cannot be excluded."
+      }
+    ],
+    "summary": "The most credible disease signal is a coherent interferon-gamma chemokine response (IP-10, MIG, I-TAC, Galectin-9), which persists after adjustment for age, sex, BMI, eGFR, site and preanalytical scores. Most other unadjusted differences are not disease: kidney and tubular markers follow lower eGFR in cases, FABP4 follows BMI, and platelet proteins reflect ex vivo activation tied to site B and case imbalance. TNF-RII and BAFF remain significant but are single-assay effects, so they are uncertain. No other biology module is supported. Case-site confounding limits certainty."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.85,\n \"findings\": [\n  {\n   \"label\": \"Interferon-gamma response chemokines\",\n   \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"Galectin-9\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"M01\", \"P002\", \"P006\", \"P005\", \"P004\"],\n   \"rationale\": \"Coherent module: all members rise, adjusted q 3.5e-07 and little attenuation after adjustment. Effects hold in the eGFR-only model and are not platelet-linked. Specific cause is non-specific (infection, autoimmunity). Site imbalance is adjusted for.\"\n  },\n  {\n   \"label\": \"Platelet alpha-granule proteins\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M03\", \"AX1\", \"P010\", \"P011\", \"P012\", \"P015\", \"qc.platelet_release\"],\n   \"rationale\": \"Unadjusted rise vanishes after adjustment (module q_adj 0.95). Platelet score is higher in cases and site B, which holds most cases. AX1 tracks platelet score (rho 0.75) and site B (0.73). This pattern points to ex vivo platelet activation.\"\n  },\n  {\n   \"label\": \"Renal filtration markers\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M02\", \"P007\", \"P008\", \"P009\", \"P016\", \"AX2\"],\n   \"rationale\": \"Cases have markedly lower eGFR (69 vs 86). The effects collapse to fc about 1 once eGFR is modelled (q_adj 0.7-0.99). These are classic eGFR-cleared proteins.\"\n  },\n  {\n   \"label\": \"Tubular injury markers\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M04\", \"P017\", \"P023\"],\n   \"rationale\": \"The module is nominal unadjusted (q 0.028) but null after adjustment (q_adj 0.95). The eGFR-only model also removes the effect. This is explained by the lower eGFR in cases, not by tubular disease.\"\n  },\n  {\n   \"label\": \"Adiposity marker FABP4\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"P013\", \"M06\"],\n   \"rationale\": \"Strongest covariate is BMI (p 1.2e-9), and cases have higher BMI. Adjusted fc is 0.998, so there is no residual case effect.\"\n  },\n  {\n   \"label\": \"TNF-RII residual elevation\",\n   \"proteins\": [\"TNF-RII\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"P001\", \"M02\", \"AX1\"],\n   \"rationale\": \"Strong eGFR dependence, yet it survives adjustment (fc_adj 1.44, q 0.0012) while other kidney markers vanish. This could be real TNF/IFN-related biology or residual eGFR or platelet/site confounding. It is a single-assay effect.\"\n  },\n  {\n   \"label\": \"BAFF singleton\",\n   \"proteins\": [\"BAFF\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"P003\", \"singletons\"],\n   \"rationale\": \"Robust across all models (q_adj 4.7e-05, fc strengthens after adjustment) and plausibly IFN-linked. It is not in any module, so a technical single-assay cause cannot be excluded.\"\n  }\n ],\n \"summary\": \"The most credible disease signal is a coherent interferon-gamma chemokine response (IP-10, MIG, I-TAC, Galectin-9), which persists after adjustment for age, sex, BMI, eGFR, site and preanalytical scores. Most other unadjusted differences are not disease: kidney and tubular markers follow lower eGFR in cases, FABP4 follows BMI, and platelet proteins reflect ex vivo activation tied to site B and case imbalance. TNF-RII and BAFF remain significant but are single-assay effects, so they are uncertain. No other biology module is supported. Case-site confounding limits certainty.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.066794,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15360,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2839,
+    "output_tokens_details": {
+      "thinking_tokens": 1099
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15360
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2839,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15360,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15360,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 25011
+}

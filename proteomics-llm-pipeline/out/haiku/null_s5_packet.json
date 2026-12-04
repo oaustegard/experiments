@@ -1,0 +1,196 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration signal",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P027",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted effect z 1.03 (q 3.6e-11) falls to z 0.20 (q 0.26) after eGFR-driven adjustment; cases eGFR 66.9 vs 88.2; no member has q_adj<0.05."
+      },
+      {
+        "label": "Platelet-release signal tracking site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "AX2",
+          "AX1",
+          "P007",
+          "P011",
+          "P012",
+          "P013",
+          "P023",
+          "qc.preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score higher in cases (0.55 vs 0.02, p<0.001) and tracks site B (mean 1.0 vs -0.37). Adjusted effect z -0.27 (q 0.26). Alpha-granule release from slow processing is most plausible."
+      },
+      {
+        "label": "Site B imbalance (36 cases vs 12 controls)",
+        "proteins": [
+          "MMP-9 total",
+          "MMP-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "covariate_balance.site",
+          "P030",
+          "P010",
+          "M05"
+        ],
+        "rationale": "Site B holds 36 of 50 cases but 12 of 50 controls. MMP-9 total's strongest covariate is site_B (p=0.0089). MMP-3 stays up after adjustment but q_adj is 0.96."
+      },
+      {
+        "label": "Tumour-shed module decrease",
+        "proteins": [
+          "EGFR",
+          "HE4-WFDC2",
+          "Mesothelin soluble",
+          "CA9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M03",
+          "P017",
+          "AX1"
+        ],
+        "rationale": "Unadjusted z -0.33 (q 0.013) shrinks to z -0.13 (q 0.64) after adjustment. CA9 is 23% below LLOD, so censoring affects it. Not robust."
+      },
+      {
+        "label": "Angiogenesis module increase",
+        "proteins": [
+          "VEGF-A",
+          "VEGF-C",
+          "VEGF-D",
+          "Ang-2",
+          "Tie-2",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P006",
+          "P014"
+        ],
+        "rationale": "Unadjusted z 0.25 (q 0.013) becomes z 0.29 (q 0.13) after adjustment, not significant. Endostatin is renally cleared, so eGFR may contribute."
+      },
+      {
+        "label": "MPO reduction (neutrophil granule)",
+        "proteins": [
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P008",
+          "M10"
+        ],
+        "rationale": "Largest adjusted fold change (0.57) but q 0.069, not significant. eGFR is its strongest covariate (p 0.046). Delayed processing would raise, not lower, neutrophil granule proteins."
+      },
+      {
+        "label": "M-CSF adjusted-only increase",
+        "proteins": [
+          "M-CSF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P019"
+        ],
+        "rationale": "Fold change rises to 1.39 (q 0.069) after adjustment from 1.14 unadjusted (q 0.28). Depends on the eGFR adjustment and is not significant at q<0.05."
+      },
+      {
+        "label": "FABP4 unadjusted increase",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P009",
+          "M06"
+        ],
+        "rationale": "Unadjusted fold change 1.43 (q 0.039) but q 0.96 after adjustment. BMI is its strongest covariate (p 0.0004), though BMI is balanced between groups (26.7 vs 27.5)."
+      }
+    ],
+    "summary": "Unadjusted differences are dominated by lower eGFR (66.9 vs 88.2), which drives the kidney module (z 1.03 to 0.20, q 0.26 after adjustment), and by platelet-release proteins that are higher in cases and track collection site B (36 vs 12 cases). The platelet signal is most plausibly preanalytical, though adjusting for platelet_score may also remove real platelet biology. No protein reaches q_adj<0.05. Adjusted leads (MPO, M-CSF) and the tumour-shed and angiogenesis modules are weak and uncertain. No robust disease-specific signal is supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-driven kidney filtration signal\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P027\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted effect z 1.03 (q 3.6e-11) falls to z 0.20 (q 0.26) after eGFR-driven adjustment; cases eGFR 66.9 vs 88.2; no member has q_adj<0.05.\"}, {\"label\": \"Platelet-release signal tracking site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M02\", \"AX2\", \"AX1\", \"P007\", \"P011\", \"P012\", \"P013\", \"P023\", \"qc.preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet score higher in cases (0.55 vs 0.02, p<0.001) and tracks site B (mean 1.0 vs -0.37). Adjusted effect z -0.27 (q 0.26). Alpha-granule release from slow processing is most plausible.\"}, {\"label\": \"Site B imbalance (36 cases vs 12 controls)\", \"proteins\": [\"MMP-9 total\", \"MMP-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"covariate_balance.site\", \"P030\", \"P010\", \"M05\"], \"rationale\": \"Site B holds 36 of 50 cases but 12 of 50 controls. MMP-9 total's strongest covariate is site_B (p=0.0089). MMP-3 stays up after adjustment but q_adj is 0.96.\"}, {\"label\": \"Tumour-shed module decrease\", \"proteins\": [\"EGFR\", \"HE4-WFDC2\", \"Mesothelin soluble\", \"CA9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M03\", \"P017\", \"AX1\"], \"rationale\": \"Unadjusted z -0.33 (q 0.013) shrinks to z -0.13 (q 0.64) after adjustment. CA9 is 23% below LLOD, so censoring affects it. Not robust.\"}, {\"label\": \"Angiogenesis module increase\", \"proteins\": [\"VEGF-A\", \"VEGF-C\", \"VEGF-D\", \"Ang-2\", \"Tie-2\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P006\", \"P014\"], \"rationale\": \"Unadjusted z 0.25 (q 0.013) becomes z 0.29 (q 0.13) after adjustment, not significant. Endostatin is renally cleared, so eGFR may contribute.\"}, {\"label\": \"MPO reduction (neutrophil granule)\", \"proteins\": [\"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P008\", \"M10\"], \"rationale\": \"Largest adjusted fold change (0.57) but q 0.069, not significant. eGFR is its strongest covariate (p 0.046). Delayed processing would raise, not lower, neutrophil granule proteins.\"}, {\"label\": \"M-CSF adjusted-only increase\", \"proteins\": [\"M-CSF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P019\"], \"rationale\": \"Fold change rises to 1.39 (q 0.069) after adjustment from 1.14 unadjusted (q 0.28). Depends on the eGFR adjustment and is not significant at q<0.05.\"}, {\"label\": \"FABP4 unadjusted increase\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P009\", \"M06\"], \"rationale\": \"Unadjusted fold change 1.43 (q 0.039) but q 0.96 after adjustment. BMI is its strongest covariate (p 0.0004), though BMI is balanced between groups (26.7 vs 27.5).\"}], \"summary\": \"Unadjusted differences are dominated by lower eGFR (66.9 vs 88.2), which drives the kidney module (z 1.03 to 0.20, q 0.26 after adjustment), and by platelet-release proteins that are higher in cases and track collection site B (36 vs 12 cases). The platelet signal is most plausibly preanalytical, though adjusting for platelet_score may also remove real platelet biology. No protein reaches q_adj<0.05. Adjusted leads (MPO, M-CSF) and the tumour-shed and angiogenesis modules are weak and uncertain. No robust disease-specific signal is supported.\"}",
+  "cost_usd": 0.006773325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12837,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10337,
+    "output_tokens_details": {
+      "thinking_tokens": 8505
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12837
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10337,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12837,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12837,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20895
+}

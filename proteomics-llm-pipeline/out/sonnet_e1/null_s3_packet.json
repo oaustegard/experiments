@@ -1,0 +1,111 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.07,
+    "findings": [
+      {
+        "label": "Kidney-filtration proteins higher in cases (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.93,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "P012",
+          "P003",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=6e-8). Module effect (q=0.00036) vanishes after adjustment (q=0.94). Cystatin C and B2M are null with eGFR alone (q=0.98)."
+      },
+      {
+        "label": "Platelet-release proteins higher in cases (site B / processing)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "AX1",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and strongly tied to site B (rho 0.76), where 36 of 50 cases were collected. Strongest covariate p-values are 1e-13 to 2e-7. The module signal disappears after adjustment (q=0.94)."
+      },
+      {
+        "label": "FABP4 elevation tracks BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P008",
+          "M04",
+          "AX3"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). FABP4 fold change falls from 1.43 to 0.998 after adjustment, and BMI is its strongest covariate (p=1.2e-9)."
+      }
+    ],
+    "summary": "No protein or module shows a case effect after adjustment (all q_adj \u22650.72; none below 0.10). Unadjusted differences are explained by group imbalances. Cases have lower eGFR, higher BMI, and mostly come from site B, which has a higher platelet-release score. These produce the kidney-marker, platelet-protein and FABP4 signals. The biology modules are null, including the iron module whose same-direction pattern is not significant. The data do not support a disease signal. Larger, site- and eGFR-matched samples with standardised processing are needed."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.07,\n  \"findings\": [\n    {\n      \"label\": \"Kidney-filtration proteins higher in cases (eGFR imbalance)\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.93,\n      \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P011\", \"P012\", \"P003\", \"AX2\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=6e-8). Module effect (q=0.00036) vanishes after adjustment (q=0.94). Cystatin C and B2M are null with eGFR alone (q=0.98).\"\n    },\n    {\n      \"label\": \"Platelet-release proteins higher in cases (site B / processing)\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M02\", \"P004\", \"P006\", \"P007\", \"P010\", \"AX1\", \"platelet_release\"],\n      \"rationale\": \"Platelet score is higher in cases and strongly tied to site B (rho 0.76), where 36 of 50 cases were collected. Strongest covariate p-values are 1e-13 to 2e-7. The module signal disappears after adjustment (q=0.94).\"\n    },\n    {\n      \"label\": \"FABP4 elevation tracks BMI\",\n      \"proteins\": [\"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"P008\", \"M04\", \"AX3\"],\n      \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). FABP4 fold change falls from 1.43 to 0.998 after adjustment, and BMI is its strongest covariate (p=1.2e-9).\"\n    }\n  ],\n  \"summary\": \"No protein or module shows a case effect after adjustment (all q_adj \u22650.72; none below 0.10). Unadjusted differences are explained by group imbalances. Cases have lower eGFR, higher BMI, and mostly come from site B, which has a higher platelet-release score. These produce the kidney-marker, platelet-protein and FABP4 signals. The biology modules are null, including the iron module whose same-direction pattern is not significant. The data do not support a disease signal. Larger, site- and eGFR-matched samples with standardised processing are needed.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0508865,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13721,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1658,
+    "output_tokens_details": {
+      "thinking_tokens": 682
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13721
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1658,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13721,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13721,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22243
+}

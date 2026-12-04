@@ -1,0 +1,107 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release signature",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "PF-4-CXCL4 q_bh=0.0074",
+          "NAP-2-CXCL7 ratio=2.038 p=0.0036",
+          "CD40L soluble q_bh=0.059",
+          "PDGF-A-B ratio=2.218 p=0.025",
+          "RANTES p=0.077",
+          "cohort site table"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together (PF-4 q=0.007 survives FDR), a pattern typical of ex vivo platelet activation from handling. Platelet counts, tube type and processing delay are not provided; site imbalance could also drive it."
+      },
+      {
+        "label": "Renal-clearance markers tracking lower eGFR",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "FGF-23",
+          "NGAL-LCN2",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "cohort egfr case 68.6 vs control 82.8",
+          "B2M p=0.0016",
+          "TNF-RI p=0.011",
+          "FGF-23 p=0.013",
+          "NGAL-LCN2 p=0.02",
+          "Cystatin C ratio=1.084 p=0.022"
+        ],
+        "rationale": "Clearance-dependent markers rise with the ~14 mL/min lower eGFR in cases; B2M and TNF-RI are the most consistent. Cystatin C rise is smaller than expected, so eGFR adjustment is needed before any biology is claimed."
+      },
+      {
+        "label": "GFAP decrease, not supported as disease signal",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "GFAP ratio=0.707 p=0.041",
+          "GFAP q_bh=0.38",
+          "cohort egfr table"
+        ],
+        "rationale": "The decrease is unexpected: GFAP is brain-derived and renally cleared, so lower eGFR would raise it. Nominal p only, q=0.38, and no disease hypothesis is supported."
+      }
+    ],
+    "summary": "Only PF-4-CXCL4 survives FDR (q=0.0074). It sits in a platelet alpha-granule cluster (NAP-2-CXCL7, sCD40L, PDGF-AB, RANTES) that fits ex vivo platelet activation better than disease. Renal-clearance markers (B2M, TNF-RI, FGF-23, NGAL-LCN2) track the eGFR gap (68.6 vs 82.8). Site is strongly imbalanced (A 20 case/36 control; B 30/14), so processing differences could drive the platelet signal. No inflammatory or disease-specific protein is supported. Needed: platelet counts, processing times, tube type, and eGFR- and site-adjusted models."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Platelet alpha-granule release signature\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"PF-4-CXCL4 q_bh=0.0074\", \"NAP-2-CXCL7 ratio=2.038 p=0.0036\", \"CD40L soluble q_bh=0.059\", \"PDGF-A-B ratio=2.218 p=0.025\", \"RANTES p=0.077\", \"cohort site table\"], \"rationale\": \"Platelet alpha-granule proteins rise together (PF-4 q=0.007 survives FDR), a pattern typical of ex vivo platelet activation from handling. Platelet counts, tube type and processing delay are not provided; site imbalance could also drive it.\"}, {\"label\": \"Renal-clearance markers tracking lower eGFR\", \"proteins\": [\"B2M\", \"TNF-RI\", \"FGF-23\", \"NGAL-LCN2\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"cohort egfr case 68.6 vs control 82.8\", \"B2M p=0.0016\", \"TNF-RI p=0.011\", \"FGF-23 p=0.013\", \"NGAL-LCN2 p=0.02\", \"Cystatin C ratio=1.084 p=0.022\"], \"rationale\": \"Clearance-dependent markers rise with the ~14 mL/min lower eGFR in cases; B2M and TNF-RI are the most consistent. Cystatin C rise is smaller than expected, so eGFR adjustment is needed before any biology is claimed.\"}, {\"label\": \"GFAP decrease, not supported as disease signal\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"GFAP ratio=0.707 p=0.041\", \"GFAP q_bh=0.38\", \"cohort egfr table\"], \"rationale\": \"The decrease is unexpected: GFAP is brain-derived and renally cleared, so lower eGFR would raise it. Nominal p only, q=0.38, and no disease hypothesis is supported.\"}], \"summary\": \"Only PF-4-CXCL4 survives FDR (q=0.0074). It sits in a platelet alpha-granule cluster (NAP-2-CXCL7, sCD40L, PDGF-AB, RANTES) that fits ex vivo platelet activation better than disease. Renal-clearance markers (B2M, TNF-RI, FGF-23, NGAL-LCN2) track the eGFR gap (68.6 vs 82.8). Site is strongly imbalanced (A 20 case/36 control; B 30/14), so processing differences could drive the platelet signal. No inflammatory or disease-specific protein is supported. Needed: platelet counts, processing times, tube type, and eGFR- and site-adjusted models.\"}",
+  "cost_usd": 0.00410195,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6278,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6634,
+    "output_tokens_details": {
+      "thinking_tokens": 5546
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6278
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6634,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6278,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6278,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7359
+}

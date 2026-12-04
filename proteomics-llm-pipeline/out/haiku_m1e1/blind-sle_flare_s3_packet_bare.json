@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine/checkpoint response",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P004",
+          "P005",
+          "P001"
+        ],
+        "rationale": "Persists after full adjustment (module q_adj 3.5e-7), all members same direction, unrelated to platelet or hemolysis scores. Nonspecific IFN-gamma axis; IFN-gamma itself was dropped at QC."
+      },
+      {
+        "label": "Platelet alpha-granule release (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P015",
+          "P012",
+          "P011",
+          "P010",
+          "platelet_release"
+        ],
+        "rationale": "Unadjusted up-shift collapses after platelet_score adjustment (module q_adj 0.95). Platelet score is higher in cases (p=0.002) and in case-enriched site B; AX1 tracks site_B and platelet_score."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P007",
+          "P008",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86, p=6e-8). Cystatin C and B2M effects vanish after eGFR adjustment (q_adj 0.99 and 0.93). These markers reflect kidney function, not disease."
+      },
+      {
+        "label": "TNF-RII, robust single-assay effect",
+        "proteins": [
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "singletons:P001",
+          "M02",
+          "AX2"
+        ],
+        "rationale": "Survives adjustment (q_adj 0.0012) and eGFR-only model, but eGFR is its strongest covariate (p=1e-7) and it is a kidney-linked marker. Single-assay effect; residual eGFR confounding possible."
+      },
+      {
+        "label": "BAFF, robust single-assay effect",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P003",
+          "singletons:P003"
+        ],
+        "rationale": "Large effect stable across adjustments (q_adj 4.7e-5), but in no module and flagged as single-assay. Could be B-cell biology or a plate/cross-reactivity artifact; needs orthogonal confirmation."
+      }
+    ],
+    "summary": "The IFN-gamma-axis chemokines (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11, Galectin-9) show the most credible disease-related signal, with consistent direction and survival of full adjustment. Platelet-release proteins look preanalytical and are linked to site B, which is case-enriched. Cystatin C and B2M reflect eGFR confounding. TNF-RII and BAFF are robust but single-assay and uncertain. IFN-gamma itself was dropped at QC, so the axis is inferred from downstream chemokines. Hemolysis is not differential. Confirm with site-stratified analysis and orthogonal assays."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma chemokine/checkpoint response\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"M01\", \"P002\", \"P006\", \"P004\", \"P005\", \"P001\"], \"rationale\": \"Persists after full adjustment (module q_adj 3.5e-7), all members same direction, unrelated to platelet or hemolysis scores. Nonspecific IFN-gamma axis; IFN-gamma itself was dropped at QC.\"}, {\"label\": \"Platelet alpha-granule release (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"AX1\", \"P015\", \"P012\", \"P011\", \"P010\", \"platelet_release\"], \"rationale\": \"Unadjusted up-shift collapses after platelet_score adjustment (module q_adj 0.95). Platelet score is higher in cases (p=0.002) and in case-enriched site B; AX1 tracks site_B and platelet_score.\"}, {\"label\": \"Kidney filtration markers (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P007\", \"P008\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 86, p=6e-8). Cystatin C and B2M effects vanish after eGFR adjustment (q_adj 0.99 and 0.93). These markers reflect kidney function, not disease.\"}, {\"label\": \"TNF-RII, robust single-assay effect\", \"proteins\": [\"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"singletons:P001\", \"M02\", \"AX2\"], \"rationale\": \"Survives adjustment (q_adj 0.0012) and eGFR-only model, but eGFR is its strongest covariate (p=1e-7) and it is a kidney-linked marker. Single-assay effect; residual eGFR confounding possible.\"}, {\"label\": \"BAFF, robust single-assay effect\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P003\", \"singletons:P003\"], \"rationale\": \"Large effect stable across adjustments (q_adj 4.7e-5), but in no module and flagged as single-assay. Could be B-cell biology or a plate/cross-reactivity artifact; needs orthogonal confirmation.\"}], \"summary\": \"The IFN-gamma-axis chemokines (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11, Galectin-9) show the most credible disease-related signal, with consistent direction and survival of full adjustment. Platelet-release proteins look preanalytical and are linked to site B, which is case-enriched. Cystatin C and B2M reflect eGFR confounding. TNF-RII and BAFF are robust but single-assay and uncertain. IFN-gamma itself was dropped at QC, so the axis is inferred from downstream chemokines. Hemolysis is not differential. Confirm with site-stratified analysis and orthogonal assays.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005428325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 15209,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7054,
+    "output_tokens_details": {
+      "thinking_tokens": 5747
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 15209
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7054,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 15209,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 15209,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 24480
+}

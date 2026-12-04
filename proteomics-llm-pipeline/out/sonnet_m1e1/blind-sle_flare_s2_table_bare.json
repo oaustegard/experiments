@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.94,
+    "findings": [
+      {
+        "label": "IFN-gamma-axis / immune activation",
+        "proteins": [
+          "BAFF",
+          "TNF-RII",
+          "Galectin-9",
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "BAFF",
+          "TNF-RII",
+          "Galectin-9",
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "rationale": "Coherent, highly significant set (q<1e-4, ratios 1.5-2.2), all quantified well above LLOD. CXCL9/10/11, Galectin-9, BAFF and TNF-RII are IFN-gamma-driven markers, which fits a systemic inflammatory or immune-activation state."
+      },
+      {
+        "label": "Renal function / age-related markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "IGFBP-2"
+        ],
+        "rationale": "Cystatin C, B2M, GDF-15 and TNF receptors rise with reduced eGFR and older age. Case-control imbalance in age or kidney function could explain them, though inflammation can also raise them. Adjust for age and eGFR."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "rationale": "Platelet-granule proteins rise together (ratios 1.3-2.2), the typical pattern of in vitro platelet activation or carryover from differences in processing, centrifugation or freeze-thaw. Check collection and processing metadata."
+      },
+      {
+        "label": "Mostly sub-LLOD low-abundance cytokines",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-2"
+        ],
+        "rationale": "54-69% of values are below LLOD, and medians for IFN-b and IL-2 equal the imputed floor with ratio 1.0. Nominal p-values reflect censoring or imputation, not reliable signal, and none survive FDR at q<0.05."
+      }
+    ],
+    "summary": "Cases show a strong, coherent inflammatory signature. BAFF, TNF-RII, Galectin-9 and CXCL9/10/11 are elevated 1.5-2.2-fold at q<1e-4, consistent with IFN-gamma-driven immune activation. Cystatin C, B2M, GDF-15 and NGAL are also elevated and may reflect renal function or age imbalance, so adjust for eGFR and age. The platelet-granule cluster (NAP-2, PF-4, RANTES, CD40L) suggests a possible preanalytical platelet-activation artifact and needs processing metadata. Low-abundance cytokines with high sub-LLOD fractions are unreliable and should not be interpreted."
+  },
+  "raw": "{\"p_disease_signal\": 0.94,\n\"findings\": [\n{\"label\": \"IFN-gamma-axis / immune activation\", \"proteins\": [\"BAFF\", \"TNF-RII\", \"Galectin-9\", \"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"BAFF\", \"TNF-RII\", \"Galectin-9\", \"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"rationale\": \"Coherent, highly significant set (q<1e-4, ratios 1.5-2.2), all quantified well above LLOD. CXCL9/10/11, Galectin-9, BAFF and TNF-RII are IFN-gamma-driven markers, which fits a systemic inflammatory or immune-activation state.\"},\n{\"label\": \"Renal function / age-related markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"NGAL-LCN2\", \"TNF-RI\", \"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"NGAL-LCN2\", \"TNF-RI\", \"IGFBP-2\"], \"rationale\": \"Cystatin C, B2M, GDF-15 and TNF receptors rise with reduced eGFR and older age. Case-control imbalance in age or kidney function could explain them, though inflammation can also raise them. Adjust for age and eGFR.\"},\n{\"label\": \"Platelet-derived proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"rationale\": \"Platelet-granule proteins rise together (ratios 1.3-2.2), the typical pattern of in vitro platelet activation or carryover from differences in processing, centrifugation or freeze-thaw. Check collection and processing metadata.\"},\n{\"label\": \"Mostly sub-LLOD low-abundance cytokines\", \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-2\"], \"rationale\": \"54-69% of values are below LLOD, and medians for IFN-b and IL-2 equal the imputed floor with ratio 1.0. Nominal p-values reflect censoring or imputation, not reliable signal, and none survive FDR at q<0.05.\"}\n],\n\"summary\": \"Cases show a strong, coherent inflammatory signature. BAFF, TNF-RII, Galectin-9 and CXCL9/10/11 are elevated 1.5-2.2-fold at q<1e-4, consistent with IFN-gamma-driven immune activation. Cystatin C, B2M, GDF-15 and NGAL are also elevated and may reflect renal function or age imbalance, so adjust for eGFR and age. The platelet-granule cluster (NAP-2, PF-4, RANTES, CD40L) suggests a possible preanalytical platelet-activation artifact and needs processing metadata. Low-abundance cytokines with high sub-LLOD fractions are unreliable and should not be interpreted.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.040016499999999997,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5965,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2510,
+    "output_tokens_details": {
+      "thinking_tokens": 1190
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5965
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2510,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5965,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5965,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6582
+}

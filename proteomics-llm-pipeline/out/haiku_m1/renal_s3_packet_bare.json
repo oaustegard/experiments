@@ -1,0 +1,138 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "tubular injury (KIM-1, NGAL)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "P002",
+          "P001",
+          "M01",
+          "AX4"
+        ],
+        "rationale": "Both survive eGFR adjustment (q_adj 0.027, 0.013); tubular_injury module q_adj 2.9e-6, all members concordant. Part of this may reflect the kidney-function difference between groups rather than the disease itself."
+      },
+      {
+        "label": "platelet release / site handling",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P007",
+          "P009",
+          "P010",
+          "P014",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12) and tracks site B (AX1 rho 0.81 and 0.75). Effects collapse after adjustment; PF-4 adjusted FC is below 1."
+      },
+      {
+        "label": "eGFR-linked kidney filtration",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P003",
+          "P005",
+          "P008",
+          "P004",
+          "P006"
+        ],
+        "rationale": "Tracks eGFR, which differs strongly by group (69 vs 86, p 5.6e-8). All lose significance after adjustment (M02 q_adj 0.86). Only disease-relevant if kidney decline is part of the disease."
+      },
+      {
+        "label": "adiposity (BMI)",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P012",
+          "M05"
+        ],
+        "rationale": "Nominal unadjusted signal (q 0.049) disappears after adjustment (FC 0.998). BMI is the strongest covariate (p 1.2e-9) and is imbalanced between groups (p 0.019)."
+      },
+      {
+        "label": "osteopontin, unadjusted only",
+        "proteins": [
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P011"
+        ],
+        "rationale": "Nominal unadjusted q 0.046, but adjusted FC 1.19 with q 0.78. Platelet_score association (p 0.077) suggests overlap with the handling axis. Weak evidence."
+      }
+    ],
+    "summary": "Strongest disease-linked candidates are tubular-injury markers KIM-1 and NGAL. They survive eGFR adjustment (q 0.027 and 0.013) and the module is coherent (q_adj 2.9e-6). But eGFR differs sharply by group (69 vs 86), so these may index kidney disease itself. Platelet-release proteins look like preanalytical or site artifacts: scores track site B (36 of 50 cases) and collapse after adjustment. eGFR-driven markers are null after adjustment. Erythrocyte-lysis shows no group difference. Twenty-two low-quantifiability assays, mostly cytokines, were dropped, so their absence is uninformative. Audit processing times by site before trusting any signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"tubular injury (KIM-1, NGAL)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"P002\", \"P001\", \"M01\", \"AX4\"], \"rationale\": \"Both survive eGFR adjustment (q_adj 0.027, 0.013); tubular_injury module q_adj 2.9e-6, all members concordant. Part of this may reflect the kidney-function difference between groups rather than the disease itself.\"}, {\"label\": \"platelet release / site handling\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"AX1\", \"P007\", \"P009\", \"P010\", \"P014\", \"platelet_release\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12) and tracks site B (AX1 rho 0.81 and 0.75). Effects collapse after adjustment; PF-4 adjusted FC is below 1.\"}, {\"label\": \"eGFR-linked kidney filtration\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"M02\", \"AX2\", \"P003\", \"P005\", \"P008\", \"P004\", \"P006\"], \"rationale\": \"Tracks eGFR, which differs strongly by group (69 vs 86, p 5.6e-8). All lose significance after adjustment (M02 q_adj 0.86). Only disease-relevant if kidney decline is part of the disease.\"}, {\"label\": \"adiposity (BMI)\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"P012\", \"M05\"], \"rationale\": \"Nominal unadjusted signal (q 0.049) disappears after adjustment (FC 0.998). BMI is the strongest covariate (p 1.2e-9) and is imbalanced between groups (p 0.019).\"}, {\"label\": \"osteopontin, unadjusted only\", \"proteins\": [\"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P011\"], \"rationale\": \"Nominal unadjusted q 0.046, but adjusted FC 1.19 with q 0.78. Platelet_score association (p 0.077) suggests overlap with the handling axis. Weak evidence.\"}], \"summary\": \"Strongest disease-linked candidates are tubular-injury markers KIM-1 and NGAL. They survive eGFR adjustment (q 0.027 and 0.013) and the module is coherent (q_adj 2.9e-6). But eGFR differs sharply by group (69 vs 86), so these may index kidney disease itself. Platelet-release proteins look like preanalytical or site artifacts: scores track site B (36 of 50 cases) and collapse after adjustment. eGFR-driven markers are null after adjustment. Erythrocyte-lysis shows no group difference. Twenty-two low-quantifiability assays, mostly cytokines, were dropped, so their absence is uninformative. Audit processing times by site before trusting any signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005294325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12921,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7358,
+    "output_tokens_details": {
+      "thinking_tokens": 6096
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12921
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7358,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12921,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12921,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20853
+}

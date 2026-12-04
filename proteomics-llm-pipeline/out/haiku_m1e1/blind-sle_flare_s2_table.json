@@ -1,0 +1,149 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Renal-cleared markers (eGFR-confounded)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "eGFR case 68.4 vs control 83.3",
+          "Cystatin C q=0.00029",
+          "B2M q=0.03",
+          "NGAL-LCN2 q=0.06"
+        ],
+        "rationale": "These proteins are cleared by the kidney and rise as eGFR falls. The eGFR gap between groups can explain their direction without implying disease biology."
+      },
+      {
+        "label": "Renal-associated inflammatory markers",
+        "proteins": [
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "TNF-RII q=5.6e-08",
+          "GDF-15 q=0.00057",
+          "eGFR difference between groups"
+        ],
+        "rationale": "Both are strongly significant and inflammation-linked, but both also track eGFR closely. Disease effect cannot be separated from kidney function without covariate adjustment."
+      },
+      {
+        "label": "Interferon-inducible chemokines",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "IP-10-CXCL10 q=4.6e-06",
+          "MIG-CXCL9 q=6.1e-05",
+          "I-TAC-CXCL11 q=0.00013"
+        ],
+        "rationale": "A coherent cluster with ratios of 1.8 to 2.2 that could reflect immune activation. CXCL9 and CXCL10 also rise with reduced eGFR, so attribution is unresolved."
+      },
+      {
+        "label": "BAFF and Galectin-9",
+        "proteins": [
+          "BAFF",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "BAFF q=1.3e-09",
+          "Galectin-9 q=2.2e-06"
+        ],
+        "rationale": "Strongest statistical signal with plausible immune relevance. No covariate-adjusted analysis is present, and the eGFR and site imbalances are unaddressed."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.18",
+          "PF-4-CXCL4 ratio 1.60",
+          "CD40L soluble ratio 1.63",
+          "RANTES ratio 1.80"
+        ],
+        "rationale": "Platelet-granule proteins are co-elevated, suggesting platelet activation from handling or processing differences that may be site-linked. Platelet counts and processing times are needed to confirm."
+      },
+      {
+        "label": "Low-detection analytes",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IL-13"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "pct_below_llod 54, 54, 37",
+          "q_bh 0.063, 0.14, 0.32"
+        ],
+        "rationale": "Large ratios, but 37 to 54 percent of samples are below LLOD and no q-value is below 0.05. The values are censored and noisy, so treat them as non-informative."
+      }
+    ],
+    "summary": "Cases have lower eGFR (68 vs 83) and an unbalanced site distribution (site A 18/34, site B 32/16). The export contains no covariate-adjusted analysis. Renal-cleared proteins (Cystatin C, B2M, NGAL) and TNF-RII/GDF-15 track kidney function and are largely confounded. Platelet-derived proteins (CXCL7, PF-4, sCD40L, RANTES) suggest preanalytical activation, possibly site-linked. An interferon-chemokine/BAFF cluster survives BH correction and may be real disease biology, but eGFR and site effects cannot be separated here. Low-detection analytes are not interpretable. Next steps: adjust for eGFR, site, age, BMI, and sex; review processing times and platelet counts; check LLOD handling."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Renal-cleared markers (eGFR-confounded)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"eGFR case 68.4 vs control 83.3\", \"Cystatin C q=0.00029\", \"B2M q=0.03\", \"NGAL-LCN2 q=0.06\"], \"rationale\": \"These proteins are cleared by the kidney and rise as eGFR falls. The eGFR gap between groups can explain their direction without implying disease biology.\"}, {\"label\": \"Renal-associated inflammatory markers\", \"proteins\": [\"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"TNF-RII q=5.6e-08\", \"GDF-15 q=0.00057\", \"eGFR difference between groups\"], \"rationale\": \"Both are strongly significant and inflammation-linked, but both also track eGFR closely. Disease effect cannot be separated from kidney function without covariate adjustment.\"}, {\"label\": \"Interferon-inducible chemokines\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"IP-10-CXCL10 q=4.6e-06\", \"MIG-CXCL9 q=6.1e-05\", \"I-TAC-CXCL11 q=0.00013\"], \"rationale\": \"A coherent cluster with ratios of 1.8 to 2.2 that could reflect immune activation. CXCL9 and CXCL10 also rise with reduced eGFR, so attribution is unresolved.\"}, {\"label\": \"BAFF and Galectin-9\", \"proteins\": [\"BAFF\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"BAFF q=1.3e-09\", \"Galectin-9 q=2.2e-06\"], \"rationale\": \"Strongest statistical signal with plausible immune relevance. No covariate-adjusted analysis is present, and the eGFR and site imbalances are unaddressed.\"}, {\"label\": \"Platelet-derived proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 ratio 2.18\", \"PF-4-CXCL4 ratio 1.60\", \"CD40L soluble ratio 1.63\", \"RANTES ratio 1.80\"], \"rationale\": \"Platelet-granule proteins are co-elevated, suggesting platelet activation from handling or processing differences that may be site-linked. Platelet counts and processing times are needed to confirm.\"}, {\"label\": \"Low-detection analytes\", \"proteins\": [\"IL-1b\", \"IL-31\", \"IL-13\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"pct_below_llod 54, 54, 37\", \"q_bh 0.063, 0.14, 0.32\"], \"rationale\": \"Large ratios, but 37 to 54 percent of samples are below LLOD and no q-value is below 0.05. The values are censored and noisy, so treat them as non-informative.\"}], \"summary\": \"Cases have lower eGFR (68 vs 83) and an unbalanced site distribution (site A 18/34, site B 32/16). The export contains no covariate-adjusted analysis. Renal-cleared proteins (Cystatin C, B2M, NGAL) and TNF-RII/GDF-15 track kidney function and are largely confounded. Platelet-derived proteins (CXCL7, PF-4, sCD40L, RANTES) suggest preanalytical activation, possibly site-linked. An interferon-chemokine/BAFF cluster survives BH correction and may be real disease biology, but eGFR and site effects cannot be separated here. Low-detection analytes are not interpretable. Next steps: adjust for eGFR, site, age, BMI, and sex; review processing times and platelet counts; check LLOD handling.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.003847825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6317,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6116,
+    "output_tokens_details": {
+      "thinking_tokens": 4550
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6317
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6116,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6317,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6317,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7432
+}

@@ -1,0 +1,167 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Kidney filtration markers track lower eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P001",
+          "P004",
+          "P005",
+          "P006",
+          "P009",
+          "P011",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Filtration-cleared proteins rise as eGFR falls, and eGFR differs strongly (68.5 vs 86, p=1.5e-7). Module effect drops from 0.735 to 0.18 after adjustment (q 0.31). If the disease is renal, eGFR may be on the causal path."
+      },
+      {
+        "label": "Platelet alpha-granule release, tracking site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "M02",
+          "P002",
+          "P003",
+          "P008",
+          "P020",
+          "P027",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Alpha-granule proteins rise with ex vivo platelet activation. Platelet score is 0.6 vs 0.05, but it tracks site B (76% of cases, 38% of controls). Adjusted module effect is null (q 0.85). No samples flagged; in vivo activation not excluded."
+      },
+      {
+        "label": "Adipokine shift is covariate-driven",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M03",
+          "P007",
+          "P022",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted module signal (q 0.0055) disappears after adjustment (q 0.78). BMI differs little (26.1 vs 26.9, p=0.30), and FABP4 is eGFR-associated (p=0.006). Likely covariate-driven."
+      },
+      {
+        "label": "Weak acute-phase trend",
+        "proteins": [
+          "SAA",
+          "IL-6",
+          "LBP",
+          "Pentraxin 3",
+          "IL-1Ra",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M04",
+          "P021",
+          "P023",
+          "P015"
+        ],
+        "rationale": "Largest adjusted biology-module shift (z 0.28) but q 0.31, with no protein reaching significance. IL-6 and Pentraxin 3 adjusted FC 1.26\u20131.30 (q\u22650.85). Weak, possibly real; underpowered at n=50 per group."
+      },
+      {
+        "label": "Site B batch imbalance between groups",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "covariate_balance.site",
+          "preanalytical_scores.platelet_release.mean_score_by_site",
+          "AX1",
+          "AX3"
+        ],
+        "rationale": "Cases are 76% site B versus 38% of controls (p=3e-4). Site B has higher platelet scores (0.9 vs -0.44) and correlates with AX1/AX3. Batch imbalance can mimic group differences; residual batch effects are possible."
+      },
+      {
+        "label": "No adjusted disease-biology signal",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.75,
+        "evidence": [
+          "proteins_q_adj_lt_0_10",
+          "M05",
+          "M08",
+          "M09",
+          "M10",
+          "M15"
+        ],
+        "rationale": "No assay has adjusted q<0.10; biology modules have adjusted q 0.31\u20130.85. Absence of signal at n=50 per group is not evidence of no disease effect."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: no assay has q_adj<0.10. Unadjusted case-control differences are explained by covariates. Kidney-filtration markers track lower eGFR in cases (68.5 vs 86; module q 0.31 after adjustment). Platelet-release proteins follow platelet score and site B enrichment in cases (module q 0.85 after adjustment). The adipokine signal disappears after adjustment. An acute-phase trend (adjusted z 0.28, q 0.31) is weak and uncertain. Caveats: eGFR may lie on the disease pathway; 25 assays were dropped; n=50 per group is underpowered; residual site effects are possible."
+  },
+  "raw": "{\"p_disease_signal\": 0.12, \"findings\": [{\"label\": \"Kidney filtration markers track lower eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P001\", \"P004\", \"P005\", \"P006\", \"P009\", \"P011\", \"covariate_balance.egfr\"], \"rationale\": \"Filtration-cleared proteins rise as eGFR falls, and eGFR differs strongly (68.5 vs 86, p=1.5e-7). Module effect drops from 0.735 to 0.18 after adjustment (q 0.31). If the disease is renal, eGFR may be on the causal path.\"}, {\"label\": \"Platelet alpha-granule release, tracking site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.65, \"evidence\": [\"M02\", \"P002\", \"P003\", \"P008\", \"P020\", \"P027\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Alpha-granule proteins rise with ex vivo platelet activation. Platelet score is 0.6 vs 0.05, but it tracks site B (76% of cases, 38% of controls). Adjusted module effect is null (q 0.85). No samples flagged; in vivo activation not excluded.\"}, {\"label\": \"Adipokine shift is covariate-driven\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M03\", \"P007\", \"P022\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted module signal (q 0.0055) disappears after adjustment (q 0.78). BMI differs little (26.1 vs 26.9, p=0.30), and FABP4 is eGFR-associated (p=0.006). Likely covariate-driven.\"}, {\"label\": \"Weak acute-phase trend\", \"proteins\": [\"SAA\", \"IL-6\", \"LBP\", \"Pentraxin 3\", \"IL-1Ra\", \"Hepcidin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M04\", \"P021\", \"P023\", \"P015\"], \"rationale\": \"Largest adjusted biology-module shift (z 0.28) but q 0.31, with no protein reaching significance. IL-6 and Pentraxin 3 adjusted FC 1.26\u20131.30 (q\u22650.85). Weak, possibly real; underpowered at n=50 per group.\"}, {\"label\": \"Site B batch imbalance between groups\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"covariate_balance.site\", \"preanalytical_scores.platelet_release.mean_score_by_site\", \"AX1\", \"AX3\"], \"rationale\": \"Cases are 76% site B versus 38% of controls (p=3e-4). Site B has higher platelet scores (0.9 vs -0.44) and correlates with AX1/AX3. Batch imbalance can mimic group differences; residual batch effects are possible.\"}, {\"label\": \"No adjusted disease-biology signal\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.75, \"evidence\": [\"proteins_q_adj_lt_0_10\", \"M05\", \"M08\", \"M09\", \"M10\", \"M15\"], \"rationale\": \"No assay has adjusted q<0.10; biology modules have adjusted q 0.31\u20130.85. Absence of signal at n=50 per group is not evidence of no disease effect.\"}], \"summary\": \"No protein or module survives adjustment: no assay has q_adj<0.10. Unadjusted case-control differences are explained by covariates. Kidney-filtration markers track lower eGFR in cases (68.5 vs 86; module q 0.31 after adjustment). Platelet-release proteins follow platelet score and site B enrichment in cases (module q 0.85 after adjustment). The adipokine signal disappears after adjustment. An acute-phase trend (adjusted z 0.28, q 0.31) is weak and uncertain. Caveats: eGFR may lie on the disease pathway; 25 assays were dropped; n=50 per group is underpowered; residual site effects are possible.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0070662,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12592,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10984,
+    "output_tokens_details": {
+      "thinking_tokens": 9338
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12592
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10984,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12592,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12592,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20488
+}

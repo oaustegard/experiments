@@ -1,0 +1,127 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Platelet-release proteins (preanalytical artifact)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "PF-4-CXCL4 ratio 1.90, q=0.069",
+          "NAP-2-CXCL7 ratio 2.17, q=0.01",
+          "PDGF-A-B ratio 2.25, q=0.041",
+          "CD40L soluble ratio 1.78, q=0.01",
+          "RANTES ratio 1.58, p=0.12 (concordant trend)"
+        ],
+        "rationale": "Alpha-granule proteins PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B and soluble CD40L rise 1.8-2.2x together, with RANTES trending similarly. This pattern suggests platelet activation during collection or processing, a preanalytical artifact rather than disease biology."
+      },
+      {
+        "label": "Renal-clearance signature",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "B2M q=8.7e-5",
+          "Cystatin C q=0.0025",
+          "TNF-RII q=0.042",
+          "TNF-RI q=0.085",
+          "FGF-23 q=0.069",
+          "HAVCR1-KIM-1 p=0.04"
+        ],
+        "rationale": "B2M, cystatin C, TNF receptors, FGF-23 and KIM-1 rise together (1.2-1.6x). These markers accumulate when kidney clearance falls, so cases may have lower eGFR. Biology if the disease is renal; otherwise adjust for eGFR."
+      },
+      {
+        "label": "Type-2 eotaxin chemokines",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-3",
+          "MCP-4",
+          "MDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Eotaxin ratio 1.51, q=0.0013",
+          "Eotaxin-3 ratio 1.58, q=0.029",
+          "MCP-4 p=0.0087, q=0.085",
+          "MDC p=0.0067, q=0.075"
+        ],
+        "rationale": "Eotaxin and Eotaxin-3 rise ~1.5x with MCP-4 and MDC trending similarly, a type-2 eosinophil axis. Eotaxin rises with age, so adjust for age and sex before calling disease biology."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD (noise)",
+        "proteins": [
+          "IL-2",
+          "IL-29-IFN-L1",
+          "IL-17C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "IL-2 54% below LLOD, ratio 2.40, p=0.06",
+          "IL-29-IFN-L1 53% below LLOD, ratio 2.05, p=0.19",
+          "IL-17C 52% below LLOD, ratio 0.45, p=0.14"
+        ],
+        "rationale": "Majority below LLOD (IL-2 54%, IL-29-IFN-L1 53%, IL-17C 52%), so large ratios such as IL-2 2.4x are driven by censored values and near-noise. Not interpretable; excluded from disease inference."
+      }
+    ],
+    "summary": "Eight proteins pass q<0.05 (B2M, Cystatin C, Eotaxin, Eotaxin-3, NAP-2-CXCL7, CD40L soluble, PDGF-A-B, TNF-RII), but they collapse into three coherent groups: platelet-release proteins (likely preanalytical platelet activation during collection or processing), renal-clearance markers (B2M, cystatin C, TNF receptors, FGF-23; likely kidney-function confounding), and type-2 eotaxins (possibly age-related). No inflammatory cytokine survives FDR, and several low-abundance cytokines are mostly below LLOD. Before inferring disease biology, verify collection matrix and processing times, check platelet counts, and adjust for eGFR, age, and sex. Effective disease signal is modest and not yet attributable to disease."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"Platelet-release proteins (preanalytical artifact)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"PF-4-CXCL4 ratio 1.90, q=0.069\", \"NAP-2-CXCL7 ratio 2.17, q=0.01\", \"PDGF-A-B ratio 2.25, q=0.041\", \"CD40L soluble ratio 1.78, q=0.01\", \"RANTES ratio 1.58, p=0.12 (concordant trend)\"], \"rationale\": \"Alpha-granule proteins PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B and soluble CD40L rise 1.8-2.2x together, with RANTES trending similarly. This pattern suggests platelet activation during collection or processing, a preanalytical artifact rather than disease biology.\"}, {\"label\": \"Renal-clearance signature\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"B2M q=8.7e-5\", \"Cystatin C q=0.0025\", \"TNF-RII q=0.042\", \"TNF-RI q=0.085\", \"FGF-23 q=0.069\", \"HAVCR1-KIM-1 p=0.04\"], \"rationale\": \"B2M, cystatin C, TNF receptors, FGF-23 and KIM-1 rise together (1.2-1.6x). These markers accumulate when kidney clearance falls, so cases may have lower eGFR. Biology if the disease is renal; otherwise adjust for eGFR.\"}, {\"label\": \"Type-2 eotaxin chemokines\", \"proteins\": [\"Eotaxin\", \"Eotaxin-3\", \"MCP-4\", \"MDC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"Eotaxin ratio 1.51, q=0.0013\", \"Eotaxin-3 ratio 1.58, q=0.029\", \"MCP-4 p=0.0087, q=0.085\", \"MDC p=0.0067, q=0.075\"], \"rationale\": \"Eotaxin and Eotaxin-3 rise ~1.5x with MCP-4 and MDC trending similarly, a type-2 eosinophil axis. Eotaxin rises with age, so adjust for age and sex before calling disease biology.\"}, {\"label\": \"Low-abundance cytokines near LLOD (noise)\", \"proteins\": [\"IL-2\", \"IL-29-IFN-L1\", \"IL-17C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"IL-2 54% below LLOD, ratio 2.40, p=0.06\", \"IL-29-IFN-L1 53% below LLOD, ratio 2.05, p=0.19\", \"IL-17C 52% below LLOD, ratio 0.45, p=0.14\"], \"rationale\": \"Majority below LLOD (IL-2 54%, IL-29-IFN-L1 53%, IL-17C 52%), so large ratios such as IL-2 2.4x are driven by censored values and near-noise. Not interpretable; excluded from disease inference.\"}], \"summary\": \"Eight proteins pass q<0.05 (B2M, Cystatin C, Eotaxin, Eotaxin-3, NAP-2-CXCL7, CD40L soluble, PDGF-A-B, TNF-RII), but they collapse into three coherent groups: platelet-release proteins (likely preanalytical platelet activation during collection or processing), renal-clearance markers (B2M, cystatin C, TNF receptors, FGF-23; likely kidney-function confounding), and type-2 eotaxins (possibly age-related). No inflammatory cytokine survives FDR, and several low-abundance cytokines are mostly below LLOD. Before inferring disease biology, verify collection matrix and processing times, check platelet counts, and adjust for eGFR, age, and sex. Effective disease signal is modest and not yet attributable to disease.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.006232075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5963,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10973,
+    "output_tokens_details": {
+      "thinking_tokens": 9412
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5963
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10973,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5963,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5963,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6554
+}

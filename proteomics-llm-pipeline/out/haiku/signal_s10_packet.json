@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma response, adjusted",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P001",
+          "P005",
+          "AX1"
+        ],
+        "rationale": "Coordinated IFN-gamma module survives covariate adjustment (q_adj 5e-8, all members same direction, no residual nuisance correlation). IP-10 and MIG-CXCL9 are individually significant after adjustment."
+      },
+      {
+        "label": "IL-2Ra single-assay signal",
+        "proteins": [
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P009",
+          "singletons"
+        ],
+        "rationale": "Adjusted q 0.04 but a single-assay signal outside any module. Flagged for binding variant, cross-reactivity or plate effect. Requires replication."
+      },
+      {
+        "label": "Platelet-release artefact",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M03",
+          "P006",
+          "P007",
+          "P013",
+          "AX3",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.6 vs 0.05) and in site B. Unadjusted rises of about 2-fold collapse after platelet_score adjustment (q_adj 0.68 to 0.89). Likely handling or site-driven."
+      },
+      {
+        "label": "Kidney-filtration markers via eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P002",
+          "P003",
+          "P004",
+          "P010",
+          "covariate_balance.egfr",
+          "AX1"
+        ],
+        "rationale": "Filtration markers rise with lower eGFR (68.5 vs 86). Module adjusted effect is near zero after eGFR adjustment. Explained by renal clearance rather than disease biology."
+      },
+      {
+        "label": "FABP4 attenuated by covariates",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P011",
+          "M04"
+        ],
+        "rationale": "Unadjusted 1.42-fold rise (q 0.017) attenuates to 1.15 (q 0.78) after adjustment, driven by eGFR. Adipokine module q_adj 0.7. No independent signal."
+      }
+    ],
+    "summary": "The interferon-gamma module is the only signal robust to adjustment: MIG-CXCL9 and IP-10-CXCL10 stay elevated in cases (adjusted q 0.036 and 0.014; module q 5e-8, all members same direction, residual correlation 0). This is the most plausible disease biology, though the disease type is unknown. Kidney-filtration markers are explained by the eGFR gap (68.5 vs 86). Platelet-release differences collapse after adjustment and likely reflect processing or site B enrichment; no samples were flagged. IL-2Ra (adjusted q 0.04) is a single-assay result, not replicated, and uncertain. Caveats: eGFR may partly mediate disease, so adjustment could remove real signal; case-site imbalance is strong; 25 assays were dropped."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma response, adjusted\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P001\", \"P005\", \"AX1\"], \"rationale\": \"Coordinated IFN-gamma module survives covariate adjustment (q_adj 5e-8, all members same direction, no residual nuisance correlation). IP-10 and MIG-CXCL9 are individually significant after adjustment.\"}, {\"label\": \"IL-2Ra single-assay signal\", \"proteins\": [\"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P009\", \"singletons\"], \"rationale\": \"Adjusted q 0.04 but a single-assay signal outside any module. Flagged for binding variant, cross-reactivity or plate effect. Requires replication.\"}, {\"label\": \"Platelet-release artefact\", \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"M03\", \"P006\", \"P007\", \"P013\", \"AX3\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet-release score is higher in cases (0.6 vs 0.05) and in site B. Unadjusted rises of about 2-fold collapse after platelet_score adjustment (q_adj 0.68 to 0.89). Likely handling or site-driven.\"}, {\"label\": \"Kidney-filtration markers via eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P002\", \"P003\", \"P004\", \"P010\", \"covariate_balance.egfr\", \"AX1\"], \"rationale\": \"Filtration markers rise with lower eGFR (68.5 vs 86). Module adjusted effect is near zero after eGFR adjustment. Explained by renal clearance rather than disease biology.\"}, {\"label\": \"FABP4 attenuated by covariates\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P011\", \"M04\"], \"rationale\": \"Unadjusted 1.42-fold rise (q 0.017) attenuates to 1.15 (q 0.78) after adjustment, driven by eGFR. Adipokine module q_adj 0.7. No independent signal.\"}], \"summary\": \"The interferon-gamma module is the only signal robust to adjustment: MIG-CXCL9 and IP-10-CXCL10 stay elevated in cases (adjusted q 0.036 and 0.014; module q 5e-8, all members same direction, residual correlation 0). This is the most plausible disease biology, though the disease type is unknown. Kidney-filtration markers are explained by the eGFR gap (68.5 vs 86). Platelet-release differences collapse after adjustment and likely reflect processing or site B enrichment; no samples were flagged. IL-2Ra (adjusted q 0.04) is a single-assay result, not replicated, and uncertain. Caveats: eGFR may partly mediate disease, so adjustment could remove real signal; case-site imbalance is strong; 25 assays were dropped.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005775575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13151,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8263,
+    "output_tokens_details": {
+      "thinking_tokens": 6995
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13151
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8263,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13151,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13151,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21425
+}

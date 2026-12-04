@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Filtration and tubular-injury cluster",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.65,
+        "evidence": [
+          "B2M q=1.1e-6 ratio 1.45",
+          "NGAL-LCN2 q=1.1e-6 ratio 1.66",
+          "HAVCR1-KIM-1 q=2.3e-6 ratio 2.05",
+          "Cystatin C q=0.0002 ratio 1.26",
+          "Endostatin q=0.009 ratio 1.27"
+        ],
+        "rationale": "Coordinated renal-clearance and tubular-injury pattern, consistent with reduced GFR. Interpretation depends on whether cases have kidney involvement; adjust for eGFR before treating as disease biology."
+      },
+      {
+        "label": "TNFR and GDF-15 stress axis with FGF-23",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "TNF-RII q=1.6e-5 ratio 1.58",
+          "TNF-RI q=3.5e-5 ratio 1.46",
+          "GDF-15 q=0.00088 ratio 1.55",
+          "FGF-23 q=0.017 ratio 1.38"
+        ],
+        "rationale": "Classic CKD-associated stress and inflammation markers that rise as GFR declines. Overlaps the clearance cluster; may be renal confounding or genuine systemic disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule protein cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "PF-4-CXCL4 q=0.083 ratio 2.12",
+          "PDGF-A-B q=0.083 ratio 2.04",
+          "CD40L soluble q=0.083 ratio 2.00",
+          "RANTES q=0.0048 ratio 1.96",
+          "NAP-2-CXCL7 q=0.28 ratio 1.58"
+        ],
+        "rationale": "Platelet alpha-granule proteins rising together, typical of ex vivo platelet activation during collection or processing. Most do not survive FDR correction. Verify sample matrix and processing delay before biological interpretation."
+      },
+      {
+        "label": "MPO decrease",
+        "proteins": [
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "MPO q=0.019 ratio 0.70"
+        ],
+        "rationale": "Single neutrophil-granule protein decreased in cases. Mechanism unclear; could reflect medication, neutrophil changes, or chance. Needs replication."
+      }
+    ],
+    "summary": "The strongest signal is a renal clearance and tubular-injury pattern (B2M, Cystatin C, NGAL-LCN2, KIM-1, endostatin, FGF-23) plus TNF-RI/RII and GDF-15, consistent with lower GFR in cases. This is either disease biology or eGFR confounding, and clinical covariates are needed to decide. A platelet alpha-granule cluster (PF-4, CXCL7, PDGF-AB, soluble CD40L) is suspicious for ex vivo activation. Thirteen analytes reach q<0.05. Many 2X assays sit at the LLOD with identical medians and are uninformative. Next steps: adjust for eGFR, confirm sample matrix and processing time, and replicate in an independent cohort."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Filtration and tubular-injury cluster\", \"proteins\": [\"B2M\", \"Cystatin C\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.65, \"evidence\": [\"B2M q=1.1e-6 ratio 1.45\", \"NGAL-LCN2 q=1.1e-6 ratio 1.66\", \"HAVCR1-KIM-1 q=2.3e-6 ratio 2.05\", \"Cystatin C q=0.0002 ratio 1.26\", \"Endostatin q=0.009 ratio 1.27\"], \"rationale\": \"Coordinated renal-clearance and tubular-injury pattern, consistent with reduced GFR. Interpretation depends on whether cases have kidney involvement; adjust for eGFR before treating as disease biology.\"}, {\"label\": \"TNFR and GDF-15 stress axis with FGF-23\", \"proteins\": [\"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"TNF-RII q=1.6e-5 ratio 1.58\", \"TNF-RI q=3.5e-5 ratio 1.46\", \"GDF-15 q=0.00088 ratio 1.55\", \"FGF-23 q=0.017 ratio 1.38\"], \"rationale\": \"Classic CKD-associated stress and inflammation markers that rise as GFR declines. Overlaps the clearance cluster; may be renal confounding or genuine systemic disease biology.\"}, {\"label\": \"Platelet alpha-granule protein cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"PF-4-CXCL4 q=0.083 ratio 2.12\", \"PDGF-A-B q=0.083 ratio 2.04\", \"CD40L soluble q=0.083 ratio 2.00\", \"RANTES q=0.0048 ratio 1.96\", \"NAP-2-CXCL7 q=0.28 ratio 1.58\"], \"rationale\": \"Platelet alpha-granule proteins rising together, typical of ex vivo platelet activation during collection or processing. Most do not survive FDR correction. Verify sample matrix and processing delay before biological interpretation.\"}, {\"label\": \"MPO decrease\", \"proteins\": [\"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"MPO q=0.019 ratio 0.70\"], \"rationale\": \"Single neutrophil-granule protein decreased in cases. Mechanism unclear; could reflect medication, neutrophil changes, or chance. Needs replication.\"}], \"summary\": \"The strongest signal is a renal clearance and tubular-injury pattern (B2M, Cystatin C, NGAL-LCN2, KIM-1, endostatin, FGF-23) plus TNF-RI/RII and GDF-15, consistent with lower GFR in cases. This is either disease biology or eGFR confounding, and clinical covariates are needed to decide. A platelet alpha-granule cluster (PF-4, CXCL7, PDGF-AB, soluble CD40L) is suspicious for ex vivo activation. Thirteen analytes reach q<0.05. Many 2X assays sit at the LLOD with identical medians and are uninformative. Next steps: adjust for eGFR, confirm sample matrix and processing time, and replicate in an independent cohort.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.005034575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5983,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8573,
+    "output_tokens_details": {
+      "thinking_tokens": 7218
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5983
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8573,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5983,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5983,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6576
+}

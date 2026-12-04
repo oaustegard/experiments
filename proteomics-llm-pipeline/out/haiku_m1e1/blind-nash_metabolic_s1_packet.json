@@ -1,0 +1,181 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "kidney_function_confounding",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P005",
+          "P009",
+          "P010",
+          "P020",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Case eGFR 69 vs 86 (p=1e-7). Kidney module adjusted z=0.05, q=0.84. B2M and Cystatin C lose significance after eGFR adjustment, and AX1 tracks eGFR (rho -0.73)."
+      },
+      {
+        "label": "platelet_release_preanalytical",
+        "proteins": [
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P006",
+          "P015",
+          "P008",
+          "P012",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases (0.73 vs 0.08, p=2e-4) and tracks site B. Effects fall to near null once platelet_score is adjusted, so ex vivo activation or site processing is a plausible source."
+      },
+      {
+        "label": "site_B_imbalance",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "P028",
+          "P018",
+          "AX1"
+        ],
+        "rationale": "Site B holds 35 of 50 cases vs 9 of 50 controls (p=5e-7). Site B is the strongest covariate for these assays, so case differences cannot be separated from collection site."
+      },
+      {
+        "label": "FGF-23_renal_clearance",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P011",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted q=0.04. Full-model q rises to 0.27 and eGFR-only q to 0.64. FGF-23 is renally regulated, so the case difference is most likely kidney function."
+      },
+      {
+        "label": "CD163_single_assay",
+        "proteins": [
+          "CD163"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P002",
+          "singletons:CD163"
+        ],
+        "rationale": "Survives full adjustment (q=0.019) and eGFR-only adjustment (q=0.007), and platelet_score is not associated. It is a singleton with no module support and is flagged for possible technical causes."
+      },
+      {
+        "label": "adiponectin_single_assay",
+        "proteins": [
+          "Adiponectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P007",
+          "singletons:Adiponectin",
+          "M07"
+        ],
+        "rationale": "Remains lower in cases after sex and BMI adjustment (q=0.022), with sex balanced and BMI balanced. The adipokine module is null (q=0.84) and the signal is flagged as single-assay."
+      },
+      {
+        "label": "FGF-21_borderline",
+        "proteins": [
+          "FGF-21"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Large unadjusted effect (FC 2.3, q=6e-4), but full-model q=0.096 is borderline. BMI is the strongest covariate and FGF-21 is renally cleared, so biology and confounding cannot be separated."
+      },
+      {
+        "label": "IFN_gamma_I-TAC_weak",
+        "proteins": [
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P028",
+          "M04"
+        ],
+        "rationale": "Adjusted FC rises from 1.24 to 1.65 after site adjustment, but the IFN-gamma module is null (q_adj=0.57). Site imbalance makes this estimate unreliable."
+      }
+    ],
+    "summary": "Most unadjusted case differences are explained by eGFR, site B enrichment (35/50 cases vs 9/50 controls), or platelet-release and sample handling. All biology modules are null after adjustment (q_adj at least 0.57). Hemolysis shows no case-control difference. Three single assays survive adjustment: CD163 (up), Adiponectin (down), and FGF-21 (borderline up). Each lacks module support and is flagged for possible technical causes. Evidence for true disease biology is weak. Confirm these with repeat assays on independent samples, balanced for site and processing, before interpreting them."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"kidney_function_confounding\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P005\", \"P009\", \"P010\", \"P020\", \"covariate_balance.egfr\"], \"rationale\": \"Case eGFR 69 vs 86 (p=1e-7). Kidney module adjusted z=0.05, q=0.84. B2M and Cystatin C lose significance after eGFR adjustment, and AX1 tracks eGFR (rho -0.73).\"}, {\"label\": \"platelet_release_preanalytical\", \"proteins\": [\"CD40L soluble\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M02\", \"AX2\", \"P006\", \"P015\", \"P008\", \"P012\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score is higher in cases (0.73 vs 0.08, p=2e-4) and tracks site B. Effects fall to near null once platelet_score is adjusted, so ex vivo activation or site processing is a plausible source.\"}, {\"label\": \"site_B_imbalance\", \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"P028\", \"P018\", \"AX1\"], \"rationale\": \"Site B holds 35 of 50 cases vs 9 of 50 controls (p=5e-7). Site B is the strongest covariate for these assays, so case differences cannot be separated from collection site.\"}, {\"label\": \"FGF-23_renal_clearance\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P011\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted q=0.04. Full-model q rises to 0.27 and eGFR-only q to 0.64. FGF-23 is renally regulated, so the case difference is most likely kidney function.\"}, {\"label\": \"CD163_single_assay\", \"proteins\": [\"CD163\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P002\", \"singletons:CD163\"], \"rationale\": \"Survives full adjustment (q=0.019) and eGFR-only adjustment (q=0.007), and platelet_score is not associated. It is a singleton with no module support and is flagged for possible technical causes.\"}, {\"label\": \"adiponectin_single_assay\", \"proteins\": [\"Adiponectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P007\", \"singletons:Adiponectin\", \"M07\"], \"rationale\": \"Remains lower in cases after sex and BMI adjustment (q=0.022), with sex balanced and BMI balanced. The adipokine module is null (q=0.84) and the signal is flagged as single-assay.\"}, {\"label\": \"FGF-21_borderline\", \"proteins\": [\"FGF-21\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P004\"], \"rationale\": \"Large unadjusted effect (FC 2.3, q=6e-4), but full-model q=0.096 is borderline. BMI is the strongest covariate and FGF-21 is renally cleared, so biology and confounding cannot be separated.\"}, {\"label\": \"IFN_gamma_I-TAC_weak\", \"proteins\": [\"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P028\", \"M04\"], \"rationale\": \"Adjusted FC rises from 1.24 to 1.65 after site adjustment, but the IFN-gamma module is null (q_adj=0.57). Site imbalance makes this estimate unreliable.\"}], \"summary\": \"Most unadjusted case differences are explained by eGFR, site B enrichment (35/50 cases vs 9/50 controls), or platelet-release and sample handling. All biology modules are null after adjustment (q_adj at least 0.57). Hemolysis shows no case-control difference. Three single assays survive adjustment: CD163 (up), Adiponectin (down), and FGF-21 (borderline up). Each lacks module support and is flagged for possible technical causes. Evidence for true disease biology is weak. Confirm these with repeat assays on independent samples, balanced for site and processing, before interpreting them.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006268949999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14782,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8842,
+    "output_tokens_details": {
+      "thinking_tokens": 7121
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14782
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8842,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14782,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14782,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 24086
+}

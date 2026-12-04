@@ -1,0 +1,188 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney-filtration signal",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P003",
+          "P005",
+          "P010"
+        ],
+        "rationale": "Unadjusted kidney module is strongly up (q 3e-8) but vanishes after eGFR adjustment (adj z 0.16, q 0.46). Cases have lower eGFR (69 vs 86). Kidney injury independent of eGFR cannot be excluded."
+      },
+      {
+        "label": "Platelet activation (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P007",
+          "P008",
+          "P011",
+          "P013",
+          "P029"
+        ],
+        "rationale": "Platelet score is higher in cases (0.73 vs 0.08, p=2e-4) and site B. Module effect disappears after platelet_score adjustment (adj z -0.13). Partly disease-driven platelet activation is possible; adjustment may over-correct."
+      },
+      {
+        "label": "Site B batch imbalance",
+        "proteins": [
+          "FGF-23",
+          "PDGF-C",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "P004",
+          "P015",
+          "P024"
+        ],
+        "rationale": "Site B holds 35 of 50 cases but 9 of 50 controls (p=5e-7) and has higher platelet scores. Site loads on AX1 (rho -0.62), so case contrasts are confounded and overlap is weak."
+      },
+      {
+        "label": "FGF-23 residual signal after full adjustment",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004",
+          "singletons"
+        ],
+        "rationale": "Only assay with q_adj<0.05 (0.044) after full adjustment. However, it is a singleton outside any module, not significant under eGFR-only adjustment (q 0.079), and has a site_B association. Possible technical cause."
+      },
+      {
+        "label": "Neutrophil degranulation / NGAL",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P002",
+          "M03"
+        ],
+        "rationale": "NGAL is up unadjusted (fc 1.56, q 3e-6) but falls to fc 1.20 (q 0.55) after adjustment. Module adj z 0.09, q 0.75. NGAL tracks eGFR and ex vivo neutrophil activation."
+      },
+      {
+        "label": "IFN-gamma chemokine trend",
+        "proteins": [
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P024",
+          "M05"
+        ],
+        "rationale": "Fold change rises from 1.24 to 1.65 after adjustment (q 0.14), but the module is not significant (adj q 0.46), no member reaches q<0.05, and site_B confounds the contrast."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "PRDX-6",
+          "CA1",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "M11",
+          "P026",
+          "AX5"
+        ],
+        "rationale": "One flagged control sample. Hemolysis score is unrelated to case status (p=0.69), so it does not explain case differences. PRDX-6 strongly tracks hemolysis score (p=9e-16), so adjust and monitor."
+      },
+      {
+        "label": "IGF binding proteins (weak consistent trend)",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2",
+          "IGFBP-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M06",
+          "P030"
+        ],
+        "rationale": "All three IGFBPs point the same way after adjustment (adj z 0.29, same-direction fraction 1.0), but none is significant (q 0.46). Too weak to interpret."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are mostly explained by eGFR (69 vs 86), platelet-activation score (0.73 vs 0.08), and strong site imbalance (site B: 35 cases, 9 controls). Module-level effects after full adjustment are null (all q_adj >= 0.46). FGF-23 is the only assay with q_adj<0.05 (0.044), but it is a singleton, not significant under eGFR-only adjustment (q 0.079), and may be technical. Adjusting for eGFR and platelet score could over-correct if disease is renal or platelet-activating. No robust disease-related protein signal is supported. Findings are hypothesis-generating and need site-balanced replication with pre-analytical metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"eGFR-driven kidney-filtration signal\", \"proteins\": [\"HAVCR1-KIM-1\", \"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P003\", \"P005\", \"P010\"], \"rationale\": \"Unadjusted kidney module is strongly up (q 3e-8) but vanishes after eGFR adjustment (adj z 0.16, q 0.46). Cases have lower eGFR (69 vs 86). Kidney injury independent of eGFR cannot be excluded.\"}, {\"label\": \"Platelet activation (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M02\", \"AX2\", \"P007\", \"P008\", \"P011\", \"P013\", \"P029\"], \"rationale\": \"Platelet score is higher in cases (0.73 vs 0.08, p=2e-4) and site B. Module effect disappears after platelet_score adjustment (adj z -0.13). Partly disease-driven platelet activation is possible; adjustment may over-correct.\"}, {\"label\": \"Site B batch imbalance\", \"proteins\": [\"FGF-23\", \"PDGF-C\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"P004\", \"P015\", \"P024\"], \"rationale\": \"Site B holds 35 of 50 cases but 9 of 50 controls (p=5e-7) and has higher platelet scores. Site loads on AX1 (rho -0.62), so case contrasts are confounded and overlap is weak.\"}, {\"label\": \"FGF-23 residual signal after full adjustment\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P004\", \"singletons\"], \"rationale\": \"Only assay with q_adj<0.05 (0.044) after full adjustment. However, it is a singleton outside any module, not significant under eGFR-only adjustment (q 0.079), and has a site_B association. Possible technical cause.\"}, {\"label\": \"Neutrophil degranulation / NGAL\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P002\", \"M03\"], \"rationale\": \"NGAL is up unadjusted (fc 1.56, q 3e-6) but falls to fc 1.20 (q 0.55) after adjustment. Module adj z 0.09, q 0.75. NGAL tracks eGFR and ex vivo neutrophil activation.\"}, {\"label\": \"IFN-gamma chemokine trend\", \"proteins\": [\"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P024\", \"M05\"], \"rationale\": \"Fold change rises from 1.24 to 1.65 after adjustment (q 0.14), but the module is not significant (adj q 0.46), no member reaches q<0.05, and site_B confounds the contrast.\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"PRDX-6\", \"CA1\", \"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"M11\", \"P026\", \"AX5\"], \"rationale\": \"One flagged control sample. Hemolysis score is unrelated to case status (p=0.69), so it does not explain case differences. PRDX-6 strongly tracks hemolysis score (p=9e-16), so adjust and monitor.\"}, {\"label\": \"IGF binding proteins (weak consistent trend)\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\", \"IGFBP-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M06\", \"P030\"], \"rationale\": \"All three IGFBPs point the same way after adjustment (adj z 0.29, same-direction fraction 1.0), but none is significant (q 0.46). Too weak to interpret.\"}], \"summary\": \"Unadjusted case-control differences are mostly explained by eGFR (69 vs 86), platelet-activation score (0.73 vs 0.08), and strong site imbalance (site B: 35 cases, 9 controls). Module-level effects after full adjustment are null (all q_adj >= 0.46). FGF-23 is the only assay with q_adj<0.05 (0.044), but it is a singleton, not significant under eGFR-only adjustment (q 0.079), and may be technical. Adjusting for eGFR and platelet score could over-correct if disease is renal or platelet-activating. No robust disease-related protein signal is supported. Findings are hypothesis-generating and need site-balanced replication with pre-analytical metadata.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.007056575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14127,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10581,
+    "output_tokens_details": {
+      "thinking_tokens": 8703
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14127
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10581,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14127,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14127,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22869
+}

@@ -1,0 +1,187 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.45,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration signal",
+        "proteins": [
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "B2M",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P005",
+          "P006",
+          "P003",
+          "P009",
+          "P016",
+          "P008",
+          "covariate_balance.egfr",
+          "AX1"
+        ],
+        "rationale": "Kidney module q 4.8e-7 unadjusted falls to q 0.87 after eGFR adjustment. Cases have eGFR 67 vs 86, so these differences reflect renal function rather than disease biology."
+      },
+      {
+        "label": "NGAL-LCN2 survives full adjustment",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "P001",
+          "M02",
+          "M01",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Only protein surviving full adjustment (fc 1.52, q_adj 0.0017). It is also a tubular and neutrophil marker, and its neutrophil peers do not survive, so disease versus residual confounding is unresolved."
+      },
+      {
+        "label": "KIM-1 tubular injury, borderline",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P002",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Tubular injury marker with fc 1.83 after adjustment but q_adj 0.069 and strong eGFR association (p 0.00055). Not significant; could be kidney injury from disease or confounding."
+      },
+      {
+        "label": "Renally cleared endostatin",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P004",
+          "M05",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Renally cleared protein. Fold change drops from 1.29 to 1.19 with q_adj 0.22 after eGFR adjustment, so the unadjusted signal is largely kidney clearance and not significant."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P010",
+          "P017",
+          "P021",
+          "P028",
+          "P011",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Unadjusted rises track platelet_score (p down to 5e-12). The platelet score is higher in cases (0.37 vs 0.08) and site B drives it, so this looks like handling. Adjusted effects are inconsistent."
+      },
+      {
+        "label": "Erythrocyte lysis marker CA1",
+        "proteins": [
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "P025",
+          "M07",
+          "AX1",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Red-cell protein tied to hemolysis_score (p 3.3e-22) and a top AX1 loading. The erythrocyte module shows no case effect after adjustment (q 0.94), indicating a handling artifact."
+      },
+      {
+        "label": "IFN-gamma chemokine, not supported",
+        "proteins": [
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P007",
+          "M06"
+        ],
+        "rationale": "Nominal unadjusted decrease (fc 0.70, q 0.023) does not survive adjustment (q_adj 0.49). The IFN-gamma module is null (q_adj 0.87), so no disease signal is supported."
+      },
+      {
+        "label": "VEGF-A appears only after age adjustment",
+        "proteins": [
+          "VEGF-A"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P067",
+          "M05",
+          "covariate_balance.age"
+        ],
+        "rationale": "Unadjusted null (q 0.92). Appears only after age adjustment (fc 0.93 to 0.62, q_adj 0.087) with age p 0.0058, and the angiogenesis module is null. Fragile and adjustment-dependent."
+      }
+    ],
+    "summary": "eGFR is the dominant case-control difference (67 vs 86 mL/min, p 7.5e-9). The kidney module (q 4.8e-7 unadjusted) collapses to q 0.87 after adjustment. Platelet-release proteins and CA1 track preanalytical scores that are imbalanced by group and by site B (33 of 50 cases vs 19 controls), and do not survive adjustment. NGAL-LCN2 is the only protein surviving full adjustment (q_adj 0.0017), but it is also a tubular and neutrophil marker with unresolved confounding. IFN-gamma, angiogenesis and ECM modules are null. eGFR may lie on the causal path, so adjusting for it may over-correct. Treat any disease signal as tentative."
+  },
+  "raw": "{\"p_disease_signal\": 0.45, \"findings\": [{\"label\": \"eGFR-driven kidney filtration signal\", \"proteins\": [\"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"B2M\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P005\", \"P006\", \"P003\", \"P009\", \"P016\", \"P008\", \"covariate_balance.egfr\", \"AX1\"], \"rationale\": \"Kidney module q 4.8e-7 unadjusted falls to q 0.87 after eGFR adjustment. Cases have eGFR 67 vs 86, so these differences reflect renal function rather than disease biology.\"}, {\"label\": \"NGAL-LCN2 survives full adjustment\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"P001\", \"M02\", \"M01\", \"covariate_balance.egfr\"], \"rationale\": \"Only protein surviving full adjustment (fc 1.52, q_adj 0.0017). It is also a tubular and neutrophil marker, and its neutrophil peers do not survive, so disease versus residual confounding is unresolved.\"}, {\"label\": \"KIM-1 tubular injury, borderline\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P002\", \"covariate_balance.egfr\"], \"rationale\": \"Tubular injury marker with fc 1.83 after adjustment but q_adj 0.069 and strong eGFR association (p 0.00055). Not significant; could be kidney injury from disease or confounding.\"}, {\"label\": \"Renally cleared endostatin\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P004\", \"M05\", \"covariate_balance.egfr\"], \"rationale\": \"Renally cleared protein. Fold change drops from 1.29 to 1.19 with q_adj 0.22 after eGFR adjustment, so the unadjusted signal is largely kidney clearance and not significant.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P010\", \"P017\", \"P021\", \"P028\", \"P011\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Unadjusted rises track platelet_score (p down to 5e-12). The platelet score is higher in cases (0.37 vs 0.08) and site B drives it, so this looks like handling. Adjusted effects are inconsistent.\"}, {\"label\": \"Erythrocyte lysis marker CA1\", \"proteins\": [\"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"P025\", \"M07\", \"AX1\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Red-cell protein tied to hemolysis_score (p 3.3e-22) and a top AX1 loading. The erythrocyte module shows no case effect after adjustment (q 0.94), indicating a handling artifact.\"}, {\"label\": \"IFN-gamma chemokine, not supported\", \"proteins\": [\"MIG-CXCL9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P007\", \"M06\"], \"rationale\": \"Nominal unadjusted decrease (fc 0.70, q 0.023) does not survive adjustment (q_adj 0.49). The IFN-gamma module is null (q_adj 0.87), so no disease signal is supported.\"}, {\"label\": \"VEGF-A appears only after age adjustment\", \"proteins\": [\"VEGF-A\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P067\", \"M05\", \"covariate_balance.age\"], \"rationale\": \"Unadjusted null (q 0.92). Appears only after age adjustment (fc 0.93 to 0.62, q_adj 0.087) with age p 0.0058, and the angiogenesis module is null. Fragile and adjustment-dependent.\"}], \"summary\": \"eGFR is the dominant case-control difference (67 vs 86 mL/min, p 7.5e-9). The kidney module (q 4.8e-7 unadjusted) collapses to q 0.87 after adjustment. Platelet-release proteins and CA1 track preanalytical scores that are imbalanced by group and by site B (33 of 50 cases vs 19 controls), and do not survive adjustment. NGAL-LCN2 is the only protein surviving full adjustment (q_adj 0.0017), but it is also a tubular and neutrophil marker with unresolved confounding. IFN-gamma, angiogenesis and ECM modules are null. eGFR may lie on the causal path, so adjusting for it may over-correct. Treat any disease signal as tentative.\"}",
+  "cost_usd": 0.007402824999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13001,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11555,
+    "output_tokens_details": {
+      "thinking_tokens": 9705
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13001
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11555,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13001,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13001,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21148
+}

@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Renal clearance axis (filtration markers)",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M ratio 2.18, q=6.2e-14",
+          "Cystatin C ratio 2.10, q=1.5e-12"
+        ],
+        "rationale": "Filtered, tubularly reabsorbed proteins; ~2x in cases, classic reduced-GFR signature. Likely renal function difference, not disease-specific, unless the disease is renal."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.55,
+        "evidence": [
+          "HAVCR1-KIM-1 ratio 2.33, q=3.8e-08",
+          "NGAL-LCN2 ratio 1.52, q=6.6e-06"
+        ],
+        "rationale": "Proximal tubular injury markers, up 2.3x and 1.5x. They also rise with reduced GFR, so this could be downstream of renal function or genuine tubular injury; needs eGFR adjustment."
+      },
+      {
+        "label": "CKD-associated markers",
+        "proteins": [
+          "FGF-23",
+          "Endostatin",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "FGF-23 ratio 2.34, q=9.3e-07",
+          "Endostatin ratio 1.50, q=1.8e-06",
+          "GDF-15 ratio 1.97, q=7.1e-07",
+          "TNF-RII ratio 1.84, q=5.5e-11",
+          "TNF-RI ratio 1.94, q=3.7e-10"
+        ],
+        "rationale": "Markers that rise with declining kidney function and co-vary with cystatin C. The shared TNF-receptor and GDF-15 pattern suggests a common renal/aging-related axis; adjust for eGFR."
+      },
+      {
+        "label": "Moderate elevations, weaker evidence",
+        "proteins": [
+          "Osteopontin",
+          "FABP4",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "IGFBP-1",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4 ratio 1.94, q=0.00032",
+          "Osteopontin ratio 1.52, q=0.002",
+          "NAP-2-CXCL7 ratio 2.17, q=0.0037",
+          "PDGF-A-B ratio 2.25, q=0.019"
+        ],
+        "rationale": "Moderate elevations (1.4-2.3x), mostly surviving FDR at q<0.05. Several also rise with CKD or reflect platelet activation. Possibly disease-specific, but not separable from renal function here."
+      },
+      {
+        "label": "Below-LLOD assays with noisy ratios",
+        "proteins": [
+          "IL-2",
+          "IL-29-IFN-L1",
+          "IL-17C",
+          "IL-23",
+          "IL-12p70"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "IL-2 pct_below_llod 54, p=0.06",
+          "IL-29-IFN-L1 pct_below_llod 53",
+          "IL-23 pct_below_llod 52",
+          "IL-12p70 pct_below_llod 65, ratio 1.0"
+        ],
+        "rationale": "Majority of values below LLOD, so ratios (e.g. IL-2 2.4x, p=0.06) reflect noise and floor values, not biology. Exclude from interpretation."
+      }
+    ],
+    "summary": "Strongest, coherent signal: about 2-fold higher B2M and cystatin C in cases (q<1e-12), with concordant elevations of KIM-1, NGAL, FGF-23, GDF-15, endostatin and TNF-RI/RII. This pattern is the classic signature of reduced kidney clearance, so it most likely reflects renal function (or CKD) rather than a disease-specific mechanism, and it dominates the panel. Evidence for disease-specific biology is weaker: moderate FABP4, osteopontin, CXCL7 and PDGF-A-B elevations. Much of the remaining panel is null (ratios near 1, most p>0.1). Many 2X-dilution assays (IL-2, IL-12p70, IL-9, TSLP) have most values below LLOD and should be ignored. Recommend adjusting for creatinine/cystatin C-based eGFR and checking medication, diabetes, and sampling protocol."
+  },
+  "raw": "{\"p_disease_signal\": 0.7,\n \"findings\": [{\"label\": \"Renal clearance axis (filtration markers)\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M ratio 2.18, q=6.2e-14\", \"Cystatin C ratio 2.10, q=1.5e-12\"], \"rationale\": \"Filtered, tubularly reabsorbed proteins; ~2x in cases, classic reduced-GFR signature. Likely renal function difference, not disease-specific, unless the disease is renal.\"},\n{\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.55, \"evidence\": [\"HAVCR1-KIM-1 ratio 2.33, q=3.8e-08\", \"NGAL-LCN2 ratio 1.52, q=6.6e-06\"], \"rationale\": \"Proximal tubular injury markers, up 2.3x and 1.5x. They also rise with reduced GFR, so this could be downstream of renal function or genuine tubular injury; needs eGFR adjustment.\"},\n{\"label\": \"CKD-associated markers\", \"proteins\": [\"FGF-23\", \"Endostatin\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"FGF-23 ratio 2.34, q=9.3e-07\", \"Endostatin ratio 1.50, q=1.8e-06\", \"GDF-15 ratio 1.97, q=7.1e-07\", \"TNF-RII ratio 1.84, q=5.5e-11\", \"TNF-RI ratio 1.94, q=3.7e-10\"], \"rationale\": \"Markers that rise with declining kidney function and co-vary with cystatin C. The shared TNF-receptor and GDF-15 pattern suggests a common renal/aging-related axis; adjust for eGFR.\"},\n{\"label\": \"Moderate elevations, weaker evidence\", \"proteins\": [\"Osteopontin\", \"FABP4\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"IGFBP-1\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4 ratio 1.94, q=0.00032\", \"Osteopontin ratio 1.52, q=0.002\", \"NAP-2-CXCL7 ratio 2.17, q=0.0037\", \"PDGF-A-B ratio 2.25, q=0.019\"], \"rationale\": \"Moderate elevations (1.4-2.3x), mostly surviving FDR at q<0.05. Several also rise with CKD or reflect platelet activation. Possibly disease-specific, but not separable from renal function here.\"},\n{\"label\": \"Below-LLOD assays with noisy ratios\", \"proteins\": [\"IL-2\", \"IL-29-IFN-L1\", \"IL-17C\", \"IL-23\", \"IL-12p70\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"IL-2 pct_below_llod 54, p=0.06\", \"IL-29-IFN-L1 pct_below_llod 53\", \"IL-23 pct_below_llod 52\", \"IL-12p70 pct_below_llod 65, ratio 1.0\"], \"rationale\": \"Majority of values below LLOD, so ratios (e.g. IL-2 2.4x, p=0.06) reflect noise and floor values, not biology. Exclude from interpretation.\"}],\n \"summary\": \"Strongest, coherent signal: about 2-fold higher B2M and cystatin C in cases (q<1e-12), with concordant elevations of KIM-1, NGAL, FGF-23, GDF-15, endostatin and TNF-RI/RII. This pattern is the classic signature of reduced kidney clearance, so it most likely reflects renal function (or CKD) rather than a disease-specific mechanism, and it dominates the panel. Evidence for disease-specific biology is weaker: moderate FABP4, osteopontin, CXCL7 and PDGF-A-B elevations. Much of the remaining panel is null (ratios near 1, most p>0.1). Many 2X-dilution assays (IL-2, IL-12p70, IL-9, TSLP) have most values below LLOD and should be ignored. Recommend adjusting for creatinine/cystatin C-based eGFR and checking medication, diabetes, and sampling protocol.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.004716074999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6007,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7930,
+    "output_tokens_details": {
+      "thinking_tokens": 6265
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6007
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7930,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6007,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6007,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6596
+}

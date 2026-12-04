@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renal-clearance cluster (eGFR-driven)",
+        "proteins": [
+          "TNF-RI",
+          "B2M",
+          "TNF-RII",
+          "Cystatin C",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "TNF-RI q_bh 0.00068",
+          "B2M q_bh 0.0015",
+          "Resistin q_bh 0.031",
+          "cohort egfr 66.8 vs 85.5"
+        ],
+        "rationale": "The strongest hits are classic renally cleared markers. Cases have markedly lower eGFR (66.8 vs 85.5), which alone can explain higher levels. Not disease-specific without eGFR adjustment."
+      },
+      {
+        "label": "Kidney-injury markers (nominal)",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "NGAL-LCN2 p 0.032 q 0.36",
+          "HAVCR1-KIM-1 p 0.018 q 0.28",
+          "cohort egfr"
+        ],
+        "rationale": "Both rise with reduced kidney function and are significant only nominally, not after BH. Kidney injury, eGFR difference and inflammation cannot be separated."
+      },
+      {
+        "label": "Neutrophil granule proteins (nominal)",
+        "proteins": [
+          "MPO",
+          "Elastase-2",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "MPO p 0.045 q 0.36",
+          "Elastase-2 p 0.064 q 0.4",
+          "Calprotectin p 0.055 q 0.36"
+        ],
+        "rationale": "Modest, non-significant increases. Could reflect disease inflammation, ex vivo neutrophil activation, or renal and age effects. No FDR support."
+      },
+      {
+        "label": "Platelet-released proteins (nominal, large ratios)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "PF-4-CXCL4 ratio 1.778 p 0.16",
+          "NAP-2-CXCL7 ratio 1.86 p 0.18",
+          "PDGF-A-B ratio 2.103 p 0.051"
+        ],
+        "rationale": "Large but non-significant ratios in platelet-derived proteins. The pattern fits platelet activation from sample handling, but no processing-time data exist to confirm it. Disease biology is also possible."
+      },
+      {
+        "label": "Low-detectability analytes (LLOD-affected)",
+        "proteins": [
+          "IL-29-IFN-L1",
+          "GLP-1 total",
+          "MIP-3a"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-29-IFN-L1 50% below LLOD, q 0.3",
+          "GLP-1 total 14% below LLOD, q 0.24",
+          "MIP-3a 8% below LLOD, q 0.36"
+        ],
+        "rationale": "Nominal p-values, but large fractions are censored at the LLOD and q-values exceed 0.2. Ratios are driven by censored data and are not interpretable as signal."
+      }
+    ],
+    "summary": "Only TNF-RI, B2M and Resistin survive BH correction, and all three are renally cleared. Cases have eGFR 66.8 vs 85.5, so the apparent signal is most plausibly a kidney-function confounder rather than disease biology. Other nominal hits (neutrophil granule proteins, platelet-released CXCL4/CXCL7/PDGF-A-B, and low-detectability analytes such as IL-29) are non-significant, weakly interpretable, and lack processing metadata. Site composition is imbalanced (A 18 vs 31; B 32 vs 19), a further unadjusted batch confounder. Needed next steps: eGFR-adjusted models, site-stratified analysis, and pre-analytical covariates (processing time, hemolysis index). No credible disease signal is demonstrated."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"Renal-clearance cluster (eGFR-driven)\", \"proteins\": [\"TNF-RI\", \"B2M\", \"TNF-RII\", \"Cystatin C\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"TNF-RI q_bh 0.00068\", \"B2M q_bh 0.0015\", \"Resistin q_bh 0.031\", \"cohort egfr 66.8 vs 85.5\"], \"rationale\": \"The strongest hits are classic renally cleared markers. Cases have markedly lower eGFR (66.8 vs 85.5), which alone can explain higher levels. Not disease-specific without eGFR adjustment.\"},\n  {\"label\": \"Kidney-injury markers (nominal)\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"NGAL-LCN2 p 0.032 q 0.36\", \"HAVCR1-KIM-1 p 0.018 q 0.28\", \"cohort egfr\"], \"rationale\": \"Both rise with reduced kidney function and are significant only nominally, not after BH. Kidney injury, eGFR difference and inflammation cannot be separated.\"},\n  {\"label\": \"Neutrophil granule proteins (nominal)\", \"proteins\": [\"MPO\", \"Elastase-2\", \"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"MPO p 0.045 q 0.36\", \"Elastase-2 p 0.064 q 0.4\", \"Calprotectin p 0.055 q 0.36\"], \"rationale\": \"Modest, non-significant increases. Could reflect disease inflammation, ex vivo neutrophil activation, or renal and age effects. No FDR support.\"},\n  {\"label\": \"Platelet-released proteins (nominal, large ratios)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"PF-4-CXCL4 ratio 1.778 p 0.16\", \"NAP-2-CXCL7 ratio 1.86 p 0.18\", \"PDGF-A-B ratio 2.103 p 0.051\"], \"rationale\": \"Large but non-significant ratios in platelet-derived proteins. The pattern fits platelet activation from sample handling, but no processing-time data exist to confirm it. Disease biology is also possible.\"},\n  {\"label\": \"Low-detectability analytes (LLOD-affected)\", \"proteins\": [\"IL-29-IFN-L1\", \"GLP-1 total\", \"MIP-3a\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-29-IFN-L1 50% below LLOD, q 0.3\", \"GLP-1 total 14% below LLOD, q 0.24\", \"MIP-3a 8% below LLOD, q 0.36\"], \"rationale\": \"Nominal p-values, but large fractions are censored at the LLOD and q-values exceed 0.2. Ratios are driven by censored data and are not interpretable as signal.\"}\n ],\n \"summary\": \"Only TNF-RI, B2M and Resistin survive BH correction, and all three are renally cleared. Cases have eGFR 66.8 vs 85.5, so the apparent signal is most plausibly a kidney-function confounder rather than disease biology. Other nominal hits (neutrophil granule proteins, platelet-released CXCL4/CXCL7/PDGF-A-B, and low-detectability analytes such as IL-29) are non-significant, weakly interpretable, and lack processing metadata. Site composition is imbalanced (A 18 vs 31; B 32 vs 19), a further unadjusted batch confounder. Needed next steps: eGFR-adjusted models, site-stratified analysis, and pre-analytical covariates (processing time, hemolysis index). No credible disease signal is demonstrated.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0040139500000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6278,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6458,
+    "output_tokens_details": {
+      "thinking_tokens": 4962
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6278
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6458,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6278,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6278,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7388
+}

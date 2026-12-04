@@ -1,0 +1,126 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.65,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P001",
+          "P002",
+          "M01"
+        ],
+        "rationale": "Only assays surviving adjustment (q_adj 0.013, 0.027), and also in the eGFR-only model. Both are concordant tubular markers. Residual eGFR confounding is possible, since cases have much lower eGFR, but the signal is not explained by filtration markers."
+      },
+      {
+        "label": "GFR-driven small-protein elevation",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "P003",
+          "P005",
+          "P008",
+          "P015",
+          "P004",
+          "P006",
+          "M02",
+          "AX2"
+        ],
+        "rationale": "Strong unadjusted effects vanish after eGFR adjustment (fc_adj near 1, q_adj >0.5). Cases have markedly lower eGFR (69 vs 86), so this is renal clearance, not a disease-specific signal."
+      },
+      {
+        "label": "Platelet activation / site-linked processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "P007",
+          "P009",
+          "P010",
+          "P014",
+          "M03",
+          "AX1"
+        ],
+        "rationale": "AX1 tracks platelet_score (rho 0.81) and site B (0.75). Cases are concentrated at site B (36/50 vs 16/50 controls). The signal disappears after adjustment, which points to batch/processing confounding."
+      },
+      {
+        "label": "Adiposity-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P012",
+          "M05"
+        ],
+        "rationale": "Unadjusted elevation vanishes after adjustment (fc_adj 0.998). BMI is the strongest covariate (p 1.2e-09), and cases have higher BMI."
+      }
+    ],
+    "summary": "Cases differ from controls in eGFR (69 vs 86), site (cases mostly site B) and BMI, so most unadjusted hits are confounded. Cystatin C, B2M, TNF receptors, FGF-23 and Endostatin track eGFR and vanish after adjustment. Platelet-granule proteins track site B and platelet_score, indicating a preanalytical artifact. FABP4 follows BMI. NGAL-LCN2 and HAVCR1-KIM-1 are the only assays surviving adjustment (q_adj 0.013 and 0.027), both also in the eGFR-only model. They may reflect real tubular injury, though residual renal confounding cannot be excluded. No other biology module shows signal. Overall, one modest candidate signal remains, with n=100 and heavy site/eGFR imbalance."
+  },
+  "raw": "{\"p_disease_signal\": 0.65,\n\"findings\": [\n{\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"P001\", \"P002\", \"M01\"], \"rationale\": \"Only assays surviving adjustment (q_adj 0.013, 0.027), and also in the eGFR-only model. Both are concordant tubular markers. Residual eGFR confounding is possible, since cases have much lower eGFR, but the signal is not explained by filtration markers.\"},\n{\"label\": \"GFR-driven small-protein elevation\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"Endostatin\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"P003\", \"P005\", \"P008\", \"P015\", \"P004\", \"P006\", \"M02\", \"AX2\"], \"rationale\": \"Strong unadjusted effects vanish after eGFR adjustment (fc_adj near 1, q_adj >0.5). Cases have markedly lower eGFR (69 vs 86), so this is renal clearance, not a disease-specific signal.\"},\n{\"label\": \"Platelet activation / site-linked processing\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"P007\", \"P009\", \"P010\", \"P014\", \"M03\", \"AX1\"], \"rationale\": \"AX1 tracks platelet_score (rho 0.81) and site B (0.75). Cases are concentrated at site B (36/50 vs 16/50 controls). The signal disappears after adjustment, which points to batch/processing confounding.\"},\n{\"label\": \"Adiposity-linked FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P012\", \"M05\"], \"rationale\": \"Unadjusted elevation vanishes after adjustment (fc_adj 0.998). BMI is the strongest covariate (p 1.2e-09), and cases have higher BMI.\"}\n],\n\"summary\": \"Cases differ from controls in eGFR (69 vs 86), site (cases mostly site B) and BMI, so most unadjusted hits are confounded. Cystatin C, B2M, TNF receptors, FGF-23 and Endostatin track eGFR and vanish after adjustment. Platelet-granule proteins track site B and platelet_score, indicating a preanalytical artifact. FABP4 follows BMI. NGAL-LCN2 and HAVCR1-KIM-1 are the only assays surviving adjustment (q_adj 0.013 and 0.027), both also in the eGFR-only model. They may reflect real tubular injury, though residual renal confounding cannot be excluded. No other biology module shows signal. Overall, one modest candidate signal remains, with n=100 and heavy site/eGFR imbalance.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.056434,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14204,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2092,
+    "output_tokens_details": {
+      "thinking_tokens": 941
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14204
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2092,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14204,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14204,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22811
+}

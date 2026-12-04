@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Renal clearance markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "egfr"
+        ],
+        "rationale": "Cases have much lower eGFR (66.9 vs 88.2). B2M and cystatin C are renally cleared and rise with falling eGFR, so this elevation is most plausibly explained by kidney function."
+      },
+      {
+        "label": "Kidney-sensitive inflammatory markers",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "egfr"
+        ],
+        "rationale": "TNF receptors and GDF-15 rise with declining eGFR and are also cited as CKD-associated markers. Their strong q-values could reflect kidney function rather than disease; if CKD is the disease itself, they would be disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "rationale": "Alpha-granule platelet proteins rise together, consistent with platelet activation. This may come from slow processing or pre-centrifugation rather than disease; the export lacks handling times and hemolysis data."
+      },
+      {
+        "label": "MPO lower in cases",
+        "proteins": [
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "MPO",
+          "site"
+        ],
+        "rationale": "MPO is lower in cases (ratio 0.70, q=0.026). No clear confounder or artifact explains it; it could reflect neutrophil biology, but site imbalance and small n make it unreliable."
+      },
+      {
+        "label": "Site imbalance across the panel",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "RANTES",
+          "Endostatin",
+          "MPO"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "site"
+        ],
+        "rationale": "Site is strongly unbalanced (A: 14 cases vs 38 controls; B: 36 vs 12). Site-stratified results are absent, so batch effects could contribute to any group difference."
+      }
+    ],
+    "summary": "Eight proteins pass BH q<0.05, but the strongest hits (B2M, Cystatin C, Endostatin, TNF-RI/RII, GDF-15) track the large eGFR gap (66.9 vs 88.2) and are most plausibly kidney-clearance confounders. A platelet alpha-granule cluster (PF-4-CXCL4, PDGF-A-B, CD40L soluble, NAP-2-CXCL7, RANTES) suggests possible pre-analytical platelet activation. Site is strongly imbalanced (A mostly controls, B mostly cases), so batch effects cannot be excluded. Age, BMI and sex are well matched. No protein clearly reflects disease biology after adjustment; re-analysis adjusting for eGFR, site and processing time is needed before any disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.25,\n \"findings\": [\n  {\"label\": \"Renal clearance markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M\", \"Cystatin C\", \"Endostatin\", \"egfr\"], \"rationale\": \"Cases have much lower eGFR (66.9 vs 88.2). B2M and cystatin C are renally cleared and rise with falling eGFR, so this elevation is most plausibly explained by kidney function.\"},\n  {\"label\": \"Kidney-sensitive inflammatory markers\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"egfr\"], \"rationale\": \"TNF receptors and GDF-15 rise with declining eGFR and are also cited as CKD-associated markers. Their strong q-values could reflect kidney function rather than disease; if CKD is the disease itself, they would be disease biology.\"},\n  {\"label\": \"Platelet alpha-granule cluster\", \"proteins\": [\"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"NAP-2-CXCL7\", \"RANTES\"], \"rationale\": \"Alpha-granule platelet proteins rise together, consistent with platelet activation. This may come from slow processing or pre-centrifugation rather than disease; the export lacks handling times and hemolysis data.\"},\n  {\"label\": \"MPO lower in cases\", \"proteins\": [\"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"MPO\", \"site\"], \"rationale\": \"MPO is lower in cases (ratio 0.70, q=0.026). No clear confounder or artifact explains it; it could reflect neutrophil biology, but site imbalance and small n make it unreliable.\"},\n  {\"label\": \"Site imbalance across the panel\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"RANTES\", \"Endostatin\", \"MPO\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"site\"], \"rationale\": \"Site is strongly unbalanced (A: 14 cases vs 38 controls; B: 36 vs 12). Site-stratified results are absent, so batch effects could contribute to any group difference.\"}\n ],\n \"summary\": \"Eight proteins pass BH q<0.05, but the strongest hits (B2M, Cystatin C, Endostatin, TNF-RI/RII, GDF-15) track the large eGFR gap (66.9 vs 88.2) and are most plausibly kidney-clearance confounders. A platelet alpha-granule cluster (PF-4-CXCL4, PDGF-A-B, CD40L soluble, NAP-2-CXCL7, RANTES) suggests possible pre-analytical platelet activation. Site is strongly imbalanced (A mostly controls, B mostly cases), so batch effects cannot be excluded. Age, BMI and sex are well matched. No protein clearly reflects disease biology after adjustment; re-analysis adjusting for eGFR, site and processing time is needed before any disease claim.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.004267575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6303,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6959,
+    "output_tokens_details": {
+      "thinking_tokens": 5647
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6303
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6959,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6303,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6303,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7402
+}

@@ -1,0 +1,127 @@
+{
+ "table": {
+  "n": {
+   "signal": 20,
+   "null": 20,
+   "renal": 20
+  },
+  "auroc_signal_vs_null": 0.926,
+  "auroc_signal_vs_null_ci": [
+   0.841,
+   0.985
+  ],
+  "brier_signal_null": 0.234,
+  "brier_signal_null_ci": [
+   0.211,
+   0.257
+  ],
+  "auroc_renal_vs_null": 0.787,
+  "auroc_renal_vs_null_ci": [
+   0.638,
+   0.917
+  ],
+  "brier_renal_null": 0.288,
+  "brier_renal_null_ci": [
+   0.274,
+   0.302
+  ],
+  "null_false_signal": 0,
+  "null_p_mean": 0.223,
+  "signal_detected": 1,
+  "renal_detected": 0
+ },
+ "packet": {
+  "n": {
+   "signal": 20,
+   "null": 20,
+   "renal": 20
+  },
+  "auroc_signal_vs_null": 1.0,
+  "auroc_signal_vs_null_ci": [
+   1.0,
+   1.0
+  ],
+  "brier_signal_null": 0.083,
+  "brier_signal_null_ci": [
+   0.069,
+   0.097
+  ],
+  "auroc_renal_vs_null": 0.96,
+  "auroc_renal_vs_null_ci": [
+   0.895,
+   1.0
+  ],
+  "brier_renal_null": 0.226,
+  "brier_renal_null_ci": [
+   0.198,
+   0.257
+  ],
+  "null_false_signal": 0,
+  "null_p_mean": 0.153,
+  "signal_detected": 17,
+  "renal_detected": 0
+ },
+ "table_bare": {
+  "n": {
+   "signal": 20,
+   "null": 20,
+   "renal": 20
+  },
+  "auroc_signal_vs_null": 0.869,
+  "auroc_signal_vs_null_ci": [
+   0.736,
+   0.979
+  ],
+  "brier_signal_null": 0.208,
+  "brier_signal_null_ci": [
+   0.175,
+   0.242
+  ],
+  "auroc_renal_vs_null": 0.89,
+  "auroc_renal_vs_null_ci": [
+   0.782,
+   0.97
+  ],
+  "brier_renal_null": 0.197,
+  "brier_renal_null_ci": [
+   0.163,
+   0.231
+  ],
+  "null_false_signal": 16,
+  "null_p_mean": 0.568,
+  "signal_detected": 14,
+  "renal_detected": 15
+ },
+ "packet_bare": {
+  "n": {
+   "signal": 20,
+   "null": 20,
+   "renal": 20
+  },
+  "auroc_signal_vs_null": 1.0,
+  "auroc_signal_vs_null_ci": [
+   1.0,
+   1.0
+  ],
+  "brier_signal_null": 0.09,
+  "brier_signal_null_ci": [
+   0.074,
+   0.108
+  ],
+  "auroc_renal_vs_null": 0.971,
+  "auroc_renal_vs_null_ci": [
+   0.925,
+   0.999
+  ],
+  "brier_renal_null": 0.162,
+  "brier_renal_null_ci": [
+   0.136,
+   0.19
+  ],
+  "null_false_signal": 0,
+  "null_p_mean": 0.227,
+  "signal_detected": 19,
+  "renal_detected": 4
+ },
+ "cost_usd": 1.282
+}

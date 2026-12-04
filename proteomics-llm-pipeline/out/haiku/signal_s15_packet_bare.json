@@ -1,0 +1,166 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine response",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P003",
+          "AX1"
+        ],
+        "rationale": "IP-10 survives eGFR and site adjustment (fc_adj 1.67, q_adj 0.018); module M02 adjusted q 0.0013. IP-10 also loads on the kidney axis AX1, so residual eGFR or age confounding is possible."
+      },
+      {
+        "label": "IL-2Ra single-assay hit",
+        "proteins": [
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P004",
+          "singletons"
+        ],
+        "rationale": "Adjusted q 0.043 but absent from all modules. Single-assay effect could be technical (binding, cross-reactivity, plate). Needs orthogonal confirmation before biological claims."
+      },
+      {
+        "label": "Kidney filtration confounder",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.95,
+        "evidence": [
+          "M01",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted module q 9e-10 falls to q_adj 0.32 after eGFR adjustment. Cases have much lower eGFR (68.8 vs 87.1, p=2.4e-8), so these markers reflect filtration, not disease."
+      },
+      {
+        "label": "Platelet-release preanalytical artifact",
+        "proteins": [
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "covariate_balance.site",
+          "AX2",
+          "P019",
+          "P015",
+          "P026"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.49 vs 0.07, p=0.019) and in site B. CD40L, PDGF-A-B and PF-4 track platelet_score (p<1e-6). Consistent with ex vivo platelet activation; PF-4 flips direction after adjustment."
+      },
+      {
+        "label": "Site B imbalance",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "covariate_balance.site",
+          "AX2",
+          "P014",
+          "P023"
+        ],
+        "rationale": "Site B holds 33 of 50 cases but 20 of 50 controls. I-TAC-CXCL11 tracks site_B (p=0.011) and AX2 loads strongly on site_B. Site is adjusted, but batch effects may persist."
+      },
+      {
+        "label": "NGAL eGFR confounder",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P007",
+          "M05"
+        ],
+        "rationale": "Unadjusted q 0.002 vanishes after eGFR adjustment (q_adj 0.75). Neutrophil module is not significant (q_adj 0.45). NGAL tracks kidney injury."
+      },
+      {
+        "label": "GLP-1 low-quantifiability",
+        "proteins": [
+          "GLP-1 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P016"
+        ],
+        "rationale": "Adjusted fc 1.9 but q_adj 0.06 and 22% of values below LLOD. Near-floor measurements are unreliable. eGFR also borderline (p=0.051), suggesting clearance confounding."
+      }
+    ],
+    "summary": "Most unadjusted signal reflects kidney function: cases have lower eGFR (68.8 vs 87.1), and kidney-filtration markers collapse after adjustment (module q 9e-10 to 0.32). The platelet-release signal tracks the platelet preanalytical score and site B, pointing to ex vivo activation. The only adjusted biology surviving is an IFN-gamma chemokine response led by IP-10-CXCL10 (q_adj 0.018; module q 0.0013). This is plausible disease biology but may partly reflect residual eGFR or age effects. IL-2Ra is an unconfirmed single-assay hit. Adjusting for eGFR may also remove real disease signal if disease causes eGFR loss. Replicate IP-10 and IL-2Ra and rerun with eGFR-independent adjustment."
+  },
+  "raw": "{\"p_disease_signal\": 0.55, \"findings\": [{\"label\": \"IFN-gamma chemokine response\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M02\", \"P003\", \"AX1\"], \"rationale\": \"IP-10 survives eGFR and site adjustment (fc_adj 1.67, q_adj 0.018); module M02 adjusted q 0.0013. IP-10 also loads on the kidney axis AX1, so residual eGFR or age confounding is possible.\"}, {\"label\": \"IL-2Ra single-assay hit\", \"proteins\": [\"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P004\", \"singletons\"], \"rationale\": \"Adjusted q 0.043 but absent from all modules. Single-assay effect could be technical (binding, cross-reactivity, plate). Needs orthogonal confirmation before biological claims.\"}, {\"label\": \"Kidney filtration confounder\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.95, \"evidence\": [\"M01\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted module q 9e-10 falls to q_adj 0.32 after eGFR adjustment. Cases have much lower eGFR (68.8 vs 87.1, p=2.4e-8), so these markers reflect filtration, not disease.\"}, {\"label\": \"Platelet-release preanalytical artifact\", \"proteins\": [\"PDGF-A-B\", \"CD40L soluble\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"covariate_balance.site\", \"AX2\", \"P019\", \"P015\", \"P026\"], \"rationale\": \"Platelet-release score is higher in cases (0.49 vs 0.07, p=0.019) and in site B. CD40L, PDGF-A-B and PF-4 track platelet_score (p<1e-6). Consistent with ex vivo platelet activation; PF-4 flips direction after adjustment.\"}, {\"label\": \"Site B imbalance\", \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"covariate_balance.site\", \"AX2\", \"P014\", \"P023\"], \"rationale\": \"Site B holds 33 of 50 cases but 20 of 50 controls. I-TAC-CXCL11 tracks site_B (p=0.011) and AX2 loads strongly on site_B. Site is adjusted, but batch effects may persist.\"}, {\"label\": \"NGAL eGFR confounder\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P007\", \"M05\"], \"rationale\": \"Unadjusted q 0.002 vanishes after eGFR adjustment (q_adj 0.75). Neutrophil module is not significant (q_adj 0.45). NGAL tracks kidney injury.\"}, {\"label\": \"GLP-1 low-quantifiability\", \"proteins\": [\"GLP-1 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P016\"], \"rationale\": \"Adjusted fc 1.9 but q_adj 0.06 and 22% of values below LLOD. Near-floor measurements are unreliable. eGFR also borderline (p=0.051), suggesting clearance confounding.\"}], \"summary\": \"Most unadjusted signal reflects kidney function: cases have lower eGFR (68.8 vs 87.1), and kidney-filtration markers collapse after adjustment (module q 9e-10 to 0.32). The platelet-release signal tracks the platelet preanalytical score and site B, pointing to ex vivo activation. The only adjusted biology surviving is an IFN-gamma chemokine response led by IP-10-CXCL10 (q_adj 0.018; module q 0.0013). This is plausible disease biology but may partly reflect residual eGFR or age effects. IL-2Ra is an unconfirmed single-assay hit. Adjusting for eGFR may also remove real disease signal if disease causes eGFR loss. Replicate IP-10 and IL-2Ra and rerun with eGFR-independent adjustment.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005788825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13073,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8309,
+    "output_tokens_details": {
+      "thinking_tokens": 6597
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13073
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8309,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13073,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13073,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21057
+}

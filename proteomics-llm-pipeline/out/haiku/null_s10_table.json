@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Renal clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "Cystatin C ratio 1.353, q 0.00052",
+          "B2M ratio 1.35, q 0.014",
+          "eGFR median 68.5 vs 86.0"
+        ],
+        "rationale": "Top hits are filtration-cleared markers, and cases have much lower eGFR. The signal tracks kidney function rather than disease-specific biology."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.501, q 0.0041",
+          "PF-4-CXCL4 ratio 2.321, q 0.035",
+          "CD40L soluble ratio 2.061, q 0.013"
+        ],
+        "rationale": "Platelet-granule proteins rising together suggests platelet activation during collection or processing. Disease-driven activation cannot be excluded without processing metadata."
+      },
+      {
+        "label": "Nominal eGFR-associated hits",
+        "proteins": [
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "Endostatin p 0.033, q 0.28",
+          "GDF-15 p 0.042, q 0.33"
+        ],
+        "rationale": "Nominal hits that are not significant after BH correction. Both are renally cleared or strongly eGFR-associated, so kidney function is the likely driver."
+      },
+      {
+        "label": "FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4 ratio 1.504, q 0.031",
+          "BMI case 26.1 vs control 26.9"
+        ],
+        "rationale": "Survives BH at q 0.031, but cases have lower BMI, so adiposity does not explain it. Kidney-function association is plausible and unadjusted, so it stays uncertain."
+      },
+      {
+        "label": "Low-detection cytokines",
+        "proteins": [
+          "IL-10",
+          "IL-2",
+          "IL-17A",
+          "IL-6",
+          "IL-1b"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-10 pct_below_llod 29, q 0.035",
+          "IL-2 pct_below_llod 54",
+          "IL-1b pct_below_llod 51"
+        ],
+        "rationale": "Many values are below LLOD, so medians and ratios are unreliable. IL-10's q of 0.035 should not be trusted without censored-data modelling."
+      }
+    ],
+    "summary": "No protein shows a clearly disease-driven signal. The strongest hits (Cystatin C, B2M, TNF-RI/II, KIM-1) are renally cleared and track the large eGFR difference (68.5 vs 86.0). Platelet alpha-granule proteins (CXCL7, PF-4, soluble CD40L) rise together, consistent with platelet activation during collection or processing. Site is also strongly unbalanced (A: 12 cases vs 31 controls), so residual signal may be batch-driven. Adjusting for eGFR, site and processing metadata is needed before interpreting any disease signal. Hemolysis markers are absent from the panel. Low-detection cytokines are unreliable."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Renal clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"Cystatin C ratio 1.353, q 0.00052\", \"B2M ratio 1.35, q 0.014\", \"eGFR median 68.5 vs 86.0\"], \"rationale\": \"Top hits are filtration-cleared markers, and cases have much lower eGFR. The signal tracks kidney function rather than disease-specific biology.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"NAP-2-CXCL7 ratio 2.501, q 0.0041\", \"PF-4-CXCL4 ratio 2.321, q 0.035\", \"CD40L soluble ratio 2.061, q 0.013\"], \"rationale\": \"Platelet-granule proteins rising together suggests platelet activation during collection or processing. Disease-driven activation cannot be excluded without processing metadata.\"}, {\"label\": \"Nominal eGFR-associated hits\", \"proteins\": [\"Endostatin\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"Endostatin p 0.033, q 0.28\", \"GDF-15 p 0.042, q 0.33\"], \"rationale\": \"Nominal hits that are not significant after BH correction. Both are renally cleared or strongly eGFR-associated, so kidney function is the likely driver.\"}, {\"label\": \"FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"FABP4 ratio 1.504, q 0.031\", \"BMI case 26.1 vs control 26.9\"], \"rationale\": \"Survives BH at q 0.031, but cases have lower BMI, so adiposity does not explain it. Kidney-function association is plausible and unadjusted, so it stays uncertain.\"}, {\"label\": \"Low-detection cytokines\", \"proteins\": [\"IL-10\", \"IL-2\", \"IL-17A\", \"IL-6\", \"IL-1b\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-10 pct_below_llod 29, q 0.035\", \"IL-2 pct_below_llod 54\", \"IL-1b pct_below_llod 51\"], \"rationale\": \"Many values are below LLOD, so medians and ratios are unreliable. IL-10's q of 0.035 should not be trusted without censored-data modelling.\"}], \"summary\": \"No protein shows a clearly disease-driven signal. The strongest hits (Cystatin C, B2M, TNF-RI/II, KIM-1) are renally cleared and track the large eGFR difference (68.5 vs 86.0). Platelet alpha-granule proteins (CXCL7, PF-4, soluble CD40L) rise together, consistent with platelet activation during collection or processing. Site is also strongly unbalanced (A: 12 cases vs 31 controls), so residual signal may be batch-driven. Adjusting for eGFR, site and processing metadata is needed before interpreting any disease signal. Hemolysis markers are absent from the panel. Low-detection cytokines are unreliable.\"}",
+  "cost_usd": 0.004348950000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6286,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7126,
+    "output_tokens_details": {
+      "thinking_tokens": 5852
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6286
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7126,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6286,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6286,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7383
+}

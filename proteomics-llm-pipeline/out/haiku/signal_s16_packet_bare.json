@@ -1,0 +1,160 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module (adjusted)",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "Galectin-9",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P001",
+          "P014",
+          "P010",
+          "P008",
+          "P005"
+        ],
+        "rationale": "Module effect rises after adjustment (z 0.81, q_adj 3e-11), all members point the same way, and MIG-CXCL9 and I-TAC-CXCL11 pass q_adj<0.05. Site imbalance is unresolved, so batch confounding is not excluded."
+      },
+      {
+        "label": "Kidney filtration clearance",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P009",
+          "P002",
+          "P003",
+          "P016",
+          "P015",
+          "AX1"
+        ],
+        "rationale": "Unadjusted elevations track eGFR, which is lower in cases (67 vs 82). Module q_adj 0.74; Cystatin C fc_adj 1.00. Filtration explains these, not disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P004",
+          "P006",
+          "P017",
+          "P012",
+          "P013",
+          "P020",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score differs strongly by case (0.78 vs 0.08, p=1e-5) and site, though zero samples were flagged. Member effects vanish after adjustment; RANTES reverses sign. Probably ex vivo activation, though it could be a mediator."
+      },
+      {
+        "label": "Red-cell protein tied to hemolysis",
+        "proteins": [
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P022",
+          "M06"
+        ],
+        "rationale": "PRDX-1 fell 31% unadjusted and tracks hemolysis score (p=6e-15), but its effect vanishes after adjustment (q_adj 0.94). Hemolysis score does not differ by group (p=0.11)."
+      },
+      {
+        "label": "BAFF singleton",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P007",
+          "singletons"
+        ],
+        "rationale": "Outside any module, fc 1.41 with q_adj 0.024 after adjustment. Single-assay effects often reflect binding variants, cross-reactivity or plate effects; needs replication before biological claims."
+      },
+      {
+        "label": "Type-2 chemokine MDC (weak)",
+        "proteins": [
+          "MDC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P025",
+          "M13"
+        ],
+        "rationale": "MDC q_adj 0.054, but the type-2 chemokine module is not significant (q_adj 0.74) and unadjusted q is 0.10. Treat as a hypothesis only."
+      }
+    ],
+    "summary": "The only signal that survives covariate adjustment and module-level testing is the IFN-gamma chemokine module (MIG-CXCL9 and I-TAC-CXCL11 at q_adj<0.05). Most unadjusted hits are explained by eGFR (kidney module) or platelet release, which looks preanalytical: its score differs by case and site with zero flags. Site is strongly confounded with case (cases mostly site B, controls mostly A), and no site-stratified IFN result is reported, so batch is the main threat. Adjusting for platelet score may over-adjust if it is a mediator. Erythrocyte lysis shows no signal. BAFF is a singleton needing replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma chemokine module (adjusted)\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"Galectin-9\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P001\", \"P014\", \"P010\", \"P008\", \"P005\"], \"rationale\": \"Module effect rises after adjustment (z 0.81, q_adj 3e-11), all members point the same way, and MIG-CXCL9 and I-TAC-CXCL11 pass q_adj<0.05. Site imbalance is unresolved, so batch confounding is not excluded.\"}, {\"label\": \"Kidney filtration clearance\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P009\", \"P002\", \"P003\", \"P016\", \"P015\", \"AX1\"], \"rationale\": \"Unadjusted elevations track eGFR, which is lower in cases (67 vs 82). Module q_adj 0.74; Cystatin C fc_adj 1.00. Filtration explains these, not disease biology.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"CD40L soluble\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P004\", \"P006\", \"P017\", \"P012\", \"P013\", \"P020\", \"platelet_release\"], \"rationale\": \"Platelet score differs strongly by case (0.78 vs 0.08, p=1e-5) and site, though zero samples were flagged. Member effects vanish after adjustment; RANTES reverses sign. Probably ex vivo activation, though it could be a mediator.\"}, {\"label\": \"Red-cell protein tied to hemolysis\", \"proteins\": [\"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P022\", \"M06\"], \"rationale\": \"PRDX-1 fell 31% unadjusted and tracks hemolysis score (p=6e-15), but its effect vanishes after adjustment (q_adj 0.94). Hemolysis score does not differ by group (p=0.11).\"}, {\"label\": \"BAFF singleton\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P007\", \"singletons\"], \"rationale\": \"Outside any module, fc 1.41 with q_adj 0.024 after adjustment. Single-assay effects often reflect binding variants, cross-reactivity or plate effects; needs replication before biological claims.\"}, {\"label\": \"Type-2 chemokine MDC (weak)\", \"proteins\": [\"MDC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P025\", \"M13\"], \"rationale\": \"MDC q_adj 0.054, but the type-2 chemokine module is not significant (q_adj 0.74) and unadjusted q is 0.10. Treat as a hypothesis only.\"}], \"summary\": \"The only signal that survives covariate adjustment and module-level testing is the IFN-gamma chemokine module (MIG-CXCL9 and I-TAC-CXCL11 at q_adj<0.05). Most unadjusted hits are explained by eGFR (kidney module) or platelet release, which looks preanalytical: its score differs by case and site with zero flags. Site is strongly confounded with case (cases mostly site B, controls mostly A), and no site-stratified IFN result is reported, so batch is the main threat. Adjusting for platelet score may over-adjust if it is a mediator. Erythrocyte lysis shows no signal. BAFF is a singleton needing replication.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00717695,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13698,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10929,
+    "output_tokens_details": {
+      "thinking_tokens": 9445
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13698
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10929,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13698,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13698,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22135
+}

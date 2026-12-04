@@ -1,0 +1,126 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renally cleared filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M q=0.0033",
+          "Cystatin C q=0.047",
+          "TNF-RI q=0.0016",
+          "TNF-RII q=0.0029",
+          "FGF-23 q=0.0016"
+        ],
+        "rationale": "Classic eGFR-dependent markers all rise together, mimicking reduced filtration. Likely confounding unless the disease itself is renal. No eGFR adjustment is available to separate the two."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "NGAL-LCN2 ratio 1.743, q=1.4e-9",
+          "HAVCR1-KIM-1 ratio 2.029, q=4.4e-5"
+        ],
+        "rationale": "Strongest signal. Tubular injury markers rise in AKI/CKD and with neutrophil activation. Disease biology if renal, otherwise likely confounded by kidney function."
+      },
+      {
+        "label": "Fibrosis and vascular remodeling markers",
+        "proteins": [
+          "Osteopontin",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Osteopontin q=0.0021",
+          "Endostatin q=0.0024"
+        ],
+        "rationale": "Modest 1.35 to 1.42-fold increases. Both also rise with declining GFR and fibrotic or vascular stress, so they cannot be separated from renal function here."
+      },
+      {
+        "label": "FABP4 adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4 ratio 1.48, q=0.014"
+        ],
+        "rationale": "Rises with adiposity, metabolic disease, and CKD. Passes FDR only at a borderline level, and BMI or adiposity data are not reported."
+      },
+      {
+        "label": "Soluble CD40L platelet-activation signal",
+        "proteins": [
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "CD40L soluble q=0.047",
+          "4% below LLOD"
+        ],
+        "rationale": "Released by activated platelets ex vivo, and the signal is borderline after FDR. Collection tube, processing delay, and platelet count should be checked before interpreting."
+      }
+    ],
+    "summary": "Eleven assays pass q<0.05. Most form a coherent renal-function and tubular-injury pattern (NGAL-LCN2, HAVCR1-KIM-1, B2M, Cystatin C, TNF-RI/II, FGF-23), with 1.2 to 2.0-fold increases in cases. This could be renal disease biology or imbalance in eGFR between groups. No eGFR, age, or medication covariates were provided, so confounding cannot be excluded. Soluble CD40L (q=0.047) may reflect preanalytical platelet activation. Ignore assays mostly below LLOD with ratio 1.0 or unstable ratios (IL-9, IL-1b, TNF-b, IL-21, TSLP). Adjust for eGFR and validate in an independent cohort. The disease identity is needed to judge disease relevance."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renally cleared filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M q=0.0033\", \"Cystatin C q=0.047\", \"TNF-RI q=0.0016\", \"TNF-RII q=0.0029\", \"FGF-23 q=0.0016\"], \"rationale\": \"Classic eGFR-dependent markers all rise together, mimicking reduced filtration. Likely confounding unless the disease itself is renal. No eGFR adjustment is available to separate the two.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"NGAL-LCN2 ratio 1.743, q=1.4e-9\", \"HAVCR1-KIM-1 ratio 2.029, q=4.4e-5\"], \"rationale\": \"Strongest signal. Tubular injury markers rise in AKI/CKD and with neutrophil activation. Disease biology if renal, otherwise likely confounded by kidney function.\"}, {\"label\": \"Fibrosis and vascular remodeling markers\", \"proteins\": [\"Osteopontin\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"Osteopontin q=0.0021\", \"Endostatin q=0.0024\"], \"rationale\": \"Modest 1.35 to 1.42-fold increases. Both also rise with declining GFR and fibrotic or vascular stress, so they cannot be separated from renal function here.\"}, {\"label\": \"FABP4 adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"FABP4 ratio 1.48, q=0.014\"], \"rationale\": \"Rises with adiposity, metabolic disease, and CKD. Passes FDR only at a borderline level, and BMI or adiposity data are not reported.\"}, {\"label\": \"Soluble CD40L platelet-activation signal\", \"proteins\": [\"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"CD40L soluble q=0.047\", \"4% below LLOD\"], \"rationale\": \"Released by activated platelets ex vivo, and the signal is borderline after FDR. Collection tube, processing delay, and platelet count should be checked before interpreting.\"}], \"summary\": \"Eleven assays pass q<0.05. Most form a coherent renal-function and tubular-injury pattern (NGAL-LCN2, HAVCR1-KIM-1, B2M, Cystatin C, TNF-RI/II, FGF-23), with 1.2 to 2.0-fold increases in cases. This could be renal disease biology or imbalance in eGFR between groups. No eGFR, age, or medication covariates were provided, so confounding cannot be excluded. Soluble CD40L (q=0.047) may reflect preanalytical platelet activation. Ignore assays mostly below LLOD with ratio 1.0 or unstable ratios (IL-9, IL-1b, TNF-b, IL-21, TSLP). Adjust for eGFR and validate in an independent cohort. The disease identity is needed to judge disease relevance.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0037375750000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5971,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5982,
+    "output_tokens_details": {
+      "thinking_tokens": 4703
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5971
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5982,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5971,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5971,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6561
+}

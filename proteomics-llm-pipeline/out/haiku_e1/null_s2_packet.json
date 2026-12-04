@@ -1,0 +1,174 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P003",
+          "P014",
+          "P008",
+          "P009",
+          "P015",
+          "P016",
+          "AX1",
+          "covariate_balance.site"
+        ],
+        "rationale": "Module tracks platelet_score (AX1 rho -0.84), which is site-driven (site B mean 1.0 vs A -0.41; cases mostly site B). Adjusted effect vanishes (M02 q_adj 0.71). Likely ex vivo platelet activation."
+      },
+      {
+        "label": "Kidney filtration (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83, p=7e-6). Module effect of 0.64 z unadjusted falls to 0.09 after eGFR adjustment (M01 q_adj 0.71). Members reflect filtration, not disease."
+      },
+      {
+        "label": "GDF-15 residual signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "M01",
+          "covariate_balance.egfr",
+          "egfr_only_model"
+        ],
+        "rationale": "Only protein with q_adj below 0.10 (0.065), but not below 0.05. Strongest covariate is eGFR (p=7e-4), and eGFR-only model gives q 0.35. GDF-15 is nonspecific, so this is not robust."
+      },
+      {
+        "label": "Erythrocyte-lysis peroxiredoxins",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "P013",
+          "P030",
+          "M15",
+          "covariate_balance.hemolysis_score"
+        ],
+        "rationale": "Red-cell peroxiredoxins track hemolysis_score (p about 1e-11). Hemolysis is balanced by group (0.07 vs 0.04), and the one flagged sample is a control. Opposite directions and non-significant q (0.14, 0.37) limit inference."
+      },
+      {
+        "label": "Neutrophil granule protein NGAL-LCN2",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P005",
+          "M04",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "NGAL rises with falling eGFR (p=2.4e-4), and neutrophil granule proteins are also released by delayed processing. Adjusted fc is 1.06 (q 0.94), and the module vanishes after adjustment (M04 q_adj 0.86)."
+      },
+      {
+        "label": "IGFBP-1/IGFBP-2 metabolic signal",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P011",
+          "P019",
+          "M03",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Biologically plausible (insulin resistance), with adjusted fc about 1.3 for both. However q_adj is 0.64 and 0.76, age and BMI remain the strongest covariates, and module q_adj is 0.43."
+      },
+      {
+        "label": "BAFF (weak, unexplained)",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P006"
+        ],
+        "rationale": "Unadjusted fc 1.22 (q 0.094) falls to 1.14 adjusted (q 0.76). Not in any module, and platelet_score association is weak (p 0.13). Probably noise at this sample size."
+      }
+    ],
+    "summary": "Cases show no robust disease-related protein signal. Platelet-release proteins (module q 0.005 unadjusted) reflect a site-driven preanalytical artifact: platelet_score tracks site B and vanishes after adjustment. Kidney-filtration markers reflect lower eGFR in cases (68 vs 83), a confounder. GDF-15 is the only protein with q_adj below 0.10 (0.065), but it is not significant at 0.05, loses support under eGFR-only adjustment, and is nonspecific. No biology module survives adjustment. Caution: eGFR may lie on the disease pathway, so adjusting for it could remove real signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P003\", \"P014\", \"P008\", \"P009\", \"P015\", \"P016\", \"AX1\", \"covariate_balance.site\"], \"rationale\": \"Module tracks platelet_score (AX1 rho -0.84), which is site-driven (site B mean 1.0 vs A -0.41; cases mostly site B). Adjusted effect vanishes (M02 q_adj 0.71). Likely ex vivo platelet activation.\"}, {\"label\": \"Kidney filtration (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"AX2\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (68 vs 83, p=7e-6). Module effect of 0.64 z unadjusted falls to 0.09 after eGFR adjustment (M01 q_adj 0.71). Members reflect filtration, not disease.\"}, {\"label\": \"GDF-15 residual signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P001\", \"M01\", \"covariate_balance.egfr\", \"egfr_only_model\"], \"rationale\": \"Only protein with q_adj below 0.10 (0.065), but not below 0.05. Strongest covariate is eGFR (p=7e-4), and eGFR-only model gives q 0.35. GDF-15 is nonspecific, so this is not robust.\"}, {\"label\": \"Erythrocyte-lysis peroxiredoxins\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"P013\", \"P030\", \"M15\", \"covariate_balance.hemolysis_score\"], \"rationale\": \"Red-cell peroxiredoxins track hemolysis_score (p about 1e-11). Hemolysis is balanced by group (0.07 vs 0.04), and the one flagged sample is a control. Opposite directions and non-significant q (0.14, 0.37) limit inference.\"}, {\"label\": \"Neutrophil granule protein NGAL-LCN2\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P005\", \"M04\", \"covariate_balance.egfr\"], \"rationale\": \"NGAL rises with falling eGFR (p=2.4e-4), and neutrophil granule proteins are also released by delayed processing. Adjusted fc is 1.06 (q 0.94), and the module vanishes after adjustment (M04 q_adj 0.86).\"}, {\"label\": \"IGFBP-1/IGFBP-2 metabolic signal\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P011\", \"P019\", \"M03\", \"covariate_balance.bmi\"], \"rationale\": \"Biologically plausible (insulin resistance), with adjusted fc about 1.3 for both. However q_adj is 0.64 and 0.76, age and BMI remain the strongest covariates, and module q_adj is 0.43.\"}, {\"label\": \"BAFF (weak, unexplained)\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P006\"], \"rationale\": \"Unadjusted fc 1.22 (q 0.094) falls to 1.14 adjusted (q 0.76). Not in any module, and platelet_score association is weak (p 0.13). Probably noise at this sample size.\"}], \"summary\": \"Cases show no robust disease-related protein signal. Platelet-release proteins (module q 0.005 unadjusted) reflect a site-driven preanalytical artifact: platelet_score tracks site B and vanishes after adjustment. Kidney-filtration markers reflect lower eGFR in cases (68 vs 83), a confounder. GDF-15 is the only protein with q_adj below 0.10 (0.065), but it is not significant at 0.05, loses support under eGFR-only adjustment, and is nonspecific. No biology module survives adjustment. Caution: eGFR may lie on the disease pathway, so adjusting for it could remove real signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.006556075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13959,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9622,
+    "output_tokens_details": {
+      "thinking_tokens": 7875
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13959
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9622,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13959,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13959,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22527
+}

@@ -1,0 +1,140 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-\u03b3 / immune-activation chemokine and receptor axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "IL-18BP",
+          "IL-2Ra",
+          "TNF-RII",
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "MIG-CXCL9 q=0.011",
+          "IP-10-CXCL10 q=0.016",
+          "IL-18BP q=0.0023",
+          "IL-2Ra q=0.027",
+          "TNF-RII q=0.027",
+          "BAFF q=0.027"
+        ],
+        "rationale": "Six IFN-\u03b3-inducible and lymphocyte-activation markers are all up with q\u22640.027, forming a coherent Th1-type pattern. IFN-\u03b3 itself is not significant, so pathway specificity is unproven."
+      },
+      {
+        "label": "Platelet alpha-granule release signature",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "VEGF-A",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.25",
+          "NAP-2-CXCL7 ratio 2.04",
+          "CD40L soluble q=0.02",
+          "PDGF-A-B p=0.025",
+          "VEGF-A p=0.015",
+          "RANTES p=0.077"
+        ],
+        "rationale": "PF-4 and NAP-2 are about 2-fold up, with other platelet-stored proteins trending up. Platelet activation during collection or processing, or platelet count differences, could explain this. Real platelet biology is not excluded."
+      },
+      {
+        "label": "B2M elevation (top hit)",
+        "proteins": [
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "B2M q=0.0023",
+          "B2M ratio 1.375",
+          "Cystatin C p=0.022"
+        ],
+        "rationale": "B2M has the strongest q but is renally cleared and IFN-inducible. Cystatin C is only weakly up, so renal function alone is unlikely to explain it. Needs eGFR adjustment."
+      },
+      {
+        "label": "Mild renal-function axis",
+        "proteins": [
+          "NGAL-LCN2",
+          "Cystatin C",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "NGAL-LCN2 p=0.02",
+          "Cystatin C p=0.022",
+          "FGF-23 p=0.013"
+        ],
+        "rationale": "NGAL, cystatin C and FGF-23 are modestly up (q 0.14 to 0.18), consistent with mild renal function differences between groups. Not significant after correction. Adjust for eGFR."
+      },
+      {
+        "label": "Nominal GFAP decrease",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "GFAP p=0.041",
+          "GFAP q=0.27"
+        ],
+        "rationale": "Nominal decrease (p=0.041) does not survive multiple-testing correction (q=0.27). Not reliable enough for biological inference."
+      }
+    ],
+    "summary": "Ten assays pass q<0.05 but two clusters dominate. An IFN-\u03b3/immune-activation pattern (MIG-CXCL9, IP-10-CXCL10, IL-18BP, IL-2Ra, TNF-RII, BAFF) is coherent and plausibly disease biology, though IFN-\u03b3 itself is not significant. A platelet alpha-granule pattern (PF-4-CXCL4, NAP-2-CXCL7, sCD40L, with PDGF-AB, VEGF-A, RANTES trending) is most likely preanalytical or platelet-count driven; check collection, processing time and platelet counts. B2M, the top hit, may reflect renal clearance or IFN induction; adjust for eGFR. Many analytes (GM-CSF, IL-1b, IL-4, IL-12p70, IFN-b, etc.) are mostly below LLOD with identical medians and carry no information; IL-5, IL-9 and IL-13 are unreliable. Confirm in an independent cohort with matched collection SOPs."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-\u03b3 / immune-activation chemokine and receptor axis\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"IL-18BP\", \"IL-2Ra\", \"TNF-RII\", \"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"MIG-CXCL9 q=0.011\", \"IP-10-CXCL10 q=0.016\", \"IL-18BP q=0.0023\", \"IL-2Ra q=0.027\", \"TNF-RII q=0.027\", \"BAFF q=0.027\"], \"rationale\": \"Six IFN-\u03b3-inducible and lymphocyte-activation markers are all up with q\u22640.027, forming a coherent Th1-type pattern. IFN-\u03b3 itself is not significant, so pathway specificity is unproven.\"}, {\"label\": \"Platelet alpha-granule release signature\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"VEGF-A\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"PF-4-CXCL4 ratio 2.25\", \"NAP-2-CXCL7 ratio 2.04\", \"CD40L soluble q=0.02\", \"PDGF-A-B p=0.025\", \"VEGF-A p=0.015\", \"RANTES p=0.077\"], \"rationale\": \"PF-4 and NAP-2 are about 2-fold up, with other platelet-stored proteins trending up. Platelet activation during collection or processing, or platelet count differences, could explain this. Real platelet biology is not excluded.\"}, {\"label\": \"B2M elevation (top hit)\", \"proteins\": [\"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"B2M q=0.0023\", \"B2M ratio 1.375\", \"Cystatin C p=0.022\"], \"rationale\": \"B2M has the strongest q but is renally cleared and IFN-inducible. Cystatin C is only weakly up, so renal function alone is unlikely to explain it. Needs eGFR adjustment.\"}, {\"label\": \"Mild renal-function axis\", \"proteins\": [\"NGAL-LCN2\", \"Cystatin C\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"NGAL-LCN2 p=0.02\", \"Cystatin C p=0.022\", \"FGF-23 p=0.013\"], \"rationale\": \"NGAL, cystatin C and FGF-23 are modestly up (q 0.14 to 0.18), consistent with mild renal function differences between groups. Not significant after correction. Adjust for eGFR.\"}, {\"label\": \"Nominal GFAP decrease\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"GFAP p=0.041\", \"GFAP q=0.27\"], \"rationale\": \"Nominal decrease (p=0.041) does not survive multiple-testing correction (q=0.27). Not reliable enough for biological inference.\"}], \"summary\": \"Ten assays pass q<0.05 but two clusters dominate. An IFN-\u03b3/immune-activation pattern (MIG-CXCL9, IP-10-CXCL10, IL-18BP, IL-2Ra, TNF-RII, BAFF) is coherent and plausibly disease biology, though IFN-\u03b3 itself is not significant. A platelet alpha-granule pattern (PF-4-CXCL4, NAP-2-CXCL7, sCD40L, with PDGF-AB, VEGF-A, RANTES trending) is most likely preanalytical or platelet-count driven; check collection, processing time and platelet counts. B2M, the top hit, may reflect renal clearance or IFN induction; adjust for eGFR. Many analytes (GM-CSF, IL-1b, IL-4, IL-12p70, IFN-b, etc.) are mostly below LLOD with identical medians and carry no information; IL-5, IL-9 and IL-13 are unreliable. Confirm in an independent cohort with matched collection SOPs.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.004980574999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5959,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8471,
+    "output_tokens_details": {
+      "thinking_tokens": 6924
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5959
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8471,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5959,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5959,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6552
+}

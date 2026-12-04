@@ -1,0 +1,160 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Interferon-gamma response module (adjusted, unconfirmed)",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "M01",
+          "P001",
+          "P004",
+          "P006",
+          "P007",
+          "P015",
+          "P012"
+        ],
+        "rationale": "Only biology module with adjusted signal: all six members up after adjustment (adj z 0.656, q_adj 1.4e-6), yet no member has q_adj<0.05 and residual correlation is near zero, so the module p-value looks inflated; verify."
+      },
+      {
+        "label": "eGFR-driven kidney filtration signal",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P005",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted up-shift is fully explained by eGFR: adjusted effect 0.019, q_adj 0.95; cases have lower eGFR (68.8 vs 87.7). Caveat: if disease lowers eGFR, adjustment may remove real signal."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis) artifact",
+        "proteins": [
+          "PRDX-1",
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M06",
+          "P028",
+          "preanalytical_scores.erythrocyte_lysis",
+          "AX3"
+        ],
+        "rationale": "All four hemolysis-flagged samples are cases (0 controls); PRDX-1 tracks hemolysis_score (p=1.8e-12) and member residuals are strongly negatively correlated. Treat as handling artifact; test excluding flagged samples."
+      },
+      {
+        "label": "Platelet-release and site B batch effect",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M11",
+          "preanalytical_scores.platelet_release",
+          "AX2",
+          "AX5",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score mainly reflects site (site B +0.56 vs A -0.56), and site B is over-represented in cases (33 vs 23). No member reaches significance; treat as batch, not disease."
+      },
+      {
+        "label": "Age-linked neurofilament signal",
+        "proteins": [
+          "Neurofilament L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P014",
+          "M13"
+        ],
+        "rationale": "Unadjusted fold change 1.28 is non-significant (q 0.13) and attenuates to 1.17 after adjustment (q 0.61); age is the strongest covariate (p=3e-7), so the marker tracks age and renal function."
+      },
+      {
+        "label": "Acute-phase trend (not established)",
+        "proteins": [
+          "SAA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M05",
+          "P011"
+        ],
+        "rationale": "Module and SAA trend down in cases (adj z -0.29, SAA fc 0.65) with all members in the same direction, but module q is 0.15 and SAA q_adj is 0.29; not established."
+      }
+    ],
+    "summary": "Little robust disease signal. After adjustment no protein reaches q<0.10. The only biology module with nominal adjusted signal is interferon-gamma response (all members up, module q_adj 1.4e-6), but no individual member is significant and the module p-value is hard to reconcile with near-zero residual correlation, so it needs independent confirmation. Kidney filtration (eGFR, 68.8 vs 87.7) explains the unadjusted signal almost entirely. Hemolysis (all four flagged samples are cases) and site B platelet-release batch effects are differential preanalytical artifacts. Several assays are heavily censored (Ep-CAM 31% below LLOD), and 24 assays were dropped for low quantifiability, including IFN-g and IL-17A."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Interferon-gamma response module (adjusted, unconfirmed)\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"M01\", \"P001\", \"P004\", \"P006\", \"P007\", \"P015\", \"P012\"], \"rationale\": \"Only biology module with adjusted signal: all six members up after adjustment (adj z 0.656, q_adj 1.4e-6), yet no member has q_adj<0.05 and residual correlation is near zero, so the module p-value looks inflated; verify.\"}, {\"label\": \"eGFR-driven kidney filtration signal\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"AX1\", \"P005\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted up-shift is fully explained by eGFR: adjusted effect 0.019, q_adj 0.95; cases have lower eGFR (68.8 vs 87.7). Caveat: if disease lowers eGFR, adjustment may remove real signal.\"}, {\"label\": \"Erythrocyte lysis (hemolysis) artifact\", \"proteins\": [\"PRDX-1\", \"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M06\", \"P028\", \"preanalytical_scores.erythrocyte_lysis\", \"AX3\"], \"rationale\": \"All four hemolysis-flagged samples are cases (0 controls); PRDX-1 tracks hemolysis_score (p=1.8e-12) and member residuals are strongly negatively correlated. Treat as handling artifact; test excluding flagged samples.\"}, {\"label\": \"Platelet-release and site B batch effect\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M11\", \"preanalytical_scores.platelet_release\", \"AX2\", \"AX5\", \"covariate_balance.site\"], \"rationale\": \"Platelet score mainly reflects site (site B +0.56 vs A -0.56), and site B is over-represented in cases (33 vs 23). No member reaches significance; treat as batch, not disease.\"}, {\"label\": \"Age-linked neurofilament signal\", \"proteins\": [\"Neurofilament L\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P014\", \"M13\"], \"rationale\": \"Unadjusted fold change 1.28 is non-significant (q 0.13) and attenuates to 1.17 after adjustment (q 0.61); age is the strongest covariate (p=3e-7), so the marker tracks age and renal function.\"}, {\"label\": \"Acute-phase trend (not established)\", \"proteins\": [\"SAA\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M05\", \"P011\"], \"rationale\": \"Module and SAA trend down in cases (adj z -0.29, SAA fc 0.65) with all members in the same direction, but module q is 0.15 and SAA q_adj is 0.29; not established.\"}], \"summary\": \"Little robust disease signal. After adjustment no protein reaches q<0.10. The only biology module with nominal adjusted signal is interferon-gamma response (all members up, module q_adj 1.4e-6), but no individual member is significant and the module p-value is hard to reconcile with near-zero residual correlation, so it needs independent confirmation. Kidney filtration (eGFR, 68.8 vs 87.7) explains the unadjusted signal almost entirely. Hemolysis (all four flagged samples are cases) and site B platelet-release batch effects are differential preanalytical artifacts. Several assays are heavily censored (Ep-CAM 31% below LLOD), and 24 assays were dropped for low quantifiability, including IFN-g and IL-17A.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.007402199999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12368,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11712,
+    "output_tokens_details": {
+      "thinking_tokens": 10116
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12368
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11712,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12368,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12368,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19830
+}

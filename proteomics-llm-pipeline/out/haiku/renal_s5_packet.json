@@ -1,0 +1,177 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney filtration proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P004",
+          "P005",
+          "P006",
+          "P007",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (66.9 vs 88.2; p=4e-11). These filtration-cleared proteins rise as eGFR falls. Adjusted effects are null (q_adj 0.56 to 0.97)."
+      },
+      {
+        "label": "residual kidney injury signal (KIM-1)",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P003",
+          "M01",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Survives eGFR adjustment (fc_adj 1.77, q_adj 0.047) with a residual eGFR term (p=0.0018). Linear eGFR adjustment may be incomplete. KIM-1 is also a tubular injury marker, so true injury is possible."
+      },
+      {
+        "label": "platelet release ex vivo",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "AX2",
+          "covariate_balance.site",
+          "P009",
+          "P015",
+          "P016",
+          "P017",
+          "P025",
+          "P026"
+        ],
+        "rationale": "Platelet score is higher in cases (0.55 vs 0.02), but it tracks site B (1.0 vs -0.37). Effects vanish after adjustment (adj z -0.27, q 0.27). No samples were flagged, so QC missed it."
+      },
+      {
+        "label": "MPO single-assay decrease",
+        "proteins": [
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P010",
+          "singletons",
+          "M07"
+        ],
+        "rationale": "Nominal down-shift (fc_adj 0.57, q_adj 0.047), but it is a singleton. The neutrophil module is null (q_adj 0.62), and the assay is flagged for binding variant, cross-reactivity or plate effects."
+      },
+      {
+        "label": "M-CSF adjustment-dependent single assay",
+        "proteins": [
+          "M-CSF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P022",
+          "singletons",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Null unadjusted (q 0.24). Appears only after eGFR adjustment (fc 1.14 to 1.39, q_adj 0.047), sits outside any module, and is a single assay. Likely technical or an adjustment artefact."
+      },
+      {
+        "label": "unadjusted tumour-shed decrease",
+        "proteins": [
+          "HE4-WFDC2",
+          "Mesothelin soluble",
+          "EGFR",
+          "CA9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M03",
+          "P020"
+        ],
+        "rationale": "Unadjusted decrease (q 0.013) does not survive adjustment (q_adj 0.64). No member reaches significance, so the evidence is weak."
+      },
+      {
+        "label": "unadjusted angiogenesis increase",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P008",
+          "P018"
+        ],
+        "rationale": "Unadjusted increase (q 0.013) attenuates after adjustment (adj z 0.29, q 0.13). Endostatin is strongly eGFR-driven, so its unadjusted signal is confounded. Not established."
+      }
+    ],
+    "summary": "Case-control differences are dominated by eGFR (66.9 vs 88.2, p=4e-11) and site imbalance (site B: 36 cases, 12 controls). Kidney-filtration proteins are eGFR-confounded and mostly null after adjustment. Platelet-release proteins track site B and ex vivo processing, not case status, and vanish after platelet_score adjustment, though QC flagged no samples. Erythrocyte lysis is not elevated. After adjustment no biology module is significant (all q_adj at least 0.13). Remaining hits are KIM-1 (q 0.047, possibly incomplete eGFR adjustment) and two single-assay results (MPO, M-CSF; q 0.047) with plausible technical causes. No robust disease signal. Verify assays and processing batches, and consider whether eGFR lies on the disease pathway, since adjusting for it may remove real biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-linked kidney filtration proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P004\", \"P005\", \"P006\", \"P007\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have markedly lower eGFR (66.9 vs 88.2; p=4e-11). These filtration-cleared proteins rise as eGFR falls. Adjusted effects are null (q_adj 0.56 to 0.97).\"}, {\"label\": \"residual kidney injury signal (KIM-1)\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P003\", \"M01\", \"covariate_balance.egfr\"], \"rationale\": \"Survives eGFR adjustment (fc_adj 1.77, q_adj 0.047) with a residual eGFR term (p=0.0018). Linear eGFR adjustment may be incomplete. KIM-1 is also a tubular injury marker, so true injury is possible.\"}, {\"label\": \"platelet release ex vivo\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"AX2\", \"covariate_balance.site\", \"P009\", \"P015\", \"P016\", \"P017\", \"P025\", \"P026\"], \"rationale\": \"Platelet score is higher in cases (0.55 vs 0.02), but it tracks site B (1.0 vs -0.37). Effects vanish after adjustment (adj z -0.27, q 0.27). No samples were flagged, so QC missed it.\"}, {\"label\": \"MPO single-assay decrease\", \"proteins\": [\"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P010\", \"singletons\", \"M07\"], \"rationale\": \"Nominal down-shift (fc_adj 0.57, q_adj 0.047), but it is a singleton. The neutrophil module is null (q_adj 0.62), and the assay is flagged for binding variant, cross-reactivity or plate effects.\"}, {\"label\": \"M-CSF adjustment-dependent single assay\", \"proteins\": [\"M-CSF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P022\", \"singletons\", \"covariate_balance.egfr\"], \"rationale\": \"Null unadjusted (q 0.24). Appears only after eGFR adjustment (fc 1.14 to 1.39, q_adj 0.047), sits outside any module, and is a single assay. Likely technical or an adjustment artefact.\"}, {\"label\": \"unadjusted tumour-shed decrease\", \"proteins\": [\"HE4-WFDC2\", \"Mesothelin soluble\", \"EGFR\", \"CA9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M03\", \"P020\"], \"rationale\": \"Unadjusted decrease (q 0.013) does not survive adjustment (q_adj 0.64). No member reaches significance, so the evidence is weak.\"}, {\"label\": \"unadjusted angiogenesis increase\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P008\", \"P018\"], \"rationale\": \"Unadjusted increase (q 0.013) attenuates after adjustment (adj z 0.29, q 0.13). Endostatin is strongly eGFR-driven, so its unadjusted signal is confounded. Not established.\"}], \"summary\": \"Case-control differences are dominated by eGFR (66.9 vs 88.2, p=4e-11) and site imbalance (site B: 36 cases, 12 controls). Kidney-filtration proteins are eGFR-confounded and mostly null after adjustment. Platelet-release proteins track site B and ex vivo processing, not case status, and vanish after platelet_score adjustment, though QC flagged no samples. Erythrocyte lysis is not elevated. After adjustment no biology module is significant (all q_adj at least 0.13). Remaining hits are KIM-1 (q 0.047, possibly incomplete eGFR adjustment) and two single-assay results (MPO, M-CSF; q 0.047) with plausible technical causes. No robust disease signal. Verify assays and processing batches, and consider whether eGFR lies on the disease pathway, since adjusting for it may remove real biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.0062869499999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13230,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9266,
+    "output_tokens_details": {
+      "thinking_tokens": 7509
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13230
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9266,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13230,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13230,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21606
+}

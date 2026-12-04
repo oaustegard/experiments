@@ -1,0 +1,170 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "MIG-CXCL9 q=0.0005",
+          "IP-10-CXCL10 q=0.006",
+          "I-TAC-CXCL11 q=0.0094",
+          "IL-18BP q=0.006",
+          "eGFR 66.9 vs 83.1"
+        ],
+        "rationale": "Coherent IFN-\u03b3-inducible axis, ratio 1.35-1.70, and a plausible disease signal. CXCL9/CXCL10 also rise with lower eGFR, and no covariate adjustment was done, so disease origin cannot be separated."
+      },
+      {
+        "label": "eGFR-linked clearance markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M q=0.0011",
+          "TNF-RII q=0.002",
+          "Endostatin q=0.0066",
+          "TNF-RI q=0.0094",
+          "Cystatin C p=0.04",
+          "GDF-15 q=0.1",
+          "eGFR 66.9 vs 83.1"
+        ],
+        "rationale": "Renally cleared or kidney-function-associated proteins are higher in cases, matching the 16-point eGFR gap. Several of the most significant hits belong here. Adjust for eGFR before any biological reading."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.215",
+          "NAP-2-CXCL7 ratio 2.022",
+          "PDGF-A-B ratio 1.938",
+          "CD40L soluble q=0.078"
+        ],
+        "rationale": "Platelet-derived proteins rise together, which suggests activation during collection or processing. Their q values (0.08-0.15) are weak, and disease-related platelet activation remains possible. Check handling and processing times."
+      },
+      {
+        "label": "FABP4 adipokine rise",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4 ratio 1.763 q=0.0028",
+          "BMI 26.9 vs 26.2"
+        ],
+        "rationale": "Strong, significant rise despite similar BMI, so adiposity does not explain it. FABP4 may also track kidney function or metabolic state, so attribution is unclear."
+      },
+      {
+        "label": "Erythrocyte-enriched peroxiredoxins down",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "PRDX-6 q=0.037",
+          "PRDX-1 p=0.17"
+        ],
+        "rationale": "PRDX-6 is the only down-regulated protein with q<0.05. Hemolysis would raise erythrocyte proteins, not lower them, so hemolysis is unlikely. Site imbalance or an unrecognised batch effect remains possible."
+      },
+      {
+        "label": "Proteinase 3 borderline rise",
+        "proteins": [
+          "Proteinase 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "Proteinase 3 q=0.05",
+          "MPO p=0.43"
+        ],
+        "rationale": "Borderline significance, and MPO, a co-granule protein, is unchanged. This could reflect neutrophil activation during handling or a chance finding."
+      },
+      {
+        "label": "Nominal angiogenic decreases",
+        "proteins": [
+          "VEGF-D",
+          "Ang-2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "VEGF-D q=0.1",
+          "Ang-2 q=0.15"
+        ],
+        "rationale": "Nominal decreases only, with q at or above 0.1 and no coherent pathway. Treat as hypothesis-generating at most."
+      }
+    ],
+    "summary": "Cases show a coherent IFN-\u03b3 chemokine rise (CXCL9, CXCL10, CXCL11, IL-18BP; q\u22640.006), the only plausible disease-type module, but CXCL9/CXCL10 also track lower eGFR (66.9 vs 83.1) and the analysis is unadjusted. The most significant hits (B2M, TNF-RI/II, endostatin, cystatin C, GDF-15) are kidney-clearance markers, best read as confounding. Platelet alpha-granule proteins (PF-4, NAP-2, PDGF-AB, sCD40L) rise together, suggesting collection or processing artifact, though their q values are 0.08-0.15. Site is imbalanced (A 15 vs 32, B 35 vs 18), so batch effects are possible. Several analytes sit near LLOD (IFN-\u03b3, IL-2). A disease signal is not established without eGFR and site adjustment."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"MIG-CXCL9 q=0.0005\", \"IP-10-CXCL10 q=0.006\", \"I-TAC-CXCL11 q=0.0094\", \"IL-18BP q=0.006\", \"eGFR 66.9 vs 83.1\"], \"rationale\": \"Coherent IFN-\u03b3-inducible axis, ratio 1.35-1.70, and a plausible disease signal. CXCL9/CXCL10 also rise with lower eGFR, and no covariate adjustment was done, so disease origin cannot be separated.\"}, {\"label\": \"eGFR-linked clearance markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"Endostatin\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M q=0.0011\", \"TNF-RII q=0.002\", \"Endostatin q=0.0066\", \"TNF-RI q=0.0094\", \"Cystatin C p=0.04\", \"GDF-15 q=0.1\", \"eGFR 66.9 vs 83.1\"], \"rationale\": \"Renally cleared or kidney-function-associated proteins are higher in cases, matching the 16-point eGFR gap. Several of the most significant hits belong here. Adjust for eGFR before any biological reading.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 2.215\", \"NAP-2-CXCL7 ratio 2.022\", \"PDGF-A-B ratio 1.938\", \"CD40L soluble q=0.078\"], \"rationale\": \"Platelet-derived proteins rise together, which suggests activation during collection or processing. Their q values (0.08-0.15) are weak, and disease-related platelet activation remains possible. Check handling and processing times.\"}, {\"label\": \"FABP4 adipokine rise\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4 ratio 1.763 q=0.0028\", \"BMI 26.9 vs 26.2\"], \"rationale\": \"Strong, significant rise despite similar BMI, so adiposity does not explain it. FABP4 may also track kidney function or metabolic state, so attribution is unclear.\"}, {\"label\": \"Erythrocyte-enriched peroxiredoxins down\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"PRDX-6 q=0.037\", \"PRDX-1 p=0.17\"], \"rationale\": \"PRDX-6 is the only down-regulated protein with q<0.05. Hemolysis would raise erythrocyte proteins, not lower them, so hemolysis is unlikely. Site imbalance or an unrecognised batch effect remains possible.\"}, {\"label\": \"Proteinase 3 borderline rise\", \"proteins\": [\"Proteinase 3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"Proteinase 3 q=0.05\", \"MPO p=0.43\"], \"rationale\": \"Borderline significance, and MPO, a co-granule protein, is unchanged. This could reflect neutrophil activation during handling or a chance finding.\"}, {\"label\": \"Nominal angiogenic decreases\", \"proteins\": [\"VEGF-D\", \"Ang-2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"VEGF-D q=0.1\", \"Ang-2 q=0.15\"], \"rationale\": \"Nominal decreases only, with q at or above 0.1 and no coherent pathway. Treat as hypothesis-generating at most.\"}], \"summary\": \"Cases show a coherent IFN-\u03b3 chemokine rise (CXCL9, CXCL10, CXCL11, IL-18BP; q\u22640.006), the only plausible disease-type module, but CXCL9/CXCL10 also track lower eGFR (66.9 vs 83.1) and the analysis is unadjusted. The most significant hits (B2M, TNF-RI/II, endostatin, cystatin C, GDF-15) are kidney-clearance markers, best read as confounding. Platelet alpha-granule proteins (PF-4, NAP-2, PDGF-AB, sCD40L) rise together, suggesting collection or processing artifact, though their q values are 0.08-0.15. Site is imbalanced (A 15 vs 32, B 35 vs 18), so batch effects are possible. Several analytes sit near LLOD (IFN-\u03b3, IL-2). A disease signal is not established without eGFR and site adjustment.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0053747,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6300,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9174,
+    "output_tokens_details": {
+      "thinking_tokens": 7268
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6300
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9174,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6300,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6300,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7414
+}

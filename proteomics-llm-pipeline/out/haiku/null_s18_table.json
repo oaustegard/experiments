@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renal clearance cluster",
+        "proteins": [
+          "Endostatin",
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "Endostatin q=0.0042",
+          "TNF-RII q=0.0054",
+          "Cystatin C q=0.017",
+          "TNF-RI q=0.017",
+          "NGAL-LCN2 q=0.038",
+          "cohort eGFR 67.1 vs 86.2"
+        ],
+        "rationale": "All are renally cleared and rise with lower eGFR; cases have much lower eGFR. Ratios of 1.13-1.32 fit a kidney-function difference. Cannot be separated from disease without eGFR adjustment."
+      },
+      {
+        "label": "Platelet/clot activation markers",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.35,
+        "evidence": [
+          "PF-4-CXCL4 p=0.0044, q=0.077",
+          "CD40L soluble p=0.035, q=0.33",
+          "MMP-9 total p=0.035, q=0.33"
+        ],
+        "rationale": "PF-4 and soluble CD40L are released from activated platelets during clotting and handling; MMP-9 from platelets and neutrophils. Nominal p only. Processing-time data needed to decide."
+      },
+      {
+        "label": "MIG-CXCL9 lower",
+        "proteins": [
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "MIG-CXCL9 p=0.0033, q=0.068",
+          "ratio 0.678"
+        ],
+        "rationale": "Lower in cases at nominal p, but q=0.068 misses 0.05. An IFN-gamma-induced chemokine, so it could be biology or medication/site effects. Not robust to multiplicity correction."
+      },
+      {
+        "label": "Ferritin lower",
+        "proteins": [
+          "Ferritin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "Ferritin p=0.036, q=0.33",
+          "ratio 0.673"
+        ],
+        "rationale": "Nominal p=0.036 with q=0.33 and ratio 0.67. Ferritin tracks inflammation and iron status, which were not adjusted for. Too weak to interpret."
+      },
+      {
+        "label": "IL-17C low-detection signal",
+        "proteins": [
+          "IL-17C"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C pct_below_llod=39",
+          "IL-17C q=0.1"
+        ],
+        "rationale": "39% of values fall below LLOD, so the medians are dominated by censored values. Ratio 0.64 at q=0.1 is not interpretable."
+      }
+    ],
+    "summary": "Only five analytes pass BH correction at q<0.05 (Endostatin, TNF-RII, TNF-RI, Cystatin C, NGAL-LCN2). All are renally cleared and track eGFR, which differs strongly between groups (67 vs 86). The apparent signal is most plausibly a kidney-function confounder, not disease biology. Platelet/clot-activation markers (PF-4-CXCL4, CD40L soluble, MMP-9 total) raise a possible preanalytical concern but are not significant after correction. Site is imbalanced (A: 17 vs 31; B: 33 vs 19). Before claiming disease biology, adjust for eGFR and site and obtain processing-time data."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Renal clearance cluster\", \"proteins\": [\"Endostatin\", \"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"NGAL-LCN2\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"Endostatin q=0.0042\", \"TNF-RII q=0.0054\", \"Cystatin C q=0.017\", \"TNF-RI q=0.017\", \"NGAL-LCN2 q=0.038\", \"cohort eGFR 67.1 vs 86.2\"], \"rationale\": \"All are renally cleared and rise with lower eGFR; cases have much lower eGFR. Ratios of 1.13-1.32 fit a kidney-function difference. Cannot be separated from disease without eGFR adjustment.\"}, {\"label\": \"Platelet/clot activation markers\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.35, \"evidence\": [\"PF-4-CXCL4 p=0.0044, q=0.077\", \"CD40L soluble p=0.035, q=0.33\", \"MMP-9 total p=0.035, q=0.33\"], \"rationale\": \"PF-4 and soluble CD40L are released from activated platelets during clotting and handling; MMP-9 from platelets and neutrophils. Nominal p only. Processing-time data needed to decide.\"}, {\"label\": \"MIG-CXCL9 lower\", \"proteins\": [\"MIG-CXCL9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"MIG-CXCL9 p=0.0033, q=0.068\", \"ratio 0.678\"], \"rationale\": \"Lower in cases at nominal p, but q=0.068 misses 0.05. An IFN-gamma-induced chemokine, so it could be biology or medication/site effects. Not robust to multiplicity correction.\"}, {\"label\": \"Ferritin lower\", \"proteins\": [\"Ferritin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"Ferritin p=0.036, q=0.33\", \"ratio 0.673\"], \"rationale\": \"Nominal p=0.036 with q=0.33 and ratio 0.67. Ferritin tracks inflammation and iron status, which were not adjusted for. Too weak to interpret.\"}, {\"label\": \"IL-17C low-detection signal\", \"proteins\": [\"IL-17C\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C pct_below_llod=39\", \"IL-17C q=0.1\"], \"rationale\": \"39% of values fall below LLOD, so the medians are dominated by censored values. Ratio 0.64 at q=0.1 is not interpretable.\"}], \"summary\": \"Only five analytes pass BH correction at q<0.05 (Endostatin, TNF-RII, TNF-RI, Cystatin C, NGAL-LCN2). All are renally cleared and track eGFR, which differs strongly between groups (67 vs 86). The apparent signal is most plausibly a kidney-function confounder, not disease biology. Platelet/clot-activation markers (PF-4-CXCL4, CD40L soluble, MMP-9 total) raise a possible preanalytical concern but are not significant after correction. Site is imbalanced (A: 17 vs 31; B: 33 vs 19). Before claiming disease biology, adjust for eGFR and site and obtain processing-time data.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.003671825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6285,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5772,
+    "output_tokens_details": {
+      "thinking_tokens": 4456
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6285
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5772,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6285,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6285,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7369
+}

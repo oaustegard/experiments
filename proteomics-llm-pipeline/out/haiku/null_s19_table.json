@@ -1,0 +1,158 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal-clearance cluster, likely eGFR confounding",
+        "proteins": [
+          "TNF-RII",
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "Resistin",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "TNF-RII q=0.0022",
+          "B2M q=0.0045",
+          "Cystatin C",
+          "TNF-RI",
+          "Resistin",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "eGFR 68.3 vs 84.6"
+        ],
+        "rationale": "These are renally cleared markers, and cases have about 16 mL/min lower eGFR. The up-direction matches reduced clearance. Adjust for eGFR before attributing these to disease."
+      },
+      {
+        "label": "Platelet alpha-granule activation pattern",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 1.91",
+          "NAP-2-CXCL7 ratio 1.50",
+          "RANTES ratio 1.93",
+          "CD40L soluble ratio 1.66",
+          "PDGF-A-B ratio 1.55"
+        ],
+        "rationale": "Coordinated release of platelet-granule proteins suggests pre-analytic platelet activation from slow or traumatic processing. Real thrombo-inflammatory disease biology cannot be excluded. Handling metadata is needed."
+      },
+      {
+        "label": "Site imbalance between groups",
+        "proteins": [
+          "TNF-RII",
+          "B2M",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "site A: 18 cases vs 37 controls",
+          "site B: 32 cases vs 13 controls"
+        ],
+        "rationale": "Site is strongly unbalanced (about 2:1 in opposite directions). Batch effects could create or mask group differences. Site-stratified or adjusted analysis is needed."
+      },
+      {
+        "label": "Lower IP-10-CXCL10 in cases",
+        "proteins": [
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IP-10-CXCL10 ratio 0.66",
+          "q=0.0045"
+        ],
+        "rationale": "The decrease runs opposite to the eGFR effect, so renal clearance does not explain it. It could reflect lower interferon signalling or site effects. It is not separable from these."
+      },
+      {
+        "label": "GDF-15 elevation, age and eGFR",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "GDF-15 p=0.02, q=0.2",
+          "age 62.6 vs 61.3",
+          "eGFR 68.3 vs 84.6"
+        ],
+        "rationale": "GDF-15 rises with age and falling kidney function. It is not FDR-significant, and the group differences in age and eGFR are sufficient to explain it."
+      },
+      {
+        "label": "Low-detectability assays, not interpretable",
+        "proteins": [
+          "IL-31",
+          "IL-1a",
+          "IL-13"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "IL-31 58% below LLOD",
+          "IL-1a 54% below LLOD",
+          "IL-13 51% below LLOD",
+          "q>=0.21"
+        ],
+        "rationale": "Over half of values are below LLOD, so fold changes such as 0.47 or 2.42 are unstable. None pass FDR, so these cannot support a conclusion."
+      }
+    ],
+    "summary": "No disease-specific protein signal is established. Nominally significant differences (TNF-RII, B2M, IP-10-CXCL10) survive BH correction, but the renal-clearance markers track the 16 mL/min eGFR gap. The platelet alpha-granule set may reflect pre-analytic activation. Sites are imbalanced about 2:1 in opposite directions. Lower IP-10-CXCL10 in cases is the only signal not explained by eGFR, and it remains uncertain. Eligible conclusions require eGFR-, age-, and site-adjusted models plus processing-time metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Renal-clearance cluster, likely eGFR confounding\", \"proteins\": [\"TNF-RII\", \"B2M\", \"Cystatin C\", \"TNF-RI\", \"Resistin\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"TNF-RII q=0.0022\", \"B2M q=0.0045\", \"Cystatin C\", \"TNF-RI\", \"Resistin\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"eGFR 68.3 vs 84.6\"], \"rationale\": \"These are renally cleared markers, and cases have about 16 mL/min lower eGFR. The up-direction matches reduced clearance. Adjust for eGFR before attributing these to disease.\"}, {\"label\": \"Platelet alpha-granule activation pattern\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 1.91\", \"NAP-2-CXCL7 ratio 1.50\", \"RANTES ratio 1.93\", \"CD40L soluble ratio 1.66\", \"PDGF-A-B ratio 1.55\"], \"rationale\": \"Coordinated release of platelet-granule proteins suggests pre-analytic platelet activation from slow or traumatic processing. Real thrombo-inflammatory disease biology cannot be excluded. Handling metadata is needed.\"}, {\"label\": \"Site imbalance between groups\", \"proteins\": [\"TNF-RII\", \"B2M\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"site A: 18 cases vs 37 controls\", \"site B: 32 cases vs 13 controls\"], \"rationale\": \"Site is strongly unbalanced (about 2:1 in opposite directions). Batch effects could create or mask group differences. Site-stratified or adjusted analysis is needed.\"}, {\"label\": \"Lower IP-10-CXCL10 in cases\", \"proteins\": [\"IP-10-CXCL10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IP-10-CXCL10 ratio 0.66\", \"q=0.0045\"], \"rationale\": \"The decrease runs opposite to the eGFR effect, so renal clearance does not explain it. It could reflect lower interferon signalling or site effects. It is not separable from these.\"}, {\"label\": \"GDF-15 elevation, age and eGFR\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"GDF-15 p=0.02, q=0.2\", \"age 62.6 vs 61.3\", \"eGFR 68.3 vs 84.6\"], \"rationale\": \"GDF-15 rises with age and falling kidney function. It is not FDR-significant, and the group differences in age and eGFR are sufficient to explain it.\"}, {\"label\": \"Low-detectability assays, not interpretable\", \"proteins\": [\"IL-31\", \"IL-1a\", \"IL-13\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"IL-31 58% below LLOD\", \"IL-1a 54% below LLOD\", \"IL-13 51% below LLOD\", \"q>=0.21\"], \"rationale\": \"Over half of values are below LLOD, so fold changes such as 0.47 or 2.42 are unstable. None pass FDR, so these cannot support a conclusion.\"}], \"summary\": \"No disease-specific protein signal is established. Nominally significant differences (TNF-RII, B2M, IP-10-CXCL10) survive BH correction, but the renal-clearance markers track the 16 mL/min eGFR gap. The platelet alpha-granule set may reflect pre-analytic activation. Sites are imbalanced about 2:1 in opposite directions. Lower IP-10-CXCL10 in cases is the only signal not explained by eGFR, and it remains uncertain. Eligible conclusions require eGFR-, age-, and site-adjusted models plus processing-time metadata.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0040407,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6288,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6509,
+    "output_tokens_details": {
+      "thinking_tokens": 4922
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6288
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6509,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6288,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6288,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7409
+}

@@ -1,0 +1,185 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "IFN-gamma response module (IP-10-CXCL10 driven)",
+        "proteins": [
+          "IP-10-CXCL10",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M01",
+          "P002",
+          "P007"
+        ],
+        "rationale": "IFN-gamma module up in cases: adjusted q=7e-5, all members same direction, residual correlation ~0. IP-10-CXCL10 alone passes FDR (adj q=0.045). Single-member driven; eGFR adjustment may over-correct if on pathway."
+      },
+      {
+        "label": "Kidney filtration / eGFR gap",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P001",
+          "P003",
+          "P004",
+          "P005",
+          "P006",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have much lower eGFR (67 vs 86, p=7.5e-9). Module unadjusted z 0.72 falls to 0.054 (q 0.87) once eGFR is modelled. Caveat: if CKD is the disease itself, these become disease biology."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "PDGF-C",
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "AX1",
+          "P010",
+          "P011",
+          "P017",
+          "P022",
+          "P030"
+        ],
+        "rationale": "Case platelet-release score 0.37 vs 0.08 (p=0.035). PF-4-CXCL4 is explained by platelet score (p=2.6e-10). Module adjusted z -0.04, q 0.87. Consistent with handling-related platelet activation, not disease."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.9,
+        "evidence": [
+          "M07",
+          "P026",
+          "AX1",
+          "hemolysis_score"
+        ],
+        "rationale": "CA1 tracks hemolysis score (p=3.3e-22), not case status. Module adjusted q 0.94. Six hemolysed samples, five from site B. Red-cell proteins reflect draw or handling damage."
+      },
+      {
+        "label": "Site B collection batch imbalance",
+        "proteins": [
+          "MMP-9 total",
+          "IL-2Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "covariate_balance.site",
+          "AX3",
+          "P013",
+          "P009"
+        ],
+        "rationale": "Site B holds 33 cases vs 19 controls (p=0.009) and has higher platelet and hemolysis scores. MMP-9 tracks platelet score (p=0.006); IL-2Ra site_B p=0.095. Batch imbalance, not clearly disease."
+      },
+      {
+        "label": "Neutrophil degranulation / NGAL",
+        "proteins": [
+          "NGAL-LCN2",
+          "Proteinase 3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M03",
+          "P008",
+          "P021"
+        ],
+        "rationale": "Neutrophil module unadjusted q=0.033 falls to q=0.76 after adjustment. NGAL is renally cleared (eGFR p=0.026) and also released by delayed processing. Kidney, handling and disease effects cannot be separated."
+      },
+      {
+        "label": "No adjusted signal in ECM, angiogenesis, acute-phase, adipokine, IGF and endothelial modules",
+        "proteins": [
+          "MMP-3",
+          "VEGF-C",
+          "IL-6",
+          "Leptin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "M05",
+          "M06",
+          "M09",
+          "M10",
+          "M14",
+          "M15"
+        ],
+        "rationale": "Adjusted module effects are near zero (|z| at most 0.16, q at least 0.87). No detectable disease signal in these biology modules at this sample size."
+      }
+    ],
+    "summary": "Only one candidate disease signal survives adjustment: the IFN-gamma response module (M01; adjusted q=7e-5, all members same direction), led by IP-10-CXCL10 (P002; adjusted FC 1.6, q=0.045). IL-18BP does not survive adjustment. Most unadjusted differences are explained: kidney-filtration proteins track the large eGFR gap (M02), platelet-release and erythrocyte-lysis proteins track preanalytical scores (M04, M07), and site B is overrepresented in cases. Caveat: if kidney disease is the disease itself, eGFR is a mediator and adjusting for it removes real biology. 26 low-quantifiability assays were dropped, so their absence is uninformative."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"IFN-gamma response module (IP-10-CXCL10 driven)\", \"proteins\": [\"IP-10-CXCL10\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M01\", \"P002\", \"P007\"], \"rationale\": \"IFN-gamma module up in cases: adjusted q=7e-5, all members same direction, residual correlation ~0. IP-10-CXCL10 alone passes FDR (adj q=0.045). Single-member driven; eGFR adjustment may over-correct if on pathway.\"}, {\"label\": \"Kidney filtration / eGFR gap\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX2\", \"P001\", \"P003\", \"P004\", \"P005\", \"P006\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have much lower eGFR (67 vs 86, p=7.5e-9). Module unadjusted z 0.72 falls to 0.054 (q 0.87) once eGFR is modelled. Caveat: if CKD is the disease itself, these become disease biology.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"PDGF-C\", \"CD40L soluble\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M04\", \"AX1\", \"P010\", \"P011\", \"P017\", \"P022\", \"P030\"], \"rationale\": \"Case platelet-release score 0.37 vs 0.08 (p=0.035). PF-4-CXCL4 is explained by platelet score (p=2.6e-10). Module adjusted z -0.04, q 0.87. Consistent with handling-related platelet activation, not disease.\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.9, \"evidence\": [\"M07\", \"P026\", \"AX1\", \"hemolysis_score\"], \"rationale\": \"CA1 tracks hemolysis score (p=3.3e-22), not case status. Module adjusted q 0.94. Six hemolysed samples, five from site B. Red-cell proteins reflect draw or handling damage.\"}, {\"label\": \"Site B collection batch imbalance\", \"proteins\": [\"MMP-9 total\", \"IL-2Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"covariate_balance.site\", \"AX3\", \"P013\", \"P009\"], \"rationale\": \"Site B holds 33 cases vs 19 controls (p=0.009) and has higher platelet and hemolysis scores. MMP-9 tracks platelet score (p=0.006); IL-2Ra site_B p=0.095. Batch imbalance, not clearly disease.\"}, {\"label\": \"Neutrophil degranulation / NGAL\", \"proteins\": [\"NGAL-LCN2\", \"Proteinase 3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M03\", \"P008\", \"P021\"], \"rationale\": \"Neutrophil module unadjusted q=0.033 falls to q=0.76 after adjustment. NGAL is renally cleared (eGFR p=0.026) and also released by delayed processing. Kidney, handling and disease effects cannot be separated.\"}, {\"label\": \"No adjusted signal in ECM, angiogenesis, acute-phase, adipokine, IGF and endothelial modules\", \"proteins\": [\"MMP-3\", \"VEGF-C\", \"IL-6\", \"Leptin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"M05\", \"M06\", \"M09\", \"M10\", \"M14\", \"M15\"], \"rationale\": \"Adjusted module effects are near zero (|z| at most 0.16, q at least 0.87). No detectable disease signal in these biology modules at this sample size.\"}], \"summary\": \"Only one candidate disease signal survives adjustment: the IFN-gamma response module (M01; adjusted q=7e-5, all members same direction), led by IP-10-CXCL10 (P002; adjusted FC 1.6, q=0.045). IL-18BP does not survive adjustment. Most unadjusted differences are explained: kidney-filtration proteins track the large eGFR gap (M02), platelet-release and erythrocyte-lysis proteins track preanalytical scores (M04, M07), and site B is overrepresented in cases. Caveat: if kidney disease is the disease itself, eGFR is a mediator and adjusting for it removes real biology. 26 low-quantifiability assays were dropped, so their absence is uninformative.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.006667075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12735,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10150,
+    "output_tokens_details": {
+      "thinking_tokens": 8323
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12735
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10150,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12735,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12735,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20707
+}

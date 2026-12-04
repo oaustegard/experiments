@@ -1,0 +1,128 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Renal function confounding (eGFR lower in cases)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.93,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P005",
+          "P011",
+          "P012",
+          "M01",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=6e-8). Module M01 effect falls from z=0.52 (q=0.0004) to -0.05 (q=0.94) after adjustment. Fold changes fall to about 1.0 and AX2 tracks eGFR."
+      },
+      {
+        "label": "Platelet activation / site B preanalytical artifact",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.88,
+        "evidence": [
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "M02",
+          "AX1",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Cases are mostly site B (36 vs 16 controls), where platelet score is higher. AX1 correlates with platelet score (0.83) and site B (0.76). M02 vanishes after adjustment (q=0.94). RANTES keeps FC 1.45 but is not significant (q=0.78)."
+      },
+      {
+        "label": "Adiposity (BMI) confounding",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P008",
+          "M04",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Cases have higher BMI. FABP4 tracks BMI (p=1e-9) and its FC goes from 1.43 to 1.00 after adjustment."
+      },
+      {
+        "label": "Weak iron/erythropoiesis trend",
+        "proteins": [
+          "Ferritin",
+          "Hepcidin",
+          "EPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M06"
+        ],
+        "rationale": "All members move in the same direction (adjusted z=0.31), but q=0.94 and there is no individual-assay support. This is consistent with noise or residual renal confounding and is not a reportable finding."
+      }
+    ],
+    "summary": "No assay or module survives adjustment: no protein has q_adj<0.10 and every module has q_adj of about 0.94. The unadjusted hits are explained by design imbalances. Renal markers (Cystatin C, B2M, TNF-RI/RII, KIM-1, Endostatin) track lower eGFR in cases. Platelet-granule proteins (PF-4, NAP-2, RANTES, PDGF-A-B, CD40L) track a platelet score confounded with site B, where most cases were drawn. FABP4 tracks BMI. The data give no credible evidence of disease-specific biology. Because case status is strongly confounded with site, eGFR and BMI, residual confounding cannot be excluded."
+  },
+  "raw": "{\"p_disease_signal\": 0.1,\n \"findings\": [\n  {\"label\": \"Renal function confounding (eGFR lower in cases)\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.93,\n   \"evidence\": [\"P001\", \"P002\", \"P003\", \"P005\", \"P011\", \"P012\", \"M01\", \"AX2\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=6e-8). Module M01 effect falls from z=0.52 (q=0.0004) to -0.05 (q=0.94) after adjustment. Fold changes fall to about 1.0 and AX2 tracks eGFR.\"},\n  {\"label\": \"Platelet activation / site B preanalytical artifact\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.88,\n   \"evidence\": [\"P004\", \"P006\", \"P007\", \"P010\", \"M02\", \"AX1\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"],\n   \"rationale\": \"Cases are mostly site B (36 vs 16 controls), where platelet score is higher. AX1 correlates with platelet score (0.83) and site B (0.76). M02 vanishes after adjustment (q=0.94). RANTES keeps FC 1.45 but is not significant (q=0.78).\"},\n  {\"label\": \"Adiposity (BMI) confounding\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"P008\", \"M04\", \"covariate_balance.bmi\"],\n   \"rationale\": \"Cases have higher BMI. FABP4 tracks BMI (p=1e-9) and its FC goes from 1.43 to 1.00 after adjustment.\"},\n  {\"label\": \"Weak iron/erythropoiesis trend\",\n   \"proteins\": [\"Ferritin\", \"Hepcidin\", \"EPO\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.1,\n   \"evidence\": [\"M06\"],\n   \"rationale\": \"All members move in the same direction (adjusted z=0.31), but q=0.94 and there is no individual-assay support. This is consistent with noise or residual renal confounding and is not a reportable finding.\"}\n ],\n \"summary\": \"No assay or module survives adjustment: no protein has q_adj<0.10 and every module has q_adj of about 0.94. The unadjusted hits are explained by design imbalances. Renal markers (Cystatin C, B2M, TNF-RI/RII, KIM-1, Endostatin) track lower eGFR in cases. Platelet-granule proteins (PF-4, NAP-2, RANTES, PDGF-A-B, CD40L) track a platelet score confounded with site B, where most cases were drawn. FABP4 tracks BMI. The data give no credible evidence of disease-specific biology. Because case status is strongly confounded with site, eGFR and BMI, residual confounding cannot be excluded.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0487615,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12315,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1797,
+    "output_tokens_details": {
+      "thinking_tokens": 574
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12315
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1797,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12315,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12315,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 19865
+}

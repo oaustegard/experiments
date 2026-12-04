@@ -1,0 +1,144 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Platelet-release / site-B preanalytical signal",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P003",
+          "P004",
+          "P007",
+          "covariate_balance.site",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Strong unadjusted signal (q=3e-5) collapses after adjustment (q_adj=0.89). platelet_score tracks site B, which holds 40 of 50 cases, so handling is confounded with group."
+      },
+      {
+        "label": "Kidney filtration (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P022",
+          "P025",
+          "P009",
+          "P002",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (67.8 vs 83.6, p<1e-6). Unadjusted module signal (q=0.0012) disappears after adjustment (q_adj=0.85)."
+      },
+      {
+        "label": "GFAP trend, age-linked",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P005",
+          "M07"
+        ],
+        "rationale": "Unadjusted fold change 0.69 (q=0.029) is not retained after adjustment (q_adj=0.80). Age is the strongest covariate for this assay, and the neuro_injury module is nonsignificant."
+      },
+      {
+        "label": "Adipokine trend, BMI-balanced",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P010",
+          "P027",
+          "P018",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted module q=0.041 falls to q_adj=0.89. BMI is identical between groups, so confounding by adiposity is unlikely, but the signal does not survive adjustment."
+      },
+      {
+        "label": "Hemolysis-responsive PRDX-6 (no group difference)",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "P026",
+          "M06",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-6 tracks hemolysis_score (p=3e-16), but group hemolysis scores do not differ (p=0.15). Treat as a sample-quality marker, not a disease signal."
+      }
+    ],
+    "summary": "No protein or module survives covariate adjustment: proteins_q_adj_lt_0_10 is empty and every module has q_adj above 0.5. The strong unadjusted platelet-release signal (M01) is a preanalytical and site-B artifact. Site B holds 40 of 50 cases, so handling and disease cannot be fully separated in this design. Kidney-filtration proteins reflect the eGFR deficit in cases. Adipokine and GFAP trends are weak and nonsignificant after adjustment. Several cytokines, including the IL-17/IL-23 axis, failed quantifiability, so their absence is uninformative. Re-collection balanced across sites with processing-time metadata is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.1, \"findings\": [{\"label\": \"Platelet-release / site-B preanalytical signal\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P003\", \"P004\", \"P007\", \"covariate_balance.site\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Strong unadjusted signal (q=3e-5) collapses after adjustment (q_adj=0.89). platelet_score tracks site B, which holds 40 of 50 cases, so handling is confounded with group.\"}, {\"label\": \"Kidney filtration (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX2\", \"P022\", \"P025\", \"P009\", \"P002\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (67.8 vs 83.6, p<1e-6). Unadjusted module signal (q=0.0012) disappears after adjustment (q_adj=0.85).\"}, {\"label\": \"GFAP trend, age-linked\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P005\", \"M07\"], \"rationale\": \"Unadjusted fold change 0.69 (q=0.029) is not retained after adjustment (q_adj=0.80). Age is the strongest covariate for this assay, and the neuro_injury module is nonsignificant.\"}, {\"label\": \"Adipokine trend, BMI-balanced\", \"proteins\": [\"FABP4\", \"Leptin\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P010\", \"P027\", \"P018\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted module q=0.041 falls to q_adj=0.89. BMI is identical between groups, so confounding by adiposity is unlikely, but the signal does not survive adjustment.\"}, {\"label\": \"Hemolysis-responsive PRDX-6 (no group difference)\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"P026\", \"M06\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"PRDX-6 tracks hemolysis_score (p=3e-16), but group hemolysis scores do not differ (p=0.15). Treat as a sample-quality marker, not a disease signal.\"}], \"summary\": \"No protein or module survives covariate adjustment: proteins_q_adj_lt_0_10 is empty and every module has q_adj above 0.5. The strong unadjusted platelet-release signal (M01) is a preanalytical and site-B artifact. Site B holds 40 of 50 cases, so handling and disease cannot be fully separated in this design. Kidney-filtration proteins reflect the eGFR deficit in cases. Adipokine and GFAP trends are weak and nonsignificant after adjustment. Several cytokines, including the IL-17/IL-23 axis, failed quantifiability, so their absence is uninformative. Re-collection balanced across sites with processing-time metadata is needed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0043825750000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12567,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5623,
+    "output_tokens_details": {
+      "thinking_tokens": 4310
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12567
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5623,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12567,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12567,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20414
+}

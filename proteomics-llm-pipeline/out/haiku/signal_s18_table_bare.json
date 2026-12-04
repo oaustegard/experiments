@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Renal-clearance cluster",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI",
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "TNF-RII q=1.8e-05",
+          "TNF-RI q=0.012",
+          "B2M q=0.0069",
+          "Cystatin C q=0.012",
+          "Endostatin q=0.0014",
+          "NGAL-LCN2 q=0.027"
+        ],
+        "rationale": "Coherent rise in filtration-cleared proteins suggests lower eGFR or older cases. Adjust for eGFR and age before attributing to disease, unless the disease itself is kidney-related."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.29, q=0.06",
+          "CD40L soluble q=0.25",
+          "MMP-9 total q=0.25"
+        ],
+        "rationale": "PF-4 and soluble CD40L are platelet-derived and rise with ex vivo activation. A 3.3-fold PF-4 shift points to collection or processing differences. Verify tube type and handling times."
+      },
+      {
+        "label": "IFN-gamma-responsive axis",
+        "proteins": [
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "IP-10-CXCL10 q=0.00059",
+          "IL-18BP q=0.035",
+          "I-TAC-CXCL11 p=0.016 q=0.16"
+        ],
+        "rationale": "These are IFN-gamma-responsive and are the strongest non-renal signals. CXCL10 also rises with renal decline, so adjust for kidney function before interpreting."
+      },
+      {
+        "label": "Censored low-abundance cytokines",
+        "proteins": [
+          "IL-17C",
+          "IL-10"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C pct_below_llod 39",
+          "IL-10 pct_below_llod 26",
+          "IL-17C q=0.089",
+          "IL-10 q=0.25"
+        ],
+        "rationale": "Medians sit near detection limits, and effects are not robust (q\u22650.089). Ratios are likely driven by censoring and are not interpretable."
+      }
+    ],
+    "summary": "Eight proteins pass BH q<0.05 of about 100 tested. The strongest cluster (TNF-RII, TNF-RI, B2M, Cystatin C, Endostatin, NGAL-LCN2) reflects glomerular clearance and is most likely a renal-function or age confounder until adjusted for eGFR. IP-10-CXCL10 and IL-18BP suggest IFN-gamma activity, partly confounded by renal function. PF-4-CXCL4 (3.3-fold, q=0.06) and soluble CD40L suggest platelet activation during collection; check pre-analytics. Many analytes are mostly below LLOD with ratios of 1.0 and are uninformative. Ferritin and MMP-9 are not robust. Next steps: adjust for eGFR, age, and sex; check tube and processing time; confirm in an independent cohort."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Renal-clearance cluster\", \"proteins\": [\"TNF-RII\", \"TNF-RI\", \"B2M\", \"Cystatin C\", \"Endostatin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"TNF-RII q=1.8e-05\", \"TNF-RI q=0.012\", \"B2M q=0.0069\", \"Cystatin C q=0.012\", \"Endostatin q=0.0014\", \"NGAL-LCN2 q=0.027\"], \"rationale\": \"Coherent rise in filtration-cleared proteins suggests lower eGFR or older cases. Adjust for eGFR and age before attributing to disease, unless the disease itself is kidney-related.\"}, {\"label\": \"Platelet activation signature\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"PF-4-CXCL4 ratio 3.29, q=0.06\", \"CD40L soluble q=0.25\", \"MMP-9 total q=0.25\"], \"rationale\": \"PF-4 and soluble CD40L are platelet-derived and rise with ex vivo activation. A 3.3-fold PF-4 shift points to collection or processing differences. Verify tube type and handling times.\"}, {\"label\": \"IFN-gamma-responsive axis\", \"proteins\": [\"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"IP-10-CXCL10 q=0.00059\", \"IL-18BP q=0.035\", \"I-TAC-CXCL11 p=0.016 q=0.16\"], \"rationale\": \"These are IFN-gamma-responsive and are the strongest non-renal signals. CXCL10 also rises with renal decline, so adjust for kidney function before interpreting.\"}, {\"label\": \"Censored low-abundance cytokines\", \"proteins\": [\"IL-17C\", \"IL-10\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C pct_below_llod 39\", \"IL-10 pct_below_llod 26\", \"IL-17C q=0.089\", \"IL-10 q=0.25\"], \"rationale\": \"Medians sit near detection limits, and effects are not robust (q\u22650.089). Ratios are likely driven by censoring and are not interpretable.\"}], \"summary\": \"Eight proteins pass BH q<0.05 of about 100 tested. The strongest cluster (TNF-RII, TNF-RI, B2M, Cystatin C, Endostatin, NGAL-LCN2) reflects glomerular clearance and is most likely a renal-function or age confounder until adjusted for eGFR. IP-10-CXCL10 and IL-18BP suggest IFN-gamma activity, partly confounded by renal function. PF-4-CXCL4 (3.3-fold, q=0.06) and soluble CD40L suggest platelet activation during collection; check pre-analytics. Many analytes are mostly below LLOD with ratios of 1.0 and are uninformative. Ferritin and MMP-9 are not robust. Next steps: adjust for eGFR, age, and sex; check tube and processing time; confirm in an independent cohort.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.00438245,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5962,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7274,
+    "output_tokens_details": {
+      "thinking_tokens": 6025
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5962
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7274,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5962,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5962,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6540
+}

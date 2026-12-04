@@ -1,0 +1,153 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma response module, adjustment-robust",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1",
+          "IFN-g"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P006",
+          "P009",
+          "P026",
+          "P018",
+          "P004",
+          "P029"
+        ],
+        "rationale": "Coherent IFN-\u03b3 module, all members same direction, survives eGFR/site/platelet adjustment (adj q 2e-7; MIG-CXCL9 q 0.013). Biology plausible but nonspecific; needs clinical context."
+      },
+      {
+        "label": "eGFR-driven kidney clearance signal",
+        "proteins": [
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Cystatin C",
+          "GDF-15",
+          "NGAL-LCN2",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P001",
+          "P002",
+          "P003",
+          "P013",
+          "P014",
+          "P008",
+          "P007",
+          "AX2",
+          "egfr covariate balance"
+        ],
+        "rationale": "Unadjusted case elevation tracks lower eGFR (68.7 vs 86.5, p=4e-8); kidney module adj q 0.27. Renal clearance, not disease-specific, unless eGFR lies on the disease path."
+      },
+      {
+        "label": "Platelet-release preanalytical signal",
+        "proteins": [
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M07",
+          "P016",
+          "P012",
+          "P019",
+          "AX1",
+          "platelet_release score"
+        ],
+        "rationale": "Unadjusted cases up; tracks platelet_release score (case 0.3 vs control -0.04, p=0.03) and site B (score 0.74 vs -0.59), not disease. Adjusted effects collapse (CD40L q 0.75, RANTES q 0.70)."
+      },
+      {
+        "label": "Erythrocyte lysis signal",
+        "proteins": [
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M06",
+          "P011",
+          "P023",
+          "AX3",
+          "erythrocyte_lysis flagged_by_group"
+        ],
+        "rationale": "Lower PRDX-6/CA1 track hemolysis score (p=5e-18, 1e-27); all 4 flagged samples are controls, so draw asymmetry biases comparison. Adjusted effects shrink (PRDX-6 q 0.36, CA1 q 0.91)."
+      },
+      {
+        "label": "BAFF single-assay signal",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P005",
+          "singletons"
+        ],
+        "rationale": "Adjusted fc 1.35, q 0.02, but single assay outside any module and possibly plate or cross-reactivity effect. Biologically plausible B-cell factor; needs replication."
+      }
+    ],
+    "summary": "Cases show one coherent, adjustment-robust signal: the IFN-\u03b3 response module (all members up, adj q 2e-7; MIG-CXCL9 adj q 0.013), biologically plausible but nonspecific. Most unadjusted hits are artefacts or confounders: eGFR drives B2M, TNF-R, Cystatin C, GDF-15 and NGAL; platelet-release and hemolysis scores explain RANTES, CD40L, PDGF-A-B, PRDX-6 and CA1. Caveats: severe site imbalance (cases 70% site B), eGFR may sit on the disease path, and BAFF is an unreplicated singleton. Clinical context is needed to attribute the IFN-\u03b3 signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma response module, adjustment-robust\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\", \"IFN-g\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"P006\", \"P009\", \"P026\", \"P018\", \"P004\", \"P029\"], \"rationale\": \"Coherent IFN-\u03b3 module, all members same direction, survives eGFR/site/platelet adjustment (adj q 2e-7; MIG-CXCL9 q 0.013). Biology plausible but nonspecific; needs clinical context.\"}, {\"label\": \"eGFR-driven kidney clearance signal\", \"proteins\": [\"B2M\", \"TNF-RII\", \"TNF-RI\", \"Cystatin C\", \"GDF-15\", \"NGAL-LCN2\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P001\", \"P002\", \"P003\", \"P013\", \"P014\", \"P008\", \"P007\", \"AX2\", \"egfr covariate balance\"], \"rationale\": \"Unadjusted case elevation tracks lower eGFR (68.7 vs 86.5, p=4e-8); kidney module adj q 0.27. Renal clearance, not disease-specific, unless eGFR lies on the disease path.\"}, {\"label\": \"Platelet-release preanalytical signal\", \"proteins\": [\"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M07\", \"P016\", \"P012\", \"P019\", \"AX1\", \"platelet_release score\"], \"rationale\": \"Unadjusted cases up; tracks platelet_release score (case 0.3 vs control -0.04, p=0.03) and site B (score 0.74 vs -0.59), not disease. Adjusted effects collapse (CD40L q 0.75, RANTES q 0.70).\"}, {\"label\": \"Erythrocyte lysis signal\", \"proteins\": [\"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M06\", \"P011\", \"P023\", \"AX3\", \"erythrocyte_lysis flagged_by_group\"], \"rationale\": \"Lower PRDX-6/CA1 track hemolysis score (p=5e-18, 1e-27); all 4 flagged samples are controls, so draw asymmetry biases comparison. Adjusted effects shrink (PRDX-6 q 0.36, CA1 q 0.91).\"}, {\"label\": \"BAFF single-assay signal\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P005\", \"singletons\"], \"rationale\": \"Adjusted fc 1.35, q 0.02, but single assay outside any module and possibly plate or cross-reactivity effect. Biologically plausible B-cell factor; needs replication.\"}], \"summary\": \"Cases show one coherent, adjustment-robust signal: the IFN-\u03b3 response module (all members up, adj q 2e-7; MIG-CXCL9 adj q 0.013), biologically plausible but nonspecific. Most unadjusted hits are artefacts or confounders: eGFR drives B2M, TNF-R, Cystatin C, GDF-15 and NGAL; platelet-release and hemolysis scores explain RANTES, CD40L, PDGF-A-B, PRDX-6 and CA1. Caveats: severe site imbalance (cases 70% site B), eGFR may sit on the disease path, and BAFF is an unreplicated singleton. Clinical context is needed to attribute the IFN-\u03b3 signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.005147575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12759,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7105,
+    "output_tokens_details": {
+      "thinking_tokens": 5690
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12759
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7105,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12759,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12759,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20565
+}

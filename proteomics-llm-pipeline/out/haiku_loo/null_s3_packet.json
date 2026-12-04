@@ -1,0 +1,177 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Kidney filtration markers track eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "P012",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted rises collapse after eGFR adjustment (Cystatin C fc 1.33 to 1.02; M01 q_adj 0.94). Cases have lower eGFR (69 vs 86). eGFR may partly mediate disease."
+      },
+      {
+        "label": "Platelet release from ex vivo activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P004",
+          "P007",
+          "P010",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12, p=0.002) yet no samples are flagged. The shift is largely site B-driven (rho 0.76-0.83). Adjusted effects attenuate (M02 q_adj 0.94)."
+      },
+      {
+        "label": "Site B enrichment of cases",
+        "proteins": [
+          "RANTES",
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "P006",
+          "P025",
+          "AX1"
+        ],
+        "rationale": "36 of 50 cases versus 16 of 50 controls are from site B (p=1e-4). Site-linked RANTES (site_B p=0.027) and VEGF-A (p=0.067) need site-stratified checks."
+      },
+      {
+        "label": "Adiposity-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P008",
+          "M04",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 fc 1.43 unadjusted falls to 1.00 after BMI adjustment (p=1e-9). Cases have higher BMI (28.2 vs 26.4). The adipokine module is not significant (q 0.18)."
+      },
+      {
+        "label": "Ferritin tracking renal function",
+        "proteins": [
+          "Ferritin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "AX2",
+          "AX3",
+          "M06"
+        ],
+        "rationale": "Ferritin loads negatively on AX2, which correlates with eGFR (rho 0.62), so it rises as eGFR falls. The M06 adjusted effect of +0.31 is not significant (q_adj 0.94)."
+      },
+      {
+        "label": "Erythrocyte lysis with no group difference",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M13",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Erythrocyte lysis scores show no case-control difference (p=0.997), with 2 flagged samples, one per group. Not a differential artifact. hemolysis_score is retained as an adjustment."
+      },
+      {
+        "label": "Tumour-shed, IFN-gamma and acute-phase modules without signal",
+        "proteins": [
+          "EGFR",
+          "Mesothelin soluble",
+          "CA9",
+          "MIG-CXCL9",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M05",
+          "M08",
+          "M09",
+          "P028"
+        ],
+        "rationale": "Tumour-shed, IFN-gamma and acute-phase modules show no adjusted effect (q_adj 0.94) and unadjusted q of at least 0.24. Directions are inconsistent, so no disease biology can be claimed."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: zero proteins at q_adj below 0.10. Nominal unadjusted hits are explained by eGFR (kidney markers), BMI (FABP4), and platelet release with site B enrichment (36 of 50 cases at site B). The platelet pattern is most consistent with preanalytical processing, not verified disease biology. Platelet score and site_B are highly collinear (rho 0.76-0.83), so adjustment may be unstable. eGFR may be a disease mediator that adjustment over-removes. With n=50 per group and 22 dropped assays, a modest disease effect cannot be excluded. Conclusion: no credible disease signal. Re-run with site- and processing-balanced groups and sensitivity analyses without eGFR adjustment."
+  },
+  "raw": "{\"p_disease_signal\": 0.12, \"findings\": [{\"label\": \"Kidney filtration markers track eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P011\", \"P012\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted rises collapse after eGFR adjustment (Cystatin C fc 1.33 to 1.02; M01 q_adj 0.94). Cases have lower eGFR (69 vs 86). eGFR may partly mediate disease.\"}, {\"label\": \"Platelet release from ex vivo activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"AX1\", \"P004\", \"P007\", \"P010\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12, p=0.002) yet no samples are flagged. The shift is largely site B-driven (rho 0.76-0.83). Adjusted effects attenuate (M02 q_adj 0.94).\"}, {\"label\": \"Site B enrichment of cases\", \"proteins\": [\"RANTES\", \"VEGF-A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"P006\", \"P025\", \"AX1\"], \"rationale\": \"36 of 50 cases versus 16 of 50 controls are from site B (p=1e-4). Site-linked RANTES (site_B p=0.027) and VEGF-A (p=0.067) need site-stratified checks.\"}, {\"label\": \"Adiposity-linked FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P008\", \"M04\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 fc 1.43 unadjusted falls to 1.00 after BMI adjustment (p=1e-9). Cases have higher BMI (28.2 vs 26.4). The adipokine module is not significant (q 0.18).\"}, {\"label\": \"Ferritin tracking renal function\", \"proteins\": [\"Ferritin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"AX2\", \"AX3\", \"M06\"], \"rationale\": \"Ferritin loads negatively on AX2, which correlates with eGFR (rho 0.62), so it rises as eGFR falls. The M06 adjusted effect of +0.31 is not significant (q_adj 0.94).\"}, {\"label\": \"Erythrocyte lysis with no group difference\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M13\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Erythrocyte lysis scores show no case-control difference (p=0.997), with 2 flagged samples, one per group. Not a differential artifact. hemolysis_score is retained as an adjustment.\"}, {\"label\": \"Tumour-shed, IFN-gamma and acute-phase modules without signal\", \"proteins\": [\"EGFR\", \"Mesothelin soluble\", \"CA9\", \"MIG-CXCL9\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M05\", \"M08\", \"M09\", \"P028\"], \"rationale\": \"Tumour-shed, IFN-gamma and acute-phase modules show no adjusted effect (q_adj 0.94) and unadjusted q of at least 0.24. Directions are inconsistent, so no disease biology can be claimed.\"}], \"summary\": \"No protein or module survives adjustment: zero proteins at q_adj below 0.10. Nominal unadjusted hits are explained by eGFR (kidney markers), BMI (FABP4), and platelet release with site B enrichment (36 of 50 cases at site B). The platelet pattern is most consistent with preanalytical processing, not verified disease biology. Platelet score and site_B are highly collinear (rho 0.76-0.83), so adjustment may be unstable. eGFR may be a disease mediator that adjustment over-removes. With n=50 per group and 22 dropped assays, a modest disease effect cannot be excluded. Conclusion: no credible disease signal. Re-run with site- and processing-balanced groups and sensitivity analyses without eGFR adjustment.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.006161824999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12509,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9196,
+    "output_tokens_details": {
+      "thinking_tokens": 7430
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12509
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9196,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12509,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12509,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20396
+}

@@ -1,0 +1,157 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "NGAL-LCN2 ratio 1.559, q_bh 1.9e-06",
+          "HAVCR1-KIM-1 ratio 2.292, q_bh 1.9e-06"
+        ],
+        "rationale": "Classic proximal tubule injury markers and the strongest signals here, both q<2e-6. Consistent with acute or chronic kidney injury."
+      },
+      {
+        "label": "Reduced kidney clearance panel",
+        "proteins": [
+          "TNF-RI",
+          "FGF-23",
+          "B2M",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "TNF-RI q_bh 0.017",
+          "FGF-23 q_bh 0.034",
+          "B2M q_bh 0.036",
+          "TNF-RII q_bh 0.13"
+        ],
+        "rationale": "Filtration-cleared proteins that rise as GFR falls. FGF-23 also tracks CKD-mineral disorder. TNF-RII is non-significant but directionally concordant."
+      },
+      {
+        "label": "Endostatin elevation",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "Endostatin ratio 1.305, q_bh 0.011"
+        ],
+        "rationale": "Collagen XVIII fragment that is renally cleared and linked to CKD and vascular remodeling. Plausibly part of the kidney signature."
+      },
+      {
+        "label": "Adipokine elevation",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 ratio 1.763, q_bh 0.0038"
+        ],
+        "rationale": "Adipocyte-derived, so it may track adiposity, insulin resistance, or a BMI imbalance between groups. Adjust for BMI before attributing it to disease."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.215, p 0.026",
+          "NAP-2-CXCL7 ratio 2.022, p 0.018",
+          "PDGF-A-B ratio 1.938, p 0.0096",
+          "CD40L soluble ratio 1.909, p 0.0076"
+        ],
+        "rationale": "Four platelet alpha-granule proteins all roughly doubled, none BH-significant. Suggests differential platelet activation from clotting time or tube and processing differences."
+      },
+      {
+        "label": "PRDX-6 decrease",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "PRDX-6 ratio 0.652, q_bh 0.046"
+        ],
+        "rationale": "Marginally BH-significant decrease with no clear kidney or platelet link. Treat as a hypothesis requiring replication."
+      },
+      {
+        "label": "Low-abundance analytes near LLOD",
+        "proteins": [
+          "IL-2",
+          "TSLP",
+          "IL-9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-2 pct_below_llod 54",
+          "TSLP pct_below_llod 55",
+          "IL-9 pct_below_llod 50"
+        ],
+        "rationale": "Most samples are below LLOD, so large ratios reflect measurement noise rather than biology."
+      }
+    ],
+    "summary": "Eight proteins survive BH at q<0.05 and form a coherent kidney-injury and reduced-clearance signature: NGAL-LCN2, HAVCR1-KIM-1, TNF-RI, FGF-23, and B2M, with Endostatin and FABP4 at lower confidence. This points to kidney dysfunction in cases, though the disease is unnamed, so this is inference. Platelet-derived proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble) all roughly doubled without FDR significance, likely reflecting preanalytical platelet activation. Most of the panel is null and many analytes sit below LLOD. Needed: eGFR (creatinine and cystatin C), BMI adjustment, collection and processing details, and confirmation that groups were balanced on these."
+  },
+  "raw": "{\"p_disease_signal\": 0.85,\"findings\":[{\"label\":\"Tubular injury markers\",\"proteins\":[\"NGAL-LCN2\",\"HAVCR1-KIM-1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.85,\"evidence\":[\"NGAL-LCN2 ratio 1.559, q_bh 1.9e-06\",\"HAVCR1-KIM-1 ratio 2.292, q_bh 1.9e-06\"],\"rationale\":\"Classic proximal tubule injury markers and the strongest signals here, both q<2e-6. Consistent with acute or chronic kidney injury.\"},{\"label\":\"Reduced kidney clearance panel\",\"proteins\":[\"TNF-RI\",\"FGF-23\",\"B2M\",\"TNF-RII\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.7,\"evidence\":[\"TNF-RI q_bh 0.017\",\"FGF-23 q_bh 0.034\",\"B2M q_bh 0.036\",\"TNF-RII q_bh 0.13\"],\"rationale\":\"Filtration-cleared proteins that rise as GFR falls. FGF-23 also tracks CKD-mineral disorder. TNF-RII is non-significant but directionally concordant.\"},{\"label\":\"Endostatin elevation\",\"proteins\":[\"Endostatin\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.5,\"evidence\":[\"Endostatin ratio 1.305, q_bh 0.011\"],\"rationale\":\"Collagen XVIII fragment that is renally cleared and linked to CKD and vascular remodeling. Plausibly part of the kidney signature.\"},{\"label\":\"Adipokine elevation\",\"proteins\":[\"FABP4\"],\"direction_in_cases\":\"up\",\"interpretation\":\"confounder\",\"confidence\":0.4,\"evidence\":[\"FABP4 ratio 1.763, q_bh 0.0038\"],\"rationale\":\"Adipocyte-derived, so it may track adiposity, insulin resistance, or a BMI imbalance between groups. Adjust for BMI before attributing it to disease.\"},{\"label\":\"Platelet-derived proteins\",\"proteins\":[\"PF-4-CXCL4\",\"NAP-2-CXCL7\",\"PDGF-A-B\",\"CD40L soluble\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.6,\"evidence\":[\"PF-4-CXCL4 ratio 2.215, p 0.026\",\"NAP-2-CXCL7 ratio 2.022, p 0.018\",\"PDGF-A-B ratio 1.938, p 0.0096\",\"CD40L soluble ratio 1.909, p 0.0076\"],\"rationale\":\"Four platelet alpha-granule proteins all roughly doubled, none BH-significant. Suggests differential platelet activation from clotting time or tube and processing differences.\"},{\"label\":\"PRDX-6 decrease\",\"proteins\":[\"PRDX-6\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.25,\"evidence\":[\"PRDX-6 ratio 0.652, q_bh 0.046\"],\"rationale\":\"Marginally BH-significant decrease with no clear kidney or platelet link. Treat as a hypothesis requiring replication.\"},{\"label\":\"Low-abundance analytes near LLOD\",\"proteins\":[\"IL-2\",\"TSLP\",\"IL-9\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"uncertain\",\"confidence\":0.1,\"evidence\":[\"IL-2 pct_below_llod 54\",\"TSLP pct_below_llod 55\",\"IL-9 pct_below_llod 50\"],\"rationale\":\"Most samples are below LLOD, so large ratios reflect measurement noise rather than biology.\"}],\"summary\":\"Eight proteins survive BH at q<0.05 and form a coherent kidney-injury and reduced-clearance signature: NGAL-LCN2, HAVCR1-KIM-1, TNF-RI, FGF-23, and B2M, with Endostatin and FABP4 at lower confidence. This points to kidney dysfunction in cases, though the disease is unnamed, so this is inference. Platelet-derived proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble) all roughly doubled without FDR significance, likely reflecting preanalytical platelet activation. Most of the panel is null and many analytes sit below LLOD. Needed: eGFR (creatinine and cystatin C), BMI adjustment, collection and processing details, and confirmation that groups were balanced on these.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0037637,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5956,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6038,
+    "output_tokens_details": {
+      "thinking_tokens": 4435
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5956
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6038,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5956,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5956,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6549
+}

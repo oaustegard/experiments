@@ -1,0 +1,164 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renal clearance markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "cohort egfr: case 62.9 vs control 82.7",
+          "NGAL-LCN2 q=2.3e-09",
+          "HAVCR1-KIM-1 q=6.4e-08",
+          "B2M q=5.8e-06",
+          "Cystatin C q=0.00027"
+        ],
+        "rationale": "Cases have much lower eGFR. These proteins are cleared or filtered by the kidney, so the top-ranked hits track kidney function rather than disease biology."
+      },
+      {
+        "label": "FGF-23 with reduced GFR",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "FGF-23 q=0.0052",
+          "cohort egfr difference"
+        ],
+        "rationale": "FGF-23 rises as GFR falls through the CKD-mineral axis. Its ratio of 1.67 is plausibly explained by the eGFR gap, and 3% of values are below LLOD."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.29, q=0.0039",
+          "NAP-2-CXCL7 ratio 2.80, q=0.0052",
+          "PDGF-A-B p=0.03",
+          "CD40L soluble p=0.039"
+        ],
+        "rationale": "Platelet-derived proteins rising together suggest ex vivo platelet activation from slow or variable processing. Processing-time data are needed to confirm or exclude this."
+      },
+      {
+        "label": "TNF receptors",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "TNF-RI q=0.023",
+          "TNF-RII q=0.029",
+          "cohort egfr difference"
+        ],
+        "rationale": "Modest ratios of 1.13 and 1.23. Both TNF receptors are renally cleared and rise with declining GFR, so they cannot be separated from the eGFR difference here."
+      },
+      {
+        "label": "Adiposity and renal-associated adipokines",
+        "proteins": [
+          "Leptin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "Leptin q=0.051",
+          "Resistin q=0.065",
+          "cohort bmi: case 28.3 vs control 27.4"
+        ],
+        "rationale": "Leptin tracks adiposity, but BMI differs by only 0.9. Resistin also rises with CKD. Covariate-adjusted models are needed."
+      },
+      {
+        "label": "Endostatin and GDF-15",
+        "proteins": [
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "Endostatin q=0.051",
+          "GDF-15 q=0.067",
+          "cohort egfr difference"
+        ],
+        "rationale": "Both are weak after multiple-testing correction. Both are associated with reduced GFR, so the eGFR gap is the most likely explanation."
+      },
+      {
+        "label": "IL-1a near detection limit",
+        "proteins": [
+          "IL-1a"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-1a ratio 2.34",
+          "pct_below_llod 50.0",
+          "IL-1a q=0.06"
+        ],
+        "rationale": "The ratio of 2.34 rests on values near the detection limit, with half of samples below LLOD. The estimate is unreliable and not significant after correction."
+      }
+    ],
+    "summary": "The strongest case-control differences (NGAL-LCN2, HAVCR1-KIM-1, B2M, Cystatin C, FGF-23) are renal-clearance markers and track the large eGFR gap (62.9 vs 82.7), so they are confounded rather than disease signals. Platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble) suggest possible preanalytical platelet activation, which cannot be excluded without processing data. Site is also strongly imbalanced (A: 15 cases vs 33 controls; B: 35 vs 17) and needs adjustment. After accounting for eGFR, site and platelet effects, no protein shows a robust disease-specific signal. Remaining hits are weak (q>=0.05) and largely eGFR-associated. Covariate-adjusted models are needed before any disease biology is claimed."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"Renal clearance markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"cohort egfr: case 62.9 vs control 82.7\", \"NGAL-LCN2 q=2.3e-09\", \"HAVCR1-KIM-1 q=6.4e-08\", \"B2M q=5.8e-06\", \"Cystatin C q=0.00027\"], \"rationale\": \"Cases have much lower eGFR. These proteins are cleared or filtered by the kidney, so the top-ranked hits track kidney function rather than disease biology.\"},\n  {\"label\": \"FGF-23 with reduced GFR\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"FGF-23 q=0.0052\", \"cohort egfr difference\"], \"rationale\": \"FGF-23 rises as GFR falls through the CKD-mineral axis. Its ratio of 1.67 is plausibly explained by the eGFR gap, and 3% of values are below LLOD.\"},\n  {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"PF-4-CXCL4 ratio 3.29, q=0.0039\", \"NAP-2-CXCL7 ratio 2.80, q=0.0052\", \"PDGF-A-B p=0.03\", \"CD40L soluble p=0.039\"], \"rationale\": \"Platelet-derived proteins rising together suggest ex vivo platelet activation from slow or variable processing. Processing-time data are needed to confirm or exclude this.\"},\n  {\"label\": \"TNF receptors\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"TNF-RI q=0.023\", \"TNF-RII q=0.029\", \"cohort egfr difference\"], \"rationale\": \"Modest ratios of 1.13 and 1.23. Both TNF receptors are renally cleared and rise with declining GFR, so they cannot be separated from the eGFR difference here.\"},\n  {\"label\": \"Adiposity and renal-associated adipokines\", \"proteins\": [\"Leptin\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"Leptin q=0.051\", \"Resistin q=0.065\", \"cohort bmi: case 28.3 vs control 27.4\"], \"rationale\": \"Leptin tracks adiposity, but BMI differs by only 0.9. Resistin also rises with CKD. Covariate-adjusted models are needed.\"},\n  {\"label\": \"Endostatin and GDF-15\", \"proteins\": [\"Endostatin\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"Endostatin q=0.051\", \"GDF-15 q=0.067\", \"cohort egfr difference\"], \"rationale\": \"Both are weak after multiple-testing correction. Both are associated with reduced GFR, so the eGFR gap is the most likely explanation.\"},\n  {\"label\": \"IL-1a near detection limit\", \"proteins\": [\"IL-1a\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"IL-1a ratio 2.34\", \"pct_below_llod 50.0\", \"IL-1a q=0.06\"], \"rationale\": \"The ratio of 2.34 rests on values near the detection limit, with half of samples below LLOD. The estimate is unreliable and not significant after correction.\"}\n ],\n \"summary\": \"The strongest case-control differences (NGAL-LCN2, HAVCR1-KIM-1, B2M, Cystatin C, FGF-23) are renal-clearance markers and track the large eGFR gap (62.9 vs 82.7), so they are confounded rather than disease signals. Platelet alpha-granule proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, CD40L soluble) suggest possible preanalytical platelet activation, which cannot be excluded without processing data. Site is also strongly imbalanced (A: 15 cases vs 33 controls; B: 35 vs 17) and needs adjustment. After accounting for eGFR, site and platelet effects, no protein shows a robust disease-specific signal. Remaining hits are weak (q>=0.05) and largely eGFR-associated. Covariate-adjusted models are needed before any disease biology is claimed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00376795,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6306,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5959,
+    "output_tokens_details": {
+      "thinking_tokens": 4202
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6306
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5959,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6306,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6306,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7387
+}

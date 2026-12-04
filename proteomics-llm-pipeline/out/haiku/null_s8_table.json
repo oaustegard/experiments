@@ -1,0 +1,158 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renal-clearance markers tracking eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "Cystatin C ratio 1.286, q_bh 0.0023",
+          "B2M ratio 1.383, q_bh 0.0038",
+          "cohort eGFR 69.8 case vs 86.4 control"
+        ],
+        "rationale": "Top hits are freely filtered, renally cleared proteins. The 16.6 mL/min eGFR gap between groups explains their elevation without requiring a disease effect."
+      },
+      {
+        "label": "Renally cleared TNF receptors",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "TNF-RI ratio 1.323, q_bh 0.013",
+          "TNF-RII ratio 1.207, q_bh 0.01",
+          "cohort eGFR 69.8 vs 86.4"
+        ],
+        "rationale": "TNF receptors rise as eGFR falls. Their significance tracks kidney function and is not evidence of disease-specific inflammation without eGFR adjustment."
+      },
+      {
+        "label": "Kidney-function-responsive markers, nominal",
+        "proteins": [
+          "FGF-23",
+          "NGAL-LCN2",
+          "Adiponectin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "FGF-23 ratio 1.309, p 0.024",
+          "NGAL-LCN2 ratio 1.156, p 0.013",
+          "Adiponectin ratio 1.337, p 0.012",
+          "GDF-15 ratio 1.43, q_bh 0.036"
+        ],
+        "rationale": "All rise with reduced kidney function. GDF-15 and adiponectin also respond to age and metabolic state. Nominal signals with no eGFR-adjusted support."
+      },
+      {
+        "label": "Platelet alpha-granule release signature",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "PF-4-CXCL4 ratio 3.568, q_bh 0.01",
+          "NAP-2-CXCL7 ratio 2.643, q_bh 0.05",
+          "PDGF-A-B ratio 2.121, q_bh 0.036",
+          "RANTES ratio 1.788, q_bh 0.075",
+          "CD40L soluble ratio 1.595, q_bh 0.05",
+          "site B 41 case vs 14 control"
+        ],
+        "rationale": "Coordinated release of platelet granule proteins suggests ex vivo activation from delayed or slow processing. The site imbalance may drive it. This is not disease biology."
+      },
+      {
+        "label": "Hepcidin and MCP-1 down-shifts, unresolved",
+        "proteins": [
+          "Hepcidin",
+          "MCP-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "Hepcidin ratio 0.693, p 0.038, q_bh 0.25",
+          "MCP-1 ratio 0.882, p 0.018, q_bh 0.16"
+        ],
+        "rationale": "Nominal decreases fail FDR and are not adjusted for eGFR or site. Hepcidin usually rises with CKD, so its fall is unexplained and unreliable."
+      },
+      {
+        "label": "Low-abundance analytes near LLOD",
+        "proteins": [
+          "TSLP",
+          "IL-2",
+          "TNF-b",
+          "IL-1b",
+          "IL-17E-IL-25",
+          "IL-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "TSLP pct_below_llod 46, q_bh 0.29",
+          "IL-2 pct_below_llod 45, q_bh 0.29",
+          "TNF-b pct_below_llod 45, q_bh 0.4",
+          "IL-17E-IL-25 pct_below_llod 54, q_bh 0.4"
+        ],
+        "rationale": "Apparent 2 to 2.4-fold ratios rest on values near or below LLOD in about half of samples. Quantification is unreliable, so these are not interpretable."
+      }
+    ],
+    "summary": "No disease-specific protein signal survives adjustment. Cases differ from controls in eGFR (69.8 vs 86.4) and site distribution (41 vs 14 at site B). The strongest hits are renal-clearance markers (Cystatin C, B2M, TNF receptors) that track kidney function. A platelet alpha-granule signature (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B) suggests preanalytical activation, possibly site-driven. Remaining nominal shifts (hepcidin, MCP-1) fail FDR, and several low-abundance analytes are below LLOD in about half of samples. Reanalysis should adjust for eGFR, age, sex, BMI and site, and check collection and processing timing before reporting biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"Renal-clearance markers tracking eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"Cystatin C ratio 1.286, q_bh 0.0023\", \"B2M ratio 1.383, q_bh 0.0038\", \"cohort eGFR 69.8 case vs 86.4 control\"], \"rationale\": \"Top hits are freely filtered, renally cleared proteins. The 16.6 mL/min eGFR gap between groups explains their elevation without requiring a disease effect.\"},\n  {\"label\": \"Renally cleared TNF receptors\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"TNF-RI ratio 1.323, q_bh 0.013\", \"TNF-RII ratio 1.207, q_bh 0.01\", \"cohort eGFR 69.8 vs 86.4\"], \"rationale\": \"TNF receptors rise as eGFR falls. Their significance tracks kidney function and is not evidence of disease-specific inflammation without eGFR adjustment.\"},\n  {\"label\": \"Kidney-function-responsive markers, nominal\", \"proteins\": [\"FGF-23\", \"NGAL-LCN2\", \"Adiponectin\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"FGF-23 ratio 1.309, p 0.024\", \"NGAL-LCN2 ratio 1.156, p 0.013\", \"Adiponectin ratio 1.337, p 0.012\", \"GDF-15 ratio 1.43, q_bh 0.036\"], \"rationale\": \"All rise with reduced kidney function. GDF-15 and adiponectin also respond to age and metabolic state. Nominal signals with no eGFR-adjusted support.\"},\n  {\"label\": \"Platelet alpha-granule release signature\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"CD40L soluble\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"PF-4-CXCL4 ratio 3.568, q_bh 0.01\", \"NAP-2-CXCL7 ratio 2.643, q_bh 0.05\", \"PDGF-A-B ratio 2.121, q_bh 0.036\", \"RANTES ratio 1.788, q_bh 0.075\", \"CD40L soluble ratio 1.595, q_bh 0.05\", \"site B 41 case vs 14 control\"], \"rationale\": \"Coordinated release of platelet granule proteins suggests ex vivo activation from delayed or slow processing. The site imbalance may drive it. This is not disease biology.\"},\n  {\"label\": \"Hepcidin and MCP-1 down-shifts, unresolved\", \"proteins\": [\"Hepcidin\", \"MCP-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"Hepcidin ratio 0.693, p 0.038, q_bh 0.25\", \"MCP-1 ratio 0.882, p 0.018, q_bh 0.16\"], \"rationale\": \"Nominal decreases fail FDR and are not adjusted for eGFR or site. Hepcidin usually rises with CKD, so its fall is unexplained and unreliable.\"},\n  {\"label\": \"Low-abundance analytes near LLOD\", \"proteins\": [\"TSLP\", \"IL-2\", \"TNF-b\", \"IL-1b\", \"IL-17E-IL-25\", \"IL-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"TSLP pct_below_llod 46, q_bh 0.29\", \"IL-2 pct_below_llod 45, q_bh 0.29\", \"TNF-b pct_below_llod 45, q_bh 0.4\", \"IL-17E-IL-25 pct_below_llod 54, q_bh 0.4\"], \"rationale\": \"Apparent 2 to 2.4-fold ratios rest on values near or below LLOD in about half of samples. Quantification is unreliable, so these are not interpretable.\"}\n ],\n \"summary\": \"No disease-specific protein signal survives adjustment. Cases differ from controls in eGFR (69.8 vs 86.4) and site distribution (41 vs 14 at site B). The strongest hits are renal-clearance markers (Cystatin C, B2M, TNF receptors) that track kidney function. A platelet alpha-granule signature (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B) suggests preanalytical activation, possibly site-driven. Remaining nominal shifts (hepcidin, MCP-1) fail FDR, and several low-abundance analytes are below LLOD in about half of samples. Reanalysis should adjust for eGFR, age, sex, BMI and site, and check collection and processing timing before reporting biology.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0043087,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6288,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7045,
+    "output_tokens_details": {
+      "thinking_tokens": 5202
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6288
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7045,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6288,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6288,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7370
+}

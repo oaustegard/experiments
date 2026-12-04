@@ -1,0 +1,143 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Kidney-filtration markers (eGFR-confounded)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P007",
+          "P009",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted excess tracks lower eGFR in cases (62.9 vs 82.7). Module effect falls from 0.76 to 0.05 z after adjustment, and no member has q_adj<0.05."
+      },
+      {
+        "label": "Platelet-release / ex vivo activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P003",
+          "P004",
+          "P029",
+          "P018",
+          "AX1",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Largest fold changes, but platelet_score is higher in cases and in site B (1.07 vs -0.39). Some true platelet activation is possible, so adjustment may over-correct."
+      },
+      {
+        "label": "Collection-site B imbalance",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "M03"
+        ],
+        "rationale": "Site B holds 35 of 50 cases versus 17 of 50 controls (p=0.0007). Site B drives platelet_score and AX1 (site_B loading 0.66), so site and handling are entangled."
+      },
+      {
+        "label": "Leptin (adipokine, unadjusted only)",
+        "proteins": [
+          "Leptin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P008",
+          "M02",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted FC 1.71 (q 0.04) falls to 1.37 (q 0.96) after BMI adjustment. BMI is balanced, but leptin tracks BMI strongly, so residual adiposity effect cannot be excluded."
+      },
+      {
+        "label": "Acute-phase / IL-1Ra trend",
+        "proteins": [
+          "IL-1Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M05",
+          "P013"
+        ],
+        "rationale": "Adjusted acute-phase effect (z 0.185) exceeds unadjusted (0.16), with 83% same direction, but q_adj is 0.96 for both module and IL-1Ra. Too weak to call."
+      }
+    ],
+    "summary": "No protein or module survives adjustment: no assay has q_adj<0.10 and all module q_adj are at least 0.96. The unadjusted case excess in kidney-filtration markers tracks eGFR (62.9 vs 82.7). Platelet-release proteins track platelet_score, which is higher in site B, where 35 of 50 cases but only 17 of 50 controls sit; this looks preanalytical. Hemolysis is balanced. Leptin loses significance after BMI adjustment. Twenty-three assays, including IFN-g, IL-10 and IL-13, were dropped for low quantifiability, and n=50 per group gives limited power, so absence of signal is not proof of absence. No platelet samples were flagged, so processing by site should be re-checked."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Kidney-filtration markers (eGFR-confounded)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P006\", \"P007\", \"P009\", \"P015\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted excess tracks lower eGFR in cases (62.9 vs 82.7). Module effect falls from 0.76 to 0.05 z after adjustment, and no member has q_adj<0.05.\"}, {\"label\": \"Platelet-release / ex vivo activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P003\", \"P004\", \"P029\", \"P018\", \"AX1\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Largest fold changes, but platelet_score is higher in cases and in site B (1.07 vs -0.39). Some true platelet activation is possible, so adjustment may over-correct.\"}, {\"label\": \"Collection-site B imbalance\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"M03\"], \"rationale\": \"Site B holds 35 of 50 cases versus 17 of 50 controls (p=0.0007). Site B drives platelet_score and AX1 (site_B loading 0.66), so site and handling are entangled.\"}, {\"label\": \"Leptin (adipokine, unadjusted only)\", \"proteins\": [\"Leptin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P008\", \"M02\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted FC 1.71 (q 0.04) falls to 1.37 (q 0.96) after BMI adjustment. BMI is balanced, but leptin tracks BMI strongly, so residual adiposity effect cannot be excluded.\"}, {\"label\": \"Acute-phase / IL-1Ra trend\", \"proteins\": [\"IL-1Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M05\", \"P013\"], \"rationale\": \"Adjusted acute-phase effect (z 0.185) exceeds unadjusted (0.16), with 83% same direction, but q_adj is 0.96 for both module and IL-1Ra. Too weak to call.\"}], \"summary\": \"No protein or module survives adjustment: no assay has q_adj<0.10 and all module q_adj are at least 0.96. The unadjusted case excess in kidney-filtration markers tracks eGFR (62.9 vs 82.7). Platelet-release proteins track platelet_score, which is higher in site B, where 35 of 50 cases but only 17 of 50 controls sit; this looks preanalytical. Hemolysis is balanced. Leptin loses significance after BMI adjustment. Twenty-three assays, including IFN-g, IL-10 and IL-13, were dropped for low quantifiability, and n=50 per group gives limited power, so absence of signal is not proof of absence. No platelet samples were flagged, so processing by site should be re-checked.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00574945,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12538,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8364,
+    "output_tokens_details": {
+      "thinking_tokens": 7033
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12538
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8364,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12538,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12538,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20342
+}

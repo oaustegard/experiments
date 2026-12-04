@@ -1,0 +1,159 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Renally cleared proteins tracking eGFR gap",
+        "proteins": [
+          "TNF-RII",
+          "B2M",
+          "TNF-RI",
+          "Endostatin",
+          "Cystatin C",
+          "NGAL-LCN2",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "eGFR cohort description (68.7 vs 86.5)",
+          "Cystatin C ratio 1.195",
+          "q_bh TNF-RII 2.3e-05"
+        ],
+        "rationale": "Renally cleared markers rise as eGFR falls. Cystatin C's 1.2-fold change matches the roughly 18 mL/min eGFR gap, so this cluster is best explained by kidney function rather than disease."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokine axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "MIG-CXCL9 ratio 1.742, q_bh 0.0012",
+          "I-TAC-CXCL11 q_bh 0.014",
+          "IL-18BP q_bh 0.0012",
+          "IP-10-CXCL10 q_bh 0.18"
+        ],
+        "rationale": "A coherent IFN-gamma pattern not obviously explained by eGFR. IP-10 is non-significant and site imbalance is unadjusted, so it needs eGFR- and site-adjusted confirmation."
+      },
+      {
+        "label": "BAFF elevation",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "BAFF ratio 1.324, q_bh 0.0012"
+        ],
+        "rationale": "BAFF rises 1.3-fold and survives FDR, but it is also modestly kidney-sensitive, and no adjusted analysis is available to attribute it."
+      },
+      {
+        "label": "Platelet-derived soluble markers",
+        "proteins": [
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.35,
+        "evidence": [
+          "CD40L soluble ratio 1.69, q_bh 0.043",
+          "PDGF-A-B q_bh 0.18",
+          "PF-4-CXCL4 p 0.56 (unchanged)"
+        ],
+        "rationale": "sCD40L and PDGF-AB are platelet-derived and sensitive to ex vivo activation during slow processing. Unchanged PF-4-CXCL4 argues against a strong platelet effect."
+      },
+      {
+        "label": "Neutrophil-derived calprotectin",
+        "proteins": [
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Calprotectin ratio 1.49, q_bh 0.057"
+        ],
+        "rationale": "Borderline after FDR. Could be disease biology or ex vivo release during delayed processing, and no processing metadata are available to distinguish them."
+      },
+      {
+        "label": "FABP4 elevation",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4 q_bh 0.014",
+          "BMI 26.2 vs 27.0",
+          "eGFR 68.7 vs 86.5"
+        ],
+        "rationale": "Elevation is not explained by BMI, but FABP4 also rises with reduced kidney function, so eGFR cannot be excluded as the driver."
+      },
+      {
+        "label": "Nominal decreases not surviving FDR",
+        "proteins": [
+          "PRDX-6",
+          "Elastase-2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "PRDX-6 p 0.016, q_bh 0.12",
+          "Elastase-2 p 0.04, q_bh 0.21"
+        ],
+        "rationale": "Nominal decreases do not survive FDR correction and have no clear mechanistic link to the case group, so they are not treated as a signal."
+      }
+    ],
+    "summary": "Twelve assays pass BH q<0.05, but most are renally cleared and track the eGFR gap (cases 68.7 vs 86.5). Cystatin C's modest 1.20-fold rise fits that gap. Cases also sit disproportionately at site B (35 vs 19), which the data cannot adjust for. The only coherent pattern not obviously explained by kidney function is the IFN-gamma axis (MIG-CXCL9, I-TAC-CXCL11, IL-18BP), though IP-10 is non-significant. sCD40L and PDGF-A-B hint at platelet-related preanalytical effects, but unchanged PF-4 makes this weak. No hemolysis markers are on the panel. Needed: eGFR- and site-adjusted models and sample-handling metadata."
+  },
+  "raw": "{\"p_disease_signal\": 0.4, \"findings\": [{\"label\": \"Renally cleared proteins tracking eGFR gap\", \"proteins\": [\"TNF-RII\", \"B2M\", \"TNF-RI\", \"Endostatin\", \"Cystatin C\", \"NGAL-LCN2\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"eGFR cohort description (68.7 vs 86.5)\", \"Cystatin C ratio 1.195\", \"q_bh TNF-RII 2.3e-05\"], \"rationale\": \"Renally cleared markers rise as eGFR falls. Cystatin C's 1.2-fold change matches the roughly 18 mL/min eGFR gap, so this cluster is best explained by kidney function rather than disease.\"}, {\"label\": \"IFN-gamma-inducible chemokine axis\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"MIG-CXCL9 ratio 1.742, q_bh 0.0012\", \"I-TAC-CXCL11 q_bh 0.014\", \"IL-18BP q_bh 0.0012\", \"IP-10-CXCL10 q_bh 0.18\"], \"rationale\": \"A coherent IFN-gamma pattern not obviously explained by eGFR. IP-10 is non-significant and site imbalance is unadjusted, so it needs eGFR- and site-adjusted confirmation.\"}, {\"label\": \"BAFF elevation\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"BAFF ratio 1.324, q_bh 0.0012\"], \"rationale\": \"BAFF rises 1.3-fold and survives FDR, but it is also modestly kidney-sensitive, and no adjusted analysis is available to attribute it.\"}, {\"label\": \"Platelet-derived soluble markers\", \"proteins\": [\"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.35, \"evidence\": [\"CD40L soluble ratio 1.69, q_bh 0.043\", \"PDGF-A-B q_bh 0.18\", \"PF-4-CXCL4 p 0.56 (unchanged)\"], \"rationale\": \"sCD40L and PDGF-AB are platelet-derived and sensitive to ex vivo activation during slow processing. Unchanged PF-4-CXCL4 argues against a strong platelet effect.\"}, {\"label\": \"Neutrophil-derived calprotectin\", \"proteins\": [\"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Calprotectin ratio 1.49, q_bh 0.057\"], \"rationale\": \"Borderline after FDR. Could be disease biology or ex vivo release during delayed processing, and no processing metadata are available to distinguish them.\"}, {\"label\": \"FABP4 elevation\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4 q_bh 0.014\", \"BMI 26.2 vs 27.0\", \"eGFR 68.7 vs 86.5\"], \"rationale\": \"Elevation is not explained by BMI, but FABP4 also rises with reduced kidney function, so eGFR cannot be excluded as the driver.\"}, {\"label\": \"Nominal decreases not surviving FDR\", \"proteins\": [\"PRDX-6\", \"Elastase-2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"PRDX-6 p 0.016, q_bh 0.12\", \"Elastase-2 p 0.04, q_bh 0.21\"], \"rationale\": \"Nominal decreases do not survive FDR correction and have no clear mechanistic link to the case group, so they are not treated as a signal.\"}], \"summary\": \"Twelve assays pass BH q<0.05, but most are renally cleared and track the eGFR gap (cases 68.7 vs 86.5). Cystatin C's modest 1.20-fold rise fits that gap. Cases also sit disproportionately at site B (35 vs 19), which the data cannot adjust for. The only coherent pattern not obviously explained by kidney function is the IFN-gamma axis (MIG-CXCL9, I-TAC-CXCL11, IL-18BP), though IP-10 is non-significant. sCD40L and PDGF-A-B hint at platelet-related preanalytical effects, but unchanged PF-4 makes this weak. No hemolysis markers are on the panel. Needed: eGFR- and site-adjusted models and sample-handling metadata.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.005264324999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6301,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8953,
+    "output_tokens_details": {
+      "thinking_tokens": 7211
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6301
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8953,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6301,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6301,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7416
+}

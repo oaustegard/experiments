@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "Endostatin",
+          "FGF-23",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P009",
+          "P010",
+          "P011"
+        ],
+        "rationale": "Large unadjusted fold changes (q down to 1e-17) vanish after adjustment (M01 q_adj 0.96) and with an eGFR-only model. AX1 tracks eGFR (rho -0.91). Cases have far lower eGFR (39.9 vs 86.3)."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007"
+        ],
+        "rationale": "Strong unadjusted rise (q 4e-14) disappears with adjustment and in the eGFR-only model. Tubular injury is collinear with the eGFR gap, so a renal disease effect cannot be separated from the confounder."
+      },
+      {
+        "label": "Adipokines / BMI-linked",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin",
+          "Leptin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "P008",
+          "P015",
+          "P017"
+        ],
+        "rationale": "Unadjusted rise (M03 q 1.9e-7) is gone after adjustment (q_adj 0.96). FABP4 and adiponectin are driven by BMI (p 1e-9, 2e-5), and cases have higher BMI (28.2 vs 26.4)."
+      },
+      {
+        "label": "Platelet-release proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M05",
+          "AX2",
+          "P012",
+          "P013",
+          "P014",
+          "P019",
+          "platelet_release score"
+        ],
+        "rationale": "Platelet score is higher in cases (p 0.002) and at site B, which holds most cases. AX2 correlates with platelet score (-0.71). Adjusted effects are null, and the score is the strongest covariate for these assays."
+      }
+    ],
+    "summary": "No protein or module shows a case effect after adjustment: no assay has q_adj below 0.10 and every module has q_adj of at least 0.7. The large unadjusted signals are explained by confounding. Kidney markers and tubular injury track the huge eGFR gap (39.9 vs 86.3), adipokines track BMI, and platelet-granule proteins track a platelet-activation score that differs by group and site. Site is also imbalanced (36 of 50 cases at B). Case status, eGFR and site are strongly collinear, so adjustment may mask a true renal effect, but the data do not support reporting disease biology. A matched or eGFR-stratified design is needed."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.12,\n  \"findings\": [\n    {\n      \"label\": \"Kidney filtration markers\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"Endostatin\", \"FGF-23\", \"IL-18BP\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P009\", \"P010\", \"P011\"],\n      \"rationale\": \"Large unadjusted fold changes (q down to 1e-17) vanish after adjustment (M01 q_adj 0.96) and with an eGFR-only model. AX1 tracks eGFR (rho -0.91). Cases have far lower eGFR (39.9 vs 86.3).\"\n    },\n    {\n      \"label\": \"Tubular injury markers\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"M02\", \"P006\", \"P007\"],\n      \"rationale\": \"Strong unadjusted rise (q 4e-14) disappears with adjustment and in the eGFR-only model. Tubular injury is collinear with the eGFR gap, so a renal disease effect cannot be separated from the confounder.\"\n    },\n    {\n      \"label\": \"Adipokines / BMI-linked\",\n      \"proteins\": [\"FABP4\", \"Adiponectin\", \"Resistin\", \"Leptin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M03\", \"P008\", \"P015\", \"P017\"],\n      \"rationale\": \"Unadjusted rise (M03 q 1.9e-7) is gone after adjustment (q_adj 0.96). FABP4 and adiponectin are driven by BMI (p 1e-9, 2e-5), and cases have higher BMI (28.2 vs 26.4).\"\n    },\n    {\n      \"label\": \"Platelet-release proteins\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M05\", \"AX2\", \"P012\", \"P013\", \"P014\", \"P019\", \"platelet_release score\"],\n      \"rationale\": \"Platelet score is higher in cases (p 0.002) and at site B, which holds most cases. AX2 correlates with platelet score (-0.71). Adjusted effects are null, and the score is the strongest covariate for these assays.\"\n    }\n  ],\n  \"summary\": \"No protein or module shows a case effect after adjustment: no assay has q_adj below 0.10 and every module has q_adj of at least 0.7. The large unadjusted signals are explained by confounding. Kidney markers and tubular injury track the huge eGFR gap (39.9 vs 86.3), adipokines track BMI, and platelet-granule proteins track a platelet-activation score that differs by group and site. Site is also imbalanced (36 of 50 cases at B). Case status, eGFR and site are strongly collinear, so adjustment may mask a true renal effect, but the data do not support reporting disease biology. A matched or eGFR-stratified design is needed.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0534865,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13981,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1853,
+    "output_tokens_details": {
+      "thinking_tokens": 608
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13981
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1853,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13981,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13981,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22725
+}
