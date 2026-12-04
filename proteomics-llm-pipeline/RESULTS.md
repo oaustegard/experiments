@@ -15,39 +15,41 @@ instruction, on Sonnet 5.5 and Haiku 5.5.
 
 ## Answer
 
-Does Claude pick out what matters in case/control proteomics better than a fixed rule over the
-same pipeline output, and are its explanations worth having?
+Does Claude pick out what matters in case/control proteomics better than a fixed rule, and are
+its explanations worth having?
 
-It chose proteins no better than the rule, and its explanations were accurate except where it
-discounted effects. On the MGH COVID-19 Olink Explore data (Round 10), the proteins Claude called
-disease replicated in 284 held-out samples less often than the same number taken from the top
-of the adjusted p-value list. Claude was above that rule in
-1 of 16 model-by-arm cells, by 0.006. <!-- @evidence[[results/summary_round10_real.json#matched_rule.claude_above_rule]] -->
+It chose proteins no better than the rule; its explanations were accurate except where it
+discounted effects. On the MGH COVID-19 Olink Explore data (Round 10), the rule took as many proteins
+from the top of the adjusted p-value list as Claude named. Scored by the share in the held-out
+top 100 (284 samples), Claude beat that rule in 1 of 16 model-by-prompt cells, by 0.006. <!-- @evidence[[results/summary_round10_real.json#matched_rule.claude_above_rule]] -->
 
-Gemini 4 Neon graded the 96 answers (Round 11).
-364 of 376 findings had no major factual error, <!-- @evidence[[results/summary_round11_grades.json#neon.pooled_real.accurate_or_minor]] -->
-and none had wrong biology. Grouping proteins into programs and stating caveats scored
+Gemini 4 Neon graded the 96 answers (Round 11): 364 of 376 findings had no major factual error, <!-- @evidence[[results/summary_round11_grades.json#neon.pooled_real.accurate_or_minor]] -->
+and none had wrong biology. Grouping proteins and stating caveats scored
 3.33 of 5 for additions over the rule's list. <!-- @evidence[[results/summary_round11_grades.json#neon.adds_mean.all]] -->
-The judgment calls failed. Of the proteins Claude set aside as confounding, 0.67 <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.confounder.share]] -->
-still differed in held-out samples after the same adjustment, as did 0.70 of its hemolysis "artifacts". <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.preanalytical_artifact.share_artifact_adjusted]] -->
-Neon found misleading claims in 45 of 48 answers, <!-- @evidence[[results/summary_round11_grades.json#neon.real_answers.answers_with_misleading]] -->
-mostly these. Both graders caught all 8 planted errors. Claude is useful for describing the
-pipeline's ranked list and fails when it overrides the adjusted statistics.
+Its judgment calls failed. Of the proteins Claude set aside as confounding, 0.67 <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.confounder.share]] -->
+still differed in held-out samples under the same covariate adjustment, as did
+0.70 of its hemolysis "artifacts" after also adjusting for hemolysis. <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.preanalytical_artifact.share_artifact_adjusted]] -->
+Neon found misleading claims in 45 of 48, <!-- @evidence[[results/summary_round11_grades.json#neon.real_answers.answers_with_misleading]] -->
+mostly these. Neon and Gemini 4 Carbon caught all 8 planted errors. Claude is useful
+for describing the ranked list and fails when it overrides the adjusted statistics.
 
 ## Findings
 
 1. Claude's written explanations were accurate and well grouped, but its decisions to discount
    effects were mostly contradicted by held-out data (Round 11). Gemini 4 Neon, given the input,
    the rule's output and the held-out results, graded 364 of 376 findings free of major factual
-   error and none biologically wrong; 199 of 358 additions over the rule were fully correct. <!-- @evidence[[results/summary_round11_grades.json#neon.real_answers.additions_correct]] -->
+   error and none biologically wrong. It listed 358 specific things the answers add beyond the
+   rule's output; 199 of them were fully correct. <!-- @evidence[[results/summary_round11_grades.json#neon.real_answers.additions_correct]] -->
    The proteins Claude called disease replicated at 0.91; <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.disease_biology.share]] -->
    those it called confounding at 0.67, preanalytical artifact at 0.76 and uncertain at 0.73. <!-- @evidence[[results/summary_round11_grades.json#replication_by_interpretation.uncertain.share]] -->
    Among held-out patients without kidney disease, the proteins Sonnet blamed on kidney disease
    still differed at a share of 0.59. <!-- @evidence[[results/summary_round11_kidney_free.json#replicated.sonnet.share]] -->
    Of Neon's 118 misleading claims, 102 mention confounding or artifact terms (keyword count); <!-- @evidence[[results/summary_round11_grades.json#neon.real_answers.misleading_about_confounding_or_artifact]] -->
    several of the rest discount IFNL1 for its detection-limit censoring, though it replicates at rank 5-9.
-   The table arms scored higher than the packet arms (Sonnet 3.75 against 3.17), and the case
-   definition changed the score by at most 0.25.
+   On the 1-5 additions-over-the-rule score, the raw-table prompts scored higher than the packet
+   prompts (Sonnet 3.75 against 3.17), and the case definition changed it by at most 0.25.
+   Artifact-labelled proteins replicate at 0.76 under the covariate model and 0.70 when hemolysis
+   and platelet scores are also adjusted for.
 2. On real Olink data, Claude's disease calls were less precise than a top-K rule at the same K
    (Round 10). Truth is the same covariate model refit on 284 held-out samples; precision counts
    named proteins among its 100 smallest p-values (base rate 8%) with the right sign. Claude
@@ -143,7 +145,7 @@ pipeline's ranked list and fails when it overrides the adjusted statistics.
    directions inside a disease-biology finding: 0. <!-- @evidence[[results/summary_haiku.json#packet.direction_errors_in_disease_findings]] -->
    The direction mismatches the scorer counted were all in artifact or uncertain findings on null
    or shuffled data, where "direction in cases" has no meaning.
-18. Cost of Rounds 1-3: 36 Sonnet calls $1.57 and 36 Haiku calls $0.19. Rounds 4 and 5 added 24 calls each ($0.62, $0.76); Round 6 added 312 ($4.52); Round 7 96 ($2.70); Round 8 48 ($1.36); Round 9 48 ($1.34): 624 calls, $13.06 in all; Round 10 added 96 on real data ($5.70); Round 11's grading cost $41.90 in Gemini calls. <!-- @evidence[[results/summary_haiku.json#_total_cost_usd]] -->
+18. Cost of Rounds 1-3: 36 Sonnet calls $1.57 and 36 Haiku calls $0.19. Rounds 4 and 5 added 24 calls each ($0.62, $0.76); Round 6 added 312 ($4.52); Round 7 96 ($2.70); Round 8 48 ($1.36); Round 9 48 ($1.34): 624 calls, $13.06 in all; Round 10 added 96 on real data ($5.70); Round 11's grading cost $40.52 in Gemini calls (gateway logs). <!-- @evidence[[results/summary_haiku.json#_total_cost_usd]] -->
 
 ## Method
 
@@ -242,7 +244,7 @@ grades each finding's factual accuracy against the input and its biology, and ea
 additions over the rule (1-5, anchored), misleading claims and whether it missed the main
 replicated biology. Eight canaries (one finding's direction flipped and a false sentence added)
 test that the grader catches errors; Gemini 4 Carbon re-grades the 32 real-label answers of seeds
-1-2 and the canaries. Without a grader, the script also counts how often each finding's proteins
+1-2 and the canaries. Independently of any grader, the script also counts how often each finding's proteins
 replicate in the held-out samples, under the held-out covariate model and under the packet's full
 model (covariates plus platelet and hemolysis scores) refit on those samples;
 `real/kidney_free_check.py` refits on held-out patients without kidney disease.
@@ -637,8 +639,8 @@ written explanation, which is the one output a rule does not produce.
 Asked (Oskar: "score the explanations with Gemini as the grader"). Design and predictions P33-P39
 in PLAN.md, committed before any grading call (472c706, corrected count in P38 before running).
 Neon graded 96 answers and 8 canaries ($26.04); Carbon graded 32 answers and the canaries
-($15.86; four requests that timed out at the client's 120-second limit were rerun with a longer
-timeout and report no usage). No parse failures (`results/summary_round11_grades.json`).
+($14.48 by the gateway's log; four requests that timed out at the client's 120-second limit were
+rerun with a longer timeout). No parse failures (`results/summary_round11_grades.json`).
 
 Neon's mean additions over the rule (1-5), real labels, 3 answers per cell (none / covid):
 
