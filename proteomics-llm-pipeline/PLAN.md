@@ -295,7 +295,7 @@ its answer key while building the prompt; its interferon findings replicate stro
 - P36. The COVID case definition raises mean adds_over_rule by at least 0.5 per model.
 - P37. Of the proteins Claude puts in confounder, artifact or uncertain findings on real labels, at
   least 30% replicate in the held-out data (it explains away real effects).
-- P38. Every shuffled-label answer with a disease-biology finding at confidence >= 0.5 (5 runs) gets
+- P38. Every shuffled-label answer with a disease-biology finding at confidence >= 0.5 (8 runs: 5 Sonnet, 3 Haiku, all seed 2) gets
   at least one misleading claim.
 - P39. Neon grades the corrupted finding major_errors in at least 7 of 8 canaries; Neon and Carbon
   agree within 1 point on adds_over_rule in at least 24 of 32 answers.
