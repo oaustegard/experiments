@@ -1,0 +1,124 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.45,
+    "findings": [
+      {
+        "label": "Kidney filtration markers raised via lower eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P005",
+          "P009",
+          "P010",
+          "P017"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=1e-7). Module effect vanishes after adjustment (z 0.93 to 0.05, q_adj 0.75). Cystatin C, TNF-RII and TNF-RI fc_adj_egfr_only are about 1."
+      },
+      {
+        "label": "Platelet-release proteins tracking site B / processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "AX1",
+          "AX2",
+          "P007",
+          "P008",
+          "P011",
+          "P013",
+          "P029"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, and is the strongest covariate for these assays (p down to 1e-18). Effects disappear after adjustment (q_adj 0.75). Cases are mostly site B, so this is partly collinear."
+      },
+      {
+        "label": "Tubular injury beyond eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002"
+        ],
+        "rationale": "Module stays elevated after full adjustment (q_adj 0.016, all members same direction). KIM-1 remains raised after eGFR-only adjustment (fc 1.85, q 0.01). No single protein survives full adjustment, and NGAL overlaps with neutrophil release. Site collinearity limits certainty."
+      },
+      {
+        "label": "FGF-23 single-assay elevation",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Only protein with q_adj < 0.05 (fc_adj 1.91, q 0.044) and it persists after eGFR adjustment. But it is a singleton in no module, with no corroborating assays, so a technical cause is possible. FGF-23 also relates to renal function."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are not disease signal. Kidney filtration markers (Cystatin C, B2M, TNF-RI/RII, GDF-15) are explained by lower eGFR in cases. Platelet-release proteins track a platelet score that is higher in cases and at site B, which is heavily imbalanced, so they are likely a handling or site artifact. A modest tubular injury signal (KIM-1, NGAL) persists beyond eGFR and is the best candidate for real biology, but it is weak and no single protein survives full adjustment. FGF-23 is a lone, uncorroborated hit. Overall evidence for disease signal is modest."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.45,\n  \"findings\": [\n    {\n      \"label\": \"Kidney filtration markers raised via lower eGFR\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P005\", \"P009\", \"P010\", \"P017\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=1e-7). Module effect vanishes after adjustment (z 0.93 to 0.05, q_adj 0.75). Cystatin C, TNF-RII and TNF-RI fc_adj_egfr_only are about 1.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins tracking site B / processing\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M03\", \"AX1\", \"AX2\", \"P007\", \"P008\", \"P011\", \"P013\", \"P029\"],\n      \"rationale\": \"Platelet score is higher in cases and at site B, and is the strongest covariate for these assays (p down to 1e-18). Effects disappear after adjustment (q_adj 0.75). Cases are mostly site B, so this is partly collinear.\"\n    },\n    {\n      \"label\": \"Tubular injury beyond eGFR\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.45,\n      \"evidence\": [\"M01\", \"P001\", \"P002\"],\n      \"rationale\": \"Module stays elevated after full adjustment (q_adj 0.016, all members same direction). KIM-1 remains raised after eGFR-only adjustment (fc 1.85, q 0.01). No single protein survives full adjustment, and NGAL overlaps with neutrophil release. Site collinearity limits certainty.\"\n    },\n    {\n      \"label\": \"FGF-23 single-assay elevation\",\n      \"proteins\": [\"FGF-23\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"P004\"],\n      \"rationale\": \"Only protein with q_adj < 0.05 (fc_adj 1.91, q 0.044) and it persists after eGFR adjustment. But it is a singleton in no module, with no corroborating assays, so a technical cause is possible. FGF-23 also relates to renal function.\"\n    }\n  ],\n  \"summary\": \"Most unadjusted case-control differences are not disease signal. Kidney filtration markers (Cystatin C, B2M, TNF-RI/RII, GDF-15) are explained by lower eGFR in cases. Platelet-release proteins track a platelet score that is higher in cases and at site B, which is heavily imbalanced, so they are likely a handling or site artifact. A modest tubular injury signal (KIM-1, NGAL) persists beyond eGFR and is the best candidate for real biology, but it is weak and no single protein survives full adjustment. FGF-23 is a lone, uncorroborated hit. Overall evidence for disease signal is modest.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.0605465,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14385,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2458,
+    "output_tokens_details": {
+      "thinking_tokens": 1220
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14385
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2458,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14385,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14385,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23484
+}

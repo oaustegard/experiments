@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.65,
+    "findings": [
+      {
+        "label": "Tubular injury signal surviving eGFR adjustment",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "fc_adj_egfr_only",
+          "module_file_notes.tubular_injury"
+        ],
+        "rationale": "NGAL stays raised after eGFR-only adjustment (FC 1.52, q 1.8e-5). KIM-1 is concordant (q_adj 0.068). Module M01 q_adj 7.4e-8. Not explained by filtration, but NGAL also sits in neutrophil module."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M04",
+          "AX1",
+          "P005",
+          "P017",
+          "covariate_balance.site",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score higher in cases (p=0.0009) and tracks site B (rho -0.71 with AX1). Cases are mostly site B. Consistent with ex vivo activation. Module adjusted q 0.51, so no independent disease signal."
+      },
+      {
+        "label": "Filtration-linked proteins explained by eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P009",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83, p=7e-6). Unadjusted effects collapse after adjustment (Cystatin C FC 1.06, B2M 1.04, TNF-RII 0.97) and under eGFR-only models (FC near 1). Module q_adj 0.4."
+      },
+      {
+        "label": "GDF-15 single-assay signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P003",
+          "singletons",
+          "M02",
+          "fc_adj_egfr_only"
+        ],
+        "rationale": "Adjusted q 0.033 but eGFR-only q 0.18, so eGFR may explain much of it. It is an isolated assay, so binding or plate artifact is possible. Not confirmed."
+      },
+      {
+        "label": "Erythrocyte lysis influence on PRDX-6",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P016",
+          "M16",
+          "AX5",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Strongest covariate is hemolysis_score (p=1.4e-11). Module residual correlation with hemolysis is -0.49. Adjustment raised the FC, so the unadjusted estimate is also suspect. Not a disease marker."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are explained by eGFR (cases 68 vs 83) and platelet-release/site imbalance (cases mostly site B), not disease. The only signal that survives eGFR adjustment is tubular injury: NGAL-LCN2 (FC 1.52 under eGFR-only adjustment, q 1.8e-5), with HAVCR1-KIM-1 directionally concordant (q_adj 0.068) and module M01 q_adj 7.4e-8. Caveats: NGAL also sits in the neutrophil module, and eGFR is an imperfect filtration proxy. Replication with cystatin-based eGFR and site-stratified analysis is needed. GDF-15 is an unconfirmed singleton."
+  },
+  "raw": "{\"p_disease_signal\": 0.65, \"findings\": [{\"label\": \"Tubular injury signal surviving eGFR adjustment\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P001\", \"P002\", \"fc_adj_egfr_only\", \"module_file_notes.tubular_injury\"], \"rationale\": \"NGAL stays raised after eGFR-only adjustment (FC 1.52, q 1.8e-5). KIM-1 is concordant (q_adj 0.068). Module M01 q_adj 7.4e-8. Not explained by filtration, but NGAL also sits in neutrophil module.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M04\", \"AX1\", \"P005\", \"P017\", \"covariate_balance.site\", \"preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score higher in cases (p=0.0009) and tracks site B (rho -0.71 with AX1). Cases are mostly site B. Consistent with ex vivo activation. Module adjusted q 0.51, so no independent disease signal.\"}, {\"label\": \"Filtration-linked proteins explained by eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P004\", \"P006\", \"P009\", \"P015\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (68 vs 83, p=7e-6). Unadjusted effects collapse after adjustment (Cystatin C FC 1.06, B2M 1.04, TNF-RII 0.97) and under eGFR-only models (FC near 1). Module q_adj 0.4.\"}, {\"label\": \"GDF-15 single-assay signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P003\", \"singletons\", \"M02\", \"fc_adj_egfr_only\"], \"rationale\": \"Adjusted q 0.033 but eGFR-only q 0.18, so eGFR may explain much of it. It is an isolated assay, so binding or plate artifact is possible. Not confirmed.\"}, {\"label\": \"Erythrocyte lysis influence on PRDX-6\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P016\", \"M16\", \"AX5\", \"preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Strongest covariate is hemolysis_score (p=1.4e-11). Module residual correlation with hemolysis is -0.49. Adjustment raised the FC, so the unadjusted estimate is also suspect. Not a disease marker.\"}], \"summary\": \"Most unadjusted case-control differences are explained by eGFR (cases 68 vs 83) and platelet-release/site imbalance (cases mostly site B), not disease. The only signal that survives eGFR adjustment is tubular injury: NGAL-LCN2 (FC 1.52 under eGFR-only adjustment, q 1.8e-5), with HAVCR1-KIM-1 directionally concordant (q_adj 0.068) and module M01 q_adj 7.4e-8. Caveats: NGAL also sits in the neutrophil module, and eGFR is an imperfect filtration proxy. Replication with cystatin-based eGFR and site-stratified analysis is needed. GDF-15 is an unconfirmed singleton.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.00469545,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14962,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5650,
+    "output_tokens_details": {
+      "thinking_tokens": 4232
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14962
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5650,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14962,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14962,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 24330
+}

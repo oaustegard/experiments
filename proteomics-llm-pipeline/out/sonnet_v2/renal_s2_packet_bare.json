@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.72,
+    "findings": [
+      {
+        "label": "Tubular injury beyond eGFR",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "M03"
+        ],
+        "rationale": "NGAL stays up after full adjustment (fc 1.49, q 0.00027) and after eGFR-only adjustment (q 1.8e-5). KIM-1 is concordant (fc 1.6). Other neutrophil markers are not raised, so this is tubular rather than neutrophil. Residual eGFR confounding is possible."
+      },
+      {
+        "label": "Kidney filtration markers (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.92,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P009",
+          "P015",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83, p 7e-6). Unadjusted elevations vanish after adjustment (fc_adj about 0.9-1.06, module q_adj 0.4). This is reduced filtration, not case-specific signal."
+      },
+      {
+        "label": "Platelet release / site B processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.88,
+        "evidence": [
+          "M04",
+          "AX1",
+          "P005",
+          "P010",
+          "P011",
+          "P017",
+          "P018",
+          "P019"
+        ],
+        "rationale": "Cases are enriched at site B (32/50), which has a high platelet score (1.0 vs -0.41). Platelet score tracks case (p 0.0009) and drives AX1. Effects vanish after adjustment (module q_adj 0.51), pointing to ex vivo platelet activation."
+      },
+      {
+        "label": "GDF-15 singleton",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P003",
+          "M02"
+        ],
+        "rationale": "Fully adjusted q is 0.033, but the eGFR-only q is 0.18 and the effect is not replicated by module partners. GDF-15 is also nonspecific (age, kidney, many diseases). It is a single-assay result and needs validation."
+      },
+      {
+        "label": "PRDX-6 hemolysis-linked rise",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "P016",
+          "M16",
+          "AX5"
+        ],
+        "rationale": "PRDX-6 is strongly tied to hemolysis score (p 1.4e-11), and the other lysis markers (CA1, PRDX-1) are not raised. The adjusted effect (q 0.068) is not significant at q<0.05 and is probably unreliable."
+      }
+    ],
+    "summary": "Most unadjusted signal is nuisance. Cases have lower eGFR and are enriched at site B, which has a higher platelet-release score, so the kidney filtration markers and platelet proteins are confounder or preanalytical effects that vanish after adjustment. The credible disease-related signal is tubular injury: NGAL-LCN2 (fc about 1.5) and HAVCR1-KIM-1 (fc about 1.6) remain elevated after adjusting for eGFR, and the other neutrophil markers are not raised. GDF-15 is a singleton needing validation, and PRDX-6 likely reflects hemolysis. Inflammatory, angiogenic, ECM, neuro and tumour-shed modules are null. Case and site are partly collinear, so residual confounding is possible."
+  },
+  "raw": "{\"p_disease_signal\": 0.72,\n \"findings\": [\n  {\"label\": \"Tubular injury beyond eGFR\",\n   \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"M01\", \"P001\", \"P002\", \"M03\"],\n   \"rationale\": \"NGAL stays up after full adjustment (fc 1.49, q 0.00027) and after eGFR-only adjustment (q 1.8e-5). KIM-1 is concordant (fc 1.6). Other neutrophil markers are not raised, so this is tubular rather than neutrophil. Residual eGFR confounding is possible.\"},\n  {\"label\": \"Kidney filtration markers (eGFR confounding)\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.92,\n   \"evidence\": [\"M02\", \"P004\", \"P006\", \"P009\", \"P015\", \"AX1\", \"AX2\"],\n   \"rationale\": \"Cases have lower eGFR (68 vs 83, p 7e-6). Unadjusted elevations vanish after adjustment (fc_adj about 0.9-1.06, module q_adj 0.4). This is reduced filtration, not case-specific signal.\"},\n  {\"label\": \"Platelet release / site B processing\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.88,\n   \"evidence\": [\"M04\", \"AX1\", \"P005\", \"P010\", \"P011\", \"P017\", \"P018\", \"P019\"],\n   \"rationale\": \"Cases are enriched at site B (32/50), which has a high platelet score (1.0 vs -0.41). Platelet score tracks case (p 0.0009) and drives AX1. Effects vanish after adjustment (module q_adj 0.51), pointing to ex vivo platelet activation.\"},\n  {\"label\": \"GDF-15 singleton\",\n   \"proteins\": [\"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P003\", \"M02\"],\n   \"rationale\": \"Fully adjusted q is 0.033, but the eGFR-only q is 0.18 and the effect is not replicated by module partners. GDF-15 is also nonspecific (age, kidney, many diseases). It is a single-assay result and needs validation.\"},\n  {\"label\": \"PRDX-6 hemolysis-linked rise\",\n   \"proteins\": [\"PRDX-6\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"P016\", \"M16\", \"AX5\"],\n   \"rationale\": \"PRDX-6 is strongly tied to hemolysis score (p 1.4e-11), and the other lysis markers (CA1, PRDX-1) are not raised. The adjusted effect (q 0.068) is not significant at q<0.05 and is probably unreliable.\"}\n ],\n \"summary\": \"Most unadjusted signal is nuisance. Cases have lower eGFR and are enriched at site B, which has a higher platelet-release score, so the kidney filtration markers and platelet proteins are confounder or preanalytical effects that vanish after adjustment. The credible disease-related signal is tubular injury: NGAL-LCN2 (fc about 1.5) and HAVCR1-KIM-1 (fc about 1.6) remain elevated after adjusting for eGFR, and the other neutrophil markers are not raised. GDF-15 is a singleton needing validation, and PRDX-6 likely reflects hemolysis. Inflammatory, angiogenic, ECM, neuro and tumour-shed modules are null. Case and site are partly collinear, so residual confounding is possible.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0635565,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14769,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2663,
+    "output_tokens_details": {
+      "thinking_tokens": 1197
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14769
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2663,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14769,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14769,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23799
+}

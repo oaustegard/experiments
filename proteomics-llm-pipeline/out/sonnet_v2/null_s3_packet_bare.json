@@ -1,0 +1,127 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.08,
+    "findings": [
+      {
+        "label": "eGFR-driven filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86). Unadjusted q is 0.0004 for the module, but the adjusted effect is about 0 (q 0.95). fc_adj_egfr_only is about 1 for Cystatin C, B2M and TNF-RII, so reduced filtration explains the rise."
+      },
+      {
+        "label": "Platelet-release signature tied to site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C",
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "The platelet score tracks site B (rho 0.76) and cases are mostly site B (36 vs 16 controls). Adjusted effects vanish (q about 0.7-0.99). The RANTES eGFR-only q of 0.023 is not adjusted for platelet score."
+      },
+      {
+        "label": "BMI-driven FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P008",
+          "M05",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 tracks fat mass (BMI p 1.2e-9) and cases have higher BMI. The adjusted fc is 0.998, so the unadjusted rise disappears."
+      },
+      {
+        "label": "Tubular injury markers not beyond eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P012",
+          "P018"
+        ],
+        "rationale": "The unadjusted module effect (q 0.037) vanishes after adjustment. The eGFR-only fc is 0.956 for KIM-1 and 1.004 for NGAL, so the data show no tubular damage beyond reduced filtration."
+      }
+    ],
+    "summary": "No protein or module has q_adj < 0.10, so there is no credible disease-related signal. Unadjusted hits are explained by confounders. Lower eGFR in cases drives Cystatin C, B2M, TNF receptors and the tubular markers. A platelet-release artifact confounded with site B drives PF-4, NAP-2, RANTES and PDGF. BMI drives FABP4. Case and site are heavily imbalanced, which limits what any adjusted model can resolve. Iron_erythropoiesis (adjusted z 0.31, q 0.95) is not significant. A real effect cannot be excluded in this small sample, but nothing here supports one."
+  },
+  "raw": "{\"p_disease_signal\": 0.08,\n \"findings\": [\n  {\"label\": \"eGFR-driven filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P011\", \"AX2\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 86). Unadjusted q is 0.0004 for the module, but the adjusted effect is about 0 (q 0.95). fc_adj_egfr_only is about 1 for Cystatin C, B2M and TNF-RII, so reduced filtration explains the rise.\"},\n  {\"label\": \"Platelet-release signature tied to site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\", \"VEGF-A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX1\", \"P004\", \"P006\", \"P007\", \"P010\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"The platelet score tracks site B (rho 0.76) and cases are mostly site B (36 vs 16 controls). Adjusted effects vanish (q about 0.7-0.99). The RANTES eGFR-only q of 0.023 is not adjusted for platelet score.\"},\n  {\"label\": \"BMI-driven FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P008\", \"M05\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 tracks fat mass (BMI p 1.2e-9) and cases have higher BMI. The adjusted fc is 0.998, so the unadjusted rise disappears.\"},\n  {\"label\": \"Tubular injury markers not beyond eGFR\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P012\", \"P018\"], \"rationale\": \"The unadjusted module effect (q 0.037) vanishes after adjustment. The eGFR-only fc is 0.956 for KIM-1 and 1.004 for NGAL, so the data show no tubular damage beyond reduced filtration.\"}\n ],\n \"summary\": \"No protein or module has q_adj < 0.10, so there is no credible disease-related signal. Unadjusted hits are explained by confounders. Lower eGFR in cases drives Cystatin C, B2M, TNF receptors and the tubular markers. A platelet-release artifact confounded with site B drives PF-4, NAP-2, RANTES and PDGF. BMI drives FABP4. Case and site are heavily imbalanced, which limits what any adjusted model can resolve. Iron_erythropoiesis (adjusted z 0.31, q 0.95) is not significant. A real effect cannot be excluded in this small sample, but nothing here supports one.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.053456500000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13829,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1888,
+    "output_tokens_details": {
+      "thinking_tokens": 722
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13829
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1888,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13829,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13829,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22331
+}

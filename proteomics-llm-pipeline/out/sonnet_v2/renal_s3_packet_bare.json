@@ -1,0 +1,125 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Tubular injury markers raised beyond eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002"
+        ],
+        "rationale": "Both survive full adjustment (q 0.013, 0.027) and the eGFR-only model (FC 1.4-1.7). The module is concordant, and the other neutrophil markers are flat, so this is not a neutrophil artifact. Cause of the tubular damage is unclear, and cases have lower eGFR."
+      },
+      {
+        "label": "eGFR-driven filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P003",
+          "P005",
+          "P008",
+          "P015",
+          "P004",
+          "P006",
+          "AX2"
+        ],
+        "rationale": "Unadjusted rises vanish after eGFR adjustment (fc_adj_egfr_only about 1, q_adj 0.54-0.98). Cases have markedly lower eGFR (69 vs 86, p=6e-8), so reduced filtration explains these."
+      },
+      {
+        "label": "Platelet alpha-granule release, site-linked",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P009",
+          "P010",
+          "P014",
+          "P007"
+        ],
+        "rationale": "AX1 tracks platelet_score (0.81) and site B (0.75). Cases are mostly site B (36/50 vs 16/50). Module effect is null after adjustment (adj z 0.04, q 0.86). This is a site and processing artifact."
+      },
+      {
+        "label": "Adiposity-driven FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P012",
+          "M05"
+        ],
+        "rationale": "The unadjusted rise disappears after adjustment (FC 0.998). BMI is the strongest covariate (p=1e-9) and is higher in cases (28.2 vs 26.4). Adipokine module is null."
+      }
+    ],
+    "summary": "Most unadjusted differences are confounding or artifact. Cases have lower eGFR, are mostly from site B, and have higher BMI. Cystatin C, B2M, TNF receptors and FGF-23 are explained by eGFR. Platelet-granule proteins track a site-linked platelet score and vanish after adjustment. FABP4 tracks BMI. The one robust signal is tubular injury: KIM-1 (FC 1.77) and NGAL (FC 1.44) stay raised after full adjustment and in the eGFR-only model. This points to tubular damage beyond reduced filtration. Other biology modules are null. Site is heavily imbalanced against case status, so residual confounding remains possible."
+  },
+  "raw": "{\"p_disease_signal\": 0.8,\n\"findings\": [\n{\"label\": \"Tubular injury markers raised beyond eGFR\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"P001\", \"P002\"], \"rationale\": \"Both survive full adjustment (q 0.013, 0.027) and the eGFR-only model (FC 1.4-1.7). The module is concordant, and the other neutrophil markers are flat, so this is not a neutrophil artifact. Cause of the tubular damage is unclear, and cases have lower eGFR.\"},\n{\"label\": \"eGFR-driven filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P003\", \"P005\", \"P008\", \"P015\", \"P004\", \"P006\", \"AX2\"], \"rationale\": \"Unadjusted rises vanish after eGFR adjustment (fc_adj_egfr_only about 1, q_adj 0.54-0.98). Cases have markedly lower eGFR (69 vs 86, p=6e-8), so reduced filtration explains these.\"},\n{\"label\": \"Platelet alpha-granule release, site-linked\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"AX1\", \"P009\", \"P010\", \"P014\", \"P007\"], \"rationale\": \"AX1 tracks platelet_score (0.81) and site B (0.75). Cases are mostly site B (36/50 vs 16/50). Module effect is null after adjustment (adj z 0.04, q 0.86). This is a site and processing artifact.\"},\n{\"label\": \"Adiposity-driven FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P012\", \"M05\"], \"rationale\": \"The unadjusted rise disappears after adjustment (FC 0.998). BMI is the strongest covariate (p=1e-9) and is higher in cases (28.2 vs 26.4). Adipokine module is null.\"}\n],\n\"summary\": \"Most unadjusted differences are confounding or artifact. Cases have lower eGFR, are mostly from site B, and have higher BMI. Cystatin C, B2M, TNF receptors and FGF-23 are explained by eGFR. Platelet-granule proteins track a site-linked platelet score and vanish after adjustment. FABP4 tracks BMI. The one robust signal is tubular injury: KIM-1 (FC 1.77) and NGAL (FC 1.44) stay raised after full adjustment and in the eGFR-only model. This points to tubular damage beyond reduced filtration. Other biology modules are null. Site is heavily imbalanced against case status, so residual confounding remains possible.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.054861499999999994,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14267,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1919,
+    "output_tokens_details": {
+      "thinking_tokens": 772
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14267
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1919,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14267,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14267,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23004
+}

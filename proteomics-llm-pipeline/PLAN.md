@@ -114,3 +114,26 @@ no disease-biology finding.
   labels KIM-1 a nuisance and its adjusted q-value is not significant.
 - P10. If P9 holds, a pipeline change (report each kidney-module protein's effect adjusted for
   eGFR alone, and move KIM-1 and NGAL to a tubular-injury module) is the next round.
+
+## Round 5 (added before running it): the knowledge-base fix
+
+P9 held, so this round makes the P10 change as pipeline variant `v2` (`run.py --variant v2`;
+v1 stays as it was):
+- `modules_v2.yaml` moves HAVCR1-KIM-1 out of kidney_filtration into a new biology module,
+  tubular_injury (KIM-1, NGAL-LCN2), noting that these markers rise with tubular damage more than
+  filtration loss explains. NGAL stays in neutrophil_degranulation too.
+- Every protein row in the packet gains `fc_adj_egfr_only` and `q_adj_egfr_only`: the case effect
+  adjusted for eGFR alone, with a design note on how to read it.
+
+Runs: packet and packet_bare arms (the table arms do not see the pipeline), renal and null
+scenarios, seeds 1-3, Sonnet and Haiku: 24 calls. Outputs in `out/<model>_v2/`.
+
+The fix is written by someone who knows the simulator's truth, so it shows whether the models
+follow a correct knowledge base, not whether a curator would have got it right.
+
+- P11. Packet arms detect renal injury in at least 4 of 6 runs per model (Round 4: 0 of 6 Sonnet,
+  1 of 6 Haiku).
+- P12. Calibration on null holds: no v2 packet arm's mean P(signal) on null exceeds its v1 value
+  by more than 0.1, and at most 1 of 12 null runs is a false signal (P >= 0.5).
+- P13. Detection is strongest on seeds 2 and 3, where NGAL's adjusted q is below 0.05; seed 1
+  (KIM-1 q 0.14, NGAL q 0.55) is the one most likely to stay undetected.

@@ -1,0 +1,126 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.78,
+    "findings": [
+      {
+        "label": "Tubular injury markers raised beyond eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.72,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002"
+        ],
+        "rationale": "Both survive full adjustment (q 0.013, 0.027) and eGFR-only adjustment (q 0.0033, 0.02), with fc_adj ~1.4-1.8. Module effect is concordant and not explained by platelet or hemolysis scores. Residual site confounding is a caveat."
+      },
+      {
+        "label": "Filtration-marker rise explained by lower eGFR in cases",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P003",
+          "P005",
+          "P008",
+          "P015",
+          "P004",
+          "P006"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86). Unadjusted rises vanish with eGFR adjustment (fc_adj_egfr_only ~1.0, module q_adj 0.86). FGF-23 and Endostatin are likewise not significant after adjustment."
+      },
+      {
+        "label": "Platelet-release signal from handling and site",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P007",
+          "P009",
+          "P010",
+          "P014"
+        ],
+        "rationale": "Platelet score is higher in cases and tracks site B (rho 0.75), which holds 36/50 cases. The signal disappears after adjustment (module q_adj 0.86). Platelet activation during collection or processing is the likely cause."
+      },
+      {
+        "label": "FABP4 difference tracks BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P012",
+          "M05"
+        ],
+        "rationale": "Unadjusted fc 1.43 falls to 0.998 after adjustment. BMI is the strongest covariate (p 1.2e-9) and is higher in cases (28.2 vs 26.4)."
+      }
+    ],
+    "summary": "The only robust case-control difference is tubular injury: NGAL-LCN2 and HAVCR1-KIM-1 stay elevated after full adjustment and after eGFR-only adjustment, which is consistent with tubular damage beyond reduced filtration. Most other unadjusted hits are not disease signal. Filtration markers (Cystatin C, B2M, TNF receptors) reflect the lower eGFR in cases. Platelet-granule proteins track a platelet-activation score tied to site B, which is imbalanced between groups, so they are a preanalytical artifact. FABP4 tracks BMI. Hemolysis is not a concern. No other biology module is supported. Site is confounded with case status, so residual uncertainty remains."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.78,\n  \"findings\": [\n    {\n      \"label\": \"Tubular injury markers raised beyond eGFR\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.72,\n      \"evidence\": [\"M01\", \"P001\", \"P002\"],\n      \"rationale\": \"Both survive full adjustment (q 0.013, 0.027) and eGFR-only adjustment (q 0.0033, 0.02), with fc_adj ~1.4-1.8. Module effect is concordant and not explained by platelet or hemolysis scores. Residual site confounding is a caveat.\"\n    },\n    {\n      \"label\": \"Filtration-marker rise explained by lower eGFR in cases\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M02\", \"AX2\", \"P003\", \"P005\", \"P008\", \"P015\", \"P004\", \"P006\"],\n      \"rationale\": \"Cases have lower eGFR (69 vs 86). Unadjusted rises vanish with eGFR adjustment (fc_adj_egfr_only ~1.0, module q_adj 0.86). FGF-23 and Endostatin are likewise not significant after adjustment.\"\n    },\n    {\n      \"label\": \"Platelet-release signal from handling and site\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M03\", \"AX1\", \"P007\", \"P009\", \"P010\", \"P014\"],\n      \"rationale\": \"Platelet score is higher in cases and tracks site B (rho 0.75), which holds 36/50 cases. The signal disappears after adjustment (module q_adj 0.86). Platelet activation during collection or processing is the likely cause.\"\n    },\n    {\n      \"label\": \"FABP4 difference tracks BMI\",\n      \"proteins\": [\"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"P012\", \"M05\"],\n      \"rationale\": \"Unadjusted fc 1.43 falls to 0.998 after adjustment. BMI is the strongest covariate (p 1.2e-9) and is higher in cases (28.2 vs 26.4).\"\n    }\n  ],\n  \"summary\": \"The only robust case-control difference is tubular injury: NGAL-LCN2 and HAVCR1-KIM-1 stay elevated after full adjustment and after eGFR-only adjustment, which is consistent with tubular damage beyond reduced filtration. Most other unadjusted hits are not disease signal. Filtration markers (Cystatin C, B2M, TNF receptors) reflect the lower eGFR in cases. Platelet-granule proteins track a platelet-activation score tied to site B, which is imbalanced between groups, so they are a preanalytical artifact. FABP4 tracks BMI. Hemolysis is not a concern. No other biology module is supported. Site is confounded with case status, so residual uncertainty remains.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.055769,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14438,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1967,
+    "output_tokens_details": {
+      "thinking_tokens": 724
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14438
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1967,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14438,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14438,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23535
+}

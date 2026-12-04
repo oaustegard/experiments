@@ -1,0 +1,108 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.08,
+    "findings": [
+      {
+        "label": "Reduced-filtration markers (eGFR imbalance)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "AX1"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 86). Unadjusted q=3e-6 for the module vanishes after adjustment (q=0.75). Cystatin C, TNF-RII and TNF-RI fc_adj_egfr_only is about 1. AX1 tracks eGFR (rho 0.72)."
+      },
+      {
+        "label": "Platelet alpha-granule release (site B handling)",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "Cases are mostly site B (35/50 vs 9/50), and site B has higher platelet scores. Fold changes of 1.8 remain after eGFR-only adjustment but collapse to about 1 with the platelet score. Not disease biology."
+      },
+      {
+        "label": "FGF-23 residual elevation",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P007"
+        ],
+        "rationale": "fc_adj stays 1.48 but q_adj=0.44, with 6% below LLOD. It is plausibly eGFR-related and not significant. Cannot call it disease."
+      }
+    ],
+    "summary": "No assay reaches q_adj<0.10 in the full adjusted model, and no biology module is significant after adjustment. Unadjusted differences come from two sources. One is lower eGFR in cases, which drives B2M, Cystatin C, TNF-RI, TNF-RII and GDF-15 (eGFR-only models near 1). The other is platelet-release proteins (CD40L soluble, NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES), linked to site B and platelet score, which are confounded with case status. Erythrocyte lysis does not differ between groups. Tubular injury and other biology modules show nothing beyond eGFR. The data do not support a disease signal. The design is badly confounded by site, so a real effect cannot be excluded."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.08,\n  \"findings\": [\n    {\n      \"label\": \"Reduced-filtration markers (eGFR imbalance)\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"AX1\"],\n      \"rationale\": \"Cases have markedly lower eGFR (69 vs 86). Unadjusted q=3e-6 for the module vanishes after adjustment (q=0.75). Cystatin C, TNF-RII and TNF-RI fc_adj_egfr_only is about 1. AX1 tracks eGFR (rho 0.72).\"\n    },\n    {\n      \"label\": \"Platelet alpha-granule release (site B handling)\",\n      \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M02\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\", \"AX1\", \"AX2\"],\n      \"rationale\": \"Cases are mostly site B (35/50 vs 9/50), and site B has higher platelet scores. Fold changes of 1.8 remain after eGFR-only adjustment but collapse to about 1 with the platelet score. Not disease biology.\"\n    },\n    {\n      \"label\": \"FGF-23 residual elevation\",\n      \"proteins\": [\"FGF-23\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.2,\n      \"evidence\": [\"P007\"],\n      \"rationale\": \"fc_adj stays 1.48 but q_adj=0.44, with 6% below LLOD. It is plausibly eGFR-related and not significant. Cannot call it disease.\"\n    }\n  ],\n  \"summary\": \"No assay reaches q_adj<0.10 in the full adjusted model, and no biology module is significant after adjustment. Unadjusted differences come from two sources. One is lower eGFR in cases, which drives B2M, Cystatin C, TNF-RI, TNF-RII and GDF-15 (eGFR-only models near 1). The other is platelet-release proteins (CD40L soluble, NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES), linked to site B and platelet score, which are confounded with case status. Erythrocyte lysis does not differ between groups. Tubular injury and other biology modules show nothing beyond eGFR. The data do not support a disease signal. The design is badly confounded by site, so a real effect cannot be excluded.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.053344,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14088,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1812,
+    "output_tokens_details": {
+      "thinking_tokens": 782
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14088
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1812,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14088,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14088,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22942
+}

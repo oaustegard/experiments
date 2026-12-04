@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Kidney filtration markers raised via lower eGFR in cases",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "AX2"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68 vs 83, p=7e-6). Module effect falls from z=0.72 (q=1.5e-5) to 0.13 (q=0.6) after adjustment. Fold changes are about 1 after eGFR adjustment."
+      },
+      {
+        "label": "Platelet-granule proteins from ex vivo platelet activation, tied to site B",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "P015",
+          "P016"
+        ],
+        "rationale": "Fold changes collapse to about 1 once platelet_score is adjusted. AX1 tracks platelet_score (-0.84) and site B (-0.77). Cases are over-represented at site B (32 vs 16), so handling differs by site and group."
+      },
+      {
+        "label": "GDF-15 elevation, partly eGFR-linked",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001"
+        ],
+        "rationale": "It is the only assay near significance after full adjustment (fc 1.44, q=0.065) and is not significant with eGFR-only adjustment (q=0.35). GDF-15 is also an age- and kidney-sensitive marker. Not robust."
+      },
+      {
+        "label": "Tubular injury markers explained by covariates",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P005"
+        ],
+        "rationale": "Unadjusted module q=0.028, but the adjusted effect is z=0.007 (q=0.96). NGAL fc_adj_egfr_only is 1.075, so there is no excess beyond reduced filtration."
+      }
+    ],
+    "summary": "Apparent case-control differences are explained by confounding and handling. Kidney-clearance proteins (Cystatin C, B2M, TNF-RI/II) rise because cases have lower eGFR, and the effect disappears after adjustment. Platelet-granule proteins (PF-4, NAP-2, CD40L, RANTES, PDGF) rise with platelet_score and site B, where cases are over-represented, which indicates a handling artifact. Tubular injury markers also vanish after adjustment. Only GDF-15 remains borderline (q_adj=0.065) and is not robust to eGFR-only adjustment. Hemolysis does not differ by group. No biology module survives adjustment, so evidence for a real disease-related protein signal is weak."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.15,\n  \"findings\": [\n    {\n      \"label\": \"Kidney filtration markers raised via lower eGFR in cases\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"AX2\"],\n      \"rationale\": \"Cases have markedly lower eGFR (68 vs 83, p=7e-6). Module effect falls from z=0.72 (q=1.5e-5) to 0.13 (q=0.6) after adjustment. Fold changes are about 1 after eGFR adjustment.\"\n    },\n    {\n      \"label\": \"Platelet-granule proteins from ex vivo platelet activation, tied to site B\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P008\", \"P009\", \"P014\", \"P015\", \"P016\"],\n      \"rationale\": \"Fold changes collapse to about 1 once platelet_score is adjusted. AX1 tracks platelet_score (-0.84) and site B (-0.77). Cases are over-represented at site B (32 vs 16), so handling differs by site and group.\"\n    },\n    {\n      \"label\": \"GDF-15 elevation, partly eGFR-linked\",\n      \"proteins\": [\"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P001\"],\n      \"rationale\": \"It is the only assay near significance after full adjustment (fc 1.44, q=0.065) and is not significant with eGFR-only adjustment (q=0.35). GDF-15 is also an age- and kidney-sensitive marker. Not robust.\"\n    },\n    {\n      \"label\": \"Tubular injury markers explained by covariates\",\n      \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"M03\", \"P005\"],\n      \"rationale\": \"Unadjusted module q=0.028, but the adjusted effect is z=0.007 (q=0.96). NGAL fc_adj_egfr_only is 1.075, so there is no excess beyond reduced filtration.\"\n    }\n  ],\n  \"summary\": \"Apparent case-control differences are explained by confounding and handling. Kidney-clearance proteins (Cystatin C, B2M, TNF-RI/II) rise because cases have lower eGFR, and the effect disappears after adjustment. Platelet-granule proteins (PF-4, NAP-2, CD40L, RANTES, PDGF) rise with platelet_score and site B, where cases are over-represented, which indicates a handling artifact. Tubular injury markers also vanish after adjustment. Only GDF-15 remains borderline (q_adj=0.065) and is not robust to eGFR-only adjustment. Hemolysis does not differ by group. No biology module survives adjustment, so evidence for a real disease-related protein signal is weak.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.055251499999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14223,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1969,
+    "output_tokens_details": {
+      "thinking_tokens": 739
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14223
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1969,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14223,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14223,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23159
+}

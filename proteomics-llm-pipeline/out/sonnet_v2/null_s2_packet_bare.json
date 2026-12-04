@@ -1,0 +1,114 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "eGFR-driven renal retention markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.88,
+        "evidence": [
+          "M01",
+          "M03",
+          "AX2",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "P005",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83). Unadjusted kidney module is strong (q=1.5e-5) but vanishes after adjustment (q=0.6). Fold changes are near 1 in the eGFR-only model, so reduced filtration explains these. Tubular injury is null once adjusted."
+      },
+      {
+        "label": "Platelet-release / site B pre-analytical signal",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "P015",
+          "P016",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Cases are enriched at site B (32/50 vs 16/50), which has high platelet scores. Fold changes collapse toward 1 after adjusting for platelet score and site (module q_adj=0.65). This is a batch/processing effect, not disease."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "The only assay near threshold (fc_adj 1.44, q_adj 0.065). It stays raised after eGFR-only adjustment (1.33, q=0.35) but is not significant. It is also a nonspecific stress/age/renal marker, so treat it as a hypothesis only."
+      }
+    ],
+    "summary": "Raw differences between cases and controls are mostly explained by confounding. Cases have lower eGFR, which inflates Cystatin C, B2M, TNF-RI/RII and NGAL-LCN2. Cases are also over-represented at site B, which has high platelet-release scores and inflates PF-4, NAP-2, CD40L, RANTES and PDGF. After adjustment no module is significant, and only GDF-15 approaches threshold (q_adj=0.065, not significant). Evidence for a genuine disease protein signal is weak. GDF-15 is a tentative, nonspecific candidate needing replication. The design is confounded by site and eGFR, and the sample is small."
+  },
+  "raw": "{\"p_disease_signal\": 0.25,\n \"findings\": [\n  {\"label\": \"eGFR-driven renal retention markers\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.88,\n   \"evidence\": [\"M01\", \"M03\", \"AX2\", \"P002\", \"P004\", \"P007\", \"P012\", \"P005\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have lower eGFR (68 vs 83). Unadjusted kidney module is strong (q=1.5e-5) but vanishes after adjustment (q=0.6). Fold changes are near 1 in the eGFR-only model, so reduced filtration explains these. Tubular injury is null once adjusted.\"},\n  {\"label\": \"Platelet-release / site B pre-analytical signal\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P008\", \"P009\", \"P014\", \"P015\", \"P016\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"],\n   \"rationale\": \"Cases are enriched at site B (32/50 vs 16/50), which has high platelet scores. Fold changes collapse toward 1 after adjusting for platelet score and site (module q_adj=0.65). This is a batch/processing effect, not disease.\"},\n  {\"label\": \"GDF-15 residual elevation\",\n   \"proteins\": [\"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P001\", \"M01\"],\n   \"rationale\": \"The only assay near threshold (fc_adj 1.44, q_adj 0.065). It stays raised after eGFR-only adjustment (1.33, q=0.35) but is not significant. It is also a nonspecific stress/age/renal marker, so treat it as a hypothesis only.\"}\n ],\n \"summary\": \"Raw differences between cases and controls are mostly explained by confounding. Cases have lower eGFR, which inflates Cystatin C, B2M, TNF-RI/RII and NGAL-LCN2. Cases are also over-represented at site B, which has high platelet-release scores and inflates PF-4, NAP-2, CD40L, RANTES and PDGF. After adjustment no module is significant, and only GDF-15 approaches threshold (q_adj=0.065, not significant). Evidence for a genuine disease protein signal is weak. GDF-15 is a tentative, nonspecific candidate needing replication. The design is confounded by site and eGFR, and the sample is small.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.054863999999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14052,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1973,
+    "output_tokens_details": {
+      "thinking_tokens": 921
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14052
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1973,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14052,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14052,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22628
+}

@@ -1,0 +1,142 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Tubular injury signal surviving eGFR adjustment",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.72,
+        "evidence": [
+          "P001",
+          "P002",
+          "M01",
+          "fc_adj_egfr_only",
+          "tubular_injury"
+        ],
+        "rationale": "Both survive full adjustment (KIM-1 fc 1.77, q 0.027; NGAL fc 1.44, q 0.013) and eGFR-only adjustment (q 0.02, 0.003). Tubular module q_adj 2.9e-6, all members same direction. Filtration decline does not explain it."
+      },
+      {
+        "label": "Platelet alpha-granule proteins (preanalytical/site)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "platelet_release",
+          "P009",
+          "P010",
+          "P007",
+          "P014"
+        ],
+        "rationale": "Module q_adj 0.86 after adjustment. Platelet score tracks site B (1.09 vs -0.39) and AX1 correlates with platelet_score (0.81) and site_B (0.75). The eGFR-only case signal is an artefact of unadjusted handling."
+      },
+      {
+        "label": "Filtration markers reflecting lower eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23",
+          "Endostatin",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P003",
+          "P005",
+          "P008",
+          "P004",
+          "P006",
+          "egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69.4 vs 86.3, p 5.6e-8). Cystatin C fc falls 1.33 to 1.02 and B2M and TNF-RII collapse to about 1.0 after adjustment. Kidney_filtration q_adj 0.86."
+      },
+      {
+        "label": "Site B case enrichment (design confounder)",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "site_B",
+          "platelet_release"
+        ],
+        "rationale": "Cases are concentrated at site B (36/50 vs 16/50 controls), which also carries higher platelet-release scores. Site is a design confound that adjustment only partly removes."
+      },
+      {
+        "label": "BMI-linked FABP4 signal",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P012",
+          "M05",
+          "bmi"
+        ],
+        "rationale": "FABP4 is up unadjusted (fc 1.43) but about 1.0 after adjustment. BMI is its strongest covariate (p 1.2e-9), and cases are heavier (28.2 vs 26.4)."
+      }
+    ],
+    "summary": "Only tubular injury markers (KIM-1, NGAL) show case-associated signal surviving adjustment for eGFR, platelet score and site (q_adj 0.013-0.027; module q 2.9e-6), with modest fold changes (about 1.4-1.8). Apparent case signals in platelet proteins (RANTES, PDGF-A-B, CXCL7, PF-4) are preanalytical/site artefacts that vanish after adjustment. Filtration markers reflect lower eGFR. Site imbalance (36/50 cases vs 16/50 controls at site B) is a major design limitation; replication with site-stratified analysis and handling-time audit is needed. Hemolysis is not differential."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"Tubular injury signal surviving eGFR adjustment\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.72, \"evidence\": [\"P001\", \"P002\", \"M01\", \"fc_adj_egfr_only\", \"tubular_injury\"], \"rationale\": \"Both survive full adjustment (KIM-1 fc 1.77, q 0.027; NGAL fc 1.44, q 0.013) and eGFR-only adjustment (q 0.02, 0.003). Tubular module q_adj 2.9e-6, all members same direction. Filtration decline does not explain it.\"}, {\"label\": \"Platelet alpha-granule proteins (preanalytical/site)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"AX1\", \"platelet_release\", \"P009\", \"P010\", \"P007\", \"P014\"], \"rationale\": \"Module q_adj 0.86 after adjustment. Platelet score tracks site B (1.09 vs -0.39) and AX1 correlates with platelet_score (0.81) and site_B (0.75). The eGFR-only case signal is an artefact of unadjusted handling.\"}, {\"label\": \"Filtration markers reflecting lower eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\", \"Endostatin\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P003\", \"P005\", \"P008\", \"P004\", \"P006\", \"egfr\"], \"rationale\": \"Cases have lower eGFR (69.4 vs 86.3, p 5.6e-8). Cystatin C fc falls 1.33 to 1.02 and B2M and TNF-RII collapse to about 1.0 after adjustment. Kidney_filtration q_adj 0.86.\"}, {\"label\": \"Site B case enrichment (design confounder)\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"site_B\", \"platelet_release\"], \"rationale\": \"Cases are concentrated at site B (36/50 vs 16/50 controls), which also carries higher platelet-release scores. Site is a design confound that adjustment only partly removes.\"}, {\"label\": \"BMI-linked FABP4 signal\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P012\", \"M05\", \"bmi\"], \"rationale\": \"FABP4 is up unadjusted (fc 1.43) but about 1.0 after adjustment. BMI is its strongest covariate (p 1.2e-9), and cases are heavier (28.2 vs 26.4).\"}], \"summary\": \"Only tubular injury markers (KIM-1, NGAL) show case-associated signal surviving adjustment for eGFR, platelet score and site (q_adj 0.013-0.027; module q 2.9e-6), with modest fold changes (about 1.4-1.8). Apparent case signals in platelet proteins (RANTES, PDGF-A-B, CXCL7, PF-4) are preanalytical/site artefacts that vanish after adjustment. Filtration markers reflect lower eGFR. Site imbalance (36/50 cases vs 16/50 controls at site B) is a major design limitation; replication with site-stratified analysis and handling-time audit is needed. Hemolysis is not differential.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0052197,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14288,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6867,
+    "output_tokens_details": {
+      "thinking_tokens": 5499
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14288
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6867,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14288,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14288,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23004
+}

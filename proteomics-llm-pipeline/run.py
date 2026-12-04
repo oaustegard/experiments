@@ -20,12 +20,12 @@ HERE = Path(__file__).resolve().parent
 SCENARIOS = ("signal", "null", "perm")
 
 
-def prepare(scenario, seed):
+def prepare(scenario, seed, variant="v1"):
     meas, meta, info = simulate(scenario, seed)
-    packet, _, _ = build(meas, meta, info)
+    packet, _, _ = build(meas, meta, info, variant=variant)
     table, cohort = naive_table(meas, meta, info)
     ratios = dict(zip(table.assay, table.ratio))
-    d = HERE / "data" / f"{scenario}_s{seed}"
+    d = HERE / "data" / (f"{scenario}_s{seed}" + ("" if variant == "v1" else f"_{variant}"))
     d.mkdir(parents=True, exist_ok=True)
     save_json(d / "packet.json", json.loads(json.dumps(packet, default=float)))
     table.to_csv(d / "table.csv", index=False)
@@ -41,14 +41,15 @@ def main():
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--arms", nargs="+", default=["table", "packet"])
     ap.add_argument("--scenarios", nargs="+", default=list(SCENARIOS))
+    ap.add_argument("--variant", default="v1", help="pipeline variant; v2 = Round 5 knowledge-base fix")
     a = ap.parse_args()
-    out = HERE / "out" / a.model
+    out = HERE / "out" / (a.model + ("" if a.variant == "v1" else f"_{a.variant}"))
     out.mkdir(parents=True, exist_ok=True)
 
     jobs, ratios = [], {}
     for sc in a.scenarios:
         for s in a.seeds:
-            prompts, ratios[(sc, s)] = prepare(sc, s)
+            prompts, ratios[(sc, s)] = prepare(sc, s, a.variant)
             for arm in a.arms:
                 jobs.append((sc, s, arm, prompts[arm]))
 
@@ -75,7 +76,7 @@ def main():
         sc_row.update(seed=s, arm=arm, cost_usd=r.get("cost_usd"), error=r.get("error"))
         rows.append(sc_row)
     (HERE / "results").mkdir(exist_ok=True)
-    tag = "" if list(a.scenarios) == list(SCENARIOS) else "_" + "-".join(a.scenarios)
+    tag = ("" if list(a.scenarios) == list(SCENARIOS) else "_" + "-".join(a.scenarios)) + ("" if a.variant == "v1" else f"_{a.variant}")
     save_json(HERE / "results" / f"scores_{a.model}{tag}.json", rows)
     for r in rows:
         print({k: r[k] for k in ("scenario", "seed", "arm", "p_disease_signal", "detected_interferon",

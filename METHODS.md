@@ -4260,8 +4260,9 @@ should be scored on a null and a shuffled-label dataset next to the real one, wi
 of signal, not only on what it finds. The packet also carries the pipeline's priors: when the
 simulated disease itself injured the kidney, a module file that filed KIM-1 under kidney filtration
 as a nuisance led both models to explain the injury away (1 of 18 runs with cohort data or the
-packet detected it, against 6 of 6 from the bare table). Test the knowledge base on a scenario
-where its nuisance labels are wrong.
+packet detected it, against 6 of 6 from the bare table). Correcting the module file and adding an
+eGFR-only effect raised that to 5 of 6 per model with no false signal on null. Test the knowledge
+base on a scenario where its nuisance labels are wrong.
 
 ### Frozen decision-model [MASK] vectors learn a listener's taste far slower than counted features (strudel-taste)
 

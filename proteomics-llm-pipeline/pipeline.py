@@ -15,8 +15,9 @@ MIN_QUANT = 0.20  # MSD's rule: drop assays quantifiable in fewer than 20% of sa
 ARTIFACT_Z = 2.5
 
 
-def load_modules():
-    return yaml.safe_load((HERE / "modules.yaml").read_text())
+def load_modules(variant="v1"):
+    name = "modules.yaml" if variant == "v1" else f"modules_{variant}.yaml"
+    return yaml.safe_load((HERE / name).read_text())
 
 
 def bh(p):
@@ -49,8 +50,9 @@ def robust_z(x, ref):
     return (x - med) / (mad if mad > 0 else np.nanstd(ref))
 
 
-def build(meas, meta, info, modules=None):
-    modules = modules or load_modules()
+def build(meas, meta, info, modules=None, variant="v1"):
+    """variant v2 (Round 5): modules_v2.yaml and an eGFR-only-adjusted case effect per protein."""
+    modules = modules or load_modules(variant)
     meta = meta[[c for c in meta.columns if not c.startswith("_")]].set_index("sample")
     samples = meta.index
     is_case = (meta.group == "case").to_numpy()
@@ -103,22 +105,26 @@ def build(meas, meta, info, modules=None):
                platelet_score=platelet, hemolysis_score=hemolysis)
     cov_names = ["intercept"] + list(cov)
     X_adj = np.column_stack([np.ones(len(meta))] + [np.asarray(v, float) for v in cov.values()])
+    X_eg = np.column_stack([np.ones(len(meta)), is_case.astype(float), np.asarray(meta.egfr, float)])
     rows, resid = [], {}
     for a in kept:
         y = logc[a].to_numpy()
         un, _ = ols(y, X_un, ["intercept", "case"])
         ad, r = ols(y, X_adj, cov_names)
+        eg, _ = ols(y, X_eg, ["intercept", "case", "egfr"])
         resid[a] = r
         cov_p = {k: v[2] for k, v in ad.items() if k not in ("intercept", "case")}
         top_cov = min(cov_p, key=cov_p.get)
         rows.append(dict(assay=a, fc_unadj=10 ** un["case"][0], p_unadj=un["case"][2],
                          fc_adj=10 ** ad["case"][0], p_adj=ad["case"][2],
+                         fc_egfr=10 ** eg["case"][0], p_egfr=eg["case"][2],
                          strongest_covariate=top_cov, strongest_covariate_p=cov_p[top_cov],
                          strongest_covariate_beta=ad[top_cov][0],
                          pct_below_llod=round(100 * below_llod[a], 1)))
     res = pd.DataFrame(rows)
     res["q_unadj"] = bh(res.p_unadj)
     res["q_adj"] = bh(res.p_adj)
+    res["q_egfr"] = bh(res.p_egfr)
     res = res.sort_values("p_unadj").reset_index(drop=True)
     res["id"] = [f"P{i + 1:03d}" for i in range(len(res))]
 
@@ -186,17 +192,24 @@ def build(meas, meta, info, modules=None):
 
     # ---- packet ---------------------------------------------------------------------------------
     def fmt(r):
-        return dict(id=r.id, assay=r.assay, fc_unadj=round(r.fc_unadj, 3), q_unadj=float(f"{r.q_unadj:.2g}"),
-                    fc_adj=round(r.fc_adj, 3), q_adj=float(f"{r.q_adj:.2g}"),
-                    strongest_covariate=r.strongest_covariate,
-                    strongest_covariate_p=float(f"{r.strongest_covariate_p:.2g}"),
-                    pct_below_llod=r.pct_below_llod)
+        d = dict(id=r.id, assay=r.assay, fc_unadj=round(r.fc_unadj, 3), q_unadj=float(f"{r.q_unadj:.2g}"),
+                 fc_adj=round(r.fc_adj, 3), q_adj=float(f"{r.q_adj:.2g}"))
+        if variant != "v1":
+            d.update(fc_adj_egfr_only=round(r.fc_egfr, 3), q_adj_egfr_only=float(f"{r.q_egfr:.2g}"))
+        d.update(strongest_covariate=r.strongest_covariate,
+                 strongest_covariate_p=float(f"{r.strongest_covariate_p:.2g}"),
+                 pct_below_llod=r.pct_below_llod)
+        return d
 
     packet = dict(
         design=dict(n_case=int(is_case.sum()), n_control=int((~is_case).sum()),
                     adjusted_model="log10(conc) ~ case + age + female + bmi + egfr + site_B + platelet_score + hemolysis_score",
                     censoring="values below LLOD set to LLOD/2 for modelling; pct_below_llod reported per assay",
-                    module_scores="mean of member z-scores, z referenced to controls (median/MAD)"),
+                    module_scores="mean of member z-scores, z referenced to controls (median/MAD)",
+                    **({} if variant == "v1" else dict(egfr_only_model=(
+                        "fc_adj_egfr_only: case effect from log10(conc) ~ case + egfr. A protein that eGFR "
+                        "fully explains has fc_adj_egfr_only near 1; one still raised after adjusting for "
+                        "eGFR alone carries case signal that reduced filtration does not account for.")))),
         qc=dict(assays_tested=int(len(quant_frac)), assays_kept=len(kept),
                 dropped_for_low_quantifiability={a: round(float(v), 2) for a, v in dropped.items()},
                 preanalytical_scores=artifacts),

@@ -1,0 +1,155 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Platelet release, site B-linked",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and collinear with site B (AX1 rho 0.83/0.76). Fold changes collapse after platelet_score adjustment, consistent with ex vivo alpha-granule release."
+      },
+      {
+        "label": "Kidney filtration (eGFR-explained)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "P001",
+          "P002",
+          "P005",
+          "P003",
+          "M01",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86). Fold changes fall to about 1.0-1.08 after eGFR adjustment (Cystatin C 1.33 to 1.02; B2M 1.26 to 1.05), leaving no residual disease signal."
+      },
+      {
+        "label": "Tubular injury marker, not beyond eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P012",
+          "M03",
+          "tubular_injury"
+        ],
+        "rationale": "Unadjusted rise (FC 1.33, q 0.29) disappears after adjustment (1.01; eGFR-only 0.96). Tubular_injury module adjusted q is 0.95, so no tubular damage beyond filtration."
+      },
+      {
+        "label": "Adipokine, BMI-explained",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P008",
+          "M05",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted FC 1.43 (q 0.07) falls to 1.00 after adjustment. BMI is the strongest covariate (p=1.2e-9; cases 28.2 vs controls 26.4), so this tracks fat mass, not disease."
+      },
+      {
+        "label": "Acute phase, unsupported",
+        "proteins": [
+          "SAA"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P013",
+          "M10",
+          "AX5"
+        ],
+        "rationale": "Unadjusted FC 1.43 (q 0.29) falls to 1.29 (q 0.94). Acute_phase module adjusted z is 0.07 (q 0.95). Plausibly inflammatory but not supported by the data."
+      },
+      {
+        "label": "Iron/erythropoiesis, weak",
+        "proteins": [
+          "Ferritin",
+          "Hepcidin",
+          "EPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M07",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "Largest adjusted module effect (z 0.31) but q_adj 0.95. Ferritin loads on AX2 and AX3 with kidney and iron axes, so it cannot be separated from noise or eGFR."
+      }
+    ],
+    "summary": "No protein or module survives covariate adjustment (no q_adj below 0.10; all module q_adj 0.95), so the panel shows no demonstrable disease-related signal. Apparent differences are confounded. Platelet-release proteins (PF-4, NAP-2, RANTES, PDGF-A-B) track platelet score, which is site-B driven and imbalanced by case status (site B 36 vs 16), a preanalytical or site artefact. Cystatin C, B2M, TNF-RII and Endostatin reflect lower eGFR in cases; FABP4 reflects BMI. Hemolysis is not group-biased. Power is limited (50 vs 50), and adjusting for platelet score and eGFR may over-adjust if disease drives them, so absence of signal is not proof of absence."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Platelet release, site B-linked\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"P004\", \"P006\", \"P007\", \"P010\", \"platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12, p=0.002) and collinear with site B (AX1 rho 0.83/0.76). Fold changes collapse after platelet_score adjustment, consistent with ex vivo alpha-granule release.\"}, {\"label\": \"Kidney filtration (eGFR-explained)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"P001\", \"P002\", \"P005\", \"P003\", \"M01\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 86). Fold changes fall to about 1.0-1.08 after eGFR adjustment (Cystatin C 1.33 to 1.02; B2M 1.26 to 1.05), leaving no residual disease signal.\"}, {\"label\": \"Tubular injury marker, not beyond eGFR\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P012\", \"M03\", \"tubular_injury\"], \"rationale\": \"Unadjusted rise (FC 1.33, q 0.29) disappears after adjustment (1.01; eGFR-only 0.96). Tubular_injury module adjusted q is 0.95, so no tubular damage beyond filtration.\"}, {\"label\": \"Adipokine, BMI-explained\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"P008\", \"M05\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted FC 1.43 (q 0.07) falls to 1.00 after adjustment. BMI is the strongest covariate (p=1.2e-9; cases 28.2 vs controls 26.4), so this tracks fat mass, not disease.\"}, {\"label\": \"Acute phase, unsupported\", \"proteins\": [\"SAA\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P013\", \"M10\", \"AX5\"], \"rationale\": \"Unadjusted FC 1.43 (q 0.29) falls to 1.29 (q 0.94). Acute_phase module adjusted z is 0.07 (q 0.95). Plausibly inflammatory but not supported by the data.\"}, {\"label\": \"Iron/erythropoiesis, weak\", \"proteins\": [\"Ferritin\", \"Hepcidin\", \"EPO\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M07\", \"AX2\", \"AX3\"], \"rationale\": \"Largest adjusted module effect (z 0.31) but q_adj 0.95. Ferritin loads on AX2 and AX3 with kidney and iron axes, so it cannot be separated from noise or eGFR.\"}], \"summary\": \"No protein or module survives covariate adjustment (no q_adj below 0.10; all module q_adj 0.95), so the panel shows no demonstrable disease-related signal. Apparent differences are confounded. Platelet-release proteins (PF-4, NAP-2, RANTES, PDGF-A-B) track platelet score, which is site-B driven and imbalanced by case status (site B 36 vs 16), a preanalytical or site artefact. Cystatin C, B2M, TNF-RII and Endostatin reflect lower eGFR in cases; FABP4 reflects BMI. Hemolysis is not group-biased. Power is limited (50 vs 50), and adjusting for platelet score and eGFR may over-adjust if disease drives them, so absence of signal is not proof of absence.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.006954699999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14020,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10404,
+    "output_tokens_details": {
+      "thinking_tokens": 8884
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14020
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10404,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14020,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14020,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22862
+}

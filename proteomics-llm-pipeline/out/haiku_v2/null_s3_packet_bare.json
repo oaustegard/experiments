@@ -1,0 +1,149 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "eGFR-linked filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "AX2"
+        ],
+        "rationale": "Unadjusted rise tracks lower eGFR (69 vs 86 in cases). eGFR-only adjustment removes it (Cystatin C fc 1.05; kidney module adj z -0.07). Reflects filtration, not case-specific biology."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P012",
+          "P018"
+        ],
+        "rationale": "Modest unadjusted rise, but no excess beyond eGFR (adjusted fc about 1.0; eGFR-only fc 0.96 and 1.00). Fails the tubular-damage criterion; treat as filtration-driven."
+      },
+      {
+        "label": "Platelet and alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P004",
+          "P006",
+          "P007",
+          "P010"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12) and site B is enriched in cases (36/50). Signal shrinks after platelet_score adjustment, suggesting handling or site. True platelet activation not excluded."
+      },
+      {
+        "label": "Endostatin",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "P003",
+          "M04"
+        ],
+        "rationale": "Weak unadjusted rise (q 0.046) that does not survive adjustment (q_adj 0.97). Renally cleared and eGFR-associated, so not interpretable as angiogenic biology."
+      },
+      {
+        "label": "FABP4 adiposity signal",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P008",
+          "M05"
+        ],
+        "rationale": "Unadjusted FABP4 rise disappears after BMI adjustment (fc_adj 0.998). Cases have higher BMI (28.2 vs 26.4), so this reflects adiposity rather than disease."
+      },
+      {
+        "label": "Acute-phase SAA (unresolved)",
+        "proteins": [
+          "SAA"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P013",
+          "M10"
+        ],
+        "rationale": "Unadjusted fc 1.43 but q 0.29, and q 0.94 after adjustment. Acute-phase module adj z 0.07 is not significant. Insufficient evidence for a real signal."
+      }
+    ],
+    "summary": "No protein passes FDR after adjustment (no q_adj below 0.10), and the acute-phase and IFN-gamma modules show nothing. Unadjusted hits (Cystatin C, B2M, TNF-RII, endostatin) track eGFR, which is lower in cases (69 vs 86). Platelet-release proteins track platelet score and site B, which holds 36 of 50 cases, pointing to handling or site artifact. FABP4 tracks BMI. Tubular markers show no excess beyond eGFR. Cases may still differ in eGFR itself, which could be disease-related, but no protein-level case signal is established. Site should be modelled as a design stratum. Several assays were dropped for low quantifiability."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"eGFR-linked filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P011\", \"AX2\"], \"rationale\": \"Unadjusted rise tracks lower eGFR (69 vs 86 in cases). eGFR-only adjustment removes it (Cystatin C fc 1.05; kidney module adj z -0.07). Reflects filtration, not case-specific biology.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"P012\", \"P018\"], \"rationale\": \"Modest unadjusted rise, but no excess beyond eGFR (adjusted fc about 1.0; eGFR-only fc 0.96 and 1.00). Fails the tubular-damage criterion; treat as filtration-driven.\"}, {\"label\": \"Platelet and alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M02\", \"AX1\", \"P004\", \"P006\", \"P007\", \"P010\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12) and site B is enriched in cases (36/50). Signal shrinks after platelet_score adjustment, suggesting handling or site. True platelet activation not excluded.\"}, {\"label\": \"Endostatin\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"P003\", \"M04\"], \"rationale\": \"Weak unadjusted rise (q 0.046) that does not survive adjustment (q_adj 0.97). Renally cleared and eGFR-associated, so not interpretable as angiogenic biology.\"}, {\"label\": \"FABP4 adiposity signal\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P008\", \"M05\"], \"rationale\": \"Unadjusted FABP4 rise disappears after BMI adjustment (fc_adj 0.998). Cases have higher BMI (28.2 vs 26.4), so this reflects adiposity rather than disease.\"}, {\"label\": \"Acute-phase SAA (unresolved)\", \"proteins\": [\"SAA\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P013\", \"M10\"], \"rationale\": \"Unadjusted fc 1.43 but q 0.29, and q 0.94 after adjustment. Acute-phase module adj z 0.07 is not significant. Insufficient evidence for a real signal.\"}], \"summary\": \"No protein passes FDR after adjustment (no q_adj below 0.10), and the acute-phase and IFN-gamma modules show nothing. Unadjusted hits (Cystatin C, B2M, TNF-RII, endostatin) track eGFR, which is lower in cases (69 vs 86). Platelet-release proteins track platelet score and site B, which holds 36 of 50 cases, pointing to handling or site artifact. FABP4 tracks BMI. Tubular markers show no excess beyond eGFR. Cases may still differ in eGFR itself, which could be disease-related, but no protein-level case signal is established. Site should be modelled as a design stratum. Several assays were dropped for low quantifiability.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005086075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13847,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6710,
+    "output_tokens_details": {
+      "thinking_tokens": 5332
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13847
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6710,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13847,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13847,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22331
+}

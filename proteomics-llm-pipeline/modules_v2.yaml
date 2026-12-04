@@ -1,0 +1,77 @@
+# Variant v2 (Round 5): KIM-1 moved from kidney_filtration to a new tubular_injury module.
+# Curated module file: the pipeline's knowledge base, written from general plasma-proteomics
+# knowledge the way a hand-curated file would be. The same author wrote the simulator, so it
+# deliberately differs from panel.TRUTH: some true members are missing (BAFF, CD163, IL-2Ra
+# from interferon; FGF-23 from kidney) and some listed members do not respond (IFN-g barely moves).
+#
+# kind: biology | nuisance. A nuisance module is a known non-disease source of variation that
+# the pipeline also uses as a covariate or QC score.
+
+interferon_gamma_response:
+  kind: biology
+  members: [MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11, IFN-g, Galectin-9, IL-18BP, PD-L1 epitope 1]
+  note: IFN-gamma-induced chemokines and checkpoint ligands; rises in viral infection, autoimmunity, transplant rejection and some tumours.
+platelet_release:
+  kind: nuisance
+  members: [PF-4-CXCL4, NAP-2-CXCL7, RANTES, CD40L soluble, PDGF-A-B]
+  note: alpha-granule proteins released when platelets activate ex vivo (slow processing, poor centrifugation) or in vivo.
+erythrocyte_lysis:
+  kind: nuisance
+  members: [CA1, PRDX-1, PRDX-6]
+  note: abundant red-cell proteins; high values indicate hemolysis during draw or handling.
+neutrophil_degranulation:
+  kind: biology
+  members: [MPO, Proteinase 3, Elastase-2, Calprotectin, NGAL-LCN2]
+  note: neutrophil granule proteins; also released ex vivo by delayed processing.
+kidney_filtration:
+  kind: nuisance
+  members: [Cystatin C, B2M, TNF-RI, TNF-RII, GDF-15]
+  note: small proteins cleared by glomerular filtration; rise as eGFR falls.
+tubular_injury:
+  kind: biology
+  members: [HAVCR1-KIM-1, NGAL-LCN2]
+  note: shed by injured proximal and distal tubules; a rise well beyond what eGFR alone predicts points to tubular damage, not reduced filtration.
+adipokines:
+  kind: biology
+  members: [Leptin, Adiponectin, Resistin, FABP4]
+  note: adipose-tissue hormones; leptin and FABP4 track fat mass, adiponectin falls with it.
+acute_phase:
+  kind: biology
+  members: [SAA, IL-6, LBP, Pentraxin 3, IL-1Ra, Hepcidin]
+  note: IL-6-driven hepatic and innate response.
+type2_chemokines:
+  kind: biology
+  members: [Eotaxin, Eotaxin-2, Eotaxin-3, MDC, IL-4, IL-5, IL-13]
+  note: allergic / type-2 inflammation.
+th17:
+  kind: biology
+  members: [IL-17A, IL-17C, IL-17E-IL-25, IL-23, IL-21]
+  note: IL-17 / IL-23 axis.
+angiogenesis:
+  kind: biology
+  members: [VEGF-A, VEGF-C, VEGF-D, Ang-2, Tie-2, Endostatin]
+  note: vascular growth factors and receptors.
+ecm_remodelling:
+  kind: biology
+  members: [MMP-1, MMP-2, MMP-3, MMP-7, MMP-9 total, TIMP-1, TIMP-2]
+  note: matrix metalloproteinases and inhibitors.
+endothelial_activation:
+  kind: biology
+  members: [ICAM-1, VCAM-1, E-Selectin]
+  note: soluble adhesion molecules shed from activated endothelium.
+iron_erythropoiesis:
+  kind: biology
+  members: [Ferritin, Hepcidin, EPO]
+  note: iron stores and red-cell production.
+neuro_injury:
+  kind: biology
+  members: [Neurofilament L, GFAP, Tau total, S100B]
+  note: neuronal and astrocyte injury markers; NfL also rises with age and falling eGFR.
+growth_factor_igf:
+  kind: biology
+  members: [IGFBP-1, IGFBP-2, IGFBP-3]
+  note: IGF binding proteins; IGFBP-1/2 fall with insulin resistance and obesity.
+tumour_shed:
+  kind: biology
+  members: [EGFR, Ep-CAM, HE4-WFDC2, Mesothelin soluble, CA9]
+  note: epithelial and tumour-associated shed proteins.

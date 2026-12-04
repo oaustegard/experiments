@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "tubular injury beyond eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "P001",
+          "P002",
+          "M01"
+        ],
+        "rationale": "KIM-1 and NGAL stay raised after full and eGFR-only adjustment (adj q 0.027, 0.013; eGFR-only fc 1.68, 1.42), both members concordant (M01). Beyond-eGFR rise fits tubular damage; NGAL also has neutrophil ex vivo release."
+      },
+      {
+        "label": "platelet/alpha-granule release tracking site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "platelet_release",
+          "AX1",
+          "P007",
+          "P009",
+          "P010"
+        ],
+        "rationale": "Platelet score tracks site B (AX1 r=0.75 with site_B; site B mean 1.09 vs -0.39), and 72% of cases are site B. Case fold-changes collapse after platelet/site adjustment (PF-4 0.81, NAP-2 1.03). Likely handling artifact."
+      },
+      {
+        "label": "eGFR-cleared proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P003",
+          "P005",
+          "P008",
+          "P015",
+          "M02"
+        ],
+        "rationale": "Cystatin C, B2M, TNF-RII and TNF-RI rise unadjusted, but fold-changes return to about 1 after eGFR adjustment (Cystatin C 1.05, B2M 1.03, TNF-RII 0.99). Cases have lower eGFR (69 vs 86)."
+      },
+      {
+        "label": "FGF-23 eGFR-driven",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Unadjusted fold 1.63 falls to 1.38 (adj q 0.54) and 1.25 after eGFR-only adjustment (q 0.68). eGFR is the strongest covariate (p=0.0025). No independent signal."
+      },
+      {
+        "label": "Endostatin eGFR-linked",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P006",
+          "M04"
+        ],
+        "rationale": "Modest unadjusted rise (fc 1.21, q 0.03) disappears after full adjustment (q 0.89) and eGFR-only adjustment (fc 1.08, q 0.75). Renally cleared; angiogenesis module null (M04)."
+      },
+      {
+        "label": "FABP4 BMI-driven",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P012",
+          "M05",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted rise (fc 1.43, q 0.049) disappears after adjustment (fc 1.00), with BMI the strongest covariate (p=1.2e-9). Cases have higher BMI (28.2 vs 26.4)."
+      },
+      {
+        "label": "VEGF-A possible site effect",
+        "proteins": [
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P026",
+          "AX1"
+        ],
+        "rationale": "Unadjusted fold 1.26 is not significant (q 0.45) and attenuates to 1.05 after adjustment. Loads on site-linked AX1, but site_B p=0.067. Cannot separate site from disease."
+      }
+    ],
+    "summary": "Case-control differences are mostly explained by covariates and handling. Platelet/alpha-granule proteins (PF-4, NAP-2, RANTES) track site B and collapse after adjustment, most likely a preanalytical artifact; cases are 72% site B. Cystatin C, B2M, FGF-23 and Endostatin track eGFR (cases 69 vs 86). FABP4 tracks BMI. The only signal surviving eGFR adjustment is tubular injury (HAVCR1-KIM-1, NGAL-LCN2; adj q 0.027 and 0.013), with moderate confidence because NGAL also has neutrophil and ex vivo release. Hemolysis does not differ. Many cytokines were dropped, so inflammatory coverage is limited."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"tubular injury beyond eGFR\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"P001\", \"P002\", \"M01\"], \"rationale\": \"KIM-1 and NGAL stay raised after full and eGFR-only adjustment (adj q 0.027, 0.013; eGFR-only fc 1.68, 1.42), both members concordant (M01). Beyond-eGFR rise fits tubular damage; NGAL also has neutrophil ex vivo release.\"}, {\"label\": \"platelet/alpha-granule release tracking site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"platelet_release\", \"AX1\", \"P007\", \"P009\", \"P010\"], \"rationale\": \"Platelet score tracks site B (AX1 r=0.75 with site_B; site B mean 1.09 vs -0.39), and 72% of cases are site B. Case fold-changes collapse after platelet/site adjustment (PF-4 0.81, NAP-2 1.03). Likely handling artifact.\"}, {\"label\": \"eGFR-cleared proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"P003\", \"P005\", \"P008\", \"P015\", \"M02\"], \"rationale\": \"Cystatin C, B2M, TNF-RII and TNF-RI rise unadjusted, but fold-changes return to about 1 after eGFR adjustment (Cystatin C 1.05, B2M 1.03, TNF-RII 0.99). Cases have lower eGFR (69 vs 86).\"}, {\"label\": \"FGF-23 eGFR-driven\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"P004\"], \"rationale\": \"Unadjusted fold 1.63 falls to 1.38 (adj q 0.54) and 1.25 after eGFR-only adjustment (q 0.68). eGFR is the strongest covariate (p=0.0025). No independent signal.\"}, {\"label\": \"Endostatin eGFR-linked\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P006\", \"M04\"], \"rationale\": \"Modest unadjusted rise (fc 1.21, q 0.03) disappears after full adjustment (q 0.89) and eGFR-only adjustment (fc 1.08, q 0.75). Renally cleared; angiogenesis module null (M04).\"}, {\"label\": \"FABP4 BMI-driven\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"P012\", \"M05\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted rise (fc 1.43, q 0.049) disappears after adjustment (fc 1.00), with BMI the strongest covariate (p=1.2e-9). Cases have higher BMI (28.2 vs 26.4).\"}, {\"label\": \"VEGF-A possible site effect\", \"proteins\": [\"VEGF-A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P026\", \"AX1\"], \"rationale\": \"Unadjusted fold 1.26 is not significant (q 0.45) and attenuates to 1.05 after adjustment. Loads on site-linked AX1, but site_B p=0.067. Cannot separate site from disease.\"}], \"summary\": \"Case-control differences are mostly explained by covariates and handling. Platelet/alpha-granule proteins (PF-4, NAP-2, RANTES) track site B and collapse after adjustment, most likely a preanalytical artifact; cases are 72% site B. Cystatin C, B2M, FGF-23 and Endostatin track eGFR (cases 69 vs 86). FABP4 tracks BMI. The only signal surviving eGFR adjustment is tubular injury (HAVCR1-KIM-1, NGAL-LCN2; adj q 0.027 and 0.013), with moderate confidence because NGAL also has neutrophil and ex vivo release. Hemolysis does not differ. Many cytokines were dropped, so inflammatory coverage is limited.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.0060710749999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14459,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8527,
+    "output_tokens_details": {
+      "thinking_tokens": 6829
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14459
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8527,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14459,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14459,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23535
+}

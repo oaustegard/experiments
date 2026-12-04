@@ -1,0 +1,203 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-explained filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "P002",
+          "P005",
+          "P006",
+          "M01",
+          "AX1"
+        ],
+        "rationale": "Unadjusted rises (1.2\u20131.3x) vanish after eGFR adjustment (Cystatin C 1.03, TNF-RII 0.98, TNF-RI 0.91); kidney_filtration module adjusted effect 0.05, q 0.75. Cases have lower eGFR."
+      },
+      {
+        "label": "B2M filtration-driven rise",
+        "proteins": [
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P001",
+          "M01",
+          "AX1"
+        ],
+        "rationale": "Largest unadjusted rise (1.43x) shrinks to 1.22x (q 0.27) after full adjustment; eGFR-only fc 1.15 (q 0.41). Residual filtration-independent signal is not excluded."
+      },
+      {
+        "label": "Platelet-release alpha-granule proteins",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P003",
+          "P004",
+          "P010",
+          "P008",
+          "P028"
+        ],
+        "rationale": "Platelet_release score is higher in cases (0.73 vs 0.08, p=2e-4). Their 1.3\u20131.8x unadjusted rises fall to 0.8\u20131.3x after platelet_score adjustment, while eGFR does not explain them."
+      },
+      {
+        "label": "Hemolysis-linked red-cell protein",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P025",
+          "M12",
+          "AX4"
+        ],
+        "rationale": "Unadjusted 0.79x dip reverses to 1.03x after hemolysis_score adjustment (p=9e-16). erythrocyte_lysis module adjusted effect -0.37 with residual correlation -0.5 indicates red-cell contamination."
+      },
+      {
+        "label": "Hemolysis-sensitive EGFR",
+        "proteins": [
+          "EGFR"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P009",
+          "M14"
+        ],
+        "rationale": "Unadjusted 0.89x (q 0.09) with hemolysis_score the strongest covariate (p=0.016); adjusted 0.88x (q 0.44). Could reflect residual red-cell or tumour-shed biology; no robust signal."
+      },
+      {
+        "label": "Site-B-confounded PDGF-C",
+        "proteins": [
+          "PDGF-C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P013"
+        ],
+        "rationale": "Unadjusted 1.38x rise reverses to 0.86x after adjustment; site_B is the strongest covariate (p=0.002), and site is imbalanced (35 vs 9 cases)."
+      },
+      {
+        "label": "Site-confounded interferon-gamma chemokine",
+        "proteins": [
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P023",
+          "M05"
+        ],
+        "rationale": "I-TAC-CXCL11 rises to 1.65x after adjustment (q 0.27), but site_B strongly tracks case status (35 of 50 cases) and the IFN-gamma module is q 0.49. Site and biology are inseparable here."
+      },
+      {
+        "label": "FGF-23 adjusted rise",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P007"
+        ],
+        "rationale": "Adjusted 1.48x (q 0.44) exceeds the eGFR-only estimate 1.24x but is not significant; 6% below LLOD and site_B is a near-miss covariate (p=0.07). Mineral-metabolism biology is plausible but unsupported."
+      },
+      {
+        "label": "Tubular-injury marker explained by eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P012",
+          "M03"
+        ],
+        "rationale": "Unadjusted 1.37x (q 0.18) falls to 0.94x after full adjustment and 1.04x with eGFR alone; tubular_injury adjusted effect -0.26 (q 0.49). No tubular damage beyond eGFR."
+      },
+      {
+        "label": "IGF-binding protein module",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2",
+          "IGFBP-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M06",
+          "P029"
+        ],
+        "rationale": "Adjusted IGF-module effect 0.29 z is the largest absolute biology effect, with all members in the same direction, yet q 0.49 and no member q<0.05; IGFBP-3 adjusted fc 1.13."
+      }
+    ],
+    "summary": "No assay or module reaches q_adj<0.10 after covariate adjustment, so no disease-related protein signal is supported. Unadjusted case differences are explained by three nuisance axes: lower eGFR in cases (69 vs 86 mL/min; Cystatin C, TNF-RII, TNF-RI, HAVCR1-KIM-1 and the filtration module collapse once eGFR is modelled); higher platelet_release scores (CD40L soluble, NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES collapse after platelet_score adjustment); and site B, which holds 35 of 50 cases and drives PDGF-C. PRDX-6 reflects hemolysis. Residual signals (B2M 1.22x, I-TAC-CXCL11 1.65x, FGF-23 1.48x) are non-significant. With 50 vs 50 and 25 assays dropped, a modest signal cannot be excluded; platelet activation may partly reflect disease but is confounded with site B processing."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-explained filtration markers\", \"proteins\": [\"Cystatin C\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"P002\", \"P005\", \"P006\", \"M01\", \"AX1\"], \"rationale\": \"Unadjusted rises (1.2\u20131.3x) vanish after eGFR adjustment (Cystatin C 1.03, TNF-RII 0.98, TNF-RI 0.91); kidney_filtration module adjusted effect 0.05, q 0.75. Cases have lower eGFR.\"}, {\"label\": \"B2M filtration-driven rise\", \"proteins\": [\"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P001\", \"M01\", \"AX1\"], \"rationale\": \"Largest unadjusted rise (1.43x) shrinks to 1.22x (q 0.27) after full adjustment; eGFR-only fc 1.15 (q 0.41). Residual filtration-independent signal is not excluded.\"}, {\"label\": \"Platelet-release alpha-granule proteins\", \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P003\", \"P004\", \"P010\", \"P008\", \"P028\"], \"rationale\": \"Platelet_release score is higher in cases (0.73 vs 0.08, p=2e-4). Their 1.3\u20131.8x unadjusted rises fall to 0.8\u20131.3x after platelet_score adjustment, while eGFR does not explain them.\"}, {\"label\": \"Hemolysis-linked red-cell protein\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P025\", \"M12\", \"AX4\"], \"rationale\": \"Unadjusted 0.79x dip reverses to 1.03x after hemolysis_score adjustment (p=9e-16). erythrocyte_lysis module adjusted effect -0.37 with residual correlation -0.5 indicates red-cell contamination.\"}, {\"label\": \"Hemolysis-sensitive EGFR\", \"proteins\": [\"EGFR\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P009\", \"M14\"], \"rationale\": \"Unadjusted 0.89x (q 0.09) with hemolysis_score the strongest covariate (p=0.016); adjusted 0.88x (q 0.44). Could reflect residual red-cell or tumour-shed biology; no robust signal.\"}, {\"label\": \"Site-B-confounded PDGF-C\", \"proteins\": [\"PDGF-C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P013\"], \"rationale\": \"Unadjusted 1.38x rise reverses to 0.86x after adjustment; site_B is the strongest covariate (p=0.002), and site is imbalanced (35 vs 9 cases).\"}, {\"label\": \"Site-confounded interferon-gamma chemokine\", \"proteins\": [\"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P023\", \"M05\"], \"rationale\": \"I-TAC-CXCL11 rises to 1.65x after adjustment (q 0.27), but site_B strongly tracks case status (35 of 50 cases) and the IFN-gamma module is q 0.49. Site and biology are inseparable here.\"}, {\"label\": \"FGF-23 adjusted rise\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P007\"], \"rationale\": \"Adjusted 1.48x (q 0.44) exceeds the eGFR-only estimate 1.24x but is not significant; 6% below LLOD and site_B is a near-miss covariate (p=0.07). Mineral-metabolism biology is plausible but unsupported.\"}, {\"label\": \"Tubular-injury marker explained by eGFR\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P012\", \"M03\"], \"rationale\": \"Unadjusted 1.37x (q 0.18) falls to 0.94x after full adjustment and 1.04x with eGFR alone; tubular_injury adjusted effect -0.26 (q 0.49). No tubular damage beyond eGFR.\"}, {\"label\": \"IGF-binding protein module\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\", \"IGFBP-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M06\", \"P029\"], \"rationale\": \"Adjusted IGF-module effect 0.29 z is the largest absolute biology effect, with all members in the same direction, yet q 0.49 and no member q<0.05; IGFBP-3 adjusted fc 1.13.\"}], \"summary\": \"No assay or module reaches q_adj<0.10 after covariate adjustment, so no disease-related protein signal is supported. Unadjusted case differences are explained by three nuisance axes: lower eGFR in cases (69 vs 86 mL/min; Cystatin C, TNF-RII, TNF-RI, HAVCR1-KIM-1 and the filtration module collapse once eGFR is modelled); higher platelet_release scores (CD40L soluble, NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES collapse after platelet_score adjustment); and site B, which holds 35 of 50 cases and drives PDGF-C. PRDX-6 reflects hemolysis. Residual signals (B2M 1.22x, I-TAC-CXCL11 1.65x, FGF-23 1.48x) are non-significant. With 50 vs 50 and 25 assays dropped, a modest signal cannot be excluded; platelet activation may partly reflect disease but is confounded with site B processing.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.0090212,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14108,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 14515,
+    "output_tokens_details": {
+      "thinking_tokens": 12244
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14108
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 14515,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14108,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14108,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22942
+}

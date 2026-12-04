@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "eGFR-explained filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "kidney_filtration",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "fc_adj_egfr_only"
+        ],
+        "rationale": "Case eGFR 69 vs 85.5. Unadjusted rises (B2M 1.43, Cystatin C 1.31) fall toward 1 after eGFR adjustment; M01 adjusted z 0.05, q 0.75. Reflects reduced filtration, not disease-specific biology."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "platelet_release",
+          "AX3",
+          "P003",
+          "P004",
+          "P010",
+          "P008",
+          "P028"
+        ],
+        "rationale": "platelet_release score higher in cases (0.73 vs 0.08, p=0.00017). Fold changes fall to about 1 after platelet_score adjustment (CD40L 1.27, NAP-2-CXCL7 1.04). Looks like an ex vivo activation signature from sample handling."
+      },
+      {
+        "label": "Erythrocyte lysis markers",
+        "proteins": [
+          "CA1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M12",
+          "erythrocyte_lysis",
+          "P025",
+          "hemolysis_score"
+        ],
+        "rationale": "One flagged sample, a control; no case difference (p=0.69). PRDX-6 tracks hemolysis score (p=8.8e-16) and its direction flips after adjustment. M12 adjusted z -0.37 but q 0.49, not significant."
+      },
+      {
+        "label": "Site B imbalance affecting residual signal",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "covariate_balance.site",
+          "P023",
+          "P013"
+        ],
+        "rationale": "Cases are 35/50 at site B vs controls 9/41 (p=5e-7). site_B is the strongest covariate for I-TAC-CXCL11 (p=0.00087) and PDGF-C (p=0.0019). Site effects may mimic case signal."
+      },
+      {
+        "label": "IFN-gamma chemokines, residual rise",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "MIG-CXCL9",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M05",
+          "interferon_gamma_response",
+          "P023",
+          "P030",
+          "P024"
+        ],
+        "rationale": "Adjusted fold changes rise (I-TAC-CXCL11 1.65, MIG-CXCL9 1.15, PD-L1 epitope 1 1.16). Module q_adj 0.49 and I-TAC-CXCL11 q 0.27, and site_B confounds. Plausible but unconfirmed."
+      },
+      {
+        "label": "FGF-23 residual rise",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P007",
+          "fc_adj_egfr_only"
+        ],
+        "rationale": "Adjusted FC 1.48 (q 0.44); eGFR-only FC 1.24. Could reflect CKD-mineral biology, but it is non-significant, 6% below LLOD, and site_B-correlated."
+      }
+    ],
+    "summary": "No protein survives adjustment (no q_adj < 0.10; all module q_adj >= 0.49). Unadjusted hits are explained by confounders: eGFR (cases 69 vs 86; B2M, Cystatin C, TNF-RII collapse after eGFR adjustment) and platelet preanalytics (platelet_release p=0.00017; CD40L soluble, NAP-2-CXCL7, PF-4-CXCL4 lose signal after platelet_score adjustment). Site is severely imbalanced (35/50 cases at site B vs 9/41 controls). Residual candidates (I-TAC-CXCL11, FGF-23, IFN-gamma module) are non-significant and site-confounded. Caveat: eGFR may lie on the disease pathway, so adjusting for it could mask true kidney biology. Reanalysis should stratify by site and assess tubular markers beyond eGFR."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"eGFR-explained filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"kidney_filtration\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"fc_adj_egfr_only\"], \"rationale\": \"Case eGFR 69 vs 85.5. Unadjusted rises (B2M 1.43, Cystatin C 1.31) fall toward 1 after eGFR adjustment; M01 adjusted z 0.05, q 0.75. Reflects reduced filtration, not disease-specific biology.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"platelet_release\", \"AX3\", \"P003\", \"P004\", \"P010\", \"P008\", \"P028\"], \"rationale\": \"platelet_release score higher in cases (0.73 vs 0.08, p=0.00017). Fold changes fall to about 1 after platelet_score adjustment (CD40L 1.27, NAP-2-CXCL7 1.04). Looks like an ex vivo activation signature from sample handling.\"}, {\"label\": \"Erythrocyte lysis markers\", \"proteins\": [\"CA1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"M12\", \"erythrocyte_lysis\", \"P025\", \"hemolysis_score\"], \"rationale\": \"One flagged sample, a control; no case difference (p=0.69). PRDX-6 tracks hemolysis score (p=8.8e-16) and its direction flips after adjustment. M12 adjusted z -0.37 but q 0.49, not significant.\"}, {\"label\": \"Site B imbalance affecting residual signal\", \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"covariate_balance.site\", \"P023\", \"P013\"], \"rationale\": \"Cases are 35/50 at site B vs controls 9/41 (p=5e-7). site_B is the strongest covariate for I-TAC-CXCL11 (p=0.00087) and PDGF-C (p=0.0019). Site effects may mimic case signal.\"}, {\"label\": \"IFN-gamma chemokines, residual rise\", \"proteins\": [\"I-TAC-CXCL11\", \"MIG-CXCL9\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M05\", \"interferon_gamma_response\", \"P023\", \"P030\", \"P024\"], \"rationale\": \"Adjusted fold changes rise (I-TAC-CXCL11 1.65, MIG-CXCL9 1.15, PD-L1 epitope 1 1.16). Module q_adj 0.49 and I-TAC-CXCL11 q 0.27, and site_B confounds. Plausible but unconfirmed.\"}, {\"label\": \"FGF-23 residual rise\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P007\", \"fc_adj_egfr_only\"], \"rationale\": \"Adjusted FC 1.48 (q 0.44); eGFR-only FC 1.24. Could reflect CKD-mineral biology, but it is non-significant, 6% below LLOD, and site_B-correlated.\"}], \"summary\": \"No protein survives adjustment (no q_adj < 0.10; all module q_adj >= 0.49). Unadjusted hits are explained by confounders: eGFR (cases 69 vs 86; B2M, Cystatin C, TNF-RII collapse after eGFR adjustment) and platelet preanalytics (platelet_release p=0.00017; CD40L soluble, NAP-2-CXCL7, PF-4-CXCL4 lose signal after platelet_score adjustment). Site is severely imbalanced (35/50 cases at site B vs 9/41 controls). Residual candidates (I-TAC-CXCL11, FGF-23, IFN-gamma module) are non-significant and site-confounded. Caveat: eGFR may lie on the disease pathway, so adjusting for it could mask true kidney biology. Reanalysis should stratify by site and assess tubular markers beyond eGFR.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006462575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13935,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9441,
+    "output_tokens_details": {
+      "thinking_tokens": 7735
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13935
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9441,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13935,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13935,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22411
+}

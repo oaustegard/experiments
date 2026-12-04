@@ -1,0 +1,126 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Tubular injury beyond eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "AX1"
+        ],
+        "rationale": "Module stays up after full adjustment (q_adj 0.016, both members same direction). KIM-1 remains raised after eGFR-only adjustment (fc 1.85, q 0.01). No single member passes q<0.05 in the full model, and case status is heavily confounded with site."
+      },
+      {
+        "label": "Reduced filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P003",
+          "P005",
+          "P009",
+          "P010",
+          "P017",
+          "P006",
+          "AX1"
+        ],
+        "rationale": "Strong unadjusted rise, but adjusted fc is near 1 and module q_adj is 0.75. Cases have lower eGFR (69 vs 86, p=1e-7), which explains these markers."
+      },
+      {
+        "label": "Platelet activation / site-linked preanalytics",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P007",
+          "P008",
+          "P011",
+          "P013",
+          "P029",
+          "AX2"
+        ],
+        "rationale": "Effects vanish after adjustment (q_adj 0.75). Platelet score is much higher in cases and at site B, and cases are mostly site B (35 of 44 site-B samples), so this reflects processing differences."
+      },
+      {
+        "label": "FGF-23 singleton elevation",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P004"
+        ],
+        "rationale": "Only protein with q_adj<0.05 (fc 1.9, q 0.044), and the effect persists after eGFR adjustment. It is a single assay outside any module, so a technical cause or residual eGFR/site confounding is possible. It may also reflect mineral-bone or kidney disease biology."
+      }
+    ],
+    "summary": "Most unadjusted signal is nuisance. Kidney-filtration markers track the lower eGFR in cases and vanish after adjustment. Platelet-release proteins track a site-B preanalytical effect, and site is strongly imbalanced between groups (35 of 50 cases vs 9 of 50 controls at site B), which limits adjustment. The most credible disease-related signal is tubular injury (KIM-1, NGAL), which persists beyond eGFR at module level but is not significant for any single protein in the full model. FGF-23 is a lone, uncertain hit. Overall evidence for disease signal is moderate and fragile, so a site-balanced replication is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.6,\n\"findings\": [\n{\"label\": \"Tubular injury beyond eGFR\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"P001\", \"P002\", \"AX1\"], \"rationale\": \"Module stays up after full adjustment (q_adj 0.016, both members same direction). KIM-1 remains raised after eGFR-only adjustment (fc 1.85, q 0.01). No single member passes q<0.05 in the full model, and case status is heavily confounded with site.\"},\n{\"label\": \"Reduced filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P003\", \"P005\", \"P009\", \"P010\", \"P017\", \"P006\", \"AX1\"], \"rationale\": \"Strong unadjusted rise, but adjusted fc is near 1 and module q_adj is 0.75. Cases have lower eGFR (69 vs 86, p=1e-7), which explains these markers.\"},\n{\"label\": \"Platelet activation / site-linked preanalytics\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"P007\", \"P008\", \"P011\", \"P013\", \"P029\", \"AX2\"], \"rationale\": \"Effects vanish after adjustment (q_adj 0.75). Platelet score is much higher in cases and at site B, and cases are mostly site B (35 of 44 site-B samples), so this reflects processing differences.\"},\n{\"label\": \"FGF-23 singleton elevation\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P004\"], \"rationale\": \"Only protein with q_adj<0.05 (fc 1.9, q 0.044), and the effect persists after eGFR adjustment. It is a single assay outside any module, so a technical cause or residual eGFR/site confounding is possible. It may also reflect mineral-bone or kidney disease biology.\"}\n],\n\"summary\": \"Most unadjusted signal is nuisance. Kidney-filtration markers track the lower eGFR in cases and vanish after adjustment. Platelet-release proteins track a site-B preanalytical effect, and site is strongly imbalanced between groups (35 of 50 cases vs 9 of 50 controls at site B), which limits adjustment. The most credible disease-related signal is tubular injury (KIM-1, NGAL), which persists beyond eGFR at module level but is not significant for any single protein in the full model. FGF-23 is a lone, uncertain hit. Overall evidence for disease signal is moderate and fragile, so a site-balanced replication is needed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.057388999999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14214,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2185,
+    "output_tokens_details": {
+      "thinking_tokens": 1068
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14214
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2185,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14214,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14214,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22953
+}
