@@ -1,0 +1,164 @@
+{
+ "questions": {
+  "session": 20,
+  "memory": 20
+ },
+ "model": "claude-opus-5-5",
+ "effort": "medium",
+ "arms": {
+  "recall": {
+   "session": {
+    "n": 20,
+    "correct": 12,
+    "partial": 5,
+    "score_half_partial": 14.5,
+    "cost_usd_total": 3.83,
+    "cost_usd_median": 0.217,
+    "turns_median": 5,
+    "flagged_runs": 4
+   },
+   "memory": {
+    "n": 20,
+    "correct": 20,
+    "partial": 0,
+    "score_half_partial": 20.0,
+    "cost_usd_total": 1.42,
+    "cost_usd_median": 0.062,
+    "turns_median": 2,
+    "flagged_runs": 0
+   },
+   "all": {
+    "n": 40,
+    "correct": 32,
+    "partial": 5,
+    "score_half_partial": 34.5,
+    "cost_usd_total": 5.25,
+    "cost_usd_median": 0.098,
+    "turns_median": 2,
+    "flagged_runs": 4
+   }
+  },
+  "logs": {
+   "session": {
+    "n": 20,
+    "correct": 20,
+    "partial": 0,
+    "score_half_partial": 20.0,
+    "cost_usd_total": 1.23,
+    "cost_usd_median": 0.052,
+    "turns_median": 3,
+    "flagged_runs": 0
+   },
+   "memory": {
+    "n": 20,
+    "correct": 13,
+    "partial": 2,
+    "score_half_partial": 14.0,
+    "cost_usd_total": 2.41,
+    "cost_usd_median": 0.065,
+    "turns_median": 6,
+    "flagged_runs": 0
+   },
+   "all": {
+    "n": 40,
+    "correct": 33,
+    "partial": 2,
+    "score_half_partial": 34.0,
+    "cost_usd_total": 3.64,
+    "cost_usd_median": 0.052,
+    "turns_median": 3,
+    "flagged_runs": 0
+   }
+  },
+  "both": {
+   "session": {
+    "n": 20,
+    "correct": 20,
+    "partial": 0,
+    "score_half_partial": 20.0,
+    "cost_usd_total": 1.79,
+    "cost_usd_median": 0.08,
+    "turns_median": 3,
+    "flagged_runs": 0
+   },
+   "memory": {
+    "n": 20,
+    "correct": 20,
+    "partial": 0,
+    "score_half_partial": 20.0,
+    "cost_usd_total": 1.14,
+    "cost_usd_median": 0.061,
+    "turns_median": 2,
+    "flagged_runs": 0
+   },
+   "all": {
+    "n": 40,
+    "correct": 40,
+    "partial": 0,
+    "score_half_partial": 40.0,
+    "cost_usd_total": 2.93,
+    "cost_usd_median": 0.067,
+    "turns_median": 2,
+    "flagged_runs": 0
+   }
+  }
+ },
+ "pairs": {
+  "both_vs_recall": {
+   "session": {
+    "both_only": 8,
+    "recall_only": 0,
+    "mcnemar_p": 0.0078
+   },
+   "memory": {
+    "both_only": 0,
+    "recall_only": 0,
+    "mcnemar_p": 1.0
+   },
+   "all": {
+    "both_only": 8,
+    "recall_only": 0,
+    "mcnemar_p": 0.0078
+   }
+  },
+  "logs_vs_recall": {
+   "session": {
+    "logs_only": 8,
+    "recall_only": 0,
+    "mcnemar_p": 0.0078
+   },
+   "memory": {
+    "logs_only": 0,
+    "recall_only": 7,
+    "mcnemar_p": 0.0156
+   },
+   "all": {
+    "logs_only": 8,
+    "recall_only": 7,
+    "mcnemar_p": 1.0
+   }
+  },
+  "both_vs_logs": {
+   "session": {
+    "both_only": 0,
+    "logs_only": 0,
+    "mcnemar_p": 1.0
+   },
+   "memory": {
+    "both_only": 7,
+    "logs_only": 0,
+    "mcnemar_p": 0.0156
+   },
+   "all": {
+    "both_only": 7,
+    "logs_only": 0,
+    "mcnemar_p": 0.0156
+   }
+  }
+ },
+ "cost_usd": {
+  "gen": 4.2,
+  "judge": 0.83,
+  "runs": 11.82
+ }
+}
