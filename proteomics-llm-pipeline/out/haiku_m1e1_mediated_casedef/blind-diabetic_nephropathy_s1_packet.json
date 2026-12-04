@@ -1,0 +1,173 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Kidney filtration and tubular markers (eGFR-mediated)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "M01",
+          "M02",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P006",
+          "P009"
+        ],
+        "rationale": "Filtration and tubular markers rise with lower eGFR (case 39 vs control 86), which is kidney-disease-mediated and consistent with DKD. Adjusted effects are null (M01 q_adj 0.82), so no independent signal."
+      },
+      {
+        "label": "Renally cleared adipokines",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "M03",
+          "P020",
+          "P021",
+          "P016",
+          "P010",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Higher in cases despite balanced BMI (26.3 vs 26.0), consistent with reduced renal clearance rather than fat mass. Adjusted q 0.73 to 0.96, so the mechanism is inferred, not shown."
+      },
+      {
+        "label": "FGF-23 residual after eGFR",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P007",
+          "M03"
+        ],
+        "rationale": "Classic CKD-mineral marker. Fold change stays about 1.8 after full adjustment, the largest residual among top hits. But q_adj 0.53, site_B imbalance (p=0.056) and eGFR confounding make it unreliable."
+      },
+      {
+        "label": "Platelet release (site B and handling)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "AX2",
+          "P013",
+          "P014",
+          "P017",
+          "P019",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is 0.73 in cases vs 0.08 in controls and tracks site B (1.16 vs -0.19); cases are 70% site B. Most consistent with handling or site artefact. Diabetic platelet hyperreactivity cannot be excluded. Adjusted q 0.96."
+      },
+      {
+        "label": "Site B enrichment (IFN-gamma chemokines)",
+        "proteins": [
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "M05",
+          "P030",
+          "AX1",
+          "covariate_balance.site"
+        ],
+        "rationale": "Site_B is strongly associated (p=0.00087) and cases are site-B enriched (35 vs 9). Fold change rises from 1.24 to 1.85 after adjustment, but q_adj is 0.53 and the IFN-gamma module is null (q_adj 0.89)."
+      },
+      {
+        "label": "Neutrophil granule and erythrocyte-lysis proteins",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M07",
+          "M12",
+          "AX4",
+          "AX5",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Mild unadjusted neutrophil-granule elevation reverses after adjustment. Erythrocyte lysis is balanced between groups (p=0.69) with one flagged control and unstable residual correlation (M12 -0.5). No reliable case-specific signal."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are almost entirely explained by kidney function. Filtration and tubular markers track eGFR (39 vs 86 mL/min) and become null once eGFR is adjusted: all q_adj exceed 0.5 and no protein reaches q_adj below 0.10. Because eGFR decline is part of DKD, this is best read as disease-mediated rather than a separate protein signal. Platelet-release proteins differ by group but track site B, which is enriched in cases (35 vs 9), so treat them as handling or site artefact. No independent disease protein signal survives. With n=50 per group and group-site imbalance, confirmatory work should balance handling and site."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Kidney filtration and tubular markers (eGFR-mediated)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"M01\", \"M02\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P006\", \"P009\"], \"rationale\": \"Filtration and tubular markers rise with lower eGFR (case 39 vs control 86), which is kidney-disease-mediated and consistent with DKD. Adjusted effects are null (M01 q_adj 0.82), so no independent signal.\"}, {\"label\": \"Renally cleared adipokines\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"M03\", \"P020\", \"P021\", \"P016\", \"P010\", \"covariate_balance.bmi\"], \"rationale\": \"Higher in cases despite balanced BMI (26.3 vs 26.0), consistent with reduced renal clearance rather than fat mass. Adjusted q 0.73 to 0.96, so the mechanism is inferred, not shown.\"}, {\"label\": \"FGF-23 residual after eGFR\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P007\", \"M03\"], \"rationale\": \"Classic CKD-mineral marker. Fold change stays about 1.8 after full adjustment, the largest residual among top hits. But q_adj 0.53, site_B imbalance (p=0.056) and eGFR confounding make it unreliable.\"}, {\"label\": \"Platelet release (site B and handling)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"AX2\", \"P013\", \"P014\", \"P017\", \"P019\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Platelet score is 0.73 in cases vs 0.08 in controls and tracks site B (1.16 vs -0.19); cases are 70% site B. Most consistent with handling or site artefact. Diabetic platelet hyperreactivity cannot be excluded. Adjusted q 0.96.\"}, {\"label\": \"Site B enrichment (IFN-gamma chemokines)\", \"proteins\": [\"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"M05\", \"P030\", \"AX1\", \"covariate_balance.site\"], \"rationale\": \"Site_B is strongly associated (p=0.00087) and cases are site-B enriched (35 vs 9). Fold change rises from 1.24 to 1.85 after adjustment, but q_adj is 0.53 and the IFN-gamma module is null (q_adj 0.89).\"}, {\"label\": \"Neutrophil granule and erythrocyte-lysis proteins\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M07\", \"M12\", \"AX4\", \"AX5\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Mild unadjusted neutrophil-granule elevation reverses after adjustment. Erythrocyte lysis is balanced between groups (p=0.69) with one flagged control and unstable residual correlation (M12 -0.5). No reliable case-specific signal.\"}], \"summary\": \"Unadjusted case-control differences are almost entirely explained by kidney function. Filtration and tubular markers track eGFR (39 vs 86 mL/min) and become null once eGFR is adjusted: all q_adj exceed 0.5 and no protein reaches q_adj below 0.10. Because eGFR decline is part of DKD, this is best read as disease-mediated rather than a separate protein signal. Platelet-release proteins differ by group but track site B, which is enriched in cases (35 vs 9), so treat them as handling or site artefact. No independent disease protein signal survives. With n=50 per group and group-site imbalance, confirmatory work should balance handling and site.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.0074962,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14144,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11456,
+    "output_tokens_details": {
+      "thinking_tokens": 9782
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14144
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11456,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14144,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14144,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22982
+}

@@ -1,0 +1,124 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Reduced-eGFR / renal-retention cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII",
+          "IGFBP-2"
+        ],
+        "rationale": "Cystatin C, B2M, TNF-RI/II, NGAL and IGFBP-2 rise together, which fits lower filtration. RA and its treatments can reduce eGFR. Age or sex imbalance could produce the same pattern, so check eGFR and age."
+      },
+      {
+        "label": "Platelet-derived protein cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "rationale": "All are platelet alpha-granule proteins, with NAP-2 at 2.2x. This looks like platelet activation or carry-over during plasma prep. RA thrombocytosis is a real alternative, so check processing batches."
+      },
+      {
+        "label": "Mostly-below-LLOD cytokines",
+        "proteins": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31"
+        ],
+        "rationale": "54-69% of values are below LLOD. IFN-b has identical medians (ratio 1.0) despite p=0.007, so the result reflects censoring or imputation. None survives FDR. Not interpretable."
+      },
+      {
+        "label": "BAFF modest elevation",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "BAFF"
+        ],
+        "rationale": "BAFF is biologically plausible in RA, but the effect is small (1.16x) and q=0.15. The classic RA markers IL-6, SAA, calprotectin and MMP-3 are not significant, so this is only suggestive."
+      }
+    ],
+    "summary": "Only Cystatin C, GDF-15 and NAP-2 pass FDR (q<0.05). The strongest coherent pattern is a renal-filtration cluster (Cystatin C, B2M, TNF-RI/II, NGAL, IGFBP-2, GDF-15), which is plausibly RA-driven eGFR change but needs eGFR, age and sex checks. A platelet-protein cluster (NAP-2, PF-4, RANTES, CD40L) may reflect preanalytical platelet contamination or real platelet activation. The low-detectability cytokine hits are not interpretable. Classic RA inflammatory markers (IL-6, SAA) show no signal."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.6,\n  \"findings\": [\n    {\n      \"label\": \"Reduced-eGFR / renal-retention cluster\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"NGAL-LCN2\", \"TNF-RI\", \"TNF-RII\", \"IGFBP-2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"NGAL-LCN2\", \"TNF-RI\", \"TNF-RII\", \"IGFBP-2\"],\n      \"rationale\": \"Cystatin C, B2M, TNF-RI/II, NGAL and IGFBP-2 rise together, which fits lower filtration. RA and its treatments can reduce eGFR. Age or sex imbalance could produce the same pattern, so check eGFR and age.\"\n    },\n    {\n      \"label\": \"Platelet-derived protein cluster\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\n      \"rationale\": \"All are platelet alpha-granule proteins, with NAP-2 at 2.2x. This looks like platelet activation or carry-over during plasma prep. RA thrombocytosis is a real alternative, so check processing batches.\"\n    },\n    {\n      \"label\": \"Mostly-below-LLOD cytokines\",\n      \"proteins\": [\"IL-1b\", \"IFN-b\", \"IL-31\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"IL-1b\", \"IFN-b\", \"IL-31\"],\n      \"rationale\": \"54-69% of values are below LLOD. IFN-b has identical medians (ratio 1.0) despite p=0.007, so the result reflects censoring or imputation. None survives FDR. Not interpretable.\"\n    },\n    {\n      \"label\": \"BAFF modest elevation\",\n      \"proteins\": [\"BAFF\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.25,\n      \"evidence\": [\"BAFF\"],\n      \"rationale\": \"BAFF is biologically plausible in RA, but the effect is small (1.16x) and q=0.15. The classic RA markers IL-6, SAA, calprotectin and MMP-3 are not significant, so this is only suggestive.\"\n    }\n  ],\n  \"summary\": \"Only Cystatin C, GDF-15 and NAP-2 pass FDR (q<0.05). The strongest coherent pattern is a renal-filtration cluster (Cystatin C, B2M, TNF-RI/II, NGAL, IGFBP-2, GDF-15), which is plausibly RA-driven eGFR change but needs eGFR, age and sex checks. A platelet-protein cluster (NAP-2, PF-4, RANTES, CD40L) may reflect preanalytical platelet contamination or real platelet activation. The low-detectability cytokine hits are not interpretable. Classic RA inflammatory markers (IL-6, SAA) show no signal.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.040504,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6016,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2546,
+    "output_tokens_details": {
+      "thinking_tokens": 1301
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6016
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2546,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6016,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6016,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6794
+}

@@ -1,0 +1,116 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.96,
+    "findings": [
+      {
+        "label": "Renally cleared and kidney injury proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "NGAL-LCN2",
+          "FGF-23",
+          "GDF-15",
+          "IL-18BP",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23",
+          "eGFR 39.9 vs 86.3"
+        ],
+        "rationale": "Strongest effects (q<1e-4) are filtered or tubular-injury markers, matching the large eGFR gap. DKD lowers eGFR, so this is disease-mediated. KIM-1 and NGAL add tubular injury. Site and sex imbalance are unlikely to explain effects this size."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "site B 36 case vs 16 control"
+        ],
+        "rationale": "Co-elevated platelet granule proteins (about 1.7-2.2x) point to platelet activation during processing. Cases are enriched at site B (72% vs 32%), so a site handling difference is plausible. True platelet activation in DKD cannot be excluded."
+      },
+      {
+        "label": "Modest inflammatory and adipokine shifts",
+        "proteins": [
+          "Osteopontin",
+          "Resistin",
+          "CD14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Osteopontin",
+          "Resistin",
+          "CD14"
+        ],
+        "rationale": "Small ratios (1.1-1.4x) with borderline q (0.04-0.05). Could reflect reduced renal clearance or inflammation. BMI and site imbalances also leave this unresolved."
+      }
+    ],
+    "summary": "Cases show a strong, credible signal dominated by renally cleared and tubular-injury proteins (B2M, Cystatin C, TNF-RI/II, KIM-1, NGAL, Endostatin, FGF-23, GDF-15, IL-18BP, FABP4), consistent with diabetic kidney disease and the eGFR gap (about 40 vs 86); I classify this as disease biology. Co-elevated platelet proteins (RANTES, CXCL7, PDGF-A-B, PF-4) likely reflect platelet activation during handling, possibly linked to site B imbalance, so they should not be called disease signal. Osteopontin, Resistin and CD14 are marginal and uncertain. Low-abundance cytokines mostly below LLOD show no corrected significance and are not supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.96,\n \"findings\": [\n  {\"label\": \"Renally cleared and kidney injury proteins\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"Endostatin\", \"NGAL-LCN2\", \"FGF-23\", \"GDF-15\", \"IL-18BP\", \"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FGF-23\", \"eGFR 39.9 vs 86.3\"],\n   \"rationale\": \"Strongest effects (q<1e-4) are filtered or tubular-injury markers, matching the large eGFR gap. DKD lowers eGFR, so this is disease-mediated. KIM-1 and NGAL add tubular injury. Site and sex imbalance are unlikely to explain effects this size.\"},\n  {\"label\": \"Platelet-derived proteins\",\n   \"proteins\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"CD40L soluble\", \"site B 36 case vs 16 control\"],\n   \"rationale\": \"Co-elevated platelet granule proteins (about 1.7-2.2x) point to platelet activation during processing. Cases are enriched at site B (72% vs 32%), so a site handling difference is plausible. True platelet activation in DKD cannot be excluded.\"},\n  {\"label\": \"Modest inflammatory and adipokine shifts\",\n   \"proteins\": [\"Osteopontin\", \"Resistin\", \"CD14\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"Osteopontin\", \"Resistin\", \"CD14\"],\n   \"rationale\": \"Small ratios (1.1-1.4x) with borderline q (0.04-0.05). Could reflect reduced renal clearance or inflammation. BMI and site imbalances also leave this unresolved.\"}\n ],\n \"summary\": \"Cases show a strong, credible signal dominated by renally cleared and tubular-injury proteins (B2M, Cystatin C, TNF-RI/II, KIM-1, NGAL, Endostatin, FGF-23, GDF-15, IL-18BP, FABP4), consistent with diabetic kidney disease and the eGFR gap (about 40 vs 86); I classify this as disease biology. Co-elevated platelet proteins (RANTES, CXCL7, PDGF-A-B, PF-4) likely reflect platelet activation during handling, possibly linked to site B imbalance, so they should not be called disease signal. Osteopontin, Resistin and CD14 are marginal and uncertain. Low-abundance cytokines mostly below LLOD show no corrected significance and are not supported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.039589,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6410,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2356,
+    "output_tokens_details": {
+      "thinking_tokens": 1193
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6410
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2356,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6410,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6410,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7716
+}

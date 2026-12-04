@@ -1,0 +1,161 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Platelet-release signal confounded by site B processing",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P014",
+          "P008",
+          "P009",
+          "P015",
+          "P016",
+          "qc.preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet-release module is up unadjusted (q 0.006) but near zero after adjustment (q 0.65). Platelet score is far higher in site B (1.0 vs -0.41), where cases are enriched; batch-like preanalytical pattern."
+      },
+      {
+        "label": "Kidney filtration signal explained by eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Kidney-filtration module is strong unadjusted (q 1.5e-5) but adjusted z 0.13 (q 0.6). Cases have lower eGFR (68 vs 83), which explains it; could be disease-mediated if RA affects kidneys."
+      },
+      {
+        "label": "Tubular injury markers track eGFR",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M03",
+          "P005",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Tubular-injury module (q 0.028) vanishes after adjustment (q 0.96), consistent with eGFR. Cannot exclude RA-related kidney injury."
+      },
+      {
+        "label": "GDF-15 borderline, eGFR-sensitive",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "proteins_q_adj_lt_0_10",
+          "M01"
+        ],
+        "rationale": "Only protein with unadjusted q below 0.10 (q 0.0007), but adjusted q 0.065 and eGFR-only q 0.35. Tracks renal function, ageing and inflammation; not a robust disease signal."
+      },
+      {
+        "label": "IGF binding proteins, non-significant rise",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P011",
+          "P019"
+        ],
+        "rationale": "Modest unadjusted rise (module q 0.11) is lost after adjustment (q 0.46). IGFBP-2 is linked to BMI. Insufficient evidence for a disease signal."
+      },
+      {
+        "label": "Hemolysis-sensitive PRDX proteins in opposite directions",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M16",
+          "AX5",
+          "P013",
+          "P030",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-6 and PRDX-1 move in opposite directions and track hemolysis_score, yet groups do not differ in hemolysis (0.07 vs 0.04, p 0.76). Module is incoherent; treat as unexplained."
+      }
+    ],
+    "summary": "No protein survives covariate adjustment (no q_adj below 0.05; GDF-15 q 0.065 is borderline and eGFR-sensitive). Unadjusted case differences are explained by platelet-release (preanalytical, enriched at site B) and kidney filtration (lower eGFR in cases). Acute-phase, IFN-gamma, ECM, endothelial and tumour modules show no signal. Design caveats: site and eGFR are imbalanced, and eGFR may be a mediator, so adjusting for it could over-adjust. The data do not support a disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Platelet-release signal confounded by site B processing\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P014\", \"P008\", \"P009\", \"P015\", \"P016\", \"qc.preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet-release module is up unadjusted (q 0.006) but near zero after adjustment (q 0.65). Platelet score is far higher in site B (1.0 vs -0.41), where cases are enriched; batch-like preanalytical pattern.\"}, {\"label\": \"Kidney filtration signal explained by eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"covariate_balance.egfr\"], \"rationale\": \"Kidney-filtration module is strong unadjusted (q 1.5e-5) but adjusted z 0.13 (q 0.6). Cases have lower eGFR (68 vs 83), which explains it; could be disease-mediated if RA affects kidneys.\"}, {\"label\": \"Tubular injury markers track eGFR\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M03\", \"P005\", \"covariate_balance.egfr\"], \"rationale\": \"Tubular-injury module (q 0.028) vanishes after adjustment (q 0.96), consistent with eGFR. Cannot exclude RA-related kidney injury.\"}, {\"label\": \"GDF-15 borderline, eGFR-sensitive\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"proteins_q_adj_lt_0_10\", \"M01\"], \"rationale\": \"Only protein with unadjusted q below 0.10 (q 0.0007), but adjusted q 0.065 and eGFR-only q 0.35. Tracks renal function, ageing and inflammation; not a robust disease signal.\"}, {\"label\": \"IGF binding proteins, non-significant rise\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P011\", \"P019\"], \"rationale\": \"Modest unadjusted rise (module q 0.11) is lost after adjustment (q 0.46). IGFBP-2 is linked to BMI. Insufficient evidence for a disease signal.\"}, {\"label\": \"Hemolysis-sensitive PRDX proteins in opposite directions\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M16\", \"AX5\", \"P013\", \"P030\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"PRDX-6 and PRDX-1 move in opposite directions and track hemolysis_score, yet groups do not differ in hemolysis (0.07 vs 0.04, p 0.76). Module is incoherent; treat as unexplained.\"}], \"summary\": \"No protein survives covariate adjustment (no q_adj below 0.05; GDF-15 q 0.065 is borderline and eGFR-sensitive). Unadjusted case differences are explained by platelet-release (preanalytical, enriched at site B) and kidney filtration (lower eGFR in cases). Acute-phase, IFN-gamma, ECM, endothelial and tumour modules show no signal. Design caveats: site and eGFR are imbalanced, and eGFR may be a mediator, so adjusting for it could over-adjust. The data do not support a disease signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0071473249999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14261,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10729,
+    "output_tokens_details": {
+      "thinking_tokens": 9215
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14261
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10729,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14261,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14261,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23208
+}

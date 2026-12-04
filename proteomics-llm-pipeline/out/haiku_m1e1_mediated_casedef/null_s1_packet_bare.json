@@ -1,0 +1,150 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "M03",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "P012",
+          "egfr_only_model"
+        ],
+        "rationale": "Up unadjusted (M01 q=3e-6), null after eGFR adjustment (M01 q_adj=0.75; B2M q_eGFR-only=0.41). Could be disease-driven eGFR loss or cohort/site difference; eGFR is mediator or confounder, unresolved."
+      },
+      {
+        "label": "platelet-release proteins (ex vivo activation)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "platelet_release",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028",
+          "covariate_balance.site"
+        ],
+        "rationale": "Fold changes 1.3-1.8 unadjusted; vanish after platelet_score adjustment. Platelet score is 0.73 vs 0.08 and tracks site B (1.16 vs -0.19), so processing differences likely drive it."
+      },
+      {
+        "label": "site-B-associated assays",
+        "proteins": [
+          "FGF-23",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P007",
+          "P013",
+          "covariate_balance.site"
+        ],
+        "rationale": "Cases are 35/50 site B vs 9/50 controls (p=5e-7). Site B is the strongest covariate for PDGF-C (p=0.002); its fold change falls from 1.38 to 0.86 after adjustment."
+      },
+      {
+        "label": "IFN-gamma-induced chemokines and checkpoint ligands",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M05",
+          "P030",
+          "P023",
+          "P024"
+        ],
+        "rationale": "Module effect 0.16 z unadjusted (q=0.10), 0.13 adjusted (q=0.49), 57% same-direction. Biologically plausible for RA but weak and non-significant; treat as hypothesis."
+      },
+      {
+        "label": "hemolysis-linked markers",
+        "proteins": [
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M12",
+          "P025",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-6 tracks hemolysis_score (p=9e-16), but hemolysis score does not differ by case status (p=0.69). Not a case-control driver; preanalytical noise only."
+      }
+    ],
+    "summary": "No assay or module reaches q<0.10 after adjustment (lowest module q_adj 0.49). The unadjusted case signal is explained by three artifacts or confounders: eGFR (cases 69 vs 85; kidney module collapses after eGFR adjustment), ex vivo platelet activation (platelet score 0.73 vs 0.08, tracking site B), and severe site imbalance (35/50 cases vs 9/50 controls at site B). Hemolysis does not differ by group. The only RA-plausible biology is a weak, non-significant IFN-gamma chemokine trend. Conclusion: no reliable disease signal is detectable; re-test with site-balanced recruitment and standardized processing."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"eGFR-linked kidney markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"M03\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"P012\", \"egfr_only_model\"], \"rationale\": \"Up unadjusted (M01 q=3e-6), null after eGFR adjustment (M01 q_adj=0.75; B2M q_eGFR-only=0.41). Could be disease-driven eGFR loss or cohort/site difference; eGFR is mediator or confounder, unresolved.\"}, {\"label\": \"platelet-release proteins (ex vivo activation)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"platelet_release\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\", \"covariate_balance.site\"], \"rationale\": \"Fold changes 1.3-1.8 unadjusted; vanish after platelet_score adjustment. Platelet score is 0.73 vs 0.08 and tracks site B (1.16 vs -0.19), so processing differences likely drive it.\"}, {\"label\": \"site-B-associated assays\", \"proteins\": [\"FGF-23\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P007\", \"P013\", \"covariate_balance.site\"], \"rationale\": \"Cases are 35/50 site B vs 9/50 controls (p=5e-7). Site B is the strongest covariate for PDGF-C (p=0.002); its fold change falls from 1.38 to 0.86 after adjustment.\"}, {\"label\": \"IFN-gamma-induced chemokines and checkpoint ligands\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M05\", \"P030\", \"P023\", \"P024\"], \"rationale\": \"Module effect 0.16 z unadjusted (q=0.10), 0.13 adjusted (q=0.49), 57% same-direction. Biologically plausible for RA but weak and non-significant; treat as hypothesis.\"}, {\"label\": \"hemolysis-linked markers\", \"proteins\": [\"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M12\", \"P025\", \"erythrocyte_lysis\"], \"rationale\": \"PRDX-6 tracks hemolysis_score (p=9e-16), but hemolysis score does not differ by case status (p=0.69). Not a case-control driver; preanalytical noise only.\"}], \"summary\": \"No assay or module reaches q<0.10 after adjustment (lowest module q_adj 0.49). The unadjusted case signal is explained by three artifacts or confounders: eGFR (cases 69 vs 85; kidney module collapses after eGFR adjustment), ex vivo platelet activation (platelet score 0.73 vs 0.08, tracking site B), and severe site imbalance (35/50 cases vs 9/50 controls at site B). Hemolysis does not differ by group. The only RA-plausible biology is a weak, non-significant IFN-gamma chemokine trend. Conclusion: no reliable disease signal is detectable; re-test with site-balanced recruitment and standardized processing.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.007181075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13955,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10873,
+    "output_tokens_details": {
+      "thinking_tokens": 9481
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13955
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10873,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13955,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13955,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22484
+}

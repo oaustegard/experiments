@@ -1,0 +1,206 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Kidney filtration (eGFR-mediated clearance)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P006",
+          "AX1"
+        ],
+        "rationale": "Module q 9.7e-26 unadjusted; eGFR is the strongest covariate. These rise as eGFR falls, a DKD effect mediated by eGFR. Null after eGFR adjustment reflects absorption of the mediated effect, not absence of disease."
+      },
+      {
+        "label": "Tubular injury",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P005",
+          "P009"
+        ],
+        "rationale": "Tubular epithelial injury markers, up unadjusted, with eGFR as strongest covariate. Plausibly DKD tubular damage, but overlaps eGFR, so an independent effect is not established."
+      },
+      {
+        "label": "FGF-23 (CKD mineral metabolism)",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "P007"
+        ],
+        "rationale": "Classic CKD-driven hormone. Unadjusted fc 2.4, still about 1.4 in the eGFR-only model. Consistent with DKD biology; adjusted q 0.53 is not significant."
+      },
+      {
+        "label": "Adipokines (clearance-linked)",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.35,
+        "evidence": [
+          "M03",
+          "P021",
+          "P020",
+          "P016",
+          "P010"
+        ],
+        "rationale": "All up unadjusted. Adiponectin, leptin and resistin accumulate with reduced renal clearance; BMI is balanced. Adjusted effects are non-significant, so attribution is uncertain."
+      },
+      {
+        "label": "Endostatin (renally cleared)",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.3,
+        "evidence": [
+          "P008",
+          "M08"
+        ],
+        "rationale": "Renally cleared fragment; unadjusted fc 1.4 at q 2e-7, weakening after adjustment (q 0.53). Plausibly eGFR-mediated, not an independent angiogenic signal."
+      },
+      {
+        "label": "Platelet release (ex vivo activation)",
+        "proteins": [
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M04",
+          "P013",
+          "P014",
+          "P017",
+          "P019",
+          "AX2"
+        ],
+        "rationale": "Alpha-granule proteins. platelet_score is 0.73 in cases vs 0.08 in controls (p=1.7e-4) and is driven by site B. Fold changes fall to about 1 after platelet adjustment; the eGFR-only fold changes are inflated because platelet score is unadjusted."
+      },
+      {
+        "label": "Site B batch imbalance",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P030",
+          "P023",
+          "AX1",
+          "AX2",
+          "covariate_balance.site"
+        ],
+        "rationale": "Site B holds 35 of 50 cases but 9 of 50 controls (p=4.7e-7). site_B drives these assays and loads AX1 and AX2. Site is nearly confounded with case, so its adjustment is weakly identified."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.25,
+        "evidence": [
+          "M12",
+          "AX5"
+        ],
+        "rationale": "Red-cell proteins. Hemolysis score does not differ by group (p=0.69) and one control was flagged. Not a driver of the case-control difference; mainly a QC nuisance."
+      },
+      {
+        "label": "IGFBP axis",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2",
+          "IGFBP-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06",
+          "P015"
+        ],
+        "rationale": "IGFBP-1 is up unadjusted (fc 1.5, q 0.02), opposite to the expected insulin-resistance pattern, and adjusted fc is 1.0. May reflect renal clearance; no reliable interpretation."
+      }
+    ],
+    "summary": "Unadjusted differences are mostly eGFR-driven (cases eGFR 39 vs 85). Filtration and tubular markers reflect DKD-mediated clearance, a real disease effect that the eGFR-adjusted model absorbs as a mediator. Platelet-release proteins (CD40L soluble, PDGF-A-B, PF-4-CXCL4, NAP-2-CXCL7) track ex vivo platelet activation and site B, which holds 35 of 50 cases; treat them as preanalytical or batch artefact. Site is strongly confounded with case. After adjusting for eGFR, platelet score, site and hemolysis, no protein or module survives (no q_adj below 0.10), so no independent disease-specific proteomic signal is established. Diabetes markers and glucose-lowering or renoprotective medications were not adjusted for."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"Kidney filtration (eGFR-mediated clearance)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P003\", \"P004\", \"P006\", \"AX1\"], \"rationale\": \"Module q 9.7e-26 unadjusted; eGFR is the strongest covariate. These rise as eGFR falls, a DKD effect mediated by eGFR. Null after eGFR adjustment reflects absorption of the mediated effect, not absence of disease.\"}, {\"label\": \"Tubular injury\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M02\", \"P005\", \"P009\"], \"rationale\": \"Tubular epithelial injury markers, up unadjusted, with eGFR as strongest covariate. Plausibly DKD tubular damage, but overlaps eGFR, so an independent effect is not established.\"}, {\"label\": \"FGF-23 (CKD mineral metabolism)\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"P007\"], \"rationale\": \"Classic CKD-driven hormone. Unadjusted fc 2.4, still about 1.4 in the eGFR-only model. Consistent with DKD biology; adjusted q 0.53 is not significant.\"}, {\"label\": \"Adipokines (clearance-linked)\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.35, \"evidence\": [\"M03\", \"P021\", \"P020\", \"P016\", \"P010\"], \"rationale\": \"All up unadjusted. Adiponectin, leptin and resistin accumulate with reduced renal clearance; BMI is balanced. Adjusted effects are non-significant, so attribution is uncertain.\"}, {\"label\": \"Endostatin (renally cleared)\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.3, \"evidence\": [\"P008\", \"M08\"], \"rationale\": \"Renally cleared fragment; unadjusted fc 1.4 at q 2e-7, weakening after adjustment (q 0.53). Plausibly eGFR-mediated, not an independent angiogenic signal.\"}, {\"label\": \"Platelet release (ex vivo activation)\", \"proteins\": [\"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M04\", \"P013\", \"P014\", \"P017\", \"P019\", \"AX2\"], \"rationale\": \"Alpha-granule proteins. platelet_score is 0.73 in cases vs 0.08 in controls (p=1.7e-4) and is driven by site B. Fold changes fall to about 1 after platelet adjustment; the eGFR-only fold changes are inflated because platelet score is unadjusted.\"}, {\"label\": \"Site B batch imbalance\", \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P030\", \"P023\", \"AX1\", \"AX2\", \"covariate_balance.site\"], \"rationale\": \"Site B holds 35 of 50 cases but 9 of 50 controls (p=4.7e-7). site_B drives these assays and loads AX1 and AX2. Site is nearly confounded with case, so its adjustment is weakly identified.\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.25, \"evidence\": [\"M12\", \"AX5\"], \"rationale\": \"Red-cell proteins. Hemolysis score does not differ by group (p=0.69) and one control was flagged. Not a driver of the case-control difference; mainly a QC nuisance.\"}, {\"label\": \"IGFBP axis\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\", \"IGFBP-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\", \"P015\"], \"rationale\": \"IGFBP-1 is up unadjusted (fc 1.5, q 0.02), opposite to the expected insulin-resistance pattern, and adjusted fc is 1.0. May reflect renal clearance; no reliable interpretation.\"}], \"summary\": \"Unadjusted differences are mostly eGFR-driven (cases eGFR 39 vs 85). Filtration and tubular markers reflect DKD-mediated clearance, a real disease effect that the eGFR-adjusted model absorbs as a mediator. Platelet-release proteins (CD40L soluble, PDGF-A-B, PF-4-CXCL4, NAP-2-CXCL7) track ex vivo platelet activation and site B, which holds 35 of 50 cases; treat them as preanalytical or batch artefact. Site is strongly confounded with case. After adjusting for eGFR, platelet score, site and hemolysis, no protein or module survives (no q_adj below 0.10), so no independent disease-specific proteomic signal is established. Diabetes markers and glucose-lowering or renoprotective medications were not adjusted for.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0082387,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13976,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12983,
+    "output_tokens_details": {
+      "thinking_tokens": 10908
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13976
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12983,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13976,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13976,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22475
+}

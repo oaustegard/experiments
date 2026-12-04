@@ -1,0 +1,163 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.99,
+    "findings": [
+      {
+        "label": "Renal filtration and kidney-injury axis",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "eGFR 38.8 vs 83.3"
+        ],
+        "rationale": "Very strong, coherent rises in filtration markers and DKD-linked TNF receptors and GDF-15. Reduced eGFR is caused by the disease, so this is disease-mediated rather than confounding. Age, sex and BMI are balanced."
+      },
+      {
+        "label": "Tubular injury and mineral metabolism",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23"
+        ],
+        "rationale": "KIM-1 and NGAL are tubular injury markers, and FGF-23 rises with CKD. All are expected in diabetic kidney disease and are not explained by the balanced covariates."
+      },
+      {
+        "label": "Platelet-activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "site imbalance A/B"
+        ],
+        "rationale": "Co-elevation of platelet-granule proteins suggests ex vivo activation. Cases are enriched at site B (32 vs 16), so handling differences are plausible. Real diabetic platelet activation cannot be fully excluded."
+      },
+      {
+        "label": "Adipokine and inflammatory modulators",
+        "proteins": [
+          "FABP4",
+          "Resistin",
+          "IL1RL1-ST2",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "FABP4",
+          "Resistin",
+          "IL1RL1-ST2",
+          "IL-18BP"
+        ],
+        "rationale": "Modest rises are consistent with reduced renal clearance and diabetic or inflammatory state, so they are likely secondary to kidney impairment. Effect sizes are smaller and mechanisms are mixed."
+      },
+      {
+        "label": "IGFBP-1 elevation",
+        "proteins": [
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "IGFBP-1"
+        ],
+        "rationale": "2.1-fold rise could reflect CKD, insulin or metabolic status, or handling. Cannot be attributed from these data."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13",
+          "pct_below_llod"
+        ],
+        "rationale": "Over half of samples are below LLOD (IL-13 37%), medians are at floor values, and none pass BH q<0.05. Ratios are unreliable and no signal is claimed."
+      }
+    ],
+    "summary": "A real disease signal is present and dominated by kidney-related proteins. Cystatin C, B2M, GDF-15, TNF-RI/II, endostatin, KIM-1, NGAL and FGF-23 are strongly elevated, consistent with diabetic kidney disease and the eGFR gap (38.8 vs 83.3). Age, sex and BMI are balanced. Site is imbalanced (cases mostly site B), and a platelet-granule cluster (NAP-2-CXCL7, PF-4-CXCL4, CD40L soluble, RANTES) suggests a preanalytical artifact. Hemolysis is unsupported, as CA1 and PRDX-1 are unchanged. Low-abundance cytokines are mostly below LLOD and not significant after correction."
+  },
+  "raw": "{\"p_disease_signal\":0.99,\"findings\":[{\"label\":\"Renal filtration and kidney-injury axis\",\"proteins\":[\"Cystatin C\",\"B2M\",\"GDF-15\",\"TNF-RII\",\"TNF-RI\",\"Endostatin\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.9,\"evidence\":[\"Cystatin C\",\"B2M\",\"GDF-15\",\"TNF-RII\",\"TNF-RI\",\"Endostatin\",\"eGFR 38.8 vs 83.3\"],\"rationale\":\"Very strong, coherent rises in filtration markers and DKD-linked TNF receptors and GDF-15. Reduced eGFR is caused by the disease, so this is disease-mediated rather than confounding. Age, sex and BMI are balanced.\"},{\"label\":\"Tubular injury and mineral metabolism\",\"proteins\":[\"HAVCR1-KIM-1\",\"NGAL-LCN2\",\"FGF-23\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.85,\"evidence\":[\"HAVCR1-KIM-1\",\"NGAL-LCN2\",\"FGF-23\"],\"rationale\":\"KIM-1 and NGAL are tubular injury markers, and FGF-23 rises with CKD. All are expected in diabetic kidney disease and are not explained by the balanced covariates.\"},{\"label\":\"Platelet-activation signature\",\"proteins\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"CD40L soluble\",\"RANTES\",\"PDGF-A-B\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.6,\"evidence\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"CD40L soluble\",\"RANTES\",\"PDGF-A-B\",\"site imbalance A/B\"],\"rationale\":\"Co-elevation of platelet-granule proteins suggests ex vivo activation. Cases are enriched at site B (32 vs 16), so handling differences are plausible. Real diabetic platelet activation cannot be fully excluded.\"},{\"label\":\"Adipokine and inflammatory modulators\",\"proteins\":[\"FABP4\",\"Resistin\",\"IL1RL1-ST2\",\"IL-18BP\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.5,\"evidence\":[\"FABP4\",\"Resistin\",\"IL1RL1-ST2\",\"IL-18BP\"],\"rationale\":\"Modest rises are consistent with reduced renal clearance and diabetic or inflammatory state, so they are likely secondary to kidney impairment. Effect sizes are smaller and mechanisms are mixed.\"},{\"label\":\"IGFBP-1 elevation\",\"proteins\":[\"IGFBP-1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.4,\"evidence\":[\"IGFBP-1\"],\"rationale\":\"2.1-fold rise could reflect CKD, insulin or metabolic status, or handling. Cannot be attributed from these data.\"},{\"label\":\"Low-abundance cytokines near LLOD\",\"proteins\":[\"IL-1b\",\"IL-31\",\"IFN-b\",\"IL-13\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.3,\"evidence\":[\"IL-1b\",\"IL-31\",\"IFN-b\",\"IL-13\",\"pct_below_llod\"],\"rationale\":\"Over half of samples are below LLOD (IL-13 37%), medians are at floor values, and none pass BH q<0.05. Ratios are unreliable and no signal is claimed.\"}],\"summary\":\"A real disease signal is present and dominated by kidney-related proteins. Cystatin C, B2M, GDF-15, TNF-RI/II, endostatin, KIM-1, NGAL and FGF-23 are strongly elevated, consistent with diabetic kidney disease and the eGFR gap (38.8 vs 83.3). Age, sex and BMI are balanced. Site is imbalanced (cases mostly site B), and a platelet-granule cluster (NAP-2-CXCL7, PF-4-CXCL4, CD40L soluble, RANTES) suggests a preanalytical artifact. Hemolysis is unsupported, as CA1 and PRDX-1 are unchanged. Low-abundance cytokines are mostly below LLOD and not significant after correction.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0472915,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6399,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3129,
+    "output_tokens_details": {
+      "thinking_tokens": 1626
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6399
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3129,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6399,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6399,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7715
+}

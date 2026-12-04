@@ -1,0 +1,129 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "eGFR-driven kidney filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P006",
+          "P007",
+          "M01",
+          "AX1"
+        ],
+        "rationale": "Strong unadjusted rise (FC ~1.9-2.4, q<1e-7) tracks eGFR (case 39 vs control 85; AX1 rho 0.94) and vanishes after eGFR adjustment. This is reduced clearance caused by diabetic kidney disease, not a separate effect."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P005",
+          "P009",
+          "M02"
+        ],
+        "rationale": "Up in cases (module q 2.8e-12) and plausible for DKD, but the signal is mostly explained by eGFR and is null after adjustment. Independent tubular injury cannot be separated from reduced filtration with n=100."
+      },
+      {
+        "label": "Platelet activation release",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "P013",
+          "P014",
+          "P017",
+          "P019",
+          "M04",
+          "AX2",
+          "platelet_release"
+        ],
+        "rationale": "Case-control difference follows the platelet score (p<1e-17 for CD40L) and site B, where 35 of 50 cases were collected versus 9 of 50 controls. Null after adjustment, so likely ex vivo release confounded by site."
+      },
+      {
+        "label": "Adiposity-related adipokines",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P010",
+          "P021",
+          "P016",
+          "M03"
+        ],
+        "rationale": "Modest unadjusted elevation, not significant after adjustment. BMI is balanced between groups, so adiposity does not explain it. Could be T2D metabolic biology or noise or reduced renal clearance."
+      }
+    ],
+    "summary": "Unadjusted, cases show large increases in kidney filtration markers (B2M, Cystatin C, TNF-RI/RII, GDF-15, FGF-23) and tubular markers. These track the large eGFR gap (39 vs 85) and vanish after eGFR adjustment. That makes them disease-mediated rather than independent signals. Platelet-release proteins are elevated and follow the platelet score and site B, which is strongly imbalanced between groups, so they are most likely preanalytical. No protein reaches q<0.10 in the adjusted model, so there is no evidence of eGFR-independent biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.9,\n \"findings\": [\n  {\"label\": \"eGFR-driven kidney filtration markers\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"P001\", \"P002\", \"P003\", \"P004\", \"P006\", \"P007\", \"M01\", \"AX1\"],\n   \"rationale\": \"Strong unadjusted rise (FC ~1.9-2.4, q<1e-7) tracks eGFR (case 39 vs control 85; AX1 rho 0.94) and vanishes after eGFR adjustment. This is reduced clearance caused by diabetic kidney disease, not a separate effect.\"},\n  {\"label\": \"Tubular injury markers\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"P005\", \"P009\", \"M02\"],\n   \"rationale\": \"Up in cases (module q 2.8e-12) and plausible for DKD, but the signal is mostly explained by eGFR and is null after adjustment. Independent tubular injury cannot be separated from reduced filtration with n=100.\"},\n  {\"label\": \"Platelet activation release\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"P013\", \"P014\", \"P017\", \"P019\", \"M04\", \"AX2\", \"platelet_release\"],\n   \"rationale\": \"Case-control difference follows the platelet score (p<1e-17 for CD40L) and site B, where 35 of 50 cases were collected versus 9 of 50 controls. Null after adjustment, so likely ex vivo release confounded by site.\"},\n  {\"label\": \"Adiposity-related adipokines\",\n   \"proteins\": [\"FABP4\", \"Leptin\", \"Resistin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P010\", \"P021\", \"P016\", \"M03\"],\n   \"rationale\": \"Modest unadjusted elevation, not significant after adjustment. BMI is balanced between groups, so adiposity does not explain it. Could be T2D metabolic biology or noise or reduced renal clearance.\"}\n ],\n \"summary\": \"Unadjusted, cases show large increases in kidney filtration markers (B2M, Cystatin C, TNF-RI/RII, GDF-15, FGF-23) and tubular markers. These track the large eGFR gap (39 vs 85) and vanish after eGFR adjustment. That makes them disease-mediated rather than independent signals. Platelet-release proteins are elevated and follow the platelet score and site B, which is strongly imbalanced between groups, so they are most likely preanalytical. No protein reaches q<0.10 in the adjusted model, so there is no evidence of eGFR-independent biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.058424000000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13956,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2353,
+    "output_tokens_details": {
+      "thinking_tokens": 1194
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13956
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2353,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13956,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13956,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22475
+}

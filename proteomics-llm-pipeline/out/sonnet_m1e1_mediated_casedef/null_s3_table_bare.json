@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Renal-filtration / TNF-receptor cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "Endostatin",
+          "HAVCR1-KIM-1",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "Endostatin",
+          "HAVCR1-KIM-1",
+          "FABP4"
+        ],
+        "rationale": "Cystatin C, B2M and TNF-RII are the top hits, all up about 1.35x and co-varying with eGFR. This fits RA-related inflammation and reduced filtration, though steroids or inflammation may also raise them."
+      },
+      {
+        "label": "Platelet-release cluster",
+        "proteins": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "rationale": "Four platelet alpha-granule proteins rise together by 1.7-2.2x, the typical pattern of platelet activation or carryover during collection and processing. RA thrombocytosis could contribute, so the artifact call is not certain."
+      },
+      {
+        "label": "Modest acute-phase / monocyte markers",
+        "proteins": [
+          "CD14",
+          "SAA",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.35,
+        "evidence": [
+          "CD14",
+          "SAA",
+          "TNF-RI"
+        ],
+        "rationale": "Small increases of 1.1-1.2x, mostly not significant after correction. They are consistent with systemic inflammation but are weak evidence."
+      },
+      {
+        "label": "Near-LLOD low-abundance cytokines",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "TSLP",
+          "IL-9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "TSLP",
+          "IL-9"
+        ],
+        "rationale": "Roughly 30-79% of samples are below LLOD, and several medians are identical (ratio 1.0). Nominal p-values reflect censoring and imputation, not real shifts, and none survive correction."
+      }
+    ],
+    "summary": "Cases show a real but modest signal. The strongest, FDR-significant hits are Cystatin C, B2M and TNF-RII, a filtration/inflammation cluster that plausibly reflects RA-related inflammation and eGFR differences. RANTES, CXCL7, PDGF-AB and PF4 rise together, which points to platelet activation or a preanalytical artifact rather than disease-specific biology. Classic RA cytokines (IL-6, TNF-a, IL-17A) are unchanged, and the low-abundance cytokines near LLOD with p<0.05 are unreliable. Adjusting for eGFR and checking platelet counts or sample processing would clarify the picture."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.85,\n  \"findings\": [\n    {\n      \"label\": \"Renal-filtration / TNF-receptor cluster\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"Endostatin\", \"HAVCR1-KIM-1\", \"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"Endostatin\", \"HAVCR1-KIM-1\", \"FABP4\"],\n      \"rationale\": \"Cystatin C, B2M and TNF-RII are the top hits, all up about 1.35x and co-varying with eGFR. This fits RA-related inflammation and reduced filtration, though steroids or inflammation may also raise them.\"\n    },\n    {\n      \"label\": \"Platelet-release cluster\",\n      \"proteins\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\"],\n      \"rationale\": \"Four platelet alpha-granule proteins rise together by 1.7-2.2x, the typical pattern of platelet activation or carryover during collection and processing. RA thrombocytosis could contribute, so the artifact call is not certain.\"\n    },\n    {\n      \"label\": \"Modest acute-phase / monocyte markers\",\n      \"proteins\": [\"CD14\", \"SAA\", \"TNF-RI\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.35,\n      \"evidence\": [\"CD14\", \"SAA\", \"TNF-RI\"],\n      \"rationale\": \"Small increases of 1.1-1.2x, mostly not significant after correction. They are consistent with systemic inflammation but are weak evidence.\"\n    },\n    {\n      \"label\": \"Near-LLOD low-abundance cytokines\",\n      \"proteins\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\", \"TSLP\", \"IL-9\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.2,\n      \"evidence\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\", \"TSLP\", \"IL-9\"],\n      \"rationale\": \"Roughly 30-79% of samples are below LLOD, and several medians are identical (ratio 1.0). Nominal p-values reflect censoring and imputation, not real shifts, and none survive correction.\"\n    }\n  ],\n  \"summary\": \"Cases show a real but modest signal. The strongest, FDR-significant hits are Cystatin C, B2M and TNF-RII, a filtration/inflammation cluster that plausibly reflects RA-related inflammation and eGFR differences. RANTES, CXCL7, PDGF-AB and PF4 rise together, which points to platelet activation or a preanalytical artifact rather than disease-specific biology. Classic RA cytokines (IL-6, TNF-a, IL-17A) are unchanged, and the low-abundance cytokines near LLOD with p<0.05 are unreliable. Adjusting for eGFR and checking platelet counts or sample processing would clarify the picture.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0400965,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6013,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2506,
+    "output_tokens_details": {
+      "thinking_tokens": 1268
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6013
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2506,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6013,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6013,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6798
+}

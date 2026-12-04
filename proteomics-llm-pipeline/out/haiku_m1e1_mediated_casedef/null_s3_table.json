@@ -1,0 +1,129 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Renally cleared proteins tracking eGFR gap",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "cohort egfr: case 69.4 vs control 86.3",
+          "Cystatin C q=0.015",
+          "B2M q=0.024",
+          "TNF-RII q=0.045"
+        ],
+        "rationale": "All three are renally cleared, and cases have about 17 mL/min lower eGFR. The pattern tracks filtration rather than disease. Whether the eGFR gap is disease-mediated is unknown, so adjust for eGFR."
+      },
+      {
+        "label": "Platelet alpha-granule co-elevation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.057",
+          "NAP-2-CXCL7 ratio 2.218 q=0.046",
+          "PDGF-A-B ratio 2.134 q=0.046",
+          "RANTES ratio 1.701 q=0.046",
+          "cohort site: site B 36/50 cases vs 16/50 controls"
+        ],
+        "rationale": "Co-elevated platelet alpha-granule proteins suggest ex vivo platelet activation from processing delay or tube type. Site B enrichment in cases is a confound. RA-related platelet activation could contribute."
+      },
+      {
+        "label": "Adiposity-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "cohort bmi: case 28.2 vs control 26.4",
+          "FABP4 p=0.0034 q=0.059"
+        ],
+        "rationale": "FABP4 is adipocyte-derived and tracks adiposity. BMI differs by 1.8 kg/m2. Not significant after FDR (q=0.059), so treat as a likely confound."
+      },
+      {
+        "label": "Monocyte marker, weak",
+        "proteins": [
+          "CD14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "CD14 ratio 1.118 p=0.0068 q=0.11"
+        ],
+        "rationale": "Small effect and not significant after FDR. Could reflect monocyte activation in RA, but the data cannot distinguish that from confounding or noise."
+      },
+      {
+        "label": "Low-detection analytes, not interpretable",
+        "proteins": [
+          "IL-17C",
+          "IL-23"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C 32% below LLOD, q=0.11",
+          "IL-23 49% below LLOD, q=0.22",
+          "median values at or near LLOD"
+        ],
+        "rationale": "Ratios are driven by censored values near the detection limit. Not FDR significant. Do not interpret as biology."
+      }
+    ],
+    "summary": "Only six proteins pass q<0.05: Cystatin C, B2M, TNF-RII, RANTES, NAP-2-CXCL7, PDGF-A-B. The renal trio tracks the 17 mL/min eGFR gap. The platelet alpha-granule set suggests ex vivo activation, and site B is enriched in cases (72% vs 32%). Classic RA inflammatory markers (IL-6, TNF-a, MMP-3, IL-1b) show no difference. The disease signal is weak. Re-run adjusted for eGFR, age, sex, BMI and site, and check pre-analytical metadata (tube, delay, hemolysis)."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Renally cleared proteins tracking eGFR gap\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"cohort egfr: case 69.4 vs control 86.3\", \"Cystatin C q=0.015\", \"B2M q=0.024\", \"TNF-RII q=0.045\"], \"rationale\": \"All three are renally cleared, and cases have about 17 mL/min lower eGFR. The pattern tracks filtration rather than disease. Whether the eGFR gap is disease-mediated is unknown, so adjust for eGFR.\"}, {\"label\": \"Platelet alpha-granule co-elevation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4 ratio 2.057\", \"NAP-2-CXCL7 ratio 2.218 q=0.046\", \"PDGF-A-B ratio 2.134 q=0.046\", \"RANTES ratio 1.701 q=0.046\", \"cohort site: site B 36/50 cases vs 16/50 controls\"], \"rationale\": \"Co-elevated platelet alpha-granule proteins suggest ex vivo platelet activation from processing delay or tube type. Site B enrichment in cases is a confound. RA-related platelet activation could contribute.\"}, {\"label\": \"Adiposity-linked FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"cohort bmi: case 28.2 vs control 26.4\", \"FABP4 p=0.0034 q=0.059\"], \"rationale\": \"FABP4 is adipocyte-derived and tracks adiposity. BMI differs by 1.8 kg/m2. Not significant after FDR (q=0.059), so treat as a likely confound.\"}, {\"label\": \"Monocyte marker, weak\", \"proteins\": [\"CD14\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"CD14 ratio 1.118 p=0.0068 q=0.11\"], \"rationale\": \"Small effect and not significant after FDR. Could reflect monocyte activation in RA, but the data cannot distinguish that from confounding or noise.\"}, {\"label\": \"Low-detection analytes, not interpretable\", \"proteins\": [\"IL-17C\", \"IL-23\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C 32% below LLOD, q=0.11\", \"IL-23 49% below LLOD, q=0.22\", \"median values at or near LLOD\"], \"rationale\": \"Ratios are driven by censored values near the detection limit. Not FDR significant. Do not interpret as biology.\"}], \"summary\": \"Only six proteins pass q<0.05: Cystatin C, B2M, TNF-RII, RANTES, NAP-2-CXCL7, PDGF-A-B. The renal trio tracks the 17 mL/min eGFR gap. The platelet alpha-granule set suggests ex vivo activation, and site B is enriched in cases (72% vs 32%). Classic RA inflammatory markers (IL-6, TNF-a, MMP-3, IL-1b) show no difference. The disease signal is weak. Re-run adjusted for eGFR, age, sex, BMI and site, and check pre-analytical metadata (tube, delay, hemolysis).\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0040399500000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6362,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6489,
+    "output_tokens_details": {
+      "thinking_tokens": 5160
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6362
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6489,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6362,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6362,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7624
+}

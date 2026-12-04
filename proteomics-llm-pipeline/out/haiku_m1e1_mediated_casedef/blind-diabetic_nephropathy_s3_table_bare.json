@@ -1,0 +1,153 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Filtration/clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "Cystatin C ratio 2.176, q=2.4e-12",
+          "B2M ratio 2.122, q=2.4e-12"
+        ],
+        "rationale": "Both are renally cleared, and the ~2x elevation matches reduced GFR in DKD. The difference acts through eGFR, so it counts as disease biology, but eGFR was not reported to confirm this."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "NGAL-LCN2 ratio 1.497, q=2.5e-06",
+          "HAVCR1-KIM-1 ratio 2.532, q=1.5e-07"
+        ],
+        "rationale": "Proximal tubular damage markers that rise with injury in DKD, not only with reduced clearance. KIM-1 is the most injury-specific signal here, with only 4% of values below LLOD."
+      },
+      {
+        "label": "eGFR-linked systemic markers",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "TNF-RI q=8.3e-10",
+          "TNF-RII q=8.3e-10",
+          "Endostatin q=1.5e-07",
+          "GDF-15 q=2.2e-05",
+          "FGF-23 q=3.8e-05"
+        ],
+        "rationale": "All rise as kidney function declines, and FGF-23 is strongly CKD-driven. Likely mediated by eGFR, so disease biology under the definition. Some may also reflect inflammation or stress; eGFR adjustment would separate these."
+      },
+      {
+        "label": "Adipokines (FABP4, resistin)",
+        "proteins": [
+          "FABP4",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 ratio 2.116, q=4.6e-06",
+          "Resistin ratio 1.291, q=0.046"
+        ],
+        "rationale": "FABP4 tracks adiposity and insulin resistance and also rises in CKD. Resistin is renally cleared and adiposity-linked. Without BMI or eGFR data, obesity confounding cannot be separated from disease."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.02",
+          "PDGF-A-B q=0.02",
+          "RANTES q=0.02",
+          "PF-4-CXCL4 q=0.077"
+        ],
+        "rationale": "Coherent co-elevation of platelet-released proteins could be ex vivo platelet activation during collection or processing, or true platelet activation in T2D/DKD. Sample-handling metadata is needed to decide."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "IL-9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C 32% below LLOD, q=0.057",
+          "IL-23 49% below LLOD",
+          "GM-CSF 62% below LLOD, identical medians",
+          "IL-4 77% below LLOD, identical medians"
+        ],
+        "rationale": "Most values are below LLOD, and identical medians indicate LLOD substitution. Ratios and nominal p-values are unreliable and should not be interpreted."
+      }
+    ],
+    "summary": "A real disease signal is present, led by kidney-function and tubular-injury markers (cystatin C, B2M, NGAL, KIM-1, TNF-RI/RII, GDF-15, FGF-23, endostatin), consistent with DKD. Under the stated definition these are disease biology acting through eGFR, but eGFR was not supplied, so mediation cannot be confirmed. Adjusting for eGFR is the key next step. FABP4 and resistin may reflect adiposity differences between T2D and controls. Co-elevated platelet proteins may be ex vivo activation, so handling metadata is needed. Many results are not significant after BH correction, and low-abundance cytokines near LLOD carry no usable information."
+  },
+  "raw": "{\"p_disease_signal\": 0.97, \"findings\": [{\"label\": \"Filtration/clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.9, \"evidence\": [\"Cystatin C ratio 2.176, q=2.4e-12\", \"B2M ratio 2.122, q=2.4e-12\"], \"rationale\": \"Both are renally cleared, and the ~2x elevation matches reduced GFR in DKD. The difference acts through eGFR, so it counts as disease biology, but eGFR was not reported to confirm this.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"NGAL-LCN2 ratio 1.497, q=2.5e-06\", \"HAVCR1-KIM-1 ratio 2.532, q=1.5e-07\"], \"rationale\": \"Proximal tubular damage markers that rise with injury in DKD, not only with reduced clearance. KIM-1 is the most injury-specific signal here, with only 4% of values below LLOD.\"}, {\"label\": \"eGFR-linked systemic markers\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"TNF-RI q=8.3e-10\", \"TNF-RII q=8.3e-10\", \"Endostatin q=1.5e-07\", \"GDF-15 q=2.2e-05\", \"FGF-23 q=3.8e-05\"], \"rationale\": \"All rise as kidney function declines, and FGF-23 is strongly CKD-driven. Likely mediated by eGFR, so disease biology under the definition. Some may also reflect inflammation or stress; eGFR adjustment would separate these.\"}, {\"label\": \"Adipokines (FABP4, resistin)\", \"proteins\": [\"FABP4\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FABP4 ratio 2.116, q=4.6e-06\", \"Resistin ratio 1.291, q=0.046\"], \"rationale\": \"FABP4 tracks adiposity and insulin resistance and also rises in CKD. Resistin is renally cleared and adiposity-linked. Without BMI or eGFR data, obesity confounding cannot be separated from disease.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NAP-2-CXCL7 q=0.02\", \"PDGF-A-B q=0.02\", \"RANTES q=0.02\", \"PF-4-CXCL4 q=0.077\"], \"rationale\": \"Coherent co-elevation of platelet-released proteins could be ex vivo platelet activation during collection or processing, or true platelet activation in T2D/DKD. Sample-handling metadata is needed to decide.\"}, {\"label\": \"Low-abundance cytokines near LLOD\", \"proteins\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\", \"IL-9\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C 32% below LLOD, q=0.057\", \"IL-23 49% below LLOD\", \"GM-CSF 62% below LLOD, identical medians\", \"IL-4 77% below LLOD, identical medians\"], \"rationale\": \"Most values are below LLOD, and identical medians indicate LLOD substitution. Ratios and nominal p-values are unreliable and should not be interpreted.\"}], \"summary\": \"A real disease signal is present, led by kidney-function and tubular-injury markers (cystatin C, B2M, NGAL, KIM-1, TNF-RI/RII, GDF-15, FGF-23, endostatin), consistent with DKD. Under the stated definition these are disease biology acting through eGFR, but eGFR was not supplied, so mediation cannot be confirmed. Adjusting for eGFR is the key next step. FABP4 and resistin may reflect adiposity differences between T2D and controls. Co-elevated platelet proteins may be ex vivo activation, so handling metadata is needed. Many results are not significant after BH correction, and low-abundance cytokines near LLOD carry no usable information.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004714074999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6103,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7902,
+    "output_tokens_details": {
+      "thinking_tokens": 6233
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6103
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7902,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6103,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6103,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6890
+}

@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Kidney filtration markers track eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P003",
+          "covariate_balance.egfr",
+          "egfr_only_model"
+        ],
+        "rationale": "Unadjusted rise in kidney-filtration module (M01, q 0.00042) vanishes after eGFR adjustment (q 0.95); cases have eGFR 17 units lower. Likely clearance effect, though RA-driven renal impairment would make it disease biology."
+      },
+      {
+        "label": "Platelet-release proteins (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "qc.preanalytical_scores.platelet_release",
+          "AX1"
+        ],
+        "rationale": "Platelet-release proteins are higher in cases (M02 q 0.022 unadjusted) and track a platelet score that is high at site B, though no samples were flagged. Likely ex vivo activation; adjustment may over-correct if RA activates platelets."
+      },
+      {
+        "label": "Site B imbalance driving platelet axis",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "covariate_balance.site",
+          "AX1",
+          "qc.preanalytical_scores.platelet_release.mean_score_by_site"
+        ],
+        "rationale": "Cases are concentrated at site B (36 vs 16 controls, p=0.00014), where platelet score is high; AX1 (site_B rho 0.76) carries this. Site imbalance, not disease, likely drives the platelet-protein pattern."
+      },
+      {
+        "label": "FABP4 explained by BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "P008",
+          "M05",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 is 1.43-fold higher unadjusted but null after adjustment (fc 0.998); BMI is its strongest covariate (p 1.2e-9) and cases are heavier. Adipokine module adjusted q 0.95. Body-fat confounding."
+      },
+      {
+        "label": "Tubular injury nominal, eGFR-dependent",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03",
+          "P012",
+          "P018"
+        ],
+        "rationale": "Tubular-injury module nominally raised (M03 q 0.037), but adjusted effect is near zero (q 0.95) and KIM-1 tracks eGFR (p 1.5e-5). Could be real RA-related tubular damage or eGFR-driven; cannot separate."
+      }
+    ],
+    "summary": "No protein or module survives FDR after adjustment (no q_adj<0.05; no protein q_adj<0.10). Unadjusted case-control differences are explained by covariates: kidney-filtration markers by eGFR (17 units lower in cases), FABP4 by BMI, and platelet-release proteins by a preanalytical platelet score concentrated at site B, where 36 of 50 cases sit. Tubular-injury markers are nominal and vanish after eGFR adjustment, so they remain uncertain. Interferon-gamma, acute-phase and type-2 modules show no signal. Caveat: eGFR and platelet score could be disease-mediated, so adjusting may over-correct. Probability of a real disease signal is low."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Kidney filtration markers track eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P003\", \"covariate_balance.egfr\", \"egfr_only_model\"], \"rationale\": \"Unadjusted rise in kidney-filtration module (M01, q 0.00042) vanishes after eGFR adjustment (q 0.95); cases have eGFR 17 units lower. Likely clearance effect, though RA-driven renal impairment would make it disease biology.\"}, {\"label\": \"Platelet-release proteins (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.65, \"evidence\": [\"M02\", \"P004\", \"P006\", \"P007\", \"P010\", \"qc.preanalytical_scores.platelet_release\", \"AX1\"], \"rationale\": \"Platelet-release proteins are higher in cases (M02 q 0.022 unadjusted) and track a platelet score that is high at site B, though no samples were flagged. Likely ex vivo activation; adjustment may over-correct if RA activates platelets.\"}, {\"label\": \"Site B imbalance driving platelet axis\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"covariate_balance.site\", \"AX1\", \"qc.preanalytical_scores.platelet_release.mean_score_by_site\"], \"rationale\": \"Cases are concentrated at site B (36 vs 16 controls, p=0.00014), where platelet score is high; AX1 (site_B rho 0.76) carries this. Site imbalance, not disease, likely drives the platelet-protein pattern.\"}, {\"label\": \"FABP4 explained by BMI\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"P008\", \"M05\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 is 1.43-fold higher unadjusted but null after adjustment (fc 0.998); BMI is its strongest covariate (p 1.2e-9) and cases are heavier. Adipokine module adjusted q 0.95. Body-fat confounding.\"}, {\"label\": \"Tubular injury nominal, eGFR-dependent\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M03\", \"P012\", \"P018\"], \"rationale\": \"Tubular-injury module nominally raised (M03 q 0.037), but adjusted effect is near zero (q 0.95) and KIM-1 tracks eGFR (p 1.5e-5). Could be real RA-related tubular damage or eGFR-driven; cannot separate.\"}], \"summary\": \"No protein or module survives FDR after adjustment (no q_adj<0.05; no protein q_adj<0.10). Unadjusted case-control differences are explained by covariates: kidney-filtration markers by eGFR (17 units lower in cases), FABP4 by BMI, and platelet-release proteins by a preanalytical platelet score concentrated at site B, where 36 of 50 cases sit. Tubular-injury markers are nominal and vanish after eGFR adjustment, so they remain uncertain. Interferon-gamma, acute-phase and type-2 modules show no signal. Caveat: eGFR and platelet score could be disease-mediated, so adjusting may over-correct. Probability of a real disease signal is low.\"}",
+  "cost_usd": 0.0064084499999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14038,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9307,
+    "output_tokens_details": {
+      "thinking_tokens": 7916
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14038
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9307,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14038,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14038,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22911
+}

@@ -1,0 +1,198 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.92,
+    "findings": [
+      {
+        "label": "Filtration markers (eGFR-linked)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "B2M 2.18x q=6.2e-14",
+          "Cystatin C 2.10x q=1.5e-12",
+          "TNF-RII 1.84x q=5.5e-11",
+          "TNF-RI 1.94x q=3.7e-10",
+          "Endostatin 1.50x q=1.8e-06"
+        ],
+        "rationale": "Renally cleared proteins rise as GFR falls. Cystatin C and B2M at about 2x fit reduced eGFR in diabetic kidney disease. Per the definition this is disease biology via eGFR, but it cannot be separated from eGFR without adjustment."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "HAVCR1-KIM-1 2.33x q=3.8e-08",
+          "NGAL-LCN2 1.52x q=6.6e-06"
+        ],
+        "rationale": "Proximal tubular injury markers, a core DKD mechanism. Both also track eGFR, so part of the effect may be filtration-mediated rather than independent injury."
+      },
+      {
+        "label": "CKD-linked GDF-15, FGF-23, osteopontin",
+        "proteins": [
+          "GDF-15",
+          "FGF-23",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "GDF-15 1.97x q=7.1e-07",
+          "FGF-23 2.34x q=9.3e-07",
+          "Osteopontin 1.52x q=0.002"
+        ],
+        "rationale": "Established CKD-linked markers. FGF-23 and GDF-15 rise as kidney function declines, and osteopontin tracks CKD and inflammation. GDF-15 also responds to age and inflammation."
+      },
+      {
+        "label": "Resistin",
+        "proteins": [
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "Resistin 1.44x q=0.03"
+        ],
+        "rationale": "Renally cleared and associated with CKD and insulin resistance. The modest elevation fits eGFR-mediated or metabolic biology. Adjustment for eGFR and BMI would clarify."
+      },
+      {
+        "label": "IGFBP-1",
+        "proteins": [
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IGFBP-1 1.53x q=0.03"
+        ],
+        "rationale": "Insulin suppresses IGFBP-1, so higher levels in T2D are unexpected. Levels are sensitive to fasting state and sampling time, and no metadata is provided. Treat as unresolved."
+      },
+      {
+        "label": "Adipokines (adiposity-linked)",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 1.94x q=0.0003",
+          "Leptin 1.26x q=0.24",
+          "Adiponectin 1.29x q=0.10"
+        ],
+        "rationale": "FABP4 and leptin track adiposity, and adiponectin rises with CKD rather than falling as it would with obesity. The mixed pattern needs BMI and eGFR data to separate confounding from disease biology."
+      },
+      {
+        "label": "Platelet-release proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NAP-2-CXCL7 2.17x q=0.0037",
+          "PF-4-CXCL4 1.90x q=0.037",
+          "PDGF-A-B 2.25x q=0.019",
+          "CD40L soluble 1.78x q=0.0037"
+        ],
+        "rationale": "Platelet alpha-granule proteins are sensitive to ex vivo activation during collection and processing. T2D platelet hyperreactivity is also plausible. No handling metadata is provided to decide."
+      },
+      {
+        "label": "Inflammatory cytokines (nominal only)",
+        "proteins": [
+          "TNF-a",
+          "IL-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "TNF-a 1.32x p=0.027 q=0.15",
+          "IL-6 1.23x q=0.52"
+        ],
+        "rationale": "Modest, weak elevations that do not survive multiple-testing correction. Compatible with CKD-related or metabolic inflammation, but too weak to interpret alone."
+      },
+      {
+        "label": "Low-abundance analytes dominated by LLOD",
+        "proteins": [
+          "IL-2",
+          "IL-29-IFN-L1",
+          "IL-23",
+          "IL-17E-IL-25",
+          "IL-17C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-2 54% below LLOD, p=0.06",
+          "IL-29-IFN-L1 53% below LLOD",
+          "IL-23 52% below LLOD",
+          "IL-17C 52% below LLOD"
+        ],
+        "rationale": "Most of these analytes have over 40 percent of values below LLOD, so medians and ratios rest on imputed values. IL-2 at 2.40x (p=0.06) is not interpretable. No conclusion."
+      }
+    ],
+    "summary": "The clearest signal is a renal pattern: B2M, cystatin C, TNF-RI, TNF-RII, and endostatin are 1.5 to 2.2 times higher in cases, plus tubular-injury markers (KIM-1, NGAL) and CKD-linked GDF-15, FGF-23, and osteopontin. Under the stated definition, eGFR-mediated differences count as disease biology, but eGFR is not measured here and cannot be separated. Platelet-release markers, FABP4/leptin, and IGFBP-1 are ambiguous. Low-abundance cytokines are mostly below LLOD and uninterpretable. Recommend adjusting for eGFR and BMI, and checking urine albumin-to-creatinine ratio."
+  },
+  "raw": "{\"p_disease_signal\": 0.92, \"findings\": [{\"label\": \"Filtration markers (eGFR-linked)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.9, \"evidence\": [\"B2M 2.18x q=6.2e-14\", \"Cystatin C 2.10x q=1.5e-12\", \"TNF-RII 1.84x q=5.5e-11\", \"TNF-RI 1.94x q=3.7e-10\", \"Endostatin 1.50x q=1.8e-06\"], \"rationale\": \"Renally cleared proteins rise as GFR falls. Cystatin C and B2M at about 2x fit reduced eGFR in diabetic kidney disease. Per the definition this is disease biology via eGFR, but it cannot be separated from eGFR without adjustment.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"HAVCR1-KIM-1 2.33x q=3.8e-08\", \"NGAL-LCN2 1.52x q=6.6e-06\"], \"rationale\": \"Proximal tubular injury markers, a core DKD mechanism. Both also track eGFR, so part of the effect may be filtration-mediated rather than independent injury.\"}, {\"label\": \"CKD-linked GDF-15, FGF-23, osteopontin\", \"proteins\": [\"GDF-15\", \"FGF-23\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"GDF-15 1.97x q=7.1e-07\", \"FGF-23 2.34x q=9.3e-07\", \"Osteopontin 1.52x q=0.002\"], \"rationale\": \"Established CKD-linked markers. FGF-23 and GDF-15 rise as kidney function declines, and osteopontin tracks CKD and inflammation. GDF-15 also responds to age and inflammation.\"}, {\"label\": \"Resistin\", \"proteins\": [\"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"Resistin 1.44x q=0.03\"], \"rationale\": \"Renally cleared and associated with CKD and insulin resistance. The modest elevation fits eGFR-mediated or metabolic biology. Adjustment for eGFR and BMI would clarify.\"}, {\"label\": \"IGFBP-1\", \"proteins\": [\"IGFBP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IGFBP-1 1.53x q=0.03\"], \"rationale\": \"Insulin suppresses IGFBP-1, so higher levels in T2D are unexpected. Levels are sensitive to fasting state and sampling time, and no metadata is provided. Treat as unresolved.\"}, {\"label\": \"Adipokines (adiposity-linked)\", \"proteins\": [\"FABP4\", \"Leptin\", \"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FABP4 1.94x q=0.0003\", \"Leptin 1.26x q=0.24\", \"Adiponectin 1.29x q=0.10\"], \"rationale\": \"FABP4 and leptin track adiposity, and adiponectin rises with CKD rather than falling as it would with obesity. The mixed pattern needs BMI and eGFR data to separate confounding from disease biology.\"}, {\"label\": \"Platelet-release proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NAP-2-CXCL7 2.17x q=0.0037\", \"PF-4-CXCL4 1.90x q=0.037\", \"PDGF-A-B 2.25x q=0.019\", \"CD40L soluble 1.78x q=0.0037\"], \"rationale\": \"Platelet alpha-granule proteins are sensitive to ex vivo activation during collection and processing. T2D platelet hyperreactivity is also plausible. No handling metadata is provided to decide.\"}, {\"label\": \"Inflammatory cytokines (nominal only)\", \"proteins\": [\"TNF-a\", \"IL-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"TNF-a 1.32x p=0.027 q=0.15\", \"IL-6 1.23x q=0.52\"], \"rationale\": \"Modest, weak elevations that do not survive multiple-testing correction. Compatible with CKD-related or metabolic inflammation, but too weak to interpret alone.\"}, {\"label\": \"Low-abundance analytes dominated by LLOD\", \"proteins\": [\"IL-2\", \"IL-29-IFN-L1\", \"IL-23\", \"IL-17E-IL-25\", \"IL-17C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-2 54% below LLOD, p=0.06\", \"IL-29-IFN-L1 53% below LLOD\", \"IL-23 52% below LLOD\", \"IL-17C 52% below LLOD\"], \"rationale\": \"Most of these analytes have over 40 percent of values below LLOD, so medians and ratios rest on imputed values. IL-2 at 2.40x (p=0.06) is not interpretable. No conclusion.\"}], \"summary\": \"The clearest signal is a renal pattern: B2M, cystatin C, TNF-RI, TNF-RII, and endostatin are 1.5 to 2.2 times higher in cases, plus tubular-injury markers (KIM-1, NGAL) and CKD-linked GDF-15, FGF-23, and osteopontin. Under the stated definition, eGFR-mediated differences count as disease biology, but eGFR is not measured here and cannot be separated. Platelet-release markers, FABP4/leptin, and IGFBP-1 are ambiguous. Low-abundance cytokines are mostly below LLOD and uninterpretable. Recommend adjusting for eGFR and BMI, and checking urine albumin-to-creatinine ratio.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00600495,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6102,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10484,
+    "output_tokens_details": {
+      "thinking_tokens": 8191
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6102
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10484,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6102,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6102,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6886
+}

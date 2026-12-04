@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.92,
+    "findings": [
+      {
+        "label": "eGFR-driven renal retention markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P010"
+        ],
+        "rationale": "Strong unadjusted rise (FC 1.7-2.1, q<1e-10) tracks the eGFR gap (40 vs 86). Adjustment for eGFR, a disease mediator, removes it. This is expected DKD biology, not a confounder."
+      },
+      {
+        "label": "Tubular injury and CKD-related markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "Endostatin",
+          "FGF-23",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M02",
+          "P005",
+          "P006",
+          "P007",
+          "P009",
+          "P011"
+        ],
+        "rationale": "Established renal injury and CKD markers are elevated and collinear with eGFR, so they vanish on adjustment. Consistent with DKD, but they cannot be separated from reduced filtration."
+      },
+      {
+        "label": "Platelet activation / site-linked processing",
+        "proteins": [
+          "PDGF-A-B",
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M05",
+          "AX2",
+          "P012",
+          "P013",
+          "P014",
+          "P019",
+          "platelet_release score"
+        ],
+        "rationale": "Platelet score is higher in cases (p=0.002) and at site B, where 72% of cases sit. Platelet proteins track the score (p down to 1e-13). Fold changes are unstable across models."
+      },
+      {
+        "label": "Adiposity-related adipokines",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "M03",
+          "P008",
+          "P015",
+          "P017"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4), and BMI is the strongest covariate for FABP4 and adiponectin. The signal disappears after adjustment. FABP4 may also reflect reduced renal clearance."
+      }
+    ],
+    "summary": "Cases show a large, real kidney-related signal, but it is mediated by eGFR (40 vs 86). Filtration markers (B2M, Cystatin C, TNF-RI/RII, GDF-15) and tubular/CKD markers (KIM-1, NGAL, Endostatin, FGF-23) rise unadjusted and disappear once eGFR is modelled. That reflects collinearity with the disease mechanism, not absence of signal. Platelet-granule proteins are confounded by site (case-enriched at site B) and platelet-release score, so they are likely artifact. Adipokine differences track BMI. No assay passes q<0.10 after adjustment, so no independent disease-specific protein signal beyond eGFR can be claimed."
+  },
+  "raw": "{\"p_disease_signal\": 0.92,\n \"findings\": [\n  {\"label\": \"eGFR-driven renal retention markers\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P010\"],\n   \"rationale\": \"Strong unadjusted rise (FC 1.7-2.1, q<1e-10) tracks the eGFR gap (40 vs 86). Adjustment for eGFR, a disease mediator, removes it. This is expected DKD biology, not a confounder.\"},\n  {\"label\": \"Tubular injury and CKD-related markers\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"Endostatin\", \"FGF-23\", \"IL-18BP\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"M02\", \"P005\", \"P006\", \"P007\", \"P009\", \"P011\"],\n   \"rationale\": \"Established renal injury and CKD markers are elevated and collinear with eGFR, so they vanish on adjustment. Consistent with DKD, but they cannot be separated from reduced filtration.\"},\n  {\"label\": \"Platelet activation / site-linked processing\",\n   \"proteins\": [\"PDGF-A-B\", \"RANTES\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"M05\", \"AX2\", \"P012\", \"P013\", \"P014\", \"P019\", \"platelet_release score\"],\n   \"rationale\": \"Platelet score is higher in cases (p=0.002) and at site B, where 72% of cases sit. Platelet proteins track the score (p down to 1e-13). Fold changes are unstable across models.\"},\n  {\"label\": \"Adiposity-related adipokines\",\n   \"proteins\": [\"FABP4\", \"Adiponectin\", \"Resistin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"M03\", \"P008\", \"P015\", \"P017\"],\n   \"rationale\": \"Cases have higher BMI (28.2 vs 26.4), and BMI is the strongest covariate for FABP4 and adiponectin. The signal disappears after adjustment. FABP4 may also reflect reduced renal clearance.\"}\n ],\n \"summary\": \"Cases show a large, real kidney-related signal, but it is mediated by eGFR (40 vs 86). Filtration markers (B2M, Cystatin C, TNF-RI/RII, GDF-15) and tubular/CKD markers (KIM-1, NGAL, Endostatin, FGF-23) rise unadjusted and disappear once eGFR is modelled. That reflects collinearity with the disease mechanism, not absence of signal. Platelet-granule proteins are confounded by site (case-enriched at site B) and platelet-release score, so they are likely artifact. Adipokine differences track BMI. No assay passes q<0.10 after adjustment, so no independent disease-specific protein signal beyond eGFR can be claimed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.061349,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13902,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2659,
+    "output_tokens_details": {
+      "thinking_tokens": 1459
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13902
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2659,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13902,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13902,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22484
+}

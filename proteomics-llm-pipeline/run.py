@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from _lib.pipeline import save_json, load_json  # noqa: E402
 
-from arms import with_schema, call_claude, prompt_packet, prompt_packet_bare, prompt_table, prompt_table_bare  # noqa: E402
+from arms import with_casedef, with_schema, call_claude, prompt_packet, prompt_packet_bare, prompt_table, prompt_table_bare  # noqa: E402
 from pipeline import build, naive_table  # noqa: E402
 from score import score  # noqa: E402
 from sim import simulate  # noqa: E402
@@ -41,10 +41,12 @@ def main():
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--arms", nargs="+", default=["table", "packet"])
     ap.add_argument("--scenarios", nargs="+", default=list(SCENARIOS))
+    ap.add_argument("--casedef", default="", help="scenario=definition;... (Round 9)")
     ap.add_argument("--schema", default="default", help="instruction schema; mediated = Round 8")
     ap.add_argument("--variant", default="v1", help="pipeline variant; v2 = Round 5 knowledge-base fix")
     a = ap.parse_args()
-    out = HERE / "out" / (a.model + ("" if a.variant == "v1" else f"_{a.variant}") + ("" if a.schema == "default" else f"_{a.schema}"))
+    casedef = dict(x.split("=", 1) for x in a.casedef.split(";") if x)
+    out = HERE / "out" / (a.model + ("" if a.variant == "v1" else f"_{a.variant}") + ("" if a.schema == "default" else f"_{a.schema}") + ("_casedef" if casedef else ""))
     out.mkdir(parents=True, exist_ok=True)
 
     jobs, ratios = [], {}
@@ -52,7 +54,7 @@ def main():
         for s in a.seeds:
             prompts, ratios[(sc, s)] = prepare(sc, s, a.variant)
             for arm in a.arms:
-                jobs.append((sc, s, arm, with_schema(prompts[arm], a.schema)))
+                jobs.append((sc, s, arm, with_casedef(with_schema(prompts[arm], a.schema), casedef.get(sc, ""))))
 
     def run(job):
         sc, s, arm, prompt = job
@@ -77,7 +79,7 @@ def main():
         sc_row.update(seed=s, arm=arm, cost_usd=r.get("cost_usd"), error=r.get("error"))
         rows.append(sc_row)
     (HERE / "results").mkdir(exist_ok=True)
-    tag = ("" if list(a.scenarios) == list(SCENARIOS) else "_" + "-".join(a.scenarios)) + ("" if a.variant == "v1" else f"_{a.variant}") + ("" if a.schema == "default" else f"_{a.schema}")
+    tag = ("" if list(a.scenarios) == list(SCENARIOS) else "_" + "-".join(a.scenarios)) + ("" if a.variant == "v1" else f"_{a.variant}") + ("" if a.schema == "default" else f"_{a.schema}") + ("_casedef" if casedef else "")
     save_json(HERE / "results" / f"scores_{a.model}{tag}.json", rows)
     for r in rows:
         print({k: r[k] for k in ("scenario", "seed", "arm", "p_disease_signal", "detected_interferon",

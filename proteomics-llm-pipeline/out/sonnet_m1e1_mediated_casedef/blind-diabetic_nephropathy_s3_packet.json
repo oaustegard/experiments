@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "eGFR-driven filtered/renal markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "GDF-15",
+          "FGF-23",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P009",
+          "P010",
+          "P011"
+        ],
+        "rationale": "Unadjusted FC about 1.4-2.1, q<1e-5. AX1 tracks eGFR (rho -0.91) and case (0.82). Effect vanishes with eGFR adjustment because DKD lowers eGFR (40 vs 86). This is mediated physiology, not an independent protein signal."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007"
+        ],
+        "rationale": "Strong unadjusted rise (module q 4e-14) that is fully explained by eGFR (q_adj 0.96). Plausible DKD tubular injury, but no independent signal beyond eGFR, and the eGFR link is hard to separate from filtration."
+      },
+      {
+        "label": "Platelet-release proteins (site B processing)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "AX2",
+          "P012",
+          "P013",
+          "P014",
+          "P019",
+          "platelet_release score"
+        ],
+        "rationale": "Platelet score is higher in cases and site B (1.09 vs -0.39), and cases are mostly site B (36/50). Strongest covariate is platelet_score (p 1e-13 to 1e-7). Adjusted effects are null, so the pattern is handling and site, not disease."
+      },
+      {
+        "label": "Adipokines / BMI-related",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P008",
+          "P015",
+          "P017"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). FABP4 and Adiponectin are most strongly associated with BMI, and Resistin with eGFR. The module is null after adjustment (q_adj 0.96)."
+      }
+    ],
+    "summary": "Unadjusted differences are large but come from eGFR (cases 40 vs 86 mL/min), site and BMI. Filtered proteins (B2M, Cystatin C, TNF-RI/II, Endostatin, FGF-23) and tubular markers are raised through the DKD-driven fall in eGFR, so they are disease-mediated, not independent signals. Platelet-release proteins follow a site B processing artifact, since cases are concentrated at site B. FABP4 and the adipokines reflect BMI. No protein has q_adj<0.10, so there is no eGFR-independent disease signal. The IFN-gamma, acute-phase, neutrophil, neuro and ECM modules are null."
+  },
+  "raw": "{\n  \"p_disease_signal\": 0.85,\n  \"findings\": [\n    {\n      \"label\": \"eGFR-driven filtered/renal markers\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\", \"GDF-15\", \"FGF-23\", \"IL-18BP\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P009\", \"P010\", \"P011\"],\n      \"rationale\": \"Unadjusted FC about 1.4-2.1, q<1e-5. AX1 tracks eGFR (rho -0.91) and case (0.82). Effect vanishes with eGFR adjustment because DKD lowers eGFR (40 vs 86). This is mediated physiology, not an independent protein signal.\"\n    },\n    {\n      \"label\": \"Tubular injury markers\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"M02\", \"P006\", \"P007\"],\n      \"rationale\": \"Strong unadjusted rise (module q 4e-14) that is fully explained by eGFR (q_adj 0.96). Plausible DKD tubular injury, but no independent signal beyond eGFR, and the eGFR link is hard to separate from filtration.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins (site B processing)\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"M05\", \"AX2\", \"P012\", \"P013\", \"P014\", \"P019\", \"platelet_release score\"],\n      \"rationale\": \"Platelet score is higher in cases and site B (1.09 vs -0.39), and cases are mostly site B (36/50). Strongest covariate is platelet_score (p 1e-13 to 1e-7). Adjusted effects are null, so the pattern is handling and site, not disease.\"\n    },\n    {\n      \"label\": \"Adipokines / BMI-related\",\n      \"proteins\": [\"FABP4\", \"Adiponectin\", \"Resistin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"M03\", \"P008\", \"P015\", \"P017\"],\n      \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). FABP4 and Adiponectin are most strongly associated with BMI, and Resistin with eGFR. The module is null after adjustment (q_adj 0.96).\"\n    }\n  ],\n  \"summary\": \"Unadjusted differences are large but come from eGFR (cases 40 vs 86 mL/min), site and BMI. Filtered proteins (B2M, Cystatin C, TNF-RI/II, Endostatin, FGF-23) and tubular markers are raised through the DKD-driven fall in eGFR, so they are disease-mediated, not independent signals. Platelet-release proteins follow a site B processing artifact, since cases are concentrated at site B. FABP4 and the adipokines reflect BMI. No protein has q_adj<0.10, so there is no eGFR-independent disease signal. The IFN-gamma, acute-phase, neutrophil, neuro and ECM modules are null.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.062368999999999994,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14070,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2719,
+    "output_tokens_details": {
+      "thinking_tokens": 1438
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14070
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2719,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14070,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14070,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22991
+}

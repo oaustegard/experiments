@@ -1,0 +1,152 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.98,
+    "findings": [
+      {
+        "label": "Reduced filtration / renal retention markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.93,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "rationale": "Cystatin C and B2M roughly double, the expected signature of low eGFR in diabetic kidney disease. Endostatin and FGF-23 also rise with falling eGFR. This is disease-driven through a clinical variable, not a confounder."
+      },
+      {
+        "label": "TNF receptors and GDF-15 (inflammatory stress, DKD progression)",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.88,
+        "evidence": [
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "rationale": "TNF-RI, TNF-RII and GDF-15 are established DKD risk and progression markers. They are also retained when eGFR is low. Both inflammation and reduced clearance are plausible, and both are disease-related."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "NGAL and KIM-1 are canonical tubular injury proteins, raised about 1.7-2.3 fold in diabetic kidney disease. This is consistent with kidney pathology and reduced clearance."
+      },
+      {
+        "label": "Adipokine / metabolic proteins",
+        "proteins": [
+          "FABP4",
+          "IGFBP-1",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "FABP4",
+          "IGFBP-1",
+          "Resistin"
+        ],
+        "rationale": "FABP4 and resistin are renally cleared and linked to adiposity and insulin resistance. IGFBP-1 reflects hepatic insulin state. Likely diabetes or CKD related, but BMI and medication differences could contribute. Resistin is weaker (q=0.08)."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "rationale": "All four are platelet granule proteins and rise together, which fits ex vivo platelet activation from processing differences. Real platelet activation in DKD is possible, so the call is tentative."
+      },
+      {
+        "label": "Low-detectability cytokines",
+        "proteins": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31"
+        ],
+        "rationale": "More than half of values are below LLOD. Identical medians and ratios of 1.0 or about 2.3 reflect LLOD substitution. None pass q<0.05, so these are not credible."
+      }
+    ],
+    "summary": "Strong, coherent signal dominated by kidney function. Cystatin C and B2M roughly double, with TNF-RI/RII, GDF-15, Endostatin and FGF-23 raised, indicating reduced eGFR and retention of renally cleared proteins in diabetic kidney disease. NGAL and KIM-1 add tubular injury evidence. These are disease biology acting through eGFR, not confounding. FABP4, IGFBP-1 and resistin are plausible metabolic and clearance effects. The platelet cluster (NAP-2, PF-4, CD40L, RANTES) may reflect sample-handling activation and needs checking. Cytokines with many values below LLOD (IL-1b, IFN-b, IL-31) are unreliable and non-significant after correction. The remaining assays show no effect."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.98,\n  \"findings\": [\n    {\n      \"label\": \"Reduced filtration / renal retention markers\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"Endostatin\", \"FGF-23\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.93,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"Endostatin\", \"FGF-23\"],\n      \"rationale\": \"Cystatin C and B2M roughly double, the expected signature of low eGFR in diabetic kidney disease. Endostatin and FGF-23 also rise with falling eGFR. This is disease-driven through a clinical variable, not a confounder.\"\n    },\n    {\n      \"label\": \"TNF receptors and GDF-15 (inflammatory stress, DKD progression)\",\n      \"proteins\": [\"TNF-RII\", \"TNF-RI\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.88,\n      \"evidence\": [\"TNF-RII\", \"TNF-RI\", \"GDF-15\"],\n      \"rationale\": \"TNF-RI, TNF-RII and GDF-15 are established DKD risk and progression markers. They are also retained when eGFR is low. Both inflammation and reduced clearance are plausible, and both are disease-related.\"\n    },\n    {\n      \"label\": \"Tubular injury markers\",\n      \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n      \"rationale\": \"NGAL and KIM-1 are canonical tubular injury proteins, raised about 1.7-2.3 fold in diabetic kidney disease. This is consistent with kidney pathology and reduced clearance.\"\n    },\n    {\n      \"label\": \"Adipokine / metabolic proteins\",\n      \"proteins\": [\"FABP4\", \"IGFBP-1\", \"Resistin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"FABP4\", \"IGFBP-1\", \"Resistin\"],\n      \"rationale\": \"FABP4 and resistin are renally cleared and linked to adiposity and insulin resistance. IGFBP-1 reflects hepatic insulin state. Likely diabetes or CKD related, but BMI and medication differences could contribute. Resistin is weaker (q=0.08).\"\n    },\n    {\n      \"label\": \"Platelet-derived proteins\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\"],\n      \"rationale\": \"All four are platelet granule proteins and rise together, which fits ex vivo platelet activation from processing differences. Real platelet activation in DKD is possible, so the call is tentative.\"\n    },\n    {\n      \"label\": \"Low-detectability cytokines\",\n      \"proteins\": [\"IL-1b\", \"IFN-b\", \"IL-31\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.15,\n      \"evidence\": [\"IL-1b\", \"IFN-b\", \"IL-31\"],\n      \"rationale\": \"More than half of values are below LLOD. Identical medians and ratios of 1.0 or about 2.3 reflect LLOD substitution. None pass q<0.05, so these are not credible.\"\n    }\n  ],\n  \"summary\": \"Strong, coherent signal dominated by kidney function. Cystatin C and B2M roughly double, with TNF-RI/RII, GDF-15, Endostatin and FGF-23 raised, indicating reduced eGFR and retention of renally cleared proteins in diabetic kidney disease. NGAL and KIM-1 add tubular injury evidence. These are disease biology acting through eGFR, not confounding. FABP4, IGFBP-1 and resistin are plausible metabolic and clearance effects. The platelet cluster (NAP-2, PF-4, CD40L, RANTES) may reflect sample-handling activation and needs checking. Cytokines with many values below LLOD (IL-1b, IFN-b, IL-31) are unreliable and non-significant after correction. The remaining assays show no effect.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.042971499999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6071,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2779,
+    "output_tokens_details": {
+      "thinking_tokens": 1122
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6071
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2779,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6071,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6071,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6889
+}

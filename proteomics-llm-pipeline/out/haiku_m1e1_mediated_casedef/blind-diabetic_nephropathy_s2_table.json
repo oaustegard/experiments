@@ -1,0 +1,186 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Filtration markers (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "Endostatin",
+          "cohort egfr 38.8 vs 83.3"
+        ],
+        "rationale": "Renally cleared proteins rise as eGFR falls, and cases have markedly lower eGFR. This reflects DKD-related filtration loss, though it is a kidney-function readout rather than a diabetes-specific signal."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "rationale": "KIM-1 and NGAL are produced by injured proximal tubules, so their elevation indicates tubular injury in DKD, not only reduced clearance."
+      },
+      {
+        "label": "TNF receptors and GDF-15",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "cohort egfr"
+        ],
+        "rationale": "TNF receptors and GDF-15 are renally cleared and rise with inflammation. The pattern tracks eGFR loss, and age is balanced, so age does not explain it."
+      },
+      {
+        "label": "FGF-23 (CKD-mineral axis)",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "FGF-23"
+        ],
+        "rationale": "FGF-23 rises as kidney function declines in CKD. The elevation is consistent with DKD-related mineral-axis change."
+      },
+      {
+        "label": "FABP4 (adipokine, CKD-linked)",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "FABP4",
+          "cohort bmi 25.9 vs 26.8"
+        ],
+        "rationale": "FABP4 is associated with CKD and metabolic disease. BMI is similar, so adiposity is unlikely to explain it, but an eGFR contribution is not excluded."
+      },
+      {
+        "label": "Platelet-derived factors",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "cohort site table"
+        ],
+        "rationale": "The coherent platelet-release pattern fits either processing-related activation or true uremic platelet activation. Site B is over-represented in cases, so handling differences cannot be excluded."
+      },
+      {
+        "label": "IGFBP-1 higher in cases",
+        "proteins": [
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IGFBP-1"
+        ],
+        "rationale": "Insulin suppresses IGFBP-1, so higher levels in diabetes are unexpected. Fasting status or sampling time could explain it, but it is not interpretable without metadata."
+      },
+      {
+        "label": "Near-LLOD inflammatory analytes",
+        "proteins": [
+          "IL-1b",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "pct_below_llod"
+        ],
+        "rationale": "Over half of values fall below LLOD (54%), so the median ratios reflect detection-limit behaviour rather than reliable quantities. Not reportable as a disease signal."
+      },
+      {
+        "label": "Site imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "cohort site table"
+        ],
+        "rationale": "Site B has 32 cases vs 16 controls, and site A shows the reverse. Batch or site effects could create differences across many assays, and no site-stratified data are available to test this."
+      }
+    ],
+    "summary": "Cases show a strong kidney-function-linked signal: cystatin C, B2M, endostatin, KIM-1, NGAL, TNF-RI/RII, GDF-15 and FGF-23 are elevated, tracking eGFR 38.8 vs 83.3. These are best read as DKD disease biology, but they mainly index filtration and tubular injury rather than diabetes-specific pathways. Platelet-derived factors may reflect a preanalytical or site effect, and site is imbalanced. Age, sex and BMI are well matched. Adjusting for eGFR and site, ideally with within-site analysis, is needed before claiming any non-renal disease signal. Near-LLOD analytes are uninterpretable."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Filtration markers (eGFR-linked)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"Cystatin C\", \"B2M\", \"Endostatin\", \"cohort egfr 38.8 vs 83.3\"], \"rationale\": \"Renally cleared proteins rise as eGFR falls, and cases have markedly lower eGFR. This reflects DKD-related filtration loss, though it is a kidney-function readout rather than a diabetes-specific signal.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"rationale\": \"KIM-1 and NGAL are produced by injured proximal tubules, so their elevation indicates tubular injury in DKD, not only reduced clearance.\"}, {\"label\": \"TNF receptors and GDF-15\", \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"cohort egfr\"], \"rationale\": \"TNF receptors and GDF-15 are renally cleared and rise with inflammation. The pattern tracks eGFR loss, and age is balanced, so age does not explain it.\"}, {\"label\": \"FGF-23 (CKD-mineral axis)\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"FGF-23\"], \"rationale\": \"FGF-23 rises as kidney function declines in CKD. The elevation is consistent with DKD-related mineral-axis change.\"}, {\"label\": \"FABP4 (adipokine, CKD-linked)\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.45, \"evidence\": [\"FABP4\", \"cohort bmi 25.9 vs 26.8\"], \"rationale\": \"FABP4 is associated with CKD and metabolic disease. BMI is similar, so adiposity is unlikely to explain it, but an eGFR contribution is not excluded.\"}, {\"label\": \"Platelet-derived factors\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"cohort site table\"], \"rationale\": \"The coherent platelet-release pattern fits either processing-related activation or true uremic platelet activation. Site B is over-represented in cases, so handling differences cannot be excluded.\"}, {\"label\": \"IGFBP-1 higher in cases\", \"proteins\": [\"IGFBP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IGFBP-1\"], \"rationale\": \"Insulin suppresses IGFBP-1, so higher levels in diabetes are unexpected. Fasting status or sampling time could explain it, but it is not interpretable without metadata.\"}, {\"label\": \"Near-LLOD inflammatory analytes\", \"proteins\": [\"IL-1b\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"IL-1b\", \"IL-31\", \"pct_below_llod\"], \"rationale\": \"Over half of values fall below LLOD (54%), so the median ratios reflect detection-limit behaviour rather than reliable quantities. Not reportable as a disease signal.\"}, {\"label\": \"Site imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"cohort site table\"], \"rationale\": \"Site B has 32 cases vs 16 controls, and site A shows the reverse. Batch or site effects could create differences across many assays, and no site-stratified data are available to test this.\"}], \"summary\": \"Cases show a strong kidney-function-linked signal: cystatin C, B2M, endostatin, KIM-1, NGAL, TNF-RI/RII, GDF-15 and FGF-23 are elevated, tracking eGFR 38.8 vs 83.3. These are best read as DKD disease biology, but they mainly index filtration and tubular injury rather than diabetes-specific pathways. Platelet-derived factors may reflect a preanalytical or site effect, and site is imbalanced. Age, sex and BMI are well matched. Adjusting for eGFR and site, ideally with within-site analysis, is needed before claiming any non-renal disease signal. Near-LLOD analytes are uninterpretable.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.005674199999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6416,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9744,
+    "output_tokens_details": {
+      "thinking_tokens": 7909
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6416
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9744,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6416,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6416,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7715
+}

@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Platelet-release proteins higher in cases (site/handling)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "P015",
+          "P016"
+        ],
+        "rationale": "Cases are mostly site B (32 of 50 vs 16 of 50 controls), where platelet score is high (1.0 vs -0.41). Effects vanish after adjustment (M02 q_adj 0.65; fc_adj about 1). Attributable to site and handling, not RA."
+      },
+      {
+        "label": "Kidney-filtered proteins higher in cases (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "M03",
+          "AX2",
+          "P002",
+          "P004",
+          "P005",
+          "P007",
+          "P012"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83). The module effect collapses after adjustment (M01 q_adj 0.6; tubular injury M03 q_adj 0.96). Fold changes fall to about 1 with an eGFR-only model, so the signal reflects filtration, not RA-specific biology."
+      },
+      {
+        "label": "GDF-15 modest elevation, not robust",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "It is the only protein with q_adj below 0.10 (0.065, fc 1.44). It is renally cleared and inflammation-responsive, and the eGFR-only model gives q 0.35. This is suggestive at best, with no replicating module support."
+      },
+      {
+        "label": "No RA inflammatory signature",
+        "proteins": [
+          "SAA",
+          "IL-6",
+          "Pentraxin 3",
+          "IL-1Ra",
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "BAFF"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M10",
+          "M12",
+          "AX3",
+          "P006"
+        ],
+        "rationale": "Acute-phase (q_adj 0.92) and interferon-gamma (q_adj 0.92) modules show no case effect. BAFF is nominally up (fc_adj 1.14, q_adj 0.76) and not significant. Several key cytokines (IL-1b, TNF-a, IL-17C) were dropped for low quantifiability."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are explained by non-disease factors. Platelet-release proteins track the site B imbalance and a higher platelet score, which is a handling artifact. Kidney-filtered proteins track lower eGFR in cases (68 vs 83), which is a confounder. After adjustment, no module and no protein reaches q<0.05; only GDF-15 reaches q_adj 0.065, and it is eGFR-sensitive. Acute-phase and interferon modules show no RA signal. The data do not support a real disease-related protein signal; only a weak, uncertain GDF-15 hint remains."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.12,\n  \"findings\": [\n    {\n      \"label\": \"Platelet-release proteins higher in cases (site/handling)\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P008\", \"P009\", \"P014\", \"P015\", \"P016\"],\n      \"rationale\": \"Cases are mostly site B (32 of 50 vs 16 of 50 controls), where platelet score is high (1.0 vs -0.41). Effects vanish after adjustment (M02 q_adj 0.65; fc_adj about 1). Attributable to site and handling, not RA.\"\n    },\n    {\n      \"label\": \"Kidney-filtered proteins higher in cases (eGFR imbalance)\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M01\", \"M03\", \"AX2\", \"P002\", \"P004\", \"P005\", \"P007\", \"P012\"],\n      \"rationale\": \"Cases have lower eGFR (68 vs 83). The module effect collapses after adjustment (M01 q_adj 0.6; tubular injury M03 q_adj 0.96). Fold changes fall to about 1 with an eGFR-only model, so the signal reflects filtration, not RA-specific biology.\"\n    },\n    {\n      \"label\": \"GDF-15 modest elevation, not robust\",\n      \"proteins\": [\"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P001\", \"M01\"],\n      \"rationale\": \"It is the only protein with q_adj below 0.10 (0.065, fc 1.44). It is renally cleared and inflammation-responsive, and the eGFR-only model gives q 0.35. This is suggestive at best, with no replicating module support.\"\n    },\n    {\n      \"label\": \"No RA inflammatory signature\",\n      \"proteins\": [\"SAA\", \"IL-6\", \"Pentraxin 3\", \"IL-1Ra\", \"MIG-CXCL9\", \"IP-10-CXCL10\", \"BAFF\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"M10\", \"M12\", \"AX3\", \"P006\"],\n      \"rationale\": \"Acute-phase (q_adj 0.92) and interferon-gamma (q_adj 0.92) modules show no case effect. BAFF is nominally up (fc_adj 1.14, q_adj 0.76) and not significant. Several key cytokines (IL-1b, TNF-a, IL-17C) were dropped for low quantifiability.\"\n    }\n  ],\n  \"summary\": \"Unadjusted case-control differences are explained by non-disease factors. Platelet-release proteins track the site B imbalance and a higher platelet score, which is a handling artifact. Kidney-filtered proteins track lower eGFR in cases (68 vs 83), which is a confounder. After adjustment, no module and no protein reaches q<0.05; only GDF-15 reaches q_adj 0.065, and it is eGFR-sensitive. Acute-phase and interferon modules show no RA signal. The data do not support a real disease-related protein signal; only a weak, uncertain GDF-15 hint remains.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.055864,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14240,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2026,
+    "output_tokens_details": {
+      "thinking_tokens": 717
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14240
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2026,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14240,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14240,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23208
+}

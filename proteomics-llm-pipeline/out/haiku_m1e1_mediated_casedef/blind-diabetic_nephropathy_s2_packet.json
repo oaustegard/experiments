@@ -1,0 +1,193 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "eGFR-mediated filtration cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "P001",
+          "P002",
+          "P004",
+          "P005",
+          "P008",
+          "P009",
+          "M01",
+          "AX1",
+          "egfr_only_model"
+        ],
+        "rationale": "Unadjusted rises track the eGFR gap (38.8 vs 83.3). DKD lowers filtration, so this is disease-mediated, not independent. After eGFR adjustment fc is about 0.87-1.07 with q_adj at least 0.98."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.3,
+        "evidence": [
+          "P003",
+          "M01"
+        ],
+        "rationale": "Largest residual rise (fc_adj 1.66) after adjustment, but q_adj 0.30 is not significant. Plausible DKD or stress marker; needs more power before it counts as a signal."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.35,
+        "evidence": [
+          "P007",
+          "P006",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "Unadjusted fc 2.27 and 1.69 fit tubular injury in DKD, but adjusted fc is about 1.0-1.1 and module q_adj is 0.81. The signal is eGFR-linked, with no independent evidence."
+      },
+      {
+        "label": "Platelet-release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "AX2",
+          "P010",
+          "P017",
+          "P018",
+          "P023",
+          "P024",
+          "P025",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "platelet_score is higher in cases (p=0.0009) and tracks site B (1.0 vs -0.41); 64% of cases are site B. Egfr-only fc of 1.8-2.3 is inflated by unadjusted platelet score; adjusted effects vanish."
+      },
+      {
+        "label": "Neutrophil granule module",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03"
+        ],
+        "rationale": "Unadjusted module signal (q 0.001) disappears after adjustment (q_adj 0.88). Could reflect ex vivo delay or NGAL-linked eGFR; these data cannot separate the two."
+      },
+      {
+        "label": "PRDX-6 red-cell signal",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P022",
+          "M16",
+          "AX5"
+        ],
+        "rationale": "Unadjusted fc 1.41 (q 0.13) with strong hemolysis_score dependence (p=1.5e-11), yet hemolysis does not differ by group (p=0.76). Not significant; cannot attribute to pre-analytics or biology."
+      },
+      {
+        "label": "FABP4 adipokine signal",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P011",
+          "M04"
+        ],
+        "rationale": "Unadjusted rise (fc 1.57) reverses on adjustment (fc_adj 0.72; egfr-only 0.75), and module q_adj is 0.72. BMI is balanced across groups, so the flip suggests instability, not a robust signal."
+      },
+      {
+        "label": "IGFBP-1/2 (IGF module)",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M06",
+          "P012",
+          "P020"
+        ],
+        "rationale": "Both rise consistently (same_direction 1.0), but module q_adj is 0.43 and no member reaches q_adj below 0.05. Module notes predict falls with insulin resistance, which runs against T2D expectation; renal clearance is an alternative."
+      }
+    ],
+    "summary": "No protein survives adjustment: the lowest protein q_adj is 0.30 (GDF-15), and no module or member reaches q below 0.05. The largest difference is kidney-filtration markers (Cystatin C, B2M, TNF receptors, FGF-23) tracking the eGFR gap (38.8 vs 83.3). DKD lowers eGFR, so this is disease-mediated, but eGFR adjustment removes it, leaving a null direct effect. Platelet-release proteins look strong only without platelet_score adjustment; cases are 64% site B, where platelet_score is high, so this is preanalytical. GDF-15 is the only residual candidate and is underpowered. No independent disease signal is supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"eGFR-mediated filtration cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"P001\", \"P002\", \"P004\", \"P005\", \"P008\", \"P009\", \"M01\", \"AX1\", \"egfr_only_model\"], \"rationale\": \"Unadjusted rises track the eGFR gap (38.8 vs 83.3). DKD lowers filtration, so this is disease-mediated, not independent. After eGFR adjustment fc is about 0.87-1.07 with q_adj at least 0.98.\"}, {\"label\": \"GDF-15 residual elevation\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.3, \"evidence\": [\"P003\", \"M01\"], \"rationale\": \"Largest residual rise (fc_adj 1.66) after adjustment, but q_adj 0.30 is not significant. Plausible DKD or stress marker; needs more power before it counts as a signal.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.35, \"evidence\": [\"P007\", \"P006\", \"M02\", \"AX1\"], \"rationale\": \"Unadjusted fc 2.27 and 1.69 fit tubular injury in DKD, but adjusted fc is about 1.0-1.1 and module q_adj is 0.81. The signal is eGFR-linked, with no independent evidence.\"}, {\"label\": \"Platelet-release cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"AX2\", \"P010\", \"P017\", \"P018\", \"P023\", \"P024\", \"P025\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"platelet_score is higher in cases (p=0.0009) and tracks site B (1.0 vs -0.41); 64% of cases are site B. Egfr-only fc of 1.8-2.3 is inflated by unadjusted platelet score; adjusted effects vanish.\"}, {\"label\": \"Neutrophil granule module\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M03\"], \"rationale\": \"Unadjusted module signal (q 0.001) disappears after adjustment (q_adj 0.88). Could reflect ex vivo delay or NGAL-linked eGFR; these data cannot separate the two.\"}, {\"label\": \"PRDX-6 red-cell signal\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P022\", \"M16\", \"AX5\"], \"rationale\": \"Unadjusted fc 1.41 (q 0.13) with strong hemolysis_score dependence (p=1.5e-11), yet hemolysis does not differ by group (p=0.76). Not significant; cannot attribute to pre-analytics or biology.\"}, {\"label\": \"FABP4 adipokine signal\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P011\", \"M04\"], \"rationale\": \"Unadjusted rise (fc 1.57) reverses on adjustment (fc_adj 0.72; egfr-only 0.75), and module q_adj is 0.72. BMI is balanced across groups, so the flip suggests instability, not a robust signal.\"}, {\"label\": \"IGFBP-1/2 (IGF module)\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M06\", \"P012\", \"P020\"], \"rationale\": \"Both rise consistently (same_direction 1.0), but module q_adj is 0.43 and no member reaches q_adj below 0.05. Module notes predict falls with insulin resistance, which runs against T2D expectation; renal clearance is an alternative.\"}], \"summary\": \"No protein survives adjustment: the lowest protein q_adj is 0.30 (GDF-15), and no module or member reaches q below 0.05. The largest difference is kidney-filtration markers (Cystatin C, B2M, TNF receptors, FGF-23) tracking the eGFR gap (38.8 vs 83.3). DKD lowers eGFR, so this is disease-mediated, but eGFR adjustment removes it, leaving a null direct effect. Platelet-release proteins look strong only without platelet_score adjustment; cases are 64% site B, where platelet_score is high, so this is preanalytical. GDF-15 is the only residual candidate and is underpowered. No independent disease signal is supported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.008721325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14129,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13910,
+    "output_tokens_details": {
+      "thinking_tokens": 12016
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14129
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13910,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14129,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14129,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22959
+}

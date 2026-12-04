@@ -1,0 +1,180 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "platelet_release preanalytical signal",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P014",
+          "platelet_score",
+          "site_B"
+        ],
+        "rationale": "Alpha-granule proteins rise with ex vivo platelet activation. Cases have higher platelet_score (0.54 vs -0.01) and 64% of cases are site B. Adjusting for platelet_score and site removes the effect. Zero flagged samples does not exclude it."
+      },
+      {
+        "label": "eGFR-linked kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "egfr_only_model",
+          "egfr p=6.8e-06"
+        ],
+        "rationale": "Filtration markers track eGFR, and cases have lower eGFR (68 vs 83). Effects vanish after eGFR adjustment (M01 adj q=0.6). If RA lowers eGFR this is disease biology; if drugs or other factors do, it is confounding. The data cannot settle which."
+      },
+      {
+        "label": "GDF-15 residual signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P001",
+          "q_adj=0.065",
+          "egfr_only_model"
+        ],
+        "rationale": "The only protein with q_adj below 0.10 (fold 1.44, q=0.065). It falls to q=0.35 with eGFR alone and is a generic stress and CKD marker. Borderline; could be RA biology or residual renal confounding."
+      },
+      {
+        "label": "tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03",
+          "P005",
+          "egfr p=0.00024"
+        ],
+        "rationale": "Unadjusted module signal (q=0.028) disappears after adjustment (adj effect 0.007, q=0.96). NGAL-LCN2 tracks eGFR. Likely eGFR-mediated, with causal direction unresolved."
+      },
+      {
+        "label": "erythrocyte lysis proteins",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M16",
+          "P013",
+          "P030",
+          "AX5",
+          "hemolysis_score p=1.4e-11"
+        ],
+        "rationale": "Hemolysis strongly tracks both proteins, but hemolysis scores do not differ by group (0.07 vs 0.04). Directions conflict, and PRDX-6 adjusted q=0.14 is not significant."
+      },
+      {
+        "label": "no RA-type inflammatory signal",
+        "proteins": [
+          "SAA",
+          "IL-6",
+          "Pentraxin 3",
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "MMP-3"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "M10",
+          "M12",
+          "M13",
+          "M11"
+        ],
+        "rationale": "Acute-phase, IFN-gamma, and ECM modules show no group difference (adjusted q=0.92 each). Expected RA biology is absent in this panel, which may reflect treatment or low disease activity."
+      },
+      {
+        "label": "iron and erythropoiesis",
+        "proteins": [
+          "Ferritin",
+          "EPO",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M09",
+          "P029",
+          "P026"
+        ],
+        "rationale": "Ferritin trends up and EPO down, consistent with anemia of inflammation, but the module is not significant (adjusted q=0.46) and the pattern is weak."
+      }
+    ],
+    "summary": "The clearest difference is platelet-release proteins. They track preanalytical platelet_score and site B, and should be treated as artifact. Kidney-filtration markers and GDF-15 differ in step with an eGFR gap (68 vs 83). Whether that gap is disease-caused or confounding cannot be resolved here. Classic RA inflammatory markers (acute phase, IFN-gamma, ECM/MMP-3) show no signal after adjustment. Site is badly imbalanced (32 vs 16 in site B) and entangled with platelet_score, so site-stratified analysis is needed. Power is limited with 50 per group and 25 assays dropped for low quantifiability."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"platelet_release preanalytical signal\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P014\", \"platelet_score\", \"site_B\"], \"rationale\": \"Alpha-granule proteins rise with ex vivo platelet activation. Cases have higher platelet_score (0.54 vs -0.01) and 64% of cases are site B. Adjusting for platelet_score and site removes the effect. Zero flagged samples does not exclude it.\"}, {\"label\": \"eGFR-linked kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"egfr_only_model\", \"egfr p=6.8e-06\"], \"rationale\": \"Filtration markers track eGFR, and cases have lower eGFR (68 vs 83). Effects vanish after eGFR adjustment (M01 adj q=0.6). If RA lowers eGFR this is disease biology; if drugs or other factors do, it is confounding. The data cannot settle which.\"}, {\"label\": \"GDF-15 residual signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P001\", \"q_adj=0.065\", \"egfr_only_model\"], \"rationale\": \"The only protein with q_adj below 0.10 (fold 1.44, q=0.065). It falls to q=0.35 with eGFR alone and is a generic stress and CKD marker. Borderline; could be RA biology or residual renal confounding.\"}, {\"label\": \"tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M03\", \"P005\", \"egfr p=0.00024\"], \"rationale\": \"Unadjusted module signal (q=0.028) disappears after adjustment (adj effect 0.007, q=0.96). NGAL-LCN2 tracks eGFR. Likely eGFR-mediated, with causal direction unresolved.\"}, {\"label\": \"erythrocyte lysis proteins\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M16\", \"P013\", \"P030\", \"AX5\", \"hemolysis_score p=1.4e-11\"], \"rationale\": \"Hemolysis strongly tracks both proteins, but hemolysis scores do not differ by group (0.07 vs 0.04). Directions conflict, and PRDX-6 adjusted q=0.14 is not significant.\"}, {\"label\": \"no RA-type inflammatory signal\", \"proteins\": [\"SAA\", \"IL-6\", \"Pentraxin 3\", \"MIG-CXCL9\", \"IP-10-CXCL10\", \"MMP-3\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"M10\", \"M12\", \"M13\", \"M11\"], \"rationale\": \"Acute-phase, IFN-gamma, and ECM modules show no group difference (adjusted q=0.92 each). Expected RA biology is absent in this panel, which may reflect treatment or low disease activity.\"}, {\"label\": \"iron and erythropoiesis\", \"proteins\": [\"Ferritin\", \"EPO\", \"Hepcidin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M09\", \"P029\", \"P026\"], \"rationale\": \"Ferritin trends up and EPO down, consistent with anemia of inflammation, but the module is not significant (adjusted q=0.46) and the pattern is weak.\"}], \"summary\": \"The clearest difference is platelet-release proteins. They track preanalytical platelet_score and site B, and should be treated as artifact. Kidney-filtration markers and GDF-15 differ in step with an eGFR gap (68 vs 83). Whether that gap is disease-caused or confounding cannot be resolved here. Classic RA inflammatory markers (acute phase, IFN-gamma, ECM/MMP-3) show no signal after adjustment. Site is badly imbalanced (32 vs 16 in site B) and entangled with platelet_score, so site-stratified analysis is needed. Power is limited with 50 per group and 25 assays dropped for low quantifiability.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.008127825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14093,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12732,
+    "output_tokens_details": {
+      "thinking_tokens": 11003
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14093
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12732,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14093,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14093,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22701
+}

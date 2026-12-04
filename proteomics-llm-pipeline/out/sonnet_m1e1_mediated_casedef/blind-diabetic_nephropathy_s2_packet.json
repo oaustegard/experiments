@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Kidney filtration markers raised via low eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "M01",
+          "AX1"
+        ],
+        "rationale": "Large unadjusted increases (FC 1.8-2.5, q<1e-9) track eGFR (rho -0.94 on AX1). DKD lowers eGFR, so this is disease-mediated retention. Adjusted effects vanish because eGFR is on the causal path, not because the signal is spurious."
+      },
+      {
+        "label": "Tubular injury and CKD-related markers, eGFR-linked",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "P006",
+          "P007",
+          "P008",
+          "P009",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "Raised unadjusted (FC 1.3-2.3) in line with DKD and strongly associated with eGFR. No independent effect beyond eGFR, so this reflects the reduced-eGFR phenotype, with the tubular-injury component not separable."
+      },
+      {
+        "label": "Platelet-release signature tied to collection site",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "P010",
+          "P017",
+          "P018",
+          "P023",
+          "P024",
+          "P025",
+          "M05",
+          "AX2",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases only because cases are enriched at site B (32 of 50 vs 16 of 50), which has a higher score. AX2 tracks the platelet score (0.71) and site (0.63), not case status (-0.03). Effects vanish after adjusting for the platelet score."
+      },
+      {
+        "label": "FABP4 and resistin differences explained by adiposity",
+        "proteins": [
+          "FABP4",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "P011",
+          "P015",
+          "M04"
+        ],
+        "rationale": "Unadjusted rises are modest and become null or reversed after adjustment. BMI is the strongest covariate. Group BMI means are similar, so the attribution is weak and partly uncertain."
+      }
+    ],
+    "summary": "The only robust case-control differences are kidney-handling proteins (Cystatin C, B2M, TNF-RI/II, GDF-15, NGAL, KIM-1, FGF-23), which are elevated because DKD lowers eGFR (38.8 vs 83.3). They disappear after eGFR adjustment, as expected for a mediator, so there is no evidence of additional disease signal. No protein has q_adj<0.10. The platelet-release cluster is a site/handling artifact, since cases are concentrated at site B. Adipokine, IGFBP and PRDX-6 differences are not supported after adjustment."
+  },
+  "raw": "{\"p_disease_signal\": 0.9,\n \"findings\": [\n  {\"label\": \"Kidney filtration markers raised via low eGFR\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"M01\", \"AX1\"],\n   \"rationale\": \"Large unadjusted increases (FC 1.8-2.5, q<1e-9) track eGFR (rho -0.94 on AX1). DKD lowers eGFR, so this is disease-mediated retention. Adjusted effects vanish because eGFR is on the causal path, not because the signal is spurious.\"},\n  {\"label\": \"Tubular injury and CKD-related markers, eGFR-linked\",\n   \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"FGF-23\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"P006\", \"P007\", \"P008\", \"P009\", \"M02\", \"AX1\"],\n   \"rationale\": \"Raised unadjusted (FC 1.3-2.3) in line with DKD and strongly associated with eGFR. No independent effect beyond eGFR, so this reflects the reduced-eGFR phenotype, with the tubular-injury component not separable.\"},\n  {\"label\": \"Platelet-release signature tied to collection site\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"P010\", \"P017\", \"P018\", \"P023\", \"P024\", \"P025\", \"M05\", \"AX2\", \"platelet_release\"],\n   \"rationale\": \"Platelet score is higher in cases only because cases are enriched at site B (32 of 50 vs 16 of 50), which has a higher score. AX2 tracks the platelet score (0.71) and site (0.63), not case status (-0.03). Effects vanish after adjusting for the platelet score.\"},\n  {\"label\": \"FABP4 and resistin differences explained by adiposity\",\n   \"proteins\": [\"FABP4\", \"Resistin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"P011\", \"P015\", \"M04\"],\n   \"rationale\": \"Unadjusted rises are modest and become null or reversed after adjustment. BMI is the strongest covariate. Group BMI means are similar, so the attribution is weak and partly uncertain.\"}\n ],\n \"summary\": \"The only robust case-control differences are kidney-handling proteins (Cystatin C, B2M, TNF-RI/II, GDF-15, NGAL, KIM-1, FGF-23), which are elevated because DKD lowers eGFR (38.8 vs 83.3). They disappear after eGFR adjustment, as expected for a mediator, so there is no evidence of additional disease signal. No protein has q_adj<0.10. The platelet-release cluster is a site/handling artifact, since cases are concentrated at site B. Adipokine, IGFBP and PRDX-6 differences are not supported after adjustment.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.061879,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14110,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2660,
+    "output_tokens_details": {
+      "thinking_tokens": 1424
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14110
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2660,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14110,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14110,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22959
+}

@@ -1,0 +1,139 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal clearance axis",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "FGF-23",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "B2M p=7e-7 q=8.7e-5",
+          "Cystatin C q=0.0038",
+          "FGF-23 p=0.0056",
+          "HAVCR1-KIM-1 p=0.04"
+        ],
+        "rationale": "B2M and cystatin C both track GFR; FGF-23 and KIM-1 fit renal injury. Could be RA-driven renal dysfunction (disease_biology) or age, sex, or NSAID/DMARD confounding; needs creatinine eGFR and medication data."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.013",
+          "CD40L soluble q=0.013",
+          "PDGF-A-B q=0.055",
+          "PF-4-CXCL4 p=0.0054"
+        ],
+        "rationale": "Coherent platelet-derived pattern, ratios 1.8-2.2. Ex vivo platelet activation during collection is a leading preanalytical suspect; RA platelet activation is also plausible. Check platelet counts and collection batches by group."
+      },
+      {
+        "label": "TNF receptors",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "TNF-RII q=0.055",
+          "TNF-RI p=0.0089"
+        ],
+        "rationale": "Modest, FDR-nonsignificant rise. TNF receptors also rise with reduced GFR and during anti-TNF therapy (etanercept may cross-react); treatment status decides which applies."
+      },
+      {
+        "label": "Classic RA activity markers",
+        "proteins": [
+          "MMP-3",
+          "IL-6",
+          "SAA",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "MMP-3 ratio 0.989",
+          "IL-6 p=0.16",
+          "SAA p=0.67",
+          "Calprotectin p=0.21"
+        ],
+        "rationale": "Null on RA activity markers argues against a major active synovitis signal, unless patients are treated or in remission. Interpret absence cautiously given low power at n=50."
+      },
+      {
+        "label": "Low-abundance cytokines below LLOD",
+        "proteins": [
+          "IL-2",
+          "IL-29-IFN-L1",
+          "IL-17E-IL-25",
+          "IL-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "IL-2 pct_below_llod 54",
+          "IL-29-IFN-L1 pct_below_llod 53",
+          "IL-17E-IL-25 pct_below_llod 46",
+          "IL-23 pct_below_llod 52"
+        ],
+        "rationale": "Large ratios (1.5-2.4) but about half of samples below LLOD and q>=0.43. Medians are dominated by imputed values; no interpretable signal."
+      }
+    ],
+    "summary": "Four proteins pass BH q<0.05: B2M and cystatin C (renal-clearance pattern, higher in cases) and NAP-2-CXCL7 and soluble CD40L (platelet-release pattern). The renal pattern needs eGFR, age, sex, and medication adjustment before it can be called disease biology. The platelet pattern is a leading preanalytical suspect unless platelet counts and processing batches match between groups. Classic RA activity markers (IL-6, MMP-3, SAA, calprotectin) show no difference. Most low-abundance cytokines are below LLOD and uninterpretable. There are 16 nominal p<0.05 versus about 4-5 expected by chance, so some structure is likely, but no finding is yet attributable to RA biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal clearance axis\", \"proteins\": [\"B2M\", \"Cystatin C\", \"FGF-23\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"B2M p=7e-7 q=8.7e-5\", \"Cystatin C q=0.0038\", \"FGF-23 p=0.0056\", \"HAVCR1-KIM-1 p=0.04\"], \"rationale\": \"B2M and cystatin C both track GFR; FGF-23 and KIM-1 fit renal injury. Could be RA-driven renal dysfunction (disease_biology) or age, sex, or NSAID/DMARD confounding; needs creatinine eGFR and medication data.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NAP-2-CXCL7 q=0.013\", \"CD40L soluble q=0.013\", \"PDGF-A-B q=0.055\", \"PF-4-CXCL4 p=0.0054\"], \"rationale\": \"Coherent platelet-derived pattern, ratios 1.8-2.2. Ex vivo platelet activation during collection is a leading preanalytical suspect; RA platelet activation is also plausible. Check platelet counts and collection batches by group.\"}, {\"label\": \"TNF receptors\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"TNF-RII q=0.055\", \"TNF-RI p=0.0089\"], \"rationale\": \"Modest, FDR-nonsignificant rise. TNF receptors also rise with reduced GFR and during anti-TNF therapy (etanercept may cross-react); treatment status decides which applies.\"}, {\"label\": \"Classic RA activity markers\", \"proteins\": [\"MMP-3\", \"IL-6\", \"SAA\", \"Calprotectin\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"MMP-3 ratio 0.989\", \"IL-6 p=0.16\", \"SAA p=0.67\", \"Calprotectin p=0.21\"], \"rationale\": \"Null on RA activity markers argues against a major active synovitis signal, unless patients are treated or in remission. Interpret absence cautiously given low power at n=50.\"}, {\"label\": \"Low-abundance cytokines below LLOD\", \"proteins\": [\"IL-2\", \"IL-29-IFN-L1\", \"IL-17E-IL-25\", \"IL-23\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"IL-2 pct_below_llod 54\", \"IL-29-IFN-L1 pct_below_llod 53\", \"IL-17E-IL-25 pct_below_llod 46\", \"IL-23 pct_below_llod 52\"], \"rationale\": \"Large ratios (1.5-2.4) but about half of samples below LLOD and q>=0.43. Medians are dominated by imputed values; no interpretable signal.\"}], \"summary\": \"Four proteins pass BH q<0.05: B2M and cystatin C (renal-clearance pattern, higher in cases) and NAP-2-CXCL7 and soluble CD40L (platelet-release pattern). The renal pattern needs eGFR, age, sex, and medication adjustment before it can be called disease biology. The platelet pattern is a leading preanalytical suspect unless platelet counts and processing batches match between groups. Classic RA activity markers (IL-6, MMP-3, SAA, calprotectin) show no difference. Most low-abundance cytokines are below LLOD and uninterpretable. There are 16 nominal p<0.05 versus about 4-5 expected by chance, so some structure is likely, but no finding is yet attributable to RA biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.006419575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6039,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11329,
+    "output_tokens_details": {
+      "thinking_tokens": 9866
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6039
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11329,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6039,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6039,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6813
+}

@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Renal filtration markers raised via low eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.88,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P006",
+          "P007"
+        ],
+        "rationale": "Strong unadjusted rise (M01 q=9.7e-26) tracks eGFR (AX1 rho 0.94; cases 39 vs 85). Effect vanishes with eGFR adjustment. Diabetic kidney disease lowers eGFR, so this is disease-mediated, not independent of eGFR."
+      },
+      {
+        "label": "Tubular injury markers, inseparable from eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P005",
+          "P009"
+        ],
+        "rationale": "Raised unadjusted (q=2.8e-12) and null once eGFR is modelled. Collinearity with eGFR prevents showing tubular injury beyond filtration loss. Plausible for diabetic kidney disease, but no independent signal."
+      },
+      {
+        "label": "Platelet activation, site-linked",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.82,
+        "evidence": [
+          "M04",
+          "AX2",
+          "P013",
+          "P014",
+          "P017",
+          "P019",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases, but cases are mostly site B (35 vs 9) and the score is higher at site B. Effects vanish after adjustment for platelet score; AX2 tracks the score and site, not case."
+      },
+      {
+        "label": "Adipokine and metabolic differences, unresolved",
+        "proteins": [
+          "Leptin",
+          "FABP4",
+          "Resistin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M03",
+          "P010",
+          "P016",
+          "P020",
+          "P021"
+        ],
+        "rationale": "Consistent direction and unadjusted M03 q=1.9e-8, but adjusted q=0.73. BMI is balanced, so BMI does not obviously explain it. Sex, site and eGFR effects cannot be separated from diabetes biology."
+      }
+    ],
+    "summary": "The only robust case-control difference is a large rise in eGFR-cleared proteins (B2M, Cystatin C, TNF-RI/RII, GDF-15, FGF-23), consistent with lower eGFR in diabetic kidney disease. It disappears after eGFR adjustment, so it reflects kidney function and not an independent protein signature. Tubular injury markers behave the same way but cannot be separated from eGFR. The platelet-granule proteins are most likely a preanalytical artifact, because platelet score is higher at site B and cases are concentrated there. No protein reaches q<0.10 after adjustment, so no additional disease-specific signal is supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.85,\n \"findings\": [\n  {\"label\": \"Renal filtration markers raised via low eGFR\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.88,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P006\", \"P007\"],\n   \"rationale\": \"Strong unadjusted rise (M01 q=9.7e-26) tracks eGFR (AX1 rho 0.94; cases 39 vs 85). Effect vanishes with eGFR adjustment. Diabetic kidney disease lowers eGFR, so this is disease-mediated, not independent of eGFR.\"},\n  {\"label\": \"Tubular injury markers, inseparable from eGFR\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"M02\", \"P005\", \"P009\"],\n   \"rationale\": \"Raised unadjusted (q=2.8e-12) and null once eGFR is modelled. Collinearity with eGFR prevents showing tubular injury beyond filtration loss. Plausible for diabetic kidney disease, but no independent signal.\"},\n  {\"label\": \"Platelet activation, site-linked\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.82,\n   \"evidence\": [\"M04\", \"AX2\", \"P013\", \"P014\", \"P017\", \"P019\", \"platelet_release\"],\n   \"rationale\": \"Platelet score is higher in cases, but cases are mostly site B (35 vs 9) and the score is higher at site B. Effects vanish after adjustment for platelet score; AX2 tracks the score and site, not case.\"},\n  {\"label\": \"Adipokine and metabolic differences, unresolved\",\n   \"proteins\": [\"Leptin\", \"FABP4\", \"Resistin\", \"Adiponectin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"M03\", \"P010\", \"P016\", \"P020\", \"P021\"],\n   \"rationale\": \"Consistent direction and unadjusted M03 q=1.9e-8, but adjusted q=0.73. BMI is balanced, so BMI does not obviously explain it. Sex, site and eGFR effects cannot be separated from diabetes biology.\"}\n ],\n \"summary\": \"The only robust case-control difference is a large rise in eGFR-cleared proteins (B2M, Cystatin C, TNF-RI/RII, GDF-15, FGF-23), consistent with lower eGFR in diabetic kidney disease. It disappears after eGFR adjustment, so it reflects kidney function and not an independent protein signature. Tubular injury markers behave the same way but cannot be separated from eGFR. The platelet-granule proteins are most likely a preanalytical artifact, because platelet score is higher at site B and cases are concentrated there. No protein reaches q<0.10 after adjustment, so no additional disease-specific signal is supported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0620715,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14123,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2676,
+    "output_tokens_details": {
+      "thinking_tokens": 1452
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14123
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2676,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14123,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14123,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22982
+}

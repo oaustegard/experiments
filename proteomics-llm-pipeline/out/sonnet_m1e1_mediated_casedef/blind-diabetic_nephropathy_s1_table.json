@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.96,
+    "findings": [
+      {
+        "label": "Renal filtration / kidney injury markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin",
+          "NGAL-LCN2",
+          "eGFR 39.4 vs 85.5"
+        ],
+        "rationale": "Small filtered proteins, tubular injury markers and the TNF receptors rise as eGFR falls. Cases have DKD, so lower eGFR is a disease consequence. Ratios are 1.5-2.3 with q<1e-5. Age, sex and BMI are balanced."
+      },
+      {
+        "label": "Metabolic / adipokine and renally cleared markers",
+        "proteins": [
+          "FABP4",
+          "Osteopontin",
+          "IL-18BP",
+          "Resistin",
+          "IGFBP-1",
+          "Adiponectin",
+          "Leptin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "FABP4",
+          "Osteopontin",
+          "IL-18BP",
+          "Resistin",
+          "IGFBP-1",
+          "Adiponectin",
+          "Leptin"
+        ],
+        "rationale": "Consistent with diabetes plus reduced renal clearance. BMI is matched, so adiposity does not explain it. The later, weaker markers (Adiponectin, Leptin) are only nominal and are partly confounded by eGFR and site."
+      },
+      {
+        "label": "Platelet-derived protein cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "site A/B imbalance"
+        ],
+        "rationale": "Co-elevated platelet granule proteins suggest ex vivo platelet activation. Cases come mostly from site B (35/50) and controls from site A (41/50), so handling differences are plausible. Real platelet activation in diabetic kidney disease cannot be excluded."
+      },
+      {
+        "label": "Weak inflammatory / remodeling shifts",
+        "proteins": [
+          "TNF-a",
+          "IL1RL1-ST2",
+          "MMP-9 total",
+          "PDGF-C",
+          "EGFR"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "TNF-a",
+          "IL1RL1-ST2",
+          "MMP-9 total",
+          "PDGF-C",
+          "EGFR"
+        ],
+        "rationale": "Modest effects with q>0.07. They could reflect eGFR, site or platelet release (PDGF-C), and are not strong enough to call."
+      }
+    ],
+    "summary": "A strong, coherent signal is driven by reduced kidney function: B2M, Cystatin C, TNF-RI/II, KIM-1, GDF-15, FGF-23, Endostatin and NGAL are all up. This is expected for DKD (eGFR 39 vs 85) and counts as disease biology. FABP4 and the adipokines likely reflect diabetes plus reduced clearance. Platelet proteins (NAP-2, PF-4, PDGF-A-B, CD40L) are elevated together, and site is heavily confounded with case status (B vs A), so a preanalytical platelet-activation artifact is plausible but unproven. Most remaining assays are null, and many cytokines are below LLOD. Age, sex and BMI are balanced.",
+    "caveats": null
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.96,\n  \"findings\": [\n    {\n      \"label\": \"Renal filtration / kidney injury markers\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"GDF-15\", \"FGF-23\", \"Endostatin\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"GDF-15\", \"FGF-23\", \"Endostatin\", \"NGAL-LCN2\", \"eGFR 39.4 vs 85.5\"],\n      \"rationale\": \"Small filtered proteins, tubular injury markers and the TNF receptors rise as eGFR falls. Cases have DKD, so lower eGFR is a disease consequence. Ratios are 1.5-2.3 with q<1e-5. Age, sex and BMI are balanced.\"\n    },\n    {\n      \"label\": \"Metabolic / adipokine and renally cleared markers\",\n      \"proteins\": [\"FABP4\", \"Osteopontin\", \"IL-18BP\", \"Resistin\", \"IGFBP-1\", \"Adiponectin\", \"Leptin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"FABP4\", \"Osteopontin\", \"IL-18BP\", \"Resistin\", \"IGFBP-1\", \"Adiponectin\", \"Leptin\"],\n      \"rationale\": \"Consistent with diabetes plus reduced renal clearance. BMI is matched, so adiposity does not explain it. The later, weaker markers (Adiponectin, Leptin) are only nominal and are partly confounded by eGFR and site.\"\n    },\n    {\n      \"label\": \"Platelet-derived protein cluster\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"site A/B imbalance\"],\n      \"rationale\": \"Co-elevated platelet granule proteins suggest ex vivo platelet activation. Cases come mostly from site B (35/50) and controls from site A (41/50), so handling differences are plausible. Real platelet activation in diabetic kidney disease cannot be excluded.\"\n    },\n    {\n      \"label\": \"Weak inflammatory / remodeling shifts\",\n      \"proteins\": [\"TNF-a\", \"IL1RL1-ST2\", \"MMP-9 total\", \"PDGF-C\", \"EGFR\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"TNF-a\", \"IL1RL1-ST2\", \"MMP-9 total\", \"PDGF-C\", \"EGFR\"],\n      \"rationale\": \"Modest effects with q>0.07. They could reflect eGFR, site or platelet release (PDGF-C), and are not strong enough to call.\"\n    }\n  ],\n  \"summary\": \"A strong, coherent signal is driven by reduced kidney function: B2M, Cystatin C, TNF-RI/II, KIM-1, GDF-15, FGF-23, Endostatin and NGAL are all up. This is expected for DKD (eGFR 39 vs 85) and counts as disease biology. FABP4 and the adipokines likely reflect diabetes plus reduced clearance. Platelet proteins (NAP-2, PF-4, PDGF-A-B, CD40L) are elevated together, and site is heavily confounded with case status (B vs A), so a preanalytical platelet-activation artifact is plausible but unproven. Most remaining assays are null, and many cytokines are below LLOD. Age, sex and BMI are balanced.\",\n  \"caveats\": null\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.038949,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6406,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2293,
+    "output_tokens_details": {
+      "thinking_tokens": 820
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6406
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2293,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6406,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6406,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7711
+}

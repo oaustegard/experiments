@@ -1,0 +1,232 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "eGFR-linked clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P004",
+          "P005",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Strongest unadjusted signals track eGFR (38.8 vs 83.3). Adjusted fold changes are about 1.0 once eGFR enters the model, so the difference is disease-driven via kidney function, not independent biology."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "P003",
+          "M01"
+        ],
+        "rationale": "Largest unadjusted fold (2.5) keeps 1.66 after full adjustment, but q_adj 0.30 is not significant. Plausible CKD or cardiometabolic stress signal and the only candidate for an eGFR-independent effect."
+      },
+      {
+        "label": "Tubular injury (KIM-1, NGAL)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted 2.27-fold and 1.69-fold increases fall to about 1.0-1.1 after adjustment (module q_adj 0.81). Tubular injury is a consequence of DKD, so the signal is disease-related but largely redundant with eGFR."
+      },
+      {
+        "label": "FGF-23 and Endostatin (CKD-linked)",
+        "proteins": [
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P008",
+          "P009",
+          "P008.strongest_covariate_egfr"
+        ],
+        "rationale": "Both rise with declining GFR (unadjusted 1.77 and 1.31) and vanish after eGFR adjustment (fold 0.87-0.93). Consistent with kidney-driven, disease-mediated change."
+      },
+      {
+        "label": "Platelet-release / ex vivo activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "AX2",
+          "P010",
+          "P017",
+          "P018",
+          "design.platelet_release"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.54 vs -0.01, p=0.0009), concentrated at site B, and largely absorbed by the platelet covariate. Module q_adj 0.81 suggests ex vivo activation rather than disease biology."
+      },
+      {
+        "label": "Site B imbalance",
+        "proteins": [
+          "VEGF-A",
+          "PDGF-C",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "AX2",
+          "M07"
+        ],
+        "rationale": "Site imbalance: 64% of cases vs 32% of controls at site B (p=0.003). Site B also has higher platelet-release scores, and AX2 tracks site B (0.63), making site a confounder of these proteins."
+      },
+      {
+        "label": "Neutrophil degranulation",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03"
+        ],
+        "rationale": "Nominal unadjusted signal (q=0.001, z 0.36) disappears after adjustment (q_adj 0.88). Neutrophil granule proteins are also released by delayed processing, so disease and preanalytical effects cannot be separated."
+      },
+      {
+        "label": "PRDX-6 hemolysis-linked",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "P022",
+          "M16",
+          "design.erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis score is the strongest covariate for PRDX-6 (p=1.5e-11), but hemolysis is balanced across groups (p=0.76). The group effect is nonsignificant (q 0.13 unadjusted, 0.65 adjusted)."
+      },
+      {
+        "label": "IGFBP-1 and IGFBP-2",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M06",
+          "P012",
+          "P020"
+        ],
+        "rationale": "Nominal unadjusted signal (IGFBP-1 q=0.017) keeps a fold of about 1.4-1.5 but loses significance after adjustment. Direction opposes the insulin-resistance expectation for IGFBP-1/2, and kidney function may contribute."
+      },
+      {
+        "label": "FABP4 adipokine signal",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P011"
+        ],
+        "rationale": "Nominal unadjusted increase (q=0.011) reverses to fold 0.72 after covariate adjustment and is 0.75 with eGFR alone. BMI is balanced across groups; the sign instability means no reliable adipokine signal."
+      },
+      {
+        "label": "Iron and erythropoiesis module",
+        "proteins": [
+          "Ferritin",
+          "Hepcidin",
+          "EPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M11"
+        ],
+        "rationale": "Largest adjusted module effect (z -0.575) but q_adj 0.18, so nothing is significant. Plausibly reflects anemia of CKD, but underpowered and should be treated as a hypothesis."
+      }
+    ],
+    "summary": "Cases show a strong disease-driven signal that is almost entirely eGFR-mediated (eGFR 38.8 vs 83.3). Cystatin C, B2M, TNF receptors, KIM-1, NGAL and FGF-23 rise unadjusted and vanish after eGFR adjustment. Because DKD lowers eGFR, these are disease biology but add no eGFR-independent information. No protein reaches q<0.10 after full adjustment. The best residual candidate is GDF-15 (adjusted fold 1.66, q 0.30). Platelet-release and neutrophil proteins reflect preanalytical handling or site imbalance (site B: 64% of cases vs 32% of controls), not disease. Adjusted module effects are null. Next steps: state the eGFR-adjustment estimand, stratify by site, and validate GDF-15 in an independent cohort with controlled sample handling."
+  },
+  "raw": "{\"p_disease_signal\": 0.9, \"findings\": [{\"label\": \"eGFR-linked clearance markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P004\", \"P005\", \"covariate_balance.egfr\"], \"rationale\": \"Strongest unadjusted signals track eGFR (38.8 vs 83.3). Adjusted fold changes are about 1.0 once eGFR enters the model, so the difference is disease-driven via kidney function, not independent biology.\"}, {\"label\": \"GDF-15 residual elevation\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"P003\", \"M01\"], \"rationale\": \"Largest unadjusted fold (2.5) keeps 1.66 after full adjustment, but q_adj 0.30 is not significant. Plausible CKD or cardiometabolic stress signal and the only candidate for an eGFR-independent effect.\"}, {\"label\": \"Tubular injury (KIM-1, NGAL)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M02\", \"P006\", \"P007\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted 2.27-fold and 1.69-fold increases fall to about 1.0-1.1 after adjustment (module q_adj 0.81). Tubular injury is a consequence of DKD, so the signal is disease-related but largely redundant with eGFR.\"}, {\"label\": \"FGF-23 and Endostatin (CKD-linked)\", \"proteins\": [\"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"P008\", \"P009\", \"P008.strongest_covariate_egfr\"], \"rationale\": \"Both rise with declining GFR (unadjusted 1.77 and 1.31) and vanish after eGFR adjustment (fold 0.87-0.93). Consistent with kidney-driven, disease-mediated change.\"}, {\"label\": \"Platelet-release / ex vivo activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"AX2\", \"P010\", \"P017\", \"P018\", \"design.platelet_release\"], \"rationale\": \"Platelet-release score is higher in cases (0.54 vs -0.01, p=0.0009), concentrated at site B, and largely absorbed by the platelet covariate. Module q_adj 0.81 suggests ex vivo activation rather than disease biology.\"}, {\"label\": \"Site B imbalance\", \"proteins\": [\"VEGF-A\", \"PDGF-C\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"AX2\", \"M07\"], \"rationale\": \"Site imbalance: 64% of cases vs 32% of controls at site B (p=0.003). Site B also has higher platelet-release scores, and AX2 tracks site B (0.63), making site a confounder of these proteins.\"}, {\"label\": \"Neutrophil degranulation\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M03\"], \"rationale\": \"Nominal unadjusted signal (q=0.001, z 0.36) disappears after adjustment (q_adj 0.88). Neutrophil granule proteins are also released by delayed processing, so disease and preanalytical effects cannot be separated.\"}, {\"label\": \"PRDX-6 hemolysis-linked\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"P022\", \"M16\", \"design.erythrocyte_lysis\"], \"rationale\": \"Hemolysis score is the strongest covariate for PRDX-6 (p=1.5e-11), but hemolysis is balanced across groups (p=0.76). The group effect is nonsignificant (q 0.13 unadjusted, 0.65 adjusted).\"}, {\"label\": \"IGFBP-1 and IGFBP-2\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M06\", \"P012\", \"P020\"], \"rationale\": \"Nominal unadjusted signal (IGFBP-1 q=0.017) keeps a fold of about 1.4-1.5 but loses significance after adjustment. Direction opposes the insulin-resistance expectation for IGFBP-1/2, and kidney function may contribute.\"}, {\"label\": \"FABP4 adipokine signal\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P011\"], \"rationale\": \"Nominal unadjusted increase (q=0.011) reverses to fold 0.72 after covariate adjustment and is 0.75 with eGFR alone. BMI is balanced across groups; the sign instability means no reliable adipokine signal.\"}, {\"label\": \"Iron and erythropoiesis module\", \"proteins\": [\"Ferritin\", \"Hepcidin\", \"EPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M11\"], \"rationale\": \"Largest adjusted module effect (z -0.575) but q_adj 0.18, so nothing is significant. Plausibly reflects anemia of CKD, but underpowered and should be treated as a hypothesis.\"}], \"summary\": \"Cases show a strong disease-driven signal that is almost entirely eGFR-mediated (eGFR 38.8 vs 83.3). Cystatin C, B2M, TNF receptors, KIM-1, NGAL and FGF-23 rise unadjusted and vanish after eGFR adjustment. Because DKD lowers eGFR, these are disease biology but add no eGFR-independent information. No protein reaches q<0.10 after full adjustment. The best residual candidate is GDF-15 (adjusted fold 1.66, q 0.30). Platelet-release and neutrophil proteins reflect preanalytical handling or site imbalance (site B: 64% of cases vs 32% of controls), not disease. Adjusted module effects are null. Next steps: state the eGFR-adjustment estimand, stratify by site, and validate GDF-15 in an independent cohort with controlled sample handling.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.009876825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13961,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 16263,
+    "output_tokens_details": {
+      "thinking_tokens": 13749
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13961
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 16263,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13961,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13961,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22452
+}

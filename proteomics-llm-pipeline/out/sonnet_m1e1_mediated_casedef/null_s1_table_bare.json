@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Renal filtration / eGFR-linked markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "Endostatin",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "Endostatin",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "rationale": "B2M and Cystatin C are the strongest hits (q<0.004). Their co-elevation with TNF receptors, FGF-23 and KIM-1 fits lower eGFR in cases, plus RA inflammation. Creatinine/eGFR and age or sex are needed to rule out a confounder."
+      },
+      {
+        "label": "Platelet-granule release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "rationale": "Platelet-stored proteins rise together by about 1.6-2.2x. That pattern is typical of ex vivo platelet activation or carryover from sample handling, though RA thrombocytosis could contribute. Platelet counts and processing batch should be checked."
+      },
+      {
+        "label": "Modest inflammatory / tissue-remodeling signal",
+        "proteins": [
+          "Osteopontin",
+          "TNF-a",
+          "MMP-9 total",
+          "Elastase-2",
+          "IL-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Osteopontin",
+          "TNF-a",
+          "MMP-9 total",
+          "Elastase-2",
+          "IL-6"
+        ],
+        "rationale": "Directionally consistent with RA inflammation but small and not significant after FDR (q about 0.26-0.6). SAA, MMP-3 and IL-6 are essentially unchanged, so the inflammatory signal is weak."
+      }
+    ],
+    "summary": "The most robust differences are B2M and Cystatin C (q<0.004), together with TNF-RI/RII, FGF-23, KIM-1 and Endostatin. This renal-filtration pattern suggests lower eGFR in cases, which counts as disease-mediated biology if confirmed with creatinine/eGFR. A second block of platelet-derived proteins (NAP-2, PF-4, sCD40L, PDGF, RANTES) is up about 2x, most plausibly from platelet activation during sample handling, so it should be treated cautiously. Classical RA inflammatory markers are weak or null (SAA, IL-6, MMP-3). Many low-abundance cytokines are mostly below LLOD and uninformative."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.8,\n  \"findings\": [\n    {\n      \"label\": \"Renal filtration / eGFR-linked markers\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"Endostatin\", \"HAVCR1-KIM-1\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"Endostatin\", \"HAVCR1-KIM-1\", \"GDF-15\"],\n      \"rationale\": \"B2M and Cystatin C are the strongest hits (q<0.004). Their co-elevation with TNF receptors, FGF-23 and KIM-1 fits lower eGFR in cases, plus RA inflammation. Creatinine/eGFR and age or sex are needed to rule out a confounder.\"\n    },\n    {\n      \"label\": \"Platelet-granule release cluster\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n      \"rationale\": \"Platelet-stored proteins rise together by about 1.6-2.2x. That pattern is typical of ex vivo platelet activation or carryover from sample handling, though RA thrombocytosis could contribute. Platelet counts and processing batch should be checked.\"\n    },\n    {\n      \"label\": \"Modest inflammatory / tissue-remodeling signal\",\n      \"proteins\": [\"Osteopontin\", \"TNF-a\", \"MMP-9 total\", \"Elastase-2\", \"IL-6\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"Osteopontin\", \"TNF-a\", \"MMP-9 total\", \"Elastase-2\", \"IL-6\"],\n      \"rationale\": \"Directionally consistent with RA inflammation but small and not significant after FDR (q about 0.26-0.6). SAA, MMP-3 and IL-6 are essentially unchanged, so the inflammatory signal is weak.\"\n    }\n  ],\n  \"summary\": \"The most robust differences are B2M and Cystatin C (q<0.004), together with TNF-RI/RII, FGF-23, KIM-1 and Endostatin. This renal-filtration pattern suggests lower eGFR in cases, which counts as disease-mediated biology if confirmed with creatinine/eGFR. A second block of platelet-derived proteins (NAP-2, PF-4, sCD40L, PDGF, RANTES) is up about 2x, most plausibly from platelet activation during sample handling, so it should be treated cautiously. Classical RA inflammatory markers are weak or null (SAA, IL-6, MMP-3). Many low-abundance cytokines are mostly below LLOD and uninformative.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0363565,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6021,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2130,
+    "output_tokens_details": {
+      "thinking_tokens": 960
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6021
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2130,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6021,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6021,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6813
+}

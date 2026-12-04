@@ -1,0 +1,109 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Kidney-filtration proteins up, explained by lower eGFR in cases",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "P005",
+          "AX2"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68 vs 83). The unadjusted module effect (q=1.5e-5) vanishes after adjustment (q=0.6). This is eGFR-mediated, but whether RA causes the eGFR gap is unproven."
+      },
+      {
+        "label": "Platelet-release proteins up, tied to site B and sample handling",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P014",
+          "P008",
+          "P009",
+          "P015",
+          "P016"
+        ],
+        "rationale": "Cases are enriched at site B (32 vs 16), which has a high platelet score. Effects vanish after adjusting for platelet score and site (q_adj 0.74-0.99). This looks like a processing artifact, not RA."
+      },
+      {
+        "label": "GDF-15 modestly up, not robust",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001"
+        ],
+        "rationale": "The only assay near threshold (q_adj 0.065, fc 1.44), and it is also an eGFR-linked marker (egfr-only q 0.35). Plausibly inflammatory and consistent with RA, but not established."
+      }
+    ],
+    "summary": "No protein passes q<0.05 after adjustment. Unadjusted differences come from two sources: lower eGFR in cases (Cystatin C, B2M, TNF receptors, GDF-15) and site/platelet-release artifact, since cases are enriched at site B. Both effects largely disappear after adjustment. The acute-phase (SAA, IL-6), IFN-gamma and ECM modules show no RA-like signal, and several inflammatory cytokines were dropped for low quantifiability. GDF-15 is a weak, uncertain candidate. Overall evidence for a real RA protein signal is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"Kidney-filtration proteins up, explained by lower eGFR in cases\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"P005\", \"AX2\"],\n   \"rationale\": \"Cases have markedly lower eGFR (68 vs 83). The unadjusted module effect (q=1.5e-5) vanishes after adjustment (q=0.6). This is eGFR-mediated, but whether RA causes the eGFR gap is unproven.\"},\n  {\"label\": \"Platelet-release proteins up, tied to site B and sample handling\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M02\", \"AX1\", \"P003\", \"P014\", \"P008\", \"P009\", \"P015\", \"P016\"],\n   \"rationale\": \"Cases are enriched at site B (32 vs 16), which has a high platelet score. Effects vanish after adjusting for platelet score and site (q_adj 0.74-0.99). This looks like a processing artifact, not RA.\"},\n  {\"label\": \"GDF-15 modestly up, not robust\",\n   \"proteins\": [\"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P001\"],\n   \"rationale\": \"The only assay near threshold (q_adj 0.065, fc 1.44), and it is also an eGFR-linked marker (egfr-only q 0.35). Plausibly inflammatory and consistent with RA, but not established.\"}\n ],\n \"summary\": \"No protein passes q<0.05 after adjustment. Unadjusted differences come from two sources: lower eGFR in cases (Cystatin C, B2M, TNF receptors, GDF-15) and site/platelet-release artifact, since cases are enriched at site B. Both effects largely disappear after adjustment. The acute-phase (SAA, IL-6), IFN-gamma and ECM modules show no RA-like signal, and several inflammatory cytokines were dropped for low quantifiability. GDF-15 is a weak, uncertain candidate. Overall evidence for a real RA protein signal is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.055679000000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14074,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2049,
+    "output_tokens_details": {
+      "thinking_tokens": 1090
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14074
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2049,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14074,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14074,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22701
+}

@@ -1,0 +1,115 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Kidney-filtration markers up via lower eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (69 vs 86). Unadjusted elevation (q=3e-6) vanishes with eGFR adjustment, so the rise is mediated by reduced filtration. This is an indirect disease effect, not a direct protein signal. Renal cause (RA, drugs, or sampling) is unclear."
+      },
+      {
+        "label": "Platelet-release proteins up, tied to site B",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "AX1",
+          "AX2",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Cases are mostly site B (35/50) while controls are mostly site A. Platelet score is higher at site B and in cases. Effects vanish after adjustment (q_adj \u22650.73), consistent with ex vivo platelet activation by site, not RA."
+      },
+      {
+        "label": "Site and case status are confounded",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C",
+          "FGF-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "covariate_balance.site",
+          "P023",
+          "P013",
+          "P007"
+        ],
+        "rationale": "Site is nearly collinear with case status (p=5e-7). Site-linked shifts such as I-TAC-CXCL11 up after adjustment cannot be separated from disease. None are significant (q_adj \u22650.27)."
+      }
+    ],
+    "summary": "No assay is significant after adjustment (none at q_adj <0.10), and no module is significant. Unadjusted differences are explained by two imbalances: lower eGFR in cases, which raises B2M, Cystatin C and TNF receptors, and site B/platelet-activation artifact, which raises CD40L, PF-4, NAP-2 and PDGF. The eGFR effect is an indirect disease consequence, not a direct RA marker. Inflammatory modules (acute phase, IL-6, SAA) show no adjusted signal. Site/case collinearity limits power, so a modest RA signal cannot be excluded, but none is supported here."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.25,\n \"findings\": [\n  {\n   \"label\": \"Kidney-filtration markers up via lower eGFR\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have markedly lower eGFR (69 vs 86). Unadjusted elevation (q=3e-6) vanishes with eGFR adjustment, so the rise is mediated by reduced filtration. This is an indirect disease effect, not a direct protein signal. Renal cause (RA, drugs, or sampling) is unclear.\"\n  },\n  {\n   \"label\": \"Platelet-release proteins up, tied to site B\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"M02\", \"AX1\", \"AX2\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"Cases are mostly site B (35/50) while controls are mostly site A. Platelet score is higher at site B and in cases. Effects vanish after adjustment (q_adj \u22650.73), consistent with ex vivo platelet activation by site, not RA.\"\n  },\n  {\n   \"label\": \"Site and case status are confounded\",\n   \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\", \"FGF-23\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"covariate_balance.site\", \"P023\", \"P013\", \"P007\"],\n   \"rationale\": \"Site is nearly collinear with case status (p=5e-7). Site-linked shifts such as I-TAC-CXCL11 up after adjustment cannot be separated from disease. None are significant (q_adj \u22650.27).\"\n  }\n ],\n \"summary\": \"No assay is significant after adjustment (none at q_adj <0.10), and no module is significant. Unadjusted differences are explained by two imbalances: lower eGFR in cases, which raises B2M, Cystatin C and TNF receptors, and site B/platelet-activation artifact, which raises CD40L, PF-4, NAP-2 and PDGF. The eGFR effect is an indirect disease consequence, not a direct RA marker. Inflammatory modules (acute phase, IL-6, SAA) show no adjusted signal. Site/case collinearity limits power, so a modest RA signal cannot be excluded, but none is supported here.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0552215,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13935,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2038,
+    "output_tokens_details": {
+      "thinking_tokens": 976
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13935
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2038,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13935,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13935,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22484
+}

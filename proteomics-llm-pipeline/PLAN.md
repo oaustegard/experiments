@@ -217,3 +217,16 @@ Runs: blind-diabetic_nephropathy and null (the control: cases have lower eGFR th
   disease_biology, because the schema cannot tell a disease that lowers eGFR from a cohort that
   happens to differ in it. Cases' eGFR is 38 in the nephropathy and 68 in null; only that size
   difference separates them.
+
+## Round 9 (added before running it): tell the model what the cases have
+
+Round 8 showed the data alone cannot say whether reduced filtration is the disease. A real study
+states its case definition, so `--casedef` adds one line before the output instructions: "Study
+design: cases have <definition>; controls do not." Schema mediated, pipeline m1e1, all four arms,
+seeds 1-3, both models: 48 calls.
+- blind-diabetic_nephropathy with "type 2 diabetes with diabetic kidney disease";
+- null with "rheumatoid arthritis" (cases' eGFR is still 68 against 85).
+
+- P24. Nephropathy detected in at least 16 of 24 runs (17 in Round 8), including at least 3 of 6
+  in the detailed-instruction packet arm (1 of 6 in Round 8).
+- P25. Null runs calling 2+ kidney proteins disease fall to at most 3 of 24 (12 in Round 8).

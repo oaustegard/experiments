@@ -65,6 +65,15 @@ def with_schema(prompt, schema):
     return prompt.replace(anchor, MEDIATED_BARE + anchor, 1)
 
 
+def with_casedef(prompt, text):
+    """Round 9: state the study's case definition before the output instructions."""
+    if not text:
+        return prompt
+    anchor = "Name proteins exactly as they appear in the data."
+    assert anchor in prompt
+    return prompt.replace(anchor, f"Study design: cases have {text}; controls do not.\n\n" + anchor, 1)
+
+
 SYSTEM = "You are a careful biostatistician and plasma-proteomics specialist. Answer with JSON only."
 
 

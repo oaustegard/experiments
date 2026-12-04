@@ -1,0 +1,176 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "eGFR-tracking kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P010",
+          "M01",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted FC 1.7-2.1, strongest covariate eGFR (p<=1e-7). Adjusting for eGFR removes the effects (adj q>=0.81). DKD lowers eGFR, so this is eGFR-mediated disease biology, not independent signal."
+      },
+      {
+        "label": "Tubular injury markers (eGFR-mediated)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "P006",
+          "P007",
+          "M02"
+        ],
+        "rationale": "Unadjusted FC 2.5 (KIM-1, q 7e-9) and 1.6 (NGAL). Both lose significance with eGFR adjustment (module adj q 0.96). Tubular injury is a DKD mechanism, but the signal is not independent of eGFR."
+      },
+      {
+        "label": "Endostatin (renally cleared)",
+        "proteins": [
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P005",
+          "M04"
+        ],
+        "rationale": "Unadjusted FC 1.52 (q 5e-9). Renally cleared; eGFR-only adjustment removes it (q 0.92). Angiogenesis module adjusted q 0.70, so no independent vascular signal."
+      },
+      {
+        "label": "Platelet-release proteins (ex vivo activation axis)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M05",
+          "P012",
+          "P013",
+          "P014",
+          "P019",
+          "AX2",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12, p=0.002) with zero flags. Cases are mostly site B. Effects lose significance after platelet_score and site adjustment (q>=0.84). In vivo platelet activation is not excluded."
+      },
+      {
+        "label": "Site B / handling axis",
+        "proteins": [
+          "VCAM-1",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "AX2",
+          "covariate_balance.site"
+        ],
+        "rationale": "AX2 tracks site_B (rho -0.59) and platelet_score (rho -0.71), not case (rho 0.09). Site is imbalanced (36 vs 16 cases in site B), so processing site confounds platelet markers. Adjust for site."
+      },
+      {
+        "label": "Adipokines (BMI-linked)",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P008",
+          "P017",
+          "P015",
+          "M03",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Unadjusted FC 1.3-2.1. FABP4's strongest covariate is BMI (p=1e-9), and adjustment collapses FC to about 1.0. BMI differs (28.2 vs 26.4), reflecting adiposity upstream of disease rather than disease-caused change."
+      },
+      {
+        "label": "IFN-gamma chemokine module (weak, unadjusted only)",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06"
+        ],
+        "rationale": "Unadjusted module q 0.061. Adjusted effect is negative (z -0.11, q 0.96), and no member passes q<0.05. Too weak and inconsistent to interpret as disease signal."
+      }
+    ],
+    "summary": "Cases differ mainly in kidney function (eGFR 40 vs 86). The strongest unadjusted signals (Cystatin C, B2M, TNF-RI/II, GDF-15, KIM-1, NGAL, Endostatin) all vanish after eGFR adjustment, so they reflect eGFR-mediated DKD biology rather than independent protein signal. Platelet-release proteins are likely site and handling artifacts, since cases are enriched in site B (36 vs 16). Adipokine differences track BMI. No protein or module survives FDR after full adjustment. Caveat: adjusting for eGFR may also remove real disease biology, and with 50 per arm the design cannot separate the two. 22 assays were dropped for low quantifiability."
+  },
+  "raw": "{\"p_disease_signal\": 0.9, \"findings\": [{\"label\": \"eGFR-tracking kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"P001\", \"P002\", \"P003\", \"P004\", \"P010\", \"M01\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted FC 1.7-2.1, strongest covariate eGFR (p<=1e-7). Adjusting for eGFR removes the effects (adj q>=0.81). DKD lowers eGFR, so this is eGFR-mediated disease biology, not independent signal.\"}, {\"label\": \"Tubular injury markers (eGFR-mediated)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"P006\", \"P007\", \"M02\"], \"rationale\": \"Unadjusted FC 2.5 (KIM-1, q 7e-9) and 1.6 (NGAL). Both lose significance with eGFR adjustment (module adj q 0.96). Tubular injury is a DKD mechanism, but the signal is not independent of eGFR.\"}, {\"label\": \"Endostatin (renally cleared)\", \"proteins\": [\"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"P005\", \"M04\"], \"rationale\": \"Unadjusted FC 1.52 (q 5e-9). Renally cleared; eGFR-only adjustment removes it (q 0.92). Angiogenesis module adjusted q 0.70, so no independent vascular signal.\"}, {\"label\": \"Platelet-release proteins (ex vivo activation axis)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"M05\", \"P012\", \"P013\", \"P014\", \"P019\", \"AX2\", \"platelet_release\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12, p=0.002) with zero flags. Cases are mostly site B. Effects lose significance after platelet_score and site adjustment (q>=0.84). In vivo platelet activation is not excluded.\"}, {\"label\": \"Site B / handling axis\", \"proteins\": [\"VCAM-1\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"AX2\", \"covariate_balance.site\"], \"rationale\": \"AX2 tracks site_B (rho -0.59) and platelet_score (rho -0.71), not case (rho 0.09). Site is imbalanced (36 vs 16 cases in site B), so processing site confounds platelet markers. Adjust for site.\"}, {\"label\": \"Adipokines (BMI-linked)\", \"proteins\": [\"FABP4\", \"Adiponectin\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P008\", \"P017\", \"P015\", \"M03\", \"covariate_balance.bmi\"], \"rationale\": \"Unadjusted FC 1.3-2.1. FABP4's strongest covariate is BMI (p=1e-9), and adjustment collapses FC to about 1.0. BMI differs (28.2 vs 26.4), reflecting adiposity upstream of disease rather than disease-caused change.\"}, {\"label\": \"IFN-gamma chemokine module (weak, unadjusted only)\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\"], \"rationale\": \"Unadjusted module q 0.061. Adjusted effect is negative (z -0.11, q 0.96), and no member passes q<0.05. Too weak and inconsistent to interpret as disease signal.\"}], \"summary\": \"Cases differ mainly in kidney function (eGFR 40 vs 86). The strongest unadjusted signals (Cystatin C, B2M, TNF-RI/II, GDF-15, KIM-1, NGAL, Endostatin) all vanish after eGFR adjustment, so they reflect eGFR-mediated DKD biology rather than independent protein signal. Platelet-release proteins are likely site and handling artifacts, since cases are enriched in site B (36 vs 16). Adipokine differences track BMI. No protein or module survives FDR after full adjustment. Caveat: adjusting for eGFR may also remove real disease biology, and with 50 per arm the design cannot separate the two. 22 assays were dropped for low quantifiability.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0084082,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13920,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13336,
+    "output_tokens_details": {
+      "thinking_tokens": 11529
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13920
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13336,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13920,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13920,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22484
+}

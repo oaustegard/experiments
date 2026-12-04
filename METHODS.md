@@ -4270,7 +4270,8 @@ table claimed a signal on 16 of 20 nulls, so the bare table's kidney-injury dete
 overcalling. And a disease that is itself kidney failure cannot be scored as disease while the
 instructions define eGFR as a confounder; rewording to let disease act through eGFR found it
 (17 of 24) but called kidney proteins disease on null data in 12 of 24, since only the study design
-says which it is. Give the interpreter the case definition. Test the module file on a scenario where its nuisance
+says which it is. One line stating the case definition fixed it: 24 of 24 found, and no
+detailed-instruction run mislabelled null data. Give the interpreter the case definition. Test the module file on a scenario where its nuisance
 labels are wrong, and include one where a usual confounder is the disease.
 
 ### Frozen decision-model [MASK] vectors learn a listener's taste far slower than counted features (strudel-taste)

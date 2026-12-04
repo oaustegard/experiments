@@ -1,0 +1,95 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.08,
+    "findings": [
+      {
+        "label": "Kidney-filtration proteins raised in cases",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86). The module effect vanishes after adjustment (q_adj 0.75) and is nearly gone with eGFR alone. Whether RA caused the eGFR drop cannot be determined."
+      },
+      {
+        "label": "Platelet-release proteins raised in cases, tied to site B",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "AX1",
+          "AX2",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028"
+        ],
+        "rationale": "Platelet score is higher in cases and in site B, and cases are mostly site B (35 of 50 vs 9 of 50 controls). Fold changes collapse to about 1 after adjustment, consistent with ex vivo platelet activation."
+      }
+    ],
+    "summary": "No protein reaches q_adj < 0.10 and no module is significant after adjustment. Unadjusted case-control differences are explained by two imbalances. Cases have lower eGFR, which raises filtered proteins (B2M, Cystatin C, TNF receptors). Cases are also concentrated at site B, which has higher platelet-release scores, so platelet proteins are raised. Expected RA signals (acute phase, IL-6, SAA, MMPs) are absent after adjustment. The data do not support a robust disease-related protein signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.08,\n \"findings\": [\n  {\"label\": \"Kidney-filtration proteins raised in cases\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\"],\n   \"rationale\": \"Cases have lower eGFR (69 vs 86). The module effect vanishes after adjustment (q_adj 0.75) and is nearly gone with eGFR alone. Whether RA caused the eGFR drop cannot be determined.\"},\n  {\"label\": \"Platelet-release proteins raised in cases, tied to site B\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"M02\", \"AX1\", \"AX2\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\"],\n   \"rationale\": \"Platelet score is higher in cases and in site B, and cases are mostly site B (35 of 50 vs 9 of 50 controls). Fold changes collapse to about 1 after adjustment, consistent with ex vivo platelet activation.\"}\n ],\n \"summary\": \"No protein reaches q_adj < 0.10 and no module is significant after adjustment. Unadjusted case-control differences are explained by two imbalances. Cases have lower eGFR, which raises filtered proteins (B2M, Cystatin C, TNF receptors). Cases are also concentrated at site B, which has higher platelet-release scores, so platelet proteins are raised. Expected RA signals (acute phase, IL-6, SAA, MMPs) are absent after adjustment. The data do not support a robust disease-related protein signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.051054,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14104,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1579,
+    "output_tokens_details": {
+      "thinking_tokens": 846
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14104
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1579,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14104,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14104,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22991
+}

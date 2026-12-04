@@ -1,0 +1,166 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Platelet-release proteins tracking platelet_score (preanalytical, site-linked)",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P003",
+          "P004",
+          "P010",
+          "P008",
+          "P028",
+          "M02",
+          "AX1",
+          "AX3",
+          "platelet_release"
+        ],
+        "rationale": "Unadjusted fold changes of about 1.8 shrink to about 0.8-1.3 after platelet_score adjustment. Platelet score is elevated in cases and strongly site-linked (site B mean 1.16 vs -0.19). Likely ex vivo activation; QC did not flag samples."
+      },
+      {
+        "label": "eGFR-linked kidney filtration proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Filtration proteins rise with lower eGFR (69 vs 86). Signal vanishes after eGFR adjustment (M01 adj q 0.75). Age is balanced, so the eGFR gap may be disease-mediated; adjusting for it could over-correct."
+      },
+      {
+        "label": "Site B over-representation and site-linked assays",
+        "proteins": [
+          "FGF-23",
+          "PDGF-C",
+          "I-TAC-CXCL11",
+          "TNF-a"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "P007",
+          "P013",
+          "P023",
+          "P019",
+          "AX1"
+        ],
+        "rationale": "Cases are 70% site B versus 18% of controls (p=5e-7). Several assays and the platelet score track site_B, so site processing, not disease, may explain these differences. Adjusted effects are unstable."
+      },
+      {
+        "label": "Hemolysis-linked red-cell proteins (sample quality)",
+        "proteins": [
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P025",
+          "M12",
+          "AX4",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-6 is lower in cases (fc 0.79) but hemolysis strongly predicts it (p=9e-16). Hemolysis does not differ by group (p=0.69), so this is a sample-quality effect, not a case difference. Adjusted fc 1.03."
+      },
+      {
+        "label": "Tubular injury markers (not significant)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P012"
+        ],
+        "rationale": "Unadjusted KIM-1 1.37x (q 0.18) and module q 0.10 are not significant. After adjustment the module effect turns negative (adj z -0.26, q 0.49). Cannot separate tubular injury from eGFR decline here."
+      },
+      {
+        "label": "Interferon-gamma chemokines (not supported)",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M05",
+          "P023",
+          "P030"
+        ],
+        "rationale": "Plausible RA interferon biology, but module q 0.49 with no member below q 0.05. I-TAC-CXCL11 adjusted FC 1.65 (q 0.27) is site_B-linked. Not supported as a disease signal."
+      }
+    ],
+    "summary": "No protein survives adjustment (no q_adj<0.10; all biology modules q_adj>=0.49). Unadjusted differences are explained by eGFR (filtration proteins), platelet_score (alpha-granule proteins, preanalytical and site-linked), and site B, which is over-represented in cases (70% vs 18%). Hemolysis does not differ by group. The study is 50/50 with severe site confounding and collinearity, so modest disease effects cannot be excluded, but no credible disease-related protein signal is supported. eGFR and platelet_score may themselves be disease-affected, so adjusting for them may over-correct."
+  },
+  "raw": "{\"p_disease_signal\": 0.12, \"findings\": [{\"label\": \"Platelet-release proteins tracking platelet_score (preanalytical, site-linked)\", \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P003\", \"P004\", \"P010\", \"P008\", \"P028\", \"M02\", \"AX1\", \"AX3\", \"platelet_release\"], \"rationale\": \"Unadjusted fold changes of about 1.8 shrink to about 0.8-1.3 after platelet_score adjustment. Platelet score is elevated in cases and strongly site-linked (site B mean 1.16 vs -0.19). Likely ex vivo activation; QC did not flag samples.\"}, {\"label\": \"eGFR-linked kidney filtration proteins\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Filtration proteins rise with lower eGFR (69 vs 86). Signal vanishes after eGFR adjustment (M01 adj q 0.75). Age is balanced, so the eGFR gap may be disease-mediated; adjusting for it could over-correct.\"}, {\"label\": \"Site B over-representation and site-linked assays\", \"proteins\": [\"FGF-23\", \"PDGF-C\", \"I-TAC-CXCL11\", \"TNF-a\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"P007\", \"P013\", \"P023\", \"P019\", \"AX1\"], \"rationale\": \"Cases are 70% site B versus 18% of controls (p=5e-7). Several assays and the platelet score track site_B, so site processing, not disease, may explain these differences. Adjusted effects are unstable.\"}, {\"label\": \"Hemolysis-linked red-cell proteins (sample quality)\", \"proteins\": [\"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"P025\", \"M12\", \"AX4\", \"erythrocyte_lysis\"], \"rationale\": \"PRDX-6 is lower in cases (fc 0.79) but hemolysis strongly predicts it (p=9e-16). Hemolysis does not differ by group (p=0.69), so this is a sample-quality effect, not a case difference. Adjusted fc 1.03.\"}, {\"label\": \"Tubular injury markers (not significant)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P012\"], \"rationale\": \"Unadjusted KIM-1 1.37x (q 0.18) and module q 0.10 are not significant. After adjustment the module effect turns negative (adj z -0.26, q 0.49). Cannot separate tubular injury from eGFR decline here.\"}, {\"label\": \"Interferon-gamma chemokines (not supported)\", \"proteins\": [\"I-TAC-CXCL11\", \"MIG-CXCL9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M05\", \"P023\", \"P030\"], \"rationale\": \"Plausible RA interferon biology, but module q 0.49 with no member below q 0.05. I-TAC-CXCL11 adjusted FC 1.65 (q 0.27) is site_B-linked. Not supported as a disease signal.\"}], \"summary\": \"No protein survives adjustment (no q_adj<0.10; all biology modules q_adj>=0.49). Unadjusted differences are explained by eGFR (filtration proteins), platelet_score (alpha-granule proteins, preanalytical and site-linked), and site B, which is over-represented in cases (70% vs 18%). Hemolysis does not differ by group. The study is 50/50 with severe site confounding and collinearity, so modest disease effects cannot be excluded, but no credible disease-related protein signal is supported. eGFR and platelet_score may themselves be disease-affected, so adjusting for them may over-correct.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0072307,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14124,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10930,
+    "output_tokens_details": {
+      "thinking_tokens": 9325
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14124
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10930,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14124,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14124,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22991
+}

@@ -1,0 +1,154 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "Filtration and clearance markers tracking eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "B2M 16000X q=6.2e-14",
+          "Cystatin C 16000X q=1.5e-12",
+          "TNF-RI 800X q=3.7e-10",
+          "TNF-RII 800X q=5.5e-11",
+          "egfr 39.4 vs 85.5"
+        ],
+        "rationale": "Ratios 1.8-2.2 match reduced renal clearance from DKD. Cystatin C is itself a GFR marker, so this is partly circular and not independent of eGFR."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "HAVCR1-KIM-1 2X q=3.8e-08",
+          "NGAL-LCN2 16000X q=6.6e-06",
+          "Osteopontin 800X q=0.002"
+        ],
+        "rationale": "Proximal tubular injury and inflammation markers rise with DKD. Biologically plausible, but eGFR-driven contribution cannot be excluded without adjustment."
+      },
+      {
+        "label": "FGF-23 phosphate-axis signal",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "FGF-23 2X ratio 2.342, q=9.3e-07"
+        ],
+        "rationale": "FGF-23 rises early in CKD with phosphate retention. Its magnitude fits kidney disease better than glucose metabolism."
+      },
+      {
+        "label": "Filtration-linked and age-related markers",
+        "proteins": [
+          "Endostatin",
+          "GDF-15",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "Endostatin 16000X q=1.8e-06",
+          "GDF-15 40X q=7.1e-07",
+          "Adiponectin 16000X q=0.1",
+          "age balanced 61.0 vs 61.6"
+        ],
+        "rationale": "Endostatin and GDF-15 accumulate with reduced clearance. Age is matched, so eGFR is the likely driver. Adiponectin is weaker and not significant after BH."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "PF-4-CXCL4 800X q=0.037",
+          "NAP-2-CXCL7 16000X q=0.0037",
+          "PDGF-A-B 2X q=0.019",
+          "CD40L soluble 2X q=0.0037",
+          "site imbalance A 15/41, B 35/9"
+        ],
+        "rationale": "Platelet proteins are up 1.8-2.2x. This could be slow processing (preanalytical) or real platelet activation in DKD or diabetes. Site imbalance makes processing differences plausible, so the source cannot be separated."
+      },
+      {
+        "label": "Adipose and metabolic markers",
+        "proteins": [
+          "FABP4",
+          "IGFBP-1",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4 800X q=0.00032",
+          "IGFBP-1 800X q=0.03",
+          "Resistin 800X q=0.03",
+          "BMI 26.3 vs 26.0"
+        ],
+        "rationale": "BMI is matched, so adipose signal is not obviously obesity. Diabetes and reduced kidney clearance are both plausible, and eGFR adjustment is needed."
+      }
+    ],
+    "summary": "Cases show a strong, coherent kidney-clearance pattern (B2M, cystatin C, TNF-R, KIM-1, NGAL, FGF-23), matching the eGFR gap of 39 vs 86. This largely reflects DKD itself, not a separate biomarker, so eGFR-adjusted analysis is needed to find signal beyond kidney function. Platelet proteins and FABP4 also pass BH correction, but may be preanalytical. Site is strongly imbalanced (A 15/41, B 35/9) and must be adjusted for. Many 2X assays are mostly below LLOD and should be excluded."
+  },
+  "raw": "{\"p_disease_signal\": 0.75, \"findings\": [{\"label\": \"Filtration and clearance markers tracking eGFR\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"B2M 16000X q=6.2e-14\", \"Cystatin C 16000X q=1.5e-12\", \"TNF-RI 800X q=3.7e-10\", \"TNF-RII 800X q=5.5e-11\", \"egfr 39.4 vs 85.5\"], \"rationale\": \"Ratios 1.8-2.2 match reduced renal clearance from DKD. Cystatin C is itself a GFR marker, so this is partly circular and not independent of eGFR.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"HAVCR1-KIM-1 2X q=3.8e-08\", \"NGAL-LCN2 16000X q=6.6e-06\", \"Osteopontin 800X q=0.002\"], \"rationale\": \"Proximal tubular injury and inflammation markers rise with DKD. Biologically plausible, but eGFR-driven contribution cannot be excluded without adjustment.\"}, {\"label\": \"FGF-23 phosphate-axis signal\", \"proteins\": [\"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"FGF-23 2X ratio 2.342, q=9.3e-07\"], \"rationale\": \"FGF-23 rises early in CKD with phosphate retention. Its magnitude fits kidney disease better than glucose metabolism.\"}, {\"label\": \"Filtration-linked and age-related markers\", \"proteins\": [\"Endostatin\", \"GDF-15\", \"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"Endostatin 16000X q=1.8e-06\", \"GDF-15 40X q=7.1e-07\", \"Adiponectin 16000X q=0.1\", \"age balanced 61.0 vs 61.6\"], \"rationale\": \"Endostatin and GDF-15 accumulate with reduced clearance. Age is matched, so eGFR is the likely driver. Adiponectin is weaker and not significant after BH.\"}, {\"label\": \"Platelet-derived proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"PF-4-CXCL4 800X q=0.037\", \"NAP-2-CXCL7 16000X q=0.0037\", \"PDGF-A-B 2X q=0.019\", \"CD40L soluble 2X q=0.0037\", \"site imbalance A 15/41, B 35/9\"], \"rationale\": \"Platelet proteins are up 1.8-2.2x. This could be slow processing (preanalytical) or real platelet activation in DKD or diabetes. Site imbalance makes processing differences plausible, so the source cannot be separated.\"}, {\"label\": \"Adipose and metabolic markers\", \"proteins\": [\"FABP4\", \"IGFBP-1\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4 800X q=0.00032\", \"IGFBP-1 800X q=0.03\", \"Resistin 800X q=0.03\", \"BMI 26.3 vs 26.0\"], \"rationale\": \"BMI is matched, so adipose signal is not obviously obesity. Diabetes and reduced kidney clearance are both plausible, and eGFR adjustment is needed.\"}], \"summary\": \"Cases show a strong, coherent kidney-clearance pattern (B2M, cystatin C, TNF-R, KIM-1, NGAL, FGF-23), matching the eGFR gap of 39 vs 86. This largely reflects DKD itself, not a separate biomarker, so eGFR-adjusted analysis is needed to find signal beyond kidney function. Platelet proteins and FABP4 also pass BH correction, but may be preanalytical. Site is strongly imbalanced (A 15/41, B 35/9) and must be adjusted for. Many 2X assays are mostly below LLOD and should be excluded.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.004307825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6429,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7008,
+    "output_tokens_details": {
+      "thinking_tokens": 5378
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6429
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7008,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6429,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6429,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7711
+}

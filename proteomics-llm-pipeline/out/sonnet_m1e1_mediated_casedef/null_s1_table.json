@@ -1,0 +1,119 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Platelet activation / release signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "rationale": "Platelet-granule proteins rise together by 1.6-2.2x, the pattern of ex vivo platelet activation from slow or variable processing. Cases come mostly from site B (35 of 44 site-B samples), so site-linked handling is likely."
+      },
+      {
+        "label": "Renal-filtered / eGFR-linked proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "rationale": "These proteins are cleared by the kidney and track lower eGFR (69 vs 86 in cases vs controls). The eGFR gap may reflect site or other factors rather than RA, so it is not a clear disease effect. B2M and TNF receptors may carry minor RA contribution."
+      },
+      {
+        "label": "Weak inflammatory / neutrophil-associated shifts",
+        "proteins": [
+          "TNF-a",
+          "MMP-9 total",
+          "Osteopontin",
+          "Elastase-2",
+          "IL-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "TNF-a",
+          "MMP-9 total",
+          "Osteopontin",
+          "Elastase-2",
+          "IL-6"
+        ],
+        "rationale": "Modest 1.2-1.3x increases, none significant after FDR (q>=0.26). They could reflect RA inflammation, but also neutrophil or platelet handling effects, site, or eGFR. Classic RA markers (MMP-3, SAA, calprotectin, YKL-40) are not clearly changed."
+      }
+    ],
+    "summary": "The strongest differences are explained by non-disease factors. A platelet-activation signature (CXCL7, PF4, PDGF, sCD40L) points to preanalytical handling, with cases concentrated at site B. Renal-filtered proteins (B2M, Cystatin C, TNF receptors, FGF-23, KIM-1) track the lower eGFR in cases. Expected RA inflammatory markers (MMP-3, SAA, calprotectin, YKL-40, IL-6) show little or no change, and nothing inflammatory survives FDR. Site is strongly confounded with case status. The data do not support a clear RA-specific protein signal."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.15,\n  \"findings\": [\n    {\n      \"label\": \"Platelet activation / release signature\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\", \"RANTES\"],\n      \"rationale\": \"Platelet-granule proteins rise together by 1.6-2.2x, the pattern of ex vivo platelet activation from slow or variable processing. Cases come mostly from site B (35 of 44 site-B samples), so site-linked handling is likely.\"\n    },\n    {\n      \"label\": \"Renal-filtered / eGFR-linked proteins\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\", \"GDF-15\"],\n      \"rationale\": \"These proteins are cleared by the kidney and track lower eGFR (69 vs 86 in cases vs controls). The eGFR gap may reflect site or other factors rather than RA, so it is not a clear disease effect. B2M and TNF receptors may carry minor RA contribution.\"\n    },\n    {\n      \"label\": \"Weak inflammatory / neutrophil-associated shifts\",\n      \"proteins\": [\"TNF-a\", \"MMP-9 total\", \"Osteopontin\", \"Elastase-2\", \"IL-6\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.25,\n      \"evidence\": [\"TNF-a\", \"MMP-9 total\", \"Osteopontin\", \"Elastase-2\", \"IL-6\"],\n      \"rationale\": \"Modest 1.2-1.3x increases, none significant after FDR (q>=0.26). They could reflect RA inflammation, but also neutrophil or platelet handling effects, site, or eGFR. Classic RA markers (MMP-3, SAA, calprotectin, YKL-40) are not clearly changed.\"\n    }\n  ],\n  \"summary\": \"The strongest differences are explained by non-disease factors. A platelet-activation signature (CXCL7, PF4, PDGF, sCD40L) points to preanalytical handling, with cases concentrated at site B. Renal-filtered proteins (B2M, Cystatin C, TNF receptors, FGF-23, KIM-1) track the lower eGFR in cases. Expected RA inflammatory markers (MMP-3, SAA, calprotectin, YKL-40, IL-6) show little or no change, and nothing inflammatory survives FDR. Site is strongly confounded with case status. The data do not support a clear RA-specific protein signal.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.039824,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6348,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2395,
+    "output_tokens_details": {
+      "thinking_tokens": 1224
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6348
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2395,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6348,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6348,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7638
+}

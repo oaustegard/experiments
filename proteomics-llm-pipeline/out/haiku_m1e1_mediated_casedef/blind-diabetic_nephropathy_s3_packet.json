@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "eGFR-mediated filtration proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P010",
+          "AX1",
+          "covariate_balance.egfr",
+          "egfr_only_model"
+        ],
+        "rationale": "Large unadjusted rise tracks eGFR (39.9 vs 86.3). DKD lowers eGFR, so this is disease-consistent, but adjusted effects vanish (M01 q_adj 0.96). It is a GFR readout, not independent biology."
+      },
+      {
+        "label": "Platelet-release preanalytical signal",
+        "proteins": [
+          "PF-4-CXCL4",
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M05",
+          "P019",
+          "P013",
+          "P014",
+          "P012",
+          "platelet_release",
+          "AX2"
+        ],
+        "rationale": "Platelet score is higher in cases (0.64 vs 0.12, p=0.002) with no flagged samples. Score is site-linked (B 1.09, A -0.39), consistent with ex vivo activation. Adjusted effects are null."
+      },
+      {
+        "label": "Site B batch imbalance",
+        "proteins": [
+          "PDGF-C",
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "covariate_balance.site",
+          "P027",
+          "P030",
+          "AX2"
+        ],
+        "rationale": "Cases are 72% site B versus 32% of controls (p=0.0001). Site B also drives platelet-score and protein variation, so site-linked batch effects confound unadjusted contrasts."
+      },
+      {
+        "label": "BMI-linked adipokines",
+        "proteins": [
+          "FABP4",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "P008",
+          "P017",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 fold change falls from 2.06 to 1.05 after BMI adjustment, and BMI is its strongest covariate (p=1e-9). Cases are heavier (28.2 vs 26.4), so the contrast reflects adiposity."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007",
+          "egfr_only_model"
+        ],
+        "rationale": "KIM-1 fold change of 2.5 unadjusted falls to 0.97 after eGFR adjustment; NGAL is 1.11 with q 0.96. Biologically plausible DKD markers, but tubular injury cannot be separated from GFR loss here."
+      },
+      {
+        "label": "Angiogenesis (weak)",
+        "proteins": [
+          "VEGF-A",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M04",
+          "P030",
+          "P005"
+        ],
+        "rationale": "Module adjusted z is 0.34 but q is 0.70, and no member has q<0.05. Endostatin is kidney-cleared and VEGF-A adjusted FC is 1.32 (q 0.96). Not supported."
+      }
+    ],
+    "summary": "No protein reaches q_adj<0.10 after covariate adjustment, and all modules have q_adj of at least 0.7. Unadjusted case differences are dominated by eGFR (39.9 vs 86.3). That is a consequence of the disease, so filtration proteins are disease-consistent but not independent evidence. Platelet-release differences look preanalytical and are entangled with site B, which is over-represented in cases. Adipokine differences reflect BMI. Adjusting for eGFR may over-adjust a disease mediator, so true effects could be hidden. Recommend mediation analysis, albuminuria, site-stratified analysis, and handling audits before drawing biological conclusions."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"eGFR-mediated filtration proteins\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P003\", \"P004\", \"P010\", \"AX1\", \"covariate_balance.egfr\", \"egfr_only_model\"], \"rationale\": \"Large unadjusted rise tracks eGFR (39.9 vs 86.3). DKD lowers eGFR, so this is disease-consistent, but adjusted effects vanish (M01 q_adj 0.96). It is a GFR readout, not independent biology.\"}, {\"label\": \"Platelet-release preanalytical signal\", \"proteins\": [\"PF-4-CXCL4\", \"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M05\", \"P019\", \"P013\", \"P014\", \"P012\", \"platelet_release\", \"AX2\"], \"rationale\": \"Platelet score is higher in cases (0.64 vs 0.12, p=0.002) with no flagged samples. Score is site-linked (B 1.09, A -0.39), consistent with ex vivo activation. Adjusted effects are null.\"}, {\"label\": \"Site B batch imbalance\", \"proteins\": [\"PDGF-C\", \"VEGF-A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"covariate_balance.site\", \"P027\", \"P030\", \"AX2\"], \"rationale\": \"Cases are 72% site B versus 32% of controls (p=0.0001). Site B also drives platelet-score and protein variation, so site-linked batch effects confound unadjusted contrasts.\"}, {\"label\": \"BMI-linked adipokines\", \"proteins\": [\"FABP4\", \"Adiponectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"P008\", \"P017\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 fold change falls from 2.06 to 1.05 after BMI adjustment, and BMI is its strongest covariate (p=1e-9). Cases are heavier (28.2 vs 26.4), so the contrast reflects adiposity.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M02\", \"P006\", \"P007\", \"egfr_only_model\"], \"rationale\": \"KIM-1 fold change of 2.5 unadjusted falls to 0.97 after eGFR adjustment; NGAL is 1.11 with q 0.96. Biologically plausible DKD markers, but tubular injury cannot be separated from GFR loss here.\"}, {\"label\": \"Angiogenesis (weak)\", \"proteins\": [\"VEGF-A\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M04\", \"P030\", \"P005\"], \"rationale\": \"Module adjusted z is 0.34 but q is 0.70, and no member has q<0.05. Endostatin is kidney-cleared and VEGF-A adjusted FC is 1.32 (q 0.96). Not supported.\"}], \"summary\": \"No protein reaches q_adj<0.10 after covariate adjustment, and all modules have q_adj of at least 0.7. Unadjusted case differences are dominated by eGFR (39.9 vs 86.3). That is a consequence of the disease, so filtration proteins are disease-consistent but not independent evidence. Platelet-release differences look preanalytical and are entangled with site B, which is over-represented in cases. Adipokine differences reflect BMI. Adjusting for eGFR may over-adjust a disease mediator, so true effects could be hidden. Recommend mediation analysis, albuminuria, site-stratified analysis, and handling audits before drawing biological conclusions.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.85)",
+  "cost_usd": 0.006175325000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14089,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8828,
+    "output_tokens_details": {
+      "thinking_tokens": 7323
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14089
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8828,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14089,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14089,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22991
+}
