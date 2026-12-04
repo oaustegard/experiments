@@ -1,13 +1,31 @@
 # memory-log-replay — results
 
-**Date**: 2026-12-04. **Model**: `claude-opus-5-5`, `--effort medium`, the same in every arm.
+**Date**: 2026-12-04. **Model**: `claude-opus-5-5`, `--effort medium`, in all three arms.
 **Pre-registration**: [`PLAN.md`](PLAN.md). **Counts**: [`results/summary.json`](results/summary.json).
 Questions, answers and transcripts are private and not committed.
 
-Muninn answered 40 generated questions about past work three ways: with memory
-search only (`recall`), with search over the archived session transcripts only
-(`logs`, `claude-workspace/scripts/sessions.py`), or with both. Twenty questions
-came from sessions and twenty from memories.
+Muninn is Oskar's Claude assistant. It keeps two records of past work:
+
+- **Memories:** about 5,000 short notes in a Turso database. A session writes them
+  through the `remember` tool, from claude.ai conversations, hub sessions and scripts.
+- **The transcript archive:** the full transcript of every session run in the
+  `claude-workspace` hub (Claude Code on the web), 866 sessions since 2026-09-10.
+  Conversations on claude.ai are not archived.
+
+Each question was answered by `claude -p` with one Bash tool and a short prompt
+listing the commands for its arm. There were three arms:
+
+- **`recall`:** `tools/recall.py` searches memories.
+- **`logs`:** `claude-workspace/scripts/sessions.py` searches and reads the archive
+  through an SQLite full-text index.
+- **`both`:** both sets of commands.
+
+Sonnet wrote the 40 questions. Twenty came from archived sessions and twenty from
+memories, one concrete fact each, phrased as Oskar might ask weeks later. Sonnet also
+graded each answer against the reference answer as correct, partial (part of the
+fact) or wrong. Only correct counts below. To rerun, use `python3 mlr.py sample`,
+then `gen`, `index`, `run`, `judge` and `summary`. Data goes to a private directory
+(see `mlr.py`).
 
 ## Result
 
@@ -22,7 +40,7 @@ transcript search alone 33, and each missed what the other covered.
 | run cost, total | $5.25 | $3.64 | $2.93 |
 | median cost per question | $0.098 | $0.052 | $0.067 |
 
-Paired exact McNemar on correct answers:
+Paired exact McNemar on correct answers. "8 to 0" means 8 questions only the first arm got right and 0 only the second:
 
 - `both` vs `recall`: 8 to 0 on session questions (p = 0.008), 0 to 0 on memory questions.
 - `logs` vs `recall`: 8 to 0 on session questions (p = 0.008), 0 to 7 on memory questions (p = 0.016).
@@ -54,11 +72,11 @@ Paired exact McNemar on correct answers:
 
 ## Audit
 
-Four `recall` runs were flagged (s04, s08, s09, s14). Each grepped a tool-result
-file that Claude Code had saved for that same run under `~/.claude/projects/`,
-because the result was too large to show inline. That re-reads the run's own
-recall output and reaches no other source, so these are false positives of the
-audit pattern. No `logs` or `both` run was flagged.
+Each run's Bash commands were checked for reaching outside its arm's tools: the
+other arm's script, the transcript files, the index file, git, Turso or the
+question file. Four `recall` runs matched. Each had grepped the file where
+Claude Code saved that same run's recall output when it was too large to show
+inline. No other source was involved, so no run reached outside its arm.
 
 ## Limits
 
@@ -69,8 +87,8 @@ audit pattern. No `logs` or `both` run was flagged.
 - One run per question per arm at one model and effort; 20 per source.
 - Sonnet wrote and graded the questions. The grading was not checked against a
   human.
-- `tools/recall.py` calls the remembering skill's `recall()`. The Muninn MCP
-  `recall` tool may rank differently.
+- `tools/recall.py` calls `recall()` from the Python library most hub sessions use.
+  The `recall` tool on Muninn's MCP server may rank results differently.
 
 ## Cost
 
