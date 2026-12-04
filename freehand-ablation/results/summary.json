@@ -1,0 +1,32 @@
+{
+ "arms": {
+  "stock": {
+   "n": 36,
+   "passed": 34,
+   "cost_total": 5.431,
+   "cost_median": 0.12555660000000002,
+   "turns_median": 3,
+   "wall_median_s": 22.7,
+   "output_tokens_total": 106203,
+   "errors": 0
+  },
+  "bare": {
+   "n": 36,
+   "passed": 34,
+   "cost_total": 3.28,
+   "cost_median": 0.0715996,
+   "turns_median": 3,
+   "wall_median_s": 20.8,
+   "output_tokens_total": 89004,
+   "errors": 0
+  }
+ },
+ "paired": {
+  "n": 36,
+  "stock_only": 1,
+  "bare_only": 1,
+  "mcnemar_p": 1.0,
+  "bare_cheaper": 36,
+  "sign_p": 2.9103830456733704e-11
+ }
+}
