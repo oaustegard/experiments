@@ -174,6 +174,8 @@ LOADINGS = {
     "D": {"MIG-CXCL9": 0.20, "IP-10-CXCL10": 0.18, "I-TAC-CXCL11": 0.15, "Galectin-9": 0.08,
           "IL-18BP": 0.08, "BAFF": 0.07, "B2M": 0.04, "TNF-RII": 0.05, "PD-L1 epitope 1": 0.10,
           "IL-2Ra": 0.07, "CD163": 0.05, "IFN-g": 0.10},
+    # renal scenario: tubular injury in cases, beyond what their lower eGFR explains
+    "R": {"HAVCR1-KIM-1": 0.25, "NGAL-LCN2": 0.15, "FGF-23": 0.10, "Osteopontin": 0.08},
 }
 
 # Truth sets the scorer uses.
@@ -183,4 +185,5 @@ TRUTH = {
     "kidney": [n for n, w in LOADINGS["K"].items() if w >= 0.07],
     "platelet": [n for n, w in LOADINGS["P"].items() if w >= 0.15],
     "hemolysis": list(LOADINGS["H"]),
+    "renal_core": ["HAVCR1-KIM-1", "NGAL-LCN2"],
 }

@@ -45,9 +45,10 @@ def simulate(scenario, seed, n_per_group=N_PER_GROUP):
     hemolysis = np.where(rng.random(n) < 0.08, rng.uniform(1, 3, n), 0.0)
     inflam = rng.normal(0, 1, n)
     disease = (is_case & signal).astype(float)
+    renal = (is_case & (scenario == "renal")).astype(float)
 
     factors = {"K": (85 - egfr) / 15, "A": (age - 60) / 10, "B": (bmi - 27) / 5,
-               "F": female.astype(float), "P": platelet, "H": hemolysis, "I": inflam, "D": disease}
+               "F": female.astype(float), "P": platelet, "H": hemolysis, "I": inflam, "D": disease, "R": renal}
 
     info = _assay_limits()
     plate_of = rng.integers(0, 2, n)  # two plates per dilution, samples randomised

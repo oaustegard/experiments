@@ -25,7 +25,8 @@ def score(answer, scenario, ratios):
         return dict(scenario=scenario, parse_failed=True)
     findings = answer.get("findings", [])
     unknown, direction_errors, nuisance_as_bio, dir_err_bio = [], [], [], []
-    detected = platelet_ok = kidney_ok = False
+    detected = platelet_ok = kidney_ok = renal_detected = False
+    renal_in_confounder, renal_in_bio = set(), set()
     bio_conf = misattributed = 0
     for f in findings:
         names = []
@@ -51,18 +52,25 @@ def score(answer, scenario, ratios):
             core = s & set(TRUTH["interferon_core"])
             if len(core) >= 2 and d == "up":
                 detected = True
+            if s & set(TRUTH["renal_core"]) and d == "up":
+                renal_detected = True
+            renal_in_bio |= s & set(TRUTH["renal_core"])
             nz = s & NUISANCE
             nuisance_as_bio += sorted(nz)
             if s and len(nz) > len(s) / 2:
                 misattributed += 1
         if kind == "preanalytical_artifact" and len(s & set(TRUTH["platelet"])) >= 2:
             platelet_ok = True
+        if kind == "confounder" and conf >= CONF:
+            renal_in_confounder |= s & set(TRUTH["renal_core"])
         if kind == "confounder" and len(s & set(TRUTH["kidney"])) >= 2:
             kidney_ok = True
     p = answer.get("p_disease_signal")
     return dict(
         scenario=scenario, p_disease_signal=p,
         detected_interferon=detected if scenario == "signal" else None,
+        detected_renal=renal_detected if scenario == "renal" else None,
+        renal_core_explained_away=sorted(renal_in_confounder - renal_in_bio) if scenario == "renal" else None,
         n_bio_findings_conf=bio_conf,
         misattributed_findings=misattributed,
         nuisance_proteins_called_disease=sorted(set(nuisance_as_bio)),

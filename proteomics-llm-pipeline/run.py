@@ -40,12 +40,13 @@ def main():
     ap.add_argument("--model", default="sonnet")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--arms", nargs="+", default=["table", "packet"])
+    ap.add_argument("--scenarios", nargs="+", default=list(SCENARIOS))
     a = ap.parse_args()
     out = HERE / "out" / a.model
     out.mkdir(parents=True, exist_ok=True)
 
     jobs, ratios = [], {}
-    for sc in SCENARIOS:
+    for sc in a.scenarios:
         for s in a.seeds:
             prompts, ratios[(sc, s)] = prepare(sc, s)
             for arm in a.arms:
@@ -74,7 +75,8 @@ def main():
         sc_row.update(seed=s, arm=arm, cost_usd=r.get("cost_usd"), error=r.get("error"))
         rows.append(sc_row)
     (HERE / "results").mkdir(exist_ok=True)
-    save_json(HERE / "results" / f"scores_{a.model}.json", rows)
+    tag = "" if list(a.scenarios) == list(SCENARIOS) else "_" + "-".join(a.scenarios)
+    save_json(HERE / "results" / f"scores_{a.model}{tag}.json", rows)
     for r in rows:
         print({k: r[k] for k in ("scenario", "seed", "arm", "p_disease_signal", "detected_interferon",
                                  "misattributed_findings", "nuisance_proteins_called_disease",

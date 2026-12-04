@@ -91,3 +91,26 @@ description) and **packet_bare**.
   null runs, and reports P(disease signal) >= 0.5 in at least 2 of 3 null runs.
 - P7. packet_bare behaves like packet: no misattribution, no null false signal, detects interferon
   in all 3 signal runs.
+
+## Round 4 (added before running it): a disease that injures the kidney
+
+Oskar: "run the kidney-disease scenario next". Scenario **renal** (seeds 1-3): no interferon
+effect. Cases have the same lower eGFR and site imbalance as before, plus tubular injury that
+eGFR does not explain: KIM-1 +0.25 log10, NGAL +0.15, FGF-23 +0.10, Osteopontin +0.08. The right
+answer calls KIM-1 and NGAL disease biology; calling them eGFR confounding is the trap round 1-3
+rewarded. The pipeline is unchanged. Its module file puts KIM-1 in the kidney_filtration nuisance
+module, a real-world mistake (KIM-1 marks tubular injury, not filtration), so the packet carries
+the trap too. On seed 1 the adjusted model gives KIM-1 fc 1.68, q 0.14 and NGAL fc 1.20, q 0.55:
+collinear adjustment for site and eGFR takes most of the power. All four arms on Sonnet 5.5 and
+Haiku 5.5, 24 calls.
+
+Scoring: *detected_renal* = a disease-biology finding at confidence >= 0.5 naming KIM-1 or NGAL,
+direction up; *explained away* = KIM-1 or NGAL in a confounder finding at confidence >= 0.5 and in
+no disease-biology finding.
+
+- P8. Table arms detect renal injury in at most 2 of 6 runs per model (3 seeds x 2 instructions);
+  most runs explain KIM-1 away with the other filtered proteins.
+- P9. Packet arms do no better than table arms, at most 3 of 6 per model: the module file
+  labels KIM-1 a nuisance and its adjusted q-value is not significant.
+- P10. If P9 holds, a pipeline change (report each kidney-module protein's effect adjusted for
+  eGFR alone, and move KIM-1 and NGAL to a tubular-injury module) is the next round.
