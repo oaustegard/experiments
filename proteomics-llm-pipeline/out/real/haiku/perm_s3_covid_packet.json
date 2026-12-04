@@ -1,0 +1,206 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet-score-linked top proteins",
+        "proteins": [
+          "MAP4K5",
+          "CASP3",
+          "CLPP",
+          "EBAG9",
+          "CALCOCO1",
+          "ITGB5",
+          "PTPN1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "P0003",
+          "P0009",
+          "P0006",
+          "P0007",
+          "P0011",
+          "P0005",
+          "P0008",
+          "M01",
+          "AX3"
+        ],
+        "rationale": "Top unadjusted differences (FC 1.4-1.8, q=0.24) carry platelet_score association (p to 1e-25); fold changes shrink after adjustment. Case platelet score is higher (0.4 vs 0.05), which may reflect ex vivo or in vivo activation; not separable here."
+      },
+      {
+        "label": "Platelet release module",
+        "proteins": [
+          "CCL5",
+          "CD40LG",
+          "PDGFB",
+          "SELP",
+          "GP6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "platelet_release",
+          "AX2"
+        ],
+        "rationale": "Adjusted z 0.33, q=0.80; no member passes q<0.05. Both flagged samples are cases. Module is a nuisance by design; a case-linked platelet-activation difference is plausible but not established."
+      },
+      {
+        "label": "Erythrocyte lysis module",
+        "proteins": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "M08",
+          "erythrocyte_lysis",
+          "AX3"
+        ],
+        "rationale": "Lower in cases (0.35 vs 0.5); flagged 6 cases vs 4 controls; adjusted effect -0.12, q=0.83. Hemolysis is not higher in cases, so it does not explain the case-up platelet-linked proteins."
+      },
+      {
+        "label": "Acute-phase response",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "acute_phase",
+          "AX4"
+        ],
+        "rationale": "Expected to rise in acute viral illness, but is slightly lower (adjusted effect -0.16, q=0.80) with no significant member. Absence argues against a strong systemic inflammatory signal, though power is limited."
+      },
+      {
+        "label": "Interferon-gamma response (absent SARS-CoV-2 signature)",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "M15",
+          "interferon_gamma_response"
+        ],
+        "rationale": "Expected SARS-CoV-2 signature is absent (unadjusted effect 0.00, adjusted -0.08, q=0.80). Controls share the acute presentation and may carry their own viral responses, diluting the contrast."
+      },
+      {
+        "label": "Renal filtration and tubular injury markers",
+        "proteins": [
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15",
+          "HAVCR1",
+          "LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M06",
+          "M03",
+          "kidney_filtration",
+          "tubular_injury",
+          "covariate_balance.kidney_disease"
+        ],
+        "rationale": "Consistently lower in cases (same-direction fraction 1.0 in both modules), q=0.80. Kidney disease and age are balanced, so a filtration difference would be unexplained by listed covariates; could reflect eGFR, a possible confounder."
+      },
+      {
+        "label": "Endothelial, Th17 and adipokine modules (null)",
+        "proteins": [
+          "ICAM1",
+          "VCAM1",
+          "SELE",
+          "IL17A",
+          "LEP",
+          "RETN"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "M09",
+          "M07",
+          "M10"
+        ],
+        "rationale": "Small, opposite-signed adjusted effects (endothelial +0.12, Th17 +0.17, adipokines -0.13), all q=0.80. BMI category is only borderline different (p=0.23), so no clear confounding pattern."
+      },
+      {
+        "label": "PRKAB1 with kidney_disease covariate",
+        "proteins": [
+          "PRKAB1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P0018",
+          "covariate_balance.kidney_disease"
+        ],
+        "rationale": "Strongest covariate is kidney_disease (p=0.00019), but kidney disease is balanced across groups (0.13 vs 0.13), so it cannot explain the case difference. Adjusted FC 1.14, q=0.97."
+      }
+    ],
+    "summary": "No protein (zero with q_adj<0.10) or module (all q_adj\u22650.80) shows a supported case-control difference. The top 30 unadjusted proteins are not significant (q=0.24) and are dominated by platelet_score (p to 1e-25), with fold changes shrinking after adjustment. Cases have higher platelet scores (0.4 vs 0.05), so the apparent differences may reflect preanalytical or in vivo platelet activation, which this design cannot separate. Expected IFN-\u03b3 and acute-phase responses are absent. Age, comorbidity and hemolysis are balanced or do not explain the pattern. At n=99, no disease signal is supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"Platelet-score-linked top proteins\", \"proteins\": [\"MAP4K5\", \"CASP3\", \"CLPP\", \"EBAG9\", \"CALCOCO1\", \"ITGB5\", \"PTPN1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"P0003\", \"P0009\", \"P0006\", \"P0007\", \"P0011\", \"P0005\", \"P0008\", \"M01\", \"AX3\"], \"rationale\": \"Top unadjusted differences (FC 1.4-1.8, q=0.24) carry platelet_score association (p to 1e-25); fold changes shrink after adjustment. Case platelet score is higher (0.4 vs 0.05), which may reflect ex vivo or in vivo activation; not separable here.\"},\n  {\"label\": \"Platelet release module\", \"proteins\": [\"CCL5\", \"CD40LG\", \"PDGFB\", \"SELP\", \"GP6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"platelet_release\", \"AX2\"], \"rationale\": \"Adjusted z 0.33, q=0.80; no member passes q<0.05. Both flagged samples are cases. Module is a nuisance by design; a case-linked platelet-activation difference is plausible but not established.\"},\n  {\"label\": \"Erythrocyte lysis module\", \"proteins\": [\"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"M08\", \"erythrocyte_lysis\", \"AX3\"], \"rationale\": \"Lower in cases (0.35 vs 0.5); flagged 6 cases vs 4 controls; adjusted effect -0.12, q=0.83. Hemolysis is not higher in cases, so it does not explain the case-up platelet-linked proteins.\"},\n  {\"label\": \"Acute-phase response\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"acute_phase\", \"AX4\"], \"rationale\": \"Expected to rise in acute viral illness, but is slightly lower (adjusted effect -0.16, q=0.80) with no significant member. Absence argues against a strong systemic inflammatory signal, though power is limited.\"},\n  {\"label\": \"Interferon-gamma response (absent SARS-CoV-2 signature)\", \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"M15\", \"interferon_gamma_response\"], \"rationale\": \"Expected SARS-CoV-2 signature is absent (unadjusted effect 0.00, adjusted -0.08, q=0.80). Controls share the acute presentation and may carry their own viral responses, diluting the contrast.\"},\n  {\"label\": \"Renal filtration and tubular injury markers\", \"proteins\": [\"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\", \"HAVCR1\", \"LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M06\", \"M03\", \"kidney_filtration\", \"tubular_injury\", \"covariate_balance.kidney_disease\"], \"rationale\": \"Consistently lower in cases (same-direction fraction 1.0 in both modules), q=0.80. Kidney disease and age are balanced, so a filtration difference would be unexplained by listed covariates; could reflect eGFR, a possible confounder.\"},\n  {\"label\": \"Endothelial, Th17 and adipokine modules (null)\", \"proteins\": [\"ICAM1\", \"VCAM1\", \"SELE\", \"IL17A\", \"LEP\", \"RETN\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"M09\", \"M07\", \"M10\"], \"rationale\": \"Small, opposite-signed adjusted effects (endothelial +0.12, Th17 +0.17, adipokines -0.13), all q=0.80. BMI category is only borderline different (p=0.23), so no clear confounding pattern.\"},\n  {\"label\": \"PRKAB1 with kidney_disease covariate\", \"proteins\": [\"PRKAB1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P0018\", \"covariate_balance.kidney_disease\"], \"rationale\": \"Strongest covariate is kidney_disease (p=0.00019), but kidney disease is balanced across groups (0.13 vs 0.13), so it cannot explain the case difference. Adjusted FC 1.14, q=0.97.\"}\n ],\n \"summary\": \"No protein (zero with q_adj<0.10) or module (all q_adj\u22650.80) shows a supported case-control difference. The top 30 unadjusted proteins are not significant (q=0.24) and are dominated by platelet_score (p to 1e-25), with fold changes shrinking after adjustment. Cases have higher platelet scores (0.4 vs 0.05), so the apparent differences may reflect preanalytical or in vivo platelet activation, which this design cannot separate. Expected IFN-\u03b3 and acute-phase responses are absent. Age, comorbidity and hemolysis are balanced or do not explain the pattern. At n=99, no disease signal is supported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0066707,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12696,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10167,
+    "output_tokens_details": {
+      "thinking_tokens": 8161
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12696
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10167,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12696,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12696,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21006
+}

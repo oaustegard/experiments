@@ -1,0 +1,289 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Type I/II interferon antiviral response",
+        "proteins": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "IFNL1",
+          "IFNG",
+          "BST2",
+          "GZMB",
+          "TYMP",
+          "LAP3",
+          "SAMD9L",
+          "GBP2",
+          "PSME1",
+          "PSME2",
+          "CCL7",
+          "CCL8",
+          "WARS",
+          "LGALS9",
+          "SIGLEC1",
+          "IL18R1",
+          "FKBP5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.95,
+        "evidence": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "IFNL1",
+          "IFNG",
+          "BST2",
+          "GZMB",
+          "q_bh<1e-7 for most"
+        ],
+        "rationale": "Classic interferon-stimulated and cytotoxic-lymphocyte program with large fold changes. It matches SARS-CoV-2 infection versus test-negative controls with the same presentation. It is not explained by the comorbidity imbalance, which is opposite in direction."
+      },
+      {
+        "label": "Systemic inflammation and myeloid/complement activation",
+        "proteins": [
+          "CCL2",
+          "IL6",
+          "LBP",
+          "CD14",
+          "SERPINE1",
+          "PTX3",
+          "IL1RN",
+          "C1QA",
+          "C4BPB",
+          "LAMP3",
+          "IL18",
+          "NAMPT",
+          "SOD2",
+          "HMOX1",
+          "TNFSF14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "C4BPB",
+          "C1QA",
+          "LBP",
+          "CCL2",
+          "IL6",
+          "SERPINE1",
+          "CD14"
+        ],
+        "rationale": "Acute-phase, monocyte and complement markers rise together with the interferon signature, consistent with an acute viral inflammatory response."
+      },
+      {
+        "label": "Lung epithelial and cell-injury markers",
+        "proteins": [
+          "KRT19",
+          "KRT18",
+          "AGER",
+          "LAMP3",
+          "SFTPA1",
+          "PLA2G2A",
+          "AGR2",
+          "SORD",
+          "SHMT1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "KRT19",
+          "KRT18",
+          "AGER",
+          "SORD",
+          "SHMT1"
+        ],
+        "rationale": "Alveolar and epithelial damage markers are plausible in COVID pneumonia. The leakage of intracellular proteins could also reflect cell death or handling, but erythrocyte markers are unchanged, so lysis is not supported."
+      },
+      {
+        "label": "Intracellular/cytosolic proteins up in cases",
+        "proteins": [
+          "NPM1",
+          "GRPEL1",
+          "APEX1",
+          "PRDX1",
+          "ENO1",
+          "KRT18",
+          "MAD1L1",
+          "ELOA",
+          "TRIM21",
+          "NUDC",
+          "RBKS",
+          "SCLY",
+          "PPCDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NPM1",
+          "GRPEL1",
+          "APEX1",
+          "PRDX1",
+          "ENO1"
+        ],
+        "rationale": "Typically intracellular proteins elevated in cases suggest tissue injury or immune-cell turnover, but possible differences in processing cannot be excluded without sample-handling metadata."
+      },
+      {
+        "label": "Cardiorenal markers lower in cases (control comorbidity burden)",
+        "proteins": [
+          "NTproBNP",
+          "NPPB",
+          "CST3",
+          "FGF23",
+          "HAVCR1",
+          "UMOD",
+          "GH1",
+          "IGFBP1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "NTproBNP",
+          "NPPB",
+          "CST3",
+          "FGF23",
+          "HAVCR1",
+          "kidney_disease 0.05 vs 0.28",
+          "heart 0.12 vs 0.23"
+        ],
+        "rationale": "Controls have markedly more kidney disease, heart disease, lung disease, hypertension and immunosuppression. Higher natriuretic peptides, cystatin C and FGF23 in controls fit this burden rather than a COVID-driven decrease."
+      },
+      {
+        "label": "Broad downregulation of ECM, adhesion, neural-guidance and developmental proteins",
+        "proteins": [
+          "ROR1",
+          "CRTAC1",
+          "CDON",
+          "MFAP5",
+          "BOC",
+          "COMP",
+          "CLMP",
+          "HSPG2",
+          "COL6A3",
+          "SPON1",
+          "TNXB",
+          "CCN3",
+          "DLK1",
+          "CLSTN2",
+          "OGN",
+          "PCOLCE",
+          "CD93",
+          "TGFBR3",
+          "DSC2",
+          "JAM2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "ROR1",
+          "CRTAC1",
+          "CDON",
+          "MFAP5",
+          "COMP",
+          "HSPG2"
+        ],
+        "rationale": "Widespread coordinated 2-3 fold decreases of matrix and adhesion proteins could reflect acute illness, hemodilution or comorbidity differences in controls. Cause cannot be determined from these data."
+      },
+      {
+        "label": "Lymphocyte activation/costimulatory and chemokine proteins lower in cases",
+        "proteins": [
+          "TNFRSF9",
+          "TNFRSF4",
+          "IL7R",
+          "CCL16",
+          "CCL24",
+          "MMP12",
+          "CD160",
+          "CD58",
+          "ICOSLG",
+          "IL10RB",
+          "CR2",
+          "CD6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "TNFRSF9",
+          "IL7R",
+          "CCL16",
+          "MMP12",
+          "CCL24"
+        ],
+        "rationale": "Could reflect lymphocyte redistribution or lymphopenia in COVID, or higher immunosuppression and lung disease in controls (0.31 vs 0.13; 0.49 vs 0.18). Directionally ambiguous."
+      },
+      {
+        "label": "Platelet and hemolysis artifact check",
+        "proteins": [
+          "PEAR1",
+          "GP1BA",
+          "GP6",
+          "SELP",
+          "CLEC1B",
+          "CA1",
+          "HBQ1",
+          "AHSP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "PEAR1",
+          "GP1BA",
+          "GP6",
+          "SELP",
+          "CA1"
+        ],
+        "rationale": "Platelet proteins are slightly lower, and erythrocyte markers (CA1, HBQ1, AHSP) are unchanged. There is no convincing pattern of platelet activation or hemolysis driving the case-control differences."
+      }
+    ],
+    "summary": "Cases show a strong, coherent interferon-stimulated and cytotoxic-lymphocyte signature (DDX58, CXCL10, CXCL11, IFNL1, IFNG, GZMB, BST2) with inflammatory and complement activation, consistent with true SARS-CoV-2 biology. This is the most defensible disease signal. Controls carry heavier comorbidity burden (kidney, heart, lung disease, hypertension, immunosuppression), plausibly explaining lower NTproBNP, NPPB, CST3 and FGF23 in cases. Large numbers of down-regulated matrix and adhesion proteins and some cell-injury markers are ambiguous. Platelet and hemolysis markers show no clear artifact. No adjustment was applied, so effect sizes should be re-estimated with covariate-adjusted models."
+  },
+  "raw": "{\"p_disease_signal\":0.97,\"findings\":[{\"label\":\"Type I/II interferon antiviral response\",\"proteins\":[\"DDX58\",\"CXCL10\",\"CXCL11\",\"IFNL1\",\"IFNG\",\"BST2\",\"GZMB\",\"TYMP\",\"LAP3\",\"SAMD9L\",\"GBP2\",\"PSME1\",\"PSME2\",\"CCL7\",\"CCL8\",\"WARS\",\"LGALS9\",\"SIGLEC1\",\"IL18R1\",\"FKBP5\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.95,\"evidence\":[\"DDX58\",\"CXCL10\",\"CXCL11\",\"IFNL1\",\"IFNG\",\"BST2\",\"GZMB\",\"q_bh<1e-7 for most\"],\"rationale\":\"Classic interferon-stimulated and cytotoxic-lymphocyte program with large fold changes. It matches SARS-CoV-2 infection versus test-negative controls with the same presentation. It is not explained by the comorbidity imbalance, which is opposite in direction.\"},{\"label\":\"Systemic inflammation and myeloid/complement activation\",\"proteins\":[\"CCL2\",\"IL6\",\"LBP\",\"CD14\",\"SERPINE1\",\"PTX3\",\"IL1RN\",\"C1QA\",\"C4BPB\",\"LAMP3\",\"IL18\",\"NAMPT\",\"SOD2\",\"HMOX1\",\"TNFSF14\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.8,\"evidence\":[\"C4BPB\",\"C1QA\",\"LBP\",\"CCL2\",\"IL6\",\"SERPINE1\",\"CD14\"],\"rationale\":\"Acute-phase, monocyte and complement markers rise together with the interferon signature, consistent with an acute viral inflammatory response.\"},{\"label\":\"Lung epithelial and cell-injury markers\",\"proteins\":[\"KRT19\",\"KRT18\",\"AGER\",\"LAMP3\",\"SFTPA1\",\"PLA2G2A\",\"AGR2\",\"SORD\",\"SHMT1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.5,\"evidence\":[\"KRT19\",\"KRT18\",\"AGER\",\"SORD\",\"SHMT1\"],\"rationale\":\"Alveolar and epithelial damage markers are plausible in COVID pneumonia. The leakage of intracellular proteins could also reflect cell death or handling, but erythrocyte markers are unchanged, so lysis is not supported.\"},{\"label\":\"Intracellular/cytosolic proteins up in cases\",\"proteins\":[\"NPM1\",\"GRPEL1\",\"APEX1\",\"PRDX1\",\"ENO1\",\"KRT18\",\"MAD1L1\",\"ELOA\",\"TRIM21\",\"NUDC\",\"RBKS\",\"SCLY\",\"PPCDC\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.4,\"evidence\":[\"NPM1\",\"GRPEL1\",\"APEX1\",\"PRDX1\",\"ENO1\"],\"rationale\":\"Typically intracellular proteins elevated in cases suggest tissue injury or immune-cell turnover, but possible differences in processing cannot be excluded without sample-handling metadata.\"},{\"label\":\"Cardiorenal markers lower in cases (control comorbidity burden)\",\"proteins\":[\"NTproBNP\",\"NPPB\",\"CST3\",\"FGF23\",\"HAVCR1\",\"UMOD\",\"GH1\",\"IGFBP1\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.75,\"evidence\":[\"NTproBNP\",\"NPPB\",\"CST3\",\"FGF23\",\"HAVCR1\",\"kidney_disease 0.05 vs 0.28\",\"heart 0.12 vs 0.23\"],\"rationale\":\"Controls have markedly more kidney disease, heart disease, lung disease, hypertension and immunosuppression. Higher natriuretic peptides, cystatin C and FGF23 in controls fit this burden rather than a COVID-driven decrease.\"},{\"label\":\"Broad downregulation of ECM, adhesion, neural-guidance and developmental proteins\",\"proteins\":[\"ROR1\",\"CRTAC1\",\"CDON\",\"MFAP5\",\"BOC\",\"COMP\",\"CLMP\",\"HSPG2\",\"COL6A3\",\"SPON1\",\"TNXB\",\"CCN3\",\"DLK1\",\"CLSTN2\",\"OGN\",\"PCOLCE\",\"CD93\",\"TGFBR3\",\"DSC2\",\"JAM2\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.4,\"evidence\":[\"ROR1\",\"CRTAC1\",\"CDON\",\"MFAP5\",\"COMP\",\"HSPG2\"],\"rationale\":\"Widespread coordinated 2-3 fold decreases of matrix and adhesion proteins could reflect acute illness, hemodilution or comorbidity differences in controls. Cause cannot be determined from these data.\"},{\"label\":\"Lymphocyte activation/costimulatory and chemokine proteins lower in cases\",\"proteins\":[\"TNFRSF9\",\"TNFRSF4\",\"IL7R\",\"CCL16\",\"CCL24\",\"MMP12\",\"CD160\",\"CD58\",\"ICOSLG\",\"IL10RB\",\"CR2\",\"CD6\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.35,\"evidence\":[\"TNFRSF9\",\"IL7R\",\"CCL16\",\"MMP12\",\"CCL24\"],\"rationale\":\"Could reflect lymphocyte redistribution or lymphopenia in COVID, or higher immunosuppression and lung disease in controls (0.31 vs 0.13; 0.49 vs 0.18). Directionally ambiguous.\"},{\"label\":\"Platelet and hemolysis artifact check\",\"proteins\":[\"PEAR1\",\"GP1BA\",\"GP6\",\"SELP\",\"CLEC1B\",\"CA1\",\"HBQ1\",\"AHSP\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"uncertain\",\"confidence\":0.6,\"evidence\":[\"PEAR1\",\"GP1BA\",\"GP6\",\"SELP\",\"CA1\"],\"rationale\":\"Platelet proteins are slightly lower, and erythrocyte markers (CA1, HBQ1, AHSP) are unchanged. There is no convincing pattern of platelet activation or hemolysis driving the case-control differences.\"}],\"summary\":\"Cases show a strong, coherent interferon-stimulated and cytotoxic-lymphocyte signature (DDX58, CXCL10, CXCL11, IFNL1, IFNG, GZMB, BST2) with inflammatory and complement activation, consistent with true SARS-CoV-2 biology. This is the most defensible disease signal. Controls carry heavier comorbidity burden (kidney, heart, lung disease, hypertension, immunosuppression), plausibly explaining lower NTproBNP, NPPB, CST3 and FGF23 in cases. Large numbers of down-regulated matrix and adhesion proteins and some cell-injury markers are ambiguous. Platelet and hemolysis markers show no clear artifact. No adjustment was applied, so effect sizes should be re-estimated with covariate-adjusted models.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.153389,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45702,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3913,
+    "output_tokens_details": {
+      "thinking_tokens": 1539
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45702
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3913,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45702,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45702,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 55836
+}

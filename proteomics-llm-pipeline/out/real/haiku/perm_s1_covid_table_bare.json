@@ -1,0 +1,164 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Near-LOD top hits (noise)",
+        "proteins": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "IL2RB",
+          "IL1B",
+          "GFOD2",
+          "IL17F",
+          "MSTN"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "pct_below_lod",
+          "p_mannwhitney",
+          "q_bh"
+        ],
+        "rationale": "Many top nominal hits are 70-98% below LOD (CEP164, GLT8D2, IL2RB, IL1B). Their NPX differences reflect detection noise rather than measurable protein levels. Exclude them."
+      },
+      {
+        "label": "Abundant fully-detected proteins lower in cases",
+        "proteins": [
+          "KYNU",
+          "ALDH1A1",
+          "CA1",
+          "CA2",
+          "SCLY",
+          "RBKS",
+          "LHPP",
+          "CD109"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "fold",
+          "median_npx_case",
+          "median_npx_control",
+          "pct_below_lod"
+        ],
+        "rationale": "High-abundance proteins with 0% below LOD are consistently lower in cases (fold 0.56-0.80). This pattern suggests a plate, batch, or sample-handling shift rather than biology."
+      },
+      {
+        "label": "Inflammatory markers lower in SARS-CoV-2 positives",
+        "proteins": [
+          "CXCL8",
+          "S100A12",
+          "MMP8",
+          "CHI3L1",
+          "CCL11"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "p_mannwhitney CXCL8 0.013",
+          "p_mannwhitney CHI3L1 0.055",
+          "fold"
+        ],
+        "rationale": "Neutrophil and chemokine markers are lower in cases, opposite to expected COVID neutrophil activation. Illness stage, sampling time, or treatment confounding is more likely than direct viral biology."
+      },
+      {
+        "label": "Absent interferon and viral host response",
+        "proteins": [
+          "CXCL10",
+          "CXCL9",
+          "CCL2",
+          "IL6",
+          "IFNG"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "fold",
+          "p_mannwhitney CXCL10 0.97",
+          "p_mannwhitney CXCL9 0.91"
+        ],
+        "rationale": "Canonical interferon-stimulated and monocyte chemokines show no case-control difference. CXCL10 fold is 1.19 with p=0.97. The expected SARS-CoV-2 host-response signal is not detected."
+      },
+      {
+        "label": "Large non-significant hormone-like shifts",
+        "proteins": [
+          "GH1",
+          "HSPB1",
+          "KITLG",
+          "OXT"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "fold",
+          "p_mannwhitney GH1 0.61",
+          "p_mannwhitney HSPB1 0.34"
+        ],
+        "rationale": "The largest fold changes (GH1 1.59, HSPB1 1.55, KITLG 1.43) are all non-significant. GH1 is pulsatile and sensitive to sampling time, fasting, and sex."
+      },
+      {
+        "label": "GAL single nominal hit",
+        "proteins": [
+          "GAL"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "p_mannwhitney 0.025",
+          "pct_below_lod 0.0",
+          "q_bh 1.0"
+        ],
+        "rationale": "The only fully-detected protein with a notable fold (1.56) and nominal p=0.025. It has no FDR support and no coherent pathway link, so treat it as a hypothesis only."
+      }
+    ],
+    "summary": "No protein survives BH correction (all q=1.0), and the p-value distribution shows no excess over chance. Effect sizes are small, roughly 0.5-1.6 fold. Most top nominal hits are near LOD and unreliable. The fully-detected hits lean lower in cases, a pattern more consistent with batch, processing, or timing than with disease. Canonical SARS-CoV-2 host-response markers (CXCL10, CXCL9, interferon-related proteins) show no difference. The contrast is subtle (COVID versus test-negative respiratory illness) and n=60 versus 39 is underpowered. Next steps: check plate and batch, collection time, symptom onset, and covariates, then refit adjusted models."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Near-LOD top hits (noise)\", \"proteins\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"IL2RB\", \"IL1B\", \"GFOD2\", \"IL17F\", \"MSTN\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"pct_below_lod\", \"p_mannwhitney\", \"q_bh\"], \"rationale\": \"Many top nominal hits are 70-98% below LOD (CEP164, GLT8D2, IL2RB, IL1B). Their NPX differences reflect detection noise rather than measurable protein levels. Exclude them.\"}, {\"label\": \"Abundant fully-detected proteins lower in cases\", \"proteins\": [\"KYNU\", \"ALDH1A1\", \"CA1\", \"CA2\", \"SCLY\", \"RBKS\", \"LHPP\", \"CD109\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"fold\", \"median_npx_case\", \"median_npx_control\", \"pct_below_lod\"], \"rationale\": \"High-abundance proteins with 0% below LOD are consistently lower in cases (fold 0.56-0.80). This pattern suggests a plate, batch, or sample-handling shift rather than biology.\"}, {\"label\": \"Inflammatory markers lower in SARS-CoV-2 positives\", \"proteins\": [\"CXCL8\", \"S100A12\", \"MMP8\", \"CHI3L1\", \"CCL11\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"p_mannwhitney CXCL8 0.013\", \"p_mannwhitney CHI3L1 0.055\", \"fold\"], \"rationale\": \"Neutrophil and chemokine markers are lower in cases, opposite to expected COVID neutrophil activation. Illness stage, sampling time, or treatment confounding is more likely than direct viral biology.\"}, {\"label\": \"Absent interferon and viral host response\", \"proteins\": [\"CXCL10\", \"CXCL9\", \"CCL2\", \"IL6\", \"IFNG\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"fold\", \"p_mannwhitney CXCL10 0.97\", \"p_mannwhitney CXCL9 0.91\"], \"rationale\": \"Canonical interferon-stimulated and monocyte chemokines show no case-control difference. CXCL10 fold is 1.19 with p=0.97. The expected SARS-CoV-2 host-response signal is not detected.\"}, {\"label\": \"Large non-significant hormone-like shifts\", \"proteins\": [\"GH1\", \"HSPB1\", \"KITLG\", \"OXT\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"fold\", \"p_mannwhitney GH1 0.61\", \"p_mannwhitney HSPB1 0.34\"], \"rationale\": \"The largest fold changes (GH1 1.59, HSPB1 1.55, KITLG 1.43) are all non-significant. GH1 is pulsatile and sensitive to sampling time, fasting, and sex.\"}, {\"label\": \"GAL single nominal hit\", \"proteins\": [\"GAL\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"p_mannwhitney 0.025\", \"pct_below_lod 0.0\", \"q_bh 1.0\"], \"rationale\": \"The only fully-detected protein with a notable fold (1.56) and nominal p=0.025. It has no FDR support and no coherent pathway link, so treat it as a hypothesis only.\"}], \"summary\": \"No protein survives BH correction (all q=1.0), and the p-value distribution shows no excess over chance. Effect sizes are small, roughly 0.5-1.6 fold. Most top nominal hits are near LOD and unreliable. The fully-detected hits lean lower in cases, a pattern more consistent with batch, processing, or timing than with disease. Canonical SARS-CoV-2 host-response markers (CXCL10, CXCL9, interferon-related proteins) show no difference. The contrast is subtle (COVID versus test-negative respiratory illness) and n=60 versus 39 is underpowered. Next steps: check plate and batch, collection time, symptom onset, and covariates, then refit adjusted models.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.01134645,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43806,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11741,
+    "output_tokens_details": {
+      "thinking_tokens": 10165
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43806
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11741,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43806,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43806,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 50783
+}

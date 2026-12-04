@@ -1,0 +1,220 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma / interferon-stimulated response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "DDX58",
+          "BST2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "AX4",
+          "P0009",
+          "P0047",
+          "P0201",
+          "P0003",
+          "P0023"
+        ],
+        "rationale": "Module adj z 1.01, q 1.2e-5, all members same direction. CXCL10 adj FC 5.2 persists after comorbidity and hemolysis adjustment. AX4 aligns. Cause (infection, autoimmunity, other) unresolved."
+      },
+      {
+        "label": "Hemolysis-linked red-cell proteins",
+        "proteins": [
+          "NADK",
+          "LAP3",
+          "PSME1",
+          "CRTAC1",
+          "NCS1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M10",
+          "P0008",
+          "P0015",
+          "P0157",
+          "P0001",
+          "P0066",
+          "erythrocyte_lysis flagged_by_group"
+        ],
+        "rationale": "Erythrocyte score higher in cases (1.02 vs 0.42); 7 of 11 flagged samples are cases. NADK, LAP3, PSME1 track hemolysis_score strongly, so residual confounding is likely."
+      },
+      {
+        "label": "Kidney-disease-linked downregulation",
+        "proteins": [
+          "ROR1",
+          "MFAP5",
+          "CD207",
+          "BOC",
+          "DSC2",
+          "CD93",
+          "PTPRS"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "covariate_balance.kidney_disease",
+          "P0004",
+          "P0006",
+          "P0017",
+          "P0018",
+          "P0024",
+          "P0028",
+          "P0016"
+        ],
+        "rationale": "Kidney_disease is strongest covariate for these. Cases 5% vs controls 28% (about 3 vs 11 people), so adjusted estimates rest on very few exposed cases."
+      },
+      {
+        "label": "Platelet-score-linked upregulation",
+        "proteins": [
+          "FKBP5",
+          "SAMD9L",
+          "RRM2",
+          "CASC4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0244",
+          "P0055",
+          "P0026",
+          "P0002",
+          "M13"
+        ],
+        "rationale": "Platelet_score strongly associated (FKBP5 p=1.3e-15, SAMD9L p=2.9e-8). Platelet_release module shows no case difference (p=0.49). Glucocorticoid or interferon biology also possible."
+      },
+      {
+        "label": "Age-linked ECM and cartilage proteins",
+        "proteins": [
+          "COMP",
+          "MMP12"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P0012",
+          "P0061",
+          "M05",
+          "covariate_balance.age_cat"
+        ],
+        "rationale": "age_cat is strongest covariate for COMP (p=0.024) and MMP12 (p=1.4e-5). Cases are younger on average (3.12 vs 3.41), so age residual confounding is likely."
+      },
+      {
+        "label": "IGF-binding proteins lost after adjustment",
+        "proteins": [
+          "IGFBP1",
+          "IGFBP2",
+          "IGFBP3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "covariate_balance.bmi_cat"
+        ],
+        "rationale": "Module q 0.0026 unadjusted falls to adj q 0.44. Cases have higher BMI (2.23 vs 1.87), and IGFBP1/2 fall with adiposity, so the unadjusted signal is likely BMI-driven."
+      },
+      {
+        "label": "Type-2 chemokines reduced",
+        "proteins": [
+          "CCL17",
+          "CCL24"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M08"
+        ],
+        "rationale": "Module adj q 0.033 with CCL17 and CCL24 individually significant, but effect is modest (adj z -0.36) and neither is in the top-30 lists. Could be biology or treatment-related."
+      },
+      {
+        "label": "Acute-phase LBP",
+        "proteins": [
+          "LBP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M03",
+          "AX4"
+        ],
+        "rationale": "LBP is the only acute-phase member passing q<0.05 after adjustment (module adj q 0.02). Module loads mixed across axes (AX2 negative, AX4 positive). Single-protein evidence needs replication."
+      },
+      {
+        "label": "Low-detect proteins unreliable",
+        "proteins": [
+          "IFNL1",
+          "TMPRSS15",
+          "CDH6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0010",
+          "P0070",
+          "P0040"
+        ],
+        "rationale": "IFNL1 is 70.7% below LOD, TMPRSS15 56.6%, CDH6 49.5%. Large fold changes on heavily censored values are unreliable without LOD-aware modelling."
+      }
+    ],
+    "summary": "The strongest real signal is an interferon-gamma and interferon-stimulated program (CXCL10, CXCL11, IFNG, DDX58, BST2): module adjusted q 1.2e-5, all members concordant, and robust to adjustment. Several large unadjusted effects look artifactual or confounded. Hemolysis is enriched in cases (erythrocyte score 1.02 vs 0.42; 7 of 11 flagged samples). Kidney disease (about 3 vs 11 people) and age drive down-shifts, and IGFBP effects vanish after BMI adjustment. IFNL1 is 71% below LOD. Treat the 348 q<0.1 hits cautiously. Rerun excluding hemolysis-flagged samples and check sensitivity in sparse comorbidity strata."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"IFN-gamma / interferon-stimulated response\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\", \"DDX58\", \"BST2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"AX4\", \"P0009\", \"P0047\", \"P0201\", \"P0003\", \"P0023\"], \"rationale\": \"Module adj z 1.01, q 1.2e-5, all members same direction. CXCL10 adj FC 5.2 persists after comorbidity and hemolysis adjustment. AX4 aligns. Cause (infection, autoimmunity, other) unresolved.\"}, {\"label\": \"Hemolysis-linked red-cell proteins\", \"proteins\": [\"NADK\", \"LAP3\", \"PSME1\", \"CRTAC1\", \"NCS1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M10\", \"P0008\", \"P0015\", \"P0157\", \"P0001\", \"P0066\", \"erythrocyte_lysis flagged_by_group\"], \"rationale\": \"Erythrocyte score higher in cases (1.02 vs 0.42); 7 of 11 flagged samples are cases. NADK, LAP3, PSME1 track hemolysis_score strongly, so residual confounding is likely.\"}, {\"label\": \"Kidney-disease-linked downregulation\", \"proteins\": [\"ROR1\", \"MFAP5\", \"CD207\", \"BOC\", \"DSC2\", \"CD93\", \"PTPRS\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"covariate_balance.kidney_disease\", \"P0004\", \"P0006\", \"P0017\", \"P0018\", \"P0024\", \"P0028\", \"P0016\"], \"rationale\": \"Kidney_disease is strongest covariate for these. Cases 5% vs controls 28% (about 3 vs 11 people), so adjusted estimates rest on very few exposed cases.\"}, {\"label\": \"Platelet-score-linked upregulation\", \"proteins\": [\"FKBP5\", \"SAMD9L\", \"RRM2\", \"CASC4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P0244\", \"P0055\", \"P0026\", \"P0002\", \"M13\"], \"rationale\": \"Platelet_score strongly associated (FKBP5 p=1.3e-15, SAMD9L p=2.9e-8). Platelet_release module shows no case difference (p=0.49). Glucocorticoid or interferon biology also possible.\"}, {\"label\": \"Age-linked ECM and cartilage proteins\", \"proteins\": [\"COMP\", \"MMP12\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P0012\", \"P0061\", \"M05\", \"covariate_balance.age_cat\"], \"rationale\": \"age_cat is strongest covariate for COMP (p=0.024) and MMP12 (p=1.4e-5). Cases are younger on average (3.12 vs 3.41), so age residual confounding is likely.\"}, {\"label\": \"IGF-binding proteins lost after adjustment\", \"proteins\": [\"IGFBP1\", \"IGFBP2\", \"IGFBP3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"covariate_balance.bmi_cat\"], \"rationale\": \"Module q 0.0026 unadjusted falls to adj q 0.44. Cases have higher BMI (2.23 vs 1.87), and IGFBP1/2 fall with adiposity, so the unadjusted signal is likely BMI-driven.\"}, {\"label\": \"Type-2 chemokines reduced\", \"proteins\": [\"CCL17\", \"CCL24\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M08\"], \"rationale\": \"Module adj q 0.033 with CCL17 and CCL24 individually significant, but effect is modest (adj z -0.36) and neither is in the top-30 lists. Could be biology or treatment-related.\"}, {\"label\": \"Acute-phase LBP\", \"proteins\": [\"LBP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M03\", \"AX4\"], \"rationale\": \"LBP is the only acute-phase member passing q<0.05 after adjustment (module adj q 0.02). Module loads mixed across axes (AX2 negative, AX4 positive). Single-protein evidence needs replication.\"}, {\"label\": \"Low-detect proteins unreliable\", \"proteins\": [\"IFNL1\", \"TMPRSS15\", \"CDH6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0010\", \"P0070\", \"P0040\"], \"rationale\": \"IFNL1 is 70.7% below LOD, TMPRSS15 56.6%, CDH6 49.5%. Large fold changes on heavily censored values are unreliable without LOD-aware modelling.\"}], \"summary\": \"The strongest real signal is an interferon-gamma and interferon-stimulated program (CXCL10, CXCL11, IFNG, DDX58, BST2): module adjusted q 1.2e-5, all members concordant, and robust to adjustment. Several large unadjusted effects look artifactual or confounded. Hemolysis is enriched in cases (erythrocyte score 1.02 vs 0.42; 7 of 11 flagged samples). Kidney disease (about 3 vs 11 people) and age drive down-shifts, and IGFBP effects vanish after BMI adjustment. IFNL1 is 71% below LOD. Treat the 348 q<0.1 hits cautiously. Rerun excluding hemolysis-flagged samples and check sensitivity in sparse comorbidity strata.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.010584325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23393,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 15320,
+    "output_tokens_details": {
+      "thinking_tokens": 13195
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23393
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 15320,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23393,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23393,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 39334
+}

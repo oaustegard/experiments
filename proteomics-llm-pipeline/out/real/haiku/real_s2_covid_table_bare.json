@@ -1,0 +1,208 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Type I/III interferon-stimulated chemokine and antiviral axis",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "CCL8",
+          "CCL7",
+          "BST2",
+          "DDX58",
+          "SAMD9L",
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "CXCL10 fold 6.85, q 9.1e-10",
+          "CCL7 fold 6.06",
+          "DDX58 fold 4.79",
+          "BST2 fold 3.74",
+          "IFNL1 fold 5.09 but 73.7% below LOD"
+        ],
+        "rationale": "Coherent interferon-stimulated chemokine and antiviral sensor signal, the expected host response to SARS-CoV-2 versus other ARI. IFNL1 is near LOD and weaker."
+      },
+      {
+        "label": "Cytotoxic and Th1 immune activation",
+        "proteins": [
+          "GZMB",
+          "IFNG",
+          "IL1RN",
+          "LAG3",
+          "TNFSF14",
+          "LGALS9",
+          "IL18R1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "GZMB fold 3.36, p 1.1e-8",
+          "IFNG fold 6.89, 25.3% below LOD",
+          "IL1RN fold 2.59",
+          "LGALS9 fold 2.05",
+          "IL18R1 fold 1.64"
+        ],
+        "rationale": "Granzyme B, IFN-gamma and IL1RN elevation fits antiviral T/NK activation and interferon-driven inflammation. Effect sizes are moderate and IFNG is partly near LOD."
+      },
+      {
+        "label": "Large-fold high-abundance shifts without clear biology",
+        "proteins": [
+          "NADK",
+          "C4BPB",
+          "CASC4",
+          "TCN2",
+          "TPP1",
+          "TYMP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "NADK fold 5.73",
+          "C4BPB fold 3.15",
+          "CASC4 fold 2.42",
+          "TCN2 fold 1.79",
+          "TPP1 fold 2.08"
+        ],
+        "rationale": "Very large fold changes in proteins not established as COVID markers, with no clear mechanism. Could reflect inflammation, batch effects or sampling differences; needs validation before interpretation."
+      },
+      {
+        "label": "Broad decrease in ECM, endothelial and neural-adhesion proteins",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "ROR1",
+          "DSC2",
+          "HSPG2",
+          "COMP",
+          "COL6A3",
+          "CD93",
+          "CCN3",
+          "CNTN4",
+          "CRTAC1",
+          "SCARF2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "CDON fold 0.38, p 2.1e-13",
+          "BOC fold 0.53",
+          "ROR1 fold 0.55",
+          "HSPG2 fold 0.52",
+          "COMP fold 0.45",
+          "CRTAC1 fold 0.40"
+        ],
+        "rationale": "Many structurally unrelated, mostly tissue-derived proteins fall about 40-60% together in cases. This suggests a shared technical or handling factor such as plate, batch or sample age."
+      },
+      {
+        "label": "Mucosal and secretory epithelial proteins lower",
+        "proteins": [
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "MSMB",
+          "PSG1",
+          "REG4",
+          "REG3A"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "TFF2 fold 0.35, p 5.5e-9",
+          "TFF1 fold 0.31",
+          "PSG1 fold 0.31",
+          "TFF3 82.8% below LOD",
+          "MSMB 58.6% below LOD"
+        ],
+        "rationale": "Gut and airway secretory proteins are lower in cases, and several are mostly below detection. This could reflect demographic imbalance or sample processing rather than COVID biology."
+      },
+      {
+        "label": "Natriuretic peptides markedly lower",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "NTproBNP fold 0.13, p 2.5e-8, 45.5% below LOD",
+          "NPPB fold 0.14, p 6.5e-8, 43.4% below LOD"
+        ],
+        "rationale": "Cardiac stretch markers are about 7-fold lower in cases, with many values below LOD. This likely reflects age, cardiac comorbidity or volume status imbalance rather than viral biology."
+      },
+      {
+        "label": "Near-LOD assays with extreme fold changes",
+        "proteins": [
+          "CLC",
+          "TAFA5",
+          "CD300LG",
+          "MSMB",
+          "ACTA2",
+          "ALDH3A1",
+          "BRK1",
+          "C19orf12"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "BRK1 90.9% below LOD",
+          "C19orf12 99.0% below LOD",
+          "ACTA2 63.6% below LOD",
+          "TAFA5 55.6% below LOD",
+          "CLC 35.4% below LOD"
+        ],
+        "rationale": "Most samples are at or below LOD for these assays, so fold changes mostly reflect detection noise. Exclude from interpretation unless confirmed by an orthogonal measurement."
+      }
+    ],
+    "summary": "Cases show a credible host-response signal: interferon-stimulated chemokines (CXCL10, CXCL11, CCL7, CCL8, BST2, DDX58) plus GZMB and IFNG, consistent with SARS-CoV-2 versus other ARI. Controls are equally ill, so this compares COVID with non-COVID ARI, not healthy people. The overall picture is confounded: many unrelated ECM, endothelial and mucosal proteins fall roughly 40-60% together, suggesting batch, plate or handling effects. Natriuretic peptides are about 7-fold lower, plausibly from age or cardiac imbalance. Many top hits are near LOD. Before concluding, check plate and batch, sample age, and adjust for age, sex, comorbidity and symptom duration. Building an interferon score would strengthen the disease claim."
+  },
+  "raw": "{\"p_disease_signal\": 0.9,\n \"findings\": [\n  {\"label\": \"Type I/III interferon-stimulated chemokine and antiviral axis\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"CCL8\", \"CCL7\", \"BST2\", \"DDX58\", \"SAMD9L\", \"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"CXCL10 fold 6.85, q 9.1e-10\", \"CCL7 fold 6.06\", \"DDX58 fold 4.79\", \"BST2 fold 3.74\", \"IFNL1 fold 5.09 but 73.7% below LOD\"], \"rationale\": \"Coherent interferon-stimulated chemokine and antiviral sensor signal, the expected host response to SARS-CoV-2 versus other ARI. IFNL1 is near LOD and weaker.\"},\n  {\"label\": \"Cytotoxic and Th1 immune activation\", \"proteins\": [\"GZMB\", \"IFNG\", \"IL1RN\", \"LAG3\", \"TNFSF14\", \"LGALS9\", \"IL18R1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"GZMB fold 3.36, p 1.1e-8\", \"IFNG fold 6.89, 25.3% below LOD\", \"IL1RN fold 2.59\", \"LGALS9 fold 2.05\", \"IL18R1 fold 1.64\"], \"rationale\": \"Granzyme B, IFN-gamma and IL1RN elevation fits antiviral T/NK activation and interferon-driven inflammation. Effect sizes are moderate and IFNG is partly near LOD.\"},\n  {\"label\": \"Large-fold high-abundance shifts without clear biology\", \"proteins\": [\"NADK\", \"C4BPB\", \"CASC4\", \"TCN2\", \"TPP1\", \"TYMP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"NADK fold 5.73\", \"C4BPB fold 3.15\", \"CASC4 fold 2.42\", \"TCN2 fold 1.79\", \"TPP1 fold 2.08\"], \"rationale\": \"Very large fold changes in proteins not established as COVID markers, with no clear mechanism. Could reflect inflammation, batch effects or sampling differences; needs validation before interpretation.\"},\n  {\"label\": \"Broad decrease in ECM, endothelial and neural-adhesion proteins\", \"proteins\": [\"CDON\", \"BOC\", \"ROR1\", \"DSC2\", \"HSPG2\", \"COMP\", \"COL6A3\", \"CD93\", \"CCN3\", \"CNTN4\", \"CRTAC1\", \"SCARF2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"CDON fold 0.38, p 2.1e-13\", \"BOC fold 0.53\", \"ROR1 fold 0.55\", \"HSPG2 fold 0.52\", \"COMP fold 0.45\", \"CRTAC1 fold 0.40\"], \"rationale\": \"Many structurally unrelated, mostly tissue-derived proteins fall about 40-60% together in cases. This suggests a shared technical or handling factor such as plate, batch or sample age.\"},\n  {\"label\": \"Mucosal and secretory epithelial proteins lower\", \"proteins\": [\"TFF1\", \"TFF2\", \"TFF3\", \"MSMB\", \"PSG1\", \"REG4\", \"REG3A\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"TFF2 fold 0.35, p 5.5e-9\", \"TFF1 fold 0.31\", \"PSG1 fold 0.31\", \"TFF3 82.8% below LOD\", \"MSMB 58.6% below LOD\"], \"rationale\": \"Gut and airway secretory proteins are lower in cases, and several are mostly below detection. This could reflect demographic imbalance or sample processing rather than COVID biology.\"},\n  {\"label\": \"Natriuretic peptides markedly lower\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"NTproBNP fold 0.13, p 2.5e-8, 45.5% below LOD\", \"NPPB fold 0.14, p 6.5e-8, 43.4% below LOD\"], \"rationale\": \"Cardiac stretch markers are about 7-fold lower in cases, with many values below LOD. This likely reflects age, cardiac comorbidity or volume status imbalance rather than viral biology.\"},\n  {\"label\": \"Near-LOD assays with extreme fold changes\", \"proteins\": [\"CLC\", \"TAFA5\", \"CD300LG\", \"MSMB\", \"ACTA2\", \"ALDH3A1\", \"BRK1\", \"C19orf12\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"BRK1 90.9% below LOD\", \"C19orf12 99.0% below LOD\", \"ACTA2 63.6% below LOD\", \"TAFA5 55.6% below LOD\", \"CLC 35.4% below LOD\"], \"rationale\": \"Most samples are at or below LOD for these assays, so fold changes mostly reflect detection noise. Exclude from interpretation unless confirmed by an orthogonal measurement.\"}\n ],\n \"summary\": \"Cases show a credible host-response signal: interferon-stimulated chemokines (CXCL10, CXCL11, CCL7, CCL8, BST2, DDX58) plus GZMB and IFNG, consistent with SARS-CoV-2 versus other ARI. Controls are equally ill, so this compares COVID with non-COVID ARI, not healthy people. The overall picture is confounded: many unrelated ECM, endothelial and mucosal proteins fall roughly 40-60% together, suggesting batch, plate or handling effects. Natriuretic peptides are about 7-fold lower, plausibly from age or cardiac imbalance. Many top hits are near LOD. Before concluding, check plate and batch, sample age, and adjust for age, sex, comorbidity and symptom duration. Building an interferon score would strengthen the disease claim.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.011600949999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45522,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11821,
+    "output_tokens_details": {
+      "thinking_tokens": 9607
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45522
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11821,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45522,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45522,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 54938
+}

@@ -1,0 +1,159 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Only FDR-significant protein",
+        "proteins": [
+          "SEMA4C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "SEMA4C q_bh=0.028",
+          "SEMA4C p=2e-05",
+          "SEMA4C pct_below_lod=0.0"
+        ],
+        "rationale": "Only protein surviving BH at 0.05, with a modest 1.29-fold shift across ~1470 tests. Needs replication before a biological claim."
+      },
+      {
+        "label": "Interferon-stimulated protein axis",
+        "proteins": [
+          "BST2",
+          "CXCL10",
+          "CD274",
+          "IFNG"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.3,
+        "evidence": [
+          "BST2 p=0.0072",
+          "CXCL10 p=0.026",
+          "CD274 p=0.022",
+          "IFNG pct_below_lod=25.3"
+        ],
+        "rationale": "BST2 and CXCL10 are interferon-stimulated genes, with CD274 concordant. IFNG is 25% below LOD, so its fold is unreliable; the signal is nominal only."
+      },
+      {
+        "label": "Systemic inflammatory and myeloid markers",
+        "proteins": [
+          "IL6",
+          "CCL20",
+          "CSF1",
+          "LBP",
+          "CD14",
+          "PTX3",
+          "C1QA",
+          "CD74"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IL6 p=0.0017",
+          "LBP p=0.002",
+          "PTX3 p=0.011",
+          "CD14 p=0.019"
+        ],
+        "rationale": "Broad nonspecific inflammatory and monocyte pattern. May reflect disease biology or confounding by age, BMI, infection, smoking or medication; no adjustment shown."
+      },
+      {
+        "label": "Coherent glycosylation and hepatic set without mechanism",
+        "proteins": [
+          "ASGR1",
+          "B4GALT1",
+          "GALNT2",
+          "ST6GAL1",
+          "ST3GAL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "ASGR1 p=0.00037",
+          "B4GALT1 p=0.00059",
+          "GALNT2 p=0.0017",
+          "ST6GAL1 p=0.011"
+        ],
+        "rationale": "Clustered glycosyltransferases near the top of the ranking, with no clear disease mechanism. Could reflect plate, batch, or processing effects; check batch structure."
+      },
+      {
+        "label": "Below-LOD-driven apparent fold changes",
+        "proteins": [
+          "PLA2G2A",
+          "IFNL1",
+          "AMFR",
+          "FKBP7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "PLA2G2A pct_below_lod=54.5",
+          "IFNL1 pct_below_lod=73.7",
+          "AMFR pct_below_lod=100.0",
+          "FKBP7 pct_below_lod=100.0"
+        ],
+        "rationale": "Large folds (PLA2G2A 2.98x) come from values at or below LOD, so medians and fold changes are floor-driven and not interpretable."
+      },
+      {
+        "label": "Weak decreases in cathepsins",
+        "proteins": [
+          "CTSV",
+          "CTSF"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "CTSV p=0.014 fold=0.78",
+          "CTSF p=0.031 fold=0.77"
+        ],
+        "rationale": "Small nominal decreases in two unrelated cathepsins with no shared mechanism. Likely noise without replication."
+      }
+    ],
+    "summary": "Only SEMA4C survives BH (q=0.028), with a small 1.29-fold shift. Nominal p-values show mild enrichment (~8% vs 5% at p<0.05; roughly twice expected at p<0.01), mostly upward and dominated by interferon and inflammatory/myeloid proteins (BST2, CXCL10, IL6, LBP, CD14). Effects are small, mostly under 1.5-fold. Nonspecific inflammation may reflect age, BMI, medication or infection; no covariate adjustment is shown. Large folds for PLA2G2A, IFNL1, AMFR and FKBP7 are driven by below-LOD values and should be discarded. Replicate with covariate-adjusted models, batch checks and disease-specific references."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"Only FDR-significant protein\", \"proteins\": [\"SEMA4C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"SEMA4C q_bh=0.028\", \"SEMA4C p=2e-05\", \"SEMA4C pct_below_lod=0.0\"], \"rationale\": \"Only protein surviving BH at 0.05, with a modest 1.29-fold shift across ~1470 tests. Needs replication before a biological claim.\"}, {\"label\": \"Interferon-stimulated protein axis\", \"proteins\": [\"BST2\", \"CXCL10\", \"CD274\", \"IFNG\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.3, \"evidence\": [\"BST2 p=0.0072\", \"CXCL10 p=0.026\", \"CD274 p=0.022\", \"IFNG pct_below_lod=25.3\"], \"rationale\": \"BST2 and CXCL10 are interferon-stimulated genes, with CD274 concordant. IFNG is 25% below LOD, so its fold is unreliable; the signal is nominal only.\"}, {\"label\": \"Systemic inflammatory and myeloid markers\", \"proteins\": [\"IL6\", \"CCL20\", \"CSF1\", \"LBP\", \"CD14\", \"PTX3\", \"C1QA\", \"CD74\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IL6 p=0.0017\", \"LBP p=0.002\", \"PTX3 p=0.011\", \"CD14 p=0.019\"], \"rationale\": \"Broad nonspecific inflammatory and monocyte pattern. May reflect disease biology or confounding by age, BMI, infection, smoking or medication; no adjustment shown.\"}, {\"label\": \"Coherent glycosylation and hepatic set without mechanism\", \"proteins\": [\"ASGR1\", \"B4GALT1\", \"GALNT2\", \"ST6GAL1\", \"ST3GAL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"ASGR1 p=0.00037\", \"B4GALT1 p=0.00059\", \"GALNT2 p=0.0017\", \"ST6GAL1 p=0.011\"], \"rationale\": \"Clustered glycosyltransferases near the top of the ranking, with no clear disease mechanism. Could reflect plate, batch, or processing effects; check batch structure.\"}, {\"label\": \"Below-LOD-driven apparent fold changes\", \"proteins\": [\"PLA2G2A\", \"IFNL1\", \"AMFR\", \"FKBP7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"PLA2G2A pct_below_lod=54.5\", \"IFNL1 pct_below_lod=73.7\", \"AMFR pct_below_lod=100.0\", \"FKBP7 pct_below_lod=100.0\"], \"rationale\": \"Large folds (PLA2G2A 2.98x) come from values at or below LOD, so medians and fold changes are floor-driven and not interpretable.\"}, {\"label\": \"Weak decreases in cathepsins\", \"proteins\": [\"CTSV\", \"CTSF\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"CTSV p=0.014 fold=0.78\", \"CTSF p=0.031 fold=0.77\"], \"rationale\": \"Small nominal decreases in two unrelated cathepsins with no shared mechanism. Likely noise without replication.\"}], \"summary\": \"Only SEMA4C survives BH (q=0.028), with a small 1.29-fold shift. Nominal p-values show mild enrichment (~8% vs 5% at p<0.05; roughly twice expected at p<0.01), mostly upward and dominated by interferon and inflammatory/myeloid proteins (BST2, CXCL10, IL6, LBP, CD14). Effects are small, mostly under 1.5-fold. Nonspecific inflammation may reflect age, BMI, medication or infection; no covariate adjustment is shown. Large folds for PLA2G2A, IFNL1, AMFR and FKBP7 are driven by below-LOD values and should be discarded. Replicate with covariate-adjusted models, batch checks and disease-specific references.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.0106162,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43776,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10288,
+    "output_tokens_details": {
+      "thinking_tokens": 8728
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43776
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10288,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43776,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43776,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 52081
+}

@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.05,
+    "findings": [
+      {
+        "label": "Hemolysis-linked protein shifts",
+        "proteins": [
+          "ALDH1A1",
+          "PARP1",
+          "CRIP2",
+          "CXCL8",
+          "LPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P0028",
+          "P0016",
+          "P0020",
+          "P0001",
+          "P0006",
+          "M02",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "Strongest covariate is hemolysis_score (ALDH1A1 p=4.7e-19). Controls have a higher lysis score (p=0.023). Case effects are null after adjustment (q\u22650.99), so this reflects handling, not disease."
+      },
+      {
+        "label": "Platelet-score-associated proteins",
+        "proteins": [
+          "EDIL3",
+          "TIMP3",
+          "EREG",
+          "GZMA",
+          "KYNU",
+          "ARSA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0003",
+          "P0030",
+          "P0017",
+          "P0012",
+          "P0015",
+          "P0009",
+          "M15"
+        ],
+        "rationale": "These track platelet_score strongly, but the score does not differ by group (p=0.85) and none has adjusted q<0.68. They cannot be called disease or artifact."
+      },
+      {
+        "label": "Age and kidney-driven proteins",
+        "proteins": [
+          "MEPE",
+          "LRRN1",
+          "CCL11",
+          "MSTN",
+          "PLAT"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "P0022",
+          "P0023",
+          "P0004",
+          "P0010",
+          "P0014",
+          "M16"
+        ],
+        "rationale": "Each is tied to age or kidney disease (MEPE p=1.8e-6), and groups are balanced on both. No case effect survives adjustment (q\u22650.99), so this is not a disease signal."
+      }
+    ],
+    "summary": "No disease signal is supported. No protein reaches adjusted q<0.10 and no module reaches q<0.98. The interferon-gamma and acute-phase modules, which should rise in SARS-CoV-2 infection, show no case elevation, probably because controls had a similar acute respiratory illness. The top unadjusted proteins are all q\u22481 and mostly track hemolysis, platelet score, age or kidney disease. Controls carry slightly more hemolysis (p=0.023), a handling artifact. Covariates are well balanced. The study is likely underpowered or the comparator is too similar to detect a difference."
+  },
+  "raw": "{\"p_disease_signal\": 0.05,\n \"findings\": [\n  {\"label\": \"Hemolysis-linked protein shifts\",\n   \"proteins\": [\"ALDH1A1\", \"PARP1\", \"CRIP2\", \"CXCL8\", \"LPO\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P0028\", \"P0016\", \"P0020\", \"P0001\", \"P0006\", \"M02\", \"AX2\", \"AX3\"],\n   \"rationale\": \"Strongest covariate is hemolysis_score (ALDH1A1 p=4.7e-19). Controls have a higher lysis score (p=0.023). Case effects are null after adjustment (q\u22650.99), so this reflects handling, not disease.\"},\n  {\"label\": \"Platelet-score-associated proteins\",\n   \"proteins\": [\"EDIL3\", \"TIMP3\", \"EREG\", \"GZMA\", \"KYNU\", \"ARSA\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P0003\", \"P0030\", \"P0017\", \"P0012\", \"P0015\", \"P0009\", \"M15\"],\n   \"rationale\": \"These track platelet_score strongly, but the score does not differ by group (p=0.85) and none has adjusted q<0.68. They cannot be called disease or artifact.\"},\n  {\"label\": \"Age and kidney-driven proteins\",\n   \"proteins\": [\"MEPE\", \"LRRN1\", \"CCL11\", \"MSTN\", \"PLAT\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"P0022\", \"P0023\", \"P0004\", \"P0010\", \"P0014\", \"M16\"],\n   \"rationale\": \"Each is tied to age or kidney disease (MEPE p=1.8e-6), and groups are balanced on both. No case effect survives adjustment (q\u22650.99), so this is not a disease signal.\"}\n ],\n \"summary\": \"No disease signal is supported. No protein reaches adjusted q<0.10 and no module reaches q<0.98. The interferon-gamma and acute-phase modules, which should rise in SARS-CoV-2 infection, show no case elevation, probably because controls had a similar acute respiratory illness. The top unadjusted proteins are all q\u22481 and mostly track hemolysis, platelet score, age or kidney disease. Controls carry slightly more hemolysis (p=0.023), a handling artifact. Covariates are well balanced. The study is likely underpowered or the comparator is too similar to detect a difference.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.049274,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12796,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1728,
+    "output_tokens_details": {
+      "thinking_tokens": 792
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12796
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1728,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12796,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12796,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21249
+}

@@ -1,0 +1,271 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.99,
+    "findings": [
+      {
+        "label": "Type I/III/II interferon and antiviral response",
+        "proteins": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "IFNL1",
+          "IFNG",
+          "BST2",
+          "LAP3",
+          "TYMP",
+          "SAMD9L",
+          "GBP2",
+          "WARS",
+          "TRIM21",
+          "PSME1",
+          "PSME2",
+          "CCL7",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.95,
+        "evidence": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "IFNL1",
+          "BST2",
+          "LAP3",
+          "SAMD9L",
+          "GBP2",
+          "TYMP"
+        ],
+        "rationale": "Canonical ISGs (RIG-I, CXCL10/11, BST2, GBP2, SAMD9L) and IFNL1/IFNG are strongly raised, with q<1e-5 for most. This is the expected host response to SARS-CoV-2 against virus-negative respiratory-illness controls."
+      },
+      {
+        "label": "Cytotoxic lymphocyte and innate immune activation",
+        "proteins": [
+          "GZMB",
+          "GZMH",
+          "GZMA",
+          "LGALS9",
+          "IL18R1",
+          "C1QA",
+          "LAMP3",
+          "SIGLEC1",
+          "CASP1",
+          "IL6",
+          "LBP",
+          "CD14",
+          "TNFSF14",
+          "LAG3",
+          "CD274",
+          "CCL2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "GZMB",
+          "LGALS9",
+          "IL18R1",
+          "C1QA",
+          "LAMP3",
+          "SIGLEC1",
+          "IL6"
+        ],
+        "rationale": "Granzymes, galectin-9, IL18R1, SIGLEC1 (monocyte IFN marker), C1q and LAMP3 are consistent with interferon-driven cytotoxic and myeloid activation in acute viral infection."
+      },
+      {
+        "label": "Depletion of lymphocyte and dendritic cell markers",
+        "proteins": [
+          "IL7R",
+          "CD160",
+          "TNFRSF4",
+          "TNFRSF9",
+          "CD6",
+          "CD207",
+          "CD1C",
+          "CLEC4A",
+          "CLEC10A",
+          "ICOSLG",
+          "CD58",
+          "CR2",
+          "FAS",
+          "KLRB1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "IL7R",
+          "CD160",
+          "TNFRSF9",
+          "CD207",
+          "CLEC4A",
+          "CD1C"
+        ],
+        "rationale": "Lower T/NK and DC-lineage surface proteins fit the lymphopenia and DC depletion described in COVID-19. Direction is plausible, but the effect sizes are modest and overlap with the broad downshift below."
+      },
+      {
+        "label": "Broad downshift of ECM, adhesion, neuronal-guidance and epithelial proteins",
+        "proteins": [
+          "ROR1",
+          "CRTAC1",
+          "CDON",
+          "MFAP5",
+          "BOC",
+          "COMP",
+          "DSG3",
+          "SCARF2",
+          "TNXB",
+          "GFRA3",
+          "DSC2",
+          "JAM2",
+          "HSPG2",
+          "CLMP",
+          "CCN3",
+          "DLK1",
+          "SPON1",
+          "COL6A3",
+          "OGN",
+          "PCOLCE",
+          "CLSTN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "ROR1",
+          "CRTAC1",
+          "CDON",
+          "MFAP5",
+          "BOC",
+          "COMP",
+          "HSPG2",
+          "CLMP"
+        ],
+        "rationale": "More than 100 structural, developmental and neuronal-guidance assays fall 1.5\u20133x, which is unlike a specific pathway response. Group-wide shifts suggest confounding (age, sex, batch, comorbidity) or controls with other illness. Could partly be endothelial or ECM biology."
+      },
+      {
+        "label": "Cardiac natriuretic peptides lower in cases (control comorbidity)",
+        "proteins": [
+          "NTproBNP",
+          "NPPB",
+          "NPPC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "rationale": "Higher NT-proBNP/BNP in virus-negative controls suggests some have heart failure or cardiac dyspnea as the cause of presentation. This is a differential-diagnosis mix, not a COVID effect."
+      },
+      {
+        "label": "Intracellular, proliferation and epithelial-injury proteins raised",
+        "proteins": [
+          "NADK",
+          "RRM2",
+          "NPM1",
+          "MAD1L1",
+          "GRPEL1",
+          "ELOA",
+          "SHMT1",
+          "KRT18",
+          "KRT19",
+          "AGR2",
+          "APEX1",
+          "SORD",
+          "HSPB1",
+          "NUDC",
+          "FKBP4",
+          "FKBP5",
+          "PPCDC",
+          "RBKS",
+          "PLA2G2A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NADK",
+          "RRM2",
+          "NPM1",
+          "KRT18",
+          "KRT19",
+          "GRPEL1",
+          "SHMT1"
+        ],
+        "rationale": "Mostly cytosolic proteins. Could reflect cell turnover, immune-cell proliferation and epithelial or lung injury (KRT18/19, AGR2), or cell-lysis and handling differences. Cannot be separated without sample QC or hemolysis metrics."
+      },
+      {
+        "label": "Gut/mucosal secretory proteins lower in cases",
+        "proteins": [
+          "REG4",
+          "TFF2",
+          "TFF3",
+          "LGALS4",
+          "GUCA2A",
+          "FABP2",
+          "REG3A",
+          "REG1A",
+          "SCGB1A1",
+          "MMP12",
+          "CCL24",
+          "CCL16"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "REG4",
+          "TFF2",
+          "GUCA2A",
+          "FABP2",
+          "MMP12",
+          "CCL16"
+        ],
+        "rationale": "Mucosal and gut-epithelial proteins are lower in cases. This may be real, or a control-composition or nutritional-status effect. The lung-related markers MMP12 and CCL16 are also lower, which is unexpected for COVID."
+      }
+    ],
+    "summary": "A strong, coherent interferon/antiviral signature (DDX58, CXCL10, CXCL11, IFNL1, IFNG, BST2, LAP3, GBP2, SAMD9L, GZMB) separates cases from virus-negative controls, with supporting innate activation and lymphocyte/DC marker loss. This is credible disease biology. The widespread downshift of hundreds of ECM, adhesion and neuronal assays is not a specific pathway signal and should be checked for age, sex, batch and control-diagnosis confounding. Lower NTproBNP/NPPB points to cardiac comorbidity among controls. Raised intracellular proteins need sample-quality QC before interpretation."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.99,\n  \"findings\": [\n    {\n      \"label\": \"Type I/III/II interferon and antiviral response\",\n      \"proteins\": [\"DDX58\", \"CXCL10\", \"CXCL11\", \"IFNL1\", \"IFNG\", \"BST2\", \"LAP3\", \"TYMP\", \"SAMD9L\", \"GBP2\", \"WARS\", \"TRIM21\", \"PSME1\", \"PSME2\", \"CCL7\", \"CCL8\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.95,\n      \"evidence\": [\"DDX58\", \"CXCL10\", \"CXCL11\", \"IFNL1\", \"BST2\", \"LAP3\", \"SAMD9L\", \"GBP2\", \"TYMP\"],\n      \"rationale\": \"Canonical ISGs (RIG-I, CXCL10/11, BST2, GBP2, SAMD9L) and IFNL1/IFNG are strongly raised, with q<1e-5 for most. This is the expected host response to SARS-CoV-2 against virus-negative respiratory-illness controls.\"\n    },\n    {\n      \"label\": \"Cytotoxic lymphocyte and innate immune activation\",\n      \"proteins\": [\"GZMB\", \"GZMH\", \"GZMA\", \"LGALS9\", \"IL18R1\", \"C1QA\", \"LAMP3\", \"SIGLEC1\", \"CASP1\", \"IL6\", \"LBP\", \"CD14\", \"TNFSF14\", \"LAG3\", \"CD274\", \"CCL2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"GZMB\", \"LGALS9\", \"IL18R1\", \"C1QA\", \"LAMP3\", \"SIGLEC1\", \"IL6\"],\n      \"rationale\": \"Granzymes, galectin-9, IL18R1, SIGLEC1 (monocyte IFN marker), C1q and LAMP3 are consistent with interferon-driven cytotoxic and myeloid activation in acute viral infection.\"\n    },\n    {\n      \"label\": \"Depletion of lymphocyte and dendritic cell markers\",\n      \"proteins\": [\"IL7R\", \"CD160\", \"TNFRSF4\", \"TNFRSF9\", \"CD6\", \"CD207\", \"CD1C\", \"CLEC4A\", \"CLEC10A\", \"ICOSLG\", \"CD58\", \"CR2\", \"FAS\", \"KLRB1\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"IL7R\", \"CD160\", \"TNFRSF9\", \"CD207\", \"CLEC4A\", \"CD1C\"],\n      \"rationale\": \"Lower T/NK and DC-lineage surface proteins fit the lymphopenia and DC depletion described in COVID-19. Direction is plausible, but the effect sizes are modest and overlap with the broad downshift below.\"\n    },\n    {\n      \"label\": \"Broad downshift of ECM, adhesion, neuronal-guidance and epithelial proteins\",\n      \"proteins\": [\"ROR1\", \"CRTAC1\", \"CDON\", \"MFAP5\", \"BOC\", \"COMP\", \"DSG3\", \"SCARF2\", \"TNXB\", \"GFRA3\", \"DSC2\", \"JAM2\", \"HSPG2\", \"CLMP\", \"CCN3\", \"DLK1\", \"SPON1\", \"COL6A3\", \"OGN\", \"PCOLCE\", \"CLSTN2\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.45,\n      \"evidence\": [\"ROR1\", \"CRTAC1\", \"CDON\", \"MFAP5\", \"BOC\", \"COMP\", \"HSPG2\", \"CLMP\"],\n      \"rationale\": \"More than 100 structural, developmental and neuronal-guidance assays fall 1.5\u20133x, which is unlike a specific pathway response. Group-wide shifts suggest confounding (age, sex, batch, comorbidity) or controls with other illness. Could partly be endothelial or ECM biology.\"\n    },\n    {\n      \"label\": \"Cardiac natriuretic peptides lower in cases (control comorbidity)\",\n      \"proteins\": [\"NTproBNP\", \"NPPB\", \"NPPC\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"NTproBNP\", \"NPPB\"],\n      \"rationale\": \"Higher NT-proBNP/BNP in virus-negative controls suggests some have heart failure or cardiac dyspnea as the cause of presentation. This is a differential-diagnosis mix, not a COVID effect.\"\n    },\n    {\n      \"label\": \"Intracellular, proliferation and epithelial-injury proteins raised\",\n      \"proteins\": [\"NADK\", \"RRM2\", \"NPM1\", \"MAD1L1\", \"GRPEL1\", \"ELOA\", \"SHMT1\", \"KRT18\", \"KRT19\", \"AGR2\", \"APEX1\", \"SORD\", \"HSPB1\", \"NUDC\", \"FKBP4\", \"FKBP5\", \"PPCDC\", \"RBKS\", \"PLA2G2A\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"NADK\", \"RRM2\", \"NPM1\", \"KRT18\", \"KRT19\", \"GRPEL1\", \"SHMT1\"],\n      \"rationale\": \"Mostly cytosolic proteins. Could reflect cell turnover, immune-cell proliferation and epithelial or lung injury (KRT18/19, AGR2), or cell-lysis and handling differences. Cannot be separated without sample QC or hemolysis metrics.\"\n    },\n    {\n      \"label\": \"Gut/mucosal secretory proteins lower in cases\",\n      \"proteins\": [\"REG4\", \"TFF2\", \"TFF3\", \"LGALS4\", \"GUCA2A\", \"FABP2\", \"REG3A\", \"REG1A\", \"SCGB1A1\", \"MMP12\", \"CCL24\", \"CCL16\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"REG4\", \"TFF2\", \"GUCA2A\", \"FABP2\", \"MMP12\", \"CCL16\"],\n      \"rationale\": \"Mucosal and gut-epithelial proteins are lower in cases. This may be real, or a control-composition or nutritional-status effect. The lung-related markers MMP12 and CCL16 are also lower, which is unexpected for COVID.\"\n    }\n  ],\n  \"summary\": \"A strong, coherent interferon/antiviral signature (DDX58, CXCL10, CXCL11, IFNL1, IFNG, BST2, LAP3, GBP2, SAMD9L, GZMB) separates cases from virus-negative controls, with supporting innate activation and lymphocyte/DC marker loss. This is credible disease biology. The widespread downshift of hundreds of ECM, adhesion and neuronal assays is not a specific pathway signal and should be checked for age, sex, batch and control-diagnosis confounding. Lower NTproBNP/NPPB points to cardiac comorbidity among controls. Raised intracellular proteins need sample-quality QC before interpretation.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.15364899999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45226,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4058,
+    "output_tokens_details": {
+      "thinking_tokens": 1518
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45226
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4058,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45226,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45226,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 54696
+}

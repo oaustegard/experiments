@@ -1,0 +1,129 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Acute-phase module modestly up",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M01",
+          "P0004",
+          "P0010",
+          "P0019",
+          "AX3"
+        ],
+        "rationale": "All members rise, with unadjusted q=0.018. Adjusted q=0.12 and no single protein passes. The lung-disease imbalance (more in controls) and the lung-linked AX3 suggest partial confounding. No preanalytical flags."
+      },
+      {
+        "label": "IFN-gamma response module modestly up",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M02",
+          "AX3"
+        ],
+        "rationale": "The direction is consistent across members (unadjusted q=0.035), but the effect weakens after adjustment (q=0.12). It is a possible inflammatory signal that cannot be separated from lung-disease imbalance."
+      },
+      {
+        "label": "Top unadjusted proteins track lung disease",
+        "proteins": [
+          "SEMA4C",
+          "C1QA",
+          "CCL20",
+          "CEACAM1",
+          "SDC1",
+          "BST2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P0001",
+          "P0003",
+          "P0009",
+          "P0014",
+          "P0021",
+          "P0017",
+          "AX3"
+        ],
+        "rationale": "Lung disease is the strongest covariate for most top hits, and controls have more of it (p=0.03). Adjusted fold changes shrink and no q_adj<0.10 remains, so these are not supported as disease signal."
+      },
+      {
+        "label": "Kidney and age axis unrelated to case status",
+        "proteins": [
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "M06",
+          "AX1"
+        ],
+        "rationale": "AX1 tracks kidney disease and age, not case status (rho 0.07). The kidney module is nonsignificant (q_unadj 0.27) and attenuates after adjustment."
+      }
+    ],
+    "summary": "No protein reaches adjusted q<0.10 and there are no singleton hits. Acute-phase and IFN-gamma modules are consistently higher in cases (unadjusted q 0.018 and 0.035) but fall to q=0.12 after adjustment. Lung disease is imbalanced (more in controls) and drives many top proteins and AX3, so confounding is likely. Platelet-release and hemolysis scores do not differ by group and few samples are flagged, so preanalytical artifact does not explain case differences. Any disease signal is weak and unproven, a possible mild inflammatory or interferon response that needs validation."
+  },
+  "raw": "{\"p_disease_signal\": 0.3,\n \"findings\": [\n  {\"label\": \"Acute-phase module modestly up\",\n   \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"M01\", \"P0004\", \"P0010\", \"P0019\", \"AX3\"],\n   \"rationale\": \"All members rise, with unadjusted q=0.018. Adjusted q=0.12 and no single protein passes. The lung-disease imbalance (more in controls) and the lung-linked AX3 suggest partial confounding. No preanalytical flags.\"},\n  {\"label\": \"IFN-gamma response module modestly up\",\n   \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"M02\", \"AX3\"],\n   \"rationale\": \"The direction is consistent across members (unadjusted q=0.035), but the effect weakens after adjustment (q=0.12). It is a possible inflammatory signal that cannot be separated from lung-disease imbalance.\"},\n  {\"label\": \"Top unadjusted proteins track lung disease\",\n   \"proteins\": [\"SEMA4C\", \"C1QA\", \"CCL20\", \"CEACAM1\", \"SDC1\", \"BST2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P0001\", \"P0003\", \"P0009\", \"P0014\", \"P0021\", \"P0017\", \"AX3\"],\n   \"rationale\": \"Lung disease is the strongest covariate for most top hits, and controls have more of it (p=0.03). Adjusted fold changes shrink and no q_adj<0.10 remains, so these are not supported as disease signal.\"},\n  {\"label\": \"Kidney and age axis unrelated to case status\",\n   \"proteins\": [\"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"M06\", \"AX1\"],\n   \"rationale\": \"AX1 tracks kidney disease and age, not case status (rho 0.07). The kidney module is nonsignificant (q_unadj 0.27) and attenuates after adjustment.\"}\n ],\n \"summary\": \"No protein reaches adjusted q<0.10 and there are no singleton hits. Acute-phase and IFN-gamma modules are consistently higher in cases (unadjusted q 0.018 and 0.035) but fall to q=0.12 after adjustment. Lung disease is imbalanced (more in controls) and drives many top proteins and AX3, so confounding is likely. Platelet-release and hemolysis scores do not differ by group and few samples are flagged, so preanalytical artifact does not explain case differences. Any disease signal is weak and unproven, a possible mild inflammatory or interferon response that needs validation.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.052336499999999994,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12677,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2064,
+    "output_tokens_details": {
+      "thinking_tokens": 948
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12677
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2064,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12677,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12677,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20893
+}

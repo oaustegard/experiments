@@ -1,0 +1,166 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Interferon/antiviral and acute-phase response",
+        "proteins": [
+          "CXCL10",
+          "IFNG",
+          "BST2",
+          "IL6",
+          "LBP",
+          "PTX3",
+          "GZMB",
+          "CCL7",
+          "CCL8",
+          "CXCL9",
+          "DDX58",
+          "CD274",
+          "GBP2",
+          "SAMD9L",
+          "LAP3",
+          "SIGLEC1",
+          "CXCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "CXCL10",
+          "IFNG",
+          "BST2",
+          "LBP",
+          "PTX3",
+          "GZMB",
+          "DDX58",
+          "SIGLEC1"
+        ],
+        "rationale": "Coherent interferon-stimulated and innate-inflammatory set, plausible for SARS-CoV-2. Individually nominal only (p 0.002-0.09, q>0.28), and IL6, LBP, IFNG, GBP2 are partly below LOD. Test-negative controls with other infections likely attenuate it."
+      },
+      {
+        "label": "Monocyte/macrophage activation",
+        "proteins": [
+          "CD14",
+          "C1QA",
+          "CD74",
+          "FOLR2",
+          "VSIG4",
+          "LGALS9",
+          "CSF1",
+          "LILRB4",
+          "CCL2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.35,
+        "evidence": [
+          "CD14",
+          "C1QA",
+          "CD74",
+          "FOLR2",
+          "CSF1"
+        ],
+        "rationale": "Myeloid activation markers modestly raised, consistent with viral inflammation. Effects are small (fold 1.2-1.5), none survive FDR, and they overlap the interferon set, so they are not independent evidence."
+      },
+      {
+        "label": "SEMA4C elevation",
+        "proteins": [
+          "SEMA4C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "SEMA4C"
+        ],
+        "rationale": "Only assay with q<0.05 (q=0.028, fold 1.29). A single hit with no obvious COVID link and no supporting family members. Needs replication before it counts as disease biology."
+      },
+      {
+        "label": "Glycosyltransferase/hepatic and Golgi proteins",
+        "proteins": [
+          "ASGR1",
+          "B4GALT1",
+          "GALNT2",
+          "ST6GAL1",
+          "ST3GAL1",
+          "CASC4",
+          "GALNT3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "ASGR1",
+          "B4GALT1",
+          "GALNT2",
+          "ST6GAL1"
+        ],
+        "rationale": "Ranks near the top by p but q>0.26. Could reflect liver involvement or acute-phase glycosylation, or a diffuse upward shift in cases. Cannot be separated with these data."
+      },
+      {
+        "label": "Down-regulated protease/epithelial assays",
+        "proteins": [
+          "CTSV",
+          "CTSF",
+          "CPM",
+          "PLA2G7",
+          "EPCAM",
+          "SERPINA12",
+          "CDH15"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "CTSV",
+          "CTSF",
+          "PLA2G7",
+          "CPM"
+        ],
+        "rationale": "Weak decreases (p 0.014-0.08, q>0.5) with no coherent pathway. Controls carry more lung disease and immunosuppression, so confounding is possible. Treated as noise."
+      }
+    ],
+    "summary": "Evidence is weak. Only SEMA4C passes FDR (q=0.028); every other assay has q>0.26. Cases are mostly up, and the nominal top hits form a plausible interferon/antiviral and myeloid-activation pattern (CXCL10, IFNG, BST2, IL6, LBP, PTX3, GZMB, DDX58), which supports modest real disease biology. Age, BMI and comorbidities are balanced, and controls carry more lung disease, diabetes and immunosuppression, so confounding is unlikely to create the signal and may blunt it. Platelet markers (GP1BA, GP6, CLEC1B, PEAR1) and hemolysis markers are unchanged, so no preanalytical artifact is evident. The overall upward skew could partly be a technical shift."
+  },
+  "raw": "{\"p_disease_signal\": 0.6,\n\"findings\": [\n{\"label\": \"Interferon/antiviral and acute-phase response\", \"proteins\": [\"CXCL10\", \"IFNG\", \"BST2\", \"IL6\", \"LBP\", \"PTX3\", \"GZMB\", \"CCL7\", \"CCL8\", \"CXCL9\", \"DDX58\", \"CD274\", \"GBP2\", \"SAMD9L\", \"LAP3\", \"SIGLEC1\", \"CXCL8\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"CXCL10\", \"IFNG\", \"BST2\", \"LBP\", \"PTX3\", \"GZMB\", \"DDX58\", \"SIGLEC1\"], \"rationale\": \"Coherent interferon-stimulated and innate-inflammatory set, plausible for SARS-CoV-2. Individually nominal only (p 0.002-0.09, q>0.28), and IL6, LBP, IFNG, GBP2 are partly below LOD. Test-negative controls with other infections likely attenuate it.\"},\n{\"label\": \"Monocyte/macrophage activation\", \"proteins\": [\"CD14\", \"C1QA\", \"CD74\", \"FOLR2\", \"VSIG4\", \"LGALS9\", \"CSF1\", \"LILRB4\", \"CCL2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.35, \"evidence\": [\"CD14\", \"C1QA\", \"CD74\", \"FOLR2\", \"CSF1\"], \"rationale\": \"Myeloid activation markers modestly raised, consistent with viral inflammation. Effects are small (fold 1.2-1.5), none survive FDR, and they overlap the interferon set, so they are not independent evidence.\"},\n{\"label\": \"SEMA4C elevation\", \"proteins\": [\"SEMA4C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"SEMA4C\"], \"rationale\": \"Only assay with q<0.05 (q=0.028, fold 1.29). A single hit with no obvious COVID link and no supporting family members. Needs replication before it counts as disease biology.\"},\n{\"label\": \"Glycosyltransferase/hepatic and Golgi proteins\", \"proteins\": [\"ASGR1\", \"B4GALT1\", \"GALNT2\", \"ST6GAL1\", \"ST3GAL1\", \"CASC4\", \"GALNT3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"ASGR1\", \"B4GALT1\", \"GALNT2\", \"ST6GAL1\"], \"rationale\": \"Ranks near the top by p but q>0.26. Could reflect liver involvement or acute-phase glycosylation, or a diffuse upward shift in cases. Cannot be separated with these data.\"},\n{\"label\": \"Down-regulated protease/epithelial assays\", \"proteins\": [\"CTSV\", \"CTSF\", \"CPM\", \"PLA2G7\", \"EPCAM\", \"SERPINA12\", \"CDH15\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"CTSV\", \"CTSF\", \"PLA2G7\", \"CPM\"], \"rationale\": \"Weak decreases (p 0.014-0.08, q>0.5) with no coherent pathway. Controls carry more lung disease and immunosuppression, so confounding is possible. Treated as noise.\"}\n],\n\"summary\": \"Evidence is weak. Only SEMA4C passes FDR (q=0.028); every other assay has q>0.26. Cases are mostly up, and the nominal top hits form a plausible interferon/antiviral and myeloid-activation pattern (CXCL10, IFNG, BST2, IL6, LBP, PTX3, GZMB, DDX58), which supports modest real disease biology. Age, BMI and comorbidities are balanced, and controls carry more lung disease, diabetes and immunosuppression, so confounding is unlikely to create the signal and may blunt it. Platelet markers (GP1BA, GP6, CLEC1B, PEAR1) and hemolysis markers are unchanged, so no preanalytical artifact is evident. The overall upward skew could partly be a technical shift.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.14604899999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44286,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3533,
+    "output_tokens_details": {
+      "thinking_tokens": 2044
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44286
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3533,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44286,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44286,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 53399
+}

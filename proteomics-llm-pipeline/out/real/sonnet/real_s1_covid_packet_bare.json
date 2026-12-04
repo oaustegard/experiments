@@ -1,0 +1,222 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Type I/III and II interferon antiviral response",
+        "proteins": [
+          "DDX58",
+          "IFNL1",
+          "BST2",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "SAMD9L",
+          "CCL7",
+          "CCL8",
+          "LGALS9",
+          "C4BPB",
+          "CASC4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.92,
+        "evidence": [
+          "P0003",
+          "P0010",
+          "P0023",
+          "P0009",
+          "P0047",
+          "P0201",
+          "P0055",
+          "P0019",
+          "P0058",
+          "P0097",
+          "M01",
+          "AX4",
+          "AX2"
+        ],
+        "rationale": "Large adjusted fold changes (CXCL10 5x, DDX58 4.6x), all IFN module members same direction, and the case-aligned axes load on ISGs. This is the expected SARS-CoV-2 signature, and the covariates do not explain it."
+      },
+      {
+        "label": "Cytotoxic lymphocyte activation",
+        "proteins": [
+          "GZMB",
+          "GZMH"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "P0020",
+          "P0083"
+        ],
+        "rationale": "Granzymes rise in acute viral infection with NK/CD8 activation, alongside the IFN response. GZMH is partly associated with immunocompromised status, which is more common in controls, so the adjusted effect stays robust."
+      },
+      {
+        "label": "Modest acute-phase response",
+        "proteins": [
+          "LBP",
+          "IL6",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M03"
+        ],
+        "rationale": "Consistent direction across members (q_adj 0.02), driven mainly by LBP. This is plausible for infection, but the effect is small and both groups are acutely ill with respiratory illness."
+      },
+      {
+        "label": "Kidney-disease-linked proteins lower in cases",
+        "proteins": [
+          "ROR1",
+          "MFAP5",
+          "CDON",
+          "BOC",
+          "DSC2",
+          "SCARF2",
+          "CD93",
+          "PTPRS",
+          "GFRA3",
+          "CDH6",
+          "IGF1R",
+          "DSG3",
+          "CCL16",
+          "KLK8"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P0004",
+          "P0006",
+          "P0011",
+          "P0018",
+          "P0024",
+          "P0025",
+          "P0028",
+          "P0016",
+          "P0021",
+          "P0040",
+          "P0057",
+          "P0014",
+          "M09",
+          "AX1"
+        ],
+        "rationale": "Controls have much more kidney disease (28% vs 5%). These proteins have very strong kidney_disease associations, and a binary covariate cannot fully adjust for graded eGFR. Treat as residual confounding, not COVID biology."
+      },
+      {
+        "label": "Lung disease/age-linked ECM and type-2 proteins lower in cases",
+        "proteins": [
+          "MMP12",
+          "CCL24",
+          "CCL17",
+          "COMP",
+          "TNXB",
+          "CLC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P0061",
+          "M08",
+          "M05",
+          "P0012",
+          "P0029",
+          "P0091"
+        ],
+        "rationale": "Controls have more chronic lung disease (49% vs 18%), age skew and immunocompromise. Type-2 and MMP12 reductions may reflect asthma/COPD or age rather than infection. Residual confounding is plausible."
+      },
+      {
+        "label": "Hemolysis-associated intracellular proteins",
+        "proteins": [
+          "NADK",
+          "LAP3",
+          "PSME1",
+          "NCS1",
+          "TCN2",
+          "BLVRB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P0008",
+          "P0015",
+          "P0157",
+          "P0066",
+          "P0022",
+          "M10",
+          "P0157 hemolysis p=4.4e-34"
+        ],
+        "rationale": "These are strongly tied to the hemolysis score, which is higher in cases (p=0.012; 7 vs 4 flagged). Adjustment attenuates but does not remove them. Treat as hemolysis-driven unless confirmed."
+      },
+      {
+        "label": "Platelet-score-linked proteins",
+        "proteins": [
+          "FKBP5",
+          "RRM2",
+          "TYMP",
+          "FURIN",
+          "NID1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P0244",
+          "P0026",
+          "P0030",
+          "P0027",
+          "P0072"
+        ],
+        "rationale": "Strong platelet_score associations, but the score does not differ by group (p=0.49) and no samples were flagged, so it is not a clear confounder. These could be platelet-related or true infection signal."
+      }
+    ],
+    "summary": "The cases show a strong, coherent interferon-driven antiviral signature (DDX58, IFNL1, BST2, CXCL10/11, IFNG, SAMD9L, granzymes), plus modest acute-phase elevation. Most of the large down-regulated set is entangled with kidney disease, chronic lung disease and immunocompromise, which are all much more frequent in controls, so it is likely residual confounding. Hemolysis is higher in cases and likely inflates intracellular proteins such as NADK and LAP3. Platelet release is balanced between groups. Prioritise the IFN module and treat the rest cautiously."
+  },
+  "raw": "{\"p_disease_signal\":0.97,\"findings\":[{\"label\":\"Type I/III and II interferon antiviral response\",\"proteins\":[\"DDX58\",\"IFNL1\",\"BST2\",\"CXCL10\",\"CXCL11\",\"IFNG\",\"SAMD9L\",\"CCL7\",\"CCL8\",\"LGALS9\",\"C4BPB\",\"CASC4\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.92,\"evidence\":[\"P0003\",\"P0010\",\"P0023\",\"P0009\",\"P0047\",\"P0201\",\"P0055\",\"P0019\",\"P0058\",\"P0097\",\"M01\",\"AX4\",\"AX2\"],\"rationale\":\"Large adjusted fold changes (CXCL10 5x, DDX58 4.6x), all IFN module members same direction, and the case-aligned axes load on ISGs. This is the expected SARS-CoV-2 signature, and the covariates do not explain it.\"},{\"label\":\"Cytotoxic lymphocyte activation\",\"proteins\":[\"GZMB\",\"GZMH\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.65,\"evidence\":[\"P0020\",\"P0083\"],\"rationale\":\"Granzymes rise in acute viral infection with NK/CD8 activation, alongside the IFN response. GZMH is partly associated with immunocompromised status, which is more common in controls, so the adjusted effect stays robust.\"},{\"label\":\"Modest acute-phase response\",\"proteins\":[\"LBP\",\"IL6\",\"PTX3\",\"IL1RN\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.5,\"evidence\":[\"M03\"],\"rationale\":\"Consistent direction across members (q_adj 0.02), driven mainly by LBP. This is plausible for infection, but the effect is small and both groups are acutely ill with respiratory illness.\"},{\"label\":\"Kidney-disease-linked proteins lower in cases\",\"proteins\":[\"ROR1\",\"MFAP5\",\"CDON\",\"BOC\",\"DSC2\",\"SCARF2\",\"CD93\",\"PTPRS\",\"GFRA3\",\"CDH6\",\"IGF1R\",\"DSG3\",\"CCL16\",\"KLK8\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.75,\"evidence\":[\"P0004\",\"P0006\",\"P0011\",\"P0018\",\"P0024\",\"P0025\",\"P0028\",\"P0016\",\"P0021\",\"P0040\",\"P0057\",\"P0014\",\"M09\",\"AX1\"],\"rationale\":\"Controls have much more kidney disease (28% vs 5%). These proteins have very strong kidney_disease associations, and a binary covariate cannot fully adjust for graded eGFR. Treat as residual confounding, not COVID biology.\"},{\"label\":\"Lung disease/age-linked ECM and type-2 proteins lower in cases\",\"proteins\":[\"MMP12\",\"CCL24\",\"CCL17\",\"COMP\",\"TNXB\",\"CLC\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.55,\"evidence\":[\"P0061\",\"M08\",\"M05\",\"P0012\",\"P0029\",\"P0091\"],\"rationale\":\"Controls have more chronic lung disease (49% vs 18%), age skew and immunocompromise. Type-2 and MMP12 reductions may reflect asthma/COPD or age rather than infection. Residual confounding is plausible.\"},{\"label\":\"Hemolysis-associated intracellular proteins\",\"proteins\":[\"NADK\",\"LAP3\",\"PSME1\",\"NCS1\",\"TCN2\",\"BLVRB\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.6,\"evidence\":[\"P0008\",\"P0015\",\"P0157\",\"P0066\",\"P0022\",\"M10\",\"P0157 hemolysis p=4.4e-34\"],\"rationale\":\"These are strongly tied to the hemolysis score, which is higher in cases (p=0.012; 7 vs 4 flagged). Adjustment attenuates but does not remove them. Treat as hemolysis-driven unless confirmed.\"},{\"label\":\"Platelet-score-linked proteins\",\"proteins\":[\"FKBP5\",\"RRM2\",\"TYMP\",\"FURIN\",\"NID1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.35,\"evidence\":[\"P0244\",\"P0026\",\"P0030\",\"P0027\",\"P0072\"],\"rationale\":\"Strong platelet_score associations, but the score does not differ by group (p=0.49) and no samples were flagged, so it is not a clear confounder. These could be platelet-related or true infection signal.\"}],\"summary\":\"The cases show a strong, coherent interferon-driven antiviral signature (DDX58, IFNL1, BST2, CXCL10/11, IFNG, SAMD9L, granzymes), plus modest acute-phase elevation. Most of the large down-regulated set is entangled with kidney disease, chronic lung disease and immunocompromise, which are all much more frequent in controls, so it is likely residual confounding. Hemolysis is higher in cases and likely inflates intracellular proteins such as NADK and LAP3. Platelet release is balanced between groups. Prioritise the IFN module and treat the rest cautiously.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.086364,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23428,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2779,
+    "output_tokens_details": {
+      "thinking_tokens": 1041
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23428
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2779,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23428,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23428,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 39512
+}

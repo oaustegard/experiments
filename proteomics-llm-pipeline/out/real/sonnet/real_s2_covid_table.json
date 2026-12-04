@@ -1,0 +1,255 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Interferon / antiviral response",
+        "proteins": [
+          "IFNL1",
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "IFNG",
+          "GZMB",
+          "CCL7",
+          "CCL8",
+          "TYMP",
+          "LAP3",
+          "SAMD9L",
+          "GBP2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.95,
+        "evidence": [
+          "IFNL1",
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "IFNG",
+          "GZMB"
+        ],
+        "rationale": "Canonical interferon-stimulated and type I/II/III interferon axis proteins are strongly raised (up to 5-7 fold, q<1e-9). The profile fits viral infection. Controls with the same presentation are SARS-CoV-2 negative, and comorbidity imbalance cannot explain it."
+      },
+      {
+        "label": "Innate inflammation and antigen processing",
+        "proteins": [
+          "LGALS9",
+          "IL18R1",
+          "TNFSF14",
+          "LAMP3",
+          "C1QA",
+          "PSME2",
+          "PSME1",
+          "LBP",
+          "IL6",
+          "PTX3",
+          "CASP1",
+          "IL1RN",
+          "WARS"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "LGALS9",
+          "IL18R1",
+          "LAMP3",
+          "C1QA",
+          "LBP",
+          "IL6",
+          "PSME2"
+        ],
+        "rationale": "Immune activation, complement, acute-phase and interferon-linked antigen-processing proteins are raised, consistent with an acute viral host response."
+      },
+      {
+        "label": "Lymphocyte / T-cell costimulatory proteins lower",
+        "proteins": [
+          "TNFRSF4",
+          "TNFRSF9",
+          "IL7R",
+          "CD6",
+          "CD5",
+          "CD28",
+          "PDCD1",
+          "CCL17",
+          "CCL24",
+          "CCL16"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "TNFRSF4",
+          "TNFRSF9",
+          "IL7R",
+          "CCL16"
+        ],
+        "rationale": "Lower T-cell and chemokine markers fit lymphocyte redistribution or lymphopenia in COVID-19. However, controls are older with more immunosuppression, so a confounding contribution cannot be excluded."
+      },
+      {
+        "label": "Cardiac stress markers lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "rationale": "NTproBNP and NPPB are about 7-fold lower in cases. Controls have more heart disease (0.31 vs 0.13), kidney disease and hypertension, and are older. This is the opposite of a disease effect."
+      },
+      {
+        "label": "Kidney-function related proteins",
+        "proteins": [
+          "FGF23",
+          "CST3",
+          "HAVCR1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "FGF23",
+          "CST3",
+          "HAVCR1"
+        ],
+        "rationale": "Kidney-linked proteins are higher in controls, who have more kidney disease (0.31 vs 0.17) and are older. This points to comorbidity imbalance rather than infection."
+      },
+      {
+        "label": "Lung epithelial proteins lower",
+        "proteins": [
+          "SFTPD",
+          "SCGB1A1",
+          "WFDC2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "SFTPD",
+          "SCGB1A1"
+        ],
+        "rationale": "Controls have about three times more pre-existing lung disease (0.41 vs 0.13). Higher lung-epithelial proteins in controls are plausibly comorbidity-driven."
+      },
+      {
+        "label": "Broad ECM / developmental / neuronal protein shift",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "ROR1",
+          "DSC2",
+          "SCARF2",
+          "HSPG2",
+          "COMP",
+          "COL6A3",
+          "CRTAC1",
+          "OGN",
+          "MFAP5",
+          "TNXB",
+          "CCN3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "CDON",
+          "BOC",
+          "ROR1",
+          "HSPG2",
+          "COL6A3"
+        ],
+        "rationale": "A broad, coordinated shift with controls higher across matrix and developmental proteins is not a typical antiviral signature. It could reflect age or comorbidity, handling differences, or disease, and the data cannot separate these."
+      },
+      {
+        "label": "Platelet-associated proteins lower",
+        "proteins": [
+          "GP6",
+          "PEAR1",
+          "SELP",
+          "GP1BA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "GP6",
+          "PEAR1",
+          "SELP",
+          "GP1BA"
+        ],
+        "rationale": "Platelet proteins are higher in controls. This could be platelet activation from slow processing, but there is no clear hemolysis signal (CA1 not different) and no processing metadata. COVID-related platelet consumption is also possible."
+      },
+      {
+        "label": "GI mucosal / secretory proteins lower",
+        "proteins": [
+          "REG4",
+          "REG1A",
+          "REG3A",
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "FABP2",
+          "LGALS4",
+          "GUCA2A"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "REG4",
+          "TFF2",
+          "FABP2",
+          "REG3A"
+        ],
+        "rationale": "Gut-derived proteins are lower in cases. This could reflect diet or fasting, comorbidity or disease. Many are near or below the limit of detection, and no confounder or handling explanation is supported."
+      }
+    ],
+    "summary": "Cases show a clear, strong antiviral signal: interferon-stimulated genes, CXCL10/CXCL11, IFNL1, IFNG, GZMB, plus innate and acute-phase markers. Both groups presented with respiratory illness, so this is the most defensible disease biology. Lower NTproBNP/NPPB, kidney-linked proteins and lung-epithelial proteins in cases most likely reflect controls' heavier comorbidity burden (heart, kidney, lung, hypertension, immunosuppression) and older age, not disease. The broad matrix, platelet and GI protein shifts are unresolved; treat them as uncertain pending processing metadata and covariate-adjusted models."
+  },
+  "raw": "{\"p_disease_signal\":0.97,\"findings\":[{\"label\":\"Interferon / antiviral response\",\"proteins\":[\"IFNL1\",\"DDX58\",\"CXCL10\",\"CXCL11\",\"BST2\",\"IFNG\",\"GZMB\",\"CCL7\",\"CCL8\",\"TYMP\",\"LAP3\",\"SAMD9L\",\"GBP2\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.95,\"evidence\":[\"IFNL1\",\"DDX58\",\"CXCL10\",\"CXCL11\",\"BST2\",\"IFNG\",\"GZMB\"],\"rationale\":\"Canonical interferon-stimulated and type I/II/III interferon axis proteins are strongly raised (up to 5-7 fold, q<1e-9). The profile fits viral infection. Controls with the same presentation are SARS-CoV-2 negative, and comorbidity imbalance cannot explain it.\"},{\"label\":\"Innate inflammation and antigen processing\",\"proteins\":[\"LGALS9\",\"IL18R1\",\"TNFSF14\",\"LAMP3\",\"C1QA\",\"PSME2\",\"PSME1\",\"LBP\",\"IL6\",\"PTX3\",\"CASP1\",\"IL1RN\",\"WARS\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.8,\"evidence\":[\"LGALS9\",\"IL18R1\",\"LAMP3\",\"C1QA\",\"LBP\",\"IL6\",\"PSME2\"],\"rationale\":\"Immune activation, complement, acute-phase and interferon-linked antigen-processing proteins are raised, consistent with an acute viral host response.\"},{\"label\":\"Lymphocyte / T-cell costimulatory proteins lower\",\"proteins\":[\"TNFRSF4\",\"TNFRSF9\",\"IL7R\",\"CD6\",\"CD5\",\"CD28\",\"PDCD1\",\"CCL17\",\"CCL24\",\"CCL16\"],\"direction_in_cases\":\"down\",\"interpretation\":\"disease_biology\",\"confidence\":0.5,\"evidence\":[\"TNFRSF4\",\"TNFRSF9\",\"IL7R\",\"CCL16\"],\"rationale\":\"Lower T-cell and chemokine markers fit lymphocyte redistribution or lymphopenia in COVID-19. However, controls are older with more immunosuppression, so a confounding contribution cannot be excluded.\"},{\"label\":\"Cardiac stress markers lower in cases\",\"proteins\":[\"NTproBNP\",\"NPPB\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.8,\"evidence\":[\"NTproBNP\",\"NPPB\"],\"rationale\":\"NTproBNP and NPPB are about 7-fold lower in cases. Controls have more heart disease (0.31 vs 0.13), kidney disease and hypertension, and are older. This is the opposite of a disease effect.\"},{\"label\":\"Kidney-function related proteins\",\"proteins\":[\"FGF23\",\"CST3\",\"HAVCR1\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.5,\"evidence\":[\"FGF23\",\"CST3\",\"HAVCR1\"],\"rationale\":\"Kidney-linked proteins are higher in controls, who have more kidney disease (0.31 vs 0.17) and are older. This points to comorbidity imbalance rather than infection.\"},{\"label\":\"Lung epithelial proteins lower\",\"proteins\":[\"SFTPD\",\"SCGB1A1\",\"WFDC2\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.4,\"evidence\":[\"SFTPD\",\"SCGB1A1\"],\"rationale\":\"Controls have about three times more pre-existing lung disease (0.41 vs 0.13). Higher lung-epithelial proteins in controls are plausibly comorbidity-driven.\"},{\"label\":\"Broad ECM / developmental / neuronal protein shift\",\"proteins\":[\"CDON\",\"BOC\",\"ROR1\",\"DSC2\",\"SCARF2\",\"HSPG2\",\"COMP\",\"COL6A3\",\"CRTAC1\",\"OGN\",\"MFAP5\",\"TNXB\",\"CCN3\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.45,\"evidence\":[\"CDON\",\"BOC\",\"ROR1\",\"HSPG2\",\"COL6A3\"],\"rationale\":\"A broad, coordinated shift with controls higher across matrix and developmental proteins is not a typical antiviral signature. It could reflect age or comorbidity, handling differences, or disease, and the data cannot separate these.\"},{\"label\":\"Platelet-associated proteins lower\",\"proteins\":[\"GP6\",\"PEAR1\",\"SELP\",\"GP1BA\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.4,\"evidence\":[\"GP6\",\"PEAR1\",\"SELP\",\"GP1BA\"],\"rationale\":\"Platelet proteins are higher in controls. This could be platelet activation from slow processing, but there is no clear hemolysis signal (CA1 not different) and no processing metadata. COVID-related platelet consumption is also possible.\"},{\"label\":\"GI mucosal / secretory proteins lower\",\"proteins\":[\"REG4\",\"REG1A\",\"REG3A\",\"TFF1\",\"TFF2\",\"TFF3\",\"FABP2\",\"LGALS4\",\"GUCA2A\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.35,\"evidence\":[\"REG4\",\"TFF2\",\"FABP2\",\"REG3A\"],\"rationale\":\"Gut-derived proteins are lower in cases. This could reflect diet or fasting, comorbidity or disease. Many are near or below the limit of detection, and no confounder or handling explanation is supported.\"}],\"summary\":\"Cases show a clear, strong antiviral signal: interferon-stimulated genes, CXCL10/CXCL11, IFNL1, IFNG, GZMB, plus innate and acute-phase markers. Both groups presented with respiratory illness, so this is the most defensible disease biology. Lower NTproBNP/NPPB, kidney-linked proteins and lung-epithelial proteins in cases most likely reflect controls' heavier comorbidity burden (heart, kidney, lung, hypertension, immunosuppression) and older age, not disease. The broad matrix, platelet and GI protein shifts are unresolved; treat them as uncertain pending processing metadata and covariate-adjusted models.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.1574815,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45979,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4253,
+    "output_tokens_details": {
+      "thinking_tokens": 2130
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45979
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4253,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45979,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45979,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 56077
+}

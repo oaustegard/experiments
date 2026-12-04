@@ -1,0 +1,219 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.95,
+    "findings": [
+      {
+        "label": "Interferon / IFN-gamma response signature",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "CCL8",
+          "CCL7",
+          "BST2",
+          "DDX58",
+          "IFNL1",
+          "SAMD9L",
+          "TYMP",
+          "LAP3",
+          "PSME1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX4",
+          "P0009",
+          "P0047",
+          "P0201",
+          "P0097",
+          "P0003",
+          "P0010",
+          "P0023",
+          "P0058",
+          "P0019"
+        ],
+        "rationale": "Coherent module (all members same direction, q_adj 1.2e-05), large fold changes surviving adjustment, and a case-aligned axis (AX4, rho 0.45). This pattern is typical of antiviral or IFN-driven immune activation."
+      },
+      {
+        "label": "Cytotoxic lymphocyte activation",
+        "proteins": [
+          "GZMB",
+          "GZMH"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P0020",
+          "P0083"
+        ],
+        "rationale": "Granzymes are up about 2-2.6x after adjustment, consistent with the IFN-driven T/NK response. GZMH is partly tied to immunocompromised status, which is imbalanced between groups."
+      },
+      {
+        "label": "Mild acute-phase response",
+        "proteins": [
+          "LBP",
+          "IL6",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "M03"
+        ],
+        "rationale": "Modest module shift (q_adj 0.02) driven mainly by LBP, with consistent direction. Supports systemic inflammation but is weaker than the IFN signal."
+      },
+      {
+        "label": "Kidney-disease-linked proteins lower in cases",
+        "proteins": [
+          "ROR1",
+          "MFAP5",
+          "PTPRS",
+          "CD207",
+          "BOC",
+          "GFRA3",
+          "DSC2",
+          "SCARF2",
+          "CD93",
+          "CDH6",
+          "IGF1R",
+          "DSG3",
+          "CCL16",
+          "CDON",
+          "PROK1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P0004",
+          "P0006",
+          "P0016",
+          "P0018",
+          "P0024",
+          "P0057",
+          "P0040",
+          "covariate_balance.kidney_disease",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "Controls have far more kidney disease (28% vs 5%, p=0.0013), and lung disease and hypertension are also imbalanced. These proteins have strong kidney_disease covariate effects, so residual confounding likely remains despite adjustment."
+      },
+      {
+        "label": "Hemolysis / red-cell contamination",
+        "proteins": [
+          "NADK",
+          "LAP3",
+          "NCS1",
+          "PSME1",
+          "TCN2",
+          "BLVRB",
+          "CA1",
+          "PRDX1",
+          "PRDX6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "qc.erythrocyte_lysis",
+          "M10",
+          "P0008",
+          "P0015",
+          "P0066",
+          "P0157",
+          "AX3"
+        ],
+        "rationale": "Hemolysis score is higher in cases (p=0.012; 7 vs 4 flagged). These assays have very strong hemolysis_score associations (PSME1 p=4e-34), so their case elevation is partly or wholly artifactual."
+      },
+      {
+        "label": "Lower immune-cell/immunocompromise-linked proteins",
+        "proteins": [
+          "CD1C",
+          "CR2",
+          "ICOSLG",
+          "FAP",
+          "NTRK2",
+          "CLC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "P0080",
+          "P0111",
+          "P0045",
+          "P0052",
+          "P0095",
+          "P0091",
+          "covariate_balance.immunocompromised"
+        ],
+        "rationale": "Strong immunocompromised covariate effects, and controls are more often immunocompromised (31% vs 13%). Could also reflect true immune-cell redistribution, so the interpretation is ambiguous."
+      },
+      {
+        "label": "Lower MMP12/ECM and type-2 chemokines",
+        "proteins": [
+          "MMP12",
+          "CCL24",
+          "CCL17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M05",
+          "M08",
+          "P0061"
+        ],
+        "rationale": "Modest module effects. MMP12 is strongly age-associated, and lung disease is more common in controls. Confounding is plausible, and mixed member directions weaken the case for biology."
+      }
+    ],
+    "summary": "Cases show a real, coherent interferon/IFN-gamma signature (CXCL10, CXCL11, IFNG, DDX58, BST2, IFNL1, GZMB) that survives adjustment and is captured by a case-aligned axis, which suggests a viral-like or IFN-driven immune response. Many strong downward hits are kidney-disease-linked proteins, probably confounded because controls have much more kidney disease. Lung disease, hypertension and immunocompromised status are also imbalanced. Hemolysis is higher in cases, which inflates NADK, LAP3, NCS1 and PSME1. Platelet activation does not differ between groups. Interpret the IFN module as the main finding."
+  },
+  "raw": "{\"p_disease_signal\": 0.95,\n \"findings\": [\n  {\"label\": \"Interferon / IFN-gamma response signature\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\", \"CCL8\", \"CCL7\", \"BST2\", \"DDX58\", \"IFNL1\", \"SAMD9L\", \"TYMP\", \"LAP3\", \"PSME1\"], \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\", \"confidence\": 0.85,\n   \"evidence\": [\"M01\", \"AX4\", \"P0009\", \"P0047\", \"P0201\", \"P0097\", \"P0003\", \"P0010\", \"P0023\", \"P0058\", \"P0019\"],\n   \"rationale\": \"Coherent module (all members same direction, q_adj 1.2e-05), large fold changes surviving adjustment, and a case-aligned axis (AX4, rho 0.45). This pattern is typical of antiviral or IFN-driven immune activation.\"},\n  {\"label\": \"Cytotoxic lymphocyte activation\", \"proteins\": [\"GZMB\", \"GZMH\"], \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\", \"confidence\": 0.55,\n   \"evidence\": [\"P0020\", \"P0083\"],\n   \"rationale\": \"Granzymes are up about 2-2.6x after adjustment, consistent with the IFN-driven T/NK response. GZMH is partly tied to immunocompromised status, which is imbalanced between groups.\"},\n  {\"label\": \"Mild acute-phase response\", \"proteins\": [\"LBP\", \"IL6\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\", \"confidence\": 0.4,\n   \"evidence\": [\"M03\"],\n   \"rationale\": \"Modest module shift (q_adj 0.02) driven mainly by LBP, with consistent direction. Supports systemic inflammation but is weaker than the IFN signal.\"},\n  {\"label\": \"Kidney-disease-linked proteins lower in cases\", \"proteins\": [\"ROR1\", \"MFAP5\", \"PTPRS\", \"CD207\", \"BOC\", \"GFRA3\", \"DSC2\", \"SCARF2\", \"CD93\", \"CDH6\", \"IGF1R\", \"DSG3\", \"CCL16\", \"CDON\", \"PROK1\"], \"direction_in_cases\": \"down\",\n   \"interpretation\": \"confounder\", \"confidence\": 0.75,\n   \"evidence\": [\"P0004\", \"P0006\", \"P0016\", \"P0018\", \"P0024\", \"P0057\", \"P0040\", \"covariate_balance.kidney_disease\", \"AX1\", \"AX2\"],\n   \"rationale\": \"Controls have far more kidney disease (28% vs 5%, p=0.0013), and lung disease and hypertension are also imbalanced. These proteins have strong kidney_disease covariate effects, so residual confounding likely remains despite adjustment.\"},\n  {\"label\": \"Hemolysis / red-cell contamination\", \"proteins\": [\"NADK\", \"LAP3\", \"NCS1\", \"PSME1\", \"TCN2\", \"BLVRB\", \"CA1\", \"PRDX1\", \"PRDX6\"], \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7,\n   \"evidence\": [\"qc.erythrocyte_lysis\", \"M10\", \"P0008\", \"P0015\", \"P0066\", \"P0157\", \"AX3\"],\n   \"rationale\": \"Hemolysis score is higher in cases (p=0.012; 7 vs 4 flagged). These assays have very strong hemolysis_score associations (PSME1 p=4e-34), so their case elevation is partly or wholly artifactual.\"},\n  {\"label\": \"Lower immune-cell/immunocompromise-linked proteins\", \"proteins\": [\"CD1C\", \"CR2\", \"ICOSLG\", \"FAP\", \"NTRK2\", \"CLC\"], \"direction_in_cases\": \"down\",\n   \"interpretation\": \"confounder\", \"confidence\": 0.45,\n   \"evidence\": [\"P0080\", \"P0111\", \"P0045\", \"P0052\", \"P0095\", \"P0091\", \"covariate_balance.immunocompromised\"],\n   \"rationale\": \"Strong immunocompromised covariate effects, and controls are more often immunocompromised (31% vs 13%). Could also reflect true immune-cell redistribution, so the interpretation is ambiguous.\"},\n  {\"label\": \"Lower MMP12/ECM and type-2 chemokines\", \"proteins\": [\"MMP12\", \"CCL24\", \"CCL17\"], \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\", \"confidence\": 0.3,\n   \"evidence\": [\"M05\", \"M08\", \"P0061\"],\n   \"rationale\": \"Modest module effects. MMP12 is strongly age-associated, and lung disease is more common in controls. Confounding is plausible, and mixed member directions weaken the case for biology.\"}\n ],\n \"summary\": \"Cases show a real, coherent interferon/IFN-gamma signature (CXCL10, CXCL11, IFNG, DDX58, BST2, IFNL1, GZMB) that survives adjustment and is captured by a case-aligned axis, which suggests a viral-like or IFN-driven immune response. Many strong downward hits are kidney-disease-linked proteins, probably confounded because controls have much more kidney disease. Lung disease, hypertension and immunocompromised status are also imbalanced. Hemolysis is higher in cases, which inflates NADK, LAP3, NCS1 and PSME1. Platelet activation does not differ between groups. Interpret the IFN module as the main finding.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.089419,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23374,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3098,
+    "output_tokens_details": {
+      "thinking_tokens": 1160
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23374
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3098,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23374,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23374,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 39334
+}

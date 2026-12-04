@@ -1,0 +1,270 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.93,
+    "findings": [
+      {
+        "label": "IFN-gamma / interferon-stimulated antiviral response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "CD274",
+          "LGALS9",
+          "BST2",
+          "SAMD9L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0037",
+          "P0051",
+          "P0072",
+          "P0022",
+          "P0036"
+        ],
+        "rationale": "The IFN-gamma module is the strongest adjusted biology signal (effect z 0.91, q 1e-7; 71% same direction). Chemokine and checkpoint members fit a SARS-CoV-2 host response and are not explained by handling or listed comorbidities."
+      },
+      {
+        "label": "Type I/III interferon sensing and monocyte chemokines",
+        "proteins": [
+          "IFNL1",
+          "DDX58",
+          "CCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "P0001",
+          "P0007",
+          "P0026"
+        ],
+        "rationale": "Interferon-induced transcripts rise in cases, consistent with viral sensing. IFNL1 is 74% below LOD and DDX58 is strongly hemolysis-linked, so confidence is moderated."
+      },
+      {
+        "label": "IL-6-driven acute-phase response",
+        "proteins": [
+          "LBP",
+          "PTX3",
+          "IL6",
+          "IL1RN",
+          "C4BPB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "M05",
+          "P0006"
+        ],
+        "rationale": "The acute-phase module is up after adjustment (z 0.60, q 0.004), with LBP and PTX3 significant. This fits systemic infection. IL6 alone does not reach q<0.05, and C4BPB's hemolysis association is borderline."
+      },
+      {
+        "label": "Hemolysis-associated proteins",
+        "proteins": [
+          "NADK",
+          "LAP3",
+          "CRTAC1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "AX2",
+          "AX4",
+          "M14",
+          "P0003",
+          "P0032",
+          "P0017"
+        ],
+        "rationale": "The erythrocyte-lysis score is higher in cases (0.70 vs 0.37) and AX2 tracks hemolysis (rho 0.63). NADK and LAP3 covary strongly with hemolysis, so residual handling bias is possible despite adjustment."
+      },
+      {
+        "label": "Platelet-score-linked proteins",
+        "proteins": [
+          "SELP",
+          "ITGB1",
+          "TYMP",
+          "TNFSF14"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M12",
+          "AX4",
+          "P0247",
+          "P0025",
+          "P0012",
+          "P0087"
+        ],
+        "rationale": "The platelet score differs little between groups (p 0.11, no flags). SELP and ITGB1 track platelet_score strongly, and directions are mixed, so a single handling artefact is unlikely, but caution is needed."
+      },
+      {
+        "label": "Age- and kidney-linked ECM/endothelial down-shift",
+        "proteins": [
+          "CDON",
+          "COMP",
+          "BOC",
+          "DSC2",
+          "SCARF2",
+          "CD93",
+          "CNTN4"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "AX1",
+          "M03",
+          "M10",
+          "P0002",
+          "P0014",
+          "P0008",
+          "P0010",
+          "P0019"
+        ],
+        "rationale": "AX1 (24% variance) separates groups but also correlates with age (0.44) and kidney disease (0.48). Controls are older and have more kidney disease, so the down-shift likely reflects this imbalance."
+      },
+      {
+        "label": "Tubular injury and filtration markers",
+        "proteins": [
+          "HAVCR1",
+          "LCN2",
+          "TNFRSF1A",
+          "CST3",
+          "GDF15"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "M10",
+          "AX1"
+        ],
+        "rationale": "Tubular and filtration markers fall in cases, opposite to expected acute kidney injury. Kidney disease is over-represented in controls, and the filtration module is not significant, so residual confounding is probable."
+      },
+      {
+        "label": "Cardiac-stress marker NTproBNP",
+        "proteins": [
+          "NTproBNP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P0028"
+        ],
+        "rationale": "NTproBNP is lower in cases despite expected cardiac strain. Heart disease is more common in controls, and 45% of values are below LOD, so the difference is unreliable."
+      },
+      {
+        "label": "Type-2 chemokines",
+        "proteins": [
+          "CCL17",
+          "CCL22",
+          "CCL24",
+          "CCL11",
+          "CCL26"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P0041"
+        ],
+        "rationale": "Type-2 chemokines are lower in cases (adjusted q 0.0002). Lung disease is far more common in controls (0.41 vs 0.13), and these chemokines track atopic and lung disease. IFN-mediated suppression is a possible alternative."
+      },
+      {
+        "label": "Tumour-shed epithelial proteins",
+        "proteins": [
+          "EPCAM",
+          "WFDC2",
+          "MSLN"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M06"
+        ],
+        "rationale": "EPCAM, WFDC2 and MSLN fall, which is unexpected without cancer data. Differences may reflect lung or age imbalance, and no disease-specific interpretation is supported."
+      },
+      {
+        "label": "IGF binding proteins",
+        "proteins": [
+          "IGFBP1",
+          "IGFBP2",
+          "IGFBP3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "M07"
+        ],
+        "rationale": "The unadjusted IGFBP decrease attenuates after adjustment (adjusted q 0.22). Cases have higher BMI, and IGFBP1 and IGFBP2 fall with adiposity, so BMI likely explains the nominal difference."
+      },
+      {
+        "label": "Endothelial adhesion and junction markers",
+        "proteins": [
+          "CDH5",
+          "ICAM1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M15",
+          "P0055"
+        ],
+        "rationale": "CDH5 and ICAM1 are lower in cases, but the module effect is weak (adjusted q 0.23). Endothelial activation would be expected to raise soluble adhesion molecules, so the direction is unconvincing."
+      }
+    ],
+    "summary": "Cases show a strong, coherent host-response signature: an IFN-gamma and interferon-stimulated chemokine programme plus an acute-phase module, all surviving adjustment and consistent with SARS-CoV-2 infection. The largest case-control difference is an ECM, kidney and age-like down-shift that tracks imbalance in age, kidney, lung and heart disease, so it is treated as confounding. Hemolysis- and platelet-linked proteins (NADK, DDX58, SELP, ITGB1) need caution, and IFNL1 and NTproBNP are largely below LOD. Beyond the interferon and acute-phase programmes, no specific disease protein signal is supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.93, \"findings\": [{\"label\": \"IFN-gamma / interferon-stimulated antiviral response\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"CD274\", \"LGALS9\", \"BST2\", \"SAMD9L\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P0005\", \"P0037\", \"P0051\", \"P0072\", \"P0022\", \"P0036\"], \"rationale\": \"The IFN-gamma module is the strongest adjusted biology signal (effect z 0.91, q 1e-7; 71% same direction). Chemokine and checkpoint members fit a SARS-CoV-2 host response and are not explained by handling or listed comorbidities.\"}, {\"label\": \"Type I/III interferon sensing and monocyte chemokines\", \"proteins\": [\"IFNL1\", \"DDX58\", \"CCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"P0001\", \"P0007\", \"P0026\"], \"rationale\": \"Interferon-induced transcripts rise in cases, consistent with viral sensing. IFNL1 is 74% below LOD and DDX58 is strongly hemolysis-linked, so confidence is moderated.\"}, {\"label\": \"IL-6-driven acute-phase response\", \"proteins\": [\"LBP\", \"PTX3\", \"IL6\", \"IL1RN\", \"C4BPB\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"M05\", \"P0006\"], \"rationale\": \"The acute-phase module is up after adjustment (z 0.60, q 0.004), with LBP and PTX3 significant. This fits systemic infection. IL6 alone does not reach q<0.05, and C4BPB's hemolysis association is borderline.\"}, {\"label\": \"Hemolysis-associated proteins\", \"proteins\": [\"NADK\", \"LAP3\", \"CRTAC1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"AX2\", \"AX4\", \"M14\", \"P0003\", \"P0032\", \"P0017\"], \"rationale\": \"The erythrocyte-lysis score is higher in cases (0.70 vs 0.37) and AX2 tracks hemolysis (rho 0.63). NADK and LAP3 covary strongly with hemolysis, so residual handling bias is possible despite adjustment.\"}, {\"label\": \"Platelet-score-linked proteins\", \"proteins\": [\"SELP\", \"ITGB1\", \"TYMP\", \"TNFSF14\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M12\", \"AX4\", \"P0247\", \"P0025\", \"P0012\", \"P0087\"], \"rationale\": \"The platelet score differs little between groups (p 0.11, no flags). SELP and ITGB1 track platelet_score strongly, and directions are mixed, so a single handling artefact is unlikely, but caution is needed.\"}, {\"label\": \"Age- and kidney-linked ECM/endothelial down-shift\", \"proteins\": [\"CDON\", \"COMP\", \"BOC\", \"DSC2\", \"SCARF2\", \"CD93\", \"CNTN4\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"AX1\", \"M03\", \"M10\", \"P0002\", \"P0014\", \"P0008\", \"P0010\", \"P0019\"], \"rationale\": \"AX1 (24% variance) separates groups but also correlates with age (0.44) and kidney disease (0.48). Controls are older and have more kidney disease, so the down-shift likely reflects this imbalance.\"}, {\"label\": \"Tubular injury and filtration markers\", \"proteins\": [\"HAVCR1\", \"LCN2\", \"TNFRSF1A\", \"CST3\", \"GDF15\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"M10\", \"AX1\"], \"rationale\": \"Tubular and filtration markers fall in cases, opposite to expected acute kidney injury. Kidney disease is over-represented in controls, and the filtration module is not significant, so residual confounding is probable.\"}, {\"label\": \"Cardiac-stress marker NTproBNP\", \"proteins\": [\"NTproBNP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P0028\"], \"rationale\": \"NTproBNP is lower in cases despite expected cardiac strain. Heart disease is more common in controls, and 45% of values are below LOD, so the difference is unreliable.\"}, {\"label\": \"Type-2 chemokines\", \"proteins\": [\"CCL17\", \"CCL22\", \"CCL24\", \"CCL11\", \"CCL26\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M02\", \"P0041\"], \"rationale\": \"Type-2 chemokines are lower in cases (adjusted q 0.0002). Lung disease is far more common in controls (0.41 vs 0.13), and these chemokines track atopic and lung disease. IFN-mediated suppression is a possible alternative.\"}, {\"label\": \"Tumour-shed epithelial proteins\", \"proteins\": [\"EPCAM\", \"WFDC2\", \"MSLN\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M06\"], \"rationale\": \"EPCAM, WFDC2 and MSLN fall, which is unexpected without cancer data. Differences may reflect lung or age imbalance, and no disease-specific interpretation is supported.\"}, {\"label\": \"IGF binding proteins\", \"proteins\": [\"IGFBP1\", \"IGFBP2\", \"IGFBP3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"M07\"], \"rationale\": \"The unadjusted IGFBP decrease attenuates after adjustment (adjusted q 0.22). Cases have higher BMI, and IGFBP1 and IGFBP2 fall with adiposity, so BMI likely explains the nominal difference.\"}, {\"label\": \"Endothelial adhesion and junction markers\", \"proteins\": [\"CDH5\", \"ICAM1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M15\", \"P0055\"], \"rationale\": \"CDH5 and ICAM1 are lower in cases, but the module effect is weak (adjusted q 0.23). Endothelial activation would be expected to raise soluble adhesion molecules, so the direction is unconvincing.\"}], \"summary\": \"Cases show a strong, coherent host-response signature: an IFN-gamma and interferon-stimulated chemokine programme plus an acute-phase module, all surviving adjustment and consistent with SARS-CoV-2 infection. The largest case-control difference is an ECM, kidney and age-like down-shift that tracks imbalance in age, kidney, lung and heart disease, so it is treated as confounding. Hemolysis- and platelet-linked proteins (NADK, DDX58, SELP, ITGB1) need caution, and IFNL1 and NTproBNP are largely below LOD. Beyond the interferon and acute-phase programmes, no specific disease protein signal is supported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.85)",
+  "cost_usd": 0.010596699999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23856,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 15229,
+    "output_tokens_details": {
+      "thinking_tokens": 12614
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23856
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 15229,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23856,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23856,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 40218
+}

@@ -1,0 +1,196 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.95,
+    "findings": [
+      {
+        "label": "Antiviral interferon-stimulated response",
+        "proteins": [
+          "DDX58",
+          "BST2",
+          "SIGLEC1",
+          "CXCL10",
+          "CXCL11",
+          "IFNL1",
+          "SAMD9L",
+          "TRIM21",
+          "GBP2",
+          "IFNG"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "DDX58 q=1.1e-07",
+          "CXCL10 q=2.8e-07",
+          "CXCL11 q=5.2e-07",
+          "IFNL1 q=1.2e-06",
+          "BST2 q=5.9e-06",
+          "SAMD9L q=1.9e-05",
+          "TRIM21 q=0.0028",
+          "GBP2 q=0.00033",
+          "IFNG q=0.0027"
+        ],
+        "rationale": "Type I/III interferon-stimulated genes and chemokines rise 2-5 fold in SARS-CoV-2-positive cases, the expected host response to viral infection and the most coherent signal."
+      },
+      {
+        "label": "Monocyte chemokine and cytotoxic activation",
+        "proteins": [
+          "CCL8",
+          "CCL7",
+          "CD14",
+          "LBP",
+          "IL1RN",
+          "HMOX1",
+          "GZMB",
+          "LAG3",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "CCL7 q=5.9e-06",
+          "CCL8 q=2.4e-05",
+          "LBP q=4e-05",
+          "GZMB q=7.5e-05",
+          "CD14 q=0.00052",
+          "HMOX1 q=0.00074",
+          "LAG3 q=0.00036",
+          "IL1RN q=0.0023",
+          "CD274 q=0.0051"
+        ],
+        "rationale": "Monocyte chemokines and activation markers rise alongside the interferon signature, consistent with infection-driven inflammation. Severity and timing cannot be separated from this contrast."
+      },
+      {
+        "label": "Top-ranked hit with unclear function",
+        "proteins": [
+          "CASC4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "CASC4 q=5.9e-08",
+          "fold 2.4"
+        ],
+        "rationale": "It is the most significant protein by p-value, but I cannot confidently assign its biology. It may be infection-related, so I treat it as unexplained."
+      },
+      {
+        "label": "Cardiac stress markers lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "NTproBNP q=0.00012, 60.6% below LOD",
+          "NPPB q=0.00042, 57.6% below LOD",
+          "heart 0.26 vs 0.05",
+          "kidney_disease 0.28 vs 0.03"
+        ],
+        "rationale": "Controls have more heart and kidney disease, which raise natriuretic peptides through cardiac load and reduced clearance. Both proteins are mostly below LOD."
+      },
+      {
+        "label": "Leptin higher in cases",
+        "proteins": [
+          "LEP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "LEP q=0.098",
+          "bmi_cat 2.48 vs 1.97"
+        ],
+        "rationale": "Leptin tracks adiposity, and cases have a higher BMI category. The association is not FDR-significant, so the evidence is weak."
+      },
+      {
+        "label": "Matrix and epithelial proteins lower in cases",
+        "proteins": [
+          "COMP",
+          "HSPG2",
+          "DSC2",
+          "TNFRSF9",
+          "CCL16",
+          "MMP12",
+          "TFF1",
+          "TFF2",
+          "REG4",
+          "MSMB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "COMP q=2.4e-05",
+          "HSPG2 q=1.2e-05",
+          "TNFRSF9 q=8.2e-06",
+          "MMP12 q=2.4e-05",
+          "age_cat 2.78 vs 3.49",
+          "kidney_disease 0.03 vs 0.28"
+        ],
+        "rationale": "Broad 0.3-0.6 fold decreases in matrix and epithelial proteins. Older controls with more kidney disease could explain them, but this cannot be separated without adjustment."
+      },
+      {
+        "label": "Platelet and hemolysis markers not elevated",
+        "proteins": [
+          "SELP",
+          "GP6",
+          "GP1BA"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "SELP q=0.29",
+          "GP6 q=0.46",
+          "GP1BA q=0.23"
+        ],
+        "rationale": "Platelet-activation markers show no significant change, so there is no obvious preanalytical artifact. Handling details are not reported, so this cannot be fully excluded."
+      }
+    ],
+    "summary": "Cases show a robust antiviral interferon and monocyte-chemokine response (DDX58, BST2, CXCL10, CXCL11, IFNL1, CCL7, CD14). This is most plausibly disease biology from SARS-CoV-2 infection, with strong BH-adjusted significance. Lower NT-proBNP and NPPB in cases track the controls' higher heart and kidney disease. Higher LEP tracks BMI, but weakly. Matrix and epithelial proteins lower in cases may reflect age and kidney-disease imbalance and remain uncertain. CASC4 is the top hit but functionally unexplained. No platelet or hemolysis signature is evident. Limitations: medians only, no severity or sampling-time data, many sub-LOD values, and no adjusted models."
+  },
+  "raw": "{\"p_disease_signal\": 0.95,\n \"findings\": [{\"label\": \"Antiviral interferon-stimulated response\", \"proteins\": [\"DDX58\", \"BST2\", \"SIGLEC1\", \"CXCL10\", \"CXCL11\", \"IFNL1\", \"SAMD9L\", \"TRIM21\", \"GBP2\", \"IFNG\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.9, \"evidence\": [\"DDX58 q=1.1e-07\", \"CXCL10 q=2.8e-07\", \"CXCL11 q=5.2e-07\", \"IFNL1 q=1.2e-06\", \"BST2 q=5.9e-06\", \"SAMD9L q=1.9e-05\", \"TRIM21 q=0.0028\", \"GBP2 q=0.00033\", \"IFNG q=0.0027\"], \"rationale\": \"Type I/III interferon-stimulated genes and chemokines rise 2-5 fold in SARS-CoV-2-positive cases, the expected host response to viral infection and the most coherent signal.\"},\n {\"label\": \"Monocyte chemokine and cytotoxic activation\", \"proteins\": [\"CCL8\", \"CCL7\", \"CD14\", \"LBP\", \"IL1RN\", \"HMOX1\", \"GZMB\", \"LAG3\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"CCL7 q=5.9e-06\", \"CCL8 q=2.4e-05\", \"LBP q=4e-05\", \"GZMB q=7.5e-05\", \"CD14 q=0.00052\", \"HMOX1 q=0.00074\", \"LAG3 q=0.00036\", \"IL1RN q=0.0023\", \"CD274 q=0.0051\"], \"rationale\": \"Monocyte chemokines and activation markers rise alongside the interferon signature, consistent with infection-driven inflammation. Severity and timing cannot be separated from this contrast.\"},\n {\"label\": \"Top-ranked hit with unclear function\", \"proteins\": [\"CASC4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"CASC4 q=5.9e-08\", \"fold 2.4\"], \"rationale\": \"It is the most significant protein by p-value, but I cannot confidently assign its biology. It may be infection-related, so I treat it as unexplained.\"},\n {\"label\": \"Cardiac stress markers lower in cases\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"NTproBNP q=0.00012, 60.6% below LOD\", \"NPPB q=0.00042, 57.6% below LOD\", \"heart 0.26 vs 0.05\", \"kidney_disease 0.28 vs 0.03\"], \"rationale\": \"Controls have more heart and kidney disease, which raise natriuretic peptides through cardiac load and reduced clearance. Both proteins are mostly below LOD.\"},\n {\"label\": \"Leptin higher in cases\", \"proteins\": [\"LEP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"LEP q=0.098\", \"bmi_cat 2.48 vs 1.97\"], \"rationale\": \"Leptin tracks adiposity, and cases have a higher BMI category. The association is not FDR-significant, so the evidence is weak.\"},\n {\"label\": \"Matrix and epithelial proteins lower in cases\", \"proteins\": [\"COMP\", \"HSPG2\", \"DSC2\", \"TNFRSF9\", \"CCL16\", \"MMP12\", \"TFF1\", \"TFF2\", \"REG4\", \"MSMB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"COMP q=2.4e-05\", \"HSPG2 q=1.2e-05\", \"TNFRSF9 q=8.2e-06\", \"MMP12 q=2.4e-05\", \"age_cat 2.78 vs 3.49\", \"kidney_disease 0.03 vs 0.28\"], \"rationale\": \"Broad 0.3-0.6 fold decreases in matrix and epithelial proteins. Older controls with more kidney disease could explain them, but this cannot be separated without adjustment.\"},\n {\"label\": \"Platelet and hemolysis markers not elevated\", \"proteins\": [\"SELP\", \"GP6\", \"GP1BA\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"SELP q=0.29\", \"GP6 q=0.46\", \"GP1BA q=0.23\"], \"rationale\": \"Platelet-activation markers show no significant change, so there is no obvious preanalytical artifact. Handling details are not reported, so this cannot be fully excluded.\"}],\n \"summary\": \"Cases show a robust antiviral interferon and monocyte-chemokine response (DDX58, BST2, CXCL10, CXCL11, IFNL1, CCL7, CD14). This is most plausibly disease biology from SARS-CoV-2 infection, with strong BH-adjusted significance. Lower NT-proBNP and NPPB in cases track the controls' higher heart and kidney disease. Higher LEP tracks BMI, but weakly. Matrix and epithelial proteins lower in cases may reflect age and kidney-disease imbalance and remain uncertain. CASC4 is the top hit but functionally unexplained. No platelet or hemolysis signature is evident. Limitations: medians only, no severity or sampling-time data, many sub-LOD values, and no adjusted models.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.010458825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45377,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9573,
+    "output_tokens_details": {
+      "thinking_tokens": 7591
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45377
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9573,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45377,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45377,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 55445
+}

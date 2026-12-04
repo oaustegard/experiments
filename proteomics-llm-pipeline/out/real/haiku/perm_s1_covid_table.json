@@ -1,0 +1,200 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "No acute COVID inflammatory signature",
+        "proteins": [
+          "IL6",
+          "CXCL10",
+          "CXCL9",
+          "S100A12",
+          "CCL2",
+          "LCN2",
+          "IFNG"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "IL6 fold 1.01 p=0.35",
+          "CXCL10 fold 1.19 p=0.97",
+          "CXCL9 fold 0.90 p=0.91",
+          "S100A12 fold 0.80 p=0.089",
+          "q_bh all 1.0"
+        ],
+        "rationale": "Expected interferon and neutrophil-inflammation markers are unchanged or lower in cases; no protein passes BH. This argues against a strong real disease signal in this comparison."
+      },
+      {
+        "label": "Top-ranked assays are near the detection floor",
+        "proteins": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "IL2RB",
+          "MSTN",
+          "MTPN",
+          "GFOD2",
+          "IL1B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "pct_below_lod"
+        ],
+        "rationale": "The leading nominal hits are 70\u201398% below LOD in most samples, so case-control medians sit at the noise floor. These differences are not interpretable as biology."
+      },
+      {
+        "label": "Erythroid proteins lower in cases",
+        "proteins": [
+          "CA1",
+          "CA2",
+          "PKLR",
+          "HBQ1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.35,
+        "evidence": [
+          "CA1 p=0.059 fold 0.72",
+          "CA2 p=0.054 fold 0.69",
+          "PKLR p=0.08 fold 0.70",
+          "HBQ1 p=0.11 fold 0.86"
+        ],
+        "rationale": "Red-cell-enriched proteins are consistently lower in cases, compatible with less erythrocyte carryover or hemolysis. Not significant after correction; no hemolysis index was supplied."
+      },
+      {
+        "label": "Platelet-associated proteins, mixed",
+        "proteins": [
+          "CD109",
+          "PDGFB",
+          "GP1BA",
+          "SELP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.2,
+        "evidence": [
+          "CD109 p=0.012 fold 0.81",
+          "GP1BA p=0.14 fold 1.10",
+          "PDGFB p=0.45 fold 0.65",
+          "SELP p=0.89 fold 0.88"
+        ],
+        "rationale": "Platelet-derived assays do not move together; only CD109 is nominally lower. No coherent platelet-activation pattern, so a platelet artifact is not supported, though it cannot be excluded."
+      },
+      {
+        "label": "Age-linked markers lower in cases",
+        "proteins": [
+          "CHI3L1",
+          "LTBP2",
+          "MMP12",
+          "TNFRSF11A"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "cohort age_cat 3.13 vs 3.38",
+          "CHI3L1 p=0.055 fold 0.53",
+          "LTBP2 p=0.081 fold 0.85",
+          "MMP12 p=0.24 fold 0.90"
+        ],
+        "rationale": "Cases are younger on average, and these plasma markers tend to rise with age. Lower values in cases are consistent with age confounding, though effects are weak and nonsignificant."
+      },
+      {
+        "label": "Leptin higher in cases (BMI)",
+        "proteins": [
+          "LEP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.25,
+        "evidence": [
+          "LEP fold 1.22 p=0.39",
+          "cohort bmi_cat 2.17 vs 1.97"
+        ],
+        "rationale": "Leptin tracks adiposity and is nominally higher in cases, who have higher BMI. Not significant, but consistent with BMI confounding rather than disease biology."
+      },
+      {
+        "label": "Nominal hits skew lower in cases",
+        "proteins": [
+          "KYNU",
+          "LHPP",
+          "LPO",
+          "FUCA1",
+          "ALDH1A1",
+          "CNTN2",
+          "ERBB4",
+          "FLT3LG"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "KYNU p=0.022 fold 0.61",
+          "ALDH1A1 p=0.027 fold 0.58",
+          "LHPP p=0.020 fold 0.70",
+          "q_bh all 1.0"
+        ],
+        "rationale": "Nominal hits lean toward lower case values with small folds (0.6\u20130.9), and none pass BH. A shared offset looks more like batch or processing than specific biology; plate and timing data are needed."
+      },
+      {
+        "label": "Galanin and renin nominally higher in cases",
+        "proteins": [
+          "GAL",
+          "REN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "GAL fold 1.56 p=0.025 pct_below_lod 0",
+          "REN fold 1.17 p=0.036 pct_below_lod 1"
+        ],
+        "rationale": "GAL is fully above LOD with the largest fold, but has no clear link to respiratory infection. REN may reflect RAAS-active medication, which is not recorded. Not BH-significant."
+      }
+    ],
+    "summary": "No protein passes BH correction (all q=1.0), and the expected interferon and neutrophil-inflammation signature of SARS-CoV-2 is absent (IL6, CXCL10, S100A12 unchanged or lower). Nominal hits are mostly near the detection floor, or show erythroid, platelet, age (cases younger) or BMI (leptin) patterns consistent with confounding or handling differences. Lower case values across many assays suggest a batch or processing offset. Recommend adjusting for age, BMI and comorbidities, using hemolysis indices, processing times and plate, and treating these as hypotheses only."
+  },
+  "raw": "{\"p_disease_signal\": 0.12, \"findings\": [{\"label\": \"No acute COVID inflammatory signature\", \"proteins\": [\"IL6\", \"CXCL10\", \"CXCL9\", \"S100A12\", \"CCL2\", \"LCN2\", \"IFNG\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"IL6 fold 1.01 p=0.35\", \"CXCL10 fold 1.19 p=0.97\", \"CXCL9 fold 0.90 p=0.91\", \"S100A12 fold 0.80 p=0.089\", \"q_bh all 1.0\"], \"rationale\": \"Expected interferon and neutrophil-inflammation markers are unchanged or lower in cases; no protein passes BH. This argues against a strong real disease signal in this comparison.\"}, {\"label\": \"Top-ranked assays are near the detection floor\", \"proteins\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"IL2RB\", \"MSTN\", \"MTPN\", \"GFOD2\", \"IL1B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"pct_below_lod\"], \"rationale\": \"The leading nominal hits are 70\u201398% below LOD in most samples, so case-control medians sit at the noise floor. These differences are not interpretable as biology.\"}, {\"label\": \"Erythroid proteins lower in cases\", \"proteins\": [\"CA1\", \"CA2\", \"PKLR\", \"HBQ1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.35, \"evidence\": [\"CA1 p=0.059 fold 0.72\", \"CA2 p=0.054 fold 0.69\", \"PKLR p=0.08 fold 0.70\", \"HBQ1 p=0.11 fold 0.86\"], \"rationale\": \"Red-cell-enriched proteins are consistently lower in cases, compatible with less erythrocyte carryover or hemolysis. Not significant after correction; no hemolysis index was supplied.\"}, {\"label\": \"Platelet-associated proteins, mixed\", \"proteins\": [\"CD109\", \"PDGFB\", \"GP1BA\", \"SELP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.2, \"evidence\": [\"CD109 p=0.012 fold 0.81\", \"GP1BA p=0.14 fold 1.10\", \"PDGFB p=0.45 fold 0.65\", \"SELP p=0.89 fold 0.88\"], \"rationale\": \"Platelet-derived assays do not move together; only CD109 is nominally lower. No coherent platelet-activation pattern, so a platelet artifact is not supported, though it cannot be excluded.\"}, {\"label\": \"Age-linked markers lower in cases\", \"proteins\": [\"CHI3L1\", \"LTBP2\", \"MMP12\", \"TNFRSF11A\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"cohort age_cat 3.13 vs 3.38\", \"CHI3L1 p=0.055 fold 0.53\", \"LTBP2 p=0.081 fold 0.85\", \"MMP12 p=0.24 fold 0.90\"], \"rationale\": \"Cases are younger on average, and these plasma markers tend to rise with age. Lower values in cases are consistent with age confounding, though effects are weak and nonsignificant.\"}, {\"label\": \"Leptin higher in cases (BMI)\", \"proteins\": [\"LEP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.25, \"evidence\": [\"LEP fold 1.22 p=0.39\", \"cohort bmi_cat 2.17 vs 1.97\"], \"rationale\": \"Leptin tracks adiposity and is nominally higher in cases, who have higher BMI. Not significant, but consistent with BMI confounding rather than disease biology.\"}, {\"label\": \"Nominal hits skew lower in cases\", \"proteins\": [\"KYNU\", \"LHPP\", \"LPO\", \"FUCA1\", \"ALDH1A1\", \"CNTN2\", \"ERBB4\", \"FLT3LG\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"KYNU p=0.022 fold 0.61\", \"ALDH1A1 p=0.027 fold 0.58\", \"LHPP p=0.020 fold 0.70\", \"q_bh all 1.0\"], \"rationale\": \"Nominal hits lean toward lower case values with small folds (0.6\u20130.9), and none pass BH. A shared offset looks more like batch or processing than specific biology; plate and timing data are needed.\"}, {\"label\": \"Galanin and renin nominally higher in cases\", \"proteins\": [\"GAL\", \"REN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"GAL fold 1.56 p=0.025 pct_below_lod 0\", \"REN fold 1.17 p=0.036 pct_below_lod 1\"], \"rationale\": \"GAL is fully above LOD with the largest fold, but has no clear link to respiratory infection. REN may reflect RAAS-active medication, which is not recorded. Not BH-significant.\"}], \"summary\": \"No protein passes BH correction (all q=1.0), and the expected interferon and neutrophil-inflammation signature of SARS-CoV-2 is absent (IL6, CXCL10, S100A12 unchanged or lower). Nominal hits are mostly near the detection floor, or show erythroid, platelet, age (cases younger) or BMI (leptin) patterns consistent with confounding or handling differences. Lower case values across many assays suggest a batch or processing offset. Recommend adjusting for age, BMI and comorbidities, using hemolysis indices, processing times and plate, and treating these as hypotheses only.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.01488095,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44282,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 18691,
+    "output_tokens_details": {
+      "thinking_tokens": 16613
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44282
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 18691,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44282,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44282,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 51923
+}

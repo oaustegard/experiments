@@ -1,0 +1,195 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Interferon / antiviral response",
+        "proteins": [
+          "IFNL1",
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "BST2",
+          "SAMD9L",
+          "GZMB",
+          "CCL7",
+          "CCL8",
+          "LGALS9",
+          "TYMP",
+          "LAP3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.93,
+        "evidence": [
+          "M01",
+          "P0001",
+          "P0005",
+          "P0007",
+          "P0051",
+          "P0037",
+          "P0022",
+          "P0036",
+          "P0023",
+          "AX3"
+        ],
+        "rationale": "Coherent ISG and IFN-gamma signature, 4-8x fold changes surviving adjustment. Strongest in the module with the lowest q. Controls also have respiratory illness, so this likely reflects SARS-CoV-2-specific induction. IFNL1 is mostly below LOD."
+      },
+      {
+        "label": "Acute-phase / innate inflammation",
+        "proteins": [
+          "LBP",
+          "PTX3",
+          "IL6",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M05"
+        ],
+        "rationale": "All four members move in the same direction, with LBP and PTX3 significant after adjustment. Consistent with viral-infection-driven IL-6 response. Modest effect size."
+      },
+      {
+        "label": "Kidney/comorbidity-linked proteins lower in cases",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "DSC2",
+          "ROR1",
+          "SCARF2",
+          "CD93",
+          "TNFRSF4",
+          "TNFRSF9",
+          "GPNMB",
+          "IGF1R",
+          "NCS1",
+          "CLC",
+          "LCN2",
+          "WFDC2",
+          "EPCAM",
+          "MSLN",
+          "TNFRSF1A",
+          "NTproBNP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "AX1",
+          "M04",
+          "M06",
+          "M10",
+          "P0002",
+          "P0008",
+          "P0010",
+          "P0028",
+          "P0039"
+        ],
+        "rationale": "Controls have more kidney, heart, lung and immunocompromised comorbidity. AX1 tracks kidney disease and age and opposes case status. Most top covariates are kidney_disease, so residual confounding is likely despite binary adjustment."
+      },
+      {
+        "label": "ECM / MMP and matrix proteins lower in cases",
+        "proteins": [
+          "MMP12",
+          "MMP7",
+          "MMP10",
+          "COMP",
+          "TNXB",
+          "CRTAC1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P0015",
+          "P0014",
+          "P0040"
+        ],
+        "rationale": "Cases are younger with less kidney and lung disease. MMP12 is age-associated and MMP7 is kidney-associated. Could be partial confounding, though lung MMP biology is plausible."
+      },
+      {
+        "label": "Type-2 chemokines lower in cases",
+        "proteins": [
+          "CCL24",
+          "CCL22",
+          "CCL17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "M02",
+          "P0041"
+        ],
+        "rationale": "Controls have far more chronic lung disease (asthma/COPD), which raises type-2 chemokines. Eotaxin suppression is also reported in COVID-19 and may be real. Cannot be separated with this design."
+      },
+      {
+        "label": "Intracellular/lysosomal proteins up in cases",
+        "proteins": [
+          "NADK",
+          "CASC4",
+          "TPP1",
+          "TCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "AX3",
+          "AX2",
+          "P0003",
+          "P0004",
+          "P0024",
+          "P0009"
+        ],
+        "rationale": "These load on the case-associated axis with ISGs, which supports biology. NADK is strongly hemolysis-associated, though hemolysis score is balanced between groups and effects persist after adjustment."
+      }
+    ],
+    "summary": "The strongest, most coherent signal is an antiviral interferon response (IFNL1, DDX58, CXCL10/11, IFNG, BST2, SAMD9L, GZMB), plus a modest acute-phase rise (LBP, PTX3). Preanalytical artifacts look minor: platelet and hemolysis scores do not separate groups and there are no flagged platelet samples. Many downregulated proteins (kidney, ECM, tumour-shed, type-2 chemokines) are probably driven by controls' heavier kidney, lung and heart comorbidity, which causes residual confounding. Treat those as unreliable."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.97,\n  \"findings\": [\n    {\n      \"label\": \"Interferon / antiviral response\",\n      \"proteins\": [\"IFNL1\", \"DDX58\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"BST2\", \"SAMD9L\", \"GZMB\", \"CCL7\", \"CCL8\", \"LGALS9\", \"TYMP\", \"LAP3\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.93,\n      \"evidence\": [\"M01\", \"P0001\", \"P0005\", \"P0007\", \"P0051\", \"P0037\", \"P0022\", \"P0036\", \"P0023\", \"AX3\"],\n      \"rationale\": \"Coherent ISG and IFN-gamma signature, 4-8x fold changes surviving adjustment. Strongest in the module with the lowest q. Controls also have respiratory illness, so this likely reflects SARS-CoV-2-specific induction. IFNL1 is mostly below LOD.\"\n    },\n    {\n      \"label\": \"Acute-phase / innate inflammation\",\n      \"proteins\": [\"LBP\", \"PTX3\", \"IL6\", \"IL1RN\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"M05\"],\n      \"rationale\": \"All four members move in the same direction, with LBP and PTX3 significant after adjustment. Consistent with viral-infection-driven IL-6 response. Modest effect size.\"\n    },\n    {\n      \"label\": \"Kidney/comorbidity-linked proteins lower in cases\",\n      \"proteins\": [\"CDON\", \"BOC\", \"DSC2\", \"ROR1\", \"SCARF2\", \"CD93\", \"TNFRSF4\", \"TNFRSF9\", \"GPNMB\", \"IGF1R\", \"NCS1\", \"CLC\", \"LCN2\", \"WFDC2\", \"EPCAM\", \"MSLN\", \"TNFRSF1A\", \"NTproBNP\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.65,\n      \"evidence\": [\"AX1\", \"M04\", \"M06\", \"M10\", \"P0002\", \"P0008\", \"P0010\", \"P0028\", \"P0039\"],\n      \"rationale\": \"Controls have more kidney, heart, lung and immunocompromised comorbidity. AX1 tracks kidney disease and age and opposes case status. Most top covariates are kidney_disease, so residual confounding is likely despite binary adjustment.\"\n    },\n    {\n      \"label\": \"ECM / MMP and matrix proteins lower in cases\",\n      \"proteins\": [\"MMP12\", \"MMP7\", \"MMP10\", \"COMP\", \"TNXB\", \"CRTAC1\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"M03\", \"AX1\", \"P0015\", \"P0014\", \"P0040\"],\n      \"rationale\": \"Cases are younger with less kidney and lung disease. MMP12 is age-associated and MMP7 is kidney-associated. Could be partial confounding, though lung MMP biology is plausible.\"\n    },\n    {\n      \"label\": \"Type-2 chemokines lower in cases\",\n      \"proteins\": [\"CCL24\", \"CCL22\", \"CCL17\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.45,\n      \"evidence\": [\"M02\", \"P0041\"],\n      \"rationale\": \"Controls have far more chronic lung disease (asthma/COPD), which raises type-2 chemokines. Eotaxin suppression is also reported in COVID-19 and may be real. Cannot be separated with this design.\"\n    },\n    {\n      \"label\": \"Intracellular/lysosomal proteins up in cases\",\n      \"proteins\": [\"NADK\", \"CASC4\", \"TPP1\", \"TCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"AX3\", \"AX2\", \"P0003\", \"P0004\", \"P0024\", \"P0009\"],\n      \"rationale\": \"These load on the case-associated axis with ISGs, which supports biology. NADK is strongly hemolysis-associated, though hemolysis score is balanced between groups and effects persist after adjustment.\"\n    }\n  ],\n  \"summary\": \"The strongest, most coherent signal is an antiviral interferon response (IFNL1, DDX58, CXCL10/11, IFNG, BST2, SAMD9L, GZMB), plus a modest acute-phase rise (LBP, PTX3). Preanalytical artifacts look minor: platelet and hemolysis scores do not separate groups and there are no flagged platelet samples. Many downregulated proteins (kidney, ECM, tumour-shed, type-2 chemokines) are probably driven by controls' heavier kidney, lung and heart comorbidity, which causes residual confounding. Treat those as unreliable.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.102799,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23634,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4371,
+    "output_tokens_details": {
+      "thinking_tokens": 2631
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23634
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4371,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23634,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23634,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 39614
+}

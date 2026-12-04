@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "TCR/lymphocyte signaling up (nominal)",
+        "proteins": [
+          "LAT",
+          "FYB1",
+          "SKAP2",
+          "GRAP2",
+          "CD69",
+          "CORO1A",
+          "PTPN6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.3,
+        "evidence": [
+          "p_mannwhitney",
+          "fold",
+          "pct_below_lod",
+          "q_bh"
+        ],
+        "rationale": "Coherent T-cell activation and adaptor-signaling pattern is plausible in viral infection, but all p>=0.01 and q_BH=0.32. Batch or processing effects are not excluded."
+      },
+      {
+        "label": "NK receptor levels down (nominal)",
+        "proteins": [
+          "KIR2DL3",
+          "KLRD1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "p_mannwhitney",
+          "pct_below_lod",
+          "fold"
+        ],
+        "rationale": "KIR2DL3 has the smallest p but is 45% below LOD, and its plasma level is genotype-dependent, so ancestry or genotype imbalance is a confounder. Possible NK redistribution is unexcluded."
+      },
+      {
+        "label": "Intracellular proteins up, possible handling artifact",
+        "proteins": [
+          "CALCOCO1",
+          "EBAG9",
+          "SNAP29",
+          "RHOC",
+          "HSPB1",
+          "DNAJA2",
+          "CLPP",
+          "PPP1R9B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "pct_below_lod",
+          "fold",
+          "p_mannwhitney"
+        ],
+        "rationale": "All well detected (0-16% below LOD) with about 2-fold higher NPX and intracellular origin. Pattern fits cell lysis or delayed processing as well as cellular stress. Check processing time and tube type."
+      },
+      {
+        "label": "NT-proBNP and NPPB lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "fold",
+          "p_mannwhitney",
+          "pct_below_lod"
+        ],
+        "rationale": "Both are mostly below LOD (58-61%). NT-proBNP is renally cleared and rises with age and cardiac or renal comorbidity, so imbalance in these factors could produce this."
+      },
+      {
+        "label": "Canonical COVID-19 inflammatory markers not elevated",
+        "proteins": [
+          "CXCL10",
+          "CXCL9",
+          "IL6",
+          "IFNG"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "p_mannwhitney",
+          "fold"
+        ],
+        "rationale": "The expected interferon and IP-10 signal is absent (all p>=0.16). Controls are ARI patients rather than healthy people and may carry other infections, and sampling timing may differ."
+      },
+      {
+        "label": "Near-LOD top-ranked hits, uninterpretable",
+        "proteins": [
+          "CTF1",
+          "VASH1",
+          "PNPT1",
+          "ATXN10",
+          "CHMP1A",
+          "PON2",
+          "PRTFDC1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "pct_below_lod",
+          "fold",
+          "p_mannwhitney"
+        ],
+        "rationale": "Median NPX is near zero and 51-100% of values are below LOD (PRTFDC1 100%). Fold changes reflect noise near the detection limit, not biology."
+      }
+    ],
+    "summary": "No protein survives multiplicity correction (minimum q_BH = 0.32). About 33 assays reach p<=0.01, versus roughly 29 expected by chance across about 2900 tests, so the nominal signal is close to null. Plausible patterns, such as lymphocyte-signaling up and NK receptors down, are nominal only. Canonical COVID-19 markers (CXCL10, CXCL9, IL6, IFNG) are not elevated. Many top hits are near LOD and unsuitable for inference, and intracellular-protein release from handling is a live alternative. Age, sex, days from symptom onset, severity, plate, and processing delay are unadjusted. Treat this as hypothesis-generating and verify with adjusted models and an independent cohort."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"TCR/lymphocyte signaling up (nominal)\", \"proteins\": [\"LAT\", \"FYB1\", \"SKAP2\", \"GRAP2\", \"CD69\", \"CORO1A\", \"PTPN6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.3, \"evidence\": [\"p_mannwhitney\", \"fold\", \"pct_below_lod\", \"q_bh\"], \"rationale\": \"Coherent T-cell activation and adaptor-signaling pattern is plausible in viral infection, but all p>=0.01 and q_BH=0.32. Batch or processing effects are not excluded.\"}, {\"label\": \"NK receptor levels down (nominal)\", \"proteins\": [\"KIR2DL3\", \"KLRD1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"p_mannwhitney\", \"pct_below_lod\", \"fold\"], \"rationale\": \"KIR2DL3 has the smallest p but is 45% below LOD, and its plasma level is genotype-dependent, so ancestry or genotype imbalance is a confounder. Possible NK redistribution is unexcluded.\"}, {\"label\": \"Intracellular proteins up, possible handling artifact\", \"proteins\": [\"CALCOCO1\", \"EBAG9\", \"SNAP29\", \"RHOC\", \"HSPB1\", \"DNAJA2\", \"CLPP\", \"PPP1R9B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"pct_below_lod\", \"fold\", \"p_mannwhitney\"], \"rationale\": \"All well detected (0-16% below LOD) with about 2-fold higher NPX and intracellular origin. Pattern fits cell lysis or delayed processing as well as cellular stress. Check processing time and tube type.\"}, {\"label\": \"NT-proBNP and NPPB lower in cases\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"fold\", \"p_mannwhitney\", \"pct_below_lod\"], \"rationale\": \"Both are mostly below LOD (58-61%). NT-proBNP is renally cleared and rises with age and cardiac or renal comorbidity, so imbalance in these factors could produce this.\"}, {\"label\": \"Canonical COVID-19 inflammatory markers not elevated\", \"proteins\": [\"CXCL10\", \"CXCL9\", \"IL6\", \"IFNG\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"p_mannwhitney\", \"fold\"], \"rationale\": \"The expected interferon and IP-10 signal is absent (all p>=0.16). Controls are ARI patients rather than healthy people and may carry other infections, and sampling timing may differ.\"}, {\"label\": \"Near-LOD top-ranked hits, uninterpretable\", \"proteins\": [\"CTF1\", \"VASH1\", \"PNPT1\", \"ATXN10\", \"CHMP1A\", \"PON2\", \"PRTFDC1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"pct_below_lod\", \"fold\", \"p_mannwhitney\"], \"rationale\": \"Median NPX is near zero and 51-100% of values are below LOD (PRTFDC1 100%). Fold changes reflect noise near the detection limit, not biology.\"}], \"summary\": \"No protein survives multiplicity correction (minimum q_BH = 0.32). About 33 assays reach p<=0.01, versus roughly 29 expected by chance across about 2900 tests, so the nominal signal is close to null. Plausible patterns, such as lymphocyte-signaling up and NK receptors down, are nominal only. Canonical COVID-19 markers (CXCL10, CXCL9, IL6, IFNG) are not elevated. Many top hits are near LOD and unsuitable for inference, and intracellular-protein release from handling is a live alternative. Age, sex, days from symptom onset, severity, plate, and processing delay are unadjusted. Treat this as hypothesis-generating and verify with adjusted models and an independent cohort.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.012349575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43839,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13739,
+    "output_tokens_details": {
+      "thinking_tokens": 12228
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43839
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13739,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43839,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43839,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 52208
+}

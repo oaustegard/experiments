@@ -1,0 +1,99 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.05,
+    "findings": [
+      {
+        "label": "Hemolysis imbalance between groups",
+        "proteins": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB",
+          "ALDH1A1",
+          "PARP1",
+          "CRIP2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M02",
+          "qc.erythrocyte_lysis",
+          "P0028",
+          "P0016",
+          "P0020",
+          "AX3"
+        ],
+        "rationale": "Erythrocyte lysis score differs by group (p=0.023, controls higher). Several top unadjusted proteins track hemolysis_score strongly (ALDH1A1 p=4.7e-19). The module is non-significant after adjustment (q=0.98), so this is nuisance, not disease."
+      },
+      {
+        "label": "Top-ranked proteins explained by covariates",
+        "proteins": [
+          "EDIL3",
+          "EREG",
+          "TIMP3",
+          "KYNU",
+          "GZMA",
+          "MEPE",
+          "FLT3LG",
+          "CCL11"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P0003",
+          "P0017",
+          "P0030",
+          "P0015",
+          "P0012",
+          "P0022",
+          "P0027",
+          "P0004"
+        ],
+        "rationale": "Each top-30 protein associates far more strongly with platelet score, kidney disease, age or immunocompromise than with case status. None has q<0.1 unadjusted or adjusted."
+      }
+    ],
+    "summary": "No protein reaches q_adj<0.10 and no singletons were found. All 16 modules are null after adjustment (q_adj=0.98), including the biology modules (interferon_gamma_response, acute_phase, endothelial_activation, tubular_injury). PCA axes show no association with case status (|rho|<=0.10) and track platelet and hemolysis scores, kidney disease and age. The only group difference is the erythrocyte lysis score (p=0.023), a preanalytical nuisance. The top unadjusted proteins are covariate- or artifact-driven. Overall there is no credible disease signal, with limited power at 60 vs 39."
+  },
+  "raw": "{\"p_disease_signal\": 0.05,\n \"findings\": [\n  {\"label\": \"Hemolysis imbalance between groups\",\n   \"proteins\": [\"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\", \"ALDH1A1\", \"PARP1\", \"CRIP2\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"M02\", \"qc.erythrocyte_lysis\", \"P0028\", \"P0016\", \"P0020\", \"AX3\"],\n   \"rationale\": \"Erythrocyte lysis score differs by group (p=0.023, controls higher). Several top unadjusted proteins track hemolysis_score strongly (ALDH1A1 p=4.7e-19). The module is non-significant after adjustment (q=0.98), so this is nuisance, not disease.\"},\n  {\"label\": \"Top-ranked proteins explained by covariates\",\n   \"proteins\": [\"EDIL3\", \"EREG\", \"TIMP3\", \"KYNU\", \"GZMA\", \"MEPE\", \"FLT3LG\", \"CCL11\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P0003\", \"P0017\", \"P0030\", \"P0015\", \"P0012\", \"P0022\", \"P0027\", \"P0004\"],\n   \"rationale\": \"Each top-30 protein associates far more strongly with platelet score, kidney disease, age or immunocompromise than with case status. None has q<0.1 unadjusted or adjusted.\"}\n ],\n \"summary\": \"No protein reaches q_adj<0.10 and no singletons were found. All 16 modules are null after adjustment (q_adj=0.98), including the biology modules (interferon_gamma_response, acute_phase, endothelial_activation, tubular_injury). PCA axes show no association with case status (|rho|<=0.10) and track platelet and hemolysis scores, kidney disease and age. The only group difference is the erythrocyte lysis score (p=0.023), a preanalytical nuisance. The top unadjusted proteins are covariate- or artifact-driven. Overall there is no credible disease signal, with limited power at 60 vs 39.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0468715,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12543,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1551,
+    "output_tokens_details": {
+      "thinking_tokens": 758
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12543
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1551,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12543,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12543,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20467
+}

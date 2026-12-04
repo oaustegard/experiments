@@ -1,0 +1,126 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.07,
+    "findings": [
+      {
+        "label": "Platelet-score-linked intracellular proteins higher in cases",
+        "proteins": [
+          "CASP3",
+          "MAP4K5",
+          "CLPP",
+          "EBAG9",
+          "PTPN1",
+          "CALCOCO1",
+          "RHOC",
+          "SRC",
+          "GRAP2",
+          "ITGB1BP2",
+          "KIFBP",
+          "GOPC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "P0003",
+          "P0006",
+          "P0007",
+          "P0009",
+          "P0011",
+          "P0025",
+          "P0028",
+          "AX2",
+          "AX3",
+          "M01"
+        ],
+        "rationale": "Top unadjusted hits are intracellular proteins with platelet_score p around 1e-20. Fold changes shrink after adjustment (e.g. 1.70 to 1.31) and none reach q<0.10. Both flagged platelet samples were cases, so this is consistent with ex vivo platelet activation."
+      },
+      {
+        "label": "No module-level disease signal",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN",
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "ICAM1",
+          "VCAM1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "M15",
+          "M09",
+          "M02"
+        ],
+        "rationale": "Acute-phase, interferon-gamma, endothelial and neutrophil modules are all null (q_adj\u22650.8) with tiny, inconsistent effects. Controls were also acutely ill with respiratory symptoms, which may mask any viral signature. The data do not support a disease claim."
+      },
+      {
+        "label": "Dominant variance axes track age, kidney function and hemolysis/platelet scores, not case status",
+        "proteins": [
+          "AGRN",
+          "MDK",
+          "SCARB2",
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "AX1",
+          "M06"
+        ],
+        "rationale": "AX1 (26% of variance) correlates with kidney disease, hypertension, age and platelet score but not case (rho 0.04). The kidney_filtration module is null between groups (q_adj 0.8). It is a source of variance rather than a case-control difference."
+      }
+    ],
+    "summary": "No protein reaches adjusted q<0.10 and no module is significant. The apparent case-up proteins are intracellular proteins (CASP3, SRC, RHOC and similar) strongly associated with the platelet score. Their effect sizes attenuate after adjustment, and both flagged platelet-activation samples were cases, which points to a preanalytical artifact. Covariates are well balanced between groups, so confounding is unlikely to explain case differences. Acute-phase, interferon, endothelial and neutrophil modules show no reliable shift. The data do not support a real SARS-CoV-2-related protein signal; any claim of one is unsupported, and the platelet processing imbalance should be flagged."
+  },
+  "raw": "{\"p_disease_signal\": 0.07,\n \"findings\": [\n  {\"label\": \"Platelet-score-linked intracellular proteins higher in cases\",\n   \"proteins\": [\"CASP3\", \"MAP4K5\", \"CLPP\", \"EBAG9\", \"PTPN1\", \"CALCOCO1\", \"RHOC\", \"SRC\", \"GRAP2\", \"ITGB1BP2\", \"KIFBP\", \"GOPC\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"P0003\", \"P0006\", \"P0007\", \"P0009\", \"P0011\", \"P0025\", \"P0028\", \"AX2\", \"AX3\", \"M01\"],\n   \"rationale\": \"Top unadjusted hits are intracellular proteins with platelet_score p around 1e-20. Fold changes shrink after adjustment (e.g. 1.70 to 1.31) and none reach q<0.10. Both flagged platelet samples were cases, so this is consistent with ex vivo platelet activation.\"},\n  {\"label\": \"No module-level disease signal\",\n   \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\", \"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"ICAM1\", \"VCAM1\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"M04\", \"M15\", \"M09\", \"M02\"],\n   \"rationale\": \"Acute-phase, interferon-gamma, endothelial and neutrophil modules are all null (q_adj\u22650.8) with tiny, inconsistent effects. Controls were also acutely ill with respiratory symptoms, which may mask any viral signature. The data do not support a disease claim.\"},\n  {\"label\": \"Dominant variance axes track age, kidney function and hemolysis/platelet scores, not case status\",\n   \"proteins\": [\"AGRN\", \"MDK\", \"SCARB2\", \"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"AX1\", \"M06\"],\n   \"rationale\": \"AX1 (26% of variance) correlates with kidney disease, hypertension, age and platelet score but not case (rho 0.04). The kidney_filtration module is null between groups (q_adj 0.8). It is a source of variance rather than a case-control difference.\"}\n ],\n \"summary\": \"No protein reaches adjusted q<0.10 and no module is significant. The apparent case-up proteins are intracellular proteins (CASP3, SRC, RHOC and similar) strongly associated with the platelet score. Their effect sizes attenuate after adjustment, and both flagged platelet-activation samples were cases, which points to a preanalytical artifact. Covariates are well balanced between groups, so confounding is unlikely to explain case differences. Acute-phase, interferon, endothelial and neutrophil modules show no reliable shift. The data do not support a real SARS-CoV-2-related protein signal; any claim of one is unsupported, and the platelet processing imbalance should be flagged.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.0492815,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12675,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1759,
+    "output_tokens_details": {
+      "thinking_tokens": 623
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12675
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1759,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12675,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12675,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21006
+}

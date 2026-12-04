@@ -1,0 +1,207 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "Interferon-stimulated chemokine and ISG axis up",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "BST2",
+          "CCL8",
+          "CCL7",
+          "SAMD9L",
+          "WARS",
+          "LAP3",
+          "TYMP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "CXCL10 q=2.8e-7 fold 5.2",
+          "CXCL11 q=5.2e-7 fold 3.6",
+          "DDX58 q=1.1e-7 0% below LOD",
+          "BST2 q=5.9e-6",
+          "CCL8 q=2.4e-5",
+          "WARS q=1.7e-5"
+        ],
+        "rationale": "Coherent type I/II interferon-induced chemokines and ISGs with low q-values and well-detected assays. Pattern suggests viral or interferon-driven immune activation, not a single-assay artifact."
+      },
+      {
+        "label": "Cytotoxic and activated lymphocyte markers up",
+        "proteins": [
+          "GZMB",
+          "LAG3",
+          "IL18R1",
+          "CD274",
+          "KYNU"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "GZMB q=7.5e-5 fold 2.5",
+          "IL18R1 q=2.0e-4",
+          "LAG3 q=3.6e-4",
+          "CD274 q=5.1e-3",
+          "KYNU q=0.028"
+        ],
+        "rationale": "Cytotoxic and checkpoint markers rising alongside the interferon axis fit an activated T/NK response. Effects are smaller and less consistently significant."
+      },
+      {
+        "label": "Broad decrease in unrelated secreted ECM and neural proteins",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "SCARF2",
+          "TNFRSF9",
+          "CRTAC1",
+          "BMP4",
+          "HSPG2",
+          "COMP",
+          "TGFBR3",
+          "CLSTN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "BOC fold 0.54 q=1.4e-7",
+          "SCARF2 fold 0.53 q=2.8e-7",
+          "CDON fold 0.53 q=1.5e-6",
+          "BMP4 q=1.2e-5",
+          "HSPG2 q=1.2e-5",
+          "COMP q=2.4e-5"
+        ],
+        "rationale": "Dozens of functionally unrelated secreted proteins share similar 0.4-0.6 fold decreases. This uniform shift suggests plate, batch, or handling effects until ruled out."
+      },
+      {
+        "label": "Mucosal, prostate, and pregnancy-associated secreted proteins down",
+        "proteins": [
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "MSMB",
+          "PSG1",
+          "GUCA2A",
+          "CDH17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "TFF2 fold 0.42 q=6e-6",
+          "REG4 fold 0.41 q=6.9e-5",
+          "MSMB 55.6% below LOD q=4.8e-6",
+          "PSG1 15.2% below LOD q=6.4e-5"
+        ],
+        "rationale": "Tissue-specific secreted proteins lower in cases may reflect sex, age, medication such as acid suppression, or sample-type differences. Not clearly disease-specific."
+      },
+      {
+        "label": "Natriuretic peptides down, mostly below LOD",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "NTproBNP fold 0.21 q=1.2e-4 60.6% below LOD",
+          "NPPB fold 0.22 q=4.2e-4 57.6% below LOD"
+        ],
+        "rationale": "Majority of values sit at or below LOD, so reliability is poor. Lower natriuretic peptides track obesity and some medications, and the direction is opposite to expected cardiac disease."
+      },
+      {
+        "label": "High-fold near-LOD assays",
+        "proteins": [
+          "IFNL1",
+          "GGH",
+          "GBP2",
+          "PAPPA",
+          "TFF3",
+          "BRK1",
+          "CD300LG",
+          "PLA2G2A",
+          "FBP1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "IFNL1 76.8% below LOD",
+          "GGH 99.0% below LOD",
+          "BRK1 93.9% below LOD",
+          "PAPPA 83.8% below LOD",
+          "GBP2 82.8% below LOD"
+        ],
+        "rationale": "Most samples fall at or below LOD for these assays, so large fold changes reflect the low-end distribution. They should not be interpreted biologically."
+      },
+      {
+        "label": "Strongest unexplained up-regulated hits",
+        "proteins": [
+          "CASC4",
+          "C4BPB",
+          "NADK",
+          "TPP1",
+          "TCN2",
+          "LGMN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "CASC4 q=5.9e-8 fold 2.4",
+          "C4BPB q=7.6e-8 fold 3.3",
+          "NADK q=1.3e-7 fold 4.2",
+          "TPP1 q=1.3e-7"
+        ],
+        "rationale": "Very strong statistics but no shared pathway with the interferon axis. Batch or metabolic-state effects are possible, so replication is needed before interpretation."
+      }
+    ],
+    "summary": "The strongest biology is an interferon-stimulated chemokine axis (CXCL10, CXCL11, DDX58, BST2, CCL8) plus cytotoxic markers (GZMB, LAG3), all up in cases. However, dozens of unrelated secreted ECM, neural, and mucosal proteins are symmetrically down (fold 0.4-0.6), which suggests a batch, plate, or pre-analytical shift or a confounder such as age, sex, BMI, or medication. Near-LOD assays (IFNL1, GGH, BRK1, NT-proBNP) with extreme fold changes should be excluded. Next steps: check plate and run assignment and sample handling, adjust for age, sex, BMI, and renal function, and validate the interferon axis in a plate-controlled reanalysis."
+  },
+  "raw": "{\"p_disease_signal\": 0.75, \"findings\": [{\"label\": \"Interferon-stimulated chemokine and ISG axis up\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"DDX58\", \"BST2\", \"CCL8\", \"CCL7\", \"SAMD9L\", \"WARS\", \"LAP3\", \"TYMP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"CXCL10 q=2.8e-7 fold 5.2\", \"CXCL11 q=5.2e-7 fold 3.6\", \"DDX58 q=1.1e-7 0% below LOD\", \"BST2 q=5.9e-6\", \"CCL8 q=2.4e-5\", \"WARS q=1.7e-5\"], \"rationale\": \"Coherent type I/II interferon-induced chemokines and ISGs with low q-values and well-detected assays. Pattern suggests viral or interferon-driven immune activation, not a single-assay artifact.\"}, {\"label\": \"Cytotoxic and activated lymphocyte markers up\", \"proteins\": [\"GZMB\", \"LAG3\", \"IL18R1\", \"CD274\", \"KYNU\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"GZMB q=7.5e-5 fold 2.5\", \"IL18R1 q=2.0e-4\", \"LAG3 q=3.6e-4\", \"CD274 q=5.1e-3\", \"KYNU q=0.028\"], \"rationale\": \"Cytotoxic and checkpoint markers rising alongside the interferon axis fit an activated T/NK response. Effects are smaller and less consistently significant.\"}, {\"label\": \"Broad decrease in unrelated secreted ECM and neural proteins\", \"proteins\": [\"CDON\", \"BOC\", \"SCARF2\", \"TNFRSF9\", \"CRTAC1\", \"BMP4\", \"HSPG2\", \"COMP\", \"TGFBR3\", \"CLSTN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"BOC fold 0.54 q=1.4e-7\", \"SCARF2 fold 0.53 q=2.8e-7\", \"CDON fold 0.53 q=1.5e-6\", \"BMP4 q=1.2e-5\", \"HSPG2 q=1.2e-5\", \"COMP q=2.4e-5\"], \"rationale\": \"Dozens of functionally unrelated secreted proteins share similar 0.4-0.6 fold decreases. This uniform shift suggests plate, batch, or handling effects until ruled out.\"}, {\"label\": \"Mucosal, prostate, and pregnancy-associated secreted proteins down\", \"proteins\": [\"TFF1\", \"TFF2\", \"TFF3\", \"REG4\", \"MSMB\", \"PSG1\", \"GUCA2A\", \"CDH17\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"TFF2 fold 0.42 q=6e-6\", \"REG4 fold 0.41 q=6.9e-5\", \"MSMB 55.6% below LOD q=4.8e-6\", \"PSG1 15.2% below LOD q=6.4e-5\"], \"rationale\": \"Tissue-specific secreted proteins lower in cases may reflect sex, age, medication such as acid suppression, or sample-type differences. Not clearly disease-specific.\"}, {\"label\": \"Natriuretic peptides down, mostly below LOD\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"NTproBNP fold 0.21 q=1.2e-4 60.6% below LOD\", \"NPPB fold 0.22 q=4.2e-4 57.6% below LOD\"], \"rationale\": \"Majority of values sit at or below LOD, so reliability is poor. Lower natriuretic peptides track obesity and some medications, and the direction is opposite to expected cardiac disease.\"}, {\"label\": \"High-fold near-LOD assays\", \"proteins\": [\"IFNL1\", \"GGH\", \"GBP2\", \"PAPPA\", \"TFF3\", \"BRK1\", \"CD300LG\", \"PLA2G2A\", \"FBP1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"IFNL1 76.8% below LOD\", \"GGH 99.0% below LOD\", \"BRK1 93.9% below LOD\", \"PAPPA 83.8% below LOD\", \"GBP2 82.8% below LOD\"], \"rationale\": \"Most samples fall at or below LOD for these assays, so large fold changes reflect the low-end distribution. They should not be interpreted biologically.\"}, {\"label\": \"Strongest unexplained up-regulated hits\", \"proteins\": [\"CASC4\", \"C4BPB\", \"NADK\", \"TPP1\", \"TCN2\", \"LGMN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"CASC4 q=5.9e-8 fold 2.4\", \"C4BPB q=7.6e-8 fold 3.3\", \"NADK q=1.3e-7 fold 4.2\", \"TPP1 q=1.3e-7\"], \"rationale\": \"Very strong statistics but no shared pathway with the interferon axis. Batch or metabolic-state effects are possible, so replication is needed before interpretation.\"}], \"summary\": \"The strongest biology is an interferon-stimulated chemokine axis (CXCL10, CXCL11, DDX58, BST2, CCL8) plus cytotoxic markers (GZMB, LAG3), all up in cases. However, dozens of unrelated secreted ECM, neural, and mucosal proteins are symmetrically down (fold 0.4-0.6), which suggests a batch, plate, or pre-analytical shift or a confounder such as age, sex, BMI, or medication. Near-LOD assays (IFNL1, GGH, BRK1, NT-proBNP) with extreme fold changes should be excluded. Next steps: check plate and run assignment and sample handling, adjust for age, sex, BMI, and renal function, and validate the interferon axis in a plate-controlled reanalysis.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.93)",
+  "cost_usd": 0.01077645,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44846,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10341,
+    "output_tokens_details": {
+      "thinking_tokens": 8130
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44846
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10341,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44846,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44846,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 54127
+}

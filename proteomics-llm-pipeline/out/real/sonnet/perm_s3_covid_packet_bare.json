@@ -1,0 +1,144 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Platelet-linked intracellular proteins nominally up in cases",
+        "proteins": [
+          "CASP2",
+          "MAP4K5",
+          "FXYD5",
+          "ITGB5",
+          "CLPP",
+          "EBAG9",
+          "PTPN1",
+          "CASP3",
+          "VPS53",
+          "CALCOCO1",
+          "TJAP1",
+          "FOXO1",
+          "NFATC1",
+          "PLXNA4",
+          "GOPC",
+          "MESD",
+          "MZT1",
+          "TBC1D5",
+          "MED18",
+          "PNPT1",
+          "SERPINB9",
+          "GRAP2",
+          "RHOC",
+          "ITGB1BP2",
+          "TRIM5",
+          "SRC",
+          "SOD2",
+          "KIFBP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "P0002",
+          "P0003",
+          "P0009",
+          "P0025",
+          "M01",
+          "AX2",
+          "AX3",
+          "qc.platelet_release"
+        ],
+        "rationale": "Mostly intracellular proteins whose strongest covariate is platelet_score (p down to 1e-25). Fold changes shrink after adjustment (e.g. 1.7 to 1.3), none reach q<0.1, and cases carry slightly more platelet contamination."
+      },
+      {
+        "label": "Principal axes track comorbidity and processing, not case status",
+        "proteins": [
+          "AGRN",
+          "MDK",
+          "SCARB2",
+          "HBQ1",
+          "BLVRB",
+          "PRDX6",
+          "STIP1",
+          "HSPA1A"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "AX2",
+          "AX3",
+          "M06"
+        ],
+        "rationale": "AX1 correlates with age, kidney disease and hypertension (rho 0.4) but not case (0.04). AX2 and AX3 follow platelet and hemolysis scores. Case association is weak (|rho| \u2264 0.25)."
+      },
+      {
+        "label": "No coherent host-response modules",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN",
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "CD274",
+          "ICAM1",
+          "VCAM1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M04",
+          "M15",
+          "M09",
+          "M02"
+        ],
+        "rationale": "Acute-phase, interferon-gamma, endothelial and neutrophil modules all have |adjusted z| \u2264 0.17 and q_adj \u2265 0.8. Test-negative controls probably have other viral or inflammatory illness, which would mask a shared response."
+      }
+    ],
+    "summary": "No protein reaches q<0.10 after adjustment, and no module is significant (all q_adj \u2265 0.8). The nominal top-30 hits are intracellular proteins driven by the platelet score and shrink after adjustment, so they point to platelet contamination (slightly higher in cases) rather than disease. The principal axes reflect age, kidney function, hypertension, platelet and hemolysis scores, not case status. The control group is symptomatic test-negative patients, which may hide shared inflammatory signal. With 60 vs 39 samples, only large effects were detectable. I see no reliable COVID-specific proteomic signal here."
+  },
+  "raw": "{\n  \"p_disease_signal\": 0.1,\n  \"findings\": [\n    {\n      \"label\": \"Platelet-linked intracellular proteins nominally up in cases\",\n      \"proteins\": [\"CASP2\",\"MAP4K5\",\"FXYD5\",\"ITGB5\",\"CLPP\",\"EBAG9\",\"PTPN1\",\"CASP3\",\"VPS53\",\"CALCOCO1\",\"TJAP1\",\"FOXO1\",\"NFATC1\",\"PLXNA4\",\"GOPC\",\"MESD\",\"MZT1\",\"TBC1D5\",\"MED18\",\"PNPT1\",\"SERPINB9\",\"GRAP2\",\"RHOC\",\"ITGB1BP2\",\"TRIM5\",\"SRC\",\"SOD2\",\"KIFBP\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"P0002\",\"P0003\",\"P0009\",\"P0025\",\"M01\",\"AX2\",\"AX3\",\"qc.platelet_release\"],\n      \"rationale\": \"Mostly intracellular proteins whose strongest covariate is platelet_score (p down to 1e-25). Fold changes shrink after adjustment (e.g. 1.7 to 1.3), none reach q<0.1, and cases carry slightly more platelet contamination.\"\n    },\n    {\n      \"label\": \"Principal axes track comorbidity and processing, not case status\",\n      \"proteins\": [\"AGRN\",\"MDK\",\"SCARB2\",\"HBQ1\",\"BLVRB\",\"PRDX6\",\"STIP1\",\"HSPA1A\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"AX1\",\"AX2\",\"AX3\",\"M06\"],\n      \"rationale\": \"AX1 correlates with age, kidney disease and hypertension (rho 0.4) but not case (0.04). AX2 and AX3 follow platelet and hemolysis scores. Case association is weak (|rho| \u2264 0.25).\"\n    },\n    {\n      \"label\": \"No coherent host-response modules\",\n      \"proteins\": [\"IL6\",\"LBP\",\"PTX3\",\"IL1RN\",\"CXCL9\",\"CXCL10\",\"CXCL11\",\"IFNG\",\"CD274\",\"ICAM1\",\"VCAM1\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"M04\",\"M15\",\"M09\",\"M02\"],\n      \"rationale\": \"Acute-phase, interferon-gamma, endothelial and neutrophil modules all have |adjusted z| \u2264 0.17 and q_adj \u2265 0.8. Test-negative controls probably have other viral or inflammatory illness, which would mask a shared response.\"\n    }\n  ],\n  \"summary\": \"No protein reaches q<0.10 after adjustment, and no module is significant (all q_adj \u2265 0.8). The nominal top-30 hits are intracellular proteins driven by the platelet score and shrink after adjustment, so they point to platelet contamination (slightly higher in cases) rather than disease. The principal axes reflect age, kidney function, hypertension, platelet and hemolysis scores, not case status. The control group is symptomatic test-negative patients, which may hide shared inflammatory signal. With 60 vs 39 samples, only large effects were detectable. I see no reliable COVID-specific proteomic signal here.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.048559000000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12474,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1737,
+    "output_tokens_details": {
+      "thinking_tokens": 577
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12474
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1737,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12474,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12474,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20402
+}

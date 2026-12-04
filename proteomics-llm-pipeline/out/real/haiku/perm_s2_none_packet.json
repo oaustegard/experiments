@@ -1,0 +1,203 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Acute-phase IL-6 module",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M01",
+          "P0004",
+          "P0010",
+          "P0019",
+          "AX3"
+        ],
+        "rationale": "Same direction in all members; unadjusted q 0.018, adjusted q 0.12, and no member reaches q<0.05. Lung is the strongest covariate for IL6, LBP and PTX3, so residual confounding is possible."
+      },
+      {
+        "label": "Interferon-gamma chemokine module",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M02",
+          "AX3"
+        ],
+        "rationale": "Unadjusted q 0.035, adjusted q 0.12, and no member significant after adjustment. Consistent with disease biology, but also with infection or other immune activation; cannot be distinguished here."
+      },
+      {
+        "label": "Lung-disease-linked unadjusted hits",
+        "proteins": [
+          "SEMA4C",
+          "C1QA",
+          "B4GALT1",
+          "CCL20",
+          "CEACAM1",
+          "BST2",
+          "SDC1",
+          "VWA1",
+          "TCN2",
+          "TXNDC15",
+          "GALNT2",
+          "ENTPD6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P0001",
+          "P0003",
+          "P0005",
+          "P0008",
+          "P0009",
+          "P0012",
+          "P0014",
+          "P0017",
+          "P0021",
+          "P0022",
+          "P0024",
+          "P0026",
+          "covariate_balance.lung",
+          "AX3"
+        ],
+        "rationale": "Lung is the strongest covariate for these top unadjusted hits. Controls have more lung disease (0.36 vs 0.17, p=0.03). Fold changes shrink after adjustment and none reach q_adj<0.10."
+      },
+      {
+        "label": "Kidney/age filtration axis",
+        "proteins": [
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15",
+          "HAVCR1",
+          "LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "M06",
+          "M14"
+        ],
+        "rationale": "AX1 tracks kidney disease (rho 0.49) and age (rho 0.44) but not case status (rho 0.07). The kidney-filtration module weakens after adjustment (q 0.27 to 0.6), reflecting eGFR and age rather than disease."
+      },
+      {
+        "label": "Platelet-linked NDUFS6 and LGMN",
+        "proteins": [
+          "NDUFS6",
+          "LGMN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "P0025",
+          "P0015",
+          "platelet_release",
+          "AX2"
+        ],
+        "rationale": "NDUFS6 tracks platelet score strongly (p=4e-10) with 26% below LOD. Platelet score does not differ by group (p=0.61), so treat this as ex vivo platelet activation rather than disease."
+      },
+      {
+        "label": "Platelet and erythrocyte-lysis preanalytical axes",
+        "proteins": [
+          "CCL5",
+          "CD40LG",
+          "PDGFB",
+          "SELP",
+          "GP6",
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M09",
+          "M13",
+          "AX2",
+          "AX4",
+          "platelet_release",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "No case association: case rho -0.06 (AX2) and 0.03 (AX4), and flagged samples are balanced (4 vs 4 for lysis, 0 for platelet). These axes are present but not linked to group."
+      },
+      {
+        "label": "Iron and erythropoiesis",
+        "proteins": [
+          "EPO",
+          "TFRC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P0029"
+        ],
+        "rationale": "Unadjusted q 0.27 and adjusted q 0.47. TFRC strongly tracks heart disease (p=0.004). Could reflect inflammation or CKD-related anaemia; no stable signal."
+      }
+    ],
+    "summary": "No protein or module survives adjustment at q<0.10 (0 proteins, 0 singletons). Weak, directionally consistent acute-phase (IL6, LBP, PTX3, IL1RN; unadjusted q 0.018, adjusted q 0.12) and interferon-gamma elevations (unadjusted q 0.035, adjusted q 0.12) may reflect disease but are not robust. Many top unadjusted hits track lung disease, which is more common in controls (p=0.03). AX3, the case-associated axis, is inversely linked to lung, so residual confounding is likely. The kidney/age axis AX1 is not case-associated. Platelet and hemolysis axes are balanced between groups; NDUFS6 should be treated as preanalytical. Evidence for a disease signal is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Acute-phase IL-6 module\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M01\", \"P0004\", \"P0010\", \"P0019\", \"AX3\"], \"rationale\": \"Same direction in all members; unadjusted q 0.018, adjusted q 0.12, and no member reaches q<0.05. Lung is the strongest covariate for IL6, LBP and PTX3, so residual confounding is possible.\"}, {\"label\": \"Interferon-gamma chemokine module\", \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M02\", \"AX3\"], \"rationale\": \"Unadjusted q 0.035, adjusted q 0.12, and no member significant after adjustment. Consistent with disease biology, but also with infection or other immune activation; cannot be distinguished here.\"}, {\"label\": \"Lung-disease-linked unadjusted hits\", \"proteins\": [\"SEMA4C\", \"C1QA\", \"B4GALT1\", \"CCL20\", \"CEACAM1\", \"BST2\", \"SDC1\", \"VWA1\", \"TCN2\", \"TXNDC15\", \"GALNT2\", \"ENTPD6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P0001\", \"P0003\", \"P0005\", \"P0008\", \"P0009\", \"P0012\", \"P0014\", \"P0017\", \"P0021\", \"P0022\", \"P0024\", \"P0026\", \"covariate_balance.lung\", \"AX3\"], \"rationale\": \"Lung is the strongest covariate for these top unadjusted hits. Controls have more lung disease (0.36 vs 0.17, p=0.03). Fold changes shrink after adjustment and none reach q_adj<0.10.\"}, {\"label\": \"Kidney/age filtration axis\", \"proteins\": [\"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\", \"HAVCR1\", \"LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"AX1\", \"M06\", \"M14\"], \"rationale\": \"AX1 tracks kidney disease (rho 0.49) and age (rho 0.44) but not case status (rho 0.07). The kidney-filtration module weakens after adjustment (q 0.27 to 0.6), reflecting eGFR and age rather than disease.\"}, {\"label\": \"Platelet-linked NDUFS6 and LGMN\", \"proteins\": [\"NDUFS6\", \"LGMN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"P0025\", \"P0015\", \"platelet_release\", \"AX2\"], \"rationale\": \"NDUFS6 tracks platelet score strongly (p=4e-10) with 26% below LOD. Platelet score does not differ by group (p=0.61), so treat this as ex vivo platelet activation rather than disease.\"}, {\"label\": \"Platelet and erythrocyte-lysis preanalytical axes\", \"proteins\": [\"CCL5\", \"CD40LG\", \"PDGFB\", \"SELP\", \"GP6\", \"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M09\", \"M13\", \"AX2\", \"AX4\", \"platelet_release\", \"erythrocyte_lysis\"], \"rationale\": \"No case association: case rho -0.06 (AX2) and 0.03 (AX4), and flagged samples are balanced (4 vs 4 for lysis, 0 for platelet). These axes are present but not linked to group.\"}, {\"label\": \"Iron and erythropoiesis\", \"proteins\": [\"EPO\", \"TFRC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P0029\"], \"rationale\": \"Unadjusted q 0.27 and adjusted q 0.47. TFRC strongly tracks heart disease (p=0.004). Could reflect inflammation or CKD-related anaemia; no stable signal.\"}], \"summary\": \"No protein or module survives adjustment at q<0.10 (0 proteins, 0 singletons). Weak, directionally consistent acute-phase (IL6, LBP, PTX3, IL1RN; unadjusted q 0.018, adjusted q 0.12) and interferon-gamma elevations (unadjusted q 0.035, adjusted q 0.12) may reflect disease but are not robust. Many top unadjusted hits track lung disease, which is more common in controls (p=0.03). AX3, the case-associated axis, is inversely linked to lung, so residual confounding is likely. The kidney/age axis AX1 is not case-associated. Platelet and hemolysis axes are balanced between groups; NDUFS6 should be treated as preanalytical. Evidence for a disease signal is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.85)",
+  "cost_usd": 0.005935325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12697,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8696,
+    "output_tokens_details": {
+      "thinking_tokens": 6843
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12697
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8696,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12697,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12697,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20893
+}

@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Detectable nominal down-shift",
+        "proteins": [
+          "KYNU",
+          "ALDH1A1",
+          "LHPP",
+          "CCL11"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "KYNU p=0.022 fold 0.605 pct_below_lod 0",
+          "ALDH1A1 p=0.027 fold 0.58 pct_below_lod 0",
+          "LHPP p=0.02 fold 0.701 pct_below_lod 0",
+          "CCL11 p=0.017 fold 0.797 pct_below_lod 0",
+          "q_bh=1.0 for all"
+        ],
+        "rationale": "Best-measured nominal hits, all fully detectable and same direction, but none survive BH correction and a disease-pathway link is unproven; needs replication."
+      },
+      {
+        "label": "Detectable nominal up-shift",
+        "proteins": [
+          "GAL"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "GAL p=0.025 fold 1.558 pct_below_lod 0",
+          "q_bh=1.0"
+        ],
+        "rationale": "Largest-fold fully detectable nominal hit, but a single assay with p=0.025 and q=1.0 across the panel; could easily be chance."
+      },
+      {
+        "label": "Near-LOD nominal hits",
+        "proteins": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "IL2RB",
+          "IL1B",
+          "GFOD2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "GLT8D2 pct_below_lod 96.0 p=0.0043",
+          "NPTN pct_below_lod 90.9 p=0.0058",
+          "CEP164 pct_below_lod 98.0 p=0.028",
+          "IL2RB pct_below_lod 91.9 p=0.029",
+          "IL1B pct_below_lod 89.9 p=0.033",
+          "GFOD2 pct_below_lod 77.8 p=0.018"
+        ],
+        "rationale": "The top-ranked p-values come from assays where most samples are below LOD, so the small fold changes near 1.1 are mostly measurement noise."
+      },
+      {
+        "label": "Covariate-sensitive markers not clearly shifted",
+        "proteins": [
+          "CST3",
+          "HAVCR1",
+          "LCN2",
+          "GDF15"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "CST3 fold 1.232 p=0.27",
+          "HAVCR1 fold 0.746 p=0.33",
+          "LCN2 fold 0.93 p=0.23",
+          "GDF15 fold 0.978 p=0.75"
+        ],
+        "rationale": "Renal-function and inflammation markers show no consistent shift, but the comparison must still be adjusted for age, sex, BMI, eGFR, and plate."
+      },
+      {
+        "label": "Large-fold but non-significant",
+        "proteins": [
+          "CHIT1",
+          "HSPB1",
+          "GH1",
+          "CHI3L1",
+          "SHMT1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "CHIT1 fold 1.311 p=0.13",
+          "HSPB1 fold 1.551 p=0.34",
+          "GH1 fold 1.592 p=0.61",
+          "CHI3L1 fold 0.532 p=0.055",
+          "SHMT1 fold 0.487 p=0.5"
+        ],
+        "rationale": "The largest fold changes are non-significant and in both directions; effect-size ranking alone is not evidence of disease biology."
+      }
+    ],
+    "summary": "No assay survives multiple-testing correction (all q_bh = 1.0). The best raw p is 0.0043 (GLT8D2), which is unremarkable across a panel of this size, and about 30 nominal p<0.05 hits is close to what chance alone produces. Fold changes are small (about 0.5 to 1.6x), and the top-ranked hits are mostly below LOD. The most reliable-looking nominal hits (KYNU, ALDH1A1, LHPP, CCL11 down; GAL up; all fully detectable) do not form a coherent pathway and are unreplicated. Treat this as no credible disease signal yet. Re-analyze with covariate adjustment (age, sex, BMI, eGFR, batch/plate, sample handling) and a replication cohort."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Detectable nominal down-shift\", \"proteins\": [\"KYNU\", \"ALDH1A1\", \"LHPP\", \"CCL11\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"KYNU p=0.022 fold 0.605 pct_below_lod 0\", \"ALDH1A1 p=0.027 fold 0.58 pct_below_lod 0\", \"LHPP p=0.02 fold 0.701 pct_below_lod 0\", \"CCL11 p=0.017 fold 0.797 pct_below_lod 0\", \"q_bh=1.0 for all\"], \"rationale\": \"Best-measured nominal hits, all fully detectable and same direction, but none survive BH correction and a disease-pathway link is unproven; needs replication.\"}, {\"label\": \"Detectable nominal up-shift\", \"proteins\": [\"GAL\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"GAL p=0.025 fold 1.558 pct_below_lod 0\", \"q_bh=1.0\"], \"rationale\": \"Largest-fold fully detectable nominal hit, but a single assay with p=0.025 and q=1.0 across the panel; could easily be chance.\"}, {\"label\": \"Near-LOD nominal hits\", \"proteins\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"IL2RB\", \"IL1B\", \"GFOD2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"GLT8D2 pct_below_lod 96.0 p=0.0043\", \"NPTN pct_below_lod 90.9 p=0.0058\", \"CEP164 pct_below_lod 98.0 p=0.028\", \"IL2RB pct_below_lod 91.9 p=0.029\", \"IL1B pct_below_lod 89.9 p=0.033\", \"GFOD2 pct_below_lod 77.8 p=0.018\"], \"rationale\": \"The top-ranked p-values come from assays where most samples are below LOD, so the small fold changes near 1.1 are mostly measurement noise.\"}, {\"label\": \"Covariate-sensitive markers not clearly shifted\", \"proteins\": [\"CST3\", \"HAVCR1\", \"LCN2\", \"GDF15\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"CST3 fold 1.232 p=0.27\", \"HAVCR1 fold 0.746 p=0.33\", \"LCN2 fold 0.93 p=0.23\", \"GDF15 fold 0.978 p=0.75\"], \"rationale\": \"Renal-function and inflammation markers show no consistent shift, but the comparison must still be adjusted for age, sex, BMI, eGFR, and plate.\"}, {\"label\": \"Large-fold but non-significant\", \"proteins\": [\"CHIT1\", \"HSPB1\", \"GH1\", \"CHI3L1\", \"SHMT1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"CHIT1 fold 1.311 p=0.13\", \"HSPB1 fold 1.551 p=0.34\", \"GH1 fold 1.592 p=0.61\", \"CHI3L1 fold 0.532 p=0.055\", \"SHMT1 fold 0.487 p=0.5\"], \"rationale\": \"The largest fold changes are non-significant and in both directions; effect-size ranking alone is not evidence of disease biology.\"}], \"summary\": \"No assay survives multiple-testing correction (all q_bh = 1.0). The best raw p is 0.0043 (GLT8D2), which is unremarkable across a panel of this size, and about 30 nominal p<0.05 hits is close to what chance alone produces. Fold changes are small (about 0.5 to 1.6x), and the top-ranked hits are mostly below LOD. The most reliable-looking nominal hits (KYNU, ALDH1A1, LHPP, CCL11 down; GAL up; all fully detectable) do not form a coherent pathway and are unreplicated. Treat this as no credible disease signal yet. Re-analyze with covariate adjustment (age, sex, BMI, eGFR, batch/plate, sample handling) and a replication cohort.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.010209574999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43751,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9481,
+    "output_tokens_details": {
+      "thinking_tokens": 7939
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43751
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9481,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43751,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43751,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 50605
+}

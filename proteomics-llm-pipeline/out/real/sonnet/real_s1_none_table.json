@@ -1,0 +1,215 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Interferon/antiviral response signature",
+        "proteins": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "LAP3",
+          "TYMP",
+          "IFNG",
+          "IFNL1",
+          "SAMD9L",
+          "GBP2",
+          "CCL7",
+          "CCL8",
+          "PSME1",
+          "PSME2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.88,
+        "evidence": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "IFNL1",
+          "BST2",
+          "LAP3",
+          "CCL7"
+        ],
+        "rationale": "Coherent interferon-stimulated gene and chemokine program, with very large effects (q~1e-10 to 1e-7). Neither platelet or hemolysis markers nor comorbidity or age imbalance explain it. Consistent with antiviral or IFN-driven disease."
+      },
+      {
+        "label": "Cytotoxic/T-NK activation and inflammation",
+        "proteins": [
+          "GZMB",
+          "GZMH",
+          "LAG3",
+          "TNFSF14",
+          "LGALS9",
+          "IL18R1",
+          "CD274",
+          "SLAMF7",
+          "LBP",
+          "C1QA",
+          "SERPINE1",
+          "IL6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "GZMB",
+          "LAG3",
+          "TNFSF14",
+          "LGALS9",
+          "IL18R1",
+          "CD274"
+        ],
+        "rationale": "Cytotoxic and checkpoint markers rise together with the IFN program, as expected in adaptive immune activation. Inflammatory markers (LBP, IL6, SERPINE1) are directionally consistent. Controls carry more comorbidity, which works against this direction."
+      },
+      {
+        "label": "Cardiorenal markers lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB",
+          "FGF23",
+          "CST3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "NTproBNP",
+          "NPPB",
+          "FGF23",
+          "CST3",
+          "cohort kidney_disease",
+          "cohort heart"
+        ],
+        "rationale": "Controls have far more kidney disease (0.28 vs 0.05), heart disease (0.23 vs 0.12) and hypertension, which raise NT-proBNP, FGF23 and cystatin C. Lower values in cases likely reflect control comorbidity, not disease."
+      },
+      {
+        "label": "Lung markers lower in cases",
+        "proteins": [
+          "MMP12",
+          "SFTPD",
+          "SCGB1A1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "MMP12",
+          "SFTPD",
+          "SCGB1A1",
+          "cohort lung"
+        ],
+        "rationale": "Controls have much more pre-existing lung disease (0.49 vs 0.18). Lung-derived proteins could differ for that reason, though acute disease effects cannot be excluded."
+      },
+      {
+        "label": "Intracellular/cytosolic proteins elevated",
+        "proteins": [
+          "GRPEL1",
+          "NPM1",
+          "SHMT1",
+          "SORD",
+          "APEX1",
+          "PRDX1",
+          "KRT18",
+          "KRT19",
+          "ENO1",
+          "FKBP4",
+          "FKBP5",
+          "NAMPT",
+          "HSPA1A",
+          "TXNRD1",
+          "MAD1L1",
+          "NADK",
+          "RRM2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "GRPEL1",
+          "NPM1",
+          "SHMT1",
+          "SORD",
+          "KRT18",
+          "APEX1",
+          "CA1",
+          "HBQ1",
+          "CLEC1B"
+        ],
+        "rationale": "Cell-leakage pattern could be tissue injury or a processing artifact. Hemolysis markers (CA1, HBQ1, AHSP) and platelet markers (CLEC1B, GP6, SELP) are not elevated, which argues against both. Cannot be resolved without sample metadata."
+      },
+      {
+        "label": "ECM/adhesion/neuronal-guidance proteins lower in cases",
+        "proteins": [
+          "ROR1",
+          "CRTAC1",
+          "CDON",
+          "MFAP5",
+          "BOC",
+          "COMP",
+          "HSPG2",
+          "COL6A3",
+          "TNXB",
+          "SPON1",
+          "CLMP",
+          "DLK1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "ROR1",
+          "CRTAC1",
+          "CDON",
+          "MFAP5",
+          "BOC",
+          "COMP"
+        ],
+        "rationale": "Broad, uniform decrease of matrix and adhesion proteins is highly significant but biologically nonspecific. It could be a systemic acute-illness effect or a batch/plate effect. Comorbidity imbalance does not obviously explain it."
+      }
+    ],
+    "summary": "Cases show a strong, coherent interferon-stimulated and cytotoxic immune signature (DDX58, CXCL10, CXCL11, IFNG, IFNL1, GZMB, BST2, LAP3), with q-values down to 1e-10. This is most plausibly disease biology, and the comorbidity imbalance (controls are sicker) runs against it. NT-proBNP/NPPB, FGF23 and CST3 are lower in cases, plausibly because controls have more heart, kidney and lung disease. There is no platelet-activation or hemolysis signature. Elevated cytosolic proteins and the broad ECM/adhesion decrease are uncertain. The p-values are unadjusted for covariates, so a covariate-adjusted model is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.97,\n \"findings\": [\n  {\"label\": \"Interferon/antiviral response signature\",\n   \"proteins\": [\"DDX58\",\"CXCL10\",\"CXCL11\",\"BST2\",\"LAP3\",\"TYMP\",\"IFNG\",\"IFNL1\",\"SAMD9L\",\"GBP2\",\"CCL7\",\"CCL8\",\"PSME1\",\"PSME2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.88,\n   \"evidence\": [\"DDX58\",\"CXCL10\",\"CXCL11\",\"IFNG\",\"IFNL1\",\"BST2\",\"LAP3\",\"CCL7\"],\n   \"rationale\": \"Coherent interferon-stimulated gene and chemokine program, with very large effects (q~1e-10 to 1e-7). Neither platelet or hemolysis markers nor comorbidity or age imbalance explain it. Consistent with antiviral or IFN-driven disease.\"},\n  {\"label\": \"Cytotoxic/T-NK activation and inflammation\",\n   \"proteins\": [\"GZMB\",\"GZMH\",\"LAG3\",\"TNFSF14\",\"LGALS9\",\"IL18R1\",\"CD274\",\"SLAMF7\",\"LBP\",\"C1QA\",\"SERPINE1\",\"IL6\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"GZMB\",\"LAG3\",\"TNFSF14\",\"LGALS9\",\"IL18R1\",\"CD274\"],\n   \"rationale\": \"Cytotoxic and checkpoint markers rise together with the IFN program, as expected in adaptive immune activation. Inflammatory markers (LBP, IL6, SERPINE1) are directionally consistent. Controls carry more comorbidity, which works against this direction.\"},\n  {\"label\": \"Cardiorenal markers lower in cases\",\n   \"proteins\": [\"NTproBNP\",\"NPPB\",\"FGF23\",\"CST3\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"NTproBNP\",\"NPPB\",\"FGF23\",\"CST3\",\"cohort kidney_disease\",\"cohort heart\"],\n   \"rationale\": \"Controls have far more kidney disease (0.28 vs 0.05), heart disease (0.23 vs 0.12) and hypertension, which raise NT-proBNP, FGF23 and cystatin C. Lower values in cases likely reflect control comorbidity, not disease.\"},\n  {\"label\": \"Lung markers lower in cases\",\n   \"proteins\": [\"MMP12\",\"SFTPD\",\"SCGB1A1\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"MMP12\",\"SFTPD\",\"SCGB1A1\",\"cohort lung\"],\n   \"rationale\": \"Controls have much more pre-existing lung disease (0.49 vs 0.18). Lung-derived proteins could differ for that reason, though acute disease effects cannot be excluded.\"},\n  {\"label\": \"Intracellular/cytosolic proteins elevated\",\n   \"proteins\": [\"GRPEL1\",\"NPM1\",\"SHMT1\",\"SORD\",\"APEX1\",\"PRDX1\",\"KRT18\",\"KRT19\",\"ENO1\",\"FKBP4\",\"FKBP5\",\"NAMPT\",\"HSPA1A\",\"TXNRD1\",\"MAD1L1\",\"NADK\",\"RRM2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"GRPEL1\",\"NPM1\",\"SHMT1\",\"SORD\",\"KRT18\",\"APEX1\",\"CA1\",\"HBQ1\",\"CLEC1B\"],\n   \"rationale\": \"Cell-leakage pattern could be tissue injury or a processing artifact. Hemolysis markers (CA1, HBQ1, AHSP) and platelet markers (CLEC1B, GP6, SELP) are not elevated, which argues against both. Cannot be resolved without sample metadata.\"},\n  {\"label\": \"ECM/adhesion/neuronal-guidance proteins lower in cases\",\n   \"proteins\": [\"ROR1\",\"CRTAC1\",\"CDON\",\"MFAP5\",\"BOC\",\"COMP\",\"HSPG2\",\"COL6A3\",\"TNXB\",\"SPON1\",\"CLMP\",\"DLK1\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"ROR1\",\"CRTAC1\",\"CDON\",\"MFAP5\",\"BOC\",\"COMP\"],\n   \"rationale\": \"Broad, uniform decrease of matrix and adhesion proteins is highly significant but biologically nonspecific. It could be a systemic acute-illness effect or a batch/plate effect. Comorbidity imbalance does not obviously explain it.\"}\n ],\n \"summary\": \"Cases show a strong, coherent interferon-stimulated and cytotoxic immune signature (DDX58, CXCL10, CXCL11, IFNG, IFNL1, GZMB, BST2, LAP3), with q-values down to 1e-10. This is most plausibly disease biology, and the comorbidity imbalance (controls are sicker) runs against it. NT-proBNP/NPPB, FGF23 and CST3 are lower in cases, plausibly because controls have more heart, kidney and lung disease. There is no platelet-activation or hemolysis signature. Elevated cytosolic proteins and the broad ECM/adhesion decrease are uncertain. The p-values are unadjusted for covariates, so a covariate-adjusted model is needed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.1544565,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45649,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4033,
+    "output_tokens_details": {
+      "thinking_tokens": 2098
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45649
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4033,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45649,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45649,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 55658
+}

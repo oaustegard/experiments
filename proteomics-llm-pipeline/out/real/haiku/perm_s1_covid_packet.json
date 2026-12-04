@@ -1,0 +1,227 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Erythrocyte-lysis (hemolysis) imbalance between groups",
+        "proteins": [
+          "ALDH1A1",
+          "PARP1",
+          "CRIP2",
+          "CXCL8",
+          "LPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "P0028",
+          "P0016",
+          "P0020",
+          "P0001",
+          "P0006",
+          "AX3",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis score differs by group (p=0.023; 4 vs 2 flagged). Proteins whose strongest covariate is hemolysis (ALDH1A1 p=4.7e-19) are all lower in cases, so handling imbalance could drive the down-skew."
+      },
+      {
+        "label": "Platelet-score-associated proteins",
+        "proteins": [
+          "EDIL3",
+          "GZMA",
+          "EREG",
+          "TIMP3",
+          "KYNU",
+          "ARSA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P0003",
+          "P0012",
+          "P0017",
+          "P0030",
+          "P0015",
+          "P0009",
+          "M15",
+          "AX3"
+        ],
+        "rationale": "Platelet_score tracks these strongly (TIMP3 p=5.5e-15), yet the platelet_release module shows no case-control difference (p=0.85). Likely handling variation rather than a group effect."
+      },
+      {
+        "label": "Age-confounded chemokine and PLAT",
+        "proteins": [
+          "CCL11",
+          "PLAT"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P0004",
+          "P0014",
+          "covariate_balance.age_cat"
+        ],
+        "rationale": "CCL11 tracks age (p=0.00042); controls are slightly older (3.38 vs 3.13). Adjustment moves FC from 0.76 toward null (0.83), consistent with age explaining part of the difference."
+      },
+      {
+        "label": "Below-LOD-dominated assays",
+        "proteins": [
+          "MSTN",
+          "EREG",
+          "CSF3",
+          "GBP2",
+          "CEACAM5"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "P0010",
+          "P0017",
+          "P0019",
+          "P0021",
+          "P0029",
+          "qc.dropped_mostly_below_lod"
+        ],
+        "rationale": "65-74% of values are below LOD for these assays. Unadjusted shifts (MSTN 1.25, GBP2 0.74) are imprecise and q=1.0, so they are not interpretable as biology."
+      },
+      {
+        "label": "Kidney-associated MEPE/LRRN1 and kidney-filtration module",
+        "proteins": [
+          "MEPE",
+          "LRRN1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P0022",
+          "P0023",
+          "M16",
+          "covariate_balance.kidney_disease"
+        ],
+        "rationale": "MEPE is strongly tied to kidney_disease (p=1.8e-6), and the kidney_filtration module rises after adjustment (effect 0.129, q 0.98). This could be AKI-related biology or residual kidney confounding; it cannot be resolved here."
+      },
+      {
+        "label": "Interferon-gamma response module (plausible viral signal, unsupported)",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M14",
+          "AX4"
+        ],
+        "rationale": "IFN-gamma chemokines are the expected viral signal and rise after adjustment (effect 0.109, 86% same-direction). No member reaches q_adj<0.05, and the AX4 case association is weak (-0.10)."
+      },
+      {
+        "label": "Acute-phase and endothelial modules attenuated after adjustment",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN",
+          "ICAM1",
+          "VCAM1",
+          "SELE",
+          "ESM1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "M08",
+          "M01"
+        ],
+        "rationale": "The acute-phase effect falls from -0.133 unadjusted to 0.003 adjusted; the endothelial effect shrinks from -0.234 to -0.199. Covariate-driven attenuation and no significant members argue against a robust disease effect."
+      },
+      {
+        "label": "Dominant variance axes are nuisance axes",
+        "proteins": [
+          "ACVRL1",
+          "SCARB2",
+          "EDAR",
+          "MAEA",
+          "CCT5",
+          "ATG4A"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "AX1-3 explain about 49% of variance and track kidney_disease, age, platelet and hemolysis scores. Their case correlations are only 0.07-0.08, so they are nuisance axes, not group signals."
+      },
+      {
+        "label": "GAL with BMI association",
+        "proteins": [
+          "GAL"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0013",
+          "covariate_balance.bmi_cat"
+        ],
+        "rationale": "GAL is up in cases and tracks bmi_cat (p=0.0038). BMI is balanced (p=0.40) and the fold change strengthens after adjustment (1.32 to 1.40). q=0.68, so this is uncertain."
+      }
+    ],
+    "summary": "No assay (0/1269) or module passes FDR; all unadjusted top-30 have q=1.0, so no robust disease signal is supported (p=0.2). Covariates are balanced (all p>0.2). The main preanalytical issue is an erythrocyte-lysis imbalance (4 vs 2 flagged, p=0.023). Hemolysis and platelet covariates track many top-ranked proteins, and 24 of 30 are shifted down in cases, consistent with handling artifact. Age partly explains CCL11 and PLAT. The IFN-gamma module rises after adjustment but is non-significant. With 60 vs 39 samples and non-healthy ARI controls, absence of signal is not evidence of absence. Rerun with handling-adjusted models and a sensitivity analysis excluding flagged samples."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Erythrocyte-lysis (hemolysis) imbalance between groups\", \"proteins\": [\"ALDH1A1\", \"PARP1\", \"CRIP2\", \"CXCL8\", \"LPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"P0028\", \"P0016\", \"P0020\", \"P0001\", \"P0006\", \"AX3\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Hemolysis score differs by group (p=0.023; 4 vs 2 flagged). Proteins whose strongest covariate is hemolysis (ALDH1A1 p=4.7e-19) are all lower in cases, so handling imbalance could drive the down-skew.\"}, {\"label\": \"Platelet-score-associated proteins\", \"proteins\": [\"EDIL3\", \"GZMA\", \"EREG\", \"TIMP3\", \"KYNU\", \"ARSA\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"P0003\", \"P0012\", \"P0017\", \"P0030\", \"P0015\", \"P0009\", \"M15\", \"AX3\"], \"rationale\": \"Platelet_score tracks these strongly (TIMP3 p=5.5e-15), yet the platelet_release module shows no case-control difference (p=0.85). Likely handling variation rather than a group effect.\"}, {\"label\": \"Age-confounded chemokine and PLAT\", \"proteins\": [\"CCL11\", \"PLAT\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P0004\", \"P0014\", \"covariate_balance.age_cat\"], \"rationale\": \"CCL11 tracks age (p=0.00042); controls are slightly older (3.38 vs 3.13). Adjustment moves FC from 0.76 toward null (0.83), consistent with age explaining part of the difference.\"}, {\"label\": \"Below-LOD-dominated assays\", \"proteins\": [\"MSTN\", \"EREG\", \"CSF3\", \"GBP2\", \"CEACAM5\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"P0010\", \"P0017\", \"P0019\", \"P0021\", \"P0029\", \"qc.dropped_mostly_below_lod\"], \"rationale\": \"65-74% of values are below LOD for these assays. Unadjusted shifts (MSTN 1.25, GBP2 0.74) are imprecise and q=1.0, so they are not interpretable as biology.\"}, {\"label\": \"Kidney-associated MEPE/LRRN1 and kidney-filtration module\", \"proteins\": [\"MEPE\", \"LRRN1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P0022\", \"P0023\", \"M16\", \"covariate_balance.kidney_disease\"], \"rationale\": \"MEPE is strongly tied to kidney_disease (p=1.8e-6), and the kidney_filtration module rises after adjustment (effect 0.129, q 0.98). This could be AKI-related biology or residual kidney confounding; it cannot be resolved here.\"}, {\"label\": \"Interferon-gamma response module (plausible viral signal, unsupported)\", \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M14\", \"AX4\"], \"rationale\": \"IFN-gamma chemokines are the expected viral signal and rise after adjustment (effect 0.109, 86% same-direction). No member reaches q_adj<0.05, and the AX4 case association is weak (-0.10).\"}, {\"label\": \"Acute-phase and endothelial modules attenuated after adjustment\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\", \"ICAM1\", \"VCAM1\", \"SELE\", \"ESM1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"M08\", \"M01\"], \"rationale\": \"The acute-phase effect falls from -0.133 unadjusted to 0.003 adjusted; the endothelial effect shrinks from -0.234 to -0.199. Covariate-driven attenuation and no significant members argue against a robust disease effect.\"}, {\"label\": \"Dominant variance axes are nuisance axes\", \"proteins\": [\"ACVRL1\", \"SCARB2\", \"EDAR\", \"MAEA\", \"CCT5\", \"ATG4A\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"AX1\", \"AX2\", \"AX3\"], \"rationale\": \"AX1-3 explain about 49% of variance and track kidney_disease, age, platelet and hemolysis scores. Their case correlations are only 0.07-0.08, so they are nuisance axes, not group signals.\"}, {\"label\": \"GAL with BMI association\", \"proteins\": [\"GAL\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0013\", \"covariate_balance.bmi_cat\"], \"rationale\": \"GAL is up in cases and tracks bmi_cat (p=0.0038). BMI is balanced (p=0.40) and the fold change strengthens after adjustment (1.32 to 1.40). q=0.68, so this is uncertain.\"}], \"summary\": \"No assay (0/1269) or module passes FDR; all unadjusted top-30 have q=1.0, so no robust disease signal is supported (p=0.2). Covariates are balanced (all p>0.2). The main preanalytical issue is an erythrocyte-lysis imbalance (4 vs 2 flagged, p=0.023). Hemolysis and platelet covariates track many top-ranked proteins, and 24 of 30 are shifted down in cases, consistent with handling artifact. Age partly explains CCL11 and PLAT. The IFN-gamma module rises after adjustment but is non-significant. With 60 vs 39 samples and non-healthy ARI controls, absence of signal is not evidence of absence. Rerun with handling-adjusted models and a sensitivity analysis excluding flagged samples.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.00818895,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12818,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13173,
+    "output_tokens_details": {
+      "thinking_tokens": 10917
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12818
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13173,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12818,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12818,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21249
+}

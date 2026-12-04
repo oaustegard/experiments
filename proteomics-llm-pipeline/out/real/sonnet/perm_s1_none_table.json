@@ -1,0 +1,137 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Intracellular/erythrocyte leakage higher in controls",
+        "proteins": [
+          "CA1",
+          "CA2",
+          "BLVRB",
+          "HBQ1",
+          "ALDH1A1",
+          "SORD",
+          "SHMT1",
+          "KRT18",
+          "PRDX6",
+          "HAGH",
+          "PKLR",
+          "LHPP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "CA1",
+          "CA2",
+          "BLVRB",
+          "HBQ1",
+          "ALDH1A1",
+          "SORD",
+          "SHMT1",
+          "KRT18",
+          "PRDX6"
+        ],
+        "rationale": "Abundant red-cell and cytosolic proteins are consistently lower in cases, with fold 0.6-0.8. The most likely cause is more hemolysis or cell lysis in controls. A disease explanation is implausible. No q-value passes."
+      },
+      {
+        "label": "Low-abundance top hits near noise",
+        "proteins": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "MSTN",
+          "GFOD2",
+          "IL2RB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "MSTN"
+        ],
+        "rationale": "The smallest p-values (0.004-0.03) belong to assays with 78-98% of samples below LOD and NPX differences of about 0.2. With q_BH=1.0 across roughly 1000 assays, these are consistent with chance."
+      },
+      {
+        "label": "Lower inflammatory/immune proteins in cases",
+        "proteins": [
+          "CXCL8",
+          "CCL11",
+          "HLA-DRA",
+          "KYNU",
+          "CHI3L1",
+          "FLT3LG",
+          "IL1B"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "CXCL8",
+          "CCL11",
+          "HLA-DRA",
+          "KYNU",
+          "CHI3L1"
+        ],
+        "rationale": "Nominal decreases in cases, but none survive multiplicity. They could reflect cell-handling or comorbidity differences (more immunocompromised and diabetic controls). No coherent disease pathway is supported."
+      },
+      {
+        "label": "Adiposity-related protein",
+        "proteins": [
+          "LEP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.25,
+        "evidence": [
+          "LEP"
+        ],
+        "rationale": "Leptin is higher in cases (2.22 vs 1.93, p=0.39, not significant). Cases have slightly higher BMI category (2.17 vs 1.97), which matches leptin's known BMI dependence. This is weak and not disease-attributable."
+      }
+    ],
+    "summary": "No assay is significant after BH correction (all q=1.0), and the lowest raw p-value (0.004) is what chance gives across about 1000 tests. The top hits are mostly near-LOD assays. Most proteins have fold below 1 in cases, and the clearest pattern is lower red-cell and cytosolic proteins (CA1, CA2, BLVRB, HBQ1, ALDH1A1, SORD, KRT18). This is more consistent with hemolysis or lysis differences in controls than with disease. Age and comorbidities are similar between groups, and BMI is slightly higher in cases. The data do not support a disease-specific protein signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.1,\n \"findings\": [\n  {\"label\": \"Intracellular/erythrocyte leakage higher in controls\",\n   \"proteins\": [\"CA1\", \"CA2\", \"BLVRB\", \"HBQ1\", \"ALDH1A1\", \"SORD\", \"SHMT1\", \"KRT18\", \"PRDX6\", \"HAGH\", \"PKLR\", \"LHPP\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"CA1\", \"CA2\", \"BLVRB\", \"HBQ1\", \"ALDH1A1\", \"SORD\", \"SHMT1\", \"KRT18\", \"PRDX6\"],\n   \"rationale\": \"Abundant red-cell and cytosolic proteins are consistently lower in cases, with fold 0.6-0.8. The most likely cause is more hemolysis or cell lysis in controls. A disease explanation is implausible. No q-value passes.\"},\n  {\"label\": \"Low-abundance top hits near noise\",\n   \"proteins\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"MSTN\", \"GFOD2\", \"IL2RB\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.15,\n   \"evidence\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"MSTN\"],\n   \"rationale\": \"The smallest p-values (0.004-0.03) belong to assays with 78-98% of samples below LOD and NPX differences of about 0.2. With q_BH=1.0 across roughly 1000 assays, these are consistent with chance.\"},\n  {\"label\": \"Lower inflammatory/immune proteins in cases\",\n   \"proteins\": [\"CXCL8\", \"CCL11\", \"HLA-DRA\", \"KYNU\", \"CHI3L1\", \"FLT3LG\", \"IL1B\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.2,\n   \"evidence\": [\"CXCL8\", \"CCL11\", \"HLA-DRA\", \"KYNU\", \"CHI3L1\"],\n   \"rationale\": \"Nominal decreases in cases, but none survive multiplicity. They could reflect cell-handling or comorbidity differences (more immunocompromised and diabetic controls). No coherent disease pathway is supported.\"},\n  {\"label\": \"Adiposity-related protein\",\n   \"proteins\": [\"LEP\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.25,\n   \"evidence\": [\"LEP\"],\n   \"rationale\": \"Leptin is higher in cases (2.22 vs 1.93, p=0.39, not significant). Cases have slightly higher BMI category (2.17 vs 1.97), which matches leptin's known BMI dependence. This is weak and not disease-attributable.\"}\n ],\n \"summary\": \"No assay is significant after BH correction (all q=1.0), and the lowest raw p-value (0.004) is what chance gives across about 1000 tests. The top hits are mostly near-LOD assays. Most proteins have fold below 1 in cases, and the clearest pattern is lower red-cell and cytosolic proteins (CA1, CA2, BLVRB, HBQ1, ALDH1A1, SORD, KRT18). This is more consistent with hemolysis or lysis differences in controls than with disease. Age and comorbidities are similar between groups, and BMI is slightly higher in cases. The data do not support a disease-specific protein signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.1352865,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44209,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2476,
+    "output_tokens_details": {
+      "thinking_tokens": 1232
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44209
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2476,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44209,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44209,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 51745
+}

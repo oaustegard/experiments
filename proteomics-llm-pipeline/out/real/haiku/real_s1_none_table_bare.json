@@ -1,0 +1,182 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Type I/II interferon-stimulated antiviral response",
+        "proteins": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "GBP2",
+          "SAMD9L",
+          "CCL7",
+          "CCL8",
+          "PSME1",
+          "PSME2",
+          "TRIM21",
+          "LAP3",
+          "LGALS9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "DDX58 fold 5.88 q 3.8e-10",
+          "CXCL10 fold 6.82 q 2.2e-08",
+          "CXCL11 fold 3.86 q 4.2e-06",
+          "BST2 fold 4.75 q 1.2e-07",
+          "GBP2 fold 1.93 q 1.9e-05",
+          "SAMD9L fold 2.23 q 9.9e-06",
+          "CCL7 fold 8.02 q 1.7e-07"
+        ],
+        "rationale": "Coordinated upregulation of RIG-I, CXCL10, CXCL11, BST2 and other interferon-stimulated genes is a classic IFN signature, pointing to a real viral, IFN-driven, or autoimmune process."
+      },
+      {
+        "label": "Cytotoxic lymphocyte effector activation",
+        "proteins": [
+          "GZMB",
+          "GZMH",
+          "GZMA",
+          "IFNG"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "GZMB fold 3.26 q 2.6e-07",
+          "GZMH fold 1.77 q 2.3e-05",
+          "GZMA fold 1.35 q 0.0071",
+          "IFNG fold 6.07 q 0.00016 (32.3% below LOD)"
+        ],
+        "rationale": "Granzyme B and H elevation with IFNG parallels the interferon axis, consistent with NK/CD8 T-cell activation. IFNG is partly detection-limited, so its magnitude is less certain."
+      },
+      {
+        "label": "Stromal, ECM and adhesion protein decrease",
+        "proteins": [
+          "CRTAC1",
+          "COMP",
+          "MFAP5",
+          "CDON",
+          "BOC",
+          "TNXB",
+          "CCL16",
+          "DSG3",
+          "COL6A3",
+          "HSPG2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "CRTAC1 fold 0.34 q 1.3e-09",
+          "COMP fold 0.43 q 5.6e-08",
+          "MFAP5 fold 0.37 q 1.6e-08",
+          "CDON fold 0.42 q 9.8e-09",
+          "COL6A3 fold 0.44 q 3.8e-05"
+        ],
+        "rationale": "Many tissue-derived ECM proteins are consistently lower in cases. This could reflect disease-related tissue changes, but age, sex, medication, or sample-handling confounding is equally plausible and untested here."
+      },
+      {
+        "label": "Detection-limited, LOD-driven extreme fold changes",
+        "proteins": [
+          "GGH",
+          "BRK1",
+          "CASP1",
+          "NTproBNP",
+          "ROR1",
+          "CDH6",
+          "MSMB"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "GGH 99.0% below LOD q 0.00035",
+          "BRK1 92.9% below LOD fold 2.37",
+          "CASP1 92.9% below LOD fold 1.77",
+          "NTproBNP 53.5% below LOD fold 0.25",
+          "ROR1 41.4% below LOD fold 0.53"
+        ],
+        "rationale": "Large fold changes in analytes with roughly half or more of values below LOD are unreliable. GGH at 99% below LOD should not be interpreted biologically."
+      },
+      {
+        "label": "IFN-lambda (IFNL1) signal, detection-limited",
+        "proteins": [
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IFNL1 fold 5.12 q 2.2e-08",
+          "IFNL1 70.7% below LOD"
+        ],
+        "rationale": "IFNL1 fits the interferon story, but most controls sit below LOD, so the large fold change may reflect detection rather than abundance. Needs confirmation."
+      },
+      {
+        "label": "Monocyte and acute-phase inflammatory activation",
+        "proteins": [
+          "LBP",
+          "CD14",
+          "SERPINE1",
+          "IL6",
+          "CCL2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "LBP fold 1.93 q 0.00044",
+          "CD14 fold 1.51 q 0.003",
+          "SERPINE1 fold 2.37 q 0.00061",
+          "IL6 fold 2.05 q 0.022",
+          "CCL2 fold 1.65 q 0.0047"
+        ],
+        "rationale": "Modest but consistent increases in monocyte and acute-phase proteins fit systemic inflammation accompanying the interferon response, though they are less specific than the ISG signature."
+      }
+    ],
+    "summary": "A strong, coordinated upregulation of interferon-stimulated and antiviral proteins (DDX58, CXCL10, CXCL11, BST2, GBP2, SAMD9L), together with granzyme B/H and IFNG, points to a real interferon-driven disease signal, possibly infection or autoimmunity. Stromal/ECM proteins are consistently lower in cases, but this may reflect age, sex, medication, or handling confounding. Several large fold changes occur in analytes with over 45% of values below LOD (GGH, BRK1, CASP1, NT-proBNP, ROR1) and should be discounted. IFNL1 is detection-limited. The hundreds of nominal associations suggest a broad shift, so adjust for covariates and check batch and processing before interpreting."
+  },
+  "raw": "{\"p_disease_signal\": 0.9, \"findings\": [{\"label\": \"Type I/II interferon-stimulated antiviral response\", \"proteins\": [\"DDX58\", \"CXCL10\", \"CXCL11\", \"BST2\", \"GBP2\", \"SAMD9L\", \"CCL7\", \"CCL8\", \"PSME1\", \"PSME2\", \"TRIM21\", \"LAP3\", \"LGALS9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"DDX58 fold 5.88 q 3.8e-10\", \"CXCL10 fold 6.82 q 2.2e-08\", \"CXCL11 fold 3.86 q 4.2e-06\", \"BST2 fold 4.75 q 1.2e-07\", \"GBP2 fold 1.93 q 1.9e-05\", \"SAMD9L fold 2.23 q 9.9e-06\", \"CCL7 fold 8.02 q 1.7e-07\"], \"rationale\": \"Coordinated upregulation of RIG-I, CXCL10, CXCL11, BST2 and other interferon-stimulated genes is a classic IFN signature, pointing to a real viral, IFN-driven, or autoimmune process.\"}, {\"label\": \"Cytotoxic lymphocyte effector activation\", \"proteins\": [\"GZMB\", \"GZMH\", \"GZMA\", \"IFNG\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"GZMB fold 3.26 q 2.6e-07\", \"GZMH fold 1.77 q 2.3e-05\", \"GZMA fold 1.35 q 0.0071\", \"IFNG fold 6.07 q 0.00016 (32.3% below LOD)\"], \"rationale\": \"Granzyme B and H elevation with IFNG parallels the interferon axis, consistent with NK/CD8 T-cell activation. IFNG is partly detection-limited, so its magnitude is less certain.\"}, {\"label\": \"Stromal, ECM and adhesion protein decrease\", \"proteins\": [\"CRTAC1\", \"COMP\", \"MFAP5\", \"CDON\", \"BOC\", \"TNXB\", \"CCL16\", \"DSG3\", \"COL6A3\", \"HSPG2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"CRTAC1 fold 0.34 q 1.3e-09\", \"COMP fold 0.43 q 5.6e-08\", \"MFAP5 fold 0.37 q 1.6e-08\", \"CDON fold 0.42 q 9.8e-09\", \"COL6A3 fold 0.44 q 3.8e-05\"], \"rationale\": \"Many tissue-derived ECM proteins are consistently lower in cases. This could reflect disease-related tissue changes, but age, sex, medication, or sample-handling confounding is equally plausible and untested here.\"}, {\"label\": \"Detection-limited, LOD-driven extreme fold changes\", \"proteins\": [\"GGH\", \"BRK1\", \"CASP1\", \"NTproBNP\", \"ROR1\", \"CDH6\", \"MSMB\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"GGH 99.0% below LOD q 0.00035\", \"BRK1 92.9% below LOD fold 2.37\", \"CASP1 92.9% below LOD fold 1.77\", \"NTproBNP 53.5% below LOD fold 0.25\", \"ROR1 41.4% below LOD fold 0.53\"], \"rationale\": \"Large fold changes in analytes with roughly half or more of values below LOD are unreliable. GGH at 99% below LOD should not be interpreted biologically.\"}, {\"label\": \"IFN-lambda (IFNL1) signal, detection-limited\", \"proteins\": [\"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IFNL1 fold 5.12 q 2.2e-08\", \"IFNL1 70.7% below LOD\"], \"rationale\": \"IFNL1 fits the interferon story, but most controls sit below LOD, so the large fold change may reflect detection rather than abundance. Needs confirmation.\"}, {\"label\": \"Monocyte and acute-phase inflammatory activation\", \"proteins\": [\"LBP\", \"CD14\", \"SERPINE1\", \"IL6\", \"CCL2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"LBP fold 1.93 q 0.00044\", \"CD14 fold 1.51 q 0.003\", \"SERPINE1 fold 2.37 q 0.00061\", \"IL6 fold 2.05 q 0.022\", \"CCL2 fold 1.65 q 0.0047\"], \"rationale\": \"Modest but consistent increases in monocyte and acute-phase proteins fit systemic inflammation accompanying the interferon response, though they are less specific than the ISG signature.\"}], \"summary\": \"A strong, coordinated upregulation of interferon-stimulated and antiviral proteins (DDX58, CXCL10, CXCL11, BST2, GBP2, SAMD9L), together with granzyme B/H and IFNG, points to a real interferon-driven disease signal, possibly infection or autoimmunity. Stromal/ECM proteins are consistently lower in cases, but this may reflect age, sex, medication, or handling confounding. Several large fold changes occur in analytes with over 45% of values below LOD (GGH, BRK1, CASP1, NT-proBNP, ROR1) and should be discounted. IFNL1 is detection-limited. The hundreds of nominal associations suggest a broad shift, so adjust for covariates and check batch and processing before interpreting.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0095467,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45192,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7795,
+    "output_tokens_details": {
+      "thinking_tokens": 5766
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45192
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7795,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45192,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45192,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 54518
+}

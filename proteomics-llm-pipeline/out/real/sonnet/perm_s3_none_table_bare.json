@@ -1,0 +1,102 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Global upward shift of intracellular, platelet and leukocyte proteins",
+        "proteins": [
+          "CASP3",
+          "SNAP23",
+          "SNAP29",
+          "FYB1",
+          "CD69",
+          "LAT",
+          "LYN",
+          "CD40LG",
+          "MPIG6B",
+          "HSPB1",
+          "COX5B",
+          "PPP1R9B",
+          "CALCOCO1",
+          "EBAG9",
+          "RHOC",
+          "IKBKG"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "CASP3",
+          "SNAP23",
+          "SNAP29",
+          "FYB1",
+          "CD69",
+          "LAT",
+          "LYN",
+          "CD40LG",
+          "MPIG6B",
+          "HSPB1",
+          "COX5B",
+          "PPP1R9B"
+        ],
+        "rationale": "Nominal hits are overwhelmingly up in cases and enriched for normally low-abundance cellular proteins, which fits platelet or cell-lysis carryover from sample handling or batch. None survive FDR, so this is a weak pattern."
+      },
+      {
+        "label": "Lower natriuretic peptide in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "rationale": "Two assays of the same analyte agree in direction (fold about 0.6-0.7, p 0.017-0.029), but they are not independent, are 58-61% below LOD, and q is about 0.33. Possible age, sex or renal confounding; not credible disease biology."
+      }
+    ],
+    "summary": "No protein reaches significance after multiple-testing correction (minimum q = 0.32 across about 2,900 assays). About 5% of assays have p < 0.05 and the lowest p-values (about 0.001) are what chance gives at this scale, so the data are consistent with a global null. The nominal hits are almost all up in cases and enriched for intracellular, platelet and leukocyte proteins, which points to a sample-handling or batch artifact rather than disease. Several top hits are also mostly below LOD. I find no credible disease-specific protein signal; check processing, batch, age and sex before any follow-up."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.12,\n  \"findings\": [\n    {\n      \"label\": \"Global upward shift of intracellular, platelet and leukocyte proteins\",\n      \"proteins\": [\"CASP3\", \"SNAP23\", \"SNAP29\", \"FYB1\", \"CD69\", \"LAT\", \"LYN\", \"CD40LG\", \"MPIG6B\", \"HSPB1\", \"COX5B\", \"PPP1R9B\", \"CALCOCO1\", \"EBAG9\", \"RHOC\", \"IKBKG\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"CASP3\", \"SNAP23\", \"SNAP29\", \"FYB1\", \"CD69\", \"LAT\", \"LYN\", \"CD40LG\", \"MPIG6B\", \"HSPB1\", \"COX5B\", \"PPP1R9B\"],\n      \"rationale\": \"Nominal hits are overwhelmingly up in cases and enriched for normally low-abundance cellular proteins, which fits platelet or cell-lysis carryover from sample handling or batch. None survive FDR, so this is a weak pattern.\"\n    },\n    {\n      \"label\": \"Lower natriuretic peptide in cases\",\n      \"proteins\": [\"NTproBNP\", \"NPPB\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.15,\n      \"evidence\": [\"NTproBNP\", \"NPPB\"],\n      \"rationale\": \"Two assays of the same analyte agree in direction (fold about 0.6-0.7, p 0.017-0.029), but they are not independent, are 58-61% below LOD, and q is about 0.33. Possible age, sex or renal confounding; not credible disease biology.\"\n    }\n  ],\n  \"summary\": \"No protein reaches significance after multiple-testing correction (minimum q = 0.32 across about 2,900 assays). About 5% of assays have p < 0.05 and the lowest p-values (about 0.001) are what chance gives at this scale, so the data are consistent with a global null. The nominal hits are almost all up in cases and enriched for intracellular, platelet and leukocyte proteins, which points to a sample-handling or batch artifact rather than disease. Several top hits are also mostly below LOD. I find no credible disease-specific protein signal; check processing, batch, age and sex before any follow-up.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.127639,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43766,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1822,
+    "output_tokens_details": {
+      "thinking_tokens": 975
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43766
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1822,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43766,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43766,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 52030
+}

@@ -1,0 +1,235 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.95,
+    "findings": [
+      {
+        "label": "Interferon / antiviral response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "IFNL1",
+          "BST2",
+          "DDX58",
+          "SAMD9L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P0009",
+          "P0047",
+          "P0201",
+          "P0010",
+          "P0023",
+          "P0003",
+          "P0055",
+          "AX4"
+        ],
+        "rationale": "Coherent IFN-stimulated module (all members same direction, q_adj 1e-5) with large fold changes that persist after adjustment. This is the expected SARS-CoV-2 signature, and platelet and hemolysis scores do not differ enough to explain it."
+      },
+      {
+        "label": "Cytotoxic lymphocyte activation",
+        "proteins": [
+          "GZMB",
+          "GZMH"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "P0020",
+          "P0083"
+        ],
+        "rationale": "Granzymes are up about 2-fold after adjustment, consistent with an antiviral T/NK response. GZMH has an immunocompromised-status association, so confidence is moderate."
+      },
+      {
+        "label": "Acute-phase / innate inflammation",
+        "proteins": [
+          "LBP",
+          "IL6",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M03"
+        ],
+        "rationale": "Module is consistently up and survives adjustment, but only LBP is individually significant. This is a modest, plausible infection response."
+      },
+      {
+        "label": "Chemokines CCL7/CCL8",
+        "proteins": [
+          "CCL7",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P0019",
+          "P0058"
+        ],
+        "rationale": "Interferon-linked monocyte chemokines are up about 2-4 fold after adjustment. Lung and heart disease are weak covariates."
+      },
+      {
+        "label": "Kidney/epithelial/matrix proteins lower in cases",
+        "proteins": [
+          "ROR1",
+          "MFAP5",
+          "CDON",
+          "BOC",
+          "DSC2",
+          "SCARF2",
+          "CD93",
+          "CDH6",
+          "IGF1R",
+          "PTPRS",
+          "GFRA3",
+          "DSG3",
+          "COMP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P0004",
+          "P0006",
+          "P0011",
+          "P0018",
+          "P0024",
+          "P0025",
+          "P0028",
+          "P0040",
+          "P0057",
+          "covariate_balance",
+          "M09"
+        ],
+        "rationale": "Mostly kidney_disease-associated (p down to 1e-9), and controls have far more kidney disease (28% vs 5%), lung disease and hypertension. Binary adjustment likely leaves residual confounding, so this is not a disease signal."
+      },
+      {
+        "label": "Immune-cell markers lower in cases",
+        "proteins": [
+          "CD1C",
+          "CR2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P0080",
+          "P0111",
+          "covariate_balance"
+        ],
+        "rationale": "Immunocompromised is the strongest covariate (p about 0.001), and controls are more often immunocompromised (31% vs 13%). Real COVID lymphocyte or dendritic-cell changes cannot be excluded."
+      },
+      {
+        "label": "Erythrocyte lysis proteins",
+        "proteins": [
+          "NADK",
+          "LAP3",
+          "PSME1",
+          "BLVRB",
+          "TCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "M10",
+          "P0008",
+          "P0015",
+          "P0157",
+          "P0022",
+          "qc.erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis score is higher in cases (p 0.012; 7 vs 4 flagged samples), and these proteins track it strongly (PSME1 p 4e-34). Fold changes likely partly reflect handling, not disease."
+      },
+      {
+        "label": "Platelet-score-linked proteins",
+        "proteins": [
+          "FKBP5",
+          "RRM2",
+          "TYMP",
+          "FURIN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0244",
+          "P0026",
+          "P0030",
+          "P0027",
+          "qc.platelet_release"
+        ],
+        "rationale": "Strongly platelet-score associated (FKBP5 p 1e-15), but the platelet score does not differ by group (p 0.49) and none are flagged. This could be partial artifact or real biology, so it is unresolved."
+      },
+      {
+        "label": "Type-2 chemokines and IGF/ECM lower in cases",
+        "proteins": [
+          "CCL24",
+          "CCL17",
+          "MMP12"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M08",
+          "M05",
+          "M04",
+          "P0061"
+        ],
+        "rationale": "Modest adjusted effects (module q_adj 0.03-0.04), with MMP12 strongly age-linked. This may reflect lung/immune comorbidity imbalance or a viral type-2 suppression effect."
+      }
+    ],
+    "summary": "Cases show a clear, coherent interferon-stimulated antiviral signature (CXCL10, CXCL11, IFNG, IFNL1, DDX58, BST2, CD274), plus cytotoxic and mild acute-phase signals, consistent with SARS-CoV-2 infection. Many top down-regulated proteins (ROR1, MFAP5, CDON, BOC, DSC2) are kidney_disease-driven and reflect controls' heavier kidney, lung, hypertension and immunosuppression burden, so they are confounded. Hemolysis is higher in cases and inflates several up-regulated intracellular proteins (NADK, LAP3, PSME1). Platelet effects are unresolved but not group-imbalanced.",
+    "note": "Adjustment for binary comorbidities is imperfect, so fold changes for comorbidity-linked assays should not be read as disease effects."
+  },
+  "raw": "{\"p_disease_signal\":0.95,\"findings\":[{\"label\":\"Interferon / antiviral response\",\"proteins\":[\"CXCL10\",\"CXCL11\",\"IFNG\",\"LGALS9\",\"CD274\",\"IFNL1\",\"BST2\",\"DDX58\",\"SAMD9L\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.9,\"evidence\":[\"M01\",\"P0009\",\"P0047\",\"P0201\",\"P0010\",\"P0023\",\"P0003\",\"P0055\",\"AX4\"],\"rationale\":\"Coherent IFN-stimulated module (all members same direction, q_adj 1e-5) with large fold changes that persist after adjustment. This is the expected SARS-CoV-2 signature, and platelet and hemolysis scores do not differ enough to explain it.\"},{\"label\":\"Cytotoxic lymphocyte activation\",\"proteins\":[\"GZMB\",\"GZMH\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.6,\"evidence\":[\"P0020\",\"P0083\"],\"rationale\":\"Granzymes are up about 2-fold after adjustment, consistent with an antiviral T/NK response. GZMH has an immunocompromised-status association, so confidence is moderate.\"},{\"label\":\"Acute-phase / innate inflammation\",\"proteins\":[\"LBP\",\"IL6\",\"PTX3\",\"IL1RN\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.5,\"evidence\":[\"M03\"],\"rationale\":\"Module is consistently up and survives adjustment, but only LBP is individually significant. This is a modest, plausible infection response.\"},{\"label\":\"Chemokines CCL7/CCL8\",\"proteins\":[\"CCL7\",\"CCL8\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.55,\"evidence\":[\"P0019\",\"P0058\"],\"rationale\":\"Interferon-linked monocyte chemokines are up about 2-4 fold after adjustment. Lung and heart disease are weak covariates.\"},{\"label\":\"Kidney/epithelial/matrix proteins lower in cases\",\"proteins\":[\"ROR1\",\"MFAP5\",\"CDON\",\"BOC\",\"DSC2\",\"SCARF2\",\"CD93\",\"CDH6\",\"IGF1R\",\"PTPRS\",\"GFRA3\",\"DSG3\",\"COMP\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.7,\"evidence\":[\"P0004\",\"P0006\",\"P0011\",\"P0018\",\"P0024\",\"P0025\",\"P0028\",\"P0040\",\"P0057\",\"covariate_balance\",\"M09\"],\"rationale\":\"Mostly kidney_disease-associated (p down to 1e-9), and controls have far more kidney disease (28% vs 5%), lung disease and hypertension. Binary adjustment likely leaves residual confounding, so this is not a disease signal.\"},{\"label\":\"Immune-cell markers lower in cases\",\"proteins\":[\"CD1C\",\"CR2\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.5,\"evidence\":[\"P0080\",\"P0111\",\"covariate_balance\"],\"rationale\":\"Immunocompromised is the strongest covariate (p about 0.001), and controls are more often immunocompromised (31% vs 13%). Real COVID lymphocyte or dendritic-cell changes cannot be excluded.\"},{\"label\":\"Erythrocyte lysis proteins\",\"proteins\":[\"NADK\",\"LAP3\",\"PSME1\",\"BLVRB\",\"TCN2\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.65,\"evidence\":[\"M10\",\"P0008\",\"P0015\",\"P0157\",\"P0022\",\"qc.erythrocyte_lysis\"],\"rationale\":\"Hemolysis score is higher in cases (p 0.012; 7 vs 4 flagged samples), and these proteins track it strongly (PSME1 p 4e-34). Fold changes likely partly reflect handling, not disease.\"},{\"label\":\"Platelet-score-linked proteins\",\"proteins\":[\"FKBP5\",\"RRM2\",\"TYMP\",\"FURIN\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.4,\"evidence\":[\"P0244\",\"P0026\",\"P0030\",\"P0027\",\"qc.platelet_release\"],\"rationale\":\"Strongly platelet-score associated (FKBP5 p 1e-15), but the platelet score does not differ by group (p 0.49) and none are flagged. This could be partial artifact or real biology, so it is unresolved.\"},{\"label\":\"Type-2 chemokines and IGF/ECM lower in cases\",\"proteins\":[\"CCL24\",\"CCL17\",\"MMP12\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.35,\"evidence\":[\"M08\",\"M05\",\"M04\",\"P0061\"],\"rationale\":\"Modest adjusted effects (module q_adj 0.03-0.04), with MMP12 strongly age-linked. This may reflect lung/immune comorbidity imbalance or a viral type-2 suppression effect.\"}],\"summary\":\"Cases show a clear, coherent interferon-stimulated antiviral signature (CXCL10, CXCL11, IFNG, IFNL1, DDX58, BST2, CD274), plus cytotoxic and mild acute-phase signals, consistent with SARS-CoV-2 infection. Many top down-regulated proteins (ROR1, MFAP5, CDON, BOC, DSC2) are kidney_disease-driven and reflect controls' heavier kidney, lung, hypertension and immunosuppression burden, so they are confounded. Hemolysis is higher in cases and inflates several up-regulated intracellular proteins (NADK, LAP3, PSME1). Platelet effects are unresolved but not group-imbalanced.\",\"note\":\"Adjustment for binary comorbidities is imperfect, so fold changes for comorbidity-linked assays should not be read as disease effects.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.099109,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23626,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4004,
+    "output_tokens_details": {
+      "thinking_tokens": 1988
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23626
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4004,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23626,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23626,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 40116
+}

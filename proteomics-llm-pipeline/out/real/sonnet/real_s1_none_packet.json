@@ -1,0 +1,251 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.93,
+    "findings": [
+      {
+        "label": "Interferon-gamma response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P0009",
+          "P0047",
+          "P0201",
+          "P0097",
+          "AX4"
+        ],
+        "rationale": "All seven module members move up together. Adjusted q is 1.2e-5, and the effect is unchanged or stronger after adjustment. Cases have fewer comorbidities than controls, and the platelet score does not differ by group. CXCL11 is partly platelet-linked."
+      },
+      {
+        "label": "Interferon-stimulated / antiviral / cytotoxic signature",
+        "proteins": [
+          "DDX58",
+          "BST2",
+          "IFNL1",
+          "SAMD9L",
+          "CCL7",
+          "CCL8",
+          "GZMB",
+          "GZMH"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "P0003",
+          "P0023",
+          "P0010",
+          "P0055",
+          "P0019",
+          "P0058",
+          "P0020",
+          "P0083",
+          "AX4"
+        ],
+        "rationale": "Coherent interferon-driven, cytotoxic-T/NK pattern with large adjusted fold changes. DDX58 and SAMD9L track the platelet score, but that score does not differ by group. IFNL1 is 71% below LOD, and GZMH tracks immunosuppression."
+      },
+      {
+        "label": "Acute-phase response",
+        "proteins": [
+          "LBP",
+          "IL6",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M03",
+          "AX4"
+        ],
+        "rationale": "All members rise and the effect is stable after adjustment (q 0.02). Only LBP is individually significant. This fits an inflammatory state alongside the interferon signal, but it is modest."
+      },
+      {
+        "label": "Kidney-disease-linked proteins lower in cases",
+        "proteins": [
+          "ROR1",
+          "MFAP5",
+          "DSC2",
+          "CDH6",
+          "PTPRS",
+          "BOC",
+          "SCARF2",
+          "CD93",
+          "GFRA3",
+          "IGF1R",
+          "CCL16",
+          "CDON"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P0004",
+          "P0006",
+          "P0024",
+          "P0040",
+          "P0016",
+          "P0018",
+          "P0025",
+          "P0028",
+          "P0021",
+          "P0057",
+          "P0014",
+          "AX1"
+        ],
+        "rationale": "Controls have far more kidney disease (28% vs 5%), and kidney disease is the strongest covariate for most of these. The cell-based adjustment is likely incomplete with so few cases having kidney disease, so a residual true effect is possible."
+      },
+      {
+        "label": "Renal filtration and tubular injury markers",
+        "proteins": [
+          "LCN2",
+          "HAVCR1",
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "M09",
+          "AX1"
+        ],
+        "rationale": "The unadjusted decrease largely disappears after adjustment (filtration z -0.34 to -0.07, tubular injury z -0.51 to -0.27). This is explained by controls having more renal disease."
+      },
+      {
+        "label": "Hemolysis-linked intracellular proteins",
+        "proteins": [
+          "NADK",
+          "LAP3",
+          "PSME1",
+          "NCS1",
+          "TCN2",
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M10",
+          "P0008",
+          "P0015",
+          "P0157",
+          "P0066",
+          "P0022",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "The erythrocyte-lysis score is higher in cases (p 0.012, 7 vs 4 flagged), and the hemolysis score is the strongest covariate for these proteins. LAP3 and PSME1 are interferon-inducible, so part of the effect may be real."
+      },
+      {
+        "label": "Platelet-score-associated proteins",
+        "proteins": [
+          "FKBP5",
+          "RRM2",
+          "TYMP",
+          "FURIN",
+          "LGMN",
+          "CASC4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0244",
+          "P0026",
+          "P0030",
+          "P0027",
+          "P0007",
+          "P0002",
+          "M13"
+        ],
+        "rationale": "These are strongly tied to the platelet score, but that score and the platelet-release module do not differ by group (p 0.49) and no samples were flagged. Adjusted effects persist, so a real signal is plausible; FKBP5 may reflect glucocorticoid exposure."
+      },
+      {
+        "label": "Immune-cell, type-2 and matrix proteins lower in cases",
+        "proteins": [
+          "CD1C",
+          "CR2",
+          "ICOSLG",
+          "CD58",
+          "CLC",
+          "CCL24",
+          "CCL17",
+          "MMP12",
+          "COMP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0080",
+          "P0111",
+          "P0045",
+          "P0043",
+          "P0091",
+          "M08",
+          "M05",
+          "P0061",
+          "P0012"
+        ],
+        "rationale": "Effects persist after adjustment, so age and comorbidity confounding does not clearly explain them. Immunosuppression is a strong covariate for CD1C and CR2. The pattern could reflect Th1-skewed biology or a residual group imbalance."
+      }
+    ],
+    "summary": "Cases show a real, coherent interferon-gamma and interferon-stimulated signature (CXCL10, CXCL11, IFNG, LGALS9, CD274, DDX58, BST2, GZMB). It survives adjustment, the platelet score does not differ by group, and cases are not sicker than controls. Many down-regulated proteins (ROR1, MFAP5, DSC2) and the renal modules reflect the excess of kidney disease in controls. Hemolysis is higher in cases and inflates intracellular proteins such as NADK, LAP3 and PSME1. Immune-cell and matrix decreases remain uncertain."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.93,\n \"findings\": [\n  {\n   \"label\": \"Interferon-gamma response\",\n   \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M01\", \"P0009\", \"P0047\", \"P0201\", \"P0097\", \"AX4\"],\n   \"rationale\": \"All seven module members move up together. Adjusted q is 1.2e-5, and the effect is unchanged or stronger after adjustment. Cases have fewer comorbidities than controls, and the platelet score does not differ by group. CXCL11 is partly platelet-linked.\"\n  },\n  {\n   \"label\": \"Interferon-stimulated / antiviral / cytotoxic signature\",\n   \"proteins\": [\"DDX58\", \"BST2\", \"IFNL1\", \"SAMD9L\", \"CCL7\", \"CCL8\", \"GZMB\", \"GZMH\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"P0003\", \"P0023\", \"P0010\", \"P0055\", \"P0019\", \"P0058\", \"P0020\", \"P0083\", \"AX4\"],\n   \"rationale\": \"Coherent interferon-driven, cytotoxic-T/NK pattern with large adjusted fold changes. DDX58 and SAMD9L track the platelet score, but that score does not differ by group. IFNL1 is 71% below LOD, and GZMH tracks immunosuppression.\"\n  },\n  {\n   \"label\": \"Acute-phase response\",\n   \"proteins\": [\"LBP\", \"IL6\", \"PTX3\", \"IL1RN\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"M03\", \"AX4\"],\n   \"rationale\": \"All members rise and the effect is stable after adjustment (q 0.02). Only LBP is individually significant. This fits an inflammatory state alongside the interferon signal, but it is modest.\"\n  },\n  {\n   \"label\": \"Kidney-disease-linked proteins lower in cases\",\n   \"proteins\": [\"ROR1\", \"MFAP5\", \"DSC2\", \"CDH6\", \"PTPRS\", \"BOC\", \"SCARF2\", \"CD93\", \"GFRA3\", \"IGF1R\", \"CCL16\", \"CDON\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"P0004\", \"P0006\", \"P0024\", \"P0040\", \"P0016\", \"P0018\", \"P0025\", \"P0028\", \"P0021\", \"P0057\", \"P0014\", \"AX1\"],\n   \"rationale\": \"Controls have far more kidney disease (28% vs 5%), and kidney disease is the strongest covariate for most of these. The cell-based adjustment is likely incomplete with so few cases having kidney disease, so a residual true effect is possible.\"\n  },\n  {\n   \"label\": \"Renal filtration and tubular injury markers\",\n   \"proteins\": [\"LCN2\", \"HAVCR1\", \"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M02\", \"M09\", \"AX1\"],\n   \"rationale\": \"The unadjusted decrease largely disappears after adjustment (filtration z -0.34 to -0.07, tubular injury z -0.51 to -0.27). This is explained by controls having more renal disease.\"\n  },\n  {\n   \"label\": \"Hemolysis-linked intracellular proteins\",\n   \"proteins\": [\"NADK\", \"LAP3\", \"PSME1\", \"NCS1\", \"TCN2\", \"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"M10\", \"P0008\", \"P0015\", \"P0157\", \"P0066\", \"P0022\", \"AX2\", \"AX3\"],\n   \"rationale\": \"The erythrocyte-lysis score is higher in cases (p 0.012, 7 vs 4 flagged), and the hemolysis score is the strongest covariate for these proteins. LAP3 and PSME1 are interferon-inducible, so part of the effect may be real.\"\n  },\n  {\n   \"label\": \"Platelet-score-associated proteins\",\n   \"proteins\": [\"FKBP5\", \"RRM2\", \"TYMP\", \"FURIN\", \"LGMN\", \"CASC4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"P0244\", \"P0026\", \"P0030\", \"P0027\", \"P0007\", \"P0002\", \"M13\"],\n   \"rationale\": \"These are strongly tied to the platelet score, but that score and the platelet-release module do not differ by group (p 0.49) and no samples were flagged. Adjusted effects persist, so a real signal is plausible; FKBP5 may reflect glucocorticoid exposure.\"\n  },\n  {\n   \"label\": \"Immune-cell, type-2 and matrix proteins lower in cases\",\n   \"proteins\": [\"CD1C\", \"CR2\", \"ICOSLG\", \"CD58\", \"CLC\", \"CCL24\", \"CCL17\", \"MMP12\", \"COMP\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"P0080\", \"P0111\", \"P0045\", \"P0043\", \"P0091\", \"M08\", \"M05\", \"P0061\", \"P0012\"],\n   \"rationale\": \"Effects persist after adjustment, so age and comorbidity confounding does not clearly explain them. Immunosuppression is a strong covariate for CD1C and CR2. The pattern could reflect Th1-skewed biology or a residual group imbalance.\"\n  }\n ],\n \"summary\": \"Cases show a real, coherent interferon-gamma and interferon-stimulated signature (CXCL10, CXCL11, IFNG, LGALS9, CD274, DDX58, BST2, GZMB). It survives adjustment, the platelet score does not differ by group, and cases are not sicker than controls. Many down-regulated proteins (ROR1, MFAP5, DSC2) and the renal modules reflect the excess of kidney disease in controls. Hemolysis is higher in cases and inflates intracellular proteins such as NADK, LAP3 and PSME1. Immune-cell and matrix decreases remain uncertain.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.1115265,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23573,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 5259,
+    "output_tokens_details": {
+      "thinking_tokens": 2935
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23573
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 5259,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23573,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23573,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 39938
+}

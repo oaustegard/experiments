@@ -1,0 +1,101 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Weak inflammatory module shift (acute phase and IFN-gamma)",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN",
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M01",
+          "M02",
+          "AX3",
+          "P0004",
+          "P0010",
+          "P0019"
+        ],
+        "rationale": "All members of both modules move up, with coherent residual correlation. Unadjusted q is 0.018 and 0.035, but adjusted q is 0.12 for both. No single protein survives adjustment, so this is suggestive and not established."
+      },
+      {
+        "label": "Lung-disease imbalance driving top unadjusted hits",
+        "proteins": [
+          "SEMA4C",
+          "CEACAM1",
+          "C1QA",
+          "TXNDC15",
+          "VWA1",
+          "PTX3",
+          "CCL20",
+          "LBP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P0001",
+          "P0014",
+          "P0003",
+          "P0008",
+          "P0022",
+          "AX3"
+        ],
+        "rationale": "Lung disease is imbalanced (0.17 in cases vs 0.36 in controls, p=0.03) and is the strongest covariate for most top proteins. SEMA4C loses significance after adjustment (q 0.015 to 0.23). AX3 tracks case and lung together."
+      }
+    ],
+    "summary": "Evidence for a disease signal is weak. No protein has adjusted q<0.10, and there are no singletons. The only coherent pattern is a mild, uniformly upward shift in acute-phase (IL6, LBP, PTX3, IL1RN) and IFN-gamma modules. Their unadjusted q is below 0.05, but adjusted q is 0.12. Lung disease is imbalanced between groups and is the dominant covariate for most top proteins, so confounding is plausible. Platelet and hemolysis scores are balanced between groups, and the main variance axes follow kidney, age and preanalytical scores, not case status, so preanalytical artifact is unlikely to explain the case-control differences. Treat the inflammatory shift as hypothesis-generating only."
+  },
+  "raw": "{\"p_disease_signal\": 0.3,\n \"findings\": [\n  {\"label\": \"Weak inflammatory module shift (acute phase and IFN-gamma)\",\n   \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\", \"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"M01\", \"M02\", \"AX3\", \"P0004\", \"P0010\", \"P0019\"],\n   \"rationale\": \"All members of both modules move up, with coherent residual correlation. Unadjusted q is 0.018 and 0.035, but adjusted q is 0.12 for both. No single protein survives adjustment, so this is suggestive and not established.\"},\n  {\"label\": \"Lung-disease imbalance driving top unadjusted hits\",\n   \"proteins\": [\"SEMA4C\", \"CEACAM1\", \"C1QA\", \"TXNDC15\", \"VWA1\", \"PTX3\", \"CCL20\", \"LBP\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P0001\", \"P0014\", \"P0003\", \"P0008\", \"P0022\", \"AX3\"],\n   \"rationale\": \"Lung disease is imbalanced (0.17 in cases vs 0.36 in controls, p=0.03) and is the strongest covariate for most top proteins. SEMA4C loses significance after adjustment (q 0.015 to 0.23). AX3 tracks case and lung together.\"}\n ],\n \"summary\": \"Evidence for a disease signal is weak. No protein has adjusted q<0.10, and there are no singletons. The only coherent pattern is a mild, uniformly upward shift in acute-phase (IL6, LBP, PTX3, IL1RN) and IFN-gamma modules. Their unadjusted q is below 0.05, but adjusted q is 0.12. Lung disease is imbalanced between groups and is the dominant covariate for most top proteins, so confounding is plausible. Platelet and hemolysis scores are balanced between groups, and the main variance axes follow kidney, age and preanalytical scores, not case status, so preanalytical artifact is unlikely to explain the case-control differences. Treat the inflammatory shift as hypothesis-generating only.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.05080900000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12478,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1961,
+    "output_tokens_details": {
+      "thinking_tokens": 1104
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12478
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1961,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12478,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12478,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20289
+}

@@ -1,0 +1,133 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Platelet/intracellular proteins elevated in cases",
+        "proteins": [
+          "MPIG6B",
+          "CD40LG",
+          "SNAP23",
+          "SNAP29",
+          "PPP1R12A",
+          "PPP1R9B",
+          "FYB1",
+          "LAT",
+          "GRAP2",
+          "SKAP2",
+          "ITGB5",
+          "RHOC",
+          "HSPB1",
+          "CASP3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "MPIG6B",
+          "CD40LG",
+          "SNAP23",
+          "PPP1R9B",
+          "FYB1",
+          "GRAP2",
+          "q_bh>=0.32 for all"
+        ],
+        "rationale": "Many top hits are intracellular, platelet- or lymphocyte-enriched proteins, mostly up with large folds. This pattern suggests platelet activation or cell lysis from handling differences, not disease. None pass FDR, and there is no cohort-level explanation."
+      },
+      {
+        "label": "Natriuretic peptides lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "NTproBNP",
+          "NPPB",
+          "heart disease 0.10 vs 0.18"
+        ],
+        "rationale": "Controls have more heart disease (18% vs 10%), which raises NT-proBNP. The direction fits this imbalance. Neither assay passes FDR (q 0.32-0.33), so the confounding explanation is tentative."
+      },
+      {
+        "label": "Antiviral/interferon-pathway proteins modestly up",
+        "proteins": [
+          "SAMD9L",
+          "DDX58",
+          "MAVS",
+          "TRIM5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "SAMD9L",
+          "MAVS",
+          "TRIM5",
+          "DDX58"
+        ],
+        "rationale": "These are biologically plausible for viral infection. But the effects are weak, not FDR-significant, and not distinguishable from the global up-shift of intracellular proteins. Controls also had acute respiratory illness."
+      },
+      {
+        "label": "Inflammatory cytokines/chemokines lower in cases",
+        "proteins": [
+          "IL6",
+          "CXCL10",
+          "IFNG"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL6",
+          "CXCL10",
+          "IFNG",
+          "p 0.29-0.56"
+        ],
+        "rationale": "Folds are about 0.6, but p-values are 0.29-0.56 with wide variance. Test-negative controls may have other infections, so this is likely noise and not a true decrease."
+      }
+    ],
+    "summary": "No protein survives multiple-testing correction (minimum q_BH 0.32). The smallest p-value (0.001) is about what the null predicts for roughly 3,000 assays, and about 6% of assays have p<0.05, close to chance. Age, BMI and comorbidities are broadly balanced, so confounding is minor, apart from more heart disease in controls, which fits lower NT-proBNP/NPPB in cases. The top hits are mostly intracellular, platelet- or lymphocyte-enriched proteins, mostly up, which suggests a handling artifact more than disease biology. The data do not support a disease signal. Modest antiviral hints (SAMD9L, DDX58, MAVS) remain uncertain."
+  },
+  "raw": "{\"p_disease_signal\": 0.12,\n \"findings\": [\n  {\"label\": \"Platelet/intracellular proteins elevated in cases\",\n   \"proteins\": [\"MPIG6B\", \"CD40LG\", \"SNAP23\", \"SNAP29\", \"PPP1R12A\", \"PPP1R9B\", \"FYB1\", \"LAT\", \"GRAP2\", \"SKAP2\", \"ITGB5\", \"RHOC\", \"HSPB1\", \"CASP3\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"MPIG6B\", \"CD40LG\", \"SNAP23\", \"PPP1R9B\", \"FYB1\", \"GRAP2\", \"q_bh>=0.32 for all\"],\n   \"rationale\": \"Many top hits are intracellular, platelet- or lymphocyte-enriched proteins, mostly up with large folds. This pattern suggests platelet activation or cell lysis from handling differences, not disease. None pass FDR, and there is no cohort-level explanation.\"},\n  {\"label\": \"Natriuretic peptides lower in cases\",\n   \"proteins\": [\"NTproBNP\", \"NPPB\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"NTproBNP\", \"NPPB\", \"heart disease 0.10 vs 0.18\"],\n   \"rationale\": \"Controls have more heart disease (18% vs 10%), which raises NT-proBNP. The direction fits this imbalance. Neither assay passes FDR (q 0.32-0.33), so the confounding explanation is tentative.\"},\n  {\"label\": \"Antiviral/interferon-pathway proteins modestly up\",\n   \"proteins\": [\"SAMD9L\", \"DDX58\", \"MAVS\", \"TRIM5\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.2,\n   \"evidence\": [\"SAMD9L\", \"MAVS\", \"TRIM5\", \"DDX58\"],\n   \"rationale\": \"These are biologically plausible for viral infection. But the effects are weak, not FDR-significant, and not distinguishable from the global up-shift of intracellular proteins. Controls also had acute respiratory illness.\"},\n  {\"label\": \"Inflammatory cytokines/chemokines lower in cases\",\n   \"proteins\": [\"IL6\", \"CXCL10\", \"IFNG\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.15,\n   \"evidence\": [\"IL6\", \"CXCL10\", \"IFNG\", \"p 0.29-0.56\"],\n   \"rationale\": \"Folds are about 0.6, but p-values are 0.29-0.56 with wide variance. Test-negative controls may have other infections, so this is likely noise and not a true decrease.\"}\n ],\n \"summary\": \"No protein survives multiple-testing correction (minimum q_BH 0.32). The smallest p-value (0.001) is about what the null predicts for roughly 3,000 assays, and about 6% of assays have p<0.05, close to chance. Age, BMI and comorbidities are broadly balanced, so confounding is minor, apart from more heart disease in controls, which fits lower NT-proBNP/NPPB in cases. The top hits are mostly intracellular, platelet- or lymphocyte-enriched proteins, mostly up, which suggests a handling artifact more than disease biology. The data do not support a disease signal. Modest antiviral hints (SAMD9L, DDX58, MAVS) remain uncertain.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.13889400000000002,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44296,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2815,
+    "output_tokens_details": {
+      "thinking_tokens": 1551
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44296
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2815,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44296,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44296,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 53348
+}

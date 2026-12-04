@@ -1,0 +1,209 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.96,
+    "findings": [
+      {
+        "label": "Interferon / antiviral inflammatory signature",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "BST2",
+          "IFNL1",
+          "SAMD9L",
+          "TYMP",
+          "CCL7",
+          "CCL8",
+          "GZMB",
+          "IFNG",
+          "LAP3",
+          "WARS",
+          "GBP2",
+          "PSME2",
+          "TRIM21",
+          "IL18R1",
+          "LAG3",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "IFNL1",
+          "BST2",
+          "SAMD9L",
+          "GZMB",
+          "IFNG"
+        ],
+        "rationale": "Coherent, large (2-5x) interferon-stimulated and cytotoxic-T/NK program, with the cases being younger and healthier. Age and comorbidity do not explain it, and sample handling does not produce it. This points to an active antiviral or inflammatory process."
+      },
+      {
+        "label": "Cardiorenal markers higher in controls",
+        "proteins": [
+          "NTproBNP",
+          "NPPB",
+          "CST3",
+          "FGF23",
+          "HAVCR1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "NTproBNP",
+          "NPPB",
+          "CST3",
+          "FGF23",
+          "HAVCR1"
+        ],
+        "rationale": "Controls have far more heart (0.26 vs 0.05) and kidney disease (0.28 vs 0.03) and are older. Lower NTproBNP, NPPB, CST3 and FGF23 in cases reflects cohort imbalance, not disease."
+      },
+      {
+        "label": "Age-related markers higher in controls",
+        "proteins": [
+          "EDA2R",
+          "GDF15",
+          "IGFBP1",
+          "TNFRSF1A"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "EDA2R",
+          "GDF15",
+          "IGFBP1"
+        ],
+        "rationale": "Controls are older (age category 3.49 vs 2.78) and have more comorbidity. EDA2R and GDF15 are age- and frailty-associated, so lower levels in cases are most plausibly demographic."
+      },
+      {
+        "label": "Hepatocellular / intracellular leakage proteins",
+        "proteins": [
+          "GSTA1",
+          "ACY1",
+          "HAO1",
+          "AGXT",
+          "ADH4",
+          "CES1",
+          "SORD",
+          "ACAA1",
+          "KRT18",
+          "KRT19",
+          "NADK",
+          "CASC4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "GSTA1",
+          "HAO1",
+          "AGXT",
+          "ACY1",
+          "CES1",
+          "SORD",
+          "NADK"
+        ],
+        "rationale": "Liver-enriched and intracellular proteins are up in cases, consistent with tissue or hepatic injury accompanying systemic inflammation. Hemolysis and platelet markers are not shifted, so artifact is less likely. Liver and BMI effects are not fully excluded."
+      },
+      {
+        "label": "Matrix / adhesion / developmental proteins and Th2 chemokines lower",
+        "proteins": [
+          "COMP",
+          "COL6A3",
+          "CCN3",
+          "OGN",
+          "SPON1",
+          "HSPG2",
+          "CDON",
+          "BOC",
+          "SCARF2",
+          "CLSTN2",
+          "CCL16",
+          "CCL24",
+          "CCL17",
+          "MMP12",
+          "TFF2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "COMP",
+          "CCN3",
+          "CCL16",
+          "CCL24",
+          "MMP12",
+          "BOC"
+        ],
+        "rationale": "Broad ~2x decreases could reflect acute-phase suppression, age or comorbidity differences, or a disease effect. The data cannot separate these."
+      },
+      {
+        "label": "Platelet activation / hemolysis check",
+        "proteins": [
+          "PEAR1",
+          "GP1BA",
+          "SELP",
+          "CA1",
+          "AHSP",
+          "HBQ1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "CA1",
+          "AHSP",
+          "HBQ1",
+          "SELP",
+          "GP1BA"
+        ],
+        "rationale": "Hemolysis and platelet markers show no meaningful case/control shift (CA1, AHSP and HBQ1 are unchanged). Platelet markers are slightly lower in cases. No preanalytical artifact is supported."
+      }
+    ],
+    "summary": "Cases show a strong, coherent interferon-stimulated and cytotoxic-lymphocyte signature (CXCL10, CXCL11, DDX58, IFNL1, BST2, GZMB, IFNG), consistent with an antiviral or inflammatory disease response. This is not explained by age, BMI or comorbidity, since cases are younger with less heart, kidney and lung disease. The cardiorenal (NTproBNP, NPPB, CST3, FGF23, HAVCR1) and age-related (EDA2R, GDF15) differences are higher in controls and reflect cohort imbalance. Liver-enriched proteins are up in cases, plausibly injury. Broad matrix and Th2 chemokine decreases remain uncertain. Hemolysis and platelet markers show no artifact."
+  },
+  "raw": "{\"p_disease_signal\": 0.96,\n\"findings\": [\n{\"label\": \"Interferon / antiviral inflammatory signature\", \"proteins\": [\"CXCL10\",\"CXCL11\",\"DDX58\",\"BST2\",\"IFNL1\",\"SAMD9L\",\"TYMP\",\"CCL7\",\"CCL8\",\"GZMB\",\"IFNG\",\"LAP3\",\"WARS\",\"GBP2\",\"PSME2\",\"TRIM21\",\"IL18R1\",\"LAG3\",\"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"CXCL10\",\"CXCL11\",\"DDX58\",\"IFNL1\",\"BST2\",\"SAMD9L\",\"GZMB\",\"IFNG\"], \"rationale\": \"Coherent, large (2-5x) interferon-stimulated and cytotoxic-T/NK program, with the cases being younger and healthier. Age and comorbidity do not explain it, and sample handling does not produce it. This points to an active antiviral or inflammatory process.\"},\n{\"label\": \"Cardiorenal markers higher in controls\", \"proteins\": [\"NTproBNP\",\"NPPB\",\"CST3\",\"FGF23\",\"HAVCR1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"NTproBNP\",\"NPPB\",\"CST3\",\"FGF23\",\"HAVCR1\"], \"rationale\": \"Controls have far more heart (0.26 vs 0.05) and kidney disease (0.28 vs 0.03) and are older. Lower NTproBNP, NPPB, CST3 and FGF23 in cases reflects cohort imbalance, not disease.\"},\n{\"label\": \"Age-related markers higher in controls\", \"proteins\": [\"EDA2R\",\"GDF15\",\"IGFBP1\",\"TNFRSF1A\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"EDA2R\",\"GDF15\",\"IGFBP1\"], \"rationale\": \"Controls are older (age category 3.49 vs 2.78) and have more comorbidity. EDA2R and GDF15 are age- and frailty-associated, so lower levels in cases are most plausibly demographic.\"},\n{\"label\": \"Hepatocellular / intracellular leakage proteins\", \"proteins\": [\"GSTA1\",\"ACY1\",\"HAO1\",\"AGXT\",\"ADH4\",\"CES1\",\"SORD\",\"ACAA1\",\"KRT18\",\"KRT19\",\"NADK\",\"CASC4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.45, \"evidence\": [\"GSTA1\",\"HAO1\",\"AGXT\",\"ACY1\",\"CES1\",\"SORD\",\"NADK\"], \"rationale\": \"Liver-enriched and intracellular proteins are up in cases, consistent with tissue or hepatic injury accompanying systemic inflammation. Hemolysis and platelet markers are not shifted, so artifact is less likely. Liver and BMI effects are not fully excluded.\"},\n{\"label\": \"Matrix / adhesion / developmental proteins and Th2 chemokines lower\", \"proteins\": [\"COMP\",\"COL6A3\",\"CCN3\",\"OGN\",\"SPON1\",\"HSPG2\",\"CDON\",\"BOC\",\"SCARF2\",\"CLSTN2\",\"CCL16\",\"CCL24\",\"CCL17\",\"MMP12\",\"TFF2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"COMP\",\"CCN3\",\"CCL16\",\"CCL24\",\"MMP12\",\"BOC\"], \"rationale\": \"Broad ~2x decreases could reflect acute-phase suppression, age or comorbidity differences, or a disease effect. The data cannot separate these.\"},\n{\"label\": \"Platelet activation / hemolysis check\", \"proteins\": [\"PEAR1\",\"GP1BA\",\"SELP\",\"CA1\",\"AHSP\",\"HBQ1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"CA1\",\"AHSP\",\"HBQ1\",\"SELP\",\"GP1BA\"], \"rationale\": \"Hemolysis and platelet markers show no meaningful case/control shift (CA1, AHSP and HBQ1 are unchanged). Platelet markers are slightly lower in cases. No preanalytical artifact is supported.\"}\n],\n\"summary\": \"Cases show a strong, coherent interferon-stimulated and cytotoxic-lymphocyte signature (CXCL10, CXCL11, DDX58, IFNL1, BST2, GZMB, IFNG), consistent with an antiviral or inflammatory disease response. This is not explained by age, BMI or comorbidity, since cases are younger with less heart, kidney and lung disease. The cardiorenal (NTproBNP, NPPB, CST3, FGF23, HAVCR1) and age-related (EDA2R, GDF15) differences are higher in controls and reflect cohort imbalance. Liver-enriched proteins are up in cases, plausibly injury. Broad matrix and Th2 chemokine decreases remain uncertain. Hemolysis and platelet markers show no artifact.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.145879,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45302,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3262,
+    "output_tokens_details": {
+      "thinking_tokens": 1499
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45302
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3262,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45302,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45302,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 55267
+}

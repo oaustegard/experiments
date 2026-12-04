@@ -1,0 +1,266 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine and checkpoint response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P0009",
+          "P0047",
+          "P0201",
+          "AX4"
+        ],
+        "rationale": "Module adjusted z 1.01, q 1.2e-5, all members same direction. CXCL10 fold change 5.2 after adjustment; lung imbalance minor. Matches an acute viral interferon response."
+      },
+      {
+        "label": "Interferon-stimulated antiviral proteins",
+        "proteins": [
+          "DDX58",
+          "BST2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "P0003",
+          "P0023",
+          "AX2",
+          "AX4"
+        ],
+        "rationale": "RIG-I (DDX58) fold change 4.6 and BST2 4.2 after adjustment, typical interferon-stimulated genes. DDX58 also tracks platelet_score (p 1.2e-6), so its magnitude is uncertain."
+      },
+      {
+        "label": "Cytotoxic and monocyte chemokine response",
+        "proteins": [
+          "GZMB",
+          "GZMH",
+          "CCL7",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "P0020",
+          "P0083",
+          "P0019",
+          "P0058"
+        ],
+        "rationale": "Granzymes and monocyte chemokines rise with viral infection. GZMB stays 2.6-fold after BMI adjustment. CCL8 has a heart association (p 0.019); effects are single-assay."
+      },
+      {
+        "label": "Acute-phase response",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M03"
+        ],
+        "rationale": "Module adjusted z 0.55, q 0.02, same direction in all members. Only LBP is individually significant, so the call rests on few assays. Consistent with systemic inflammation."
+      },
+      {
+        "label": "Complement and innate up-regulation",
+        "proteins": [
+          "C4BPB",
+          "CASC4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0005",
+          "P0002",
+          "AX2"
+        ],
+        "rationale": "Large fold changes (2.9 and 2.0 adjusted), but C4BPB tracks hemolysis (p 0.062) and CASC4 tracks platelet_score (p 0.018). Disease and handling effects cannot be separated."
+      },
+      {
+        "label": "Erythrocyte-lysis-linked proteins up in cases",
+        "proteins": [
+          "LAP3",
+          "NADK",
+          "PSME1",
+          "NCS1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P0015",
+          "P0008",
+          "P0157",
+          "P0066",
+          "M10",
+          "AX3"
+        ],
+        "rationale": "Erythrocyte-lysis score higher in cases (1.02 vs 0.42, p 0.012). PSME1 tracks hemolysis_score at p 4e-34. Adjustment keeps fold changes large, but the 4-protein score is a coarse proxy."
+      },
+      {
+        "label": "Platelet-score-associated set",
+        "proteins": [
+          "FKBP5",
+          "SAMD9L",
+          "RRM2",
+          "FURIN",
+          "TYMP",
+          "LGMN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P0244",
+          "P0055",
+          "P0026",
+          "P0027",
+          "P0030",
+          "P0007",
+          "M13"
+        ],
+        "rationale": "Several proteins track platelet_score (FKBP5 p 1e-15, SAMD9L p 3e-8). The platelet_release module shows no case difference (q 0.71) and no flagged samples, so the link is unexplained."
+      },
+      {
+        "label": "Kidney-disease-associated down set",
+        "proteins": [
+          "ROR1",
+          "MFAP5",
+          "CCL16",
+          "PTPRS",
+          "BOC",
+          "GFRA3",
+          "DSC2",
+          "SCARF2",
+          "CD93",
+          "CDH6",
+          "IGF1R"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P0004",
+          "P0006",
+          "P0014",
+          "P0016",
+          "P0018",
+          "P0021",
+          "P0024",
+          "P0025",
+          "P0028",
+          "P0040",
+          "P0057",
+          "M09",
+          "kidney_disease"
+        ],
+        "rationale": "Kidney disease is 28% in controls vs 5% in cases (3 patients). Many proteins track it (p to 1e-9), and the filtration module falls to q 0.71 after adjustment. The sparse covariate makes adjustment unreliable."
+      },
+      {
+        "label": "Age and lung-disease-linked down set",
+        "proteins": [
+          "MMP12",
+          "COMP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "P0061",
+          "P0012",
+          "M05",
+          "lung",
+          "age_cat"
+        ],
+        "rationale": "MMP12 tracks age (p 1.4e-5) and lung disease, both more frequent in controls. COMP tracks age (p 0.024). The ECM module rests mainly on MMP12."
+      },
+      {
+        "label": "Unexplained strong down-regulated set",
+        "proteins": [
+          "CRTAC1",
+          "CD1C",
+          "CR2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0001",
+          "P0080",
+          "P0111"
+        ],
+        "rationale": "CRTAC1 has the largest unadjusted fold change (0.37) and q 6e-14, but no covariate explains it (hemolysis p 0.02). CD1C and CR2 track immunocompromised status. Mechanism unclear."
+      },
+      {
+        "label": "Type 2 chemokines down",
+        "proteins": [
+          "CCL17",
+          "CCL24"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M08"
+        ],
+        "rationale": "Module adjusted z -0.36, q 0.033, 80% same direction. Two members are significant, and no measured covariate clearly explains the drop. Biology not established."
+      }
+    ],
+    "summary": "Cases show a robust, adjustment-stable interferon-gamma and chemokine response (IFNG, CXCL10, CXCL11 module q 1.2e-5), plus interferon-stimulated genes and acute-phase markers, consistent with acute viral infection. Fold-change magnitude is uncertain. Test-negative controls may also carry other respiratory viruses, so this indicates infection rather than SARS-CoV-2 specificity. The large down-regulated set tracks kidney and lung imbalance (controls more affected) and is treated as confounding. Hemolysis-linked proteins (LAP3, NADK, PSME1) are a likely preanalytical artifact. Platelet-release markers are null. Sex is not adjusted; IFNL1 is mostly below LOD and excluded."
+  },
+  "raw": "{\"p_disease_signal\": 0.9, \"findings\": [{\"label\": \"IFN-gamma chemokine and checkpoint response\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P0009\", \"P0047\", \"P0201\", \"AX4\"], \"rationale\": \"Module adjusted z 1.01, q 1.2e-5, all members same direction. CXCL10 fold change 5.2 after adjustment; lung imbalance minor. Matches an acute viral interferon response.\"}, {\"label\": \"Interferon-stimulated antiviral proteins\", \"proteins\": [\"DDX58\", \"BST2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"P0003\", \"P0023\", \"AX2\", \"AX4\"], \"rationale\": \"RIG-I (DDX58) fold change 4.6 and BST2 4.2 after adjustment, typical interferon-stimulated genes. DDX58 also tracks platelet_score (p 1.2e-6), so its magnitude is uncertain.\"}, {\"label\": \"Cytotoxic and monocyte chemokine response\", \"proteins\": [\"GZMB\", \"GZMH\", \"CCL7\", \"CCL8\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"P0020\", \"P0083\", \"P0019\", \"P0058\"], \"rationale\": \"Granzymes and monocyte chemokines rise with viral infection. GZMB stays 2.6-fold after BMI adjustment. CCL8 has a heart association (p 0.019); effects are single-assay.\"}, {\"label\": \"Acute-phase response\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M03\"], \"rationale\": \"Module adjusted z 0.55, q 0.02, same direction in all members. Only LBP is individually significant, so the call rests on few assays. Consistent with systemic inflammation.\"}, {\"label\": \"Complement and innate up-regulation\", \"proteins\": [\"C4BPB\", \"CASC4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P0005\", \"P0002\", \"AX2\"], \"rationale\": \"Large fold changes (2.9 and 2.0 adjusted), but C4BPB tracks hemolysis (p 0.062) and CASC4 tracks platelet_score (p 0.018). Disease and handling effects cannot be separated.\"}, {\"label\": \"Erythrocyte-lysis-linked proteins up in cases\", \"proteins\": [\"LAP3\", \"NADK\", \"PSME1\", \"NCS1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P0015\", \"P0008\", \"P0157\", \"P0066\", \"M10\", \"AX3\"], \"rationale\": \"Erythrocyte-lysis score higher in cases (1.02 vs 0.42, p 0.012). PSME1 tracks hemolysis_score at p 4e-34. Adjustment keeps fold changes large, but the 4-protein score is a coarse proxy.\"}, {\"label\": \"Platelet-score-associated set\", \"proteins\": [\"FKBP5\", \"SAMD9L\", \"RRM2\", \"FURIN\", \"TYMP\", \"LGMN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P0244\", \"P0055\", \"P0026\", \"P0027\", \"P0030\", \"P0007\", \"M13\"], \"rationale\": \"Several proteins track platelet_score (FKBP5 p 1e-15, SAMD9L p 3e-8). The platelet_release module shows no case difference (q 0.71) and no flagged samples, so the link is unexplained.\"}, {\"label\": \"Kidney-disease-associated down set\", \"proteins\": [\"ROR1\", \"MFAP5\", \"CCL16\", \"PTPRS\", \"BOC\", \"GFRA3\", \"DSC2\", \"SCARF2\", \"CD93\", \"CDH6\", \"IGF1R\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"P0004\", \"P0006\", \"P0014\", \"P0016\", \"P0018\", \"P0021\", \"P0024\", \"P0025\", \"P0028\", \"P0040\", \"P0057\", \"M09\", \"kidney_disease\"], \"rationale\": \"Kidney disease is 28% in controls vs 5% in cases (3 patients). Many proteins track it (p to 1e-9), and the filtration module falls to q 0.71 after adjustment. The sparse covariate makes adjustment unreliable.\"}, {\"label\": \"Age and lung-disease-linked down set\", \"proteins\": [\"MMP12\", \"COMP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"P0061\", \"P0012\", \"M05\", \"lung\", \"age_cat\"], \"rationale\": \"MMP12 tracks age (p 1.4e-5) and lung disease, both more frequent in controls. COMP tracks age (p 0.024). The ECM module rests mainly on MMP12.\"}, {\"label\": \"Unexplained strong down-regulated set\", \"proteins\": [\"CRTAC1\", \"CD1C\", \"CR2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0001\", \"P0080\", \"P0111\"], \"rationale\": \"CRTAC1 has the largest unadjusted fold change (0.37) and q 6e-14, but no covariate explains it (hemolysis p 0.02). CD1C and CR2 track immunocompromised status. Mechanism unclear.\"}, {\"label\": \"Type 2 chemokines down\", \"proteins\": [\"CCL17\", \"CCL24\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M08\"], \"rationale\": \"Module adjusted z -0.36, q 0.033, 80% same direction. Two members are significant, and no measured covariate clearly explains the drop. Biology not established.\"}], \"summary\": \"Cases show a robust, adjustment-stable interferon-gamma and chemokine response (IFNG, CXCL10, CXCL11 module q 1.2e-5), plus interferon-stimulated genes and acute-phase markers, consistent with acute viral infection. Fold-change magnitude is uncertain. Test-negative controls may also carry other respiratory viruses, so this indicates infection rather than SARS-CoV-2 specificity. The large down-regulated set tracks kidney and lung imbalance (controls more affected) and is treated as confounding. Hemolysis-linked proteins (LAP3, NADK, PSME1) are a likely preanalytical artifact. Platelet-release markers are null. Sex is not adjusted; IFNL1 is mostly below LOD and excluded.\"}",
+  "cost_usd": 0.011217575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23647,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 16523,
+    "output_tokens_details": {
+      "thinking_tokens": 14060
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23647
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 16523,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23647,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23647,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 40116
+}

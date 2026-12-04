@@ -1,0 +1,138 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Top nominal hits sit near the detection floor",
+        "proteins": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "IL2RB",
+          "HSP90B1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "p_mannwhitney",
+          "pct_below_lod",
+          "median_npx_case",
+          "median_npx_control",
+          "q_bh"
+        ],
+        "rationale": "These lead p-values come from assays with 91-98% of samples below LOD and medians near zero. The differences are probably floor noise, and all q_bh values are 1.0, so they cannot be read as disease biology."
+      },
+      {
+        "label": "Lower CCL11 and CXCL8 in cases, likely age-linked",
+        "proteins": [
+          "CCL11",
+          "CXCL8"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "CCL11 p_mannwhitney 0.017",
+          "CXCL8 p_mannwhitney 0.013",
+          "age_cat case 3.13 vs control 3.38"
+        ],
+        "rationale": "Controls are older, and eotaxin-1 (CCL11) rises with age. Cases are also younger and less often immunocompromised. None of these survive FDR, so age and comorbidity adjustment is needed before any interpretation."
+      },
+      {
+        "label": "Higher leptin in cases, tracking BMI imbalance",
+        "proteins": [
+          "LEP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.25,
+        "evidence": [
+          "LEP fold 1.217 p_mannwhitney 0.39",
+          "bmi_cat case 2.17 vs control 1.97"
+        ],
+        "rationale": "Leptin tracks adiposity, and cases have higher BMI. The difference is not significant, but it is the pattern a BMI imbalance would produce. Adjust for BMI rather than attributing it to disease."
+      },
+      {
+        "label": "Inconsistent platelet-related pattern",
+        "proteins": [
+          "GP1BA",
+          "SELP",
+          "PDGFB",
+          "CCL5"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "GP1BA p 0.14",
+          "SELP p 0.89",
+          "PDGFB p 0.45",
+          "CCL5 p 0.87"
+        ],
+        "rationale": "Directions conflict: GP1BA and CCL5 are higher in cases while SELP and PDGFB are lower. Platelet activation would raise these together, and no sample-handling metadata is provided to test for it."
+      },
+      {
+        "label": "Nominal tryptophan and immune-metabolism proteins lower in cases",
+        "proteins": [
+          "KYNU",
+          "LHPP",
+          "CD109",
+          "ALDH1A1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "KYNU fold 0.605 p 0.022",
+          "ALDH1A1 fold 0.58 p 0.027",
+          "CD109 p 0.012",
+          "LHPP p 0.02",
+          "q_bh 1.0"
+        ],
+        "rationale": "Nominal p values of 0.01 to 0.03 with fold changes of 0.6 to 0.8 fail FDR correction. KYNU could reflect immune activation, diet or fasting, and these effects cannot be separated from covariate imbalance without adjustment."
+      }
+    ],
+    "summary": "No protein passes Benjamini-Hochberg correction (all q=1.0), and the smallest p is 0.0043 for GLT8D2, which is 96% below LOD. Nominal hits are mostly low-abundance and indistinguishable from chance without adjustment. Cases differ from controls in age, BMI, diabetes, immunosuppression and lung disease, so unadjusted comparisons are confounded. CCL11, CXCL8 and LEP look confounder-linked. The data support no disease-attributable protein signal. Next steps: covariate-adjusted models (age, BMI, comorbidities), LOD filtering, FDR across the full panel, and sample-handling metadata to assess preanalytical effects."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Top nominal hits sit near the detection floor\", \"proteins\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"IL2RB\", \"HSP90B1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"p_mannwhitney\", \"pct_below_lod\", \"median_npx_case\", \"median_npx_control\", \"q_bh\"], \"rationale\": \"These lead p-values come from assays with 91-98% of samples below LOD and medians near zero. The differences are probably floor noise, and all q_bh values are 1.0, so they cannot be read as disease biology.\"}, {\"label\": \"Lower CCL11 and CXCL8 in cases, likely age-linked\", \"proteins\": [\"CCL11\", \"CXCL8\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"CCL11 p_mannwhitney 0.017\", \"CXCL8 p_mannwhitney 0.013\", \"age_cat case 3.13 vs control 3.38\"], \"rationale\": \"Controls are older, and eotaxin-1 (CCL11) rises with age. Cases are also younger and less often immunocompromised. None of these survive FDR, so age and comorbidity adjustment is needed before any interpretation.\"}, {\"label\": \"Higher leptin in cases, tracking BMI imbalance\", \"proteins\": [\"LEP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.25, \"evidence\": [\"LEP fold 1.217 p_mannwhitney 0.39\", \"bmi_cat case 2.17 vs control 1.97\"], \"rationale\": \"Leptin tracks adiposity, and cases have higher BMI. The difference is not significant, but it is the pattern a BMI imbalance would produce. Adjust for BMI rather than attributing it to disease.\"}, {\"label\": \"Inconsistent platelet-related pattern\", \"proteins\": [\"GP1BA\", \"SELP\", \"PDGFB\", \"CCL5\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"GP1BA p 0.14\", \"SELP p 0.89\", \"PDGFB p 0.45\", \"CCL5 p 0.87\"], \"rationale\": \"Directions conflict: GP1BA and CCL5 are higher in cases while SELP and PDGFB are lower. Platelet activation would raise these together, and no sample-handling metadata is provided to test for it.\"}, {\"label\": \"Nominal tryptophan and immune-metabolism proteins lower in cases\", \"proteins\": [\"KYNU\", \"LHPP\", \"CD109\", \"ALDH1A1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"KYNU fold 0.605 p 0.022\", \"ALDH1A1 fold 0.58 p 0.027\", \"CD109 p 0.012\", \"LHPP p 0.02\", \"q_bh 1.0\"], \"rationale\": \"Nominal p values of 0.01 to 0.03 with fold changes of 0.6 to 0.8 fail FDR correction. KYNU could reflect immune activation, diet or fasting, and these effects cannot be separated from covariate imbalance without adjustment.\"}], \"summary\": \"No protein passes Benjamini-Hochberg correction (all q=1.0), and the smallest p is 0.0043 for GLT8D2, which is 96% below LOD. Nominal hits are mostly low-abundance and indistinguishable from chance without adjustment. Cases differ from controls in age, BMI, diabetes, immunosuppression and lung disease, so unadjusted comparisons are confounded. CCL11, CXCL8 and LEP look confounder-linked. The data support no disease-attributable protein signal. Next steps: covariate-adjusted models (age, BMI, comorbidities), LOD filtering, FDR across the full panel, and sample-handling metadata to assess preanalytical effects.\"}",
+  "cost_usd": 0.010122200000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44228,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9187,
+    "output_tokens_details": {
+      "thinking_tokens": 7784
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44228
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9187,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44228,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44228,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 51745
+}

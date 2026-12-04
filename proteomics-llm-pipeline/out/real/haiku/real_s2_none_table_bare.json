@@ -1,0 +1,216 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Interferon-stimulated gene and chemokine response, up",
+        "proteins": [
+          "CXCL10",
+          "DDX58",
+          "CXCL11",
+          "BST2",
+          "SAMD9L",
+          "IFNG",
+          "LAP3",
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "CXCL10 fold 6.85 p=7e-12",
+          "DDX58 fold 4.79 p=3e-12",
+          "CXCL11 fold 3.84 p=3.5e-9",
+          "BST2 fold 3.74 p=2.2e-10",
+          "SAMD9L q=1e-7",
+          "IFNG fold 6.89, 25.3% <LOD",
+          "IFNL1 fold 5.09, 73.7% <LOD"
+        ],
+        "rationale": "Coherent type I/II/III interferon-stimulated gene and chemokine signature is the most credible biology here, consistent with viral or interferon-driven immune disease. IFNL1 itself is mostly below LOD."
+      },
+      {
+        "label": "Cytotoxic and IFN-gamma-responsive effector activation, up",
+        "proteins": [
+          "GZMB",
+          "IL18R1",
+          "LAG3",
+          "TNFSF14",
+          "LGALS9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "GZMB fold 3.36 p=1.1e-8",
+          "IL18R1 fold 1.64 p=1.3e-8",
+          "TNFSF14 fold 2.07 p=4.7e-7",
+          "LAG3 fold 1.51 q=0.0008",
+          "LGALS9 fold 2.05 q=1.3e-6"
+        ],
+        "rationale": "Cytotoxic and IL-18/IFN-gamma-responsive effector markers rise with the interferon axis, supporting one activated immune programme. Effect sizes are modest."
+      },
+      {
+        "label": "Cardiac natriuretic peptides lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "NTproBNP fold 0.13, 45.5% <LOD",
+          "NPPB fold 0.14, 43.4% <LOD"
+        ],
+        "rationale": "Roughly eight-fold lower in cases, but both are about 45% below LOD. Age, sex, renal function, or pre-analytic handling could explain this, so cardiac biology is plausible but unproven."
+      },
+      {
+        "label": "Broad decrease in ECM, endothelial and membrane proteins",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "ROR1",
+          "HSPG2",
+          "COMP",
+          "COL6A3",
+          "CCN3",
+          "CD93",
+          "CRTAC1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "CDON fold 0.38 q=1.5e-10",
+          "HSPG2 fold 0.52 q=9.5e-9",
+          "COMP fold 0.45 q=1.8e-8",
+          "COL6A3 fold 0.43 q=5.4e-8",
+          "CD93 fold 0.57 q=1.1e-8"
+        ],
+        "rationale": "Dozens of unrelated ECM and endothelial proteins fall about 0.4 to 0.6 fold. This breadth looks more like batch, plate, or sample-handling effects than targeted disease biology. Check plate and run-order balance."
+      },
+      {
+        "label": "Gut mucosal and epithelial peptides lower in cases",
+        "proteins": [
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "REG3A",
+          "GUCA2A",
+          "FABP2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "TFF1 fold 0.31",
+          "TFF2 fold 0.35",
+          "REG4 fold 0.40",
+          "REG3A fold 0.40",
+          "FABP2 fold 0.41",
+          "TFF3 82.8% <LOD"
+        ],
+        "rationale": "Consistent drop in gut-derived peptides could reflect medication such as acid suppression, fasting state, diet, or sample timing rather than disease. TFF3 is mostly below LOD."
+      },
+      {
+        "label": "Pituitary hormones lower in cases",
+        "proteins": [
+          "GH1",
+          "CGA",
+          "PRL",
+          "TSHB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "GH1 fold 0.27 p=2.8e-5",
+          "CGA fold 0.44 p=6.7e-5",
+          "PRL fold 0.54 p=8.6e-4",
+          "TSHB fold 0.69, 16.2% <LOD"
+        ],
+        "rationale": "Pulsatile pituitary hormones shift with time of draw, sex, and age. Imbalanced collection timing or demographics are the likeliest explanation."
+      },
+      {
+        "label": "Keratin and epithelial injury markers up",
+        "proteins": [
+          "KRT18",
+          "KRT19",
+          "AGR2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "KRT18 fold 2.74 p=3.5e-4",
+          "KRT19 fold 3.15, 12.1% <LOD",
+          "AGR2 fold 2.62, 62.6% <LOD"
+        ],
+        "rationale": "Epithelial turnover, injury, or an early tumour signal could raise keratins. AGR2 is mostly below LOD, so replication is needed before interpreting this."
+      },
+      {
+        "label": "Near-LOD hits not interpretable",
+        "proteins": [
+          "TFF3",
+          "BRK1",
+          "C19orf12",
+          "CLSPN",
+          "GGH"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "pct_below_lod: TFF3 82.8",
+          "BRK1 90.9",
+          "C19orf12 99.0",
+          "CLSPN 100.0",
+          "GGH 100.0"
+        ],
+        "rationale": "Medians sit at or near detection limit with 80 to 100% of values below LOD. These cannot support fold-change inference and their p-values are artefact-prone."
+      }
+    ],
+    "summary": "The most credible signal is a coherent interferon-stimulated and cytotoxic-effector pattern in cases (CXCL10, CXCL11, DDX58, BST2, GZMB). Hundreds of proteins reach q<0.05 (about 1,400 tested, inferred from the BH values), and many decrease 0.4 to 0.6 fold across unrelated ECM, endothelial, gut, and pituitary markers. That breadth suggests batch, collection-timing, or handling confounding. NTproBNP and NPPB are lower but mostly below LOD. Many top hits sit near detection limit. Before biological interpretation, check plate and run order, collection time, fasting, sex, age, renal function, and medications. Also clarify whether pct_below_lod is overall or per group, since IFNL1 at 73.7% below LOD is hard to reconcile with its case median of 2.71."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"Interferon-stimulated gene and chemokine response, up\", \"proteins\": [\"CXCL10\", \"DDX58\", \"CXCL11\", \"BST2\", \"SAMD9L\", \"IFNG\", \"LAP3\", \"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"CXCL10 fold 6.85 p=7e-12\", \"DDX58 fold 4.79 p=3e-12\", \"CXCL11 fold 3.84 p=3.5e-9\", \"BST2 fold 3.74 p=2.2e-10\", \"SAMD9L q=1e-7\", \"IFNG fold 6.89, 25.3% <LOD\", \"IFNL1 fold 5.09, 73.7% <LOD\"], \"rationale\": \"Coherent type I/II/III interferon-stimulated gene and chemokine signature is the most credible biology here, consistent with viral or interferon-driven immune disease. IFNL1 itself is mostly below LOD.\"}, {\"label\": \"Cytotoxic and IFN-gamma-responsive effector activation, up\", \"proteins\": [\"GZMB\", \"IL18R1\", \"LAG3\", \"TNFSF14\", \"LGALS9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"GZMB fold 3.36 p=1.1e-8\", \"IL18R1 fold 1.64 p=1.3e-8\", \"TNFSF14 fold 2.07 p=4.7e-7\", \"LAG3 fold 1.51 q=0.0008\", \"LGALS9 fold 2.05 q=1.3e-6\"], \"rationale\": \"Cytotoxic and IL-18/IFN-gamma-responsive effector markers rise with the interferon axis, supporting one activated immune programme. Effect sizes are modest.\"}, {\"label\": \"Cardiac natriuretic peptides lower in cases\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"NTproBNP fold 0.13, 45.5% <LOD\", \"NPPB fold 0.14, 43.4% <LOD\"], \"rationale\": \"Roughly eight-fold lower in cases, but both are about 45% below LOD. Age, sex, renal function, or pre-analytic handling could explain this, so cardiac biology is plausible but unproven.\"}, {\"label\": \"Broad decrease in ECM, endothelial and membrane proteins\", \"proteins\": [\"CDON\", \"BOC\", \"ROR1\", \"HSPG2\", \"COMP\", \"COL6A3\", \"CCN3\", \"CD93\", \"CRTAC1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"CDON fold 0.38 q=1.5e-10\", \"HSPG2 fold 0.52 q=9.5e-9\", \"COMP fold 0.45 q=1.8e-8\", \"COL6A3 fold 0.43 q=5.4e-8\", \"CD93 fold 0.57 q=1.1e-8\"], \"rationale\": \"Dozens of unrelated ECM and endothelial proteins fall about 0.4 to 0.6 fold. This breadth looks more like batch, plate, or sample-handling effects than targeted disease biology. Check plate and run-order balance.\"}, {\"label\": \"Gut mucosal and epithelial peptides lower in cases\", \"proteins\": [\"TFF1\", \"TFF2\", \"TFF3\", \"REG4\", \"REG3A\", \"GUCA2A\", \"FABP2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"TFF1 fold 0.31\", \"TFF2 fold 0.35\", \"REG4 fold 0.40\", \"REG3A fold 0.40\", \"FABP2 fold 0.41\", \"TFF3 82.8% <LOD\"], \"rationale\": \"Consistent drop in gut-derived peptides could reflect medication such as acid suppression, fasting state, diet, or sample timing rather than disease. TFF3 is mostly below LOD.\"}, {\"label\": \"Pituitary hormones lower in cases\", \"proteins\": [\"GH1\", \"CGA\", \"PRL\", \"TSHB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"GH1 fold 0.27 p=2.8e-5\", \"CGA fold 0.44 p=6.7e-5\", \"PRL fold 0.54 p=8.6e-4\", \"TSHB fold 0.69, 16.2% <LOD\"], \"rationale\": \"Pulsatile pituitary hormones shift with time of draw, sex, and age. Imbalanced collection timing or demographics are the likeliest explanation.\"}, {\"label\": \"Keratin and epithelial injury markers up\", \"proteins\": [\"KRT18\", \"KRT19\", \"AGR2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"KRT18 fold 2.74 p=3.5e-4\", \"KRT19 fold 3.15, 12.1% <LOD\", \"AGR2 fold 2.62, 62.6% <LOD\"], \"rationale\": \"Epithelial turnover, injury, or an early tumour signal could raise keratins. AGR2 is mostly below LOD, so replication is needed before interpreting this.\"}, {\"label\": \"Near-LOD hits not interpretable\", \"proteins\": [\"TFF3\", \"BRK1\", \"C19orf12\", \"CLSPN\", \"GGH\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"pct_below_lod: TFF3 82.8\", \"BRK1 90.9\", \"C19orf12 99.0\", \"CLSPN 100.0\", \"GGH 100.0\"], \"rationale\": \"Medians sit at or near detection limit with 80 to 100% of values below LOD. These cannot support fold-change inference and their p-values are artefact-prone.\"}], \"summary\": \"The most credible signal is a coherent interferon-stimulated and cytotoxic-effector pattern in cases (CXCL10, CXCL11, DDX58, BST2, GZMB). Hundreds of proteins reach q<0.05 (about 1,400 tested, inferred from the BH values), and many decrease 0.4 to 0.6 fold across unrelated ECM, endothelial, gut, and pituitary markers. That breadth suggests batch, collection-timing, or handling confounding. NTproBNP and NPPB are lower but mostly below LOD. Many top hits sit near detection limit. Before biological interpretation, check plate and run order, collection time, fasting, sex, age, renal function, and medications. Also clarify whether pct_below_lod is overall or per group, since IFNL1 at 73.7% below LOD is hard to reconcile with its case median of 2.71.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.012830325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45469,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 14293,
+    "output_tokens_details": {
+      "thinking_tokens": 11841
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45469
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 14293,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45469,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45469,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 54760
+}

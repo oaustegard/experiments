@@ -1,0 +1,179 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "FDR-significant SEMA4C",
+        "proteins": [
+          "SEMA4C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "SEMA4C p=2e-05, q=0.028",
+          "SEMA4C 0% below LOD"
+        ],
+        "rationale": "Only protein surviving BH correction; reliably detected with no LOD censoring. It is a single hit with no established disease link, so biology cannot be confirmed without replication or sensitivity checks."
+      },
+      {
+        "label": "Interferon/chemokine module",
+        "proteins": [
+          "CXCL10",
+          "CXCL9",
+          "BST2",
+          "CCL20",
+          "CCL7",
+          "CCL8",
+          "CXCL8",
+          "IL6",
+          "CXCL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "CXCL10 p=0.026",
+          "BST2 p=0.007",
+          "CCL20 p=0.004",
+          "IL6 p=0.002",
+          "CCL7 p=0.038",
+          "CXCL9 p=0.12"
+        ],
+        "rationale": "Coherent rise in interferon-stimulated and chemokine proteins fits immune activation. Effects are modest (about 1.2-2x) with q of 0.26 or higher, so the pattern is suggestive, not established."
+      },
+      {
+        "label": "Myeloid and complement activation",
+        "proteins": [
+          "LBP",
+          "CD14",
+          "PTX3",
+          "C1QA",
+          "CSF1",
+          "SDC1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "LBP p=0.002",
+          "C1QA p=0.005",
+          "PTX3 p=0.011",
+          "SDC1 p=0.011",
+          "CD14 p=0.019"
+        ],
+        "rationale": "Acute-phase and monocyte/complement markers rise together. This may reflect disease, but comorbidity-linked inflammation could also contribute, so adjustment for hypertension and lung disease is needed."
+      },
+      {
+        "label": "Broad upward shift in high-detection assays",
+        "proteins": [
+          "ASGR1",
+          "B4GALT1",
+          "GALNT2",
+          "ST6GAL1",
+          "CEACAM1",
+          "IL4R"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "ASGR1 p=0.0004",
+          "B4GALT1 p=0.0006",
+          "IL4R p=0.0008",
+          "GALNT2 p=0.0017",
+          "all listed assays 0% below LOD"
+        ],
+        "rationale": "Several unrelated high-detection enzymes and receptors rise uniformly by 1.3-1.4x with no shared pathway. This fits a plate, batch or handling offset; batch metadata is needed to confirm."
+      },
+      {
+        "label": "Large fold changes from below-LOD data",
+        "proteins": [
+          "PLA2G2A",
+          "IFNG",
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "PLA2G2A 54.5% below LOD, fold 2.98",
+          "IFNG 25.3% below LOD, fold 2.56",
+          "IFNL1 73.7% below LOD, fold 1.94"
+        ],
+        "rationale": "The largest fold changes occur in assays where many samples are below LOD. Censored medians inflate these ratios, so they should be treated as unreliable rather than as disease signal."
+      },
+      {
+        "label": "Age or fasting-linked stress markers",
+        "proteins": [
+          "GDF15",
+          "IGFBP1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "GDF15 p=0.017",
+          "IGFBP1 p=0.088",
+          "age_cat 3.53 vs 3.44",
+          "kidney_disease 0.23 vs 0.21"
+        ],
+        "rationale": "GDF15 and IGFBP1 rise with age, metabolic stress or fasting. Age and kidney disease are balanced, so confounding is possible but not shown, and fasting status is not recorded."
+      },
+      {
+        "label": "Comorbidity imbalance without linked proteins",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.2,
+        "evidence": [
+          "lung 0.17 cases vs 0.36 controls",
+          "immunocompromised 0.13 vs 0.21",
+          "hypertension 0.62 vs 0.54"
+        ],
+        "rationale": "Lung disease is more common in controls and hypertension in cases. No protein signature was linked to these imbalances, but adjustment is needed before interpreting the immune pattern."
+      }
+    ],
+    "summary": "No protein survives FDR correction except SEMA4C (q=0.028); all other q-values are 0.26 or higher. Nominal p<0.05 hits outnumber the roughly 5% expected by chance and skew upward, forming a plausible interferon, chemokine and myeloid pattern. The largest fold changes (PLA2G2A, IFNG, IFNL1) reflect below-LOD censoring. A broad 1.2-1.4x upward shift across unrelated assays suggests batch or handling effects. SELP and ARG1 are flat, arguing against platelet or hemolysis artifact. Comorbidity imbalances are modest and unlinked to the signal. Evidence is suggestive, not established; batch metadata, comorbidity adjustment and replication are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.55, \"findings\": [{\"label\": \"FDR-significant SEMA4C\", \"proteins\": [\"SEMA4C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"SEMA4C p=2e-05, q=0.028\", \"SEMA4C 0% below LOD\"], \"rationale\": \"Only protein surviving BH correction; reliably detected with no LOD censoring. It is a single hit with no established disease link, so biology cannot be confirmed without replication or sensitivity checks.\"}, {\"label\": \"Interferon/chemokine module\", \"proteins\": [\"CXCL10\", \"CXCL9\", \"BST2\", \"CCL20\", \"CCL7\", \"CCL8\", \"CXCL8\", \"IL6\", \"CXCL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.45, \"evidence\": [\"CXCL10 p=0.026\", \"BST2 p=0.007\", \"CCL20 p=0.004\", \"IL6 p=0.002\", \"CCL7 p=0.038\", \"CXCL9 p=0.12\"], \"rationale\": \"Coherent rise in interferon-stimulated and chemokine proteins fits immune activation. Effects are modest (about 1.2-2x) with q of 0.26 or higher, so the pattern is suggestive, not established.\"}, {\"label\": \"Myeloid and complement activation\", \"proteins\": [\"LBP\", \"CD14\", \"PTX3\", \"C1QA\", \"CSF1\", \"SDC1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"LBP p=0.002\", \"C1QA p=0.005\", \"PTX3 p=0.011\", \"SDC1 p=0.011\", \"CD14 p=0.019\"], \"rationale\": \"Acute-phase and monocyte/complement markers rise together. This may reflect disease, but comorbidity-linked inflammation could also contribute, so adjustment for hypertension and lung disease is needed.\"}, {\"label\": \"Broad upward shift in high-detection assays\", \"proteins\": [\"ASGR1\", \"B4GALT1\", \"GALNT2\", \"ST6GAL1\", \"CEACAM1\", \"IL4R\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"ASGR1 p=0.0004\", \"B4GALT1 p=0.0006\", \"IL4R p=0.0008\", \"GALNT2 p=0.0017\", \"all listed assays 0% below LOD\"], \"rationale\": \"Several unrelated high-detection enzymes and receptors rise uniformly by 1.3-1.4x with no shared pathway. This fits a plate, batch or handling offset; batch metadata is needed to confirm.\"}, {\"label\": \"Large fold changes from below-LOD data\", \"proteins\": [\"PLA2G2A\", \"IFNG\", \"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"PLA2G2A 54.5% below LOD, fold 2.98\", \"IFNG 25.3% below LOD, fold 2.56\", \"IFNL1 73.7% below LOD, fold 1.94\"], \"rationale\": \"The largest fold changes occur in assays where many samples are below LOD. Censored medians inflate these ratios, so they should be treated as unreliable rather than as disease signal.\"}, {\"label\": \"Age or fasting-linked stress markers\", \"proteins\": [\"GDF15\", \"IGFBP1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"GDF15 p=0.017\", \"IGFBP1 p=0.088\", \"age_cat 3.53 vs 3.44\", \"kidney_disease 0.23 vs 0.21\"], \"rationale\": \"GDF15 and IGFBP1 rise with age, metabolic stress or fasting. Age and kidney disease are balanced, so confounding is possible but not shown, and fasting status is not recorded.\"}, {\"label\": \"Comorbidity imbalance without linked proteins\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.2, \"evidence\": [\"lung 0.17 cases vs 0.36 controls\", \"immunocompromised 0.13 vs 0.21\", \"hypertension 0.62 vs 0.54\"], \"rationale\": \"Lung disease is more common in controls and hypertension in cases. No protein signature was linked to these imbalances, but adjustment is needed before interpreting the immune pattern.\"}], \"summary\": \"No protein survives FDR correction except SEMA4C (q=0.028); all other q-values are 0.26 or higher. Nominal p<0.05 hits outnumber the roughly 5% expected by chance and skew upward, forming a plausible interferon, chemokine and myeloid pattern. The largest fold changes (PLA2G2A, IFNG, IFNL1) reflect below-LOD censoring. A broad 1.2-1.4x upward shift across unrelated assays suggests batch or handling effects. SELP and ARG1 are flat, arguing against platelet or hemolysis artifact. Comorbidity imbalances are modest and unlinked to the signal. Evidence is suggestive, not established; batch metadata, comorbidity adjustment and replication are needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.012075325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44253,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13087,
+    "output_tokens_details": {
+      "thinking_tokens": 11203
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44253
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13087,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44253,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44253,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 53221
+}

@@ -1,0 +1,236 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Type I/III interferon antiviral response",
+        "proteins": [
+          "IFNL1",
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "TYMP",
+          "LAP3",
+          "SAMD9L",
+          "IFNG",
+          "GBP2",
+          "WARS",
+          "PSME1",
+          "PSME2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.92,
+        "evidence": [
+          "IFNL1",
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "SAMD9L",
+          "IFNG"
+        ],
+        "rationale": "Canonical interferon-stimulated genes and IFN ligands rise together with large effects and strong p-values. This is the expected host antiviral response to SARS-CoV-2 and a coherent pathway-level signal."
+      },
+      {
+        "label": "Monocyte chemokines and cytotoxic/innate activation",
+        "proteins": [
+          "CCL7",
+          "CCL8",
+          "GZMB",
+          "IL18R1",
+          "LGALS9",
+          "TNFSF14",
+          "C1QA",
+          "C4BPB",
+          "LAMP3",
+          "SIGLEC1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "CCL7",
+          "CCL8",
+          "GZMB",
+          "LGALS9",
+          "SIGLEC1",
+          "C1QA"
+        ],
+        "rationale": "Interferon-driven monocyte chemokines, granzyme B, galectin-9 and SIGLEC1 are typical of acute viral infection and track with the interferon module."
+      },
+      {
+        "label": "Acute-phase, epithelial injury and inflammation",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "CD14",
+          "HMOX1",
+          "KRT18",
+          "KRT19",
+          "TCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "KRT19",
+          "KRT18"
+        ],
+        "rationale": "Systemic inflammation and airway epithelial damage markers are plausible for COVID-19. Effect sizes are smaller than the interferon module and could partly reflect severity or non-COVID infection in controls."
+      },
+      {
+        "label": "Lymphocyte/T-cell marker depletion",
+        "proteins": [
+          "TNFRSF4",
+          "TNFRSF9",
+          "IL7R",
+          "CD6",
+          "CD5",
+          "CD160",
+          "CD28",
+          "KLRB1",
+          "PDCD1",
+          "CCL17",
+          "CCL22"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "TNFRSF4",
+          "TNFRSF9",
+          "IL7R",
+          "CD6",
+          "CD160"
+        ],
+        "rationale": "Lower soluble T-cell markers fit COVID-associated lymphopenia and T-cell redistribution, but could also reflect control-group heterogeneity such as bacterial infection or comorbidity."
+      },
+      {
+        "label": "Lower natriuretic peptides in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "rationale": "About 7-fold lower BNP in cases is unlikely to be COVID biology. Controls with the same presentation likely include more heart failure or older cardiac patients. This suggests a comorbidity or age imbalance between groups."
+      },
+      {
+        "label": "Broad downshift of ECM, adhesion and neurodevelopmental proteins",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "ROR1",
+          "DSC2",
+          "SCARF2",
+          "HSPG2",
+          "CD93",
+          "COMP",
+          "COL6A3",
+          "CCN3",
+          "CRTAC1",
+          "OGN",
+          "MFAP5",
+          "TNXB",
+          "PCOLCE",
+          "CNTN4",
+          "MMP12"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "CDON",
+          "BOC",
+          "ROR1",
+          "HSPG2",
+          "COMP",
+          "COL6A3",
+          "CRTAC1"
+        ],
+        "rationale": "Hundreds of low-abundance tissue proteins shift down about 2-fold with no direct viral mechanism. This pattern suggests age, cardiac comorbidity or cohort/batch imbalance. Cannot exclude partial disease effect."
+      },
+      {
+        "label": "Gut epithelial and secretory proteins lower",
+        "proteins": [
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "REG1A",
+          "REG3A",
+          "FABP2",
+          "GUCA2A",
+          "LGALS4",
+          "FABP1",
+          "GH1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "TFF2",
+          "TFF1",
+          "REG4",
+          "FABP2",
+          "GUCA2A",
+          "FABP1"
+        ],
+        "rationale": "A coherent gut-epithelial module is lower in cases. It could reflect diet or fasting differences, medications or comorbidity in controls, rather than disease. Direction and mechanism are unclear."
+      }
+    ],
+    "summary": "Cases show a clear and coherent signal: a strong type I/III interferon module (IFNL1, DDX58, CXCL10, CXCL11, BST2, SAMD9L, IFNG, GZMB), with supporting monocyte chemokine and inflammatory markers. This is consistent with SARS-CoV-2 infection. Two other patterns are likely confounded: the roughly 7-fold lower NTproBNP/NPPB, and a broad downshift of ECM, adhesion and neuro proteins. These suggest control-group comorbidity or age/cohort imbalance, so adjustment for age, sex and heart-failure status is needed. T-cell marker decreases may be lymphopenia but are less certain. Cell-type markers should not be over-interpreted.",
+    "p_disease_signal_note": "high"
+  },
+  "raw": "{\"p_disease_signal\":0.97,\"findings\":[{\"label\":\"Type I/III interferon antiviral response\",\"proteins\":[\"IFNL1\",\"DDX58\",\"CXCL10\",\"CXCL11\",\"BST2\",\"TYMP\",\"LAP3\",\"SAMD9L\",\"IFNG\",\"GBP2\",\"WARS\",\"PSME1\",\"PSME2\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.92,\"evidence\":[\"IFNL1\",\"DDX58\",\"CXCL10\",\"CXCL11\",\"BST2\",\"SAMD9L\",\"IFNG\"],\"rationale\":\"Canonical interferon-stimulated genes and IFN ligands rise together with large effects and strong p-values. This is the expected host antiviral response to SARS-CoV-2 and a coherent pathway-level signal.\"}, {\"label\":\"Monocyte chemokines and cytotoxic/innate activation\",\"proteins\":[\"CCL7\",\"CCL8\",\"GZMB\",\"IL18R1\",\"LGALS9\",\"TNFSF14\",\"C1QA\",\"C4BPB\",\"LAMP3\",\"SIGLEC1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.75,\"evidence\":[\"CCL7\",\"CCL8\",\"GZMB\",\"LGALS9\",\"SIGLEC1\",\"C1QA\"],\"rationale\":\"Interferon-driven monocyte chemokines, granzyme B, galectin-9 and SIGLEC1 are typical of acute viral infection and track with the interferon module.\"}, {\"label\":\"Acute-phase, epithelial injury and inflammation\",\"proteins\":[\"IL6\",\"LBP\",\"PTX3\",\"CD14\",\"HMOX1\",\"KRT18\",\"KRT19\",\"TCN2\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.6,\"evidence\":[\"IL6\",\"LBP\",\"PTX3\",\"KRT19\",\"KRT18\"],\"rationale\":\"Systemic inflammation and airway epithelial damage markers are plausible for COVID-19. Effect sizes are smaller than the interferon module and could partly reflect severity or non-COVID infection in controls.\"}, {\"label\":\"Lymphocyte/T-cell marker depletion\",\"proteins\":[\"TNFRSF4\",\"TNFRSF9\",\"IL7R\",\"CD6\",\"CD5\",\"CD160\",\"CD28\",\"KLRB1\",\"PDCD1\",\"CCL17\",\"CCL22\"],\"direction_in_cases\":\"down\",\"interpretation\":\"disease_biology\",\"confidence\":0.5,\"evidence\":[\"TNFRSF4\",\"TNFRSF9\",\"IL7R\",\"CD6\",\"CD160\"],\"rationale\":\"Lower soluble T-cell markers fit COVID-associated lymphopenia and T-cell redistribution, but could also reflect control-group heterogeneity such as bacterial infection or comorbidity.\"}, {\"label\":\"Lower natriuretic peptides in cases\",\"proteins\":[\"NTproBNP\",\"NPPB\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.6,\"evidence\":[\"NTproBNP\",\"NPPB\"],\"rationale\":\"About 7-fold lower BNP in cases is unlikely to be COVID biology. Controls with the same presentation likely include more heart failure or older cardiac patients. This suggests a comorbidity or age imbalance between groups.\"}, {\"label\":\"Broad downshift of ECM, adhesion and neurodevelopmental proteins\",\"proteins\":[\"CDON\",\"BOC\",\"ROR1\",\"DSC2\",\"SCARF2\",\"HSPG2\",\"CD93\",\"COMP\",\"COL6A3\",\"CCN3\",\"CRTAC1\",\"OGN\",\"MFAP5\",\"TNXB\",\"PCOLCE\",\"CNTN4\",\"MMP12\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.5,\"evidence\":[\"CDON\",\"BOC\",\"ROR1\",\"HSPG2\",\"COMP\",\"COL6A3\",\"CRTAC1\"],\"rationale\":\"Hundreds of low-abundance tissue proteins shift down about 2-fold with no direct viral mechanism. This pattern suggests age, cardiac comorbidity or cohort/batch imbalance. Cannot exclude partial disease effect.\"}, {\"label\":\"Gut epithelial and secretory proteins lower\",\"proteins\":[\"TFF1\",\"TFF2\",\"TFF3\",\"REG4\",\"REG1A\",\"REG3A\",\"FABP2\",\"GUCA2A\",\"LGALS4\",\"FABP1\",\"GH1\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.35,\"evidence\":[\"TFF2\",\"TFF1\",\"REG4\",\"FABP2\",\"GUCA2A\",\"FABP1\"],\"rationale\":\"A coherent gut-epithelial module is lower in cases. It could reflect diet or fasting differences, medications or comorbidity in controls, rather than disease. Direction and mechanism are unclear.\"}],\"summary\":\"Cases show a clear and coherent signal: a strong type I/III interferon module (IFNL1, DDX58, CXCL10, CXCL11, BST2, SAMD9L, IFNG, GZMB), with supporting monocyte chemokine and inflammatory markers. This is consistent with SARS-CoV-2 infection. Two other patterns are likely confounded: the roughly 7-fold lower NTproBNP/NPPB, and a broad downshift of ECM, adhesion and neuro proteins. These suggest control-group comorbidity or age/cohort imbalance, so adjustment for age, sex and heart-failure status is needed. T-cell marker decreases may be lymphopenia but are less certain. Cell-type markers should not be over-interpreted.\",\"p_disease_signal_note\":\"high\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.150274,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45504,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3651,
+    "output_tokens_details": {
+      "thinking_tokens": 1734
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45504
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3651,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45504,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45504,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 54938
+}

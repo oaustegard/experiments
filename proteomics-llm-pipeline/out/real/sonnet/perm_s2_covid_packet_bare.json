@@ -1,0 +1,129 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Acute-phase/innate response up",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "P0004",
+          "P0010",
+          "P0019",
+          "AX3"
+        ],
+        "rationale": "All four members rise (same_direction_frac 1.0). Unadjusted q=0.018, adjusted q=0.12, adjusted z 0.43. IL6 FC about 2.05 after adjustment. Preanalytical scores are balanced. Matches AX3, which tracks case status. Suggestive, not definitive."
+      },
+      {
+        "label": "Interferon-gamma/IFN-stimulated response up",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274",
+          "BST2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "M02",
+          "P0017",
+          "AX3"
+        ],
+        "rationale": "Module is concordant in direction (unadjusted q=0.035, adjusted q=0.12). BST2, an interferon-stimulated gene, has FC about 1.6. This fits viral infection, but controls also had acute respiratory illness, which may blunt the contrast."
+      },
+      {
+        "label": "Lung comorbidity imbalance driving top-ranked proteins",
+        "proteins": [
+          "SEMA4C",
+          "CCL20",
+          "SDC1",
+          "CEACAM1",
+          "VWA1",
+          "TXNDC15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P0001",
+          "P0009",
+          "P0021",
+          "P0014",
+          "P0022",
+          "P0008",
+          "covariate_balance.lung"
+        ],
+        "rationale": "Controls have more pre-existing lung disease (0.36 vs 0.17, p=0.03). Most top unadjusted proteins have lung as their strongest covariate, and none keep q<0.10 after adjustment. These hits are not reliable disease markers."
+      },
+      {
+        "label": "Platelet-score-linked NDUFS6",
+        "proteins": [
+          "NDUFS6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P0025",
+          "AX2",
+          "AX4"
+        ],
+        "rationale": "Its association with platelet_score is extremely strong (p=4e-10) and it has 26% of values below LOD. The case effect is weak (q_adj=0.98). Platelet and hemolysis scores do not differ by group, so this is not driving case differences."
+      }
+    ],
+    "summary": "No protein reaches q_adj<0.10 (0 of 1258 assays), so there is no single-protein evidence. A coherent but modest, concordant upward shift appears in acute-phase (IL6, LBP, PTX3, IL1RN) and interferon-gamma modules (adjusted q about 0.12), consistent with viral infection. AX3 is the only axis tracking case status. Preanalytical platelet and hemolysis scores are balanced between groups, so artifacts do not explain the group difference. Controls have more lung disease, which confounds many top unadjusted proteins. The design is also case versus similarly presenting test-negative controls, and with n=99 power is limited. Treat the signal as suggestive, not confirmed."
+  },
+  "raw": "{\"p_disease_signal\": 0.6,\n \"findings\": [\n  {\"label\": \"Acute-phase/innate response up\",\n   \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"M01\", \"P0004\", \"P0010\", \"P0019\", \"AX3\"],\n   \"rationale\": \"All four members rise (same_direction_frac 1.0). Unadjusted q=0.018, adjusted q=0.12, adjusted z 0.43. IL6 FC about 2.05 after adjustment. Preanalytical scores are balanced. Matches AX3, which tracks case status. Suggestive, not definitive.\"},\n  {\"label\": \"Interferon-gamma/IFN-stimulated response up\",\n   \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\", \"BST2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"M02\", \"P0017\", \"AX3\"],\n   \"rationale\": \"Module is concordant in direction (unadjusted q=0.035, adjusted q=0.12). BST2, an interferon-stimulated gene, has FC about 1.6. This fits viral infection, but controls also had acute respiratory illness, which may blunt the contrast.\"},\n  {\"label\": \"Lung comorbidity imbalance driving top-ranked proteins\",\n   \"proteins\": [\"SEMA4C\", \"CCL20\", \"SDC1\", \"CEACAM1\", \"VWA1\", \"TXNDC15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P0001\", \"P0009\", \"P0021\", \"P0014\", \"P0022\", \"P0008\", \"covariate_balance.lung\"],\n   \"rationale\": \"Controls have more pre-existing lung disease (0.36 vs 0.17, p=0.03). Most top unadjusted proteins have lung as their strongest covariate, and none keep q<0.10 after adjustment. These hits are not reliable disease markers.\"},\n  {\"label\": \"Platelet-score-linked NDUFS6\",\n   \"proteins\": [\"NDUFS6\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P0025\", \"AX2\", \"AX4\"],\n   \"rationale\": \"Its association with platelet_score is extremely strong (p=4e-10) and it has 26% of values below LOD. The case effect is weak (q_adj=0.98). Platelet and hemolysis scores do not differ by group, so this is not driving case differences.\"}\n ],\n \"summary\": \"No protein reaches q_adj<0.10 (0 of 1258 assays), so there is no single-protein evidence. A coherent but modest, concordant upward shift appears in acute-phase (IL6, LBP, PTX3, IL1RN) and interferon-gamma modules (adjusted q about 0.12), consistent with viral infection. AX3 is the only axis tracking case status. Preanalytical platelet and hemolysis scores are balanced between groups, so artifacts do not explain the group difference. Controls have more lung disease, which confounds many top unadjusted proteins. The design is also case versus similarly presenting test-negative controls, and with n=99 power is limited. Treat the signal as suggestive, not confirmed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.053473999999999994,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12532,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2214,
+    "output_tokens_details": {
+      "thinking_tokens": 961
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12532
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2214,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12532,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12532,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20467
+}

@@ -1,0 +1,267 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.93,
+    "findings": [
+      {
+        "label": "IFN-gamma / antiviral ISG response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "DDX58",
+          "BST2",
+          "SAMD9L",
+          "LAMP3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.92,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0010",
+          "P0004",
+          "P0028",
+          "P0029",
+          "P0082"
+        ],
+        "rationale": "M01 up after adjustment (z 0.87, q 4e-6), all members same direction; ISG markers DDX58, BST2, SAMD9L, LAMP3 persist after QC-score adjustment. Consistent with SARS-CoV-2 interferon response."
+      },
+      {
+        "label": "Monocyte chemoattractants",
+        "proteins": [
+          "CCL7",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "P0015",
+          "P0038",
+          "M01"
+        ],
+        "rationale": "CCL7 and CCL8 up (adj FC 2.9, 2.3; q below 0.01). IFN-inducible monocyte recruitment chemokines, typical of viral respiratory infection; both survive covariate adjustment."
+      },
+      {
+        "label": "Acute-phase LBP",
+        "proteins": [
+          "LBP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P0043"
+        ],
+        "rationale": "Acute-phase module M02 modestly up (adj z 0.60, q 0.021); LBP is the only member surviving FDR (adj FC 1.87). Plausible systemic inflammatory response, but nonspecific to viral infection."
+      },
+      {
+        "label": "Lymphocyte/NK activation receptors",
+        "proteins": [
+          "LAG3",
+          "SLAMF7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "P0095",
+          "P0077"
+        ],
+        "rationale": "LAG3 and SLAMF7 up (adj FC 1.7, 1.6; q about 0.004) fit T/NK activation during viral infection. Effects modest and not part of a coherent module; lower confidence."
+      },
+      {
+        "label": "TNFRSF9/TNFRSF4 lower, CKD-linked",
+        "proteins": [
+          "TNFRSF9",
+          "TNFRSF4"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P0014",
+          "P0022",
+          "covariate_balance.kidney_disease"
+        ],
+        "rationale": "TNFRSF9 and TNFRSF4 lower in cases (adj FC 0.55, 0.63), strongly tied to kidney_disease (p=0.0009, 0.0024). Kidney imbalance (3% vs 28%) makes residual confounding likely; not a clear T-cell signal."
+      },
+      {
+        "label": "Kidney filtration and tubular markers (CKD imbalance)",
+        "proteins": [
+          "CST3",
+          "GDF15",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "HAVCR1",
+          "LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.88,
+        "evidence": [
+          "M09",
+          "M04",
+          "covariate_balance.kidney_disease"
+        ],
+        "rationale": "Filtration module falls unadjusted (z -0.35) but vanishes after adjustment (adj q 0.75). Tubular module attenuates (q 0.13). Pattern reflects kidney_disease imbalance (about 2 vs 11 people), not infection biology."
+      },
+      {
+        "label": "Age-associated down-shifted proteins",
+        "proteins": [
+          "MMP12",
+          "NCS1",
+          "SCARF2",
+          "SPON1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P0035",
+          "P0027",
+          "P0017",
+          "P0048"
+        ],
+        "rationale": "Cases are younger (age_cat 2.78 vs 3.49, p=0.003); MMP12 (age p=2.5e-5), NCS1, SCARF2, SPON1 track age. Linear age_cat coding may leave residual age confounding; ECM module not significant (q 0.17)."
+      },
+      {
+        "label": "Hemolysis-linked top hits",
+        "proteins": [
+          "C4BPB",
+          "NADK",
+          "RRM2",
+          "PSME1",
+          "PSME2",
+          "CDON",
+          "CRTAC1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "P0002",
+          "P0003",
+          "P0020",
+          "P0265",
+          "P0186",
+          "P0012",
+          "P0013",
+          "M10"
+        ],
+        "rationale": "Top case hits tied to hemolysis_score (PSME1 p=1e-34, PSME2 p=7e-27, NADK p=0.0005, C4BPB p=0.006). Scores balanced by group (p=0.45), but handling noise may inflate these."
+      },
+      {
+        "label": "Platelet-score-linked proteins",
+        "proteins": [
+          "CCL17",
+          "SAMD9L",
+          "LGMN",
+          "TYMP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P0182",
+          "P0029",
+          "P0016",
+          "P0021",
+          "M11"
+        ],
+        "rationale": "Platelet_score strongly tracks these (CCL17 p=5e-11, SAMD9L p=2e-10, LGMN p=0.0015, TYMP p=0.0047). Could be platelet-activation artifact or co-occurring viral platelet activation; not separable here."
+      },
+      {
+        "label": "Type-2 chemokines lower",
+        "proteins": [
+          "CCL17",
+          "CCL24"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M07",
+          "P0182"
+        ],
+        "rationale": "Type-2 module lower in cases (adj z -0.35, q 0.087); CCL24 and CCL17 individually q below 0.05. CCL17 also strongly platelet-linked, so the signal is weakly supported and of uncertain origin."
+      },
+      {
+        "label": "IFNL1 (LOD-censored)",
+        "proteins": [
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0009"
+        ],
+        "rationale": "IFNL1 fold change 3.2 (q 3e-5), but 76.8% of samples below LOD, so the estimate is dominated by detection-limit censoring. Treat as unreliable despite plausible IFN direction."
+      },
+      {
+        "label": "AX1 nuisance axis",
+        "proteins": [
+          "HSPG2",
+          "CD99",
+          "TGFBR2",
+          "THY1",
+          "CD59",
+          "BCAM"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "AX1"
+        ],
+        "rationale": "AX1 (24% variance) is weakly case-related (spearman -0.11) but tracks age (0.39), kidney_disease (0.39), hypertension (0.43), platelet_score (0.45). Nuisance structure; regress out before interpreting biology."
+      }
+    ],
+    "summary": "Real signal: a coherent IFN-gamma/antiviral response (M01, adj q 4e-6; CXCL10, CXCL11, DDX58, BST2, SAMD9L, LAMP3) plus monocyte chemokines (CCL7, CCL8) fits SARS-CoV-2 versus non-CoV-2 respiratory illness, and it survives QC-score adjustment. Kidney-disease and age imbalances (about 2 vs 11 CKD; younger cases) drive the filtration module and several down-shifted proteins, and sparse covariate cells limit adjustment. Hemolysis- and platelet-linked hits (C4BPB, NADK, CCL17) need caution. Weak acute-phase (LBP) and LOD-censored IFNL1 are secondary. Recommend stratifying by kidney disease and age, and validating an ISG score."
+  },
+  "raw": "{\"p_disease_signal\": 0.93, \"findings\": [{\"label\": \"IFN-gamma / antiviral ISG response\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\", \"DDX58\", \"BST2\", \"SAMD9L\", \"LAMP3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.92, \"evidence\": [\"M01\", \"P0005\", \"P0010\", \"P0004\", \"P0028\", \"P0029\", \"P0082\"], \"rationale\": \"M01 up after adjustment (z 0.87, q 4e-6), all members same direction; ISG markers DDX58, BST2, SAMD9L, LAMP3 persist after QC-score adjustment. Consistent with SARS-CoV-2 interferon response.\"}, {\"label\": \"Monocyte chemoattractants\", \"proteins\": [\"CCL7\", \"CCL8\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"P0015\", \"P0038\", \"M01\"], \"rationale\": \"CCL7 and CCL8 up (adj FC 2.9, 2.3; q below 0.01). IFN-inducible monocyte recruitment chemokines, typical of viral respiratory infection; both survive covariate adjustment.\"}, {\"label\": \"Acute-phase LBP\", \"proteins\": [\"LBP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M02\", \"P0043\"], \"rationale\": \"Acute-phase module M02 modestly up (adj z 0.60, q 0.021); LBP is the only member surviving FDR (adj FC 1.87). Plausible systemic inflammatory response, but nonspecific to viral infection.\"}, {\"label\": \"Lymphocyte/NK activation receptors\", \"proteins\": [\"LAG3\", \"SLAMF7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"P0095\", \"P0077\"], \"rationale\": \"LAG3 and SLAMF7 up (adj FC 1.7, 1.6; q about 0.004) fit T/NK activation during viral infection. Effects modest and not part of a coherent module; lower confidence.\"}, {\"label\": \"TNFRSF9/TNFRSF4 lower, CKD-linked\", \"proteins\": [\"TNFRSF9\", \"TNFRSF4\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P0014\", \"P0022\", \"covariate_balance.kidney_disease\"], \"rationale\": \"TNFRSF9 and TNFRSF4 lower in cases (adj FC 0.55, 0.63), strongly tied to kidney_disease (p=0.0009, 0.0024). Kidney imbalance (3% vs 28%) makes residual confounding likely; not a clear T-cell signal.\"}, {\"label\": \"Kidney filtration and tubular markers (CKD imbalance)\", \"proteins\": [\"CST3\", \"GDF15\", \"TNFRSF1A\", \"TNFRSF1B\", \"HAVCR1\", \"LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.88, \"evidence\": [\"M09\", \"M04\", \"covariate_balance.kidney_disease\"], \"rationale\": \"Filtration module falls unadjusted (z -0.35) but vanishes after adjustment (adj q 0.75). Tubular module attenuates (q 0.13). Pattern reflects kidney_disease imbalance (about 2 vs 11 people), not infection biology.\"}, {\"label\": \"Age-associated down-shifted proteins\", \"proteins\": [\"MMP12\", \"NCS1\", \"SCARF2\", \"SPON1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"P0035\", \"P0027\", \"P0017\", \"P0048\"], \"rationale\": \"Cases are younger (age_cat 2.78 vs 3.49, p=0.003); MMP12 (age p=2.5e-5), NCS1, SCARF2, SPON1 track age. Linear age_cat coding may leave residual age confounding; ECM module not significant (q 0.17).\"}, {\"label\": \"Hemolysis-linked top hits\", \"proteins\": [\"C4BPB\", \"NADK\", \"RRM2\", \"PSME1\", \"PSME2\", \"CDON\", \"CRTAC1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"P0002\", \"P0003\", \"P0020\", \"P0265\", \"P0186\", \"P0012\", \"P0013\", \"M10\"], \"rationale\": \"Top case hits tied to hemolysis_score (PSME1 p=1e-34, PSME2 p=7e-27, NADK p=0.0005, C4BPB p=0.006). Scores balanced by group (p=0.45), but handling noise may inflate these.\"}, {\"label\": \"Platelet-score-linked proteins\", \"proteins\": [\"CCL17\", \"SAMD9L\", \"LGMN\", \"TYMP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P0182\", \"P0029\", \"P0016\", \"P0021\", \"M11\"], \"rationale\": \"Platelet_score strongly tracks these (CCL17 p=5e-11, SAMD9L p=2e-10, LGMN p=0.0015, TYMP p=0.0047). Could be platelet-activation artifact or co-occurring viral platelet activation; not separable here.\"}, {\"label\": \"Type-2 chemokines lower\", \"proteins\": [\"CCL17\", \"CCL24\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M07\", \"P0182\"], \"rationale\": \"Type-2 module lower in cases (adj z -0.35, q 0.087); CCL24 and CCL17 individually q below 0.05. CCL17 also strongly platelet-linked, so the signal is weakly supported and of uncertain origin.\"}, {\"label\": \"IFNL1 (LOD-censored)\", \"proteins\": [\"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0009\"], \"rationale\": \"IFNL1 fold change 3.2 (q 3e-5), but 76.8% of samples below LOD, so the estimate is dominated by detection-limit censoring. Treat as unreliable despite plausible IFN direction.\"}, {\"label\": \"AX1 nuisance axis\", \"proteins\": [\"HSPG2\", \"CD99\", \"TGFBR2\", \"THY1\", \"CD59\", \"BCAM\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"AX1\"], \"rationale\": \"AX1 (24% variance) is weakly case-related (spearman -0.11) but tracks age (0.39), kidney_disease (0.39), hypertension (0.43), platelet_score (0.45). Nuisance structure; regress out before interpreting biology.\"}], \"summary\": \"Real signal: a coherent IFN-gamma/antiviral response (M01, adj q 4e-6; CXCL10, CXCL11, DDX58, BST2, SAMD9L, LAMP3) plus monocyte chemokines (CCL7, CCL8) fits SARS-CoV-2 versus non-CoV-2 respiratory illness, and it survives QC-score adjustment. Kidney-disease and age imbalances (about 2 vs 11 CKD; younger cases) drive the filtration module and several down-shifted proteins, and sparse covariate cells limit adjustment. Hemolysis- and platelet-linked hits (C4BPB, NADK, CCL17) need caution. Weak acute-phase (LBP) and LOD-censored IFNL1 are secondary. Recommend stratifying by kidney disease and age, and validating an ISG score.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.012696075000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23019,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 19637,
+    "output_tokens_details": {
+      "thinking_tokens": 16828
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23019
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 19637,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23019,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23019,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 38887
+}

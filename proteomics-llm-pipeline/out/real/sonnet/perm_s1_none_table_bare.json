@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Erythrocyte/intracellular enzymes lower in cases",
+        "proteins": [
+          "CA1",
+          "CA2",
+          "BLVRB",
+          "LHPP",
+          "HAGH",
+          "PKLR",
+          "ALDH1A1",
+          "SORD",
+          "PRDX6",
+          "FBP1",
+          "SCLY",
+          "KRT18"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.35,
+        "evidence": [
+          "CA1",
+          "CA2",
+          "BLVRB",
+          "LHPP",
+          "HAGH",
+          "PKLR",
+          "ALDH1A1",
+          "SORD"
+        ],
+        "rationale": "Many red-cell/cytosolic proteins with 0% below LOD shift together (NPX ~0.3-0.9 lower), the pattern expected from differential hemolysis or cell lysis between groups. All BH q=1, so only weakly supported."
+      },
+      {
+        "label": "Myeloid/inflammatory mediators lower in cases",
+        "proteins": [
+          "CXCL8",
+          "CCL11",
+          "KYNU",
+          "CHI3L1",
+          "NAMPT",
+          "S100A12",
+          "MMP8"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "CXCL8",
+          "CCL11",
+          "KYNU",
+          "CHI3L1",
+          "NAMPT"
+        ],
+        "rationale": "Modest, coherent decreases in inflammation-related proteins could reflect medication, age/sex or handling effects rather than disease. None survive multiplicity correction, so this is not interpretable as disease biology."
+      },
+      {
+        "label": "Top-ranked hits are mostly near-LOD noise",
+        "proteins": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "IL2RB",
+          "MSTN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "IL2RB"
+        ],
+        "rationale": "Smallest p-values (0.004-0.03) belong to assays 90-98% below LOD, with differences of 0.1-0.2 NPX. With ~2,900 tests, the minimum p of 0.0043 is expected by chance."
+      }
+    ],
+    "summary": "No protein is significant after multiple-testing correction (all q_BH = 1.0). The smallest p-value (0.0043) is about what chance gives across ~2,900 assays, and fewer than 5% of assays have p<0.05, so there is no enrichment of signal. The top hits are largely near-LOD assays. The only structure is a mild, coherent decrease in cases of erythrocyte/cytosolic proteins (CA1, CA2, BLVRB, HAGH, PKLR), which points to a possible pre-analytical or hemolysis difference between groups. Treat this dataset as null, and check sample handling, hemolysis markers, age/sex and batch before any biological interpretation."
+  },
+  "raw": "{\"p_disease_signal\": 0.15,\n \"findings\": [\n  {\"label\": \"Erythrocyte/intracellular enzymes lower in cases\",\n   \"proteins\": [\"CA1\", \"CA2\", \"BLVRB\", \"LHPP\", \"HAGH\", \"PKLR\", \"ALDH1A1\", \"SORD\", \"PRDX6\", \"FBP1\", \"SCLY\", \"KRT18\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"CA1\", \"CA2\", \"BLVRB\", \"LHPP\", \"HAGH\", \"PKLR\", \"ALDH1A1\", \"SORD\"],\n   \"rationale\": \"Many red-cell/cytosolic proteins with 0% below LOD shift together (NPX ~0.3-0.9 lower), the pattern expected from differential hemolysis or cell lysis between groups. All BH q=1, so only weakly supported.\"},\n  {\"label\": \"Myeloid/inflammatory mediators lower in cases\",\n   \"proteins\": [\"CXCL8\", \"CCL11\", \"KYNU\", \"CHI3L1\", \"NAMPT\", \"S100A12\", \"MMP8\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.15,\n   \"evidence\": [\"CXCL8\", \"CCL11\", \"KYNU\", \"CHI3L1\", \"NAMPT\"],\n   \"rationale\": \"Modest, coherent decreases in inflammation-related proteins could reflect medication, age/sex or handling effects rather than disease. None survive multiplicity correction, so this is not interpretable as disease biology.\"},\n  {\"label\": \"Top-ranked hits are mostly near-LOD noise\",\n   \"proteins\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"IL2RB\", \"MSTN\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.05,\n   \"evidence\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"IL2RB\"],\n   \"rationale\": \"Smallest p-values (0.004-0.03) belong to assays 90-98% below LOD, with differences of 0.1-0.2 NPX. With ~2,900 tests, the minimum p of 0.0043 is expected by chance.\"}\n ],\n \"summary\": \"No protein is significant after multiple-testing correction (all q_BH = 1.0). The smallest p-value (0.0043) is about what chance gives across ~2,900 assays, and fewer than 5% of assays have p<0.05, so there is no enrichment of signal. The top hits are largely near-LOD assays. The only structure is a mild, coherent decrease in cases of erythrocyte/cytosolic proteins (CA1, CA2, BLVRB, HAGH, PKLR), which points to a possible pre-analytical or hemolysis difference between groups. Treat this dataset as null, and check sample handling, hemolysis markers, age/sex and batch before any biological interpretation.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.1353815,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43731,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2605,
+    "output_tokens_details": {
+      "thinking_tokens": 1539
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43731
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2605,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43731,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43731,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 50605
+}

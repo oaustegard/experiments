@@ -1,0 +1,209 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine and checkpoint module",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0051",
+          "P0072"
+        ],
+        "rationale": "Module q_adj 1.1e-7, adjusted effect 0.91 z, 71% of members same direction. CXCL10 and IFNG keep large adjusted fold changes with no hemolysis linkage. CXCL11 tracks platelet score weakly."
+      },
+      {
+        "label": "Interferon-stimulated and IFN-lambda proteins",
+        "proteins": [
+          "IFNL1",
+          "BST2",
+          "DDX58"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0001",
+          "P0022",
+          "P0007",
+          "AX3"
+        ],
+        "rationale": "Large fold changes, but IFNL1 is 74% below LOD and DDX58 tracks hemolysis_score (p=7e-7). BST2 tracks lung disease. Plausible ISG response, not yet separable from artifact or confounding."
+      },
+      {
+        "label": "Acute-phase response",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M05"
+        ],
+        "rationale": "IL-6-driven module up, adjusted q 0.0036; LBP and PTX3 individually significant, all members same direction. Not linked to hemolysis or platelet score. Supports systemic inflammation."
+      },
+      {
+        "label": "Kidney-associated down-regulated proteins",
+        "proteins": [
+          "DSC2",
+          "BOC",
+          "ROR1",
+          "SCARF2",
+          "CD93",
+          "NCS1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P0010",
+          "P0008",
+          "P0011",
+          "P0013",
+          "P0019",
+          "P0029"
+        ],
+        "rationale": "Strongest covariate for each is kidney_disease (p down to 1e-6). Controls carry about twice the kidney disease burden. Residual adjusted effects may reflect incomplete adjustment for a binary comorbidity."
+      },
+      {
+        "label": "Filtration, ECM and tubular axis (AX1)",
+        "proteins": [
+          "LCN2",
+          "MMP12",
+          "MMP7",
+          "MMP10"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "AX1",
+          "M03",
+          "M04",
+          "P0015"
+        ],
+        "rationale": "AX1 tracks kidney_disease (rho 0.48) and age (0.44) nearly as strongly as case status (-0.46). Tubular and MMP members fall in cases, who are younger with less kidney disease."
+      },
+      {
+        "label": "Type-2 chemokines",
+        "proteins": [
+          "CCL24",
+          "CCL22",
+          "CCL17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M02",
+          "P0041",
+          "lung covariate_balance"
+        ],
+        "rationale": "Adjusted q 1.7e-4, but controls have about three times the lung disease burden and CCL24 tracks lung (p=0.011). Type-2 chemokines rise with airway and atopic disease, so residual confounding is unresolved."
+      },
+      {
+        "label": "Hemolysis-linked up proteins",
+        "proteins": [
+          "NADK",
+          "CCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P0003",
+          "P0026",
+          "AX2",
+          "M14"
+        ],
+        "rationale": "NADK and CCL7 track hemolysis_score (p 1.8e-4, 4.6e-3). Cases show higher erythrocyte-lysis score (0.70 vs 0.37) and AX2 correlates 0.63 with hemolysis. Adjustment persists but cannot exclude hemolysis-driven elevation."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "SELP",
+          "ITGB1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.35,
+        "evidence": [
+          "P0247",
+          "P0025",
+          "M12",
+          "AX4"
+        ],
+        "rationale": "SELP tracks platelet_score (p 7.6e-20), and cases score lower (-0.26 vs 0.02). Platelet module is not significant and no samples were flagged. May reflect platelet content or handling rather than disease."
+      },
+      {
+        "label": "Cardiorenal natriuretic marker",
+        "proteins": [
+          "NTproBNP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P0028",
+          "heart covariate_balance"
+        ],
+        "rationale": "Large drop (fc 0.16 unadjusted, 0.22 adjusted), but 45% of values are below LOD. Controls have over twice the heart disease burden, so cardiac strain confounding is likely."
+      }
+    ],
+    "summary": "A robust IFN-gamma chemokine module (CXCL10, IFNG; q_adj 1e-7) and acute-phase response (LBP, PTX3) persist after adjustment, supporting a genuine inflammatory disease signal. Many large down-regulated proteins (DSC2, ROR1, BOC, NTproBNP) track kidney and heart disease, which controls carry more often, so they are probably confounded. Hemolysis (NADK, CCL7) and platelet-content (SELP) artifacts are plausible for smaller subsets. IFNL1 is mostly below LOD, so its large fold change is unreliable. Comorbidity adjustment is binary, so residual confounding cannot be excluded."
+  },
+  "raw": "{\"p_disease_signal\": 0.8,\n \"findings\": [\n  {\"label\": \"IFN-gamma chemokine and checkpoint module\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"M01\", \"P0005\", \"P0051\", \"P0072\"], \"rationale\": \"Module q_adj 1.1e-7, adjusted effect 0.91 z, 71% of members same direction. CXCL10 and IFNG keep large adjusted fold changes with no hemolysis linkage. CXCL11 tracks platelet score weakly.\"},\n  {\"label\": \"Interferon-stimulated and IFN-lambda proteins\", \"proteins\": [\"IFNL1\", \"BST2\", \"DDX58\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P0001\", \"P0022\", \"P0007\", \"AX3\"], \"rationale\": \"Large fold changes, but IFNL1 is 74% below LOD and DDX58 tracks hemolysis_score (p=7e-7). BST2 tracks lung disease. Plausible ISG response, not yet separable from artifact or confounding.\"},\n  {\"label\": \"Acute-phase response\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M05\"], \"rationale\": \"IL-6-driven module up, adjusted q 0.0036; LBP and PTX3 individually significant, all members same direction. Not linked to hemolysis or platelet score. Supports systemic inflammation.\"},\n  {\"label\": \"Kidney-associated down-regulated proteins\", \"proteins\": [\"DSC2\", \"BOC\", \"ROR1\", \"SCARF2\", \"CD93\", \"NCS1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P0010\", \"P0008\", \"P0011\", \"P0013\", \"P0019\", \"P0029\"], \"rationale\": \"Strongest covariate for each is kidney_disease (p down to 1e-6). Controls carry about twice the kidney disease burden. Residual adjusted effects may reflect incomplete adjustment for a binary comorbidity.\"},\n  {\"label\": \"Filtration, ECM and tubular axis (AX1)\", \"proteins\": [\"LCN2\", \"MMP12\", \"MMP7\", \"MMP10\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"AX1\", \"M03\", \"M04\", \"P0015\"], \"rationale\": \"AX1 tracks kidney_disease (rho 0.48) and age (0.44) nearly as strongly as case status (-0.46). Tubular and MMP members fall in cases, who are younger with less kidney disease.\"},\n  {\"label\": \"Type-2 chemokines\", \"proteins\": [\"CCL24\", \"CCL22\", \"CCL17\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M02\", \"P0041\", \"lung covariate_balance\"], \"rationale\": \"Adjusted q 1.7e-4, but controls have about three times the lung disease burden and CCL24 tracks lung (p=0.011). Type-2 chemokines rise with airway and atopic disease, so residual confounding is unresolved.\"},\n  {\"label\": \"Hemolysis-linked up proteins\", \"proteins\": [\"NADK\", \"CCL7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"P0003\", \"P0026\", \"AX2\", \"M14\"], \"rationale\": \"NADK and CCL7 track hemolysis_score (p 1.8e-4, 4.6e-3). Cases show higher erythrocyte-lysis score (0.70 vs 0.37) and AX2 correlates 0.63 with hemolysis. Adjustment persists but cannot exclude hemolysis-driven elevation.\"},\n  {\"label\": \"Platelet-derived proteins\", \"proteins\": [\"SELP\", \"ITGB1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.35, \"evidence\": [\"P0247\", \"P0025\", \"M12\", \"AX4\"], \"rationale\": \"SELP tracks platelet_score (p 7.6e-20), and cases score lower (-0.26 vs 0.02). Platelet module is not significant and no samples were flagged. May reflect platelet content or handling rather than disease.\"},\n  {\"label\": \"Cardiorenal natriuretic marker\", \"proteins\": [\"NTproBNP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P0028\", \"heart covariate_balance\"], \"rationale\": \"Large drop (fc 0.16 unadjusted, 0.22 adjusted), but 45% of values are below LOD. Controls have over twice the heart disease burden, so cardiac strain confounding is likely.\"}\n ],\n \"summary\": \"A robust IFN-gamma chemokine module (CXCL10, IFNG; q_adj 1e-7) and acute-phase response (LBP, PTX3) persist after adjustment, supporting a genuine inflammatory disease signal. Many large down-regulated proteins (DSC2, ROR1, BOC, NTproBNP) track kidney and heart disease, which controls carry more often, so they are probably confounded. Hemolysis (NADK, CCL7) and platelet-content (SELP) artifacts are plausible for smaller subsets. IFNL1 is mostly below LOD, so its large fold change is unreliable. Comorbidity adjustment is binary, so residual confounding cannot be excluded.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.0096727,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23800,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13395,
+    "output_tokens_details": {
+      "thinking_tokens": 11338
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23800
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13395,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23800,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23800,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 40040
+}

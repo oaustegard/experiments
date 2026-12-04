@@ -1,0 +1,191 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Acute-phase/innate module up in cases",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M01",
+          "P0004",
+          "P0010",
+          "P0019"
+        ],
+        "rationale": "All members rise (same-direction 1.0). Unadjusted q 0.018, but adjusted q 0.12 and no member reaches q<0.05. Fits a viral or inflammatory response; suggestive only."
+      },
+      {
+        "label": "IFN-gamma response module up in cases",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M02"
+        ],
+        "rationale": "Coherent upward shift (same-direction 1.0), unadjusted q 0.035, adjusted q 0.12. Interferon-stimulated chemokines fit a viral response, but no member is significant after adjustment."
+      },
+      {
+        "label": "SEMA4C top raw hit, lung-linked",
+        "proteins": [
+          "SEMA4C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P0001",
+          "covariate_balance.lung"
+        ],
+        "rationale": "Largest unadjusted hit (fc 1.36, q 0.015) but q_adj 0.23. Lung is its strongest covariate (p 0.0004), and lung differs between groups (0.17 vs 0.36)."
+      },
+      {
+        "label": "Lung comorbidity imbalance inflating top hits",
+        "proteins": [
+          "SEMA4C",
+          "C1QA",
+          "B4GALT1",
+          "CCL20",
+          "BST2",
+          "SDC1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.lung",
+          "P0001",
+          "P0003",
+          "P0005",
+          "P0009",
+          "P0017",
+          "P0021"
+        ],
+        "rationale": "Controls have more chronic lung disease (p=0.03). Lung is the strongest covariate for many top-30 hits, so raw case fold changes partly reflect comorbidity. Adjusted fold changes shrink."
+      },
+      {
+        "label": "Platelet and hemolysis preanalytical noise",
+        "proteins": [
+          "NDUFS6",
+          "LGMN",
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M09",
+          "M13",
+          "AX2",
+          "P0025",
+          "P0015"
+        ],
+        "rationale": "NDUFS6 tracks platelet_score (p 4e-10; 26% below LOD). AX2 correlates with platelet (-0.62) and hemolysis (-0.59). Scores do not differ by case status (p 0.61, 0.88)."
+      },
+      {
+        "label": "Case-linked axis AX3, possibly comorbidity",
+        "proteins": [
+          "FLT1",
+          "SIGLEC6",
+          "IL4R"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "AX3"
+        ],
+        "rationale": "Most case-correlated axis (Spearman 0.32), aligned with acute-phase, IFN-gamma and endothelial modules. Lung correlates -0.42 with it, so comorbidity may explain the association."
+      },
+      {
+        "label": "PLA2G2A detection-limit artifact",
+        "proteins": [
+          "PLA2G2A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "P0007"
+        ],
+        "rationale": "54.5% of values are below LOD. Unadjusted fc 2.09 with q 0.42 likely reflects detection-limit values, not reliable biology. Treat as unquantifiable."
+      },
+      {
+        "label": "Age and kidney axis, not case-related",
+        "proteins": [
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "M06"
+        ],
+        "rationale": "AX1 tracks age (0.44) and kidney disease (0.49) but barely tracks case status (0.07). Kidney filtration module effects are small after adjustment (q 0.6). Nuisance, not disease."
+      }
+    ],
+    "summary": "No protein or module survives FDR after adjustment: zero proteins have q_adj<0.10, and no module member reaches q<0.05. The most credible signal is coherent but weak: acute-phase (IL6, LBP, PTX3) and IFN-gamma modules rise in cases (unadjusted q 0.018 and 0.035; adjusted q 0.12). The largest raw hit, SEMA4C, tracks lung comorbidity, which is imbalanced between groups (p=0.03), so adjusted estimates need cautious reading. Preanalytical scores do not differ by case status, but platelet and hemolysis axes add noise. Controls likely included other respiratory infections, which would blunt a SARS-CoV-2-specific contrast. Next: sensitivity analysis adjusting for lung, and check whether platelet_score is a mediator rather than a confounder."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Acute-phase/innate module up in cases\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M01\", \"P0004\", \"P0010\", \"P0019\"], \"rationale\": \"All members rise (same-direction 1.0). Unadjusted q 0.018, but adjusted q 0.12 and no member reaches q<0.05. Fits a viral or inflammatory response; suggestive only.\"}, {\"label\": \"IFN-gamma response module up in cases\", \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M02\"], \"rationale\": \"Coherent upward shift (same-direction 1.0), unadjusted q 0.035, adjusted q 0.12. Interferon-stimulated chemokines fit a viral response, but no member is significant after adjustment.\"}, {\"label\": \"SEMA4C top raw hit, lung-linked\", \"proteins\": [\"SEMA4C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P0001\", \"covariate_balance.lung\"], \"rationale\": \"Largest unadjusted hit (fc 1.36, q 0.015) but q_adj 0.23. Lung is its strongest covariate (p 0.0004), and lung differs between groups (0.17 vs 0.36).\"}, {\"label\": \"Lung comorbidity imbalance inflating top hits\", \"proteins\": [\"SEMA4C\", \"C1QA\", \"B4GALT1\", \"CCL20\", \"BST2\", \"SDC1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.lung\", \"P0001\", \"P0003\", \"P0005\", \"P0009\", \"P0017\", \"P0021\"], \"rationale\": \"Controls have more chronic lung disease (p=0.03). Lung is the strongest covariate for many top-30 hits, so raw case fold changes partly reflect comorbidity. Adjusted fold changes shrink.\"}, {\"label\": \"Platelet and hemolysis preanalytical noise\", \"proteins\": [\"NDUFS6\", \"LGMN\", \"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M09\", \"M13\", \"AX2\", \"P0025\", \"P0015\"], \"rationale\": \"NDUFS6 tracks platelet_score (p 4e-10; 26% below LOD). AX2 correlates with platelet (-0.62) and hemolysis (-0.59). Scores do not differ by case status (p 0.61, 0.88).\"}, {\"label\": \"Case-linked axis AX3, possibly comorbidity\", \"proteins\": [\"FLT1\", \"SIGLEC6\", \"IL4R\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"AX3\"], \"rationale\": \"Most case-correlated axis (Spearman 0.32), aligned with acute-phase, IFN-gamma and endothelial modules. Lung correlates -0.42 with it, so comorbidity may explain the association.\"}, {\"label\": \"PLA2G2A detection-limit artifact\", \"proteins\": [\"PLA2G2A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"P0007\"], \"rationale\": \"54.5% of values are below LOD. Unadjusted fc 2.09 with q 0.42 likely reflects detection-limit values, not reliable biology. Treat as unquantifiable.\"}, {\"label\": \"Age and kidney axis, not case-related\", \"proteins\": [\"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"AX1\", \"M06\"], \"rationale\": \"AX1 tracks age (0.44) and kidney disease (0.49) but barely tracks case status (0.07). Kidney filtration module effects are small after adjustment (q 0.6). Nuisance, not disease.\"}], \"summary\": \"No protein or module survives FDR after adjustment: zero proteins have q_adj<0.10, and no module member reaches q<0.05. The most credible signal is coherent but weak: acute-phase (IL6, LBP, PTX3) and IFN-gamma modules rise in cases (unadjusted q 0.018 and 0.035; adjusted q 0.12). The largest raw hit, SEMA4C, tracks lung comorbidity, which is imbalanced between groups (p=0.03), so adjusted estimates need cautious reading. Preanalytical scores do not differ by case status, but platelet and hemolysis axes add noise. Controls likely included other respiratory infections, which would blunt a SARS-CoV-2-specific contrast. Next: sensitivity analysis adjusting for lung, and check whether platelet_score is a mediator rather than a confounder.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.006099825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12553,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9061,
+    "output_tokens_details": {
+      "thinking_tokens": 7182
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12553
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9061,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12553,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12553,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20467
+}

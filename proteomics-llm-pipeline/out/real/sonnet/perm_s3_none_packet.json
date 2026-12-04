@@ -1,0 +1,106 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.07,
+    "findings": [
+      {
+        "label": "Platelet-linked intracellular protein elevation",
+        "proteins": [
+          "CASP2",
+          "MAP4K5",
+          "FXYD5",
+          "ITGB5",
+          "CLPP",
+          "EBAG9",
+          "PTPN1",
+          "CASP3",
+          "VPS53",
+          "CALCOCO1",
+          "TJAP1",
+          "FOXO1",
+          "NFATC1",
+          "PLXNA4",
+          "GOPC",
+          "MESD",
+          "GRAP2",
+          "RHOC",
+          "ITGB1BP2",
+          "TRIM5",
+          "SRC",
+          "KIFBP",
+          "SOD2",
+          "SERPINB9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "P0002",
+          "P0003",
+          "P0006",
+          "P0009",
+          "P0025",
+          "P0028",
+          "M01",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "Mostly intracellular proteins tracking platelet_score (p down to 1e-25). Fold changes shrink after platelet adjustment and none reach q<0.10. Cases have somewhat higher platelet scores and both flagged samples, consistent with handling carryover."
+      },
+      {
+        "label": "KIR2DL3 lower in cases",
+        "proteins": [
+          "KIR2DL3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P0001"
+        ],
+        "rationale": "Unadjusted and adjusted q are 0.24 and 0.5. 45% of values are below LOD, and age is the strongest covariate. This is a weak, non-significant trend that cannot be attributed to disease."
+      }
+    ],
+    "summary": "No protein reaches adjusted q<0.10 and no biology module is significant (all q_adj \u22650.8). Covariates are well balanced between groups. The top unadjusted hits are mainly intracellular proteins that track the platelet score very strongly. Their fold changes attenuate after adjustment, so they most likely reflect platelet or cellular carryover from sample handling, since cases have a slightly higher platelet score and both flagged samples. The principal axes AX1 and AX2 track nuisance and covariate variation, not case status. Hemolysis is balanced between groups. The data do not support a disease-related protein signal.",
+    "note": "Platelet/handling-driven differences should be excluded before any disease interpretation."
+  },
+  "raw": "{\"p_disease_signal\":0.07,\"findings\":[{\"label\":\"Platelet-linked intracellular protein elevation\",\"proteins\":[\"CASP2\",\"MAP4K5\",\"FXYD5\",\"ITGB5\",\"CLPP\",\"EBAG9\",\"PTPN1\",\"CASP3\",\"VPS53\",\"CALCOCO1\",\"TJAP1\",\"FOXO1\",\"NFATC1\",\"PLXNA4\",\"GOPC\",\"MESD\",\"GRAP2\",\"RHOC\",\"ITGB1BP2\",\"TRIM5\",\"SRC\",\"KIFBP\",\"SOD2\",\"SERPINB9\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.8,\"evidence\":[\"P0002\",\"P0003\",\"P0006\",\"P0009\",\"P0025\",\"P0028\",\"M01\",\"AX2\",\"AX3\"],\"rationale\":\"Mostly intracellular proteins tracking platelet_score (p down to 1e-25). Fold changes shrink after platelet adjustment and none reach q<0.10. Cases have somewhat higher platelet scores and both flagged samples, consistent with handling carryover.\"},{\"label\":\"KIR2DL3 lower in cases\",\"proteins\":[\"KIR2DL3\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.2,\"evidence\":[\"P0001\"],\"rationale\":\"Unadjusted and adjusted q are 0.24 and 0.5. 45% of values are below LOD, and age is the strongest covariate. This is a weak, non-significant trend that cannot be attributed to disease.\"}],\"summary\":\"No protein reaches adjusted q<0.10 and no biology module is significant (all q_adj \u22650.8). Covariates are well balanced between groups. The top unadjusted hits are mainly intracellular proteins that track the platelet score very strongly. Their fold changes attenuate after adjustment, so they most likely reflect platelet or cellular carryover from sample handling, since cases have a slightly higher platelet score and both flagged samples. The principal axes AX1 and AX2 track nuisance and covariate variation, not case status. Hemolysis is balanced between groups. The data do not support a disease-related protein signal.\",\"note\":\"Platelet/handling-driven differences should be excluded before any disease interpretation.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.046759,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12622,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1520,
+    "output_tokens_details": {
+      "thinking_tokens": 739
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12622
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1520,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12622,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12622,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20828
+}

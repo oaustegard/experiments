@@ -1,0 +1,161 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Interferon-stimulated immune activation",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "BST2",
+          "SAMD9L",
+          "CCL8",
+          "CCL7",
+          "GZMB",
+          "LAP3",
+          "TYMP",
+          "IL18R1",
+          "LGALS9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "CXCL10 p=7e-12, fold 6.8",
+          "DDX58 p=3e-12",
+          "BST2 p=2.2e-10",
+          "CXCL11 p=3.5e-9",
+          "SAMD9L p=2.4e-9"
+        ],
+        "rationale": "Coherent interferon-stimulated and chemokine pattern across unrelated genes, with strong q-values, suggests real immune activation. Controls are more immunosuppressed, which may dampen their levels and inflate the difference."
+      },
+      {
+        "label": "Low-detection interferon proteins",
+        "proteins": [
+          "IFNL1",
+          "IFNG"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IFNL1 73.7% below LOD",
+          "IFNG 25.3% below LOD"
+        ],
+        "rationale": "These have the largest fold changes, but most IFNL1 values sit below LOD, mainly in controls. The apparent upregulation may reflect detection-limit effects rather than quantitative differences."
+      },
+      {
+        "label": "Natriuretic peptide drop tracks heart and kidney comorbidity",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "NTproBNP fold 0.127, p=2.5e-8",
+          "NPPB fold 0.137, p=6.5e-8",
+          "heart 0.13 vs 0.31; kidney_disease 0.17 vs 0.31"
+        ],
+        "rationale": "Natriuretic peptides rise with heart and kidney disease. Controls have more of both, so the case drop reflects comorbidity imbalance rather than disease. Roughly 45% of values are below LOD."
+      },
+      {
+        "label": "Broad tissue and ECM protein downshift",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "HSPG2",
+          "COMP",
+          "MMP12",
+          "CRTAC1",
+          "TFF1",
+          "TFF2",
+          "REG4",
+          "CD93"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Many assays at fold 0.3-0.6, p<1e-9",
+          "age and comorbidity imbalance in cohort table"
+        ],
+        "rationale": "Many unrelated tissue-derived proteins are uniformly lower, which looks like a batch, matrix, or collection effect. Age and comorbidity imbalance may contribute. Plate or batch data are needed."
+      },
+      {
+        "label": "Platelet markers lower in cases",
+        "proteins": [
+          "SELP",
+          "GP6",
+          "GP1BA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "SELP fold 0.627, p=2.9e-5",
+          "GP6 fold 0.579, p=0.0003"
+        ],
+        "rationale": "The direction is opposite to what slow processing or platelet activation would produce. No hemolysis markers appear in the export, so a preanalytical artifact cannot be fully excluded."
+      },
+      {
+        "label": "Adipokine pattern does not match higher BMI",
+        "proteins": [
+          "FABP4",
+          "LEP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.25,
+        "evidence": [
+          "FABP4 fold 0.54, p=0.00024",
+          "LEP fold 1.48, p=0.27"
+        ],
+        "rationale": "Cases have higher BMI, yet FABP4 is lower and LEP is not significantly raised. BMI imbalance is unlikely to explain much of the signal, but it should be adjusted for."
+      }
+    ],
+    "summary": "The strongest credible signal is a coherent interferon-stimulated chemokine pattern in cases (CXCL10, DDX58, BST2, CXCL11), most consistent with immune activation. Natriuretic peptide differences largely reflect the heart and kidney comorbidity imbalance. The broad downshift of tissue and ECM proteins at fold 0.3-0.6 looks like a batch or matrix effect and needs plate data. IFNL1 and IFNG are unreliable given heavy below-LOD values. Adjust for age, BMI, comorbidities, immunosuppression, and batch before interpreting any finding."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"Interferon-stimulated immune activation\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"DDX58\", \"BST2\", \"SAMD9L\", \"CCL8\", \"CCL7\", \"GZMB\", \"LAP3\", \"TYMP\", \"IL18R1\", \"LGALS9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"CXCL10 p=7e-12, fold 6.8\", \"DDX58 p=3e-12\", \"BST2 p=2.2e-10\", \"CXCL11 p=3.5e-9\", \"SAMD9L p=2.4e-9\"], \"rationale\": \"Coherent interferon-stimulated and chemokine pattern across unrelated genes, with strong q-values, suggests real immune activation. Controls are more immunosuppressed, which may dampen their levels and inflate the difference.\"}, {\"label\": \"Low-detection interferon proteins\", \"proteins\": [\"IFNL1\", \"IFNG\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IFNL1 73.7% below LOD\", \"IFNG 25.3% below LOD\"], \"rationale\": \"These have the largest fold changes, but most IFNL1 values sit below LOD, mainly in controls. The apparent upregulation may reflect detection-limit effects rather than quantitative differences.\"}, {\"label\": \"Natriuretic peptide drop tracks heart and kidney comorbidity\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"NTproBNP fold 0.127, p=2.5e-8\", \"NPPB fold 0.137, p=6.5e-8\", \"heart 0.13 vs 0.31; kidney_disease 0.17 vs 0.31\"], \"rationale\": \"Natriuretic peptides rise with heart and kidney disease. Controls have more of both, so the case drop reflects comorbidity imbalance rather than disease. Roughly 45% of values are below LOD.\"}, {\"label\": \"Broad tissue and ECM protein downshift\", \"proteins\": [\"CDON\", \"BOC\", \"HSPG2\", \"COMP\", \"MMP12\", \"CRTAC1\", \"TFF1\", \"TFF2\", \"REG4\", \"CD93\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Many assays at fold 0.3-0.6, p<1e-9\", \"age and comorbidity imbalance in cohort table\"], \"rationale\": \"Many unrelated tissue-derived proteins are uniformly lower, which looks like a batch, matrix, or collection effect. Age and comorbidity imbalance may contribute. Plate or batch data are needed.\"}, {\"label\": \"Platelet markers lower in cases\", \"proteins\": [\"SELP\", \"GP6\", \"GP1BA\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"SELP fold 0.627, p=2.9e-5\", \"GP6 fold 0.579, p=0.0003\"], \"rationale\": \"The direction is opposite to what slow processing or platelet activation would produce. No hemolysis markers appear in the export, so a preanalytical artifact cannot be fully excluded.\"}, {\"label\": \"Adipokine pattern does not match higher BMI\", \"proteins\": [\"FABP4\", \"LEP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.25, \"evidence\": [\"FABP4 fold 0.54, p=0.00024\", \"LEP fold 1.48, p=0.27\"], \"rationale\": \"Cases have higher BMI, yet FABP4 is lower and LEP is not significantly raised. BMI imbalance is unlikely to explain much of the signal, but it should be adjusted for.\"}], \"summary\": \"The strongest credible signal is a coherent interferon-stimulated chemokine pattern in cases (CXCL10, DDX58, BST2, CXCL11), most consistent with immune activation. Natriuretic peptide differences largely reflect the heart and kidney comorbidity imbalance. The broad downshift of tissue and ECM proteins at fold 0.3-0.6 looks like a batch or matrix effect and needs plate data. IFNL1 and IFNG are unreliable given heavy below-LOD values. Adjust for age, BMI, comorbidities, immunosuppression, and batch before interpreting any finding.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.010539449999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45946,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9592,
+    "output_tokens_details": {
+      "thinking_tokens": 7980
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45946
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9592,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45946,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45946,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 55899
+}

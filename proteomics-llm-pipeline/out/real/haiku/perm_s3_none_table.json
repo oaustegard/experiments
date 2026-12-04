@@ -1,0 +1,161 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Intracellular proteins higher in cases (possible cell lysis or handling)",
+        "proteins": [
+          "CALCOCO1",
+          "EBAG9",
+          "SNAP29",
+          "TXLNA",
+          "RHOC",
+          "PPP1R9B",
+          "HSPB1",
+          "DNAJA2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "CALCOCO1 p=0.0043 fold 2.08 pct_below_lod 0",
+          "EBAG9 p=0.0047 fold 2.04",
+          "SNAP29 p=0.0072 fold 1.92",
+          "TXLNA p=0.0081 fold 1.87",
+          "RHOC p=0.010 fold 1.99",
+          "PPP1R9B p=0.015 fold 2.37",
+          "HSPB1 p=0.012 fold 1.91",
+          "DNAJA2 p=0.016 fold 1.93",
+          "q_BH=0.32 for all"
+        ],
+        "rationale": "Several non-secreted intracellular proteins, all fully detected, are about 1.9-2.4 fold higher in cases. This suggests leukocyte lysis or handling differences. None survives FDR (q=0.32)."
+      },
+      {
+        "label": "Activation-type immune markers modestly higher in cases",
+        "proteins": [
+          "CD69",
+          "CD40LG",
+          "CCL5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "CD69 p=0.021 fold 1.88",
+          "CD40LG p=0.048 fold 1.67",
+          "CCL5 p=0.028 fold 1.53",
+          "SELP p=0.30 (not significant)"
+        ],
+        "rationale": "CD69, CD40LG and CCL5 are higher in cases, consistent with ex vivo activation, platelet release, or immune activation. PF4 and PPBP are absent. Evidence is nominal only, so artifact cannot be separated from biology."
+      },
+      {
+        "label": "Natriuretic peptides lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "NTproBNP p=0.017 fold 0.70 pct_below_lod 60.6",
+          "NPPB p=0.029 fold 0.61 pct_below_lod 57.6",
+          "cohort heart 0.10 vs 0.18"
+        ],
+        "rationale": "Both cardiac natriuretic peptides are lower in cases, matching fewer heart-disease cases (0.10 vs 0.18). Most values sit near LOD and n is small. Likely comorbidity imbalance rather than disease biology."
+      },
+      {
+        "label": "KIR2DL3 lower in cases",
+        "proteins": [
+          "KIR2DL3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "KIR2DL3 p=0.001 fold 0.70 pct_below_lod 45.5",
+          "KIR3DL1 p=0.86 (unchanged)"
+        ],
+        "rationale": "Strongest nominal hit, but about half of values are below LOD and the assay tracks a genotype-dependent NK receptor. KIR3DL1 is unchanged. Likely a detection or genotype effect; not FDR-supported."
+      },
+      {
+        "label": "Top-ranked hits dominated by near-LOD assays",
+        "proteins": [
+          "CTF1",
+          "VASH1",
+          "PRKAB1",
+          "FXYD5",
+          "CASP2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "CTF1 pct_below_lod 94.9",
+          "VASH1 pct_below_lod 96.0",
+          "PRKAB1 pct_below_lod 63.6",
+          "FXYD5 pct_below_lod 74.7",
+          "CASP2 pct_below_lod 60.6"
+        ],
+        "rationale": "Several highly ranked hits have most values below LOD, so their median differences are unreliable. Fold changes of 1.1-1.25 near the detection floor are most likely noise."
+      },
+      {
+        "label": "BMI-linked proteins show no shift",
+        "proteins": [
+          "LEP",
+          "FABP4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.15,
+        "evidence": [
+          "LEP p=0.89 fold 0.99",
+          "FABP4 p=0.66 fold 1.37",
+          "cohort bmi_cat 2.38 vs 2.13"
+        ],
+        "rationale": "Leptin is unchanged and FABP4 is only mildly higher (p=0.66), so the modest BMI imbalance leaves little footprint. Confounding is unlikely to explain the nominal signal, but adjustment is still needed."
+      }
+    ],
+    "summary": "No assay passes FDR correction (minimum q=0.32), so no disease-specific protein signal is established. There is a nominal excess: about 173 assays reach p<0.05 versus roughly 73 expected by chance, mostly higher in cases. The leading pattern is intracellular and activation-type proteins, most consistent with preanalytical cell lysis or activation, or plate/batch effects. Natriuretic peptides are lower in cases, plausibly from heart-disease imbalance. Covariate differences are small, but adjustment for BMI, diabetes and cardiac history is needed. Check processing time, hemolysis and plate layout before interpreting any biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Intracellular proteins higher in cases (possible cell lysis or handling)\", \"proteins\": [\"CALCOCO1\", \"EBAG9\", \"SNAP29\", \"TXLNA\", \"RHOC\", \"PPP1R9B\", \"HSPB1\", \"DNAJA2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"CALCOCO1 p=0.0043 fold 2.08 pct_below_lod 0\", \"EBAG9 p=0.0047 fold 2.04\", \"SNAP29 p=0.0072 fold 1.92\", \"TXLNA p=0.0081 fold 1.87\", \"RHOC p=0.010 fold 1.99\", \"PPP1R9B p=0.015 fold 2.37\", \"HSPB1 p=0.012 fold 1.91\", \"DNAJA2 p=0.016 fold 1.93\", \"q_BH=0.32 for all\"], \"rationale\": \"Several non-secreted intracellular proteins, all fully detected, are about 1.9-2.4 fold higher in cases. This suggests leukocyte lysis or handling differences. None survives FDR (q=0.32).\"}, {\"label\": \"Activation-type immune markers modestly higher in cases\", \"proteins\": [\"CD69\", \"CD40LG\", \"CCL5\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"CD69 p=0.021 fold 1.88\", \"CD40LG p=0.048 fold 1.67\", \"CCL5 p=0.028 fold 1.53\", \"SELP p=0.30 (not significant)\"], \"rationale\": \"CD69, CD40LG and CCL5 are higher in cases, consistent with ex vivo activation, platelet release, or immune activation. PF4 and PPBP are absent. Evidence is nominal only, so artifact cannot be separated from biology.\"}, {\"label\": \"Natriuretic peptides lower in cases\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"NTproBNP p=0.017 fold 0.70 pct_below_lod 60.6\", \"NPPB p=0.029 fold 0.61 pct_below_lod 57.6\", \"cohort heart 0.10 vs 0.18\"], \"rationale\": \"Both cardiac natriuretic peptides are lower in cases, matching fewer heart-disease cases (0.10 vs 0.18). Most values sit near LOD and n is small. Likely comorbidity imbalance rather than disease biology.\"}, {\"label\": \"KIR2DL3 lower in cases\", \"proteins\": [\"KIR2DL3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"KIR2DL3 p=0.001 fold 0.70 pct_below_lod 45.5\", \"KIR3DL1 p=0.86 (unchanged)\"], \"rationale\": \"Strongest nominal hit, but about half of values are below LOD and the assay tracks a genotype-dependent NK receptor. KIR3DL1 is unchanged. Likely a detection or genotype effect; not FDR-supported.\"}, {\"label\": \"Top-ranked hits dominated by near-LOD assays\", \"proteins\": [\"CTF1\", \"VASH1\", \"PRKAB1\", \"FXYD5\", \"CASP2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"CTF1 pct_below_lod 94.9\", \"VASH1 pct_below_lod 96.0\", \"PRKAB1 pct_below_lod 63.6\", \"FXYD5 pct_below_lod 74.7\", \"CASP2 pct_below_lod 60.6\"], \"rationale\": \"Several highly ranked hits have most values below LOD, so their median differences are unreliable. Fold changes of 1.1-1.25 near the detection floor are most likely noise.\"}, {\"label\": \"BMI-linked proteins show no shift\", \"proteins\": [\"LEP\", \"FABP4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.15, \"evidence\": [\"LEP p=0.89 fold 0.99\", \"FABP4 p=0.66 fold 1.37\", \"cohort bmi_cat 2.38 vs 2.13\"], \"rationale\": \"Leptin is unchanged and FABP4 is only mildly higher (p=0.66), so the modest BMI imbalance leaves little footprint. Confounding is unlikely to explain the nominal signal, but adjustment is still needed.\"}], \"summary\": \"No assay passes FDR correction (minimum q=0.32), so no disease-specific protein signal is established. There is a nominal excess: about 173 assays reach p<0.05 versus roughly 73 expected by chance, mostly higher in cases. The leading pattern is intracellular and activation-type proteins, most consistent with preanalytical cell lysis or activation, or plate/batch effects. Natriuretic peptides are lower in cases, plausibly from heart-disease imbalance. Covariate differences are small, but adjustment for BMI, diabetes and cardiac history is needed. Check processing time, hemolysis and plate layout before interpreting any biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.012804325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44261,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 14543,
+    "output_tokens_details": {
+      "thinking_tokens": 12660
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44261
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 14543,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44261,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44261,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 53170
+}

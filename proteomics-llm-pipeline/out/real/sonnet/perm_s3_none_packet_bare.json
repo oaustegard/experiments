@@ -1,0 +1,108 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.06,
+    "findings": [
+      {
+        "label": "Platelet-contamination-linked intracellular proteins nominally up in cases",
+        "proteins": [
+          "MAP4K5",
+          "CLPP",
+          "EBAG9",
+          "PTPN1",
+          "CASP3",
+          "CALCOCO1",
+          "GRAP2",
+          "RHOC",
+          "SRC",
+          "ITGB1BP2",
+          "KIFBP",
+          "ITGB5",
+          "FOXO1",
+          "GOPC",
+          "TRIM5",
+          "VPS53",
+          "MESD"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "P0003",
+          "P0006",
+          "P0007",
+          "P0008",
+          "P0009",
+          "P0011",
+          "P0024",
+          "P0025",
+          "M01",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "Top unadjusted hits are intracellular proteins, each strongly tied to platelet_score (p~1e-15 to 1e-25). Fold changes shrink after adjustment and none reaches q<0.10. Cases carry a slightly higher platelet score (0.40 vs 0.05) and both flagged samples."
+      },
+      {
+        "label": "Kidney/age/hypertension-driven major variance axis unrelated to case status",
+        "proteins": [
+          "AGRN",
+          "MDK",
+          "SCARB2",
+          "SPINK4",
+          "ULBP2",
+          "F2R",
+          "SERPINB6",
+          "THY1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "AX1",
+          "M06"
+        ],
+        "rationale": "AX1 is the largest axis (26% of variance) and tracks kidney disease, hypertension, age and the kidney_filtration module. It is uncorrelated with case (rho 0.04), so it is nuisance variance rather than disease signal."
+      }
+    ],
+    "summary": "No credible disease signal. No protein has q_adj<0.10 and no module has q_adj<0.8, with every module effect |z|<0.35 and no consistent direction. The nominal top hits are mostly intracellular proteins whose variation tracks platelet_score. Their case effects shrink after adjustment, and cases have a slightly higher platelet score, so these are best read as a platelet-contamination artifact. Erythrocyte lysis is balanced between groups. The main variance axis reflects kidney function, age and hypertension, not case status. Covariates are well balanced. The study is probably underpowered, or there is no real effect."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.06,\n  \"findings\": [\n    {\n      \"label\": \"Platelet-contamination-linked intracellular proteins nominally up in cases\",\n      \"proteins\": [\"MAP4K5\", \"CLPP\", \"EBAG9\", \"PTPN1\", \"CASP3\", \"CALCOCO1\", \"GRAP2\", \"RHOC\", \"SRC\", \"ITGB1BP2\", \"KIFBP\", \"ITGB5\", \"FOXO1\", \"GOPC\", \"TRIM5\", \"VPS53\", \"MESD\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"P0003\", \"P0006\", \"P0007\", \"P0008\", \"P0009\", \"P0011\", \"P0024\", \"P0025\", \"M01\", \"AX2\", \"AX3\"],\n      \"rationale\": \"Top unadjusted hits are intracellular proteins, each strongly tied to platelet_score (p~1e-15 to 1e-25). Fold changes shrink after adjustment and none reaches q<0.10. Cases carry a slightly higher platelet score (0.40 vs 0.05) and both flagged samples.\"\n    },\n    {\n      \"label\": \"Kidney/age/hypertension-driven major variance axis unrelated to case status\",\n      \"proteins\": [\"AGRN\", \"MDK\", \"SCARB2\", \"SPINK4\", \"ULBP2\", \"F2R\", \"SERPINB6\", \"THY1\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"AX1\", \"M06\"],\n      \"rationale\": \"AX1 is the largest axis (26% of variance) and tracks kidney disease, hypertension, age and the kidney_filtration module. It is uncorrelated with case (rho 0.04), so it is nuisance variance rather than disease signal.\"\n    }\n  ],\n  \"summary\": \"No credible disease signal. No protein has q_adj<0.10 and no module has q_adj<0.8, with every module effect |z|<0.35 and no consistent direction. The nominal top hits are mostly intracellular proteins whose variation tracks platelet_score. Their case effects shrink after adjustment, and cases have a slightly higher platelet score, so these are best read as a platelet-contamination artifact. Erythrocyte lysis is balanced between groups. The main variance axis reflects kidney function, age and hypertension, not case status. Covariates are well balanced. The study is probably underpowered, or there is no real effect.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.047589000000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12422,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1653,
+    "output_tokens_details": {
+      "thinking_tokens": 752
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12422
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1653,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12422,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12422,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20224
+}

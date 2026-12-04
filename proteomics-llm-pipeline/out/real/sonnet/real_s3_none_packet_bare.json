@@ -1,0 +1,204 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.93,
+    "findings": [
+      {
+        "label": "IFN-gamma / interferon-stimulated chemokines and checkpoint ligands",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "LGALS9",
+          "CCL7",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX3",
+          "P0005",
+          "P0010",
+          "P0045",
+          "P0015",
+          "P0038"
+        ],
+        "rationale": "Coherent module: all members rise, effect strengthens after adjustment (q_adj 4e-6), and CXCL10 FC is about 4.5. Controls are older and sicker, so this runs against confounding. Fits acute viral or inflammatory interferon response."
+      },
+      {
+        "label": "Interferon-stimulated genes / antiviral response",
+        "proteins": [
+          "DDX58",
+          "BST2",
+          "SAMD9L",
+          "TYMP",
+          "IFNL1",
+          "WARS"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "P0004",
+          "P0028",
+          "P0029",
+          "P0021",
+          "P0009",
+          "P0037",
+          "AX3"
+        ],
+        "rationale": "Canonical ISGs rise together with the chemokine module and survive adjustment. Some also track platelet or hemolysis scores, and IFNL1 is 77% below LOD, so partial preanalytical contribution cannot be excluded."
+      },
+      {
+        "label": "Mild acute-phase / innate immune activation",
+        "proteins": [
+          "LBP",
+          "C1QA",
+          "LAMP3",
+          "SLAMF7",
+          "LAG3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P0043",
+          "P0050",
+          "P0082",
+          "P0077",
+          "P0095"
+        ],
+        "rationale": "Acute-phase module is up (q_adj 0.021) but only LBP is individually significant. Immune-activation proteins are consistent with the interferon signature."
+      },
+      {
+        "label": "Lower kidney/age/comorbidity-linked proteins in cases",
+        "proteins": [
+          "TNFRSF9",
+          "TNFRSF4",
+          "ROR1",
+          "TGFBR3",
+          "MMP12",
+          "SCARF2",
+          "NCS1",
+          "HAVCR1",
+          "LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M04",
+          "M05",
+          "M09",
+          "AX1",
+          "P0014",
+          "P0022",
+          "P0011",
+          "P0035"
+        ],
+        "rationale": "Controls are older with far more kidney, heart and lung disease. Kidney and tubular modules lose significance after adjustment (q_adj 0.75, 0.13) and MMP12 tracks age. Residual confounding is likely, not disease biology."
+      },
+      {
+        "label": "Hemolysis/platelet-sensitive proteins",
+        "proteins": [
+          "PSME1",
+          "PSME2",
+          "CCL17"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "P0265",
+          "P0186",
+          "P0182",
+          "AX2",
+          "AX4"
+        ],
+        "rationale": "Extreme association with hemolysis_score (p 1e-34, 7e-27) and platelet_score (p 5e-11). Group score differences are null, but adjusted effects are small or fragile. PSME1 and PSME2 are also interferon-inducible, so this is ambiguous."
+      },
+      {
+        "label": "Unexplained top singletons",
+        "proteins": [
+          "C4BPB",
+          "CASC4",
+          "TCN2",
+          "LGMN",
+          "TINAGL1",
+          "NADK"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0002",
+          "P0001",
+          "P0006",
+          "P0016",
+          "P0024",
+          "P0003"
+        ],
+        "rationale": "Strong adjusted effects, but several associate with lung, hemolysis or platelet covariates and none sit in a coherent module. They may be secondary to inflammation or intracellular leakage."
+      },
+      {
+        "label": "Th17 and type-2 axes lower",
+        "proteins": [
+          "CCL24",
+          "IL17A",
+          "IL17C",
+          "IL17F"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M06",
+          "M07"
+        ],
+        "rationale": "Unadjusted Th17 decrease does not hold after adjustment (q_adj 0.17) and type-2 is marginal (q_adj 0.087). Could be real immune skewing or confounding from comorbidities."
+      }
+    ],
+    "summary": "Cases show a robust, coherent interferon response signature: CXCL10, CXCL11, LGALS9, IFNG and CD274 rise with ISGs such as DDX58, BST2, SAMD9L and TYMP, plus mild acute-phase activation, all surviving adjustment. This pattern suggests acute viral or interferon-driven inflammation. Controls are older with more kidney, heart and lung disease, so lower kidney, tubular, TNFRSF and MMP12 signals are mostly confounding. Platelet and hemolysis artifacts are balanced between groups, but PSME1, PSME2 and CCL17 are artifact-sensitive. Several top singletons remain unexplained."
+  },
+  "raw": "{\"p_disease_signal\": 0.93,\n\"findings\": [\n{\"label\": \"IFN-gamma / interferon-stimulated chemokines and checkpoint ligands\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"LGALS9\", \"CCL7\", \"CCL8\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"AX3\", \"P0005\", \"P0010\", \"P0045\", \"P0015\", \"P0038\"], \"rationale\": \"Coherent module: all members rise, effect strengthens after adjustment (q_adj 4e-6), and CXCL10 FC is about 4.5. Controls are older and sicker, so this runs against confounding. Fits acute viral or inflammatory interferon response.\"},\n{\"label\": \"Interferon-stimulated genes / antiviral response\", \"proteins\": [\"DDX58\", \"BST2\", \"SAMD9L\", \"TYMP\", \"IFNL1\", \"WARS\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"P0004\", \"P0028\", \"P0029\", \"P0021\", \"P0009\", \"P0037\", \"AX3\"], \"rationale\": \"Canonical ISGs rise together with the chemokine module and survive adjustment. Some also track platelet or hemolysis scores, and IFNL1 is 77% below LOD, so partial preanalytical contribution cannot be excluded.\"},\n{\"label\": \"Mild acute-phase / innate immune activation\", \"proteins\": [\"LBP\", \"C1QA\", \"LAMP3\", \"SLAMF7\", \"LAG3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M02\", \"P0043\", \"P0050\", \"P0082\", \"P0077\", \"P0095\"], \"rationale\": \"Acute-phase module is up (q_adj 0.021) but only LBP is individually significant. Immune-activation proteins are consistent with the interferon signature.\"},\n{\"label\": \"Lower kidney/age/comorbidity-linked proteins in cases\", \"proteins\": [\"TNFRSF9\", \"TNFRSF4\", \"ROR1\", \"TGFBR3\", \"MMP12\", \"SCARF2\", \"NCS1\", \"HAVCR1\", \"LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"M04\", \"M05\", \"M09\", \"AX1\", \"P0014\", \"P0022\", \"P0011\", \"P0035\"], \"rationale\": \"Controls are older with far more kidney, heart and lung disease. Kidney and tubular modules lose significance after adjustment (q_adj 0.75, 0.13) and MMP12 tracks age. Residual confounding is likely, not disease biology.\"},\n{\"label\": \"Hemolysis/platelet-sensitive proteins\", \"proteins\": [\"PSME1\", \"PSME2\", \"CCL17\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"P0265\", \"P0186\", \"P0182\", \"AX2\", \"AX4\"], \"rationale\": \"Extreme association with hemolysis_score (p 1e-34, 7e-27) and platelet_score (p 5e-11). Group score differences are null, but adjusted effects are small or fragile. PSME1 and PSME2 are also interferon-inducible, so this is ambiguous.\"},\n{\"label\": \"Unexplained top singletons\", \"proteins\": [\"C4BPB\", \"CASC4\", \"TCN2\", \"LGMN\", \"TINAGL1\", \"NADK\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P0002\", \"P0001\", \"P0006\", \"P0016\", \"P0024\", \"P0003\"], \"rationale\": \"Strong adjusted effects, but several associate with lung, hemolysis or platelet covariates and none sit in a coherent module. They may be secondary to inflammation or intracellular leakage.\"},\n{\"label\": \"Th17 and type-2 axes lower\", \"proteins\": [\"CCL24\", \"IL17A\", \"IL17C\", \"IL17F\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M06\", \"M07\"], \"rationale\": \"Unadjusted Th17 decrease does not hold after adjustment (q_adj 0.17) and type-2 is marginal (q_adj 0.087). Could be real immune skewing or confounding from comorbidities.\"}\n],\n\"summary\": \"Cases show a robust, coherent interferon response signature: CXCL10, CXCL11, LGALS9, IFNG and CD274 rise with ISGs such as DDX58, BST2, SAMD9L and TYMP, plus mild acute-phase activation, all surviving adjustment. This pattern suggests acute viral or interferon-driven inflammation. Controls are older with more kidney, heart and lung disease, so lower kidney, tubular, TNFRSF and MMP12 signals are mostly confounding. Platelet and hemolysis artifacts are balanced between groups, but PSME1, PSME2 and CCL17 are artifact-sensitive. Several top singletons remain unexplained.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.098419,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 22946,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4105,
+    "output_tokens_details": {
+      "thinking_tokens": 2282
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 22946
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4105,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 22946,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 22946,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 38709
+}

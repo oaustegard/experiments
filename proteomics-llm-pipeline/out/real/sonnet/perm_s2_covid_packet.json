@@ -1,0 +1,99 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Acute-phase and IFN-gamma modules, modest rise",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN",
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "M01",
+          "M02",
+          "AX3",
+          "P0004",
+          "P0010",
+          "P0019"
+        ],
+        "rationale": "Direction is consistent across members and plausible for viral infection. Unadjusted q is 0.018 and 0.035, but adjusted q is 0.12 for both. No single protein is significant. Controls carry more lung disease, which is a partial confounder (AX3 vs lung -0.42)."
+      },
+      {
+        "label": "Lung-disease-linked top proteins",
+        "proteins": [
+          "SEMA4C",
+          "C1QA",
+          "CCL20",
+          "BST2",
+          "SDC1",
+          "CEACAM1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P0001",
+          "P0003",
+          "P0009",
+          "P0017",
+          "P0021",
+          "P0014"
+        ],
+        "rationale": "Top unadjusted hits are mostly most strongly tied to lung disease, which is imbalanced between groups (17% of cases vs 36% of controls). Adjusted q is 0.23 or higher for all of them, so no case-specific signal is supported."
+      }
+    ],
+    "summary": "No protein reaches adjusted q<0.10, and there are no singleton hits. The only hint of disease biology is a consistent but non-significant rise in acute-phase (IL6, LBP, PTX3) and IFN-gamma-axis proteins, with adjusted q of 0.12 each. This pattern is plausible for SARS-CoV-2, but controls also have acute respiratory illness, which shrinks contrasts. Lung disease is imbalanced and drives many top hits. Platelet and hemolysis scores are balanced between groups, and the artifact axes AX2 and AX4 do not track case status. Kidney and age axes (AX1) are unrelated to case status. Evidence for a real disease signal is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.4,\n \"findings\": [\n  {\"label\": \"Acute-phase and IFN-gamma modules, modest rise\",\n   \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\", \"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.45,\n   \"evidence\": [\"M01\", \"M02\", \"AX3\", \"P0004\", \"P0010\", \"P0019\"],\n   \"rationale\": \"Direction is consistent across members and plausible for viral infection. Unadjusted q is 0.018 and 0.035, but adjusted q is 0.12 for both. No single protein is significant. Controls carry more lung disease, which is a partial confounder (AX3 vs lung -0.42).\"},\n  {\"label\": \"Lung-disease-linked top proteins\",\n   \"proteins\": [\"SEMA4C\", \"C1QA\", \"CCL20\", \"BST2\", \"SDC1\", \"CEACAM1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"P0001\", \"P0003\", \"P0009\", \"P0017\", \"P0021\", \"P0014\"],\n   \"rationale\": \"Top unadjusted hits are mostly most strongly tied to lung disease, which is imbalanced between groups (17% of cases vs 36% of controls). Adjusted q is 0.23 or higher for all of them, so no case-specific signal is supported.\"}\n ],\n \"summary\": \"No protein reaches adjusted q<0.10, and there are no singleton hits. The only hint of disease biology is a consistent but non-significant rise in acute-phase (IL6, LBP, PTX3) and IFN-gamma-axis proteins, with adjusted q of 0.12 each. This pattern is plausible for SARS-CoV-2, but controls also have acute respiratory illness, which shrinks contrasts. Lung disease is imbalanced and drives many top hits. Platelet and hemolysis scores are balanced between groups, and the artifact axes AX2 and AX4 do not track case status. Kidney and age axes (AX1) are unrelated to case status. Evidence for a real disease signal is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.0498015,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12731,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1797,
+    "output_tokens_details": {
+      "thinking_tokens": 972
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12731
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1797,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12731,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12731,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21071
+}

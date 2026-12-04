@@ -1,0 +1,182 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Antiviral interferon-stimulated and chemokine response",
+        "proteins": [
+          "CXCL10",
+          "CCL7",
+          "CCL8",
+          "DDX58",
+          "BST2",
+          "LAP3",
+          "SAMD9L",
+          "TRIM21",
+          "CXCL11",
+          "PSME1",
+          "PSME2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "CXCL10 fold 6.82, p 1.7e-10",
+          "CCL7 fold 8.02, p 3e-9",
+          "DDX58 fold 5.88, p 5.4e-13",
+          "BST2 fold 4.75, p 1.9e-9",
+          "LAP3 fold 6.05, p 1.8e-9",
+          "pct_below_lod 0 for CXCL10, BST2, CCL8"
+        ],
+        "rationale": "Classic ISG and chemokine signature of viral infection, consistent with a SARS-CoV-2 host response. Controls are also acutely ill, so the contrast is COVID versus other respiratory illness."
+      },
+      {
+        "label": "Granzyme cytotoxic lymphocyte activation",
+        "proteins": [
+          "GZMB",
+          "GZMH",
+          "GZMA"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "GZMB fold 3.26, p 4.8e-9",
+          "GZMH fold 1.77, p 1.4e-6",
+          "GZMA fold 1.35, p 0.0018",
+          "pct_below_lod 0 for GZMB"
+        ],
+        "rationale": "Granzyme induction fits cytotoxic and NK or CD8 activation during viral infection. Effect sizes are consistent across the granzyme family."
+      },
+      {
+        "label": "IFN-gamma and IFN-lambda1 cytokines",
+        "proteins": [
+          "IFNG",
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "IFNG fold 6.07, p 1.6e-5, pct_below_lod 32.3",
+          "IFNL1 fold 5.12, p 1.6e-10, pct_below_lod 70.7"
+        ],
+        "rationale": "Biologically plausible antiviral cytokines, but most IFNL1 values are below LOD. Medians are driven by detection frequency, so magnitudes are unreliable."
+      },
+      {
+        "label": "Low-LOD proteins with detection-driven differences",
+        "proteins": [
+          "BRK1",
+          "GGH",
+          "CASP1",
+          "APOH",
+          "TFF3",
+          "MSMB",
+          "CD300LG",
+          "DSG4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "pct_below_lod: BRK1 92.9, GGH 99.0, CASP1 92.9, APOH 81.8, TFF3 81.8, MSMB 62.6, CD300LG 60.6, DSG4 70.7"
+        ],
+        "rationale": "Most values sit at or below LOD, so case-control medians largely reflect detection frequency rather than abundance. Large fold changes here should not be interpreted biologically."
+      },
+      {
+        "label": "Lower tissue, ECM, and epithelial proteins",
+        "proteins": [
+          "CRTAC1",
+          "MFAP5",
+          "CDON",
+          "COMP",
+          "CCL16",
+          "DSG3",
+          "MMP12",
+          "ROR1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "CRTAC1 fold 0.34, p 3e-12",
+          "MFAP5 fold 0.37, p 8.9e-11",
+          "COMP fold 0.43, p 6.3e-10",
+          "ROR1 fold 0.53, pct_below_lod 41.4"
+        ],
+        "rationale": "Broad 2 to 3-fold decreases in ECM and epithelial proteins are not a typical acute-inflammation pattern. Age, comorbidity, batch, or handling differences could drive this, and it needs validation."
+      },
+      {
+        "label": "Glucocorticoid-responsive proteins",
+        "proteins": [
+          "FKBP5",
+          "FKBP4",
+          "TXNRD1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "FKBP5 fold 2.80, p 4.3e-4",
+          "FKBP4 fold 2.08, p 0.0015",
+          "TXNRD1 fold 1.97, p 5.1e-5"
+        ],
+        "rationale": "FKBP5 and FKBP4 are canonical glucocorticoid-induced genes. This suggests steroid exposure or stress differing between groups, a treatment or severity confound rather than viral biology."
+      },
+      {
+        "label": "Lower cardiac stress marker",
+        "proteins": [
+          "NTproBNP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "NTproBNP fold 0.25, p 1.3e-4, pct_below_lod 53.5"
+        ],
+        "rationale": "Lower NT-proBNP in cases points to imbalance in age, heart failure prevalence, or renal function between groups rather than infection biology. Detection is also frequently below LOD."
+      }
+    ],
+    "summary": "The strongest signal is an antiviral ISG and chemokine response (CXCL10, CCL7, DDX58, BST2, LAP3) with granzyme induction, consistent with SARS-CoV-2 biology. Interpret cautiously: controls are also acutely ill, so the contrast is COVID versus other respiratory illness, not versus healthy. Many top hits are mostly below LOD (BRK1, GGH, CASP1, IFNL1) and should be discounted. Glucocorticoid-responsive FKBP5 and the NT-proBNP shift point to treatment and comorbidity imbalance. A broad decrease in ECM and epithelial proteins needs checks for batch and handling. Adjust for age, sex, symptom-onset timing, steroid use, and processing plate."
+  },
+  "raw": "{\"p_disease_signal\": 0.9, \"findings\": [{\"label\": \"Antiviral interferon-stimulated and chemokine response\", \"proteins\": [\"CXCL10\", \"CCL7\", \"CCL8\", \"DDX58\", \"BST2\", \"LAP3\", \"SAMD9L\", \"TRIM21\", \"CXCL11\", \"PSME1\", \"PSME2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"CXCL10 fold 6.82, p 1.7e-10\", \"CCL7 fold 8.02, p 3e-9\", \"DDX58 fold 5.88, p 5.4e-13\", \"BST2 fold 4.75, p 1.9e-9\", \"LAP3 fold 6.05, p 1.8e-9\", \"pct_below_lod 0 for CXCL10, BST2, CCL8\"], \"rationale\": \"Classic ISG and chemokine signature of viral infection, consistent with a SARS-CoV-2 host response. Controls are also acutely ill, so the contrast is COVID versus other respiratory illness.\"}, {\"label\": \"Granzyme cytotoxic lymphocyte activation\", \"proteins\": [\"GZMB\", \"GZMH\", \"GZMA\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"GZMB fold 3.26, p 4.8e-9\", \"GZMH fold 1.77, p 1.4e-6\", \"GZMA fold 1.35, p 0.0018\", \"pct_below_lod 0 for GZMB\"], \"rationale\": \"Granzyme induction fits cytotoxic and NK or CD8 activation during viral infection. Effect sizes are consistent across the granzyme family.\"}, {\"label\": \"IFN-gamma and IFN-lambda1 cytokines\", \"proteins\": [\"IFNG\", \"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"IFNG fold 6.07, p 1.6e-5, pct_below_lod 32.3\", \"IFNL1 fold 5.12, p 1.6e-10, pct_below_lod 70.7\"], \"rationale\": \"Biologically plausible antiviral cytokines, but most IFNL1 values are below LOD. Medians are driven by detection frequency, so magnitudes are unreliable.\"}, {\"label\": \"Low-LOD proteins with detection-driven differences\", \"proteins\": [\"BRK1\", \"GGH\", \"CASP1\", \"APOH\", \"TFF3\", \"MSMB\", \"CD300LG\", \"DSG4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"pct_below_lod: BRK1 92.9, GGH 99.0, CASP1 92.9, APOH 81.8, TFF3 81.8, MSMB 62.6, CD300LG 60.6, DSG4 70.7\"], \"rationale\": \"Most values sit at or below LOD, so case-control medians largely reflect detection frequency rather than abundance. Large fold changes here should not be interpreted biologically.\"}, {\"label\": \"Lower tissue, ECM, and epithelial proteins\", \"proteins\": [\"CRTAC1\", \"MFAP5\", \"CDON\", \"COMP\", \"CCL16\", \"DSG3\", \"MMP12\", \"ROR1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"CRTAC1 fold 0.34, p 3e-12\", \"MFAP5 fold 0.37, p 8.9e-11\", \"COMP fold 0.43, p 6.3e-10\", \"ROR1 fold 0.53, pct_below_lod 41.4\"], \"rationale\": \"Broad 2 to 3-fold decreases in ECM and epithelial proteins are not a typical acute-inflammation pattern. Age, comorbidity, batch, or handling differences could drive this, and it needs validation.\"}, {\"label\": \"Glucocorticoid-responsive proteins\", \"proteins\": [\"FKBP5\", \"FKBP4\", \"TXNRD1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"FKBP5 fold 2.80, p 4.3e-4\", \"FKBP4 fold 2.08, p 0.0015\", \"TXNRD1 fold 1.97, p 5.1e-5\"], \"rationale\": \"FKBP5 and FKBP4 are canonical glucocorticoid-induced genes. This suggests steroid exposure or stress differing between groups, a treatment or severity confound rather than viral biology.\"}, {\"label\": \"Lower cardiac stress marker\", \"proteins\": [\"NTproBNP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"NTproBNP fold 0.25, p 1.3e-4, pct_below_lod 53.5\"], \"rationale\": \"Lower NT-proBNP in cases points to imbalance in age, heart failure prevalence, or renal function between groups rather than infection biology. Detection is also frequently below LOD.\"}], \"summary\": \"The strongest signal is an antiviral ISG and chemokine response (CXCL10, CCL7, DDX58, BST2, LAP3) with granzyme induction, consistent with SARS-CoV-2 biology. Interpret cautiously: controls are also acutely ill, so the contrast is COVID versus other respiratory illness, not versus healthy. Many top hits are mostly below LOD (BRK1, GGH, CASP1, IFNL1) and should be discounted. Glucocorticoid-responsive FKBP5 and the NT-proBNP shift point to treatment and comorbidity imbalance. A broad decrease in ECM and epithelial proteins needs checks for batch and handling. Adjust for age, sex, symptom-onset timing, steroid use, and processing plate.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.01202745,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45246,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12743,
+    "output_tokens_details": {
+      "thinking_tokens": 10662
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45246
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12743,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45246,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45246,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 54696
+}

@@ -1,0 +1,230 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Type I/III interferon antiviral response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "BST2",
+          "TYMP",
+          "SAMD9L",
+          "LAP3",
+          "GBP2",
+          "IFNL1",
+          "IFNG",
+          "PSME1",
+          "PSME2",
+          "TRIM21",
+          "WARS",
+          "SIGLEC1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.95,
+        "evidence": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "IFNL1",
+          "BST2",
+          "SAMD9L",
+          "LAP3"
+        ],
+        "rationale": "Coherent interferon-stimulated gene and chemokine induction with large folds and very low q-values. This is the canonical systemic antiviral signature and fits SARS-CoV-2 infection compared with negative-test respiratory illness."
+      },
+      {
+        "label": "Myeloid activation and innate inflammation",
+        "proteins": [
+          "LBP",
+          "CD14",
+          "HMOX1",
+          "PLA2G2A",
+          "IL6",
+          "IL1RN",
+          "CCL2",
+          "CCL7",
+          "CCL8",
+          "GZMB",
+          "LGALS9",
+          "C1QA",
+          "LAMP3",
+          "IL18R1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "CCL7",
+          "CCL8",
+          "LBP",
+          "CD14",
+          "GZMB",
+          "PLA2G2A",
+          "IL1RN"
+        ],
+        "rationale": "Monocyte chemokines, LPS-axis markers, complement and cytotoxic markers are raised, consistent with acute viral inflammation. Overlaps with the interferon cluster, so is not fully independent."
+      },
+      {
+        "label": "Lymphocyte and Th2-axis proteins lower",
+        "proteins": [
+          "IL7R",
+          "TNFRSF4",
+          "TNFRSF9",
+          "CD160",
+          "CD27",
+          "KLRB1",
+          "CCL17",
+          "CCL24",
+          "CCL16"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "TNFRSF9",
+          "TNFRSF4",
+          "IL7R",
+          "CCL24",
+          "CCL16"
+        ],
+        "rationale": "Lower T/NK-associated and Th2 chemokine proteins fit lymphocyte redistribution in COVID-19. Alternatively, the negative-test controls may include allergic or asthmatic patients."
+      },
+      {
+        "label": "Cardiac and age/comorbidity markers lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB",
+          "EDA2R",
+          "FGF23",
+          "GDF15",
+          "IGFBP1",
+          "CHIT1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "NTproBNP",
+          "NPPB",
+          "EDA2R",
+          "FGF23",
+          "IGFBP1"
+        ],
+        "rationale": "Controls with other respiratory presentations plausibly include more heart failure, older or renally impaired patients. Higher NT-proBNP and EDA2R in controls suggest age or comorbidity imbalance. Adjust for age, sex and comorbidities."
+      },
+      {
+        "label": "Broad decrease in ECM, neuronal and gut-epithelial proteins",
+        "proteins": [
+          "BOC",
+          "CDON",
+          "SCARF2",
+          "CLSTN2",
+          "COMP",
+          "HSPG2",
+          "SPON1",
+          "COL6A3",
+          "OGN",
+          "CCN3",
+          "THBS4",
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "GUCA2A",
+          "LGALS4",
+          "FABP1",
+          "FABP2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "BOC",
+          "CDON",
+          "TFF2",
+          "COMP",
+          "REG4",
+          "FABP1",
+          "OGN"
+        ],
+        "rationale": "A diffuse tissue-protein decrease with no clear viral mechanism. It could reflect age, comorbidity, or batch and handling differences. Needs covariates, plate and collection metadata, and is not interpretable as disease biology yet."
+      },
+      {
+        "label": "Hepatic and intracellular enzymes elevated",
+        "proteins": [
+          "SORD",
+          "ACY1",
+          "SHMT1",
+          "ACAA1",
+          "AGXT",
+          "ADH4",
+          "HAO1",
+          "CES1",
+          "GSTA1",
+          "ALDH1A1",
+          "KRT18",
+          "NADK",
+          "RRM2",
+          "GRPEL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "SORD",
+          "ACY1",
+          "HAO1",
+          "AGXT",
+          "CES1",
+          "GSTA1",
+          "KRT18"
+        ],
+        "rationale": "Liver-enriched and cell-leak proteins are up, compatible with COVID-related hepatic or cellular injury. Hemolysis or handling effects and medication differences are alternative explanations."
+      }
+    ],
+    "summary": "The strongest and most defensible signal is a coherent type I/III interferon-stimulated response (CXCL10, CXCL11, DDX58, IFNL1, BST2, SAMD9L, LAP3, GBP2, IFNG), plus myeloid/inflammatory activation, consistent with SARS-CoV-2 infection. Lymphocyte-axis decreases and liver-enriched enzyme increases are plausible but less certain. Lower NT-proBNP/NPPB, EDA2R, FGF23 and IGFBP1 in cases, along with a broad ECM/gut/neuronal decrease, suggest age or comorbidity imbalance, or preanalytical effects. Do not read these as disease biology without covariate adjustment and batch review. Many low-ranking proteins are mostly below LOD, so treat them cautiously."
+  },
+  "raw": "{\"p_disease_signal\":0.97,\"findings\":[{\"label\":\"Type I/III interferon antiviral response\",\"proteins\":[\"CXCL10\",\"CXCL11\",\"DDX58\",\"BST2\",\"TYMP\",\"SAMD9L\",\"LAP3\",\"GBP2\",\"IFNL1\",\"IFNG\",\"PSME1\",\"PSME2\",\"TRIM21\",\"WARS\",\"SIGLEC1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.95,\"evidence\":[\"CXCL10\",\"CXCL11\",\"DDX58\",\"IFNL1\",\"BST2\",\"SAMD9L\",\"LAP3\"],\"rationale\":\"Coherent interferon-stimulated gene and chemokine induction with large folds and very low q-values. This is the canonical systemic antiviral signature and fits SARS-CoV-2 infection compared with negative-test respiratory illness.\"},{\"label\":\"Myeloid activation and innate inflammation\",\"proteins\":[\"LBP\",\"CD14\",\"HMOX1\",\"PLA2G2A\",\"IL6\",\"IL1RN\",\"CCL2\",\"CCL7\",\"CCL8\",\"GZMB\",\"LGALS9\",\"C1QA\",\"LAMP3\",\"IL18R1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.75,\"evidence\":[\"CCL7\",\"CCL8\",\"LBP\",\"CD14\",\"GZMB\",\"PLA2G2A\",\"IL1RN\"],\"rationale\":\"Monocyte chemokines, LPS-axis markers, complement and cytotoxic markers are raised, consistent with acute viral inflammation. Overlaps with the interferon cluster, so is not fully independent.\"},{\"label\":\"Lymphocyte and Th2-axis proteins lower\",\"proteins\":[\"IL7R\",\"TNFRSF4\",\"TNFRSF9\",\"CD160\",\"CD27\",\"KLRB1\",\"CCL17\",\"CCL24\",\"CCL16\"],\"direction_in_cases\":\"down\",\"interpretation\":\"disease_biology\",\"confidence\":0.5,\"evidence\":[\"TNFRSF9\",\"TNFRSF4\",\"IL7R\",\"CCL24\",\"CCL16\"],\"rationale\":\"Lower T/NK-associated and Th2 chemokine proteins fit lymphocyte redistribution in COVID-19. Alternatively, the negative-test controls may include allergic or asthmatic patients.\"},{\"label\":\"Cardiac and age/comorbidity markers lower in cases\",\"proteins\":[\"NTproBNP\",\"NPPB\",\"EDA2R\",\"FGF23\",\"GDF15\",\"IGFBP1\",\"CHIT1\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.6,\"evidence\":[\"NTproBNP\",\"NPPB\",\"EDA2R\",\"FGF23\",\"IGFBP1\"],\"rationale\":\"Controls with other respiratory presentations plausibly include more heart failure, older or renally impaired patients. Higher NT-proBNP and EDA2R in controls suggest age or comorbidity imbalance. Adjust for age, sex and comorbidities.\"},{\"label\":\"Broad decrease in ECM, neuronal and gut-epithelial proteins\",\"proteins\":[\"BOC\",\"CDON\",\"SCARF2\",\"CLSTN2\",\"COMP\",\"HSPG2\",\"SPON1\",\"COL6A3\",\"OGN\",\"CCN3\",\"THBS4\",\"TFF1\",\"TFF2\",\"TFF3\",\"REG4\",\"GUCA2A\",\"LGALS4\",\"FABP1\",\"FABP2\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.4,\"evidence\":[\"BOC\",\"CDON\",\"TFF2\",\"COMP\",\"REG4\",\"FABP1\",\"OGN\"],\"rationale\":\"A diffuse tissue-protein decrease with no clear viral mechanism. It could reflect age, comorbidity, or batch and handling differences. Needs covariates, plate and collection metadata, and is not interpretable as disease biology yet.\"},{\"label\":\"Hepatic and intracellular enzymes elevated\",\"proteins\":[\"SORD\",\"ACY1\",\"SHMT1\",\"ACAA1\",\"AGXT\",\"ADH4\",\"HAO1\",\"CES1\",\"GSTA1\",\"ALDH1A1\",\"KRT18\",\"NADK\",\"RRM2\",\"GRPEL1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.45,\"evidence\":[\"SORD\",\"ACY1\",\"HAO1\",\"AGXT\",\"CES1\",\"GSTA1\",\"KRT18\"],\"rationale\":\"Liver-enriched and cell-leak proteins are up, compatible with COVID-related hepatic or cellular injury. Hemolysis or handling effects and medication differences are alternative explanations.\"}],\"summary\":\"The strongest and most defensible signal is a coherent type I/III interferon-stimulated response (CXCL10, CXCL11, DDX58, IFNL1, BST2, SAMD9L, LAP3, GBP2, IFNG), plus myeloid/inflammatory activation, consistent with SARS-CoV-2 infection. Lymphocyte-axis decreases and liver-enriched enzyme increases are plausible but less certain. Lower NT-proBNP/NPPB, EDA2R, FGF23 and IGFBP1 in cases, along with a broad ECM/gut/neuronal decrease, suggest age or comorbidity imbalance, or preanalytical effects. Do not read these as disease biology without covariate adjustment and batch review. Many low-ranking proteins are mostly below LOD, so treat them cautiously.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.151924,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44880,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3972,
+    "output_tokens_details": {
+      "thinking_tokens": 2125
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44880
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3972,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44880,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44880,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 54305
+}

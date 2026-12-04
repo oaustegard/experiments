@@ -1,0 +1,169 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Interferon-stimulated chemokine and antiviral signature",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "BST2",
+          "SAMD9L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "CXCL10 fold 5.24, q 2.8e-7",
+          "CXCL11 q 5.2e-7",
+          "DDX58 q 1.1e-7",
+          "BST2 q 5.9e-6",
+          "SAMD9L q 1.9e-5"
+        ],
+        "rationale": "Coherent type I/II interferon-stimulated proteins not explained by the age, BMI or comorbidity imbalance, suggesting an active antiviral or immune response. CXCL9 is not shifted, which tempers this."
+      },
+      {
+        "label": "Cytotoxic lymphocyte activation",
+        "proteins": [
+          "GZMB",
+          "GZMH",
+          "GZMA",
+          "LAG3",
+          "IFNG"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "GZMB fold 2.54, q 7.5e-5",
+          "GZMH q 0.0058",
+          "LAG3 q 0.00036",
+          "IFNG q 0.0027"
+        ],
+        "rationale": "Granzyme and IFN-gamma elevation alongside the interferon signature suggests cytotoxic T or NK activation. GZMH and GZMA effects are modest."
+      },
+      {
+        "label": "Natriuretic peptide decrease tracking cardiorenal comorbidity",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "NTproBNP fold 0.21, q 0.00012",
+          "NPPB q 0.00042",
+          "heart 0.26 vs 0.05",
+          "kidney_disease 0.28 vs 0.03"
+        ],
+        "rationale": "Strongest decrease in cases mirrors the heart and kidney disease imbalance and older controls. Many values are near the LOD."
+      },
+      {
+        "label": "Kidney-function markers reflecting controls' higher CKD burden",
+        "proteins": [
+          "HAVCR1",
+          "CST3",
+          "UMOD"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "HAVCR1 q 0.019",
+          "UMOD q 0.0028",
+          "CST3 q 0.074",
+          "kidney_disease 0.28 vs 0.03"
+        ],
+        "rationale": "Kidney-injury and cystatin markers are higher in controls, and uromodulin is higher in cases. Together these match the kidney-disease imbalance. CST3 is not significant after FDR."
+      },
+      {
+        "label": "Age-linked extracellular matrix and remodelling proteins lower in cases",
+        "proteins": [
+          "COMP",
+          "OGN",
+          "COL6A3",
+          "HSPG2",
+          "CRTAC1",
+          "TNXB",
+          "MMP12"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "COMP q 2.4e-5",
+          "OGN q 2.4e-5",
+          "COL6A3 q 6.5e-5",
+          "HSPG2 q 1.2e-5",
+          "age_cat 2.78 vs 3.49"
+        ],
+        "rationale": "Extracellular matrix proteins that rise with age are lower in the younger cases. The pattern fits the age imbalance better than disease."
+      },
+      {
+        "label": "Gastrointestinal and secretory epithelial proteins lower in cases",
+        "proteins": [
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "GUCA2A",
+          "MSMB",
+          "PSG1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "TFF2 q 6e-6",
+          "REG4 q 6.9e-5",
+          "MSMB q 4.8e-6",
+          "PSG1 q 6.4e-5"
+        ],
+        "rationale": "Epithelial secretory proteins are lower in cases. MSMB and PSG1 are sex- or pregnancy-linked, and no sex covariate or sampling metadata is available to separate these effects."
+      }
+    ],
+    "summary": "Cases show a coherent interferon and cytotoxic-lymphocyte signature (CXCL10, CXCL11, DDX58, GZMB) not explained by the listed covariates, so a real disease signal is plausible but not proven. Most other large differences (NTproBNP, NPPB, kidney markers, ECM proteins, TFF/REG family) mirror the age, heart and kidney imbalance. Platelet (SELP) and hemolysis-related markers are not shifted, arguing against major preanalytical artefact. Top hits CASC4, C4BPB, NADK and TPP1 lack a clear interpretation. CXCL9 is unchanged and no plate or processing metadata is given, so batch effects cannot be excluded. Adjusted models are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Interferon-stimulated chemokine and antiviral signature\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"DDX58\", \"BST2\", \"SAMD9L\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"CXCL10 fold 5.24, q 2.8e-7\", \"CXCL11 q 5.2e-7\", \"DDX58 q 1.1e-7\", \"BST2 q 5.9e-6\", \"SAMD9L q 1.9e-5\"], \"rationale\": \"Coherent type I/II interferon-stimulated proteins not explained by the age, BMI or comorbidity imbalance, suggesting an active antiviral or immune response. CXCL9 is not shifted, which tempers this.\"}, {\"label\": \"Cytotoxic lymphocyte activation\", \"proteins\": [\"GZMB\", \"GZMH\", \"GZMA\", \"LAG3\", \"IFNG\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"GZMB fold 2.54, q 7.5e-5\", \"GZMH q 0.0058\", \"LAG3 q 0.00036\", \"IFNG q 0.0027\"], \"rationale\": \"Granzyme and IFN-gamma elevation alongside the interferon signature suggests cytotoxic T or NK activation. GZMH and GZMA effects are modest.\"}, {\"label\": \"Natriuretic peptide decrease tracking cardiorenal comorbidity\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"NTproBNP fold 0.21, q 0.00012\", \"NPPB q 0.00042\", \"heart 0.26 vs 0.05\", \"kidney_disease 0.28 vs 0.03\"], \"rationale\": \"Strongest decrease in cases mirrors the heart and kidney disease imbalance and older controls. Many values are near the LOD.\"}, {\"label\": \"Kidney-function markers reflecting controls' higher CKD burden\", \"proteins\": [\"HAVCR1\", \"CST3\", \"UMOD\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"HAVCR1 q 0.019\", \"UMOD q 0.0028\", \"CST3 q 0.074\", \"kidney_disease 0.28 vs 0.03\"], \"rationale\": \"Kidney-injury and cystatin markers are higher in controls, and uromodulin is higher in cases. Together these match the kidney-disease imbalance. CST3 is not significant after FDR.\"}, {\"label\": \"Age-linked extracellular matrix and remodelling proteins lower in cases\", \"proteins\": [\"COMP\", \"OGN\", \"COL6A3\", \"HSPG2\", \"CRTAC1\", \"TNXB\", \"MMP12\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"COMP q 2.4e-5\", \"OGN q 2.4e-5\", \"COL6A3 q 6.5e-5\", \"HSPG2 q 1.2e-5\", \"age_cat 2.78 vs 3.49\"], \"rationale\": \"Extracellular matrix proteins that rise with age are lower in the younger cases. The pattern fits the age imbalance better than disease.\"}, {\"label\": \"Gastrointestinal and secretory epithelial proteins lower in cases\", \"proteins\": [\"TFF1\", \"TFF2\", \"TFF3\", \"REG4\", \"GUCA2A\", \"MSMB\", \"PSG1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"TFF2 q 6e-6\", \"REG4 q 6.9e-5\", \"MSMB q 4.8e-6\", \"PSG1 q 6.4e-5\"], \"rationale\": \"Epithelial secretory proteins are lower in cases. MSMB and PSG1 are sex- or pregnancy-linked, and no sex covariate or sampling metadata is available to separate these effects.\"}], \"summary\": \"Cases show a coherent interferon and cytotoxic-lymphocyte signature (CXCL10, CXCL11, DDX58, GZMB) not explained by the listed covariates, so a real disease signal is plausible but not proven. Most other large differences (NTproBNP, NPPB, kidney markers, ECM proteins, TFF/REG family) mirror the age, heart and kidney imbalance. Platelet (SELP) and hemolysis-related markers are not shifted, arguing against major preanalytical artefact. Top hits CASC4, C4BPB, NADK and TPP1 lack a clear interpretation. CXCL9 is unchanged and no plate or processing metadata is given, so batch effects cannot be excluded. Adjusted models are needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.010941575,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45323,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10552,
+    "output_tokens_details": {
+      "thinking_tokens": 8818
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45323
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10552,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45323,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45323,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 55267
+}

@@ -1,0 +1,196 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "erythrocyte_lysis_group_imbalance",
+        "proteins": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis score is lower in cases (-0.07 vs 0.26, p=0.023), with 4 of 6 flagged samples in cases. This points to a sample-handling imbalance rather than disease biology."
+      },
+      {
+        "label": "hemolysis_linked_downshifts",
+        "proteins": [
+          "CXCL8",
+          "ALDH1A1",
+          "PARP1",
+          "CRIP2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "P0001",
+          "P0028",
+          "P0016",
+          "P0020"
+        ],
+        "rationale": "Largest unadjusted decreases track hemolysis_score (ALDH1A1 p=4.7e-19). Their direction matches cases having less hemolysis. q_unadj=1.0, so no reliable case signal."
+      },
+      {
+        "label": "platelet_release_linked_proteins",
+        "proteins": [
+          "TIMP3",
+          "EREG",
+          "EDIL3",
+          "ARSA",
+          "GZMA",
+          "KYNU"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "P0030",
+          "P0017",
+          "P0003",
+          "P0009",
+          "P0012",
+          "P0015",
+          "M15"
+        ],
+        "rationale": "Protein-level platelet_score associations are strong (TIMP3 p=5.5e-15). The platelet_release module shows no case difference (p=0.85), which suggests ex vivo platelet activation."
+      },
+      {
+        "label": "kidney_function_linked_MEPE",
+        "proteins": [
+          "MEPE",
+          "LRRN1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P0022",
+          "P0023",
+          "M16",
+          "AX1"
+        ],
+        "rationale": "MEPE is up in cases (FC 1.26) but tracks kidney_disease (p=1.8e-6). Unmeasured eGFR differences could explain it, and adjustment leaves q_adj=0.99."
+      },
+      {
+        "label": "age_structured_shifts",
+        "proteins": [
+          "CCL11",
+          "PLAT",
+          "MSTN"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "P0004",
+          "P0014",
+          "P0010"
+        ],
+        "rationale": "Strongly age-associated (CCL11 p=4e-4, PLAT p=0.002, MSTN p=0.001). Age means are balanced, but residual age structure and MSTN's 71% below-LOD rate make these unreliable."
+      },
+      {
+        "label": "bmi_linked_galectin",
+        "proteins": [
+          "GAL"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0013"
+        ],
+        "rationale": "GAL is up in cases (FC 1.32, adjusted 1.40), but q_adj=0.68 and bmi_cat is associated with GAL (p=0.0038). Not significant."
+      },
+      {
+        "label": "low_detection_unreliable_assays",
+        "proteins": [
+          "EREG",
+          "CSF3",
+          "GBP2",
+          "CEACAM5",
+          "MSTN"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "P0017",
+          "P0019",
+          "P0021",
+          "P0029",
+          "P0010"
+        ],
+        "rationale": "These assays are 65-74% below LOD. Fold changes near the detection limit are imprecise, so they should not be read as case-control differences."
+      },
+      {
+        "label": "interferon_gamma_module_sign_flip",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M14",
+          "AX4"
+        ],
+        "rationale": "Module effect reverses sign after adjustment (unadjusted -0.022, adjusted +0.109; same-direction 0.86). Not significant (q_adj=0.98), so it is a weak candidate for follow-up."
+      }
+    ],
+    "summary": "No assay or module survives adjustment: zero proteins at q_adj <= 0.10, all module q_adj 0.98, no singletons, and covariates are balanced (all p > 0.2). Nominal differences mostly reflect preanalytical handling or covariate structure. The erythrocyte_lysis score differs by group (p=0.023, lower in cases), and the largest unadjusted decreases (CXCL8, ALDH1A1, PARP1) track hemolysis. MEPE tracks kidney disease. AX1-AX3 separate samples by hemolysis, platelet, age and kidney factors, not case (|r| <= 0.08). Treat this as no robust disease signal; audit sample handling and rerun before biological interpretation."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"erythrocyte_lysis_group_imbalance\", \"proteins\": [\"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M02\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Hemolysis score is lower in cases (-0.07 vs 0.26, p=0.023), with 4 of 6 flagged samples in cases. This points to a sample-handling imbalance rather than disease biology.\"}, {\"label\": \"hemolysis_linked_downshifts\", \"proteins\": [\"CXCL8\", \"ALDH1A1\", \"PARP1\", \"CRIP2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.65, \"evidence\": [\"P0001\", \"P0028\", \"P0016\", \"P0020\"], \"rationale\": \"Largest unadjusted decreases track hemolysis_score (ALDH1A1 p=4.7e-19). Their direction matches cases having less hemolysis. q_unadj=1.0, so no reliable case signal.\"}, {\"label\": \"platelet_release_linked_proteins\", \"proteins\": [\"TIMP3\", \"EREG\", \"EDIL3\", \"ARSA\", \"GZMA\", \"KYNU\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"P0030\", \"P0017\", \"P0003\", \"P0009\", \"P0012\", \"P0015\", \"M15\"], \"rationale\": \"Protein-level platelet_score associations are strong (TIMP3 p=5.5e-15). The platelet_release module shows no case difference (p=0.85), which suggests ex vivo platelet activation.\"}, {\"label\": \"kidney_function_linked_MEPE\", \"proteins\": [\"MEPE\", \"LRRN1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"P0022\", \"P0023\", \"M16\", \"AX1\"], \"rationale\": \"MEPE is up in cases (FC 1.26) but tracks kidney_disease (p=1.8e-6). Unmeasured eGFR differences could explain it, and adjustment leaves q_adj=0.99.\"}, {\"label\": \"age_structured_shifts\", \"proteins\": [\"CCL11\", \"PLAT\", \"MSTN\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"P0004\", \"P0014\", \"P0010\"], \"rationale\": \"Strongly age-associated (CCL11 p=4e-4, PLAT p=0.002, MSTN p=0.001). Age means are balanced, but residual age structure and MSTN's 71% below-LOD rate make these unreliable.\"}, {\"label\": \"bmi_linked_galectin\", \"proteins\": [\"GAL\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0013\"], \"rationale\": \"GAL is up in cases (FC 1.32, adjusted 1.40), but q_adj=0.68 and bmi_cat is associated with GAL (p=0.0038). Not significant.\"}, {\"label\": \"low_detection_unreliable_assays\", \"proteins\": [\"EREG\", \"CSF3\", \"GBP2\", \"CEACAM5\", \"MSTN\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"P0017\", \"P0019\", \"P0021\", \"P0029\", \"P0010\"], \"rationale\": \"These assays are 65-74% below LOD. Fold changes near the detection limit are imprecise, so they should not be read as case-control differences.\"}, {\"label\": \"interferon_gamma_module_sign_flip\", \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M14\", \"AX4\"], \"rationale\": \"Module effect reverses sign after adjustment (unadjusted -0.022, adjusted +0.109; same-direction 0.86). Not significant (q_adj=0.98), so it is a weak candidate for follow-up.\"}], \"summary\": \"No assay or module survives adjustment: zero proteins at q_adj <= 0.10, all module q_adj 0.98, no singletons, and covariates are balanced (all p > 0.2). Nominal differences mostly reflect preanalytical handling or covariate structure. The erythrocyte_lysis score differs by group (p=0.023, lower in cases), and the largest unadjusted decreases (CXCL8, ALDH1A1, PARP1) track hemolysis. MEPE tracks kidney disease. AX1-AX3 separate samples by hemolysis, platelet, age and kidney factors, not case (|r| <= 0.08). Treat this as no robust disease signal; audit sample handling and rerun before biological interpretation.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0055826999999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12564,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8024,
+    "output_tokens_details": {
+      "thinking_tokens": 6218
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12564
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8024,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12564,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12564,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20467
+}

@@ -1,0 +1,206 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Interferon response up in cases",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "BST2",
+          "GZMB",
+          "SAMD9L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0037",
+          "P0051",
+          "P0072",
+          "P0022",
+          "P0023",
+          "P0036",
+          "AX3"
+        ],
+        "rationale": "Coherent IFN-gamma module (q_adj 1e-7) survives full adjustment, with 5 of 7 members significant. It is not tied to the platelet or hemolysis modules. Comorbidities are more common in controls, so confounding would work against this signal."
+      },
+      {
+        "label": "Hemolysis-linked intracellular proteins",
+        "proteins": [
+          "DDX58",
+          "NADK",
+          "LAP3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P0007",
+          "P0003",
+          "P0032",
+          "AX2",
+          "M14"
+        ],
+        "rationale": "Large fold changes (3-4x) for intracellular proteins that track hemolysis_score strongly (DDX58 p 7e-7), and AX2 correlates with hemolysis at 0.63. DDX58 is also an interferon-stimulated gene, so artifact and biology cannot be separated."
+      },
+      {
+        "label": "Kidney/comorbidity-driven decreases",
+        "proteins": [
+          "BOC",
+          "DSC2",
+          "ROR1",
+          "SCARF2",
+          "CD93",
+          "TNFRSF4",
+          "TNFRSF9",
+          "IGF1R",
+          "NTproBNP",
+          "LCN2",
+          "HAVCR1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P0008",
+          "P0010",
+          "P0011",
+          "P0013",
+          "P0019",
+          "P0020",
+          "P0039",
+          "P0074",
+          "P0028",
+          "M04",
+          "M10",
+          "AX1"
+        ],
+        "rationale": "Controls have more kidney and heart disease, and kidney_disease is the strongest covariate for these proteins. AX1 tracks kidney_disease and case. A binary covariate leaves residual confounding, so the adjusted case effects are unreliable."
+      },
+      {
+        "label": "Lung/age-related type-2 chemokine decrease",
+        "proteins": [
+          "CCL24",
+          "CCL22",
+          "CCL17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P0041"
+        ],
+        "rationale": "Controls have far more lung disease (41% vs 13%), and CCL24 is associated with lung status. The effect weakens after adjustment, so it is likely a comorbidity artifact rather than a disease effect."
+      },
+      {
+        "label": "ECM/MMP decrease",
+        "proteins": [
+          "MMP12",
+          "MMP10",
+          "MMP7"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "M03",
+          "P0015"
+        ],
+        "rationale": "Controls are older with more lung and heart disease. MMP12 is strongly age-associated (p 0.002), and the module effect shrinks from -0.66 to -0.47 after adjustment."
+      },
+      {
+        "label": "Acute-phase markers up",
+        "proteins": [
+          "LBP",
+          "PTX3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M05",
+          "AX3"
+        ],
+        "rationale": "All four members are directionally up and two are significant after adjustment (q_adj 0.0036), consistent with the inflammatory interferon picture. It may be secondary to the same process, and the effect is moderate."
+      },
+      {
+        "label": "SELP decrease with platelet score",
+        "proteins": [
+          "SELP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P0247",
+          "M12",
+          "AX4"
+        ],
+        "rationale": "SELP is almost entirely explained by platelet_score (p 7.6e-20), and cases have lower platelet scores. The platelet module overall is not significant, so this is likely a handling effect on one assay."
+      },
+      {
+        "label": "Tumour-shed epithelial proteins down",
+        "proteins": [
+          "EPCAM",
+          "WFDC2",
+          "MSLN"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M06"
+        ],
+        "rationale": "Consistently lower in cases and robust to adjustment, but the effect is modest and the biological meaning is unclear. Kidney and age differences may contribute residual confounding."
+      }
+    ],
+    "summary": "Cases show a coherent, adjustment-robust interferon signature (CXCL10, CXCL11, IFNG, LGALS9, CD274, BST2, GZMB), with a supporting acute-phase rise (LBP, PTX3). Most of the other top hits are decreases tied to kidney disease, lung disease, heart disease or age, which are all more common in controls, and are best treated as confounding. DDX58, NADK and LAP3 are strongly hemolysis-associated and unresolved. SELP tracks platelet activation. Platelet and erythrocyte-lysis modules are not significantly different between groups, so handling does not explain the interferon finding."
+  },
+  "raw": "{\"p_disease_signal\": 0.9,\n \"findings\": [\n  {\"label\": \"Interferon response up in cases\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\", \"BST2\", \"GZMB\", \"SAMD9L\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P0005\", \"P0037\", \"P0051\", \"P0072\", \"P0022\", \"P0023\", \"P0036\", \"AX3\"],\n   \"rationale\": \"Coherent IFN-gamma module (q_adj 1e-7) survives full adjustment, with 5 of 7 members significant. It is not tied to the platelet or hemolysis modules. Comorbidities are more common in controls, so confounding would work against this signal.\"},\n  {\"label\": \"Hemolysis-linked intracellular proteins\", \"proteins\": [\"DDX58\", \"NADK\", \"LAP3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P0007\", \"P0003\", \"P0032\", \"AX2\", \"M14\"],\n   \"rationale\": \"Large fold changes (3-4x) for intracellular proteins that track hemolysis_score strongly (DDX58 p 7e-7), and AX2 correlates with hemolysis at 0.63. DDX58 is also an interferon-stimulated gene, so artifact and biology cannot be separated.\"},\n  {\"label\": \"Kidney/comorbidity-driven decreases\", \"proteins\": [\"BOC\", \"DSC2\", \"ROR1\", \"SCARF2\", \"CD93\", \"TNFRSF4\", \"TNFRSF9\", \"IGF1R\", \"NTproBNP\", \"LCN2\", \"HAVCR1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P0008\", \"P0010\", \"P0011\", \"P0013\", \"P0019\", \"P0020\", \"P0039\", \"P0074\", \"P0028\", \"M04\", \"M10\", \"AX1\"],\n   \"rationale\": \"Controls have more kidney and heart disease, and kidney_disease is the strongest covariate for these proteins. AX1 tracks kidney_disease and case. A binary covariate leaves residual confounding, so the adjusted case effects are unreliable.\"},\n  {\"label\": \"Lung/age-related type-2 chemokine decrease\", \"proteins\": [\"CCL24\", \"CCL22\", \"CCL17\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"M02\", \"P0041\"],\n   \"rationale\": \"Controls have far more lung disease (41% vs 13%), and CCL24 is associated with lung status. The effect weakens after adjustment, so it is likely a comorbidity artifact rather than a disease effect.\"},\n  {\"label\": \"ECM/MMP decrease\", \"proteins\": [\"MMP12\", \"MMP10\", \"MMP7\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"M03\", \"P0015\"],\n   \"rationale\": \"Controls are older with more lung and heart disease. MMP12 is strongly age-associated (p 0.002), and the module effect shrinks from -0.66 to -0.47 after adjustment.\"},\n  {\"label\": \"Acute-phase markers up\", \"proteins\": [\"LBP\", \"PTX3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M05\", \"AX3\"],\n   \"rationale\": \"All four members are directionally up and two are significant after adjustment (q_adj 0.0036), consistent with the inflammatory interferon picture. It may be secondary to the same process, and the effect is moderate.\"},\n  {\"label\": \"SELP decrease with platelet score\", \"proteins\": [\"SELP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"P0247\", \"M12\", \"AX4\"],\n   \"rationale\": \"SELP is almost entirely explained by platelet_score (p 7.6e-20), and cases have lower platelet scores. The platelet module overall is not significant, so this is likely a handling effect on one assay.\"},\n  {\"label\": \"Tumour-shed epithelial proteins down\", \"proteins\": [\"EPCAM\", \"WFDC2\", \"MSLN\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M06\"],\n   \"rationale\": \"Consistently lower in cases and robust to adjustment, but the effect is modest and the biological meaning is unclear. Kidney and age differences may contribute residual confounding.\"}\n ],\n \"summary\": \"Cases show a coherent, adjustment-robust interferon signature (CXCL10, CXCL11, IFNG, LGALS9, CD274, BST2, GZMB), with a supporting acute-phase rise (LBP, PTX3). Most of the other top hits are decreases tied to kidney disease, lung disease, heart disease or age, which are all more common in controls, and are best treated as confounding. DDX58, NADK and LAP3 are strongly hemolysis-associated and unresolved. SELP tracks platelet activation. Platelet and erythrocyte-lysis modules are not significantly different between groups, so handling does not explain the interferon finding.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.0983765,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23781,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3892,
+    "output_tokens_details": {
+      "thinking_tokens": 2017
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23781
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3892,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23781,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23781,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 40040
+}

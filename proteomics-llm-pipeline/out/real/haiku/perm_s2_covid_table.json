@@ -1,0 +1,162 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "FDR-significant SEMA4C",
+        "proteins": [
+          "SEMA4C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "SEMA4C p=2e-05, q_bh=0.028, fold 1.29"
+        ],
+        "rationale": "Only protein passing BH correction, but fold is modest and there is no known COVID or preanalytical link. Could reflect a plate or batch effect; needs plate check and replication."
+      },
+      {
+        "label": "Nominal acute-inflammatory/interferon cluster",
+        "proteins": [
+          "IL6",
+          "CXCL10",
+          "CCL20",
+          "LBP",
+          "CSF1",
+          "PTX3",
+          "BST2",
+          "CD14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "IL6 p=0.0017",
+          "LBP p=0.002",
+          "CSF1 p=0.002",
+          "CCL20 p=0.0036",
+          "BST2 p=0.0072",
+          "PTX3 p=0.011",
+          "CXCL10 p=0.026",
+          "CD14 p=0.019"
+        ],
+        "rationale": "Coherent acute-phase and interferon-stimulated pattern typical of SARS-CoV-2 host response. None survive FDR (q\u22650.29), so treat as hypothesis-generating only."
+      },
+      {
+        "label": "Large folds from below-LOD proteins",
+        "proteins": [
+          "PLA2G2A",
+          "IFNG",
+          "IFNL1",
+          "AMFR",
+          "FKBP7",
+          "GPKOW",
+          "SCARB1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.75,
+        "evidence": [
+          "PLA2G2A pct_below_lod 54.5",
+          "IFNL1 73.7",
+          "IFNG 25.3",
+          "AMFR, FKBP7, GPKOW, SCARB1 100"
+        ],
+        "rationale": "Large apparent folds and nominal p-values arise where most samples sit below LOD; medians are dominated by below-LOD values. AMFR, FKBP7, GPKOW and SCARB1 are entirely below LOD. Exclude from interpretation."
+      },
+      {
+        "label": "No platelet or hemolysis signature",
+        "proteins": [
+          "SELP",
+          "GP6",
+          "GP1BA",
+          "HBQ1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "SELP p=0.70",
+          "GP6 p=0.74",
+          "GP1BA p=0.59",
+          "HBQ1 p=0.99"
+        ],
+        "rationale": "Platelet-activation and hemolysis markers show no case-control difference, arguing against sample-handling artifact driving the nominal hits. Key platelet markers PF4 and PPBP are absent from the export."
+      },
+      {
+        "label": "GDF15 possibly comorbidity-linked",
+        "proteins": [
+          "GDF15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "GDF15 p=0.017, fold 1.68",
+          "age_cat 3.53 vs 3.44; hypertension 0.62 vs 0.54; kidney_disease 0.23 vs 0.21"
+        ],
+        "rationale": "GDF15 rises with age, hypertension, kidney disease and acute stress. Covariate gaps are small (kidney equal), so confounding is possible but unlikely to explain the shift alone."
+      },
+      {
+        "label": "Nominal decreases in cathepsins and CDH15",
+        "proteins": [
+          "CTSV",
+          "CTSF",
+          "CDH15",
+          "CA6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "CTSV p=0.014, fold 0.78",
+          "CTSF p=0.031",
+          "CDH15 p=0.033",
+          "CA6 p=0.033, 34.3% below LOD"
+        ],
+        "rationale": "Nominal decreases, all q\u22650.5, with no coherent biology; CA6 partly below LOD. Not interpretable as a disease signal at this sample size."
+      }
+    ],
+    "summary": "Only SEMA4C survives BH correction (q=0.028); all other proteins have q\u22650.26, so the ranked list is largely consistent with noise. Nominal hits (IL6, CXCL10, CCL20, LBP, CSF1, PTX3, BST2) form a coherent acute-inflammatory/interferon pattern consistent with COVID-19 host response, but are not FDR-supported. Several large-fold hits (PLA2G2A, IFNG, IFNL1, AMFR, FKBP7) are partly or wholly below LOD and should be excluded. No platelet or hemolysis signature is evident. Comorbidity imbalance is small and, for lung disease and immunosuppression, runs against cases. The upward skew of nominal hits warrants checking for batch, plate or sample-age effects. Replication required."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"FDR-significant SEMA4C\", \"proteins\": [\"SEMA4C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"SEMA4C p=2e-05, q_bh=0.028, fold 1.29\"], \"rationale\": \"Only protein passing BH correction, but fold is modest and there is no known COVID or preanalytical link. Could reflect a plate or batch effect; needs plate check and replication.\"}, {\"label\": \"Nominal acute-inflammatory/interferon cluster\", \"proteins\": [\"IL6\", \"CXCL10\", \"CCL20\", \"LBP\", \"CSF1\", \"PTX3\", \"BST2\", \"CD14\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"IL6 p=0.0017\", \"LBP p=0.002\", \"CSF1 p=0.002\", \"CCL20 p=0.0036\", \"BST2 p=0.0072\", \"PTX3 p=0.011\", \"CXCL10 p=0.026\", \"CD14 p=0.019\"], \"rationale\": \"Coherent acute-phase and interferon-stimulated pattern typical of SARS-CoV-2 host response. None survive FDR (q\u22650.29), so treat as hypothesis-generating only.\"}, {\"label\": \"Large folds from below-LOD proteins\", \"proteins\": [\"PLA2G2A\", \"IFNG\", \"IFNL1\", \"AMFR\", \"FKBP7\", \"GPKOW\", \"SCARB1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.75, \"evidence\": [\"PLA2G2A pct_below_lod 54.5\", \"IFNL1 73.7\", \"IFNG 25.3\", \"AMFR, FKBP7, GPKOW, SCARB1 100\"], \"rationale\": \"Large apparent folds and nominal p-values arise where most samples sit below LOD; medians are dominated by below-LOD values. AMFR, FKBP7, GPKOW and SCARB1 are entirely below LOD. Exclude from interpretation.\"}, {\"label\": \"No platelet or hemolysis signature\", \"proteins\": [\"SELP\", \"GP6\", \"GP1BA\", \"HBQ1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"SELP p=0.70\", \"GP6 p=0.74\", \"GP1BA p=0.59\", \"HBQ1 p=0.99\"], \"rationale\": \"Platelet-activation and hemolysis markers show no case-control difference, arguing against sample-handling artifact driving the nominal hits. Key platelet markers PF4 and PPBP are absent from the export.\"}, {\"label\": \"GDF15 possibly comorbidity-linked\", \"proteins\": [\"GDF15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"GDF15 p=0.017, fold 1.68\", \"age_cat 3.53 vs 3.44; hypertension 0.62 vs 0.54; kidney_disease 0.23 vs 0.21\"], \"rationale\": \"GDF15 rises with age, hypertension, kidney disease and acute stress. Covariate gaps are small (kidney equal), so confounding is possible but unlikely to explain the shift alone.\"}, {\"label\": \"Nominal decreases in cathepsins and CDH15\", \"proteins\": [\"CTSV\", \"CTSF\", \"CDH15\", \"CA6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"CTSV p=0.014, fold 0.78\", \"CTSF p=0.031\", \"CDH15 p=0.033\", \"CA6 p=0.033, 34.3% below LOD\"], \"rationale\": \"Nominal decreases, all q\u22650.5, with no coherent biology; CA6 partly below LOD. Not interpretable as a disease signal at this sample size.\"}], \"summary\": \"Only SEMA4C survives BH correction (q=0.028); all other proteins have q\u22650.26, so the ranked list is largely consistent with noise. Nominal hits (IL6, CXCL10, CCL20, LBP, CSF1, PTX3, BST2) form a coherent acute-inflammatory/interferon pattern consistent with COVID-19 host response, but are not FDR-supported. Several large-fold hits (PLA2G2A, IFNG, IFNL1, AMFR, FKBP7) are partly or wholly below LOD and should be excluded. No platelet or hemolysis signature is evident. Comorbidity imbalance is small and, for lung disease and immunosuppression, runs against cases. The upward skew of nominal hits warrants checking for batch, plate or sample-age effects. Replication required.\"}",
+  "cost_usd": 0.01243445,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44306,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13792,
+    "output_tokens_details": {
+      "thinking_tokens": 12113
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44306
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13792,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44306,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44306,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 53399
+}

@@ -1,0 +1,214 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.93,
+    "findings": [
+      {
+        "label": "Interferon / IFN-gamma response up",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "CXCL9",
+          "BST2",
+          "IFNL1",
+          "CCL7",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "AX3",
+          "P0005",
+          "P0010",
+          "P0045",
+          "P0028",
+          "P0009",
+          "P0015",
+          "P0038"
+        ],
+        "rationale": "All module members rise in cases. The effect strengthens after adjustment (z 0.78 to 0.87, q 4e-6), so it is not explained by the covariates. Platelet and hemolysis scores do not differ by group. AX3 tracks case status."
+      },
+      {
+        "label": "T-cell / myeloid activation accompanying the IFN signal",
+        "proteins": [
+          "LAMP3",
+          "SLAMF7",
+          "LAG3",
+          "C1QA",
+          "FOLR2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P0082",
+          "P0077",
+          "P0095",
+          "P0050",
+          "P0073"
+        ],
+        "rationale": "These are immune-activation markers that are significant after adjustment and fit the interferon-driven inflammatory pattern. They are not in any module, so support is by coherence with M01 only. Lung disease is a modest covariate for some."
+      },
+      {
+        "label": "Modest acute-phase / innate inflammation",
+        "proteins": [
+          "LBP",
+          "IL6",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.45,
+        "evidence": [
+          "M02",
+          "P0043"
+        ],
+        "rationale": "All four members rise in cases. Only LBP is individually significant after adjustment (q 0.0016), and the effect weakens (q 0.021). Cases are healthier on lung and kidney measures, so confounding would bias against this effect. It is consistent with an inflammatory state."
+      },
+      {
+        "label": "Intracellular / lysis-linked protein cluster up",
+        "proteins": [
+          "C4BPB",
+          "NADK",
+          "DDX58",
+          "SAMD9L",
+          "TYMP",
+          "RRM2",
+          "PSME1",
+          "PSME2",
+          "WARS",
+          "MAD1L1",
+          "SMPD1",
+          "STIP1",
+          "TXNRD1",
+          "IMPA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "AX2",
+          "P0002",
+          "P0003",
+          "P0004",
+          "P0029",
+          "P0265",
+          "P0186",
+          "P0115"
+        ],
+        "rationale": "AX2 separates cases (rho -0.48) and tracks platelet and hemolysis scores (about -0.43). Members are mostly cell-derived intracellular proteins with extreme hemolysis or platelet associations (PSME1 p 1e-34, SAMD9L p 2e-10). Group scores do not differ significantly, so this is possible handling bias and not proven."
+      },
+      {
+        "label": "Lower TNFRSF / ECM / kidney-linked proteins in cases",
+        "proteins": [
+          "TNFRSF9",
+          "TNFRSF4",
+          "ROR1",
+          "BOC",
+          "MMP12",
+          "SCARF2",
+          "NCS1",
+          "TGFBR3",
+          "THBS4",
+          "SPON1",
+          "TNFRSF10C",
+          "IGFBP1",
+          "IGFBP2",
+          "IGFBP3",
+          "HAVCR1",
+          "LCN2",
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M09",
+          "M04",
+          "M05",
+          "M03",
+          "AX1",
+          "P0014",
+          "P0022",
+          "P0011",
+          "P0035",
+          "P0027"
+        ],
+        "rationale": "Controls are older and have more kidney, heart and lung disease. Kidney-filtration, tubular-injury, ECM and IGF module effects shrink after adjustment and lose significance (q 0.13 to 0.75). Several individual proteins track kidney disease or age. Individual protein effects partly persist."
+      },
+      {
+        "label": "Th17 / type-2 chemokine / tumour-shed decreases",
+        "proteins": [
+          "IL17A",
+          "IL17C",
+          "IL17F",
+          "CCL24",
+          "CCL17",
+          "CCL11",
+          "CCL26",
+          "CCL22",
+          "EPCAM"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M06",
+          "M07",
+          "M08",
+          "P0182"
+        ],
+        "rationale": "Effects are weak and attenuate with adjustment. Module q values are not significant after adjustment (Th17 0.17, type-2 0.087, tumour 0.26). CCL17 is strongly linked to platelet score (p 5e-11). The data cannot separate disease from covariate or artifact."
+      }
+    ],
+    "summary": "Cases show a coherent interferon/IFN-gamma signature (CXCL9/10/11, IFNG, LGALS9, CD274, BST2, IFNL1) that survives adjustment and is independent of platelet and hemolysis scores, so it is the most credible disease signal. A modest acute-phase rise (LBP) is plausible. Many large unadjusted changes are not trustworthy. Lower TNFRSF/ECM/kidney-linked proteins mostly reflect controls being older with more kidney, heart and lung disease. An intracellular protein cluster on AX2 aligns with hemolysis and platelet scores and probably reflects handling. Th17 and type-2 decreases are uncertain."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.93,\n  \"findings\": [\n    {\n      \"label\": \"Interferon / IFN-gamma response up\",\n      \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\", \"CXCL9\", \"BST2\", \"IFNL1\", \"CCL7\", \"CCL8\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M01\", \"AX3\", \"P0005\", \"P0010\", \"P0045\", \"P0028\", \"P0009\", \"P0015\", \"P0038\"],\n      \"rationale\": \"All module members rise in cases. The effect strengthens after adjustment (z 0.78 to 0.87, q 4e-6), so it is not explained by the covariates. Platelet and hemolysis scores do not differ by group. AX3 tracks case status.\"\n    },\n    {\n      \"label\": \"T-cell / myeloid activation accompanying the IFN signal\",\n      \"proteins\": [\"LAMP3\", \"SLAMF7\", \"LAG3\", \"C1QA\", \"FOLR2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"P0082\", \"P0077\", \"P0095\", \"P0050\", \"P0073\"],\n      \"rationale\": \"These are immune-activation markers that are significant after adjustment and fit the interferon-driven inflammatory pattern. They are not in any module, so support is by coherence with M01 only. Lung disease is a modest covariate for some.\"\n    },\n    {\n      \"label\": \"Modest acute-phase / innate inflammation\",\n      \"proteins\": [\"LBP\", \"IL6\", \"PTX3\", \"IL1RN\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.45,\n      \"evidence\": [\"M02\", \"P0043\"],\n      \"rationale\": \"All four members rise in cases. Only LBP is individually significant after adjustment (q 0.0016), and the effect weakens (q 0.021). Cases are healthier on lung and kidney measures, so confounding would bias against this effect. It is consistent with an inflammatory state.\"\n    },\n    {\n      \"label\": \"Intracellular / lysis-linked protein cluster up\",\n      \"proteins\": [\"C4BPB\", \"NADK\", \"DDX58\", \"SAMD9L\", \"TYMP\", \"RRM2\", \"PSME1\", \"PSME2\", \"WARS\", \"MAD1L1\", \"SMPD1\", \"STIP1\", \"TXNRD1\", \"IMPA1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"AX2\", \"P0002\", \"P0003\", \"P0004\", \"P0029\", \"P0265\", \"P0186\", \"P0115\"],\n      \"rationale\": \"AX2 separates cases (rho -0.48) and tracks platelet and hemolysis scores (about -0.43). Members are mostly cell-derived intracellular proteins with extreme hemolysis or platelet associations (PSME1 p 1e-34, SAMD9L p 2e-10). Group scores do not differ significantly, so this is possible handling bias and not proven.\"\n    },\n    {\n      \"label\": \"Lower TNFRSF / ECM / kidney-linked proteins in cases\",\n      \"proteins\": [\"TNFRSF9\", \"TNFRSF4\", \"ROR1\", \"BOC\", \"MMP12\", \"SCARF2\", \"NCS1\", \"TGFBR3\", \"THBS4\", \"SPON1\", \"TNFRSF10C\", \"IGFBP1\", \"IGFBP2\", \"IGFBP3\", \"HAVCR1\", \"LCN2\", \"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"M09\", \"M04\", \"M05\", \"M03\", \"AX1\", \"P0014\", \"P0022\", \"P0011\", \"P0035\", \"P0027\"],\n      \"rationale\": \"Controls are older and have more kidney, heart and lung disease. Kidney-filtration, tubular-injury, ECM and IGF module effects shrink after adjustment and lose significance (q 0.13 to 0.75). Several individual proteins track kidney disease or age. Individual protein effects partly persist.\"\n    },\n    {\n      \"label\": \"Th17 / type-2 chemokine / tumour-shed decreases\",\n      \"proteins\": [\"IL17A\", \"IL17C\", \"IL17F\", \"CCL24\", \"CCL17\", \"CCL11\", \"CCL26\", \"CCL22\", \"EPCAM\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"M06\", \"M07\", \"M08\", \"P0182\"],\n      \"rationale\": \"Effects are weak and attenuate with adjustment. Module q values are not significant after adjustment (Th17 0.17, type-2 0.087, tumour 0.26). CCL17 is strongly linked to platelet score (p 5e-11). The data cannot separate disease from covariate or artifact.\"\n    }\n  ],\n  \"summary\": \"Cases show a coherent interferon/IFN-gamma signature (CXCL9/10/11, IFNG, LGALS9, CD274, BST2, IFNL1) that survives adjustment and is independent of platelet and hemolysis scores, so it is the most credible disease signal. A modest acute-phase rise (LBP) is plausible. Many large unadjusted changes are not trustworthy. Lower TNFRSF/ECM/kidney-linked proteins mostly reflect controls being older with more kidney, heart and lung disease. An intracellular protein cluster on AX2 aligns with hemolysis and platelet scores and probably reflects handling. Th17 and type-2 decreases are uncertain.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.09544649999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23145,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3758,
+    "output_tokens_details": {
+      "thinking_tokens": 1698
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23145
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3758,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23145,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23145,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 39313
+}

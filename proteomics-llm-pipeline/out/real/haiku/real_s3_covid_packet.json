@@ -1,0 +1,276 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.92,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine and checkpoint response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.92,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0010",
+          "AX3"
+        ],
+        "rationale": "Module adjusted effect 0.87 z, q_adj 4e-6, 100% same direction. CXCL10 fold 4.5 persists after adjustment for scores and comorbidities. Matches the viral/SARS-CoV-2 host response."
+      },
+      {
+        "label": "Antiviral interferon-stimulated proteins",
+        "proteins": [
+          "DDX58",
+          "SAMD9L",
+          "BST2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "P0004",
+          "P0029",
+          "P0028",
+          "AX2"
+        ],
+        "rationale": "Large adjusted fold changes (DDX58 3.3, BST2 2.8). DDX58 and SAMD9L strongly track platelet_score, which may reflect disease-linked platelet activation rather than pure artifact."
+      },
+      {
+        "label": "Acute-phase response (LBP)",
+        "proteins": [
+          "LBP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P0043",
+          "AX5"
+        ],
+        "rationale": "Acute-phase module q_adj 0.021, but only LBP passes at member level; IL6, PTX3, IL1RN do not. Adjusted fold 1.87 persists. Signal is modest and nonspecific."
+      },
+      {
+        "label": "Hemolysis-linked assays",
+        "proteins": [
+          "PSME1",
+          "PSME2",
+          "NADK",
+          "MAD1L1",
+          "CDON",
+          "CRTAC1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P0265",
+          "P0186",
+          "P0003",
+          "P0115",
+          "P0012",
+          "P0013",
+          "M10"
+        ],
+        "rationale": "Strongest covariate is hemolysis_score (PSME1 p=1e-34, PSME2 p=7e-27, NADK p=5e-4). Erythrocyte_lysis flagged 8 samples, 5 cases. Treat group differences as artifact-prone."
+      },
+      {
+        "label": "C4BPB complement and acute-phase protein",
+        "proteins": [
+          "C4BPB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0002",
+          "AX2",
+          "AX4"
+        ],
+        "rationale": "Large unadjusted effect and singleton, but hemolysis_score is its strongest covariate (p=0.006). As an acute-phase reactant it could be real disease biology. Cannot separate the two."
+      },
+      {
+        "label": "Platelet-score-linked assays",
+        "proteins": [
+          "LGMN",
+          "TYMP",
+          "FURIN",
+          "NID1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M11",
+          "P0016",
+          "P0021",
+          "P0025",
+          "P0066",
+          "AX4"
+        ],
+        "rationale": "Platelet_score is strongly associated with these assays, yet the platelet module does not differ by group (q 0.26, 1 flagged case). Ex vivo platelet activation cannot be separated from disease-related activation."
+      },
+      {
+        "label": "Type-2 chemokines and Th17",
+        "proteins": [
+          "CCL24",
+          "CCL17",
+          "IL17A",
+          "IL17F"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M07",
+          "M06",
+          "P0182"
+        ],
+        "rationale": "CCL24 and CCL17 pass adjusted q, but the Th17 module (q_adj 0.17) and type-2 module (q_adj 0.087) do not. CCL17 is platelet_score-linked. Direction is unclear."
+      },
+      {
+        "label": "Age-linked assays",
+        "proteins": [
+          "MMP12",
+          "SCARF2",
+          "NCS1",
+          "SPON1",
+          "CLC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P0035",
+          "P0017",
+          "P0027",
+          "P0048",
+          "P0058",
+          "M05"
+        ],
+        "rationale": "Cases are younger (age_cat 2.78 vs 3.49) and age is the strongest covariate for MMP12 (p=2.5e-5). MMP12 stays at q 0.003 after adjustment, so some residual signal may remain."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1",
+          "LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "M04",
+          "M09",
+          "AX1"
+        ],
+        "rationale": "Lower in cases, but controls had about 9-fold more kidney disease (0.28 vs 0.03) and were older. Adjusted q is 0.13 and the kidney_filtration module is null (q 0.75)."
+      },
+      {
+        "label": "BMI-linked IGF binding proteins",
+        "proteins": [
+          "IGFBP1",
+          "IGFBP2",
+          "IGFBP3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "M03",
+          "M12"
+        ],
+        "rationale": "Lower unadjusted, and cases have higher BMI. Adjusted module q is 0.22. Adipokines (LEP, RETN, FABP4) are unchanged, which argues against a strong adiposity effect."
+      },
+      {
+        "label": "CASC4 lung-linked assay",
+        "proteins": [
+          "CASC4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0001",
+          "AX1"
+        ],
+        "rationale": "Adjusted fold 1.8, q 1.2e-5, with lung as strongest covariate (p=0.004). Lung disease is more common in controls, so confounding would bias the opposite way. No clear mechanism; needs replication."
+      },
+      {
+        "label": "LRIG1 diabetes-linked assay",
+        "proteins": [
+          "LRIG1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0018"
+        ],
+        "rationale": "Adjusted fold 1.59, q 0.0015. Diabetes is balanced between groups (0.40 vs 0.38), so confounding is unlikely, but the protein has no clear link to acute illness."
+      },
+      {
+        "label": "Assays mostly below LOD",
+        "proteins": [
+          "IFNL1",
+          "MSMB"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P0009",
+          "P0026",
+          "qc"
+        ],
+        "rationale": "IFNL1 is 77% and MSMB 56% below LOD, so NPX differences are unreliable despite small q. QC retained these although 161 mostly-below-LOD assays were dropped; the rule looks inconsistent."
+      }
+    ],
+    "summary": "Cases show a robust, covariate-stable interferon-gamma chemokine response (M01: CXCL10, CXCL11, IFNG, LGALS9, CD274; module q_adj 4e-6), consistent with a SARS-CoV-2 host response; a weaker LBP-led acute-phase signal is also present. Age and cardiorenal imbalance drive MMP12, tubular (HAVCR1, LCN2) and IGFBP differences, which largely vanish after adjustment. Hemolysis-linked assays (PSME1, PSME2, NADK) look preanalytical. Platelet and erythrocyte module contrasts are non-significant. Caveats: AX2 mixes case status with preanalytical scores; DDX58 and SAMD9L co-vary with platelet_score; IFNL1 is mostly below LOD; the 247 unadjusted hits need cautious reading."
+  },
+  "raw": "{\"p_disease_signal\": 0.92,\n \"findings\": [\n  {\"label\": \"IFN-gamma chemokine and checkpoint response\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.92, \"evidence\": [\"M01\", \"P0005\", \"P0010\", \"AX3\"], \"rationale\": \"Module adjusted effect 0.87 z, q_adj 4e-6, 100% same direction. CXCL10 fold 4.5 persists after adjustment for scores and comorbidities. Matches the viral/SARS-CoV-2 host response.\"},\n  {\"label\": \"Antiviral interferon-stimulated proteins\", \"proteins\": [\"DDX58\", \"SAMD9L\", \"BST2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"P0004\", \"P0029\", \"P0028\", \"AX2\"], \"rationale\": \"Large adjusted fold changes (DDX58 3.3, BST2 2.8). DDX58 and SAMD9L strongly track platelet_score, which may reflect disease-linked platelet activation rather than pure artifact.\"},\n  {\"label\": \"Acute-phase response (LBP)\", \"proteins\": [\"LBP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M02\", \"P0043\", \"AX5\"], \"rationale\": \"Acute-phase module q_adj 0.021, but only LBP passes at member level; IL6, PTX3, IL1RN do not. Adjusted fold 1.87 persists. Signal is modest and nonspecific.\"},\n  {\"label\": \"Hemolysis-linked assays\", \"proteins\": [\"PSME1\", \"PSME2\", \"NADK\", \"MAD1L1\", \"CDON\", \"CRTAC1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P0265\", \"P0186\", \"P0003\", \"P0115\", \"P0012\", \"P0013\", \"M10\"], \"rationale\": \"Strongest covariate is hemolysis_score (PSME1 p=1e-34, PSME2 p=7e-27, NADK p=5e-4). Erythrocyte_lysis flagged 8 samples, 5 cases. Treat group differences as artifact-prone.\"},\n  {\"label\": \"C4BPB complement and acute-phase protein\", \"proteins\": [\"C4BPB\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P0002\", \"AX2\", \"AX4\"], \"rationale\": \"Large unadjusted effect and singleton, but hemolysis_score is its strongest covariate (p=0.006). As an acute-phase reactant it could be real disease biology. Cannot separate the two.\"},\n  {\"label\": \"Platelet-score-linked assays\", \"proteins\": [\"LGMN\", \"TYMP\", \"FURIN\", \"NID1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M11\", \"P0016\", \"P0021\", \"P0025\", \"P0066\", \"AX4\"], \"rationale\": \"Platelet_score is strongly associated with these assays, yet the platelet module does not differ by group (q 0.26, 1 flagged case). Ex vivo platelet activation cannot be separated from disease-related activation.\"},\n  {\"label\": \"Type-2 chemokines and Th17\", \"proteins\": [\"CCL24\", \"CCL17\", \"IL17A\", \"IL17F\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M07\", \"M06\", \"P0182\"], \"rationale\": \"CCL24 and CCL17 pass adjusted q, but the Th17 module (q_adj 0.17) and type-2 module (q_adj 0.087) do not. CCL17 is platelet_score-linked. Direction is unclear.\"},\n  {\"label\": \"Age-linked assays\", \"proteins\": [\"MMP12\", \"SCARF2\", \"NCS1\", \"SPON1\", \"CLC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P0035\", \"P0017\", \"P0027\", \"P0048\", \"P0058\", \"M05\"], \"rationale\": \"Cases are younger (age_cat 2.78 vs 3.49) and age is the strongest covariate for MMP12 (p=2.5e-5). MMP12 stays at q 0.003 after adjustment, so some residual signal may remain.\"},\n  {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1\", \"LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"M04\", \"M09\", \"AX1\"], \"rationale\": \"Lower in cases, but controls had about 9-fold more kidney disease (0.28 vs 0.03) and were older. Adjusted q is 0.13 and the kidney_filtration module is null (q 0.75).\"},\n  {\"label\": \"BMI-linked IGF binding proteins\", \"proteins\": [\"IGFBP1\", \"IGFBP2\", \"IGFBP3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"M03\", \"M12\"], \"rationale\": \"Lower unadjusted, and cases have higher BMI. Adjusted module q is 0.22. Adipokines (LEP, RETN, FABP4) are unchanged, which argues against a strong adiposity effect.\"},\n  {\"label\": \"CASC4 lung-linked assay\", \"proteins\": [\"CASC4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0001\", \"AX1\"], \"rationale\": \"Adjusted fold 1.8, q 1.2e-5, with lung as strongest covariate (p=0.004). Lung disease is more common in controls, so confounding would bias the opposite way. No clear mechanism; needs replication.\"},\n  {\"label\": \"LRIG1 diabetes-linked assay\", \"proteins\": [\"LRIG1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0018\"], \"rationale\": \"Adjusted fold 1.59, q 0.0015. Diabetes is balanced between groups (0.40 vs 0.38), so confounding is unlikely, but the protein has no clear link to acute illness.\"},\n  {\"label\": \"Assays mostly below LOD\", \"proteins\": [\"IFNL1\", \"MSMB\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P0009\", \"P0026\", \"qc\"], \"rationale\": \"IFNL1 is 77% and MSMB 56% below LOD, so NPX differences are unreliable despite small q. QC retained these although 161 mostly-below-LOD assays were dropped; the rule looks inconsistent.\"}\n ],\n \"summary\": \"Cases show a robust, covariate-stable interferon-gamma chemokine response (M01: CXCL10, CXCL11, IFNG, LGALS9, CD274; module q_adj 4e-6), consistent with a SARS-CoV-2 host response; a weaker LBP-led acute-phase signal is also present. Age and cardiorenal imbalance drive MMP12, tubular (HAVCR1, LCN2) and IGFBP differences, which largely vanish after adjustment. Hemolysis-linked assays (PSME1, PSME2, NADK) look preanalytical. Platelet and erythrocyte module contrasts are non-significant. Caveats: AX2 mixes case status with preanalytical scores; DDX58 and SAMD9L co-vary with platelet_score; IFNL1 is mostly below LOD; the 247 unadjusted hits need cautious reading.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.0111242,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23220,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 16443,
+    "output_tokens_details": {
+      "thinking_tokens": 13656
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23220
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 16443,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23220,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23220,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 39491
+}

@@ -1,0 +1,180 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Interferon-stimulated antiviral response",
+        "proteins": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "SAMD9L",
+          "LAP3",
+          "TRIM21",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "DDX58 fold 5.9, q 3.8e-10",
+          "CXCL10 fold 6.8, 0% below LOD",
+          "BST2 and CXCL11 0% below LOD",
+          "cohort covariates (age, BMI, comorbidities)"
+        ],
+        "rationale": "Coherent interferon-driven panel, largely quantifiable, consistent across independent genes. No recorded covariate plausibly explains it. Exclude IFNL1 and GBP2 (about 70% below LOD)."
+      },
+      {
+        "label": "Cytotoxic and IFN-gamma lymphocyte activation",
+        "proteins": [
+          "GZMB",
+          "GZMH",
+          "IFNG",
+          "LAG3",
+          "TNFSF14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "GZMB fold 3.3, q 2.6e-7",
+          "GZMH fold 1.8, q 2.3e-5",
+          "IFNG 32% below LOD"
+        ],
+        "rationale": "Granzymes and costimulatory ligands rise alongside the interferon response, consistent with immune activation. IFNG is partly below LOD, so its fold change is unreliable."
+      },
+      {
+        "label": "Matrix and basement-membrane proteins lower in cases",
+        "proteins": [
+          "CRTAC1",
+          "MFAP5",
+          "COMP",
+          "CDON",
+          "CCN3",
+          "TNXB",
+          "COL6A3",
+          "HSPG2",
+          "BOC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "CRTAC1 fold 0.34, q 1.3e-9",
+          "MFAP5 and COMP q below 2e-8",
+          "COL6A3 q 3.8e-5"
+        ],
+        "rationale": "Broad ECM decrease that none of the recorded covariates explains. Could reflect unrecorded factors such as sex, medication, or age-linked remodeling. Disease link unresolved."
+      },
+      {
+        "label": "Kidney and cardiac stress markers lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "HAVCR1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "NTproBNP fold 0.25, q 0.00086",
+          "HAVCR1 fold 0.57, q 0.029",
+          "kidney_disease 0.05 vs 0.28",
+          "heart 0.12 vs 0.23"
+        ],
+        "rationale": "Both rise with kidney impairment and cardiac strain. Controls have about 5-fold more kidney disease, which explains lower values in cases. Not a disease signal."
+      },
+      {
+        "label": "Lung-associated proteins lower in cases",
+        "proteins": [
+          "MMP12",
+          "SFTPD"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "MMP12 fold 0.33, q 1e-5",
+          "SFTPD q 0.096",
+          "lung 0.18 vs 0.49"
+        ],
+        "rationale": "MMP12 and SFTPD track lung disease and smoking. Controls have about 2.7-fold more lung disease. Smoking is not recorded, so residual confounding is possible."
+      },
+      {
+        "label": "Adiposity and inflammatory markers higher in cases",
+        "proteins": [
+          "SERPINE1",
+          "LBP",
+          "IL6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "SERPINE1 fold 2.4, q 0.0006",
+          "LBP fold 1.9, q 0.00044",
+          "bmi_cat 2.23 vs 1.87"
+        ],
+        "rationale": "SERPINE1 and LBP track adiposity and insulin resistance, and cases have higher BMI. They also overlap with inflammation, so part of this may be shared with the interferon signal."
+      },
+      {
+        "label": "Platelet and hemolysis markers not meaningfully shifted",
+        "proteins": [
+          "SELP",
+          "GP6",
+          "CD163"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "SELP p 0.13",
+          "GP6 p 0.13",
+          "CD163 p 0.017, q 0.045"
+        ],
+        "rationale": "No strong platelet-activation or hemolysis shift. CD163 is mildly lower. Without sample-handling metadata, a preanalytical artifact cannot be excluded."
+      }
+    ],
+    "summary": "Cases show a strong, coherent interferon-stimulated response (DDX58, CXCL10, CXCL11, BST2, LAP3), best read as disease biology. IFNL1, IFNG and GBP2 sit near LOD and are unreliable. Several large differences reflect comorbidity imbalance: controls have more kidney, lung and hypertensive disease, lowering NTproBNP, HAVCR1 and MMP12 in cases, while cases have higher BMI. A broad matrix and endothelial decrease (CRTAC1, MFAP5, COMP) is unexplained. No platelet or hemolysis artifact is evident. Sex, medication, smoking and sample-handling data are absent, limiting interpretation."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Interferon-stimulated antiviral response\", \"proteins\": [\"DDX58\", \"CXCL10\", \"CXCL11\", \"BST2\", \"SAMD9L\", \"LAP3\", \"TRIM21\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"DDX58 fold 5.9, q 3.8e-10\", \"CXCL10 fold 6.8, 0% below LOD\", \"BST2 and CXCL11 0% below LOD\", \"cohort covariates (age, BMI, comorbidities)\"], \"rationale\": \"Coherent interferon-driven panel, largely quantifiable, consistent across independent genes. No recorded covariate plausibly explains it. Exclude IFNL1 and GBP2 (about 70% below LOD).\"}, {\"label\": \"Cytotoxic and IFN-gamma lymphocyte activation\", \"proteins\": [\"GZMB\", \"GZMH\", \"IFNG\", \"LAG3\", \"TNFSF14\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"GZMB fold 3.3, q 2.6e-7\", \"GZMH fold 1.8, q 2.3e-5\", \"IFNG 32% below LOD\"], \"rationale\": \"Granzymes and costimulatory ligands rise alongside the interferon response, consistent with immune activation. IFNG is partly below LOD, so its fold change is unreliable.\"}, {\"label\": \"Matrix and basement-membrane proteins lower in cases\", \"proteins\": [\"CRTAC1\", \"MFAP5\", \"COMP\", \"CDON\", \"CCN3\", \"TNXB\", \"COL6A3\", \"HSPG2\", \"BOC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"CRTAC1 fold 0.34, q 1.3e-9\", \"MFAP5 and COMP q below 2e-8\", \"COL6A3 q 3.8e-5\"], \"rationale\": \"Broad ECM decrease that none of the recorded covariates explains. Could reflect unrecorded factors such as sex, medication, or age-linked remodeling. Disease link unresolved.\"}, {\"label\": \"Kidney and cardiac stress markers lower in cases\", \"proteins\": [\"NTproBNP\", \"HAVCR1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"NTproBNP fold 0.25, q 0.00086\", \"HAVCR1 fold 0.57, q 0.029\", \"kidney_disease 0.05 vs 0.28\", \"heart 0.12 vs 0.23\"], \"rationale\": \"Both rise with kidney impairment and cardiac strain. Controls have about 5-fold more kidney disease, which explains lower values in cases. Not a disease signal.\"}, {\"label\": \"Lung-associated proteins lower in cases\", \"proteins\": [\"MMP12\", \"SFTPD\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"MMP12 fold 0.33, q 1e-5\", \"SFTPD q 0.096\", \"lung 0.18 vs 0.49\"], \"rationale\": \"MMP12 and SFTPD track lung disease and smoking. Controls have about 2.7-fold more lung disease. Smoking is not recorded, so residual confounding is possible.\"}, {\"label\": \"Adiposity and inflammatory markers higher in cases\", \"proteins\": [\"SERPINE1\", \"LBP\", \"IL6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"SERPINE1 fold 2.4, q 0.0006\", \"LBP fold 1.9, q 0.00044\", \"bmi_cat 2.23 vs 1.87\"], \"rationale\": \"SERPINE1 and LBP track adiposity and insulin resistance, and cases have higher BMI. They also overlap with inflammation, so part of this may be shared with the interferon signal.\"}, {\"label\": \"Platelet and hemolysis markers not meaningfully shifted\", \"proteins\": [\"SELP\", \"GP6\", \"CD163\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"SELP p 0.13\", \"GP6 p 0.13\", \"CD163 p 0.017, q 0.045\"], \"rationale\": \"No strong platelet-activation or hemolysis shift. CD163 is mildly lower. Without sample-handling metadata, a preanalytical artifact cannot be excluded.\"}], \"summary\": \"Cases show a strong, coherent interferon-stimulated response (DDX58, CXCL10, CXCL11, BST2, LAP3), best read as disease biology. IFNL1, IFNG and GBP2 sit near LOD and are unreliable. Several large differences reflect comorbidity imbalance: controls have more kidney, lung and hypertensive disease, lowering NTproBNP, HAVCR1 and MMP12 in cases, while cases have higher BMI. A broad matrix and endothelial decrease (CRTAC1, MFAP5, COMP) is unexplained. No platelet or hemolysis artifact is evident. Sex, medication, smoking and sample-handling data are absent, limiting interpretation.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.012192950000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45670,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12968,
+    "output_tokens_details": {
+      "thinking_tokens": 11072
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45670
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12968,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45670,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45670,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 55658
+}

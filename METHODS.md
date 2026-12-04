@@ -4251,7 +4251,10 @@ Lessons from measuring Jev as a completion judge on 158 worker attempts (`tempor
 Compare an LLM interpreter with a fixed rule over the same deterministic output before crediting
 the LLM. Here a rule calling every biology module at adjusted q < 0.05 disease matched or beat
 Claude reading the evidence packet on every detection measure, so the differences between
-Claude arms were differences in what the pipeline handed it.
+Claude arms were differences in what the pipeline handed it. On real Olink data with held-out samples as
+truth, a rule taking the top K proteins by adjusted p beat Claude's K disease calls on precision
+in 15 of 16 cells (1 tie), so score an LLM's protein choices against a same-count rule, not only
+against chance.
 
 Asked to say what is meaningful in a simulated 124-protein case/control table with kidney-function
 and platelet-handling confounding, Sonnet 5.5 and Haiku 5.5 never called a mostly kidney or

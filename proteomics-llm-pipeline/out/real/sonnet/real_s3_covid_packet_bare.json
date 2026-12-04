@@ -1,0 +1,156 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Interferon / antiviral response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "IFNL1",
+          "DDX58",
+          "BST2",
+          "SAMD9L",
+          "TYMP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.92,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0010",
+          "P0009",
+          "P0004",
+          "P0028",
+          "P0029",
+          "AX3"
+        ],
+        "rationale": "Coherent IFN module (all members same direction, adj q 4e-6) plus ISGs and type III IFN, as expected in viral infection. Effects persist or strengthen after adjustment, and platelet and hemolysis scores do not differ by group."
+      },
+      {
+        "label": "Innate / acute-phase and monocyte chemokines",
+        "proteins": [
+          "LBP",
+          "CCL7",
+          "CCL8",
+          "C1QA",
+          "LAMP3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M02",
+          "P0043",
+          "P0015",
+          "P0038",
+          "P0050",
+          "P0082"
+        ],
+        "rationale": "Modest innate and monocyte-macrophage activation consistent with viral infection. Acute-phase module is significant after adjustment only through LBP, and IL6 and PTX3 are not individually significant."
+      },
+      {
+        "label": "Lower proteins in cases tied to age and comorbidity imbalance",
+        "proteins": [
+          "TNFRSF9",
+          "TNFRSF4",
+          "ROR1",
+          "MMP12",
+          "SCARF2",
+          "NCS1",
+          "TGFBR3",
+          "TNFRSF10C",
+          "CST3",
+          "LCN2",
+          "HAVCR1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M04",
+          "M05",
+          "M09",
+          "AX1",
+          "P0014",
+          "P0022",
+          "P0011",
+          "P0035",
+          "covariate_balance"
+        ],
+        "rationale": "Controls are older with more kidney, heart and lung disease. Kidney, tubular, ECM and IGF module effects shrink and lose significance after adjustment, and the strongest covariates are kidney disease or age."
+      },
+      {
+        "label": "Intracellular/leakage-type proteins with strong hemolysis or platelet covariate association",
+        "proteins": [
+          "NADK",
+          "C4BPB",
+          "PSME1",
+          "PSME2",
+          "MAD1L1",
+          "RRM2",
+          "WARS",
+          "SMPD1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0003",
+          "P0002",
+          "P0265",
+          "P0186",
+          "P0115",
+          "AX2",
+          "M10"
+        ],
+        "rationale": "These proteins are linked to the hemolysis score, and AX2 tracks case status alongside platelet and hemolysis scores. However, scores are balanced between groups and effects persist after adjustment. PSME1/2 may also be interferon-induced."
+      }
+    ],
+    "summary": "Cases show a clear, coherent interferon-driven antiviral signature (CXCL10, CXCL11, IFNG, LGALS9, CD274, IFNL1, DDX58, BST2, SAMD9L) that survives adjustment and is not explained by platelet or hemolysis scores, which are balanced between groups. A weaker innate/acute-phase signal (LBP, CCL7, CCL8) is also present. Many down-regulated proteins reflect the controls being older and sicker (kidney, heart, lung disease) and attenuate after adjustment. Hemolysis-associated intracellular proteins are ambiguous. Residual confounding by comorbidity remains possible."
+  },
+  "raw": "{\"p_disease_signal\":0.97,\"findings\":[{\"label\":\"Interferon / antiviral response\",\"proteins\":[\"CXCL10\",\"CXCL11\",\"IFNG\",\"LGALS9\",\"CD274\",\"IFNL1\",\"DDX58\",\"BST2\",\"SAMD9L\",\"TYMP\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.92,\"evidence\":[\"M01\",\"P0005\",\"P0010\",\"P0009\",\"P0004\",\"P0028\",\"P0029\",\"AX3\"],\"rationale\":\"Coherent IFN module (all members same direction, adj q 4e-6) plus ISGs and type III IFN, as expected in viral infection. Effects persist or strengthen after adjustment, and platelet and hemolysis scores do not differ by group.\"},{\"label\":\"Innate / acute-phase and monocyte chemokines\",\"proteins\":[\"LBP\",\"CCL7\",\"CCL8\",\"C1QA\",\"LAMP3\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.65,\"evidence\":[\"M02\",\"P0043\",\"P0015\",\"P0038\",\"P0050\",\"P0082\"],\"rationale\":\"Modest innate and monocyte-macrophage activation consistent with viral infection. Acute-phase module is significant after adjustment only through LBP, and IL6 and PTX3 are not individually significant.\"},{\"label\":\"Lower proteins in cases tied to age and comorbidity imbalance\",\"proteins\":[\"TNFRSF9\",\"TNFRSF4\",\"ROR1\",\"MMP12\",\"SCARF2\",\"NCS1\",\"TGFBR3\",\"TNFRSF10C\",\"CST3\",\"LCN2\",\"HAVCR1\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.7,\"evidence\":[\"M04\",\"M05\",\"M09\",\"AX1\",\"P0014\",\"P0022\",\"P0011\",\"P0035\",\"covariate_balance\"],\"rationale\":\"Controls are older with more kidney, heart and lung disease. Kidney, tubular, ECM and IGF module effects shrink and lose significance after adjustment, and the strongest covariates are kidney disease or age.\"},{\"label\":\"Intracellular/leakage-type proteins with strong hemolysis or platelet covariate association\",\"proteins\":[\"NADK\",\"C4BPB\",\"PSME1\",\"PSME2\",\"MAD1L1\",\"RRM2\",\"WARS\",\"SMPD1\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.4,\"evidence\":[\"P0003\",\"P0002\",\"P0265\",\"P0186\",\"P0115\",\"AX2\",\"M10\"],\"rationale\":\"These proteins are linked to the hemolysis score, and AX2 tracks case status alongside platelet and hemolysis scores. However, scores are balanced between groups and effects persist after adjustment. PSME1/2 may also be interferon-induced.\"}],\"summary\":\"Cases show a clear, coherent interferon-driven antiviral signature (CXCL10, CXCL11, IFNG, LGALS9, CD274, IFNL1, DDX58, BST2, SAMD9L) that survives adjustment and is not explained by platelet or hemolysis scores, which are balanced between groups. A weaker innate/acute-phase signal (LBP, CCL7, CCL8) is also present. Many down-regulated proteins reflect the controls being older and sicker (kidney, heart, lung disease) and attenuate after adjustment. Hemolysis-associated intracellular proteins are ambiguous. Residual confounding by comorbidity remains possible.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.083734,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23000,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2623,
+    "output_tokens_details": {
+      "thinking_tokens": 1431
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23000
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2623,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23000,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23000,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 38887
+}

@@ -1,0 +1,90 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.05,
+    "findings": [
+      {
+        "label": "Hemolysis-linked lower values in cases",
+        "proteins": [
+          "ALDH1A1",
+          "PARP1",
+          "CRIP2",
+          "CXCL8"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P0028",
+          "P0016",
+          "P0020",
+          "P0001",
+          "erythrocyte_lysis",
+          "M02"
+        ],
+        "rationale": "Cases have a lower erythrocyte-lysis score (p=0.023). Hemolysis score is the strongest covariate for these assays (ALDH1A1 p=4.7e-19). The fold change shrinks after adjustment (ALDH1A1 0.70 to 0.82), and none is significant (q\u22650.99)."
+      },
+      {
+        "label": "Platelet-score-associated lower values",
+        "proteins": [
+          "TIMP3",
+          "EREG",
+          "EDIL3",
+          "GZMA",
+          "KYNU"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.35,
+        "evidence": [
+          "P0030",
+          "P0017",
+          "P0003",
+          "P0012",
+          "P0015"
+        ],
+        "rationale": "Platelet score is the strongest covariate for these assays, but it does not differ between groups (p=0.85). None is significant after adjustment (q\u22650.68). This is weak, probably noise."
+      }
+    ],
+    "summary": "No meaningful case-control signal. No protein reaches q<0.10 after adjustment, no biology module is significant (all q_adj 0.98), and no principal axis tracks case status (|rho|\u22640.10). The test-negative design (same presentation, SARS-CoV-2 negative) likely controls for acute respiratory inflammation, so a null result is plausible. Apparent top-ranked unadjusted fold changes mostly track hemolysis, platelet score, kidney disease or age. The erythrocyte-lysis score differs by group (p=0.023), so hemolysis is a modest preanalytical imbalance. The interferon-gamma and acute-phase modules show no case effect. Treat the study as null, underpowered for small effects."
+  },
+  "raw": "{\"p_disease_signal\": 0.05,\n \"findings\": [\n  {\"label\": \"Hemolysis-linked lower values in cases\",\n   \"proteins\": [\"ALDH1A1\", \"PARP1\", \"CRIP2\", \"CXCL8\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"P0028\", \"P0016\", \"P0020\", \"P0001\", \"erythrocyte_lysis\", \"M02\"],\n   \"rationale\": \"Cases have a lower erythrocyte-lysis score (p=0.023). Hemolysis score is the strongest covariate for these assays (ALDH1A1 p=4.7e-19). The fold change shrinks after adjustment (ALDH1A1 0.70 to 0.82), and none is significant (q\u22650.99).\"},\n  {\"label\": \"Platelet-score-associated lower values\",\n   \"proteins\": [\"TIMP3\", \"EREG\", \"EDIL3\", \"GZMA\", \"KYNU\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"P0030\", \"P0017\", \"P0003\", \"P0012\", \"P0015\"],\n   \"rationale\": \"Platelet score is the strongest covariate for these assays, but it does not differ between groups (p=0.85). None is significant after adjustment (q\u22650.68). This is weak, probably noise.\"}\n ],\n \"summary\": \"No meaningful case-control signal. No protein reaches q<0.10 after adjustment, no biology module is significant (all q_adj 0.98), and no principal axis tracks case status (|rho|\u22640.10). The test-negative design (same presentation, SARS-CoV-2 negative) likely controls for acute respiratory inflammation, so a null result is plausible. Apparent top-ranked unadjusted fold changes mostly track hemolysis, platelet score, kidney disease or age. The erythrocyte-lysis score differs by group (p=0.023), so hemolysis is a modest preanalytical imbalance. The interferon-gamma and acute-phase modules show no case effect. Treat the study as null, underpowered for small effects.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.045049000000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12598,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1355,
+    "output_tokens_details": {
+      "thinking_tokens": 574
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12598
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1355,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12598,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12598,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20645
+}

@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Platelet/cell-derived intracellular protein elevation",
+        "proteins": [
+          "MPIG6B",
+          "CD40LG",
+          "SNAP23",
+          "PPP1R12A",
+          "PPP1R9B",
+          "FYB1",
+          "COX5B",
+          "TXLNA",
+          "CALCOCO1",
+          "EBAG9",
+          "HSPB1",
+          "RHOC",
+          "LAT",
+          "SKAP2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "MPIG6B",
+          "CD40LG",
+          "SNAP23",
+          "PPP1R9B",
+          "FYB1",
+          "COX5B",
+          "CALCOCO1",
+          "EBAG9"
+        ],
+        "rationale": "Many mostly intracellular, platelet-enriched proteins are raised about 2-fold in cases, with an excess of low p-values and no FDR support. This pattern fits platelet activation or cell release from sample handling, not disease."
+      },
+      {
+        "label": "Lower natriuretic peptides in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "NTproBNP",
+          "NPPB",
+          "heart: case 0.10 vs control 0.18"
+        ],
+        "rationale": "Controls have more pre-existing heart disease (18% vs 10%), which would raise their BNP. The lower case values are therefore more likely a cohort imbalance than a disease effect. Neither assay passes FDR."
+      },
+      {
+        "label": "Scattered lower immune/stromal markers",
+        "proteins": [
+          "KIR2DL3",
+          "KLRD1",
+          "GPNMB",
+          "TNC",
+          "CTSB",
+          "TFF2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "KIR2DL3",
+          "KLRD1",
+          "GPNMB",
+          "TNC"
+        ],
+        "rationale": "Modest decreases with unremarkable p-values (q about 0.32 or higher), no coherent pathway and no supporting pattern across related assays. Cannot be distinguished from noise."
+      }
+    ],
+    "summary": "No assay passes multiple-testing correction (minimum q = 0.32). The nominal excess of small p-values is driven by a coordinated roughly 2-fold rise in intracellular and platelet-associated proteins (MPIG6B, CD40LG, SNAP23, FYB1, COX5B and others). This pattern suggests a preanalytical platelet or cell-release artifact rather than disease. The hemoglobin-related assays CA1, HBQ1 and AHSP are lower in cases, so hemolysis does not explain it. Lower NTproBNP and NPPB in cases are consistent with controls having more heart disease. Age, BMI and comorbidity differences are modest. I find no reliable disease-specific signal and would not report one without sample-handling metadata and adjusted analysis."
+  },
+  "raw": "{\"p_disease_signal\":0.1,\"findings\":[{\"label\":\"Platelet/cell-derived intracellular protein elevation\",\"proteins\":[\"MPIG6B\",\"CD40LG\",\"SNAP23\",\"PPP1R12A\",\"PPP1R9B\",\"FYB1\",\"COX5B\",\"TXLNA\",\"CALCOCO1\",\"EBAG9\",\"HSPB1\",\"RHOC\",\"LAT\",\"SKAP2\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.6,\"evidence\":[\"MPIG6B\",\"CD40LG\",\"SNAP23\",\"PPP1R9B\",\"FYB1\",\"COX5B\",\"CALCOCO1\",\"EBAG9\"],\"rationale\":\"Many mostly intracellular, platelet-enriched proteins are raised about 2-fold in cases, with an excess of low p-values and no FDR support. This pattern fits platelet activation or cell release from sample handling, not disease.\"},{\"label\":\"Lower natriuretic peptides in cases\",\"proteins\":[\"NTproBNP\",\"NPPB\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.4,\"evidence\":[\"NTproBNP\",\"NPPB\",\"heart: case 0.10 vs control 0.18\"],\"rationale\":\"Controls have more pre-existing heart disease (18% vs 10%), which would raise their BNP. The lower case values are therefore more likely a cohort imbalance than a disease effect. Neither assay passes FDR.\"},{\"label\":\"Scattered lower immune/stromal markers\",\"proteins\":[\"KIR2DL3\",\"KLRD1\",\"GPNMB\",\"TNC\",\"CTSB\",\"TFF2\"],\"direction_in_cases\":\"down\",\"interpretation\":\"uncertain\",\"confidence\":0.15,\"evidence\":[\"KIR2DL3\",\"KLRD1\",\"GPNMB\",\"TNC\"],\"rationale\":\"Modest decreases with unremarkable p-values (q about 0.32 or higher), no coherent pathway and no supporting pattern across related assays. Cannot be distinguished from noise.\"}],\"summary\":\"No assay passes multiple-testing correction (minimum q = 0.32). The nominal excess of small p-values is driven by a coordinated roughly 2-fold rise in intracellular and platelet-associated proteins (MPIG6B, CD40LG, SNAP23, FYB1, COX5B and others). This pattern suggests a preanalytical platelet or cell-release artifact rather than disease. The hemoglobin-related assays CA1, HBQ1 and AHSP are lower in cases, so hemolysis does not explain it. Lower NTproBNP and NPPB in cases are consistent with controls having more heart disease. Age, BMI and comorbidity differences are modest. I find no reliable disease-specific signal and would not report one without sample-handling metadata and adjusted analysis.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.135509,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44242,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2490,
+    "output_tokens_details": {
+      "thinking_tokens": 1513
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44242
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2490,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44242,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44242,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 53170
+}

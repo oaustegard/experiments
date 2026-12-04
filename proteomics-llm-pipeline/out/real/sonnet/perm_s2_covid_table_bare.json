@@ -1,0 +1,154 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Interferon / antiviral response",
+        "proteins": [
+          "CXCL10",
+          "BST2",
+          "DDX58",
+          "IFNG",
+          "SIGLEC1",
+          "GZMB",
+          "CD274",
+          "CCL8",
+          "CCL7",
+          "IFNL1",
+          "CXCL9",
+          "TYMP",
+          "TNFSF14",
+          "LGALS9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "CXCL10",
+          "BST2",
+          "DDX58",
+          "IFNG",
+          "SIGLEC1",
+          "GZMB",
+          "CCL8",
+          "CCL7"
+        ],
+        "rationale": "Coherent interferon-stimulated and cytotoxic-lymphocyte genes are up with fold changes of 1.4 to 2.6. This fits the viral host response. Controls were symptomatic, so the contrast is probably attenuated."
+      },
+      {
+        "label": "Acute-phase / innate inflammation",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "PLA2G2A",
+          "CD14",
+          "C1QA",
+          "CSF1",
+          "CXCL8",
+          "GDF15",
+          "CCL20"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "PLA2G2A",
+          "CD14",
+          "GDF15"
+        ],
+        "rationale": "Typical systemic inflammation markers are raised with fold changes up to about 3. IL6 and LBP are 100% below LOD in cases and controls, which weakens them. PLA2G2A is 54.5% below LOD. Differences may partly reflect age or severity."
+      },
+      {
+        "label": "Endothelial / glycocalyx and coagulation",
+        "proteins": [
+          "SDC1",
+          "VWF",
+          "PLAT",
+          "FLT1",
+          "SEMA4C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "SDC1",
+          "VWF",
+          "PLAT",
+          "SEMA4C"
+        ],
+        "rationale": "These are plausible COVID endothelial and glycocalyx injury markers. SEMA4C is the only protein passing FDR (q=0.028). The pattern is modest and could be nonspecific illness severity."
+      },
+      {
+        "label": "Golgi glycosylation enzymes / intracellular leakage",
+        "proteins": [
+          "ASGR1",
+          "B4GALT1",
+          "GALNT2",
+          "ST6GAL1",
+          "ST3GAL1",
+          "CASC4",
+          "NADK",
+          "GRPEL1",
+          "NDUFS6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "ASGR1",
+          "B4GALT1",
+          "GALNT2",
+          "NADK",
+          "GRPEL1"
+        ],
+        "rationale": "Hepatic and intracellular proteins rise together, which could indicate liver or tissue injury. A diffuse overall upward shift could instead reflect a technical or batch effect. Unresolvable without covariates."
+      }
+    ],
+    "summary": "Only SEMA4C passes FDR (q=0.028), but many nominal hits are biologically coherent. The strongest is an interferon-stimulated and cytotoxic signature (CXCL10, BST2, DDX58, IFNG, SIGLEC1, GZMB, CCL7/8), consistent with SARS-CoV-2 host response. Acute-phase and innate markers (IL6, LBP, PTX3, GDF15) support this, though several are largely below LOD. Endothelial and glycosylation-enzyme signals are uncertain. Most proteins show a mild upward shift in cases, so age, sex, severity and batch should be checked; none are provided. Assays 100% below LOD (AMFR, FKBP7) are not interpretable. The signal is probably real but attenuated by symptomatic controls and small n.",
+    "note": "see trailing line"
+  },
+  "raw": "{\"p_disease_signal\":0.9,\"findings\":[{\"label\":\"Interferon / antiviral response\",\"proteins\":[\"CXCL10\",\"BST2\",\"DDX58\",\"IFNG\",\"SIGLEC1\",\"GZMB\",\"CD274\",\"CCL8\",\"CCL7\",\"IFNL1\",\"CXCL9\",\"TYMP\",\"TNFSF14\",\"LGALS9\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.8,\"evidence\":[\"CXCL10\",\"BST2\",\"DDX58\",\"IFNG\",\"SIGLEC1\",\"GZMB\",\"CCL8\",\"CCL7\"],\"rationale\":\"Coherent interferon-stimulated and cytotoxic-lymphocyte genes are up with fold changes of 1.4 to 2.6. This fits the viral host response. Controls were symptomatic, so the contrast is probably attenuated.\"},{\"label\":\"Acute-phase / innate inflammation\",\"proteins\":[\"IL6\",\"LBP\",\"PTX3\",\"PLA2G2A\",\"CD14\",\"C1QA\",\"CSF1\",\"CXCL8\",\"GDF15\",\"CCL20\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.65,\"evidence\":[\"IL6\",\"LBP\",\"PTX3\",\"PLA2G2A\",\"CD14\",\"GDF15\"],\"rationale\":\"Typical systemic inflammation markers are raised with fold changes up to about 3. IL6 and LBP are 100% below LOD in cases and controls, which weakens them. PLA2G2A is 54.5% below LOD. Differences may partly reflect age or severity.\"},{\"label\":\"Endothelial / glycocalyx and coagulation\",\"proteins\":[\"SDC1\",\"VWF\",\"PLAT\",\"FLT1\",\"SEMA4C\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.4,\"evidence\":[\"SDC1\",\"VWF\",\"PLAT\",\"SEMA4C\"],\"rationale\":\"These are plausible COVID endothelial and glycocalyx injury markers. SEMA4C is the only protein passing FDR (q=0.028). The pattern is modest and could be nonspecific illness severity.\"},{\"label\":\"Golgi glycosylation enzymes / intracellular leakage\",\"proteins\":[\"ASGR1\",\"B4GALT1\",\"GALNT2\",\"ST6GAL1\",\"ST3GAL1\",\"CASC4\",\"NADK\",\"GRPEL1\",\"NDUFS6\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.3,\"evidence\":[\"ASGR1\",\"B4GALT1\",\"GALNT2\",\"NADK\",\"GRPEL1\"],\"rationale\":\"Hepatic and intracellular proteins rise together, which could indicate liver or tissue injury. A diffuse overall upward shift could instead reflect a technical or batch effect. Unresolvable without covariates.\"}],\"summary\":\"Only SEMA4C passes FDR (q=0.028), but many nominal hits are biologically coherent. The strongest is an interferon-stimulated and cytotoxic signature (CXCL10, BST2, DDX58, IFNG, SIGLEC1, GZMB, CCL7/8), consistent with SARS-CoV-2 host response. Acute-phase and innate markers (IL6, LBP, PTX3, GDF15) support this, though several are largely below LOD. Endothelial and glycosylation-enzyme signals are uncertain. Most proteins show a mild upward shift in cases, so age, sex, severity and batch should be checked; none are provided. Assays 100% below LOD (AMFR, FKBP7) are not interpretable. The signal is probably real but attenuated by symptomatic controls and small n.\",\"note\":\"see trailing line\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.136689,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43810,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2716,
+    "output_tokens_details": {
+      "thinking_tokens": 1450
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43810
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2716,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43810,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43810,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 52259
+}

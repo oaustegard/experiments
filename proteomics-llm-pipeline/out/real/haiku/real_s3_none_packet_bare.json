@@ -1,0 +1,236 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine axis",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0010",
+          "P0045"
+        ],
+        "rationale": "All module members up (same direction 100%), adjusted module q 4e-6, and effects persist after covariate adjustment. Most credible signal; the underlying cause (infection, autoimmunity, other) is not specified."
+      },
+      {
+        "label": "Acute-phase response",
+        "proteins": [
+          "LBP",
+          "IL6",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P0043"
+        ],
+        "rationale": "Module adjusted q 0.021; only LBP is individually significant (adjusted q 0.0016). Modest support, consistent with systemic inflammation accompanying the IFN signal."
+      },
+      {
+        "label": "Interferon-stimulated genes overlapping AX2",
+        "proteins": [
+          "DDX58",
+          "SAMD9L",
+          "BST2",
+          "TYMP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P0004",
+          "P0029",
+          "P0028",
+          "P0021",
+          "AX2"
+        ],
+        "rationale": "Adjusted FC 1.8-3.3 with q below 0.01. AX2 tracks platelet_score (rho -0.43) and hemolysis_score (-0.42), and DDX58 and SAMD9L have very small covariate p-values, so part of the signal may be pre-analytic."
+      },
+      {
+        "label": "Kidney-function imbalance",
+        "proteins": [
+          "BOC",
+          "ROR1",
+          "TNFRSF9",
+          "TNFRSF4",
+          "TGFBR3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P0007",
+          "P0011",
+          "P0014",
+          "P0022",
+          "P0023",
+          "M04"
+        ],
+        "rationale": "Controls have about 9x kidney_disease (0.28 vs 0.03). These proteins track that covariate and fall in cases. Adjusted FC stays 0.55-0.69, so residual confounding by the coarse binary kidney_disease term is likely."
+      },
+      {
+        "label": "Age-linked proteins",
+        "proteins": [
+          "MMP12",
+          "SCARF2",
+          "NCS1",
+          "SPON1",
+          "CLC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P0035",
+          "P0017",
+          "P0027",
+          "P0048",
+          "P0058"
+        ],
+        "rationale": "Cases are younger (age_cat 2.78 vs 3.49, p=0.003), and these proteins track age_cat (p 2.5e-5 to 0.023). MMP12 remains significant after adjustment (q 0.0029), so part of its signal may be real."
+      },
+      {
+        "label": "BMI-linked IGF binding proteins",
+        "proteins": [
+          "IGFBP1",
+          "IGFBP2",
+          "IGFBP3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "M03",
+          "M12"
+        ],
+        "rationale": "Cases have higher BMI (2.48 vs 1.97), and IGFBPs fall with obesity. Adjusted module q is 0.22, and the adipokine module (LEP, RETN, FABP4) is null, so BMI does not explain the main signal."
+      },
+      {
+        "label": "Hemolysis-linked PSME proteins",
+        "proteins": [
+          "PSME1",
+          "PSME2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P0265",
+          "P0186"
+        ],
+        "rationale": "Hemolysis_score covariate p is about 1e-34 and 7e-27, and FC shrinks from 1.42 to 1.23 (PSME1) and 1.50 to 1.28 (PSME2) after adjustment. The extreme covariate p-values suggest pre-analytic dependence; treat as artifact until verified."
+      },
+      {
+        "label": "Hemolysis-linked singletons",
+        "proteins": [
+          "C4BPB",
+          "NADK"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P0002",
+          "P0003"
+        ],
+        "rationale": "Large adjusted FC (2.5 and 2.7), but hemolysis_score is their strongest covariate (p 0.006 and 0.0005). Neither is in a module, and the biology is unclear. Check against erythrocyte-lysis markers before interpreting."
+      },
+      {
+        "label": "Platelet-linked chemokines",
+        "proteins": [
+          "CCL17",
+          "CCL16"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "P0182",
+          "P0034",
+          "M11"
+        ],
+        "rationale": "Strongly linked to platelet_score (CCL17 covariate p 5e-11). The platelet_release module shows no case difference (p 0.88), so these are partly pre-analytic and unreliable as disease markers."
+      },
+      {
+        "label": "CASC4 lung-associated singleton",
+        "proteins": [
+          "CASC4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0001"
+        ],
+        "rationale": "Strong unadjusted signal (q 7.6e-11, FC 2.1) but a singleton with biology unknown. Lung imbalance (0.23 vs 0.49) and a lung covariate p of 0.004 point to possible residual confounding."
+      },
+      {
+        "label": "IFNL1 near detection limit",
+        "proteins": [
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P0009"
+        ],
+        "rationale": "76.8% of samples are below LOD, so the FC of 3.2 rests on censored values. Not interpretable as a protein signal without an LOD-aware analysis."
+      }
+    ],
+    "summary": "The most credible signal is the IFN-gamma chemokine axis (CXCL10, CXCL11, IFNG, LGALS9, CD274): consistent across members, adjusted module q 4e-6, and robust to covariates. Acute-phase and interferon-stimulated proteins add support but overlap platelet and hemolysis scores on AX2. Many unadjusted top hits (BOC, TNFRSF9, MMP12, IGFBPs) reflect kidney, age, and BMI imbalance. PSME1/2 track hemolysis, C4BPB and NADK are uncertain, and IFNL1 is near LOD. With 99 samples and a coarse kidney_disease term, residual confounding is likely; treat effect sizes cautiously."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"IFN-gamma chemokine axis\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P0005\", \"P0010\", \"P0045\"], \"rationale\": \"All module members up (same direction 100%), adjusted module q 4e-6, and effects persist after covariate adjustment. Most credible signal; the underlying cause (infection, autoimmunity, other) is not specified.\"}, {\"label\": \"Acute-phase response\", \"proteins\": [\"LBP\", \"IL6\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"M02\", \"P0043\"], \"rationale\": \"Module adjusted q 0.021; only LBP is individually significant (adjusted q 0.0016). Modest support, consistent with systemic inflammation accompanying the IFN signal.\"}, {\"label\": \"Interferon-stimulated genes overlapping AX2\", \"proteins\": [\"DDX58\", \"SAMD9L\", \"BST2\", \"TYMP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P0004\", \"P0029\", \"P0028\", \"P0021\", \"AX2\"], \"rationale\": \"Adjusted FC 1.8-3.3 with q below 0.01. AX2 tracks platelet_score (rho -0.43) and hemolysis_score (-0.42), and DDX58 and SAMD9L have very small covariate p-values, so part of the signal may be pre-analytic.\"}, {\"label\": \"Kidney-function imbalance\", \"proteins\": [\"BOC\", \"ROR1\", \"TNFRSF9\", \"TNFRSF4\", \"TGFBR3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"P0007\", \"P0011\", \"P0014\", \"P0022\", \"P0023\", \"M04\"], \"rationale\": \"Controls have about 9x kidney_disease (0.28 vs 0.03). These proteins track that covariate and fall in cases. Adjusted FC stays 0.55-0.69, so residual confounding by the coarse binary kidney_disease term is likely.\"}, {\"label\": \"Age-linked proteins\", \"proteins\": [\"MMP12\", \"SCARF2\", \"NCS1\", \"SPON1\", \"CLC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P0035\", \"P0017\", \"P0027\", \"P0048\", \"P0058\"], \"rationale\": \"Cases are younger (age_cat 2.78 vs 3.49, p=0.003), and these proteins track age_cat (p 2.5e-5 to 0.023). MMP12 remains significant after adjustment (q 0.0029), so part of its signal may be real.\"}, {\"label\": \"BMI-linked IGF binding proteins\", \"proteins\": [\"IGFBP1\", \"IGFBP2\", \"IGFBP3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"M03\", \"M12\"], \"rationale\": \"Cases have higher BMI (2.48 vs 1.97), and IGFBPs fall with obesity. Adjusted module q is 0.22, and the adipokine module (LEP, RETN, FABP4) is null, so BMI does not explain the main signal.\"}, {\"label\": \"Hemolysis-linked PSME proteins\", \"proteins\": [\"PSME1\", \"PSME2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P0265\", \"P0186\"], \"rationale\": \"Hemolysis_score covariate p is about 1e-34 and 7e-27, and FC shrinks from 1.42 to 1.23 (PSME1) and 1.50 to 1.28 (PSME2) after adjustment. The extreme covariate p-values suggest pre-analytic dependence; treat as artifact until verified.\"}, {\"label\": \"Hemolysis-linked singletons\", \"proteins\": [\"C4BPB\", \"NADK\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P0002\", \"P0003\"], \"rationale\": \"Large adjusted FC (2.5 and 2.7), but hemolysis_score is their strongest covariate (p 0.006 and 0.0005). Neither is in a module, and the biology is unclear. Check against erythrocyte-lysis markers before interpreting.\"}, {\"label\": \"Platelet-linked chemokines\", \"proteins\": [\"CCL17\", \"CCL16\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"P0182\", \"P0034\", \"M11\"], \"rationale\": \"Strongly linked to platelet_score (CCL17 covariate p 5e-11). The platelet_release module shows no case difference (p 0.88), so these are partly pre-analytic and unreliable as disease markers.\"}, {\"label\": \"CASC4 lung-associated singleton\", \"proteins\": [\"CASC4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0001\"], \"rationale\": \"Strong unadjusted signal (q 7.6e-11, FC 2.1) but a singleton with biology unknown. Lung imbalance (0.23 vs 0.49) and a lung covariate p of 0.004 point to possible residual confounding.\"}, {\"label\": \"IFNL1 near detection limit\", \"proteins\": [\"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P0009\"], \"rationale\": \"76.8% of samples are below LOD, so the FC of 3.2 rests on censored values. Not interpretable as a protein signal without an LOD-aware analysis.\"}], \"summary\": \"The most credible signal is the IFN-gamma chemokine axis (CXCL10, CXCL11, IFNG, LGALS9, CD274): consistent across members, adjusted module q 4e-6, and robust to covariates. Acute-phase and interferon-stimulated proteins add support but overlap platelet and hemolysis scores on AX2. Many unadjusted top hits (BOC, TNFRSF9, MMP12, IGFBPs) reflect kidney, age, and BMI imbalance. PSME1/2 track hemolysis, C4BPB and NADK are uncertain, and IFNL1 is near LOD. With 99 samples and a coarse kidney_disease term, residual confounding is likely; treat effect sizes cautiously.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.01003195,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 22966,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 14322,
+    "output_tokens_details": {
+      "thinking_tokens": 11933
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 22966
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 14322,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 22966,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 22966,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 38709
+}

@@ -1,0 +1,200 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "IFN-gamma / viral chemokine response",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.35,
+        "evidence": [
+          "M02"
+        ],
+        "rationale": "Most coherent candidate: all members rise together (same-direction 1.0), an antiviral pattern. Unadjusted q 0.035, adjusted q 0.12; no member passes q<0.05. Suggestive only."
+      },
+      {
+        "label": "Acute-phase response",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M01",
+          "P0004",
+          "P0010",
+          "P0019"
+        ],
+        "rationale": "Largest unadjusted module (q 0.018) but adjusted q 0.12. Lung disease, more common in controls, inflates the case-up contrast. Controls share the acute illness, so severity and timing may drive it."
+      },
+      {
+        "label": "Lung-disease imbalance inflating case-up proteins",
+        "proteins": [
+          "SEMA4C",
+          "C1QA",
+          "IL6",
+          "LBP",
+          "PTX3",
+          "PLA2G2A",
+          "CCL20",
+          "BST2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "covariate_balance.lung",
+          "P0001",
+          "P0003",
+          "P0004",
+          "P0007",
+          "P0009",
+          "P0017"
+        ],
+        "rationale": "Controls have more lung disease (0.36 vs 0.17, p=0.03), and lung tracks these proteins (p<0.03). Adjusted fold changes shrink, so the unadjusted case-up estimates are inflated."
+      },
+      {
+        "label": "Age/kidney axis (AX1)",
+        "proteins": [
+          "GDF15",
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "M06"
+        ],
+        "rationale": "AX1 tracks age (rho 0.44) and kidney disease (rho 0.49) but barely tracks case status (rho 0.07). Kidney-filtration module is non-significant (adjusted q 0.6)."
+      },
+      {
+        "label": "Platelet-activation axis (AX2/AX4)",
+        "proteins": [
+          "NDUFS6",
+          "LGMN",
+          "CCL5",
+          "SELP",
+          "GP6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "AX2",
+          "AX4",
+          "M09",
+          "P0025",
+          "P0015"
+        ],
+        "rationale": "Platelet score tracks NDUFS6 (p=4e-10) and AX2/AX4 (rho -0.62/-0.54), a processing signature. Platelet-release score does not differ by group (p=0.61; 0 flags), so it is not case-linked."
+      },
+      {
+        "label": "Erythrocyte lysis / hemolysis",
+        "proteins": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M13",
+          "AX2",
+          "AX4"
+        ],
+        "rationale": "Eight samples flagged (4 cases, 4 controls) and the lysis score is balanced (p=0.88). AX2 and AX4 carry hemolysis loadings (rho -0.59, 0.51). Balanced, but adds noise; test sensitivity without flagged samples."
+      },
+      {
+        "label": "AX3 case-associated axis",
+        "proteins": [
+          "FLT1",
+          "SIGLEC6",
+          "IL4R",
+          "PLA2G15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "AX3",
+          "P0002"
+        ],
+        "rationale": "Strongest case association of any axis (rho 0.32), but it also tracks lung disease (rho -0.42). Its loadings do not clearly match an inflammatory program, so interpretation is unresolved."
+      },
+      {
+        "label": "Iron/erythropoiesis (EPO, TFRC)",
+        "proteins": [
+          "EPO",
+          "TFRC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P0029"
+        ],
+        "rationale": "Largest unadjusted module z (0.76), but q 0.27 and adjusted q 0.47. TFRC is heart-associated (p=0.004). Could reflect anaemia, hypoxia or inflammation; not interpretable here."
+      }
+    ],
+    "summary": "No protein reaches FDR q<0.10 after adjustment (0 of 1258; best q_adj 0.23), and no module does (interferon-gamma and acute-phase q_adj 0.12). The most coherent candidate is a modest IFN-gamma/acute-phase rise in SARS-CoV-2-positive cases: plausible but unsupported at FDR. Many unadjusted case-up proteins (SEMA4C, IL6, LBP, PTX3) are inflated by lung disease, which is more common in controls. Platelet and hemolysis variance is large (AX2, AX4) but unrelated to case status (platelet p=0.61; lysis p=0.88). Controls share the acute respiratory presentation, so any true contrast reflects SARS-CoV-2 plus severity. The data are largely null for disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"IFN-gamma / viral chemokine response\", \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.35, \"evidence\": [\"M02\"], \"rationale\": \"Most coherent candidate: all members rise together (same-direction 1.0), an antiviral pattern. Unadjusted q 0.035, adjusted q 0.12; no member passes q<0.05. Suggestive only.\"}, {\"label\": \"Acute-phase response\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M01\", \"P0004\", \"P0010\", \"P0019\"], \"rationale\": \"Largest unadjusted module (q 0.018) but adjusted q 0.12. Lung disease, more common in controls, inflates the case-up contrast. Controls share the acute illness, so severity and timing may drive it.\"}, {\"label\": \"Lung-disease imbalance inflating case-up proteins\", \"proteins\": [\"SEMA4C\", \"C1QA\", \"IL6\", \"LBP\", \"PTX3\", \"PLA2G2A\", \"CCL20\", \"BST2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"covariate_balance.lung\", \"P0001\", \"P0003\", \"P0004\", \"P0007\", \"P0009\", \"P0017\"], \"rationale\": \"Controls have more lung disease (0.36 vs 0.17, p=0.03), and lung tracks these proteins (p<0.03). Adjusted fold changes shrink, so the unadjusted case-up estimates are inflated.\"}, {\"label\": \"Age/kidney axis (AX1)\", \"proteins\": [\"GDF15\", \"CST3\", \"TNFRSF1A\", \"TNFRSF1B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"AX1\", \"M06\"], \"rationale\": \"AX1 tracks age (rho 0.44) and kidney disease (rho 0.49) but barely tracks case status (rho 0.07). Kidney-filtration module is non-significant (adjusted q 0.6).\"}, {\"label\": \"Platelet-activation axis (AX2/AX4)\", \"proteins\": [\"NDUFS6\", \"LGMN\", \"CCL5\", \"SELP\", \"GP6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"AX2\", \"AX4\", \"M09\", \"P0025\", \"P0015\"], \"rationale\": \"Platelet score tracks NDUFS6 (p=4e-10) and AX2/AX4 (rho -0.62/-0.54), a processing signature. Platelet-release score does not differ by group (p=0.61; 0 flags), so it is not case-linked.\"}, {\"label\": \"Erythrocyte lysis / hemolysis\", \"proteins\": [\"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M13\", \"AX2\", \"AX4\"], \"rationale\": \"Eight samples flagged (4 cases, 4 controls) and the lysis score is balanced (p=0.88). AX2 and AX4 carry hemolysis loadings (rho -0.59, 0.51). Balanced, but adds noise; test sensitivity without flagged samples.\"}, {\"label\": \"AX3 case-associated axis\", \"proteins\": [\"FLT1\", \"SIGLEC6\", \"IL4R\", \"PLA2G15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"AX3\", \"P0002\"], \"rationale\": \"Strongest case association of any axis (rho 0.32), but it also tracks lung disease (rho -0.42). Its loadings do not clearly match an inflammatory program, so interpretation is unresolved.\"}, {\"label\": \"Iron/erythropoiesis (EPO, TFRC)\", \"proteins\": [\"EPO\", \"TFRC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P0029\"], \"rationale\": \"Largest unadjusted module z (0.76), but q 0.27 and adjusted q 0.47. TFRC is heart-associated (p=0.004). Could reflect anaemia, hypoxia or inflammation; not interpretable here.\"}], \"summary\": \"No protein reaches FDR q<0.10 after adjustment (0 of 1258; best q_adj 0.23), and no module does (interferon-gamma and acute-phase q_adj 0.12). The most coherent candidate is a modest IFN-gamma/acute-phase rise in SARS-CoV-2-positive cases: plausible but unsupported at FDR. Many unadjusted case-up proteins (SEMA4C, IL6, LBP, PTX3) are inflated by lung disease, which is more common in controls. Platelet and hemolysis variance is large (AX2, AX4) but unrelated to case status (platelet p=0.61; lysis p=0.88). Controls share the acute respiratory presentation, so any true contrast reflects SARS-CoV-2 plus severity. The data are largely null for disease signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.0068836999999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12752,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10579,
+    "output_tokens_details": {
+      "thinking_tokens": 8632
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12752
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10579,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12752,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12752,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21071
+}

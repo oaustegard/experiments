@@ -1,0 +1,202 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Lung-imbalance-linked unadjusted hits",
+        "proteins": [
+          "SEMA4C",
+          "C1QA",
+          "IL6",
+          "B4GALT1",
+          "PLA2G2A",
+          "TXNDC15",
+          "CCL20",
+          "LBP",
+          "BST2",
+          "SDC1",
+          "VWA1",
+          "CEACAM1",
+          "PTX3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P0001",
+          "P0003",
+          "P0004",
+          "P0005",
+          "P0007",
+          "P0008",
+          "P0009",
+          "P0010",
+          "P0017",
+          "P0019",
+          "P0021",
+          "P0022",
+          "P0014",
+          "covariate_balance.lung"
+        ],
+        "rationale": "Lung is the strongest covariate for most top unadjusted proteins. Cases have fewer lung conditions (0.17 vs 0.36, p=0.03). Effects shrink after adjustment; SEMA4C q goes from 0.015 to 0.23."
+      },
+      {
+        "label": "Acute-phase module",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M01",
+          "P0004",
+          "P0010",
+          "P0019",
+          "covariate_balance.lung"
+        ],
+        "rationale": "Coherent IL-6-driven module with all members higher in cases. Unadjusted q 0.018 but adjusted q 0.12, and no member passes q<0.05. IL6, LBP and PTX3 are also lung-linked, so partly confounded."
+      },
+      {
+        "label": "IFN-gamma response module",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "CD274",
+          "LGALS9",
+          "IL18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "M02"
+        ],
+        "rationale": "Most coherent biology: all seven members higher in cases, unadjusted q 0.035. Adjusted effect 0.34 z with q 0.12, not significant after adjustment. Needs replication."
+      },
+      {
+        "label": "Balanced preanalytical scores",
+        "proteins": [
+          "CCL5",
+          "CD40LG",
+          "PDGFB",
+          "SELP",
+          "GP6",
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M09",
+          "M13",
+          "AX2",
+          "AX4",
+          "platelet_release",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Platelet and hemolysis structure is strong (AX2, AX4 |rho| about 0.5-0.6) but does not differ by group (p=0.61 and 0.88). It needs adjustment and is not a disease signal."
+      },
+      {
+        "label": "Platelet-score-driven NDUFS6 and LGMN",
+        "proteins": [
+          "NDUFS6",
+          "LGMN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "P0025",
+          "P0015",
+          "platelet_score"
+        ],
+        "rationale": "NDUFS6 is 1.5-fold higher unadjusted, but its platelet_score association is p=4e-10 and 26% of values are below LOD. Likely handling-driven; treat as unreliable."
+      },
+      {
+        "label": "Age/kidney axis AX1 and kidney module",
+        "proteins": [
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "AX1",
+          "M06",
+          "kidney_disease",
+          "age_cat"
+        ],
+        "rationale": "The dominant axis (31% variance) tracks age and kidney disease (rho 0.49, 0.44) but barely tracks case status (0.07). Kidney module z falls from 0.47 to 0.31 after adjustment; unmeasured eGFR could confound."
+      },
+      {
+        "label": "Iron/erythropoiesis module",
+        "proteins": [
+          "EPO",
+          "TFRC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M04",
+          "P0029",
+          "heart"
+        ],
+        "rationale": "Largest adjusted module z (0.68), but only two members, q 0.47. TFRC tracks heart status (p=0.004). Too weak to interpret as disease biology."
+      }
+    ],
+    "summary": "No protein reaches q<0.10 after adjustment (best adjusted q is 0.23). The unadjusted acute-phase and IFN-gamma modules (q 0.02-0.04) attenuate to q 0.12 after adjustment: coherent but not significant. Most top unadjusted proteins, including SEMA4C and IL6, track the lung-disease imbalance (cases 0.17 vs controls 0.36), a likely confounder. Platelet and hemolysis structure is strong (AX2, AX4) but not case-differential. The age/kidney axis AX1 is not case-related. Evidence for a real disease signal is weak (p about 0.3). Replicate with eGFR-adjusted and handling-adjusted models, plus lung sensitivity analyses."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Lung-imbalance-linked unadjusted hits\", \"proteins\": [\"SEMA4C\", \"C1QA\", \"IL6\", \"B4GALT1\", \"PLA2G2A\", \"TXNDC15\", \"CCL20\", \"LBP\", \"BST2\", \"SDC1\", \"VWA1\", \"CEACAM1\", \"PTX3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P0001\", \"P0003\", \"P0004\", \"P0005\", \"P0007\", \"P0008\", \"P0009\", \"P0010\", \"P0017\", \"P0019\", \"P0021\", \"P0022\", \"P0014\", \"covariate_balance.lung\"], \"rationale\": \"Lung is the strongest covariate for most top unadjusted proteins. Cases have fewer lung conditions (0.17 vs 0.36, p=0.03). Effects shrink after adjustment; SEMA4C q goes from 0.015 to 0.23.\"}, {\"label\": \"Acute-phase module\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M01\", \"P0004\", \"P0010\", \"P0019\", \"covariate_balance.lung\"], \"rationale\": \"Coherent IL-6-driven module with all members higher in cases. Unadjusted q 0.018 but adjusted q 0.12, and no member passes q<0.05. IL6, LBP and PTX3 are also lung-linked, so partly confounded.\"}, {\"label\": \"IFN-gamma response module\", \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"CD274\", \"LGALS9\", \"IL18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"M02\"], \"rationale\": \"Most coherent biology: all seven members higher in cases, unadjusted q 0.035. Adjusted effect 0.34 z with q 0.12, not significant after adjustment. Needs replication.\"}, {\"label\": \"Balanced preanalytical scores\", \"proteins\": [\"CCL5\", \"CD40LG\", \"PDGFB\", \"SELP\", \"GP6\", \"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M09\", \"M13\", \"AX2\", \"AX4\", \"platelet_release\", \"erythrocyte_lysis\"], \"rationale\": \"Platelet and hemolysis structure is strong (AX2, AX4 |rho| about 0.5-0.6) but does not differ by group (p=0.61 and 0.88). It needs adjustment and is not a disease signal.\"}, {\"label\": \"Platelet-score-driven NDUFS6 and LGMN\", \"proteins\": [\"NDUFS6\", \"LGMN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"P0025\", \"P0015\", \"platelet_score\"], \"rationale\": \"NDUFS6 is 1.5-fold higher unadjusted, but its platelet_score association is p=4e-10 and 26% of values are below LOD. Likely handling-driven; treat as unreliable.\"}, {\"label\": \"Age/kidney axis AX1 and kidney module\", \"proteins\": [\"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"AX1\", \"M06\", \"kidney_disease\", \"age_cat\"], \"rationale\": \"The dominant axis (31% variance) tracks age and kidney disease (rho 0.49, 0.44) but barely tracks case status (0.07). Kidney module z falls from 0.47 to 0.31 after adjustment; unmeasured eGFR could confound.\"}, {\"label\": \"Iron/erythropoiesis module\", \"proteins\": [\"EPO\", \"TFRC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M04\", \"P0029\", \"heart\"], \"rationale\": \"Largest adjusted module z (0.68), but only two members, q 0.47. TFRC tracks heart status (p=0.004). Too weak to interpret as disease biology.\"}], \"summary\": \"No protein reaches q<0.10 after adjustment (best adjusted q is 0.23). The unadjusted acute-phase and IFN-gamma modules (q 0.02-0.04) attenuate to q 0.12 after adjustment: coherent but not significant. Most top unadjusted proteins, including SEMA4C and IL6, track the lung-disease imbalance (cases 0.17 vs controls 0.36), a likely confounder. Platelet and hemolysis structure is strong (AX2, AX4) but not case-differential. The age/kidney axis AX1 is not case-related. Evidence for a real disease signal is weak (p about 0.3). Replicate with eGFR-adjusted and handling-adjusted models, plus lung sensitivity analyses.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.007341325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12497,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11558,
+    "output_tokens_details": {
+      "thinking_tokens": 9725
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12497
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11558,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12497,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12497,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20289
+}

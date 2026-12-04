@@ -1,0 +1,158 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Broad up-shift of intracellular/cell-derived proteins",
+        "proteins": [
+          "MPIG6B",
+          "SNAP23",
+          "SNAP29",
+          "COX5B",
+          "PPP1R9B",
+          "FYB1",
+          "CALCOCO1",
+          "RHOC",
+          "EBAG9",
+          "HSPB1",
+          "DNAJA2",
+          "GRAP2",
+          "PPP1R12A",
+          "CD40LG",
+          "CD69",
+          "LAT"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "MPIG6B",
+          "SNAP23",
+          "SNAP29",
+          "COX5B",
+          "PPP1R9B",
+          "FYB1",
+          "RHOC",
+          "HSPB1"
+        ],
+        "rationale": "Many low-abundance platelet/leukocyte/cytosolic proteins shift up with 1.5-2.5x folds, one-directional, and none survive FDR. This pattern fits platelet or cell contamination, lysis or batch effects rather than disease-specific biology."
+      },
+      {
+        "label": "Mild interferon / antiviral sensing signature",
+        "proteins": [
+          "SAMD9L",
+          "DDX58",
+          "MAVS",
+          "PRKRA",
+          "TRIM5",
+          "IRAK4",
+          "LAP3",
+          "BST2",
+          "CCL5",
+          "TYMP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.3,
+        "evidence": [
+          "SAMD9L",
+          "PRKRA",
+          "MAVS",
+          "TRIM5",
+          "DDX58"
+        ],
+        "rationale": "Plausible antiviral response, but only SAMD9L/PRKRA/MAVS reach nominal p<0.01 and none pass FDR. They overlap the cell-derived cluster, and secreted IFN-axis markers do not support it."
+      },
+      {
+        "label": "Lower natriuretic peptides in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "rationale": "Both assays measure the same analyte, about 60% are below LOD, and the shift is nominal only. Likely reflects cardiac comorbidity or age imbalance between ED groups rather than COVID biology."
+      },
+      {
+        "label": "Lower NK/cytotoxic lymphocyte markers",
+        "proteins": [
+          "KIR2DL3",
+          "KLRD1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "KIR2DL3",
+          "KLRD1"
+        ],
+        "rationale": "Could reflect lymphocyte redistribution or lymphopenia in COVID, but KIR2DL3 is 45% below LOD, KLRD1 is only nominal, and genotype or composition effects are possible."
+      },
+      {
+        "label": "Lower inflammatory chemokines/cytokines (non-significant)",
+        "proteins": [
+          "CXCL10",
+          "IL6",
+          "IFNG",
+          "CXCL9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "CXCL10",
+          "IL6",
+          "IFNG",
+          "CXCL9"
+        ],
+        "rationale": "Folds of 0.59-0.71 but p>0.15. Possibly controls include other infections or bacterial illness with higher inflammation, so the comparator is not a healthy baseline. Not interpretable."
+      }
+    ],
+    "summary": "No assay passes multiple-testing correction (minimum q_BH 0.32; top p about 0.001), so no individual protein is reliable. The notable feature is global asymmetry: nearly all nominal hits are up in cases, mostly low-abundance intracellular, platelet and leukocyte proteins with large folds. That is more consistent with a preanalytical or batch effect, such as platelet or cell contamination, than a specific disease signature. A weak interferon/antiviral cluster and lower NTproBNP/NPPB are hypothesis-generating only. Controls are ED patients with the same presentation, which limits contrast. Check platelet/hemolysis markers, collection batch and plate, age and comorbidity before interpreting."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.3,\n  \"findings\": [\n    {\n      \"label\": \"Broad up-shift of intracellular/cell-derived proteins\",\n      \"proteins\": [\"MPIG6B\", \"SNAP23\", \"SNAP29\", \"COX5B\", \"PPP1R9B\", \"FYB1\", \"CALCOCO1\", \"RHOC\", \"EBAG9\", \"HSPB1\", \"DNAJA2\", \"GRAP2\", \"PPP1R12A\", \"CD40LG\", \"CD69\", \"LAT\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"MPIG6B\", \"SNAP23\", \"SNAP29\", \"COX5B\", \"PPP1R9B\", \"FYB1\", \"RHOC\", \"HSPB1\"],\n      \"rationale\": \"Many low-abundance platelet/leukocyte/cytosolic proteins shift up with 1.5-2.5x folds, one-directional, and none survive FDR. This pattern fits platelet or cell contamination, lysis or batch effects rather than disease-specific biology.\"\n    },\n    {\n      \"label\": \"Mild interferon / antiviral sensing signature\",\n      \"proteins\": [\"SAMD9L\", \"DDX58\", \"MAVS\", \"PRKRA\", \"TRIM5\", \"IRAK4\", \"LAP3\", \"BST2\", \"CCL5\", \"TYMP\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"SAMD9L\", \"PRKRA\", \"MAVS\", \"TRIM5\", \"DDX58\"],\n      \"rationale\": \"Plausible antiviral response, but only SAMD9L/PRKRA/MAVS reach nominal p<0.01 and none pass FDR. They overlap the cell-derived cluster, and secreted IFN-axis markers do not support it.\"\n    },\n    {\n      \"label\": \"Lower natriuretic peptides in cases\",\n      \"proteins\": [\"NTproBNP\", \"NPPB\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"NTproBNP\", \"NPPB\"],\n      \"rationale\": \"Both assays measure the same analyte, about 60% are below LOD, and the shift is nominal only. Likely reflects cardiac comorbidity or age imbalance between ED groups rather than COVID biology.\"\n    },\n    {\n      \"label\": \"Lower NK/cytotoxic lymphocyte markers\",\n      \"proteins\": [\"KIR2DL3\", \"KLRD1\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.2,\n      \"evidence\": [\"KIR2DL3\", \"KLRD1\"],\n      \"rationale\": \"Could reflect lymphocyte redistribution or lymphopenia in COVID, but KIR2DL3 is 45% below LOD, KLRD1 is only nominal, and genotype or composition effects are possible.\"\n    },\n    {\n      \"label\": \"Lower inflammatory chemokines/cytokines (non-significant)\",\n      \"proteins\": [\"CXCL10\", \"IL6\", \"IFNG\", \"CXCL9\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.15,\n      \"evidence\": [\"CXCL10\", \"IL6\", \"IFNG\", \"CXCL9\"],\n      \"rationale\": \"Folds of 0.59-0.71 but p>0.15. Possibly controls include other infections or bacterial illness with higher inflammation, so the comparator is not a healthy baseline. Not interpretable.\"\n    }\n  ],\n  \"summary\": \"No assay passes multiple-testing correction (minimum q_BH 0.32; top p about 0.001), so no individual protein is reliable. The notable feature is global asymmetry: nearly all nominal hits are up in cases, mostly low-abundance intracellular, platelet and leukocyte proteins with large folds. That is more consistent with a preanalytical or batch effect, such as platelet or cell contamination, than a specific disease signature. A weak interferon/antiviral cluster and lower NTproBNP/NPPB are hypothesis-generating only. Controls are ED patients with the same presentation, which limits contrast. Check platelet/hemolysis markers, collection batch and plate, age and comorbidity before interpreting.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.1431165,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43817,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3357,
+    "output_tokens_details": {
+      "thinking_tokens": 1805
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43817
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3357,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43817,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43817,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 52208
+}

@@ -1,0 +1,187 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Interferon / antiviral response",
+        "proteins": [
+          "IFNL1",
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "TYMP",
+          "LAP3",
+          "SAMD9L",
+          "IFNG",
+          "GZMB",
+          "CCL8",
+          "CCL7",
+          "GBP2",
+          "PSME1",
+          "PSME2",
+          "SIGLEC1",
+          "LAMP3",
+          "WARS",
+          "C1QA",
+          "LGALS9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "rationale": "Coherent interferon-stimulated gene and chemokine induction (IFNL1 5x, CXCL10 6.8x, IFNG 6.9x). Cases are younger and have fewer comorbidities, so confounding would push the opposite way. A hemolysis or platelet artifact would not produce this pathway."
+      },
+      {
+        "label": "Acute-phase / innate inflammation and epithelial injury",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "HMOX1",
+          "PLA2G2A",
+          "IL1RN",
+          "KRT18",
+          "KRT19",
+          "CD14",
+          "TCN2",
+          "C4BPB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "rationale": "Acute-phase and innate-immune markers rise alongside the interferon signature. Cases carry less comorbidity, so confounding is unlikely to explain the increase. Cell-damage markers (KRT18, KRT19) are plausible but less specific."
+      },
+      {
+        "label": "Cardiac / renal markers lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB",
+          "FGF23",
+          "CST3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "rationale": "Controls are older and have more heart (0.31 vs 0.13) and kidney (0.31 vs 0.17) disease. NTproBNP/NPPB (about 7x lower), FGF23 and cystatin C are expected to be higher in controls, so this is cohort imbalance, not disease."
+      },
+      {
+        "label": "Lymphocyte / T-cell receptor and chemokine decrease",
+        "proteins": [
+          "TNFRSF4",
+          "TNFRSF9",
+          "IL7R",
+          "CD6",
+          "CD5",
+          "CD28",
+          "PDCD1",
+          "CD160",
+          "CCL17",
+          "CCL22",
+          "CCL24",
+          "CCL16"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "rationale": "Could reflect lymphocyte redistribution or lymphopenia during infection, which would be disease biology. Older, more comorbid controls make a confounded or baseline difference possible. Not separable without adjusting for age and comorbidity."
+      },
+      {
+        "label": "Broad ECM / developmental / adhesion protein decrease",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "ROR1",
+          "DSC2",
+          "SCARF2",
+          "HSPG2",
+          "COMP",
+          "COL6A3",
+          "OGN",
+          "MFAP5",
+          "TNXB",
+          "PCOLCE",
+          "CRTAC1",
+          "MMP12"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "rationale": "Large, consistent decreases in matrix and adhesion proteins. Possible causes are systemic illness, age/BMI/comorbidity imbalance, or a batch or handling effect. Nothing in the data distinguishes among these."
+      },
+      {
+        "label": "Gut / secretory epithelial proteins lower in cases",
+        "proteins": [
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "REG1A",
+          "REG3A",
+          "GUCA2A",
+          "LGALS4",
+          "FABP2",
+          "FABP1",
+          "CDH17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "rationale": "Coordinated decrease in gastrointestinal epithelial proteins. Could be an illness effect (reduced intake or mucosal change), a comorbidity or medication difference in controls, or a handling difference. Origin cannot be determined."
+      },
+      {
+        "label": "Platelet-associated proteins lower in cases",
+        "proteins": [
+          "GP6",
+          "SELP",
+          "PEAR1",
+          "GP1BA"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "rationale": "Platelet-activation artifact would raise these in the affected group. They are lower in cases, so artifact in cases is not supported. Possible thrombocytopenia in cases or artifact in controls remains open. No hemolysis signal (CA1, HBQ1 unchanged)."
+      }
+    ],
+    "summary": "Cases show a strong, coherent interferon/antiviral and innate-inflammatory signature (IFNL1, CXCL10, CXCL11, DDX58, IFNG, GZMB, IL6), which is best explained as disease biology; cases are younger and healthier, so confounding cannot generate it. NTproBNP/NPPB, FGF23 and CST3 are lower in cases and match the controls' heavier heart/kidney burden and older age, so they are confounding, not disease. Many ECM, T-cell, gut-epithelial and platelet proteins are decreased but not separable from confounding or handling without covariate adjustment. No evidence of hemolysis or platelet activation in cases."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.97,\n  \"findings\": [\n    {\n      \"label\": \"Interferon / antiviral response\",\n      \"proteins\": [\"IFNL1\", \"DDX58\", \"CXCL10\", \"CXCL11\", \"BST2\", \"TYMP\", \"LAP3\", \"SAMD9L\", \"IFNG\", \"GZMB\", \"CCL8\", \"CCL7\", \"GBP2\", \"PSME1\", \"PSME2\", \"SIGLEC1\", \"LAMP3\", \"WARS\", \"C1QA\", \"LGALS9\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.9,\n      \"rationale\": \"Coherent interferon-stimulated gene and chemokine induction (IFNL1 5x, CXCL10 6.8x, IFNG 6.9x). Cases are younger and have fewer comorbidities, so confounding would push the opposite way. A hemolysis or platelet artifact would not produce this pathway.\"\n    },\n    {\n      \"label\": \"Acute-phase / innate inflammation and epithelial injury\",\n      \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"HMOX1\", \"PLA2G2A\", \"IL1RN\", \"KRT18\", \"KRT19\", \"CD14\", \"TCN2\", \"C4BPB\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.65,\n      \"rationale\": \"Acute-phase and innate-immune markers rise alongside the interferon signature. Cases carry less comorbidity, so confounding is unlikely to explain the increase. Cell-damage markers (KRT18, KRT19) are plausible but less specific.\"\n    },\n    {\n      \"label\": \"Cardiac / renal markers lower in cases\",\n      \"proteins\": [\"NTproBNP\", \"NPPB\", \"FGF23\", \"CST3\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"rationale\": \"Controls are older and have more heart (0.31 vs 0.13) and kidney (0.31 vs 0.17) disease. NTproBNP/NPPB (about 7x lower), FGF23 and cystatin C are expected to be higher in controls, so this is cohort imbalance, not disease.\"\n    },\n    {\n      \"label\": \"Lymphocyte / T-cell receptor and chemokine decrease\",\n      \"proteins\": [\"TNFRSF4\", \"TNFRSF9\", \"IL7R\", \"CD6\", \"CD5\", \"CD28\", \"PDCD1\", \"CD160\", \"CCL17\", \"CCL22\", \"CCL24\", \"CCL16\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"rationale\": \"Could reflect lymphocyte redistribution or lymphopenia during infection, which would be disease biology. Older, more comorbid controls make a confounded or baseline difference possible. Not separable without adjusting for age and comorbidity.\"\n    },\n    {\n      \"label\": \"Broad ECM / developmental / adhesion protein decrease\",\n      \"proteins\": [\"CDON\", \"BOC\", \"ROR1\", \"DSC2\", \"SCARF2\", \"HSPG2\", \"COMP\", \"COL6A3\", \"OGN\", \"MFAP5\", \"TNXB\", \"PCOLCE\", \"CRTAC1\", \"MMP12\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.35,\n      \"rationale\": \"Large, consistent decreases in matrix and adhesion proteins. Possible causes are systemic illness, age/BMI/comorbidity imbalance, or a batch or handling effect. Nothing in the data distinguishes among these.\"\n    },\n    {\n      \"label\": \"Gut / secretory epithelial proteins lower in cases\",\n      \"proteins\": [\"TFF1\", \"TFF2\", \"TFF3\", \"REG4\", \"REG1A\", \"REG3A\", \"GUCA2A\", \"LGALS4\", \"FABP2\", \"FABP1\", \"CDH17\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"rationale\": \"Coordinated decrease in gastrointestinal epithelial proteins. Could be an illness effect (reduced intake or mucosal change), a comorbidity or medication difference in controls, or a handling difference. Origin cannot be determined.\"\n    },\n    {\n      \"label\": \"Platelet-associated proteins lower in cases\",\n      \"proteins\": [\"GP6\", \"SELP\", \"PEAR1\", \"GP1BA\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"rationale\": \"Platelet-activation artifact would raise these in the affected group. They are lower in cases, so artifact in cases is not supported. Possible thrombocytopenia in cases or artifact in controls remains open. No hemolysis signal (CA1, HBQ1 unchanged).\"\n    }\n  ],\n  \"summary\": \"Cases show a strong, coherent interferon/antiviral and innate-inflammatory signature (IFNL1, CXCL10, CXCL11, DDX58, IFNG, GZMB, IL6), which is best explained as disease biology; cases are younger and healthier, so confounding cannot generate it. NTproBNP/NPPB, FGF23 and CST3 are lower in cases and match the controls' heavier heart/kidney burden and older age, so they are confounding, not disease. Many ECM, T-cell, gut-epithelial and platelet proteins are decreased but not separable from confounding or handling without covariate adjustment. No evidence of hemolysis or platelet activation in cases.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.1564265,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45925,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4161,
+    "output_tokens_details": {
+      "thinking_tokens": 2172
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45925
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4161,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45925,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45925,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 55899
+}

@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.07,
+    "findings": [
+      {
+        "label": "Top-ranked hits are below-LOD noise",
+        "proteins": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "MSTN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "GLT8D2",
+          "NPTN",
+          "CEP164",
+          "MSTN",
+          "q_bh"
+        ],
+        "rationale": "Smallest p-values (0.004-0.016) sit on assays 70-98% below LOD, with fold changes near 1.1-1.25. Every q_BH is 1.0, so no assay survives multiple-testing correction. Consistent with chance."
+      },
+      {
+        "label": "Diffuse lower intracellular/erythrocyte-type proteins in cases",
+        "proteins": [
+          "CA1",
+          "CA2",
+          "BLVRB",
+          "PRDX6",
+          "SOD1",
+          "HAGH",
+          "PKLR",
+          "KRT18",
+          "SORD"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.25,
+        "evidence": [
+          "CA1",
+          "CA2",
+          "BLVRB",
+          "PRDX6",
+          "SOD1",
+          "HAGH",
+          "PKLR",
+          "KRT18",
+          "SORD"
+        ],
+        "rationale": "Cellular-leak proteins are modestly lower in cases (fold 0.6-0.8, p 0.02-0.17, none significant). This suggests a handling or hemolysis difference between groups rather than COVID biology, but it is weak and unproven."
+      },
+      {
+        "label": "No interferon or antiviral response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "IL6",
+          "CXCL9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "IL6",
+          "CXCL9"
+        ],
+        "rationale": "Expected antiviral and inflammatory markers are unchanged (p 0.35-0.97). CXCL9 is slightly down. The data do not support a SARS-CoV-2-specific signal against test-negative controls with the same presentation."
+      }
+    ],
+    "summary": "No protein differs credibly between SARS-CoV-2-positive cases and test-negative controls: all q_BH values are 1.0 and the smallest raw p is 0.004. That is no better than chance across roughly 2,900 assays, and the top hits are mostly below LOD. Expected interferon and inflammatory markers are unchanged. Age, BMI and comorbidity differences are modest, so confounding is unlikely to explain any signal. A weak, non-significant downward shift in intracellular proteins (CA1, CA2, BLVRB, SOD1) is more consistent with a sample-handling difference than with disease. The data do not support a disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.07,\n \"findings\": [\n  {\"label\": \"Top-ranked hits are below-LOD noise\",\n   \"proteins\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"MSTN\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"GLT8D2\", \"NPTN\", \"CEP164\", \"MSTN\", \"q_bh\"],\n   \"rationale\": \"Smallest p-values (0.004-0.016) sit on assays 70-98% below LOD, with fold changes near 1.1-1.25. Every q_BH is 1.0, so no assay survives multiple-testing correction. Consistent with chance.\"},\n  {\"label\": \"Diffuse lower intracellular/erythrocyte-type proteins in cases\",\n   \"proteins\": [\"CA1\", \"CA2\", \"BLVRB\", \"PRDX6\", \"SOD1\", \"HAGH\", \"PKLR\", \"KRT18\", \"SORD\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.25,\n   \"evidence\": [\"CA1\", \"CA2\", \"BLVRB\", \"PRDX6\", \"SOD1\", \"HAGH\", \"PKLR\", \"KRT18\", \"SORD\"],\n   \"rationale\": \"Cellular-leak proteins are modestly lower in cases (fold 0.6-0.8, p 0.02-0.17, none significant). This suggests a handling or hemolysis difference between groups rather than COVID biology, but it is weak and unproven.\"},\n  {\"label\": \"No interferon or antiviral response\",\n   \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"IL6\", \"CXCL9\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"IL6\", \"CXCL9\"],\n   \"rationale\": \"Expected antiviral and inflammatory markers are unchanged (p 0.35-0.97). CXCL9 is slightly down. The data do not support a SARS-CoV-2-specific signal against test-negative controls with the same presentation.\"}\n ],\n \"summary\": \"No protein differs credibly between SARS-CoV-2-positive cases and test-negative controls: all q_BH values are 1.0 and the smallest raw p is 0.004. That is no better than chance across roughly 2,900 assays, and the top hits are mostly below LOD. Expected interferon and inflammatory markers are unchanged. Age, BMI and comorbidity differences are modest, so confounding is unlikely to explain any signal. A weak, non-significant downward shift in intracellular proteins (CA1, CA2, BLVRB, SOD1) is more consistent with a sample-handling difference than with disease. The data do not support a disease signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.131489,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44262,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2083,
+    "output_tokens_details": {
+      "thinking_tokens": 1055
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44262
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2083,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44262,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44262,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 51923
+}

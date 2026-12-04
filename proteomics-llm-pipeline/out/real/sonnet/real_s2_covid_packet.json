@@ -1,0 +1,269 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "IFN-gamma / interferon-stimulated antiviral response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "BST2",
+          "GZMB",
+          "SAMD9L",
+          "IFNL1",
+          "CCL7",
+          "CCL8",
+          "TYMP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0037",
+          "P0051",
+          "P0072",
+          "P0022",
+          "P0023",
+          "P0036",
+          "P0001",
+          "P0026",
+          "P0046",
+          "P0012",
+          "AX3"
+        ],
+        "rationale": "Coherent, strongly significant viral-response program (CXCL10 FC about 5, IFNG about 8) that persists after adjustment. Controls are test-negative with the same presentation, and the signal runs opposite to the control-heavy comorbidity burden."
+      },
+      {
+        "label": "Acute-phase / innate inflammation",
+        "proteins": [
+          "LBP",
+          "PTX3",
+          "IL6",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M05",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "All four members rise in cases with highly correlated behaviour, and the effect survives adjustment. This is consistent with host response to infection, though non-specific since controls are also acutely ill."
+      },
+      {
+        "label": "Hemolysis-linked intracellular proteins",
+        "proteins": [
+          "DDX58",
+          "NADK",
+          "LAP3",
+          "CASC4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P0007",
+          "P0003",
+          "P0032",
+          "P0004",
+          "AX2",
+          "M14"
+        ],
+        "rationale": "DDX58 (RIG-I) is a plausible ISG, but these intracellular assays track hemolysis_score strongly and load on the hemolysis axis AX2. Hemolysis flags are balanced by group, so a purely artifactual explanation is unlikely but not excluded."
+      },
+      {
+        "label": "Complement / innate-immune proteins",
+        "proteins": [
+          "C1QA",
+          "C4BPB",
+          "TCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P0016",
+          "P0006",
+          "P0009"
+        ],
+        "rationale": "Moderate to large adjusted increases that fit an inflammatory or interferon response. C1QA carries a lung-covariate association and C4BPB a weak hemolysis association, so confidence is moderate."
+      },
+      {
+        "label": "Kidney / age-associated proteins lower in cases",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "DSC2",
+          "ROR1",
+          "SCARF2",
+          "CD93",
+          "TNFRSF4",
+          "TNFRSF9",
+          "NCS1",
+          "GPNMB",
+          "IGF1R",
+          "CLC",
+          "CR2",
+          "CD6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P0002",
+          "P0008",
+          "P0010",
+          "P0011",
+          "P0013",
+          "P0019",
+          "P0020",
+          "P0039",
+          "P0029",
+          "P0074",
+          "AX1"
+        ],
+        "rationale": "Strongest covariate is kidney_disease (p down to 1e-8) or immunocompromised. Controls carry more kidney, heart, lung and immunosuppression burden, and a crude binary covariate leaves residual confounding. AX1 aligns with kidney and age, not disease."
+      },
+      {
+        "label": "ECM remodelling, tubular injury and kidney filtration lower in cases",
+        "proteins": [
+          "MMP12",
+          "MMP7",
+          "MMP10",
+          "LCN2",
+          "TNFRSF1A",
+          "COMP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "M04",
+          "M10",
+          "P0015",
+          "P0014",
+          "AX1"
+        ],
+        "rationale": "These modules load on AX1, which tracks kidney disease and age. Their adjusted effects are attenuated relative to unadjusted, consistent with comorbidity differences between groups."
+      },
+      {
+        "label": "Type-2 chemokines lower in cases",
+        "proteins": [
+          "CCL24",
+          "CCL22",
+          "CCL17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P0041"
+        ],
+        "rationale": "Controls have much more lung disease (41% vs 13%), and CCL24 has lung as its strongest covariate. Type-2 inflammation tracks airway disease. A true COVID-related suppression cannot be excluded."
+      },
+      {
+        "label": "Epithelial/tumour-shed and angiogenesis proteins lower in cases",
+        "proteins": [
+          "EPCAM",
+          "WFDC2",
+          "MSLN",
+          "VEGFD",
+          "ANGPT1",
+          "ANGPT2",
+          "CDH5"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M06",
+          "M09",
+          "P0055"
+        ],
+        "rationale": "Modest, adjusted-significant decreases with no clear mechanism, and with imbalance in lung and other comorbidities. Residual confounding is likely, and a genuine epithelial or vascular effect cannot be distinguished."
+      },
+      {
+        "label": "NT-proBNP lower in cases",
+        "proteins": [
+          "NTproBNP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P0028"
+        ],
+        "rationale": "NT-proBNP rises with heart and kidney disease and with age, all more common in controls. A lower level in cases reflects the comorbidity imbalance, not a disease effect."
+      },
+      {
+        "label": "Platelet-associated proteins",
+        "proteins": [
+          "SELP",
+          "ITGB1",
+          "CCL5",
+          "GP6",
+          "PDGFB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "P0247",
+          "P0025",
+          "M12",
+          "AX4"
+        ],
+        "rationale": "SELP is tied to platelet_score (p 7.6e-20) and the platelet module is not significant overall. Case platelet score is slightly lower but nonsignificant (p=0.11). Likely handling variability, with some residual signal possible."
+      }
+    ],
+    "summary": "Cases show a clear, coherent interferon-gamma and interferon-stimulated antiviral signature (CXCL10, CXCL11, IFNG, LGALS9, CD274, BST2, GZMB, IFNL1) that survives adjustment, plus a likely acute-phase rise (LBP, PTX3). Many large 'down in cases' signals (CDON, BOC, DSC2, ROR1, NTproBNP, MMPs, kidney/ECM modules) track kidney disease, age, heart and lung disease, which are more common in controls, so they are confounded. Hemolysis-linked intracellular assays (DDX58, NADK, LAP3) and platelet proteins (SELP) are uncertain or likely handling-related. Hemolysis and platelet flags are balanced by group, so artifacts do not explain the main signal."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.97,\n  \"findings\": [\n    {\n      \"label\": \"IFN-gamma / interferon-stimulated antiviral response\",\n      \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\", \"BST2\", \"GZMB\", \"SAMD9L\", \"IFNL1\", \"CCL7\", \"CCL8\", \"TYMP\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"P0005\", \"P0037\", \"P0051\", \"P0072\", \"P0022\", \"P0023\", \"P0036\", \"P0001\", \"P0026\", \"P0046\", \"P0012\", \"AX3\"],\n      \"rationale\": \"Coherent, strongly significant viral-response program (CXCL10 FC about 5, IFNG about 8) that persists after adjustment. Controls are test-negative with the same presentation, and the signal runs opposite to the control-heavy comorbidity burden.\"\n    },\n    {\n      \"label\": \"Acute-phase / innate inflammation\",\n      \"proteins\": [\"LBP\", \"PTX3\", \"IL6\", \"IL1RN\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"M05\", \"AX2\", \"AX3\"],\n      \"rationale\": \"All four members rise in cases with highly correlated behaviour, and the effect survives adjustment. This is consistent with host response to infection, though non-specific since controls are also acutely ill.\"\n    },\n    {\n      \"label\": \"Hemolysis-linked intracellular proteins\",\n      \"proteins\": [\"DDX58\", \"NADK\", \"LAP3\", \"CASC4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"P0007\", \"P0003\", \"P0032\", \"P0004\", \"AX2\", \"M14\"],\n      \"rationale\": \"DDX58 (RIG-I) is a plausible ISG, but these intracellular assays track hemolysis_score strongly and load on the hemolysis axis AX2. Hemolysis flags are balanced by group, so a purely artifactual explanation is unlikely but not excluded.\"\n    },\n    {\n      \"label\": \"Complement / innate-immune proteins\",\n      \"proteins\": [\"C1QA\", \"C4BPB\", \"TCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"P0016\", \"P0006\", \"P0009\"],\n      \"rationale\": \"Moderate to large adjusted increases that fit an inflammatory or interferon response. C1QA carries a lung-covariate association and C4BPB a weak hemolysis association, so confidence is moderate.\"\n    },\n    {\n      \"label\": \"Kidney / age-associated proteins lower in cases\",\n      \"proteins\": [\"CDON\", \"BOC\", \"DSC2\", \"ROR1\", \"SCARF2\", \"CD93\", \"TNFRSF4\", \"TNFRSF9\", \"NCS1\", \"GPNMB\", \"IGF1R\", \"CLC\", \"CR2\", \"CD6\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.75,\n      \"evidence\": [\"P0002\", \"P0008\", \"P0010\", \"P0011\", \"P0013\", \"P0019\", \"P0020\", \"P0039\", \"P0029\", \"P0074\", \"AX1\"],\n      \"rationale\": \"Strongest covariate is kidney_disease (p down to 1e-8) or immunocompromised. Controls carry more kidney, heart, lung and immunosuppression burden, and a crude binary covariate leaves residual confounding. AX1 aligns with kidney and age, not disease.\"\n    },\n    {\n      \"label\": \"ECM remodelling, tubular injury and kidney filtration lower in cases\",\n      \"proteins\": [\"MMP12\", \"MMP7\", \"MMP10\", \"LCN2\", \"TNFRSF1A\", \"COMP\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"M03\", \"M04\", \"M10\", \"P0015\", \"P0014\", \"AX1\"],\n      \"rationale\": \"These modules load on AX1, which tracks kidney disease and age. Their adjusted effects are attenuated relative to unadjusted, consistent with comorbidity differences between groups.\"\n    },\n    {\n      \"label\": \"Type-2 chemokines lower in cases\",\n      \"proteins\": [\"CCL24\", \"CCL22\", \"CCL17\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"M02\", \"P0041\"],\n      \"rationale\": \"Controls have much more lung disease (41% vs 13%), and CCL24 has lung as its strongest covariate. Type-2 inflammation tracks airway disease. A true COVID-related suppression cannot be excluded.\"\n    },\n    {\n      \"label\": \"Epithelial/tumour-shed and angiogenesis proteins lower in cases\",\n      \"proteins\": [\"EPCAM\", \"WFDC2\", \"MSLN\", \"VEGFD\", \"ANGPT1\", \"ANGPT2\", \"CDH5\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"M06\", \"M09\", \"P0055\"],\n      \"rationale\": \"Modest, adjusted-significant decreases with no clear mechanism, and with imbalance in lung and other comorbidities. Residual confounding is likely, and a genuine epithelial or vascular effect cannot be distinguished.\"\n    },\n    {\n      \"label\": \"NT-proBNP lower in cases\",\n      \"proteins\": [\"NTproBNP\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.75,\n      \"evidence\": [\"P0028\"],\n      \"rationale\": \"NT-proBNP rises with heart and kidney disease and with age, all more common in controls. A lower level in cases reflects the comorbidity imbalance, not a disease effect.\"\n    },\n    {\n      \"label\": \"Platelet-associated proteins\",\n      \"proteins\": [\"SELP\", \"ITGB1\", \"CCL5\", \"GP6\", \"PDGFB\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"P0247\", \"P0025\", \"M12\", \"AX4\"],\n      \"rationale\": \"SELP is tied to platelet_score (p 7.6e-20) and the platelet module is not significant overall. Case platelet score is slightly lower but nonsignificant (p=0.11). Likely handling variability, with some residual signal possible.\"\n    }\n  ],\n  \"summary\": \"Cases show a clear, coherent interferon-gamma and interferon-stimulated antiviral signature (CXCL10, CXCL11, IFNG, LGALS9, CD274, BST2, GZMB, IFNL1) that survives adjustment, plus a likely acute-phase rise (LBP, PTX3). Many large 'down in cases' signals (CDON, BOC, DSC2, ROR1, NTproBNP, MMPs, kidney/ECM modules) track kidney disease, age, heart and lung disease, which are more common in controls, so they are confounded. Hemolysis-linked intracellular assays (DDX58, NADK, LAP3) and platelet proteins (SELP) are uncertain or likely handling-related. Hemolysis and platelet flags are balanced by group, so artifacts do not explain the main signal.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.103499,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23834,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4391,
+    "output_tokens_details": {
+      "thinking_tokens": 1727
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23834
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4391,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23834,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23834,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 40218
+}

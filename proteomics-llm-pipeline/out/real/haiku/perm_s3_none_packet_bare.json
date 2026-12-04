@@ -1,0 +1,267 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "platelet-score-linked up-shift",
+        "proteins": [
+          "CASP2",
+          "MAP4K5",
+          "FXYD5",
+          "ITGB5",
+          "CLPP",
+          "EBAG9",
+          "PTPN1",
+          "CASP3",
+          "VPS53",
+          "CALCOCO1",
+          "TJAP1",
+          "FOXO1",
+          "NFATC1",
+          "PLXNA4",
+          "GOPC",
+          "MESD",
+          "MZT1",
+          "TBC1D5",
+          "MED18",
+          "PNPT1",
+          "SERPINB9",
+          "GRAP2",
+          "RHOC",
+          "ITGB1BP2",
+          "TRIM5",
+          "SRC",
+          "SOD2",
+          "KIFBP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P0003",
+          "P0006",
+          "P0009",
+          "P0011",
+          "M01",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "28 of top-30 unadjusted hits are up in cases (FC 1.1-1.8), each tracking platelet_score (p 1e-12 to 1e-25). FC shrinks after adjustment and none reach q<0.10. Fits ex vivo platelet activation."
+      },
+      {
+        "label": "erythrocyte lysis module",
+        "proteins": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M08",
+          "AX3"
+        ],
+        "rationale": "Hemolysis module slightly lower in cases (adj z -0.12, q 0.83). Flag rates are equal (10% each). Weak and preanalytical, not disease-directed."
+      },
+      {
+        "label": "renal filtration module",
+        "proteins": [
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "M06",
+          "AX1"
+        ],
+        "rationale": "Coherent module (residual corr 0.72) lower in cases (adj z -0.18, q 0.8). It tracks eGFR, which is not measured; the kidney_disease flag is too crude to adjust for it."
+      },
+      {
+        "label": "acute-phase module",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "AX4"
+        ],
+        "rationale": "Modest down-shift (adj z -0.16, q 0.8, 3 of 4 members same direction). Inflammatory biology is plausible but not significant."
+      },
+      {
+        "label": "neutrophil granule module",
+        "proteins": [
+          "PRTN3",
+          "S100A12",
+          "LCN2",
+          "CEACAM8",
+          "AZU1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M02"
+        ],
+        "rationale": "Consistent down-shift (all members same direction, adj z -0.13, q 0.8). Also released by delayed processing, so an artifact is not excluded."
+      },
+      {
+        "label": "tubular injury module",
+        "proteins": [
+          "HAVCR1",
+          "LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03"
+        ],
+        "rationale": "Small down-shift (adj z -0.16, q 0.8) with only two members. LCN2 overlaps the neutrophil module, so the two are not independent."
+      },
+      {
+        "label": "adipokine module",
+        "proteins": [
+          "LEP",
+          "RETN",
+          "FABP4"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M10",
+          "bmi_cat"
+        ],
+        "rationale": "Lower in cases (adj z -0.13, q 0.8), which is opposite to expectation given higher case BMI category (2.38 vs 2.13, p=0.23)."
+      },
+      {
+        "label": "type-2 chemokine module",
+        "proteins": [
+          "CCL11",
+          "CCL24",
+          "CCL26",
+          "CCL22",
+          "CCL17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M11"
+        ],
+        "rationale": "Largest adjusted module effect (adj z -0.21, versus -0.06 unadjusted) but q 0.8. The shift appears only after adjustment, so treat with caution."
+      },
+      {
+        "label": "endothelial activation module",
+        "proteins": [
+          "ICAM1",
+          "VCAM1",
+          "SELE",
+          "ESM1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M09"
+        ],
+        "rationale": "Plausible disease biology and up in cases (adj z +0.12, q 0.8, 3 of 4 members same direction). Effect is small and not significant."
+      },
+      {
+        "label": "IGF binding protein module",
+        "proteins": [
+          "IGFBP1",
+          "IGFBP2",
+          "IGFBP3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M05",
+          "diabetes"
+        ],
+        "rationale": "Lower in cases (adj z -0.13, q 0.8). IGFBP-1/2 fall with insulin resistance, but diabetes is balanced (0.42 vs 0.36)."
+      },
+      {
+        "label": "PRKAB1 single protein",
+        "proteins": [
+          "PRKAB1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "P0018"
+        ],
+        "rationale": "Only non-platelet protein in top 30 up in cases (FC 1.16, q 0.24). Strongest covariate is kidney_disease. Not significant and likely noise."
+      },
+      {
+        "label": "KIR2DL3 single protein",
+        "proteins": [
+          "KIR2DL3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "P0001"
+        ],
+        "rationale": "Largest fold decrease in top 30 (FC 0.69, q 0.24), but 45% of samples are below LOD and it is not significant."
+      }
+    ],
+    "summary": "No protein or module survives FDR: zero proteins at q_adj<0.10, zero singletons, and all modules have q of at least 0.8. A real disease signal is unlikely. The most consistent pattern is 28 platelet-linked proteins up 1.1-1.8-fold in cases, shrinking after adjustment for platelet_score. This looks like ex vivo platelet activation, though platelet activation could be disease-related. Hemolysis is not clearly differential. AX1, the largest variance axis, tracks age and comorbidity (case rho 0.04), not disease. Recommend checking processing times and tube types, and re-analysing with handling covariates before drawing biological conclusions."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"platelet-score-linked up-shift\", \"proteins\": [\"CASP2\", \"MAP4K5\", \"FXYD5\", \"ITGB5\", \"CLPP\", \"EBAG9\", \"PTPN1\", \"CASP3\", \"VPS53\", \"CALCOCO1\", \"TJAP1\", \"FOXO1\", \"NFATC1\", \"PLXNA4\", \"GOPC\", \"MESD\", \"MZT1\", \"TBC1D5\", \"MED18\", \"PNPT1\", \"SERPINB9\", \"GRAP2\", \"RHOC\", \"ITGB1BP2\", \"TRIM5\", \"SRC\", \"SOD2\", \"KIFBP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P0003\", \"P0006\", \"P0009\", \"P0011\", \"M01\", \"AX2\", \"AX3\"], \"rationale\": \"28 of top-30 unadjusted hits are up in cases (FC 1.1-1.8), each tracking platelet_score (p 1e-12 to 1e-25). FC shrinks after adjustment and none reach q<0.10. Fits ex vivo platelet activation.\"}, {\"label\": \"erythrocyte lysis module\", \"proteins\": [\"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M08\", \"AX3\"], \"rationale\": \"Hemolysis module slightly lower in cases (adj z -0.12, q 0.83). Flag rates are equal (10% each). Weak and preanalytical, not disease-directed.\"}, {\"label\": \"renal filtration module\", \"proteins\": [\"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"M06\", \"AX1\"], \"rationale\": \"Coherent module (residual corr 0.72) lower in cases (adj z -0.18, q 0.8). It tracks eGFR, which is not measured; the kidney_disease flag is too crude to adjust for it.\"}, {\"label\": \"acute-phase module\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"AX4\"], \"rationale\": \"Modest down-shift (adj z -0.16, q 0.8, 3 of 4 members same direction). Inflammatory biology is plausible but not significant.\"}, {\"label\": \"neutrophil granule module\", \"proteins\": [\"PRTN3\", \"S100A12\", \"LCN2\", \"CEACAM8\", \"AZU1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M02\"], \"rationale\": \"Consistent down-shift (all members same direction, adj z -0.13, q 0.8). Also released by delayed processing, so an artifact is not excluded.\"}, {\"label\": \"tubular injury module\", \"proteins\": [\"HAVCR1\", \"LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\"], \"rationale\": \"Small down-shift (adj z -0.16, q 0.8) with only two members. LCN2 overlaps the neutrophil module, so the two are not independent.\"}, {\"label\": \"adipokine module\", \"proteins\": [\"LEP\", \"RETN\", \"FABP4\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M10\", \"bmi_cat\"], \"rationale\": \"Lower in cases (adj z -0.13, q 0.8), which is opposite to expectation given higher case BMI category (2.38 vs 2.13, p=0.23).\"}, {\"label\": \"type-2 chemokine module\", \"proteins\": [\"CCL11\", \"CCL24\", \"CCL26\", \"CCL22\", \"CCL17\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M11\"], \"rationale\": \"Largest adjusted module effect (adj z -0.21, versus -0.06 unadjusted) but q 0.8. The shift appears only after adjustment, so treat with caution.\"}, {\"label\": \"endothelial activation module\", \"proteins\": [\"ICAM1\", \"VCAM1\", \"SELE\", \"ESM1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M09\"], \"rationale\": \"Plausible disease biology and up in cases (adj z +0.12, q 0.8, 3 of 4 members same direction). Effect is small and not significant.\"}, {\"label\": \"IGF binding protein module\", \"proteins\": [\"IGFBP1\", \"IGFBP2\", \"IGFBP3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M05\", \"diabetes\"], \"rationale\": \"Lower in cases (adj z -0.13, q 0.8). IGFBP-1/2 fall with insulin resistance, but diabetes is balanced (0.42 vs 0.36).\"}, {\"label\": \"PRKAB1 single protein\", \"proteins\": [\"PRKAB1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"P0018\"], \"rationale\": \"Only non-platelet protein in top 30 up in cases (FC 1.16, q 0.24). Strongest covariate is kidney_disease. Not significant and likely noise.\"}, {\"label\": \"KIR2DL3 single protein\", \"proteins\": [\"KIR2DL3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"P0001\"], \"rationale\": \"Largest fold decrease in top 30 (FC 0.69, q 0.24), but 45% of samples are below LOD and it is not significant.\"}], \"summary\": \"No protein or module survives FDR: zero proteins at q_adj<0.10, zero singletons, and all modules have q of at least 0.8. A real disease signal is unlikely. The most consistent pattern is 28 platelet-linked proteins up 1.1-1.8-fold in cases, shrinking after adjustment for platelet_score. This looks like ex vivo platelet activation, though platelet activation could be disease-related. Hemolysis is not clearly differential. AX1, the largest variance axis, tracks age and comorbidity (case rho 0.04), not disease. Recommend checking processing times and tube types, and re-analysing with handling covariates before drawing biological conclusions.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.008606699999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12440,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 14103,
+    "output_tokens_details": {
+      "thinking_tokens": 11731
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12440
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 14103,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12440,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12440,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20224
+}

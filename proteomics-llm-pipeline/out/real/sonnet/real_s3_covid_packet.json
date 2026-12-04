@@ -1,0 +1,202 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.94,
+    "findings": [
+      {
+        "label": "IFN-gamma / CXCR3 chemokine response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "CCL7",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0010",
+          "P0045",
+          "P0015",
+          "P0038",
+          "AX3"
+        ],
+        "rationale": "All module members are up (q_adj 4e-6). The effect gets stronger after adjustment (CXCL10 FC 4.5). It is balanced across platelet and hemolysis scores. This is the expected antiviral signature of SARS-CoV-2 against test-negative controls."
+      },
+      {
+        "label": "Type I/III interferon-stimulated genes",
+        "proteins": [
+          "IFNL1",
+          "DDX58",
+          "BST2",
+          "SAMD9L",
+          "TYMP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.72,
+        "evidence": [
+          "P0009",
+          "P0004",
+          "P0028",
+          "P0029",
+          "P0021",
+          "AX3"
+        ],
+        "rationale": "Canonical ISGs with large adjusted FCs that survive adjustment. IFNL1 is 77% below LOD, so treat it cautiously. DDX58 and SAMD9L also track platelet_score, but that score does not differ by group."
+      },
+      {
+        "label": "Acute-phase / innate inflammation",
+        "proteins": [
+          "LBP",
+          "IL6",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P0043"
+        ],
+        "rationale": "All four members are up, but only LBP is individually significant. The module effect is modest (q_adj 0.021) and weakened by adjustment. Plausible infection response, but weaker than the interferon signal."
+      },
+      {
+        "label": "Myeloid / antigen-presenting and lysosomal activation",
+        "proteins": [
+          "LAMP3",
+          "C1QA",
+          "FOLR2",
+          "LGMN",
+          "TPP1",
+          "GRN",
+          "SLAMF7",
+          "LAG3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P0082",
+          "P0050",
+          "P0073",
+          "P0016",
+          "P0008",
+          "P0031",
+          "P0077",
+          "P0095"
+        ],
+        "rationale": "Consistent with interferon-driven macrophage and dendritic cell activation, and effects persist after adjustment. Several also associate with lung or platelet covariates, so specificity is moderate."
+      },
+      {
+        "label": "Lower kidney/age/comorbidity-linked proteins in cases",
+        "proteins": [
+          "TNFRSF9",
+          "TNFRSF4",
+          "ROR1",
+          "TGFBR3",
+          "SCARF2",
+          "NCS1",
+          "MMP12",
+          "HAVCR1",
+          "LCN2",
+          "IGFBP1",
+          "IGFBP2",
+          "IGFBP3",
+          "CST3",
+          "GDF15"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.72,
+        "evidence": [
+          "M03",
+          "M04",
+          "M05",
+          "M09",
+          "P0014",
+          "P0022",
+          "P0011",
+          "P0035",
+          "AX1"
+        ],
+        "rationale": "Controls are older and carry far more kidney, heart and lung disease. Module effects attenuate sharply after adjustment (kidney_filtration z -0.35 to -0.09). These top covariate associations point to the case-control imbalance, not COVID."
+      },
+      {
+        "label": "Intracellular / cell-release proteins tied to hemolysis or platelet scores",
+        "proteins": [
+          "NADK",
+          "PSME1",
+          "PSME2",
+          "MAD1L1",
+          "WARS",
+          "RRM2",
+          "SMPD1",
+          "C4BPB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P0003",
+          "P0265",
+          "P0186",
+          "P0115",
+          "P0037",
+          "P0020",
+          "P0032",
+          "P0002",
+          "AX2",
+          "M10"
+        ],
+        "rationale": "These show extreme hemolysis-score associations (PSME1 p 1e-34). Group scores do not differ, so a purely handling-driven difference is unlikely. Interferon-inducible PSME1/2 and WARS could be real, but handling cannot be excluded."
+      }
+    ],
+    "summary": "Cases show a real, coherent antiviral interferon signature: CXCL9/10/11-IFNG-CD274-LGALS9 and ISGs (DDX58, BST2, SAMD9L, IFNL1). It strengthens after adjustment. Platelet and hemolysis scores are balanced between groups, so artifact does not explain it. Many decreased proteins (TNFRSF9, TNFRSF4, ROR1, MMP12, tubular and IGFBP modules) track the older, more kidney-, heart- and lung-diseased controls and attenuate after adjustment, so they are confounded. Acute-phase changes are modest. Intracellular proteins strongly tied to hemolysis scores stay uncertain."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.94,\n  \"findings\": [\n    {\n      \"label\": \"IFN-gamma / CXCR3 chemokine response\",\n      \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\", \"CCL7\", \"CCL8\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"P0005\", \"P0010\", \"P0045\", \"P0015\", \"P0038\", \"AX3\"],\n      \"rationale\": \"All module members are up (q_adj 4e-6). The effect gets stronger after adjustment (CXCL10 FC 4.5). It is balanced across platelet and hemolysis scores. This is the expected antiviral signature of SARS-CoV-2 against test-negative controls.\"\n    },\n    {\n      \"label\": \"Type I/III interferon-stimulated genes\",\n      \"proteins\": [\"IFNL1\", \"DDX58\", \"BST2\", \"SAMD9L\", \"TYMP\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.72,\n      \"evidence\": [\"P0009\", \"P0004\", \"P0028\", \"P0029\", \"P0021\", \"AX3\"],\n      \"rationale\": \"Canonical ISGs with large adjusted FCs that survive adjustment. IFNL1 is 77% below LOD, so treat it cautiously. DDX58 and SAMD9L also track platelet_score, but that score does not differ by group.\"\n    },\n    {\n      \"label\": \"Acute-phase / innate inflammation\",\n      \"proteins\": [\"LBP\", \"IL6\", \"PTX3\", \"IL1RN\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"M02\", \"P0043\"],\n      \"rationale\": \"All four members are up, but only LBP is individually significant. The module effect is modest (q_adj 0.021) and weakened by adjustment. Plausible infection response, but weaker than the interferon signal.\"\n    },\n    {\n      \"label\": \"Myeloid / antigen-presenting and lysosomal activation\",\n      \"proteins\": [\"LAMP3\", \"C1QA\", \"FOLR2\", \"LGMN\", \"TPP1\", \"GRN\", \"SLAMF7\", \"LAG3\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"P0082\", \"P0050\", \"P0073\", \"P0016\", \"P0008\", \"P0031\", \"P0077\", \"P0095\"],\n      \"rationale\": \"Consistent with interferon-driven macrophage and dendritic cell activation, and effects persist after adjustment. Several also associate with lung or platelet covariates, so specificity is moderate.\"\n    },\n    {\n      \"label\": \"Lower kidney/age/comorbidity-linked proteins in cases\",\n      \"proteins\": [\"TNFRSF9\", \"TNFRSF4\", \"ROR1\", \"TGFBR3\", \"SCARF2\", \"NCS1\", \"MMP12\", \"HAVCR1\", \"LCN2\", \"IGFBP1\", \"IGFBP2\", \"IGFBP3\", \"CST3\", \"GDF15\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.72,\n      \"evidence\": [\"M03\", \"M04\", \"M05\", \"M09\", \"P0014\", \"P0022\", \"P0011\", \"P0035\", \"AX1\"],\n      \"rationale\": \"Controls are older and carry far more kidney, heart and lung disease. Module effects attenuate sharply after adjustment (kidney_filtration z -0.35 to -0.09). These top covariate associations point to the case-control imbalance, not COVID.\"\n    },\n    {\n      \"label\": \"Intracellular / cell-release proteins tied to hemolysis or platelet scores\",\n      \"proteins\": [\"NADK\", \"PSME1\", \"PSME2\", \"MAD1L1\", \"WARS\", \"RRM2\", \"SMPD1\", \"C4BPB\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"P0003\", \"P0265\", \"P0186\", \"P0115\", \"P0037\", \"P0020\", \"P0032\", \"P0002\", \"AX2\", \"M10\"],\n      \"rationale\": \"These show extreme hemolysis-score associations (PSME1 p 1e-34). Group scores do not differ, so a purely handling-driven difference is unlikely. Interferon-inducible PSME1/2 and WARS could be real, but handling cannot be excluded.\"\n    }\n  ],\n  \"summary\": \"Cases show a real, coherent antiviral interferon signature: CXCL9/10/11-IFNG-CD274-LGALS9 and ISGs (DDX58, BST2, SAMD9L, IFNL1). It strengthens after adjustment. Platelet and hemolysis scores are balanced between groups, so artifact does not explain it. Many decreased proteins (TNFRSF9, TNFRSF4, ROR1, MMP12, tubular and IGFBP modules) track the older, more kidney-, heart- and lung-diseased controls and attenuate after adjustment, so they are confounded. Acute-phase changes are modest. Intracellular proteins strongly tied to hemolysis scores stay uncertain.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.85)",
+  "cost_usd": 0.096229,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23198,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3823,
+    "output_tokens_details": {
+      "thinking_tokens": 1951
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23198
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3823,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23198,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23198,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 39491
+}

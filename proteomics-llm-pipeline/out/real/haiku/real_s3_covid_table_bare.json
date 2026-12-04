@@ -1,0 +1,209 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.92,
+    "findings": [
+      {
+        "label": "Interferon-stimulated antiviral response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "DDX58",
+          "SAMD9L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "CXCL10 fold 5.24, q 2.8e-7",
+          "CXCL11 fold 3.64, q 5.2e-7",
+          "DDX58 fold 4.26, 4% below LOD",
+          "BST2 fold 3.19, q 5.9e-6",
+          "SAMD9L fold 1.85, q 1.9e-5"
+        ],
+        "rationale": "Coordinated interferon-stimulated gene induction is the expected host response to SARS-CoV-2. Most members are well above LOD, so the signal is robust. Other respiratory viruses in controls could dilute it."
+      },
+      {
+        "label": "Interferon-linked cytotoxic and myeloid activation",
+        "proteins": [
+          "GZMB",
+          "LAG3",
+          "TYMP",
+          "LAP3",
+          "WARS",
+          "IFNGR2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "GZMB fold 2.54, q 7.5e-5",
+          "LAG3 fold 1.65, q 3.6e-4",
+          "TYMP fold 2.89, q 4.3e-6",
+          "LAP3 fold 2.83, q 3.5e-5",
+          "WARS fold 1.98, q 1.7e-5"
+        ],
+        "rationale": "TYMP, LAP3 and WARS are themselves interferon-stimulated genes. GZMB and LAG3 suggest cytotoxic lymphocyte activation, supporting an active antiviral immune response."
+      },
+      {
+        "label": "Monocyte chemokines and myeloid activation",
+        "proteins": [
+          "CCL8",
+          "CCL7",
+          "LBP",
+          "CD14",
+          "HMOX1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "CCL8 fold 2.61, q 2.4e-5",
+          "CCL7 fold 4.01, q 5.9e-6",
+          "LBP fold 2.16, q 4e-5",
+          "CD14 fold 1.72, q 5.2e-4",
+          "HMOX1 fold 1.76, q 7.4e-4"
+        ],
+        "rationale": "Monocyte chemoattractants and acute-phase and monocyte activation markers are typical of acute respiratory viral illness. Each is a plausible infection-driven response, though none is specific to SARS-CoV-2."
+      },
+      {
+        "label": "Mucosal secretory proteins lower in cases",
+        "proteins": [
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "MSMB",
+          "PSG1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "TFF2 fold 0.42, q 6e-6",
+          "REG4 fold 0.41, q 6.9e-5",
+          "TFF1 fold 0.36, q 9.3e-5",
+          "MSMB 55.6% below LOD",
+          "TFF3 85.9% below LOD"
+        ],
+        "rationale": "Epithelial secretory proteins are lower in cases, but TFF3, MSMB and PSG1 are heavily LOD-limited, so magnitude is unreliable. Age, sex or sampling differences could explain the pattern."
+      },
+      {
+        "label": "Broad ECM and secreted-protein downshift with no LOD dropout",
+        "proteins": [
+          "COMP",
+          "HSPG2",
+          "CCN3",
+          "CRTAC1",
+          "BMP4",
+          "CDON",
+          "CLSTN2",
+          "SPON1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "COMP fold 0.47, q 2.4e-5",
+          "HSPG2 fold 0.54, q 1.2e-5",
+          "CCN3 fold 0.40, q 2.4e-5",
+          "CRTAC1 fold 0.46, q 8.5e-6",
+          "CDON fold 0.53, q 1.5e-6"
+        ],
+        "rationale": "Many well-measured proteins fall 0.4 to 0.6-fold with a uniform direction. This is consistent with a plate, batch or tube-handling effect if groups were processed separately. Check batch metadata before biological interpretation."
+      },
+      {
+        "label": "Natriuretic peptides lower, LOD-limited",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "NTproBNP fold 0.21, q 1.2e-4, 60.6% below LOD",
+          "NPPB fold 0.22, q 4.2e-4, 57.6% below LOD"
+        ],
+        "rationale": "Large fold decreases, but more than half of values are below LOD, so medians are unreliable. Likely reflects cohort differences in age, cardiac or renal comorbidity, or volume status rather than infection biology."
+      },
+      {
+        "label": "Assay-limit artifacts (at least 90% below LOD)",
+        "proteins": [
+          "GGH",
+          "CTSD",
+          "ARNT",
+          "IVD",
+          "CALB2",
+          "TARBP2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.9,
+        "evidence": [
+          "GGH 99.0% below LOD, median 3.2, q 1.2e-4",
+          "CTSD 100% below LOD",
+          "ARNT 100% below LOD",
+          "IVD 100% below LOD",
+          "CALB2 100% below LOD",
+          "TARBP2 100% below LOD"
+        ],
+        "rationale": "These are reported with medians despite 99 to 100% of values below LOD, which is internally inconsistent. GGH's nominal significance is therefore not interpretable. Exclude these from biological conclusions."
+      },
+      {
+        "label": "Glucocorticoid-responsive stress signal",
+        "proteins": [
+          "FKBP5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "FKBP5 fold 1.41, q 0.016"
+        ],
+        "rationale": "FKBP5 is a glucocorticoid-responsive gene. The elevation may reflect corticosteroid treatment or acute stress in cases rather than viral biology. Steroid exposure should be recorded."
+      }
+    ],
+    "summary": "The strongest, most coherent signal is an interferon-stimulated response (CXCL10, CXCL11, BST2, DDX58, SAMD9L) with monocyte chemokines (CCL7, CCL8), consistent with SARS-CoV-2 infection biology. Caveats: controls may carry other respiratory viruses, and severity, age, steroid exposure, and time from onset are unmeasured confounders. A broad 0.4 to 0.6-fold downshift of secreted and ECM proteins with no LOD dropout suggests batch or preanalytical effects; verify plate and handling. NT-proBNP and NPPB shifts are LOD-limited. Exclude proteins at least 90% below LOD (GGH, CTSD, ARNT) despite nominal significance. IFNL1 and IFNG are too often below LOD to anchor conclusions. Prioritize IFN-axis markers for validation."
+  },
+  "raw": "{\"p_disease_signal\": 0.92, \"findings\": [{\"label\": \"Interferon-stimulated antiviral response\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"BST2\", \"DDX58\", \"SAMD9L\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.9, \"evidence\": [\"CXCL10 fold 5.24, q 2.8e-7\", \"CXCL11 fold 3.64, q 5.2e-7\", \"DDX58 fold 4.26, 4% below LOD\", \"BST2 fold 3.19, q 5.9e-6\", \"SAMD9L fold 1.85, q 1.9e-5\"], \"rationale\": \"Coordinated interferon-stimulated gene induction is the expected host response to SARS-CoV-2. Most members are well above LOD, so the signal is robust. Other respiratory viruses in controls could dilute it.\"}, {\"label\": \"Interferon-linked cytotoxic and myeloid activation\", \"proteins\": [\"GZMB\", \"LAG3\", \"TYMP\", \"LAP3\", \"WARS\", \"IFNGR2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"GZMB fold 2.54, q 7.5e-5\", \"LAG3 fold 1.65, q 3.6e-4\", \"TYMP fold 2.89, q 4.3e-6\", \"LAP3 fold 2.83, q 3.5e-5\", \"WARS fold 1.98, q 1.7e-5\"], \"rationale\": \"TYMP, LAP3 and WARS are themselves interferon-stimulated genes. GZMB and LAG3 suggest cytotoxic lymphocyte activation, supporting an active antiviral immune response.\"}, {\"label\": \"Monocyte chemokines and myeloid activation\", \"proteins\": [\"CCL8\", \"CCL7\", \"LBP\", \"CD14\", \"HMOX1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"CCL8 fold 2.61, q 2.4e-5\", \"CCL7 fold 4.01, q 5.9e-6\", \"LBP fold 2.16, q 4e-5\", \"CD14 fold 1.72, q 5.2e-4\", \"HMOX1 fold 1.76, q 7.4e-4\"], \"rationale\": \"Monocyte chemoattractants and acute-phase and monocyte activation markers are typical of acute respiratory viral illness. Each is a plausible infection-driven response, though none is specific to SARS-CoV-2.\"}, {\"label\": \"Mucosal secretory proteins lower in cases\", \"proteins\": [\"TFF1\", \"TFF2\", \"TFF3\", \"REG4\", \"MSMB\", \"PSG1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"TFF2 fold 0.42, q 6e-6\", \"REG4 fold 0.41, q 6.9e-5\", \"TFF1 fold 0.36, q 9.3e-5\", \"MSMB 55.6% below LOD\", \"TFF3 85.9% below LOD\"], \"rationale\": \"Epithelial secretory proteins are lower in cases, but TFF3, MSMB and PSG1 are heavily LOD-limited, so magnitude is unreliable. Age, sex or sampling differences could explain the pattern.\"}, {\"label\": \"Broad ECM and secreted-protein downshift with no LOD dropout\", \"proteins\": [\"COMP\", \"HSPG2\", \"CCN3\", \"CRTAC1\", \"BMP4\", \"CDON\", \"CLSTN2\", \"SPON1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"COMP fold 0.47, q 2.4e-5\", \"HSPG2 fold 0.54, q 1.2e-5\", \"CCN3 fold 0.40, q 2.4e-5\", \"CRTAC1 fold 0.46, q 8.5e-6\", \"CDON fold 0.53, q 1.5e-6\"], \"rationale\": \"Many well-measured proteins fall 0.4 to 0.6-fold with a uniform direction. This is consistent with a plate, batch or tube-handling effect if groups were processed separately. Check batch metadata before biological interpretation.\"}, {\"label\": \"Natriuretic peptides lower, LOD-limited\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"NTproBNP fold 0.21, q 1.2e-4, 60.6% below LOD\", \"NPPB fold 0.22, q 4.2e-4, 57.6% below LOD\"], \"rationale\": \"Large fold decreases, but more than half of values are below LOD, so medians are unreliable. Likely reflects cohort differences in age, cardiac or renal comorbidity, or volume status rather than infection biology.\"}, {\"label\": \"Assay-limit artifacts (at least 90% below LOD)\", \"proteins\": [\"GGH\", \"CTSD\", \"ARNT\", \"IVD\", \"CALB2\", \"TARBP2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.9, \"evidence\": [\"GGH 99.0% below LOD, median 3.2, q 1.2e-4\", \"CTSD 100% below LOD\", \"ARNT 100% below LOD\", \"IVD 100% below LOD\", \"CALB2 100% below LOD\", \"TARBP2 100% below LOD\"], \"rationale\": \"These are reported with medians despite 99 to 100% of values below LOD, which is internally inconsistent. GGH's nominal significance is therefore not interpretable. Exclude these from biological conclusions.\"}, {\"label\": \"Glucocorticoid-responsive stress signal\", \"proteins\": [\"FKBP5\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"FKBP5 fold 1.41, q 0.016\"], \"rationale\": \"FKBP5 is a glucocorticoid-responsive gene. The elevation may reflect corticosteroid treatment or acute stress in cases rather than viral biology. Steroid exposure should be recorded.\"}], \"summary\": \"The strongest, most coherent signal is an interferon-stimulated response (CXCL10, CXCL11, BST2, DDX58, SAMD9L) with monocyte chemokines (CCL7, CCL8), consistent with SARS-CoV-2 infection biology. Caveats: controls may carry other respiratory viruses, and severity, age, steroid exposure, and time from onset are unmeasured confounders. A broad 0.4 to 0.6-fold downshift of secreted and ECM proteins with no LOD dropout suggests batch or preanalytical effects; verify plate and handling. NT-proBNP and NPPB shifts are LOD-limited. Exclude proteins at least 90% below LOD (GGH, CTSD, ARNT) despite nominal significance. IFNL1 and IFNG are too often below LOD to anchor conclusions. Prioritize IFN-axis markers for validation.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.011229574999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44899,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11234,
+    "output_tokens_details": {
+      "thinking_tokens": 8716
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44899
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11234,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44899,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44899,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 54305
+}

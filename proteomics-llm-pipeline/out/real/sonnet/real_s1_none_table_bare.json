@@ -1,0 +1,231 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Type I/II interferon-stimulated response",
+        "proteins": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "LAP3",
+          "TYMP",
+          "IFNL1",
+          "IFNG",
+          "GZMB",
+          "SAMD9L",
+          "GBP2",
+          "WARS",
+          "PSME1",
+          "PSME2",
+          "CCL7",
+          "CCL8",
+          "GZMH",
+          "TRIM21",
+          "LGALS9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "DDX58",
+          "CXCL10",
+          "CXCL11",
+          "BST2",
+          "LAP3",
+          "IFNG",
+          "IFNL1",
+          "GZMB",
+          "SAMD9L",
+          "WARS"
+        ],
+        "rationale": "Coherent canonical ISG and chemokine module with large effects and tiny q-values, plus IFNG/IFNL1 and cytotoxic granzymes. This points to antiviral or autoimmune interferon-driven inflammation."
+      },
+      {
+        "label": "Myeloid/lysosomal and acute-phase activation",
+        "proteins": [
+          "LGMN",
+          "TPP1",
+          "C1QA",
+          "LAMP3",
+          "FURIN",
+          "C4BPB",
+          "IL18R1",
+          "SERPINE1",
+          "LBP",
+          "CD14",
+          "SMPD1",
+          "ARSA",
+          "CTSC",
+          "CTSH",
+          "IL6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "LGMN",
+          "TPP1",
+          "C4BPB",
+          "C1QA",
+          "LAMP3",
+          "IL18R1",
+          "LBP"
+        ],
+        "rationale": "Macrophage/lysosomal, complement and acute-phase proteins rise alongside the interferon signal, consistent with systemic inflammation. Partly downstream of the IFN module rather than independent."
+      },
+      {
+        "label": "Intracellular/cytosolic proteins elevated",
+        "proteins": [
+          "NADK",
+          "RRM2",
+          "NPM1",
+          "MAD1L1",
+          "ELOA",
+          "GRPEL1",
+          "FKBP5",
+          "SHMT1",
+          "SORD",
+          "KRT18",
+          "KRT19",
+          "APEX1",
+          "PRDX1",
+          "HSPB1",
+          "NUDC",
+          "RBKS",
+          "SCLY",
+          "ALDH1A1",
+          "GSTA1",
+          "BRK1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NADK",
+          "RRM2",
+          "SHMT1",
+          "SORD",
+          "KRT18",
+          "GRPEL1",
+          "BRK1"
+        ],
+        "rationale": "Cell-leakage-type proteins rise, suggesting tissue/cell damage, proliferation, or a sample-handling (lysis) effect. Some assays, such as BRK1, are mostly below LOD, so treat with caution."
+      },
+      {
+        "label": "ECM, adhesion and neural-development proteins reduced",
+        "proteins": [
+          "ROR1",
+          "CRTAC1",
+          "CDON",
+          "MFAP5",
+          "BOC",
+          "PTPRS",
+          "COMP",
+          "DSG3",
+          "SCARF2",
+          "CD93",
+          "TNXB",
+          "GFRA3",
+          "DSC2",
+          "JAM2",
+          "HSPG2",
+          "TGFBR3",
+          "CLMP",
+          "COL6A3",
+          "SPON1",
+          "OGN",
+          "CCN3",
+          "DLK1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "CRTAC1",
+          "CDON",
+          "MFAP5",
+          "BOC",
+          "COMP",
+          "HSPG2",
+          "COL6A3"
+        ],
+        "rationale": "Broad, uniform drop of matrix and adhesion proteins is atypical for one disease. It may reflect demographic or batch confounding such as age or sex, or a systemic response, and needs covariate adjustment."
+      },
+      {
+        "label": "GI epithelial secreted proteins and endocrine markers reduced",
+        "proteins": [
+          "REG4",
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "LGALS4",
+          "FABP2",
+          "GUCA2A",
+          "REG1A",
+          "REG3A",
+          "GH1",
+          "NTproBNP",
+          "NPPB",
+          "IGFBP1",
+          "FGF23",
+          "GHRL"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "TFF2",
+          "REG4",
+          "GUCA2A",
+          "GH1",
+          "NTproBNP",
+          "FABP2"
+        ],
+        "rationale": "Lower gut-epithelial and endocrine proteins could reflect illness-related anorexia or metabolic state, or BMI/sex/fasting confounding. Not clearly disease-specific."
+      }
+    ],
+    "summary": "Cases show a strong, widespread proteomic shift (hundreds of assays at q<0.05). The most credible disease signal is a coherent interferon-stimulated module (DDX58, CXCL10/11, BST2, LAP3, IFNG, IFNL1, GZMB), with myeloid/lysosomal and acute-phase activation. Large concurrent changes in intracellular proteins, ECM/adhesion proteins and GI-epithelial proteins are less specific. They could reflect tissue damage, systemic illness, or confounding (age, sex, BMI, batch, sample handling), so check covariates and sample metadata before attributing them to the disease."
+  },
+  "raw": "{\"p_disease_signal\": 0.97,\n \"findings\": [\n  {\"label\": \"Type I/II interferon-stimulated response\", \"proteins\": [\"DDX58\",\"CXCL10\",\"CXCL11\",\"BST2\",\"LAP3\",\"TYMP\",\"IFNL1\",\"IFNG\",\"GZMB\",\"SAMD9L\",\"GBP2\",\"WARS\",\"PSME1\",\"PSME2\",\"CCL7\",\"CCL8\",\"GZMH\",\"TRIM21\",\"LGALS9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.9, \"evidence\": [\"DDX58\",\"CXCL10\",\"CXCL11\",\"BST2\",\"LAP3\",\"IFNG\",\"IFNL1\",\"GZMB\",\"SAMD9L\",\"WARS\"], \"rationale\": \"Coherent canonical ISG and chemokine module with large effects and tiny q-values, plus IFNG/IFNL1 and cytotoxic granzymes. This points to antiviral or autoimmune interferon-driven inflammation.\"},\n  {\"label\": \"Myeloid/lysosomal and acute-phase activation\", \"proteins\": [\"LGMN\",\"TPP1\",\"C1QA\",\"LAMP3\",\"FURIN\",\"C4BPB\",\"IL18R1\",\"SERPINE1\",\"LBP\",\"CD14\",\"SMPD1\",\"ARSA\",\"CTSC\",\"CTSH\",\"IL6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"LGMN\",\"TPP1\",\"C4BPB\",\"C1QA\",\"LAMP3\",\"IL18R1\",\"LBP\"], \"rationale\": \"Macrophage/lysosomal, complement and acute-phase proteins rise alongside the interferon signal, consistent with systemic inflammation. Partly downstream of the IFN module rather than independent.\"},\n  {\"label\": \"Intracellular/cytosolic proteins elevated\", \"proteins\": [\"NADK\",\"RRM2\",\"NPM1\",\"MAD1L1\",\"ELOA\",\"GRPEL1\",\"FKBP5\",\"SHMT1\",\"SORD\",\"KRT18\",\"KRT19\",\"APEX1\",\"PRDX1\",\"HSPB1\",\"NUDC\",\"RBKS\",\"SCLY\",\"ALDH1A1\",\"GSTA1\",\"BRK1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NADK\",\"RRM2\",\"SHMT1\",\"SORD\",\"KRT18\",\"GRPEL1\",\"BRK1\"], \"rationale\": \"Cell-leakage-type proteins rise, suggesting tissue/cell damage, proliferation, or a sample-handling (lysis) effect. Some assays, such as BRK1, are mostly below LOD, so treat with caution.\"},\n  {\"label\": \"ECM, adhesion and neural-development proteins reduced\", \"proteins\": [\"ROR1\",\"CRTAC1\",\"CDON\",\"MFAP5\",\"BOC\",\"PTPRS\",\"COMP\",\"DSG3\",\"SCARF2\",\"CD93\",\"TNXB\",\"GFRA3\",\"DSC2\",\"JAM2\",\"HSPG2\",\"TGFBR3\",\"CLMP\",\"COL6A3\",\"SPON1\",\"OGN\",\"CCN3\",\"DLK1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"CRTAC1\",\"CDON\",\"MFAP5\",\"BOC\",\"COMP\",\"HSPG2\",\"COL6A3\"], \"rationale\": \"Broad, uniform drop of matrix and adhesion proteins is atypical for one disease. It may reflect demographic or batch confounding such as age or sex, or a systemic response, and needs covariate adjustment.\"},\n  {\"label\": \"GI epithelial secreted proteins and endocrine markers reduced\", \"proteins\": [\"REG4\",\"TFF1\",\"TFF2\",\"TFF3\",\"LGALS4\",\"FABP2\",\"GUCA2A\",\"REG1A\",\"REG3A\",\"GH1\",\"NTproBNP\",\"NPPB\",\"IGFBP1\",\"FGF23\",\"GHRL\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"TFF2\",\"REG4\",\"GUCA2A\",\"GH1\",\"NTproBNP\",\"FABP2\"], \"rationale\": \"Lower gut-epithelial and endocrine proteins could reflect illness-related anorexia or metabolic state, or BMI/sex/fasting confounding. Not clearly disease-specific.\"}\n ],\n \"summary\": \"Cases show a strong, widespread proteomic shift (hundreds of assays at q<0.05). The most credible disease signal is a coherent interferon-stimulated module (DDX58, CXCL10/11, BST2, LAP3, IFNG, IFNL1, GZMB), with myeloid/lysosomal and acute-phase activation. Large concurrent changes in intracellular proteins, ECM/adhesion proteins and GI-epithelial proteins are less specific. They could reflect tissue damage, systemic illness, or confounding (age, sex, BMI, batch, sample handling), so check covariates and sample metadata before attributing them to the disease.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.14507399999999998,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45172,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3214,
+    "output_tokens_details": {
+      "thinking_tokens": 1489
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45172
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3214,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45172,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45172,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 54518
+}

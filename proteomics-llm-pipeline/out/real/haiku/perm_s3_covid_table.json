@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Intracellular proteins higher in cases with full detection",
+        "proteins": [
+          "CALCOCO1",
+          "EBAG9",
+          "RHOC",
+          "SNAP29",
+          "PPP1R9B",
+          "FYB1",
+          "CLPP",
+          "TXNLA"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "median_npx_case/control",
+          "pct_below_lod=0",
+          "p_mannwhitney",
+          "q_bh=0.32"
+        ],
+        "rationale": "Non-secreted proteins with no values below LOD, about 1.9-2.4 fold higher in cases. Pattern fits cell release from sample handling or tissue injury. Hemolysis and processing-time data are needed to separate these."
+      },
+      {
+        "label": "Platelet-associated proteins higher in cases",
+        "proteins": [
+          "MPIG6B",
+          "CD40LG",
+          "SELP",
+          "GP6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "MPIG6B p=0.023",
+          "CD40LG p=0.048",
+          "SELP p=0.30",
+          "GP6 p=0.27"
+        ],
+        "rationale": "MPIG6B, a megakaryocyte-specific protein, and CD40LG, released by activated platelets, are higher in cases. SELP and GP6 move the same way but are not significant. Suggests platelet activation from delayed or traumatic processing."
+      },
+      {
+        "label": "KIR2DL3 lower in cases",
+        "proteins": [
+          "KIR2DL3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "KIR2DL3 p=0.001",
+          "pct_below_lod=45.5",
+          "q_bh=0.32"
+        ],
+        "rationale": "Nominally the strongest hit, 30% lower in cases, but 45% of values are below LOD and KIR2DL3 levels track genotype. Could reflect NK-cell shifts or chance genotype imbalance. Does not survive FDR."
+      },
+      {
+        "label": "Canonical COVID and inflammatory markers not elevated",
+        "proteins": [
+          "IL6",
+          "CXCL10",
+          "IFNG",
+          "CCL2",
+          "CXCL9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "IL6 fold 0.59 p=0.29",
+          "CXCL10 fold 0.64 p=0.56",
+          "IFNG p=0.38",
+          "CCL2 p=0.14",
+          "CXCL9 p=0.16"
+        ],
+        "rationale": "Interferon and IL-6 axis markers expected in SARS-CoV-2 are numerically lower in cases, none significant. Controls may carry more systemic inflammation from other infections, or sampling timing differs. Argues against a clear disease signal."
+      },
+      {
+        "label": "BMI and diabetes imbalance",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "cohort bmi_cat 2.38 vs 2.13",
+          "cohort diabetes 0.42 vs 0.36",
+          "FABP4 p=0.66"
+        ],
+        "rationale": "Cases have modestly higher BMI and slightly more diabetes, which can shift adipokines and metabolic proteins. The FABP4 trend is not significant, so confounding is probably small but unadjusted."
+      }
+    ],
+    "summary": "No assay passes FDR (minimum BH q = 0.32), so no protein-level disease signal is established. Nominal hits are mostly non-secreted proteins with full detection, plus a platelet-associated pair (MPIG6B, CD40LG). These suggest processing or cell-release effects that cannot be excluded without processing-time, hemolysis or platelet-count data. Canonical SARS-CoV-2 inflammatory markers (IL6, CXCL10, IFNG, CCL2) trend lower in cases, not higher. Case BMI and diabetes differ slightly, and no adipokine signal supports confounding. The only defensible conclusion is a weak, unconfirmed signal; treat findings as hypotheses."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Intracellular proteins higher in cases with full detection\", \"proteins\": [\"CALCOCO1\", \"EBAG9\", \"RHOC\", \"SNAP29\", \"PPP1R9B\", \"FYB1\", \"CLPP\", \"TXNLA\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"median_npx_case/control\", \"pct_below_lod=0\", \"p_mannwhitney\", \"q_bh=0.32\"], \"rationale\": \"Non-secreted proteins with no values below LOD, about 1.9-2.4 fold higher in cases. Pattern fits cell release from sample handling or tissue injury. Hemolysis and processing-time data are needed to separate these.\"}, {\"label\": \"Platelet-associated proteins higher in cases\", \"proteins\": [\"MPIG6B\", \"CD40LG\", \"SELP\", \"GP6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"MPIG6B p=0.023\", \"CD40LG p=0.048\", \"SELP p=0.30\", \"GP6 p=0.27\"], \"rationale\": \"MPIG6B, a megakaryocyte-specific protein, and CD40LG, released by activated platelets, are higher in cases. SELP and GP6 move the same way but are not significant. Suggests platelet activation from delayed or traumatic processing.\"}, {\"label\": \"KIR2DL3 lower in cases\", \"proteins\": [\"KIR2DL3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"KIR2DL3 p=0.001\", \"pct_below_lod=45.5\", \"q_bh=0.32\"], \"rationale\": \"Nominally the strongest hit, 30% lower in cases, but 45% of values are below LOD and KIR2DL3 levels track genotype. Could reflect NK-cell shifts or chance genotype imbalance. Does not survive FDR.\"}, {\"label\": \"Canonical COVID and inflammatory markers not elevated\", \"proteins\": [\"IL6\", \"CXCL10\", \"IFNG\", \"CCL2\", \"CXCL9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"IL6 fold 0.59 p=0.29\", \"CXCL10 fold 0.64 p=0.56\", \"IFNG p=0.38\", \"CCL2 p=0.14\", \"CXCL9 p=0.16\"], \"rationale\": \"Interferon and IL-6 axis markers expected in SARS-CoV-2 are numerically lower in cases, none significant. Controls may carry more systemic inflammation from other infections, or sampling timing differs. Argues against a clear disease signal.\"}, {\"label\": \"BMI and diabetes imbalance\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"cohort bmi_cat 2.38 vs 2.13\", \"cohort diabetes 0.42 vs 0.36\", \"FABP4 p=0.66\"], \"rationale\": \"Cases have modestly higher BMI and slightly more diabetes, which can shift adipokines and metabolic proteins. The FABP4 trend is not significant, so confounding is probably small but unadjusted.\"}], \"summary\": \"No assay passes FDR (minimum BH q = 0.32), so no protein-level disease signal is established. Nominal hits are mostly non-secreted proteins with full detection, plus a platelet-associated pair (MPIG6B, CD40LG). These suggest processing or cell-release effects that cannot be excluded without processing-time, hemolysis or platelet-count data. Canonical SARS-CoV-2 inflammatory markers (IL6, CXCL10, IFNG, CCL2) trend lower in cases, not higher. Case BMI and diabetes differ slightly, and no adipokine signal supports confounding. The only defensible conclusion is a weak, unconfirmed signal; treat findings as hypotheses.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0108872,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44316,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10695,
+    "output_tokens_details": {
+      "thinking_tokens": 9244
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44316
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10695,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44316,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44316,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 53348
+}

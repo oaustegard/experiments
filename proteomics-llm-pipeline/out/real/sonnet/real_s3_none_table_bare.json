@@ -1,0 +1,222 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Interferon-stimulated gene / IFN signature",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "BST2",
+          "IFNL1",
+          "TYMP",
+          "SAMD9L",
+          "LAP3",
+          "GBP2",
+          "WARS",
+          "PSME1",
+          "PSME2",
+          "TRIM21",
+          "SIGLEC1",
+          "IFNG",
+          "GZMB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "BST2",
+          "IFNL1",
+          "TYMP",
+          "LAP3",
+          "SAMD9L"
+        ],
+        "rationale": "Many canonical type I/II/III interferon-response genes rise together (fold 2-5, q<1e-5), with cytotoxic GZMB and IFNG. This coherent pattern fits antiviral or interferon-driven inflammation, not noise."
+      },
+      {
+        "label": "Myeloid activation / acute-phase inflammation",
+        "proteins": [
+          "CCL7",
+          "CCL8",
+          "LBP",
+          "CD14",
+          "HMOX1",
+          "IL6",
+          "PTX3",
+          "LGALS9",
+          "IL18R1",
+          "LAG3",
+          "CD274",
+          "C1QA",
+          "PLA2G2A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "CCL7",
+          "CCL8",
+          "LBP",
+          "CD14",
+          "LGALS9",
+          "PLA2G2A",
+          "IL6"
+        ],
+        "rationale": "Monocyte chemokines, LBP/CD14, and acute-phase markers are elevated alongside the IFN signature, consistent with systemic inflammation or infection."
+      },
+      {
+        "label": "Hepatocyte / metabolic enzyme elevation",
+        "proteins": [
+          "AGXT",
+          "HAO1",
+          "ACY1",
+          "GSTA1",
+          "CES1",
+          "ADH4",
+          "SORD",
+          "FBP1",
+          "ACAA1",
+          "SHMT1",
+          "ALDH1A1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "AGXT",
+          "HAO1",
+          "ACY1",
+          "GSTA1",
+          "CES1",
+          "SORD",
+          "FBP1"
+        ],
+        "rationale": "Liver-enriched intracellular enzymes rise, suggesting hepatocellular injury or inflammation-related leakage. Many sit near the detection limit. Hemolysis is unlikely because CA1 is unchanged."
+      },
+      {
+        "label": "ECM / adhesion / developmental proteins lowered",
+        "proteins": [
+          "BOC",
+          "CDON",
+          "SCARF2",
+          "COMP",
+          "OGN",
+          "CCN3",
+          "COL6A3",
+          "HSPG2",
+          "SPON1",
+          "THBS4",
+          "DLK1",
+          "MFAP5",
+          "CLSTN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "BOC",
+          "CDON",
+          "COMP",
+          "OGN",
+          "CCN3",
+          "COL6A3"
+        ],
+        "rationale": "Broad, consistent reduction of matrix and developmental proteins. It could reflect disease biology, but also age, sex or BMI imbalance between groups. Not separable without covariates."
+      },
+      {
+        "label": "Cardiac natriuretic peptides and aging marker lowered",
+        "proteins": [
+          "NTproBNP",
+          "NPPB",
+          "EDA2R"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "NTproBNP",
+          "NPPB",
+          "EDA2R"
+        ],
+        "rationale": "NT-proBNP/NPPB and the age-associated EDA2R are strongly lower in cases. This suggests cases are younger or leaner, or differ in sex. Adjust for age, sex and BMI before interpreting other hits."
+      },
+      {
+        "label": "Fasting / nutritional-state hormones and GI mucosal markers lowered",
+        "proteins": [
+          "IGFBP1",
+          "FGF21",
+          "GHRL",
+          "GH1",
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "GUCA2A",
+          "LGALS4",
+          "FABP1",
+          "FABP2",
+          "REG1A",
+          "GPA33"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IGFBP1",
+          "FGF21",
+          "GHRL",
+          "TFF2",
+          "REG4",
+          "FABP1",
+          "LGALS4"
+        ],
+        "rationale": "Metabolic hormones and gut epithelial proteins fall together. This may reflect fed vs fasted sampling, GI involvement, or illness-related changes. Collection state is a plausible confounder."
+      }
+    ],
+    "summary": "Cases show a strong, coherent interferon-stimulated signature (CXCL10, CXCL11, DDX58, BST2, IFNL1, TYMP, LAP3, GBP2), with myeloid and acute-phase activation (CCL7, CCL8, LBP, CD14), pointing to antiviral or inflammatory disease biology. Hemolysis is unlikely (CA1 and HBQ1 are flat). Lower NT-proBNP/NPPB and EDA2R, broad ECM down-regulation, and shifts in fasting-state and GI proteins could be confounded by age, sex, BMI or fasting status. Adjust for these covariates and verify sample handling before interpreting."
+  },
+  "raw": "{\"p_disease_signal\": 0.97,\n \"findings\": [\n  {\"label\": \"Interferon-stimulated gene / IFN signature\", \"proteins\": [\"CXCL10\",\"CXCL11\",\"DDX58\",\"BST2\",\"IFNL1\",\"TYMP\",\"SAMD9L\",\"LAP3\",\"GBP2\",\"WARS\",\"PSME1\",\"PSME2\",\"TRIM21\",\"SIGLEC1\",\"IFNG\",\"GZMB\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.9, \"evidence\": [\"CXCL10\",\"CXCL11\",\"DDX58\",\"BST2\",\"IFNL1\",\"TYMP\",\"LAP3\",\"SAMD9L\"], \"rationale\": \"Many canonical type I/II/III interferon-response genes rise together (fold 2-5, q<1e-5), with cytotoxic GZMB and IFNG. This coherent pattern fits antiviral or interferon-driven inflammation, not noise.\"},\n  {\"label\": \"Myeloid activation / acute-phase inflammation\", \"proteins\": [\"CCL7\",\"CCL8\",\"LBP\",\"CD14\",\"HMOX1\",\"IL6\",\"PTX3\",\"LGALS9\",\"IL18R1\",\"LAG3\",\"CD274\",\"C1QA\",\"PLA2G2A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"CCL7\",\"CCL8\",\"LBP\",\"CD14\",\"LGALS9\",\"PLA2G2A\",\"IL6\"], \"rationale\": \"Monocyte chemokines, LBP/CD14, and acute-phase markers are elevated alongside the IFN signature, consistent with systemic inflammation or infection.\"},\n  {\"label\": \"Hepatocyte / metabolic enzyme elevation\", \"proteins\": [\"AGXT\",\"HAO1\",\"ACY1\",\"GSTA1\",\"CES1\",\"ADH4\",\"SORD\",\"FBP1\",\"ACAA1\",\"SHMT1\",\"ALDH1A1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"AGXT\",\"HAO1\",\"ACY1\",\"GSTA1\",\"CES1\",\"SORD\",\"FBP1\"], \"rationale\": \"Liver-enriched intracellular enzymes rise, suggesting hepatocellular injury or inflammation-related leakage. Many sit near the detection limit. Hemolysis is unlikely because CA1 is unchanged.\"},\n  {\"label\": \"ECM / adhesion / developmental proteins lowered\", \"proteins\": [\"BOC\",\"CDON\",\"SCARF2\",\"COMP\",\"OGN\",\"CCN3\",\"COL6A3\",\"HSPG2\",\"SPON1\",\"THBS4\",\"DLK1\",\"MFAP5\",\"CLSTN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"BOC\",\"CDON\",\"COMP\",\"OGN\",\"CCN3\",\"COL6A3\"], \"rationale\": \"Broad, consistent reduction of matrix and developmental proteins. It could reflect disease biology, but also age, sex or BMI imbalance between groups. Not separable without covariates.\"},\n  {\"label\": \"Cardiac natriuretic peptides and aging marker lowered\", \"proteins\": [\"NTproBNP\",\"NPPB\",\"EDA2R\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"NTproBNP\",\"NPPB\",\"EDA2R\"], \"rationale\": \"NT-proBNP/NPPB and the age-associated EDA2R are strongly lower in cases. This suggests cases are younger or leaner, or differ in sex. Adjust for age, sex and BMI before interpreting other hits.\"},\n  {\"label\": \"Fasting / nutritional-state hormones and GI mucosal markers lowered\", \"proteins\": [\"IGFBP1\",\"FGF21\",\"GHRL\",\"GH1\",\"TFF1\",\"TFF2\",\"TFF3\",\"REG4\",\"GUCA2A\",\"LGALS4\",\"FABP1\",\"FABP2\",\"REG1A\",\"GPA33\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IGFBP1\",\"FGF21\",\"GHRL\",\"TFF2\",\"REG4\",\"FABP1\",\"LGALS4\"], \"rationale\": \"Metabolic hormones and gut epithelial proteins fall together. This may reflect fed vs fasted sampling, GI involvement, or illness-related changes. Collection state is a plausible confounder.\"}\n ],\n \"summary\": \"Cases show a strong, coherent interferon-stimulated signature (CXCL10, CXCL11, DDX58, BST2, IFNL1, TYMP, LAP3, GBP2), with myeloid and acute-phase activation (CCL7, CCL8, LBP, CD14), pointing to antiviral or inflammatory disease biology. Hemolysis is unlikely (CA1 and HBQ1 are flat). Lower NT-proBNP/NPPB and EDA2R, broad ECM down-regulation, and shifts in fasting-state and GI proteins could be confounded by age, sex, BMI or fasting status. Adjust for these covariates and verify sample handling before interpreting.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.153129,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 44826,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 4106,
+    "output_tokens_details": {
+      "thinking_tokens": 2324
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 44826
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4106,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 44826,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 44826,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 54127
+}

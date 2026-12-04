@@ -1,0 +1,206 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.93,
+    "findings": [
+      {
+        "label": "Interferon/antiviral-type immune activation",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274",
+          "GZMB",
+          "BST2",
+          "IFNL1",
+          "SAMD9L",
+          "TYMP",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0037",
+          "P0051",
+          "P0072",
+          "P0023",
+          "P0022",
+          "P0001",
+          "P0036",
+          "AX3"
+        ],
+        "rationale": "Coherent IFN-gamma and type I/III module (q_adj 1e-7). Adjusted fold changes hold at 2-8x and track the case label on AX3 (rho 0.53). Controls carry more comorbidity, so this is not a confounder pattern."
+      },
+      {
+        "label": "Acute-phase / innate inflammation",
+        "proteins": [
+          "LBP",
+          "PTX3",
+          "IL6",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M05",
+          "AX3"
+        ],
+        "rationale": "Four members all rise with high residual correlation (0.49) and survive adjustment (q_adj 0.0036). It fits the inflammatory state seen with the interferon signature, but the effect size is modest."
+      },
+      {
+        "label": "Kidney-disease-linked proteins lower in cases",
+        "proteins": [
+          "BOC",
+          "DSC2",
+          "ROR1",
+          "SCARF2",
+          "CD93",
+          "TNFRSF4",
+          "TNFRSF9",
+          "IGF1R",
+          "CCL14",
+          "CDH6",
+          "LCN2",
+          "WFDC2",
+          "TNFRSF1A"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "AX1",
+          "M04",
+          "M06",
+          "M10",
+          "P0008",
+          "P0010",
+          "P0011",
+          "P0013",
+          "P0019",
+          "P0039",
+          "P0074"
+        ],
+        "rationale": "Controls have more kidney disease (31% vs 17%). The strongest covariate for these assays is kidney_disease (p down to 1e-8), and AX1 tracks kidney (rho 0.48) and case (-0.46). Residual confounding is likely."
+      },
+      {
+        "label": "Lung/age-linked type-2 chemokine and MMP decrease",
+        "proteins": [
+          "CCL24",
+          "CCL22",
+          "CCL17",
+          "MMP12",
+          "MMP7",
+          "MMP10",
+          "CTSB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "M03",
+          "P0015",
+          "P0041",
+          "P0076"
+        ],
+        "rationale": "Controls have far more lung disease (41% vs 13%, p=0.002) and are older. Lung, age and smoking-related proteins fall in cases, consistent with covariate imbalance. Residual confounding is probable."
+      },
+      {
+        "label": "NT-proBNP lower in cases",
+        "proteins": [
+          "NTproBNP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "P0028"
+        ],
+        "rationale": "Controls have more heart and kidney disease, which raise NT-proBNP. Its strongest covariate is kidney_disease, and 45% of values are below LOD."
+      },
+      {
+        "label": "Platelet-activation-related shift",
+        "proteins": [
+          "SELP",
+          "ITGB1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P0247",
+          "P0025",
+          "M12",
+          "AX4"
+        ],
+        "rationale": "SELP is almost entirely explained by platelet_score (p=7.6e-20). The score is slightly lower in cases (-0.26 vs 0.02), so this likely reflects handling differences rather than disease."
+      },
+      {
+        "label": "Hemolysis-sensitive proteins (including RIG-I)",
+        "proteins": [
+          "DDX58",
+          "NADK",
+          "LAP3",
+          "CCL7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "AX2",
+          "M14",
+          "P0007",
+          "P0003",
+          "P0032",
+          "P0026"
+        ],
+        "rationale": "Strong hemolysis_score associations (DDX58 p=7e-7, NADK p=2e-4) and AX2 mixing erythrocyte proteins. DDX58 is also an interferon-stimulated gene, so some signal may be real despite adjustment."
+      }
+    ],
+    "summary": "Cases show a robust, coherent interferon-driven immune signature (CXCL10, CXCL11, IFNG, CD274, GZMB, BST2, IFNL1), with a milder acute-phase rise, so a real disease signal is very likely. Many strong decreases (kidney-, lung-, age- and heart-linked proteins, MMPs, type-2 chemokines, NTproBNP) are best explained by controls having more comorbidity. SELP reflects platelet handling. The hemolysis-sensitive assays (DDX58, NADK, LAP3, CCL7) need cautious interpretation. The case-control imbalance limits confidence in the downward findings."
+  },
+  "raw": "{\"p_disease_signal\":0.93,\"findings\":[{\"label\":\"Interferon/antiviral-type immune activation\",\"proteins\":[\"CXCL10\",\"CXCL11\",\"IFNG\",\"LGALS9\",\"CD274\",\"GZMB\",\"BST2\",\"IFNL1\",\"SAMD9L\",\"TYMP\",\"CCL8\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.85,\"evidence\":[\"M01\",\"P0005\",\"P0037\",\"P0051\",\"P0072\",\"P0023\",\"P0022\",\"P0001\",\"P0036\",\"AX3\"],\"rationale\":\"Coherent IFN-gamma and type I/III module (q_adj 1e-7). Adjusted fold changes hold at 2-8x and track the case label on AX3 (rho 0.53). Controls carry more comorbidity, so this is not a confounder pattern.\"},{\"label\":\"Acute-phase / innate inflammation\",\"proteins\":[\"LBP\",\"PTX3\",\"IL6\",\"IL1RN\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.6,\"evidence\":[\"M05\",\"AX3\"],\"rationale\":\"Four members all rise with high residual correlation (0.49) and survive adjustment (q_adj 0.0036). It fits the inflammatory state seen with the interferon signature, but the effect size is modest.\"},{\"label\":\"Kidney-disease-linked proteins lower in cases\",\"proteins\":[\"BOC\",\"DSC2\",\"ROR1\",\"SCARF2\",\"CD93\",\"TNFRSF4\",\"TNFRSF9\",\"IGF1R\",\"CCL14\",\"CDH6\",\"LCN2\",\"WFDC2\",\"TNFRSF1A\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.75,\"evidence\":[\"AX1\",\"M04\",\"M06\",\"M10\",\"P0008\",\"P0010\",\"P0011\",\"P0013\",\"P0019\",\"P0039\",\"P0074\"],\"rationale\":\"Controls have more kidney disease (31% vs 17%). The strongest covariate for these assays is kidney_disease (p down to 1e-8), and AX1 tracks kidney (rho 0.48) and case (-0.46). Residual confounding is likely.\"},{\"label\":\"Lung/age-linked type-2 chemokine and MMP decrease\",\"proteins\":[\"CCL24\",\"CCL22\",\"CCL17\",\"MMP12\",\"MMP7\",\"MMP10\",\"CTSB\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.55,\"evidence\":[\"M02\",\"M03\",\"P0015\",\"P0041\",\"P0076\"],\"rationale\":\"Controls have far more lung disease (41% vs 13%, p=0.002) and are older. Lung, age and smoking-related proteins fall in cases, consistent with covariate imbalance. Residual confounding is probable.\"},{\"label\":\"NT-proBNP lower in cases\",\"proteins\":[\"NTproBNP\"],\"direction_in_cases\":\"down\",\"interpretation\":\"confounder\",\"confidence\":0.65,\"evidence\":[\"P0028\"],\"rationale\":\"Controls have more heart and kidney disease, which raise NT-proBNP. Its strongest covariate is kidney_disease, and 45% of values are below LOD.\"},{\"label\":\"Platelet-activation-related shift\",\"proteins\":[\"SELP\",\"ITGB1\"],\"direction_in_cases\":\"down\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.6,\"evidence\":[\"P0247\",\"P0025\",\"M12\",\"AX4\"],\"rationale\":\"SELP is almost entirely explained by platelet_score (p=7.6e-20). The score is slightly lower in cases (-0.26 vs 0.02), so this likely reflects handling differences rather than disease.\"},{\"label\":\"Hemolysis-sensitive proteins (including RIG-I)\",\"proteins\":[\"DDX58\",\"NADK\",\"LAP3\",\"CCL7\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.4,\"evidence\":[\"AX2\",\"M14\",\"P0007\",\"P0003\",\"P0032\",\"P0026\"],\"rationale\":\"Strong hemolysis_score associations (DDX58 p=7e-7, NADK p=2e-4) and AX2 mixing erythrocyte proteins. DDX58 is also an interferon-stimulated gene, so some signal may be real despite adjustment.\"}],\"summary\":\"Cases show a robust, coherent interferon-driven immune signature (CXCL10, CXCL11, IFNG, CD274, GZMB, BST2, IFNL1), with a milder acute-phase rise, so a real disease signal is very likely. Many strong decreases (kidney-, lung-, age- and heart-linked proteins, MMPs, type-2 chemokines, NTproBNP) are best explained by controls having more comorbidity. SELP reflects platelet handling. The hemolysis-sensitive assays (DDX58, NADK, LAP3, CCL7) need cautious interpretation. The case-control imbalance limits confidence in the downward findings.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.09544899999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23582,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3649,
+    "output_tokens_details": {
+      "thinking_tokens": 1971
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23582
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3649,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23582,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23582,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 39436
+}

@@ -1,0 +1,213 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.97,
+    "findings": [
+      {
+        "label": "Interferon-stimulated / antiviral response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "DDX58",
+          "BST2",
+          "IFNL1",
+          "SAMD9L",
+          "TYMP",
+          "WARS",
+          "LAP3",
+          "GBP2",
+          "PSME1",
+          "PSME2",
+          "TRIM21",
+          "IFNG",
+          "IFNGR2",
+          "IFNLR1",
+          "SIGLEC1",
+          "GZMB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.93,
+        "rationale": "Classic type I/II/III interferon signature with very large fold changes and q<1e-5. Controls were negative-tested but similarly symptomatic, so this is virus-specific. Controls have more comorbidity and are older, so these proteins are not explained by confounders."
+      },
+      {
+        "label": "Monocyte/macrophage activation and chemokines",
+        "proteins": [
+          "CCL7",
+          "CCL8",
+          "LGALS9",
+          "CD14",
+          "LBP",
+          "HMOX1",
+          "IL18R1",
+          "IL1RN",
+          "IL6",
+          "C1QA",
+          "LAMP3",
+          "FOLR2",
+          "CD274",
+          "LAG3",
+          "TNFSF14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "rationale": "Innate-immune and myeloid activation consistent with acute SARS-CoV-2 infection. The pattern is coherent with the interferon module. IL6 is weaker (p=0.019), but the direction is consistent."
+      },
+      {
+        "label": "Cardiac natriuretic peptides lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "rationale": "Controls have about 5x the heart disease (0.26 vs 0.05), more kidney disease and older age. Both of these raise NT-proBNP and BNP. Cases are not truly lower from disease; this reflects comorbidity imbalance."
+      },
+      {
+        "label": "Kidney function / age-associated markers",
+        "proteins": [
+          "CST3",
+          "FGF23",
+          "HAVCR1",
+          "EDA2R",
+          "GDF15",
+          "TNFRSF1A",
+          "UMOD"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "rationale": "Controls are older (age_cat 3.49 vs 2.78) with about 9x the kidney disease. Lower cystatin C, FGF23, KIM-1, EDA2R and GDF15 and higher UMOD in cases fit this imbalance. They are not disease-driven."
+      },
+      {
+        "label": "Broad down-regulation of matrix, developmental/neuronal and adhesion proteins",
+        "proteins": [
+          "BOC",
+          "CDON",
+          "SCARF2",
+          "CRTAC1",
+          "COMP",
+          "OGN",
+          "CCN3",
+          "HSPG2",
+          "SPON1",
+          "COL6A3",
+          "DLK1",
+          "CLSTN2",
+          "TGFBR3",
+          "THBS4",
+          "MMP12",
+          "CCL16",
+          "CCL24",
+          "TNFRSF4",
+          "TNFRSF9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "rationale": "Large consistent decreases, but the control group is older and has more comorbidity and immunosuppression. Acute illness could also contribute. Without adjustment, age and comorbidity versus disease cannot be separated."
+      },
+      {
+        "label": "Gastrointestinal epithelial proteins lower in cases",
+        "proteins": [
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "GUCA2A",
+          "LGALS4",
+          "REG1A",
+          "REG3A",
+          "FABP1",
+          "FABP2",
+          "WFDC2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "rationale": "Consistent tissue-specific decrease. It could reflect age, comorbidity, medication or true disease effect, so it cannot be assigned from group medians alone. It would need adjusted models."
+      },
+      {
+        "label": "Intracellular/metabolic and proliferation proteins elevated",
+        "proteins": [
+          "CASC4",
+          "NADK",
+          "TPP1",
+          "TCN2",
+          "C4BPB",
+          "RRM2",
+          "SORD",
+          "SHMT1",
+          "ACY1",
+          "GRPEL1",
+          "ACAA1",
+          "CES1",
+          "MAD1L1",
+          "DCTPP1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "rationale": "Likely acute-phase response, interferon-driven induction (TCN2, C4BPB) and cellular or hepatic leakage during infection. Specific tissue origin is unclear. Some may be nonspecific."
+      },
+      {
+        "label": "Platelet activation / hemolysis check",
+        "proteins": [
+          "PEAR1",
+          "GP6",
+          "SELP",
+          "GP1BA",
+          "CLEC1B",
+          "CA1",
+          "AHSP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "rationale": "No significant platelet or erythrocyte marker shift (CA1, AHSP, SELP, GP6 all p>0.1). No evidence that preanalytical artifact drives group differences. Case and control handling appears comparable."
+      }
+    ],
+    "summary": "Cases show a strong, coherent interferon-stimulated and myeloid activation signature (CXCL10, CXCL11, DDX58, BST2, IFNL1, GZMB, CCL7/8), consistent with true SARS-CoV-2 biology; controls were symptomatic test-negatives, so it is virus-specific. Lower NTproBNP/NPPB and kidney/age markers in cases reflect controls being older with more heart, kidney and lung disease and immunosuppression, so they are confounders. A large block of matrix, neuronal and GI proteins is lower in cases and is unresolved without covariate adjustment. No platelet or hemolysis artifact is evident."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.97,\n  \"findings\": [\n    {\n      \"label\": \"Interferon-stimulated / antiviral response\",\n      \"proteins\": [\"CXCL10\", \"CXCL11\", \"DDX58\", \"BST2\", \"IFNL1\", \"SAMD9L\", \"TYMP\", \"WARS\", \"LAP3\", \"GBP2\", \"PSME1\", \"PSME2\", \"TRIM21\", \"IFNG\", \"IFNGR2\", \"IFNLR1\", \"SIGLEC1\", \"GZMB\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.93,\n      \"rationale\": \"Classic type I/II/III interferon signature with very large fold changes and q<1e-5. Controls were negative-tested but similarly symptomatic, so this is virus-specific. Controls have more comorbidity and are older, so these proteins are not explained by confounders.\"\n    },\n    {\n      \"label\": \"Monocyte/macrophage activation and chemokines\",\n      \"proteins\": [\"CCL7\", \"CCL8\", \"LGALS9\", \"CD14\", \"LBP\", \"HMOX1\", \"IL18R1\", \"IL1RN\", \"IL6\", \"C1QA\", \"LAMP3\", \"FOLR2\", \"CD274\", \"LAG3\", \"TNFSF14\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.8,\n      \"rationale\": \"Innate-immune and myeloid activation consistent with acute SARS-CoV-2 infection. The pattern is coherent with the interferon module. IL6 is weaker (p=0.019), but the direction is consistent.\"\n    },\n    {\n      \"label\": \"Cardiac natriuretic peptides lower in cases\",\n      \"proteins\": [\"NTproBNP\", \"NPPB\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.85,\n      \"rationale\": \"Controls have about 5x the heart disease (0.26 vs 0.05), more kidney disease and older age. Both of these raise NT-proBNP and BNP. Cases are not truly lower from disease; this reflects comorbidity imbalance.\"\n    },\n    {\n      \"label\": \"Kidney function / age-associated markers\",\n      \"proteins\": [\"CST3\", \"FGF23\", \"HAVCR1\", \"EDA2R\", \"GDF15\", \"TNFRSF1A\", \"UMOD\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.7,\n      \"rationale\": \"Controls are older (age_cat 3.49 vs 2.78) with about 9x the kidney disease. Lower cystatin C, FGF23, KIM-1, EDA2R and GDF15 and higher UMOD in cases fit this imbalance. They are not disease-driven.\"\n    },\n    {\n      \"label\": \"Broad down-regulation of matrix, developmental/neuronal and adhesion proteins\",\n      \"proteins\": [\"BOC\", \"CDON\", \"SCARF2\", \"CRTAC1\", \"COMP\", \"OGN\", \"CCN3\", \"HSPG2\", \"SPON1\", \"COL6A3\", \"DLK1\", \"CLSTN2\", \"TGFBR3\", \"THBS4\", \"MMP12\", \"CCL16\", \"CCL24\", \"TNFRSF4\", \"TNFRSF9\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.45,\n      \"rationale\": \"Large consistent decreases, but the control group is older and has more comorbidity and immunosuppression. Acute illness could also contribute. Without adjustment, age and comorbidity versus disease cannot be separated.\"\n    },\n    {\n      \"label\": \"Gastrointestinal epithelial proteins lower in cases\",\n      \"proteins\": [\"TFF1\", \"TFF2\", \"TFF3\", \"REG4\", \"GUCA2A\", \"LGALS4\", \"REG1A\", \"REG3A\", \"FABP1\", \"FABP2\", \"WFDC2\"],\n      \"direction_in_cases\": \"down\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.35,\n      \"rationale\": \"Consistent tissue-specific decrease. It could reflect age, comorbidity, medication or true disease effect, so it cannot be assigned from group medians alone. It would need adjusted models.\"\n    },\n    {\n      \"label\": \"Intracellular/metabolic and proliferation proteins elevated\",\n      \"proteins\": [\"CASC4\", \"NADK\", \"TPP1\", \"TCN2\", \"C4BPB\", \"RRM2\", \"SORD\", \"SHMT1\", \"ACY1\", \"GRPEL1\", \"ACAA1\", \"CES1\", \"MAD1L1\", \"DCTPP1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"rationale\": \"Likely acute-phase response, interferon-driven induction (TCN2, C4BPB) and cellular or hepatic leakage during infection. Specific tissue origin is unclear. Some may be nonspecific.\"\n    },\n    {\n      \"label\": \"Platelet activation / hemolysis check\",\n      \"proteins\": [\"PEAR1\", \"GP6\", \"SELP\", \"GP1BA\", \"CLEC1B\", \"CA1\", \"AHSP\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.7,\n      \"rationale\": \"No significant platelet or erythrocyte marker shift (CA1, AHSP, SELP, GP6 all p>0.1). No evidence that preanalytical artifact drives group differences. Case and control handling appears comparable.\"\n    }\n  ],\n  \"summary\": \"Cases show a strong, coherent interferon-stimulated and myeloid activation signature (CXCL10, CXCL11, DDX58, BST2, IFNL1, GZMB, CCL7/8), consistent with true SARS-CoV-2 biology; controls were symptomatic test-negatives, so it is virus-specific. Lower NTproBNP/NPPB and kidney/age markers in cases reflect controls being older with more heart, kidney and lung disease and immunosuppression, so they are confounders. A large block of matrix, neuronal and GI proteins is lower in cases and is unresolved without covariate adjustment. No platelet or hemolysis artifact is evident.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.14866400000000002,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 45356,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3527,
+    "output_tokens_details": {
+      "thinking_tokens": 1322
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 45356
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3527,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 45356,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 45356,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 55445
+}

@@ -1,0 +1,157 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Intracellular proteins higher in cases",
+        "proteins": [
+          "CALCOCO1",
+          "EBAG9",
+          "SNAP29",
+          "TXLNA",
+          "RHOC",
+          "DNAJA2",
+          "CLPP",
+          "PPP1R9B",
+          "MPIG6B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "CALCOCO1 p=0.0043 fold 2.08 BLOD 0%",
+          "EBAG9 p=0.0047 fold 2.04 BLOD 0%",
+          "SNAP29 p=0.0072 BLOD 0%",
+          "TXLNA p=0.0081 BLOD 0%",
+          "RHOC p=0.01 BLOD 0%",
+          "DNAJA2 p=0.016 BLOD 0%"
+        ],
+        "rationale": "Fully detected cytoplasmic proteins at 1.9-2.6 fold higher in cases suggest leukocyte or platelet lysis or delayed processing, not a specific disease marker. Needs handling metadata to confirm."
+      },
+      {
+        "label": "T-cell and lymphocyte signalling proteins higher in cases",
+        "proteins": [
+          "CD69",
+          "LAT",
+          "SKAP2",
+          "FYB1",
+          "GRAP2",
+          "CORO1A",
+          "PTPN6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "CD69 p=0.021 fold 1.88 BLOD 0%",
+          "FYB1 p=0.021 fold 2.39 BLOD 0%",
+          "GRAP2 p=0.011 fold 2.22",
+          "SKAP2 p=0.02 fold 1.97",
+          "LAT p=0.027 fold 1.58",
+          "PTPN6 p=0.044 fold 1.58"
+        ],
+        "rationale": "A coherent TCR-signalling pattern could reflect real immune activation or release of leukocyte proteins during handling. Cell-type and processing data are needed to separate these."
+      },
+      {
+        "label": "Stress and apoptosis proteins higher in cases",
+        "proteins": [
+          "CASP3",
+          "CDKN1A",
+          "HSPB1",
+          "MANF",
+          "SOD2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "CASP3 p=0.0085 fold 1.45 BLOD 0%",
+          "HSPB1 p=0.012 fold 1.91 BLOD 0%",
+          "MANF p=0.016 fold 2.03",
+          "CDKN1A p=0.028 fold 1.47",
+          "SOD2 p=0.014 fold 1.29"
+        ],
+        "rationale": "Coherent cellular-stress signal could be genuine disease biology or share the same handling artifact as the intracellular cluster. Modest effect sizes; replication needed."
+      },
+      {
+        "label": "Natriuretic peptides lower in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "NTproBNP p=0.017 fold 0.70 BLOD 60.6%",
+          "NPPB p=0.029 fold 0.61 BLOD 57.6%"
+        ],
+        "rationale": "Lower natriuretic peptides could reflect age, sex, or BMI imbalance, or altered cardiac load. Both are mostly below LOD, so the values are unreliable."
+      },
+      {
+        "label": "Top hits mostly below LOD",
+        "proteins": [
+          "CTF1",
+          "VASH1",
+          "FXYD5",
+          "PNPT1",
+          "ATXN10",
+          "KIR2DL3"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "CTF1 BLOD 94.9%",
+          "VASH1 BLOD 96.0%",
+          "FXYD5 BLOD 74.7%",
+          "PNPT1 BLOD 79.8%",
+          "ATXN10 BLOD 84.8%",
+          "KIR2DL3 BLOD 45.5%"
+        ],
+        "rationale": "Several nominally significant hits sit mostly below LOD, where NPX differences are largely noise. KIR2DL3 is down but near LOD for many samples. Treat as unreliable."
+      }
+    ],
+    "summary": "No protein survives FDR. The reported q=0.32 is inconsistent with BH across roughly 1450 assays, where the smallest p=0.001 would give q near 1, so the q-value computation needs checking. Nominal enrichment is present (34 assays at p<0.01 versus roughly 15 expected). Case-up hits cluster in intracellular and lymphocyte-signalling proteins, a pattern that points more to pre-analytical release or leukocyte activation than to a specific disease marker. Many top hits are mostly below LOD. Request processing times, tube type, plate/batch, and age/sex/BMI covariates, and replicate before making biological claims."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Intracellular proteins higher in cases\", \"proteins\": [\"CALCOCO1\", \"EBAG9\", \"SNAP29\", \"TXLNA\", \"RHOC\", \"DNAJA2\", \"CLPP\", \"PPP1R9B\", \"MPIG6B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"CALCOCO1 p=0.0043 fold 2.08 BLOD 0%\", \"EBAG9 p=0.0047 fold 2.04 BLOD 0%\", \"SNAP29 p=0.0072 BLOD 0%\", \"TXLNA p=0.0081 BLOD 0%\", \"RHOC p=0.01 BLOD 0%\", \"DNAJA2 p=0.016 BLOD 0%\"], \"rationale\": \"Fully detected cytoplasmic proteins at 1.9-2.6 fold higher in cases suggest leukocyte or platelet lysis or delayed processing, not a specific disease marker. Needs handling metadata to confirm.\"}, {\"label\": \"T-cell and lymphocyte signalling proteins higher in cases\", \"proteins\": [\"CD69\", \"LAT\", \"SKAP2\", \"FYB1\", \"GRAP2\", \"CORO1A\", \"PTPN6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"CD69 p=0.021 fold 1.88 BLOD 0%\", \"FYB1 p=0.021 fold 2.39 BLOD 0%\", \"GRAP2 p=0.011 fold 2.22\", \"SKAP2 p=0.02 fold 1.97\", \"LAT p=0.027 fold 1.58\", \"PTPN6 p=0.044 fold 1.58\"], \"rationale\": \"A coherent TCR-signalling pattern could reflect real immune activation or release of leukocyte proteins during handling. Cell-type and processing data are needed to separate these.\"}, {\"label\": \"Stress and apoptosis proteins higher in cases\", \"proteins\": [\"CASP3\", \"CDKN1A\", \"HSPB1\", \"MANF\", \"SOD2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"CASP3 p=0.0085 fold 1.45 BLOD 0%\", \"HSPB1 p=0.012 fold 1.91 BLOD 0%\", \"MANF p=0.016 fold 2.03\", \"CDKN1A p=0.028 fold 1.47\", \"SOD2 p=0.014 fold 1.29\"], \"rationale\": \"Coherent cellular-stress signal could be genuine disease biology or share the same handling artifact as the intracellular cluster. Modest effect sizes; replication needed.\"}, {\"label\": \"Natriuretic peptides lower in cases\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"NTproBNP p=0.017 fold 0.70 BLOD 60.6%\", \"NPPB p=0.029 fold 0.61 BLOD 57.6%\"], \"rationale\": \"Lower natriuretic peptides could reflect age, sex, or BMI imbalance, or altered cardiac load. Both are mostly below LOD, so the values are unreliable.\"}, {\"label\": \"Top hits mostly below LOD\", \"proteins\": [\"CTF1\", \"VASH1\", \"FXYD5\", \"PNPT1\", \"ATXN10\", \"KIR2DL3\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"CTF1 BLOD 94.9%\", \"VASH1 BLOD 96.0%\", \"FXYD5 BLOD 74.7%\", \"PNPT1 BLOD 79.8%\", \"ATXN10 BLOD 84.8%\", \"KIR2DL3 BLOD 45.5%\"], \"rationale\": \"Several nominally significant hits sit mostly below LOD, where NPX differences are largely noise. KIR2DL3 is down but near LOD for many samples. Treat as unreliable.\"}], \"summary\": \"No protein survives FDR. The reported q=0.32 is inconsistent with BH across roughly 1450 assays, where the smallest p=0.001 would give q near 1, so the q-value computation needs checking. Nominal enrichment is present (34 assays at p<0.01 versus roughly 15 expected). Case-up hits cluster in intracellular and lymphocyte-signalling proteins, a pattern that points more to pre-analytical release or leukocyte activation than to a specific disease marker. Many top hits are mostly below LOD. Request processing times, tube type, plate/batch, and age/sex/BMI covariates, and replicate before making biological claims.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.011526825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43785,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 12107,
+    "output_tokens_details": {
+      "thinking_tokens": 10395
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43785
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 12107,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43785,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43785,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 52030
+}

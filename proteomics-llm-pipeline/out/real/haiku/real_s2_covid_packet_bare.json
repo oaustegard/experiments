@@ -1,0 +1,224 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.92,
+    "findings": [
+      {
+        "label": "Interferon-gamma / Th1 chemokine module",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0037",
+          "P0051"
+        ],
+        "rationale": "Coordinated IFN-gamma module (adjusted q 1.1e-07, 71% same direction); CXCL10 adjusted fold 5.0. Expected antiviral response to SARS-CoV-2 and the most credible disease signal; robust to covariates."
+      },
+      {
+        "label": "Type I/III interferon-stimulated proteins",
+        "proteins": [
+          "DDX58",
+          "BST2",
+          "SAMD9L",
+          "TYMP",
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "AX3",
+          "P0007",
+          "P0022",
+          "P0036",
+          "P0012",
+          "P0001"
+        ],
+        "rationale": "Classic interferon-stimulated genes up in cases (DDX58 fold 4.4, BST2 2.7, SAMD9L 2.2). IFNL1 is 74% below LOD and DDX58 tracks hemolysis, so magnitudes need sensitivity checks."
+      },
+      {
+        "label": "Acute-phase innate response",
+        "proteins": [
+          "LBP",
+          "PTX3",
+          "IL6",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "AX3"
+        ],
+        "rationale": "IL6-driven acute-phase module up (adjusted q 0.0036; LBP and PTX3 individually q<0.05). Consistent with systemic viral inflammation; less specific than the interferon signal, and IL6 itself is not significant."
+      },
+      {
+        "label": "Hemolysis (erythrocyte lysis) imbalance",
+        "proteins": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "M14",
+          "AX2",
+          "P0007"
+        ],
+        "rationale": "Erythrocyte-lysis score higher in cases (0.70 vs 0.37). AX2 is hemolysis-loaded, correlates with case (0.40), and carries DDX58. Hemolysis may inflate sensitive assays; the module itself is not significant (q 0.13)."
+      },
+      {
+        "label": "Platelet-release proteins lower in cases",
+        "proteins": [
+          "SELP",
+          "PDGFB",
+          "CCL5",
+          "GP6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "M12",
+          "P0247",
+          "AX4"
+        ],
+        "rationale": "Platelet-release members drop in cases (SELP fold 0.64; M12 adjusted q 0.35). Ex vivo activation would raise them, so this argues against simple processing artifact; COVID thrombocytopenia is plausible. Platelet count not reported."
+      },
+      {
+        "label": "Kidney-associated ECM/endothelial downshift",
+        "proteins": [
+          "CDON",
+          "DSC2",
+          "BOC",
+          "ROR1",
+          "SCARF2",
+          "COMP",
+          "CNTN4",
+          "CD93"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "M03",
+          "M04",
+          "P0008",
+          "P0010",
+          "P0019"
+        ],
+        "rationale": "Large cluster (fold 0.4-0.6) strongly tied to the kidney_disease covariate and to AX1 (24% variance; kidney rho 0.48, case -0.46). Self-reported CKD is coarse; unmeasured eGFR is a likely residual confounder."
+      },
+      {
+        "label": "Tubular injury markers lower",
+        "proteins": [
+          "HAVCR1",
+          "LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "M04"
+        ],
+        "rationale": "KIM-1 (HAVCR1) and LCN2 lower in cases (module adjusted q 0.0036). This is opposite to the expected acute-inflammation or AKI pattern, so it likely reflects kidney comorbidity or age imbalance rather than infection biology."
+      },
+      {
+        "label": "Type-2 chemokines lower",
+        "proteins": [
+          "CCL24",
+          "CCL22",
+          "CCL17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M02",
+          "P0041"
+        ],
+        "rationale": "Type-2 chemokine module lower in cases (adjusted q 1.7e-4). Antiviral Th1 skewing could suppress it, but age-linked members (e.g., CCL11) and younger cases (p=0.06) offer an alternative explanation."
+      },
+      {
+        "label": "NT-proBNP drop with heart-disease imbalance",
+        "proteins": [
+          "NTproBNP"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P0028",
+          "heart"
+        ],
+        "rationale": "NTproBNP fold 0.16 (adjusted 0.22) is implausibly large for acute illness; 45% of values below LOD. Heart disease is 0.31 in controls vs 0.13 in cases, so comorbidity imbalance and detection limit likely drive it."
+      },
+      {
+        "label": "Proteome-wide shift suggests batch or handling structure",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "proteins_q_adj_lt_0_10",
+          "singletons"
+        ],
+        "rationale": "550 of 1258 assays reach q<0.10, many with 0.4-0.6 fold drops, a pattern more typical of batch, plate, or handling structure. Plate, batch, and processing time are absent from the packet; check before interpreting biology."
+      }
+    ],
+    "summary": "The most credible signal is an antiviral IFN-gamma and interferon-stimulated response (CXCL10, CXCL11, IFNG, DDX58) with acute-phase elevation, as expected for SARS-CoV-2-positive versus negative ED patients. Treat magnitudes cautiously: hemolysis is higher in cases and tracks DDX58 and IFNL1, IFNL1 is mostly below LOD, and the large kidney/ECM downshift and NT-proBNP drop track comorbidity imbalance (heart, lung, kidney, age) and unmeasured eGFR. Lower platelet proteins may reflect thrombocytopenia rather than processing. A proteome-wide shift across 550 assays suggests batch or plate structure. Verify plate, processing time, and platelet count; add eGFR; and run sensitivity analyses excluding flagged hemolysed samples."
+  },
+  "raw": "{\"p_disease_signal\": 0.92, \"findings\": [{\"label\": \"Interferon-gamma / Th1 chemokine module\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P0005\", \"P0037\", \"P0051\"], \"rationale\": \"Coordinated IFN-gamma module (adjusted q 1.1e-07, 71% same direction); CXCL10 adjusted fold 5.0. Expected antiviral response to SARS-CoV-2 and the most credible disease signal; robust to covariates.\"}, {\"label\": \"Type I/III interferon-stimulated proteins\", \"proteins\": [\"DDX58\", \"BST2\", \"SAMD9L\", \"TYMP\", \"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"AX3\", \"P0007\", \"P0022\", \"P0036\", \"P0012\", \"P0001\"], \"rationale\": \"Classic interferon-stimulated genes up in cases (DDX58 fold 4.4, BST2 2.7, SAMD9L 2.2). IFNL1 is 74% below LOD and DDX58 tracks hemolysis, so magnitudes need sensitivity checks.\"}, {\"label\": \"Acute-phase innate response\", \"proteins\": [\"LBP\", \"PTX3\", \"IL6\", \"IL1RN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"AX3\"], \"rationale\": \"IL6-driven acute-phase module up (adjusted q 0.0036; LBP and PTX3 individually q<0.05). Consistent with systemic viral inflammation; less specific than the interferon signal, and IL6 itself is not significant.\"}, {\"label\": \"Hemolysis (erythrocyte lysis) imbalance\", \"proteins\": [\"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"M14\", \"AX2\", \"P0007\"], \"rationale\": \"Erythrocyte-lysis score higher in cases (0.70 vs 0.37). AX2 is hemolysis-loaded, correlates with case (0.40), and carries DDX58. Hemolysis may inflate sensitive assays; the module itself is not significant (q 0.13).\"}, {\"label\": \"Platelet-release proteins lower in cases\", \"proteins\": [\"SELP\", \"PDGFB\", \"CCL5\", \"GP6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"M12\", \"P0247\", \"AX4\"], \"rationale\": \"Platelet-release members drop in cases (SELP fold 0.64; M12 adjusted q 0.35). Ex vivo activation would raise them, so this argues against simple processing artifact; COVID thrombocytopenia is plausible. Platelet count not reported.\"}, {\"label\": \"Kidney-associated ECM/endothelial downshift\", \"proteins\": [\"CDON\", \"DSC2\", \"BOC\", \"ROR1\", \"SCARF2\", \"COMP\", \"CNTN4\", \"CD93\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"AX1\", \"M03\", \"M04\", \"P0008\", \"P0010\", \"P0019\"], \"rationale\": \"Large cluster (fold 0.4-0.6) strongly tied to the kidney_disease covariate and to AX1 (24% variance; kidney rho 0.48, case -0.46). Self-reported CKD is coarse; unmeasured eGFR is a likely residual confounder.\"}, {\"label\": \"Tubular injury markers lower\", \"proteins\": [\"HAVCR1\", \"LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"M04\"], \"rationale\": \"KIM-1 (HAVCR1) and LCN2 lower in cases (module adjusted q 0.0036). This is opposite to the expected acute-inflammation or AKI pattern, so it likely reflects kidney comorbidity or age imbalance rather than infection biology.\"}, {\"label\": \"Type-2 chemokines lower\", \"proteins\": [\"CCL24\", \"CCL22\", \"CCL17\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M02\", \"P0041\"], \"rationale\": \"Type-2 chemokine module lower in cases (adjusted q 1.7e-4). Antiviral Th1 skewing could suppress it, but age-linked members (e.g., CCL11) and younger cases (p=0.06) offer an alternative explanation.\"}, {\"label\": \"NT-proBNP drop with heart-disease imbalance\", \"proteins\": [\"NTproBNP\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P0028\", \"heart\"], \"rationale\": \"NTproBNP fold 0.16 (adjusted 0.22) is implausibly large for acute illness; 45% of values below LOD. Heart disease is 0.31 in controls vs 0.13 in cases, so comorbidity imbalance and detection limit likely drive it.\"}, {\"label\": \"Proteome-wide shift suggests batch or handling structure\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"proteins_q_adj_lt_0_10\", \"singletons\"], \"rationale\": \"550 of 1258 assays reach q<0.10, many with 0.4-0.6 fold drops, a pattern more typical of batch, plate, or handling structure. Plate, batch, and processing time are absent from the packet; check before interpreting biology.\"}], \"summary\": \"The most credible signal is an antiviral IFN-gamma and interferon-stimulated response (CXCL10, CXCL11, IFNG, DDX58) with acute-phase elevation, as expected for SARS-CoV-2-positive versus negative ED patients. Treat magnitudes cautiously: hemolysis is higher in cases and tracks DDX58 and IFNL1, IFNL1 is mostly below LOD, and the large kidney/ECM downshift and NT-proBNP drop track comorbidity imbalance (heart, lung, kidney, age) and unmeasured eGFR. Lower platelet proteins may reflect thrombocytopenia rather than processing. A proteome-wide shift across 550 assays suggests batch or plate structure. Verify plate, processing time, and platelet count; add eGFR; and run sensitivity analyses excluding flagged hemolysed samples.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.0127372,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23656,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 19560,
+    "output_tokens_details": {
+      "thinking_tokens": 17163
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23656
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 19560,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23656,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23656,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 39614
+}

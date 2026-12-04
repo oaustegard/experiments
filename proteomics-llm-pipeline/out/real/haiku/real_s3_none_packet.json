@@ -1,0 +1,240 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0010",
+          "P0045"
+        ],
+        "rationale": "Module q_adj 4e-6, all members same direction. CXCL10 fc 4.5 barely changes after adjustment. Not linked to platelet or hemolysis scores. Lung covariate is minor."
+      },
+      {
+        "label": "Hemolysis-linked proteins",
+        "proteins": [
+          "PSME1",
+          "PSME2",
+          "NADK",
+          "MAD1L1",
+          "SMPD1",
+          "WARS"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "P0265",
+          "P0186",
+          "P0003",
+          "P0115",
+          "P0032",
+          "P0037",
+          "M10"
+        ],
+        "rationale": "hemolysis_score associations are extreme (PSME1 p=1e-34) and cases are slightly more hemolysed. Erythrocyte module is non-significant, so partial preanalytical origin cannot be excluded."
+      },
+      {
+        "label": "Platelet-linked interferon and chemokine proteins",
+        "proteins": [
+          "DDX58",
+          "SAMD9L",
+          "BST2",
+          "CCL17"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P0004",
+          "P0029",
+          "P0028",
+          "P0182",
+          "AX2",
+          "M11"
+        ],
+        "rationale": "DDX58, SAMD9L and BST2 are interferon-stimulated genes, consistent with the IFN axis. Strong platelet_score associations (p 6e-7 to 5e-11) and AX2 loading prevent attribution."
+      },
+      {
+        "label": "Age-linked secreted proteins",
+        "proteins": [
+          "MMP12",
+          "SCARF2",
+          "NCS1",
+          "SPON1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.age_cat",
+          "P0035",
+          "P0017",
+          "P0027",
+          "P0048",
+          "M05"
+        ],
+        "rationale": "Cases are younger (age_cat 2.78 vs 3.49, p=0.003). MMP12 age p=2.5e-5. ECM module effect falls to q_adj 0.17 after adjustment."
+      },
+      {
+        "label": "Kidney-disease-linked receptors and tubular markers",
+        "proteins": [
+          "TNFRSF9",
+          "TNFRSF4",
+          "ROR1",
+          "BOC",
+          "TGFBR3",
+          "HAVCR1",
+          "LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "covariate_balance.kidney_disease",
+          "P0014",
+          "P0022",
+          "P0011",
+          "P0007",
+          "P0023",
+          "M04"
+        ],
+        "rationale": "Controls have far more kidney disease (28% vs 3%, p=4e-4). These proteins track the kidney_disease covariate (p\u22640.009). Tubular module weakens to q_adj 0.13 after adjustment."
+      },
+      {
+        "label": "BMI-linked IGF binding proteins",
+        "proteins": [
+          "IGFBP1",
+          "IGFBP2",
+          "IGFBP3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M03",
+          "covariate_balance.bmi_cat"
+        ],
+        "rationale": "Cases have higher BMI (2.48 vs 1.97, p=0.017), and IGFBP1/2 fall with obesity. Module effect attenuates to q_adj 0.22. Adipokines show no signal."
+      },
+      {
+        "label": "Acute-phase LBP",
+        "proteins": [
+          "LBP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "M02",
+          "P0043"
+        ],
+        "rationale": "Acute-phase module survives adjustment (q_adj 0.021), but only LBP is individually significant. LBP also overlaps the AX5 hemolysis-related axis."
+      },
+      {
+        "label": "Lung-adjacent up-regulated proteins",
+        "proteins": [
+          "CASC4",
+          "CCL7",
+          "TINAGL1",
+          "C1QA",
+          "FOLR2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0001",
+          "P0015",
+          "P0024",
+          "P0050",
+          "P0073",
+          "covariate_balance.lung"
+        ],
+        "rationale": "Lung disease is more common in controls (p=0.009) and lung is the strongest covariate for these. Fold changes attenuate only modestly after adjustment."
+      },
+      {
+        "label": "C4BPB",
+        "proteins": [
+          "C4BPB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P0002",
+          "AX2"
+        ],
+        "rationale": "Large adjusted fold (2.5, q_adj 6.6e-6), but hemolysis_score is its strongest covariate (p=0.006). C4BPB loads on AX2, the case/hemolysis/platelet axis."
+      },
+      {
+        "label": "Th17 module",
+        "proteins": [
+          "IL17A",
+          "IL17C",
+          "IL17F"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06"
+        ],
+        "rationale": "Unadjusted q 0.004 falls to q_adj 0.17 after adjustment. Attenuation suggests covariate imbalance, but the data cannot confirm it."
+      }
+    ],
+    "summary": "The most credible disease signal is the IFN-gamma response module (M01; CXCL10 adjusted fold change about 4.5, module q_adj 4e-6), which survives adjustment and is not tied to platelet or hemolysis scores. Many other top hits are artefacts or confounders. Hemolysis-linked proteins (PSME1, PSME2, NADK) are case-enriched and may be preanalytical. Age, kidney disease and BMI imbalances account for MMP12/SCARF2, kidney-linked receptors and IGFBPs. Platelet and erythrocyte modules are not case-associated. IFNL1, MSMB, ROR1 and CLC are largely below LOD and uninterpretable. Sample size is modest; confirm the IFN signal before attributing it to disease."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"IFN-gamma response\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"M01\", \"P0005\", \"P0010\", \"P0045\"], \"rationale\": \"Module q_adj 4e-6, all members same direction. CXCL10 fc 4.5 barely changes after adjustment. Not linked to platelet or hemolysis scores. Lung covariate is minor.\"}, {\"label\": \"Hemolysis-linked proteins\", \"proteins\": [\"PSME1\", \"PSME2\", \"NADK\", \"MAD1L1\", \"SMPD1\", \"WARS\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"P0265\", \"P0186\", \"P0003\", \"P0115\", \"P0032\", \"P0037\", \"M10\"], \"rationale\": \"hemolysis_score associations are extreme (PSME1 p=1e-34) and cases are slightly more hemolysed. Erythrocyte module is non-significant, so partial preanalytical origin cannot be excluded.\"}, {\"label\": \"Platelet-linked interferon and chemokine proteins\", \"proteins\": [\"DDX58\", \"SAMD9L\", \"BST2\", \"CCL17\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P0004\", \"P0029\", \"P0028\", \"P0182\", \"AX2\", \"M11\"], \"rationale\": \"DDX58, SAMD9L and BST2 are interferon-stimulated genes, consistent with the IFN axis. Strong platelet_score associations (p 6e-7 to 5e-11) and AX2 loading prevent attribution.\"}, {\"label\": \"Age-linked secreted proteins\", \"proteins\": [\"MMP12\", \"SCARF2\", \"NCS1\", \"SPON1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.age_cat\", \"P0035\", \"P0017\", \"P0027\", \"P0048\", \"M05\"], \"rationale\": \"Cases are younger (age_cat 2.78 vs 3.49, p=0.003). MMP12 age p=2.5e-5. ECM module effect falls to q_adj 0.17 after adjustment.\"}, {\"label\": \"Kidney-disease-linked receptors and tubular markers\", \"proteins\": [\"TNFRSF9\", \"TNFRSF4\", \"ROR1\", \"BOC\", \"TGFBR3\", \"HAVCR1\", \"LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"covariate_balance.kidney_disease\", \"P0014\", \"P0022\", \"P0011\", \"P0007\", \"P0023\", \"M04\"], \"rationale\": \"Controls have far more kidney disease (28% vs 3%, p=4e-4). These proteins track the kidney_disease covariate (p\u22640.009). Tubular module weakens to q_adj 0.13 after adjustment.\"}, {\"label\": \"BMI-linked IGF binding proteins\", \"proteins\": [\"IGFBP1\", \"IGFBP2\", \"IGFBP3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M03\", \"covariate_balance.bmi_cat\"], \"rationale\": \"Cases have higher BMI (2.48 vs 1.97, p=0.017), and IGFBP1/2 fall with obesity. Module effect attenuates to q_adj 0.22. Adipokines show no signal.\"}, {\"label\": \"Acute-phase LBP\", \"proteins\": [\"LBP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"M02\", \"P0043\"], \"rationale\": \"Acute-phase module survives adjustment (q_adj 0.021), but only LBP is individually significant. LBP also overlaps the AX5 hemolysis-related axis.\"}, {\"label\": \"Lung-adjacent up-regulated proteins\", \"proteins\": [\"CASC4\", \"CCL7\", \"TINAGL1\", \"C1QA\", \"FOLR2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0001\", \"P0015\", \"P0024\", \"P0050\", \"P0073\", \"covariate_balance.lung\"], \"rationale\": \"Lung disease is more common in controls (p=0.009) and lung is the strongest covariate for these. Fold changes attenuate only modestly after adjustment.\"}, {\"label\": \"C4BPB\", \"proteins\": [\"C4BPB\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P0002\", \"AX2\"], \"rationale\": \"Large adjusted fold (2.5, q_adj 6.6e-6), but hemolysis_score is its strongest covariate (p=0.006). C4BPB loads on AX2, the case/hemolysis/platelet axis.\"}, {\"label\": \"Th17 module\", \"proteins\": [\"IL17A\", \"IL17C\", \"IL17F\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\"], \"rationale\": \"Unadjusted q 0.004 falls to q_adj 0.17 after adjustment. Attenuation suggests covariate imbalance, but the data cannot confirm it.\"}], \"summary\": \"The most credible disease signal is the IFN-gamma response module (M01; CXCL10 adjusted fold change about 4.5, module q_adj 4e-6), which survives adjustment and is not tied to platelet or hemolysis scores. Many other top hits are artefacts or confounders. Hemolysis-linked proteins (PSME1, PSME2, NADK) are case-enriched and may be preanalytical. Age, kidney disease and BMI imbalances account for MMP12/SCARF2, kidney-linked receptors and IGFBPs. Platelet and erythrocyte modules are not case-associated. IFNL1, MSMB, ROR1 and CLC are largely below LOD and uninterpretable. Sample size is modest; confirm the IFN signal before attributing it to disease.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.009414325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23165,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13037,
+    "output_tokens_details": {
+      "thinking_tokens": 10807
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23165
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13037,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23165,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23165,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 39313
+}

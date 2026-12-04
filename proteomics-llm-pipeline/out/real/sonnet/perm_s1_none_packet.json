@@ -1,0 +1,96 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.05,
+    "findings": [
+      {
+        "label": "Lower hemolysis-related proteins in cases",
+        "proteins": [
+          "ALDH1A1",
+          "PARP1",
+          "CRIP2",
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "P0028",
+          "P0016",
+          "P0020",
+          "M02",
+          "qc.erythrocyte_lysis"
+        ],
+        "rationale": "Controls have higher hemolysis scores (p=0.023; 2 flagged vs 4 in cases). Fold changes for ALDH1A1 and PARP1 shrink toward 1 after hemolysis adjustment. This is a handling difference, not disease."
+      },
+      {
+        "label": "Nominal top-ranked proteins tied to covariates",
+        "proteins": [
+          "EDIL3",
+          "TIMP3",
+          "EREG",
+          "CCL11",
+          "MEPE",
+          "LRRN1",
+          "GAL"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "P0003",
+          "P0030",
+          "P0017",
+          "P0004",
+          "P0022",
+          "P0023",
+          "P0013"
+        ],
+        "rationale": "Each has a much stronger association with a covariate (platelet score, age, kidney disease, BMI) than with case status. None has q<0.1 in the adjusted model."
+      }
+    ],
+    "summary": "No protein reaches q_adj<0.10, there are no singletons, and no biology module is significant (all q_adj 0.98), so the data do not support a disease signal. The only group-level difference is in the erythrocyte-lysis score, which is higher in controls. Controls therefore look hemolyzed, which gives cases an apparent unadjusted downward drift in several intracellular proteins. Platelet release is balanced between groups. Covariates are balanced, and the top proteins are mostly explained by hemolysis, platelet score, age, kidney disease or BMI. Treat the study as null."
+  },
+  "raw": "{\"p_disease_signal\": 0.05,\n \"findings\": [\n  {\"label\": \"Lower hemolysis-related proteins in cases\",\n   \"proteins\": [\"ALDH1A1\", \"PARP1\", \"CRIP2\", \"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"P0028\", \"P0016\", \"P0020\", \"M02\", \"qc.erythrocyte_lysis\"],\n   \"rationale\": \"Controls have higher hemolysis scores (p=0.023; 2 flagged vs 4 in cases). Fold changes for ALDH1A1 and PARP1 shrink toward 1 after hemolysis adjustment. This is a handling difference, not disease.\"},\n  {\"label\": \"Nominal top-ranked proteins tied to covariates\",\n   \"proteins\": [\"EDIL3\", \"TIMP3\", \"EREG\", \"CCL11\", \"MEPE\", \"LRRN1\", \"GAL\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"P0003\", \"P0030\", \"P0017\", \"P0004\", \"P0022\", \"P0023\", \"P0013\"],\n   \"rationale\": \"Each has a much stronger association with a covariate (platelet score, age, kidney disease, BMI) than with case status. None has q<0.1 in the adjusted model.\"}\n ],\n \"summary\": \"No protein reaches q_adj<0.10, there are no singletons, and no biology module is significant (all q_adj 0.98), so the data do not support a disease signal. The only group-level difference is in the erythrocyte-lysis score, which is higher in controls. Controls therefore look hemolyzed, which gives cases an apparent unadjusted downward drift in several intracellular proteins. Platelet release is balanced between groups. Covariates are balanced, and the top proteins are mostly explained by hemolysis, platelet score, age, kidney disease or BMI. Treat the study as null.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.0463565,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12745,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1449,
+    "output_tokens_details": {
+      "thinking_tokens": 707
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12745
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1449,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12745,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12745,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 21071
+}

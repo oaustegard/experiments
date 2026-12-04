@@ -1,0 +1,234 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Interferon / antiviral chemokine response",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "CD274",
+          "LGALS9",
+          "DDX58",
+          "BST2",
+          "CCL7",
+          "SAMD9L"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "P0009",
+          "P0047",
+          "P0201",
+          "P0003",
+          "P0023",
+          "P0019",
+          "P0055"
+        ],
+        "rationale": "M01 up with all members in the same direction (adj z 1.01, q 1.2e-5). CXCL10 is 5.2x adjusted; DDX58, BST2 and SAMD9L show an ISG pattern. Consistent with a SARS-CoV-2 interferon response, robust to covariates."
+      },
+      {
+        "label": "Type I/III interferon (IFNL1), unreliable",
+        "proteins": [
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "P0010"
+        ],
+        "rationale": "3.4x adjusted, but 70.7% of samples are below LOD. The fold change rests on few detected values and is unstable despite biological plausibility."
+      },
+      {
+        "label": "Acute-phase / IL-6 response",
+        "proteins": [
+          "LBP",
+          "IL6",
+          "PTX3",
+          "IL1RN"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "LBP"
+        ],
+        "rationale": "M03 up (adj z 0.55, q 0.02), driven by LBP (q<0.05). IL6 and PTX3 are not individually significant. Plausible systemic response to infection, but modest effect and possible hepatic or steroid influence."
+      },
+      {
+        "label": "Hemolysis (erythrocyte lysis) artifact",
+        "proteins": [
+          "PRDX1",
+          "PRDX6",
+          "CA1",
+          "BLVRB",
+          "PSME1",
+          "LAP3",
+          "NADK"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M10",
+          "AX3",
+          "P0157",
+          "P0015",
+          "P0008",
+          "erythrocyte_lysis flagged_by_group"
+        ],
+        "rationale": "Erythrocyte_lysis score is higher in cases (1.02 vs 0.42; 7 vs 4 flagged). PSME1 tracks hemolysis (p=4e-34). LAP3 and NADK top hits have hemolysis as strongest covariate, so their fold changes may be inflated."
+      },
+      {
+        "label": "Kidney-function-linked proteins (residual eGFR confounding)",
+        "proteins": [
+          "ROR1",
+          "MFAP5",
+          "CCL16",
+          "PTPRS",
+          "CD207",
+          "BOC",
+          "GFRA3",
+          "DSC2",
+          "CD93",
+          "HAVCR1",
+          "LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "covariate_balance.kidney_disease",
+          "P0004",
+          "P0006",
+          "P0014",
+          "P0016",
+          "P0017",
+          "P0018",
+          "P0021",
+          "P0024",
+          "P0028",
+          "M09",
+          "M02"
+        ],
+        "rationale": "Controls have more CKD (0.28 vs 0.05, p=0.001), and many top hits have kidney_disease as strongest covariate. Binary CKD coding cannot capture eGFR, so residual confounding is likely. Kidney_filtration adj q=0.71."
+      },
+      {
+        "label": "Age-linked ECM proteins",
+        "proteins": [
+          "COMP",
+          "MMP12"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.age_cat",
+          "P0012",
+          "P0061",
+          "M05"
+        ],
+        "rationale": "Controls are older (age_cat 3.41 vs 3.12). COMP and MMP12 are lower in cases, with age_cat as strongest covariate (p=0.024, 1.4e-5). ECM module tracks age. Residual age confounding is likely."
+      },
+      {
+        "label": "Glucocorticoid-responsive FKBP5",
+        "proteins": [
+          "FKBP5"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P0244"
+        ],
+        "rationale": "FKBP5 is up 2.1x adjusted. It is glucocorticoid-responsive, so it may reflect ED dexamethasone or stress rather than viral biology. Steroid exposure is not modelled. The platelet_score association (p=1.3e-15) looks implausible; check coding."
+      },
+      {
+        "label": "Platelet-score-linked hits",
+        "proteins": [
+          "CASC4",
+          "LGMN",
+          "TNXB",
+          "NID1",
+          "FURIN"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M13",
+          "AX3",
+          "P0002",
+          "P0007",
+          "P0029",
+          "P0072",
+          "P0027"
+        ],
+        "rationale": "platelet_release module is null (q 0.71; no flagged samples; score p=0.49). Yet platelet_score is strongest covariate for several hits. Likely processing-related; needs sensitivity analysis."
+      },
+      {
+        "label": "Type-2 chemokines lower in cases",
+        "proteins": [
+          "CCL17",
+          "CCL24",
+          "CCL22",
+          "CCL26",
+          "CCL11"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "M08"
+        ],
+        "rationale": "Type-2 chemokine module lower in cases after adjustment (adj z -0.36, q 0.033; CCL17, CCL24 q<0.05). Biologically plausible, but unadjusted q=0.041 is borderline, and age or steroid effects are not excluded."
+      }
+    ],
+    "summary": "Cases show a credible interferon/antiviral chemokine response (M01 adj z 1.01, q 1.2e-5; CXCL10 about 5x; DDX58, BST2, SAMD9L), plus a modest acute-phase signal (M03), consistent with SARS-CoV-2 versus same-presentation controls. Much of the top-30 ranking is not disease: hemolysis is higher in cases (preanalytical; PSME1, LAP3, NADK), and controls have more kidney disease and are older, producing many down-in-case hits (kidney-linked proteins, COMP, MMP12). IFNL1 is 71% below LOD and unreliable. The model codes CKD and comorbidities crudely; steroid, viral load and symptom-onset data are absent. Recommend eGFR adjustment, hemolysis sensitivity analysis, LOD-aware filtering, and the IFN module as the primary endpoint."
+  },
+  "raw": "{\"p_disease_signal\": 0.9, \"findings\": [{\"label\": \"Interferon / antiviral chemokine response\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"CD274\", \"LGALS9\", \"DDX58\", \"BST2\", \"CCL7\", \"SAMD9L\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.85, \"evidence\": [\"M01\", \"P0009\", \"P0047\", \"P0201\", \"P0003\", \"P0023\", \"P0019\", \"P0055\"], \"rationale\": \"M01 up with all members in the same direction (adj z 1.01, q 1.2e-5). CXCL10 is 5.2x adjusted; DDX58, BST2 and SAMD9L show an ISG pattern. Consistent with a SARS-CoV-2 interferon response, robust to covariates.\"}, {\"label\": \"Type I/III interferon (IFNL1), unreliable\", \"proteins\": [\"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"P0010\"], \"rationale\": \"3.4x adjusted, but 70.7% of samples are below LOD. The fold change rests on few detected values and is unstable despite biological plausibility.\"}, {\"label\": \"Acute-phase / IL-6 response\", \"proteins\": [\"LBP\", \"IL6\", \"PTX3\", \"IL1RN\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M03\", \"LBP\"], \"rationale\": \"M03 up (adj z 0.55, q 0.02), driven by LBP (q<0.05). IL6 and PTX3 are not individually significant. Plausible systemic response to infection, but modest effect and possible hepatic or steroid influence.\"}, {\"label\": \"Hemolysis (erythrocyte lysis) artifact\", \"proteins\": [\"PRDX1\", \"PRDX6\", \"CA1\", \"BLVRB\", \"PSME1\", \"LAP3\", \"NADK\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M10\", \"AX3\", \"P0157\", \"P0015\", \"P0008\", \"erythrocyte_lysis flagged_by_group\"], \"rationale\": \"Erythrocyte_lysis score is higher in cases (1.02 vs 0.42; 7 vs 4 flagged). PSME1 tracks hemolysis (p=4e-34). LAP3 and NADK top hits have hemolysis as strongest covariate, so their fold changes may be inflated.\"}, {\"label\": \"Kidney-function-linked proteins (residual eGFR confounding)\", \"proteins\": [\"ROR1\", \"MFAP5\", \"CCL16\", \"PTPRS\", \"CD207\", \"BOC\", \"GFRA3\", \"DSC2\", \"CD93\", \"HAVCR1\", \"LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"covariate_balance.kidney_disease\", \"P0004\", \"P0006\", \"P0014\", \"P0016\", \"P0017\", \"P0018\", \"P0021\", \"P0024\", \"P0028\", \"M09\", \"M02\"], \"rationale\": \"Controls have more CKD (0.28 vs 0.05, p=0.001), and many top hits have kidney_disease as strongest covariate. Binary CKD coding cannot capture eGFR, so residual confounding is likely. Kidney_filtration adj q=0.71.\"}, {\"label\": \"Age-linked ECM proteins\", \"proteins\": [\"COMP\", \"MMP12\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.age_cat\", \"P0012\", \"P0061\", \"M05\"], \"rationale\": \"Controls are older (age_cat 3.41 vs 3.12). COMP and MMP12 are lower in cases, with age_cat as strongest covariate (p=0.024, 1.4e-5). ECM module tracks age. Residual age confounding is likely.\"}, {\"label\": \"Glucocorticoid-responsive FKBP5\", \"proteins\": [\"FKBP5\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P0244\"], \"rationale\": \"FKBP5 is up 2.1x adjusted. It is glucocorticoid-responsive, so it may reflect ED dexamethasone or stress rather than viral biology. Steroid exposure is not modelled. The platelet_score association (p=1.3e-15) looks implausible; check coding.\"}, {\"label\": \"Platelet-score-linked hits\", \"proteins\": [\"CASC4\", \"LGMN\", \"TNXB\", \"NID1\", \"FURIN\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M13\", \"AX3\", \"P0002\", \"P0007\", \"P0029\", \"P0072\", \"P0027\"], \"rationale\": \"platelet_release module is null (q 0.71; no flagged samples; score p=0.49). Yet platelet_score is strongest covariate for several hits. Likely processing-related; needs sensitivity analysis.\"}, {\"label\": \"Type-2 chemokines lower in cases\", \"proteins\": [\"CCL17\", \"CCL24\", \"CCL22\", \"CCL26\", \"CCL11\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"M08\"], \"rationale\": \"Type-2 chemokine module lower in cases after adjustment (adj z -0.36, q 0.033; CCL17, CCL24 q<0.05). Biologically plausible, but unadjusted q=0.041 is borderline, and age or steroid effects are not excluded.\"}], \"summary\": \"Cases show a credible interferon/antiviral chemokine response (M01 adj z 1.01, q 1.2e-5; CXCL10 about 5x; DDX58, BST2, SAMD9L), plus a modest acute-phase signal (M03), consistent with SARS-CoV-2 versus same-presentation controls. Much of the top-30 ranking is not disease: hemolysis is higher in cases (preanalytical; PSME1, LAP3, NADK), and controls have more kidney disease and are older, producing many down-in-case hits (kidney-linked proteins, COMP, MMP12). IFNL1 is 71% below LOD and unreliable. The model codes CKD and comorbidities crudely; steroid, viral load and symptom-onset data are absent. Recommend eGFR adjustment, hemolysis sensitivity analysis, LOD-aware filtering, and the IFN module as the primary endpoint.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.011241325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23445,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 16621,
+    "output_tokens_details": {
+      "thinking_tokens": 14283
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23445
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 16621,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23445,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23445,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 39512
+}

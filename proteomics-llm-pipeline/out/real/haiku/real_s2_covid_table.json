@@ -1,0 +1,195 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.92,
+    "findings": [
+      {
+        "label": "Interferon-stimulated antiviral and chemokine response",
+        "proteins": [
+          "DDX58",
+          "BST2",
+          "CXCL10",
+          "CXCL11",
+          "SAMD9L",
+          "IFNG",
+          "IFNL1",
+          "CCL7",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.9,
+        "evidence": [
+          "DDX58 fold 4.79, q 3.9e-10",
+          "CXCL10 fold 6.85, q 9.1e-10",
+          "IFNG fold 6.89, q 4.1e-07",
+          "IFNL1 q 4.9e-11, 73.7% below LOD"
+        ],
+        "rationale": "Coordinated type I, II and III interferon and chemokine signature fits SARS-CoV-2 infection. Controls may carry other viral ARI, biasing toward null. IFNL1 is mostly near LOD."
+      },
+      {
+        "label": "Cytotoxic and myeloid activation",
+        "proteins": [
+          "GZMB",
+          "GZMH",
+          "IL1RN",
+          "TNFSF14",
+          "LGALS9",
+          "C1QA",
+          "TYMP",
+          "LAP3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "GZMB fold 3.36, q 3.2e-07",
+          "C1QA q 2.3e-08",
+          "LAP3 q 7.5e-08"
+        ],
+        "rationale": "Cytotoxic and monocyte-macrophage activation markers rise alongside the interferon signature, consistent with acute viral inflammation. Some overlap with comorbidity is possible."
+      },
+      {
+        "label": "Lower natriuretic peptides in cases",
+        "proteins": [
+          "NTproBNP",
+          "NPPB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "NTproBNP fold 0.127, q 5.8e-07",
+          "NPPB fold 0.137, q 1.3e-06",
+          "heart 0.31 vs 0.13",
+          "kidney_disease 0.31 vs 0.17"
+        ],
+        "rationale": "Controls carry more heart, kidney and hypertensive disease. NT-proBNP rises with cardiac strain and falls with renal clearance, so the large drop reflects comorbidity. About 45% of values are below LOD."
+      },
+      {
+        "label": "Broad ECM and endothelial protein reduction",
+        "proteins": [
+          "CDON",
+          "BOC",
+          "HSPG2",
+          "COMP",
+          "COL6A3",
+          "CRTAC1",
+          "CD93",
+          "CDH5",
+          "ENG",
+          "ANGPT2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "CDON q 1.5e-10",
+          "COMP q 1.8e-08",
+          "CD93 q 1.1e-08",
+          "ANGPT2 q 1.5e-05"
+        ],
+        "rationale": "Many structural and vascular proteins are lowered about 0.4 to 0.6-fold. This could reflect age, hypertension, diabetes or unmodelled disease biology. The data cannot separate these."
+      },
+      {
+        "label": "Mucosal and secretory epithelial proteins lower",
+        "proteins": [
+          "TFF1",
+          "TFF2",
+          "TFF3",
+          "REG4",
+          "REG1A",
+          "PSG1",
+          "LGALS4",
+          "FABP2",
+          "CDH17"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "TFF2 fold 0.347, q 1.8e-07",
+          "REG4 fold 0.40, q 9.6e-05",
+          "PSG1 fold 0.314, q 2.9e-07"
+        ],
+        "rationale": "Tissue-restricted epithelial secretory proteins are consistently lower in cases. Age, diet, comorbidity or sampling effects are plausible. No clear mechanism is supported by these data."
+      },
+      {
+        "label": "No platelet-activation or hemolysis artifact pattern",
+        "proteins": [
+          "SELP",
+          "GP6",
+          "GP1BA",
+          "CD40LG"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "SELP fold 0.627, q 2.0e-04",
+          "GP6 fold 0.579, q 1.4e-03",
+          "GP1BA q 7.6e-03"
+        ],
+        "rationale": "Platelet-activation markers are lower in cases, the opposite of slow-processing activation. No hemolysis marker shift is evident, so artifact does not explain the case-control differences."
+      },
+      {
+        "label": "Age, BMI and comorbidity imbalance",
+        "proteins": [
+          "LEP",
+          "TNFRSF9",
+          "TNFRSF4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "immunocompromised 0.10 vs 0.26",
+          "hypertension 0.52 vs 0.69",
+          "BMI category 2.40 vs 1.92",
+          "LEP fold 1.48, p 0.27"
+        ],
+        "rationale": "Controls are older and more often hypertensive, diabetic and immunocompromised, while cases have higher BMI. TNFRSF4 and TNFRSF9 may reflect immunosuppression. Adjustment is needed before attributing effects to disease."
+      }
+    ],
+    "summary": "The data support a genuine disease signal: a coordinated interferon-stimulated and chemokine response (DDX58, BST2, CXCL10, CXCL11, IFNG, IFNL1) consistent with SARS-CoV-2 infection, accompanied by cytotoxic and myeloid activation. Lower natriuretic peptides in cases (NTproBNP, NPPB) are best explained by greater cardiac, renal and hypertensive burden in controls. Broad ECM, endothelial and mucosal reductions remain uncertain. Platelet and hemolysis markers show no artifact pattern. Comorbidity imbalance is substantial and needs multivariable adjustment. Several key assays are LOD-limited (IFNL1, NPPB), so magnitudes should be interpreted cautiously."
+  },
+  "raw": "{\"p_disease_signal\": 0.92, \"findings\": [{\"label\": \"Interferon-stimulated antiviral and chemokine response\", \"proteins\": [\"DDX58\", \"BST2\", \"CXCL10\", \"CXCL11\", \"SAMD9L\", \"IFNG\", \"IFNL1\", \"CCL7\", \"CCL8\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.9, \"evidence\": [\"DDX58 fold 4.79, q 3.9e-10\", \"CXCL10 fold 6.85, q 9.1e-10\", \"IFNG fold 6.89, q 4.1e-07\", \"IFNL1 q 4.9e-11, 73.7% below LOD\"], \"rationale\": \"Coordinated type I, II and III interferon and chemokine signature fits SARS-CoV-2 infection. Controls may carry other viral ARI, biasing toward null. IFNL1 is mostly near LOD.\"}, {\"label\": \"Cytotoxic and myeloid activation\", \"proteins\": [\"GZMB\", \"GZMH\", \"IL1RN\", \"TNFSF14\", \"LGALS9\", \"C1QA\", \"TYMP\", \"LAP3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"GZMB fold 3.36, q 3.2e-07\", \"C1QA q 2.3e-08\", \"LAP3 q 7.5e-08\"], \"rationale\": \"Cytotoxic and monocyte-macrophage activation markers rise alongside the interferon signature, consistent with acute viral inflammation. Some overlap with comorbidity is possible.\"}, {\"label\": \"Lower natriuretic peptides in cases\", \"proteins\": [\"NTproBNP\", \"NPPB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"NTproBNP fold 0.127, q 5.8e-07\", \"NPPB fold 0.137, q 1.3e-06\", \"heart 0.31 vs 0.13\", \"kidney_disease 0.31 vs 0.17\"], \"rationale\": \"Controls carry more heart, kidney and hypertensive disease. NT-proBNP rises with cardiac strain and falls with renal clearance, so the large drop reflects comorbidity. About 45% of values are below LOD.\"}, {\"label\": \"Broad ECM and endothelial protein reduction\", \"proteins\": [\"CDON\", \"BOC\", \"HSPG2\", \"COMP\", \"COL6A3\", \"CRTAC1\", \"CD93\", \"CDH5\", \"ENG\", \"ANGPT2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"CDON q 1.5e-10\", \"COMP q 1.8e-08\", \"CD93 q 1.1e-08\", \"ANGPT2 q 1.5e-05\"], \"rationale\": \"Many structural and vascular proteins are lowered about 0.4 to 0.6-fold. This could reflect age, hypertension, diabetes or unmodelled disease biology. The data cannot separate these.\"}, {\"label\": \"Mucosal and secretory epithelial proteins lower\", \"proteins\": [\"TFF1\", \"TFF2\", \"TFF3\", \"REG4\", \"REG1A\", \"PSG1\", \"LGALS4\", \"FABP2\", \"CDH17\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"TFF2 fold 0.347, q 1.8e-07\", \"REG4 fold 0.40, q 9.6e-05\", \"PSG1 fold 0.314, q 2.9e-07\"], \"rationale\": \"Tissue-restricted epithelial secretory proteins are consistently lower in cases. Age, diet, comorbidity or sampling effects are plausible. No clear mechanism is supported by these data.\"}, {\"label\": \"No platelet-activation or hemolysis artifact pattern\", \"proteins\": [\"SELP\", \"GP6\", \"GP1BA\", \"CD40LG\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"SELP fold 0.627, q 2.0e-04\", \"GP6 fold 0.579, q 1.4e-03\", \"GP1BA q 7.6e-03\"], \"rationale\": \"Platelet-activation markers are lower in cases, the opposite of slow-processing activation. No hemolysis marker shift is evident, so artifact does not explain the case-control differences.\"}, {\"label\": \"Age, BMI and comorbidity imbalance\", \"proteins\": [\"LEP\", \"TNFRSF9\", \"TNFRSF4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"immunocompromised 0.10 vs 0.26\", \"hypertension 0.52 vs 0.69\", \"BMI category 2.40 vs 1.92\", \"LEP fold 1.48, p 0.27\"], \"rationale\": \"Controls are older and more often hypertensive, diabetic and immunocompromised, while cases have higher BMI. TNFRSF4 and TNFRSF9 may reflect immunosuppression. Adjustment is needed before attributing effects to disease.\"}], \"summary\": \"The data support a genuine disease signal: a coordinated interferon-stimulated and chemokine response (DDX58, BST2, CXCL10, CXCL11, IFNG, IFNL1) consistent with SARS-CoV-2 infection, accompanied by cytotoxic and myeloid activation. Lower natriuretic peptides in cases (NTproBNP, NPPB) are best explained by greater cardiac, renal and hypertensive burden in controls. Broad ECM, endothelial and mucosal reductions remain uncertain. Platelet and hemolysis markers show no artifact pattern. Comorbidity imbalance is substantial and needs multivariable adjustment. Several key assays are LOD-limited (IFNL1, NPPB), so magnitudes should be interpreted cautiously.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.010796199999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 46000,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10092,
+    "output_tokens_details": {
+      "thinking_tokens": 7990
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 46000
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10092,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 46000,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 46000,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 56077
+}

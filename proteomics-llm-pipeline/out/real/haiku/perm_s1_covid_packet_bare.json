@@ -1,0 +1,194 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Hemolysis-linked down-shift in top hits",
+        "proteins": [
+          "ALDH1A1",
+          "CXCL8",
+          "PARP1",
+          "CRIP2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "M02",
+          "erythrocyte_lysis",
+          "P0028",
+          "P0001",
+          "P0016",
+          "P0020"
+        ],
+        "rationale": "Cases carry less hemolysis (erythrocyte_lysis -0.07 vs 0.26, p=0.023). Hemolysis-tracking assays read lower in cases; adjustment moves fold changes toward 1 (ALDH1A1 0.695\u21920.817), but not fully."
+      },
+      {
+        "label": "Erythrocyte lysis score imbalance",
+        "proteins": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M02",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "The only preanalytical imbalance: lysis score is lower in cases (p=0.023) with 4 vs 2 flagged samples. Same-direction fraction is only 0.75 and residual correlation is negative, so the effect is inconsistent."
+      },
+      {
+        "label": "Platelet-score-linked assays",
+        "proteins": [
+          "EDIL3",
+          "EREG",
+          "TIMP3",
+          "GZMA",
+          "KYNU",
+          "CEACAM1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "platelet_score",
+          "AX1",
+          "AX2",
+          "P0003",
+          "P0017",
+          "P0030",
+          "P0012",
+          "P0015",
+          "P0025"
+        ],
+        "rationale": "Platelet score is balanced (platelet_release p=0.85) but strongly tracks these top hits (TIMP3 p=5.5e-15, EREG p=2.6e-5). Ex vivo platelet activation during handling likely drives them, not disease."
+      },
+      {
+        "label": "Interferon-gamma response module",
+        "proteins": [
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M14",
+          "AX4"
+        ],
+        "rationale": "The only biologically expected direction for viral infection. Adjusted effect is +0.109 z vs -0.022 unadjusted; q_adj 0.98, same-direction 0.86. Too weak to call, and no member is individually significant."
+      },
+      {
+        "label": "Kidney-function-linked proteins",
+        "proteins": [
+          "MEPE",
+          "LRRN1",
+          "CST3",
+          "GDF15",
+          "TNFRSF1A",
+          "TNFRSF1B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M16",
+          "P0022",
+          "P0023",
+          "kidney_disease"
+        ],
+        "rationale": "kidney_filtration is up after adjustment (+0.129 z, same-direction 1.0); MEPE and LRRN1 are up and strongly kidney-linked. Could be COVID-related AKI or residual eGFR/age; kidney_disease is balanced and eGFR is unmeasured."
+      },
+      {
+        "label": "Age-linked chemokine and marker shifts",
+        "proteins": [
+          "CCL11",
+          "MSTN",
+          "PLAT"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "age_cat",
+          "P0004",
+          "P0010",
+          "P0014",
+          "covariate_balance"
+        ],
+        "rationale": "Cases are slightly younger (age_cat 3.13 vs 3.38), and CCL11, MSTN and PLAT track age (p<0.003). Overall balance is adequate, but age terms must stay in the model."
+      },
+      {
+        "label": "Top hits mostly below LOD",
+        "proteins": [
+          "MSTN",
+          "EREG",
+          "CSF3",
+          "GBP2",
+          "CEACAM5"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "pct_below_lod",
+          "P0010",
+          "P0017",
+          "P0019",
+          "P0021",
+          "P0029"
+        ],
+        "rationale": "These top hits are 65\u201374% below LOD, so fold changes near the detection floor are unreliable. CSF3 and GBP2 would be expected up in viral infection but read down on low-detectability values."
+      }
+    ],
+    "summary": "No protein (min q_adj 0.68) or module (all q_adj \u22650.98) differs between SARS-CoV-2-positive and negative cases after adjustment. Unadjusted top hits are mostly lower in cases (24/30) and track hemolysis and platelet scores; adjustment pulls them toward 1. Cases show less hemolysis (p=0.023), the only preanalytical imbalance, which plausibly explains the downward shift. The interferon-gamma module is the one biologically expected direction (up), but its effect is negligible. Several top hits are mostly below LOD and should be discounted. Controls are also ill ED patients, so the contrast is COVID versus other ARI and expected effects are small. Real disease signal is likely weak."
+  },
+  "raw": "```json\n{\"p_disease_signal\": 0.2,\n \"findings\": [\n  {\"label\": \"Hemolysis-linked down-shift in top hits\",\n   \"proteins\": [\"ALDH1A1\", \"CXCL8\", \"PARP1\", \"CRIP2\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"M02\", \"erythrocyte_lysis\", \"P0028\", \"P0001\", \"P0016\", \"P0020\"],\n   \"rationale\": \"Cases carry less hemolysis (erythrocyte_lysis -0.07 vs 0.26, p=0.023). Hemolysis-tracking assays read lower in cases; adjustment moves fold changes toward 1 (ALDH1A1 0.695\u21920.817), but not fully.\"},\n  {\"label\": \"Erythrocyte lysis score imbalance\",\n   \"proteins\": [\"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"M02\", \"erythrocyte_lysis\"],\n   \"rationale\": \"The only preanalytical imbalance: lysis score is lower in cases (p=0.023) with 4 vs 2 flagged samples. Same-direction fraction is only 0.75 and residual correlation is negative, so the effect is inconsistent.\"},\n  {\"label\": \"Platelet-score-linked assays\",\n   \"proteins\": [\"EDIL3\", \"EREG\", \"TIMP3\", \"GZMA\", \"KYNU\", \"CEACAM1\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"platelet_score\", \"AX1\", \"AX2\", \"P0003\", \"P0017\", \"P0030\", \"P0012\", \"P0015\", \"P0025\"],\n   \"rationale\": \"Platelet score is balanced (platelet_release p=0.85) but strongly tracks these top hits (TIMP3 p=5.5e-15, EREG p=2.6e-5). Ex vivo platelet activation during handling likely drives them, not disease.\"},\n  {\"label\": \"Interferon-gamma response module\",\n   \"proteins\": [\"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"M14\", \"AX4\"],\n   \"rationale\": \"The only biologically expected direction for viral infection. Adjusted effect is +0.109 z vs -0.022 unadjusted; q_adj 0.98, same-direction 0.86. Too weak to call, and no member is individually significant.\"},\n  {\"label\": \"Kidney-function-linked proteins\",\n   \"proteins\": [\"MEPE\", \"LRRN1\", \"CST3\", \"GDF15\", \"TNFRSF1A\", \"TNFRSF1B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.25,\n   \"evidence\": [\"M16\", \"P0022\", \"P0023\", \"kidney_disease\"],\n   \"rationale\": \"kidney_filtration is up after adjustment (+0.129 z, same-direction 1.0); MEPE and LRRN1 are up and strongly kidney-linked. Could be COVID-related AKI or residual eGFR/age; kidney_disease is balanced and eGFR is unmeasured.\"},\n  {\"label\": \"Age-linked chemokine and marker shifts\",\n   \"proteins\": [\"CCL11\", \"MSTN\", \"PLAT\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"age_cat\", \"P0004\", \"P0010\", \"P0014\", \"covariate_balance\"],\n   \"rationale\": \"Cases are slightly younger (age_cat 3.13 vs 3.38), and CCL11, MSTN and PLAT track age (p<0.003). Overall balance is adequate, but age terms must stay in the model.\"},\n  {\"label\": \"Top hits mostly below LOD\",\n   \"proteins\": [\"MSTN\", \"EREG\", \"CSF3\", \"GBP2\", \"CEACAM5\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"pct_below_lod\", \"P0010\", \"P0017\", \"P0019\", \"P0021\", \"P0029\"],\n   \"rationale\": \"These top hits are 65\u201374% below LOD, so fold changes near the detection floor are unreliable. CSF3 and GBP2 would be expected up in viral infection but read down on low-detectability values.\"}\n ],\n \"summary\": \"No protein (min q_adj 0.68) or module (all q_adj \u22650.98) differs between SARS-CoV-2-positive and negative cases after adjustment. Unadjusted top hits are mostly lower in cases (24/30) and track hemolysis and platelet scores; adjustment pulls them toward 1. Cases show less hemolysis (p=0.023), the only preanalytical imbalance, which plausibly explains the downward shift. The interferon-gamma module is the one biologically expected direction (up), but its effect is negligible. Several top hits are mostly below LOD and should be discounted. Controls are also ill ED patients, so the contrast is COVID versus other ARI and expected effects are small. Real disease signal is likely weak.\"}\n```\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.007463325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12617,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11772,
+    "output_tokens_details": {
+      "thinking_tokens": 9831
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12617
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11772,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12617,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12617,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20645
+}

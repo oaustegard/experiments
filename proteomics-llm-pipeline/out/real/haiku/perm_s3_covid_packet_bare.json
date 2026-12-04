@@ -1,0 +1,182 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Platelet-activation-linked case-higher proteins (top-30 cluster)",
+        "proteins": [
+          "CASP2",
+          "MAP4K5",
+          "FXYD5",
+          "ITGB5",
+          "CLPP",
+          "EBAG9",
+          "PTPN1",
+          "CASP3",
+          "VPS53",
+          "CALCOCO1",
+          "TJAP1",
+          "FOXO1",
+          "NFATC1",
+          "PLXNA4",
+          "GOPC",
+          "MESD",
+          "MZT1",
+          "TBC1D5",
+          "MED18",
+          "PNPT1",
+          "SERPINB9",
+          "GRAP2",
+          "RHOC",
+          "ITGB1BP2",
+          "TRIM5",
+          "SRC",
+          "SOD2",
+          "KIFBP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "P0002-P0017",
+          "P0019-P0030",
+          "M01",
+          "AX3"
+        ],
+        "rationale": "Top hits are case-higher at q=0.24 unadjusted and q_adj>=0.5. Twenty-eight track platelet_score (p down to 1e-25). Cases have a higher platelet-release score, so these likely reflect platelet activation from handling, not validated disease biology."
+      },
+      {
+        "label": "Expected viral host-response modules show no case effect",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "IL1RN",
+          "CXCL9",
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "IL18BP",
+          "CD274",
+          "ICAM1",
+          "VCAM1",
+          "SELE",
+          "ESM1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M04",
+          "M15",
+          "M09",
+          "AX4"
+        ],
+        "rationale": "Acute-phase (adjusted z -0.163) and IFN-gamma (-0.079) modules are flat or slightly down. Endothelial activation is slightly up (+0.121). All q_adj are 0.8. Adjusting for platelet and hemolysis scores may mask a real COVID response."
+      },
+      {
+        "label": "Kidney-filtration module lower in cases, likely confounded",
+        "proteins": [
+          "CST3",
+          "TNFRSF1A",
+          "TNFRSF1B",
+          "GDF15"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M06",
+          "AX1"
+        ],
+        "rationale": "Kidney-filtration module is lower in cases (adjusted z -0.184, q_adj 0.8). AX1 (26% variance, loaded on kidney and age) has case Spearman 0.04, so this reflects age and renal confounding that covariates address."
+      },
+      {
+        "label": "Erythrocyte-lysis module, balanced across groups",
+        "proteins": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M08",
+          "AX3",
+          "flagged_by_group"
+        ],
+        "rationale": "Hemolysis flags are proportionally equal (6/60 vs 4/39, about 10% each). The module is slightly lower in cases (q_adj 0.83). AX3 links hemolysis to the platelet-driven cluster, so adjustment is appropriate."
+      },
+      {
+        "label": "Near-LOD assays with unreliable fold changes",
+        "proteins": [
+          "FXYD5",
+          "MZT1",
+          "MED18",
+          "PNPT1",
+          "PRKAB1",
+          "TBC1D5",
+          "KIR2DL3"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "P0001",
+          "P0004",
+          "P0018",
+          "P0019",
+          "P0020",
+          "P0021",
+          "P0022",
+          "pct_below_lod"
+        ],
+        "rationale": "Several top hits have 54-80% of samples below LOD (PNPT1 79.8%, MZT1 78.8%), so fold changes near the detection floor are unreliable. KIR2DL3 is the only case-lower top hit (fc 0.69, q 0.24)."
+      }
+    ],
+    "summary": "No assay or module reaches q<0.10: zero proteins pass adjusted FDR, all 15 modules have q_adj>=0.8, and top-30 unadjusted hits are q=0.24 (q_adj>=0.5). The case-higher cluster tracks platelet_score (to p=1e-25), and cases carry a higher platelet-release score (0.4 vs 0.05, p=0.14), suggesting platelet activation from handling rather than validated disease biology. Expected COVID host-response modules (acute phase, IFN-gamma) show no case effect. Covariate balance is good. Adjusting for platelet score may over-correct if in vivo platelet activation is real. Conclusion: no reliable disease signal; a larger, prospectively processed cohort is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Platelet-activation-linked case-higher proteins (top-30 cluster)\", \"proteins\": [\"CASP2\", \"MAP4K5\", \"FXYD5\", \"ITGB5\", \"CLPP\", \"EBAG9\", \"PTPN1\", \"CASP3\", \"VPS53\", \"CALCOCO1\", \"TJAP1\", \"FOXO1\", \"NFATC1\", \"PLXNA4\", \"GOPC\", \"MESD\", \"MZT1\", \"TBC1D5\", \"MED18\", \"PNPT1\", \"SERPINB9\", \"GRAP2\", \"RHOC\", \"ITGB1BP2\", \"TRIM5\", \"SRC\", \"SOD2\", \"KIFBP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"P0002-P0017\", \"P0019-P0030\", \"M01\", \"AX3\"], \"rationale\": \"Top hits are case-higher at q=0.24 unadjusted and q_adj>=0.5. Twenty-eight track platelet_score (p down to 1e-25). Cases have a higher platelet-release score, so these likely reflect platelet activation from handling, not validated disease biology.\"}, {\"label\": \"Expected viral host-response modules show no case effect\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"IL1RN\", \"CXCL9\", \"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"IL18BP\", \"CD274\", \"ICAM1\", \"VCAM1\", \"SELE\", \"ESM1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"M04\", \"M15\", \"M09\", \"AX4\"], \"rationale\": \"Acute-phase (adjusted z -0.163) and IFN-gamma (-0.079) modules are flat or slightly down. Endothelial activation is slightly up (+0.121). All q_adj are 0.8. Adjusting for platelet and hemolysis scores may mask a real COVID response.\"}, {\"label\": \"Kidney-filtration module lower in cases, likely confounded\", \"proteins\": [\"CST3\", \"TNFRSF1A\", \"TNFRSF1B\", \"GDF15\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M06\", \"AX1\"], \"rationale\": \"Kidney-filtration module is lower in cases (adjusted z -0.184, q_adj 0.8). AX1 (26% variance, loaded on kidney and age) has case Spearman 0.04, so this reflects age and renal confounding that covariates address.\"}, {\"label\": \"Erythrocyte-lysis module, balanced across groups\", \"proteins\": [\"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M08\", \"AX3\", \"flagged_by_group\"], \"rationale\": \"Hemolysis flags are proportionally equal (6/60 vs 4/39, about 10% each). The module is slightly lower in cases (q_adj 0.83). AX3 links hemolysis to the platelet-driven cluster, so adjustment is appropriate.\"}, {\"label\": \"Near-LOD assays with unreliable fold changes\", \"proteins\": [\"FXYD5\", \"MZT1\", \"MED18\", \"PNPT1\", \"PRKAB1\", \"TBC1D5\", \"KIR2DL3\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"P0001\", \"P0004\", \"P0018\", \"P0019\", \"P0020\", \"P0021\", \"P0022\", \"pct_below_lod\"], \"rationale\": \"Several top hits have 54-80% of samples below LOD (PNPT1 79.8%, MZT1 78.8%), so fold changes near the detection floor are unreliable. KIR2DL3 is the only case-lower top hit (fc 0.69, q 0.24).\"}], \"summary\": \"No assay or module reaches q<0.10: zero proteins pass adjusted FDR, all 15 modules have q_adj>=0.8, and top-30 unadjusted hits are q=0.24 (q_adj>=0.5). The case-higher cluster tracks platelet_score (to p=1e-25), and cases carry a higher platelet-release score (0.4 vs 0.05, p=0.14), suggesting platelet activation from handling rather than validated disease biology. Expected COVID host-response modules (acute phase, IFN-gamma) show no case effect. Covariate balance is good. Adjusting for platelet score may over-correct if in vivo platelet activation is real. Conclusion: no reliable disease signal; a larger, prospectively processed cohort is needed.\"}",
+  "cost_usd": 0.006838825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12497,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10553,
+    "output_tokens_details": {
+      "thinking_tokens": 8891
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12497
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10553,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12497,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12497,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20402
+}

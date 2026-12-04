@@ -1,0 +1,241 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine/checkpoint module",
+        "proteins": [
+          "CXCL10",
+          "CXCL11",
+          "IFNG",
+          "LGALS9",
+          "CD274"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P0005",
+          "P0037",
+          "P0051",
+          "P0072"
+        ],
+        "rationale": "Coherent IFN-gamma module, up in cases, survives adjustment (q_adj 1.1e-7). CXCL10 fc_adj 4.97 with 0% below LOD, so robust to detection limits. Consistent with active IFN-gamma-driven immune activation."
+      },
+      {
+        "label": "Type I/III interferon-like axis (AX3)",
+        "proteins": [
+          "BST2",
+          "CCL7",
+          "CCL8"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "AX3",
+          "P0022",
+          "P0026",
+          "P0046",
+          "M01"
+        ],
+        "rationale": "AX3 case rho 0.53 with negligible hemolysis correlation (0.03); loads IFNL1, BST2, TCN2 and matches acute_phase and IFN-gamma. Supports a shared antiviral-type program, though lung and platelet scores partly correlate."
+      },
+      {
+        "label": "DDX58 top hit, hemolysis-confounded",
+        "proteins": [
+          "DDX58"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P0007",
+          "AX2",
+          "M14"
+        ],
+        "rationale": "Strongest adjusted hit (fc_adj 4.42), but hemolysis_score is its strongest covariate (p=7e-7) and AX2 (hemolysis rho 0.63) loads it with PRDX1. Could be a real interferon-stimulated gene; needs hemolysis-excluded sensitivity analysis."
+      },
+      {
+        "label": "IFNL1 near-LOD interferon signal",
+        "proteins": [
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P0001",
+          "AX3"
+        ],
+        "rationale": "Large adjusted fold change (4.06) and top AX3 loading, but 73.7% of values are below LOD, so fold changes are unreliable. Hemolysis covariate p=0.028. Needs LOD-aware modelling before interpretation."
+      },
+      {
+        "label": "Acute-phase LBP and PTX3",
+        "proteins": [
+          "LBP",
+          "PTX3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M05",
+          "AX3"
+        ],
+        "rationale": "Acute-phase module up (effect_adj_z 0.60, q_adj 0.0036), driven by LBP and PTX3, both significant after adjustment. IL6 and IL1RN are not, so the signal is modest and may reflect general innate activation."
+      },
+      {
+        "label": "ECM, endothelial and cardiorenal protein decrease",
+        "proteins": [
+          "CDON",
+          "DSC2",
+          "BOC",
+          "SCARF2",
+          "COMP",
+          "NTproBNP",
+          "CD93"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "AX1",
+          "M03",
+          "M10",
+          "P0002",
+          "P0028"
+        ],
+        "rationale": "Broad fold-change decreases track AX1, correlating with kidney_disease (rho 0.48) and age (0.44), both imbalanced (cases younger, less kidney disease). NTproBNP also tracks heart imbalance. Residual confounding likely despite adjustment."
+      },
+      {
+        "label": "Tubular and renally cleared markers decreased",
+        "proteins": [
+          "WFDC2",
+          "MSLN",
+          "LCN2",
+          "HAVCR1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M04",
+          "M06",
+          "M03"
+        ],
+        "rationale": "Tubular injury (HAVCR1, LCN2) and renally cleared WFDC2 and MSLN are lower in cases, consistent with less kidney disease in cases rather than tumour or injury biology. Tubular injury module effect_adj_z -0.60, q_adj 0.0036."
+      },
+      {
+        "label": "Platelet-activation proteins (preanalytical)",
+        "proteins": [
+          "SELP",
+          "ITGB1",
+          "TYMP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "P0247",
+          "P0025",
+          "P0012",
+          "M12"
+        ],
+        "rationale": "SELP association with platelet_score (p=7.6e-20) is circular, since SELP is a score member. The platelet_release score itself is nonsignificant (p=0.11). Platelet-linked proteins may reflect sample handling, and the adjustment may over-correct."
+      },
+      {
+        "label": "Erythrocyte-lysis score trend",
+        "proteins": [
+          "CA1",
+          "PRDX1",
+          "PRDX6",
+          "BLVRB"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.4,
+        "evidence": [
+          "M14",
+          "AX2",
+          "AX4"
+        ],
+        "rationale": "Hemolysis score is higher in cases (0.70 vs 0.37; p=0.12), and 5 of 9 flagged samples are cases. Not significant, but hemolysis-sensitive proteins (DDX58, AX2) need a sensitivity analysis excluding flagged samples."
+      },
+      {
+        "label": "Type-2 chemokine decrease",
+        "proteins": [
+          "CCL17",
+          "CCL22",
+          "CCL24"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M02",
+          "P0041"
+        ],
+        "rationale": "Type-2 chemokines are lower in cases (CCL24 fc_adj 0.31, q_adj 2e-6). Controls have far more lung disease (0.41 vs 0.13; p=0.002), and lung is a CCL24 covariate (p=0.011), so respiratory or allergic confounding remains plausible."
+      },
+      {
+        "label": "IGF-binding protein decrease with adiposity",
+        "proteins": [
+          "IGFBP1",
+          "IGFBP2",
+          "IGFBP3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M07",
+          "bmi_cat"
+        ],
+        "rationale": "IGFBP1 and IGFBP2 fall with obesity and insulin resistance; cases have higher BMI category (2.4 vs 1.92, p=0.03). Adjusted module effect is nonsignificant (q_adj 0.22), so adiposity likely explains it."
+      }
+    ],
+    "summary": "Cases show a real, coherent activation signal: an IFN-gamma chemokine module (CXCL10, CXCL11, IFNG, CD274) that survives adjustment and is robust to detection limits, plus an interferon-like axis (AX3) not explained by hemolysis. Large decreases in ECM, cardiorenal and tubular proteins look confounded by imbalanced age, kidney disease, heart disease and BMI. DDX58 is a top hit but hemolysis-confounded; IFNL1 is mostly below LOD; SELP's platelet association is circular. Next steps: hemolysis-excluded and LOD-aware sensitivity analyses, re-examine adjusting for scores built from the tested proteins, and consider matching on age, kidney and heart disease."
+  },
+  "raw": "{\"p_disease_signal\": 0.9, \"findings\": [{\"label\": \"IFN-gamma chemokine/checkpoint module\", \"proteins\": [\"CXCL10\", \"CXCL11\", \"IFNG\", \"LGALS9\", \"CD274\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P0005\", \"P0037\", \"P0051\", \"P0072\"], \"rationale\": \"Coherent IFN-gamma module, up in cases, survives adjustment (q_adj 1.1e-7). CXCL10 fc_adj 4.97 with 0% below LOD, so robust to detection limits. Consistent with active IFN-gamma-driven immune activation.\"}, {\"label\": \"Type I/III interferon-like axis (AX3)\", \"proteins\": [\"BST2\", \"CCL7\", \"CCL8\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"AX3\", \"P0022\", \"P0026\", \"P0046\", \"M01\"], \"rationale\": \"AX3 case rho 0.53 with negligible hemolysis correlation (0.03); loads IFNL1, BST2, TCN2 and matches acute_phase and IFN-gamma. Supports a shared antiviral-type program, though lung and platelet scores partly correlate.\"}, {\"label\": \"DDX58 top hit, hemolysis-confounded\", \"proteins\": [\"DDX58\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P0007\", \"AX2\", \"M14\"], \"rationale\": \"Strongest adjusted hit (fc_adj 4.42), but hemolysis_score is its strongest covariate (p=7e-7) and AX2 (hemolysis rho 0.63) loads it with PRDX1. Could be a real interferon-stimulated gene; needs hemolysis-excluded sensitivity analysis.\"}, {\"label\": \"IFNL1 near-LOD interferon signal\", \"proteins\": [\"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P0001\", \"AX3\"], \"rationale\": \"Large adjusted fold change (4.06) and top AX3 loading, but 73.7% of values are below LOD, so fold changes are unreliable. Hemolysis covariate p=0.028. Needs LOD-aware modelling before interpretation.\"}, {\"label\": \"Acute-phase LBP and PTX3\", \"proteins\": [\"LBP\", \"PTX3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M05\", \"AX3\"], \"rationale\": \"Acute-phase module up (effect_adj_z 0.60, q_adj 0.0036), driven by LBP and PTX3, both significant after adjustment. IL6 and IL1RN are not, so the signal is modest and may reflect general innate activation.\"}, {\"label\": \"ECM, endothelial and cardiorenal protein decrease\", \"proteins\": [\"CDON\", \"DSC2\", \"BOC\", \"SCARF2\", \"COMP\", \"NTproBNP\", \"CD93\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"AX1\", \"M03\", \"M10\", \"P0002\", \"P0028\"], \"rationale\": \"Broad fold-change decreases track AX1, correlating with kidney_disease (rho 0.48) and age (0.44), both imbalanced (cases younger, less kidney disease). NTproBNP also tracks heart imbalance. Residual confounding likely despite adjustment.\"}, {\"label\": \"Tubular and renally cleared markers decreased\", \"proteins\": [\"WFDC2\", \"MSLN\", \"LCN2\", \"HAVCR1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"M04\", \"M06\", \"M03\"], \"rationale\": \"Tubular injury (HAVCR1, LCN2) and renally cleared WFDC2 and MSLN are lower in cases, consistent with less kidney disease in cases rather than tumour or injury biology. Tubular injury module effect_adj_z -0.60, q_adj 0.0036.\"}, {\"label\": \"Platelet-activation proteins (preanalytical)\", \"proteins\": [\"SELP\", \"ITGB1\", \"TYMP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"P0247\", \"P0025\", \"P0012\", \"M12\"], \"rationale\": \"SELP association with platelet_score (p=7.6e-20) is circular, since SELP is a score member. The platelet_release score itself is nonsignificant (p=0.11). Platelet-linked proteins may reflect sample handling, and the adjustment may over-correct.\"}, {\"label\": \"Erythrocyte-lysis score trend\", \"proteins\": [\"CA1\", \"PRDX1\", \"PRDX6\", \"BLVRB\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.4, \"evidence\": [\"M14\", \"AX2\", \"AX4\"], \"rationale\": \"Hemolysis score is higher in cases (0.70 vs 0.37; p=0.12), and 5 of 9 flagged samples are cases. Not significant, but hemolysis-sensitive proteins (DDX58, AX2) need a sensitivity analysis excluding flagged samples.\"}, {\"label\": \"Type-2 chemokine decrease\", \"proteins\": [\"CCL17\", \"CCL22\", \"CCL24\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"M02\", \"P0041\"], \"rationale\": \"Type-2 chemokines are lower in cases (CCL24 fc_adj 0.31, q_adj 2e-6). Controls have far more lung disease (0.41 vs 0.13; p=0.002), and lung is a CCL24 covariate (p=0.011), so respiratory or allergic confounding remains plausible.\"}, {\"label\": \"IGF-binding protein decrease with adiposity\", \"proteins\": [\"IGFBP1\", \"IGFBP2\", \"IGFBP3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"M07\", \"bmi_cat\"], \"rationale\": \"IGFBP1 and IGFBP2 fall with obesity and insulin resistance; cases have higher BMI category (2.4 vs 1.92, p=0.03). Adjusted module effect is nonsignificant (q_adj 0.22), so adiposity likely explains it.\"}], \"summary\": \"Cases show a real, coherent activation signal: an IFN-gamma chemokine module (CXCL10, CXCL11, IFNG, CD274) that survives adjustment and is robust to detection limits, plus an interferon-like axis (AX3) not explained by hemolysis. Large decreases in ECM, cardiorenal and tubular proteins look confounded by imbalanced age, kidney disease, heart disease and BMI. DDX58 is a top hit but hemolysis-confounded; IFNL1 is mostly below LOD; SELP's platelet association is circular. Next steps: hemolysis-excluded and LOD-aware sensitivity analyses, re-examine adjusting for scores built from the tested proteins, and consider matching on age, kidney and heart disease.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0119422,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 23600,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 17984,
+    "output_tokens_details": {
+      "thinking_tokens": 15378
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 23600
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 17984,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 23600,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 23600,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 39436
+}

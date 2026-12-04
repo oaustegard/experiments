@@ -1,0 +1,172 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Interferon-stimulated and IFN-gamma axis",
+        "proteins": [
+          "CXCL10",
+          "CXCL9",
+          "IFNG",
+          "BST2",
+          "SIGLEC1",
+          "LAMP3",
+          "CD274",
+          "IFNL1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "CXCL10 p=0.026",
+          "BST2 p=0.0072",
+          "SIGLEC1 p=0.013",
+          "IFNG p=0.028",
+          "CXCL9 fold 1.41",
+          "IFNL1 pct_below_lod 73.7"
+        ],
+        "rationale": "Coherent antiviral interferon and IFN-gamma response, a recognized SARS-CoV-2 host signature. Hits are nominal only. IFNL1 is mostly below detection, so weight it less."
+      },
+      {
+        "label": "Myeloid inflammatory activation",
+        "proteins": [
+          "IL6",
+          "LBP",
+          "PTX3",
+          "CCL20",
+          "CSF1",
+          "CD14",
+          "C1QA"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "IL6 p=0.0017",
+          "LBP p=0.002",
+          "CCL20 p=0.0036",
+          "PTX3 p=0.011",
+          "CSF1 p=0.002"
+        ],
+        "rationale": "Systemic inflammation and monocyte/macrophage activation fit viral infection. Bacterial co-infection or generic ARI severity are not excluded by the non-COVID control group."
+      },
+      {
+        "label": "Severity-linked endothelial and stress markers",
+        "proteins": [
+          "SDC1",
+          "GDF15",
+          "CDKN1A",
+          "VWF",
+          "PLAT"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "SDC1 p=0.011 fold 1.97",
+          "GDF15 p=0.017 fold 1.68",
+          "CDKN1A p=0.047",
+          "VWF p=0.04",
+          "PLAT p=0.0094"
+        ],
+        "rationale": "These markers track illness severity, hospitalization, and time since onset. They may index severity rather than infection itself, so they need covariate adjustment."
+      },
+      {
+        "label": "Detection-limit-driven hits",
+        "proteins": [
+          "PLA2G2A",
+          "AMFR",
+          "FKBP7",
+          "SERPINA12",
+          "IFNL1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "PLA2G2A pct_below_lod 54.5",
+          "AMFR pct_below_lod 100",
+          "FKBP7 pct_below_lod 100",
+          "SERPINA12 pct_below_lod 85.9"
+        ],
+        "rationale": "Large fold changes come from medians at or near the limit of detection, so they are not interpretable as biology without LOD-aware analysis. PLA2G2A has the largest fold of any top hit."
+      },
+      {
+        "label": "SEMA4C, the only FDR survivor",
+        "proteins": [
+          "SEMA4C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "q_bh 0.028",
+          "p=2e-05",
+          "fold 1.29",
+          "pct_below_lod 0.0"
+        ],
+        "rationale": "Not a known SARS-CoV-2 marker and the fold is modest. It could be real or a plate/batch effect, so it needs replication and a batch check."
+      },
+      {
+        "label": "Weak downshifts in cathepsins and tissue proteins",
+        "proteins": [
+          "CTSV",
+          "CTSF",
+          "CDH15",
+          "CA6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "CTSV p=0.014 q=0.5",
+          "CTSF p=0.031 q=0.55",
+          "CDH15 p=0.033 q=0.56",
+          "CA6 pct_below_lod 34.3"
+        ],
+        "rationale": "Small nominal downshifts with q of at least 0.5. Too weak to interpret, and CDH15 and CA6 have substantial detection-limit fractions."
+      }
+    ],
+    "summary": "The contrast is SARS-CoV-2 positive versus negative within ED acute respiratory illness, so it reflects COVID-specific host response relative to non-COVID ARI. Only SEMA4C survives BH (q=0.028). Nominal p-values show somewhat more signal than the 5% expected by chance, with mostly upregulated interferon and myeloid-inflammatory proteins (CXCL10, IFNG, BST2, IL6, LBP) that are biologically coherent. Treat PLA2G2A, AMFR, FKBP7, and SERPINA12 as detection artifacts. Age, sex, severity, symptom duration, and treatment are unadjusted and could drive GDF15 and SDC1. Covariate-adjusted models, LOD-aware analysis, plate checks, and replication are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"Interferon-stimulated and IFN-gamma axis\", \"proteins\": [\"CXCL10\", \"CXCL9\", \"IFNG\", \"BST2\", \"SIGLEC1\", \"LAMP3\", \"CD274\", \"IFNL1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"CXCL10 p=0.026\", \"BST2 p=0.0072\", \"SIGLEC1 p=0.013\", \"IFNG p=0.028\", \"CXCL9 fold 1.41\", \"IFNL1 pct_below_lod 73.7\"], \"rationale\": \"Coherent antiviral interferon and IFN-gamma response, a recognized SARS-CoV-2 host signature. Hits are nominal only. IFNL1 is mostly below detection, so weight it less.\"}, {\"label\": \"Myeloid inflammatory activation\", \"proteins\": [\"IL6\", \"LBP\", \"PTX3\", \"CCL20\", \"CSF1\", \"CD14\", \"C1QA\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"IL6 p=0.0017\", \"LBP p=0.002\", \"CCL20 p=0.0036\", \"PTX3 p=0.011\", \"CSF1 p=0.002\"], \"rationale\": \"Systemic inflammation and monocyte/macrophage activation fit viral infection. Bacterial co-infection or generic ARI severity are not excluded by the non-COVID control group.\"}, {\"label\": \"Severity-linked endothelial and stress markers\", \"proteins\": [\"SDC1\", \"GDF15\", \"CDKN1A\", \"VWF\", \"PLAT\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"SDC1 p=0.011 fold 1.97\", \"GDF15 p=0.017 fold 1.68\", \"CDKN1A p=0.047\", \"VWF p=0.04\", \"PLAT p=0.0094\"], \"rationale\": \"These markers track illness severity, hospitalization, and time since onset. They may index severity rather than infection itself, so they need covariate adjustment.\"}, {\"label\": \"Detection-limit-driven hits\", \"proteins\": [\"PLA2G2A\", \"AMFR\", \"FKBP7\", \"SERPINA12\", \"IFNL1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"PLA2G2A pct_below_lod 54.5\", \"AMFR pct_below_lod 100\", \"FKBP7 pct_below_lod 100\", \"SERPINA12 pct_below_lod 85.9\"], \"rationale\": \"Large fold changes come from medians at or near the limit of detection, so they are not interpretable as biology without LOD-aware analysis. PLA2G2A has the largest fold of any top hit.\"}, {\"label\": \"SEMA4C, the only FDR survivor\", \"proteins\": [\"SEMA4C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"q_bh 0.028\", \"p=2e-05\", \"fold 1.29\", \"pct_below_lod 0.0\"], \"rationale\": \"Not a known SARS-CoV-2 marker and the fold is modest. It could be real or a plate/batch effect, so it needs replication and a batch check.\"}, {\"label\": \"Weak downshifts in cathepsins and tissue proteins\", \"proteins\": [\"CTSV\", \"CTSF\", \"CDH15\", \"CA6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"CTSV p=0.014 q=0.5\", \"CTSF p=0.031 q=0.55\", \"CDH15 p=0.033 q=0.56\", \"CA6 pct_below_lod 34.3\"], \"rationale\": \"Small nominal downshifts with q of at least 0.5. Too weak to interpret, and CDH15 and CA6 have substantial detection-limit fractions.\"}], \"summary\": \"The contrast is SARS-CoV-2 positive versus negative within ED acute respiratory illness, so it reflects COVID-specific host response relative to non-COVID ARI. Only SEMA4C survives BH (q=0.028). Nominal p-values show somewhat more signal than the 5% expected by chance, with mostly upregulated interferon and myeloid-inflammatory proteins (CXCL10, IFNG, BST2, IL6, LBP) that are biologically coherent. Treat PLA2G2A, AMFR, FKBP7, and SERPINA12 as detection artifacts. Age, sex, severity, symptom duration, and treatment are unadjusted and could drive GDF15 and SDC1. Covariate-adjusted models, LOD-aware analysis, plate checks, and replication are needed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.010219075000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 43831,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9480,
+    "output_tokens_details": {
+      "thinking_tokens": 7760
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 43831
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9480,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 43831,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 43831,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 52259
+}
