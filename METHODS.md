@@ -4257,12 +4257,13 @@ up was calibration: Haiku given the bare table claimed a disease signal on 3 of 
 and given a careful instruction found none in 3 of 3 real ones. A deterministic evidence packet
 (adjusted statistics, module scores, annotated PCA) fixed both. Any LLM interpretation layer
 should be scored on a null and a shuffled-label dataset next to the real one, with a probability
-of signal, not only on what it finds. The packet also carries the pipeline's priors: when the
-simulated disease itself injured the kidney, a module file that filed KIM-1 under kidney filtration
-as a nuisance led both models to explain the injury away (1 of 18 runs with cohort data or the
-packet detected it, against 6 of 6 from the bare table). Correcting the module file and adding an
-eGFR-only effect raised that to 5 of 6 per model with no false signal on null. Test the knowledge
-base on a scenario where its nuisance labels are wrong.
+of signal, not only on what it finds. The packet also carries the priors of its module file, the
+curated list of which proteins belong to which process. When the simulated disease itself injured
+the kidney, a module file that listed KIM-1 as a kidney-filtration nuisance led both models to
+explain the injury away: 1 of 18 runs that saw the packet or the cohort's eGFR detected it
+(3 arms x 3 seeds x 2 models), against 6 of 6 from the bare table. A module file listing KIM-1 and
+NGAL as tubular injury, with each protein's effect also adjusted for eGFR alone, gave 5 of 6 per
+model. Test the module file on a scenario where its nuisance labels are wrong.
 
 ### Frozen decision-model [MASK] vectors learn a listener's taste far slower than counted features (strudel-taste)
 

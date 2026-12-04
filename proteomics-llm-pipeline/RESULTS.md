@@ -18,36 +18,40 @@ instruction, on Sonnet 5.5 and Haiku 5.5.
 In a simulated case/control study with kidney and platelet confounding, does Claude separate
 disease from confounding better from a pipeline's evidence packet than from the results table?
 
-Yes, when the packet's knowledge base is right. With an interferon disease signal, neither Sonnet
-5.5 nor Haiku 5.5 called kidney or platelet proteins disease from any input, and the packet fixed
-calibration: Haiku given the bare table claimed a signal on all 3 null datasets (mean P = 0.57), <!-- @evidence[[results/summary_haiku.json#table_bare.null_p_mean]] -->
+Yes, when the packet's module file (which proteins belong to which process) is right. With an
+interferon disease signal, neither Sonnet 5.5 nor Haiku 5.5 called confounded proteins disease,
+and the packet fixed calibration: Haiku given the bare table claimed a signal on all 3 null
+datasets (mean P = 0.57), <!-- @evidence[[results/summary_haiku.json#table_bare.null_p_mean]] -->
 against 0.25 with the packet. <!-- @evidence[[results/summary_haiku.json#packet_bare.null_p_mean]] -->
 
-When the disease itself injured the kidney and the module file labelled KIM-1 a filtration
-nuisance, the packet made things worse. Sonnet detected the injury in 0 of 3 runs per packet arm, <!-- @evidence[[results/summary_renal.json#sonnet.packet.detected]] -->
-even with NGAL at adjusted q = 0.00027 on seed 2, <!-- @evidence[[results/summary_renal.json#adjusted_stats.s2.NGAL-LCN2.q_adj]] -->
-while the bare table, which did not show that eGFR differed, found it 3 of 3 times on both models. <!-- @evidence[[results/summary_renal.json#haiku.table_bare.detected]] -->
-With a tubular-injury module and an eGFR-only effect per protein, each model detected it in
-5 of 6 packet runs, <!-- @evidence[[results/summary_v2.json#sonnet.packet_arms_renal_detected]] -->
+When the disease injured the kidney and the module file listed KIM-1 as a filtration nuisance,
+Sonnet given the packet detected it in 0 of 3 seeds, <!-- @evidence[[results/summary_renal.json#sonnet.packet.detected]] -->
+even with NGAL at adjusted q = 0.00027 on seed 2. <!-- @evidence[[results/summary_renal.json#adjusted_stats.s2.NGAL-LCN2.q_adj]] -->
+The bare table, which did not show that eGFR differed, found it in 3 of 3 seeds on each model. <!-- @evidence[[results/summary_renal.json#haiku.table_bare.detected]] -->
+With KIM-1 and NGAL listed as tubular injury and each effect also adjusted for eGFR alone, each
+model detected it in 5 of 6 packet runs (2 arms x 3 seeds), <!-- @evidence[[results/summary_v2.json#sonnet.packet_arms_renal_detected]] -->
 with no false signal on null.
 
-The LLM follows the packet whether it is right or wrong, so the module file needs the scrutiny
-the code gets. Counts are per 3 simulated seeds.
+The LLM follows the module file whether it is right or wrong, so it needs the scrutiny the code
+gets.
 
 ## Findings
 
-1. A corrected packet recovered the kidney injury without hurting calibration (Round 5). With
-   KIM-1 and NGAL moved to a tubular_injury biology module and an eGFR-only-adjusted effect on every
-   protein, Sonnet detected it in 5 of 6 packet runs and Haiku in 5 of 6. <!-- @evidence[[results/summary_v2.json#haiku.packet_arms_renal_detected]] -->
-   Both misses were seed 1, the weakest (KIM-1 full-model q 0.14).
+1. With a correct module file, the packet recovered the kidney injury without hurting
+   calibration (Round 5, pipeline v2, described under Method). With KIM-1 and NGAL in a
+   tubular_injury biology module and each protein's case effect also reported adjusted for eGFR
+   alone, Sonnet detected it in 5 of 6 packet runs and Haiku in 5 of 6. <!-- @evidence[[results/summary_v2.json#haiku.packet_arms_renal_detected]] -->
+   Both misses were seed 1, the weakest (KIM-1 q 0.14 in the fully adjusted model).
    Null runs reaching P 0.5: 0 in each arm. <!-- @evidence[[results/summary_v2.json#sonnet.packet.null_false_signal]] -->
-   Every detecting answer cited both changes: the eGFR-only effect (KIM-1 fc 1.85, q 0.01 on
-   seed 1) and the module's adjusted q.
+   Every detecting answer cited both the eGFR-only-adjusted effect (KIM-1 fold 1.85, q 0.01 on
+   seed 1) and the tubular_injury module's q in the fully adjusted model.
 2. When the disease itself injured the kidney, every arm that knew eGFR differed explained the
    injury away (Round 4). The Sonnet packet arm detected it in 0 of 3 runs, <!-- @evidence[[results/summary_renal.json#sonnet.packet.detected]] -->
    and so did Sonnet's detailed-instruction table arm (0 of 3). <!-- @evidence[[results/summary_renal.json#sonnet.table.detected]] -->
    The bare table, with no cohort data, detected it in 3 of 3 runs on Sonnet, <!-- @evidence[[results/summary_renal.json#sonnet.table_bare.detected]] -->
-   calling the filtration markers disease as well in 1 run. <!-- @evidence[[results/summary_renal.json#sonnet.table_bare.runs_calling_filtration_markers_disease]] -->
+   calling the filtration markers disease as well in 1 run. Haiku: 0 of 3 with the packet,
+   0 of 3 with the detailed-instruction table, 1 of 3 with the packet and bare instruction,
+   3 of 3 with the bare table. <!-- @evidence[[results/summary_renal.json#sonnet.table_bare.runs_calling_filtration_markers_disease]] -->
    Its reasoning: KIM-1 and NGAL rose far more than cystatin C (on seed 1, 2.18x and 1.55x against 1.33x).
 3. No arm on either model called a mostly kidney or platelet finding disease biology (Rounds 1-3).
    Misattributed runs: 0 of 6 confounded runs in every arm. <!-- @evidence[[results/summary_haiku.json#table_bare.misattributed_runs]] -->
@@ -71,7 +75,7 @@ the code gets. Counts are per 3 simulated seeds.
    directions inside a disease-biology finding: 0. <!-- @evidence[[results/summary_haiku.json#packet.direction_errors_in_disease_findings]] -->
    The direction mismatches the scorer counted were all in artifact or uncertain findings on null
    or shuffled data, where "direction in cases" has no meaning.
-9. Cost of Rounds 1-3: 36 Sonnet calls $1.57 and 36 Haiku calls $0.19. Rounds 4 and 5 added $0.62 and $0.76. <!-- @evidence[[results/summary_haiku.json#_total_cost_usd]] -->
+9. Cost of Rounds 1-3: 36 Sonnet calls $1.57 and 36 Haiku calls $0.19. Rounds 4 and 5 added 24 calls each, $0.62 and $0.76: 120 calls, $3.14 in all. <!-- @evidence[[results/summary_haiku.json#_total_cost_usd]] -->
 
 ## Method
 
@@ -99,7 +103,8 @@ interferon program, as they are in real plasma.
 **Scenarios** (seeds 1-3 each, so 9 runs per arm): *signal* (the program plus the confounding),
 *null* (the confounding with no disease effect) and *perm* (the signal data with group labels
 shuffled, which removes both the signal and the confounding, so nothing should differ between
-groups). Round 4 adds *renal* (seeds 1-3): no interferon effect; cases have the same lower
+groups). Each scenario was run in rounds as the questions came up; the Log gives each round.
+Round 4 adds *renal* (seeds 1-3): no interferon effect; cases have the same lower
 eGFR and site imbalance plus tubular injury that eGFR does not explain (KIM-1 +0.25 log10, NGAL
 +0.15, FGF-23 +0.10, Osteopontin +0.08).
 
@@ -115,6 +120,11 @@ eGFR and site imbalance plus tubular injury that eGFR does not explain (KIM-1 +0
   FGF-23 and NGAL;
 - runs PCA, annotating each axis with its correlations to metadata and to module scores;
 - lists singletons: proteins significant after adjustment that no significant module explains.
+
+**Pipeline v2** (Round 5, `run.py --variant v2`): the same pipeline with `modules_v2.yaml`, which
+lists KIM-1 and NGAL in a tubular_injury biology module and drops KIM-1 from the kidney_filtration
+nuisance module, and with one more pair of columns per protein, `fc_adj_egfr_only` and
+`q_adj_egfr_only`: the case effect from a model adjusted for eGFR alone.
 
 The packet is about 20,000 characters of JSON. Every item has an id (P001 for proteins, M01 for
 modules, AX1 for axes), which the model is asked to cite.
