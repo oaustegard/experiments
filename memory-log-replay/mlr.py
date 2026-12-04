@@ -8,6 +8,8 @@
     python3 mlr.py judge             # Sonnet grades each answer against the gold
     python3 mlr.py summary           # aggregate counts -> results/summary.json
 
+    MLR_MODEL=sonnet python3 mlr.py run|judge|summary   # same questions, another model
+
 Private data (questions, answers, transcripts, memory text) goes to $MLR_DATA,
 default <hub>/.sessions/mlr (gitignored, private). Only aggregate
 counts are written under results/ in this public repository. See PLAN.md.
@@ -42,7 +44,11 @@ SEED = 20261204
 WINDOW = ("2026-09-10", "2026-12-03")          # sources dated before the day this ran
 EXCLUDE_SIDS = {"11dae2e7"}                   # the session that built the experiment
 N_PER_SOURCE = 20
-MODEL, EFFORT = "claude-opus-5-5", "medium"
+# MLR_MODEL picks the answering model; Opus 5.5 is the original run, others write beside it.
+MODELS = {"opus": ("claude-opus-5-5", ""), "sonnet": ("claude-sonnet-5-5", "-sonnet"),
+          "haiku": ("claude-haiku-5-5", "-haiku")}
+MODEL, SFX = MODELS[os.environ.get("MLR_MODEL", "opus")]
+EFFORT = "medium"
 GEN_MODEL = JUDGE_MODEL = "sonnet"
 ARMS = ("recall", "logs", "both")
 lock = threading.Lock()
@@ -284,7 +290,7 @@ def audit(arm: str, cmds: list[str]) -> list[str]:
 
 def cmd_run(a) -> int:
     qs = questions()
-    out = DATA / "runs.jsonl"
+    out = DATA / f"runs{SFX}.jsonl"
     done = {r["key"] for r in jl_read(out)}
     rng = random.Random(SEED)
     jobs = []
@@ -295,7 +301,7 @@ def cmd_run(a) -> int:
     if a.limit:
         jobs = jobs[:a.limit]
     print(f"{len(jobs)} runs to do ({len(done)} done)", flush=True)
-    tr_dir = DATA / "tr"
+    tr_dir = DATA / f"tr{SFX}"
     tr_dir.mkdir(parents=True, exist_ok=True)
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_PLUGIN_DIRS"}
     env.update(SESSIONS_DB=str(EVAL_DB))
@@ -303,7 +309,7 @@ def cmd_run(a) -> int:
     def one(job):
         q, arm = job
         key = f"{arm}/{q['qid']}"
-        wd = WORK / arm / q["qid"]
+        wd = WORK / (MODEL + "-" + arm) / q["qid"]
         wd.mkdir(parents=True, exist_ok=True)
         tr = tr_dir / f"{arm}__{q['qid']}.jsonl"
         cmd = ["claude", "-p", "--model", MODEL, "--effort", EFFORT, "--setting-sources", "",
@@ -344,9 +350,9 @@ Reply with JSON only: {"verdict": "correct|partial|wrong", "reason": "<one sente
 
 def cmd_judge(a) -> int:
     qs = {q["qid"]: q for q in questions()}
-    out = DATA / "verdicts.jsonl"
+    out = DATA / f"verdicts{SFX}.jsonl"
     done = {v["key"] for v in jl_read(out)}
-    runs = [r for r in jl_read(DATA / "runs.jsonl") if r["key"] not in done and r["qid"] in qs]
+    runs = [r for r in jl_read(DATA / f"runs{SFX}.jsonl") if r["key"] not in done and r["qid"] in qs]
 
     def one(r):
         q = qs[r["qid"]]
@@ -372,8 +378,8 @@ def mcnemar_exact(b: int, c: int) -> float:
 
 def cmd_summary(a) -> int:
     qs = {q["qid"]: q for q in questions()}
-    runs = {r["key"]: r for r in jl_read(DATA / "runs.jsonl")}
-    ver = {v["key"]: v for v in jl_read(DATA / "verdicts.jsonl")}
+    runs = {r["key"]: r for r in jl_read(DATA / f"runs{SFX}.jsonl")}
+    ver = {v["key"]: v for v in jl_read(DATA / f"verdicts{SFX}.jsonl")}
     score = {}
     for key, r in runs.items():
         r["flags"] = audit(r["arm"], r["commands"])      # re-audit with the current rule
@@ -413,7 +419,7 @@ def cmd_summary(a) -> int:
                         "judge": round(sum(v.get("judge_cost") or 0 for v in ver.values()), 2),
                         "runs": round(sum(r.get("cost_usd") or 0 for r in runs.values()), 2)}
     (HERE / "results").mkdir(exist_ok=True)
-    (HERE / "results" / "summary.json").write_text(json.dumps(summ, indent=1) + "\n")
+    (HERE / "results" / f"summary{SFX}.json").write_text(json.dumps(summ, indent=1) + "\n")
     print(json.dumps(summ, indent=1))
     return 0
 

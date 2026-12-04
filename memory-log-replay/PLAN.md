@@ -93,3 +93,24 @@ aggregate counts only (`results/summary.json`).
   sessions use; the Muninn MCP `recall` tool may rank differently.
 - Only hub (CCotw) sessions are archived; facts from claude.ai conversations reach
   the `logs` arm only if a hub session repeated them.
+
+## Second model: Sonnet 5.5 (added 2026-12-04, before its runs)
+
+The Opus 5.5 run is done (`RESULTS.md`). Hatchery's article reports a split by
+model tier: on Continual Learning Bench a distilled wiki on top of raw logs helped
+Sonnet 5.5 (+0.227) and did nothing for Opus 5.5 (−0.011), and raw-log search
+gains more from stronger models. Memories play the wiki's part here. Same 40
+questions, same arms, prompts, grader and effort, with `MLR_MODEL=sonnet`
+(`claude-sonnet-5-5`). Output goes beside the Opus files with a `-sonnet` suffix.
+
+If the tier claim carries over:
+
+- **P5**: Sonnet's `logs` arm answers fewer session questions than Opus's (20/20).
+- **P6**: on session questions, Sonnet gains less from `logs` over `recall` than
+  Opus did (Opus: 8 to 0).
+- **P7**: Sonnet's `both` arm stays at least 5 above its `recall` arm on session
+  questions. The archive still helps; it helps less.
+
+If P5 and P6 both fail, the tier claim does not show up at this ceiling. The
+grader is Sonnet in both runs, so it grades its own tier's answers here; the
+reference answers keep that check narrow.
