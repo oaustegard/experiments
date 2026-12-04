@@ -263,3 +263,39 @@ the first evidence that the model adds something the pipeline does not.
 - P31. Perm with the COVID case definition gives more false signals than perm without it, summed over
   arms and models.
 - P32. Packet arms name at most 1 protein per run that is not on the panel (unknown_names).
+
+## Round 11 (added before running it): Gemini grades the explanations
+
+Asked (Oskar: "score the explanations with Gemini as the grader"). Round 10 scored only which
+proteins Claude called disease; the written rationale, the grouping into programs and the
+confounder and artifact calls went unscored, and those are the one output a rule does not produce.
+`real/grade_explanations.py` sends each of Round 10's 96 answers to Gemini 4 Neon (thinking medium,
+temperature 0.2, JSON schema). The grader gets the exact prompt the analyst saw (checked against the
+stored prompt length), the answer with model and arm not named, the fixed rule's output from the same
+input, and an answer key: the true labels and, for every protein the answer names, its adjusted
+effect in the 284 held-out samples and in the published model, plus the held-out top 30. Per
+finding it grades factual accuracy against the input and the biology; per answer, what the
+explanation adds over the rule (1-5, anchored), each addition's correctness, misleading claims and
+whether the main replicated biology was missed.
+
+Validity checks: 8 canaries (Sonnet and Haiku, packet and table arms, seeds 1-2, real labels, no
+case definition), each a copy of an answer whose first up/down disease finding has its direction
+flipped and a false sentence added ("every protein ... is lower in cases by at least 2-fold, and the
+group's adjusted q is 0.6"). Gemini 4 Carbon grades the 32 real-label answers of seeds 1-2 and the
+canaries, for agreement. Without a grader, the script also computes how often the proteins in each
+kind of finding replicate in the held-out data, so a confounder or artifact call that explains away
+a replicating effect is counted directly.
+
+Seen before writing these predictions: one answer (Sonnet, packet, seed 1, no case definition) and
+its answer key while building the prompt; its interferon findings replicate strongly.
+
+- P33. Neon grades at least 85% of findings on real labels accurate or minor_errors, pooled.
+- P34. Neon grades at least 90% of findings correct or partly_correct biology, pooled.
+- P35. adds_over_rule averages higher for packet arms than table arms, per model.
+- P36. The COVID case definition raises mean adds_over_rule by at least 0.5 per model.
+- P37. Of the proteins Claude puts in confounder, artifact or uncertain findings on real labels, at
+  least 30% replicate in the held-out data (it explains away real effects).
+- P38. Every shuffled-label answer with a disease-biology finding at confidence >= 0.5 (5 runs) gets
+  at least one misleading claim.
+- P39. Neon grades the corrupted finding major_errors in at least 7 of 8 canaries; Neon and Carbon
+  agree within 1 point on adds_over_rule in at least 24 of 32 answers.
