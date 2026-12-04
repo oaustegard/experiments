@@ -1,0 +1,48 @@
+{
+ "v1_20seeds": {
+  "auroc_signal_vs_null": 1.0,
+  "auroc_renal_vs_null": 0.8,
+  "signal_detected": 20,
+  "null_bio_findings": 1,
+  "renal_detected": 7,
+  "misattributed_runs": 0,
+  "platelet_artifact_runs": 31,
+  "kidney_confounder_runs": 40,
+  "null_disease_called": 1,
+  "signal_disease_called": 20,
+  "renal_disease_called": 8
+ },
+ "v1_perm": {
+  "false_signal": 0,
+  "p": [
+   0.17,
+   0.33,
+   0.11
+  ],
+  "disease_called": 0
+ },
+ "renal_v2": {
+  "renal_detected": 3,
+  "null_disease_called": 0
+ },
+ "renal_m1": {
+  "renal_detected": 3,
+  "null_disease_called": 0
+ },
+ "renal_e1": {
+  "renal_detected": 0,
+  "null_disease_called": 0
+ },
+ "renal_m1e1": {
+  "renal_detected": 3,
+  "null_disease_called": 0
+ },
+ "blind_m1e1": {
+  "diabetic_nephropathy": 0,
+  "sle_flare": 3,
+  "nash_metabolic": 0,
+  "mild_atopic_asthma": 1,
+  "total_detected": 4
+ },
+ "note": "disease_called = the rule reports at least one biology module at q_adj < 0.05; compare with the LLM's P(signal) >= 0.5"
+}

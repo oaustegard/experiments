@@ -4248,6 +4248,11 @@ Lessons from measuring Jev as a completion judge on 158 worker attempts (`tempor
 
 ### An LLM reading a biomarker results table does not fall for textbook confounders; test it for calibration on null data instead (proteomics-llm-pipeline)
 
+Compare an LLM interpreter with a fixed rule over the same deterministic output before crediting
+the LLM. Here a rule calling every biology module at adjusted q < 0.05 disease matched or beat
+Claude reading the evidence packet on every detection measure, so the differences between
+Claude arms were differences in what the pipeline handed it.
+
 Asked to say what is meaningful in a simulated 124-protein case/control table with kidney-function
 and platelet-handling confounding, Sonnet 5.5 and Haiku 5.5 never called a mostly kidney or
 platelet finding disease biology (0 of 48 confounded runs across four input formats). Both models
