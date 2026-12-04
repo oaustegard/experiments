@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-03T01:51:53.640450+00:00",
+ "last_run": "2026-12-04T01:51:42.030389+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -1010,6 +1010,28 @@
    "practical": "LOW",
    "attempts": 1,
    "review": "Mistral's 1.24B CLIP-style image/video/multilingual-text embedder, Apache-2.0 weights on HF (mistralai/Mistral-Multimodal-Embed-1B). It beats EmbeddingGemma 2 (0.44B) on zero-shot image classification (79.2 vs 69.0) and on the image-retrieval average (80.2 vs 75.8). EG2 wins long-caption retrieval (DOCCI, TextCaps) and V*-classification, the paper has no text-only or document retrieval numbers, and the model is 2.8x EG2's size, so nothing in the remex/remax_kb or in-browser EG2 path changes. Downgraded from Haiku's MEDIUM after checking the full text."
+  },
+  "2612.02442": {
+   "title": "Freehand: The Bitter Lesson Comes to Agent Harnesses",
+   "first_seen": "2026-12-04",
+   "best_rank": 19,
+   "upvotes": 219,
+   "reviewed": "2026-12-04",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Prior work: freehand-ablation (2026-12-04) already showed a ~200-word prompt plus one Bash tool ties stock Claude Code at Opus 5.5 for 40% less cost. Still untested: the model-editable transcript.json and per-turn cost/context meter, which the paper credits for long-horizon savings (e.g. 48.7K vs 241.6K peak context on a TB-Science task), and its finding that first-party presets beat Freehand on lower-tier models (Claude Code 41.6% vs 34.9% on Sonnet 5.5), which bears on harness choice for cheap subagents."
+  },
+  "2611.41696": {
+   "title": "Platonic Reasoning: Open-World Multimodal Reasoning Without Training on Paired Data",
+   "first_seen": "2026-12-04",
+   "best_rank": 10,
+   "upvotes": 281,
+   "reviewed": "2026-12-04",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Frozen non-text encoder + ~10 labeled pairs + a ridge map, then top-5 retrieved corpus descriptions into an LLM prompt; 66.2 vs 51.3 for fine-tuned VLMs on simulation questions. The gains sit on scientific signals with small templated corpora, gte-base through the same map scores 69.0, and random same-system descriptions score 77.3, so the map mostly recognizes the system. Nothing in the current stack has a frozen non-text encoder plus description corpus to apply it to; code is public (galilai-group/platonic-reasoning)."
   }
  }
 }
