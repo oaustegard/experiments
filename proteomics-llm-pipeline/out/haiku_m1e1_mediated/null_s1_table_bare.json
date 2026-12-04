@@ -1,0 +1,108 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Renal clearance / kidney function axis",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "B2M q=8.7e-05",
+          "Cystatin C q=0.0038",
+          "TNF-RII q=0.055",
+          "FGF-23 p=0.0056",
+          "HAVCR1-KIM-1 p=0.04"
+        ],
+        "rationale": "Renally cleared proteins rise together, a coherent eGFR-decline pattern. Counts as disease biology only if the disease lowers kidney function; otherwise age or renal differences confound. Adjust for eGFR."
+      },
+      {
+        "label": "Platelet-granule release",
+        "proteins": [
+          "CD40L soluble",
+          "PDGF-A-B",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.17, q=0.013",
+          "CD40L soluble ratio 1.78, q=0.013",
+          "PF-4-CXCL4 ratio 1.90, q=0.086",
+          "PDGF-A-B ratio 2.25, q=0.055"
+        ],
+        "rationale": "Platelet alpha-granule proteins are released during clotting or platelet activation, not by disease. Suggests platelet contamination or delayed processing, a serum-like handling pattern. Check platelet counts and tube type."
+      },
+      {
+        "label": "Weak inflammatory/stress trend",
+        "proteins": [
+          "GDF-15",
+          "Osteopontin",
+          "MMP-9 total",
+          "TNF-a"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "GDF-15 p=0.062",
+          "Osteopontin p=0.026, q=0.26",
+          "MMP-9 total p=0.031, q=0.26",
+          "TNF-a p=0.027, q=0.26"
+        ],
+        "rationale": "Modest ratios near 1.2-1.3, none significant after FDR. Overlaps with kidney and platelet pathways, so not interpretable alone. Treat as hypothesis only."
+      }
+    ],
+    "summary": "Two signals survive FDR: B2M (q=8.7e-5) and cystatin C (q=0.004), both renal-clearance markers. TNF-RII/RI, FGF-23 and KIM-1 trend the same way, suggesting lower filtration or tubular stress in cases. Whether this is disease biology or confounding depends on whether cases differ in eGFR for reasons other than disease; adjust for eGFR, age and sex. The platelet-granule proteins (CD40L, PDGF-AB, CXCL7, PF-4) look like preanalytical platelet activation; check platelet counts and processing. Most other assays show no difference. Ratios for low-detection analytes (IL-2, IL-12p70 and others, over 50% below LLOD) are unreliable. Treat as hypothesis-generating with n=50 per group."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Renal clearance / kidney function axis\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"B2M q=8.7e-05\", \"Cystatin C q=0.0038\", \"TNF-RII q=0.055\", \"FGF-23 p=0.0056\", \"HAVCR1-KIM-1 p=0.04\"], \"rationale\": \"Renally cleared proteins rise together, a coherent eGFR-decline pattern. Counts as disease biology only if the disease lowers kidney function; otherwise age or renal differences confound. Adjust for eGFR.\"}, {\"label\": \"Platelet-granule release\", \"proteins\": [\"CD40L soluble\", \"PDGF-A-B\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"NAP-2-CXCL7 ratio 2.17, q=0.013\", \"CD40L soluble ratio 1.78, q=0.013\", \"PF-4-CXCL4 ratio 1.90, q=0.086\", \"PDGF-A-B ratio 2.25, q=0.055\"], \"rationale\": \"Platelet alpha-granule proteins are released during clotting or platelet activation, not by disease. Suggests platelet contamination or delayed processing, a serum-like handling pattern. Check platelet counts and tube type.\"}, {\"label\": \"Weak inflammatory/stress trend\", \"proteins\": [\"GDF-15\", \"Osteopontin\", \"MMP-9 total\", \"TNF-a\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"GDF-15 p=0.062\", \"Osteopontin p=0.026, q=0.26\", \"MMP-9 total p=0.031, q=0.26\", \"TNF-a p=0.027, q=0.26\"], \"rationale\": \"Modest ratios near 1.2-1.3, none significant after FDR. Overlaps with kidney and platelet pathways, so not interpretable alone. Treat as hypothesis only.\"}], \"summary\": \"Two signals survive FDR: B2M (q=8.7e-5) and cystatin C (q=0.004), both renal-clearance markers. TNF-RII/RI, FGF-23 and KIM-1 trend the same way, suggesting lower filtration or tubular stress in cases. Whether this is disease biology or confounding depends on whether cases differ in eGFR for reasons other than disease; adjust for eGFR, age and sex. The platelet-granule proteins (CD40L, PDGF-AB, CXCL7, PF-4) look like preanalytical platelet activation; check platelet counts and processing. Most other assays show no difference. Ratios for low-detection analytes (IL-2, IL-12p70 and others, over 50% below LLOD) are unreliable. Treat as hypothesis-generating with n=50 per group.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.004002825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6017,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6501,
+    "output_tokens_details": {
+      "thinking_tokens": 5374
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6017
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6501,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6017,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6017,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6748
+}

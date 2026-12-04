@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.65,
+    "findings": [
+      {
+        "label": "eGFR-mediated renal retention markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "Endostatin",
+          "IL-18BP",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P009",
+          "P010",
+          "P011",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Large unadjusted rise (q<1e-11) fully explained by the case eGFR gap (39.9 vs 86.3). Disease lowers eGFR, so this is disease-mediated, but there is no independent residual protein effect (q_adj>0.9)."
+      },
+      {
+        "label": "Tubular injury markers tracking eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007"
+        ],
+        "rationale": "Strong unadjusted elevation vanishes after eGFR adjustment (fc_adj ~0.97-1.1). Consistent with renal disease through reduced eGFR, though it cannot be separated from clearance effects."
+      },
+      {
+        "label": "Platelet-release proteins at site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "M05",
+          "AX2",
+          "P012",
+          "P013",
+          "P014",
+          "P019",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Case platelet score is higher (p=0.002) and tracks site B, which is enriched for cases (36 vs 16). Strongest covariate is platelet_score, and adjusted effects are unstable and non-significant."
+      },
+      {
+        "label": "Adiposity-related proteins",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M03",
+          "P008",
+          "P015",
+          "P017",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). FABP4 and adiponectin are driven by BMI (strongest covariate p~1e-9 and 2e-5), and the module effect is null after adjustment."
+      }
+    ],
+    "summary": "No protein or module survives adjustment (no q_adj<0.10). The large unadjusted signals are kidney-function proteins (B2M, Cystatin C, TNF receptors, KIM-1, NGAL), driven by the large eGFR gap between cases and controls. Under the stated definition this is disease-mediated through eGFR, but it adds no independent protein signal. Platelet-release proteins are confounded by site B and the platelet score, so they look preanalytical. Adipokines are explained by BMI. There is no evidence of disease-specific biology beyond reduced renal function."
+  },
+  "raw": "{\"p_disease_signal\": 0.65,\n \"findings\": [\n  {\"label\": \"eGFR-mediated renal retention markers\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"Endostatin\", \"IL-18BP\", \"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P009\", \"P010\", \"P011\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Large unadjusted rise (q<1e-11) fully explained by the case eGFR gap (39.9 vs 86.3). Disease lowers eGFR, so this is disease-mediated, but there is no independent residual protein effect (q_adj>0.9).\"},\n  {\"label\": \"Tubular injury markers tracking eGFR\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.55,\n   \"evidence\": [\"M02\", \"P006\", \"P007\"],\n   \"rationale\": \"Strong unadjusted elevation vanishes after eGFR adjustment (fc_adj ~0.97-1.1). Consistent with renal disease through reduced eGFR, though it cannot be separated from clearance effects.\"},\n  {\"label\": \"Platelet-release proteins at site B\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"M05\", \"AX2\", \"P012\", \"P013\", \"P014\", \"P019\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"Case platelet score is higher (p=0.002) and tracks site B, which is enriched for cases (36 vs 16). Strongest covariate is platelet_score, and adjusted effects are unstable and non-significant.\"},\n  {\"label\": \"Adiposity-related proteins\",\n   \"proteins\": [\"FABP4\", \"Adiponectin\", \"Resistin\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"M03\", \"P008\", \"P015\", \"P017\", \"covariate_balance.bmi\"],\n   \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). FABP4 and adiponectin are driven by BMI (strongest covariate p~1e-9 and 2e-5), and the module effect is null after adjustment.\"}\n ],\n \"summary\": \"No protein or module survives adjustment (no q_adj<0.10). The large unadjusted signals are kidney-function proteins (B2M, Cystatin C, TNF receptors, KIM-1, NGAL), driven by the large eGFR gap between cases and controls. Under the stated definition this is disease-mediated through eGFR, but it adds no independent protein signal. Platelet-release proteins are confounded by site B and the platelet score, so they look preanalytical. Adipokines are explained by BMI. There is no evidence of disease-specific biology beyond reduced renal function.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0608465,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13869,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2617,
+    "output_tokens_details": {
+      "thinking_tokens": 1426
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13869
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2617,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13869,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13869,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22395
+}

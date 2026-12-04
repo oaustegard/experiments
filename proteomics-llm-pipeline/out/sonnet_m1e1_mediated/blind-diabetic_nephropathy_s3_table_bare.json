@@ -1,0 +1,136 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Reduced kidney function signature",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "NGAL-LCN2",
+          "FABP4",
+          "GDF-15",
+          "FGF-23",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23"
+        ],
+        "rationale": "Cystatin C and B2M rise about 2-fold, with TNF receptors, KIM-1, NGAL, FGF-23 and endostatin. This is the classic low-eGFR pattern, all at q<1e-4. It is disease-mediated if the disease lowers eGFR, a confounder if not. FABP4 may also reflect adiposity."
+      },
+      {
+        "label": "Platelet-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "rationale": "Four platelet alpha-granule proteins rise together by 1.7-2.2x, a pattern typical of in-vitro platelet activation from collection, delay or centrifugation differences. Moderate p (0.002-0.012), and CD40L is not significant. Could be real platelet activation, so not certain."
+      },
+      {
+        "label": "Secondary adipokine/inflammatory shifts",
+        "proteins": [
+          "Osteopontin",
+          "Resistin",
+          "CD14",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Osteopontin",
+          "Resistin",
+          "CD14",
+          "Adiponectin"
+        ],
+        "rationale": "Modest increases (1.1-1.4x) with borderline q (0.04-0.07). These are plausibly secondary to reduced renal clearance or adiposity, but weak and not separable from the kidney signature."
+      },
+      {
+        "label": "Low-detectability cytokines",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "IL-9",
+          "TSLP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "rationale": "Nominal p only, with q>0.05. Many values are below LLOD (32-77%), and GM-CSF and IL-4 have ratio 1.0 with ties at the LLOD. Likely noise, not meaningful."
+      }
+    ],
+    "summary": "The dominant, robust signal is a kidney-function signature: B2M, Cystatin C, TNF-RI/II, KIM-1, endostatin, NGAL, FGF-23, GDF-15 and IL-18BP are up about 1.4-2.5x at q<1e-4. It counts as disease biology only if the disease lowers eGFR. If the groups differ in kidney function for other reasons (age, comorbidity), it is a confounder, so adjust for eGFR. A secondary platelet-protein cluster (CXCL7, PF4, PDGF, RANTES) suggests a preanalytical platelet-activation artifact. Low-detectability cytokines are noise. Little evidence remains for disease-specific signal beyond kidney function."
+  },
+  "raw": "{\"p_disease_signal\":0.85,\"findings\":[{\"label\":\"Reduced kidney function signature\",\"proteins\":[\"B2M\",\"Cystatin C\",\"TNF-RI\",\"TNF-RII\",\"HAVCR1-KIM-1\",\"Endostatin\",\"NGAL-LCN2\",\"FABP4\",\"GDF-15\",\"FGF-23\",\"IL-18BP\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.6,\"evidence\":[\"B2M\",\"Cystatin C\",\"TNF-RI\",\"TNF-RII\",\"HAVCR1-KIM-1\",\"NGAL-LCN2\",\"FGF-23\"],\"rationale\":\"Cystatin C and B2M rise about 2-fold, with TNF receptors, KIM-1, NGAL, FGF-23 and endostatin. This is the classic low-eGFR pattern, all at q<1e-4. It is disease-mediated if the disease lowers eGFR, a confounder if not. FABP4 may also reflect adiposity.\"},{\"label\":\"Platelet-granule proteins\",\"proteins\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"PDGF-A-B\",\"RANTES\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.55,\"evidence\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"PDGF-A-B\",\"RANTES\"],\"rationale\":\"Four platelet alpha-granule proteins rise together by 1.7-2.2x, a pattern typical of in-vitro platelet activation from collection, delay or centrifugation differences. Moderate p (0.002-0.012), and CD40L is not significant. Could be real platelet activation, so not certain.\"},{\"label\":\"Secondary adipokine/inflammatory shifts\",\"proteins\":[\"Osteopontin\",\"Resistin\",\"CD14\",\"Adiponectin\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.3,\"evidence\":[\"Osteopontin\",\"Resistin\",\"CD14\",\"Adiponectin\"],\"rationale\":\"Modest increases (1.1-1.4x) with borderline q (0.04-0.07). These are plausibly secondary to reduced renal clearance or adiposity, but weak and not separable from the kidney signature.\"},{\"label\":\"Low-detectability cytokines\",\"proteins\":[\"IL-17C\",\"IL-23\",\"GM-CSF\",\"IL-4\",\"IL-9\",\"TSLP\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"uncertain\",\"confidence\":0.1,\"evidence\":[\"IL-17C\",\"IL-23\",\"GM-CSF\",\"IL-4\"],\"rationale\":\"Nominal p only, with q>0.05. Many values are below LLOD (32-77%), and GM-CSF and IL-4 have ratio 1.0 with ties at the LLOD. Likely noise, not meaningful.\"}],\"summary\":\"The dominant, robust signal is a kidney-function signature: B2M, Cystatin C, TNF-RI/II, KIM-1, endostatin, NGAL, FGF-23, GDF-15 and IL-18BP are up about 1.4-2.5x at q<1e-4. It counts as disease biology only if the disease lowers eGFR. If the groups differ in kidney function for other reasons (age, comorbidity), it is a confounder, so adjust for eGFR. A secondary platelet-protein cluster (CXCL7, PF4, PDGF, RANTES) suggests a preanalytical platelet-activation artifact. Low-detectability cytokines are noise. Little evidence remains for disease-specific signal beyond kidney function.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0380915,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6051,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2296,
+    "output_tokens_details": {
+      "thinking_tokens": 1048
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6051
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2296,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6051,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6051,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6801
+}

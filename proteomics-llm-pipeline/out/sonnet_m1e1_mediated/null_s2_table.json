@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "rationale": "Platelet-granule proteins rise together (NAP-2 2.2x, RANTES 1.8x, PF-4 1.6x). This fits slow or incomplete platelet removal, and the site split (cases 64% site B vs controls 32%) suggests a handling difference."
+      },
+      {
+        "label": "Renal-clearance markers tracking lower eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII",
+          "IGFBP-2",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII",
+          "IGFBP-2",
+          "NGAL-LCN2"
+        ],
+        "rationale": "Filtered or renally cleared proteins rise as eGFR falls in cases (68 vs 83). If the disease lowers eGFR this is disease-mediated; otherwise it is confounding. The data cannot separate the two, so confidence is moderate."
+      },
+      {
+        "label": "Near-LLOD cytokines",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13"
+        ],
+        "rationale": "37-69% of values fall below LLOD. IFN-b has identical medians (ratio 1.0) yet p=0.0067. None survive FDR (q\u22650.12), so these are unreliable and not evidence of disease signal."
+      },
+      {
+        "label": "Other nominal hits",
+        "proteins": [
+          "BAFF",
+          "MIP-3a",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "BAFF",
+          "MIP-3a",
+          "PRDX-6"
+        ],
+        "rationale": "Nominal p about 0.01 but q=0.15, with modest effects. Site and platelet or handling effects cannot be excluded, and CA1 is unchanged, which argues against hemolysis."
+      }
+    ],
+    "summary": "Only Cystatin C, GDF-15 and NAP-2-CXCL7 pass FDR (q<0.05). NAP-2, PF-4, RANTES, CD40L and PDGF form a platelet-activation cluster, most likely a preanalytical artifact aggravated by site imbalance (cases mostly site B). Cystatin C, B2M, GDF-15, TNF-RI/II, IGFBP-2 and NGAL are consistent with the lower eGFR in cases; whether that is disease or confounding is unresolved. Low-detectability cytokines are noise. A real disease signal is plausible but not established; the data do not support a specific disease biomarker beyond the renal pattern."
+  },
+  "raw": "{\"p_disease_signal\": 0.55,\n \"findings\": [\n  {\"label\": \"Platelet activation signature\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"], \"rationale\": \"Platelet-granule proteins rise together (NAP-2 2.2x, RANTES 1.8x, PF-4 1.6x). This fits slow or incomplete platelet removal, and the site split (cases 64% site B vs controls 32%) suggests a handling difference.\"},\n  {\"label\": \"Renal-clearance markers tracking lower eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\", \"IGFBP-2\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\", \"IGFBP-2\", \"NGAL-LCN2\"], \"rationale\": \"Filtered or renally cleared proteins rise as eGFR falls in cases (68 vs 83). If the disease lowers eGFR this is disease-mediated; otherwise it is confounding. The data cannot separate the two, so confidence is moderate.\"},\n  {\"label\": \"Near-LLOD cytokines\", \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\"], \"rationale\": \"37-69% of values fall below LLOD. IFN-b has identical medians (ratio 1.0) yet p=0.0067. None survive FDR (q\u22650.12), so these are unreliable and not evidence of disease signal.\"},\n  {\"label\": \"Other nominal hits\", \"proteins\": [\"BAFF\", \"MIP-3a\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"BAFF\", \"MIP-3a\", \"PRDX-6\"], \"rationale\": \"Nominal p about 0.01 but q=0.15, with modest effects. Site and platelet or handling effects cannot be excluded, and CA1 is unchanged, which argues against hemolysis.\"}\n ],\n \"summary\": \"Only Cystatin C, GDF-15 and NAP-2-CXCL7 pass FDR (q<0.05). NAP-2, PF-4, RANTES, CD40L and PDGF form a platelet-activation cluster, most likely a preanalytical artifact aggravated by site imbalance (cases mostly site B). Cystatin C, B2M, GDF-15, TNF-RI/II, IGFBP-2 and NGAL are consistent with the lower eGFR in cases; whether that is disease or confounding is unresolved. Low-detectability cytokines are noise. A real disease signal is plausible but not established; the data do not support a specific disease biomarker beyond the renal pattern.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.043204,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6320,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2740,
+    "output_tokens_details": {
+      "thinking_tokens": 1509
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6320
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2740,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6320,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6320,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7555
+}

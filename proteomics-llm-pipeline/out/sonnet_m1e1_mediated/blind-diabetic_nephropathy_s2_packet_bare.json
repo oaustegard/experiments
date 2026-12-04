@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Kidney filtration markers (eGFR-mediated)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P004",
+          "P005",
+          "P003"
+        ],
+        "rationale": "Cases have much lower eGFR (38.8 vs 83.3). Large unadjusted rises (FC ~1.8-2.5) vanish after eGFR adjustment, so they reflect disease-driven reduced filtration. This is not an eGFR-independent effect."
+      },
+      {
+        "label": "Tubular injury and CKD-related markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007",
+          "P008",
+          "P009",
+          "AX1"
+        ],
+        "rationale": "Elevated in cases and attenuated to null with eGFR adjustment. This is consistent with renal disease and impaired clearance, with no evidence of an effect independent of eGFR."
+      },
+      {
+        "label": "Platelet-release proteins (site-linked)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M05",
+          "AX2",
+          "P010",
+          "P017",
+          "P018",
+          "P023",
+          "qc.platelet_release"
+        ],
+        "rationale": "Platelet score is higher at site B (1.0 vs -0.41), and cases are over-represented there (32 vs 16). Case differences vanish after adjusting for platelet score and site. This points to processing and site, not disease."
+      },
+      {
+        "label": "Adipokines tracking BMI",
+        "proteins": [
+          "FABP4",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M04",
+          "P011",
+          "P015"
+        ],
+        "rationale": "Unadjusted rises disappear after adjustment, and BMI is the strongest covariate. BMI is balanced between groups, so confounding is unclear. FABP4 is also renally cleared. Not robust."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P003"
+        ],
+        "rationale": "FC stays ~1.5-1.7 after adjustment but q is 0.3-0.46. This is compatible with an eGFR-independent disease effect, but it is underpowered and unconfirmed."
+      }
+    ],
+    "summary": "The dominant case-control difference is renal: cases have markedly lower eGFR, with large elevations in Cystatin C, B2M, TNF-RI/II, KIM-1, NGAL, FGF-23 and Endostatin. These are disease-mediated through eGFR and disappear after eGFR adjustment. No protein has q_adj < 0.10, so there is no independent signal beyond kidney function. Platelet-release proteins are an artifact of site imbalance (cases mostly site B). Adipokine and GDF-15 hints are not robust."
+  },
+  "raw": "{\"p_disease_signal\": 0.9,\n \"findings\": [\n  {\"label\": \"Kidney filtration markers (eGFR-mediated)\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P004\", \"P005\", \"P003\"],\n   \"rationale\": \"Cases have much lower eGFR (38.8 vs 83.3). Large unadjusted rises (FC ~1.8-2.5) vanish after eGFR adjustment, so they reflect disease-driven reduced filtration. This is not an eGFR-independent effect.\"},\n  {\"label\": \"Tubular injury and CKD-related markers\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FGF-23\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"M02\", \"P006\", \"P007\", \"P008\", \"P009\", \"AX1\"],\n   \"rationale\": \"Elevated in cases and attenuated to null with eGFR adjustment. This is consistent with renal disease and impaired clearance, with no evidence of an effect independent of eGFR.\"},\n  {\"label\": \"Platelet-release proteins (site-linked)\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M05\", \"AX2\", \"P010\", \"P017\", \"P018\", \"P023\", \"qc.platelet_release\"],\n   \"rationale\": \"Platelet score is higher at site B (1.0 vs -0.41), and cases are over-represented there (32 vs 16). Case differences vanish after adjusting for platelet score and site. This points to processing and site, not disease.\"},\n  {\"label\": \"Adipokines tracking BMI\",\n   \"proteins\": [\"FABP4\", \"Resistin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"M04\", \"P011\", \"P015\"],\n   \"rationale\": \"Unadjusted rises disappear after adjustment, and BMI is the strongest covariate. BMI is balanced between groups, so confounding is unclear. FABP4 is also renally cleared. Not robust.\"},\n  {\"label\": \"GDF-15 residual elevation\",\n   \"proteins\": [\"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.25,\n   \"evidence\": [\"P003\"],\n   \"rationale\": \"FC stays ~1.5-1.7 after adjustment but q is 0.3-0.46. This is compatible with an eGFR-independent disease effect, but it is underpowered and unconfirmed.\"}\n ],\n \"summary\": \"The dominant case-control difference is renal: cases have markedly lower eGFR, with large elevations in Cystatin C, B2M, TNF-RI/II, KIM-1, NGAL, FGF-23 and Endostatin. These are disease-mediated through eGFR and disappear after eGFR adjustment. No protein has q_adj < 0.10, so there is no independent signal beyond kidney function. Platelet-release proteins are an artifact of site imbalance (cases mostly site B). Adipokine and GDF-15 hints are not robust.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.062794,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13908,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2802,
+    "output_tokens_details": {
+      "thinking_tokens": 1497
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13908
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2802,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13908,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13908,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22363
+}

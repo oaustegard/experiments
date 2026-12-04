@@ -1,0 +1,137 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "Renal clearance / eGFR-linked cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "cohort.egfr case 38.8 vs control 83.3",
+          "Cystatin C ratio 2.086 q 4.2e-13",
+          "B2M ratio 1.916",
+          "TNF-RII ratio 1.659",
+          "FGF-23 ratio 1.628"
+        ],
+        "rationale": "Cases have about 45 mL/min lower eGFR. These filtered or renally cleared proteins track eGFR. They are disease biology only if the disease is kidney disease, which is not stated. Adjust for eGFR."
+      },
+      {
+        "label": "Tubular injury marker KIM-1",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "HAVCR1-KIM-1 ratio 2.317 q 2.2e-06",
+          "pct_below_llod 4.0",
+          "cohort.egfr"
+        ],
+        "rationale": "KIM-1 is a tubular injury marker that could reflect disease-related kidney injury or the eGFR gap. The data cannot separate these."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.181 q 0.0073",
+          "PF-4-CXCL4 ratio 1.601 q 0.088",
+          "RANTES ratio 1.801",
+          "CD40L soluble ratio 1.626"
+        ],
+        "rationale": "Platelet-released proteins are raised together. This could be pre-analytical platelet activation or real platelet activation. No handling metadata is available to decide."
+      },
+      {
+        "label": "Nominal FABP4 and IGFBP-1 signals",
+        "proteins": [
+          "FABP4",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "FABP4 ratio 1.815 q 0.019",
+          "IGFBP-1 ratio 2.142 q 0.031",
+          "cohort.egfr"
+        ],
+        "rationale": "These pass nominal FDR, but there is no clear mechanism and they may also be affected by the eGFR gap. Treat as hypothesis-generating."
+      },
+      {
+        "label": "Near-LLOD analytes",
+        "proteins": [
+          "IL-1b",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1b pct_below_llod 54.0 q 0.058",
+          "IL-31 pct_below_llod 54.0 q 0.12"
+        ],
+        "rationale": "More than half of values are below LLOD, so medians sit at the detection floor. The nominal p-values and ratios are not interpretable."
+      }
+    ],
+    "summary": "Cases have much lower eGFR (38.8 vs 83.3). The strongest hits (Cystatin C, B2M, NGAL, GDF-15, TNF-RI/RII, FGF-23, Endostatin, KIM-1) follow renal clearance, so they cannot be read as disease biology unless the disease is itself kidney disease, which is not stated. An eGFR-adjusted analysis is required. Platelet alpha-granule proteins (CXCL7, PF-4, RANTES, soluble CD40L) are raised, but no handling metadata exists to separate pre-analytical from biological causes. Site is imbalanced (A 18/34, B 32/16) and needs adjustment. Age and sex are balanced; BMI is slightly lower in cases. Near-LLOD analytes are not interpretable. No hemolysis markers are available to rule out artifact."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"Renal clearance / eGFR-linked cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"cohort.egfr case 38.8 vs control 83.3\", \"Cystatin C ratio 2.086 q 4.2e-13\", \"B2M ratio 1.916\", \"TNF-RII ratio 1.659\", \"FGF-23 ratio 1.628\"], \"rationale\": \"Cases have about 45 mL/min lower eGFR. These filtered or renally cleared proteins track eGFR. They are disease biology only if the disease is kidney disease, which is not stated. Adjust for eGFR.\"}, {\"label\": \"Tubular injury marker KIM-1\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"HAVCR1-KIM-1 ratio 2.317 q 2.2e-06\", \"pct_below_llod 4.0\", \"cohort.egfr\"], \"rationale\": \"KIM-1 is a tubular injury marker that could reflect disease-related kidney injury or the eGFR gap. The data cannot separate these.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"NAP-2-CXCL7 ratio 2.181 q 0.0073\", \"PF-4-CXCL4 ratio 1.601 q 0.088\", \"RANTES ratio 1.801\", \"CD40L soluble ratio 1.626\"], \"rationale\": \"Platelet-released proteins are raised together. This could be pre-analytical platelet activation or real platelet activation. No handling metadata is available to decide.\"}, {\"label\": \"Nominal FABP4 and IGFBP-1 signals\", \"proteins\": [\"FABP4\", \"IGFBP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"FABP4 ratio 1.815 q 0.019\", \"IGFBP-1 ratio 2.142 q 0.031\", \"cohort.egfr\"], \"rationale\": \"These pass nominal FDR, but there is no clear mechanism and they may also be affected by the eGFR gap. Treat as hypothesis-generating.\"}, {\"label\": \"Near-LLOD analytes\", \"proteins\": [\"IL-1b\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1b pct_below_llod 54.0 q 0.058\", \"IL-31 pct_below_llod 54.0 q 0.12\"], \"rationale\": \"More than half of values are below LLOD, so medians sit at the detection floor. The nominal p-values and ratios are not interpretable.\"}], \"summary\": \"Cases have much lower eGFR (38.8 vs 83.3). The strongest hits (Cystatin C, B2M, NGAL, GDF-15, TNF-RI/RII, FGF-23, Endostatin, KIM-1) follow renal clearance, so they cannot be read as disease biology unless the disease is itself kidney disease, which is not stated. An eGFR-adjusted analysis is required. Platelet alpha-granule proteins (CXCL7, PF-4, RANTES, soluble CD40L) are raised, but no handling metadata exists to separate pre-analytical from biological causes. Site is imbalanced (A 18/34, B 32/16) and needs adjustment. Age and sex are balanced; BMI is slightly lower in cases. Near-LLOD analytes are not interpretable. No hemolysis markers are available to rule out artifact.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0043035750000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6387,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7010,
+    "output_tokens_details": {
+      "thinking_tokens": 5560
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6387
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7010,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6387,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6387,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7626
+}

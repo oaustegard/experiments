@@ -1,0 +1,140 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Renal filtration/injury axis",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q=0.015",
+          "B2M q=0.024",
+          "TNF-RII q=0.045",
+          "HAVCR1-KIM-1 p=0.028"
+        ],
+        "rationale": "Cystatin C and B2M (renal-clearance markers) rise with TNF-RII and KIM-1, consistent with lower eGFR or tubular injury caused by disease. Confirm with measured creatinine eGFR and adjust."
+      },
+      {
+        "label": "Platelet alpha-granule co-elevation",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.046",
+          "PF-4-CXCL4 p=0.012",
+          "PDGF-A-B q=0.046",
+          "RANTES q=0.046"
+        ],
+        "rationale": "Four platelet alpha-granule proteins rise 1.7-2.2x together, the classic ex vivo platelet activation pattern from collection or processing delay. Check tube type, handling time, and platelet count before biological claims."
+      },
+      {
+        "label": "Near-LLOD cytokines down",
+        "proteins": [
+          "IL-17C",
+          "IL-23"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "IL-17C p=0.0082 q=0.11, 32% below LLOD",
+          "IL-23 p=0.021 q=0.22, 49% below LLOD"
+        ],
+        "rationale": "Ratios 0.39-0.64 but a third to half of values sit below LLOD and q is at least 0.11. Near-floor measurements cannot support a biological conclusion."
+      },
+      {
+        "label": "IL-8 nominal decrease",
+        "proteins": [
+          "IL-8"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "IL-8 p=0.037 q=0.32, ratio 0.67 at 2X"
+        ],
+        "rationale": "Nominal only (q=0.32) and IL-8 is labile ex vivo during clotting and handling, so the direction is unreliable without handling metadata."
+      },
+      {
+        "label": "Glucagon nominal increase",
+        "proteins": [
+          "Glucagon"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.3,
+        "evidence": [
+          "Glucagon p=0.047 q=0.34, ratio 1.376"
+        ],
+        "rationale": "Nominal only (q=0.34). Glucagon tracks fasting state and sampling time, so the difference likely reflects collection timing or diet rather than disease."
+      },
+      {
+        "label": "FABP4 borderline increase",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4 p=0.0034 q=0.059, ratio 1.463"
+        ],
+        "rationale": "Adipocyte-derived, so BMI or adiposity imbalance between groups could explain it. Borderline q=0.059 and needs adjustment before attributing it to disease."
+      }
+    ],
+    "summary": "Six proteins pass q<0.05 (Cystatin C, B2M, TNF-RII, RANTES, NAP-2-CXCL7, PDGF-A-B). Two patterns matter. First, Cystatin C and B2M with TNF-RII and HAVCR1-KIM-1 form a coherent renal-filtration/injury signature, plausibly disease-driven via eGFR; confirm with measured creatinine eGFR and adjust. Second, four platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) rise 1.7-2.2x together, suggesting ex vivo platelet activation from collection/processing, so check handling metadata and platelet count before biological claims. Low-dilution cytokines (IL-17C, IL-23, IL-8, and many 2X assays with floor values) are unreliable. Most of the panel is null."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Renal filtration/injury axis\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q=0.015\", \"B2M q=0.024\", \"TNF-RII q=0.045\", \"HAVCR1-KIM-1 p=0.028\"], \"rationale\": \"Cystatin C and B2M (renal-clearance markers) rise with TNF-RII and KIM-1, consistent with lower eGFR or tubular injury caused by disease. Confirm with measured creatinine eGFR and adjust.\"}, {\"label\": \"Platelet alpha-granule co-elevation\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"NAP-2-CXCL7 q=0.046\", \"PF-4-CXCL4 p=0.012\", \"PDGF-A-B q=0.046\", \"RANTES q=0.046\"], \"rationale\": \"Four platelet alpha-granule proteins rise 1.7-2.2x together, the classic ex vivo platelet activation pattern from collection or processing delay. Check tube type, handling time, and platelet count before biological claims.\"}, {\"label\": \"Near-LLOD cytokines down\", \"proteins\": [\"IL-17C\", \"IL-23\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"IL-17C p=0.0082 q=0.11, 32% below LLOD\", \"IL-23 p=0.021 q=0.22, 49% below LLOD\"], \"rationale\": \"Ratios 0.39-0.64 but a third to half of values sit below LLOD and q is at least 0.11. Near-floor measurements cannot support a biological conclusion.\"}, {\"label\": \"IL-8 nominal decrease\", \"proteins\": [\"IL-8\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"IL-8 p=0.037 q=0.32, ratio 0.67 at 2X\"], \"rationale\": \"Nominal only (q=0.32) and IL-8 is labile ex vivo during clotting and handling, so the direction is unreliable without handling metadata.\"}, {\"label\": \"Glucagon nominal increase\", \"proteins\": [\"Glucagon\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.3, \"evidence\": [\"Glucagon p=0.047 q=0.34, ratio 1.376\"], \"rationale\": \"Nominal only (q=0.34). Glucagon tracks fasting state and sampling time, so the difference likely reflects collection timing or diet rather than disease.\"}, {\"label\": \"FABP4 borderline increase\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"FABP4 p=0.0034 q=0.059, ratio 1.463\"], \"rationale\": \"Adipocyte-derived, so BMI or adiposity imbalance between groups could explain it. Borderline q=0.059 and needs adjustment before attributing it to disease.\"}], \"summary\": \"Six proteins pass q<0.05 (Cystatin C, B2M, TNF-RII, RANTES, NAP-2-CXCL7, PDGF-A-B). Two patterns matter. First, Cystatin C and B2M with TNF-RII and HAVCR1-KIM-1 form a coherent renal-filtration/injury signature, plausibly disease-driven via eGFR; confirm with measured creatinine eGFR and adjust. Second, four platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) rise 1.7-2.2x together, suggesting ex vivo platelet activation from collection/processing, so check handling metadata and platelet count before biological claims. Low-dilution cytokines (IL-17C, IL-23, IL-8, and many 2X assays with floor values) are unreliable. Most of the panel is null.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.004750325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6009,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7998,
+    "output_tokens_details": {
+      "thinking_tokens": 6455
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6009
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7998,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6009,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6009,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6733
+}

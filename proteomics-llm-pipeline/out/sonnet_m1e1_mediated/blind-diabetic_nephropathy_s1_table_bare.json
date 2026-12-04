@@ -1,0 +1,117 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Renal filtration / kidney-injury cluster",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "GDF-15",
+          "Endostatin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "GDF-15",
+          "Endostatin",
+          "NGAL-LCN2"
+        ],
+        "rationale": "Strongest hits (q<1e-5) are classic eGFR-sensitive, renally cleared or tubular-injury proteins, elevated about 1.5-2.3x. This fits reduced eGFR in cases. It would be a confounder if eGFR differs for non-disease reasons, which cannot be excluded."
+      },
+      {
+        "label": "Platelet activation / release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "rationale": "Platelet-granule proteins rise together (1.8-2.2x) while general inflammatory markers stay flat. This suggests platelet activation or carryover during collection, processing or centrifugation that differs between groups."
+      },
+      {
+        "label": "Secondary eGFR/metabolic-linked proteins",
+        "proteins": [
+          "FABP4",
+          "Osteopontin",
+          "IL-18BP",
+          "Resistin",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4",
+          "Osteopontin",
+          "IL-18BP",
+          "Resistin",
+          "IGFBP-1"
+        ],
+        "rationale": "Moderate elevations (1.35-1.94x) in proteins that are renally cleared or adipose/metabolic. They are plausibly downstream of reduced eGFR, but specific disease biology cannot be separated."
+      }
+    ],
+    "summary": "Cases show a clear, coherent signal. The dominant feature is a kidney-function pattern: B2M, Cystatin C, TNF-RI/II, KIM-1, FGF-23, GDF-15, Endostatin and NGAL are all about 1.5-2.3x higher, consistent with lower eGFR. This is read as disease-mediated biology, but it is a confounder if eGFR differs for other reasons. A separate platelet cluster (CXCL7, PF4, PDGF-A-B, sCD40L) points to a preanalytical artifact. Cytokines with high below-LLOD fractions and the remaining assays are null."
+  },
+  "raw": "{\"p_disease_signal\": 0.8,\n\"findings\": [\n{\"label\": \"Renal filtration / kidney-injury cluster\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"FGF-23\", \"GDF-15\", \"Endostatin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"FGF-23\", \"GDF-15\", \"Endostatin\", \"NGAL-LCN2\"], \"rationale\": \"Strongest hits (q<1e-5) are classic eGFR-sensitive, renally cleared or tubular-injury proteins, elevated about 1.5-2.3x. This fits reduced eGFR in cases. It would be a confounder if eGFR differs for non-disease reasons, which cannot be excluded.\"},\n{\"label\": \"Platelet activation / release cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\"], \"rationale\": \"Platelet-granule proteins rise together (1.8-2.2x) while general inflammatory markers stay flat. This suggests platelet activation or carryover during collection, processing or centrifugation that differs between groups.\"},\n{\"label\": \"Secondary eGFR/metabolic-linked proteins\", \"proteins\": [\"FABP4\", \"Osteopontin\", \"IL-18BP\", \"Resistin\", \"IGFBP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FABP4\", \"Osteopontin\", \"IL-18BP\", \"Resistin\", \"IGFBP-1\"], \"rationale\": \"Moderate elevations (1.35-1.94x) in proteins that are renally cleared or adipose/metabolic. They are plausibly downstream of reduced eGFR, but specific disease biology cannot be separated.\"}\n],\n\"summary\": \"Cases show a clear, coherent signal. The dominant feature is a kidney-function pattern: B2M, Cystatin C, TNF-RI/II, KIM-1, FGF-23, GDF-15, Endostatin and NGAL are all about 1.5-2.3x higher, consistent with lower eGFR. This is read as disease-mediated biology, but it is a confounder if eGFR differs for other reasons. A separate platelet cluster (CXCL7, PF4, PDGF-A-B, sCD40L) points to a preanalytical artifact. Cytokines with high below-LLOD fractions and the remaining assays are null.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.036954,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6048,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2183,
+    "output_tokens_details": {
+      "thinking_tokens": 1122
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6048
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2183,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6048,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6048,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6797
+}

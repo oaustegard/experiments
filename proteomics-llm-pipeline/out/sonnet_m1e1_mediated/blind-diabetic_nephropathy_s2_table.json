@@ -1,0 +1,148 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Filtered/renal-retention proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "Endostatin",
+          "FGF-23",
+          "eGFR 38.8 vs 83.3"
+        ],
+        "rationale": "Strong, coherent rises in classic low-eGFR markers, with ratios 1.2-2.3 and q<1e-3. Cases have much lower eGFR (38.8 vs 83.3), consistent with a disease-driven kidney function change. Age, sex and BMI are balanced."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "eGFR 38.8 vs 83.3"
+        ],
+        "rationale": "NGAL and KIM-1 are raised with impaired kidney function, consistent with renal disease in cases. Some of the rise may reflect reduced clearance rather than injury alone."
+      },
+      {
+        "label": "Platelet-activation proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "site A/B imbalance"
+        ],
+        "rationale": "Platelet-granule proteins rise together, a typical sign of slow or incomplete processing. Cases are mostly from site B (32 vs 16), so a site handling difference is plausible. Biology cannot be fully excluded."
+      },
+      {
+        "label": "Renally cleared adipokine and IGFBP-1",
+        "proteins": [
+          "FABP4",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4",
+          "IGFBP-1",
+          "eGFR 38.8 vs 83.3"
+        ],
+        "rationale": "Modest increases that may reflect reduced kidney clearance, but metabolic or site effects cannot be separated. They are not clearly tied to disease."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13",
+          "pct_below_llod 37-69%"
+        ],
+        "rationale": "These have 37-69% of values below LLOD, with q>0.05 and imputed-looking medians (IFN-b ratio 1.0). Differences are not reliable and should not be reported as disease signal."
+      }
+    ],
+    "summary": "Cases show a strong, coherent renal-function signature: Cystatin C, B2M, TNF-RI/II, GDF-15, NGAL, KIM-1, FGF-23 and Endostatin are raised, in line with much lower eGFR (38.8 vs 83.3). This is best read as disease-linked biology, not an independent confounder. Platelet-granule proteins (NAP-2, PF-4, CD40L, RANTES, PDGF-A-B) are also up, which suggests a processing artifact, especially as cases are concentrated at site B. Low-abundance cytokines near LLOD show no trustworthy signal. Most remaining assays are null."
+  },
+  "raw": "{\"p_disease_signal\": 0.9,\n \"findings\": [\n  {\"label\": \"Filtered/renal-retention proteins\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"Endostatin\", \"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"Endostatin\", \"FGF-23\", \"eGFR 38.8 vs 83.3\"],\n   \"rationale\": \"Strong, coherent rises in classic low-eGFR markers, with ratios 1.2-2.3 and q<1e-3. Cases have much lower eGFR (38.8 vs 83.3), consistent with a disease-driven kidney function change. Age, sex and BMI are balanced.\"},\n  {\"label\": \"Tubular injury markers\",\n   \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"eGFR 38.8 vs 83.3\"],\n   \"rationale\": \"NGAL and KIM-1 are raised with impaired kidney function, consistent with renal disease in cases. Some of the rise may reflect reduced clearance rather than injury alone.\"},\n  {\"label\": \"Platelet-activation proteins\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"site A/B imbalance\"],\n   \"rationale\": \"Platelet-granule proteins rise together, a typical sign of slow or incomplete processing. Cases are mostly from site B (32 vs 16), so a site handling difference is plausible. Biology cannot be fully excluded.\"},\n  {\"label\": \"Renally cleared adipokine and IGFBP-1\",\n   \"proteins\": [\"FABP4\", \"IGFBP-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"FABP4\", \"IGFBP-1\", \"eGFR 38.8 vs 83.3\"],\n   \"rationale\": \"Modest increases that may reflect reduced kidney clearance, but metabolic or site effects cannot be separated. They are not clearly tied to disease.\"},\n  {\"label\": \"Low-abundance cytokines near LLOD\",\n   \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\", \"pct_below_llod 37-69%\"],\n   \"rationale\": \"These have 37-69% of values below LLOD, with q>0.05 and imputed-looking medians (IFN-b ratio 1.0). Differences are not reliable and should not be reported as disease signal.\"}\n ],\n \"summary\": \"Cases show a strong, coherent renal-function signature: Cystatin C, B2M, TNF-RI/II, GDF-15, NGAL, KIM-1, FGF-23 and Endostatin are raised, in line with much lower eGFR (38.8 vs 83.3). This is best read as disease-linked biology, not an independent confounder. Platelet-granule proteins (NAP-2, PF-4, CD40L, RANTES, PDGF-A-B) are also up, which suggests a processing artifact, especially as cases are concentrated at site B. Low-abundance cytokines near LLOD show no trustworthy signal. Most remaining assays are null.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.039096500000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6365,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2318,
+    "output_tokens_details": {
+      "thinking_tokens": 842
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6365
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2318,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6365,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6365,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7626
+}

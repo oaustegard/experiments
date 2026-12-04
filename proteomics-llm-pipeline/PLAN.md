@@ -200,3 +200,20 @@ Partial unblinding before the run: the subagent's report gave the scenario ids, 
 diseases (diabetic_nephropathy, sle_flare, nash_metabolic, mild_atopic_asthma) and the number of
 direct shifts in each (1, 6, 6, 6). Proteins, shifts, eGFR and truth sets stayed unread. The
 pipeline had been frozen at m1e1 before the ids were known.
+
+## Round 8 (added before running it): a schema that lets eGFR be the disease
+
+Asked (Oskar: "rerun nephropathy with a schema that allows eGFR as disease"). `--schema mediated`
+rewrites the instruction: disease_biology includes differences the disease causes through a
+clinical variable it changes (the example given is a kidney disease lowering eGFR), and confounder
+means the groups differ for reasons other than the disease. Detailed arms get the rewritten
+definitions; bare arms get one added sentence. Pipeline m1e1 as in Round 7.
+
+Runs: blind-diabetic_nephropathy and null (the control: cases have lower eGFR there too, 68 against
+85, with no disease), seeds 1-3, all four arms, both models: 48 calls.
+
+- P22. Nephropathy detection rises from 0 of 24 to at least 8 of 24.
+- P23. The cost shows on null: at least 4 of 24 null runs call two or more kidney-set proteins
+  disease_biology, because the schema cannot tell a disease that lowers eGFR from a cohort that
+  happens to differ in it. Cases' eGFR is 38 in the nephropathy and 68 in null; only that size
+  difference separates them.

@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "eGFR-driven renal/filtered proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P001",
+          "P002",
+          "P004",
+          "P005",
+          "P006",
+          "P007",
+          "P008",
+          "P009",
+          "M01",
+          "M02",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Large unadjusted FC (about 1.7-2.5) vanishes with eGFR adjustment (q_adj \u22650.3, egfr-only q\u22650.46). Cases have much lower eGFR (38.8 vs 83.3). No residual case effect beyond eGFR."
+      },
+      {
+        "label": "Platelet-release signal tied to site B",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "P010",
+          "P017",
+          "P018",
+          "P023",
+          "P024",
+          "P025",
+          "M05",
+          "AX2",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score tracks site B (1.0 vs -0.41), and cases are mostly at site B (32/50 vs 16/50). Effects vanish after adjustment (q_adj \u22650.58). AX2 is not case-associated (rho -0.03)."
+      },
+      {
+        "label": "BMI-related adipokine differences",
+        "proteins": [
+          "FABP4",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P011",
+          "P015",
+          "M04"
+        ],
+        "rationale": "Modest unadjusted rise, strongest covariate is BMI, and the effect is null after adjustment (q_adj \u22650.73). BMI is balanced between groups, so weak and unsupported as disease signal."
+      }
+    ],
+    "summary": "No protein or module shows a case effect after adjustment (no q_adj <0.10; all module q_adj \u22650.18). The strong unadjusted signal is renal/filtered markers (Cystatin C, B2M, TNF-RI/II, KIM-1, NGAL), which is explained by cases' much lower eGFR and disappears with eGFR adjustment. If the low eGFR is itself a consequence of the case condition, it is only an eGFR effect, with no independent signal. Platelet-release proteins track the site B processing difference, a preanalytical artifact. Little evidence of a real disease-specific protein signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.1,\n \"findings\": [\n  {\"label\": \"eGFR-driven renal/filtered proteins\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"FGF-23\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"P001\", \"P002\", \"P004\", \"P005\", \"P006\", \"P007\", \"P008\", \"P009\", \"M01\", \"M02\", \"AX1\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Large unadjusted FC (about 1.7-2.5) vanishes with eGFR adjustment (q_adj \u22650.3, egfr-only q\u22650.46). Cases have much lower eGFR (38.8 vs 83.3). No residual case effect beyond eGFR.\"},\n  {\"label\": \"Platelet-release signal tied to site B\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"P010\", \"P017\", \"P018\", \"P023\", \"P024\", \"P025\", \"M05\", \"AX2\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"Platelet score tracks site B (1.0 vs -0.41), and cases are mostly at site B (32/50 vs 16/50). Effects vanish after adjustment (q_adj \u22650.58). AX2 is not case-associated (rho -0.03).\"},\n  {\"label\": \"BMI-related adipokine differences\",\n   \"proteins\": [\"FABP4\", \"Resistin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P011\", \"P015\", \"M04\"],\n   \"rationale\": \"Modest unadjusted rise, strongest covariate is BMI, and the effect is null after adjustment (q_adj \u22650.73). BMI is balanced between groups, so weak and unsupported as disease signal.\"}\n ],\n \"summary\": \"No protein or module shows a case effect after adjustment (no q_adj <0.10; all module q_adj \u22650.18). The strong unadjusted signal is renal/filtered markers (Cystatin C, B2M, TNF-RI/II, KIM-1, NGAL), which is explained by cases' much lower eGFR and disappears with eGFR adjustment. If the low eGFR is itself a consequence of the case condition, it is only an eGFR effect, with no independent signal. Platelet-release proteins track the site B processing difference, a preanalytical artifact. Little evidence of a real disease-specific protein signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.064039,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14078,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2884,
+    "output_tokens_details": {
+      "thinking_tokens": 1836
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14078
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2884,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14078,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14078,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22870
+}

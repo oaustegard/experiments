@@ -1,0 +1,129 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal filtration/injury cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "Coherent 1.1-1.4x rise in classic low-eGFR markers, with Cystatin C, B2M and TNF-RII at q<0.05. Consistent with reduced eGFR in cases. Age or other non-disease causes of kidney differences can't be excluded without eGFR data."
+      },
+      {
+        "label": "Platelet activation / handling",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "rationale": "Platelet-granule proteins rise together by 1.7-2.2x, the largest effects in the panel, with CD40L and PDGF-C trending the same way. This pattern suggests differential platelet release from collection, processing or storage differences, not disease."
+      },
+      {
+        "label": "Adipose/monocyte markers",
+        "proteins": [
+          "FABP4",
+          "CD14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4",
+          "CD14"
+        ],
+        "rationale": "FABP4 (q=0.059) and CD14 (q=0.11) are modestly up and don't clearly pass FDR. Both track BMI and reduced eGFR, so they may be confounded or secondary to the kidney signal."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "TSLP"
+        ],
+        "rationale": "Many values are below LLOD (32-79%). Ratios are driven by censoring or substituted values, and several medians are identical. None passes FDR, so these hits are unreliable."
+      }
+    ],
+    "summary": "The strongest, most coherent signal is a rise in kidney-function markers (Cystatin C, B2M, TNF-RII, with TNF-RI, Endostatin and KIM-1 trending), which fits lower eGFR in cases. This is disease-related only if the kidney change is caused by the disease, so eGFR and age should be checked. The largest fold changes (NAP-2, PF-4, RANTES, PDGF-A-B) form a platelet-granule cluster typical of preanalytical platelet activation, so treat them as artifact and do not read them as biology. Low-abundance cytokine hits are dominated by below-LLOD data and should be disregarded. Inflammatory markers are only weakly changed."
+  },
+  "raw": "{\"p_disease_signal\": 0.6,\n \"findings\": [\n  {\"label\": \"Renal filtration/injury cluster\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\", \"HAVCR1-KIM-1\"],\n   \"rationale\": \"Coherent 1.1-1.4x rise in classic low-eGFR markers, with Cystatin C, B2M and TNF-RII at q<0.05. Consistent with reduced eGFR in cases. Age or other non-disease causes of kidney differences can't be excluded without eGFR data.\"},\n  {\"label\": \"Platelet activation / handling\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"PDGF-A-B\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\"],\n   \"rationale\": \"Platelet-granule proteins rise together by 1.7-2.2x, the largest effects in the panel, with CD40L and PDGF-C trending the same way. This pattern suggests differential platelet release from collection, processing or storage differences, not disease.\"},\n  {\"label\": \"Adipose/monocyte markers\",\n   \"proteins\": [\"FABP4\", \"CD14\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"FABP4\", \"CD14\"],\n   \"rationale\": \"FABP4 (q=0.059) and CD14 (q=0.11) are modestly up and don't clearly pass FDR. Both track BMI and reduced eGFR, so they may be confounded or secondary to the kidney signal.\"},\n  {\"label\": \"Low-abundance cytokines near LLOD\",\n   \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"GM-CSF\", \"IL-4\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.1,\n   \"evidence\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\", \"TSLP\"],\n   \"rationale\": \"Many values are below LLOD (32-79%). Ratios are driven by censoring or substituted values, and several medians are identical. None passes FDR, so these hits are unreliable.\"}\n ],\n \"summary\": \"The strongest, most coherent signal is a rise in kidney-function markers (Cystatin C, B2M, TNF-RII, with TNF-RI, Endostatin and KIM-1 trending), which fits lower eGFR in cases. This is disease-related only if the kidney change is caused by the disease, so eGFR and age should be checked. The largest fold changes (NAP-2, PF-4, RANTES, PDGF-A-B) form a platelet-granule cluster typical of preanalytical platelet activation, so treat them as artifact and do not read them as biology. Low-abundance cytokine hits are dominated by below-LLOD data and should be disregarded. Inflammatory markers are only weakly changed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.042179,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5990,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2720,
+    "output_tokens_details": {
+      "thinking_tokens": 1466
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5990
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2720,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5990,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5990,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6733
+}

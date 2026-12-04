@@ -1,0 +1,125 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "eGFR-driven renal retention markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83). The kidney module drops from q=1.5e-5 to q=0.6 after adjustment. Fold changes fall to about 1.0 with eGFR alone. No residual signal; whether disease caused the eGFR gap is unknown."
+      },
+      {
+        "label": "Platelet release tied to site B and processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "P015",
+          "P016",
+          "AX1",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score tracks site B (1.0 vs -0.41), and cases are mostly site B (32/50 vs 16/50). AX1 correlates -0.84 with platelet score. Effects vanish after adjustment (q_adj 0.65), consistent with ex vivo activation rather than disease."
+      },
+      {
+        "label": "Tubular injury markers explained by eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M03",
+          "P005"
+        ],
+        "rationale": "Unadjusted rise (q=0.028) disappears with adjustment (effect 0.007, q=0.96). NGAL-LCN2 tracks eGFR. No independent tubular injury signal remains."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Adjusted FC 1.44 with q=0.065 is borderline and does not survive the eGFR-only model (q=0.35). It is known to track age and eGFR. Suggestive at best, not a supported disease signal."
+      }
+    ],
+    "summary": "No protein reaches q<0.05 after adjustment. Unadjusted differences come from two imbalances: cases have lower eGFR (68 vs 83), and 64% of cases are from site B versus 32% of controls. The kidney filtration module (Cystatin C, B2M, TNF-RI, TNF-RII) is explained by eGFR. The platelet release module is explained by a site-linked platelet-activation score, which indicates a preanalytical artifact. Tubular injury markers also vanish after adjustment. GDF-15 is the only borderline residual (q_adj 0.065) and is not robust to the eGFR-only model. Overall evidence for a real disease protein signal is weak."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.12,\n  \"findings\": [\n    {\n      \"label\": \"eGFR-driven renal retention markers\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"AX2\", \"covariate_balance.egfr\"],\n      \"rationale\": \"Cases have lower eGFR (68 vs 83). The kidney module drops from q=1.5e-5 to q=0.6 after adjustment. Fold changes fall to about 1.0 with eGFR alone. No residual signal; whether disease caused the eGFR gap is unknown.\"\n    },\n    {\n      \"label\": \"Platelet release tied to site B and processing\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M02\", \"P003\", \"P008\", \"P009\", \"P014\", \"P015\", \"P016\", \"AX1\", \"preanalytical_scores.platelet_release\"],\n      \"rationale\": \"Platelet score tracks site B (1.0 vs -0.41), and cases are mostly site B (32/50 vs 16/50). AX1 correlates -0.84 with platelet score. Effects vanish after adjustment (q_adj 0.65), consistent with ex vivo activation rather than disease.\"\n    },\n    {\n      \"label\": \"Tubular injury markers explained by eGFR\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"M03\", \"P005\"],\n      \"rationale\": \"Unadjusted rise (q=0.028) disappears with adjustment (effect 0.007, q=0.96). NGAL-LCN2 tracks eGFR. No independent tubular injury signal remains.\"\n    },\n    {\n      \"label\": \"GDF-15 residual elevation\",\n      \"proteins\": [\"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P001\", \"M01\"],\n      \"rationale\": \"Adjusted FC 1.44 with q=0.065 is borderline and does not survive the eGFR-only model (q=0.35). It is known to track age and eGFR. Suggestive at best, not a supported disease signal.\"\n    }\n  ],\n  \"summary\": \"No protein reaches q<0.05 after adjustment. Unadjusted differences come from two imbalances: cases have lower eGFR (68 vs 83), and 64% of cases are from site B versus 32% of controls. The kidney filtration module (Cystatin C, B2M, TNF-RI, TNF-RII) is explained by eGFR. The platelet release module is explained by a site-linked platelet-activation score, which indicates a preanalytical artifact. Tubular injury markers also vanish after adjustment. GDF-15 is the only borderline residual (q_adj 0.065) and is not robust to the eGFR-only model. Overall evidence for a real disease protein signal is weak.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.060968999999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14218,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2542,
+    "output_tokens_details": {
+      "thinking_tokens": 1320
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14218
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2542,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14218,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14218,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 23143
+}

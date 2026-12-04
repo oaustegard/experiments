@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "platelet release (site-linked preanalytical signal)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M02",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "P015",
+          "P016",
+          "AX1",
+          "covariate_balance.site",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Unadjusted 1.4-2.1-fold up, collapses after platelet_score adjustment. Platelet score is higher at site B, where 32 of 50 cases sit. No QC flags, so likely site-linked processing rather than disease."
+      },
+      {
+        "label": "erythrocyte-derived proteins tracking hemolysis",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M16",
+          "P013",
+          "P030",
+          "qc.preanalytical_scores.erythrocyte_lysis",
+          "AX5"
+        ],
+        "rationale": "Both track hemolysis_score (p about 1e-11) and move in opposite unadjusted directions. The erythrocyte_lysis module shows no case difference (p=0.76), so the signal reflects handling, not disease."
+      },
+      {
+        "label": "eGFR-mediated filtration and tubular markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "M03",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "P005",
+          "covariate_balance.egfr",
+          "AX2"
+        ],
+        "rationale": "Unadjusted up (M01 q=1.5e-5; M03 q=0.028), but effects vanish after eGFR adjustment (M01 q_adj 0.6; M03 q_adj 0.96). Cases have about 15 mL/min lower eGFR; cannot tell whether disease caused this."
+      },
+      {
+        "label": "GDF-15 (possible stress marker, eGFR-sensitive)",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Strongest unadjusted hit (fc 1.59, q 7e-4) but full-model q_adj 0.065 and eGFR-only q 0.35; eGFR accounts for much of it. Plausible genuine stress marker, not established."
+      }
+    ],
+    "summary": "After adjustment, no assay or module passes q<0.05; all module q_adj are at least 0.46 and no members pass. Apparent case differences are explained by preanalytical and covariate structure. Platelet-release proteins track site B, where most cases sit, and platelet_score. Erythrocyte-derived PRDX-6 and PRDX-1 track hemolysis. Kidney filtration and tubular markers track the 15 mL/min eGFR gap. The strongest disease-like candidate is GDF-15 (q_adj 0.065), itself partly eGFR-driven. Site and eGFR imbalances mean case-control contrasts here cannot be read as disease biology without matched handling and disease-specific context."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"platelet release (site-linked preanalytical signal)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M02\", \"P003\", \"P008\", \"P009\", \"P014\", \"P015\", \"P016\", \"AX1\", \"covariate_balance.site\", \"qc.preanalytical_scores.platelet_release\"], \"rationale\": \"Unadjusted 1.4-2.1-fold up, collapses after platelet_score adjustment. Platelet score is higher at site B, where 32 of 50 cases sit. No QC flags, so likely site-linked processing rather than disease.\"}, {\"label\": \"erythrocyte-derived proteins tracking hemolysis\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M16\", \"P013\", \"P030\", \"qc.preanalytical_scores.erythrocyte_lysis\", \"AX5\"], \"rationale\": \"Both track hemolysis_score (p about 1e-11) and move in opposite unadjusted directions. The erythrocyte_lysis module shows no case difference (p=0.76), so the signal reflects handling, not disease.\"}, {\"label\": \"eGFR-mediated filtration and tubular markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"M03\", \"P002\", \"P004\", \"P007\", \"P012\", \"P005\", \"covariate_balance.egfr\", \"AX2\"], \"rationale\": \"Unadjusted up (M01 q=1.5e-5; M03 q=0.028), but effects vanish after eGFR adjustment (M01 q_adj 0.6; M03 q_adj 0.96). Cases have about 15 mL/min lower eGFR; cannot tell whether disease caused this.\"}, {\"label\": \"GDF-15 (possible stress marker, eGFR-sensitive)\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"M01\", \"covariate_balance.egfr\"], \"rationale\": \"Strongest unadjusted hit (fc 1.59, q 7e-4) but full-model q_adj 0.065 and eGFR-only q 0.35; eGFR accounts for much of it. Plausible genuine stress marker, not established.\"}], \"summary\": \"After adjustment, no assay or module passes q<0.05; all module q_adj are at least 0.46 and no members pass. Apparent case differences are explained by preanalytical and covariate structure. Platelet-release proteins track site B, where most cases sit, and platelet_score. Erythrocyte-derived PRDX-6 and PRDX-1 track hemolysis. Kidney filtration and tubular markers track the 15 mL/min eGFR gap. The strongest disease-like candidate is GDF-15 (q_adj 0.065), itself partly eGFR-driven. Site and eGFR imbalances mean case-control contrasts here cannot be read as disease biology without matched handling and disease-specific context.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0061151999999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14236,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8671,
+    "output_tokens_details": {
+      "thinking_tokens": 7411
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14236
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8671,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14236,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14236,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 23143
+}

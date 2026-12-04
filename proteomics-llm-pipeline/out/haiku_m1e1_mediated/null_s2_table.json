@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Renal filtration markers tracking the eGFR gap",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C p_mannwhitney 1.6e-05, q_bh 0.002",
+          "B2M p 0.0024",
+          "NGAL-LCN2 p 0.0053",
+          "cohort egfr 68.4 vs 83.3"
+        ],
+        "rationale": "Cystatin C and B2M are filtration-driven, and cases have a 15-unit lower eGFR. If the disease lowers eGFR, this is disease biology; if not, it is confounding. The disease is unspecified, so it cannot be resolved."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.18, q_bh 0.024",
+          "PF-4-CXCL4 ratio 1.60, p 0.016",
+          "CD40L soluble ratio 1.63, p 0.011",
+          "RANTES ratio 1.80, p 0.024"
+        ],
+        "rationale": "Platelet-derived proteins rise together, a coordinated pattern typical of platelet activation from delayed or traumatic processing. Non-platelet proteins do not share it, so it points to sample handling rather than disease."
+      },
+      {
+        "label": "GDF-15 stress marker",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "GDF-15 ratio 1.46, p 3.7e-05, q_bh 0.0023",
+          "cohort egfr and age"
+        ],
+        "rationale": "The strongest signal that survives FDR and is not platelet-linked. GDF-15 also rises with lower eGFR and with age, so disease effect cannot be separated without adjustment."
+      },
+      {
+        "label": "Soluble TNF receptors, modest shift",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "TNF-RI ratio 1.21, p 0.024, q_bh 0.17",
+          "TNF-RII ratio 1.10, p 0.015, q_bh 0.15",
+          "cohort egfr 68.4 vs 83.3"
+        ],
+        "rationale": "Small shifts not significant after BH correction. Soluble TNF receptors also track kidney function, so they are not interpretable as disease signal here."
+      },
+      {
+        "label": "Censored low-abundance assays",
+        "proteins": [
+          "IL-1b",
+          "IL-31"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-1b pct_below_llod 54",
+          "IL-31 pct_below_llod 54",
+          "IL-1b ratio 2.32, p 0.0061",
+          "IL-31 ratio 2.32, p 0.023"
+        ],
+        "rationale": "More than half of values are below the limit of detection, so ratios and p-values rest on censored data and are not reliable."
+      }
+    ],
+    "summary": "No protein signal can be confidently attributed to disease. The strongest unadjusted hits fall into three groups: renal-filtration markers (Cystatin C, B2M, NGAL-LCN2) and GDF-15, which track the 15-unit eGFR gap and cannot be separated from kidney effects without adjustment; and platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, soluble CD40L, RANTES) rising together, consistent with preanalytical platelet activation. Site is strongly imbalanced (cases mostly site B, controls mostly site A) and was not adjusted for. Low-abundance assays (IL-1b, IL-31) are over 50% below LLOD and uninterpretable. Adjustment for eGFR, site, and handling metadata is needed before claiming disease biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Renal filtration markers tracking the eGFR gap\", \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C p_mannwhitney 1.6e-05, q_bh 0.002\", \"B2M p 0.0024\", \"NGAL-LCN2 p 0.0053\", \"cohort egfr 68.4 vs 83.3\"], \"rationale\": \"Cystatin C and B2M are filtration-driven, and cases have a 15-unit lower eGFR. If the disease lowers eGFR, this is disease biology; if not, it is confounding. The disease is unspecified, so it cannot be resolved.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"NAP-2-CXCL7 ratio 2.18, q_bh 0.024\", \"PF-4-CXCL4 ratio 1.60, p 0.016\", \"CD40L soluble ratio 1.63, p 0.011\", \"RANTES ratio 1.80, p 0.024\"], \"rationale\": \"Platelet-derived proteins rise together, a coordinated pattern typical of platelet activation from delayed or traumatic processing. Non-platelet proteins do not share it, so it points to sample handling rather than disease.\"}, {\"label\": \"GDF-15 stress marker\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"GDF-15 ratio 1.46, p 3.7e-05, q_bh 0.0023\", \"cohort egfr and age\"], \"rationale\": \"The strongest signal that survives FDR and is not platelet-linked. GDF-15 also rises with lower eGFR and with age, so disease effect cannot be separated without adjustment.\"}, {\"label\": \"Soluble TNF receptors, modest shift\", \"proteins\": [\"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"TNF-RI ratio 1.21, p 0.024, q_bh 0.17\", \"TNF-RII ratio 1.10, p 0.015, q_bh 0.15\", \"cohort egfr 68.4 vs 83.3\"], \"rationale\": \"Small shifts not significant after BH correction. Soluble TNF receptors also track kidney function, so they are not interpretable as disease signal here.\"}, {\"label\": \"Censored low-abundance assays\", \"proteins\": [\"IL-1b\", \"IL-31\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-1b pct_below_llod 54\", \"IL-31 pct_below_llod 54\", \"IL-1b ratio 2.32, p 0.0061\", \"IL-31 ratio 2.32, p 0.023\"], \"rationale\": \"More than half of values are below the limit of detection, so ratios and p-values rest on censored data and are not reliable.\"}], \"summary\": \"No protein signal can be confidently attributed to disease. The strongest unadjusted hits fall into three groups: renal-filtration markers (Cystatin C, B2M, NGAL-LCN2) and GDF-15, which track the 15-unit eGFR gap and cannot be separated from kidney effects without adjustment; and platelet alpha-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, soluble CD40L, RANTES) rising together, consistent with preanalytical platelet activation. Site is strongly imbalanced (cases mostly site B, controls mostly site A) and was not adjusted for. Low-abundance assays (IL-1b, IL-31) are over 50% below LLOD and uninterpretable. Adjustment for eGFR, site, and handling metadata is needed before claiming disease biology.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004227825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6341,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6870,
+    "output_tokens_details": {
+      "thinking_tokens": 5390
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6341
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6870,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6341,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6341,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7555
+}

@@ -1,0 +1,112 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Platelet-release proteins (site B / processing)",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "AX2",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028",
+          "platelet_release"
+        ],
+        "rationale": "Cases are mostly from site B (35 of 44 site-B samples), where platelet score is high. Platelet score strongly predicts each assay (p down to 1e-18). Fold changes vanish after adjustment (M02 q_adj 0.75). This points to ex vivo platelet activation, not disease."
+      },
+      {
+        "label": "Kidney-filtered proteins (lower eGFR in cases)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 86). Unadjusted elevations vanish after eGFR adjustment (M01 q_adj 0.75). Tubular injury markers are not elevated after adjustment. Whether the eGFR drop is disease-caused cannot be determined."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03",
+          "P012"
+        ],
+        "rationale": "Modest unadjusted rise (q 0.10) reverses after adjustment (adjusted z -0.26, q 0.49). No support for direct tubular injury."
+      }
+    ],
+    "summary": "No assay or module shows a case-control difference after adjustment (no protein with q_adj < 0.10; all module q_adj \u2265 0.49). The unadjusted top hits are explained by two imbalances. First, cases are concentrated at site B (35 vs 9 controls), which carries a platelet-release signature (CD40L soluble, NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B). This is consistent with a preanalytical artifact. Second, cases have lower eGFR, which accounts for B2M, Cystatin C, and TNF-RI/RII. Hemolysis does not differ between groups. The data do not support a disease-specific protein signal. Site and case status are strongly confounded, which limits power to detect real effects."
+  },
+  "raw": "```json\n{\n \"p_disease_signal\": 0.1,\n \"findings\": [\n  {\n   \"label\": \"Platelet-release proteins (site B / processing)\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M02\", \"AX1\", \"AX2\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\", \"platelet_release\"],\n   \"rationale\": \"Cases are mostly from site B (35 of 44 site-B samples), where platelet score is high. Platelet score strongly predicts each assay (p down to 1e-18). Fold changes vanish after adjustment (M02 q_adj 0.75). This points to ex vivo platelet activation, not disease.\"\n  },\n  {\n   \"label\": \"Kidney-filtered proteins (lower eGFR in cases)\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have lower eGFR (69 vs 86). Unadjusted elevations vanish after eGFR adjustment (M01 q_adj 0.75). Tubular injury markers are not elevated after adjustment. Whether the eGFR drop is disease-caused cannot be determined.\"\n  },\n  {\n   \"label\": \"Tubular injury markers\",\n   \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"M03\", \"P012\"],\n   \"rationale\": \"Modest unadjusted rise (q 0.10) reverses after adjustment (adjusted z -0.26, q 0.49). No support for direct tubular injury.\"\n  }\n ],\n \"summary\": \"No assay or module shows a case-control difference after adjustment (no protein with q_adj < 0.10; all module q_adj \u2265 0.49). The unadjusted top hits are explained by two imbalances. First, cases are concentrated at site B (35 vs 9 controls), which carries a platelet-release signature (CD40L soluble, NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B). This is consistent with a preanalytical artifact. Second, cases have lower eGFR, which accounts for B2M, Cystatin C, and TNF-RI/RII. Hemolysis does not differ between groups. The data do not support a disease-specific protein signal. Site and case status are strongly confounded, which limits power to detect real effects.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.056839,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14082,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2163,
+    "output_tokens_details": {
+      "thinking_tokens": 1105
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14082
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2163,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14082,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14082,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22926
+}

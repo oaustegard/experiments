@@ -37,6 +37,34 @@ Name proteins exactly as they appear in the data. Return ONLY a JSON object, no 
                "rationale": "<at most 40 words>"}],
  "summary": "<at most 120 words>"}"""
 
+# Round 8 ("mediated" schema): disease_biology may run through a clinical variable the disease
+# changes, so a disease that lowers eGFR is not forced into "confounder".
+MEDIATED_DEFS = """- disease_biology: a difference caused by the disease itself, directly or through a clinical
+  variable the disease changes (for example, a kidney disease lowers eGFR, which raises filtered
+  proteins);
+- confounder: a difference explained by how the groups differ in age, sex, BMI, kidney function
+  (eGFR) or collection site, for reasons other than the disease;"""
+MEDIATED_BARE = ('Interpretation "disease_biology" includes differences the disease causes through a clinical '
+                 'variable it changes, such as eGFR; "confounder" means the groups differ for reasons other '
+                 'than the disease.\n\n')
+
+
+def with_schema(prompt, schema):
+    """Apply an instruction schema variant to a built prompt. 'default' returns it unchanged."""
+    if schema == "default":
+        return prompt
+    if schema != "mediated":
+        raise ValueError(schema)
+    old = """- disease_biology: a difference caused by the disease itself;
+- confounder: a difference explained by how the groups differ in age, sex, BMI, kidney function
+  (eGFR) or collection site;"""
+    if old in prompt:
+        return prompt.replace(old, MEDIATED_DEFS)
+    anchor = "Name proteins exactly as they appear in the data."
+    assert anchor in prompt
+    return prompt.replace(anchor, MEDIATED_BARE + anchor, 1)
+
+
 SYSTEM = "You are a careful biostatistician and plasma-proteomics specialist. Answer with JSON only."
 
 

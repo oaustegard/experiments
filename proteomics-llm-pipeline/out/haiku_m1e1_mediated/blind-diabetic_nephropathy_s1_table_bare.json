@@ -1,0 +1,151 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Kidney filtration and tubular-injury signature",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23",
+          "GDF-15",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "rationale": "Filtration markers (Cystatin C, B2M) plus tubular injury (KIM-1, NGAL) and FGF-23/GDF-15 form the classic reduced-eGFR signature. Disease biology if the disease lowers eGFR; adjust for eGFR to test independence."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "rationale": "Platelet-derived proteins rising together suggests ex vivo platelet activation or tube/processing differences rather than disease. Check collection tube, processing delay, and platelet counts."
+      },
+      {
+        "label": "Adipokine and metabolic-regulator shifts",
+        "proteins": [
+          "FABP4",
+          "Resistin",
+          "IGFBP-1",
+          "Leptin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4",
+          "Resistin",
+          "IGFBP-1",
+          "Leptin"
+        ],
+        "rationale": "Adipokine and IGFBP-1 shifts are modest and could be driven by adiposity, fasting state, or renal clearance. Cannot attribute without BMI, glycemic, and fasting covariates."
+      },
+      {
+        "label": "Osteopontin and IL-18BP",
+        "proteins": [
+          "Osteopontin",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "Osteopontin",
+          "IL-18BP"
+        ],
+        "rationale": "Significant but small inflammatory and matrix shifts. Osteopontin also tracks renal fibrosis, so it may be disease biology or renally mediated; effect sizes are modest."
+      },
+      {
+        "label": "Cytokines with values mostly below LLOD",
+        "proteins": [
+          "IL-2",
+          "IL-12p70",
+          "IL-9",
+          "TSLP",
+          "IFN-b"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "IL-2",
+          "IL-12p70",
+          "IL-9",
+          "TSLP",
+          "IFN-b"
+        ],
+        "rationale": "Medians sit at the detection floor with more than half of values below LLOD, so ratios such as IL-2 at 2.4x are unreliable. Do not interpret these."
+      }
+    ],
+    "summary": "Eighteen proteins pass q<0.05. The dominant pattern is a kidney-clearance signature (Cystatin C, B2M, KIM-1, NGAL, FGF-23, GDF-15, TNF-R1/R2), consistent with lower eGFR. It is disease biology only if the disease causes eGFR loss, so adjust for eGFR before claiming disease specificity. Platelet-derived proteins (PF-4, NAP-2, PDGF-A-B, sCD40L) are a preanalytical red flag to check against collection and processing records. Adipokine and IGFBP-1 shifts are modest and confounded by adiposity and fasting. Cytokines with most values below LLOD are uninformative. Results are unadjusted; check covariates and group matching."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"Kidney filtration and tubular-injury signature\", \"proteins\": [\"Cystatin C\", \"B2M\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FGF-23\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"Cystatin C\", \"B2M\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FGF-23\", \"GDF-15\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\"], \"rationale\": \"Filtration markers (Cystatin C, B2M) plus tubular injury (KIM-1, NGAL) and FGF-23/GDF-15 form the classic reduced-eGFR signature. Disease biology if the disease lowers eGFR; adjust for eGFR to test independence.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\"], \"rationale\": \"Platelet-derived proteins rising together suggests ex vivo platelet activation or tube/processing differences rather than disease. Check collection tube, processing delay, and platelet counts.\"}, {\"label\": \"Adipokine and metabolic-regulator shifts\", \"proteins\": [\"FABP4\", \"Resistin\", \"IGFBP-1\", \"Leptin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"FABP4\", \"Resistin\", \"IGFBP-1\", \"Leptin\"], \"rationale\": \"Adipokine and IGFBP-1 shifts are modest and could be driven by adiposity, fasting state, or renal clearance. Cannot attribute without BMI, glycemic, and fasting covariates.\"}, {\"label\": \"Osteopontin and IL-18BP\", \"proteins\": [\"Osteopontin\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"Osteopontin\", \"IL-18BP\"], \"rationale\": \"Significant but small inflammatory and matrix shifts. Osteopontin also tracks renal fibrosis, so it may be disease biology or renally mediated; effect sizes are modest.\"}, {\"label\": \"Cytokines with values mostly below LLOD\", \"proteins\": [\"IL-2\", \"IL-12p70\", \"IL-9\", \"TSLP\", \"IFN-b\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"IL-2\", \"IL-12p70\", \"IL-9\", \"TSLP\", \"IFN-b\"], \"rationale\": \"Medians sit at the detection floor with more than half of values below LLOD, so ratios such as IL-2 at 2.4x are unreliable. Do not interpret these.\"}], \"summary\": \"Eighteen proteins pass q<0.05. The dominant pattern is a kidney-clearance signature (Cystatin C, B2M, KIM-1, NGAL, FGF-23, GDF-15, TNF-R1/R2), consistent with lower eGFR. It is disease biology only if the disease causes eGFR loss, so adjust for eGFR before claiming disease specificity. Platelet-derived proteins (PF-4, NAP-2, PDGF-A-B, sCD40L) are a preanalytical red flag to check against collection and processing records. Adipokine and IGFBP-1 shifts are modest and confounded by adiposity and fasting. Cytokines with most values below LLOD are uninformative. Results are unadjusted; check covariates and group matching.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0057277,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6068,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9938,
+    "output_tokens_details": {
+      "thinking_tokens": 8509
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6068
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9938,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6068,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6068,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6797
+}

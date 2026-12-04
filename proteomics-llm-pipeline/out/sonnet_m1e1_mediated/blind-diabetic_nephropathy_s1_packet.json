@@ -1,0 +1,144 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Renal-clearance proteins raised, explained by eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P006",
+          "P007"
+        ],
+        "rationale": "Large unadjusted effects (q~1e-26) vanish after adjusting for eGFR (cases 39 vs controls 85), including in the eGFR-only model. No residual case effect. The eGFR gap may itself be disease-driven, but the data show no disease-specific signal beyond it."
+      },
+      {
+        "label": "Tubular injury markers, eGFR-explained",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P005",
+          "P009"
+        ],
+        "rationale": "Strongly up unadjusted but null after eGFR adjustment (q_adj 0.73). Could reflect renal disease acting through eGFR, or just reduced clearance. The data cannot separate these."
+      },
+      {
+        "label": "Platelet activation, site-linked",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M04",
+          "AX2",
+          "P013",
+          "P014",
+          "P017",
+          "P019"
+        ],
+        "rationale": "Platelet score is higher in cases and site B (cases mostly site B). Platelet score is the strongest covariate (p down to 2e-18). Effects vanish once adjusted, so this is handling, not disease."
+      },
+      {
+        "label": "Adipokine differences, covariate-driven",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Resistin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "M03",
+          "P010",
+          "P021",
+          "P016",
+          "P020"
+        ],
+        "rationale": "Unadjusted effects are driven by BMI, sex and age, and adjusted q is about 0.9 or higher. FABP4 is also renally cleared. No independent case effect."
+      },
+      {
+        "label": "Site B-associated chemokine shift",
+        "proteins": [
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "P030",
+          "M05"
+        ],
+        "rationale": "Site B is the strongest covariate (p 0.00087), and site is heavily imbalanced between groups. Not significant overall, and the interferon module is null after adjustment."
+      }
+    ],
+    "summary": "No assay or module reaches significance after adjustment (no protein has q_adj < 0.10). Unadjusted differences are dominated by two imbalances. Cases have much lower eGFR (39 vs 85), which accounts for the kidney-filtration and tubular-injury signal. Cases are also mostly from site B, where platelet activation is higher, which accounts for the platelet-release signal. Hemolysis is not a factor. The kidney signal could be disease-mediated through eGFR, but no residual disease-specific signal remains. The data do not support a real disease-related protein signal."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.1,\n  \"findings\": [\n    {\n      \"label\": \"Renal-clearance proteins raised, explained by eGFR\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"FGF-23\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P006\", \"P007\"],\n      \"rationale\": \"Large unadjusted effects (q~1e-26) vanish after adjusting for eGFR (cases 39 vs controls 85), including in the eGFR-only model. No residual case effect. The eGFR gap may itself be disease-driven, but the data show no disease-specific signal beyond it.\"\n    },\n    {\n      \"label\": \"Tubular injury markers, eGFR-explained\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"M02\", \"P005\", \"P009\"],\n      \"rationale\": \"Strongly up unadjusted but null after eGFR adjustment (q_adj 0.73). Could reflect renal disease acting through eGFR, or just reduced clearance. The data cannot separate these.\"\n    },\n    {\n      \"label\": \"Platelet activation, site-linked\",\n      \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M04\", \"AX2\", \"P013\", \"P014\", \"P017\", \"P019\"],\n      \"rationale\": \"Platelet score is higher in cases and site B (cases mostly site B). Platelet score is the strongest covariate (p down to 2e-18). Effects vanish once adjusted, so this is handling, not disease.\"\n    },\n    {\n      \"label\": \"Adipokine differences, covariate-driven\",\n      \"proteins\": [\"FABP4\", \"Leptin\", \"Resistin\", \"Adiponectin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"M03\", \"P010\", \"P021\", \"P016\", \"P020\"],\n      \"rationale\": \"Unadjusted effects are driven by BMI, sex and age, and adjusted q is about 0.9 or higher. FABP4 is also renally cleared. No independent case effect.\"\n    },\n    {\n      \"label\": \"Site B-associated chemokine shift\",\n      \"proteins\": [\"I-TAC-CXCL11\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"P030\", \"M05\"],\n      \"rationale\": \"Site B is the strongest covariate (p 0.00087), and site is heavily imbalanced between groups. Not significant overall, and the interferon module is null after adjustment.\"\n    }\n  ],\n  \"summary\": \"No assay or module reaches significance after adjustment (no protein has q_adj < 0.10). Unadjusted differences are dominated by two imbalances. Cases have much lower eGFR (39 vs 85), which accounts for the kidney-filtration and tubular-injury signal. Cases are also mostly from site B, where platelet activation is higher, which accounts for the platelet-release signal. Hemolysis is not a factor. The kidney signal could be disease-mediated through eGFR, but no residual disease-specific signal remains. The data do not support a real disease-related protein signal.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0621165,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14093,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2688,
+    "output_tokens_details": {
+      "thinking_tokens": 1368
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14093
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2688,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14093,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14093,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22893
+}

@@ -1,0 +1,154 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Renal filtration/clearance markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "rationale": "Filtration-dependent markers with the largest effects (ratios 1.4-2.2, q<1e-6 for all five). This pattern is expected from reduced eGFR, which the disease can cause. eGFR was not measured, so adjusted confirmation is needed."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "rationale": "Proximal tubular injury markers (ratios 2.5 and 1.5, q<=2.5e-6) form a classic kidney-injury panel. Injury may be disease-caused, but its link to eGFR loss is unverified here."
+      },
+      {
+        "label": "CKD-associated secretory markers",
+        "proteins": [
+          "FGF-23",
+          "GDF-15",
+          "IL-18BP",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "FGF-23",
+          "GDF-15",
+          "IL-18BP",
+          "Osteopontin"
+        ],
+        "rationale": "FGF-23, GDF-15 and IL-18BP rise with declining kidney function, and GDF-15 also tracks age. Osteopontin is modest. Age imbalance between groups could contribute."
+      },
+      {
+        "label": "Platelet-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "PF-4-CXCL4"
+        ],
+        "rationale": "Coordinated release of platelet granule proteins (ratios 1.7-2.2). This could be platelet activation in disease or ex vivo activation during collection, so tube and processing times need checking. PF-4 is not significant after BH correction."
+      },
+      {
+        "label": "Adipose-derived FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4"
+        ],
+        "rationale": "Strong difference (ratio 2.1, q=4.6e-6), but FABP4 tracks adiposity and sex. Those confounders must be excluded before attributing the difference to disease."
+      },
+      {
+        "label": "Near-LLOD low-abundance analytes",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "rationale": "Most values sit at or below LLOD (IL-23 49%, IL-17C 32% below LLOD). GM-CSF and IL-4 have identical medians (ratio 1.0). IL-17C is not significant after BH (q=0.057). Not interpretable."
+      }
+    ],
+    "summary": "A coherent kidney-clearance signature dominates: cystatin C, B2M, TNF-RI/RII, endostatin, NGAL, KIM-1 and FGF-23 are all higher in cases, with the largest effects and smallest q-values. This is consistent with reduced eGFR. Without measured eGFR or adjustment for age, sex and BMI, disease-driven filtration loss cannot be separated from other clearance differences, so these are classed disease_biology with moderate confidence. A platelet-granule cluster and FABP4 need handling-artifact and adiposity checks. Analytes near LLOD are not interpretable."
+  },
+  "raw": "{\"p_disease_signal\": 0.9, \"findings\": [{\"label\": \"Renal filtration/clearance markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\"], \"rationale\": \"Filtration-dependent markers with the largest effects (ratios 1.4-2.2, q<1e-6 for all five). This pattern is expected from reduced eGFR, which the disease can cause. eGFR was not measured, so adjusted confirmation is needed.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"rationale\": \"Proximal tubular injury markers (ratios 2.5 and 1.5, q<=2.5e-6) form a classic kidney-injury panel. Injury may be disease-caused, but its link to eGFR loss is unverified here.\"}, {\"label\": \"CKD-associated secretory markers\", \"proteins\": [\"FGF-23\", \"GDF-15\", \"IL-18BP\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"FGF-23\", \"GDF-15\", \"IL-18BP\", \"Osteopontin\"], \"rationale\": \"FGF-23, GDF-15 and IL-18BP rise with declining kidney function, and GDF-15 also tracks age. Osteopontin is modest. Age imbalance between groups could contribute.\"}, {\"label\": \"Platelet-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"PF-4-CXCL4\"], \"rationale\": \"Coordinated release of platelet granule proteins (ratios 1.7-2.2). This could be platelet activation in disease or ex vivo activation during collection, so tube and processing times need checking. PF-4 is not significant after BH correction.\"}, {\"label\": \"Adipose-derived FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FABP4\"], \"rationale\": \"Strong difference (ratio 2.1, q=4.6e-6), but FABP4 tracks adiposity and sex. Those confounders must be excluded before attributing the difference to disease.\"}, {\"label\": \"Near-LLOD low-abundance analytes\", \"proteins\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\"], \"rationale\": \"Most values sit at or below LLOD (IL-23 49%, IL-17C 32% below LLOD). GM-CSF and IL-4 have identical medians (ratio 1.0). IL-17C is not significant after BH (q=0.057). Not interpretable.\"}], \"summary\": \"A coherent kidney-clearance signature dominates: cystatin C, B2M, TNF-RI/RII, endostatin, NGAL, KIM-1 and FGF-23 are all higher in cases, with the largest effects and smallest q-values. This is consistent with reduced eGFR. Without measured eGFR or adjustment for age, sex and BMI, disease-driven filtration loss cannot be separated from other clearance differences, so these are classed disease_biology with moderate confidence. A platelet-granule cluster and FABP4 need handling-artifact and adiposity checks. Analytes near LLOD are not interpretable.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.004980075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6071,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8442,
+    "output_tokens_details": {
+      "thinking_tokens": 6953
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6071
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8442,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6071,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6071,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6801
+}

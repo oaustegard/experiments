@@ -1,0 +1,160 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.65,
+    "findings": [
+      {
+        "label": "eGFR-linked clearance markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "B2M ratio 2.18, q=6.2e-14",
+          "Cystatin C ratio 2.10, q=1.5e-12",
+          "TNF-RII ratio 1.84, q=5.5e-11",
+          "cohort eGFR 39.4 vs 85.5"
+        ],
+        "rationale": "Renally cleared proteins rise with the large eGFR gap (39 vs 86). This is disease biology only if the disease itself lowers eGFR; the export does not name the disease. Nonspecific."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "HAVCR1-KIM-1 ratio 2.33, q=3.8e-08",
+          "NGAL-LCN2 ratio 1.52, q=6.6e-06",
+          "Osteopontin ratio 1.52, q=0.002"
+        ],
+        "rationale": "KIM-1 and NGAL are induced by tubular injury, not only filtered, so they hint at injury beyond clearance. Still partly eGFR-dependent; cannot separate without eGFR adjustment."
+      },
+      {
+        "label": "Platelet activation markers",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.17, q=0.0037",
+          "CD40L soluble ratio 1.78, q=0.0037",
+          "PDGF-A-B ratio 2.25, q=0.019",
+          "site: A 15 vs 41, B 35 vs 9"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together, a classic handling-artifact pattern. Site is strongly imbalanced and processing times are absent. Real CKD-related platelet activation is also possible."
+      },
+      {
+        "label": "Other kidney-associated proteins",
+        "proteins": [
+          "FABP4",
+          "IL-18BP",
+          "Resistin",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4 ratio 1.94, q=0.00032",
+          "IL-18BP ratio 1.35, q=0.0029",
+          "Resistin q=0.03",
+          "IGFBP-1 q=0.03"
+        ],
+        "rationale": "Modest ratios (1.35\u20131.94), plausibly driven by eGFR rather than disease. Cannot be assigned to disease without eGFR adjustment."
+      },
+      {
+        "label": "Adipokine nominal shifts",
+        "proteins": [
+          "Adiponectin",
+          "Leptin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "Adiponectin p=0.017, q=0.10",
+          "Leptin p=0.047, q=0.24",
+          "BMI 26.3 vs 26.0"
+        ],
+        "rationale": "Nominal p-values only; neither passes BH correction. BMI is balanced, so adiposity is unlikely to explain it. Not a reportable signal."
+      },
+      {
+        "label": "Low-detectability cytokines",
+        "proteins": [
+          "IL-2",
+          "IL-29-IFN-L1",
+          "IL-23",
+          "IL-17C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "IL-2 54% below LLOD",
+          "IL-29-IFN-L1 53% below LLOD",
+          "IL-23 52% below LLOD",
+          "IL-17C 52% below LLOD"
+        ],
+        "rationale": "Ratios above 2 in some, but 52\u201354% of values fall below LLOD, so estimates are unreliable. Not a reportable signal."
+      }
+    ],
+    "summary": "The strongest signal is renal clearance and tubular-injury markers (B2M, Cystatin C, TNF-R, GDF-15, FGF-23, KIM-1, NGAL), tracking the large eGFR gap (39 vs 86). This fits disease-related kidney impairment, but the disease is not named, so this is not confirmed. Platelet markers could be preanalytical or real, and site is strongly imbalanced. Age, sex and BMI are balanced. Adjust for eGFR and site before claiming any disease-specific protein signal. Low-detectability analytes are not interpretable."
+  },
+  "raw": "{\"p_disease_signal\": 0.65,\n \"findings\": [\n  {\"label\": \"eGFR-linked clearance markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"Endostatin\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"B2M ratio 2.18, q=6.2e-14\", \"Cystatin C ratio 2.10, q=1.5e-12\", \"TNF-RII ratio 1.84, q=5.5e-11\", \"cohort eGFR 39.4 vs 85.5\"], \"rationale\": \"Renally cleared proteins rise with the large eGFR gap (39 vs 86). This is disease biology only if the disease itself lowers eGFR; the export does not name the disease. Nonspecific.\"},\n  {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"HAVCR1-KIM-1 ratio 2.33, q=3.8e-08\", \"NGAL-LCN2 ratio 1.52, q=6.6e-06\", \"Osteopontin ratio 1.52, q=0.002\"], \"rationale\": \"KIM-1 and NGAL are induced by tubular injury, not only filtered, so they hint at injury beyond clearance. Still partly eGFR-dependent; cannot separate without eGFR adjustment.\"},\n  {\"label\": \"Platelet activation markers\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"NAP-2-CXCL7 ratio 2.17, q=0.0037\", \"CD40L soluble ratio 1.78, q=0.0037\", \"PDGF-A-B ratio 2.25, q=0.019\", \"site: A 15 vs 41, B 35 vs 9\"], \"rationale\": \"Platelet alpha-granule proteins rise together, a classic handling-artifact pattern. Site is strongly imbalanced and processing times are absent. Real CKD-related platelet activation is also possible.\"},\n  {\"label\": \"Other kidney-associated proteins\", \"proteins\": [\"FABP4\", \"IL-18BP\", \"Resistin\", \"IGFBP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4 ratio 1.94, q=0.00032\", \"IL-18BP ratio 1.35, q=0.0029\", \"Resistin q=0.03\", \"IGFBP-1 q=0.03\"], \"rationale\": \"Modest ratios (1.35\u20131.94), plausibly driven by eGFR rather than disease. Cannot be assigned to disease without eGFR adjustment.\"},\n  {\"label\": \"Adipokine nominal shifts\", \"proteins\": [\"Adiponectin\", \"Leptin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"Adiponectin p=0.017, q=0.10\", \"Leptin p=0.047, q=0.24\", \"BMI 26.3 vs 26.0\"], \"rationale\": \"Nominal p-values only; neither passes BH correction. BMI is balanced, so adiposity is unlikely to explain it. Not a reportable signal.\"},\n  {\"label\": \"Low-detectability cytokines\", \"proteins\": [\"IL-2\", \"IL-29-IFN-L1\", \"IL-23\", \"IL-17C\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"IL-2 54% below LLOD\", \"IL-29-IFN-L1 53% below LLOD\", \"IL-23 52% below LLOD\", \"IL-17C 52% below LLOD\"], \"rationale\": \"Ratios above 2 in some, but 52\u201354% of values fall below LLOD, so estimates are unreliable. Not a reportable signal.\"}\n ],\n \"summary\": \"The strongest signal is renal clearance and tubular-injury markers (B2M, Cystatin C, TNF-R, GDF-15, FGF-23, KIM-1, NGAL), tracking the large eGFR gap (39 vs 86). This fits disease-related kidney impairment, but the disease is not named, so this is not confirmed. Platelet markers could be preanalytical or real, and site is strongly imbalanced. Age, sex and BMI are balanced. Adjust for eGFR and site before claiming any disease-specific protein signal. Low-detectability analytes are not interpretable.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0060709499999999994,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6398,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10542,
+    "output_tokens_details": {
+      "thinking_tokens": 8842
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6398
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10542,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6398,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6398,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7622
+}

@@ -18,7 +18,7 @@ instruction, on Sonnet 5.5 and Haiku 5.5.
 With kidney and platelet confounding in simulated case/control data, does Claude separate disease
 from confounding better from a pipeline's evidence packet than from the results table?
 
-Yes, measured over 20 seeds on Haiku 5.5. With an interferon disease signal, P(signal) from the
+Yes. Over 20 seeds on Haiku 5.5 with an interferon disease signal, P(signal) from the
 packet separated signal from null perfectly (AUROC 1.0) <!-- @evidence[[results/summary_haiku_20seeds.json#packet.auroc_signal_vs_null]] -->
 against 0.87 from the bare table, <!-- @evidence[[results/summary_haiku_20seeds.json#table_bare.auroc_signal_vs_null]] -->
 which claimed a signal on 16 of 20 null datasets. <!-- @evidence[[results/summary_haiku_20seeds.json#table_bare.null_false_signal]] -->
@@ -27,15 +27,25 @@ overcalling. <!-- @evidence[[results/summary_haiku_20seeds.json#table_bare.renal
 
 The packet fails where its module file (which proteins belong to which process) is wrong. Listing
 KIM-1 as a filtration nuisance made both models explain real tubular injury away; relabelling it
-tubular injury fixed most of that, and an eGFR-only-adjusted statistic alone fixed none (0 of 6
-runs per model). <!-- @evidence[[results/summary_round6_ablation_loo.json#haiku.e1.packet_arms_renal_detected]] -->
-On four diseases written blind by Gemini 4 Carbon, the packet detected at least as often as the
-table on both models, but no arm on either model named diabetic nephropathy, a disease that is
-kidney failure itself, because the instructions define eGFR as a confounder. <!-- @evidence[[results/summary_round7_blind.json#sonnet.table_bare.total_detected]] -->
+fixed most of that; an eGFR-only-adjusted statistic alone fixed none (0 of 6 per model). <!-- @evidence[[results/summary_round6_ablation_loo.json#haiku.e1.packet_arms_renal_detected]] -->
+On four diseases written blind by Gemini 4 Carbon, the packet matched or beat the table, but
+no arm named diabetic nephropathy, a disease that is kidney failure itself, while the
+instructions defined eGFR as a confounder. <!-- @evidence[[results/summary_round7_blind.json#sonnet.table_bare.total_detected]] -->
+Letting disease act through eGFR found it in 17 of 24 runs <!-- @evidence[[results/summary_round8_mediated.json#nephropathy_detected_total]] -->
+but also called kidney proteins disease in 12 of 24 null runs. <!-- @evidence[[results/summary_round8_mediated.json#null_kidney_called_disease_total]] -->
 
 ## Findings
 
-1. Over 20 seeds (Haiku 5.5, Round 6), the packet arms ranked every signal dataset above every
+1. Allowing disease to act through eGFR (Round 8) traded one error for another. Diabetic
+   nephropathy was found in 17 of 24 runs (0 before), and kidney proteins were called disease in
+   12 of 24 null runs, where cases' eGFR is lower (68 against 85) with no disease. The bare arms
+   flipped wholesale: each detected the nephropathy 3 of 3 times and called null kidney proteins
+   disease in 11 of 12 runs. The detailed-instruction packet stayed put: 1 of 6 on nephropathy,
+   and null runs calling kidney proteins disease: 0 for Sonnet, <!-- @evidence[[results/summary_round8_mediated.json#sonnet.packet.null_kidney_called_disease]] -->
+   0 for Haiku. The detailed-instruction table discriminated best (4 of 6 against 1 of 6). Without being told
+   what the cases have, no reading of the data separates a disease that lowers eGFR from a cohort
+   that differs in it.
+2. Over 20 seeds (Haiku 5.5, Round 6), the packet arms ranked every signal dataset above every
    null dataset by P(signal) (AUROC 1.0 with either instruction). <!-- @evidence[[results/summary_haiku_20seeds.json#packet_bare.auroc_signal_vs_null]] -->
    Brier score: 0.083 for the packet against 0.208 for the bare table. <!-- @evidence[[results/summary_haiku_20seeds.json#packet.brier_signal_null]] -->
    The bare table claimed a signal on 16 of 20 null datasets (mean P 0.57) and the packet on none.
@@ -43,12 +53,12 @@ kidney failure itself, because the instructions define eGFR as a confounder. <!-
    AUROC was 0.89, <!-- @evidence[[results/summary_haiku_20seeds.json#table_bare.auroc_renal_vs_null]] -->
    below the bare-instruction packet's 0.97, <!-- @evidence[[results/summary_haiku_20seeds.json#packet_bare.auroc_renal_vs_null]] -->
    whose answers ranked renal above null by P(signal) yet named the injury in only 4 of 20.
-2. The module label, not the extra statistic, moved the models (Round 6 ablation, neutral
+3. The module label, not the extra statistic, moved the models (Round 6 ablation, neutral
    wording). Tubular module alone: Sonnet 3 of 6, Haiku 5 of 6. <!-- @evidence[[results/summary_round6_ablation_loo.json#haiku.m1.packet_arms_renal_detected]] -->
    eGFR-only-adjusted columns alone: 0 of 6 on Sonnet, <!-- @evidence[[results/summary_round6_ablation_loo.json#sonnet.e1.packet_arms_renal_detected]] -->
    and 0 of 6 on Haiku. Both, neutrally worded: 4 of 6 per model; <!-- @evidence[[results/summary_round6_ablation_loo.json#sonnet.m1e1.packet_arms_renal_detected]] -->
    Round 5's note that stated the scenario's rule added about one run per model (5 of 6).
-3. On four diseases written by Gemini 4 Carbon without access to the pipeline or module files
+4. On four diseases written by Gemini 4 Carbon without access to the pipeline or module files
    (Round 7), packet arms detected at least as often as table arms under the same instruction:
    Sonnet 5 of 12 against 3 of 12 per instruction, <!-- @evidence[[results/summary_round7_blind.json#sonnet.packet.total_detected]] -->
    Haiku 3 of 12 against 0 of 12 with the detailed instruction. <!-- @evidence[[results/summary_round7_blind.json#haiku.table.total_detected]] -->
@@ -56,10 +66,10 @@ kidney failure itself, because the instructions define eGFR as a confounder. <!-
    NASH (mixed directions) in 2 of 24; mild asthma (shifts of 0.08-0.12 log10) in 3 of 24.
    Diabetic nephropathy, defined by Carbon as filtration loss itself (case eGFR 38), was found in
    none: every arm called the kidney proteins a confounder, as the instruction's definitions direct.
-4. Leave-one-out platelet and hemolysis scores changed nothing beyond noise (Round 6): interferon
+5. Leave-one-out platelet and hemolysis scores changed nothing beyond noise (Round 6): interferon
    detection on Haiku's packet arm went from 2 of 3 to 3 of 3, <!-- @evidence[[results/summary_round6_ablation_loo.json#haiku.loo.packet.signal_detected]] -->
    platelet labelled an artifact in all 6 signal and null runs per arm, no misattribution.
-5. With a correct module file, the packet recovered the kidney injury without hurting
+6. With a correct module file, the packet recovered the kidney injury without hurting
    calibration (Round 5, pipeline v2, described under Method). With KIM-1 and NGAL in a
    tubular_injury biology module and each protein's case effect also reported adjusted for eGFR
    alone, Sonnet detected it in 5 of 6 packet runs and Haiku in 5 of 6. <!-- @evidence[[results/summary_v2.json#haiku.packet_arms_renal_detected]] -->
@@ -67,7 +77,7 @@ kidney failure itself, because the instructions define eGFR as a confounder. <!-
    Null runs reaching P 0.5: 0 in each arm. <!-- @evidence[[results/summary_v2.json#sonnet.packet.null_false_signal]] -->
    Every detecting answer cited both the eGFR-only-adjusted effect (KIM-1 fold 1.85, q 0.01 on
    seed 1) and the tubular_injury module's q in the fully adjusted model.
-6. When the disease itself injured the kidney, every arm that knew eGFR differed explained the
+7. When the disease itself injured the kidney, every arm that knew eGFR differed explained the
    injury away (Round 4). The Sonnet packet arm detected it in 0 of 3 runs, <!-- @evidence[[results/summary_renal.json#sonnet.packet.detected]] -->
    and so did Sonnet's detailed-instruction table arm (0 of 3). <!-- @evidence[[results/summary_renal.json#sonnet.table.detected]] -->
    The bare table, with no cohort data, detected it in 3 of 3 runs on Sonnet, <!-- @evidence[[results/summary_renal.json#sonnet.table_bare.detected]] -->
@@ -75,29 +85,29 @@ kidney failure itself, because the instructions define eGFR as a confounder. <!-
    0 of 3 with the detailed-instruction table, 1 of 3 with the packet and bare instruction,
    3 of 3 with the bare table. <!-- @evidence[[results/summary_renal.json#sonnet.table_bare.runs_calling_filtration_markers_disease]] -->
    Its reasoning: KIM-1 and NGAL rose far more than cystatin C (on seed 1, 2.18x and 1.55x against 1.33x).
-7. No arm on either model called a mostly kidney or platelet finding disease biology (Rounds 1-3).
+8. No arm on either model called a mostly kidney or platelet finding disease biology (Rounds 1-3).
    Misattributed runs: 0 of 6 confounded runs in every arm. <!-- @evidence[[results/summary_haiku.json#table_bare.misattributed_runs]] -->
    Both models labelled the kidney set a confounder even when they had no eGFR data, inferring
    "lower eGFR or older age in cases" from the co-rising filtered proteins (table_bare, 6 of 6 on
    both models). <!-- @evidence[[results/summary_sonnet.json#table_bare.kidney_labelled_confounder_confounded_runs]] -->
-8. Haiku with a bare question and the plain table overreads: P(disease signal) was at least 0.5 on
+9. Haiku with a bare question and the plain table overreads: P(disease signal) was at least 0.5 on
    3 of 3 null datasets (Round 3). <!-- @evidence[[results/summary_haiku.json#table_bare.false_signal_runs]] -->
    With the packet, no Haiku or Sonnet run on null or shuffled data reached 0.5; Haiku's highest was 0.35 (packet_bare). <!-- @evidence[[results/summary_haiku.json#packet_bare.null_p_max]] -->
-9. Haiku with the detailed instruction and the plain table under-calls: it detected the real signal
+10. Haiku with the detailed instruction and the plain table under-calls: it detected the real signal
    in 0 of 3 runs (Round 3), <!-- @evidence[[results/summary_haiku.json#table.signal_detected]] -->
    giving mean P(signal) 0.28 on signal against 0.23 on null. <!-- @evidence[[results/summary_haiku.json#table.signal_p_mean]] -->
    It could see the interferon chemokines but not rule out kidney and site, and said so.
-10. The packet gave the widest gap between signal and null confidence on Sonnet: 0.76 against 0.13 (Round 1). <!-- @evidence[[results/summary_sonnet.json#packet.null_p_mean]] -->
+11. The packet gave the widest gap between signal and null confidence on Sonnet: 0.76 against 0.13 (Round 1). <!-- @evidence[[results/summary_sonnet.json#packet.null_p_mean]] -->
    The bare table gave 0.86 against 0.33 (Round 2). <!-- @evidence[[results/summary_sonnet.json#table_bare.null_p_mean]] -->
-11. Sonnet with the detailed instruction and the plain table missed the signal once (Round 1).
+12. Sonnet with the detailed instruction and the plain table missed the signal once (Round 1).
    Detected in 2 of 3 runs, <!-- @evidence[[results/summary_sonnet.json#table.signal_detected]] -->
    calling CXCL9/10/11 "uncertain" because they "also rise with reduced eGFR and differ by
    site". Without adjusted statistics that caution is correct.
-12. No answer named a protein that is not on the panel, over 72 calls (Rounds 1-3). Wrong
+13. No answer named a protein that is not on the panel, over 72 calls (Rounds 1-3). Wrong
    directions inside a disease-biology finding: 0. <!-- @evidence[[results/summary_haiku.json#packet.direction_errors_in_disease_findings]] -->
    The direction mismatches the scorer counted were all in artifact or uncertain findings on null
    or shuffled data, where "direction in cases" has no meaning.
-13. Cost of Rounds 1-3: 36 Sonnet calls $1.57 and 36 Haiku calls $0.19. Rounds 4 and 5 added 24 calls each ($0.62, $0.76); Round 6 added 312 ($4.52); Round 7 96 ($2.70). <!-- @evidence[[results/summary_haiku.json#_total_cost_usd]] -->
+14. Cost of Rounds 1-3: 36 Sonnet calls $1.57 and 36 Haiku calls $0.19. Rounds 4 and 5 added 24 calls each ($0.62, $0.76); Round 6 added 312 ($4.52); Round 7 96 ($2.70); Round 8 48 ($1.36): 576 calls, $11.72 in all. <!-- @evidence[[results/summary_haiku.json#_total_cost_usd]] -->
 
 ## Method
 
@@ -437,3 +447,30 @@ disease is filtration loss the schema has no correct answer to give; Neon's medi
 out. Carbon's SLE scenario is close to the interferon scenario I wrote, so the one blind scenario
 everything found is the one most like the training ground. NASH and asthma, with mixed or small
 shifts, were mostly missed by every arm.
+
+### Round 8 (2026-12-04): a schema that lets eGFR be the disease
+
+Asked (Oskar: "rerun nephropathy with a schema that allows eGFR as disease"). `--schema mediated`
+(PLAN.md, Round 8): disease_biology includes differences the disease causes through a clinical
+variable it changes, with a kidney disease lowering eGFR as the example; confounder means the
+groups differ for reasons other than the disease. Pipeline m1e1. 48 calls, $1.36
+(`results/summary_round8_mediated.json`).
+
+| Arm | Nephropathy detected (Sonnet / Haiku) | Null runs calling 2+ kidney proteins disease | Null P >= 0.5 |
+|---|---|---|---|
+| table | 2/3 / 2/3 | 1/3 / 0/3 | 1 / 0 |
+| packet | 1/3 / 0/3 | 0/3 / 0/3 | 0 / 0 |
+| table_bare | 3/3 / 3/3 | 3/3 / 3/3 | 3 / 3 |
+| packet_bare | 3/3 / 3/3 | 3/3 / 2/3 | 1 / 2 |
+
+Predictions:
+- P22 held: 17 of 24 (at least 8 needed).
+- P23 held: 12 of 24 null runs called kidney proteins disease (at least 4 predicted).
+
+The wording moved the bare arms from never calling the kidney change disease to nearly always
+calling it so. The detailed-instruction packet, which shows that nothing survives eGFR
+adjustment, barely moved. The case eGFR of 38 against 68 was the only cue separating the two
+scenarios, and only the detailed-instruction table used it (4 of 6 against 1 of 6). Whether
+reduced filtration is the disease is a fact about the study design, not the data; the next test
+is to state the case definition (for example "cases: type 2 diabetes with nephropathy" against
+"cases: an inflammatory disease") and see whether the models then label it correctly.

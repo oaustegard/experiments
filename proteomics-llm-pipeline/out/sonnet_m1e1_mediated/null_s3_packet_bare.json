@@ -1,0 +1,114 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Renal filtration/injury markers track lower eGFR in cases",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "P012",
+          "P018",
+          "P003",
+          "M01",
+          "M03",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86). The unadjusted rise disappears after eGFR adjustment (Cystatin C q_adj 0.99). Effect is eGFR-mediated, with no independent signal. Could be a confounder if eGFR is unrelated to disease."
+      },
+      {
+        "label": "Platelet-release proteins driven by site B and platelet score",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "P022",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "Cases are concentrated at site B (36 of 50 vs 16 of 50 controls), which has high platelet scores. AX1 tracks platelet_score (rho 0.83) and site. Module effect vanishes after adjustment (q_adj 0.95)."
+      },
+      {
+        "label": "FABP4 elevation explained by higher BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P008",
+          "M05"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). BMI is the strongest covariate (p 1e-9), and FABP4 fc_adj is 0.998."
+      }
+    ],
+    "summary": "No assay or module reaches q<0.10 after adjustment. Unadjusted hits are explained by covariate imbalance: kidney markers by lower eGFR in cases, platelet proteins by site B and platelet-release score, and FABP4 by BMI. The lower eGFR could be a disease consequence, so kidney findings are only moderately attributable to biology, and there is no independent signal beyond it. Residual unadjusted trends such as the iron module (adjusted z 0.31, q 0.95) are not supported. Overall evidence for a specific disease-related protein signal is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.12,\n \"findings\": [\n  {\"label\": \"Renal filtration/injury markers track lower eGFR in cases\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P001\", \"P002\", \"P005\", \"P011\", \"P012\", \"P018\", \"P003\", \"M01\", \"M03\", \"AX2\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86). The unadjusted rise disappears after eGFR adjustment (Cystatin C q_adj 0.99). Effect is eGFR-mediated, with no independent signal. Could be a confounder if eGFR is unrelated to disease.\"},\n  {\"label\": \"Platelet-release proteins driven by site B and platelet score\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"P004\", \"P006\", \"P007\", \"P010\", \"P022\", \"M02\", \"AX1\"],\n   \"rationale\": \"Cases are concentrated at site B (36 of 50 vs 16 of 50 controls), which has high platelet scores. AX1 tracks platelet_score (rho 0.83) and site. Module effect vanishes after adjustment (q_adj 0.95).\"},\n  {\"label\": \"FABP4 elevation explained by higher BMI\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"P008\", \"M05\"],\n   \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). BMI is the strongest covariate (p 1e-9), and FABP4 fc_adj is 0.998.\"}\n ],\n \"summary\": \"No assay or module reaches q<0.10 after adjustment. Unadjusted hits are explained by covariate imbalance: kidney markers by lower eGFR in cases, platelet proteins by site B and platelet-release score, and FABP4 by BMI. The lower eGFR could be a disease consequence, so kidney findings are only moderately attributable to biology, and there is no independent signal beyond it. Residual unadjusted trends such as the iron module (adjusted z 0.31, q 0.95) are not supported. Overall evidence for a specific disease-related protein signal is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.054761500000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13827,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2019,
+    "output_tokens_details": {
+      "thinking_tokens": 1038
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13827
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2019,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13827,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13827,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22339
+}

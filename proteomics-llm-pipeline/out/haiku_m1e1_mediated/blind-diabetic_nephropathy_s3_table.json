@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "eGFR-clearance cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "Endostatin",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "Cystatin C ratio 2.176 q=2.4e-12",
+          "B2M ratio 2.122 q=2.4e-12",
+          "TNF-RII ratio 2.011 q=8.3e-10",
+          "cohort eGFR 39.9 vs 86.3"
+        ],
+        "rationale": "Renal-clearance proteins rise 1.4 to 2.2-fold, and the cystatin C ratio matches the roughly 2.2-fold eGFR gap. This is disease biology only if the disease is renal. Re-test after eGFR adjustment."
+      },
+      {
+        "label": "Tubular injury and kidney-stress markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "FGF-23",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "HAVCR1-KIM-1 ratio 2.532 q=1.5e-7",
+          "NGAL-LCN2 ratio 1.497 q=2.5e-6",
+          "FGF-23 ratio 1.741 q=3.8e-5",
+          "GDF-15 ratio 1.891 q=2.2e-5"
+        ],
+        "rationale": "Injury markers rise beyond pure filtration effects, consistent with renal damage. FGF-23 and GDF-15 also track age and inflammation, so residual confounding is possible."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.218 q=0.02",
+          "PDGF-A-B ratio 2.134 q=0.02",
+          "RANTES ratio 1.701 q=0.02",
+          "site counts: cases 36 at B, controls 34 at A"
+        ],
+        "rationale": "Co-elevated platelet-release proteins could reflect CKD-related platelet activation or preanalytical activation during processing. Cases cluster at site B, so processing differences cannot be excluded."
+      },
+      {
+        "label": "BMI-linked adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "FABP4 ratio 2.116 p=3e-7",
+          "BMI 28.2 vs 26.4"
+        ],
+        "rationale": "A 2.1-fold FABP4 rise is large for a 1.8-unit BMI difference. Adiposity or CKD could contribute. Adjust for BMI and eGFR before interpreting."
+      },
+      {
+        "label": "Site and sex imbalance",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "site A 14 cases vs 34 controls; site B 36 vs 16",
+          "sex F/M 20/30 cases vs 29/21 controls"
+        ],
+        "rationale": "Cases and controls sit largely at different sites, and sex distribution differs. Without site-stratified data, site-driven effects cannot be separated from disease effects in any protein."
+      }
+    ],
+    "summary": "The dominant signal is a robust eGFR-linked clearance and kidney-injury profile (cystatin C, B2M, TNF-RI/II, endostatin, KIM-1, NGAL), matching a roughly 46 mL/min eGFR gap. It counts as disease biology only if the disease is renal, so re-test after eGFR adjustment. A platelet alpha-granule cluster (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) is uncertain: it could reflect CKD-related activation or preanalytical handling, and it is confounded by site, since most cases are at site B. Site and sex imbalance are strong and cannot be assessed without site-stratified data. Most other assays are null. Many low-detection cytokines (IL-17C, IL-23, GM-CSF, IL-4) are largely below LLOD and uninterpretable. Recommend eGFR-, site-, and BMI-adjusted models plus within-site comparisons."
+  },
+  "raw": "{\"p_disease_signal\": 0.75, \"findings\": [{\"label\": \"eGFR-clearance cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"Endostatin\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"Cystatin C ratio 2.176 q=2.4e-12\", \"B2M ratio 2.122 q=2.4e-12\", \"TNF-RII ratio 2.011 q=8.3e-10\", \"cohort eGFR 39.9 vs 86.3\"], \"rationale\": \"Renal-clearance proteins rise 1.4 to 2.2-fold, and the cystatin C ratio matches the roughly 2.2-fold eGFR gap. This is disease biology only if the disease is renal. Re-test after eGFR adjustment.\"}, {\"label\": \"Tubular injury and kidney-stress markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"FGF-23\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"HAVCR1-KIM-1 ratio 2.532 q=1.5e-7\", \"NGAL-LCN2 ratio 1.497 q=2.5e-6\", \"FGF-23 ratio 1.741 q=3.8e-5\", \"GDF-15 ratio 1.891 q=2.2e-5\"], \"rationale\": \"Injury markers rise beyond pure filtration effects, consistent with renal damage. FGF-23 and GDF-15 also track age and inflammation, so residual confounding is possible.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"NAP-2-CXCL7 ratio 2.218 q=0.02\", \"PDGF-A-B ratio 2.134 q=0.02\", \"RANTES ratio 1.701 q=0.02\", \"site counts: cases 36 at B, controls 34 at A\"], \"rationale\": \"Co-elevated platelet-release proteins could reflect CKD-related platelet activation or preanalytical activation during processing. Cases cluster at site B, so processing differences cannot be excluded.\"}, {\"label\": \"BMI-linked adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"FABP4 ratio 2.116 p=3e-7\", \"BMI 28.2 vs 26.4\"], \"rationale\": \"A 2.1-fold FABP4 rise is large for a 1.8-unit BMI difference. Adiposity or CKD could contribute. Adjust for BMI and eGFR before interpreting.\"}, {\"label\": \"Site and sex imbalance\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"site A 14 cases vs 34 controls; site B 36 vs 16\", \"sex F/M 20/30 cases vs 29/21 controls\"], \"rationale\": \"Cases and controls sit largely at different sites, and sex distribution differs. Without site-stratified data, site-driven effects cannot be separated from disease effects in any protein.\"}], \"summary\": \"The dominant signal is a robust eGFR-linked clearance and kidney-injury profile (cystatin C, B2M, TNF-RI/II, endostatin, KIM-1, NGAL), matching a roughly 46 mL/min eGFR gap. It counts as disease biology only if the disease is renal, so re-test after eGFR adjustment. A platelet alpha-granule cluster (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) is uncertain: it could reflect CKD-related activation or preanalytical handling, and it is confounded by site, since most cases are at site B. Site and sex imbalance are strong and cannot be assessed without site-stratified data. Most other assays are null. Many low-detection cytokines (IL-17C, IL-23, GM-CSF, IL-4) are largely below LLOD and uninterpretable. Recommend eGFR-, site-, and BMI-adjusted models plus within-site comparisons.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00465895,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6398,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7718,
+    "output_tokens_details": {
+      "thinking_tokens": 6141
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6398
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7718,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6398,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6398,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7627
+}

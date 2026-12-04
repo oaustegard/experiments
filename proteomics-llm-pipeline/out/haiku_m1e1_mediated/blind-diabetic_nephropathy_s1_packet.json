@@ -1,0 +1,186 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "kidney filtration markers tracking eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.4,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P006",
+          "P007"
+        ],
+        "rationale": "Strongly higher unadjusted and tracking eGFR (cases 39 vs controls 86 mL/min; AX1 rho 0.94 with eGFR). Effects vanish after eGFR adjustment (M01 q_adj 0.82). Counts as disease biology only if the disease lowers eGFR."
+      },
+      {
+        "label": "tubular injury markers (unadjusted only)",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M02",
+          "P005",
+          "P009"
+        ],
+        "rationale": "KIM-1 raised unadjusted (FC 2.6) but adjusted FC is 1.10 and NGAL 0.80; M02 q_adj 0.73. Tubular injury cannot be separated from eGFR loss with these data."
+      },
+      {
+        "label": "platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M04",
+          "AX2",
+          "P013",
+          "P014",
+          "P017",
+          "P019",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is 0.73 in cases vs 0.08 in controls (p=1.7e-4) and higher at site B. EGFR-only FCs near 2 fall to about 1.1 once platelet_score is added, consistent with ex vivo activation."
+      },
+      {
+        "label": "site B collection imbalance",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C",
+          "FGF-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "covariate_balance.site",
+          "P030",
+          "P023",
+          "P007"
+        ],
+        "rationale": "35 of 50 cases are site B vs 9 of 50 controls (p=4.7e-7). Site B also tracks platelet score and several protein shifts (I-TAC-CXCL11 site_B p=0.00087). Site, not disease, likely drives these."
+      },
+      {
+        "label": "IFN-gamma chemokine module (unadjusted only)",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M05",
+          "P011",
+          "P030"
+        ],
+        "rationale": "Module is nominally up unadjusted (q 0.005), but the adjusted effect is near zero (effect_adj_z 0.023, q_adj 0.89) and no member has q<0.05. Likely eGFR- or site-related; biology cannot be called."
+      },
+      {
+        "label": "erythrocyte lysis module (largest adjusted shift)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M12",
+          "AX5",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Largest adjusted module effect (z -0.52) but q_adj 0.71. Residual correlation of -0.5 among members makes the score unstable. Case hemolysis scores do not differ (p=0.69)."
+      },
+      {
+        "label": "adipokine and IGFBP modules (non-significant)",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4",
+          "IGFBP-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M03",
+          "M06",
+          "P010",
+          "P020",
+          "P021"
+        ],
+        "rationale": "Nominal unadjusted shifts (FABP4 FC 1.8), and BMI is balanced (p=0.51). Adjusted q values are 0.71 to 0.73 and no member has q<0.10, so there is no evidence of disease biology."
+      }
+    ],
+    "summary": "No protein or module survives covariate adjustment (no q_adj<0.10). Unadjusted case-control differences are explained by eGFR (cases 39 vs controls 86 mL/min; AX1 correlates 0.94 with eGFR) and by a platelet-release and site B pattern consistent with preanalytical handling, not a clean disease signal. Caveat: if the disease lowers eGFR, adjusting for it removes genuine disease biology, so kidney markers cannot be dismissed as artifact. With 50 per group and 99 assays, power for modest effects is limited, and null adjusted results do not prove absence of biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"kidney filtration markers tracking eGFR\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.4, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P006\", \"P007\"], \"rationale\": \"Strongly higher unadjusted and tracking eGFR (cases 39 vs controls 86 mL/min; AX1 rho 0.94 with eGFR). Effects vanish after eGFR adjustment (M01 q_adj 0.82). Counts as disease biology only if the disease lowers eGFR.\"}, {\"label\": \"tubular injury markers (unadjusted only)\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M02\", \"P005\", \"P009\"], \"rationale\": \"KIM-1 raised unadjusted (FC 2.6) but adjusted FC is 1.10 and NGAL 0.80; M02 q_adj 0.73. Tubular injury cannot be separated from eGFR loss with these data.\"}, {\"label\": \"platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"M04\", \"AX2\", \"P013\", \"P014\", \"P017\", \"P019\", \"platelet_release\"], \"rationale\": \"Platelet score is 0.73 in cases vs 0.08 in controls (p=1.7e-4) and higher at site B. EGFR-only FCs near 2 fall to about 1.1 once platelet_score is added, consistent with ex vivo activation.\"}, {\"label\": \"site B collection imbalance\", \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\", \"FGF-23\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"covariate_balance.site\", \"P030\", \"P023\", \"P007\"], \"rationale\": \"35 of 50 cases are site B vs 9 of 50 controls (p=4.7e-7). Site B also tracks platelet score and several protein shifts (I-TAC-CXCL11 site_B p=0.00087). Site, not disease, likely drives these.\"}, {\"label\": \"IFN-gamma chemokine module (unadjusted only)\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M05\", \"P011\", \"P030\"], \"rationale\": \"Module is nominally up unadjusted (q 0.005), but the adjusted effect is near zero (effect_adj_z 0.023, q_adj 0.89) and no member has q<0.05. Likely eGFR- or site-related; biology cannot be called.\"}, {\"label\": \"erythrocyte lysis module (largest adjusted shift)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M12\", \"AX5\", \"erythrocyte_lysis\"], \"rationale\": \"Largest adjusted module effect (z -0.52) but q_adj 0.71. Residual correlation of -0.5 among members makes the score unstable. Case hemolysis scores do not differ (p=0.69).\"}, {\"label\": \"adipokine and IGFBP modules (non-significant)\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\", \"IGFBP-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M03\", \"M06\", \"P010\", \"P020\", \"P021\"], \"rationale\": \"Nominal unadjusted shifts (FABP4 FC 1.8), and BMI is balanced (p=0.51). Adjusted q values are 0.71 to 0.73 and no member has q<0.10, so there is no evidence of disease biology.\"}], \"summary\": \"No protein or module survives covariate adjustment (no q_adj<0.10). Unadjusted case-control differences are explained by eGFR (cases 39 vs controls 86 mL/min; AX1 correlates 0.94 with eGFR) and by a platelet-release and site B pattern consistent with preanalytical handling, not a clean disease signal. Caveat: if the disease lowers eGFR, adjusting for it removes genuine disease biology, so kidney markers cannot be dismissed as artifact. With 50 per group and 99 assays, power for modest effects is limited, and null adjusted results do not prove absence of biology.\"}",
+  "cost_usd": 0.00683495,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14114,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10141,
+    "output_tokens_details": {
+      "thinking_tokens": 8373
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14114
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10141,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14114,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14114,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22893
+}

@@ -1,0 +1,175 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "Kidney filtration markers explained by eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "AX1",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Large unadjusted rise is fully explained by eGFR (cases 38.8 vs 83.3 mL/min). eGFR-only FC is about 0.97 to 1.5 with q of at least 0.46; module adjusted z is 0.20. If the disease lowers eGFR this is disease_biology; the packet cannot separate the two."
+      },
+      {
+        "label": "Tubular injury markers explained by eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007",
+          "M01"
+        ],
+        "rationale": "KIM-1 and NGAL rise unadjusted (FC 2.27, 1.69) but eGFR-only adjustment removes the effect (FC 0.99, 1.12; q of at least 0.96). Consistent with eGFR-mediated injury; disease versus filtration effect not separable."
+      },
+      {
+        "label": "Platelet-release signal driven by handling and site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "P010",
+          "P017",
+          "P023",
+          "covariate_balance.site",
+          "AX2"
+        ],
+        "rationale": "Platelet_release score is higher in cases (0.54 vs -0.01, p=0.0009), but is site B-driven (B 1.0 vs A -0.41) and site B is case-enriched. No samples flagged. Alpha-granule release ex vivo points to handling and site processing, not disease."
+      },
+      {
+        "label": "Site B imbalance confounds the contrast",
+        "proteins": [
+          "VEGF-A",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "covariate_balance.site",
+          "AX2"
+        ],
+        "rationale": "Cases are 64% site B versus 32% of controls (p=0.003). Site B samples carry higher platelet and AX2 scores (AX2 vs site_B rho=0.63). Site_B is in the adjusted model, so residual effects should be read cautiously."
+      },
+      {
+        "label": "Neutrophil granule rise not robust to adjustment",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03",
+          "covariate_balance.site"
+        ],
+        "rationale": "Modest unadjusted rise (module z 0.36, q 0.001) disappears after adjustment (z -0.03, q 0.88). Delayed processing or site could explain it; not separable here; no protein q<0.05."
+      },
+      {
+        "label": "Weak IGFBP rise, not significant",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2",
+          "IGFBP-3"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M06",
+          "P012",
+          "P020"
+        ],
+        "rationale": "Consistent small rise (module same-direction 1.0; adjusted z 0.45) with no member q<0.05 (IGFBP-1 q 0.73, IGFBP-2 q 0.61). Possible biology or eGFR effect; too weak to report as a disease signal."
+      },
+      {
+        "label": "PRDX-6 tracks hemolysis score, not case status",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P022",
+          "M16",
+          "AX5"
+        ],
+        "rationale": "Raw rise (FC 1.41, q 0.13) tracks hemolysis_score (p=1.5e-11), not case status; group hemolysis is similar (p=0.76). Adjusted FC 1.45 but q 0.65; not a credible disease marker."
+      }
+    ],
+    "summary": "No protein or module shows a credible case-control signal after adjustment: no assay has q<0.10 and all adjusted module q values are at least 0.18. Unadjusted kidney markers (Cystatin C, B2M, TNF-RI/II, KIM-1, NGAL) reflect a large eGFR gap (38.8 vs 83.3) and vanish when eGFR is modelled. Platelet-release and neutrophil-granule signals track handling and site B, which is over-represented in cases (p=0.003) and has higher platelet scores; no samples were flagged. Hemolysis does not differ by group. Remaining signals (IGFBP-1/2/3, PRDX-6) are too weak. Disease biology cannot be separated from eGFR-mediated effects without knowing the disease. The study shows no independent protein-level disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.25, \"findings\": [{\"label\": \"Kidney filtration markers explained by eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"AX1\", \"covariate_balance.egfr\"], \"rationale\": \"Large unadjusted rise is fully explained by eGFR (cases 38.8 vs 83.3 mL/min). eGFR-only FC is about 0.97 to 1.5 with q of at least 0.46; module adjusted z is 0.20. If the disease lowers eGFR this is disease_biology; the packet cannot separate the two.\"}, {\"label\": \"Tubular injury markers explained by eGFR\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.45, \"evidence\": [\"M02\", \"P006\", \"P007\", \"M01\"], \"rationale\": \"KIM-1 and NGAL rise unadjusted (FC 2.27, 1.69) but eGFR-only adjustment removes the effect (FC 0.99, 1.12; q of at least 0.96). Consistent with eGFR-mediated injury; disease versus filtration effect not separable.\"}, {\"label\": \"Platelet-release signal driven by handling and site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"P010\", \"P017\", \"P023\", \"covariate_balance.site\", \"AX2\"], \"rationale\": \"Platelet_release score is higher in cases (0.54 vs -0.01, p=0.0009), but is site B-driven (B 1.0 vs A -0.41) and site B is case-enriched. No samples flagged. Alpha-granule release ex vivo points to handling and site processing, not disease.\"}, {\"label\": \"Site B imbalance confounds the contrast\", \"proteins\": [\"VEGF-A\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"covariate_balance.site\", \"AX2\"], \"rationale\": \"Cases are 64% site B versus 32% of controls (p=0.003). Site B samples carry higher platelet and AX2 scores (AX2 vs site_B rho=0.63). Site_B is in the adjusted model, so residual effects should be read cautiously.\"}, {\"label\": \"Neutrophil granule rise not robust to adjustment\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M03\", \"covariate_balance.site\"], \"rationale\": \"Modest unadjusted rise (module z 0.36, q 0.001) disappears after adjustment (z -0.03, q 0.88). Delayed processing or site could explain it; not separable here; no protein q<0.05.\"}, {\"label\": \"Weak IGFBP rise, not significant\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\", \"IGFBP-3\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M06\", \"P012\", \"P020\"], \"rationale\": \"Consistent small rise (module same-direction 1.0; adjusted z 0.45) with no member q<0.05 (IGFBP-1 q 0.73, IGFBP-2 q 0.61). Possible biology or eGFR effect; too weak to report as a disease signal.\"}, {\"label\": \"PRDX-6 tracks hemolysis score, not case status\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P022\", \"M16\", \"AX5\"], \"rationale\": \"Raw rise (FC 1.41, q 0.13) tracks hemolysis_score (p=1.5e-11), not case status; group hemolysis is similar (p=0.76). Adjusted FC 1.45 but q 0.65; not a credible disease marker.\"}], \"summary\": \"No protein or module shows a credible case-control signal after adjustment: no assay has q<0.10 and all adjusted module q values are at least 0.18. Unadjusted kidney markers (Cystatin C, B2M, TNF-RI/II, KIM-1, NGAL) reflect a large eGFR gap (38.8 vs 83.3) and vanish when eGFR is modelled. Platelet-release and neutrophil-granule signals track handling and site B, which is over-represented in cases (p=0.003) and has higher platelet scores; no samples were flagged. Hemolysis does not differ by group. Remaining signals (IGFBP-1/2/3, PRDX-6) are too weak. Disease biology cannot be separated from eGFR-mediated effects without knowing the disease. The study shows no independent protein-level disease signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0088447,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14096,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 14165,
+    "output_tokens_details": {
+      "thinking_tokens": 12307
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14096
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 14165,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14096,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14096,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22870
+}

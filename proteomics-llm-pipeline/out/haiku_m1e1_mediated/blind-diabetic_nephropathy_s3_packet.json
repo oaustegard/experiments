@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Filtration markers explained by eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P009"
+        ],
+        "rationale": "Unadjusted 1.7\u20132.1-fold higher in cases, but effects vanish after eGFR adjustment (M01 adj z \u22120.05, q 0.96) and in the eGFR-only model; cases eGFR 40 vs 86. If the disease is itself CKD, eGFR is a mediator and this becomes disease_biology."
+      },
+      {
+        "label": "Tubular injury markers track eGFR loss",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007"
+        ],
+        "rationale": "KIM-1 unadjusted FC 2.5 (q 7e-9) falls to 0.97 after adjustment; NGAL 1.11 adjusted, not significant; M02 adj z 0.10. Signal is indistinguishable from eGFR loss; no independent tubular injury evidence."
+      },
+      {
+        "label": "Platelet release tracks site B and handling",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M05",
+          "AX2",
+          "qc.preanalytical_scores.platelet_release",
+          "P012",
+          "P013",
+          "P014",
+          "P019"
+        ],
+        "rationale": "platelet_release score 0.64 vs 0.12 (p=0.002) tracks site B (1.09 vs \u22120.39) and AX2; adjusted PF-4 estimate flips (0.63 vs 1.96 eGFR-only). No sample flagged, so artifact is sub-threshold; treat as handling/site."
+      },
+      {
+        "label": "Adipokine signal tracks BMI",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "M03",
+          "P008",
+          "P017",
+          "P015",
+          "qc.covariate_balance.bmi"
+        ],
+        "rationale": "BMI differs (28.2 vs 26.4, p=0.019); FABP4 unadjusted FC 2.06 falls to 1.05 after BMI adjustment (bmi p=1e-9); M03 adjusted z \u22120.04, q 0.96. Pattern is BMI-driven."
+      }
+    ],
+    "summary": "No protein survives adjustment (proteins_q_adj_lt_0_10 empty; every module adjusted q \u22650.7). Unadjusted case excess in filtration markers (B2M, Cystatin C, TNF-RI/II, Endostatin, FGF-23) is explained by eGFR (39.9 vs 86.3); FABP4 and adipokines track BMI. The platelet-release signal tracks site B enrichment in cases (36 vs 16) and unstable adjusted estimates, consistent with preanalytical handling. Hemolysis shows no group difference. Main caveat: if the disease is CKD, eGFR is a mediator, and adjusting for it removes genuine disease biology; the disease definition is needed to decide."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Filtration markers explained by eGFR\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P009\"], \"rationale\": \"Unadjusted 1.7\u20132.1-fold higher in cases, but effects vanish after eGFR adjustment (M01 adj z \u22120.05, q 0.96) and in the eGFR-only model; cases eGFR 40 vs 86. If the disease is itself CKD, eGFR is a mediator and this becomes disease_biology.\"}, {\"label\": \"Tubular injury markers track eGFR loss\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"M02\", \"P006\", \"P007\"], \"rationale\": \"KIM-1 unadjusted FC 2.5 (q 7e-9) falls to 0.97 after adjustment; NGAL 1.11 adjusted, not significant; M02 adj z 0.10. Signal is indistinguishable from eGFR loss; no independent tubular injury evidence.\"}, {\"label\": \"Platelet release tracks site B and handling\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M05\", \"AX2\", \"qc.preanalytical_scores.platelet_release\", \"P012\", \"P013\", \"P014\", \"P019\"], \"rationale\": \"platelet_release score 0.64 vs 0.12 (p=0.002) tracks site B (1.09 vs \u22120.39) and AX2; adjusted PF-4 estimate flips (0.63 vs 1.96 eGFR-only). No sample flagged, so artifact is sub-threshold; treat as handling/site.\"}, {\"label\": \"Adipokine signal tracks BMI\", \"proteins\": [\"FABP4\", \"Adiponectin\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"M03\", \"P008\", \"P017\", \"P015\", \"qc.covariate_balance.bmi\"], \"rationale\": \"BMI differs (28.2 vs 26.4, p=0.019); FABP4 unadjusted FC 2.06 falls to 1.05 after BMI adjustment (bmi p=1e-9); M03 adjusted z \u22120.04, q 0.96. Pattern is BMI-driven.\"}], \"summary\": \"No protein survives adjustment (proteins_q_adj_lt_0_10 empty; every module adjusted q \u22650.7). Unadjusted case excess in filtration markers (B2M, Cystatin C, TNF-RI/II, Endostatin, FGF-23) is explained by eGFR (39.9 vs 86.3); FABP4 and adipokines track BMI. The platelet-release signal tracks site B enrichment in cases (36 vs 16) and unstable adjusted estimates, consistent with preanalytical handling. Hemolysis shows no group difference. Main caveat: if the disease is CKD, eGFR is a mediator, and adjusting for it removes genuine disease biology; the disease definition is needed to decide.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.00744445,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14058,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11374,
+    "output_tokens_details": {
+      "thinking_tokens": 10096
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14058
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11374,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14058,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14058,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22902
+}

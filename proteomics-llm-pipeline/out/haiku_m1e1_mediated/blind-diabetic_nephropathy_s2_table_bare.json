@@ -1,0 +1,148 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.9,
+    "findings": [
+      {
+        "label": "Renal clearance cluster (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "rationale": "Renally cleared proteins rise together, with cystatin C about 2x. This pattern implies lower glomerular filtration in cases, an eGFR change the disease plausibly causes."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "Proximal tubular injury markers are up 1.7-2.3x with well-quantified values (KIM-1 only 4% below LLOD). NGAL also responds to inflammation, so kidney injury is the likely driver."
+      },
+      {
+        "label": "FGF-23 mineral-metabolism signal",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "FGF-23"
+        ],
+        "rationale": "FGF-23 is 1.6x higher (q=0.0007), consistent with CKD mineral-bone disturbance. It is also partly driven by reduced kidney clearance, which fits the renal cluster."
+      },
+      {
+        "label": "Platelet alpha-granule chemokines",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4"
+        ],
+        "rationale": "CXCL7 is 2.2x (q=0.007) and PF-4 1.6x. Platelet release during clotting or delayed processing is a classic preanalytical artifact, though true platelet activation is possible. Check processing times and platelet counts."
+      },
+      {
+        "label": "Fasting/metabolic-linked markers",
+        "proteins": [
+          "IGFBP-1",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IGFBP-1",
+          "FABP4"
+        ],
+        "rationale": "IGFBP-1 is strongly insulin- and fasting-responsive, so collection timing could drive it. FABP4 tracks adiposity and kidney function. Adjust for fasting status and BMI."
+      },
+      {
+        "label": "Near-LLOD cytokines (not interpretable)",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "IL-1b",
+          "IFN-b",
+          "IL-31",
+          "IL-13"
+        ],
+        "rationale": "Medians sit at LLOD-substitution values: IFN-b ratio is 1.0 with 69% below LLOD, and IL-1b control is 0.05 with 54% below LLOD. Ratios are unreliable."
+      }
+    ],
+    "summary": "The case-control difference is real and reproducible, and it is dominated by renally cleared and kidney-injury proteins: Cystatin C 2.1x, B2M 1.9x, TNF-RI/II, GDF-15, Endostatin, NGAL, KIM-1, and FGF-23. The pattern implies lower eGFR in cases (cystatin C about 1.5 vs 0.72 mg/L), consistent with CKD-type disease biology rather than a broad inflammatory signature; most cytokines are null. Platelet chemokines (CXCL7, CXCL4) and IGFBP-1/FABP4 need preanalytical and fasting checks. Low-abundance cytokines near LLOD are not interpretable. Confirm with measured eGFR or creatinine, albuminuria, and covariate adjustment for age, sex, and BMI."
+  },
+  "raw": "```json\n{\"p_disease_signal\": 0.9,\n \"findings\": [\n  {\"label\": \"Renal clearance cluster (eGFR-linked)\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\", \"GDF-15\"],\n   \"rationale\": \"Renally cleared proteins rise together, with cystatin C about 2x. This pattern implies lower glomerular filtration in cases, an eGFR change the disease plausibly causes.\"},\n  {\"label\": \"Tubular injury markers\",\n   \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"],\n   \"rationale\": \"Proximal tubular injury markers are up 1.7-2.3x with well-quantified values (KIM-1 only 4% below LLOD). NGAL also responds to inflammation, so kidney injury is the likely driver.\"},\n  {\"label\": \"FGF-23 mineral-metabolism signal\",\n   \"proteins\": [\"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"FGF-23\"],\n   \"rationale\": \"FGF-23 is 1.6x higher (q=0.0007), consistent with CKD mineral-bone disturbance. It is also partly driven by reduced kidney clearance, which fits the renal cluster.\"},\n  {\"label\": \"Platelet alpha-granule chemokines\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.35,\n   \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\"],\n   \"rationale\": \"CXCL7 is 2.2x (q=0.007) and PF-4 1.6x. Platelet release during clotting or delayed processing is a classic preanalytical artifact, though true platelet activation is possible. Check processing times and platelet counts.\"},\n  {\"label\": \"Fasting/metabolic-linked markers\",\n   \"proteins\": [\"IGFBP-1\", \"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"IGFBP-1\", \"FABP4\"],\n   \"rationale\": \"IGFBP-1 is strongly insulin- and fasting-responsive, so collection timing could drive it. FABP4 tracks adiposity and kidney function. Adjust for fasting status and BMI.\"},\n  {\"label\": \"Near-LLOD cytokines (not interpretable)\",\n   \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"IL-1b\", \"IFN-b\", \"IL-31\", \"IL-13\"],\n   \"rationale\": \"Medians sit at LLOD-substitution values: IFN-b ratio is 1.0 with 69% below LLOD, and IL-1b control is 0.05 with 54% below LLOD. Ratios are unreliable.\"}\n ],\n \"summary\": \"The case-control difference is real and reproducible, and it is dominated by renally cleared and kidney-injury proteins: Cystatin C 2.1x, B2M 1.9x, TNF-RI/II, GDF-15, Endostatin, NGAL, KIM-1, and FGF-23. The pattern implies lower eGFR in cases (cystatin C about 1.5 vs 0.72 mg/L), consistent with CKD-type disease biology rather than a broad inflammatory signature; most cytokines are null. Platelet chemokines (CXCL7, CXCL4) and IGFBP-1/FABP4 need preanalytical and fasting checks. Low-abundance cytokines near LLOD are not interpretable. Confirm with measured eGFR or creatinine, albuminuria, and covariate adjustment for age, sex, and BMI.\"}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.00520945,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6058,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8904,
+    "output_tokens_details": {
+      "thinking_tokens": 7309
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6058
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8904,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6058,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6058,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6800
+}

@@ -4268,7 +4268,9 @@ ablation showed the module label did the work and an eGFR-only statistic alone d
 20 seeds the packet's P(signal) separated signal from null perfectly (AUROC 1.0) where the bare
 table claimed a signal on 16 of 20 nulls, so the bare table's kidney-injury detections were
 overcalling. And a disease that is itself kidney failure cannot be scored as disease while the
-instructions define eGFR as a confounder. Test the module file on a scenario where its nuisance
+instructions define eGFR as a confounder; rewording to let disease act through eGFR found it
+(17 of 24) but called kidney proteins disease on null data in 12 of 24, since only the study design
+says which it is. Give the interpreter the case definition. Test the module file on a scenario where its nuisance
 labels are wrong, and include one where a usual confounder is the disease.
 
 ### Frozen decision-model [MASK] vectors learn a listener's taste far slower than counted features (strudel-taste)

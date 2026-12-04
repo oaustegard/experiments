@@ -1,0 +1,95 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.55,
+    "findings": [
+      {
+        "label": "Kidney filtration markers raised via lower eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P015"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 85, p=1e-7), with age and BMI balanced. The unadjusted module effect (q=3e-6) vanishes once eGFR is modelled, so this is eGFR-mediated, with no independent protein effect."
+      },
+      {
+        "label": "Platelet activation, site-linked preanalytical artifact",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "AX2",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028"
+        ],
+        "rationale": "Platelet score tracks site B (1.16 vs -0.19), and cases are mostly from site B (35 of 44). Fold changes of about 1.8 drop to about 1 after adjustment, consistent with ex vivo release, not disease."
+      }
+    ],
+    "summary": "No protein survives adjustment (none at q_adj<0.10). Unadjusted case-control differences are dominated by two structures. First, cases have lower eGFR, which raises B2M, Cystatin C, TNF-RI/RII and GDF-15. That is plausibly disease-mediated, but it is not protein-specific disease signal. Second, cases come mostly from site B, which has high platelet-release scores, so PF-4, NAP-2, CD40L, PDGF-A-B and RANTES are probably site/processing artifacts. Site and disease are heavily confounded (p=5e-7), which limits power and attribution. Other modules, including tubular injury, interferon response and neuro injury, show nothing credible. Overall evidence for specific disease biology is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.55,\n \"findings\": [\n  {\"label\": \"Kidney filtration markers raised via lower eGFR\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P006\", \"P015\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 85, p=1e-7), with age and BMI balanced. The unadjusted module effect (q=3e-6) vanishes once eGFR is modelled, so this is eGFR-mediated, with no independent protein effect.\"},\n  {\"label\": \"Platelet activation, site-linked preanalytical artifact\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"M02\", \"AX1\", \"AX2\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\"],\n   \"rationale\": \"Platelet score tracks site B (1.16 vs -0.19), and cases are mostly from site B (35 of 44). Fold changes of about 1.8 drop to about 1 after adjustment, consistent with ex vivo release, not disease.\"}\n ],\n \"summary\": \"No protein survives adjustment (none at q_adj<0.10). Unadjusted case-control differences are dominated by two structures. First, cases have lower eGFR, which raises B2M, Cystatin C, TNF-RI/RII and GDF-15. That is plausibly disease-mediated, but it is not protein-specific disease signal. Second, cases come mostly from site B, which has high platelet-release scores, so PF-4, NAP-2, CD40L, PDGF-A-B and RANTES are probably site/processing artifacts. Site and disease are heavily confounded (p=5e-7), which limits power and attribution. Other modules, including tubular injury, interferon response and neuro injury, show nothing credible. Overall evidence for specific disease biology is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.054249,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13914,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1946,
+    "output_tokens_details": {
+      "thinking_tokens": 1123
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13914
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1946,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13914,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13914,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22419
+}

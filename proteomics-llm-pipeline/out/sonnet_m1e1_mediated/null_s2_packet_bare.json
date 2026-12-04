@@ -1,0 +1,121 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "eGFR-linked renal clearance markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "AX2",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68 vs 83, p=7e-6). Unadjusted elevation (q=1.5e-5) vanishes after eGFR adjustment. This is eGFR-mediated, so it is a disease consequence if the eGFR drop is disease-caused. It is not an independent protein effect."
+      },
+      {
+        "label": "Platelet-release proteins tied to site B and processing",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P003",
+          "P008",
+          "P009",
+          "P014",
+          "qc.preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score tracks site B (1.0 vs -0.41), and cases are over-represented at B (32 vs 16). Fold changes collapse to about 1 after adjustment (e.g. NAP-2 2.06 to 1.23), pointing to ex vivo platelet activation, not disease."
+      },
+      {
+        "label": "GDF-15 partial residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001"
+        ],
+        "rationale": "Only protein near threshold after adjustment (fc 1.44, q=0.065), but not significant. The eGFR-only model gives q=0.35, and GDF-15 is also eGFR- and age-sensitive. Suggestive at best."
+      },
+      {
+        "label": "Tubular injury markers attenuated by eGFR",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M03",
+          "P005"
+        ],
+        "rationale": "Unadjusted module q=0.028 is fully explained by eGFR (adjusted q=0.96). Only 2 members, with inconsistent direction. Cannot separate renal-function change from tubular injury."
+      }
+    ],
+    "summary": "No protein shows a robust case effect after adjustment; only GDF-15 approaches q<0.10 (0.065), and it is not supported by the eGFR-only model. Unadjusted signals are explained by two imbalances. Cases have lower eGFR, which drives the Cystatin C, B2M and TNF-R elevations; this is eGFR-mediated and reflects disease only if the eGFR drop is disease-caused. Cases are also enriched at site B, where platelet activation inflates platelet proteins, which is a preanalytical artifact. Hemolysis does not differ by group. Evidence for disease-specific proteomic biology is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.4,\n\"findings\": [\n{\"label\": \"eGFR-linked renal clearance markers\",\n\"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"],\n\"direction_in_cases\": \"up\",\n\"interpretation\": \"disease_biology\",\n\"confidence\": 0.5,\n\"evidence\": [\"M01\", \"AX2\", \"P002\", \"P004\", \"P007\", \"P012\", \"covariate_balance.egfr\"],\n\"rationale\": \"Cases have markedly lower eGFR (68 vs 83, p=7e-6). Unadjusted elevation (q=1.5e-5) vanishes after eGFR adjustment. This is eGFR-mediated, so it is a disease consequence if the eGFR drop is disease-caused. It is not an independent protein effect.\"},\n{\"label\": \"Platelet-release proteins tied to site B and processing\",\n\"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"PDGF-C\"],\n\"direction_in_cases\": \"up\",\n\"interpretation\": \"preanalytical_artifact\",\n\"confidence\": 0.8,\n\"evidence\": [\"M02\", \"AX1\", \"P003\", \"P008\", \"P009\", \"P014\", \"qc.preanalytical_scores.platelet_release\"],\n\"rationale\": \"Platelet score tracks site B (1.0 vs -0.41), and cases are over-represented at B (32 vs 16). Fold changes collapse to about 1 after adjustment (e.g. NAP-2 2.06 to 1.23), pointing to ex vivo platelet activation, not disease.\"},\n{\"label\": \"GDF-15 partial residual elevation\",\n\"proteins\": [\"GDF-15\"],\n\"direction_in_cases\": \"up\",\n\"interpretation\": \"uncertain\",\n\"confidence\": 0.3,\n\"evidence\": [\"P001\"],\n\"rationale\": \"Only protein near threshold after adjustment (fc 1.44, q=0.065), but not significant. The eGFR-only model gives q=0.35, and GDF-15 is also eGFR- and age-sensitive. Suggestive at best.\"},\n{\"label\": \"Tubular injury markers attenuated by eGFR\",\n\"proteins\": [\"NGAL-LCN2\"],\n\"direction_in_cases\": \"up\",\n\"interpretation\": \"uncertain\",\n\"confidence\": 0.25,\n\"evidence\": [\"M03\", \"P005\"],\n\"rationale\": \"Unadjusted module q=0.028 is fully explained by eGFR (adjusted q=0.96). Only 2 members, with inconsistent direction. Cannot separate renal-function change from tubular injury.\"}\n],\n\"summary\": \"No protein shows a robust case effect after adjustment; only GDF-15 approaches q<0.10 (0.065), and it is not supported by the eGFR-only model. Unadjusted signals are explained by two imbalances. Cases have lower eGFR, which drives the Cystatin C, B2M and TNF-R elevations; this is eGFR-mediated and reflects disease only if the eGFR drop is disease-caused. Cases are also enriched at site B, where platelet activation inflates platelet proteins, which is a preanalytical artifact. Hemolysis does not differ by group. Evidence for disease-specific proteomic biology is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.059803999999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14048,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2468,
+    "output_tokens_details": {
+      "thinking_tokens": 1310
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14048
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2468,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14048,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14048,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22636
+}

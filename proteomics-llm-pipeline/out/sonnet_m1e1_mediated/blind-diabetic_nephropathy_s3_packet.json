@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "eGFR-linked retained/filtered proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "Endostatin",
+          "GDF-15",
+          "FGF-23",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P009",
+          "P010",
+          "P011"
+        ],
+        "rationale": "Cases have much lower eGFR (40 vs 86). Filtered proteins rise strongly (FC about 1.7-2.1) and vanish after eGFR adjustment. This is consistent with disease acting through reduced filtration, with no independent protein effect beyond eGFR."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "M02",
+          "P006",
+          "P007"
+        ],
+        "rationale": "Strongly up unadjusted (KIM-1 FC 2.5) but null once eGFR is modelled; eGFR is the strongest covariate. Cannot separate true tubular injury from reduced clearance, and there is no independent signal."
+      },
+      {
+        "label": "Platelet activation, site B-linked",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M05",
+          "AX2",
+          "P012",
+          "P013",
+          "P014",
+          "P019",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and site B (72% of cases at B). AX2 tracks platelet score and site, not case. Platelet score is the strongest covariate for these assays, and adjusted effects are non-significant and inconsistent in direction."
+      },
+      {
+        "label": "Adiposity-related proteins",
+        "proteins": [
+          "FABP4",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "M03",
+          "P008",
+          "P015",
+          "P017"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). BMI is the strongest covariate for FABP4 (p=1e-9) and adiponectin, and the module effect vanishes after adjustment. Resistin is tied to eGFR instead."
+      }
+    ],
+    "summary": "Cases differ mainly in kidney function (eGFR 40 vs 86), site mix (B-heavy) and BMI. Unadjusted differences are large for filtered proteins, tubular markers, adipokines and platelet proteins, but no assay has q<0.10 after adjustment. Filtered proteins likely reflect disease acting through reduced eGFR, with no independent effect. The platelet signal tracks site B and the platelet score, so it is a handling artifact. Adipokines reflect BMI. Tubular injury is ambiguous. There is no evidence of a disease-specific signal beyond eGFR: no interferon, inflammatory, neuro or tumour-marker effects."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.6,\n  \"findings\": [\n    {\n      \"label\": \"eGFR-linked retained/filtered proteins\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"Endostatin\", \"GDF-15\", \"FGF-23\", \"IL-18BP\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P009\", \"P010\", \"P011\"],\n      \"rationale\": \"Cases have much lower eGFR (40 vs 86). Filtered proteins rise strongly (FC about 1.7-2.1) and vanish after eGFR adjustment. This is consistent with disease acting through reduced filtration, with no independent protein effect beyond eGFR.\"\n    },\n    {\n      \"label\": \"Tubular injury markers\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"M02\", \"P006\", \"P007\"],\n      \"rationale\": \"Strongly up unadjusted (KIM-1 FC 2.5) but null once eGFR is modelled; eGFR is the strongest covariate. Cannot separate true tubular injury from reduced clearance, and there is no independent signal.\"\n    },\n    {\n      \"label\": \"Platelet activation, site B-linked\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.75,\n      \"evidence\": [\"M05\", \"AX2\", \"P012\", \"P013\", \"P014\", \"P019\", \"platelet_release\"],\n      \"rationale\": \"Platelet score is higher in cases and site B (72% of cases at B). AX2 tracks platelet score and site, not case. Platelet score is the strongest covariate for these assays, and adjusted effects are non-significant and inconsistent in direction.\"\n    },\n    {\n      \"label\": \"Adiposity-related proteins\",\n      \"proteins\": [\"FABP4\", \"Adiponectin\", \"Resistin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"M03\", \"P008\", \"P015\", \"P017\"],\n      \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). BMI is the strongest covariate for FABP4 (p=1e-9) and adiponectin, and the module effect vanishes after adjustment. Resistin is tied to eGFR instead.\"\n    }\n  ],\n  \"summary\": \"Cases differ mainly in kidney function (eGFR 40 vs 86), site mix (B-heavy) and BMI. Unadjusted differences are large for filtered proteins, tubular markers, adipokines and platelet proteins, but no assay has q<0.10 after adjustment. Filtered proteins likely reflect disease acting through reduced eGFR, with no independent effect. The platelet signal tracks site B and the platelet score, so it is a handling artifact. Adipokines reflect BMI. Tubular injury is ambiguous. There is no evidence of a disease-specific signal beyond eGFR: no interferon, inflammatory, neuro or tumour-marker effects.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.064419,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 14038,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2932,
+    "output_tokens_details": {
+      "thinking_tokens": 1682
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 14038
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2932,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 14038,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 14038,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22902
+}

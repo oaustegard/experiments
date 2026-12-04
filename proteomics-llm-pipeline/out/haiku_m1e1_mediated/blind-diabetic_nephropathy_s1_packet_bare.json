@@ -1,0 +1,171 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "eGFR-mediated kidney filtration signal",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P006",
+          "P007",
+          "P008",
+          "egfr_only_model",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have eGFR 39 vs 85, and filtration markers rise as eGFR falls. This is disease biology mediated through eGFR, not a confounder. Full and eGFR-only adjustment both remove it (M01 q_adj 0.82)."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M02",
+          "P005",
+          "P009"
+        ],
+        "rationale": "KIM-1 and NGAL are established plasma markers of tubular epithelial injury, so the unadjusted rise is plausibly disease-related. Both lose significance after eGFR adjustment, so the signal may be eGFR-linked."
+      },
+      {
+        "label": "Platelet-release / pre-analytical handling signal",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M04",
+          "AX2",
+          "platelet_release",
+          "P013",
+          "P014",
+          "P017",
+          "P019"
+        ],
+        "rationale": "Platelet-release score is higher in cases (0.73 vs 0.08, p=0.0002) and in site B, where 35 of 50 cases sit. Fold changes are 1.8-2.1 with eGFR-only adjustment and about 1.1 after platelet_score."
+      },
+      {
+        "label": "IFN-gamma chemokines (site-B associated)",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "MIG-CXCL9",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M05",
+          "P030"
+        ],
+        "rationale": "The module is nominally up unadjusted (q 0.005) but null after adjustment (q 0.89). I-TAC-CXCL11 tracks site B (p=0.0009), and site is strongly imbalanced, so confounding is possible."
+      },
+      {
+        "label": "Adipokine signal",
+        "proteins": [
+          "Leptin",
+          "Adiponectin",
+          "Resistin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M03",
+          "P010",
+          "P016",
+          "P020",
+          "P021",
+          "bmi"
+        ],
+        "rationale": "Unadjusted rise is not significant after adjustment (module q 0.73). BMI is balanced (p=0.51), so fat mass does not explain it. Renal clearance of adiponectin and resistin could contribute."
+      },
+      {
+        "label": "Neutrophil degranulation module",
+        "proteins": [
+          "MPO",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M07",
+          "M12"
+        ],
+        "rationale": "Modest unadjusted signal (q 0.007) reverses sign and loses significance after adjustment (q 0.73). Neutrophil granule proteins are also released by delayed processing, so handling may contribute."
+      }
+    ],
+    "summary": "Strongest signal is kidney function: cases have eGFR 39 vs 85, and filtration/tubular markers (B2M, Cystatin C, TNF-RI/II, GDF-15, KIM-1, NGAL, FGF-23) are up unadjusted, but none survives eGFR adjustment (no protein has q_adj below 0.10). Under the stated definition this is disease biology mediated by eGFR; the pipeline's 'nuisance' label conflicts with that. Platelet-release proteins are preanalytical: they track platelet score, which is higher in site B where 35 of 50 cases sit. Erythrocyte lysis shows no case difference. Remaining modules are null or uncertain after adjustment. Because eGFR is nearly collinear with case, adjusted nulls have limited power and do not exclude subtler biology."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"eGFR-mediated kidney filtration signal\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P003\", \"P004\", \"P006\", \"P007\", \"P008\", \"egfr_only_model\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have eGFR 39 vs 85, and filtration markers rise as eGFR falls. This is disease biology mediated through eGFR, not a confounder. Full and eGFR-only adjustment both remove it (M01 q_adj 0.82).\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M02\", \"P005\", \"P009\"], \"rationale\": \"KIM-1 and NGAL are established plasma markers of tubular epithelial injury, so the unadjusted rise is plausibly disease-related. Both lose significance after eGFR adjustment, so the signal may be eGFR-linked.\"}, {\"label\": \"Platelet-release / pre-analytical handling signal\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M04\", \"AX2\", \"platelet_release\", \"P013\", \"P014\", \"P017\", \"P019\"], \"rationale\": \"Platelet-release score is higher in cases (0.73 vs 0.08, p=0.0002) and in site B, where 35 of 50 cases sit. Fold changes are 1.8-2.1 with eGFR-only adjustment and about 1.1 after platelet_score.\"}, {\"label\": \"IFN-gamma chemokines (site-B associated)\", \"proteins\": [\"I-TAC-CXCL11\", \"MIG-CXCL9\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M05\", \"P030\"], \"rationale\": \"The module is nominally up unadjusted (q 0.005) but null after adjustment (q 0.89). I-TAC-CXCL11 tracks site B (p=0.0009), and site is strongly imbalanced, so confounding is possible.\"}, {\"label\": \"Adipokine signal\", \"proteins\": [\"Leptin\", \"Adiponectin\", \"Resistin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M03\", \"P010\", \"P016\", \"P020\", \"P021\", \"bmi\"], \"rationale\": \"Unadjusted rise is not significant after adjustment (module q 0.73). BMI is balanced (p=0.51), so fat mass does not explain it. Renal clearance of adiponectin and resistin could contribute.\"}, {\"label\": \"Neutrophil degranulation module\", \"proteins\": [\"MPO\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M07\", \"M12\"], \"rationale\": \"Modest unadjusted signal (q 0.007) reverses sign and loses significance after adjustment (q 0.73). Neutrophil granule proteins are also released by delayed processing, so handling may contribute.\"}], \"summary\": \"Strongest signal is kidney function: cases have eGFR 39 vs 85, and filtration/tubular markers (B2M, Cystatin C, TNF-RI/II, GDF-15, KIM-1, NGAL, FGF-23) are up unadjusted, but none survives eGFR adjustment (no protein has q_adj below 0.10). Under the stated definition this is disease biology mediated by eGFR; the pipeline's 'nuisance' label conflicts with that. Platelet-release proteins are preanalytical: they track platelet score, which is higher in site B where 35 of 50 cases sit. Erythrocyte lysis shows no case difference. Remaining modules are null or uncertain after adjustment. Because eGFR is nearly collinear with case, adjusted nulls have limited power and do not exclude subtler biology.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.009611825000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13945,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 15737,
+    "output_tokens_details": {
+      "thinking_tokens": 14108
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13945
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 15737,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13945,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13945,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22386
+}

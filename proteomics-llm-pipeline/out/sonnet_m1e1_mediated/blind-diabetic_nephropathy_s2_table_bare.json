@@ -1,0 +1,136 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "Renal filtration/injury cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "Endostatin"
+        ],
+        "rationale": "Coherent, strongly significant rise in classic eGFR-retained and tubular injury markers suggests lower eGFR in cases. Counts as disease biology only if the disease reduces eGFR. Age or CKD imbalance would make it a confounder."
+      },
+      {
+        "label": "Platelet activation/release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "rationale": "Platelet-granule proteins rise together, typical of ex vivo platelet activation or carryover from collection, processing or centrifugation differences. Modest p-values; only NAP-2 passes strict FDR."
+      },
+      {
+        "label": "Metabolic/inflammatory markers partly renally cleared",
+        "proteins": [
+          "FABP4",
+          "IGFBP-1",
+          "Resistin",
+          "IL1RL1-ST2",
+          "IL-18BP",
+          "Osteopontin",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4",
+          "IGFBP-1",
+          "IL1RL1-ST2",
+          "IL-18BP",
+          "Resistin"
+        ],
+        "rationale": "Moderate increases may be secondary to reduced renal clearance, metabolic or fasting differences, or inflammation. Weaker than the renal cluster and not separable from it here."
+      },
+      {
+        "label": "Low-detectability cytokines",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b"
+        ],
+        "rationale": "More than 50% of values are below LLOD, and the ratios are near-identical (2.32) or exactly 1.0 with p<0.01. This looks like an artifact of censored or imputed values, not real signal."
+      }
+    ],
+    "summary": "The dominant signal is a coherent rise in kidney-function and injury markers (Cystatin C, B2M, TNF-RI/II, GDF-15, NGAL, KIM-1, FGF-23, Endostatin), consistent with lower eGFR in cases. It is disease-related only if the disease drives the eGFR change, and it could otherwise reflect confounding by age or CKD. A separate platelet-protein cluster (NAP-2, PF4, RANTES, sCD40L) suggests a preanalytical platelet-activation artifact. Cytokines with mostly sub-LLOD values (IL-1b, IL-31, IFN-b) should be disregarded. The remaining differences are modest and non-significant after FDR correction."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.85,\n  \"findings\": [\n    {\n      \"label\": \"Renal filtration/injury cluster\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"GDF-15\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"FGF-23\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"NGAL-LCN2\", \"HAVCR1-KIM-1\", \"FGF-23\", \"Endostatin\"],\n      \"rationale\": \"Coherent, strongly significant rise in classic eGFR-retained and tubular injury markers suggests lower eGFR in cases. Counts as disease biology only if the disease reduces eGFR. Age or CKD imbalance would make it a confounder.\"\n    },\n    {\n      \"label\": \"Platelet activation/release\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.55,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"],\n      \"rationale\": \"Platelet-granule proteins rise together, typical of ex vivo platelet activation or carryover from collection, processing or centrifugation differences. Modest p-values; only NAP-2 passes strict FDR.\"\n    },\n    {\n      \"label\": \"Metabolic/inflammatory markers partly renally cleared\",\n      \"proteins\": [\"FABP4\", \"IGFBP-1\", \"Resistin\", \"IL1RL1-ST2\", \"IL-18BP\", \"Osteopontin\", \"IGFBP-2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"FABP4\", \"IGFBP-1\", \"IL1RL1-ST2\", \"IL-18BP\", \"Resistin\"],\n      \"rationale\": \"Moderate increases may be secondary to reduced renal clearance, metabolic or fasting differences, or inflammation. Weaker than the renal cluster and not separable from it here.\"\n    },\n    {\n      \"label\": \"Low-detectability cytokines\",\n      \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"IL-1b\", \"IL-31\", \"IFN-b\"],\n      \"rationale\": \"More than 50% of values are below LLOD, and the ratios are near-identical (2.32) or exactly 1.0 with p<0.01. This looks like an artifact of censored or imputed values, not real signal.\"\n    }\n  ],\n  \"summary\": \"The dominant signal is a coherent rise in kidney-function and injury markers (Cystatin C, B2M, TNF-RI/II, GDF-15, NGAL, KIM-1, FGF-23, Endostatin), consistent with lower eGFR in cases. It is disease-related only if the disease drives the eGFR change, and it could otherwise reflect confounding by age or CKD. A separate platelet-protein cluster (NAP-2, PF4, RANTES, sCD40L) suggests a preanalytical platelet-activation artifact. Cytokines with mostly sub-LLOD values (IL-1b, IL-31, IFN-b) should be disregarded. The remaining differences are modest and non-significant after FDR correction.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0416115,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6039,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2651,
+    "output_tokens_details": {
+      "thinking_tokens": 1320
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6039
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2651,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6039,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6039,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6800
+}

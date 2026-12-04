@@ -1,0 +1,140 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "eGFR-linked filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "egfr",
+          "fc_adj_egfr_only"
+        ],
+        "rationale": "Filtration markers track lower case eGFR (69 vs 85, p=1e-7). Effects largely vanish after eGFR adjustment (M01 q_adj 0.75). Counts as disease biology only if disease lowers eGFR."
+      },
+      {
+        "label": "platelet-release preanalytical signal",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "platelet_release",
+          "P003",
+          "P004",
+          "P010",
+          "P008"
+        ],
+        "rationale": "Platelet score is 0.73 in cases vs 0.08 in controls (p=2e-4), and tracks these proteins (CD40L soluble platelet_score p=2e-18). Zero samples flagged, so QC missed it. Likely ex vivo platelet activation."
+      },
+      {
+        "label": "site B batch imbalance",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C",
+          "FGF-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "covariate_balance.site",
+          "P023",
+          "P013",
+          "P007"
+        ],
+        "rationale": "Site B holds 35 of 50 cases but 9 of 50 controls (p=5e-7). Site B is the strongest covariate for these assays, and their adjusted effects are unstable (q_adj >=0.27). Batch confounding is plausible."
+      },
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M05",
+          "AX3",
+          "P030"
+        ],
+        "rationale": "Weak upward shift (unadjusted z 0.16, adjusted z 0.13) with no member passing q<0.05 (module q_adj 0.49). Plausible immune biology, but statistically unsupported here."
+      },
+      {
+        "label": "tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M03",
+          "P012"
+        ],
+        "rationale": "KIM-1 is higher unadjusted (FC 1.37, q 0.18), but the module reverses after adjustment (adjusted z -0.26, q 0.49). Cannot separate tubular injury from eGFR decline here."
+      }
+    ],
+    "summary": "Unadjusted case differences are mostly explained by three things: lower eGFR in cases (69 vs 85 mL/min), a platelet-release preanalytical signal (score 0.73 vs 0.08, with zero samples flagged), and site B imbalance (35 vs 9 cases). After adjustment, no protein or module passes q<0.10 (best module q_adj 0.49). The only interpretable biology is the eGFR-linked filtration shift, which is disease biology only if disease causes eGFR loss. Adjusting for eGFR may over-adjust if eGFR is a mediator. Before concluding absence, re-score platelet activation, analyse within site, and review the 25 dropped low-quantifiability assays."
+  },
+  "raw": "```json\n{\"p_disease_signal\": 0.35,\n \"findings\": [\n  {\"label\": \"eGFR-linked filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"egfr\", \"fc_adj_egfr_only\"], \"rationale\": \"Filtration markers track lower case eGFR (69 vs 85, p=1e-7). Effects largely vanish after eGFR adjustment (M01 q_adj 0.75). Counts as disease biology only if disease lowers eGFR.\"},\n  {\"label\": \"platelet-release preanalytical signal\", \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"AX1\", \"platelet_release\", \"P003\", \"P004\", \"P010\", \"P008\"], \"rationale\": \"Platelet score is 0.73 in cases vs 0.08 in controls (p=2e-4), and tracks these proteins (CD40L soluble platelet_score p=2e-18). Zero samples flagged, so QC missed it. Likely ex vivo platelet activation.\"},\n  {\"label\": \"site B batch imbalance\", \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\", \"FGF-23\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"covariate_balance.site\", \"P023\", \"P013\", \"P007\"], \"rationale\": \"Site B holds 35 of 50 cases but 9 of 50 controls (p=5e-7). Site B is the strongest covariate for these assays, and their adjusted effects are unstable (q_adj >=0.27). Batch confounding is plausible.\"},\n  {\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M05\", \"AX3\", \"P030\"], \"rationale\": \"Weak upward shift (unadjusted z 0.16, adjusted z 0.13) with no member passing q<0.05 (module q_adj 0.49). Plausible immune biology, but statistically unsupported here.\"},\n  {\"label\": \"tubular injury markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M03\", \"P012\"], \"rationale\": \"KIM-1 is higher unadjusted (FC 1.37, q 0.18), but the module reverses after adjustment (adjusted z -0.26, q 0.49). Cannot separate tubular injury from eGFR decline here.\"}\n ],\n \"summary\": \"Unadjusted case differences are mostly explained by three things: lower eGFR in cases (69 vs 85 mL/min), a platelet-release preanalytical signal (score 0.73 vs 0.08, with zero samples flagged), and site B imbalance (35 vs 9 cases). After adjustment, no protein or module passes q<0.10 (best module q_adj 0.49). The only interpretable biology is the eGFR-linked filtration shift, which is disease biology only if disease causes eGFR loss. Adjusting for eGFR may over-adjust if eGFR is a mediator. Before concluding absence, re-score platelet activation, analyse within site, and review the 25 dropped low-quantifiability assays.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)\n```",
+  "cost_usd": 0.0067483249999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13933,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10013,
+    "output_tokens_details": {
+      "thinking_tokens": 8679
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13933
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10013,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13933,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13933,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22419
+}

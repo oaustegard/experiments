@@ -1,0 +1,154 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.92,
+    "findings": [
+      {
+        "label": "Renally cleared / filtered proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23",
+          "GDF-15",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "Endostatin",
+          "FGF-23",
+          "GDF-15",
+          "IL-18BP",
+          "eGFR 39.9 vs 86.3"
+        ],
+        "rationale": "Strong 1.4-2.2x rises in classic filtration and CKD markers match the large eGFR gap (39.9 vs 86.3). eGFR loss is a consequence of the disease, so this is disease-mediated rather than independent confounding."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "rationale": "KIM-1 and NGAL are kidney injury markers, raised 2.5x and 1.5x in cases. This is consistent with renal disease, though reduced clearance may contribute."
+      },
+      {
+        "label": "Platelet-derived proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "rationale": "Four platelet alpha-granule proteins rise together about 1.7-2.2x without a plausible eGFR mechanism. This suggests platelet activation from slow or variable processing. Cases are concentrated at site B (36 of 50), so site handling is a likely driver."
+      },
+      {
+        "label": "Adipokine / metabolic proteins",
+        "proteins": [
+          "FABP4",
+          "Resistin",
+          "Adiponectin",
+          "Leptin",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.45,
+        "evidence": [
+          "FABP4",
+          "Resistin",
+          "Adiponectin",
+          "Leptin",
+          "Osteopontin"
+        ],
+        "rationale": "These are partly renally cleared (eGFR) and partly adiposity-linked (cases have higher BMI, 28.2 vs 26.4). The data cannot separate the two, and Leptin and Adiponectin are weak."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "rationale": "Many values are below LLOD (32-77%), and medians are imputed or identical between groups. None pass FDR (q 0.057-0.23), so these are not credible disease signals."
+      }
+    ],
+    "summary": "Cases show a large, coherent signal for reduced kidney function: B2M, Cystatin C, TNF-RI/II, Endostatin, FGF-23, GDF-15, IL-18BP, KIM-1 and NGAL, consistent with the eGFR gap (39.9 vs 86.3) and kidney disease. A separate platelet cluster (PF-4, NAP-2, PDGF-A-B, RANTES) likely reflects processing artifact. Site is strongly imbalanced (B: 36 cases vs 16 controls), and sex and BMI are modestly imbalanced, so adjust for these. Adipokines are ambiguous. Low-abundance cytokines are mostly censored and not supported. Little evidence of disease signal beyond renal markers."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.92,\n  \"findings\": [\n    {\n      \"label\": \"Renally cleared / filtered proteins\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\", \"GDF-15\", \"IL-18BP\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"Endostatin\", \"FGF-23\", \"GDF-15\", \"IL-18BP\", \"eGFR 39.9 vs 86.3\"],\n      \"rationale\": \"Strong 1.4-2.2x rises in classic filtration and CKD markers match the large eGFR gap (39.9 vs 86.3). eGFR loss is a consequence of the disease, so this is disease-mediated rather than independent confounding.\"\n    },\n    {\n      \"label\": \"Tubular injury markers\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"rationale\": \"KIM-1 and NGAL are kidney injury markers, raised 2.5x and 1.5x in cases. This is consistent with renal disease, though reduced clearance may contribute.\"\n    },\n    {\n      \"label\": \"Platelet-derived proteins\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"],\n      \"rationale\": \"Four platelet alpha-granule proteins rise together about 1.7-2.2x without a plausible eGFR mechanism. This suggests platelet activation from slow or variable processing. Cases are concentrated at site B (36 of 50), so site handling is a likely driver.\"\n    },\n    {\n      \"label\": \"Adipokine / metabolic proteins\",\n      \"proteins\": [\"FABP4\", \"Resistin\", \"Adiponectin\", \"Leptin\", \"Osteopontin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.45,\n      \"evidence\": [\"FABP4\", \"Resistin\", \"Adiponectin\", \"Leptin\", \"Osteopontin\"],\n      \"rationale\": \"These are partly renally cleared (eGFR) and partly adiposity-linked (cases have higher BMI, 28.2 vs 26.4). The data cannot separate the two, and Leptin and Adiponectin are weak.\"\n    },\n    {\n      \"label\": \"Low-abundance cytokines near LLOD\",\n      \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"GM-CSF\", \"IL-4\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.2,\n      \"evidence\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"GM-CSF\", \"IL-4\"],\n      \"rationale\": \"Many values are below LLOD (32-77%), and medians are imputed or identical between groups. None pass FDR (q 0.057-0.23), so these are not credible disease signals.\"\n    }\n  ],\n  \"summary\": \"Cases show a large, coherent signal for reduced kidney function: B2M, Cystatin C, TNF-RI/II, Endostatin, FGF-23, GDF-15, IL-18BP, KIM-1 and NGAL, consistent with the eGFR gap (39.9 vs 86.3) and kidney disease. A separate platelet cluster (PF-4, NAP-2, PDGF-A-B, RANTES) likely reflects processing artifact. Site is strongly imbalanced (B: 36 cases vs 16 controls), and sex and BMI are modestly imbalanced, so adjust for these. Adipokines are ambiguous. Low-abundance cytokines are mostly censored and not supported. Little evidence of disease signal beyond renal markers.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.04707649999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6377,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3113,
+    "output_tokens_details": {
+      "thinking_tokens": 1554
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6377
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3113,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6377,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6377,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7627
+}

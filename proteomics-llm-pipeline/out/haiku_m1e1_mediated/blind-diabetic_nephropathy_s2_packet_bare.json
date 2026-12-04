@@ -1,0 +1,166 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Glomerular filtration markers (eGFR-mediated)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P005",
+          "P008",
+          "M01",
+          "AX1",
+          "egfr"
+        ],
+        "rationale": "Unadjusted 1.8-2.5x higher in cases; eGFR is the strongest covariate (38.8 vs 83.3). Signal vanishes with eGFR adjustment (fc_adj about 1). Disease-related via filtration decline, with no independent effect."
+      },
+      {
+        "label": "Tubular injury markers",
+        "proteins": [
+          "NGAL-LCN2",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "P006",
+          "P007",
+          "M02",
+          "egfr"
+        ],
+        "rationale": "Unadjusted 1.7x and 2.3x higher, but eGFR is the strongest covariate. Adjusted fc 1.0-1.1, q_adj 0.98. Consistent with tubular injury accompanying eGFR loss; weak independent evidence."
+      },
+      {
+        "label": "Platelet activation / alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "P010",
+          "P017",
+          "P018",
+          "P023",
+          "P024",
+          "M05",
+          "AX2",
+          "platelet_release",
+          "site"
+        ],
+        "rationale": "Platelet score is higher in cases (0.54 vs -0.01) and site B (1.0 vs -0.41), which is over-represented in cases. NAP-2-CXCL7 drops from 2.3x (eGFR-only) to 1.3x with platelet_score. Likely ex vivo activation."
+      },
+      {
+        "label": "Neutrophil degranulation module",
+        "proteins": [
+          "NGAL-LCN2",
+          "Elastase-2",
+          "MPO",
+          "Proteinase 3",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M03",
+          "AX3",
+          "P006"
+        ],
+        "rationale": "Module unadjusted q=0.001 (z 0.36) but adjusted z -0.03, q_adj 0.88. May reflect CKD-related neutrophil activation or delayed processing. No member reaches q_adj under 0.05."
+      },
+      {
+        "label": "IGF binding proteins",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P012",
+          "P020",
+          "M06"
+        ],
+        "rationale": "IGFBP-1 is 1.7x unadjusted and 1.5x adjusted, but q_adj is 0.73. Module q_adj is 0.43 and no member is significant. Insufficient evidence for a signal."
+      },
+      {
+        "label": "Adipokines (FABP4) direction reversal",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "P011",
+          "M04",
+          "bmi"
+        ],
+        "rationale": "Unadjusted 1.57x up, but adjusted 0.72x and eGFR-only 0.75x down. The sign depends on adjustment, q_adj is 0.73, and BMI is balanced. Likely noise or eGFR-related."
+      }
+    ],
+    "summary": "Unadjusted differences are dominated by kidney-function markers (Cystatin C, B2M, TNF-RI/RII, GDF-15, NGAL-LCN2, HAVCR1-KIM-1; cases eGFR 38.8 vs 83.3). These are disease-related via eGFR and disappear after eGFR adjustment, so no independent protein effect survives (no q_adj under 0.10). Adjusting for a mediator removes disease biology, so the adjusted null is not evidence of no effect. Platelet-release proteins track a preanalytical score that is higher in cases and in site B, which is imbalanced (32 vs 16 cases/controls); treat as artifact. Hemolysis is not associated with group. Neutrophil and IGF signals are weak and nonsignificant after adjustment."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"Glomerular filtration markers (eGFR-mediated)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"P001\", \"P002\", \"P003\", \"P004\", \"P005\", \"P008\", \"M01\", \"AX1\", \"egfr\"], \"rationale\": \"Unadjusted 1.8-2.5x higher in cases; eGFR is the strongest covariate (38.8 vs 83.3). Signal vanishes with eGFR adjustment (fc_adj about 1). Disease-related via filtration decline, with no independent effect.\"}, {\"label\": \"Tubular injury markers\", \"proteins\": [\"NGAL-LCN2\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"P006\", \"P007\", \"M02\", \"egfr\"], \"rationale\": \"Unadjusted 1.7x and 2.3x higher, but eGFR is the strongest covariate. Adjusted fc 1.0-1.1, q_adj 0.98. Consistent with tubular injury accompanying eGFR loss; weak independent evidence.\"}, {\"label\": \"Platelet activation / alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PF-4-CXCL4\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.65, \"evidence\": [\"P010\", \"P017\", \"P018\", \"P023\", \"P024\", \"M05\", \"AX2\", \"platelet_release\", \"site\"], \"rationale\": \"Platelet score is higher in cases (0.54 vs -0.01) and site B (1.0 vs -0.41), which is over-represented in cases. NAP-2-CXCL7 drops from 2.3x (eGFR-only) to 1.3x with platelet_score. Likely ex vivo activation.\"}, {\"label\": \"Neutrophil degranulation module\", \"proteins\": [\"NGAL-LCN2\", \"Elastase-2\", \"MPO\", \"Proteinase 3\", \"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M03\", \"AX3\", \"P006\"], \"rationale\": \"Module unadjusted q=0.001 (z 0.36) but adjusted z -0.03, q_adj 0.88. May reflect CKD-related neutrophil activation or delayed processing. No member reaches q_adj under 0.05.\"}, {\"label\": \"IGF binding proteins\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P012\", \"P020\", \"M06\"], \"rationale\": \"IGFBP-1 is 1.7x unadjusted and 1.5x adjusted, but q_adj is 0.73. Module q_adj is 0.43 and no member is significant. Insufficient evidence for a signal.\"}, {\"label\": \"Adipokines (FABP4) direction reversal\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"P011\", \"M04\", \"bmi\"], \"rationale\": \"Unadjusted 1.57x up, but adjusted 0.72x and eGFR-only 0.75x down. The sign depends on adjustment, q_adj is 0.73, and BMI is balanced. Likely noise or eGFR-related.\"}], \"summary\": \"Unadjusted differences are dominated by kidney-function markers (Cystatin C, B2M, TNF-RI/RII, GDF-15, NGAL-LCN2, HAVCR1-KIM-1; cases eGFR 38.8 vs 83.3). These are disease-related via eGFR and disappear after eGFR adjustment, so no independent protein effect survives (no q_adj under 0.10). Adjusting for a mediator removes disease biology, so the adjusted null is not evidence of no effect. Platelet-release proteins track a preanalytical score that is higher in cases and in site B, which is imbalanced (32 vs 16 cases/controls); treat as artifact. Hemolysis is not associated with group. Neutrophil and IGF signals are weak and nonsignificant after adjustment.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00732345,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13930,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11164,
+    "output_tokens_details": {
+      "thinking_tokens": 9560
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13930
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11164,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13930,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13930,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 22363
+}

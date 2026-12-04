@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Renal-clearance / eGFR-linked proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "GDF-15",
+          "FGF-23",
+          "Endostatin",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "FGF-23",
+          "eGFR 39.4 vs 85.5"
+        ],
+        "rationale": "Classic filtered or retained markers, up about 1.5-2.3x with cases' eGFR roughly halved. Retention explains them. Whether the disease lowers eGFR (disease_biology) or eGFR differs for other reasons (confounder) cannot be told from the data."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "site A/B imbalance"
+        ],
+        "rationale": "Co-elevated platelet-granule proteins (about 1.8-2.2x) that eGFR does not explain. Cases come mostly from site B (35 of 44 site-B samples), so slower or different processing is likely."
+      },
+      {
+        "label": "Secondary eGFR/adipokine-related shifts",
+        "proteins": [
+          "FABP4",
+          "Osteopontin",
+          "IL-18BP",
+          "Resistin",
+          "IGFBP-1",
+          "Adiponectin",
+          "Leptin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4",
+          "Osteopontin",
+          "IL-18BP",
+          "Resistin",
+          "IGFBP-1"
+        ],
+        "rationale": "Modest rises in proteins partly cleared by the kidney. Likely reduced eGFR, with possible site effects. BMI is balanced, so adiposity does not explain them. No independent disease signal is supported."
+      }
+    ],
+    "summary": "The strongest differences are renal-clearance markers (B2M, Cystatin C, TNF-RI/II, KIM-1, FGF-23, GDF-15, Endostatin, NGAL) that track the large eGFR gap (39 vs 85). The data cannot show whether the disease causes that gap, so the finding stays uncertain. A separate platelet-activation cluster (CXCL7, PF-4, CD40L, PDGF-A-B) fits a preanalytical artifact, since cases come mostly from site B and eGFR does not explain it. Age, sex and BMI are balanced. Inflammatory, neuronal and other panels show no change, and no disease-specific signal beyond eGFR and handling is supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.4,\n\"findings\": [\n{\"label\": \"Renal-clearance / eGFR-linked proteins\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"GDF-15\", \"FGF-23\", \"Endostatin\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"FGF-23\", \"eGFR 39.4 vs 85.5\"], \"rationale\": \"Classic filtered or retained markers, up about 1.5-2.3x with cases' eGFR roughly halved. Retention explains them. Whether the disease lowers eGFR (disease_biology) or eGFR differs for other reasons (confounder) cannot be told from the data.\"},\n{\"label\": \"Platelet activation signature\", \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"site A/B imbalance\"], \"rationale\": \"Co-elevated platelet-granule proteins (about 1.8-2.2x) that eGFR does not explain. Cases come mostly from site B (35 of 44 site-B samples), so slower or different processing is likely.\"},\n{\"label\": \"Secondary eGFR/adipokine-related shifts\", \"proteins\": [\"FABP4\", \"Osteopontin\", \"IL-18BP\", \"Resistin\", \"IGFBP-1\", \"Adiponectin\", \"Leptin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"FABP4\", \"Osteopontin\", \"IL-18BP\", \"Resistin\", \"IGFBP-1\"], \"rationale\": \"Modest rises in proteins partly cleared by the kidney. Likely reduced eGFR, with possible site effects. BMI is balanced, so adiposity does not explain them. No independent disease signal is supported.\"}\n],\n\"summary\": \"The strongest differences are renal-clearance markers (B2M, Cystatin C, TNF-RI/II, KIM-1, FGF-23, GDF-15, Endostatin, NGAL) that track the large eGFR gap (39 vs 85). The data cannot show whether the disease causes that gap, so the finding stays uncertain. A separate platelet-activation cluster (CXCL7, PF-4, CD40L, PDGF-A-B) fits a preanalytical artifact, since cases come mostly from site B and eGFR does not explain it. Age, sex and BMI are balanced. Inflammatory, neuronal and other panels show no change, and no disease-specific signal beyond eGFR and handling is supported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0431965,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6377,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2725,
+    "output_tokens_details": {
+      "thinking_tokens": 1637
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6377
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2725,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6377,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6377,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7622
+}

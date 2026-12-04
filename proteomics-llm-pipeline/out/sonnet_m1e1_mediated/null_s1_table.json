@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Platelet activation / slow-processing signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "site A/B imbalance"
+        ],
+        "rationale": "Platelet-granule proteins rise together 1.8-2.2x across different dilutions. They are not renally cleared. Cases are mostly site B (35 vs 9), which suggests site-linked processing differences, so this is not disease biology."
+      },
+      {
+        "label": "Renal-filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "egfr 69.3 vs 85.5"
+        ],
+        "rationale": "Strongest hits (ratios 1.33-1.37) match lower eGFR in cases. They are real but may be disease-driven kidney impairment or an independent eGFR imbalance. The data cannot tell which."
+      },
+      {
+        "label": "Kidney-associated secondary markers",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "rationale": "Modest increases (1.2-1.6x) in proteins affected by GFR, mostly q>0.05. Likely follow the eGFR gap, and the data do not separate disease from confounding."
+      },
+      {
+        "label": "Inflammatory cytokines and low-abundance assays",
+        "proteins": [
+          "IL-2",
+          "IL-6",
+          "TNF-a",
+          "IL-17C",
+          "IL-29-IFN-L1",
+          "IL-17E-IL-25",
+          "IL-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "IL-2",
+          "IL-17C",
+          "IL-29-IFN-L1",
+          "IL-23"
+        ],
+        "rationale": "Large ratios occur only where 40-55% of samples are below LLOD, with q>0.4. These are noise-dominated, so no inflammatory disease signal is supported."
+      }
+    ],
+    "summary": "Cases are mostly from site B (35 of 50) and have lower eGFR (69 vs 85); age, sex and BMI are balanced. The platelet-granule cluster (NAP-2-CXCL7, CD40L, PDGF-A-B, PF-4-CXCL4) is best explained by a preanalytical platelet-activation artifact tied to site. B2M and Cystatin C rise with lower eGFR, so a kidney effect is plausible, but the data cannot say whether the disease caused it. Cytokine differences are mostly below LLOD and not significant. There is no clear evidence for a disease-specific signal beyond a possible kidney effect."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.4,\n  \"findings\": [\n    {\n      \"label\": \"Platelet activation / slow-processing signature\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"PDGF-C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"site A/B imbalance\"],\n      \"rationale\": \"Platelet-granule proteins rise together 1.8-2.2x across different dilutions. They are not renally cleared. Cases are mostly site B (35 vs 9), which suggests site-linked processing differences, so this is not disease biology.\"\n    },\n    {\n      \"label\": \"Renal-filtration markers\",\n      \"proteins\": [\"B2M\", \"Cystatin C\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"egfr 69.3 vs 85.5\"],\n      \"rationale\": \"Strongest hits (ratios 1.33-1.37) match lower eGFR in cases. They are real but may be disease-driven kidney impairment or an independent eGFR imbalance. The data cannot tell which.\"\n    },\n    {\n      \"label\": \"Kidney-associated secondary markers\",\n      \"proteins\": [\"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\", \"GDF-15\"],\n      \"rationale\": \"Modest increases (1.2-1.6x) in proteins affected by GFR, mostly q>0.05. Likely follow the eGFR gap, and the data do not separate disease from confounding.\"\n    },\n    {\n      \"label\": \"Inflammatory cytokines and low-abundance assays\",\n      \"proteins\": [\"IL-2\", \"IL-6\", \"TNF-a\", \"IL-17C\", \"IL-29-IFN-L1\", \"IL-17E-IL-25\", \"IL-23\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.7,\n      \"evidence\": [\"IL-2\", \"IL-17C\", \"IL-29-IFN-L1\", \"IL-23\"],\n      \"rationale\": \"Large ratios occur only where 40-55% of samples are below LLOD, with q>0.4. These are noise-dominated, so no inflammatory disease signal is supported.\"\n    }\n  ],\n  \"summary\": \"Cases are mostly from site B (35 of 50) and have lower eGFR (69 vs 85); age, sex and BMI are balanced. The platelet-granule cluster (NAP-2-CXCL7, CD40L, PDGF-A-B, PF-4-CXCL4) is best explained by a preanalytical platelet-activation artifact tied to site. B2M and Cystatin C rise with lower eGFR, so a kidney effect is plausible, but the data cannot say whether the disease caused it. Cytokine differences are mostly below LLOD and not significant. There is no clear evidence for a disease-specific signal beyond a possible kidney effect.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.043678999999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6326,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2786,
+    "output_tokens_details": {
+      "thinking_tokens": 1521
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6326
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2786,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6326,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6326,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7573
+}

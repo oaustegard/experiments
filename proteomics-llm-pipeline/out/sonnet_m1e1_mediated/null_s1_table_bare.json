@@ -1,0 +1,97 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Platelet-activation/release signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together (1.6-2.2x) across different dilutions. This pattern suggests ex vivo platelet activation or carryover from handling, centrifugation or processing differences between groups, not disease."
+      },
+      {
+        "label": "Reduced kidney function (eGFR-linked) signature",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "rationale": "B2M and Cystatin C are the strongest, only BH-significant, non-platelet hits. Together with TNF-Rs, FGF-23, KIM-1 and endostatin they indicate lower eGFR in cases. It is disease-mediated if the disease lowers GFR, but age or CKD imbalance is possible."
+      }
+    ],
+    "summary": "Two structured signals dominate. Platelet-derived proteins (CXCL7, CD40L, PDGF-AB, PF4, PDGF-C, RANTES) are elevated 1.6-2.2x, which looks like a preanalytical platelet-activation artifact and should not be interpreted as disease. B2M, Cystatin C, TNF-RI/RII, FGF-23, KIM-1 and endostatin form a coherent kidney-function (eGFR) pattern, plausibly disease-mediated but potentially confounded by age or renal comorbidity, so eGFR should be checked and adjusted for. Low-abundance cytokines with over 40% below LLOD (IL-2, IL-29, IL-17E, IL-23) are not interpretable. Overall, a real disease signal is uncertain."
+  },
+  "raw": "{\"p_disease_signal\": 0.5,\n \"findings\": [\n  {\"label\": \"Platelet-activation/release signature\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"PDGF-C\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"PDGF-C\", \"RANTES\"],\n   \"rationale\": \"Platelet alpha-granule proteins rise together (1.6-2.2x) across different dilutions. This pattern suggests ex vivo platelet activation or carryover from handling, centrifugation or processing differences between groups, not disease.\"},\n  {\"label\": \"Reduced kidney function (eGFR-linked) signature\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\", \"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\"],\n   \"rationale\": \"B2M and Cystatin C are the strongest, only BH-significant, non-platelet hits. Together with TNF-Rs, FGF-23, KIM-1 and endostatin they indicate lower eGFR in cases. It is disease-mediated if the disease lowers GFR, but age or CKD imbalance is possible.\"}\n ],\n \"summary\": \"Two structured signals dominate. Platelet-derived proteins (CXCL7, CD40L, PDGF-AB, PF4, PDGF-C, RANTES) are elevated 1.6-2.2x, which looks like a preanalytical platelet-activation artifact and should not be interpreted as disease. B2M, Cystatin C, TNF-RI/RII, FGF-23, KIM-1 and endostatin form a coherent kidney-function (eGFR) pattern, plausibly disease-mediated but potentially confounded by age or renal comorbidity, so eGFR should be checked and adjusted for. Low-abundance cytokines with over 40% below LLOD (IL-2, IL-29, IL-17E, IL-23) are not interpretable. Overall, a real disease signal is uncertain.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.034579,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5998,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1958,
+    "output_tokens_details": {
+      "thinking_tokens": 1023
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5998
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1958,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5998,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5998,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6748
+}

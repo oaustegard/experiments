@@ -1,0 +1,147 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "eGFR-driven renal retention markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.85,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "P004",
+          "P006",
+          "P007",
+          "M01",
+          "AX1",
+          "egfr covariate_balance"
+        ],
+        "rationale": "Cases have much lower eGFR (39 vs 85). Large unadjusted rises (FC 1.9-2.4) vanish with eGFR alone. This is disease acting through reduced filtration, not a confounder. Adjusted nulls reflect adjusting for the mediator."
+      },
+      {
+        "label": "Tubular injury markers tracking eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "P005",
+          "P009",
+          "M02"
+        ],
+        "rationale": "Strong unadjusted elevation (module q 2.8e-12) disappears after eGFR adjustment. Compatible with renal disease, but independent tubular injury cannot be separated from reduced clearance."
+      },
+      {
+        "label": "Platelet-release proteins, site/handling artifact",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "P013",
+          "P014",
+          "P017",
+          "P019",
+          "M04",
+          "AX2",
+          "platelet_release"
+        ],
+        "rationale": "Platelet score is higher in site B, where most cases were drawn (35 vs 9 controls). Platelet score is the strongest covariate (p down to 2e-18) and the case effect is null after adjustment. AX2 tracks site and platelet score, not case status."
+      },
+      {
+        "label": "Site-linked chemokine/growth factor differences",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "P030",
+          "P023"
+        ],
+        "rationale": "Site B is the strongest covariate (p 0.0009 and 0.0019), and site is heavily imbalanced between groups. Nothing survives adjustment."
+      },
+      {
+        "label": "Adipokine/metabolic shifts",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Resistin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P010",
+          "P016",
+          "P020",
+          "P021",
+          "M03"
+        ],
+        "rationale": "Unadjusted module effect with concordant direction, but BMI is balanced and nothing survives adjustment. Likely partly eGFR-related (FABP4 and resistin are renally cleared). Not interpretable beyond that."
+      }
+    ],
+    "summary": "The only robust case-control difference is reduced eGFR (39 vs 85) with matching rises in filtration markers (B2M, Cystatin C, TNF-RI/II, GDF-15) and tubular markers. This is disease acting through renal function, and it is fully explained by eGFR alone. Platelet-release proteins are elevated through a site B/platelet-handling artifact, because cases are concentrated at site B. No protein has q<0.10 after adjustment, so there is no evidence of a disease signal independent of eGFR. The adjusted model is underpowered and over-adjusted for the eGFR mediator, so independent biology cannot be excluded."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.8,\n  \"findings\": [\n    {\n      \"label\": \"eGFR-driven renal retention markers\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"FGF-23\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"P001\", \"P002\", \"P003\", \"P004\", \"P006\", \"P007\", \"M01\", \"AX1\", \"egfr covariate_balance\"],\n      \"rationale\": \"Cases have much lower eGFR (39 vs 85). Large unadjusted rises (FC 1.9-2.4) vanish with eGFR alone. This is disease acting through reduced filtration, not a confounder. Adjusted nulls reflect adjusting for the mediator.\"\n    },\n    {\n      \"label\": \"Tubular injury markers tracking eGFR\",\n      \"proteins\": [\"HAVCR1-KIM-1\", \"NGAL-LCN2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"P005\", \"P009\", \"M02\"],\n      \"rationale\": \"Strong unadjusted elevation (module q 2.8e-12) disappears after eGFR adjustment. Compatible with renal disease, but independent tubular injury cannot be separated from reduced clearance.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins, site/handling artifact\",\n      \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"P013\", \"P014\", \"P017\", \"P019\", \"M04\", \"AX2\", \"platelet_release\"],\n      \"rationale\": \"Platelet score is higher in site B, where most cases were drawn (35 vs 9 controls). Platelet score is the strongest covariate (p down to 2e-18) and the case effect is null after adjustment. AX2 tracks site and platelet score, not case status.\"\n    },\n    {\n      \"label\": \"Site-linked chemokine/growth factor differences\",\n      \"proteins\": [\"I-TAC-CXCL11\", \"PDGF-C\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.4,\n      \"evidence\": [\"P030\", \"P023\"],\n      \"rationale\": \"Site B is the strongest covariate (p 0.0009 and 0.0019), and site is heavily imbalanced between groups. Nothing survives adjustment.\"\n    },\n    {\n      \"label\": \"Adipokine/metabolic shifts\",\n      \"proteins\": [\"FABP4\", \"Leptin\", \"Resistin\", \"Adiponectin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"P010\", \"P016\", \"P020\", \"P021\", \"M03\"],\n      \"rationale\": \"Unadjusted module effect with concordant direction, but BMI is balanced and nothing survives adjustment. Likely partly eGFR-related (FABP4 and resistin are renally cleared). Not interpretable beyond that.\"\n    }\n  ],\n  \"summary\": \"The only robust case-control difference is reduced eGFR (39 vs 85) with matching rises in filtration markers (B2M, Cystatin C, TNF-RI/II, GDF-15) and tubular markers. This is disease acting through renal function, and it is fully explained by eGFR alone. Platelet-release proteins are elevated through a site B/platelet-handling artifact, because cases are concentrated at site B. No protein has q<0.10 after adjustment, so there is no evidence of a disease signal independent of eGFR. The adjusted model is underpowered and over-adjusted for the eGFR mediator, so independent biology cannot be excluded.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.063554,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13924,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2874,
+    "output_tokens_details": {
+      "thinking_tokens": 1468
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13924
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2874,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13924,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13924,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22386
+}
