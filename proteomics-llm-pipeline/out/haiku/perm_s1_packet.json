@@ -1,0 +1,204 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Platelet-release axis tracks site B, not case status",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M08",
+          "AX5",
+          "P011",
+          "platelet_release"
+        ],
+        "rationale": "Platelet-release module tracks site B (mean score 0.67 vs -0.49) and platelet_score (AX5 rho 0.53), not case status (p=0.62). Adjusted module effect -0.017. Likely ex vivo activation."
+      },
+      {
+        "label": "Kidney filtration axis, eGFR- and site-linked",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "M10",
+          "AX1",
+          "P014",
+          "P001"
+        ],
+        "rationale": "AX1 tracks eGFR (rho 0.75) and site_B (-0.61). eGFR is balanced across groups (77.7 vs 77.1), so it does not drive the case difference. Adjusted module effect -0.042, q 0.84."
+      },
+      {
+        "label": "Neutrophil granule module, nominal decrease",
+        "proteins": [
+          "NGAL-LCN2",
+          "Proteinase 3",
+          "Calprotectin",
+          "MPO",
+          "Elastase-2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M02",
+          "P001",
+          "P029",
+          "P024"
+        ],
+        "rationale": "Neutrophil-granule members lower in cases (adjusted module effect -0.146, q 0.83); none pass q<0.05. Could be disease or delayed-processing release. Preanalytical scores do not differ by group."
+      },
+      {
+        "label": "Type-2 chemokines, nominal increase",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M04",
+          "P003"
+        ],
+        "rationale": "Module effect +0.159 adjusted, 75% members same direction, q 0.83. Eotaxin FC 1.24 at q 0.54. Not significant after FDR. eGFR is not a confounder (p 0.32)."
+      },
+      {
+        "label": "Acute-phase / IL-6 module, nominal decrease",
+        "proteins": [
+          "IL-6",
+          "SAA",
+          "LBP",
+          "Pentraxin 3",
+          "IL-1Ra",
+          "Hepcidin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M03",
+          "AX3"
+        ],
+        "rationale": "Module effect -0.111 adjusted, only 67% members same direction, q 0.83. IL-6 loads on hemolysis-linked AX3, so sources cannot be separated. No member passes q<0.05."
+      },
+      {
+        "label": "ECM remodelling, MMP-1 nominal increase",
+        "proteins": [
+          "MMP-1",
+          "MMP-2",
+          "MMP-3",
+          "MMP-7",
+          "MMP-9 total",
+          "TIMP-1",
+          "TIMP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M01",
+          "P002"
+        ],
+        "rationale": "MMP-1 FC 1.42 adjusted (q 0.54). Module effect +0.129, q 0.83, 86% same direction. Sub-threshold. Sex is balanced, so no obvious confounding route."
+      },
+      {
+        "label": "Interferon-gamma chemokine module, incoherent",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IFN-g",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.08,
+        "evidence": [
+          "M07",
+          "AX1"
+        ],
+        "rationale": "Module effect +0.087 adjusted, q 0.84, but only 57% of members share direction. No coherent interferon-gamma pattern. Not supported by these data."
+      },
+      {
+        "label": "Hemolysis axis present, not case-linked",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M13",
+          "AX2",
+          "AX3",
+          "AX4",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "Hemolysis scores flag 3 samples (1 case, 2 control) and drive AX2\u2013AX4 (hemolysis rho up to 0.40). Group difference is about zero (p=0.81). Artifact is present but not case-linked."
+      }
+    ],
+    "summary": "No protein or module reaches q<0.05, and none reaches q<0.10 after adjustment. The best unadjusted protein has q=0.54. Covariates are balanced between groups. The platelet and hemolysis axes differ by site or sample handling, not case status. The kidney and site axis (AX1) is strong but not case-linked. Nominal shifts in neutrophil granule proteins, type-2 chemokines and MMP-1 are sub-threshold and cannot be interpreted at n=50/50. Twenty-five assays, including most cytokines, were dropped for low quantifiability, so immune coverage is limited. Absence of a detectable signal is not proof of absence at this sample size."
+  },
+  "raw": "{\"p_disease_signal\": 0.1, \"findings\": [{\"label\": \"Platelet-release axis tracks site B, not case status\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M08\", \"AX5\", \"P011\", \"platelet_release\"], \"rationale\": \"Platelet-release module tracks site B (mean score 0.67 vs -0.49) and platelet_score (AX5 rho 0.53), not case status (p=0.62). Adjusted module effect -0.017. Likely ex vivo activation.\"}, {\"label\": \"Kidney filtration axis, eGFR- and site-linked\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"M10\", \"AX1\", \"P014\", \"P001\"], \"rationale\": \"AX1 tracks eGFR (rho 0.75) and site_B (-0.61). eGFR is balanced across groups (77.7 vs 77.1), so it does not drive the case difference. Adjusted module effect -0.042, q 0.84.\"}, {\"label\": \"Neutrophil granule module, nominal decrease\", \"proteins\": [\"NGAL-LCN2\", \"Proteinase 3\", \"Calprotectin\", \"MPO\", \"Elastase-2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M02\", \"P001\", \"P029\", \"P024\"], \"rationale\": \"Neutrophil-granule members lower in cases (adjusted module effect -0.146, q 0.83); none pass q<0.05. Could be disease or delayed-processing release. Preanalytical scores do not differ by group.\"}, {\"label\": \"Type-2 chemokines, nominal increase\", \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M04\", \"P003\"], \"rationale\": \"Module effect +0.159 adjusted, 75% members same direction, q 0.83. Eotaxin FC 1.24 at q 0.54. Not significant after FDR. eGFR is not a confounder (p 0.32).\"}, {\"label\": \"Acute-phase / IL-6 module, nominal decrease\", \"proteins\": [\"IL-6\", \"SAA\", \"LBP\", \"Pentraxin 3\", \"IL-1Ra\", \"Hepcidin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M03\", \"AX3\"], \"rationale\": \"Module effect -0.111 adjusted, only 67% members same direction, q 0.83. IL-6 loads on hemolysis-linked AX3, so sources cannot be separated. No member passes q<0.05.\"}, {\"label\": \"ECM remodelling, MMP-1 nominal increase\", \"proteins\": [\"MMP-1\", \"MMP-2\", \"MMP-3\", \"MMP-7\", \"MMP-9 total\", \"TIMP-1\", \"TIMP-2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M01\", \"P002\"], \"rationale\": \"MMP-1 FC 1.42 adjusted (q 0.54). Module effect +0.129, q 0.83, 86% same direction. Sub-threshold. Sex is balanced, so no obvious confounding route.\"}, {\"label\": \"Interferon-gamma chemokine module, incoherent\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IFN-g\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.08, \"evidence\": [\"M07\", \"AX1\"], \"rationale\": \"Module effect +0.087 adjusted, q 0.84, but only 57% of members share direction. No coherent interferon-gamma pattern. Not supported by these data.\"}, {\"label\": \"Hemolysis axis present, not case-linked\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M13\", \"AX2\", \"AX3\", \"AX4\", \"erythrocyte_lysis\"], \"rationale\": \"Hemolysis scores flag 3 samples (1 case, 2 control) and drive AX2\u2013AX4 (hemolysis rho up to 0.40). Group difference is about zero (p=0.81). Artifact is present but not case-linked.\"}], \"summary\": \"No protein or module reaches q<0.05, and none reaches q<0.10 after adjustment. The best unadjusted protein has q=0.54. Covariates are balanced between groups. The platelet and hemolysis axes differ by site or sample handling, not case status. The kidney and site axis (AX1) is strong but not case-linked. Nominal shifts in neutrophil granule proteins, type-2 chemokines and MMP-1 are sub-threshold and cannot be interpreted at n=50/50. Twenty-five assays, including most cytokines, were dropped for low quantifiability, so immune coverage is limited. Absence of a detectable signal is not proof of absence at this sample size.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.006321199999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12508,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9515,
+    "output_tokens_details": {
+      "thinking_tokens": 7520
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12508
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9515,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12508,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12508,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20355
+}

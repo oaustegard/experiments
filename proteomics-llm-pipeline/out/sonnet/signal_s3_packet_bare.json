@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.75,
+    "findings": [
+      {
+        "label": "IFN-gamma response module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "Galectin-9",
+          "IFN-g",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P007",
+          "P004",
+          "P014"
+        ],
+        "rationale": "Module stays significant after adjustment (q_adj 3.9e-05), with 86% same-direction members and low residual correlation. IP-10 and MIG fold changes hold (~1.5) and aren't eGFR-driven. Site is a residual concern, and no single protein reaches q<0.05."
+      },
+      {
+        "label": "Kidney-filtration markers",
+        "proteins": [
+          "B2M",
+          "TNF-RII",
+          "Cystatin C",
+          "TNF-RI",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P001",
+          "P003",
+          "P005",
+          "P016",
+          "P017",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86). Unadjusted effects vanish after adjustment (M02 q_adj 0.94, Cystatin C fc_adj 1.02), so this is renal clearance, not disease."
+      },
+      {
+        "label": "Platelet-release / site B artifact",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P009",
+          "P010",
+          "P011",
+          "P015",
+          "AX1"
+        ],
+        "rationale": "Cases are concentrated at site B (36 vs 14), which has high platelet scores. Effects collapse after adjustment (M03 q_adj 0.94), and AX1 tracks site and platelet score (rho 0.75 and 0.78)."
+      },
+      {
+        "label": "Adiposity-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P012",
+          "M05"
+        ],
+        "rationale": "Cases have higher BMI; FABP4 tracks BMI (p 1.2e-09). Adjusted fold change is 0.998 and the adipokine module is null."
+      }
+    ],
+    "summary": "The case-control comparison is heavily confounded by site (cases mostly site B), eGFR (cases lower) and BMI. Most unadjusted hits are artifacts: renal markers (B2M, TNF-RII, Cystatin C), platelet-release proteins and FABP4 all disappear after adjustment. The one coherent residual signal is a modest interferon-gamma response module (CXCL9/10/11, IL-18BP, Galectin-9) that survives adjustment (module q_adj 3.9e-05) with consistent direction. IP-10 is the only protein near significance (q_adj 0.087). It is plausible but not definitive, and residual site confounding should be checked."
+  },
+  "raw": "{\"p_disease_signal\": 0.75,\n \"findings\": [\n  {\"label\": \"IFN-gamma response module\",\n   \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\", \"Galectin-9\", \"IFN-g\", \"PD-L1 epitope 1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"M01\", \"P002\", \"P006\", \"P007\", \"P004\", \"P014\"],\n   \"rationale\": \"Module stays significant after adjustment (q_adj 3.9e-05), with 86% same-direction members and low residual correlation. IP-10 and MIG fold changes hold (~1.5) and aren't eGFR-driven. Site is a residual concern, and no single protein reaches q<0.05.\"},\n  {\"label\": \"Kidney-filtration markers\",\n   \"proteins\": [\"B2M\", \"TNF-RII\", \"Cystatin C\", \"TNF-RI\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M02\", \"P001\", \"P003\", \"P005\", \"P016\", \"P017\", \"AX2\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86). Unadjusted effects vanish after adjustment (M02 q_adj 0.94, Cystatin C fc_adj 1.02), so this is renal clearance, not disease.\"},\n  {\"label\": \"Platelet-release / site B artifact\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"PDGF-A-B\", \"CD40L soluble\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M03\", \"P009\", \"P010\", \"P011\", \"P015\", \"AX1\"],\n   \"rationale\": \"Cases are concentrated at site B (36 vs 14), which has high platelet scores. Effects collapse after adjustment (M03 q_adj 0.94), and AX1 tracks site and platelet score (rho 0.75 and 0.78).\"},\n  {\"label\": \"Adiposity-linked FABP4\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"P012\", \"M05\"],\n   \"rationale\": \"Cases have higher BMI; FABP4 tracks BMI (p 1.2e-09). Adjusted fold change is 0.998 and the adipokine module is null.\"}\n ],\n \"summary\": \"The case-control comparison is heavily confounded by site (cases mostly site B), eGFR (cases lower) and BMI. Most unadjusted hits are artifacts: renal markers (B2M, TNF-RII, Cystatin C), platelet-release proteins and FABP4 all disappear after adjustment. The one coherent residual signal is a modest interferon-gamma response module (CXCL9/10/11, IL-18BP, Galectin-9) that survives adjustment (module q_adj 3.9e-05) with consistent direction. IP-10 is the only protein near significance (q_adj 0.087). It is plausible but not definitive, and residual site confounding should be checked.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0509315,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12495,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1969,
+    "output_tokens_details": {
+      "thinking_tokens": 770
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12495
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1969,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12495,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12495,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20130
+}

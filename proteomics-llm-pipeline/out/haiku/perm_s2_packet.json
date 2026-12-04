@@ -1,0 +1,171 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "IL-1Ra up, weak single-assay signal",
+        "proteins": [
+          "IL-1Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "proteins_q_adj_lt_0_10",
+          "M01"
+        ],
+        "rationale": "Only assay with q_adj below 0.10 (0.089), fc_adj 1.55, but not below 0.05. BMI strongly associated (p=0.0007) despite balance. acute_phase module null (q_adj 0.67). Needs replication."
+      },
+      {
+        "label": "Platelet-release markers down, explained by platelet score",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "M03",
+          "P015",
+          "P026",
+          "AX2"
+        ],
+        "rationale": "Module effect falls from -0.166 to -0.034 after adjusting for platelet_score. PF-4-CXCL4 and RANTES track platelet score (p=2.8e-11, 1.5e-05). Pattern of ex vivo platelet activation, not disease."
+      },
+      {
+        "label": "Erythrocyte lysis markers in opposing directions",
+        "proteins": [
+          "CA1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M04",
+          "P009",
+          "P022"
+        ],
+        "rationale": "CA1 and PRDX-6 track hemolysis_score (p=2e-16, 2.6e-07) and move in opposite directions (residual corr -0.49). Consistent with draw or handling artifact, not disease."
+      },
+      {
+        "label": "Kidney filtration markers track eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "AX1",
+          "M13",
+          "P011",
+          "P024",
+          "P013"
+        ],
+        "rationale": "AX1 tracks eGFR (rho -0.78) and matches kidney_filtration (0.88). TNF-RI and B2M associate strongly with eGFR. eGFR is balanced between groups (p=0.98), so this is nuisance variance to adjust for."
+      },
+      {
+        "label": "Type-2 chemokines lower, consistent but non-significant",
+        "proteins": [
+          "Eotaxin-3",
+          "Eotaxin",
+          "Eotaxin-2",
+          "MDC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "M06",
+          "AX2"
+        ],
+        "rationale": "All four members lower in cases (same_direction_frac 1.0), stable after adjustment (-0.14 to -0.154), but q_adj 0.67. Eotaxin-3 also loads on the platelet axis (AX2), so not fully separable."
+      },
+      {
+        "label": "Tumour-shed markers lower, non-significant",
+        "proteins": [
+          "EGFR",
+          "HE4-WFDC2",
+          "Mesothelin soluble",
+          "CA9"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M02",
+          "P002"
+        ],
+        "rationale": "Module effect -0.168 (adjusted -0.16), 75% of members same direction, q_adj 0.67. EGFR also shows a female covariate (p=0.026). Insufficient for a disease claim."
+      },
+      {
+        "label": "Neuro-injury signal unmasked by age adjustment",
+        "proteins": [
+          "GFAP",
+          "Neurofilament L",
+          "S100B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M08",
+          "P029"
+        ],
+        "rationale": "GFAP fc rises after age adjustment (1.14 to 1.23) because cases are younger (60.7 vs 63.2 years, p=0.20). Module q_adj 0.67 is not significant, so direction is noted, not claimed."
+      }
+    ],
+    "summary": "No protein or module passes q_adj below 0.05. IL-1Ra is the only assay under q_adj 0.10 (0.089), a weak, unreplicated signal. Platelet-release and erythrocyte-lysis patterns look preanalytical: the platelet module disappears after adjusting for platelet_score. Kidney markers track eGFR, which is balanced between groups, so they are nuisance variance. Type-2 chemokines and tumour-shed proteins lean down consistently but are non-significant. The female skew (p=0.044) is modelled but warrants caution. The data do not support a robust disease-related protein signal; 50 vs 50 limits power for effects of this size."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"IL-1Ra up, weak single-assay signal\", \"proteins\": [\"IL-1Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"proteins_q_adj_lt_0_10\", \"M01\"], \"rationale\": \"Only assay with q_adj below 0.10 (0.089), fc_adj 1.55, but not below 0.05. BMI strongly associated (p=0.0007) despite balance. acute_phase module null (q_adj 0.67). Needs replication.\"}, {\"label\": \"Platelet-release markers down, explained by platelet score\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"M03\", \"P015\", \"P026\", \"AX2\"], \"rationale\": \"Module effect falls from -0.166 to -0.034 after adjusting for platelet_score. PF-4-CXCL4 and RANTES track platelet score (p=2.8e-11, 1.5e-05). Pattern of ex vivo platelet activation, not disease.\"}, {\"label\": \"Erythrocyte lysis markers in opposing directions\", \"proteins\": [\"CA1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M04\", \"P009\", \"P022\"], \"rationale\": \"CA1 and PRDX-6 track hemolysis_score (p=2e-16, 2.6e-07) and move in opposite directions (residual corr -0.49). Consistent with draw or handling artifact, not disease.\"}, {\"label\": \"Kidney filtration markers track eGFR\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"AX1\", \"M13\", \"P011\", \"P024\", \"P013\"], \"rationale\": \"AX1 tracks eGFR (rho -0.78) and matches kidney_filtration (0.88). TNF-RI and B2M associate strongly with eGFR. eGFR is balanced between groups (p=0.98), so this is nuisance variance to adjust for.\"}, {\"label\": \"Type-2 chemokines lower, consistent but non-significant\", \"proteins\": [\"Eotaxin-3\", \"Eotaxin\", \"Eotaxin-2\", \"MDC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"M06\", \"AX2\"], \"rationale\": \"All four members lower in cases (same_direction_frac 1.0), stable after adjustment (-0.14 to -0.154), but q_adj 0.67. Eotaxin-3 also loads on the platelet axis (AX2), so not fully separable.\"}, {\"label\": \"Tumour-shed markers lower, non-significant\", \"proteins\": [\"EGFR\", \"HE4-WFDC2\", \"Mesothelin soluble\", \"CA9\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M02\", \"P002\"], \"rationale\": \"Module effect -0.168 (adjusted -0.16), 75% of members same direction, q_adj 0.67. EGFR also shows a female covariate (p=0.026). Insufficient for a disease claim.\"}, {\"label\": \"Neuro-injury signal unmasked by age adjustment\", \"proteins\": [\"GFAP\", \"Neurofilament L\", \"S100B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M08\", \"P029\"], \"rationale\": \"GFAP fc rises after age adjustment (1.14 to 1.23) because cases are younger (60.7 vs 63.2 years, p=0.20). Module q_adj 0.67 is not significant, so direction is noted, not claimed.\"}], \"summary\": \"No protein or module passes q_adj below 0.05. IL-1Ra is the only assay under q_adj 0.10 (0.089), a weak, unreplicated signal. Platelet-release and erythrocyte-lysis patterns look preanalytical: the platelet module disappears after adjusting for platelet_score. Kidney markers track eGFR, which is balanced between groups, so they are nuisance variance. Type-2 chemokines and tumour-shed proteins lean down consistently but are non-significant. The female skew (p=0.044) is modelled but warrants caution. The data do not support a robust disease-related protein signal; 50 vs 50 limits power for effects of this size.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.007129449999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12646,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 11097,
+    "output_tokens_details": {
+      "thinking_tokens": 9385
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12646
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 11097,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12646,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12646,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20573
+}

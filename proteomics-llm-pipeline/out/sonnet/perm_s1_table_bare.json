@@ -1,0 +1,102 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Nominal top hits, not multiplicity-robust",
+        "proteins": [
+          "Eotaxin",
+          "VEGF-A",
+          "MMP-1",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "Eotaxin",
+          "VEGF-A",
+          "MMP-1",
+          "NGAL-LCN2",
+          "q_bh>=0.34"
+        ],
+        "rationale": "Five assays have p<0.05, about what chance gives across ~125 tests. Best q_BH is 0.34 and effects are modest (ratios 0.85-1.49). No coherent pathway story, so treat as hypothesis-generating only."
+      },
+      {
+        "label": "IL-13 low-abundance difference",
+        "proteins": [
+          "IL-13"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-13",
+          "pct_below_llod=43",
+          "q_bh=0.5"
+        ],
+        "rationale": "Values near the detection limit, with 43% below LLOD. Medians are unreliable there and the signal is not significant after correction, so it is likely noise or censoring."
+      },
+      {
+        "label": "Possible platelet/secretion-related upward drift",
+        "proteins": [
+          "PDGF-A-B",
+          "CD40L soluble",
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "PDGF-A-B",
+          "CD40L soluble",
+          "VEGF-A",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "rationale": "Mild increases in platelet-associated proteins could suggest handling differences. PF-4 and NAP-2 are unchanged, so this is not supported, and PDGF-A-B and CD40L are not significant."
+      }
+    ],
+    "summary": "No assay survives multiple-testing correction (minimum q_BH 0.34). Five of about 125 assays have nominal p<0.05, which matches the chance expectation of about 6. The low-abundance cytokines (IL-2, IL-3, IL-4, GM-CSF, TSLP and others) are mostly below LLOD and show ties at the LLOD value, so they carry little information. Established inflammation, organ-injury and neuro markers (IL-6, SAA, GDF-15, GFAP, NfL, Tau) are flat. Overall this looks consistent with the null. Eotaxin, VEGF-A and MMP-1 are only candidates for independent replication, ideally with covariate adjustment for age, sex and BMI."
+  },
+  "raw": "{\"p_disease_signal\": 0.12,\n \"findings\": [\n  {\"label\": \"Nominal top hits, not multiplicity-robust\",\n   \"proteins\": [\"Eotaxin\", \"VEGF-A\", \"MMP-1\", \"NGAL-LCN2\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.15,\n   \"evidence\": [\"Eotaxin\", \"VEGF-A\", \"MMP-1\", \"NGAL-LCN2\", \"q_bh>=0.34\"],\n   \"rationale\": \"Five assays have p<0.05, about what chance gives across ~125 tests. Best q_BH is 0.34 and effects are modest (ratios 0.85-1.49). No coherent pathway story, so treat as hypothesis-generating only.\"},\n  {\"label\": \"IL-13 low-abundance difference\",\n   \"proteins\": [\"IL-13\"],\n   \"direction_in_cases\": \"down\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.1,\n   \"evidence\": [\"IL-13\", \"pct_below_llod=43\", \"q_bh=0.5\"],\n   \"rationale\": \"Values near the detection limit, with 43% below LLOD. Medians are unreliable there and the signal is not significant after correction, so it is likely noise or censoring.\"},\n  {\"label\": \"Possible platelet/secretion-related upward drift\",\n   \"proteins\": [\"PDGF-A-B\", \"CD40L soluble\", \"VEGF-A\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.1,\n   \"evidence\": [\"PDGF-A-B\", \"CD40L soluble\", \"VEGF-A\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"],\n   \"rationale\": \"Mild increases in platelet-associated proteins could suggest handling differences. PF-4 and NAP-2 are unchanged, so this is not supported, and PDGF-A-B and CD40L are not significant.\"}\n ],\n \"summary\": \"No assay survives multiple-testing correction (minimum q_BH 0.34). Five of about 125 assays have nominal p<0.05, which matches the chance expectation of about 6. The low-abundance cytokines (IL-2, IL-3, IL-4, GM-CSF, TSLP and others) are mostly below LLOD and show ties at the LLOD value, so they carry little information. Established inflammation, organ-injury and neuro markers (IL-6, SAA, GDF-15, GFAP, NfL, Tau) are flat. Overall this looks consistent with the null. Eotaxin, VEGF-A and MMP-1 are only candidates for independent replication, ideally with covariate adjustment for age, sex and BMI.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0307065,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5921,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1590,
+    "output_tokens_details": {
+      "thinking_tokens": 623
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5921
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1590,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5921,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5921,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6432
+}

@@ -1,0 +1,149 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.75,
+        "evidence": [
+          "MIG-CXCL9 ratio 1.66, q=0.00092",
+          "IP-10-CXCL10 ratio 1.74, q=0.0028",
+          "I-TAC-CXCL11 ratio 1.57, q=0.0099, 2% below LLOD"
+        ],
+        "rationale": "Coordinated IFN-gamma-induced chemokines, fully detectable and among the top hits. The coherent Th1/interferon pattern suggests genuine immune activation rather than a single-assay artifact."
+      },
+      {
+        "label": "Renal clearance cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "GDF-15",
+          "NGAL-LCN2",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "Cystatin C ratio 1.33, q=0.00092",
+          "B2M ratio 1.33, q=0.00092",
+          "TNF-RII ratio 1.23, q=0.0025",
+          "GDF-15 ratio 1.46, q=0.00092",
+          "NGAL-LCN2 ratio 1.26, q=0.06"
+        ],
+        "rationale": "These proteins are renally cleared and rise with reduced eGFR. Likely a confounder; adjust for eGFR (for example, creatinine- or cystatin-based) before biological interpretation."
+      },
+      {
+        "label": "BAFF elevation",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.55,
+        "evidence": [
+          "BAFF ratio 1.37, p=9.8e-06, q=0.00092"
+        ],
+        "rationale": "Top-ranked single hit with a modest increase. B-cell activating factor elevation is plausible for autoimmune or B-cell-driven disease, but it is not yet replicated."
+      },
+      {
+        "label": "Platelet-release proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.18, q=0.0091",
+          "PF-4-CXCL4 ratio 1.60, p=0.016",
+          "RANTES ratio 1.80, p=0.024",
+          "CD40L soluble ratio 1.63, p=0.011"
+        ],
+        "rationale": "Platelet-derived proteins rise together. This often reflects pre-analytic platelet activation during collection or processing, so check handling and serum versus plasma. Biology is not excluded."
+      },
+      {
+        "label": "LLOD-censored cytokines",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-1b 54% below LLOD, ratio 2.32, q=0.063",
+          "IL-31 54% below LLOD, ratio 2.32, q=0.13",
+          "IFN-b 69% below LLOD, ratio 1.00, p=0.0067"
+        ],
+        "rationale": "Over half of values are below LLOD with medians at the floor, so ratios and p-values are unstable. IFN-b shows equal medians despite a nominal p. Not credible without re-measurement."
+      },
+      {
+        "label": "MIP-3a decrease",
+        "proteins": [
+          "MIP-3a"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "MIP-3a ratio 0.66, p=0.014, q=0.10, 12% below LLOD"
+        ],
+        "rationale": "Modest decrease that is not significant after multiple-testing correction. Treat as unconfirmed."
+      }
+    ],
+    "summary": "About 23 proteins reach nominal p<0.05 versus roughly 5 expected by chance, and 10 reach q<0.05. The most coherent disease signal is an IFN-gamma chemokine axis (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11), with BAFF also elevated. Several top hits (cystatin C, B2M, TNF-RII, GDF-15, NGAL) are renally cleared and likely reflect lower kidney function, so adjust for eGFR. Platelet-release markers (NAP-2-CXCL7, PF-4-CXCL4, RANTES, CD40L soluble) may be preanalytical. Cytokines mostly below LLOD (IL-1b, IL-31, IFN-b, IL-2 and others) carry no reliable information."
+  },
+  "raw": "{\"p_disease_signal\": 0.85, \"findings\": [{\"label\": \"IFN-gamma chemokine axis\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.75, \"evidence\": [\"MIG-CXCL9 ratio 1.66, q=0.00092\", \"IP-10-CXCL10 ratio 1.74, q=0.0028\", \"I-TAC-CXCL11 ratio 1.57, q=0.0099, 2% below LLOD\"], \"rationale\": \"Coordinated IFN-gamma-induced chemokines, fully detectable and among the top hits. The coherent Th1/interferon pattern suggests genuine immune activation rather than a single-assay artifact.\"}, {\"label\": \"Renal clearance cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"GDF-15\", \"NGAL-LCN2\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"Cystatin C ratio 1.33, q=0.00092\", \"B2M ratio 1.33, q=0.00092\", \"TNF-RII ratio 1.23, q=0.0025\", \"GDF-15 ratio 1.46, q=0.00092\", \"NGAL-LCN2 ratio 1.26, q=0.06\"], \"rationale\": \"These proteins are renally cleared and rise with reduced eGFR. Likely a confounder; adjust for eGFR (for example, creatinine- or cystatin-based) before biological interpretation.\"}, {\"label\": \"BAFF elevation\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.55, \"evidence\": [\"BAFF ratio 1.37, p=9.8e-06, q=0.00092\"], \"rationale\": \"Top-ranked single hit with a modest increase. B-cell activating factor elevation is plausible for autoimmune or B-cell-driven disease, but it is not yet replicated.\"}, {\"label\": \"Platelet-release proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 ratio 2.18, q=0.0091\", \"PF-4-CXCL4 ratio 1.60, p=0.016\", \"RANTES ratio 1.80, p=0.024\", \"CD40L soluble ratio 1.63, p=0.011\"], \"rationale\": \"Platelet-derived proteins rise together. This often reflects pre-analytic platelet activation during collection or processing, so check handling and serum versus plasma. Biology is not excluded.\"}, {\"label\": \"LLOD-censored cytokines\", \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-1b 54% below LLOD, ratio 2.32, q=0.063\", \"IL-31 54% below LLOD, ratio 2.32, q=0.13\", \"IFN-b 69% below LLOD, ratio 1.00, p=0.0067\"], \"rationale\": \"Over half of values are below LLOD with medians at the floor, so ratios and p-values are unstable. IFN-b shows equal medians despite a nominal p. Not credible without re-measurement.\"}, {\"label\": \"MIP-3a decrease\", \"proteins\": [\"MIP-3a\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"MIP-3a ratio 0.66, p=0.014, q=0.10, 12% below LLOD\"], \"rationale\": \"Modest decrease that is not significant after multiple-testing correction. Treat as unconfirmed.\"}], \"summary\": \"About 23 proteins reach nominal p<0.05 versus roughly 5 expected by chance, and 10 reach q<0.05. The most coherent disease signal is an IFN-gamma chemokine axis (MIG-CXCL9, IP-10-CXCL10, I-TAC-CXCL11), with BAFF also elevated. Several top hits (cystatin C, B2M, TNF-RII, GDF-15, NGAL) are renally cleared and likely reflect lower kidney function, so adjust for eGFR. Platelet-release markers (NAP-2-CXCL7, PF-4-CXCL4, RANTES, CD40L soluble) may be preanalytical. Cytokines mostly below LLOD (IL-1b, IL-31, IFN-b, IL-2 and others) carry no reliable information.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0051578249999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5973,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8822,
+    "output_tokens_details": {
+      "thinking_tokens": 7111
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5973
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8822,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5973,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5973,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6587
+}

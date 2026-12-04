@@ -1,0 +1,135 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "IFN-gamma-inducible chemokine module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "MIG-CXCL9",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "IP-10-CXCL10 p=7.6e-6, q_bh=0.00042",
+          "I-TAC-CXCL11 q_bh=0.0081",
+          "MIG-CXCL9 q_bh=0.013",
+          "IL-18BP q_bh=0.001"
+        ],
+        "rationale": "Coherent IFN-gamma-inducible chemokine module (CXCL9/10/11) plus IL-18BP; all FDR-significant at q<=0.013. Plausible disease biology, but covariates unadjusted."
+      },
+      {
+        "label": "Renal clearance / kidney injury markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "B2M q_bh=0.00027",
+          "Cystatin C q_bh=0.0029",
+          "TNF-RII q_bh=0.00042",
+          "HAVCR1-KIM-1 p=0.028"
+        ],
+        "rationale": "B2M and cystatin C are renally cleared and rise together with TNF-RII and KIM-1. This suggests lower eGFR or kidney injury, a likely confounder rather than specific disease biology."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "PF-4-CXCL4 ratio 2.06",
+          "NAP-2-CXCL7 ratio 2.22",
+          "PDGF-A-B ratio 2.13",
+          "RANTES ratio 1.70"
+        ],
+        "rationale": "Platelet alpha-granule proteins are all up about 1.7-2.2 fold. This is a classic ex vivo platelet activation or handling signature, so likely preanalytical."
+      },
+      {
+        "label": "Adipose-derived FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4 ratio 1.46, q_bh=0.038"
+        ],
+        "rationale": "FABP4 is up 1.46-fold with nominal FDR significance. It could reflect an adiposity imbalance between groups, so BMI adjustment is needed before biological interpretation."
+      },
+      {
+        "label": "Nominal low-level cytokine hits",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-8"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C pct_below_llod=32",
+          "IL-23 pct_below_llod=49",
+          "IL-8 q_bh=0.24"
+        ],
+        "rationale": "Nominal only (q>=0.078). IL-17C and IL-23 are mostly below LLOD (32%, 49%), so fold changes are unreliable. IL-8 is weak (q=0.24)."
+      }
+    ],
+    "summary": "Coherent but partly confounded signal. An IFN-gamma-inducible chemokine module (IP-10-CXCL10, I-TAC-CXCL11, MIG-CXCL9, IL-18BP) is the most plausible disease biology, though covariates are unadjusted. B2M, Cystatin C, TNF-RII and KIM-1 point to renal clearance or injury, a likely confounder. Platelet alpha-granule proteins (PF-4, NAP-2, PDGF-AB, RANTES) suggest preanalytical activation. FABP4 may reflect adiposity. Many analytes are mostly below LLOD with ratios of 1.0 and should be excluded. Only the IFN-gamma module looks like candidate disease biology, and only after adjusting for eGFR, BMI, age, sex and sample handling."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"IFN-gamma-inducible chemokine module\", \"proteins\": [\"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"MIG-CXCL9\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"IP-10-CXCL10 p=7.6e-6, q_bh=0.00042\", \"I-TAC-CXCL11 q_bh=0.0081\", \"MIG-CXCL9 q_bh=0.013\", \"IL-18BP q_bh=0.001\"], \"rationale\": \"Coherent IFN-gamma-inducible chemokine module (CXCL9/10/11) plus IL-18BP; all FDR-significant at q<=0.013. Plausible disease biology, but covariates unadjusted.\"}, {\"label\": \"Renal clearance / kidney injury markers\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"B2M q_bh=0.00027\", \"Cystatin C q_bh=0.0029\", \"TNF-RII q_bh=0.00042\", \"HAVCR1-KIM-1 p=0.028\"], \"rationale\": \"B2M and cystatin C are renally cleared and rise together with TNF-RII and KIM-1. This suggests lower eGFR or kidney injury, a likely confounder rather than specific disease biology.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.75, \"evidence\": [\"PF-4-CXCL4 ratio 2.06\", \"NAP-2-CXCL7 ratio 2.22\", \"PDGF-A-B ratio 2.13\", \"RANTES ratio 1.70\"], \"rationale\": \"Platelet alpha-granule proteins are all up about 1.7-2.2 fold. This is a classic ex vivo platelet activation or handling signature, so likely preanalytical.\"}, {\"label\": \"Adipose-derived FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4 ratio 1.46, q_bh=0.038\"], \"rationale\": \"FABP4 is up 1.46-fold with nominal FDR significance. It could reflect an adiposity imbalance between groups, so BMI adjustment is needed before biological interpretation.\"}, {\"label\": \"Nominal low-level cytokine hits\", \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-8\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C pct_below_llod=32\", \"IL-23 pct_below_llod=49\", \"IL-8 q_bh=0.24\"], \"rationale\": \"Nominal only (q>=0.078). IL-17C and IL-23 are mostly below LLOD (32%, 49%), so fold changes are unreliable. IL-8 is weak (q=0.24).\"}], \"summary\": \"Coherent but partly confounded signal. An IFN-gamma-inducible chemokine module (IP-10-CXCL10, I-TAC-CXCL11, MIG-CXCL9, IL-18BP) is the most plausible disease biology, though covariates are unadjusted. B2M, Cystatin C, TNF-RII and KIM-1 point to renal clearance or injury, a likely confounder. Platelet alpha-granule proteins (PF-4, NAP-2, PDGF-AB, RANTES) suggest preanalytical activation. FABP4 may reflect adiposity. Many analytes are mostly below LLOD with ratios of 1.0 and should be excluded. Only the IFN-gamma module looks like candidate disease biology, and only after adjusting for eGFR, BMI, age, sex and sample handling.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00512445,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5962,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8758,
+    "output_tokens_details": {
+      "thinking_tokens": 7274
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5962
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8758,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5962,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5962,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6552
+}

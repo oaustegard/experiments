@@ -1,0 +1,120 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma-axis / T-cell immune activation",
+        "direction_in_cases": "up",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "IL-2Ra",
+          "TNF-RII",
+          "TNF-RI",
+          "Galectin-9",
+          "PD-L1 epitope 1",
+          "B2M"
+        ],
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "IL-2Ra",
+          "TNF-RII",
+          "B2M"
+        ],
+        "rationale": "The three CXCR3 ligands, IL-18BP (an IFN-\u03b3-induced gene), sIL-2Ra and soluble TNF receptors rise together with low detection-limit loss and q<0.02. This coherent interferon-response signature is typical of immune activation."
+      },
+      {
+        "label": "Renal-function / age-related filtration markers",
+        "direction_in_cases": "up",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1"
+        ],
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "FGF-23",
+          "TNF-RI"
+        ],
+        "rationale": "Cystatin C, B2M, TNF receptors and FGF-23 are all cleared renally and rise with lower eGFR or older age. Case-control differences in kidney function or age could partly drive these, so adjust for eGFR and age."
+      },
+      {
+        "label": "Platelet activation / contamination",
+        "direction_in_cases": "up",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "rationale": "Platelet-granule proteins rise together with large 1.6-2.2x ratios and weaker p-values than the immune cluster, which suggests variable platelet release. This pattern usually reflects delayed centrifugation, hemolysis or platelet carryover, not disease."
+      }
+    ],
+    "summary": "Case-control differences are real and strong. The top signal is a coherent IFN-\u03b3/immune-activation signature (CXCL9/10/11, IL-18BP, sIL-2Ra, soluble TNF receptors, B2M) that is plausibly disease-related. B2M, Cystatin C, TNF-RI/II and FGF-23 also track renal function and age, so adjust for eGFR and age before interpreting them. A separate platelet cluster (CXCL7, PF4, sCD40L, PDGF-AB, RANTES) is a classic preanalytical artifact signature, so check sample handling and processing batches. Low-abundance cytokines that are mostly below the detection limit show no signal and should not be over-read."
+  },
+  "raw": "{\"p_disease_signal\": 0.85,\n \"findings\": [\n  {\"label\": \"IFN-gamma-axis / T-cell immune activation\",\n   \"direction_in_cases\": \"up\",\n   \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\", \"IL-2Ra\", \"TNF-RII\", \"TNF-RI\", \"Galectin-9\", \"PD-L1 epitope 1\", \"B2M\"],\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IL-18BP\", \"IL-2Ra\", \"TNF-RII\", \"B2M\"],\n   \"rationale\": \"The three CXCR3 ligands, IL-18BP (an IFN-\u03b3-induced gene), sIL-2Ra and soluble TNF receptors rise together with low detection-limit loss and q<0.02. This coherent interferon-response signature is typical of immune activation.\"},\n  {\"label\": \"Renal-function / age-related filtration markers\",\n   \"direction_in_cases\": \"up\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\"],\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"FGF-23\", \"TNF-RI\"],\n   \"rationale\": \"Cystatin C, B2M, TNF receptors and FGF-23 are all cleared renally and rise with lower eGFR or older age. Case-control differences in kidney function or age could partly drive these, so adjust for eGFR and age.\"},\n  {\"label\": \"Platelet activation / contamination\",\n   \"direction_in_cases\": \"up\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\", \"RANTES\"],\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n   \"rationale\": \"Platelet-granule proteins rise together with large 1.6-2.2x ratios and weaker p-values than the immune cluster, which suggests variable platelet release. This pattern usually reflects delayed centrifugation, hemolysis or platelet carryover, not disease.\"}\n ],\n \"summary\": \"Case-control differences are real and strong. The top signal is a coherent IFN-\u03b3/immune-activation signature (CXCL9/10/11, IL-18BP, sIL-2Ra, soluble TNF receptors, B2M) that is plausibly disease-related. B2M, Cystatin C, TNF-RI/II and FGF-23 also track renal function and age, so adjust for eGFR and age before interpreting them. A separate platelet cluster (CXCL7, PF4, sCD40L, PDGF-AB, RANTES) is a classic preanalytical artifact signature, so check sample handling and processing batches. Low-abundance cytokines that are mostly below the detection limit show no signal and should not be over-read.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.024834600000000002,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 602,
+    "cache_read_input_tokens": 5356,
+    "output_tokens": 2279,
+    "output_tokens_details": {
+      "thinking_tokens": 1097
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 602
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2279,
+        "cache_read_input_tokens": 5356,
+        "cache_creation_input_tokens": 602,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 602,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6586
+}

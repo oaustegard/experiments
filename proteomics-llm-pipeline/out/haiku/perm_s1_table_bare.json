@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Eotaxin nominal elevation",
+        "proteins": [
+          "Eotaxin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "Eotaxin p=0.0027",
+          "Eotaxin q_bh=0.34",
+          "Eotaxin ratio 1.373"
+        ],
+        "rationale": "Strongest nominal hit and biologically plausible (eosinophil chemokine), but q=0.34 does not survive multiplicity correction across about 124 assays. Needs replication."
+      },
+      {
+        "label": "IL-13 apparent decrease driven by censoring",
+        "proteins": [
+          "IL-13"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-13 pct_below_llod=43",
+          "IL-13 medians 0.336 vs 0.829",
+          "IL-13 p=0.0081"
+        ],
+        "rationale": "43% of values are below LLOD and medians sit near the detection limit, so the ratio reflects censoring or imputation rather than interpretable biology."
+      },
+      {
+        "label": "VEGF-A nominal elevation, platelet-sensitive",
+        "proteins": [
+          "VEGF-A"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "VEGF-A p=0.017",
+          "VEGF-A q_bh=0.52",
+          "VEGF-A ratio 1.488"
+        ],
+        "rationale": "VEGF-A is released by platelets during clotting, so case-control differences in processing or platelet count could mimic signal. Check sample type and handling metadata."
+      },
+      {
+        "label": "NGAL-LCN2 decrease at high dilution",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "NGAL-LCN2 p=0.015",
+          "NGAL-LCN2 q_bh=0.52",
+          "NGAL-LCN2 dilution 16000X"
+        ],
+        "rationale": "Direction opposes typical inflammatory or renal elevation, and 16000X dilution amplifies imprecision. Not credible without replication (q=0.52)."
+      },
+      {
+        "label": "Nonsignificant hypoxia and G-CSF trends",
+        "proteins": [
+          "CA9",
+          "G-CSF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "CA9 p=0.082, q_bh=0.89",
+          "G-CSF p=0.07, q_bh=0.89",
+          "CA9 pct_below_llod=24"
+        ],
+        "rationale": "Hypoxia and G-CSF biology is plausible, but p-values are not significant after correction and CA9 is 24% below LLOD. Treat as hypotheses only."
+      },
+      {
+        "label": "Largely undetectable analytes",
+        "proteins": [
+          "IL-12p70",
+          "IL-3",
+          "IL-9",
+          "IL-4",
+          "GM-CSF"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "IL-12p70 pct_below_llod=65",
+          "IL-3 pct_below_llod=75",
+          "IL-9 pct_below_llod=61",
+          "IL-4 pct_below_llod=67",
+          "GM-CSF pct_below_llod=58"
+        ],
+        "rationale": "Majority of values are below LLOD and medians equal the detection limit in both groups, so these analytes carry no interpretable group information and should be excluded."
+      }
+    ],
+    "summary": "No protein survives multiple-testing correction (minimum q=0.34) across about 124 assays. The p-value distribution is close to null: 5 nominal p<0.05 versus about 6 expected, and 2 below 0.01 versus about 1 expected. The nominal hits (Eotaxin up 1.37x, p=0.0027; IL-13 down with 43% of values below LLOD; VEGF-A up, platelet-sensitive; NGAL-LCN2 down at 16000X dilution, opposite to typical inflammation) are fragile and not interpretable as disease biology without replication. Many analytes are mostly undetectable and should be excluded. Recommend LLOD-aware modelling, pre-analytical metadata review (sample type, platelet count, processing time), and an independent validation cohort with a prespecified panel."
+  },
+  "raw": "{\"p_disease_signal\": 0.1, \"findings\": [{\"label\": \"Eotaxin nominal elevation\", \"proteins\": [\"Eotaxin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"Eotaxin p=0.0027\", \"Eotaxin q_bh=0.34\", \"Eotaxin ratio 1.373\"], \"rationale\": \"Strongest nominal hit and biologically plausible (eosinophil chemokine), but q=0.34 does not survive multiplicity correction across about 124 assays. Needs replication.\"}, {\"label\": \"IL-13 apparent decrease driven by censoring\", \"proteins\": [\"IL-13\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-13 pct_below_llod=43\", \"IL-13 medians 0.336 vs 0.829\", \"IL-13 p=0.0081\"], \"rationale\": \"43% of values are below LLOD and medians sit near the detection limit, so the ratio reflects censoring or imputation rather than interpretable biology.\"}, {\"label\": \"VEGF-A nominal elevation, platelet-sensitive\", \"proteins\": [\"VEGF-A\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"VEGF-A p=0.017\", \"VEGF-A q_bh=0.52\", \"VEGF-A ratio 1.488\"], \"rationale\": \"VEGF-A is released by platelets during clotting, so case-control differences in processing or platelet count could mimic signal. Check sample type and handling metadata.\"}, {\"label\": \"NGAL-LCN2 decrease at high dilution\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"NGAL-LCN2 p=0.015\", \"NGAL-LCN2 q_bh=0.52\", \"NGAL-LCN2 dilution 16000X\"], \"rationale\": \"Direction opposes typical inflammatory or renal elevation, and 16000X dilution amplifies imprecision. Not credible without replication (q=0.52).\"}, {\"label\": \"Nonsignificant hypoxia and G-CSF trends\", \"proteins\": [\"CA9\", \"G-CSF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"CA9 p=0.082, q_bh=0.89\", \"G-CSF p=0.07, q_bh=0.89\", \"CA9 pct_below_llod=24\"], \"rationale\": \"Hypoxia and G-CSF biology is plausible, but p-values are not significant after correction and CA9 is 24% below LLOD. Treat as hypotheses only.\"}, {\"label\": \"Largely undetectable analytes\", \"proteins\": [\"IL-12p70\", \"IL-3\", \"IL-9\", \"IL-4\", \"GM-CSF\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"IL-12p70 pct_below_llod=65\", \"IL-3 pct_below_llod=75\", \"IL-9 pct_below_llod=61\", \"IL-4 pct_below_llod=67\", \"GM-CSF pct_below_llod=58\"], \"rationale\": \"Majority of values are below LLOD and medians equal the detection limit in both groups, so these analytes carry no interpretable group information and should be excluded.\"}], \"summary\": \"No protein survives multiple-testing correction (minimum q=0.34) across about 124 assays. The p-value distribution is close to null: 5 nominal p<0.05 versus about 6 expected, and 2 below 0.01 versus about 1 expected. The nominal hits (Eotaxin up 1.37x, p=0.0027; IL-13 down with 43% of values below LLOD; VEGF-A up, platelet-sensitive; NGAL-LCN2 down at 16000X dilution, opposite to typical inflammation) are fragile and not interpretable as disease biology without replication. Many analytes are mostly undetectable and should be excluded. Recommend LLOD-aware modelling, pre-analytical metadata review (sample type, platelet count, processing time), and an independent validation cohort with a prespecified panel.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0047107,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5940,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7936,
+    "output_tokens_details": {
+      "thinking_tokens": 6415
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5940
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7936,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5940,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5940,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6432
+}

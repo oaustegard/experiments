@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.25,
+    "findings": [
+      {
+        "label": "IL-1Ra nominal elevation",
+        "proteins": [
+          "IL-1Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IL-1Ra row: ratio 1.597, p_mannwhitney 0.0012, q_bh 0.15",
+          "cohort sex and site tables"
+        ],
+        "rationale": "Strongest hit, 1.6-fold, but q=0.15 does not survive FDR. Sex and site are imbalanced and unadjusted. Biology is plausible but unproven."
+      },
+      {
+        "label": "Sex and site imbalance as confounder of nominal hits",
+        "proteins": [
+          "IL-1Ra",
+          "EGFR",
+          "MMP-2",
+          "MMP-7",
+          "CA1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "cohort sex: cases 28F/22M vs controls 17F/33M (chi-square p ~0.03)",
+          "cohort site: cases 29A/21B vs controls 23A/27B"
+        ],
+        "rationale": "Cases are 56% female versus 34% of controls, and site A is over-represented in cases. Either could drive the nominal hits. Age and eGFR are closer to balanced. Adjusted models are needed."
+      },
+      {
+        "label": "Renal-relevant markers with matched eGFR",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "FGF-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "HAVCR1-KIM-1 ratio 1.471, p 0.034",
+          "FGF-23 ratio 0.703, p 0.018",
+          "cohort eGFR 76.2 vs 75.6"
+        ],
+        "rationale": "KIM-1 up and FGF-23 down are kidney-relevant, but eGFR is matched, so renal confounding is unlikely. Both are nominal only, with q 0.47."
+      },
+      {
+        "label": "Censored low-abundance analytes",
+        "proteins": [
+          "IL-2",
+          "IFN-b",
+          "IL-4",
+          "IL-3"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "pct_below_llod: IL-2 67, IFN-b 69, IL-4 73, IL-3 79",
+          "identical case and control medians"
+        ],
+        "rationale": "Most values are below LLOD and medians are identical, so IL-2 p=0.033 reflects censoring rather than biology. Treat these tests as non-interpretable."
+      },
+      {
+        "label": "Platelet-release markers show no shift",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.15,
+        "evidence": [
+          "PF-4-CXCL4 ratio 0.968, p 0.35",
+          "NAP-2-CXCL7 ratio 0.989, p 0.51",
+          "PDGF-A-B ratio 0.857, p 0.41"
+        ],
+        "rationale": "Platelet-release markers show no case-control shift, arguing against a slow-processing or platelet-activation artifact. Hemolysis was not directly assessed."
+      }
+    ],
+    "summary": "No protein survives BH correction (minimum q=0.15). Nine analytes reach nominal p<0.05 versus roughly 4-5 expected by chance, so there is at most a weak excess. The strongest, IL-1Ra (1.6-fold, p=0.0012), is unadjusted for sex (56% vs 34% female) and site imbalance. Platelet-release markers show no shift, arguing against preanalytical artifact. Many analytes are mostly below LLOD and their tests are uninterpretable. Matched eGFR and BMI reduce renal and adiposity confounding. The export does not support a disease-specific protein signal; covariate-adjusted models and replication in an independent cohort are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.25,\n \"findings\": [{\"label\": \"IL-1Ra nominal elevation\", \"proteins\": [\"IL-1Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IL-1Ra row: ratio 1.597, p_mannwhitney 0.0012, q_bh 0.15\", \"cohort sex and site tables\"], \"rationale\": \"Strongest hit, 1.6-fold, but q=0.15 does not survive FDR. Sex and site are imbalanced and unadjusted. Biology is plausible but unproven.\"},\n {\"label\": \"Sex and site imbalance as confounder of nominal hits\", \"proteins\": [\"IL-1Ra\", \"EGFR\", \"MMP-2\", \"MMP-7\", \"CA1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"cohort sex: cases 28F/22M vs controls 17F/33M (chi-square p ~0.03)\", \"cohort site: cases 29A/21B vs controls 23A/27B\"], \"rationale\": \"Cases are 56% female versus 34% of controls, and site A is over-represented in cases. Either could drive the nominal hits. Age and eGFR are closer to balanced. Adjusted models are needed.\"},\n {\"label\": \"Renal-relevant markers with matched eGFR\", \"proteins\": [\"HAVCR1-KIM-1\", \"FGF-23\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"HAVCR1-KIM-1 ratio 1.471, p 0.034\", \"FGF-23 ratio 0.703, p 0.018\", \"cohort eGFR 76.2 vs 75.6\"], \"rationale\": \"KIM-1 up and FGF-23 down are kidney-relevant, but eGFR is matched, so renal confounding is unlikely. Both are nominal only, with q 0.47.\"},\n {\"label\": \"Censored low-abundance analytes\", \"proteins\": [\"IL-2\", \"IFN-b\", \"IL-4\", \"IL-3\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"pct_below_llod: IL-2 67, IFN-b 69, IL-4 73, IL-3 79\", \"identical case and control medians\"], \"rationale\": \"Most values are below LLOD and medians are identical, so IL-2 p=0.033 reflects censoring rather than biology. Treat these tests as non-interpretable.\"},\n {\"label\": \"Platelet-release markers show no shift\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.15, \"evidence\": [\"PF-4-CXCL4 ratio 0.968, p 0.35\", \"NAP-2-CXCL7 ratio 0.989, p 0.51\", \"PDGF-A-B ratio 0.857, p 0.41\"], \"rationale\": \"Platelet-release markers show no case-control shift, arguing against a slow-processing or platelet-activation artifact. Hemolysis was not directly assessed.\"}],\n \"summary\": \"No protein survives BH correction (minimum q=0.15). Nine analytes reach nominal p<0.05 versus roughly 4-5 expected by chance, so there is at most a weak excess. The strongest, IL-1Ra (1.6-fold, p=0.0012), is unadjusted for sex (56% vs 34% female) and site imbalance. Platelet-release markers show no shift, arguing against preanalytical artifact. Many analytes are mostly below LLOD and their tests are uninterpretable. Matched eGFR and BMI reduce renal and adiposity confounding. The export does not support a disease-specific protein signal; covariate-adjusted models and replication in an independent cohort are needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.00504095,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6270,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8514,
+    "output_tokens_details": {
+      "thinking_tokens": 7105
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6270
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8514,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6270,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6270,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7366
+}

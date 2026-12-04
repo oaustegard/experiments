@@ -1,0 +1,150 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Renal-clearance markers elevated with lower eGFR",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "IL-18BP",
+          "TNF-RI",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "IL-18BP",
+          "TNF-RI",
+          "Endostatin",
+          "eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "Cases have markedly lower eGFR. Cystatin C and B2M are filtration markers, and TNF receptors and IL-18BP are renally cleared. The strongest hits probably reflect kidney function, not disease."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "site B 36 cases vs 16 controls"
+        ],
+        "rationale": "Co-elevated platelet-granule proteins, with the largest ratios of about 2x, suggest slow processing or platelet activation. Cases are enriched at site B, so handling is confounded with site."
+      },
+      {
+        "label": "CXCR3 interferon-induced chemokines",
+        "proteins": [
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "MIG-CXCL9"
+        ],
+        "rationale": "A coherent interferon-axis pattern could be real inflammation. These chemokines also rise with reduced eGFR and differ by site, and the data cannot separate these explanations without adjustment."
+      },
+      {
+        "label": "Adiposity/renal-linked adipokine",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.45,
+        "evidence": [
+          "FABP4",
+          "BMI 28.2 vs 26.4",
+          "eGFR"
+        ],
+        "rationale": "FABP4 tracks BMI and is renally cleared. Cases have higher BMI and lower eGFR, so the difference is plausibly confounded."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "TSLP",
+          "IL-9",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "TSLP",
+          "IL-9",
+          "GM-CSF",
+          "IL-4",
+          "pct_below_llod 32-77%"
+        ],
+        "rationale": "Many values are censored or imputed at LLOD. Effects point in mixed directions and none survive FDR, so they are likely noise."
+      }
+    ],
+    "summary": "The strongest differences (B2M, Cystatin C, TNF-RII, IL-18BP) are best explained by lower eGFR in cases, not disease. Platelet proteins (NAP-2, PDGF-A-B, PF-4, RANTES, sCD40L) are elevated together by about 2x, which fits a preanalytical artifact and is confounded with site B enrichment among cases. CXCR3 chemokines may reflect real inflammation but cannot be separated from eGFR and site effects. Low-abundance cytokines are mostly below LLOD and unreliable. Without adjusting for eGFR, site, sex and BMI, there is only modest, unconfirmed support for a disease-specific signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.4,\n \"findings\": [\n  {\"label\": \"Renal-clearance markers elevated with lower eGFR\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"IL-18BP\", \"TNF-RI\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"IL-18BP\", \"TNF-RI\", \"Endostatin\", \"eGFR 69.4 vs 86.3\"], \"rationale\": \"Cases have markedly lower eGFR. Cystatin C and B2M are filtration markers, and TNF receptors and IL-18BP are renally cleared. The strongest hits probably reflect kidney function, not disease.\"},\n  {\"label\": \"Platelet activation signature\", \"proteins\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"site B 36 cases vs 16 controls\"], \"rationale\": \"Co-elevated platelet-granule proteins, with the largest ratios of about 2x, suggest slow processing or platelet activation. Cases are enriched at site B, so handling is confounded with site.\"},\n  {\"label\": \"CXCR3 interferon-induced chemokines\", \"proteins\": [\"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"MIG-CXCL9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"MIG-CXCL9\"], \"rationale\": \"A coherent interferon-axis pattern could be real inflammation. These chemokines also rise with reduced eGFR and differ by site, and the data cannot separate these explanations without adjustment.\"},\n  {\"label\": \"Adiposity/renal-linked adipokine\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.45, \"evidence\": [\"FABP4\", \"BMI 28.2 vs 26.4\", \"eGFR\"], \"rationale\": \"FABP4 tracks BMI and is renally cleared. Cases have higher BMI and lower eGFR, so the difference is plausibly confounded.\"},\n  {\"label\": \"Low-abundance cytokines near LLOD\", \"proteins\": [\"IL-17C\", \"IL-23\", \"TSLP\", \"IL-9\", \"GM-CSF\", \"IL-4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-17C\", \"IL-23\", \"TSLP\", \"IL-9\", \"GM-CSF\", \"IL-4\", \"pct_below_llod 32-77%\"], \"rationale\": \"Many values are censored or imputed at LLOD. Effects point in mixed directions and none survive FDR, so they are likely noise.\"}\n ],\n \"summary\": \"The strongest differences (B2M, Cystatin C, TNF-RII, IL-18BP) are best explained by lower eGFR in cases, not disease. Platelet proteins (NAP-2, PDGF-A-B, PF-4, RANTES, sCD40L) are elevated together by about 2x, which fits a preanalytical artifact and is confounded with site B enrichment among cases. CXCR3 chemokines may reflect real inflammation but cannot be separated from eGFR and site effects. Low-abundance cytokines are mostly below LLOD and unreliable. Without adjusting for eGFR, site, sex and BMI, there is only modest, unconfirmed support for a disease-specific signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.042834,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6276,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2714,
+    "output_tokens_details": {
+      "thinking_tokens": 1318
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6276
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2714,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6276,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6276,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7402
+}

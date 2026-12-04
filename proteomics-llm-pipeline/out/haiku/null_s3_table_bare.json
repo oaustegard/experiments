@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "Renal clearance pattern (possible lower eGFR in cases)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "Endostatin",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q=0.015",
+          "B2M q=0.024",
+          "TNF-RII q=0.045",
+          "Endostatin p=0.012",
+          "HAVCR1-KIM-1 p=0.028"
+        ],
+        "rationale": "Cystatin C and B2M, the classic renally cleared markers, rise together with TNF-RII and endostatin. This suggests lower eGFR in cases. Adjust for eGFR before attributing biology."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.22 q=0.046",
+          "PF-4-CXCL4 ratio 2.06 p=0.012",
+          "PDGF-A-B ratio 2.13 q=0.046",
+          "RANTES ratio 1.70 q=0.046"
+        ],
+        "rationale": "Co-released platelet alpha-granule proteins with 1.7-2.2x ratios. This suggests ex vivo platelet activation or platelet-count differences. Verify tube type and processing time."
+      },
+      {
+        "label": "Modest adipose or monocyte markers",
+        "proteins": [
+          "FABP4",
+          "CD14"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "FABP4 ratio 1.46 q=0.059",
+          "CD14 ratio 1.12 q=0.11"
+        ],
+        "rationale": "Both are modestly up but individually weak and not significant after BH correction. Could reflect adiposity or monocyte activation, but not robust."
+      },
+      {
+        "label": "Low-abundance cytokines dominated by detection limit",
+        "proteins": [
+          "IL-23",
+          "IL-17C",
+          "IL-4",
+          "GM-CSF"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "IL-23 49% below LLOD",
+          "IL-17C 32% below LLOD",
+          "IL-4 77% below LLOD",
+          "GM-CSF 62% below LLOD"
+        ],
+        "rationale": "Many values are censored at LLOD, and GM-CSF and IL-4 medians equal LLOD. Ratios and p-values reflect censoring rather than biology, so do not interpret them."
+      }
+    ],
+    "summary": "Six assays reach q<0.05, more than chance would predict, but the strongest signals look non-specific. Cystatin C, B2M, TNF-RII and endostatin are renally cleared, and their co-elevation suggests lower eGFR in cases; adjust for kidney function before claiming disease biology. NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B and RANTES are platelet alpha-granule proteins with 1.7-2.2x ratios, pointing to pre-analytical platelet activation or platelet-count differences; check tube type and processing. Cytokines such as IL-23, IL-17C, IL-4 and GM-CSF are mostly below LLOD and should not be interpreted. No broad inflammatory signal is evident."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"Renal clearance pattern (possible lower eGFR in cases)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"Endostatin\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q=0.015\", \"B2M q=0.024\", \"TNF-RII q=0.045\", \"Endostatin p=0.012\", \"HAVCR1-KIM-1 p=0.028\"], \"rationale\": \"Cystatin C and B2M, the classic renally cleared markers, rise together with TNF-RII and endostatin. This suggests lower eGFR in cases. Adjust for eGFR before attributing biology.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"NAP-2-CXCL7 ratio 2.22 q=0.046\", \"PF-4-CXCL4 ratio 2.06 p=0.012\", \"PDGF-A-B ratio 2.13 q=0.046\", \"RANTES ratio 1.70 q=0.046\"], \"rationale\": \"Co-released platelet alpha-granule proteins with 1.7-2.2x ratios. This suggests ex vivo platelet activation or platelet-count differences. Verify tube type and processing time.\"}, {\"label\": \"Modest adipose or monocyte markers\", \"proteins\": [\"FABP4\", \"CD14\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"FABP4 ratio 1.46 q=0.059\", \"CD14 ratio 1.12 q=0.11\"], \"rationale\": \"Both are modestly up but individually weak and not significant after BH correction. Could reflect adiposity or monocyte activation, but not robust.\"}, {\"label\": \"Low-abundance cytokines dominated by detection limit\", \"proteins\": [\"IL-23\", \"IL-17C\", \"IL-4\", \"GM-CSF\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"IL-23 49% below LLOD\", \"IL-17C 32% below LLOD\", \"IL-4 77% below LLOD\", \"GM-CSF 62% below LLOD\"], \"rationale\": \"Many values are censored at LLOD, and GM-CSF and IL-4 medians equal LLOD. Ratios and p-values reflect censoring rather than biology, so do not interpret them.\"}], \"summary\": \"Six assays reach q<0.05, more than chance would predict, but the strongest signals look non-specific. Cystatin C, B2M, TNF-RII and endostatin are renally cleared, and their co-elevation suggests lower eGFR in cases; adjust for kidney function before claiming disease biology. NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B and RANTES are platelet alpha-granule proteins with 1.7-2.2x ratios, pointing to pre-analytical platelet activation or platelet-count differences; check tube type and processing. Cytokines such as IL-23, IL-17C, IL-4 and GM-CSF are mostly below LLOD and should not be interpreted. No broad inflammatory signal is evident.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.00395095,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5950,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6414,
+    "output_tokens_details": {
+      "thinking_tokens": 5166
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5950
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6414,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5950,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5950,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6532
+}

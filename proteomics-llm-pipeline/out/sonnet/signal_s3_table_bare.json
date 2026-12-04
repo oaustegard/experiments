@@ -1,0 +1,145 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.85,
+    "findings": [
+      {
+        "label": "IFN-gamma axis / immune activation",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "TNF-RII",
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "TNF-RII",
+          "B2M"
+        ],
+        "rationale": "Coherent set of IFN-gamma-induced chemokines plus IL-18BP, TNF-RII and B2M, all up 1.3-1.6x at q<0.01. This pattern fits Th1 or T-cell inflammation. Age and renal function could also contribute."
+      },
+      {
+        "label": "Renal function / filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1"
+        ],
+        "rationale": "Cystatin C, B2M and TNF-RII are filtered, so they rise as eGFR falls. KIM-1 also points to kidney involvement. Reduced GFR or age imbalance could explain part of the signal; adjust for eGFR and age."
+      },
+      {
+        "label": "Platelet activation / contamination",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "rationale": "Platelet alpha-granule proteins are up 1.7-2.2x together. This is the classic signature of platelet carryover or release from differences in centrifugation, delay or storage. Check hemolysis and handling metadata."
+      },
+      {
+        "label": "Adipocyte marker",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "FABP4"
+        ],
+        "rationale": "FABP4 is up 1.46x. This may reflect BMI or adiposity, renal clearance, or metabolic disease. Leptin is only weakly up and not significant, so the evidence is weak."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "IL-9",
+          "TSLP",
+          "GM-CSF",
+          "IL-4"
+        ],
+        "rationale": "Roughly 30-77% of values are below LLOD, with imputed medians and some ratios of exactly 1.0. Large ratios and nominal p-values are unreliable, and most fail q<0.05. Treat as noise."
+      }
+    ],
+    "summary": "A real group difference is likely, led by IFN-gamma-induced chemokines (CXCL9, CXCL10, CXCL11), IL-18BP, TNF-RII and B2M, all significant after BH correction. This is plausibly immune-activation biology. However, B2M, Cystatin C, TNF-RII and KIM-1 co-vary with renal function, so eGFR and age must be adjusted for. A separate platelet-protein cluster (PF-4, NAP-2, PDGF-A-B, RANTES) is likely a preanalytical artifact. Low-abundance cytokines mostly below LLOD should be disregarded. Prioritize the IFN axis after covariate adjustment and platelet-marker sensitivity analysis."
+  },
+  "raw": "{\"p_disease_signal\": 0.85,\n \"findings\": [\n  {\"label\": \"IFN-gamma axis / immune activation\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\", \"TNF-RII\", \"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\", \"TNF-RII\", \"B2M\"], \"rationale\": \"Coherent set of IFN-gamma-induced chemokines plus IL-18BP, TNF-RII and B2M, all up 1.3-1.6x at q<0.01. This pattern fits Th1 or T-cell inflammation. Age and renal function could also contribute.\"},\n  {\"label\": \"Renal function / filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\"], \"rationale\": \"Cystatin C, B2M and TNF-RII are filtered, so they rise as eGFR falls. KIM-1 also points to kidney involvement. Reduced GFR or age imbalance could explain part of the signal; adjust for eGFR and age.\"},\n  {\"label\": \"Platelet activation / contamination\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"rationale\": \"Platelet alpha-granule proteins are up 1.7-2.2x together. This is the classic signature of platelet carryover or release from differences in centrifugation, delay or storage. Check hemolysis and handling metadata.\"},\n  {\"label\": \"Adipocyte marker\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"FABP4\"], \"rationale\": \"FABP4 is up 1.46x. This may reflect BMI or adiposity, renal clearance, or metabolic disease. Leptin is only weakly up and not significant, so the evidence is weak.\"},\n  {\"label\": \"Low-abundance cytokines near LLOD\", \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"GM-CSF\", \"IL-4\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-17C\", \"IL-23\", \"IL-9\", \"TSLP\", \"GM-CSF\", \"IL-4\"], \"rationale\": \"Roughly 30-77% of values are below LLOD, with imputed medians and some ratios of exactly 1.0. Large ratios and nominal p-values are unreliable, and most fail q<0.05. Treat as noise.\"}\n ],\n \"summary\": \"A real group difference is likely, led by IFN-gamma-induced chemokines (CXCL9, CXCL10, CXCL11), IL-18BP, TNF-RII and B2M, all significant after BH correction. This is plausibly immune-activation biology. However, B2M, Cystatin C, TNF-RII and KIM-1 co-vary with renal function, so eGFR and age must be adjusted for. A separate platelet-protein cluster (PF-4, NAP-2, PDGF-A-B, RANTES) is likely a preanalytical artifact. Low-abundance cytokines mostly below LLOD should be disregarded. Prioritize the IFN axis after covariate adjustment and platelet-marker sensitivity analysis.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0410765,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5945,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2621,
+    "output_tokens_details": {
+      "thinking_tokens": 1195
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5945
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2621,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5945,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5945,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6552
+}

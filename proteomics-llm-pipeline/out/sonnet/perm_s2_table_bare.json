@@ -1,0 +1,138 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Weak innate/myeloid inflammatory tilt",
+        "proteins": [
+          "IL-1Ra",
+          "G-CSF",
+          "MIP-1a",
+          "LBP",
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IL-1Ra",
+          "G-CSF",
+          "MIP-1a",
+          "LBP",
+          "Calprotectin"
+        ],
+        "rationale": "IL-1Ra is the top hit (p=0.0012, q=0.15), but nothing passes FDR 0.1. IL-6, SAA and TNF-a are flat or down, so a coherent inflammatory program is not established."
+      },
+      {
+        "label": "Kidney injury/remodeling-like markers",
+        "proteins": [
+          "HAVCR1-KIM-1",
+          "MMP-7"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "HAVCR1-KIM-1",
+          "MMP-7",
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2"
+        ],
+        "rationale": "KIM-1 and MMP-7 are both nominally up (p about 0.02-0.03, q=0.47). Cystatin C, B2M and NGAL are flat, which argues against an eGFR confounder. Likely noise or a weak signal."
+      },
+      {
+        "label": "Modest decreases in abundant soluble receptors and matrix proteins",
+        "proteins": [
+          "EGFR",
+          "MMP-2",
+          "FGF-23",
+          "Endostatin",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "EGFR",
+          "MMP-2",
+          "FGF-23",
+          "Endostatin",
+          "TNF-RI"
+        ],
+        "rationale": "Ratios of 0.70-0.90 with nominal p only (q\u22650.37). FGF-23 is 1% below LLOD. No clear biological story, and unlike the up-direction hits these do not cluster into a pathway."
+      },
+      {
+        "label": "Possible red-cell-derived protein shift",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "Ferritin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "CA1",
+          "PRDX-1",
+          "Ferritin"
+        ],
+        "rationale": "CA1 is a red-cell protein and is up 1.2x (p=0.03). Hemolysis is not corroborated: PRDX-1 is nonsignificant and PRDX-6 is down. Case-control hemolysis imbalance cannot be excluded."
+      },
+      {
+        "label": "IL-2 nominal hit is a censoring artifact",
+        "proteins": [
+          "IL-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "IL-2"
+        ],
+        "rationale": "Identical medians (0.119, imputed LLOD-type value) with 67% below LLOD. The p=0.033 reflects tied or censored values, not a real shift. Ignore it, along with the other low-abundance cytokines at LLOD."
+      }
+    ],
+    "summary": "No assay passes FDR 0.1 (best q=0.15, IL-1Ra). 9 of 114 assays have p<0.035, versus about 4-5 expected under the null, so there is a slight excess but no robust signal. The nominal hits form a weak, inconsistent pattern: higher IL-1Ra, G-CSF, KIM-1, MMP-7 and CA1, and lower EGFR, MMP-2 and FGF-23. Kidney function markers and platelet/hemolysis markers do not support a clear confounder or artifact. IL-2 is a censoring artifact. Interpret cautiously, treat the findings as hypothesis-generating, and replicate with covariate adjustment for age, sex, BMI and kidney function."
+  },
+  "raw": "{\"p_disease_signal\": 0.3,\n \"findings\": [\n  {\"label\": \"Weak innate/myeloid inflammatory tilt\", \"proteins\": [\"IL-1Ra\", \"G-CSF\", \"MIP-1a\", \"LBP\", \"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"IL-1Ra\", \"G-CSF\", \"MIP-1a\", \"LBP\", \"Calprotectin\"], \"rationale\": \"IL-1Ra is the top hit (p=0.0012, q=0.15), but nothing passes FDR 0.1. IL-6, SAA and TNF-a are flat or down, so a coherent inflammatory program is not established.\"},\n  {\"label\": \"Kidney injury/remodeling-like markers\", \"proteins\": [\"HAVCR1-KIM-1\", \"MMP-7\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"HAVCR1-KIM-1\", \"MMP-7\", \"Cystatin C\", \"B2M\", \"NGAL-LCN2\"], \"rationale\": \"KIM-1 and MMP-7 are both nominally up (p about 0.02-0.03, q=0.47). Cystatin C, B2M and NGAL are flat, which argues against an eGFR confounder. Likely noise or a weak signal.\"},\n  {\"label\": \"Modest decreases in abundant soluble receptors and matrix proteins\", \"proteins\": [\"EGFR\", \"MMP-2\", \"FGF-23\", \"Endostatin\", \"TNF-RI\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"EGFR\", \"MMP-2\", \"FGF-23\", \"Endostatin\", \"TNF-RI\"], \"rationale\": \"Ratios of 0.70-0.90 with nominal p only (q\u22650.37). FGF-23 is 1% below LLOD. No clear biological story, and unlike the up-direction hits these do not cluster into a pathway.\"},\n  {\"label\": \"Possible red-cell-derived protein shift\", \"proteins\": [\"CA1\", \"PRDX-1\", \"Ferritin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"CA1\", \"PRDX-1\", \"Ferritin\"], \"rationale\": \"CA1 is a red-cell protein and is up 1.2x (p=0.03). Hemolysis is not corroborated: PRDX-1 is nonsignificant and PRDX-6 is down. Case-control hemolysis imbalance cannot be excluded.\"},\n  {\"label\": \"IL-2 nominal hit is a censoring artifact\", \"proteins\": [\"IL-2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"IL-2\"], \"rationale\": \"Identical medians (0.119, imputed LLOD-type value) with 67% below LLOD. The p=0.033 reflects tied or censored values, not a real shift. Ignore it, along with the other low-abundance cytokines at LLOD.\"}\n ],\n \"summary\": \"No assay passes FDR 0.1 (best q=0.15, IL-1Ra). 9 of 114 assays have p<0.035, versus about 4-5 expected under the null, so there is a slight excess but no robust signal. The nominal hits form a weak, inconsistent pattern: higher IL-1Ra, G-CSF, KIM-1, MMP-7 and CA1, and lower EGFR, MMP-2 and FGF-23. Kidney function markers and platelet/hemolysis markers do not support a clear confounder or artifact. IL-2 is a censoring artifact. Interpret cautiously, treat the findings as hypothesis-generating, and replicate with covariate adjustment for age, sex, BMI and kidney function.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.042004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5920,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2720,
+    "output_tokens_details": {
+      "thinking_tokens": 1350
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5920
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2720,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5920,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5920,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6516
+}

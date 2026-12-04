@@ -1,0 +1,157 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney filtration (nuisance)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted up in cases, who have lower eGFR (69 vs 86, p=1e-7). Module effect falls from 0.85 to 0.03 z after eGFR adjustment (q 0.83). Likely filtration, not disease."
+      },
+      {
+        "label": "Platelet activation during processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "platelet_release score",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "AX3"
+        ],
+        "rationale": "Platelet score higher in cases (0.73 vs 0.08, p=2e-4), concentrated at site B. Alpha-granule release indicates slow or poor processing. Adjusted q 0.81; QC flagged no samples."
+      },
+      {
+        "label": "Site B enrichment among cases",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "covariate_balance.site",
+          "P023",
+          "P007",
+          "AX1 site_B -0.62"
+        ],
+        "rationale": "35 of 50 cases vs 9 controls from site B (p=5e-7). Site_B is the strongest covariate for these assays, and adjusted fold changes persist, so batch differences remain plausible."
+      },
+      {
+        "label": "IFN-gamma chemokines (weak, adjusted)",
+        "proteins": [
+          "I-TAC-CXCL11",
+          "MIG-CXCL9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M04",
+          "P023",
+          "P030"
+        ],
+        "rationale": "Adjusted effects point up (module z 0.13, I-TAC fc 1.65, MIG 1.15). Module q_adj 0.53 and I-TAC q_adj 0.27 do not pass correction, and I-TAC is site_B-linked. Biologically plausible but unconfirmed."
+      },
+      {
+        "label": "Hemolysis-linked red-cell proteins",
+        "proteins": [
+          "PRDX-6",
+          "CA1"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.45,
+        "evidence": [
+          "M11",
+          "P025",
+          "AX4",
+          "qc.erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-6 tracks hemolysis score (p=9e-16). Module adjusted z -0.37 but q 0.53 and residual correlation -0.5, so unstable. One flagged control at site A. Not a case signal."
+      },
+      {
+        "label": "Residual B2M after eGFR adjustment",
+        "proteins": [
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Adjusted fold change 1.22 (q 0.27) partly survives eGFR adjustment. eGFR enters linearly and may be circular if derived from cystatin C, so residual kidney confounding cannot be excluded."
+      }
+    ],
+    "summary": "Nothing survives adjustment: no protein or module reaches q_adj below 0.10, and no module passes 0.05. The unadjusted case signal (B2M, cystatin C, TNF receptors, CD40L, platelet chemokines) is explained by lower eGFR (69 vs 86) and by platelet and processing scores that are higher in cases and concentrated at site B (35 of 50 cases vs 9 controls). Treat eGFR, site, and platelet scores as the main threats. eGFR adjustment may be circular if eGFR derives from cystatin C. Residual IFN-gamma and I-TAC-CXCL11 trends are weak and site-confounded. Low-quantifiability dropouts (IL-4, TSLP, IL-13, IL-10) limit coverage of type-2 and Th17 biology. Overall disease signal is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-linked kidney filtration (nuisance)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"covariate_balance.egfr\"], \"rationale\": \"Unadjusted up in cases, who have lower eGFR (69 vs 86, p=1e-7). Module effect falls from 0.85 to 0.03 z after eGFR adjustment (q 0.83). Likely filtration, not disease.\"}, {\"label\": \"Platelet activation during processing\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"platelet_release score\", \"P003\", \"P004\", \"P008\", \"P010\", \"AX3\"], \"rationale\": \"Platelet score higher in cases (0.73 vs 0.08, p=2e-4), concentrated at site B. Alpha-granule release indicates slow or poor processing. Adjusted q 0.81; QC flagged no samples.\"}, {\"label\": \"Site B enrichment among cases\", \"proteins\": [\"I-TAC-CXCL11\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"covariate_balance.site\", \"P023\", \"P007\", \"AX1 site_B -0.62\"], \"rationale\": \"35 of 50 cases vs 9 controls from site B (p=5e-7). Site_B is the strongest covariate for these assays, and adjusted fold changes persist, so batch differences remain plausible.\"}, {\"label\": \"IFN-gamma chemokines (weak, adjusted)\", \"proteins\": [\"I-TAC-CXCL11\", \"MIG-CXCL9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M04\", \"P023\", \"P030\"], \"rationale\": \"Adjusted effects point up (module z 0.13, I-TAC fc 1.65, MIG 1.15). Module q_adj 0.53 and I-TAC q_adj 0.27 do not pass correction, and I-TAC is site_B-linked. Biologically plausible but unconfirmed.\"}, {\"label\": \"Hemolysis-linked red-cell proteins\", \"proteins\": [\"PRDX-6\", \"CA1\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.45, \"evidence\": [\"M11\", \"P025\", \"AX4\", \"qc.erythrocyte_lysis\"], \"rationale\": \"PRDX-6 tracks hemolysis score (p=9e-16). Module adjusted z -0.37 but q 0.53 and residual correlation -0.5, so unstable. One flagged control at site A. Not a case signal.\"}, {\"label\": \"Residual B2M after eGFR adjustment\", \"proteins\": [\"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"covariate_balance.egfr\"], \"rationale\": \"Adjusted fold change 1.22 (q 0.27) partly survives eGFR adjustment. eGFR enters linearly and may be circular if derived from cystatin C, so residual kidney confounding cannot be excluded.\"}], \"summary\": \"Nothing survives adjustment: no protein or module reaches q_adj below 0.10, and no module passes 0.05. The unadjusted case signal (B2M, cystatin C, TNF receptors, CD40L, platelet chemokines) is explained by lower eGFR (69 vs 86) and by platelet and processing scores that are higher in cases and concentrated at site B (35 of 50 cases vs 9 controls). Treat eGFR, site, and platelet scores as the main threats. eGFR adjustment may be circular if eGFR derives from cystatin C. Residual IFN-gamma and I-TAC-CXCL11 trends are weak and site-confounded. Low-quantifiability dropouts (IL-4, TSLP, IL-13, IL-10) limit coverage of type-2 and Th17 biology. Overall disease signal is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0053114500000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12430,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7515,
+    "output_tokens_details": {
+      "thinking_tokens": 5928
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12430
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7515,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12430,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12430,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19958
+}

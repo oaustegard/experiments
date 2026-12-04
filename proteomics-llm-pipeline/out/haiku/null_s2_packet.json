@@ -1,0 +1,149 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Kidney-filtration module (eGFR-driven)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68 vs 83, p=7e-6). Clearance proteins rise as eGFR falls. Module effect drops from z 0.64 to 0.09 after adjustment (q_adj 0.71), so renal function explains it."
+      },
+      {
+        "label": "Platelet-release / site processing signal",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "P003",
+          "P014",
+          "P008",
+          "P009",
+          "P015",
+          "P016",
+          "AX1",
+          "qc.preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score differs by group and site (site B mean 1.0; 32/50 cases at B). Unadjusted effects shrink to null after adjustment (M02 q_adj 0.71). Pattern fits ex vivo platelet activation from site-dependent processing."
+      },
+      {
+        "label": "Red-cell proteins tied to hemolysis",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "P013",
+          "P030",
+          "M15",
+          "AX5",
+          "qc.preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "Both proteins track hemolysis_score strongly (p 1.4e-11, 1.1e-12). Group differences are not significant (PRDX-6 q_adj 0.14; PRDX-1 q_adj 0.37) and point in opposite directions, consistent with lysis artifact."
+      },
+      {
+        "label": "GDF-15 residual after eGFR adjustment",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "M01",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Only protein with q_adj below 0.10 (0.065), still above 0.05; adjusted FC 1.44. GDF-15 tracks renal function, and eGFR differs strongly between groups, so disease effect and residual confounding cannot be separated."
+      },
+      {
+        "label": "Weak unadjusted growth-factor and IL-10 differences",
+        "proteins": [
+          "IGFBP-1",
+          "IGFBP-2",
+          "IL-10"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P019",
+          "P011",
+          "P024",
+          "M03"
+        ],
+        "rationale": "Unadjusted FC 1.28 to 1.36 with q of 0.18 or more. Adjusted q is 0.64 or more, and the IGF module has q_adj 0.43. No reliable biology signal."
+      }
+    ],
+    "summary": "Unadjusted case-control differences are largely explained by kidney function (eGFR differs strongly, p=7e-6), a platelet-release and site-processing axis (cases concentrate at site B, which carries higher platelet scores), and hemolysis-linked red-cell proteins. After adjustment, no protein reaches q<0.05 and no biology module does (all q_adj >= 0.43). GDF-15 (q_adj 0.065, FC 1.44) is the only residual candidate, but it tracks renal function. Evidence for a disease-specific signal is weak. The 50-vs-50 design limits power, so absence is not proof. Re-run with a flexible eGFR term, site-stratified analysis, and pre-analytic QC."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Kidney-filtration module (eGFR-driven)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have markedly lower eGFR (68 vs 83, p=7e-6). Clearance proteins rise as eGFR falls. Module effect drops from z 0.64 to 0.09 after adjustment (q_adj 0.71), so renal function explains it.\"}, {\"label\": \"Platelet-release / site processing signal\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"P003\", \"P014\", \"P008\", \"P009\", \"P015\", \"P016\", \"AX1\", \"qc.preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet score differs by group and site (site B mean 1.0; 32/50 cases at B). Unadjusted effects shrink to null after adjustment (M02 q_adj 0.71). Pattern fits ex vivo platelet activation from site-dependent processing.\"}, {\"label\": \"Red-cell proteins tied to hemolysis\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"P013\", \"P030\", \"M15\", \"AX5\", \"qc.preanalytical_scores.erythrocyte_lysis\"], \"rationale\": \"Both proteins track hemolysis_score strongly (p 1.4e-11, 1.1e-12). Group differences are not significant (PRDX-6 q_adj 0.14; PRDX-1 q_adj 0.37) and point in opposite directions, consistent with lysis artifact.\"}, {\"label\": \"GDF-15 residual after eGFR adjustment\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"M01\", \"covariate_balance.egfr\"], \"rationale\": \"Only protein with q_adj below 0.10 (0.065), still above 0.05; adjusted FC 1.44. GDF-15 tracks renal function, and eGFR differs strongly between groups, so disease effect and residual confounding cannot be separated.\"}, {\"label\": \"Weak unadjusted growth-factor and IL-10 differences\", \"proteins\": [\"IGFBP-1\", \"IGFBP-2\", \"IL-10\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P019\", \"P011\", \"P024\", \"M03\"], \"rationale\": \"Unadjusted FC 1.28 to 1.36 with q of 0.18 or more. Adjusted q is 0.64 or more, and the IGF module has q_adj 0.43. No reliable biology signal.\"}], \"summary\": \"Unadjusted case-control differences are largely explained by kidney function (eGFR differs strongly, p=7e-6), a platelet-release and site-processing axis (cases concentrate at site B, which carries higher platelet scores), and hemolysis-linked red-cell proteins. After adjustment, no protein reaches q<0.05 and no biology module does (all q_adj >= 0.43). GDF-15 (q_adj 0.065, FC 1.44) is the only residual candidate, but it tracks renal function. Evidence for a disease-specific signal is weak. The 50-vs-50 design limits power, so absence is not proof. Re-run with a flexible eGFR term, site-stratified analysis, and pre-analytic QC.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.00593045,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12694,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8687,
+    "output_tokens_details": {
+      "thinking_tokens": 7238
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12694
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8687,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12694,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12694,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20629
+}

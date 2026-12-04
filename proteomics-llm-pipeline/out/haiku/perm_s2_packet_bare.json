@@ -1,0 +1,179 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "IL-1Ra borderline up-shift",
+        "proteins": [
+          "IL-1Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "M01"
+        ],
+        "rationale": "Borderline up-shift, stable after BMI adjustment (FC 1.52 to 1.55). Only assay near FDR threshold (q_adj 0.089); not significant at 0.05. Acute-phase module null, members not coherent."
+      },
+      {
+        "label": "Platelet-release depletion (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "P026",
+          "P015",
+          "AX2"
+        ],
+        "rationale": "Unadjusted decrease disappears after platelet_score adjustment (PF-4-CXCL4 FC 0.77 to 1.01; module effect -0.166 to -0.034). Platelet score differs strongly by site (-0.56 vs 0.58); ex vivo processing artifact."
+      },
+      {
+        "label": "Hemolysis-linked CA1",
+        "proteins": [
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "M04",
+          "P009",
+          "AX5"
+        ],
+        "rationale": "Up in cases, tracks hemolysis_score strongly (p=2e-16); cases show higher hemolysis score (0.19 vs 0.03, p=0.09). Adjustment attenuates FC 1.32 to 1.17."
+      },
+      {
+        "label": "PRDX-6 depletion, inconsistent with lysis",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P022",
+          "M04"
+        ],
+        "rationale": "Down in cases (FC 0.83 to 0.75, q_adj 0.54) with strong hemolysis_score link (p=2.6e-07). Opposite sign to CA1 despite shared red-cell origin; inconsistent with simple lysis artifact."
+      },
+      {
+        "label": "eGFR/kidney-filtration proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX1",
+          "M13",
+          "P024",
+          "P011"
+        ],
+        "rationale": "AX1 tracks eGFR (rho -0.78; module 0.88). eGFR balanced between groups (76.2 vs 75.6) and adjusted. Module effect null (q 0.67); not a case-control signal."
+      },
+      {
+        "label": "Sex-imbalance-linked proteins",
+        "proteins": [
+          "Calbindin",
+          "EGFR"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P008",
+          "P002",
+          "covariate_balance.sex"
+        ],
+        "rationale": "Sex imbalance (cases 28F vs controls 17F, p=0.044); female associated with Calbindin (p=0.022). Decrease persists after sex adjustment (FC 0.68) but q 0.41, not significant."
+      },
+      {
+        "label": "Type-2 chemokine down-shift",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "M06",
+          "AX2"
+        ],
+        "rationale": "All four module members lower (same-direction 1.0); adjusted effect -0.154 persists, but module q 0.67 and Eotaxin-3 loads on platelet/site-linked AX2."
+      },
+      {
+        "label": "GFAP up after adjustment",
+        "proteins": [
+          "GFAP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P029",
+          "M08"
+        ],
+        "rationale": "GFAP up after adjustment (FC 1.14 to 1.23, q_adj 0.66); age strongly associated (p=2e-05) though case-control age difference is non-significant. Module effect null (q 0.67)."
+      }
+    ],
+    "summary": "No assay passes FDR below 0.05 (best IL-1Ra q_adj 0.089) and no module reaches q below 0.05. Platelet-release depletion is preanalytical: platelet_score, which differs by site, explains the PF-4-CXCL4 and RANTES decreases. CA1 tracks hemolysis, and PRDX-6 moves in the opposite direction, so the erythrocyte module is internally inconsistent. Kidney-filtration proteins track eGFR, which is balanced between groups, so they are nuisance. Sex is imbalanced (p=0.044) but adjusted. IL-1Ra is the only candidate and it is fragile. With 50 per group, power is limited. Re-test IL-1Ra and Eotaxin-family proteins in an independent cohort with site- and handling-matched samples."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"IL-1Ra borderline up-shift\", \"proteins\": [\"IL-1Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"M01\"], \"rationale\": \"Borderline up-shift, stable after BMI adjustment (FC 1.52 to 1.55). Only assay near FDR threshold (q_adj 0.089); not significant at 0.05. Acute-phase module null, members not coherent.\"}, {\"label\": \"Platelet-release depletion (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"P026\", \"P015\", \"AX2\"], \"rationale\": \"Unadjusted decrease disappears after platelet_score adjustment (PF-4-CXCL4 FC 0.77 to 1.01; module effect -0.166 to -0.034). Platelet score differs strongly by site (-0.56 vs 0.58); ex vivo processing artifact.\"}, {\"label\": \"Hemolysis-linked CA1\", \"proteins\": [\"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"M04\", \"P009\", \"AX5\"], \"rationale\": \"Up in cases, tracks hemolysis_score strongly (p=2e-16); cases show higher hemolysis score (0.19 vs 0.03, p=0.09). Adjustment attenuates FC 1.32 to 1.17.\"}, {\"label\": \"PRDX-6 depletion, inconsistent with lysis\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P022\", \"M04\"], \"rationale\": \"Down in cases (FC 0.83 to 0.75, q_adj 0.54) with strong hemolysis_score link (p=2.6e-07). Opposite sign to CA1 despite shared red-cell origin; inconsistent with simple lysis artifact.\"}, {\"label\": \"eGFR/kidney-filtration proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"AX1\", \"M13\", \"P024\", \"P011\"], \"rationale\": \"AX1 tracks eGFR (rho -0.78; module 0.88). eGFR balanced between groups (76.2 vs 75.6) and adjusted. Module effect null (q 0.67); not a case-control signal.\"}, {\"label\": \"Sex-imbalance-linked proteins\", \"proteins\": [\"Calbindin\", \"EGFR\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P008\", \"P002\", \"covariate_balance.sex\"], \"rationale\": \"Sex imbalance (cases 28F vs controls 17F, p=0.044); female associated with Calbindin (p=0.022). Decrease persists after sex adjustment (FC 0.68) but q 0.41, not significant.\"}, {\"label\": \"Type-2 chemokine down-shift\", \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"M06\", \"AX2\"], \"rationale\": \"All four module members lower (same-direction 1.0); adjusted effect -0.154 persists, but module q 0.67 and Eotaxin-3 loads on platelet/site-linked AX2.\"}, {\"label\": \"GFAP up after adjustment\", \"proteins\": [\"GFAP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P029\", \"M08\"], \"rationale\": \"GFAP up after adjustment (FC 1.14 to 1.23, q_adj 0.66); age strongly associated (p=2e-05) though case-control age difference is non-significant. Module effect null (q 0.67).\"}], \"summary\": \"No assay passes FDR below 0.05 (best IL-1Ra q_adj 0.089) and no module reaches q below 0.05. Platelet-release depletion is preanalytical: platelet_score, which differs by site, explains the PF-4-CXCL4 and RANTES decreases. CA1 tracks hemolysis, and PRDX-6 moves in the opposite direction, so the erythrocyte module is internally inconsistent. Kidney-filtration proteins track eGFR, which is balanced between groups, so they are nuisance. Sex is imbalanced (p=0.044) but adjusted. IL-1Ra is the only candidate and it is fragile. With 50 per group, power is limited. Re-test IL-1Ra and Eotaxin-family proteins in an independent cohort with site- and handling-matched samples.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.008391075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12475,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 13663,
+    "output_tokens_details": {
+      "thinking_tokens": 11817
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12475
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 13663,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12475,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12475,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20042
+}

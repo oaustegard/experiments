@@ -1,0 +1,198 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Platelet-release contamination",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "NAP-2-CXCL7"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M08",
+          "AX5",
+          "P011",
+          "platelet_score",
+          "site_B"
+        ],
+        "rationale": "Unadjusted module shift (+0.091) vanishes after adjustment (-0.017). CD40L soluble tracks platelet_score (p=2.6e-16). Platelet score differs by site (A -0.49, B 0.67) but not by case status (p=0.62)."
+      },
+      {
+        "label": "Renal filtration axis (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "IL-18BP",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "AX1",
+          "M10",
+          "P014",
+          "P012",
+          "P001",
+          "egfr"
+        ],
+        "rationale": "AX1 correlates 0.75 with eGFR, and TNF-RII tracks eGFR (p=6.6e-11). Case and control eGFR are balanced, so this is clearance variance to model, not disease biology. Module effect is small (q=0.84)."
+      },
+      {
+        "label": "Neutrophil degranulation (down, unconfirmed)",
+        "proteins": [
+          "NGAL-LCN2",
+          "Proteinase 3",
+          "Elastase-2",
+          "Calprotectin",
+          "MPO"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M02",
+          "P001",
+          "P029"
+        ],
+        "rationale": "Largest adjusted negative module shift (-0.146, 80% of members concordant) but q_adj=0.83 and no member passes. NGAL is eGFR-linked, and granule proteins also release with delayed processing."
+      },
+      {
+        "label": "Type-2 chemokines (Eotaxin family)",
+        "proteins": [
+          "Eotaxin",
+          "Eotaxin-2",
+          "Eotaxin-3",
+          "MDC"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M04",
+          "P003"
+        ],
+        "rationale": "Largest adjusted module effect (+0.159, 75% concordant) but q_adj=0.83. Eotaxin q_adj=0.54. A plausible candidate for replication, not evidence of disease."
+      },
+      {
+        "label": "MMP-1 / ECM remodelling",
+        "proteins": [
+          "MMP-1",
+          "MMP-3",
+          "TIMP-1",
+          "TIMP-2",
+          "MMP-9 total"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P002",
+          "M01"
+        ],
+        "rationale": "MMP-1 has the largest raw fold change (1.40, adjusted 1.42), but q_adj=0.54 and module q_adj=0.83. This is within noise at n=50 per group."
+      },
+      {
+        "label": "Hemolysis axes (AX3/AX4)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "AX3",
+          "AX4",
+          "M13",
+          "hemolysis_score"
+        ],
+        "rationale": "Erythrocyte-protein axes track hemolysis_score (0.38 and -0.40) and the flagged samples. Case association is negligible (AX3 case rho -0.02), and M13 q_adj=0.98."
+      },
+      {
+        "label": "Age-linked neuro injury (NfL)",
+        "proteins": [
+          "Neurofilament L",
+          "GFAP",
+          "S100B"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P019",
+          "M11",
+          "age"
+        ],
+        "rationale": "NfL fc is 0.876 unadjusted, but age is its strongest covariate (p=4e-7). Adjusted fc is 0.85, q_adj=0.74. Age is balanced (61.6 vs 61.0), so the residual effect is not significant."
+      },
+      {
+        "label": "Acute-phase module (IL-6 axis)",
+        "proteins": [
+          "IL-6",
+          "SAA",
+          "LBP",
+          "Pentraxin 3"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M03",
+          "AX3"
+        ],
+        "rationale": "Module shift is down (-0.111, q_adj=0.83) with only 67% member concordance and residual correlation 0.12. IL-6 loads on the hemolysis-linked AX3, so the signal is not interpretable."
+      }
+    ],
+    "summary": "No protein has q_adj below 0.10 and no module passes correction. Covariates are balanced (all p\u22650.66). Unadjusted hits trace to preanalytical platelet and hemolysis axes, eGFR-linked renal clearance, and age. The largest adjusted effects (Eotaxin/type-2 module, MMP-1, neutrophil degranulation down) are underpowered candidates, not findings. Twenty-five assays were dropped for low quantifiability, including many cytokines, so those pathways cannot be assessed. Verdict: no credible disease signal. Re-test with standardised pre-analytics and larger samples."
+  },
+  "raw": "{\"p_disease_signal\": 0.1, \"findings\": [{\"label\": \"Platelet-release contamination\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"NAP-2-CXCL7\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M08\", \"AX5\", \"P011\", \"platelet_score\", \"site_B\"], \"rationale\": \"Unadjusted module shift (+0.091) vanishes after adjustment (-0.017). CD40L soluble tracks platelet_score (p=2.6e-16). Platelet score differs by site (A -0.49, B 0.67) but not by case status (p=0.62).\"}, {\"label\": \"Renal filtration axis (eGFR-linked)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"IL-18BP\", \"NGAL-LCN2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"AX1\", \"M10\", \"P014\", \"P012\", \"P001\", \"egfr\"], \"rationale\": \"AX1 correlates 0.75 with eGFR, and TNF-RII tracks eGFR (p=6.6e-11). Case and control eGFR are balanced, so this is clearance variance to model, not disease biology. Module effect is small (q=0.84).\"}, {\"label\": \"Neutrophil degranulation (down, unconfirmed)\", \"proteins\": [\"NGAL-LCN2\", \"Proteinase 3\", \"Elastase-2\", \"Calprotectin\", \"MPO\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M02\", \"P001\", \"P029\"], \"rationale\": \"Largest adjusted negative module shift (-0.146, 80% of members concordant) but q_adj=0.83 and no member passes. NGAL is eGFR-linked, and granule proteins also release with delayed processing.\"}, {\"label\": \"Type-2 chemokines (Eotaxin family)\", \"proteins\": [\"Eotaxin\", \"Eotaxin-2\", \"Eotaxin-3\", \"MDC\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M04\", \"P003\"], \"rationale\": \"Largest adjusted module effect (+0.159, 75% concordant) but q_adj=0.83. Eotaxin q_adj=0.54. A plausible candidate for replication, not evidence of disease.\"}, {\"label\": \"MMP-1 / ECM remodelling\", \"proteins\": [\"MMP-1\", \"MMP-3\", \"TIMP-1\", \"TIMP-2\", \"MMP-9 total\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"P002\", \"M01\"], \"rationale\": \"MMP-1 has the largest raw fold change (1.40, adjusted 1.42), but q_adj=0.54 and module q_adj=0.83. This is within noise at n=50 per group.\"}, {\"label\": \"Hemolysis axes (AX3/AX4)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"AX3\", \"AX4\", \"M13\", \"hemolysis_score\"], \"rationale\": \"Erythrocyte-protein axes track hemolysis_score (0.38 and -0.40) and the flagged samples. Case association is negligible (AX3 case rho -0.02), and M13 q_adj=0.98.\"}, {\"label\": \"Age-linked neuro injury (NfL)\", \"proteins\": [\"Neurofilament L\", \"GFAP\", \"S100B\"], \"direction_in_cases\": \"down\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P019\", \"M11\", \"age\"], \"rationale\": \"NfL fc is 0.876 unadjusted, but age is its strongest covariate (p=4e-7). Adjusted fc is 0.85, q_adj=0.74. Age is balanced (61.6 vs 61.0), so the residual effect is not significant.\"}, {\"label\": \"Acute-phase module (IL-6 axis)\", \"proteins\": [\"IL-6\", \"SAA\", \"LBP\", \"Pentraxin 3\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"M03\", \"AX3\"], \"rationale\": \"Module shift is down (-0.111, q_adj=0.83) with only 67% member concordance and residual correlation 0.12. IL-6 loads on the hemolysis-linked AX3, so the signal is not interpretable.\"}], \"summary\": \"No protein has q_adj below 0.10 and no module passes correction. Covariates are balanced (all p\u22650.66). Unadjusted hits trace to preanalytical platelet and hemolysis axes, eGFR-linked renal clearance, and age. The largest adjusted effects (Eotaxin/type-2 module, MMP-1, neutrophil degranulation down) are underpowered candidates, not findings. Twenty-five assays were dropped for low quantifiability, including many cytokines, so those pathways cannot be assessed. Verdict: no credible disease signal. Re-test with standardised pre-analytics and larger samples.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0063617,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12336,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9639,
+    "output_tokens_details": {
+      "thinking_tokens": 7732
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12336
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9639,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12336,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12336,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19824
+}

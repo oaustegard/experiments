@@ -1,0 +1,148 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine module",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.65,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P006",
+          "P007",
+          "P008"
+        ],
+        "rationale": "Coherent module (7/7 members same direction, adj z 0.69, q 1.3e-8) with near-zero residual correlation; MIG-CXCL9 and I-TAC-CXCL11 survive FDR. Site-B imbalance (35 vs 9) limits confidence."
+      },
+      {
+        "label": "Platelet-release / ex vivo activation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "platelet_release",
+          "P009",
+          "P010",
+          "P014",
+          "P017",
+          "AX3"
+        ],
+        "rationale": "Platelet score 0.73 vs 0.08 in cases (p=0.0002) and tracks these proteins (p down to 2e-18); module vanishes after adjustment (adj z -0.13, q 0.75). No samples flagged, so QC threshold may be too lax."
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P005",
+          "P012",
+          "P003",
+          "P023",
+          "P020",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have lower eGFR (69 vs 85, p=1e-7) and these markers track eGFR (Cystatin C p=2e-10). Module null after adjustment (adj z 0.16, q 0.46). eGFR may lie on the disease pathway, so adjustment could over-correct."
+      },
+      {
+        "label": "B2M residual signal",
+        "proteins": [
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "singletons",
+          "M02",
+          "AX1"
+        ],
+        "rationale": "Only kidney-module member surviving adjustment (fc 1.33, q 0.0025), singleton, and strongly eGFR-linked (p=5e-10). Could be residual eGFR confounding or an assay artifact (binding variant, plate); confirm with cystatin C adjustment and an orthogonal assay."
+      },
+      {
+        "label": "Erythrocyte lysis (nuisance)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.25,
+        "evidence": [
+          "M11",
+          "erythrocyte_lysis",
+          "AX4"
+        ],
+        "rationale": "Hemolysis module not significant (adj z -0.37, q 0.41); one flagged control. Residual correlation -0.5 suggests residual structure. Not a driver of case-control differences here."
+      }
+    ],
+    "summary": "Only the IFN-gamma chemokine module (MIG-CXCL9, I-TAC-CXCL11, IP-10-CXCL10) is a credible disease signal: it is coherent, FDR-significant after adjustment, and has near-zero residual correlation. Most top unadjusted hits are artifacts or confounders. Platelet-release proteins reflect differential ex vivo activation (case-skewed platelet score, no flags). Kidney markers (B2M, Cystatin C, TNF-RI/II, GDF-15) track lower eGFR in cases. Site is severely imbalanced (35 vs 9 site B), so the IFN signal needs site-stratified replication. Several Th2 and cytokine assays were dropped for low quantifiability. B2M survives adjustment but is a singleton; verify it."
+  },
+  "raw": "{\"p_disease_signal\": 0.7, \"findings\": [{\"label\": \"IFN-gamma chemokine module\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.65, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P006\", \"P007\", \"P008\"], \"rationale\": \"Coherent module (7/7 members same direction, adj z 0.69, q 1.3e-8) with near-zero residual correlation; MIG-CXCL9 and I-TAC-CXCL11 survive FDR. Site-B imbalance (35 vs 9) limits confidence.\"}, {\"label\": \"Platelet-release / ex vivo activation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"platelet_release\", \"P009\", \"P010\", \"P014\", \"P017\", \"AX3\"], \"rationale\": \"Platelet score 0.73 vs 0.08 in cases (p=0.0002) and tracks these proteins (p down to 2e-18); module vanishes after adjustment (adj z -0.13, q 0.75). No samples flagged, so QC threshold may be too lax.\"}, {\"label\": \"Kidney filtration markers\", \"proteins\": [\"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"P005\", \"P012\", \"P003\", \"P023\", \"P020\", \"covariate_balance.egfr\"], \"rationale\": \"Cases have lower eGFR (69 vs 85, p=1e-7) and these markers track eGFR (Cystatin C p=2e-10). Module null after adjustment (adj z 0.16, q 0.46). eGFR may lie on the disease pathway, so adjustment could over-correct.\"}, {\"label\": \"B2M residual signal\", \"proteins\": [\"B2M\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"P001\", \"singletons\", \"M02\", \"AX1\"], \"rationale\": \"Only kidney-module member surviving adjustment (fc 1.33, q 0.0025), singleton, and strongly eGFR-linked (p=5e-10). Could be residual eGFR confounding or an assay artifact (binding variant, plate); confirm with cystatin C adjustment and an orthogonal assay.\"}, {\"label\": \"Erythrocyte lysis (nuisance)\", \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"], \"direction_in_cases\": \"down\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.25, \"evidence\": [\"M11\", \"erythrocyte_lysis\", \"AX4\"], \"rationale\": \"Hemolysis module not significant (adj z -0.37, q 0.41); one flagged control. Residual correlation -0.5 suggests residual structure. Not a driver of case-control differences here.\"}], \"summary\": \"Only the IFN-gamma chemokine module (MIG-CXCL9, I-TAC-CXCL11, IP-10-CXCL10) is a credible disease signal: it is coherent, FDR-significant after adjustment, and has near-zero residual correlation. Most top unadjusted hits are artifacts or confounders. Platelet-release proteins reflect differential ex vivo activation (case-skewed platelet score, no flags). Kidney markers (B2M, Cystatin C, TNF-RI/II, GDF-15) track lower eGFR in cases. Site is severely imbalanced (35 vs 9 site B), so the IFN signal needs site-stratified replication. Several Th2 and cytokine assays were dropped for low quantifiability. B2M survives adjustment but is a singleton; verify it.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.006026075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13003,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8801,
+    "output_tokens_details": {
+      "thinking_tokens": 7347
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13003
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8801,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13003,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13003,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20934
+}

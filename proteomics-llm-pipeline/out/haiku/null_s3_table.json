@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "eGFR-linked renal clearance",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "Cystatin C q=0.015",
+          "B2M q=0.024",
+          "TNF-RII q=0.045",
+          "Endostatin q=0.14",
+          "cohort eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "Renally cleared proteins rise as GFR falls, and cases have about 17 mL/min lower eGFR. These are disease biology only if the disease is kidney disease itself. Adjust for eGFR before interpreting."
+      },
+      {
+        "label": "Tubular injury marker",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "HAVCR1-KIM-1 p=0.028 q=0.26",
+          "cohort eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "Modestly higher but not significant after FDR correction. It tracks eGFR and could reflect kidney disease or confounding by eGFR."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "NAP-2-CXCL7 ratio 2.22 q=0.046",
+          "PF-4-CXCL4 ratio 2.06 q=0.14",
+          "PDGF-A-B ratio 2.13 q=0.046",
+          "RANTES ratio 1.70 q=0.046"
+        ],
+        "rationale": "Coordinated 1.7\u20132.2-fold rise in platelet-released proteins suggests ex vivo activation from delayed or traumatic processing. Platelet count and processing times are needed to rule out disease-related thrombocytosis."
+      },
+      {
+        "label": "Adipokine, possible adiposity effect",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "FABP4 ratio 1.46 q=0.059",
+          "cohort BMI 28.2 vs 26.4"
+        ],
+        "rationale": "Adipose-derived protein. Cases have higher BMI, so adjust for BMI before attributing this to disease. Not significant after FDR correction."
+      },
+      {
+        "label": "Low-detect decreases",
+        "proteins": [
+          "IL-23",
+          "IL-17C",
+          "IL-8"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-23 pct_below_llod 49",
+          "IL-17C pct_below_llod 32",
+          "IL-8 q=0.32"
+        ],
+        "rationale": "IL-23 and IL-17C are 32\u201349% below LLOD, so their ratios are unreliable. IL-8 is not significant after FDR correction."
+      }
+    ],
+    "summary": "The strongest hits are explained by factors other than disease. Cystatin C, B2M and TNF-RII track the roughly 17 mL/min lower eGFR in cases and are confounders unless the disease is kidney disease itself. Platelet-released proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) rise together about 1.7\u20132.2-fold, consistent with ex vivo platelet activation from handling. Site is strongly imbalanced (site B: 36 cases vs 16 controls) and may drive batch effects. Low-detect decreases are unreliable. No disease-specific signal is supported. Re-analyse with adjustment for eGFR, site, sex and BMI, and obtain pre-analytical metadata including platelet counts and processing times."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"eGFR-linked renal clearance\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"Cystatin C q=0.015\", \"B2M q=0.024\", \"TNF-RII q=0.045\", \"Endostatin q=0.14\", \"cohort eGFR 69.4 vs 86.3\"], \"rationale\": \"Renally cleared proteins rise as GFR falls, and cases have about 17 mL/min lower eGFR. These are disease biology only if the disease is kidney disease itself. Adjust for eGFR before interpreting.\"}, {\"label\": \"Tubular injury marker\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"HAVCR1-KIM-1 p=0.028 q=0.26\", \"cohort eGFR 69.4 vs 86.3\"], \"rationale\": \"Modestly higher but not significant after FDR correction. It tracks eGFR and could reflect kidney disease or confounding by eGFR.\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.6, \"evidence\": [\"NAP-2-CXCL7 ratio 2.22 q=0.046\", \"PF-4-CXCL4 ratio 2.06 q=0.14\", \"PDGF-A-B ratio 2.13 q=0.046\", \"RANTES ratio 1.70 q=0.046\"], \"rationale\": \"Coordinated 1.7\u20132.2-fold rise in platelet-released proteins suggests ex vivo activation from delayed or traumatic processing. Platelet count and processing times are needed to rule out disease-related thrombocytosis.\"}, {\"label\": \"Adipokine, possible adiposity effect\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"FABP4 ratio 1.46 q=0.059\", \"cohort BMI 28.2 vs 26.4\"], \"rationale\": \"Adipose-derived protein. Cases have higher BMI, so adjust for BMI before attributing this to disease. Not significant after FDR correction.\"}, {\"label\": \"Low-detect decreases\", \"proteins\": [\"IL-23\", \"IL-17C\", \"IL-8\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"IL-23 pct_below_llod 49\", \"IL-17C pct_below_llod 32\", \"IL-8 q=0.32\"], \"rationale\": \"IL-23 and IL-17C are 32\u201349% below LLOD, so their ratios are unreliable. IL-8 is not significant after FDR correction.\"}], \"summary\": \"The strongest hits are explained by factors other than disease. Cystatin C, B2M and TNF-RII track the roughly 17 mL/min lower eGFR in cases and are confounders unless the disease is kidney disease itself. Platelet-released proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B, RANTES) rise together about 1.7\u20132.2-fold, consistent with ex vivo platelet activation from handling. Site is strongly imbalanced (site B: 36 cases vs 16 controls) and may drive batch effects. Low-detect decreases are unreliable. No disease-specific signal is supported. Re-analyse with adjustment for eGFR, site, sex and BMI, and obtain pre-analytical metadata including platelet counts and processing times.\"}",
+  "cost_usd": 0.004052825,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6281,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6535,
+    "output_tokens_details": {
+      "thinking_tokens": 5181
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6281
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6535,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6281,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6281,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7382
+}

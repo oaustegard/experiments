@@ -1,0 +1,148 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Kidney-clearance cluster (eGFR-linked)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "IL-18BP",
+          "eGFR cohort medians 69.4 vs 86.3"
+        ],
+        "rationale": "B2M and cystatin C are renally cleared and track eGFR; cases have markedly lower eGFR. TNF-RII and IL-18BP are plausibly eGFR-sensitive too. Elevation likely reflects kidney function, not disease."
+      },
+      {
+        "label": "Platelet alpha-granule cluster",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "rationale": "Platelet-released proteins are co-elevated (ratios 1.7 to 2.2), consistent with ex vivo platelet activation from delayed or traumatic processing. No collection metadata excludes genuine platelet activation."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokines",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "eGFR cohort medians"
+        ],
+        "rationale": "Modest 1.3 to 1.6-fold rises could reflect real IFN-gamma biology. CXCL9 and CXCL10 also rise with reduced GFR, so kidney confounding cannot be excluded."
+      },
+      {
+        "label": "Site imbalance between groups",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "cohort site A 14 case vs 34 control",
+          "cohort site B 36 case vs 16 control"
+        ],
+        "rationale": "72% of cases are site B versus 32% of controls. Site-level handling or assay batch could drive case-control differences, and no per-site data are available to adjust."
+      },
+      {
+        "label": "FABP4 elevation with higher case BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "FABP4",
+          "BMI cohort medians 28.2 vs 26.4"
+        ],
+        "rationale": "FABP4 is adipose-derived and nominally elevated (q=0.038) in cases, who have higher BMI. Adiposity adjustment is not in the data, so this may reflect body composition."
+      },
+      {
+        "label": "Censored low-abundance analytes",
+        "proteins": [
+          "IL-23",
+          "IL-17C",
+          "IL-9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "IL-23 49% below LLOD",
+          "IL-17C 32% below LLOD",
+          "IL-9 52% below LLOD"
+        ],
+        "rationale": "Nominal down-ratios rest on values near the LLOD with 30 to 50% censored. These are not interpretable and should not be reported as biology."
+      }
+    ],
+    "summary": "Most nominally significant proteins (11 at q<0.05) are explained by kidney function (B2M, cystatin C, TNF-RII, IL-18BP; eGFR 69 vs 86), platelet release (PF-4, CXCL7, PDGF-AB, RANTES; likely a processing artifact), or site imbalance (72% of cases site B vs 32% of controls). The IFN-gamma chemokine rise (CXCL9/10/11) is the only candidate disease signal, but it is modest and confounded by kidney function. Most panel analytes show no difference, and several low-abundance analytes are censored and uninformative. Adjust for eGFR, site, BMI, and sample-handling metadata before attributing any signal to disease."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Kidney-clearance cluster (eGFR-linked)\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"IL-18BP\", \"eGFR cohort medians 69.4 vs 86.3\"], \"rationale\": \"B2M and cystatin C are renally cleared and track eGFR; cases have markedly lower eGFR. TNF-RII and IL-18BP are plausibly eGFR-sensitive too. Elevation likely reflects kidney function, not disease.\"}, {\"label\": \"Platelet alpha-granule cluster\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"rationale\": \"Platelet-released proteins are co-elevated (ratios 1.7 to 2.2), consistent with ex vivo platelet activation from delayed or traumatic processing. No collection metadata excludes genuine platelet activation.\"}, {\"label\": \"IFN-gamma-inducible chemokines\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"eGFR cohort medians\"], \"rationale\": \"Modest 1.3 to 1.6-fold rises could reflect real IFN-gamma biology. CXCL9 and CXCL10 also rise with reduced GFR, so kidney confounding cannot be excluded.\"}, {\"label\": \"Site imbalance between groups\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.7, \"evidence\": [\"cohort site A 14 case vs 34 control\", \"cohort site B 36 case vs 16 control\"], \"rationale\": \"72% of cases are site B versus 32% of controls. Site-level handling or assay batch could drive case-control differences, and no per-site data are available to adjust.\"}, {\"label\": \"FABP4 elevation with higher case BMI\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"FABP4\", \"BMI cohort medians 28.2 vs 26.4\"], \"rationale\": \"FABP4 is adipose-derived and nominally elevated (q=0.038) in cases, who have higher BMI. Adiposity adjustment is not in the data, so this may reflect body composition.\"}, {\"label\": \"Censored low-abundance analytes\", \"proteins\": [\"IL-23\", \"IL-17C\", \"IL-9\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.8, \"evidence\": [\"IL-23 49% below LLOD\", \"IL-17C 32% below LLOD\", \"IL-9 52% below LLOD\"], \"rationale\": \"Nominal down-ratios rest on values near the LLOD with 30 to 50% censored. These are not interpretable and should not be reported as biology.\"}], \"summary\": \"Most nominally significant proteins (11 at q<0.05) are explained by kidney function (B2M, cystatin C, TNF-RII, IL-18BP; eGFR 69 vs 86), platelet release (PF-4, CXCL7, PDGF-AB, RANTES; likely a processing artifact), or site imbalance (72% of cases site B vs 32% of controls). The IFN-gamma chemokine rise (CXCL9/10/11) is the only candidate disease signal, but it is modest and confounded by kidney function. Most panel analytes show no difference, and several low-abundance analytes are censored and uninformative. Adjust for eGFR, site, BMI, and sample-handling metadata before attributing any signal to disease.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0037970750000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6295,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6020,
+    "output_tokens_details": {
+      "thinking_tokens": 4499
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6295
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6020,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6295,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6295,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7402
+}

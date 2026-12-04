@@ -1,0 +1,205 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Platelet-release artifact (alpha-granule proteins)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P008",
+          "P019",
+          "AX1",
+          "platelet_release"
+        ],
+        "rationale": "Module tracks platelet_score (NAP-2-CXCL7 p=1.9e-10, RANTES p=4.5e-09). Adjusted FC shrinks (NAP-2-CXCL7 1.50 to 1.24). Likely ex vivo platelet activation."
+      },
+      {
+        "label": "Erythrocyte lysis (hemolysis)",
+        "proteins": [
+          "PRDX-1",
+          "CA1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M05",
+          "P028",
+          "erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-1 FC 1.23 unadjusted falls to 1.03 after hemolysis adjustment (hemolysis_score p=2.1e-17). Hemolysis flags fall in controls while case hemolysis scores are higher, so QC needs review."
+      },
+      {
+        "label": "eGFR / renal clearance imbalance",
+        "proteins": [
+          "NGAL-LCN2",
+          "IL-18BP",
+          "Resistin",
+          "G-CSF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P002",
+          "P021",
+          "P015",
+          "P006",
+          "M04",
+          "kidney_filtration"
+        ],
+        "rationale": "Cases have lower eGFR (75.7 vs 80.1). eGFR is the strongest covariate for IL-18BP (p=0.00022) and NGAL-LCN2 (p=0.0039). The model adjusts for eGFR, but residual confounding is possible."
+      },
+      {
+        "label": "BMI / adiposity imbalance",
+        "proteins": [
+          "FABP4",
+          "Mesothelin soluble"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.55,
+        "evidence": [
+          "P018",
+          "P005",
+          "AX5",
+          "adipokines"
+        ],
+        "rationale": "Cases have higher BMI (27.9 vs 26.7). BMI strongly tracks FABP4 (p=1.3e-09), and AX5 correlates with BMI (rho 0.5). Effects shrink after adjustment, so adiposity is more likely than disease."
+      },
+      {
+        "label": "Site B batch effect",
+        "proteins": [
+          "ICAM-1",
+          "Eotaxin",
+          "MIP-3a"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "P012",
+          "P013",
+          "P007",
+          "AX1",
+          "AX2"
+        ],
+        "rationale": "Site B has higher platelet_score (0.81 vs -0.59) and loads on AX1 (rho 0.68). Site-associated proteins (ICAM-1 p=0.0045, MIP-3a p=0.037) look like batch effects. Site is in the model."
+      },
+      {
+        "label": "Endothelial activation (soluble adhesion molecules)",
+        "proteins": [
+          "ICAM-1",
+          "VCAM-1",
+          "E-Selectin"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M01",
+          "P004",
+          "P012",
+          "AX2"
+        ],
+        "rationale": "Direction is consistent in 67% of members, but the adjusted module effect is -0.27 with q=0.89. ICAM-1 is also site-associated. Not a credible disease signal yet."
+      },
+      {
+        "label": "Neutrophil granule proteins (Calprotectin)",
+        "proteins": [
+          "Calprotectin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P011",
+          "M08"
+        ],
+        "rationale": "Calprotectin is modestly higher in cases with a stable adjusted FC of 1.25, but q=0.74. The neutrophil module effect is about 0.08 with q=0.99. Delayed processing also raises granule proteins, so check handling times."
+      },
+      {
+        "label": "Interferon-gamma chemokine module (null)",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "M06",
+          "P016"
+        ],
+        "rationale": "Module effect is essentially zero after adjustment (0.004, q=0.99). MIG-CXCL9 is lower, but it is hemolysis-associated (p=0.011). No IFN-gamma biology is supported."
+      },
+      {
+        "label": "TNF-a (top unadjusted hit, not significant)",
+        "proteins": [
+          "TNF-a"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "P001",
+          "AX4"
+        ],
+        "rationale": "Lower in cases (FC 0.76 unadjusted), but adjusted q=0.24. Platelet_score association is p=0.011. Evidence is insufficient."
+      }
+    ],
+    "summary": "No protein survives FDR (lowest adjusted q is 0.24, TNF-a), and no module reaches q_adj<0.05, so there is no credible disease signal. The strongest unadjusted hits (NAP-2-CXCL7, RANTES, PRDX-1) track platelet_score and hemolysis_score with extreme p-values and attenuate after adjustment, pointing to pre-analytical handling. eGFR, BMI and site_B imbalances explain other associations. Residual effects are small (FC 1.1 to 1.3) and uncertain. Request handling times, centrifugation logs and hemolysis flags. The hemolysis flags fall in controls while hemolysis scores are higher in cases. IL-1a was dropped with a recorded value of 0.0, so the drop rule needs checking."
+  },
+  "raw": "{\"p_disease_signal\": 0.12, \"findings\": [{\"label\": \"Platelet-release artifact (alpha-granule proteins)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"P008\", \"P019\", \"AX1\", \"platelet_release\"], \"rationale\": \"Module tracks platelet_score (NAP-2-CXCL7 p=1.9e-10, RANTES p=4.5e-09). Adjusted FC shrinks (NAP-2-CXCL7 1.50 to 1.24). Likely ex vivo platelet activation.\"}, {\"label\": \"Erythrocyte lysis (hemolysis)\", \"proteins\": [\"PRDX-1\", \"CA1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M05\", \"P028\", \"erythrocyte_lysis\"], \"rationale\": \"PRDX-1 FC 1.23 unadjusted falls to 1.03 after hemolysis adjustment (hemolysis_score p=2.1e-17). Hemolysis flags fall in controls while case hemolysis scores are higher, so QC needs review.\"}, {\"label\": \"eGFR / renal clearance imbalance\", \"proteins\": [\"NGAL-LCN2\", \"IL-18BP\", \"Resistin\", \"G-CSF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P002\", \"P021\", \"P015\", \"P006\", \"M04\", \"kidney_filtration\"], \"rationale\": \"Cases have lower eGFR (75.7 vs 80.1). eGFR is the strongest covariate for IL-18BP (p=0.00022) and NGAL-LCN2 (p=0.0039). The model adjusts for eGFR, but residual confounding is possible.\"}, {\"label\": \"BMI / adiposity imbalance\", \"proteins\": [\"FABP4\", \"Mesothelin soluble\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.55, \"evidence\": [\"P018\", \"P005\", \"AX5\", \"adipokines\"], \"rationale\": \"Cases have higher BMI (27.9 vs 26.7). BMI strongly tracks FABP4 (p=1.3e-09), and AX5 correlates with BMI (rho 0.5). Effects shrink after adjustment, so adiposity is more likely than disease.\"}, {\"label\": \"Site B batch effect\", \"proteins\": [\"ICAM-1\", \"Eotaxin\", \"MIP-3a\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"P012\", \"P013\", \"P007\", \"AX1\", \"AX2\"], \"rationale\": \"Site B has higher platelet_score (0.81 vs -0.59) and loads on AX1 (rho 0.68). Site-associated proteins (ICAM-1 p=0.0045, MIP-3a p=0.037) look like batch effects. Site is in the model.\"}, {\"label\": \"Endothelial activation (soluble adhesion molecules)\", \"proteins\": [\"ICAM-1\", \"VCAM-1\", \"E-Selectin\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M01\", \"P004\", \"P012\", \"AX2\"], \"rationale\": \"Direction is consistent in 67% of members, but the adjusted module effect is -0.27 with q=0.89. ICAM-1 is also site-associated. Not a credible disease signal yet.\"}, {\"label\": \"Neutrophil granule proteins (Calprotectin)\", \"proteins\": [\"Calprotectin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P011\", \"M08\"], \"rationale\": \"Calprotectin is modestly higher in cases with a stable adjusted FC of 1.25, but q=0.74. The neutrophil module effect is about 0.08 with q=0.99. Delayed processing also raises granule proteins, so check handling times.\"}, {\"label\": \"Interferon-gamma chemokine module (null)\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"M06\", \"P016\"], \"rationale\": \"Module effect is essentially zero after adjustment (0.004, q=0.99). MIG-CXCL9 is lower, but it is hemolysis-associated (p=0.011). No IFN-gamma biology is supported.\"}, {\"label\": \"TNF-a (top unadjusted hit, not significant)\", \"proteins\": [\"TNF-a\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"P001\", \"AX4\"], \"rationale\": \"Lower in cases (FC 0.76 unadjusted), but adjusted q=0.24. Platelet_score association is p=0.011. Evidence is insufficient.\"}], \"summary\": \"No protein survives FDR (lowest adjusted q is 0.24, TNF-a), and no module reaches q_adj<0.05, so there is no credible disease signal. The strongest unadjusted hits (NAP-2-CXCL7, RANTES, PRDX-1) track platelet_score and hemolysis_score with extreme p-values and attenuate after adjustment, pointing to pre-analytical handling. eGFR, BMI and site_B imbalances explain other associations. Residual effects are small (FC 1.1 to 1.3) and uncertain. Request handling times, centrifugation logs and hemolysis flags. The hemolysis flags fall in controls while hemolysis scores are higher in cases. IL-1a was dropped with a recorded value of 0.0, so the drop rule needs checking.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.006643075,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12347,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10199,
+    "output_tokens_details": {
+      "thinking_tokens": 8070
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12347
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10199,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12347,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12347,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 19842
+}

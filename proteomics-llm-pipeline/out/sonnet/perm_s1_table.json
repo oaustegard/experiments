@@ -1,0 +1,90 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Nominal single-assay hits (not robust)",
+        "proteins": [
+          "Eotaxin",
+          "IL-13",
+          "NGAL-LCN2",
+          "VEGF-A",
+          "MMP-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "Eotaxin",
+          "IL-13",
+          "NGAL-LCN2",
+          "VEGF-A",
+          "MMP-1"
+        ],
+        "rationale": "Raw p 0.003-0.022, but all q_BH \u22650.34. About 5 of ~110 assays at p<0.05 is what chance gives. IL-13 is 43% below LLOD. Groups are balanced on age, sex, BMI, eGFR and site, so confounding is unlikely."
+      },
+      {
+        "label": "Weak platelet-associated shift",
+        "proteins": [
+          "VEGF-A",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "VEGF-A",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "PRDX-6",
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7"
+        ],
+        "rationale": "Platelet-released proteins are modestly higher in cases (ratios 1.2-1.5), but none is significant. PF-4 and NAP-2, the core activation markers, are unchanged (ratios 1.02 and 0.96), so artifact is not supported."
+      }
+    ],
+    "summary": "No assay survives multiple-testing correction (minimum q_BH 0.34, Eotaxin). The count of nominal p<0.05 hits (about 5) matches chance for ~110 assays. Cases and controls are well matched on age, sex, BMI, eGFR and site, so confounding does not explain anything and there is nothing to adjust for. A weak platelet-protein elevation (VEGF-A, PDGF-A-B, CD40L, PRDX-6) is not backed by PF-4 or NAP-2, so there is no clear preanalytical artifact. Many low-abundance cytokines are largely below LLOD and uninformative. The data do not support a disease-related protein signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.1, \"findings\": [{\"label\": \"Nominal single-assay hits (not robust)\", \"proteins\": [\"Eotaxin\", \"IL-13\", \"NGAL-LCN2\", \"VEGF-A\", \"MMP-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"Eotaxin\", \"IL-13\", \"NGAL-LCN2\", \"VEGF-A\", \"MMP-1\"], \"rationale\": \"Raw p 0.003-0.022, but all q_BH \u22650.34. About 5 of ~110 assays at p<0.05 is what chance gives. IL-13 is 43% below LLOD. Groups are balanced on age, sex, BMI, eGFR and site, so confounding is unlikely.\"}, {\"label\": \"Weak platelet-associated shift\", \"proteins\": [\"VEGF-A\", \"PDGF-A-B\", \"CD40L soluble\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"VEGF-A\", \"PDGF-A-B\", \"CD40L soluble\", \"PRDX-6\", \"PF-4-CXCL4\", \"NAP-2-CXCL7\"], \"rationale\": \"Platelet-released proteins are modestly higher in cases (ratios 1.2-1.5), but none is significant. PF-4 and NAP-2, the core activation markers, are unchanged (ratios 1.02 and 0.96), so artifact is not supported.\"}], \"summary\": \"No assay survives multiple-testing correction (minimum q_BH 0.34, Eotaxin). The count of nominal p<0.05 hits (about 5) matches chance for ~110 assays. Cases and controls are well matched on age, sex, BMI, eGFR and site, so confounding does not explain anything and there is nothing to adjust for. A weak platelet-protein elevation (VEGF-A, PDGF-A-B, CD40L, PRDX-6) is not backed by PF-4 or NAP-2, so there is no clear preanalytical artifact. Many low-abundance cytokines are largely below LLOD and uninformative. The data do not support a disease-related protein signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.030899,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6254,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1526,
+    "output_tokens_details": {
+      "thinking_tokens": 734
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6254
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1526,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6254,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6254,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7282
+}

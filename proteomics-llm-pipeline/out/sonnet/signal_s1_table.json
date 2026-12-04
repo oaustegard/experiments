@@ -1,0 +1,159 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.65,
+    "findings": [
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-C"
+        ],
+        "rationale": "Co-elevated platelet-granule proteins (1.8-2.2x) point to platelet activation from slow or inconsistent processing. Cases are mostly site B (35 of 44 site B samples), so site and handling are likely the cause."
+      },
+      {
+        "label": "Kidney function / eGFR-driven markers",
+        "proteins": [
+          "Cystatin C",
+          "FGF-23",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "Cystatin C",
+          "FGF-23",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "GDF-15",
+          "egfr 69.3 vs 85.5"
+        ],
+        "rationale": "These are renally cleared or kidney-handled proteins. Cases have lower eGFR, and the Cystatin C ratio (1.33) matches that gap. Adjusting for eGFR is needed before attributing them to disease."
+      },
+      {
+        "label": "B2M and TNF-RII: renal and immune overlap",
+        "proteins": [
+          "B2M",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "B2M",
+          "TNF-RII",
+          "Cystatin C",
+          "egfr"
+        ],
+        "rationale": "Both are cleared by the kidney, but B2M (1.5x) rises more than Cystatin C (1.33x), suggesting immune activation as well. The two cannot be separated without eGFR adjustment."
+      },
+      {
+        "label": "IFN-gamma / T-cell immune activation axis",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "IL-2Ra",
+          "PD-L1 epitope 1",
+          "Galectin-9",
+          "IL-18BP",
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "IL-2Ra",
+          "PD-L1 epitope 1",
+          "Galectin-9",
+          "IL-18BP",
+          "BAFF"
+        ],
+        "rationale": "Coherent IFN-gamma-inducible chemokines and T-cell activation markers are not platelet-derived and only partly renal. This plausibly reflects disease. Site and eGFR confounding cannot be excluded, so confidence is moderate."
+      },
+      {
+        "label": "Low-abundance cytokines, mostly below LLOD",
+        "proteins": [
+          "IL-2",
+          "IL-17C",
+          "IL-29-IFN-L1",
+          "IL-17E-IL-25",
+          "IL-23",
+          "IL-12p70"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "IL-2",
+          "IL-17C",
+          "IL-29-IFN-L1",
+          "IL-23",
+          "pct_below_llod"
+        ],
+        "rationale": "Roughly 45-65% of values are below LLOD, with nominal p-values only and no FDR support. Ratios are unreliable and no claim is supported."
+      }
+    ],
+    "summary": "Many assays differ nominally, but most of the signal is explained by design problems. Cases are mostly site B (35 of 44 site B samples) and have lower eGFR. Platelet-granule proteins (NAP-2, PF-4, PDGF-A-B, soluble CD40L) are co-elevated, which suggests platelet activation during handling rather than disease. Kidney-related proteins (Cystatin C, FGF-23, TNF-RI, KIM-1, Endostatin, GDF-15) track the eGFR gap. B2M and TNF-RII are ambiguous. The IFN-gamma chemokine axis (CXCL9, CXCL10, CXCL11) with IL-2Ra and PD-L1 is the most credible disease candidate, but it needs adjustment for site and eGFR, ideally with site-stratified analysis. Low-abundance cytokines are not interpretable."
+  },
+  "raw": "{\"p_disease_signal\":0.65,\"findings\":[{\"label\":\"Platelet activation signature\",\"proteins\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"PDGF-A-B\",\"CD40L soluble\"],\"direction_in_cases\":\"up\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.8,\"evidence\":[\"NAP-2-CXCL7\",\"PF-4-CXCL4\",\"PDGF-A-B\",\"CD40L soluble\",\"RANTES\",\"PDGF-C\"],\"rationale\":\"Co-elevated platelet-granule proteins (1.8-2.2x) point to platelet activation from slow or inconsistent processing. Cases are mostly site B (35 of 44 site B samples), so site and handling are likely the cause.\"},{\"label\":\"Kidney function / eGFR-driven markers\",\"proteins\":[\"Cystatin C\",\"FGF-23\",\"TNF-RI\",\"HAVCR1-KIM-1\",\"Endostatin\",\"GDF-15\"],\"direction_in_cases\":\"up\",\"interpretation\":\"confounder\",\"confidence\":0.7,\"evidence\":[\"Cystatin C\",\"FGF-23\",\"TNF-RI\",\"HAVCR1-KIM-1\",\"Endostatin\",\"GDF-15\",\"egfr 69.3 vs 85.5\"],\"rationale\":\"These are renally cleared or kidney-handled proteins. Cases have lower eGFR, and the Cystatin C ratio (1.33) matches that gap. Adjusting for eGFR is needed before attributing them to disease.\"},{\"label\":\"B2M and TNF-RII: renal and immune overlap\",\"proteins\":[\"B2M\",\"TNF-RII\"],\"direction_in_cases\":\"up\",\"interpretation\":\"uncertain\",\"confidence\":0.5,\"evidence\":[\"B2M\",\"TNF-RII\",\"Cystatin C\",\"egfr\"],\"rationale\":\"Both are cleared by the kidney, but B2M (1.5x) rises more than Cystatin C (1.33x), suggesting immune activation as well. The two cannot be separated without eGFR adjustment.\"},{\"label\":\"IFN-gamma / T-cell immune activation axis\",\"proteins\":[\"MIG-CXCL9\",\"I-TAC-CXCL11\",\"IP-10-CXCL10\",\"IL-2Ra\",\"PD-L1 epitope 1\",\"Galectin-9\",\"IL-18BP\",\"BAFF\"],\"direction_in_cases\":\"up\",\"interpretation\":\"disease_biology\",\"confidence\":0.5,\"evidence\":[\"MIG-CXCL9\",\"I-TAC-CXCL11\",\"IP-10-CXCL10\",\"IL-2Ra\",\"PD-L1 epitope 1\",\"Galectin-9\",\"IL-18BP\",\"BAFF\"],\"rationale\":\"Coherent IFN-gamma-inducible chemokines and T-cell activation markers are not platelet-derived and only partly renal. This plausibly reflects disease. Site and eGFR confounding cannot be excluded, so confidence is moderate.\"},{\"label\":\"Low-abundance cytokines, mostly below LLOD\",\"proteins\":[\"IL-2\",\"IL-17C\",\"IL-29-IFN-L1\",\"IL-17E-IL-25\",\"IL-23\",\"IL-12p70\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"uncertain\",\"confidence\":0.7,\"evidence\":[\"IL-2\",\"IL-17C\",\"IL-29-IFN-L1\",\"IL-23\",\"pct_below_llod\"],\"rationale\":\"Roughly 45-65% of values are below LLOD, with nominal p-values only and no FDR support. Ratios are unreliable and no claim is supported.\"}],\"summary\":\"Many assays differ nominally, but most of the signal is explained by design problems. Cases are mostly site B (35 of 44 site B samples) and have lower eGFR. Platelet-granule proteins (NAP-2, PF-4, PDGF-A-B, soluble CD40L) are co-elevated, which suggests platelet activation during handling rather than disease. Kidney-related proteins (Cystatin C, FGF-23, TNF-RI, KIM-1, Endostatin, GDF-15) track the eGFR gap. B2M and TNF-RII are ambiguous. The IFN-gamma chemokine axis (CXCL9, CXCL10, CXCL11) with IL-2Ra and PD-L1 is the most credible disease candidate, but it needs adjustment for site and eGFR, ideally with site-stratified analysis. Low-abundance cytokines are not interpretable.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0420165,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6289,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2629,
+    "output_tokens_details": {
+      "thinking_tokens": 1103
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6289
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2629,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6289,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6289,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7435
+}

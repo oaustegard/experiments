@@ -1,0 +1,159 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Interferon-gamma response chemokines",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P006",
+          "P007",
+          "P009",
+          "P010",
+          "P013"
+        ],
+        "rationale": "All members rise in the same direction. The module survives adjustment (q_adj 3.7e-07). IP-10 FC 1.79, q 0.0006, with weak site and platelet covariate effects. The signal is non-specific to any one disease."
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P002",
+          "P004",
+          "P005",
+          "P018",
+          "AX2"
+        ],
+        "rationale": "Cases have markedly lower eGFR (68 vs 83). The module effect collapses after adjustment (z 0.73 to 0.18, q 0.23). Covariate p-values for eGFR are extreme."
+      },
+      {
+        "label": "Platelet release proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P008",
+          "P014",
+          "P015",
+          "P020",
+          "AX1",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "The platelet score tracks site B, which is enriched for cases (32/50 vs 16/50). Member effects vanish or flip after adjustment, and members correlate strongly with the platelet score. This points to ex vivo activation, not disease."
+      },
+      {
+        "label": "GDF-15 residual elevation",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P003",
+          "M02"
+        ],
+        "rationale": "Survives adjustment (FC 1.44, q 0.026) but is eGFR-sensitive and a nonspecific stress marker. Residual eGFR confounding cannot be excluded."
+      },
+      {
+        "label": "BAFF singleton",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "singletons"
+        ],
+        "rationale": "Single-assay effect that is robust to adjustment (q 0.026) and could be genuine, possibly IFN-linked. No module support, so assay-specific technical causes remain possible."
+      },
+      {
+        "label": "PRDX-6 hemolysis-linked",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P019",
+          "M15",
+          "AX5"
+        ],
+        "rationale": "PRDX-6 is strongly tied to the hemolysis score (p 1e-11). The erythrocyte-lysis module is null and the groups do not differ in hemolysis, so the adjusted effect (q 0.064) is weak and unsupported."
+      }
+    ],
+    "summary": "Most of the raw case-control differences are not disease. Kidney markers (B2M, Cystatin C, TNF-RII) reflect lower eGFR in cases. Platelet-release proteins reflect site B and platelet activation, with cases over-represented at site B, and they disappear after adjustment. The one coherent signal that survives adjustment is an interferon-gamma response (IP-10, MIG, I-TAC), which is plausibly disease biology but non-specific. GDF-15 and BAFF are residual single-assay hits of uncertain origin. Neutrophil, angiogenesis, acute-phase, ECM and neuro-injury modules show no support."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.8,\n \"findings\": [\n  {\n   \"label\": \"Interferon-gamma response chemokines\",\n   \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"M01\", \"P006\", \"P007\", \"P009\", \"P010\", \"P013\"],\n   \"rationale\": \"All members rise in the same direction. The module survives adjustment (q_adj 3.7e-07). IP-10 FC 1.79, q 0.0006, with weak site and platelet covariate effects. The signal is non-specific to any one disease.\"\n  },\n  {\n   \"label\": \"Kidney filtration markers\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M02\", \"P002\", \"P004\", \"P005\", \"P018\", \"AX2\"],\n   \"rationale\": \"Cases have markedly lower eGFR (68 vs 83). The module effect collapses after adjustment (z 0.73 to 0.18, q 0.23). Covariate p-values for eGFR are extreme.\"\n  },\n  {\n   \"label\": \"Platelet release proteins\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M03\", \"P008\", \"P014\", \"P015\", \"P020\", \"AX1\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"The platelet score tracks site B, which is enriched for cases (32/50 vs 16/50). Member effects vanish or flip after adjustment, and members correlate strongly with the platelet score. This points to ex vivo activation, not disease.\"\n  },\n  {\n   \"label\": \"GDF-15 residual elevation\",\n   \"proteins\": [\"GDF-15\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"P003\", \"M02\"],\n   \"rationale\": \"Survives adjustment (FC 1.44, q 0.026) but is eGFR-sensitive and a nonspecific stress marker. Residual eGFR confounding cannot be excluded.\"\n  },\n  {\n   \"label\": \"BAFF singleton\",\n   \"proteins\": [\"BAFF\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.4,\n   \"evidence\": [\"P001\", \"singletons\"],\n   \"rationale\": \"Single-assay effect that is robust to adjustment (q 0.026) and could be genuine, possibly IFN-linked. No module support, so assay-specific technical causes remain possible.\"\n  },\n  {\n   \"label\": \"PRDX-6 hemolysis-linked\",\n   \"proteins\": [\"PRDX-6\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.3,\n   \"evidence\": [\"P019\", \"M15\", \"AX5\"],\n   \"rationale\": \"PRDX-6 is strongly tied to the hemolysis score (p 1e-11). The erythrocyte-lysis module is null and the groups do not differ in hemolysis, so the adjusted effect (q 0.064) is weak and unsupported.\"\n  }\n ],\n \"summary\": \"Most of the raw case-control differences are not disease. Kidney markers (B2M, Cystatin C, TNF-RII) reflect lower eGFR in cases. Platelet-release proteins reflect site B and platelet activation, with cases over-represented at site B, and they disappear after adjustment. The one coherent signal that survives adjustment is an interferon-gamma response (IP-10, MIG, I-TAC), which is plausibly disease biology but non-specific. GDF-15 and BAFF are residual single-assay hits of uncertain origin. Neutrophil, angiogenesis, acute-phase, ECM and neuro-injury modules show no support.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.06092650000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13633,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2684,
+    "output_tokens_details": {
+      "thinking_tokens": 1140
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13633
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2684,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13633,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13633,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 22322
+}

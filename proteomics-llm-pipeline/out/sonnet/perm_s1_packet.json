@@ -1,0 +1,53 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.04,
+    "findings": [],
+    "summary": "No credible case-control difference. No protein has q_adj below 0.10, and the top unadjusted q is 0.54. None of the 15 modules is significant (all q_adj of 0.83 or above), and none has member-level hits. Fold changes are small and inconsistent in direction. Covariates are balanced between groups, and platelet and hemolysis scores do not differ by case status. The dominant variance axes (AX1 to AX5) reflect eGFR, site and platelet or hemolysis handling, and none tracks case status (|rho| \u2264 0.20). The data do not support reporting any disease-related protein signal.",
+    "evidence": [
+      "proteins_q_adj_lt_0_10",
+      "M01-M15",
+      "P001-P030",
+      "AX1-AX5"
+    ]
+  },
+  "raw": "{\"p_disease_signal\": 0.04, \"findings\": [], \"summary\": \"No credible case-control difference. No protein has q_adj below 0.10, and the top unadjusted q is 0.54. None of the 15 modules is significant (all q_adj of 0.83 or above), and none has member-level hits. Fold changes are small and inconsistent in direction. Covariates are balanced between groups, and platelet and hemolysis scores do not differ by case status. The dominant variance axes (AX1 to AX5) reflect eGFR, site and platelet or hemolysis handling, and none tracks case status (|rho| \u2264 0.20). The data do not support reporting any disease-related protein signal.\", \"evidence\": [\"proteins_q_adj_lt_0_10\", \"M01-M15\", \"P001-P030\", \"AX1-AX5\"]}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.86)",
+  "cost_usd": 0.0385965,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12489,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 737,
+    "output_tokens_details": {
+      "thinking_tokens": 433
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12489
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 737,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12489,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12489,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20355
+}

@@ -1,0 +1,172 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "IFN-gamma chemokine and checkpoint module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "PD-L1 epitope 1",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.8,
+        "evidence": [
+          "M01",
+          "P006",
+          "P007",
+          "P009",
+          "P013",
+          "P010"
+        ],
+        "rationale": "Module effect survives full adjustment (q_adj 3.7e-7) with 100% same-direction members; IP-10 adjusted fc 1.79, q 0.00059. Coherent IFN-gamma chemokine biology."
+      },
+      {
+        "label": "Platelet release (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "platelet_release",
+          "score_vs_case_p",
+          "AX1",
+          "site_B"
+        ],
+        "rationale": "Unadjusted case excess is explained by platelet_score and site: adjusted q 0.53, members null. Score tracks site B and AX1 (-0.77). Ex vivo platelet activation likely; no samples flagged."
+      },
+      {
+        "label": "Kidney filtration (eGFR imbalance)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "covariate_balance.egfr",
+          "P004",
+          "P002",
+          "P005"
+        ],
+        "rationale": "Cases have lower eGFR (68 vs 83, p=7e-6). Cystatin C, B2M and TNF receptors track filtration; module effect falls to 0.18 (adj q 0.23) after eGFR adjustment."
+      },
+      {
+        "label": "GDF-15 after eGFR adjustment",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P003",
+          "M02",
+          "fc_adj 1.438",
+          "q_adj 0.026"
+        ],
+        "rationale": "Survives eGFR adjustment (adj q 0.026) and is a stress/aging-linked marker, but is strongly eGFR-sensitive and a kidney-module member; residual renal confounding plausible."
+      },
+      {
+        "label": "BAFF singleton",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P001",
+          "singletons",
+          "platelet_score p=0.13"
+        ],
+        "rationale": "Singleton outside all modules (adj q 0.026, fc 1.34). Plausible B-cell biology, but binding variant, cross-reactivity or one-plate effect not excluded; needs orthogonal replication."
+      },
+      {
+        "label": "Erythrocyte-derived PRDX-6",
+        "proteins": [
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "P019",
+          "M15",
+          "hemolysis_score p=1.4e-11",
+          "covariate_balance"
+        ],
+        "rationale": "Red-cell protein tightly tied to hemolysis score (p=1.4e-11), yet hemolysis does not differ by group and adjusted q is 0.064. Unreliable; do not interpret."
+      },
+      {
+        "label": "Site imbalance (site B over-represented in cases)",
+        "proteins": [],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "covariate_balance.site",
+          "platelet_release.mean_score_by_site",
+          "AX1 site_B -0.7",
+          "P006 site_B p=0.008"
+        ],
+        "rationale": "Cases are 32 site B vs 16 controls (p=0.003); site B has higher platelet_score. Site confounds platelet and IP-10 effects; adjustment helps but cannot fully remove it."
+      }
+    ],
+    "summary": "Cases show a coherent IFN-gamma chemokine signal (module adj q 3.7e-7; IP-10 adj q 0.0006) that survives adjustment for site, platelet score and eGFR, supporting real disease biology. Platelet-release elevation is preanalytical and site-driven, and kidney-module differences reflect eGFR imbalance (68 vs 83). BAFF and GDF-15 pass adjusted q<0.05 but are single-assay or eGFR-sensitive; treat as hypotheses. Site imbalance (32 vs 16 site B) is the main design weakness. Hemolysis does not differ by group. Replicate with balanced processing batches."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"IFN-gamma chemokine and checkpoint module\", \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"PD-L1 epitope 1\", \"Galectin-9\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.8, \"evidence\": [\"M01\", \"P006\", \"P007\", \"P009\", \"P013\", \"P010\"], \"rationale\": \"Module effect survives full adjustment (q_adj 3.7e-7) with 100% same-direction members; IP-10 adjusted fc 1.79, q 0.00059. Coherent IFN-gamma chemokine biology.\"}, {\"label\": \"Platelet release (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"platelet_release\", \"score_vs_case_p\", \"AX1\", \"site_B\"], \"rationale\": \"Unadjusted case excess is explained by platelet_score and site: adjusted q 0.53, members null. Score tracks site B and AX1 (-0.77). Ex vivo platelet activation likely; no samples flagged.\"}, {\"label\": \"Kidney filtration (eGFR imbalance)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"M02\", \"covariate_balance.egfr\", \"P004\", \"P002\", \"P005\"], \"rationale\": \"Cases have lower eGFR (68 vs 83, p=7e-6). Cystatin C, B2M and TNF receptors track filtration; module effect falls to 0.18 (adj q 0.23) after eGFR adjustment.\"}, {\"label\": \"GDF-15 after eGFR adjustment\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P003\", \"M02\", \"fc_adj 1.438\", \"q_adj 0.026\"], \"rationale\": \"Survives eGFR adjustment (adj q 0.026) and is a stress/aging-linked marker, but is strongly eGFR-sensitive and a kidney-module member; residual renal confounding plausible.\"}, {\"label\": \"BAFF singleton\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P001\", \"singletons\", \"platelet_score p=0.13\"], \"rationale\": \"Singleton outside all modules (adj q 0.026, fc 1.34). Plausible B-cell biology, but binding variant, cross-reactivity or one-plate effect not excluded; needs orthogonal replication.\"}, {\"label\": \"Erythrocyte-derived PRDX-6\", \"proteins\": [\"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"P019\", \"M15\", \"hemolysis_score p=1.4e-11\", \"covariate_balance\"], \"rationale\": \"Red-cell protein tightly tied to hemolysis score (p=1.4e-11), yet hemolysis does not differ by group and adjusted q is 0.064. Unreliable; do not interpret.\"}, {\"label\": \"Site imbalance (site B over-represented in cases)\", \"proteins\": [], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"covariate_balance.site\", \"platelet_release.mean_score_by_site\", \"AX1 site_B -0.7\", \"P006 site_B p=0.008\"], \"rationale\": \"Cases are 32 site B vs 16 controls (p=0.003); site B has higher platelet_score. Site confounds platelet and IP-10 effects; adjustment helps but cannot fully remove it.\"}], \"summary\": \"Cases show a coherent IFN-gamma chemokine signal (module adj q 3.7e-7; IP-10 adj q 0.0006) that survives adjustment for site, platelet score and eGFR, supporting real disease biology. Platelet-release elevation is preanalytical and site-driven, and kidney-module differences reflect eGFR imbalance (68 vs 83). BAFF and GDF-15 pass adjusted q<0.05 but are single-assay or eGFR-sensitive; treat as hypotheses. Site imbalance (32 vs 16 site B) is the main design weakness. Hemolysis does not differ by group. Replicate with balanced processing batches.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.006295325,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 13481,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9220,
+    "output_tokens_details": {
+      "thinking_tokens": 7529
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 13481
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9220,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 13481,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 13481,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 21791
+}

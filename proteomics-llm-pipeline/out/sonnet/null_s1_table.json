@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Kidney function / eGFR-linked markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "eGFR 69.3 vs 85.5"
+        ],
+        "rationale": "Classic renally cleared or retained proteins are raised. Cases have markedly lower eGFR, so reduced clearance explains the increase without invoking disease biology."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES",
+          "site A/B imbalance"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together, 1.8-2.2x, consistent with slow or incomplete processing. Cases come mostly from site B (35/50 vs 9/50), so site handling and artifact cannot be separated."
+      },
+      {
+        "label": "Weak residual shifts",
+        "proteins": [
+          "Osteopontin",
+          "MMP-9 total",
+          "GDF-15",
+          "TNF-a",
+          "EGFR"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Osteopontin",
+          "MMP-9 total",
+          "GDF-15",
+          "TNF-a",
+          "EGFR"
+        ],
+        "rationale": "Small effects with q>0.14. They may reflect eGFR, site or platelet and neutrophil release, and nothing specific supports disease biology."
+      }
+    ],
+    "summary": "The top hits fall into two groups, and neither supports disease biology. B2M, Cystatin C, the TNF receptors, FGF-23, KIM-1 and Endostatin rise with lower eGFR in cases, so they are renal confounding. NAP-2, PF-4, soluble CD40L, PDGF and RANTES form a coherent platelet-release signature, and cases are heavily concentrated at site B, so a handling or site difference is likely. The remaining proteins show weak, non-significant shifts, and low-abundance cytokines are mostly below LLOD. No disease-specific signal is supported without adjustment for eGFR and site, and ideally a platelet-contamination check."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.12,\n  \"findings\": [\n    {\n      \"label\": \"Kidney function / eGFR-linked markers\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\", \"eGFR 69.3 vs 85.5\"],\n      \"rationale\": \"Classic renally cleared or retained proteins are raised. Cases have markedly lower eGFR, so reduced clearance explains the increase without invoking disease biology.\"\n    },\n    {\n      \"label\": \"Platelet activation signature\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\", \"site A/B imbalance\"],\n      \"rationale\": \"Platelet alpha-granule proteins rise together, 1.8-2.2x, consistent with slow or incomplete processing. Cases come mostly from site B (35/50 vs 9/50), so site handling and artifact cannot be separated.\"\n    },\n    {\n      \"label\": \"Weak residual shifts\",\n      \"proteins\": [\"Osteopontin\", \"MMP-9 total\", \"GDF-15\", \"TNF-a\", \"EGFR\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"Osteopontin\", \"MMP-9 total\", \"GDF-15\", \"TNF-a\", \"EGFR\"],\n      \"rationale\": \"Small effects with q>0.14. They may reflect eGFR, site or platelet and neutrophil release, and nothing specific supports disease biology.\"\n    }\n  ],\n  \"summary\": \"The top hits fall into two groups, and neither supports disease biology. B2M, Cystatin C, the TNF receptors, FGF-23, KIM-1 and Endostatin rise with lower eGFR in cases, so they are renal confounding. NAP-2, PF-4, soluble CD40L, PDGF and RANTES form a coherent platelet-release signature, and cases are heavily concentrated at site B, so a handling or site difference is likely. The remaining proteins show weak, non-significant shifts, and low-abundance cytokines are mostly below LLOD. No disease-specific signal is supported without adjustment for eGFR and site, and ideally a platelet-contamination check.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.034414,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6268,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1874,
+    "output_tokens_details": {
+      "thinking_tokens": 804
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6268
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1874,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6268,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6268,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7396
+}

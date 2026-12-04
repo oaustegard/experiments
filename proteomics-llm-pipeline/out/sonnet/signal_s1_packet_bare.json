@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "Interferon-gamma response chemokines up",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "PD-L1 epitope 1",
+          "IL-18BP",
+          "Galectin-9"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P006",
+          "P008",
+          "P007"
+        ],
+        "rationale": "All members rise in cases and the module survives adjustment (q_adj 1.3e-8) with no residual correlation. MIG and I-TAC are significant individually, and the effects are not explained by eGFR or platelet score. Site B imbalance leaves some residual risk."
+      },
+      {
+        "label": "Kidney-filtration markers reflect eGFR imbalance",
+        "proteins": [
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P003",
+          "P005",
+          "P012",
+          "P023",
+          "P020",
+          "AX1"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=1e-7). Unadjusted effects vanish after adjustment (module q_adj 0.46, fold changes ~1). AX1 tracks eGFR at rho 0.77."
+      },
+      {
+        "label": "B2M elevation, likely residual eGFR confounding",
+        "proteins": [
+          "B2M"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "P001",
+          "M02",
+          "singletons"
+        ],
+        "rationale": "B2M stays significant after adjustment (q 0.0025) but is a filtration marker whose covariate p is 5e-10. The other kidney markers go null, so imperfect eGFR correction is plausible. Immune-activation biology is also possible."
+      },
+      {
+        "label": "Platelet-release proteins track site B processing",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.9,
+        "evidence": [
+          "M03",
+          "P009",
+          "P010",
+          "P014",
+          "P017",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Cases are mostly site B (35 vs 9 controls) and have a higher platelet score. Platelet score explains these proteins (p down to 1e-18), and effects vanish after adjustment (module q_adj 0.75)."
+      }
+    ],
+    "summary": "Cases and controls are confounded by eGFR (lower in cases) and by site (most cases at site B, which also has higher platelet-release scores). The unadjusted kidney (Cystatin C, TNF-RI/II, GDF-15) and platelet (PF-4, NAP-2, CD40L, PDGF) signals vanish after adjustment, so they are confounders or preanalytical artifact. B2M persists but is probably residual eGFR confounding. The interferon-gamma module is coherent across members, survives adjustment, and is led by MIG-CXCL9 and I-TAC-CXCL11, so it is the most credible disease-related signal. Site collinearity limits certainty, and no other biology modules are significant."
+  },
+  "raw": "{\"p_disease_signal\": 0.8,\n \"findings\": [\n  {\"label\": \"Interferon-gamma response chemokines up\",\n   \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"PD-L1 epitope 1\", \"IL-18BP\", \"Galectin-9\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"disease_biology\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"M01\", \"P002\", \"P004\", \"P006\", \"P008\", \"P007\"],\n   \"rationale\": \"All members rise in cases and the module survives adjustment (q_adj 1.3e-8) with no residual correlation. MIG and I-TAC are significant individually, and the effects are not explained by eGFR or platelet score. Site B imbalance leaves some residual risk.\"},\n  {\"label\": \"Kidney-filtration markers reflect eGFR imbalance\",\n   \"proteins\": [\"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M02\", \"P003\", \"P005\", \"P012\", \"P023\", \"P020\", \"AX1\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=1e-7). Unadjusted effects vanish after adjustment (module q_adj 0.46, fold changes ~1). AX1 tracks eGFR at rho 0.77.\"},\n  {\"label\": \"B2M elevation, likely residual eGFR confounding\",\n   \"proteins\": [\"B2M\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.5,\n   \"evidence\": [\"P001\", \"M02\", \"singletons\"],\n   \"rationale\": \"B2M stays significant after adjustment (q 0.0025) but is a filtration marker whose covariate p is 5e-10. The other kidney markers go null, so imperfect eGFR correction is plausible. Immune-activation biology is also possible.\"},\n  {\"label\": \"Platelet-release proteins track site B processing\",\n   \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M03\", \"P009\", \"P010\", \"P014\", \"P017\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"Cases are mostly site B (35 vs 9 controls) and have a higher platelet score. Platelet score explains these proteins (p down to 1e-18), and effects vanish after adjustment (module q_adj 0.75).\"}\n ],\n \"summary\": \"Cases and controls are confounded by eGFR (lower in cases) and by site (most cases at site B, which also has higher platelet-release scores). The unadjusted kidney (Cystatin C, TNF-RI/II, GDF-15) and platelet (PF-4, NAP-2, CD40L, PDGF) signals vanish after adjustment, so they are confounders or preanalytical artifact. B2M persists but is probably residual eGFR confounding. The interferon-gamma module is coherent across members, survives adjustment, and is led by MIG-CXCL9 and I-TAC-CXCL11, so it is the most credible disease-related signal. Site collinearity limits certainty, and no other biology modules are significant.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.054028999999999994,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12982,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2157,
+    "output_tokens_details": {
+      "thinking_tokens": 898
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12982
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2157,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12982,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12982,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20934
+}

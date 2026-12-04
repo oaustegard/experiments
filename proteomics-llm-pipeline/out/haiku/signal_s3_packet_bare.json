@@ -1,0 +1,169 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "IFN-gamma response module (adjusted)",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "IFN-g",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P007",
+          "P004",
+          "AX1"
+        ],
+        "rationale": "Only module surviving adjustment: adj z 0.46, q_adj 3.9e-5, 86% members same direction, residual corr ~0. No member reaches q_adj<0.05 (IP-10 0.087). Modest effect; plausible IFN-\u03b3 biology."
+      },
+      {
+        "label": "Kidney filtration module (eGFR confounding)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "AX2",
+          "P001",
+          "P003",
+          "P005",
+          "P017"
+        ],
+        "rationale": "Unadjusted up (z 0.61, q 5.8e-6); adjusted z 0.04, q_adj 0.94. Tracks eGFR imbalance (69 vs 86, p 5.6e-8) and AX2 loading. Adjusting eGFR may over-correct if it lies on the disease path."
+      },
+      {
+        "label": "Platelet release module (preanalytical)",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M03",
+          "platelet_release",
+          "P009",
+          "P010",
+          "P011",
+          "P015"
+        ],
+        "rationale": "Platelet score higher in cases (0.64 vs 0.12) and site B (1.09 vs -0.39); strongly tracks members (PF-4 p 1.2e-13). Adjusted z 0.04. QC flagged zero samples, so under-caught."
+      },
+      {
+        "label": "AX1 site-B/platelet processing axis",
+        "proteins": [
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "NAP-2-CXCL7",
+          "IL-18BP",
+          "VEGF-A",
+          "Fractalkine",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "AX1",
+          "site",
+          "platelet_score"
+        ],
+        "rationale": "Top PC: site_B rho 0.75, platelet_score 0.78, case 0.48. Site imbalance (B: 36 cases vs 16 controls, p 1.4e-4) makes case-control contrasts batch-confounded."
+      },
+      {
+        "label": "FABP4 (BMI confounding)",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P012",
+          "M05"
+        ],
+        "rationale": "Unadjusted q 0.049 but fc_adj 0.998 after adjustment; BMI is strongest covariate (p 1.2e-9) and cases are heavier (28.2 vs 26.4). Adipokine module adj z -0.03: no biology."
+      },
+      {
+        "label": "Iron/erythropoiesis module (unsupported)",
+        "proteins": [
+          "Ferritin",
+          "Hepcidin",
+          "EPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "M07",
+          "AX3"
+        ],
+        "rationale": "Adj z 0.31 with all members concordant, but q_adj 0.77 and no member significant. Ferritin is an acute-phase reactant and loads on AX3; treat as unsupported."
+      }
+    ],
+    "summary": "Only robust case-associated signal is the IFN-\u03b3 response module (adj z 0.46, q_adj 3.9e-5, 86% concordant), though no single member passes q_adj<0.05 and the effect is modest. Unadjusted top proteins (B2M, TNF-RII, PF-4-CXCL4, RANTES, NAP-2-CXCL7) are explained by eGFR imbalance (69 vs 86) and site/platelet processing batch (site B 36 vs 16 cases), despite zero platelet QC flags. Caveats: eGFR may sit on the disease pathway, so adjustment could over-correct; site and platelet covariates are collinear. IL-1a and IL-4 were dropped despite a 0.0 low-quantifiability fraction; check that criterion. Replicate with site-balanced sampling."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"IFN-gamma response module (adjusted)\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"IFN-g\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.6, \"evidence\": [\"M01\", \"P002\", \"P006\", \"P007\", \"P004\", \"AX1\"], \"rationale\": \"Only module surviving adjustment: adj z 0.46, q_adj 3.9e-5, 86% members same direction, residual corr ~0. No member reaches q_adj<0.05 (IP-10 0.087). Modest effect; plausible IFN-\u03b3 biology.\"}, {\"label\": \"Kidney filtration module (eGFR confounding)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"AX2\", \"P001\", \"P003\", \"P005\", \"P017\"], \"rationale\": \"Unadjusted up (z 0.61, q 5.8e-6); adjusted z 0.04, q_adj 0.94. Tracks eGFR imbalance (69 vs 86, p 5.6e-8) and AX2 loading. Adjusting eGFR may over-correct if it lies on the disease path.\"}, {\"label\": \"Platelet release module (preanalytical)\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M03\", \"platelet_release\", \"P009\", \"P010\", \"P011\", \"P015\"], \"rationale\": \"Platelet score higher in cases (0.64 vs 0.12) and site B (1.09 vs -0.39); strongly tracks members (PF-4 p 1.2e-13). Adjusted z 0.04. QC flagged zero samples, so under-caught.\"}, {\"label\": \"AX1 site-B/platelet processing axis\", \"proteins\": [\"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"NAP-2-CXCL7\", \"IL-18BP\", \"VEGF-A\", \"Fractalkine\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"AX1\", \"site\", \"platelet_score\"], \"rationale\": \"Top PC: site_B rho 0.75, platelet_score 0.78, case 0.48. Site imbalance (B: 36 cases vs 16 controls, p 1.4e-4) makes case-control contrasts batch-confounded.\"}, {\"label\": \"FABP4 (BMI confounding)\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"P012\", \"M05\"], \"rationale\": \"Unadjusted q 0.049 but fc_adj 0.998 after adjustment; BMI is strongest covariate (p 1.2e-9) and cases are heavier (28.2 vs 26.4). Adipokine module adj z -0.03: no biology.\"}, {\"label\": \"Iron/erythropoiesis module (unsupported)\", \"proteins\": [\"Ferritin\", \"Hepcidin\", \"EPO\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"M07\", \"AX3\"], \"rationale\": \"Adj z 0.31 with all members concordant, but q_adj 0.77 and no member significant. Ferritin is an acute-phase reactant and loads on AX3; treat as unsupported.\"}], \"summary\": \"Only robust case-associated signal is the IFN-\u03b3 response module (adj z 0.46, q_adj 3.9e-5, 86% concordant), though no single member passes q_adj<0.05 and the effect is modest. Unadjusted top proteins (B2M, TNF-RII, PF-4-CXCL4, RANTES, NAP-2-CXCL7) are explained by eGFR imbalance (69 vs 86) and site/platelet processing batch (site B 36 vs 16 cases), despite zero platelet QC flags. Caveats: eGFR may sit on the disease pathway, so adjustment could over-correct; site and platelet covariates are collinear. IL-1a and IL-4 were dropped despite a 0.0 low-quantifiability fraction; check that criterion. Replicate with site-balanced sampling.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0061516999999999995,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12516,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9174,
+    "output_tokens_details": {
+      "thinking_tokens": 7495
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12516
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9174,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12516,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12516,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20130
+}

@@ -1,0 +1,141 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet alpha-granule proteins up together",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "CD40L soluble",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7 q_bh 0.013",
+          "CD40L soluble q_bh 0.013",
+          "PF-4-CXCL4 ratio 1.90",
+          "PDGF-A-B ratio 2.25",
+          "RANTES ratio 1.58"
+        ],
+        "rationale": "Five platelet granule proteins rise together, the classic pattern of platelet activation from delayed or poor processing. NAP-2-CXCL7 and CD40L pass FDR. In vivo activation is not excluded."
+      },
+      {
+        "label": "Renally cleared or kidney-regulated proteins",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "B2M q_bh 8.7e-05",
+          "Cystatin C q_bh 0.0038",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "eGFR cohort description (cases 69.3 vs controls 85.5)"
+        ],
+        "rationale": "Renally cleared or kidney-regulated proteins. Cases have lower eGFR (69 vs 86), which likely accounts for the elevation. Not evidence of disease biology without eGFR adjustment."
+      },
+      {
+        "label": "Kidney injury marker KIM-1",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "HAVCR1-KIM-1 p 0.04",
+          "HAVCR1-KIM-1 q_bh 0.31",
+          "eGFR cohort description"
+        ],
+        "rationale": "Kidney injury marker, nominal p=0.04 but q=0.31. Could reflect kidney injury in cases or the eGFR imbalance. Cannot separate without eGFR adjustment."
+      },
+      {
+        "label": "Age and renal-linked markers, nominal only",
+        "proteins": [
+          "GDF-15",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "GDF-15 p 0.062 q_bh 0.43",
+          "Osteopontin p 0.026 q_bh 0.26",
+          "eGFR and age cohort description"
+        ],
+        "rationale": "Both rise with age and falling eGFR. Nominal p values do not survive FDR (q 0.43, 0.26). Likely confounded rather than disease-specific."
+      },
+      {
+        "label": "Nominal differences, not FDR-significant",
+        "proteins": [
+          "TNF-a",
+          "MMP-9 total",
+          "Endostatin",
+          "EGFR"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "TNF-a p 0.027 q_bh 0.26",
+          "MMP-9 total p 0.031 q_bh 0.26",
+          "Endostatin p 0.031 q_bh 0.26",
+          "EGFR p 0.012 q_bh 0.14"
+        ],
+        "rationale": "Small nominal differences (p 0.01 to 0.03), none FDR-significant (q at least 0.14), in mixed directions. Treat as noise until replicated with adjustment."
+      }
+    ],
+    "summary": "Only four proteins pass FDR: B2M, Cystatin C, NAP-2-CXCL7, CD40L soluble. B2M and Cystatin C track eGFR (cases 69 vs controls 86) and are best read as confounding. NAP-2-CXCL7 and CD40L co-rise with other platelet alpha-granule proteins, pointing to preanalytical platelet activation, though true in vivo activation cannot be excluded. Site is strongly imbalanced (site A 15 vs 41; site B 35 vs 9). No site-stratified or eGFR-adjusted analysis is available, so a disease-specific signal cannot be confirmed. Sex and age are balanced. The export does not support a robust disease-biology signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.3, \"findings\": [{\"label\": \"Platelet alpha-granule proteins up together\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"CD40L soluble\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"NAP-2-CXCL7 q_bh 0.013\", \"CD40L soluble q_bh 0.013\", \"PF-4-CXCL4 ratio 1.90\", \"PDGF-A-B ratio 2.25\", \"RANTES ratio 1.58\"], \"rationale\": \"Five platelet granule proteins rise together, the classic pattern of platelet activation from delayed or poor processing. NAP-2-CXCL7 and CD40L pass FDR. In vivo activation is not excluded.\"}, {\"label\": \"Renally cleared or kidney-regulated proteins\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"B2M q_bh 8.7e-05\", \"Cystatin C q_bh 0.0038\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"eGFR cohort description (cases 69.3 vs controls 85.5)\"], \"rationale\": \"Renally cleared or kidney-regulated proteins. Cases have lower eGFR (69 vs 86), which likely accounts for the elevation. Not evidence of disease biology without eGFR adjustment.\"}, {\"label\": \"Kidney injury marker KIM-1\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"HAVCR1-KIM-1 p 0.04\", \"HAVCR1-KIM-1 q_bh 0.31\", \"eGFR cohort description\"], \"rationale\": \"Kidney injury marker, nominal p=0.04 but q=0.31. Could reflect kidney injury in cases or the eGFR imbalance. Cannot separate without eGFR adjustment.\"}, {\"label\": \"Age and renal-linked markers, nominal only\", \"proteins\": [\"GDF-15\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"GDF-15 p 0.062 q_bh 0.43\", \"Osteopontin p 0.026 q_bh 0.26\", \"eGFR and age cohort description\"], \"rationale\": \"Both rise with age and falling eGFR. Nominal p values do not survive FDR (q 0.43, 0.26). Likely confounded rather than disease-specific.\"}, {\"label\": \"Nominal differences, not FDR-significant\", \"proteins\": [\"TNF-a\", \"MMP-9 total\", \"Endostatin\", \"EGFR\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"TNF-a p 0.027 q_bh 0.26\", \"MMP-9 total p 0.031 q_bh 0.26\", \"Endostatin p 0.031 q_bh 0.26\", \"EGFR p 0.012 q_bh 0.14\"], \"rationale\": \"Small nominal differences (p 0.01 to 0.03), none FDR-significant (q at least 0.14), in mixed directions. Treat as noise until replicated with adjustment.\"}], \"summary\": \"Only four proteins pass FDR: B2M, Cystatin C, NAP-2-CXCL7, CD40L soluble. B2M and Cystatin C track eGFR (cases 69 vs controls 86) and are best read as confounding. NAP-2-CXCL7 and CD40L co-rise with other platelet alpha-granule proteins, pointing to preanalytical platelet activation, though true in vivo activation cannot be excluded. Site is strongly imbalanced (site A 15 vs 41; site B 35 vs 9). No site-stratified or eGFR-adjusted analysis is available, so a disease-specific signal cannot be confirmed. Sex and age are balanced. The export does not support a robust disease-biology signal.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0044792,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6288,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7386,
+    "output_tokens_details": {
+      "thinking_tokens": 5871
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6288
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7386,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6288,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6288,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7396
+}

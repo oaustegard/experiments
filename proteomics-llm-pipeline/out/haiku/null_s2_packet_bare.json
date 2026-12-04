@@ -1,0 +1,151 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "GDF-15 residual signal",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "P001",
+          "M01",
+          "egfr covariate p=0.00073",
+          "fc_adj 1.438",
+          "q_adj 0.065"
+        ],
+        "rationale": "Only protein with q_adj below 0.10 after adjustment. Plausibly stress or disease biology, but strongly eGFR-linked and weak after 124 tests."
+      },
+      {
+        "label": "eGFR-linked clearance proteins",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P002",
+          "P004",
+          "P007",
+          "P012",
+          "egfr covariate",
+          "AX2"
+        ],
+        "rationale": "Renal clearance markers. Cases have lower eGFR (68 vs 83, p=7e-6). Unadjusted effects vanish after adjustment (q_adj 0.71 to 0.94)."
+      },
+      {
+        "label": "Platelet alpha-granule release",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "platelet_score",
+          "score_vs_case_p=0.0009",
+          "site_B r=-0.77"
+        ],
+        "rationale": "Platelet score is higher in cases (0.54 vs -0.01) and in site B, a processing-batch marker. Ex vivo platelet activation pattern, not disease biology."
+      },
+      {
+        "label": "Hemolysis-linked red-cell proteins",
+        "proteins": [
+          "PRDX-6",
+          "PRDX-1"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "M15",
+          "AX5",
+          "P013",
+          "P030",
+          "hemolysis_score p=1.4e-11"
+        ],
+        "rationale": "Track hemolysis score strongly, but hemolysis does not differ by group (0.07 vs 0.04). Adjusted PRDX-6 is not significant (q_adj 0.14)."
+      },
+      {
+        "label": "Adjusted biology modules null",
+        "proteins": [
+          "MPO",
+          "Elastase-2",
+          "IL-6",
+          "SAA",
+          "MIG-CXCL9",
+          "Eotaxin-3",
+          "Neurofilament L"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.85,
+        "evidence": [
+          "M04",
+          "M05",
+          "M06",
+          "M08",
+          "M09",
+          "M11",
+          "q_adj"
+        ],
+        "rationale": "Neutrophil, type-2, neuro-injury, iron, acute-phase and IFN-gamma modules all have q_adj of at least 0.43, with no member below 0.05."
+      }
+    ],
+    "summary": "Only GDF-15 survives adjustment (fc 1.44, q_adj 0.065), and it is the sole protein below q 0.10 across 124 tests. Its signal is weak, and it is strongly tied to eGFR, which is lower in cases (68 vs 83). Cystatin C, B2M and TNF-R signals are renal clearance effects that vanish after adjustment. The platelet-release module is a preanalytical artifact linked to site B, which holds 32 of 50 cases versus 16 of 50 controls. Hemolysis markers show no group difference. Most biology modules are null. Confirm GDF-15 against renal function, consider whether eGFR is a mediator rather than a confounder, and check handling across sites."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"GDF-15 residual signal\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"P001\", \"M01\", \"egfr covariate p=0.00073\", \"fc_adj 1.438\", \"q_adj 0.065\"], \"rationale\": \"Only protein with q_adj below 0.10 after adjustment. Plausibly stress or disease biology, but strongly eGFR-linked and weak after 124 tests.\"}, {\"label\": \"eGFR-linked clearance proteins\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M01\", \"P002\", \"P004\", \"P007\", \"P012\", \"egfr covariate\", \"AX2\"], \"rationale\": \"Renal clearance markers. Cases have lower eGFR (68 vs 83, p=7e-6). Unadjusted effects vanish after adjustment (q_adj 0.71 to 0.94).\"}, {\"label\": \"Platelet alpha-granule release\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"M02\", \"AX1\", \"platelet_score\", \"score_vs_case_p=0.0009\", \"site_B r=-0.77\"], \"rationale\": \"Platelet score is higher in cases (0.54 vs -0.01) and in site B, a processing-batch marker. Ex vivo platelet activation pattern, not disease biology.\"}, {\"label\": \"Hemolysis-linked red-cell proteins\", \"proteins\": [\"PRDX-6\", \"PRDX-1\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"M15\", \"AX5\", \"P013\", \"P030\", \"hemolysis_score p=1.4e-11\"], \"rationale\": \"Track hemolysis score strongly, but hemolysis does not differ by group (0.07 vs 0.04). Adjusted PRDX-6 is not significant (q_adj 0.14).\"}, {\"label\": \"Adjusted biology modules null\", \"proteins\": [\"MPO\", \"Elastase-2\", \"IL-6\", \"SAA\", \"MIG-CXCL9\", \"Eotaxin-3\", \"Neurofilament L\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.85, \"evidence\": [\"M04\", \"M05\", \"M06\", \"M08\", \"M09\", \"M11\", \"q_adj\"], \"rationale\": \"Neutrophil, type-2, neuro-injury, iron, acute-phase and IFN-gamma modules all have q_adj of at least 0.43, with no member below 0.05.\"}], \"summary\": \"Only GDF-15 survives adjustment (fc 1.44, q_adj 0.065), and it is the sole protein below q 0.10 across 124 tests. Its signal is weak, and it is strongly tied to eGFR, which is lower in cases (68 vs 83). Cystatin C, B2M and TNF-R signals are renal clearance effects that vanish after adjustment. The platelet-release module is a preanalytical artifact linked to site B, which holds 32 of 50 cases versus 16 of 50 controls. Hemolysis markers show no group difference. Most biology modules are null. Confirm GDF-15 against renal function, consider whether eGFR is a mediator rather than a confounder, and check handling across sites.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.005039200000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12524,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6947,
+    "output_tokens_details": {
+      "thinking_tokens": 5630
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12524
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6947,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12524,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12524,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20098
+}

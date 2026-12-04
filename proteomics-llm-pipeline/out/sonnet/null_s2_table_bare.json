@@ -1,0 +1,115 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Renal filtration / aging cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "IGFBP-2"
+        ],
+        "rationale": "Classic GFR-sensitive, age-sensitive proteins rise together at the top of the list, with the only q<0.05 hits outside the platelet group. This pattern suggests case-control imbalance in kidney function or age, not disease-specific biology."
+      },
+      {
+        "label": "Platelet activation / carryover",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "rationale": "Platelet alpha-granule proteins move together, with CXCL7 at 2.2x. This is typical of differences in platelet contamination or activation from collection, delayed processing or centrifugation, not disease. Check batch and site."
+      },
+      {
+        "label": "Near-LLOD cytokine hits",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13"
+        ],
+        "rationale": "37-69% of values are below LLOD. IFN-b has an identical median (ratio 1.0) yet p=0.0067, a censoring and imputation artifact. None survive FDR, so they are not interpretable."
+      }
+    ],
+    "summary": "The strongest differences are non-specific. Cystatin C, B2M, NGAL, TNF-RI/II and GDF-15 are elevated together, which points to differences in renal function or age between groups; adjust for eGFR, age and sex before any disease interpretation. A second block of platelet-derived proteins (CXCL7, PF4, RANTES, sCD40L, PDGF) is elevated, suggesting preanalytical platelet activation or carryover. Inflammatory markers (IL-6, MCP-1, SAA, IP-10) are null, and low-abundance cytokines are mostly below LLOD. Evidence for a disease-specific signal is weak."
+  },
+  "raw": "{\"p_disease_signal\": 0.3,\n \"findings\": [\n  {\"label\": \"Renal filtration / aging cluster\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"IGFBP-2\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"IGFBP-2\"],\n   \"rationale\": \"Classic GFR-sensitive, age-sensitive proteins rise together at the top of the list, with the only q<0.05 hits outside the platelet group. This pattern suggests case-control imbalance in kidney function or age, not disease-specific biology.\"},\n  {\"label\": \"Platelet activation / carryover\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\", \"PDGF-C\"],\n   \"rationale\": \"Platelet alpha-granule proteins move together, with CXCL7 at 2.2x. This is typical of differences in platelet contamination or activation from collection, delayed processing or centrifugation, not disease. Check batch and site.\"},\n  {\"label\": \"Near-LLOD cytokine hits\",\n   \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\"],\n   \"rationale\": \"37-69% of values are below LLOD. IFN-b has an identical median (ratio 1.0) yet p=0.0067, a censoring and imputation artifact. None survive FDR, so they are not interpretable.\"}\n ],\n \"summary\": \"The strongest differences are non-specific. Cystatin C, B2M, NGAL, TNF-RI/II and GDF-15 are elevated together, which points to differences in renal function or age between groups; adjust for eGFR, age and sex before any disease interpretation. A second block of platelet-derived proteins (CXCL7, PF4, RANTES, sCD40L, PDGF) is elevated, suggesting preanalytical platelet activation or carryover. Inflammatory markers (IL-6, MCP-1, SAA, IP-10) are null, and low-abundance cytokines are mostly below LLOD. Evidence for a disease-specific signal is weak.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0393115,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5931,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2448,
+    "output_tokens_details": {
+      "thinking_tokens": 1397
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5931
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2448,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5931,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5931,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6528
+}

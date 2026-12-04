@@ -1,0 +1,122 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.4,
+    "findings": [
+      {
+        "label": "Platelet-release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "PDGF-C",
+          "RANTES"
+        ],
+        "rationale": "Platelet alpha-granule proteins rise together by 1.6-2.3x. This pattern typically comes from ex vivo platelet activation or carryover (centrifugation, delay, freeze-thaw), probably differing between case and control handling. Inflammatory markers are unchanged."
+      },
+      {
+        "label": "Renal-function / filtration cluster",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "GDF-15",
+          "Osteopontin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RII",
+          "TNF-RI",
+          "FGF-23",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "GDF-15"
+        ],
+        "rationale": "Small, coherent 1.2-1.5x rises in markers cleared by the kidney, led by B2M and Cystatin C. This suggests lower eGFR or older age in cases. It could be disease biology if the disease is renal or age-related."
+      },
+      {
+        "label": "Low-abundance cytokines",
+        "proteins": [
+          "IL-2",
+          "IL-17C",
+          "IL-29-IFN-L1",
+          "IL-17E-IL-25",
+          "IL-23",
+          "IL-12p70",
+          "IL-4",
+          "IL-3"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.7,
+        "evidence": [
+          "IL-2",
+          "IL-17C",
+          "IL-29-IFN-L1",
+          "IL-23"
+        ],
+        "rationale": "These assays are 45-75% below LLOD, so large ratios are noise from imputed values. None survive FDR correction. Treat them as uninformative."
+      }
+    ],
+    "summary": "Two coherent clusters pass or approach FDR. B2M and Cystatin C are the only strongly significant markers (q<0.004). They sit with TNF-RI/RII, FGF-23, KIM-1, Endostatin and GDF-15 in a pattern that suggests reduced renal clearance or age imbalance, a confounder unless the disease is renal. A platelet-activation cluster (NAP-2, CD40L, PDGF-A-B, PF-4, RANTES) most likely reflects sample handling. Acute-phase and inflammatory markers (IL-6, SAA, calprotectin, MPO, CRP-like) are flat. Check eGFR, age, and collection or processing records before claiming a disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.4,\n\"findings\": [\n{\"label\": \"Platelet-release cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"PDGF-C\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"PDGF-C\", \"RANTES\"], \"rationale\": \"Platelet alpha-granule proteins rise together by 1.6-2.3x. This pattern typically comes from ex vivo platelet activation or carryover (centrifugation, delay, freeze-thaw), probably differing between case and control handling. Inflammatory markers are unchanged.\"},\n{\"label\": \"Renal-function / filtration cluster\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\", \"GDF-15\", \"Osteopontin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M\", \"Cystatin C\", \"TNF-RII\", \"TNF-RI\", \"FGF-23\", \"HAVCR1-KIM-1\", \"Endostatin\", \"GDF-15\"], \"rationale\": \"Small, coherent 1.2-1.5x rises in markers cleared by the kidney, led by B2M and Cystatin C. This suggests lower eGFR or older age in cases. It could be disease biology if the disease is renal or age-related.\"},\n{\"label\": \"Low-abundance cytokines\", \"proteins\": [\"IL-2\", \"IL-17C\", \"IL-29-IFN-L1\", \"IL-17E-IL-25\", \"IL-23\", \"IL-12p70\", \"IL-4\", \"IL-3\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.7, \"evidence\": [\"IL-2\", \"IL-17C\", \"IL-29-IFN-L1\", \"IL-23\"], \"rationale\": \"These assays are 45-75% below LLOD, so large ratios are noise from imputed values. None survive FDR correction. Treat them as uninformative.\"}\n],\n\"summary\": \"Two coherent clusters pass or approach FDR. B2M and Cystatin C are the only strongly significant markers (q<0.004). They sit with TNF-RI/RII, FGF-23, KIM-1, Endostatin and GDF-15 in a pattern that suggests reduced renal clearance or age imbalance, a confounder unless the disease is renal. A platelet-activation cluster (NAP-2, CD40L, PDGF-A-B, PF-4, RANTES) most likely reflects sample handling. Acute-phase and inflammatory markers (IL-6, SAA, calprotectin, MPO, CRP-like) are flat. Check eGFR, age, and collection or processing records before claiming a disease signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0343615,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5935,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1952,
+    "output_tokens_details": {
+      "thinking_tokens": 863
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5935
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1952,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5935,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5935,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6547
+}

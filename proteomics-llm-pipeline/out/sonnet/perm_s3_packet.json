@@ -1,0 +1,112 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.05,
+    "findings": [
+      {
+        "label": "Platelet-release signal tracks processing/site, not case status",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "AX1",
+          "M03",
+          "P008",
+          "P019"
+        ],
+        "rationale": "AX1 correlates with platelet_score and site_B (rho 0.68). NAP-2 fold change falls from 1.50 to 1.24 after adjustment, RANTES from 1.28 to 1.09, and neither is significant. Platelet score is higher at site B."
+      },
+      {
+        "label": "Kidney-clearance proteins explained by eGFR",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "M04",
+          "AX1",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "The kidney_filtration module effect shrinks from 0.165 to 0.04 after adjustment. Cases have slightly lower eGFR (75.7 vs 80.1), and the axes correlate with eGFR (rho -0.4 to -0.55)."
+      },
+      {
+        "label": "Hemolysis-driven PRDX-1",
+        "proteins": [
+          "PRDX-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "P028",
+          "M05"
+        ],
+        "rationale": "PRDX-1 is strongly associated with hemolysis_score (p=2e-17). Its fold change falls from 1.23 to 1.03 after adjustment, and the case difference is not significant (q_adj 0.94)."
+      },
+      {
+        "label": "FABP4 variation follows BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "P018",
+          "AX5",
+          "M07"
+        ],
+        "rationale": "FABP4 is tied to BMI (p=1.3e-9). Its fold change falls from 1.20 to 1.07 after adjustment, and the adipokine module effect is about zero."
+      }
+    ],
+    "summary": "No assay (q_adj<0.10) and no biology module differs between cases and controls after adjustment; the smallest protein q_adj is 0.24. The apparent unadjusted differences are small and attenuate toward 1 once covariates are modelled. They follow platelet activation and site (NAP-2, PF-4, RANTES), eGFR (TNF receptors), hemolysis (PRDX-1) and BMI (FABP4). Groups are balanced on age, sex, BMI, eGFR and site, with no flagged platelet samples. The data do not support a disease-related protein signal. The top unadjusted hits (TNF-a, NGAL, Glucagon) are not significant."
+  },
+  "raw": "{\"p_disease_signal\": 0.05,\n \"findings\": [\n  {\"label\": \"Platelet-release signal tracks processing/site, not case status\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"AX1\", \"M03\", \"P008\", \"P019\"],\n   \"rationale\": \"AX1 correlates with platelet_score and site_B (rho 0.68). NAP-2 fold change falls from 1.50 to 1.24 after adjustment, RANTES from 1.28 to 1.09, and neither is significant. Platelet score is higher at site B.\"},\n  {\"label\": \"Kidney-clearance proteins explained by eGFR\",\n   \"proteins\": [\"TNF-RI\", \"TNF-RII\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"M04\", \"AX1\", \"AX2\", \"AX3\"],\n   \"rationale\": \"The kidney_filtration module effect shrinks from 0.165 to 0.04 after adjustment. Cases have slightly lower eGFR (75.7 vs 80.1), and the axes correlate with eGFR (rho -0.4 to -0.55).\"},\n  {\"label\": \"Hemolysis-driven PRDX-1\",\n   \"proteins\": [\"PRDX-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"P028\", \"M05\"],\n   \"rationale\": \"PRDX-1 is strongly associated with hemolysis_score (p=2e-17). Its fold change falls from 1.23 to 1.03 after adjustment, and the case difference is not significant (q_adj 0.94).\"},\n  {\"label\": \"FABP4 variation follows BMI\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"P018\", \"AX5\", \"M07\"],\n   \"rationale\": \"FABP4 is tied to BMI (p=1.3e-9). Its fold change falls from 1.20 to 1.07 after adjustment, and the adipokine module effect is about zero.\"}\n ],\n \"summary\": \"No assay (q_adj<0.10) and no biology module differs between cases and controls after adjustment; the smallest protein q_adj is 0.24. The apparent unadjusted differences are small and attenuate toward 1 once covariates are modelled. They follow platelet activation and site (NAP-2, PF-4, RANTES), eGFR (TNF receptors), hemolysis (PRDX-1) and BMI (FABP4). Groups are balanced on age, sex, BMI, eGFR and site, with no flagged platelet samples. The data do not support a disease-related protein signal. The top unadjusted hits (TNF-a, NGAL, Glucagon) are not significant.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.048449,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12502,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1719,
+    "output_tokens_details": {
+      "thinking_tokens": 634
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12502
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1719,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12502,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12502,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20373
+}

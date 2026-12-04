@@ -1,0 +1,110 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Kidney-filtration markers up in cases (eGFR imbalance)",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P012",
+          "P015"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=1e-7). The module effect falls from z=0.85 (q=2e-6) to 0.03 (q=0.83) after adjustment. Each protein's strongest covariate is eGFR."
+      },
+      {
+        "label": "Platelet-release proteins up in cases (site B / processing)",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "M02",
+          "AX1",
+          "AX2",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028"
+        ],
+        "rationale": "Platelet score is higher in cases and site B, and cases are mostly at site B (35 of 50 vs 9 of 44). Fold changes vanish after adjustment (q 0.73-0.97). This looks like ex vivo platelet activation, not disease."
+      },
+      {
+        "label": "FGF-23 elevation persisting after adjustment",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P007"
+        ],
+        "rationale": "Adjusted FC is 1.48, but q=0.44 and 6% of values are below LLOD. FGF-23 is also tied to kidney function, which is imbalanced. This is not supportable as a disease signal."
+      }
+    ],
+    "summary": "No assay or module reaches q<0.10 after adjustment, so the data do not support a disease signal. The unadjusted differences are explained by design imbalances. Kidney-clearance proteins (B2M, Cystatin C, TNF-RI/II) track lower eGFR in cases. Platelet alpha-granule proteins track a platelet-activation score tied to site B, where most cases were collected, which points to a handling artifact. Hemolysis does not differ between groups. Biology modules show only small, non-significant shifts (q\u22650.53). Case status is heavily confounded with site, which limits power and the ability to separate effects. A disease signal can neither be confirmed nor excluded with this design."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.12,\n  \"findings\": [\n    {\n      \"label\": \"Kidney-filtration markers up in cases (eGFR imbalance)\",\n      \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P006\", \"P012\", \"P015\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=1e-7). The module effect falls from z=0.85 (q=2e-6) to 0.03 (q=0.83) after adjustment. Each protein's strongest covariate is eGFR.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins up in cases (site B / processing)\",\n      \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"M02\", \"AX1\", \"AX2\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\"],\n      \"rationale\": \"Platelet score is higher in cases and site B, and cases are mostly at site B (35 of 50 vs 9 of 44). Fold changes vanish after adjustment (q 0.73-0.97). This looks like ex vivo platelet activation, not disease.\"\n    },\n    {\n      \"label\": \"FGF-23 elevation persisting after adjustment\",\n      \"proteins\": [\"FGF-23\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.2,\n      \"evidence\": [\"P007\"],\n      \"rationale\": \"Adjusted FC is 1.48, but q=0.44 and 6% of values are below LLOD. FGF-23 is also tied to kidney function, which is imbalanced. This is not supportable as a disease signal.\"\n    }\n  ],\n  \"summary\": \"No assay or module reaches q<0.10 after adjustment, so the data do not support a disease signal. The unadjusted differences are explained by design imbalances. Kidney-clearance proteins (B2M, Cystatin C, TNF-RI/II) track lower eGFR in cases. Platelet alpha-granule proteins track a platelet-activation score tied to site B, where most cases were collected, which points to a handling artifact. Hemolysis does not differ between groups. Biology modules show only small, non-significant shifts (q\u22650.53). Case status is heavily confounded with site, which limits power and the ability to separate effects. A disease signal can neither be confirmed nor excluded with this design.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0486015,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12583,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1714,
+    "output_tokens_details": {
+      "thinking_tokens": 701
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12583
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1714,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12583,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12583,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20489
+}

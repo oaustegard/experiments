@@ -1,0 +1,118 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Kidney-function-linked markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "GDF-15",
+          "NGAL-LCN2",
+          "IGFBP-2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "NGAL-LCN2",
+          "eGFR 68.4 vs 83.3"
+        ],
+        "rationale": "Classic eGFR-retained or renally cleared proteins, all raised in cases, who have markedly lower eGFR. Cystatin C and B2M rise is expected from reduced filtration. GDF-15 may carry some disease component but cannot be separated."
+      },
+      {
+        "label": "Platelet activation signature",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B",
+          "site A 18/34 vs site B 32/16"
+        ],
+        "rationale": "Platelet-granule proteins rise together, with the largest fold change for NAP-2 (2.18x). This fits slow or incomplete processing. Cases are enriched at site B, so a site-specific handling difference is likely."
+      },
+      {
+        "label": "IFN-gamma-axis inflammatory signature",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "BAFF",
+          "Galectin-9",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "BAFF",
+          "Galectin-9",
+          "IL-18BP"
+        ],
+        "rationale": "Coherent interferon-inducible set, not platelet-derived, with strong q-values. BAFF and IL-18BP may be partly renal, and site imbalance is not excluded. This is the most plausible real disease signal, but adjustment is needed."
+      }
+    ],
+    "summary": "The top hits are largely explained by non-disease factors. Cases have lower eGFR, which accounts for the Cystatin C, B2M, TNF receptor and NGAL elevations. Cases are also enriched at site B, and the platelet-granule proteins (NAP-2, PF-4, CD40L, RANTES, PDGF-A-B) point to a handling artifact. A coherent interferon-inducible chemokine set (CXCL9/10/11) remains and is the best candidate for disease biology. It needs confirmation with adjustment for eGFR and site. Low-detectability cytokines (IL-1b, IL-31, IFN-b) are unreliable and should not be interpreted."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.6,\n  \"findings\": [\n    {\n      \"label\": \"Kidney-function-linked markers\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"GDF-15\", \"NGAL-LCN2\", \"IGFBP-2\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.8,\n      \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"NGAL-LCN2\", \"eGFR 68.4 vs 83.3\"],\n      \"rationale\": \"Classic eGFR-retained or renally cleared proteins, all raised in cases, who have markedly lower eGFR. Cystatin C and B2M rise is expected from reduced filtration. GDF-15 may carry some disease component but cannot be separated.\"\n    },\n    {\n      \"label\": \"Platelet activation signature\",\n      \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.75,\n      \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\", \"site A 18/34 vs site B 32/16\"],\n      \"rationale\": \"Platelet-granule proteins rise together, with the largest fold change for NAP-2 (2.18x). This fits slow or incomplete processing. Cases are enriched at site B, so a site-specific handling difference is likely.\"\n    },\n    {\n      \"label\": \"IFN-gamma-axis inflammatory signature\",\n      \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"BAFF\", \"Galectin-9\", \"IL-18BP\", \"PD-L1 epitope 1\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.5,\n      \"evidence\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"BAFF\", \"Galectin-9\", \"IL-18BP\"],\n      \"rationale\": \"Coherent interferon-inducible set, not platelet-derived, with strong q-values. BAFF and IL-18BP may be partly renal, and site imbalance is not excluded. This is the most plausible real disease signal, but adjustment is needed.\"\n    }\n  ],\n  \"summary\": \"The top hits are largely explained by non-disease factors. Cases have lower eGFR, which accounts for the Cystatin C, B2M, TNF receptor and NGAL elevations. Cases are also enriched at site B, and the platelet-granule proteins (NAP-2, PF-4, CD40L, RANTES, PDGF-A-B) point to a handling artifact. A coherent interferon-inducible chemokine set (CXCL9/10/11) remains and is the best candidate for disease biology. It needs confirmation with adjustment for eGFR and site. Low-detectability cytokines (IL-1b, IL-31, IFN-b) are unreliable and should not be interpreted.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.0394215,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6283,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2371,
+    "output_tokens_details": {
+      "thinking_tokens": 1202
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6283
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2371,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6283,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6283,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7437
+}

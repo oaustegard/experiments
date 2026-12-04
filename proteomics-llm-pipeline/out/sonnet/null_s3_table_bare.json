@@ -1,0 +1,114 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.3,
+    "findings": [
+      {
+        "label": "Platelet-derived protein elevation",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.8,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "rationale": "Coordinated 1.7-2.2x rise in platelet alpha-granule proteins, with CD40L trending the same way, suggests platelet activation or carryover during collection, processing or centrifugation. Case-control handling differences are more likely than disease biology."
+      },
+      {
+        "label": "Renal function / filtration markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "TNF-RI",
+          "NGAL-LCN2"
+        ],
+        "rationale": "Cystatin C, B2M and TNF-RII rise together by about 35%, a typical reduced-GFR pattern. TNF-RI, NGAL and KIM-1 trend the same way. Age, kidney function or adiposity imbalance is likely, so adjust for eGFR."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "IL-9",
+          "TSLP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "GM-CSF",
+          "IL-4",
+          "IL-9",
+          "TSLP"
+        ],
+        "rationale": "Nominal p-values with 30-77% of samples below LLOD and identical medians (ratio 1.0) for GM-CSF and IL-4 reflect imputation and ties. None survive FDR, so these are likely noise."
+      }
+    ],
+    "summary": "The FDR-significant hits fall into two clusters that are not clearly disease biology. Platelet proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, RANTES) are elevated about 1.7-2.2x, which points to a platelet activation or preanalytical artifact. Cystatin C, B2M and TNF-RII are up about 35%, consistent with a kidney-function or age confounder. Classic inflammatory markers (IL-6, TNF-a, CRP-like markers, IL-1b) show no change, and the nominal low-abundance cytokine hits are mostly below LLOD. Check sample handling and platelet contamination, then re-test with eGFR, age and BMI adjustment. Real disease signal is possible but not supported."
+  },
+  "raw": "{\"p_disease_signal\": 0.3,\n\"findings\": [\n{\"label\": \"Platelet-derived protein elevation\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.8, \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"RANTES\", \"CD40L soluble\"], \"rationale\": \"Coordinated 1.7-2.2x rise in platelet alpha-granule proteins, with CD40L trending the same way, suggests platelet activation or carryover during collection, processing or centrifugation. Case-control handling differences are more likely than disease biology.\"},\n{\"label\": \"Renal function / filtration markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"Endostatin\", \"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.65, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"TNF-RI\", \"NGAL-LCN2\"], \"rationale\": \"Cystatin C, B2M and TNF-RII rise together by about 35%, a typical reduced-GFR pattern. TNF-RI, NGAL and KIM-1 trend the same way. Age, kidney function or adiposity imbalance is likely, so adjust for eGFR.\"},\n{\"label\": \"Low-abundance cytokines near LLOD\", \"proteins\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\", \"IL-9\", \"TSLP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-17C\", \"IL-23\", \"GM-CSF\", \"IL-4\", \"IL-9\", \"TSLP\"], \"rationale\": \"Nominal p-values with 30-77% of samples below LLOD and identical medians (ratio 1.0) for GM-CSF and IL-4 reflect imputation and ties. None survive FDR, so these are likely noise.\"}\n],\n\"summary\": \"The FDR-significant hits fall into two clusters that are not clearly disease biology. Platelet proteins (PF-4-CXCL4, NAP-2-CXCL7, PDGF-A-B, RANTES) are elevated about 1.7-2.2x, which points to a platelet activation or preanalytical artifact. Cystatin C, B2M and TNF-RII are up about 35%, consistent with a kidney-function or age confounder. Classic inflammatory markers (IL-6, TNF-a, CRP-like markers, IL-1b) show no change, and the nominal low-abundance cytokine hits are mostly below LLOD. Check sample handling and platelet contamination, then re-test with eGFR, age and BMI adjustment. Real disease signal is possible but not supported.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.036959000000000006,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5930,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2213,
+    "output_tokens_details": {
+      "thinking_tokens": 1144
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5930
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2213,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5930,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5930,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 6532
+}

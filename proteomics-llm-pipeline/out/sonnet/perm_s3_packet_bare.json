@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.06,
+    "findings": [
+      {
+        "label": "Platelet-release / site-linked preanalytical structure",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "AX1",
+          "AX2",
+          "M03",
+          "P008",
+          "P019",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "AX1 tracks platelet score (0.68) and site B (0.68). NAP-2 and RANTES fold-changes shrink after adjustment (1.50 to 1.24; 1.28 to 1.09). Module q_adj is 0.99, so there is no case effect."
+      },
+      {
+        "label": "eGFR-driven renal clearance variation",
+        "proteins": [
+          "TNF-RI",
+          "TNF-RII",
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "HAVCR1-KIM-1",
+          "NGAL-LCN2",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.65,
+        "evidence": [
+          "AX1",
+          "AX2",
+          "AX3",
+          "M04",
+          "P002",
+          "P021"
+        ],
+        "rationale": "Several axes correlate with eGFR (-0.4 to -0.55). The kidney module effect drops from z 0.165 to 0.04 after adjustment. Cases have slightly lower eGFR (75.7 vs 80.1), which explains the mild unadjusted rise."
+      },
+      {
+        "label": "Hemolysis-driven red-cell proteins",
+        "proteins": [
+          "PRDX-1",
+          "CA1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.75,
+        "evidence": [
+          "M05",
+          "P028",
+          "preanalytical_scores.erythrocyte_lysis"
+        ],
+        "rationale": "PRDX-1 correlates with hemolysis score (p=2e-17). Its fold-change falls from 1.23 to 1.03 after adjustment. Flagged hemolysed samples were only in controls, so this is not disease biology."
+      },
+      {
+        "label": "Adiposity-related adipokine variation",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Resistin",
+          "Adiponectin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "AX5",
+          "M07",
+          "P018"
+        ],
+        "rationale": "AX5 tracks BMI (0.50). FABP4 correlates with BMI (p=1.3e-9) and its fold-change falls from 1.20 to 1.07 after adjustment. Cases have slightly higher BMI. The adipokine module effect is null (z -0.001)."
+      }
+    ],
+    "summary": "No protein reaches q_adj<0.10 and no module is significant; the best unadjusted q is 0.33. Cases and controls are well balanced on covariates. Apparent case differences mostly track platelet release and site, eGFR, hemolysis and BMI. Each shrinks toward 1 after adjustment, and the nuisance modules show null adjusted effects. No biology module (interferon, acute phase, neutrophil, endothelial, tumour, neuro) shows a coherent shift. With 50 vs 50 the study is underpowered for small effects, so a weak real signal can't be excluded, but there is no evidence for one."
+  },
+  "raw": "{\"p_disease_signal\": 0.06,\n \"findings\": [\n  {\"label\": \"Platelet-release / site-linked preanalytical structure\",\n   \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-C\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.7,\n   \"evidence\": [\"AX1\", \"AX2\", \"M03\", \"P008\", \"P019\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"AX1 tracks platelet score (0.68) and site B (0.68). NAP-2 and RANTES fold-changes shrink after adjustment (1.50 to 1.24; 1.28 to 1.09). Module q_adj is 0.99, so there is no case effect.\"},\n  {\"label\": \"eGFR-driven renal clearance variation\",\n   \"proteins\": [\"TNF-RI\", \"TNF-RII\", \"Cystatin C\", \"B2M\", \"GDF-15\", \"HAVCR1-KIM-1\", \"NGAL-LCN2\", \"IL-18BP\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.65,\n   \"evidence\": [\"AX1\", \"AX2\", \"AX3\", \"M04\", \"P002\", \"P021\"],\n   \"rationale\": \"Several axes correlate with eGFR (-0.4 to -0.55). The kidney module effect drops from z 0.165 to 0.04 after adjustment. Cases have slightly lower eGFR (75.7 vs 80.1), which explains the mild unadjusted rise.\"},\n  {\"label\": \"Hemolysis-driven red-cell proteins\",\n   \"proteins\": [\"PRDX-1\", \"CA1\", \"PRDX-6\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.75,\n   \"evidence\": [\"M05\", \"P028\", \"preanalytical_scores.erythrocyte_lysis\"],\n   \"rationale\": \"PRDX-1 correlates with hemolysis score (p=2e-17). Its fold-change falls from 1.23 to 1.03 after adjustment. Flagged hemolysed samples were only in controls, so this is not disease biology.\"},\n  {\"label\": \"Adiposity-related adipokine variation\",\n   \"proteins\": [\"FABP4\", \"Leptin\", \"Resistin\", \"Adiponectin\"],\n   \"direction_in_cases\": \"mixed\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.6,\n   \"evidence\": [\"AX5\", \"M07\", \"P018\"],\n   \"rationale\": \"AX5 tracks BMI (0.50). FABP4 correlates with BMI (p=1.3e-9) and its fold-change falls from 1.20 to 1.07 after adjustment. Cases have slightly higher BMI. The adipokine module effect is null (z -0.001).\"}\n ],\n \"summary\": \"No protein reaches q_adj<0.10 and no module is significant; the best unadjusted q is 0.33. Cases and controls are well balanced on covariates. Apparent case differences mostly track platelet release and site, eGFR, hemolysis and BMI. Each shrinks toward 1 after adjustment, and the nuisance modules show null adjusted effects. No biology module (interferon, acute phase, neutrophil, endothelial, tumour, neuro) shows a coherent shift. With 50 vs 50 the study is underpowered for small effects, so a weak real signal can't be excluded, but there is no evidence for one.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0508115,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12331,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1998,
+    "output_tokens_details": {
+      "thinking_tokens": 736
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12331
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1998,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12331,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12331,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 19842
+}

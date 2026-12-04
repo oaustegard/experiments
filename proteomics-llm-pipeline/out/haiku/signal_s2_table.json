@@ -1,0 +1,151 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "eGFR-linked renal clearance",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "eGFR 68.4 vs 83.3"
+        ],
+        "rationale": "Cystatin C and B2M are renally cleared and rise with lower eGFR; cases have about 15 mL/min lower eGFR. TNF receptors follow the same clearance pattern."
+      },
+      {
+        "label": "Platelet alpha-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "site A 18 vs 34, B 32 vs 16"
+        ],
+        "rationale": "All platelet-released proteins are higher in cases, a pattern typical of platelet activation from slow or variable processing. Site imbalance makes processing differences plausible. Verify handling logs."
+      },
+      {
+        "label": "IFN-gamma-inducible chemokines",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.35,
+        "evidence": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11"
+        ],
+        "rationale": "Coherent interferon-gamma chemokine module, the most plausible disease biology here. CXCL9 and CXCL10 also rise with reduced eGFR, so confounding cannot be excluded without adjustment."
+      },
+      {
+        "label": "Stress and injury markers",
+        "proteins": [
+          "GDF-15",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "GDF-15",
+          "NGAL-LCN2",
+          "eGFR 68.4 vs 83.3"
+        ],
+        "rationale": "GDF-15 and NGAL rise with kidney decline as well as systemic stress. Age is balanced but eGFR is not, so disease and renal effects cannot be separated."
+      },
+      {
+        "label": "BAFF elevation",
+        "proteins": [
+          "BAFF"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "BAFF"
+        ],
+        "rationale": "Strongest p-value in the panel and not a known renal-clearance or platelet protein, so confounders explain it less easily. However, no coherent partner protein exists and the effect is modest."
+      },
+      {
+        "label": "Low-abundance analytes near LLOD",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.05,
+        "evidence": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "pct_below_llod 54-69"
+        ],
+        "rationale": "Ratios rest on values near or below LLOD (54-69% censored), and IFN-b has a ratio of 1.0. Nominal p-values are unreliable and none survive FDR."
+      }
+    ],
+    "summary": "Cases show several FDR-significant differences (BAFF, Cystatin C, B2M, GDF-15, MIG-CXCL9, q about 0.001), but none is clean. Cystatin C and B2M track the roughly 15 mL/min lower eGFR in cases and are likely confounders. Platelet-derived proteins are elevated in cases, consistent with processing artifact, and the strong site imbalance (A 18 vs 34; B 32 vs 16) is a plausible source. The interferon-gamma chemokine module is the most plausible disease biology but remains confounded by renal function. Adjust for eGFR, site and processing time before claiming a disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"eGFR-linked renal clearance\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.85, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"eGFR 68.4 vs 83.3\"], \"rationale\": \"Cystatin C and B2M are renally cleared and rise with lower eGFR; cases have about 15 mL/min lower eGFR. TNF receptors follow the same clearance pattern.\"}, {\"label\": \"Platelet alpha-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"site A 18 vs 34, B 32 vs 16\"], \"rationale\": \"All platelet-released proteins are higher in cases, a pattern typical of platelet activation from slow or variable processing. Site imbalance makes processing differences plausible. Verify handling logs.\"}, {\"label\": \"IFN-gamma-inducible chemokines\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.35, \"evidence\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\"], \"rationale\": \"Coherent interferon-gamma chemokine module, the most plausible disease biology here. CXCL9 and CXCL10 also rise with reduced eGFR, so confounding cannot be excluded without adjustment.\"}, {\"label\": \"Stress and injury markers\", \"proteins\": [\"GDF-15\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"GDF-15\", \"NGAL-LCN2\", \"eGFR 68.4 vs 83.3\"], \"rationale\": \"GDF-15 and NGAL rise with kidney decline as well as systemic stress. Age is balanced but eGFR is not, so disease and renal effects cannot be separated.\"}, {\"label\": \"BAFF elevation\", \"proteins\": [\"BAFF\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"BAFF\"], \"rationale\": \"Strongest p-value in the panel and not a known renal-clearance or platelet protein, so confounders explain it less easily. However, no coherent partner protein exists and the effect is modest.\"}, {\"label\": \"Low-abundance analytes near LLOD\", \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.05, \"evidence\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"pct_below_llod 54-69\"], \"rationale\": \"Ratios rest on values near or below LLOD (54-69% censored), and IFN-b has a ratio of 1.0. Nominal p-values are unreliable and none survive FDR.\"}], \"summary\": \"Cases show several FDR-significant differences (BAFF, Cystatin C, B2M, GDF-15, MIG-CXCL9, q about 0.001), but none is clean. Cystatin C and B2M track the roughly 15 mL/min lower eGFR in cases and are likely confounders. Platelet-derived proteins are elevated in cases, consistent with processing artifact, and the strong site imbalance (A 18 vs 34; B 32 vs 16) is a plausible source. The interferon-gamma chemokine module is the most plausible disease biology but remains confounded by renal function. Adjust for eGFR, site and processing time before claiming a disease signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0042273250000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6305,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6878,
+    "output_tokens_details": {
+      "thinking_tokens": 5431
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6305
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6878,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6305,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6305,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7437
+}

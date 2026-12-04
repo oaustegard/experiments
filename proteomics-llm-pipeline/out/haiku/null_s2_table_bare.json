@@ -1,0 +1,140 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal filtration/tubular cluster",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "Cystatin C q=0.002",
+          "B2M q=0.074",
+          "NGAL-LCN2 q=0.12",
+          "ratios 1.33, 1.21, 1.26"
+        ],
+        "rationale": "Cystatin C, B2M and NGAL are filtration/tubular markers rising together with modest ratios (1.2-1.3). Most parsimonious explanation is kidney-function imbalance between groups; needs eGFR adjustment before any disease attribution."
+      },
+      {
+        "label": "GDF-15 stress/age marker",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "GDF-15 q=0.0023",
+          "ratio 1.46",
+          "p=3.7e-05"
+        ],
+        "rationale": "Strongest and most significant hit, but GDF-15 tracks age, renal function and generic stress. Specificity to disease is unproven without covariate adjustment."
+      },
+      {
+        "label": "Platelet alpha-granule release cluster",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.024",
+          "PF-4-CXCL4 p=0.016",
+          "RANTES p=0.024",
+          "CD40L soluble p=0.011"
+        ],
+        "rationale": "All are platelet alpha-granule products rising together, a pattern typical of ex vivo platelet activation during collection or processing. Could reflect real platelet activation, so check handling batches and platelet counts."
+      },
+      {
+        "label": "Below-LLOD cytokines with nominal p-values",
+        "proteins": [
+          "IL-1b",
+          "IL-31",
+          "IFN-b",
+          "IL-13",
+          "IL-2",
+          "TSLP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "IL-1b pct_below_llod 54",
+          "IL-31 pct_below_llod 54",
+          "IFN-b pct_below_llod 69",
+          "IL-2 and TSLP medians identical in both groups"
+        ],
+        "rationale": "Most values sit at or below LLOD (up to 69% censored), with repeated identical medians. Nominal p-values reflect detection-limit noise, not interpretable biology."
+      },
+      {
+        "label": "Nominal-only moderate hits",
+        "proteins": [
+          "TNF-RII",
+          "PF-4-CXCL4",
+          "IGFBP-2",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "TNF-RII q=0.15",
+          "IGFBP-2 q=0.17",
+          "TNF-RI q=0.17",
+          "ratios 1.1-1.2"
+        ],
+        "rationale": "Nominal p around 0.015-0.024 with ratios 1.1-1.2, none surviving BH (q of 0.15 or higher). Consistent with noise across roughly 90 tests."
+      }
+    ],
+    "summary": "Three proteins survive BH correction (q<0.05): Cystatin C, GDF-15 and NAP-2-CXCL7. Cystatin C, B2M and NGAL suggest kidney-function imbalance, while NAP-2-CXCL7, PF-4-CXCL4, RANTES and soluble CD40L suggest platelet activation, possibly preanalytical. Neither pattern is yet attributable to disease. Cytokines are largely below LLOD and uninformative. Adjust for eGFR, age, sex, platelet count and sample-processing time before claiming disease biology. Probability of a real signal is moderate."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal filtration/tubular cluster\", \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"Cystatin C q=0.002\", \"B2M q=0.074\", \"NGAL-LCN2 q=0.12\", \"ratios 1.33, 1.21, 1.26\"], \"rationale\": \"Cystatin C, B2M and NGAL are filtration/tubular markers rising together with modest ratios (1.2-1.3). Most parsimonious explanation is kidney-function imbalance between groups; needs eGFR adjustment before any disease attribution.\"}, {\"label\": \"GDF-15 stress/age marker\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"GDF-15 q=0.0023\", \"ratio 1.46\", \"p=3.7e-05\"], \"rationale\": \"Strongest and most significant hit, but GDF-15 tracks age, renal function and generic stress. Specificity to disease is unproven without covariate adjustment.\"}, {\"label\": \"Platelet alpha-granule release cluster\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q=0.024\", \"PF-4-CXCL4 p=0.016\", \"RANTES p=0.024\", \"CD40L soluble p=0.011\"], \"rationale\": \"All are platelet alpha-granule products rising together, a pattern typical of ex vivo platelet activation during collection or processing. Could reflect real platelet activation, so check handling batches and platelet counts.\"}, {\"label\": \"Below-LLOD cytokines with nominal p-values\", \"proteins\": [\"IL-1b\", \"IL-31\", \"IFN-b\", \"IL-13\", \"IL-2\", \"TSLP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"IL-1b pct_below_llod 54\", \"IL-31 pct_below_llod 54\", \"IFN-b pct_below_llod 69\", \"IL-2 and TSLP medians identical in both groups\"], \"rationale\": \"Most values sit at or below LLOD (up to 69% censored), with repeated identical medians. Nominal p-values reflect detection-limit noise, not interpretable biology.\"}, {\"label\": \"Nominal-only moderate hits\", \"proteins\": [\"TNF-RII\", \"PF-4-CXCL4\", \"IGFBP-2\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"TNF-RII q=0.15\", \"IGFBP-2 q=0.17\", \"TNF-RI q=0.17\", \"ratios 1.1-1.2\"], \"rationale\": \"Nominal p around 0.015-0.024 with ratios 1.1-1.2, none surviving BH (q of 0.15 or higher). Consistent with noise across roughly 90 tests.\"}], \"summary\": \"Three proteins survive BH correction (q<0.05): Cystatin C, GDF-15 and NAP-2-CXCL7. Cystatin C, B2M and NGAL suggest kidney-function imbalance, while NAP-2-CXCL7, PF-4-CXCL4, RANTES and soluble CD40L suggest platelet activation, possibly preanalytical. Neither pattern is yet attributable to disease. Cytokines are largely below LLOD and uninformative. Adjust for eGFR, age, sex, platelet count and sample-processing time before claiming disease biology. Probability of a real signal is moderate.\"}",
+  "cost_usd": 0.00393545,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5950,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6383,
+    "output_tokens_details": {
+      "thinking_tokens": 5019
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5950
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6383,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5950,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5950,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6528
+}

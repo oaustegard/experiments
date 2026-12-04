@@ -1,0 +1,109 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.08,
+    "findings": [
+      {
+        "label": "Kidney-clearance proteins elevated with lower eGFR",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.93,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P003",
+          "P005",
+          "P011",
+          "P012",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=6e-8). Unadjusted module q=0.0004 vanishes after adjustment (q=0.94, fc_adj about 1.0). The effect is explained by eGFR, not disease."
+      },
+      {
+        "label": "Platelet-release proteins tied to site B handling",
+        "proteins": [
+          "PDGF-A-B",
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "P004",
+          "P006",
+          "P007",
+          "P010"
+        ],
+        "rationale": "Platelet score is higher at site B (1.09 vs -0.39) and cases are mostly site B (36 vs 16 controls). AX1 tracks platelet score (rho 0.83). Effects vanish after adjustment (q_adj 0.94); platelet activation is not disease."
+      },
+      {
+        "label": "Adiposity marker FABP4 higher with BMI",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P008",
+          "M04"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). FABP4 is strongly BMI-associated (p=1e-9), and the fold change falls to 0.998 after adjustment."
+      }
+    ],
+    "summary": "No protein or module shows a disease-related difference after adjustment (no q_adj < 0.10; all module q_adj \u2265 0.94). Unadjusted differences are explained by group imbalances. Cases have lower eGFR, higher BMI and more site B samples. This accounts for the kidney-clearance proteins and FABP4. Site-linked platelet activation accounts for the platelet-granule proteins. Biology modules (angiogenesis, iron/erythropoiesis, interferon, acute phase, neuro-injury, tumour-shed) show no reliable effect. The data do not support a disease signal. Confounding of case status with site and eGFR limits any firmer conclusion."
+  },
+  "raw": "{\n  \"p_disease_signal\": 0.08,\n  \"findings\": [\n    {\n      \"label\": \"Kidney-clearance proteins elevated with lower eGFR\",\n      \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"Endostatin\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.93,\n      \"evidence\": [\"M01\", \"P001\", \"P002\", \"P003\", \"P005\", \"P011\", \"P012\", \"AX2\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=6e-8). Unadjusted module q=0.0004 vanishes after adjustment (q=0.94, fc_adj about 1.0). The effect is explained by eGFR, not disease.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins tied to site B handling\",\n      \"proteins\": [\"PDGF-A-B\", \"RANTES\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M02\", \"AX1\", \"P004\", \"P006\", \"P007\", \"P010\"],\n      \"rationale\": \"Platelet score is higher at site B (1.09 vs -0.39) and cases are mostly site B (36 vs 16 controls). AX1 tracks platelet score (rho 0.83). Effects vanish after adjustment (q_adj 0.94); platelet activation is not disease.\"\n    },\n    {\n      \"label\": \"Adiposity marker FABP4 higher with BMI\",\n      \"proteins\": [\"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"P008\", \"M04\"],\n      \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). FABP4 is strongly BMI-associated (p=1e-9), and the fold change falls to 0.998 after adjustment.\"\n    }\n  ],\n  \"summary\": \"No protein or module shows a disease-related difference after adjustment (no q_adj < 0.10; all module q_adj \u2265 0.94). Unadjusted differences are explained by group imbalances. Cases have lower eGFR, higher BMI and more site B samples. This accounts for the kidney-clearance proteins and FABP4. Site-linked platelet activation accounts for the platelet-granule proteins. Biology modules (angiogenesis, iron/erythropoiesis, interferon, acute phase, neuro-injury, tumour-shed) show no reliable effect. The data do not support a disease signal. Confounding of case status with site and eGFR limits any firmer conclusion.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.87)",
+  "cost_usd": 0.04833900000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12498,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1709,
+    "output_tokens_details": {
+      "thinking_tokens": 713
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12498
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1709,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12498,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12498,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20404
+}

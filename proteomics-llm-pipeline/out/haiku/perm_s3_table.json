@@ -1,0 +1,138 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Glucagon elevation (strongest nominal hit)",
+        "proteins": [
+          "Glucagon"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "Glucagon: ratio 1.665, p_mannwhitney 0.0021, q_bh 0.26",
+          "pct_below_llod 9.0"
+        ],
+        "rationale": "Largest nominal effect, but q=0.26 is not FDR-significant. Could be a disease-related metabolic or stress change, or fasting and handling effects; no fasting or processing-time data supplied."
+      },
+      {
+        "label": "NAP-2-CXCL7 up without PF-4-CXCL4 (platelet-activation check)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "NAP-2-CXCL7: ratio 1.948, p_mannwhitney 0.042, q_bh 0.58",
+          "PF-4-CXCL4: ratio 1.106, p_mannwhitney 0.9"
+        ],
+        "rationale": "CXCL7 rises 1.95-fold, but PF-4-CXCL4 is unchanged. Both are co-released by activated platelets, so a platelet-activation artifact is not supported, though it is not excluded."
+      },
+      {
+        "label": "NGAL-LCN2 up alongside lower eGFR in cases",
+        "proteins": [
+          "NGAL-LCN2",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "NGAL-LCN2: ratio 1.132, p_mannwhitney 0.016, q_bh 0.41",
+          "Cystatin C: ratio 1.076, p_mannwhitney 0.23",
+          "cohort egfr: case 75.7 vs control 80.1"
+        ],
+        "rationale": "Cases have lower eGFR (75.7 vs 80.1). NGAL rises with reduced kidney clearance and inflammation, so it may reflect renal function. Cystatin C, the usual eGFR marker, shows little difference."
+      },
+      {
+        "label": "Low-abundance TNF family near LLOD",
+        "proteins": [
+          "TNF-a",
+          "TNF-b"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "TNF-a: ratio 0.688, p_mannwhitney 0.0063, q_bh 0.39, pct_below_llod 6.0",
+          "TNF-b: ratio 0.331, p_mannwhitney 0.014, q_bh 0.41, pct_below_llod 41.0"
+        ],
+        "rationale": "TNF-b is 41% below LLOD, so its 0.33 ratio mostly reflects detection limits. TNF-a medians (1.3 vs 1.9 pg/mL) sit near the floor. Neither survives FDR; treat as noise."
+      },
+      {
+        "label": "G-CSF and MIP-3a up without broad inflammation",
+        "proteins": [
+          "G-CSF",
+          "MIP-3a"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "G-CSF: ratio 1.328, p_mannwhitney 0.02, q_bh 0.41",
+          "MIP-3a: ratio 1.332, p_mannwhitney 0.027, q_bh 0.49",
+          "IL-6: ratio 1.153, p_mannwhitney 0.89",
+          "IL-8: ratio 0.967, p_mannwhitney 0.9"
+        ],
+        "rationale": "Two chemokines rise nominally, but IL-6 and IL-8 are flat, so a broad inflammatory response is not supported. Both q-values exceed 0.4."
+      },
+      {
+        "label": "Tau total lower in cases",
+        "proteins": [
+          "Tau total"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "Tau total: ratio 0.698, p_mannwhitney 0.019, q_bh 0.41, pct_below_llod 29.0"
+        ],
+        "rationale": "Nominal decrease in a neuronal protein, but q=0.41 and 29% of samples are below LLOD. The direction runs opposite to the expected renal effect."
+      }
+    ],
+    "summary": "No protein survives FDR correction (lowest q=0.26 across about 124 assays). Eight assays reach nominal p<0.05, close to the roughly 6 expected by chance. Glucagon (ratio 1.67, p=0.002) is the strongest candidate but may reflect fasting or handling. NAP-2-CXCL7 rises without PF-4-CXCL4, so platelet activation is not clearly supported. NGAL-LCN2 may track the modestly lower eGFR in cases. TNF-a and TNF-b sit near LLOD and are unreliable. Age and sex are balanced; BMI differs by 1.2 kg/m\u00b2 without a matching leptin change. Conclusion: no robust disease signal; replication and handling metadata are needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.15, \"findings\": [{\"label\": \"Glucagon elevation (strongest nominal hit)\", \"proteins\": [\"Glucagon\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.3, \"evidence\": [\"Glucagon: ratio 1.665, p_mannwhitney 0.0021, q_bh 0.26\", \"pct_below_llod 9.0\"], \"rationale\": \"Largest nominal effect, but q=0.26 is not FDR-significant. Could be a disease-related metabolic or stress change, or fasting and handling effects; no fasting or processing-time data supplied.\"}, {\"label\": \"NAP-2-CXCL7 up without PF-4-CXCL4 (platelet-activation check)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"NAP-2-CXCL7: ratio 1.948, p_mannwhitney 0.042, q_bh 0.58\", \"PF-4-CXCL4: ratio 1.106, p_mannwhitney 0.9\"], \"rationale\": \"CXCL7 rises 1.95-fold, but PF-4-CXCL4 is unchanged. Both are co-released by activated platelets, so a platelet-activation artifact is not supported, though it is not excluded.\"}, {\"label\": \"NGAL-LCN2 up alongside lower eGFR in cases\", \"proteins\": [\"NGAL-LCN2\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"NGAL-LCN2: ratio 1.132, p_mannwhitney 0.016, q_bh 0.41\", \"Cystatin C: ratio 1.076, p_mannwhitney 0.23\", \"cohort egfr: case 75.7 vs control 80.1\"], \"rationale\": \"Cases have lower eGFR (75.7 vs 80.1). NGAL rises with reduced kidney clearance and inflammation, so it may reflect renal function. Cystatin C, the usual eGFR marker, shows little difference.\"}, {\"label\": \"Low-abundance TNF family near LLOD\", \"proteins\": [\"TNF-a\", \"TNF-b\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"TNF-a: ratio 0.688, p_mannwhitney 0.0063, q_bh 0.39, pct_below_llod 6.0\", \"TNF-b: ratio 0.331, p_mannwhitney 0.014, q_bh 0.41, pct_below_llod 41.0\"], \"rationale\": \"TNF-b is 41% below LLOD, so its 0.33 ratio mostly reflects detection limits. TNF-a medians (1.3 vs 1.9 pg/mL) sit near the floor. Neither survives FDR; treat as noise.\"}, {\"label\": \"G-CSF and MIP-3a up without broad inflammation\", \"proteins\": [\"G-CSF\", \"MIP-3a\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"G-CSF: ratio 1.328, p_mannwhitney 0.02, q_bh 0.41\", \"MIP-3a: ratio 1.332, p_mannwhitney 0.027, q_bh 0.49\", \"IL-6: ratio 1.153, p_mannwhitney 0.89\", \"IL-8: ratio 0.967, p_mannwhitney 0.9\"], \"rationale\": \"Two chemokines rise nominally, but IL-6 and IL-8 are flat, so a broad inflammatory response is not supported. Both q-values exceed 0.4.\"}, {\"label\": \"Tau total lower in cases\", \"proteins\": [\"Tau total\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"Tau total: ratio 0.698, p_mannwhitney 0.019, q_bh 0.41, pct_below_llod 29.0\"], \"rationale\": \"Nominal decrease in a neuronal protein, but q=0.41 and 29% of samples are below LLOD. The direction runs opposite to the expected renal effect.\"}], \"summary\": \"No protein survives FDR correction (lowest q=0.26 across about 124 assays). Eight assays reach nominal p<0.05, close to the roughly 6 expected by chance. Glucagon (ratio 1.67, p=0.002) is the strongest candidate but may reflect fasting or handling. NAP-2-CXCL7 rises without PF-4-CXCL4, so platelet activation is not clearly supported. NGAL-LCN2 may track the modestly lower eGFR in cases. TNF-a and TNF-b sit near LLOD and are unreliable. Age and sex are balanced; BMI differs by 1.2 kg/m\u00b2 without a matching leptin change. Conclusion: no robust disease signal; replication and handling metadata are needed.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.005987574999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6271,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 10407,
+    "output_tokens_details": {
+      "thinking_tokens": 8624
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6271
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 10407,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6271,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6271,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7357
+}

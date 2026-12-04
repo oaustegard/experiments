@@ -1,0 +1,144 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "Renal-function markers",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "HAVCR1-KIM-1",
+          "Endostatin",
+          "eGFR 69.4 vs 86.3"
+        ],
+        "rationale": "These are classic renally cleared or kidney-handled proteins. Cases have clearly lower eGFR, so retention explains the rise. Not attributable to disease without eGFR adjustment."
+      },
+      {
+        "label": "Platelet activation cluster",
+        "proteins": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PDGF-A-B",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "rationale": "Platelet-granule proteins co-elevated about 1.7-2.2x, a signature of slow processing or platelet activation. Cases come mostly from site B (36 vs 16), so handling likely differs by site."
+      },
+      {
+        "label": "Adipokine FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "FABP4",
+          "BMI 28.2 vs 26.4",
+          "eGFR"
+        ],
+        "rationale": "FABP4 tracks adiposity and is renally cleared. Cases have higher BMI and lower eGFR, so confounding is the likelier explanation. Residual disease effect cannot be excluded."
+      },
+      {
+        "label": "Low-abundance cytokines near LLOD",
+        "proteins": [
+          "IL-17C",
+          "IL-23",
+          "IL-4",
+          "GM-CSF",
+          "TSLP",
+          "IL-9"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "IL-17C",
+          "IL-23",
+          "IL-4",
+          "GM-CSF",
+          "TSLP",
+          "IL-9"
+        ],
+        "rationale": "30-77% of values are below LLOD, and several medians are identical (imputed). Nominal p-values are unreliable, none pass q<0.1, and directions are inconsistent."
+      },
+      {
+        "label": "CD14 and IL-8 modest shifts",
+        "proteins": [
+          "CD14",
+          "IL-8"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.4,
+        "evidence": [
+          "CD14",
+          "IL-8"
+        ],
+        "rationale": "Small effects (CD14 up 1.12x, IL-8 down 0.67x) that do not survive FDR (q 0.11 and 0.32). Cannot be separated from site, sex or handling differences."
+      }
+    ],
+    "summary": "The nominally significant proteins fall into two groups. The first is renal retention markers (Cystatin C, B2M, TNF-RII, KIM-1, Endostatin), which are explained by the lower eGFR in cases. The second is a platelet-granule cluster (RANTES, NAP-2-CXCL7, PDGF-A-B, PF-4-CXCL4, CD40L), which points to a preanalytical artifact. Cases are also confounded by site, sex and BMI. No inflammatory or disease-specific panel shift remains that these explanations do not cover, and the low-abundance cytokine hits are mostly below LLOD. The data do not support a clear disease signal. Re-analyse with adjustment for eGFR, site, sex and BMI, and check platelet or hemolysis QC."
+  },
+  "raw": "{\"p_disease_signal\": 0.15,\n \"findings\": [\n  {\"label\": \"Renal-function markers\", \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"Endostatin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"HAVCR1-KIM-1\", \"Endostatin\", \"eGFR 69.4 vs 86.3\"], \"rationale\": \"These are classic renally cleared or kidney-handled proteins. Cases have clearly lower eGFR, so retention explains the rise. Not attributable to disease without eGFR adjustment.\"},\n  {\"label\": \"Platelet activation cluster\", \"proteins\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"RANTES\", \"NAP-2-CXCL7\", \"PDGF-A-B\", \"PF-4-CXCL4\", \"CD40L soluble\"], \"rationale\": \"Platelet-granule proteins co-elevated about 1.7-2.2x, a signature of slow processing or platelet activation. Cases come mostly from site B (36 vs 16), so handling likely differs by site.\"},\n  {\"label\": \"Adipokine FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"FABP4\", \"BMI 28.2 vs 26.4\", \"eGFR\"], \"rationale\": \"FABP4 tracks adiposity and is renally cleared. Cases have higher BMI and lower eGFR, so confounding is the likelier explanation. Residual disease effect cannot be excluded.\"},\n  {\"label\": \"Low-abundance cytokines near LLOD\", \"proteins\": [\"IL-17C\", \"IL-23\", \"IL-4\", \"GM-CSF\", \"TSLP\", \"IL-9\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.6, \"evidence\": [\"IL-17C\", \"IL-23\", \"IL-4\", \"GM-CSF\", \"TSLP\", \"IL-9\"], \"rationale\": \"30-77% of values are below LLOD, and several medians are identical (imputed). Nominal p-values are unreliable, none pass q<0.1, and directions are inconsistent.\"},\n  {\"label\": \"CD14 and IL-8 modest shifts\", \"proteins\": [\"CD14\", \"IL-8\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.4, \"evidence\": [\"CD14\", \"IL-8\"], \"rationale\": \"Small effects (CD14 up 1.12x, IL-8 down 0.67x) that do not survive FDR (q 0.11 and 0.32). Cannot be separated from site, sex or handling differences.\"}\n ],\n \"summary\": \"The nominally significant proteins fall into two groups. The first is renal retention markers (Cystatin C, B2M, TNF-RII, KIM-1, Endostatin), which are explained by the lower eGFR in cases. The second is a platelet-granule cluster (RANTES, NAP-2-CXCL7, PDGF-A-B, PF-4-CXCL4, CD40L), which points to a preanalytical artifact. Cases are also confounded by site, sex and BMI. No inflammatory or disease-specific panel shift remains that these explanations do not cover, and the low-abundance cytokine hits are mostly below LLOD. The data do not support a clear disease signal. Re-analyse with adjustment for eGFR, site, sex and BMI, and check platelet or hemolysis QC.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.039254000000000004,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6260,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2360,
+    "output_tokens_details": {
+      "thinking_tokens": 1004
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6260
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2360,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6260,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6260,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7382
+}

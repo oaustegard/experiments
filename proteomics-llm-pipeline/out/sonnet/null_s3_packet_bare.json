@@ -1,0 +1,130 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.1,
+    "findings": [
+      {
+        "label": "Renal-filtration markers elevated in cases",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "TNF-RII",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "Endostatin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "P001",
+          "P002",
+          "P005",
+          "P011",
+          "P012",
+          "P003",
+          "AX2",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=6e-8). Module effect goes from z=0.515 (q=0.0004) to -0.054 (q=0.94) after adjustment, and the fold changes collapse to about 1."
+      },
+      {
+        "label": "Platelet alpha-granule release tracking site B",
+        "proteins": [
+          "PDGF-A-B",
+          "RANTES",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "P004",
+          "P006",
+          "P007",
+          "P010",
+          "AX1",
+          "preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Cases are mostly from site B (36 vs 16 controls), which has higher platelet scores. AX1 correlates with platelet score (0.83) and site B (0.76). Module q_adj=0.94. RANTES retains FC 1.37 but q_adj=0.72."
+      },
+      {
+        "label": "FABP4 adiposity effect",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "P008",
+          "M04",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). FABP4 tracks fat mass, and its adjusted FC is 0.998 (q=0.99)."
+      },
+      {
+        "label": "Weak iron/erythropoiesis trend",
+        "proteins": [
+          "Ferritin",
+          "Hepcidin",
+          "EPO"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "M06",
+          "AX2",
+          "AX3"
+        ],
+        "rationale": "All members move in the same direction (adjusted z 0.31), but q_adj=0.94 and the members are not individually significant. This is a hypothesis at most, not a finding."
+      }
+    ],
+    "summary": "No protein or module has q<0.10 after adjustment. The unadjusted hits are explained by design imbalance. Cases have lower eGFR (driving Cystatin C, B2M, TNF-RI/RII), are concentrated at site B with higher platelet-release scores (driving PDGF-A-B, RANTES, NAP-2, PF-4), and have higher BMI (FABP4). Adjustment removes each of these effects. The iron/erythropoiesis module shows a consistent but non-significant trend. The data give no credible evidence of a disease-related protein signal, and site is nearly confounded with case status."
+  },
+  "raw": "{\n \"p_disease_signal\": 0.1,\n \"findings\": [\n  {\n   \"label\": \"Renal-filtration markers elevated in cases\",\n   \"proteins\": [\"Cystatin C\", \"B2M\", \"TNF-RII\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"Endostatin\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"P001\", \"P002\", \"P005\", \"P011\", \"P012\", \"P003\", \"AX2\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=6e-8). Module effect goes from z=0.515 (q=0.0004) to -0.054 (q=0.94) after adjustment, and the fold changes collapse to about 1.\"\n  },\n  {\n   \"label\": \"Platelet alpha-granule release tracking site B\",\n   \"proteins\": [\"PDGF-A-B\", \"RANTES\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M02\", \"P004\", \"P006\", \"P007\", \"P010\", \"AX1\", \"preanalytical_scores.platelet_release\", \"covariate_balance.site\"],\n   \"rationale\": \"Cases are mostly from site B (36 vs 16 controls), which has higher platelet scores. AX1 correlates with platelet score (0.83) and site B (0.76). Module q_adj=0.94. RANTES retains FC 1.37 but q_adj=0.72.\"\n  },\n  {\n   \"label\": \"FABP4 adiposity effect\",\n   \"proteins\": [\"FABP4\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.8,\n   \"evidence\": [\"P008\", \"M04\", \"covariate_balance.bmi\"],\n   \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). FABP4 tracks fat mass, and its adjusted FC is 0.998 (q=0.99).\"\n  },\n  {\n   \"label\": \"Weak iron/erythropoiesis trend\",\n   \"proteins\": [\"Ferritin\", \"Hepcidin\", \"EPO\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.15,\n   \"evidence\": [\"M06\", \"AX2\", \"AX3\"],\n   \"rationale\": \"All members move in the same direction (adjusted z 0.31), but q_adj=0.94 and the members are not individually significant. This is a hypothesis at most, not a finding.\"\n  }\n ],\n \"summary\": \"No protein or module has q<0.10 after adjustment. The unadjusted hits are explained by design imbalance. Cases have lower eGFR (driving Cystatin C, B2M, TNF-RI/RII), are concentrated at site B with higher platelet-release scores (driving PDGF-A-B, RANTES, NAP-2, PF-4), and have higher BMI (FABP4). Adjustment removes each of these effects. The iron/erythropoiesis module shows a consistent but non-significant trend. The data give no credible evidence of a disease-related protein signal, and site is nearly confounded with case status.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0480115,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12323,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1720,
+    "output_tokens_details": {
+      "thinking_tokens": 541
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12323
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1720,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12323,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12323,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 19873
+}

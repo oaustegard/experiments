@@ -1,0 +1,131 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.5,
+    "findings": [
+      {
+        "label": "eGFR-linked kidney filtration signal",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P001",
+          "P003",
+          "P005",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Kidney module effect falls from z 0.613 (q 5.8e-6) to 0.044 (q 0.94) after eGFR adjustment. B2M and Cystatin C track eGFR (p<1e-7). Cases have lower eGFR (69 vs 86)."
+      },
+      {
+        "label": "Platelet alpha-granule release, confounded with site B",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "AX1",
+          "P009",
+          "P010",
+          "P011",
+          "P015",
+          "qc.preanalytical_scores.platelet_release",
+          "covariate_balance.site"
+        ],
+        "rationale": "Platelet score differs by group (0.64 vs 0.12) mainly through site B (36 cases vs 16 controls). Adjusted effects vanish (M03 q 0.94), consistent with ex vivo platelet activation."
+      },
+      {
+        "label": "BMI-linked FABP4",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.75,
+        "evidence": [
+          "P012",
+          "M05",
+          "covariate_balance.bmi"
+        ],
+        "rationale": "FABP4 fold change 1.43 unadjusted (q 0.049) falls to 0.998 after BMI adjustment. BMI strongly tracks FABP4 (p 1.2e-9). Cases have higher BMI (28.2 vs 26.4). Adipokine module not significant."
+      },
+      {
+        "label": "IFN-gamma response module, residual signal",
+        "proteins": [
+          "MIG-CXCL9",
+          "IP-10-CXCL10",
+          "I-TAC-CXCL11",
+          "Galectin-9",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P007",
+          "P014",
+          "P004"
+        ],
+        "rationale": "Only signal surviving adjustment: module z 0.46 (q 3.9e-5), 86% of members same direction. No member passes q<0.05 adjusted; IP-10 q 0.087. Its chemokines also track falling eGFR, so residual confounding is possible."
+      }
+    ],
+    "summary": "Most case-control differences are explained by covariates or sample handling. Kidney-filtration proteins (eGFR) and FABP4 (BMI) vanish after adjustment. The platelet-release signal tracks site B, which holds 36 of 50 cases versus 16 of 50 controls, and is consistent with ex vivo activation; its adjusted effect is null. Hemolysis shows no group difference. The only signal surviving adjustment is the IFN-gamma-response module (q 3.9e-5), but no member passes FDR after adjustment, and lower eGFR in cases could leave residual confounding. Disease signal is weak and uncertain; site-balanced replication is needed."
+  },
+  "raw": "{\"p_disease_signal\": 0.5, \"findings\": [{\"label\": \"eGFR-linked kidney filtration signal\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.9, \"evidence\": [\"M02\", \"P001\", \"P003\", \"P005\", \"covariate_balance.egfr\"], \"rationale\": \"Kidney module effect falls from z 0.613 (q 5.8e-6) to 0.044 (q 0.94) after eGFR adjustment. B2M and Cystatin C track eGFR (p<1e-7). Cases have lower eGFR (69 vs 86).\"}, {\"label\": \"Platelet alpha-granule release, confounded with site B\", \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.85, \"evidence\": [\"M03\", \"AX1\", \"P009\", \"P010\", \"P011\", \"P015\", \"qc.preanalytical_scores.platelet_release\", \"covariate_balance.site\"], \"rationale\": \"Platelet score differs by group (0.64 vs 0.12) mainly through site B (36 cases vs 16 controls). Adjusted effects vanish (M03 q 0.94), consistent with ex vivo platelet activation.\"}, {\"label\": \"BMI-linked FABP4\", \"proteins\": [\"FABP4\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.75, \"evidence\": [\"P012\", \"M05\", \"covariate_balance.bmi\"], \"rationale\": \"FABP4 fold change 1.43 unadjusted (q 0.049) falls to 0.998 after BMI adjustment. BMI strongly tracks FABP4 (p 1.2e-9). Cases have higher BMI (28.2 vs 26.4). Adipokine module not significant.\"}, {\"label\": \"IFN-gamma response module, residual signal\", \"proteins\": [\"MIG-CXCL9\", \"IP-10-CXCL10\", \"I-TAC-CXCL11\", \"Galectin-9\", \"IL-18BP\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"M01\", \"P002\", \"P006\", \"P007\", \"P014\", \"P004\"], \"rationale\": \"Only signal surviving adjustment: module z 0.46 (q 3.9e-5), 86% of members same direction. No member passes q<0.05 adjusted; IP-10 q 0.087. Its chemokines also track falling eGFR, so residual confounding is possible.\"}], \"summary\": \"Most case-control differences are explained by covariates or sample handling. Kidney-filtration proteins (eGFR) and FABP4 (BMI) vanish after adjustment. The platelet-release signal tracks site B, which holds 36 of 50 cases versus 16 of 50 controls, and is consistent with ex vivo activation; its adjusted effect is null. Hemolysis shows no group difference. The only signal surviving adjustment is the IFN-gamma-response module (q 3.9e-5), but no member passes FDR after adjustment, and lower eGFR in cases could leave residual confounding. Disease signal is weak and uncertain; site-balanced replication is needed.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0058457,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12688,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 8519,
+    "output_tokens_details": {
+      "thinking_tokens": 7298
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12688
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 8519,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12688,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12688,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20661
+}

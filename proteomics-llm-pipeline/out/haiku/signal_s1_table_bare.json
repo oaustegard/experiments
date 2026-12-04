@@ -1,0 +1,156 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.8,
+    "findings": [
+      {
+        "label": "IFN-\u03b3-inducible chemokine and checkpoint module",
+        "proteins": [
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IP-10-CXCL10",
+          "IL-18BP",
+          "PD-L1 epitope 1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.7,
+        "evidence": [
+          "MIG-CXCL9 q=1.1e-4",
+          "I-TAC-CXCL11 q=0.0022",
+          "IP-10-CXCL10 q=0.0037",
+          "IL-18BP q=0.0046",
+          "PD-L1 epitope 1 q=0.0071"
+        ],
+        "rationale": "Coordinated IFN-\u03b3-driven chemokine and IL-18 axis induction, ratios 1.35\u20131.72, all BH-significant. Consistent with interferon-driven immune activation. Needs replication."
+      },
+      {
+        "label": "Activated T-cell and costimulatory soluble receptors",
+        "proteins": [
+          "IL-2Ra",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.5,
+        "evidence": [
+          "IL-2Ra q=0.019",
+          "CD40L soluble q=0.0057"
+        ],
+        "rationale": "Soluble IL-2Ra and CD40L rise with T-cell activation, plausibly overlapping the IFN module. Soluble CD40L is also platelet-derived, so its source is ambiguous."
+      },
+      {
+        "label": "Renal filtration markers",
+        "proteins": [
+          "B2M",
+          "Cystatin C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M q=1.9e-07",
+          "Cystatin C q=0.0019"
+        ],
+        "rationale": "B2M and Cystatin C are cleared by glomerular filtration, so 1.5x and 1.3x elevations may reflect lower eGFR. Adjust for eGFR before biological interpretation."
+      },
+      {
+        "label": "Soluble TNF receptors",
+        "proteins": [
+          "TNF-RII",
+          "TNF-RI"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.4,
+        "evidence": [
+          "TNF-RII q=0.00047",
+          "TNF-RI q=0.072"
+        ],
+        "rationale": "Soluble TNF receptors also rise with reduced GFR and inflammation. Only TNF-RII survives BH. Interpretation is ambiguous; adjust for renal function."
+      },
+      {
+        "label": "Platelet-granule proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.0057",
+          "PF-4-CXCL4 q=0.049",
+          "PDGF-A-B q=0.024"
+        ],
+        "rationale": "Platelet \u03b1-granule release can reflect ex vivo activation during collection or processing, or true thrombo-inflammation. No handling or platelet-count metadata is given; verify."
+      },
+      {
+        "label": "Below-LLOD analytes with uninformative ratios",
+        "proteins": [
+          "IL-2",
+          "IL-12p70",
+          "IL-9",
+          "IL-4",
+          "IL-3",
+          "TSLP",
+          "GM-CSF",
+          "IFN-b",
+          "IL-31",
+          "IL-1a",
+          "IL-21",
+          "IL-17C",
+          "IL-23"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "pct_below_llod 52\u201375%"
+        ],
+        "rationale": "Over half of values fall below LLOD, so medians and ratios are imputation-driven. IL-2 ratio 2.4 at p=0.06 is not interpretable. Exclude from inference."
+      }
+    ],
+    "summary": "Fourteen analytes pass BH q<0.05, all higher in cases. A coherent IFN-\u03b3 axis (MIG-CXCL9, I-TAC-CXCL11, IP-10-CXCL10, IL-18BP, PD-L1) suggests real immune activation. B2M and Cystatin C are renally cleared and may reflect eGFR differences, so adjust before attributing biology. Platelet-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B) need sample-handling and platelet-count review. Low-LLOD analytes give uninformative ratios. Nominal hits (p 0.01\u20130.05, q>0.1) are unsupported. Adjust for eGFR, age, sex, BMI, and medications, then replicate."
+  },
+  "raw": "{\"p_disease_signal\": 0.8, \"findings\": [{\"label\": \"IFN-\u03b3-inducible chemokine and checkpoint module\", \"proteins\": [\"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IP-10-CXCL10\", \"IL-18BP\", \"PD-L1 epitope 1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.7, \"evidence\": [\"MIG-CXCL9 q=1.1e-4\", \"I-TAC-CXCL11 q=0.0022\", \"IP-10-CXCL10 q=0.0037\", \"IL-18BP q=0.0046\", \"PD-L1 epitope 1 q=0.0071\"], \"rationale\": \"Coordinated IFN-\u03b3-driven chemokine and IL-18 axis induction, ratios 1.35\u20131.72, all BH-significant. Consistent with interferon-driven immune activation. Needs replication.\"}, {\"label\": \"Activated T-cell and costimulatory soluble receptors\", \"proteins\": [\"IL-2Ra\", \"CD40L soluble\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.5, \"evidence\": [\"IL-2Ra q=0.019\", \"CD40L soluble q=0.0057\"], \"rationale\": \"Soluble IL-2Ra and CD40L rise with T-cell activation, plausibly overlapping the IFN module. Soluble CD40L is also platelet-derived, so its source is ambiguous.\"}, {\"label\": \"Renal filtration markers\", \"proteins\": [\"B2M\", \"Cystatin C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M q=1.9e-07\", \"Cystatin C q=0.0019\"], \"rationale\": \"B2M and Cystatin C are cleared by glomerular filtration, so 1.5x and 1.3x elevations may reflect lower eGFR. Adjust for eGFR before biological interpretation.\"}, {\"label\": \"Soluble TNF receptors\", \"proteins\": [\"TNF-RII\", \"TNF-RI\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.4, \"evidence\": [\"TNF-RII q=0.00047\", \"TNF-RI q=0.072\"], \"rationale\": \"Soluble TNF receptors also rise with reduced GFR and inflammation. Only TNF-RII survives BH. Interpretation is ambiguous; adjust for renal function.\"}, {\"label\": \"Platelet-granule proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q=0.0057\", \"PF-4-CXCL4 q=0.049\", \"PDGF-A-B q=0.024\"], \"rationale\": \"Platelet \u03b1-granule release can reflect ex vivo activation during collection or processing, or true thrombo-inflammation. No handling or platelet-count metadata is given; verify.\"}, {\"label\": \"Below-LLOD analytes with uninformative ratios\", \"proteins\": [\"IL-2\", \"IL-12p70\", \"IL-9\", \"IL-4\", \"IL-3\", \"TSLP\", \"GM-CSF\", \"IFN-b\", \"IL-31\", \"IL-1a\", \"IL-21\", \"IL-17C\", \"IL-23\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"pct_below_llod 52\u201375%\"], \"rationale\": \"Over half of values fall below LLOD, so medians and ratios are imputation-driven. IL-2 ratio 2.4 at p=0.06 is not interpretable. Exclude from inference.\"}], \"summary\": \"Fourteen analytes pass BH q<0.05, all higher in cases. A coherent IFN-\u03b3 axis (MIG-CXCL9, I-TAC-CXCL11, IP-10-CXCL10, IL-18BP, PD-L1) suggests real immune activation. B2M and Cystatin C are renally cleared and may reflect eGFR differences, so adjust before attributing biology. Platelet-granule proteins (NAP-2-CXCL7, PF-4-CXCL4, PDGF-A-B) need sample-handling and platelet-count review. Low-LLOD analytes give uninformative ratios. Nominal hits (p 0.01\u20130.05, q>0.1) are unsupported. Adjust for eGFR, age, sex, BMI, and medications, then replicate.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0046228250000000005,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5977,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7751,
+    "output_tokens_details": {
+      "thinking_tokens": 6123
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5977
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7751,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5977,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5977,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6586
+}

@@ -1,0 +1,132 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.7,
+    "findings": [
+      {
+        "label": "Interferon-gamma response module",
+        "proteins": [
+          "IP-10-CXCL10",
+          "MIG-CXCL9",
+          "I-TAC-CXCL11",
+          "IL-18BP",
+          "Galectin-9",
+          "PD-L1 epitope 1",
+          "IFN-g"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.6,
+        "evidence": [
+          "M01",
+          "P002",
+          "P006",
+          "P007",
+          "P004",
+          "P014"
+        ],
+        "rationale": "Only signal surviving adjustment (q_adj 3.9e-05, 86% same direction). IP-10 fc_adj 1.55 and eGFR-independent (p=0.2). No single member passes q<0.05, and the pattern is non-specific (infection, autoimmunity)."
+      },
+      {
+        "label": "Kidney filtration markers",
+        "proteins": [
+          "B2M",
+          "TNF-RII",
+          "Cystatin C",
+          "TNF-RI",
+          "HAVCR1-KIM-1",
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M02",
+          "P001",
+          "P003",
+          "P005",
+          "P016",
+          "P017",
+          "AX2"
+        ],
+        "rationale": "Cases have much lower eGFR (69 vs 86, p=5.6e-8). Module effect collapses after adjustment (z 0.61 to 0.04, q_adj 0.94); each protein's strongest covariate is eGFR."
+      },
+      {
+        "label": "Platelet-release proteins",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M03",
+          "P009",
+          "P010",
+          "P011",
+          "P015",
+          "AX1"
+        ],
+        "rationale": "Platelet score tracks site B (1.09 vs -0.39) and cases are mostly site B (36 vs 16). Effect vanishes after adjustment (q_adj 0.94); AX1 correlates 0.78 with platelet score and 0.75 with site. This is a site-linked handling difference."
+      },
+      {
+        "label": "FABP4 adiposity effect",
+        "proteins": [
+          "FABP4"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.85,
+        "evidence": [
+          "P012",
+          "M05"
+        ],
+        "rationale": "Cases have higher BMI (28.2 vs 26.4). FABP4 tracks BMI (p=1.2e-9) and fc_adj is 0.998 (q_adj 0.99). The adipokine module is null after adjustment."
+      }
+    ],
+    "summary": "Most unadjusted case-control differences are explained by group imbalance. Cases have lower eGFR, higher BMI and are mostly from site B, which also has higher platelet-activation scores. Kidney markers (B2M, TNF-RII, Cystatin C), platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES) and FABP4 all vanish after adjustment. The one residual signal is a coherent interferon-gamma module (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11), up in cases and independent of eGFR. Individual proteins are only borderline (IP-10 q_adj 0.087), and the pattern is not disease-specific. The evidence is moderate, so replication and sensitivity analysis within site are advised."
+  },
+  "raw": "```json\n{\n  \"p_disease_signal\": 0.7,\n  \"findings\": [\n    {\n      \"label\": \"Interferon-gamma response module\",\n      \"proteins\": [\"IP-10-CXCL10\", \"MIG-CXCL9\", \"I-TAC-CXCL11\", \"IL-18BP\", \"Galectin-9\", \"PD-L1 epitope 1\", \"IFN-g\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"disease_biology\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"M01\", \"P002\", \"P006\", \"P007\", \"P004\", \"P014\"],\n      \"rationale\": \"Only signal surviving adjustment (q_adj 3.9e-05, 86% same direction). IP-10 fc_adj 1.55 and eGFR-independent (p=0.2). No single member passes q<0.05, and the pattern is non-specific (infection, autoimmunity).\"\n    },\n    {\n      \"label\": \"Kidney filtration markers\",\n      \"proteins\": [\"B2M\", \"TNF-RII\", \"Cystatin C\", \"TNF-RI\", \"HAVCR1-KIM-1\", \"GDF-15\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.9,\n      \"evidence\": [\"M02\", \"P001\", \"P003\", \"P005\", \"P016\", \"P017\", \"AX2\"],\n      \"rationale\": \"Cases have much lower eGFR (69 vs 86, p=5.6e-8). Module effect collapses after adjustment (z 0.61 to 0.04, q_adj 0.94); each protein's strongest covariate is eGFR.\"\n    },\n    {\n      \"label\": \"Platelet-release proteins\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"preanalytical_artifact\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"M03\", \"P009\", \"P010\", \"P011\", \"P015\", \"AX1\"],\n      \"rationale\": \"Platelet score tracks site B (1.09 vs -0.39) and cases are mostly site B (36 vs 16). Effect vanishes after adjustment (q_adj 0.94); AX1 correlates 0.78 with platelet score and 0.75 with site. This is a site-linked handling difference.\"\n    },\n    {\n      \"label\": \"FABP4 adiposity effect\",\n      \"proteins\": [\"FABP4\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"confounder\",\n      \"confidence\": 0.85,\n      \"evidence\": [\"P012\", \"M05\"],\n      \"rationale\": \"Cases have higher BMI (28.2 vs 26.4). FABP4 tracks BMI (p=1.2e-9) and fc_adj is 0.998 (q_adj 0.99). The adipokine module is null after adjustment.\"\n    }\n  ],\n  \"summary\": \"Most unadjusted case-control differences are explained by group imbalance. Cases have lower eGFR, higher BMI and are mostly from site B, which also has higher platelet-activation scores. Kidney markers (B2M, TNF-RII, Cystatin C), platelet-release proteins (PF-4-CXCL4, NAP-2-CXCL7, RANTES) and FABP4 all vanish after adjustment. The one residual signal is a coherent interferon-gamma module (IP-10-CXCL10, MIG-CXCL9, I-TAC-CXCL11), up in cases and independent of eGFR. Individual proteins are only borderline (IP-10 q_adj 0.087), and the pattern is not disease-specific. The evidence is moderate, so replication and sensitivity analysis within site are advised.\"\n}\n```\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.0539515,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12667,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2228,
+    "output_tokens_details": {
+      "thinking_tokens": 915
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12667
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2228,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12667,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12667,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 20661
+}

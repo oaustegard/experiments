@@ -1,0 +1,127 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.35,
+    "findings": [
+      {
+        "label": "IL-1Ra elevated, nominal only",
+        "proteins": [
+          "IL-1Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.3,
+        "evidence": [
+          "ratio 1.597",
+          "p_mannwhitney 0.0012",
+          "q_bh 0.15"
+        ],
+        "rationale": "Strongest nominal hit with plausible inflammatory biology, but q_bh 0.15 does not survive FDR across 100 analytes. Needs replication."
+      },
+      {
+        "label": "Nominal KIM-1 increase (kidney injury)",
+        "proteins": [
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "disease_biology",
+        "confidence": 0.2,
+        "evidence": [
+          "ratio 1.471",
+          "p_mannwhitney 0.034",
+          "q_bh 0.47",
+          "pct_below_llod 7.0"
+        ],
+        "rationale": "Biologically plausible tubular injury marker with about 1.5-fold increase, but p=0.034 and q=0.47 do not survive multiplicity correction."
+      },
+      {
+        "label": "CA1 increase possibly erythrocyte-related",
+        "proteins": [
+          "CA1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.3,
+        "evidence": [
+          "ratio 1.196",
+          "p_mannwhitney 0.03",
+          "q_bh 0.47"
+        ],
+        "rationale": "CA1 is erythrocyte-abundant, so this modest increase may reflect hemolysis or RBC contamination rather than disease. Check hemolysis indices."
+      },
+      {
+        "label": "Small nominal decreases in EGFR, MMP-2, FGF-23",
+        "proteins": [
+          "EGFR",
+          "MMP-2",
+          "FGF-23"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "ratio 0.876, 0.902, 0.703",
+          "p_mannwhitney 0.006, 0.025, 0.018",
+          "q_bh 0.37, 0.47, 0.47"
+        ],
+        "rationale": "Small nominal decreases. FGF-23 is renal and phosphate-related, so could be relevant, but none survive FDR correction."
+      },
+      {
+        "label": "Censoring-driven IL-2 difference",
+        "proteins": [
+          "IL-2"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "ratio 1.0",
+          "median 0.119 in both groups",
+          "pct_below_llod 67.0",
+          "p_mannwhitney 0.033"
+        ],
+        "rationale": "Medians identical at LLOD and 67% censored. The p-value reflects detection frequency, not a quantitative difference, so it is not interpretable."
+      }
+    ],
+    "summary": "No analyte survives BH correction (minimum q=0.15), so no robust disease-specific protein signal is demonstrated. Nine analytes reach nominal p<0.05 versus about 5 expected by chance, a modest excess. The strongest candidate is IL-1Ra (1.6-fold, p=0.0012), with weak support. KIM-1 and CA1 are plausible but nominal, and CA1 may reflect erythrocyte contamination. Many low-abundance analytes are censored at LLOD (e.g., IL-2, IFN-b, IL-4), so their p-values reflect detection frequency and should be disregarded. Recommend hemolysis assessment, covariate adjustment, LLOD-aware models, and independent replication."
+  },
+  "raw": "{\"p_disease_signal\": 0.35, \"findings\": [{\"label\": \"IL-1Ra elevated, nominal only\", \"proteins\": [\"IL-1Ra\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.3, \"evidence\": [\"ratio 1.597\", \"p_mannwhitney 0.0012\", \"q_bh 0.15\"], \"rationale\": \"Strongest nominal hit with plausible inflammatory biology, but q_bh 0.15 does not survive FDR across 100 analytes. Needs replication.\"}, {\"label\": \"Nominal KIM-1 increase (kidney injury)\", \"proteins\": [\"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"disease_biology\", \"confidence\": 0.2, \"evidence\": [\"ratio 1.471\", \"p_mannwhitney 0.034\", \"q_bh 0.47\", \"pct_below_llod 7.0\"], \"rationale\": \"Biologically plausible tubular injury marker with about 1.5-fold increase, but p=0.034 and q=0.47 do not survive multiplicity correction.\"}, {\"label\": \"CA1 increase possibly erythrocyte-related\", \"proteins\": [\"CA1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.3, \"evidence\": [\"ratio 1.196\", \"p_mannwhitney 0.03\", \"q_bh 0.47\"], \"rationale\": \"CA1 is erythrocyte-abundant, so this modest increase may reflect hemolysis or RBC contamination rather than disease. Check hemolysis indices.\"}, {\"label\": \"Small nominal decreases in EGFR, MMP-2, FGF-23\", \"proteins\": [\"EGFR\", \"MMP-2\", \"FGF-23\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.15, \"evidence\": [\"ratio 0.876, 0.902, 0.703\", \"p_mannwhitney 0.006, 0.025, 0.018\", \"q_bh 0.37, 0.47, 0.47\"], \"rationale\": \"Small nominal decreases. FGF-23 is renal and phosphate-related, so could be relevant, but none survive FDR correction.\"}, {\"label\": \"Censoring-driven IL-2 difference\", \"proteins\": [\"IL-2\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"ratio 1.0\", \"median 0.119 in both groups\", \"pct_below_llod 67.0\", \"p_mannwhitney 0.033\"], \"rationale\": \"Medians identical at LLOD and 67% censored. The p-value reflects detection frequency, not a quantitative difference, so it is not interpretable.\"}], \"summary\": \"No analyte survives BH correction (minimum q=0.15), so no robust disease-specific protein signal is demonstrated. Nine analytes reach nominal p<0.05 versus about 5 expected by chance, a modest excess. The strongest candidate is IL-1Ra (1.6-fold, p=0.0012), with weak support. KIM-1 and CA1 are plausible but nominal, and CA1 may reflect erythrocyte contamination. Many low-abundance analytes are censored at LLOD (e.g., IL-2, IFN-b, IL-4), so their p-values reflect detection frequency and should be disregarded. Recommend hemolysis assessment, covariate adjustment, LLOD-aware models, and independent replication.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.0040662,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5940,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6647,
+    "output_tokens_details": {
+      "thinking_tokens": 5412
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5940
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 6647,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5940,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5940,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6516
+}

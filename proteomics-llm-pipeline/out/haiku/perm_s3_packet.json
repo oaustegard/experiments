@@ -1,0 +1,185 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "platelet release (ex vivo activation)",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "RANTES",
+          "CD40L soluble",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.7,
+        "evidence": [
+          "P008",
+          "P019",
+          "M03",
+          "AX1",
+          "platelet_score"
+        ],
+        "rationale": "M03 tracks platelet_score (cases 0.24 vs controls 0.04, p=0.27). NAP-2-CXCL7 platelet_score p=1.9e-10, and its adjusted FC falls from 1.50 to 1.24. Likely handling-driven; site B is entangled."
+      },
+      {
+        "label": "erythrocyte lysis (PRDX-1)",
+        "proteins": [
+          "PRDX-1",
+          "CA1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.65,
+        "evidence": [
+          "P028",
+          "M05",
+          "hemolysis_score"
+        ],
+        "rationale": "PRDX-1 unadjusted FC 1.23 collapses to 1.03 after hemolysis_score (p=2.1e-17). Lysis score higher in cases (0.22 vs 0.04) but only two controls flagged; module residual correlation -0.48 argues against coherent hemolysis."
+      },
+      {
+        "label": "kidney filtration (eGFR)",
+        "proteins": [
+          "NGAL-LCN2",
+          "Cystatin C",
+          "B2M",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P002",
+          "M04",
+          "egfr"
+        ],
+        "rationale": "M04 effect falls from 0.165 to 0.04 after adjustment. Cases have lower eGFR (75.7 vs 80.1), and eGFR is the strongest covariate for NGAL-LCN2 (p=0.0039)."
+      },
+      {
+        "label": "residual NGAL-LCN2 elevation",
+        "proteins": [
+          "NGAL-LCN2"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.25,
+        "evidence": [
+          "P002",
+          "M08"
+        ],
+        "rationale": "Adjusted FC stays 1.20, but q_adj is 0.46. NGAL is also neutrophil granule protein, so residual signal could be disease or handling related. Unresolved at this sample size."
+      },
+      {
+        "label": "adiposity (BMI)",
+        "proteins": [
+          "FABP4",
+          "Leptin",
+          "Adiponectin",
+          "Resistin"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "P018",
+          "M07",
+          "AX5",
+          "bmi"
+        ],
+        "rationale": "FABP4 unadjusted FC 1.20 shrinks to 1.07 after adjustment; bmi is strongest covariate (p=1.3e-9). Adipokine module adjusted effect is about zero (q 0.99)."
+      },
+      {
+        "label": "site B collection effects",
+        "proteins": [
+          "ICAM-1",
+          "Eotaxin",
+          "MIP-3a"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.35,
+        "evidence": [
+          "P012",
+          "P013",
+          "P007",
+          "site_B",
+          "AX1"
+        ],
+        "rationale": "Site B associates with ICAM-1 (p=0.0045), Eotaxin (p=0.04) and MIP-3a (p=0.037). Site B also carries higher platelet_score. Cases are 56% site B vs 48% of controls, so site and handling are confounded."
+      },
+      {
+        "label": "glucagon (unadjusted-only elevation)",
+        "proteins": [
+          "Glucagon"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "P003",
+          "platelet_score"
+        ],
+        "rationale": "Unadjusted FC 1.48 (q 0.33) shrinks to 1.36 (q 0.66). platelet_score p=0.015 and 9% below LLOD. Not significant; biological versus handling origin cannot be determined."
+      },
+      {
+        "label": "TNF-a (weak down-shift)",
+        "proteins": [
+          "TNF-a"
+        ],
+        "direction_in_cases": "down",
+        "interpretation": "uncertain",
+        "confidence": 0.1,
+        "evidence": [
+          "P001",
+          "platelet_score"
+        ],
+        "rationale": "Adjusted FC 0.72 with q_adj 0.24. Platelet_score p=0.011 and 6% below LLOD. Not distinguishable from noise."
+      }
+    ],
+    "summary": "No assay or module reaches adjusted q<0.10 (proteins_q_adj_lt_0_10 is empty; all module q_adj is at least 0.89), so the data do not support a reliable disease-related protein signal in this 50 vs 50 comparison. The largest unadjusted differences are explained by preanalytical or covariate effects: platelet-release proteins (NAP-2-CXCL7, RANTES) track platelet_score, PRDX-1 tracks hemolysis, FABP4 tracks BMI and NGAL-LCN2 tracks eGFR. Site B carries a platelet and site-associated shift. Residual candidates (Glucagon, TNF-a, NGAL-LCN2) are underpowered and unconfirmed. Absence of evidence here is not evidence of absence."
+  },
+  "raw": "{\"p_disease_signal\": 0.12, \"findings\": [{\"label\": \"platelet release (ex vivo activation)\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"RANTES\", \"CD40L soluble\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.7, \"evidence\": [\"P008\", \"P019\", \"M03\", \"AX1\", \"platelet_score\"], \"rationale\": \"M03 tracks platelet_score (cases 0.24 vs controls 0.04, p=0.27). NAP-2-CXCL7 platelet_score p=1.9e-10, and its adjusted FC falls from 1.50 to 1.24. Likely handling-driven; site B is entangled.\"}, {\"label\": \"erythrocyte lysis (PRDX-1)\", \"proteins\": [\"PRDX-1\", \"CA1\", \"PRDX-6\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.65, \"evidence\": [\"P028\", \"M05\", \"hemolysis_score\"], \"rationale\": \"PRDX-1 unadjusted FC 1.23 collapses to 1.03 after hemolysis_score (p=2.1e-17). Lysis score higher in cases (0.22 vs 0.04) but only two controls flagged; module residual correlation -0.48 argues against coherent hemolysis.\"}, {\"label\": \"kidney filtration (eGFR)\", \"proteins\": [\"NGAL-LCN2\", \"Cystatin C\", \"B2M\", \"GDF-15\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P002\", \"M04\", \"egfr\"], \"rationale\": \"M04 effect falls from 0.165 to 0.04 after adjustment. Cases have lower eGFR (75.7 vs 80.1), and eGFR is the strongest covariate for NGAL-LCN2 (p=0.0039).\"}, {\"label\": \"residual NGAL-LCN2 elevation\", \"proteins\": [\"NGAL-LCN2\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.25, \"evidence\": [\"P002\", \"M08\"], \"rationale\": \"Adjusted FC stays 1.20, but q_adj is 0.46. NGAL is also neutrophil granule protein, so residual signal could be disease or handling related. Unresolved at this sample size.\"}, {\"label\": \"adiposity (BMI)\", \"proteins\": [\"FABP4\", \"Leptin\", \"Adiponectin\", \"Resistin\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"P018\", \"M07\", \"AX5\", \"bmi\"], \"rationale\": \"FABP4 unadjusted FC 1.20 shrinks to 1.07 after adjustment; bmi is strongest covariate (p=1.3e-9). Adipokine module adjusted effect is about zero (q 0.99).\"}, {\"label\": \"site B collection effects\", \"proteins\": [\"ICAM-1\", \"Eotaxin\", \"MIP-3a\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.35, \"evidence\": [\"P012\", \"P013\", \"P007\", \"site_B\", \"AX1\"], \"rationale\": \"Site B associates with ICAM-1 (p=0.0045), Eotaxin (p=0.04) and MIP-3a (p=0.037). Site B also carries higher platelet_score. Cases are 56% site B vs 48% of controls, so site and handling are confounded.\"}, {\"label\": \"glucagon (unadjusted-only elevation)\", \"proteins\": [\"Glucagon\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"P003\", \"platelet_score\"], \"rationale\": \"Unadjusted FC 1.48 (q 0.33) shrinks to 1.36 (q 0.66). platelet_score p=0.015 and 9% below LLOD. Not significant; biological versus handling origin cannot be determined.\"}, {\"label\": \"TNF-a (weak down-shift)\", \"proteins\": [\"TNF-a\"], \"direction_in_cases\": \"down\", \"interpretation\": \"uncertain\", \"confidence\": 0.1, \"evidence\": [\"P001\", \"platelet_score\"], \"rationale\": \"Adjusted FC 0.72 with q_adj 0.24. Platelet_score p=0.011 and 6% below LLOD. Not distinguishable from noise.\"}], \"summary\": \"No assay or module reaches adjusted q<0.10 (proteins_q_adj_lt_0_10 is empty; all module q_adj is at least 0.89), so the data do not support a reliable disease-related protein signal in this 50 vs 50 comparison. The largest unadjusted differences are explained by preanalytical or covariate effects: platelet-release proteins (NAP-2-CXCL7, RANTES) track platelet_score, PRDX-1 tracks hemolysis, FABP4 tracks BMI and NGAL-LCN2 tracks eGFR. Site B carries a platelet and site-associated shift. Residual candidates (Glucagon, TNF-a, NGAL-LCN2) are underpowered and unconfirmed. Absence of evidence here is not evidence of absence.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.006094199999999999,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12520,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 9058,
+    "output_tokens_details": {
+      "thinking_tokens": 7173
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12520
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 9058,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12520,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12520,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 20373
+}

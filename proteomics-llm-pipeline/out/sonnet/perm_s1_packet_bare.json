@@ -1,0 +1,111 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.07,
+    "findings": [
+      {
+        "label": "No case-associated protein or module signal",
+        "proteins": [
+          "NGAL-LCN2",
+          "MMP-1",
+          "Eotaxin"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.8,
+        "evidence": [
+          "P001",
+          "P002",
+          "P003",
+          "proteins_q_adj_lt_0_10",
+          "M01",
+          "M04"
+        ],
+        "rationale": "No assay reaches q_adj<0.10; the best is q=0.51. All 15 module effects are small (|z|\u22640.16, q_adj\u22650.83). Top fold changes are consistent with noise at n=50 vs 50."
+      },
+      {
+        "label": "eGFR/kidney-filtration structure (not case-related)",
+        "proteins": [
+          "B2M",
+          "TNF-RI",
+          "TNF-RII",
+          "Cystatin C",
+          "GDF-15",
+          "IL-18BP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.7,
+        "evidence": [
+          "AX1",
+          "M10",
+          "P014",
+          "P012"
+        ],
+        "rationale": "AX1, the largest axis, tracks eGFR (rho 0.75) and site, with case rho 0.0. Kidney-cleared proteins vary strongly with eGFR but not with case status, and the adjusted module effect is null."
+      },
+      {
+        "label": "Platelet release and hemolysis nuisance variation (not case-related)",
+        "proteins": [
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.6,
+        "evidence": [
+          "AX5",
+          "AX2",
+          "AX3",
+          "M08",
+          "M13",
+          "P011"
+        ],
+        "rationale": "Platelet and hemolysis scores drive several axes and assays (CD40L p=2.6e-16 with platelet score). Scores are balanced between groups and the module effects are null, so they add noise rather than a case signal."
+      }
+    ],
+    "summary": "Cases and controls look indistinguishable. No protein reaches q_adj<0.10 (best 0.51), and no module is significant (all q_adj\u22650.83, small effects). Covariates are balanced, and the preanalytical scores are unrelated to case status. The dominant variance axes reflect eGFR, site, platelet release and hemolysis, not disease. The top fold changes (NGAL-LCN2, MMP-1, Eotaxin) are consistent with noise. 25 low-quantifiability assays (e.g. IL-10, IL-15, Tau total) were dropped and cannot be evaluated. A small effect cannot be excluded at n=50 per group, but nothing here supports a disease signal."
+  },
+  "raw": "{\"p_disease_signal\":0.07,\"findings\":[{\"label\":\"No case-associated protein or module signal\",\"proteins\":[\"NGAL-LCN2\",\"MMP-1\",\"Eotaxin\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"uncertain\",\"confidence\":0.8,\"evidence\":[\"P001\",\"P002\",\"P003\",\"proteins_q_adj_lt_0_10\",\"M01\",\"M04\"],\"rationale\":\"No assay reaches q_adj<0.10; the best is q=0.51. All 15 module effects are small (|z|\u22640.16, q_adj\u22650.83). Top fold changes are consistent with noise at n=50 vs 50.\"},{\"label\":\"eGFR/kidney-filtration structure (not case-related)\",\"proteins\":[\"B2M\",\"TNF-RI\",\"TNF-RII\",\"Cystatin C\",\"GDF-15\",\"IL-18BP\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"confounder\",\"confidence\":0.7,\"evidence\":[\"AX1\",\"M10\",\"P014\",\"P012\"],\"rationale\":\"AX1, the largest axis, tracks eGFR (rho 0.75) and site, with case rho 0.0. Kidney-cleared proteins vary strongly with eGFR but not with case status, and the adjusted module effect is null.\"},{\"label\":\"Platelet release and hemolysis nuisance variation (not case-related)\",\"proteins\":[\"CD40L soluble\",\"PF-4-CXCL4\",\"CA1\",\"PRDX-1\",\"PRDX-6\"],\"direction_in_cases\":\"mixed\",\"interpretation\":\"preanalytical_artifact\",\"confidence\":0.6,\"evidence\":[\"AX5\",\"AX2\",\"AX3\",\"M08\",\"M13\",\"P011\"],\"rationale\":\"Platelet and hemolysis scores drive several axes and assays (CD40L p=2.6e-16 with platelet score). Scores are balanced between groups and the module effects are null, so they add noise rather than a case signal.\"}],\"summary\":\"Cases and controls look indistinguishable. No protein reaches q_adj<0.10 (best 0.51), and no module is significant (all q_adj\u22650.83, small effects). Covariates are balanced, and the preanalytical scores are unrelated to case status. The dominant variance axes reflect eGFR, site, platelet release and hemolysis, not disease. The top fold changes (NGAL-LCN2, MMP-1, Eotaxin) are consistent with noise. 25 low-quantifiability assays (e.g. IL-10, IL-15, Tau total) were dropped and cannot be evaluated. A small effect cannot be excluded at n=50 per group, but nothing here supports a disease signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.89)",
+  "cost_usd": 0.046281499999999996,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12319,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1548,
+    "output_tokens_details": {
+      "thinking_tokens": 639
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12319
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1548,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12319,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12319,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 19824
+}

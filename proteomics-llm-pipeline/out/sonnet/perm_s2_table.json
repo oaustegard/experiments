@@ -1,0 +1,99 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.15,
+    "findings": [
+      {
+        "label": "IL-1Ra elevation (top nominal hit)",
+        "proteins": [
+          "IL-1Ra"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.3,
+        "evidence": [
+          "IL-1Ra",
+          "p=0.0012",
+          "q_bh=0.15",
+          "cohort sex distribution"
+        ],
+        "rationale": "Strongest p-value but q=0.15 does not survive FDR across about 110 assays. Cases are more often female (28 vs 17), which could confound. Adjusted analysis is needed before calling it disease biology."
+      },
+      {
+        "label": "Red-cell protein shift (possible mild hemolysis)",
+        "proteins": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "CA1",
+          "PRDX-1",
+          "PRDX-6",
+          "Ferritin"
+        ],
+        "rationale": "CA1 is nominally up (p=0.03) and PRDX-1 shows a similar ratio (1.29, p=0.46), consistent with slight hemolysis in cases. The evidence is weak, and PRDX-6 does not move."
+      },
+      {
+        "label": "Platelet activation markers unchanged",
+        "proteins": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.6,
+        "evidence": [
+          "PF-4-CXCL4",
+          "NAP-2-CXCL7",
+          "CD40L soluble"
+        ],
+        "rationale": "Ratios are about 0.97-1.0 with p>0.35, so there is no sign of a platelet-activation handling artifact differing between groups."
+      }
+    ],
+    "summary": "No assay passes FDR (minimum q_bh=0.15), and the p-value distribution is close to what chance would give across about 110 tests. IL-1Ra (ratio 1.6, p=0.0012) is the only candidate, but it is unconfirmed. Cases are more often female (28 vs 17), so sex confounding is plausible. Several red-cell proteins (CA1, PRDX-1) lean up, which may reflect mild hemolysis, but this is weak. Platelet markers show no difference. Many low-abundance 2X assays are largely below LLOD with imputed ratios of 1.0 and are uninformative. I do not report a disease signal. A sex-, age- and site-adjusted model and a hemolysis check are needed."
+  },
+  "raw": "{\n  \"p_disease_signal\": 0.15,\n  \"findings\": [\n    {\n      \"label\": \"IL-1Ra elevation (top nominal hit)\",\n      \"proteins\": [\"IL-1Ra\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.3,\n      \"evidence\": [\"IL-1Ra\", \"p=0.0012\", \"q_bh=0.15\", \"cohort sex distribution\"],\n      \"rationale\": \"Strongest p-value but q=0.15 does not survive FDR across about 110 assays. Cases are more often female (28 vs 17), which could confound. Adjusted analysis is needed before calling it disease biology.\"\n    },\n    {\n      \"label\": \"Red-cell protein shift (possible mild hemolysis)\",\n      \"proteins\": [\"CA1\", \"PRDX-1\", \"PRDX-6\"],\n      \"direction_in_cases\": \"up\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.2,\n      \"evidence\": [\"CA1\", \"PRDX-1\", \"PRDX-6\", \"Ferritin\"],\n      \"rationale\": \"CA1 is nominally up (p=0.03) and PRDX-1 shows a similar ratio (1.29, p=0.46), consistent with slight hemolysis in cases. The evidence is weak, and PRDX-6 does not move.\"\n    },\n    {\n      \"label\": \"Platelet activation markers unchanged\",\n      \"proteins\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\"],\n      \"direction_in_cases\": \"mixed\",\n      \"interpretation\": \"uncertain\",\n      \"confidence\": 0.6,\n      \"evidence\": [\"PF-4-CXCL4\", \"NAP-2-CXCL7\", \"CD40L soluble\"],\n      \"rationale\": \"Ratios are about 0.97-1.0 with p>0.35, so there is no sign of a platelet-activation handling artifact differing between groups.\"\n    }\n  ],\n  \"summary\": \"No assay passes FDR (minimum q_bh=0.15), and the p-value distribution is close to what chance would give across about 110 tests. IL-1Ra (ratio 1.6, p=0.0012) is the only candidate, but it is unconfirmed. Cases are more often female (28 vs 17), so sex confounding is plausible. Several red-cell proteins (CA1, PRDX-1) lean up, which may reflect mild hemolysis, but this is weak. Platelet markers show no difference. Many low-abundance 2X assays are largely below LLOD with imputed ratios of 1.0 and are uninformative. I do not report a disease signal. A sex-, age- and site-adjusted model and a hemolysis check are needed.\"\n}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.91)",
+  "cost_usd": 0.0345215,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6251,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1889,
+    "output_tokens_details": {
+      "thinking_tokens": 935
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6251
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1889,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6251,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6251,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 7366
+}

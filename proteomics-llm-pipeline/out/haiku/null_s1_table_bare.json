@@ -1,0 +1,129 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.6,
+    "findings": [
+      {
+        "label": "Renal-clearance axis",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "FGF-23",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.6,
+        "evidence": [
+          "B2M q=8.7e-05",
+          "Cystatin C q=0.0038",
+          "TNF-RI p=0.0089",
+          "TNF-RII p=0.0027",
+          "FGF-23 p=0.0056"
+        ],
+        "rationale": "B2M and Cystatin C are GFR-sensitive; TNF receptors and FGF-23 co-rise in reduced clearance. Without eGFR data, renal function is a plausible driver. Adjust or stratify before calling this disease biology."
+      },
+      {
+        "label": "Platelet-release pattern",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "CD40L soluble",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "PDGF-C"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.5,
+        "evidence": [
+          "NAP-2-CXCL7 q=0.013",
+          "CD40L soluble q=0.013",
+          "PF-4-CXCL4 ratio 1.90",
+          "PDGF-A-B ratio 2.25"
+        ],
+        "rationale": "Alpha-granule proteins rise with ex vivo platelet activation (tube type, handling delay, centrifugation). Could also reflect real thrombocytosis or platelet-activating disease. Check platelet counts and collection protocol."
+      },
+      {
+        "label": "Nominal secondary markers",
+        "proteins": [
+          "Endostatin",
+          "Osteopontin",
+          "TNF-a",
+          "MMP-9 total",
+          "EGFR"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "Endostatin q=0.26",
+          "Osteopontin q=0.26",
+          "TNF-a q=0.26",
+          "EGFR q=0.14"
+        ],
+        "rationale": "Raw p<0.05 but q>=0.14 after BH across about 92 assays; EGFR down, others up. Consistent with chance. Not interpretable without replication."
+      },
+      {
+        "label": "LLOD-censored low-abundance cytokines",
+        "proteins": [
+          "IL-2",
+          "IL-12p70",
+          "IL-17C",
+          "IL-29-IFN-L1",
+          "IL-9",
+          "TSLP"
+        ],
+        "direction_in_cases": "mixed",
+        "interpretation": "uncertain",
+        "confidence": 0.9,
+        "evidence": [
+          "pct_below_llod 54 to 66 for these assays",
+          "identical case and control medians for IL-12p70, IL-9, TSLP"
+        ],
+        "rationale": "Most values fall below LLOD, so medians are imputed and ratios such as IL-2 at 2.4x are not reliable. Exclude these assays from inference."
+      }
+    ],
+    "summary": "Four assays survive BH (q<0.05): B2M and Cystatin C (both up about 1.3x, classic eGFR-sensitive markers), and NAP-2-CXCL7 and CD40L soluble (platelet-derived). Co-elevated TNF-RI/RII and FGF-23 suggest a renal-clearance axis; adjust for eGFR before claiming disease biology. PF-4-CXCL4, PDGF-A-B and PDGF-C form a platelet-release pattern consistent with pre-analytical activation; check platelet counts and collection protocol. Remaining signals (Endostatin, Osteopontin, EGFR, TNF-a) are nominal only (q>=0.14). Many 2X assays are over 40% below LLOD with identical imputed medians; their ratios are uninterpretable. Disease identity and covariates are unknown, so biological claims are provisional."
+  },
+  "raw": "{\"p_disease_signal\": 0.6, \"findings\": [{\"label\": \"Renal-clearance axis\", \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"FGF-23\", \"HAVCR1-KIM-1\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.6, \"evidence\": [\"B2M q=8.7e-05\", \"Cystatin C q=0.0038\", \"TNF-RI p=0.0089\", \"TNF-RII p=0.0027\", \"FGF-23 p=0.0056\"], \"rationale\": \"B2M and Cystatin C are GFR-sensitive; TNF receptors and FGF-23 co-rise in reduced clearance. Without eGFR data, renal function is a plausible driver. Adjust or stratify before calling this disease biology.\"}, {\"label\": \"Platelet-release pattern\", \"proteins\": [\"NAP-2-CXCL7\", \"CD40L soluble\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"PDGF-C\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.5, \"evidence\": [\"NAP-2-CXCL7 q=0.013\", \"CD40L soluble q=0.013\", \"PF-4-CXCL4 ratio 1.90\", \"PDGF-A-B ratio 2.25\"], \"rationale\": \"Alpha-granule proteins rise with ex vivo platelet activation (tube type, handling delay, centrifugation). Could also reflect real thrombocytosis or platelet-activating disease. Check platelet counts and collection protocol.\"}, {\"label\": \"Nominal secondary markers\", \"proteins\": [\"Endostatin\", \"Osteopontin\", \"TNF-a\", \"MMP-9 total\", \"EGFR\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"Endostatin q=0.26\", \"Osteopontin q=0.26\", \"TNF-a q=0.26\", \"EGFR q=0.14\"], \"rationale\": \"Raw p<0.05 but q>=0.14 after BH across about 92 assays; EGFR down, others up. Consistent with chance. Not interpretable without replication.\"}, {\"label\": \"LLOD-censored low-abundance cytokines\", \"proteins\": [\"IL-2\", \"IL-12p70\", \"IL-17C\", \"IL-29-IFN-L1\", \"IL-9\", \"TSLP\"], \"direction_in_cases\": \"mixed\", \"interpretation\": \"uncertain\", \"confidence\": 0.9, \"evidence\": [\"pct_below_llod 54 to 66 for these assays\", \"identical case and control medians for IL-12p70, IL-9, TSLP\"], \"rationale\": \"Most values fall below LLOD, so medians are imputed and ratios such as IL-2 at 2.4x are not reliable. Exclude these assays from inference.\"}], \"summary\": \"Four assays survive BH (q<0.05): B2M and Cystatin C (both up about 1.3x, classic eGFR-sensitive markers), and NAP-2-CXCL7 and CD40L soluble (platelet-derived). Co-elevated TNF-RI/RII and FGF-23 suggest a renal-clearance axis; adjust for eGFR before claiming disease biology. PF-4-CXCL4, PDGF-A-B and PDGF-C form a platelet-release pattern consistent with pre-analytical activation; check platelet counts and collection protocol. Remaining signals (Endostatin, Osteopontin, EGFR, TNF-a) are nominal only (q>=0.14). Many 2X assays are over 40% below LLOD with identical imputed medians; their ratios are uninterpretable. Disease identity and covariates are unknown, so biological claims are provisional.\"}\n\u2191 effort high this turn (effort-escalator: Jev 0.90)",
+  "cost_usd": 0.004523200000000001,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5956,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7557,
+    "output_tokens_details": {
+      "thinking_tokens": 6223
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 5956
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7557,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 5956,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 5956,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 6547
+}

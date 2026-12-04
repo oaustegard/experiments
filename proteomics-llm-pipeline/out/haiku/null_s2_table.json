@@ -1,0 +1,134 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.2,
+    "findings": [
+      {
+        "label": "Kidney-clearance markers (eGFR-linked)",
+        "proteins": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.8,
+        "evidence": [
+          "Cystatin C",
+          "B2M",
+          "NGAL-LCN2",
+          "TNF-RI",
+          "TNF-RII",
+          "egfr cohort: case 68.4 vs control 83.3"
+        ],
+        "rationale": "Renally cleared or kidney-injury markers rising with lower eGFR (68.4 vs 83.3). Cystatin C is q=0.002. Pattern fits reduced clearance; B2M and NGAL are non-significant after BH, TNF receptors nominal."
+      },
+      {
+        "label": "GDF-15 (age/kidney-linked)",
+        "proteins": [
+          "GDF-15"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "GDF-15",
+          "egfr cohort",
+          "age cohort"
+        ],
+        "rationale": "Strong q=0.002, but GDF-15 rises with age and CKD; balanced age and differing eGFR cannot separate a disease effect. Residual disease signal possible, unverified."
+      },
+      {
+        "label": "Platelet-release proteins",
+        "proteins": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.55,
+        "evidence": [
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "CD40L soluble",
+          "RANTES",
+          "PDGF-A-B"
+        ],
+        "rationale": "Alpha-granule and platelet-derived proteins co-elevated, consistent with ex vivo platelet activation during collection or processing. Collection-time and handling data are needed to exclude this. Disease-driven platelet activation remains possible."
+      },
+      {
+        "label": "Low-detection cytokines",
+        "proteins": [
+          "IL-1b",
+          "IL-31"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.2,
+        "evidence": [
+          "IL-1b pct_below_llod 54",
+          "IL-31 pct_below_llod 54",
+          "q_bh 0.12 and 0.17"
+        ],
+        "rationale": "Over half of samples below LLOD; medians sit near the detection floor and are not significant after BH. Ratios are driven by censored values and are not interpretable."
+      },
+      {
+        "label": "Site imbalance (design confounder)",
+        "proteins": [],
+        "direction_in_cases": "mixed",
+        "interpretation": "confounder",
+        "confidence": 0.5,
+        "evidence": [
+          "site A: case 18, control 34",
+          "site B: case 32, control 16"
+        ],
+        "rationale": "Site distribution differs strongly between groups and was not adjusted for. Any nominal protein difference may reflect site or batch rather than disease."
+      }
+    ],
+    "summary": "No protein shows a clearly disease-specific signal. Three reach q<0.05: Cystatin C and GDF-15 track the lower eGFR in cases (68.4 vs 83.3), and NAP-2-CXCL7 co-moves with platelet-release proteins (PF-4-CXCL4, CD40L soluble, RANTES), suggesting preanalytical activation. Site is strongly imbalanced (A 18/34; B 32/16) and unadjusted. IL-1b and IL-31 are mostly below LLOD. If the disease itself impairs kidney function, eGFR-linked markers could be disease biology. Adjusted models with eGFR, site, and collection-time data are needed before claiming a disease signal."
+  },
+  "raw": "{\"p_disease_signal\": 0.2, \"findings\": [{\"label\": \"Kidney-clearance markers (eGFR-linked)\", \"proteins\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"TNF-RI\", \"TNF-RII\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.8, \"evidence\": [\"Cystatin C\", \"B2M\", \"NGAL-LCN2\", \"TNF-RI\", \"TNF-RII\", \"egfr cohort: case 68.4 vs control 83.3\"], \"rationale\": \"Renally cleared or kidney-injury markers rising with lower eGFR (68.4 vs 83.3). Cystatin C is q=0.002. Pattern fits reduced clearance; B2M and NGAL are non-significant after BH, TNF receptors nominal.\"}, {\"label\": \"GDF-15 (age/kidney-linked)\", \"proteins\": [\"GDF-15\"], \"direction_in_cases\": \"up\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"GDF-15\", \"egfr cohort\", \"age cohort\"], \"rationale\": \"Strong q=0.002, but GDF-15 rises with age and CKD; balanced age and differing eGFR cannot separate a disease effect. Residual disease signal possible, unverified.\"}, {\"label\": \"Platelet-release proteins\", \"proteins\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"direction_in_cases\": \"up\", \"interpretation\": \"preanalytical_artifact\", \"confidence\": 0.55, \"evidence\": [\"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"CD40L soluble\", \"RANTES\", \"PDGF-A-B\"], \"rationale\": \"Alpha-granule and platelet-derived proteins co-elevated, consistent with ex vivo platelet activation during collection or processing. Collection-time and handling data are needed to exclude this. Disease-driven platelet activation remains possible.\"}, {\"label\": \"Low-detection cytokines\", \"proteins\": [\"IL-1b\", \"IL-31\"], \"direction_in_cases\": \"up\", \"interpretation\": \"uncertain\", \"confidence\": 0.2, \"evidence\": [\"IL-1b pct_below_llod 54\", \"IL-31 pct_below_llod 54\", \"q_bh 0.12 and 0.17\"], \"rationale\": \"Over half of samples below LLOD; medians sit near the detection floor and are not significant after BH. Ratios are driven by censored values and are not interpretable.\"}, {\"label\": \"Site imbalance (design confounder)\", \"proteins\": [], \"direction_in_cases\": \"mixed\", \"interpretation\": \"confounder\", \"confidence\": 0.5, \"evidence\": [\"site A: case 18, control 34\", \"site B: case 32, control 16\"], \"rationale\": \"Site distribution differs strongly between groups and was not adjusted for. Any nominal protein difference may reflect site or batch rather than disease.\"}], \"summary\": \"No protein shows a clearly disease-specific signal. Three reach q<0.05: Cystatin C and GDF-15 track the lower eGFR in cases (68.4 vs 83.3), and NAP-2-CXCL7 co-moves with platelet-release proteins (PF-4-CXCL4, CD40L soluble, RANTES), suggesting preanalytical activation. Site is strongly imbalanced (A 18/34; B 32/16) and unadjusted. IL-1b and IL-31 are mostly below LLOD. If the disease itself impairs kidney function, eGFR-linked markers could be disease biology. Adjusted models with eGFR, site, and collection-time data are needed before claiming a disease signal.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.92)",
+  "cost_usd": 0.0046567,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 6280,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 7743,
+    "output_tokens_details": {
+      "thinking_tokens": 6431
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 6280
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7743,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 6280,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 6280,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-haiku-5-5"
+  ],
+  "prompt_chars": 7378
+}

@@ -1,0 +1,112 @@
+{
+  "parsed": {
+    "p_disease_signal": 0.12,
+    "findings": [
+      {
+        "label": "Renal-clearance proteins elevated via lower eGFR in cases",
+        "proteins": [
+          "B2M",
+          "Cystatin C",
+          "TNF-RI",
+          "TNF-RII",
+          "GDF-15",
+          "HAVCR1-KIM-1"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "confounder",
+        "confidence": 0.9,
+        "evidence": [
+          "M01",
+          "AX1",
+          "P001",
+          "P002",
+          "P005",
+          "P006",
+          "P012",
+          "P015",
+          "covariate_balance.egfr"
+        ],
+        "rationale": "Unadjusted module q=2e-6 falls to adjusted z\u22480.03, q=0.83. Cases have much lower eGFR (69 vs 86), and every protein tracks eGFR strongly. Any true renal disease effect cannot be separated from this."
+      },
+      {
+        "label": "Platelet-release proteins tied to site B / processing",
+        "proteins": [
+          "CD40L soluble",
+          "NAP-2-CXCL7",
+          "PF-4-CXCL4",
+          "PDGF-A-B",
+          "RANTES"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "preanalytical_artifact",
+        "confidence": 0.85,
+        "evidence": [
+          "M02",
+          "AX1",
+          "AX2",
+          "P003",
+          "P004",
+          "P008",
+          "P010",
+          "P028",
+          "preanalytical_scores.platelet_release"
+        ],
+        "rationale": "Platelet score is higher in cases and at site B, and cases are mostly site B (35 vs 9). Fold changes collapse to ~1 after adjustment, and platelet score explains these proteins (p down to 1e-18)."
+      },
+      {
+        "label": "FGF-23 residual elevation",
+        "proteins": [
+          "FGF-23"
+        ],
+        "direction_in_cases": "up",
+        "interpretation": "uncertain",
+        "confidence": 0.15,
+        "evidence": [
+          "P007"
+        ],
+        "rationale": "Adjusted fold change stays ~1.48 but q=0.44, with 6% below LLOD. Plausibly related to eGFR or mineral metabolism, and not significant, so it is at most a hypothesis."
+      }
+    ],
+    "summary": "No protein or module reaches significance after adjustment (no q_adj < 0.10). The strong unadjusted signals are the kidney-filtration module (B2M, Cystatin C, TNF-RI/RII), explained by the eGFR imbalance, and the platelet-release module (CD40L, PF-4, NAP-2, PDGF-A-B), explained by site B / platelet activation. Case status is heavily confounded with site (35/15 vs 9/41), so power after adjustment is limited. Evidence of real disease biology is weak; the remaining nominal trends (IGFBPs, FGF-23, type-2 chemokines) are hypothesis-generating only."
+  },
+  "raw": "{\"p_disease_signal\": 0.12,\n \"findings\": [\n  {\"label\": \"Renal-clearance proteins elevated via lower eGFR in cases\",\n   \"proteins\": [\"B2M\", \"Cystatin C\", \"TNF-RI\", \"TNF-RII\", \"GDF-15\", \"HAVCR1-KIM-1\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"confounder\",\n   \"confidence\": 0.9,\n   \"evidence\": [\"M01\", \"AX1\", \"P001\", \"P002\", \"P005\", \"P006\", \"P012\", \"P015\", \"covariate_balance.egfr\"],\n   \"rationale\": \"Unadjusted module q=2e-6 falls to adjusted z\u22480.03, q=0.83. Cases have much lower eGFR (69 vs 86), and every protein tracks eGFR strongly. Any true renal disease effect cannot be separated from this.\"},\n  {\"label\": \"Platelet-release proteins tied to site B / processing\",\n   \"proteins\": [\"CD40L soluble\", \"NAP-2-CXCL7\", \"PF-4-CXCL4\", \"PDGF-A-B\", \"RANTES\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"preanalytical_artifact\",\n   \"confidence\": 0.85,\n   \"evidence\": [\"M02\", \"AX1\", \"AX2\", \"P003\", \"P004\", \"P008\", \"P010\", \"P028\", \"preanalytical_scores.platelet_release\"],\n   \"rationale\": \"Platelet score is higher in cases and at site B, and cases are mostly site B (35 vs 9). Fold changes collapse to ~1 after adjustment, and platelet score explains these proteins (p down to 1e-18).\"},\n  {\"label\": \"FGF-23 residual elevation\",\n   \"proteins\": [\"FGF-23\"],\n   \"direction_in_cases\": \"up\",\n   \"interpretation\": \"uncertain\",\n   \"confidence\": 0.15,\n   \"evidence\": [\"P007\"],\n   \"rationale\": \"Adjusted fold change stays ~1.48 but q=0.44, with 6% below LLOD. Plausibly related to eGFR or mineral metabolism, and not significant, so it is at most a hypothesis.\"}\n ],\n \"summary\": \"No protein or module reaches significance after adjustment (no q_adj < 0.10). The strong unadjusted signals are the kidney-filtration module (B2M, Cystatin C, TNF-RI/RII), explained by the eGFR imbalance, and the platelet-release module (CD40L, PF-4, NAP-2, PDGF-A-B), explained by site B / platelet activation. Case status is heavily confounded with site (35/15 vs 9/41), so power after adjustment is limited. Evidence of real disease biology is weak; the remaining nominal trends (IGFBPs, FGF-23, type-2 chemokines) are hypothesis-generating only.\"}\n\n\u2191 effort high this turn (effort-escalator: Jev 0.88)",
+  "cost_usd": 0.047514,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 12412,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1648,
+    "output_tokens_details": {
+      "thinking_tokens": 650
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 12412
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 1648,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 12412,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 12412,
+          "ephemeral_1h_input_tokens": 0
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "model_usage": [
+    "claude-sonnet-5-5"
+  ],
+  "prompt_chars": 19958
+}
