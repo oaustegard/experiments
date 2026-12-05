@@ -1,150 +1,215 @@
 # Guidance: where an LLM goes in an affinity-proteomics pipeline
 
-An LLM belongs at two points in the pipeline. Before the statistics, it turns the study design
-into analysis settings. After the statistics, it describes the ranked results. Every decision about
-which proteins matter, and which differences to discount, stays with the statistics.
+An LLM does three jobs in the pipeline. Before the statistics, it turns the study design into
+analysis settings. After them, it describes the ranked results. It also proposes checks for the
+pipeline to run. Deciding which proteins are significant, and which differences to discount as
+confounding or artifact, stays with code.
 
-This guidance comes from `proteomics-llm-pipeline` (Rounds 1-11, 2026-12-04). Claude Sonnet 5.5
-and Haiku 5.5 interpreted case/control plasma proteomics in two settings. One was simulated
-ProteinXI-like data with known truth. The other was the public MGH COVID-19 Olink Explore study
-(383 patients, 1,264 assays after QC). On the real data, each run analysed 99 patients, and 284
-held-out patients served as the replication truth. Every number below is in `RESULTS.md`, with
-its source file.
+This guidance comes from the `proteomics-llm-pipeline` experiment (2026-12-04). Claude Sonnet 5.5
+and Claude Haiku 5.5 interpreted case/control plasma proteomics in two settings. Every number
+below is in `RESULTS.md` with its source file.
+
+- **Simulation.** A 124-protein panel modelled on Meso Scale Diagnostics' ProteinXI, with a
+  planted disease signal plus kidney and platelet confounding. The truth is known.
+- **Real data.** The public MGH COVID-19 Olink Explore 1536 study (Filbin et al. 2021, Mendeley
+  dataset nf853r8xsj): emergency-department patients with acute respiratory illness, COVID-19
+  positive against negative. 1,264 assays remained after QC, which drops assays below the
+  detection limit in more than 80% of samples.
+
+## Terms
+
+- **Evidence packet.** The JSON the pipeline hands the LLM. It holds QC counts; the two artifact
+  scores by group, with a case-against-control test; covariate balance by group; each module's
+  score with unadjusted and adjusted effects and q-values; the proteins at adjusted q < 0.10 (up
+  to 60), with fold change, adjusted p and q, strongest covariate and fraction below the detection
+  limit; and the leading principal axes, annotated with their correlations to covariates and
+  modules.
+- **Raw table.** The per-protein export a lab would hand over: group medians, fold change, a
+  Mann-Whitney p-value and its q-value, sorted by p.
+- **Prompt variants.** Four per run, crossing input (packet or raw table) with instruction
+  (detailed category definitions, or a bare "what is meaningful here?"). The real-data comparison
+  covers 2 models × 4 variants × 2 case-definition settings, which makes 16 cells. Each cell ran
+  on 3 random subsamples of 99 patients, and once more with the labels shuffled.
+- **Adjusted model.** Per protein on the real data: NPX ~ case + age band + BMI band + seven
+  comorbidities + platelet score + hemolysis score, with Benjamini-Hochberg q-values.
+- **Artifact score.** For a contamination panel, the mean of the members' robust z-scores against
+  controls, where robust z is (x − control median) / (1.4826 × control MAD). The panels are
+  platelet release (PF4, PPBP, CCL5, CD40LG, PDGFB, SELP, GP6, ITGA2B) and red-cell lysis (CA1,
+  PRDX1, PRDX2, PRDX6, BLVRB). When the protein under test is a panel member, it is left out of
+  the score.
+- **Module score.** The same mean robust z over a module's members, tested in the adjusted model
+  in place of a single protein.
+- **Nuisance module.** A module whose difference is expected to come from handling or cohort
+  makeup rather than disease: the two contamination panels, and kidney filtration (CST3, B2M,
+  TNFRSF1A, TNFRSF1B, GDF15).
+- **Held-out replication.** The 284 patients outside each subsample, analysed with the same
+  adjusted model. A protein *replicates* when its held-out BH-adjusted p is below 0.05 in the
+  direction the answer gave. The *held-out top 100* is the 100 proteins with the smallest
+  held-out p.
+- **Same-count rule.** For an answer naming K disease proteins, the rule takes the K proteins with
+  the smallest adjusted p, leaving out nuisance-module members. For raw-table prompts it takes the
+  top K rows of that table instead.
 
 ## The pipeline
 
-| Step | Owner | What it produces |
+| Step | Owner | Output |
 |---|---|---|
-| 1. Study design to settings | LLM, checked by a person | case definition, covariates, contrasts |
-| 2. Statistics | code | covariate-adjusted effect and q-value per protein, artifact scores, a replication check |
+| 1. Study design to settings | LLM drafts, a person checks | case definition, covariates, contrasts |
+| 2. Statistics | code | adjusted effect and q-value per protein, artifact scores, a held-out or sensitivity check |
 | 3. Named sets | code | 10-30 modules with scores, adjusted q-values and members |
-| 4. Interpretation | LLM | programs, caveats and hypotheses; every claim cites a module or row |
-| 5. Checks the LLM proposes | code | a refit for each suggested confounder or artifact; only what survives is reported |
+| 4. Interpretation | LLM | programs, caveats and hypotheses, each citing a module or protein |
+| 5. Checks the LLM proposes | LLM proposes, code runs | a refit per suggested confounder or artifact; only what survives is reported |
 
-The original design gave the LLM a fifth job: flagging likely artifacts. On real data it did that
-job badly, so artifact handling moves into steps 2 and 5.
+The original design had the LLM flag likely artifacts itself. On real data it did that job badly
+(see "Discounting effects" below), so artifact handling moves into steps 2 and 5.
 
 ## Statistics layer requirements
 
-The LLM's answer was only as good as its input. Given the evidence packet, it never claimed a
-signal on 20 null datasets. Given the raw per-protein table and a bare question, it claimed one
-on 16 of the 20 (Haiku, 20 seeds). Brier score on P(signal) was 0.083 with the packet and 0.208
-with the bare table.
+The LLM's answer was only as good as its input. Over 20 simulated null datasets (Haiku), the raw
+table with the bare instruction claimed a disease signal (P ≥ 0.5) on 16. The packet claimed one
+on none. Over the 20 signal and 20 null datasets together, the Brier score on P(signal) was 0.083
+with the packet and 0.208 with the bare table.
 
-- **Adjust for covariates and correct for multiple testing in code.** Pass the LLM the adjusted
-  effect and q-value for each protein, not group medians.
-- **Turn contamination panels into scores and adjust for them.** Red-cell lysis and platelet
-  release went into the model as leave-one-out scores (each protein's own score leaves that
-  protein out). When the LLM was handed the hemolysis imbalance as a fact to interpret, it
-  blamed hemolysis for TCN2, NADK, LAP3 and PSME1. Those were held-out ranks 1, 2, 16 and 81,
-  and they kept their difference after adjusting for the score.
-- **Ship a replication or sensitivity check with the results.** Use held-out samples, a second
-  cohort or a refit with the suspected confounder. It is the only thing that settled whether an
-  effect was real in this experiment.
-- **Run a null and a shuffled-label dataset through every change.** A calibration failure shows
-  only there. On the one shuffled seed whose labels happened to leave an unadjusted difference
-  (q 0.015; adjusted q 0.23), the raw-table prompts named 20-24 proteins as disease. The packet
-  prompts named none.
+- **Adjust for covariates and correct for multiple testing in code.** Give the LLM adjusted
+  effects and q-values, not group medians.
+- **Put artifact scores into the model.** Do not leave them as facts for the LLM to interpret.
+  On the real data the hemolysis score was higher in cases. From that fact, Claude blamed
+  hemolysis for TCN2, NADK, LAP3 and PSME1. In one subsample's held-out patients these ranked 1,
+  2, 16 and 81, and they kept their difference with the score in the model.
+- **Ship a replication or sensitivity check.** Held-out samples, a second cohort or a refit with
+  the suspected confounder each work. Nothing else in this experiment settled whether an effect
+  was real.
+- **Run a null and a shuffled-label dataset through every change.** Calibration failures show
+  only there. In one real-data subsample, the shuffled labels happened to leave an unadjusted
+  difference (smallest q 0.015, adjusted q 0.23). There the raw-table prompts called 20-24
+  proteins disease, and the packet prompts called none.
 
 ## Named sets and the module file
 
-The models deferred to whatever the module file said. In one simulation, a disease injured the
-kidney, and the module file listed the injury marker KIM-1 under kidney filtration, a nuisance
-module. Only 1 of 18 runs that saw the packet or the cohort's eGFR found the injury. Relabelling
-the module as tubular injury, with neutral wording and nothing else changed, raised detection to
-3 of 6 (Sonnet) and 5 of 6 (Haiku). An eGFR-only statistic added on its own did nothing (0 of 6).
+The models deferred to the module file. In one simulation the disease injured the kidney, and the
+file listed the injury marker KIM-1 in kidney filtration, a nuisance module. Of 18 runs that saw
+the packet or the cohort's kidney function (3 prompt variants × 3 seeds × 2 models), 1 found the
+injury. Moving KIM-1 to a tubular-injury biology module, worded neutrally and with nothing else
+changed, gave 3 of 6 runs (Sonnet) and 5 of 6 (Haiku). Adding each protein's effect adjusted for
+eGFR alone, without the module change, gave 0 of 6.
 
-- **Build modules from GO, Reactome and STRING, not a hand-written list.** A wrong label in a
-  curated file misleads every downstream reader, human or model. This experiment used a
-  17-module hand-written file and never tested standard enrichment.
-- **Keep nuisance modules narrow and test their members.** The real-data rule that dropped
-  nuisance-module proteins discarded 7 significant proteins, and none of them replicated.
-- **Write module notes as descriptions, not instructions.** A note that stated the simulator's
-  own rule raised detection by about one run per model, which measures deference, not analysis.
+- **Build modules from GO, Reactome and STRING.** A wrong label in a hand-written file misleads
+  every reader downstream. This experiment used hand-written files (17 modules on the real data)
+  and never tested standard enrichment.
+- **Keep nuisance modules narrow.** On the real data, leaving out nuisance-module members removed
+  7 proteins that were significant in a subsample. None of the 7 replicated.
+- **Write module notes as descriptions, not instructions.** A note that restated the simulator's
+  rule added about one detection per model. That measures deference.
 
-## LLM jobs: design reading and description
+## LLM jobs
 
-- **Reading the study design.** In simulation, one line of case definition ("cases have type 2
-  diabetes with diabetic kidney disease; controls do not") took nephropathy detection from 0 of 24
-  runs to 24 of 24. False kidney calls on null data fell from 12 of 24 to 4 of 24. Rewording the
-  category definitions instead traded one error for another: 17 of 24 detections, but 12 of 24
-  false calls. A case definition is text a fixed rule cannot use, and the LLM used it correctly.
-- **Describing results.** Gemini 4 Neon graded the 96 real-data answers against the input and the
-  held-out results. 364 of 376 findings had no major factual error, and none got the biology
-  wrong. Grouping proteins into programs and stating caveats scored 3.33 of 5 for what the answer
-  adds beyond a ranked list. Of 358 specific additions, 199 were fully correct and 88 partly
-  correct. The useful parts were naming the interferon and acute-phase programs, noticing that
-  controls were older and more comorbid, noticing the hemolysis difference, and flagging
-  detection-limit censoring.
+**Reading the study design.** In the kidney-disease simulation, one added line ("cases have type 2
+diabetes with diabetic kidney disease; controls do not") took detection from 0 of 24 runs to 24 of
+24. On null data labelled "rheumatoid arthritis", where cases still had lower kidney function,
+false kidney calls were 4 of 24, against 12 of 24 without a case definition. Rewording the
+category definitions instead gave 17 of 24 detections with the same 12 of 24 false calls. A fixed
+rule cannot use a case definition, and the LLM used it correctly. The definition has a cost on
+noise: on shuffled real labels it raised false signals from 4 to 6, counted across all prompt
+variants and both models. The pipeline's null check has to cover it.
+
+**Describing results.** Gemini 4 Neon, a Google model used as the grader, graded the 48 real-label
+answers against the input, the same-count rule's output and the held-out results. 364 of 376
+findings had no major factual error against the input. None had wrong biology. On a 1-5 scale for
+what an answer adds beyond the rule's ranked list, the mean was 3.33, where 3 means correct
+grouping into programs plus at least one correct caveat. Of 358 specific additions, 199 were
+fully correct and 88 partly correct. The useful additions were:
+- naming the interferon and acute-phase programs;
+- noticing that controls were older and more comorbid;
+- noticing the hemolysis difference;
+- flagging detection-limit censoring.
+
+**Proposing checks.** This is the safe form of artifact and confounder flagging (step 5). The LLM
+writes "refit with hemolysis score as a covariate" or "refit in patients without kidney disease",
+and the pipeline runs the refit. The experiment never ran this loop; it is the design the next
+section's evidence points to.
 
 ## Jobs to keep away from the LLM
 
-- **Choose the significant proteins.** For each answer, a rule took the same number of proteins
-  from the top of the adjusted p-value list. Against the held-out top 100, the rule did at least
-  as well as Claude in all 16 model-by-prompt cells. Claude was ahead in one cell, by 0.006, and
-  as much as 0.28 behind (Haiku with the packet: 0.68 against 0.96). In simulation the same kind
-  of rule named the planted interferon signal in 20 of 20 seeds, against 17 for Haiku with the
-  packet.
-- **Discount effects.** Claude moved proteins to confounder, artifact or uncertain findings with
-  plausible stories. In the held-out patients, under the same covariate adjustment, 0.67 of its
-  confounder proteins still differed, as did 0.76 of its artifact proteins and 0.73 of its
-  uncertain ones. Its disease proteins replicated at 0.91. Among held-out patients with no kidney
-  disease, 0.59 (Sonnet) and 0.69 (Haiku) of the proteins it blamed on kidney disease still
-  differed. Haiku also discounted IFNL1 for detection-limit censoring, though IFNL1 was a held-out
-  top-10 protein. Neon found misleading claims, mostly of this kind, in 45 of 48 answers.
-- **Read the raw results table.** See the null and shuffled-label numbers above.
-- **Work from the disease name without a check.** Told that cases had COVID-19, Sonnet with the
-  table named 42 proteins instead of 25. Precision against the held-out top 100 fell from 0.77 to
-  0.57. The added proteins were mostly real but weaker. On shuffled labels, the case definition
-  produced 6 false signals across arms, against 4 without it.
+**Choosing the significant proteins.** Precision was scored against the held-out top 100. The
+same-count rule did better than Claude in 15 of the 16 real-data cells. Claude was ahead in the
+16th by 0.006. The largest gap was Haiku reading the packet without a case definition: 0.68
+against the rule's 0.96. In simulation, a rule calling every biology module at adjusted q < 0.05
+named the planted interferon signal in 20 of 20 datasets, against 17 for Haiku with the packet.
+
+**Discounting effects.** Claude moved proteins into confounder, artifact or uncertain findings
+with plausible explanations. In the held-out patients, under the same adjusted model, these
+replicated:
+
+| Claude's label | Share that replicated |
+|---|---|
+| disease biology | 0.91 |
+| preanalytical artifact | 0.76 (0.70 with the artifact scores in the model) |
+| uncertain | 0.73 |
+| confounder | 0.67 |
+
+Among held-out patients with no kidney disease, 0.59 (Sonnet) and 0.69 (Haiku) of the proteins
+Claude blamed on kidney disease still differed. Haiku also set aside IFNL1 for detection-limit
+censoring, though IFNL1 ranked in the held-out top 10. Neon recorded a misleading claim in 45 of
+the 48 answers, mostly of this kind. Replication does not prove an effect is disease biology: the
+held-out patients share the cohort's imbalance, and kidney disease is recorded only as a yes/no
+comorbidity. Still, Claude's discounting went against both the adjusted statistics it was given
+and every check that was run.
+
+**Reading the raw table.** See the null and shuffled-label results above.
+
+**Expanding the list from the disease name.** Told the cases had COVID-19, Sonnet reading the raw
+table named 42 proteins instead of 25. Precision against the held-out top 100 fell from 0.77 to
+0.57. Most of the added proteins replicated, with weaker effects than the ones the rule takes
+first.
 
 ## The interpretation contract
 
-The prompt and the output schema should enforce these rules, and code should check them:
+Write these rules into the prompt and output schema, and check them in code. Rules 1, 2 and 4
+were used in the experiment; rule 3 is the recommended design and was not tested.
 
-1. **Input:** the evidence packet (QC, artifact scores by group, covariate balance, modules with
-   adjusted q-values, proteins with adjusted statistics) plus the case definition. Do not include
-   the raw table.
-2. **Output:** JSON with P(disease signal) and findings. Each finding has a label, proteins, a
-   direction, an interpretation (disease biology, confounder, preanalytical artifact or
-   uncertain), a confidence and the evidence ids it cites. Claude's citations were accurate (364
-   of 376 findings).
-3. **No contradicting a cited statistic.** A protein at adjusted q < 0.05 cannot be moved to
-   confounder or artifact by argument. The LLM may instead emit a check, such as "refit with
-   hemolysis score as a covariate" or "refit in patients without kidney disease". The pipeline
-   runs the check, and the finding stands or falls on the refit. Citing a row did not stop Claude
-   contradicting it: it called proteins with significant adjusted q-values confounders. This step
-   was not tested; it is the design the evidence points to.
-4. **Hypotheses are labelled as hypotheses.** Programs and mechanisms go into the description,
-   not into the list of significant proteins.
+1. **Input.** Give the evidence packet and the case definition. Do not give the raw table.
+2. **Output.** Return JSON with P(disease signal) and a list of findings. Each finding has a label,
+   proteins, a direction, an interpretation (disease biology, confounder, preanalytical artifact or
+   uncertain), a confidence and the packet ids it cites. Neon found Claude's statements about the
+   packet accurate in 364 of 376 findings. That covers the numbers the findings quote, not whether
+   the conclusion follows from them.
+3. **No discounting a significant protein by argument.** A protein at adjusted q < 0.05 can be
+   labelled confounder or artifact only as a proposal attached to a check. It stays on the
+   significant list until the pipeline's refit removes it. Claude cited significant rows and still
+   called them confounders, so a citation requirement alone does not prevent this.
+4. **Label mechanisms as hypotheses.** Programs and mechanisms belong to the description, not to
+   the significant list.
 
 ## Evaluating an LLM layer
 
-- **Compare against a fixed rule at the same output size**, not only against other prompts. In
-  the simulation, a rule with no LLM matched or beat every prompt variant the rounds compared.
+- **Compare against a same-count rule**, with K set to the number of proteins the LLM named, not
+  only against other prompts. In the simulation, a rule with no LLM matched or beat every prompt
+  variant tested.
 - **Score against independent truth**: held-out samples, a replication cohort or published
-  results. A strong published signal makes this cheap.
-- **Score the discounting separately from the description.** The description graded well while
-  the discounting was mostly wrong. A single overall grade would have hidden that.
-- **Validate any LLM grader with planted errors.** Neon and Carbon each caught 8 of 8 corrupted
-  findings, and they agreed within one point of the 1-5 scale on 32 of 32 answers.
-- **Price the run from one real call, pilot on 10 items or fewer, and ask before spending over
-  $5.** The Gemini grading was quoted at $20 and cost $40.52, more than the question needed.
+  results.
+- **Score discounting separately from description.** Here the description graded well while the
+  discounting was mostly wrong. One overall grade would have hidden that.
+- **Validate an LLM grader with planted errors.** Eight answers were copied with one finding's
+  direction flipped and a false sentence added. Neon and a second grader, Gemini 4 Carbon, each
+  flagged all 8. The two graders agreed within one point on all 32 answers both graded.
+- **Price the run from one real call, pilot on 10 items or fewer, and get approval before
+  spending over $5.** The Gemini grading was quoted at $20 and cost $40.52.
 
 ## Model choice
 
-Neither model fixed the discounting problem. A Haiku packet call cost about $0.01, and a Sonnet
-packet call about $0.11 (Round 10: 48 calls each, $0.49 against $5.21). Sonnet named more proteins
-and was more precise with the packet (0.78 against 0.68 without a case definition). Both were
-equally calibrated on shuffled labels. For a description layer behind the contract above, Haiku is
-the cost-effective default. Use Sonnet where the description is the deliverable.
+Neither model fixed the discounting. On the real data, a packet call cost about $0.01 on Haiku and
+about $0.11 on Sonnet (48 calls each: $0.49 against $5.21). Without a case definition, Sonnet's
+packet answers were more precise than Haiku's (0.78 against 0.68 against the held-out top 100) and
+named more proteins (14 per run against 6). On shuffled labels the two behaved the same. For a
+description layer bound by the contract, Haiku is the cost-effective default. Use Sonnet where the
+written description is itself the deliverable.
 
 ## Not tested
 
-- GO, Reactome or STRING enrichment in place of the hand-written module file.
-- Literature lookup. Every call ran with tools off. A headless `claude -p` child cannot use the
-  claude.ai PubMed connector. With `curl` allowed, it can query NCBI E-utilities directly.
-- The propose-then-test loop in contract rule 3.
+- GO, Reactome or STRING enrichment in place of the hand-written module files.
+- Literature lookup. Every call ran with tools off. A headless `claude -p` call cannot use the
+  claude.ai PubMed connector; with `curl` allowed, it can query NCBI E-utilities directly.
+- The propose-then-test loop (step 5, contract rule 3).
 - A ProteinXI study with a known answer, and grading by working scientists instead of Gemini.
-- More than one real disease. COVID-19 gives an unusually strong plasma signal: 599 proteins are
-  significant in the published model.
+- A second real disease. COVID-19 gives an unusually strong plasma signal: Filbin et al.'s
+  adjusted model finds 599 significant proteins.
