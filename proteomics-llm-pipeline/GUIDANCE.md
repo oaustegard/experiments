@@ -9,7 +9,7 @@ This guidance comes from the `proteomics-llm-pipeline` experiment (2026-12-04). 
 and Claude Haiku 5.5 interpreted case/control plasma proteomics in two settings. Every number
 below is in `RESULTS.md` with its source file.
 
-- **Simulation.** A 124-protein panel modelled on Meso Scale Diagnostics' ProteinXI, with a
+- **Simulation.** A 124-protein panel modelled on a commercial immunoassay discovery panel, with a
   planted disease signal plus kidney and platelet confounding. The truth is known.
 - **Real data.** The public MGH COVID-19 Olink Explore 1536 study (Filbin et al. 2021, Mendeley
   dataset nf853r8xsj): emergency-department patients with acute respiratory illness, COVID-19
@@ -210,6 +210,6 @@ written description is itself the deliverable.
 - Literature lookup. Every call ran with tools off. A headless `claude -p` call cannot use the
   claude.ai PubMed connector; with `curl` allowed, it can query NCBI E-utilities directly.
 - The propose-then-test loop (step 5, contract rule 3).
-- A ProteinXI study with a known answer, and grading by working scientists instead of Gemini.
+- A real immunoassay-panel study with a known answer, and grading by working scientists instead of Gemini.
 - A second real disease. COVID-19 gives an unusually strong plasma signal: Filbin et al.'s
   adjusted model finds 599 significant proteins.

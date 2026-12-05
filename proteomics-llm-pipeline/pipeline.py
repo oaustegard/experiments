@@ -11,7 +11,7 @@ import yaml
 from scipy import stats
 
 HERE = Path(__file__).resolve().parent
-MIN_QUANT = 0.20  # MSD's rule: drop assays quantifiable in fewer than 20% of samples
+MIN_QUANT = 0.20  # common vendor rule: drop assays quantifiable in fewer than 20% of samples
 ARTIFACT_Z = 2.5
 
 

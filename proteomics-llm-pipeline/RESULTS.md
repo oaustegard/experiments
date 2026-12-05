@@ -4,8 +4,8 @@ A study of this kind measures a few hundred plasma proteins in cases and control
 differences matter. Many of the biggest differences usually come from how the groups were
 recruited or how the blood was handled. Lower kidney function raises every small filtered protein,
 and slow processing releases platelet proteins. Disease effects are somewhere in what remains.
-This experiment simulates such a study on a panel shaped like ProteinXI from Meso Scale Diagnostics
-(MSD): absolute pg/mL, with censoring at a detection limit. It plants one real disease signal, an
+This experiment simulates such a study on a panel shaped like a commercial immunoassay discovery
+panel: absolute pg/mL, with censoring at a detection limit. It plants one real disease signal, an
 interferon-gamma program (a set of proteins that interferon-gamma induces together), beside kidney
 and platelet confounding. Claude is then asked to sort the differences, given one of two inputs:
 the per-protein results table a lab would export, or an evidence packet from a deterministic
@@ -149,8 +149,8 @@ for describing the ranked list and fails when it overrides the adjusted statisti
 
 ## Method
 
-**Data.** `sim.py` simulates 50 cases and 50 controls on 124 assays named after ProteinXI Human
-Discovery 400 assays, with typical plasma concentrations, four dilution plates, a detection limit
+**Data.** `sim.py` simulates 50 cases and 50 controls on 124 assays named after commercially available
+immunoassay targets, with typical plasma concentrations, four dilution plates, a detection limit
 and a quantification limit (3x the detection limit). About 70% of values are quantifiable and
 12% fall below detection. Log concentrations come from latent factors with loadings in
 `panel.py`:
@@ -179,7 +179,7 @@ eGFR and site imbalance plus tubular injury that eGFR does not explain (KIM-1 +0
 +0.15, FGF-23 +0.10, Osteopontin +0.08).
 
 **Pipeline** (`pipeline.py`, sees no ground truth):
-- drops assays quantifiable in fewer than 20% of samples, the rule MSD's posters use;
+- drops assays quantifiable in fewer than 20% of samples, a common vendor rule;
 - scores platelet release and red-cell lysis per sample from curated markers (the platelet and
   hemolysis scores);
 - fits per-protein models unadjusted and adjusted for age, sex, BMI, eGFR, site and the platelet
@@ -429,7 +429,7 @@ Round 6, in order of value per cost:
 3. 20 seeds on Haiku with AUROC and Brier score on P(signal) in place of the 0.5 cut.
 4. Remove the circularity: someone who has not seen `modules_v2.yaml` writes new disease
    scenarios (including one that acts only through filtration loss) against the frozen
-   pipeline, or the frozen pipeline runs on published Olink or MSD case/control data.
+   pipeline, or the frozen pipeline runs on published Olink or other immunoassay case/control data.
 
 ### Round 6 (2026-12-04): ablation, leave-one-out scores, 20 seeds
 

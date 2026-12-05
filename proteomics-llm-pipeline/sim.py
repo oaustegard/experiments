@@ -1,4 +1,4 @@
-"""Simulate a ProteinXI-like case/control study with known structure.
+"""Simulate an immunoassay-panel case/control study with known structure.
 
 simulate(scenario, seed) -> (meas, meta, assay_info)
   meas:  one row per sample x assay: sample, assay, conc_pg_ml (NaN below LLOD), flag

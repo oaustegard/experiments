@@ -1,6 +1,6 @@
-"""Simulated ProteinXI-like panel and the simulator's ground truth.
+"""Simulated immunoassay panel and the simulator's ground truth.
 
-Assay names follow ProteinXI Human Discovery 400 assays listed on MSD's 2026 posters. Baseline
+Assay names follow commercially available plasma immunoassay targets. Baseline
 concentrations are typical plasma values (pg/mL), rounded; they only need to be plausible.
 
 Everything in TRUTH is visible to the simulator and the scorer, never to the pipeline or the LLM.

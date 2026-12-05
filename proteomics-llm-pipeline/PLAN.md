@@ -1,7 +1,7 @@
 # Plan: can an LLM say what is meaningful in an affinity-proteomics table?
 
-Oskar, 2026-12-04, after looking at MSD's ProteinXI platform (absolute pg/mL, about 390
-immunoassays on four dilution plates): he has found "what's meaningful in hundreds of protein
+Oskar, 2026-12-04, after looking at a commercial immunoassay discovery platform (absolute
+pg/mL, about 390 immunoassays on four dilution plates): he has found "what's meaningful in hundreds of protein
 signals" not LLM shaped in the past, and wanted to know whether a specialized model plus an LLM
 could do it. The design discussed in the chat: deterministic stages turn the plate data into a few
 dozen scored, named findings (QC, covariate-adjusted statistics, a curated module file, dominant
@@ -16,14 +16,14 @@ does it stay quiet when there is nothing to find?
 
 ## Fixture
 
-Simulated data, so the ground truth is known. There is no public ProteinXI data, and public Olink
-data has no known answer. The panel is 120 assays named after ProteinXI Human Discovery 400 assays,
+Simulated data, so the ground truth is known. There is no public data for that platform, and public Olink
+data has no known answer. The panel is 120 assays named after commercially available immunoassay targets,
 with typical plasma concentrations, censoring at a detection limit and four dilution plates. 50
 cases and 50 controls. Each sample's log10 concentrations come from latent factors:
 
 - kidney function (eGFR), age, BMI and sex, with published-direction loadings (cystatin C, B2M,
   TNF-R1/R2, GDF-15 rise as eGFR falls; leptin with BMI and female sex; NfL and GDF-15 with age);
-- platelet release, high at site B (mean 2.0 factor units, a processing delay, as in MSD's breast-cancer poster);
+- platelet release, high at site B (mean 2.0 factor units, a processing delay, as in a published vendor case study);
 - red-cell lysis in about 8% of samples, unrelated to group;
 - a background inflammation factor;
 - a disease effect in cases: an interferon-gamma program (CXCL9/10/11 strongest, then Galectin-9,
