@@ -692,7 +692,7 @@ flagged. Its discounting of effects is where it goes wrong.
 
 ### Closed (2026-12-05)
 
-Oskar closed the experiment. Where an LLM fits in the three-layer design, on this evidence:
+Oskar closed the experiment. `GUIDANCE.md` sets out the full guidance. Where an LLM fits in the three-layer design, on this evidence:
 before the statistics, turning the study design into settings (the case definition was its one
 clear win); after them, labelling and describing the ranked list. Deciding what to discount
 belongs to the statistics: an LLM may propose a confounder or artifact check, and the pipeline
