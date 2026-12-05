@@ -1,6 +1,6 @@
 # Adversarial review by Gemini 4 Neon (2026-12-04)
 
-Three calls via the Muninn generate tool (model neon, thinking budget 1024), each given one part of the experiment: A the RESULTS.md, B sim.py and pipeline.py, C score.py, arms.py, modules_v2.yaml and the panel truth. Replies verbatim. Triage is in RESULTS.md under External review.
+Three calls via the Muninn generate tool (model neon, thinking budget 1024), each given one part of the experiment: A the RESULTS.md, B sim.py and pipeline.py, C score.py, arms.py, modules_v2.yaml and the panel truth. Replies verbatim, except that vendor and product names were later replaced with generic terms. The review covers RESULTS.md as it stood after Round 5; later rounds respond to it. Triage is in RESULTS.md under External review.
 
 ## A
 
@@ -9,7 +9,7 @@ Three calls via the Muninn generate tool (model neon, thinking budget 1024), eac
 **1. Author-wrote-simulator-and-fix circularity (data leakage)**
 * *Claim:* "Yes, when the packet's knowledge base is right" / "A corrected packet recovered the kidney injury without hurting calibration."
 * *Mechanism:* The same author who planted `KIM-1 (+0.25)` and `NGAL (+0.15)` in `sim.py` then created `tubular_injury: [KIM-1, NGAL]` in `modules_v2.yaml` plus a bespoke design note. In real proteomics, curators do not know which two proteins carry the disease signal. Overfitting the module file to the data-generating process (DGP) guarantees recovery and proves only that the LLM obeys explicit labels, not that the pipeline improves discovery.
-* *Cheapest check:* Freeze `modules_v2.yaml` and evaluate on 3–4 *unseen* disease programs (or published Olink or immunoassay case-control tables) without editing the knowledge base.
+* *Cheapest check:* Freeze `modules_v2.yaml` and evaluate on 3–4 *unseen* disease programs (or published Olink or other affinity-proteomics case-control tables) without editing the knowledge base.
 
 **2. eGFR adjustment when disease lowers eGFR (mediator / collider bias)**
 * *Claim:* Adjusted statistics and `fc_adj_egfr_only` separate disease from kidney confounding.
@@ -50,7 +50,7 @@ Three calls via the Muninn generate tool (model neon, thinking budget 1024), eac
 
 ### 3. Proposed Round 6
 
-1. **Break the author-knows-truth circularity (blinded external evaluation):** Freeze `modules_v2.yaml` and `pipeline.py`. Have a second researcher—who never sees `modules_v2.yaml`—generate 4 unseen disease scenarios (e.g., endothelial, complement, fibrotic, and a *pure-eGFR-mediated* glomerular injury), **or** run the frozen pipeline on 3 published Olink or immunoassay case-control summary tables with known biology and real renal/preanalytical confounding.
+1. **Break the author-knows-truth circularity (blinded external evaluation):** Freeze `modules_v2.yaml` and `pipeline.py`. Have a second researcher—who never sees `modules_v2.yaml`—generate 4 unseen disease scenarios (e.g., endothelial, complement, fibrotic, and a *pure-eGFR-mediated* glomerular injury), **or** run the frozen pipeline on 3 published Olink or other affinity-proteomics case-control summary tables with known biology and real renal/preanalytical confounding.
 2. **Ablate Round 5:** Run a 2×2 factorial (module fix × eGFR-only stat, dropping the design note) on renal + null.
 3. **Power, calibration, and stress-testing:** Increase to 20 seeds on Haiku (10 on Sonnet), replace the 0.5 threshold with AUROC and Brier score, and add a steep-eGFR null dataset to test whether `table_bare`'s Round-4 win is real discrimination.
 
@@ -69,9 +69,9 @@ Three calls via the Muninn generate tool (model neon, thinking budget 1024), eac
 
 ### 2. Simulator Realism & Evaluation Flaws (`sim.py`, `pipeline.py`)
 
-* **Overly clean, linear-Gaussian data-generating process (`simulate`):** All biological and technical effects enter strictly linearly and additively on the `log10` scale with Gaussian residuals. Real Olink/immunoassay plasma proteomics exhibits heavy-tailed outliers, non-linear renal clearance curves (hyperbolic/log-eGFR relationships for low-MW proteins), and assay-specific batch/bridge effects—none of which exist here, making linear OLS adjustment (`X_adj`) an exact oracle match to the simulator.
+* **Overly clean, linear-Gaussian data-generating process (`simulate`):** All biological and technical effects enter strictly linearly and additively on the `log10` scale with Gaussian residuals. Real affinity-proteomics plasma proteomics exhibits heavy-tailed outliers, non-linear renal clearance curves (hyperbolic/log-eGFR relationships for low-MW proteins), and assay-specific batch/bridge effects—none of which exist here, making linear OLS adjustment (`X_adj`) an exact oracle match to the simulator.
 * **Trivialized `perm` null scenario (`simulate`):** `shown_group = rng.permutation(group)` permutes the group label *after* `egfr`, `site_b`, `platelet`, and `disease` were generated from the original `is_case`. This breaks confounding between `group` and `egfr`/`site_B`, turning `perm` into an unconfounded null rather than testing false-positive control under real confounding.
-* **Negligible plate effects (`simulate`):** `plate_of` is randomized with a tiny offset (`N(0, 0.03)`), avoiding the plate-by-site/case confounding common in real immunoassay studies.
+* **Negligible plate effects (`simulate`):** `plate_of` is randomized with a tiny offset (`N(0, 0.03)`), avoiding the plate-by-site/case confounding common in real plate-based immunoassay studies.
 * **Weak Arm A baseline (`naive_table`):** Comparing the full evidence packet against unadjusted Mann-Whitney tests with no site/covariate stratification creates a strawman baseline that overstates the incremental value of the LLM-plus-packet system.
 
 [usage: gemini-4-neon input 6625, output 1146, thinking 2052 tokens]

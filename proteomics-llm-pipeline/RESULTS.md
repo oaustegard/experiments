@@ -4,8 +4,8 @@ A study of this kind measures a few hundred plasma proteins in cases and control
 differences matter. Many of the biggest differences usually come from how the groups were
 recruited or how the blood was handled. Lower kidney function raises every small filtered protein,
 and slow processing releases platelet proteins. Disease effects are somewhere in what remains.
-This experiment simulates such a study on a panel shaped like a commercial immunoassay discovery
-panel: absolute pg/mL, with censoring at a detection limit. It plants one real disease signal, an
+This experiment simulates such a study on a simulated immunoassay panel that reports absolute
+concentrations (pg/mL), with censoring at a detection limit. It plants one real disease signal, an
 interferon-gamma program (a set of proteins that interferon-gamma induces together), beside kidney
 and platelet confounding. Claude is then asked to sort the differences, given one of two inputs:
 the per-protein results table a lab would export, or an evidence packet from a deterministic

@@ -9,8 +9,9 @@ This guidance comes from the `proteomics-llm-pipeline` experiment (2026-12-04). 
 and Claude Haiku 5.5 interpreted case/control plasma proteomics in two settings. Every number
 below is in `RESULTS.md` with its source file.
 
-- **Simulation.** A 124-protein panel modelled on a commercial immunoassay discovery panel, with a
-  planted disease signal plus kidney and platelet confounding. The truth is known.
+- **Simulation.** A 124-protein immunoassay panel reporting absolute concentrations, with
+  detection-limit censoring, a planted disease signal, and kidney and platelet confounding. The
+  truth is known.
 - **Real data.** The public MGH COVID-19 Olink Explore 1536 study (Filbin et al. 2021, Mendeley
   dataset nf853r8xsj): emergency-department patients with acute respiratory illness, COVID-19
   positive against negative. 1,264 assays remained after QC, which drops assays below the
