@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-04T01:51:42.030389+00:00",
+ "last_run": "2026-12-05T01:51:23.986032+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -1032,6 +1032,39 @@
    "practical": "LOW",
    "attempts": 1,
    "review": "Frozen non-text encoder + ~10 labeled pairs + a ridge map, then top-5 retrieved corpus descriptions into an LLM prompt; 66.2 vs 51.3 for fine-tuned VLMs on simulation questions. The gains sit on scientific signals with small templated corpora, gte-base through the same map scores 69.0, and random same-system descriptions score 77.3, so the map mostly recognizes the system. Nothing in the current stack has a frozen non-text encoder plus description corpus to apply it to; code is public (galilai-group/platonic-reasoning)."
+  },
+  "2611.41659": {
+   "title": "Time to Ground: Can GUI Grounding Match Human Efficiency?",
+   "first_seen": "2026-12-05",
+   "best_rank": 16,
+   "upvotes": 244,
+   "reviewed": "2026-12-05",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "GUI-grounding benchmark scoring accuracy and latency together against human completion time (H-GATE). Its transferable finding is that thinking mode and zoom-in raise accuracy yet lower the deadline-bound score in every paired config; the GUI domain and single-request vLLM setup don't carry over to Muninn's routing."
+  },
+  "2612.04362": {
+   "title": "EmbodiVerse: Benchmarking General Physical Intelligence for Open-World Embodiments",
+   "first_seen": "2026-12-05",
+   "best_rank": 18,
+   "upvotes": 238,
+   "reviewed": "2026-12-05",
+   "read": "full",
+   "practical": "NONE",
+   "attempts": 1,
+   "review": "Simulated robotics benchmark (1,000 tasks, 143 embodiments) driven by foundation-model agents via MCP tools and code. Off-path; the only routing-adjacent number is that the cheap model costs far more per success, a generic point."
+  },
+  "2612.00725": {
+   "title": "PuzzleMixEscape: Let Multimodal Large Language Models Explore, Think, and Act",
+   "first_seen": "2026-12-05",
+   "best_rank": 21,
+   "upvotes": 231,
+   "reviewed": "2026-12-05",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "3D escape-room benchmark plus CoordMem, a separate curator agent that picks step-relevant memory for the solver: escape rate 52.9% to 57.1%, while a full memory dump stays at 52.9%. One run per model on 94 levels with no CIs, so the effect is unestablished; a curator-vs-full-dump check on Muninn's own traces would be the cheap test."
   }
  }
 }
