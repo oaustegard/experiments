@@ -689,3 +689,14 @@ misleading count follows from the held-out data as much as from Gemini's judgmen
 table above gives the same result without a grader. What Claude adds is description: programs
 named correctly, the cohort imbalance and the hemolysis difference noticed, detection limits
 flagged. Its discounting of effects is where it goes wrong.
+
+### Closed (2026-12-05)
+
+Oskar closed the experiment. Where an LLM fits in the three-layer design, on this evidence:
+before the statistics, turning the study design into settings (the case definition was its one
+clear win); after them, labelling and describing the ranked list. Deciding what to discount
+belongs to the statistics: an LLM may propose a confounder or artifact check, and the pipeline
+runs it. Two parts of the original design were never tested: enrichment against GO, Reactome or
+STRING (a hand-written module file stood in) and literature lookup (every call ran with tools off).
+A headless `claude -p` child cannot use the claude.ai PubMed connector; one with `curl` allowed can
+query NCBI E-utilities directly, which is how a literature arm would be run.
