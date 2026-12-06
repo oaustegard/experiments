@@ -19,6 +19,7 @@ const PAIR = fs.readFileSync(path.join(ROOT, "port-pair/web/pair.js"), "utf8")
   .replace("https://austegard.com/experiments/port-pair/web/switchboard.html", "http://localhost:8100/port-pair/web/switchboard.html");
 if (!PAIR.includes("localhost:8100")) throw new Error("switchboard URL not found in pair.js");
 
+const GAP_MS = +(process.env.PP_GAP_MS || 5000); // time between the two bookmarklet clicks
 const COOP = { "Cross-Origin-Opener-Policy": "same-origin-allow-popups" };
 const FAKE_CLAUDE_CODE = `<!DOCTYPE html><html data-pp-site="claude.ai"><head><title>Fake Claude Code</title></head><body>
 <div data-testid="epitaxy-virtual-transcript" style="width:600px;height:300px"></div>
@@ -97,6 +98,10 @@ function check(name, cond, detail) { console.log(`${cond ? "PASS" : "FAIL"} ${na
     const claude = await ctx.newPage(); await claude.goto("http://localhost:8101/code/session_test");
     const gemini = await ctx.newPage(); await gemini.goto("http://localhost:8102/");
     const popC = await run(claude);
+    const closed = (p) => p.isClosed() ? Promise.resolve(true) : p.waitForEvent("close", { timeout: 8000 }).then(() => true, () => false);
+    check("first switchboard closes before the second tab joins", await closed(popC));
+    await claude.waitForTimeout(GAP_MS); // the worker must hold the first tab's place with no window open
+    check("first tab still has its place in the switchboard", /Waiting for the other tab/.test(await claude.evaluate(() => document.querySelector("#port-pair-host").shadowRoot.querySelector(".st").textContent)));
     const popG = await run(gemini);
     const paired = (tab) => tab.waitForFunction(() => window.__portPair.state().peer, null, { timeout: 15000 }).then(() => true, () => false);
     check("claude tab paired", await paired(claude));
@@ -111,9 +116,8 @@ function check(name, cond, detail) { console.log(`${cond ? "PASS" : "FAIL"} ${na
     check("switchboard logged the refusal", (await popE.textContent("body")).includes("refused a hello from http://localhost:8103"));
     await evil.close();
 
-    const closed = (p) => p.isClosed() ? Promise.resolve(true) : p.waitForEvent("close", { timeout: 8000 }).then(() => true, () => false);
-    check("both switchboards close themselves after pairing", (await closed(popC)) && (await closed(popG)));
-    check("claude panel reports the switchboard closed after pairing", /closed itself/.test(await claude.evaluate(() => document.querySelector("#port-pair-host").shadowRoot.querySelector(".st").textContent)));
+    check("second switchboard closes itself", await closed(popG));
+    check("claude panel reports Paired", /^Paired/.test(await claude.evaluate(() => document.querySelector("#port-pair-host").shadowRoot.querySelector(".st").textContent)));
     await claude.waitForTimeout(2500);
     check("an earlier gemini block is not sent", (await gemini.evaluate(() => window.prompts.length)) === 0);
 

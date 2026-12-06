@@ -1,52 +1,64 @@
-// SharedWorker that introduces switchboard popups to each other.
+// SharedWorker that introduces Port Pair tabs to each other.
 //
-// Each Port Pair tab opens its own switchboard popup on this origin. The popups are top-level windows on the same
-// origin, so they all reach this one worker (a SharedWorker inside a cross-site iframe would be partitioned per
-// top-level site, which is why the switchboard is a popup and not a hidden frame). When two popups are registered,
-// the worker creates a MessageChannel and gives one end to each; the popups pass their end on to the tab that opened
-// them. After that the two tabs talk over the channel directly and nothing here sees their messages.
+// Each tab opens a switchboard popup on this origin and hands it one end of a fresh MessageChannel (the tab's link).
+// The popup passes that link straight on to this worker and closes. The worker therefore holds a direct line to every
+// waiting tab. When a second tab arrives, the worker checks that the waiting tab still answers, creates a new
+// MessageChannel and sends one port down each tab's link. From then on the two tabs talk directly and nothing here
+// sees their messages.
 //
-// Liveness: a closed popup sends no event, so each popup holds a Web Lock named after its id and the worker queues a
-// request for the same lock. The request is granted only when the popup is gone.
-const peers = new Map(); // id -> { port, host, label, title, at }
+// Popups are top-level windows on one origin, so they all reach this one worker; a SharedWorker inside a cross-site
+// iframe would be partitioned per top-level site. The worker is created with { extendedLifetime: true } so it can
+// outlive the popup that started it; where that option is missing, the popup stays open until its tab is paired.
+const tabs = new Map(); // id -> { link, host, label, title, at, popup, pong }
 
-function roster() {
-  const list = [...peers.entries()].map(([id, p]) => ({ id, host: p.host, label: p.label, title: p.title, at: p.at }));
-  for (const p of peers.values()) p.port.postMessage({ t: "roster", list });
-}
-
-function introduce(a, b) {
-  const A = peers.get(a), B = peers.get(b);
-  if (!A || !B || a === b) return;
-  const { port1, port2 } = new MessageChannel();
-  A.port.postMessage({ t: "peer", id: b, host: B.host, label: B.label }, [port1]);
-  B.port.postMessage({ t: "peer", id: a, host: A.host, label: A.label }, [port2]);
-}
-
-function watch(id) {
-  if (!self.navigator.locks) return;
-  navigator.locks.request("port-pair:" + id, () => {
-    if (peers.delete(id)) roster();
+function ask(id, ms = 800) {
+  const t = tabs.get(id);
+  if (!t) return Promise.resolve(false);
+  return new Promise((ok) => {
+    const timer = setTimeout(() => { t.pong = null; ok(false); }, ms);
+    t.pong = () => { clearTimeout(timer); t.pong = null; ok(true); };
+    t.link.postMessage({ t: "ping" });
   });
 }
 
+function introduce(a, b) {
+  const A = tabs.get(a), B = tabs.get(b);
+  const { port1, port2 } = new MessageChannel();
+  A.link.postMessage({ t: "peer", host: B.host, label: B.label }, [port1]);
+  B.link.postMessage({ t: "peer", host: A.host, label: A.label }, [port2]);
+  for (const [id, t] of [[a, A], [b, B]]) {
+    try { t.popup.postMessage({ t: "paired", id, with: (id === a ? B : A).label }); } catch (e) {}
+    try { t.link.close(); } catch (e) {}
+    tabs.delete(id);
+  }
+}
+
+async function pairNewcomer(id) {
+  // Newest waiting tab first; drop any that no longer answer (closed or reloaded).
+  const others = [...tabs.entries()].filter(([o]) => o !== id).sort((x, y) => y[1].at - x[1].at);
+  for (const [o] of others) {
+    if (!tabs.has(id)) return;
+    if (await ask(o)) { introduce(id, o); return; }
+    tabs.delete(o);
+  }
+}
+
 onconnect = (e) => {
-  const port = e.ports[0];
-  port.onmessage = (ev) => {
+  const popup = e.ports[0];
+  popup.onmessage = (ev) => {
     const m = ev.data || {};
-    if (m.t === "register") {
-      const fresh = !peers.has(m.id);
-      peers.set(m.id, { port, host: m.host, label: m.label, title: m.title, at: Date.now() });
-      if (fresh) watch(m.id); // the popup took its lock before registering
-      roster();
-      // Pair the newcomer with the most recent other registrant.
-      const other = [...peers.entries()].filter(([id]) => id !== m.id).sort((x, y) => y[1].at - x[1].at)[0];
-      if (other) introduce(m.id, other[0]);
-    } else if (m.t === "pair") {
-      introduce(m.id, m.with);
-    } else if (m.t === "bye") {
-      if (peers.delete(m.id)) roster();
-    }
+    if (m.t !== "register" || !ev.ports[0]) return;
+    const link = ev.ports[0];
+    tabs.set(m.id, { link, host: m.host, label: m.label, title: m.title, at: Date.now(), popup, pong: null });
+    link.onmessage = (le) => {
+      const r = le.data || {};
+      const t = tabs.get(m.id);
+      if (r.t === "pong" && t && t.pong) t.pong();
+      else if (r.t === "ping") link.postMessage({ t: "pong" }); // the tab checking that its switchboard is still here
+    };
+    link.start();
+    popup.postMessage({ t: "registered", id: m.id, waiting: tabs.size - 1 });
+    pairNewcomer(m.id);
   };
-  port.start();
+  popup.start();
 };

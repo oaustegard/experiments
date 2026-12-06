@@ -8,7 +8,7 @@
   <script src="https://austegard.com/web-utilities/agent-log.js"></script>
   <script src="../../gpu-bridge/web/relay.js"></script>
   <script>
-    const BUILD = "2026-12-06d";
+    const BUILD = "2026-12-06e";
     window.Relay && Relay.start({ page: "port-pair", build: BUILD });
   </script>
   <script type="importmap">
@@ -52,8 +52,11 @@
     }
 
     const STAY = new URLSearchParams(location.search).get("stay") === "1";
-    const id = crypto.randomUUID();
-    const S = { host: "", label: "", linked: false, roster: [], peer: null, lines: [], noOpener: !window.opener };
+    // Chromium 148+ lets a SharedWorker outlive its last window ({ extendedLifetime: true }). There this popup hands
+    // its tab's link to the worker and closes at once; elsewhere it stays open until its tab is paired.
+    const chrome = +((navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || 0);
+    const EXTENDED = chrome >= 148;
+    const S = { host: "", label: "", linked: false, waiting: 0, peer: null, lines: [], noOpener: !window.opener };
     const subs = new Set();
     const changed = () => subs.forEach((f) => f());
     function line(level, msg, attrs) {
@@ -61,44 +64,32 @@
       (R[level === "info" ? "log" : level] || R.log).call(R, msg, attrs || undefined);
       changed();
     }
+    const closeSoon = (ms) => { if (!STAY) setTimeout(() => window.close(), ms); };
 
-    let link = null, worker = null, heldPeer = null;
-    function forward(port, info) {
-      link.postMessage({ t: "peer", host: info.host, label: info.label }, [port]);
-      S.peer = info; line("info", `introduced ${S.label} to ${info.label} (${info.host}); the channel is now direct`);
-      // The tabs no longer need this window. Close it shortly after pairing (the pause lets relay.js send the log and
-      // the other popup receive its port), unless ?stay=1 asks to keep it open for debugging.
-      if (!STAY) setTimeout(() => window.close(), 1500);
-    }
-    async function joinWorker() {
-      // Hold a lock for this popup's lifetime: the worker learns the popup is gone when it can take the lock.
-      if (navigator.locks) await new Promise((ok) => navigator.locks.request("port-pair:" + id, () => { ok(); return new Promise(() => {}); }));
-      worker = new SharedWorker("switchboard-worker.js", { name: "port-pair" });
-      worker.port.onmessage = (ev) => {
-        const m = ev.data || {};
-        if (m.t === "roster") { S.roster = m.list; changed(); }
-        else if (m.t === "peer" && ev.ports[0]) {
-          if (link) forward(ev.ports[0], m); else heldPeer = [ev.ports[0], m];
-        }
-      };
-      worker.port.start();
-      worker.port.postMessage({ t: "register", id, host: S.host, label: S.label, title: S.title });
-      addEventListener("pagehide", () => worker.port.postMessage({ t: "bye", id }));
-    }
+    const worker = new SharedWorker("switchboard-worker.js", { name: "port-pair", extendedLifetime: true });
+    worker.port.onmessage = (ev) => {
+      const m = ev.data || {};
+      if (m.t === "registered") {
+        S.waiting = m.waiting; changed();
+        line("info", m.waiting ? "handed the tab to the switchboard; pairing with the waiting tab" : "handed the tab to the switchboard; it waits there for the other tab");
+        if (EXTENDED) closeSoon(400);
+      } else if (m.t === "paired") {
+        S.peer = { label: m.with }; line("info", `paired with ${m.with}; the two tabs now talk directly`);
+        closeSoon(800);
+      }
+    };
+    worker.port.start();
 
     addEventListener("message", (ev) => {
       const m = ev.data || {};
       if (ev.source !== window.opener || m.t !== "pp-hello" || !ev.ports[0]) return;
       if (!ALLOWED.has(ev.origin)) { line("warn", `refused a hello from ${ev.origin}`); return; }
-      const first = !link;
-      link = ev.ports[0];
-      link.onmessage = (e) => { const r = e.data || {}; if (r.t === "log") line(r.level || "info", `[${S.label}] ${r.msg}`, r.attrs); };
+      const link = ev.ports[0];
       link.postMessage({ t: "ack" });
-      S.host = ev.origin; S.label = m.label || ev.origin; S.title = m.title || ""; S.linked = true;
+      S.host = ev.origin; S.label = m.label || ev.origin; S.linked = true;
       line("info", `linked to ${S.label} at ${ev.origin} (tab build ${m.build || "?"})`);
-      if (first) joinWorker().catch((e) => line("error", "switchboard worker failed: " + e.message));
-      else if (S.peer) line("warn", "the tab reconnected; run Port Pair in the other tab again to re-pair");
-      if (heldPeer) { forward(...heldPeer); heldPeer = null; }
+      // The worker keeps the link from here on, so the tab no longer depends on this window.
+      worker.port.postMessage({ t: "register", id: m.tabId || crypto.randomUUID(), host: ev.origin, label: S.label, title: m.title || "" }, [link]);
     });
 
     // Tell the opener we are ready. A postMessage whose target origin does not match is dropped, so this reaches
@@ -113,23 +104,14 @@
     function App() {
       const [, tick] = useState(0);
       useEffect(() => { const f = () => tick((n) => n + 1); subs.add(f); return () => subs.delete(f); }, []);
-      const others = S.roster.filter((p) => p.id !== id);
       return html`
         <h1>Port Pair switchboard</h1>
         ${S.noOpener
           ? html`<p class="bad">This window has no opener: it was opened directly, or the site that opened it cut the link. Run Port Pair in a Claude or Gemini tab.</p>`
           : S.linked
-            ? html`<div class="ok">Linked to ${S.label}</div>`
+            ? html`<div class="ok">Linked to ${S.label}${STAY ? "" : EXTENDED || S.peer ? ". This window closes itself." : ". This window stays open until the other tab joins."}</div>`
             : html`<div class="muted">Waiting for the tab that opened this window…</div>`}
-        ${S.peer
-          ? html`<div class="ok">Paired with ${S.peer.label}. The two tabs now talk directly${STAY ? "" : "; this window closes itself"}.</div>`
-          : S.linked && html`<div class="muted">No peer yet. Run Port Pair in the other tab.</div>`}
-        ${others.length > 0 && html`
-          <p class="muted" style="margin:10px 0 0">Other open switchboards</p>
-          <ul>${others.map((p) => html`<li>${p.label} <span class="muted">${p.title}</span>
-            <button onClick=${() => worker.port.postMessage({ t: "pair", id, with: p.id })}>Pair</button></li>`)}</ul>`}
-        <div class="log">${S.lines.map((l) => html`<div class=${l.level}>${l.at} ${l.msg}</div>`)}</div>
-        <p class="muted">Messages between the tabs do not pass through this window. It shows each tab's own log.</p>`;
+        <div class="log">${S.lines.map((l) => html`<div class=${l.level}>${l.at} ${l.msg}</div>`)}</div>`;
     }
     render(html`<${App} />`, document.getElementById("app"));
   </script>

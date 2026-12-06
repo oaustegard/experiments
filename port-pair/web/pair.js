@@ -5,7 +5,8 @@
   "use strict";
   const SB = "https://austegard.com/experiments/port-pair/web/switchboard.html";
   const SB_ORIGIN = new URL(SB).origin;
-  const BUILD = "2026-12-06d";
+  const BUILD = "2026-12-06e";
+  const TAB_ID = crypto.randomUUID();
   const FENCE = "gemini"; /* the fenced-block language Claude uses to address Gemini */
 
   if (window.__portPair) { window.__portPair.show(); return; }
@@ -62,7 +63,7 @@
   }
 
   /* ---------- state, log ---------- */
-  const S = { linked: false, peer: null, peerHost: "", lastPong: 0, rtt: 0, sent: 0, max: 12, busy: false, stopped: false, primed: false };
+  const S = { linkPong: 0, linked: false, peer: null, peerHost: "", lastPong: 0, rtt: 0, sent: 0, max: 12, busy: false, stopped: false, primed: false };
   let link = null, peerPort = null, ui = null;
   const pending = [];
   function log(level, msg, attrs) {
@@ -268,6 +269,7 @@
   }
   setInterval(() => {
     if (peerPort) peerPort.postMessage({ t: "ping", at: performance.now() });
+    else if (link) link.postMessage({ t: "ping" }); /* is the switchboard still holding our place? */
     render();
   }, 4000);
   if (A && A.role === "lead") setInterval(watchLead, 1000);
@@ -284,15 +286,19 @@
     ch.port1.onmessage = (ev) => {
       const m = ev.data || {};
       if (m.t === "ack" && myN === waitingFor && !S.linked) {
-        link = ch.port1; S.linked = true; waitingFor = 0;
+        link = ch.port1; S.linked = true; waitingFor = 0; S.linkPong = Date.now();
         for (const rec of pending.splice(0)) link.postMessage(rec);
         log("info", `linked to switchboard (${me} on ${location.host}${location.pathname.startsWith("/code") ? "/code" : ""}, build ${BUILD})`);
         render();
+      } else if (m.t === "ping" && ch.port1 === link) {
+        link.postMessage({ t: "pong" });
+      } else if (m.t === "pong" && ch.port1 === link) {
+        S.linkPong = Date.now();
       } else if (m.t === "peer" && ch.port1 === link && ev.ports[0]) {
         onPeer(ev.ports[0], m.host);
       }
     };
-    try { popup.postMessage({ t: "pp-hello", label: me, title: document.title, build: BUILD }, SB_ORIGIN, [ch.port2]); } catch (e) {}
+    try { popup.postMessage({ t: "pp-hello", tabId: TAB_ID, label: me, title: document.title, build: BUILD }, SB_ORIGIN, [ch.port2]); } catch (e) {}
   }
   addEventListener("message", (ev) => {
     if (ev.source === popup && ev.origin === SB_ORIGIN && ev.data && ev.data.t === "pp-ready" && !S.linked) hello();
@@ -382,7 +388,8 @@
     if (!ui) return;
     const alive = peerPort && Date.now() - S.lastPong < 12000;
     ui.status.textContent = !popup ? "Popup blocked: allow popups for this site and run it again"
-      : S.linked ? (popup.closed ? (peerPort ? "Paired (the switchboard closed itself)" : "Switchboard closed before pairing: run Port Pair again in both tabs") : "Switchboard linked")
+      : peerPort ? "Paired"
+      : S.linked ? (Date.now() - S.linkPong < 10000 ? "Waiting for the other tab: run Port Pair there" : "The switchboard stopped answering: run Port Pair again in both tabs")
       : popup.closed ? "The switchboard opened but this page has no handle to it (closed, or cut off by the site's opener policy)"
       : "Waiting for the switchboard popup…";
     ui.status.className = "st " + (S.linked ? "ok" : popup ? "muted" : "bad");
