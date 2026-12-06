@@ -770,6 +770,11 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   stand in for the popup, because a SharedWorker in a cross-site frame is partitioned per top-level site. Ports never
   report that the far end closed: ping across the tab-to-tab channel. A Web Lock held by each popup lets the worker
   see a popup close, but only within your origin.
+- **A SharedWorker dies with its last window unless created with `{ extendedLifetime: true }` (Chromium 148+).**
+  Measured in headless Chromium 158 (`port-pair`): without the option, a worker's state was gone 3 s after its only
+  page closed. With it, the worker kept its state through gaps of 3, 20, 45 and 90 s with no page open, and was gone
+  at 300 s and 600 s. Good enough to let a popup hand a port to a worker and close at once, if the next client
+  arrives within about 90 s.
 - **`curl https://claude.ai/...` returns the Cloudflare challenge page, and its headers are not the app's.** It
   answered 403 with `Cross-Origin-Opener-Policy: same-origin` and a strict CSP. The app has kept popup handles: the
   claude.ai pruner bookmarklet (`claude_pruner.js` in oaustegard/bookmarklets) opens a popup and posts to it, and
