@@ -413,6 +413,12 @@
       "blurb": "Runs WebGPU jobs that Claude Code sessions push to a private GitHub repo on this machine's GPU, commits the results back and wakes the session"
     },
     {
+      "title": "Port Pair",
+      "experiment": "port-pair",
+      "path": "port-pair/web",
+      "blurb": "A bookmarklet that joins a claude.ai tab and a gemini.google.com tab with one MessagePort: each tab opens a switchboard popup, the popups meet in a SharedWorker that hands each a port, and the tabs keep talking after the popups close. Either tab can pass its latest reply into the other's input box, or both can relay back and forth for a set number of hops"
+    },
+    {
       "title": "Voice Loop",
       "experiment": "voice-loop",
       "path": [

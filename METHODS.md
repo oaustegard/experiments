@@ -760,6 +760,20 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 - **The public R2 bucket serves pre-compressed files: upload with `Content-Encoding: br`.** It answers with that
   header and CORS for austegard.com, and browsers decode it (`kokoro-web/upload_r2.py`). Files over GitHub's 100 MB
   limit can live there.
+- **To join two tabs on sites you don't control, introduce them through same-origin popups and a SharedWorker
+  (`port-pair/web/`).** Two tabs opened separately have no window handle to each other. Each tab opens a popup on
+  your origin and passes it a channel. The popups share one SharedWorker, which creates a `MessageChannel` and hands
+  one port to each popup, and each popup passes its port to its tab. The channel keeps working after both popups
+  close (headless test). A hidden iframe can't stand in for the popup, because a SharedWorker in a cross-site frame
+  is partitioned per top-level site. Ports never report that the far end has closed: ping, or use a Web Lock.
+- **`curl https://claude.ai/...` returns the Cloudflare challenge page, and its headers are not the app's.** It
+  answered 403 with `Cross-Origin-Opener-Policy: same-origin` and a strict CSP. The claude.ai app keeps a working
+  handle to popups it opens, because the pruner bookmarklet's `window.open` + `postMessage` works there. Don't infer
+  claude.ai's opener or CSP policy from curl. gemini.google.com answers curl with its real headers
+  (`same-origin-allow-popups`, a nonce CSP and `require-trusted-types-for 'script'`).
+- **Playwright `waitForFunction` with an `async` predicate returned at once** (port-pair test). It reported success
+  before the condition held, so the predicate's Promise was evidently treated as a truthy value. Use a synchronous
+  predicate.
 - **Kokoro on Python 3.13: install misaki with `--no-deps --ignore-requires-python`, never `misaki[en]`.**
   misaki 0.9.4's `<3.13` pin is stale (it runs on 3.13). But `misaki[en]` pulls `spacy-curated-transformers`,
   whose 2.x needs thinc 9 while spaCy 3.8 uses 8.3. With the pin bypassed, pip then falls back to an old spaCy
