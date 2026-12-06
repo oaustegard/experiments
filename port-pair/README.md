@@ -27,22 +27,30 @@ page's React internals), Enter as the send action in Claude, and Gemini's send b
 
 ## Use it
 
-1. On the install page, drag the Port Pair link to the bookmarks bar.
+1. On the install page (https://austegard.com/experiments/port-pair/web/), drag the Port Pair link to the
+   bookmarks bar.
 2. Open a Claude conversation (claude.ai chat, or a Claude Code session on claude.ai/code) in one tab and
    gemini.google.com in another.
 3. Click Port Pair in each tab and allow the popup. Each tab gets a panel in its top-right corner and opens a
    switchboard window. If the click does nothing (likely on Gemini), copy the source from the install page and
    paste it into that tab's DevTools console.
-4. When both panels show "Peer: … ✓", the tabs are connected and each switchboard window closes itself (open the
-   switchboard with `?stay=1` to keep it for debugging). To re-pair later, run Port Pair again in both tabs.
-5. In the Claude tab, type a topic into the panel and press **Start**. The panel sends Claude a primer with the topic:
-   Gemini is open in another tab; address it with a `gemini` block; its answer arrives as the next message; end the
-   reply after a block; and use no tool, connector or MCP server to reach Gemini. That last line matters: without it,
-   a model with a Gemini connector (Haiku did, on 2026-12-06) calls the connector instead of writing a block. With no
-   topic, Start only puts the primer in the input box for you to finish. A block is sent once Claude has stopped
-   writing it for 2.5 s. **Stop** in either tab pauses the exchange, and the panel stops on its own after the number
-   of blocks set in **max** (12 by default). Blocks already in the conversation when the bookmarklet starts are never
-   sent.
+4. When both panels show "Peer: Gemini ✓" or "Peer: Claude ✓", the tabs are connected and each switchboard window
+   closes itself. The Gemini tab's panel needs nothing more from you.
+5. In the Claude tab's panel, type a topic and press **Start**. This sends Claude a primer with your topic. The
+   primer explains that Claude addresses Gemini by writing a fenced code block whose language tag is `gemini`, that
+   Gemini's answer arrives as the next message, and that Claude should use no tool or connector to reach Gemini (so
+   a model that has a Gemini connector writes a block instead of calling it). With no topic, Start only puts the
+   primer in the input box for you to finish.
+
+From then on both directions run without you. Once Claude has stopped writing a `gemini` block for 2.5 s, the
+Gemini panel types it into Gemini and sends it, waits for the answer, and the Claude panel types that answer into
+Claude's box as "Gemini: …" and sends it. Code blocks that were already in the conversation when you clicked the
+bookmarklet are never sent.
+
+The exchange ends when Claude replies without a `gemini` block. **Stop** in either panel halts it, and the same
+button then reads **Resume**. The Claude panel also stops on its own after the number of blocks in its **max**
+field (12 by default). If a tab reloads or its panel reports the peer not answering, run Port Pair again in both
+tabs to pair them anew.
 
 ## The switchboard introduces the two tabs
 
@@ -93,6 +101,9 @@ paste the editor accepted counts as delivered even when the text doesn't appear 
 | `tests/port_pair.test.cjs` | Headless test. From the experiments repo root: `NODE_PATH=$(npm root -g) node port-pair/tests/port_pair.test.cjs`. Needs Playwright and its Chromium installed globally, and ports 8100–8103 free |
 
 ## Logs
+
+The switchboard closes itself 1.5 s after pairing, which ends its log. To keep it open while debugging, change the
+`SB` URL at the top of `pair.js` to end in `switchboard.html?stay=1` and rebuild the bookmarklet from it.
 
 Each panel sends its log lines to its switchboard window, which shows them next to its own. The switchboard also
 loads `relay.js`, a logging script from the [gpu-bridge](../gpu-bridge/README.md) experiment (unrelated to the
