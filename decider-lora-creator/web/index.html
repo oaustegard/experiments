@@ -152,6 +152,10 @@ to show how a related start helps.</p>
   cases against 54% for the prior, where LoRA reaches 73% (<a href="https://github.com/oaustegard/experiments/blob/main/decider-lora-creator/RESULTS.md">results</a>).</label><br>
   <label class="pill small"><input type="radio" name="be" value="lora" checked> the LoRA adapter and the head, with a WebGPU backward pass through the encoder.
   On the invoice demo it reaches 73% at 64 labelled cases and 84% at 300 (10 seeds), slightly ahead of the same training in PyTorch.</label><br>
+  <p class="small muted">The adapter trains at rank 8: 358 KB of LoRA plus the 133 KB head. On Sky Labeler's Bluesky labels a spike trained at rank 2 scored as well
+  at 222 KB, while a rank-16 spike cut to rank 2 by SVD scored worse; and a head trained on several labels, then frozen and shared, tied each label's own head,
+  which would leave a spike at 90 KB of LoRA. A frozen head that had never seen a 12-option label lost 12 points on it. This page does not offer rank 2 or a shared head yet
+  (<a href="https://github.com/oaustegard/experiments/blob/main/sky-labeler-nested-rank/RESULTS.md">results</a>).</p>
   <div class="row small"><label class="f" style="flex:1">trainer module (exports <code>LoraTrainer</code>)<input id="mod" value="../../ettin-wgsl-train/web/train.js"></label>
     <button id="modcheck">Check</button></div>
   <div id="modstat" class="small muted">LoRA training runs on ettin-wgsl-train's WebGPU backward pass (gradients checked against PyTorch). It needs a few hundred MB of GPU memory. Its LoRA covers Wqkv, Wo, Wi and Wo_mlp.</div>
