@@ -7,7 +7,7 @@
   <meta name="description" content="A bookmarklet that connects a claude.ai tab and a gemini.google.com tab over a private MessagePort, so either can hand its latest reply to the other, or let them talk for a few turns.">
   <script src="https://austegard.com/web-utilities/agent-log.js"></script>
   <script src="../../gpu-bridge/web/relay.js"></script>
-  <script>window.Relay && Relay.start({ page: "port-pair-install", build: "2026-12-06a" });</script>
+  <script>window.Relay && Relay.start({ page: "port-pair-install", build: "2026-12-06b" });</script>
   <script type="importmap">
     { "imports": { "preact": "./vendor/preact.module.js", "preact/hooks": "./vendor/hooks.module.js", "htm": "./vendor/htm.module.js" } }
   </script>
@@ -51,10 +51,10 @@
       };
       return html`
         <h1>Port Pair</h1>
-        <p class="lede">A bookmarklet that connects a Claude tab and a Gemini tab, so either one can hand its latest reply
-          to the other, or the two can talk for a few turns on their own. It needs no extension; the only hosted part is a static switchboard page on this site. The
-          experiment behind it asks whether two tabs on sites you don't control can be joined with nothing more than a
-          bookmarklet in each. In headless Chromium they can; the live sites are untested (see Limits).</p>
+        <p class="lede">A bookmarklet that lets Claude talk to Gemini. Run it in a Claude tab (claude.ai chat or Claude Code
+          on the web) and in a Gemini tab. Whatever Claude writes in a <code>gemini</code> code block is sent to Gemini, and
+          Gemini's answer comes back to Claude as its next message. It needs no extension; the only hosted part is a static
+          switchboard page on this site.</p>
         <div class="actions">
           <a class="bm" ref=${link} href="#" onClick=${(e) => { e.preventDefault(); alert("Drag this to your bookmarks bar, then click it on claude.ai and on gemini.google.com."); }}>Port Pair</a>
           <span class="muted">← drag to your bookmarks bar</span>
@@ -64,14 +64,16 @@
 
         <h2>Use it</h2>
         <ol>
-          <li>Open a chat on claude.ai in one tab and on gemini.google.com in another.</li>
+          <li>Open a Claude conversation (claude.ai chat, or a Claude Code session) in one tab and gemini.google.com in
+            another.</li>
           <li>Click Port Pair in each tab, and allow the popup if the browser asks. Each tab gets a small panel in the
             bottom-right corner and opens a switchboard window.</li>
-          <li>When both panels read "Peer: … ✓", the tabs are connected. You can close the switchboard windows.</li>
-          <li><b>Send last reply →</b> puts this tab's latest reply into the other tab's input box, headed with who said
-            it. You read it there and send it yourself.</li>
-          <li>To let them talk on their own, tick Auto in both tabs, set the number of hops, and press Send last reply in
-            one of them. Each hop is one reply passed across. <b>Stop</b> in either tab halts both.</li>
+          <li>When both panels read "Peer: … ✓", the tabs are connected.</li>
+          <li>In the Claude tab, press <b>Insert primer</b>, add what you want Claude to work out with Gemini, and send.
+            Claude addresses Gemini by writing a code block whose language is <code>gemini</code>. Each block goes to
+            Gemini once Claude stops writing it, and the answer comes back starting with "Gemini:". The exchange ends
+            when Claude replies without a block.</li>
+          <li><b>Stop</b> in either tab pauses it. The panel also stops after the number of blocks set in <b>max</b>.</li>
         </ol>
         <p>If clicking the bookmark does nothing, the site's security policy blocked it. That is likely on Gemini, whose
           policy stops bookmarklets in Chrome. Use <b>Copy for the console</b> instead: open DevTools in that tab
@@ -108,7 +110,7 @@ after the introduction:  claude.ai tab ═══ one MessageChannel ═══ ge
           <li>The panel drives each site's page. It finds the input box, the send button and the latest reply with CSS
             selectors that are tested only against stand-in pages, since both sites need a sign-in. When a selector
             stops matching, the panel log and the switchboard window name it.</li>
-          <li>Auto mode sends messages from your accounts without asking each time, until it runs out of hops.</li>
+          <li>Once started, the exchange sends messages from your accounts without asking each time, until Claude stops writing <code>gemini</code> blocks, you press Stop, or it reaches <b>max</b>.</li>
           <li>A port gives no signal when the other tab closes. The panel pings every few seconds and reports a
             peer that stops answering.</li>
         </ul>

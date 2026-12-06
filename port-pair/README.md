@@ -1,46 +1,44 @@
 # Port Pair
 
-A bookmarklet that connects a claude.ai tab and a gemini.google.com tab with one `MessagePort`. Either tab can then
-pass its latest reply into the other tab's input box, or the two can relay replies back and forth for a set number
-of hops, each hop being one reply passed across. It needs no extension. The only hosted part is a static page on
-austegard.com, the switchboard, which introduces the two tabs and can then be closed. Install page:
-https://austegard.com/experiments/port-pair/web/
+A bookmarklet that lets Claude talk to Gemini. Run it in a Claude tab (the claude.ai chat or Claude Code on the web)
+and in a gemini.google.com tab. From then on, anything Claude writes in a fenced code block whose language is
+`gemini` is typed into Gemini's input box and sent, and Gemini's answer is typed into Claude's input box as a message
+that starts with "Gemini:". Text outside those blocks stays in the Claude conversation, and the exchange ends when
+Claude writes a reply without one. It needs no extension. The only hosted part is a static page on austegard.com,
+the switchboard, which introduces the two tabs. Install page: https://austegard.com/experiments/port-pair/web/
 
-The question was whether two tabs on third-party sites you don't control can be joined using nothing more than a
-bookmarklet in each. Two tabs opened separately have no window handle to each other, so something has to introduce
-them. Paul Kinlan's [port-authority.dev](https://port-authority.dev/about/) describes the pattern: a page that can
-reach both parties creates a `MessageChannel` (a pair of linked ports) and hands one port to each, after which the
-two talk directly. Here each tab opens a switchboard popup, and the popups do the introducing.
+The question was whether two AI chat tabs on sites you don't control can be wired together with nothing more than a
+bookmarklet in each, so one model can hold a conversation with the other through the ordinary input boxes. Two tabs
+opened separately have no window handle to each other, so something has to introduce them. Paul Kinlan's
+[port-authority.dev](https://port-authority.dev/about/) describes the pattern: a page that can reach both parties
+creates a `MessageChannel` (a pair of linked ports) and hands one port to each, after which the two talk directly.
+Here each tab opens a switchboard popup, and the popups do the introducing.
 
 ## Answer
 
-Yes, in headless Chromium. Four local origins stand in for claude.ai, Gemini, the switchboard and a site the
-switchboard must refuse, and 18 of 18 checks pass (`tests/port_pair.test.cjs`). The two tabs end up holding the two
-ends of one `MessageChannel`. Closing both switchboard popups doesn't break the connection, the switchboard ignores
-any site other than claude.ai and gemini.google.com, and an automatic four-hop relay runs through both stand-in
-input boxes. The live sites are untested, because both need a sign-in. Three things could still break there:
-
-- the CSS selectors for each site's input box, send button and replies;
-- Gemini's script policy, which probably blocks bookmarklets in Chrome (the install page offers a console paste
-  instead);
-- whether claude.ai still lets a tab keep a handle to a popup it opens. A site's Cross-Origin-Opener-Policy can cut
-  that handle, and without it the tab cannot reach its switchboard. The existing claude.ai pruner bookmarklet
-  (`claude_pruner.js` in oaustegard/bookmarklets) depends on the same handle to post a conversation to its popup.
-  That file was last changed on 2026-12-01; no one re-checked the handle for this experiment.
+The connection works on the live sites: on 2026-12-06 a claude.ai/code tab and a gemini.google.com tab paired in
+Chrome 158 on a Mac, with a 1 ms round trip, and short messages crossed in both directions (switchboard log). The
+bookmarklet ran on Gemini despite its script policy. The conversation loop is tested headless only: 18 of 18 checks
+pass (`tests/port_pair.test.cjs`) on stand-in pages built from the live composers' markup. A `gemini` block written
+by "Claude" reaches Gemini with a one-time primer, Gemini's answer comes back as Claude's next message, a follow-up
+block goes out, the exchange ends at a reply with no block, earlier blocks are never sent, and text outside a block
+stays put. On the live sites, the parts most likely to break are reading Claude Code's transcript (it relies on the
+page's React internals), Enter as the send action in Claude, and Gemini's send button and "answer finished" signal.
 
 ## Use it
 
 1. On the install page, drag the Port Pair link to the bookmarks bar.
-2. Open a chat on claude.ai in one tab and on gemini.google.com in another.
+2. Open a Claude conversation (claude.ai chat, or a Claude Code session on claude.ai/code) in one tab and
+   gemini.google.com in another.
 3. Click Port Pair in each tab and allow the popup. Each tab gets a panel in its bottom-right corner and opens a
    switchboard window. If the click does nothing (likely on Gemini), copy the source from the install page and
    paste it into that tab's DevTools console.
-4. When both panels show "Peer: … ✓", the tabs are connected. The switchboard windows can be closed.
-5. Panel controls: **Send last reply →** puts this tab's latest reply into the other tab's input box, headed
-   "Claude said:" or "Gemini said:", without sending it. **Auto** makes a tab send whatever arrives, wait for its
-   model's answer and pass that answer back. Tick it in both tabs for a back-and-forth, set the hop count in the
-   panel where you start, and press Send last reply there. **Stop** in either tab halts both. **Say** sends a short
-   text message to the other panel, which tests the connection without touching either chat.
+4. When both panels show "Peer: … ✓", the tabs are connected.
+5. In the Claude tab, press **Insert primer**. It puts the instructions (use a `gemini` block to address Gemini) into
+   the input box; add what you want Claude to work out with Gemini, and send. A block is sent once Claude has
+   stopped writing it for 2.5 s. **Stop** in either tab pauses the exchange, and the panel stops on its own after
+   the number of blocks set in **max** (12 by default). Blocks already in the conversation when the bookmarklet
+   starts are never sent.
 
 ## The switchboard introduces the two tabs
 
@@ -52,10 +50,20 @@ input boxes. The live sites are untested, because both need a sign-in. Three thi
    (`switchboard-worker.js`). When a popup registers, the worker pairs it with the most recently registered other
    popup: it creates a `MessageChannel`, gives one port to each popup, and each popup passes its port to its tab.
    With more than two tabs open, each switchboard window lists the others with a Pair button.
-3. The tabs now talk directly, using six messages: `hi`, `ping`/`pong`, `chat`, `relay {text, from, left}` and
-   `stop`. `left` is the number of hops still to go. Ports give no signal when the far end closes, so the panel pings
-   every 4 s and reports a peer that stops answering. A tab with Auto ticked submits relayed text, waits until the
-   reply has stopped changing for 2 s, and sends that reply back with `left - 1`.
+3. The tabs now talk directly, using these messages: `hi`, `ping`/`pong`, `relay {text}` (Claude to Gemini),
+   `reply {text}` (Gemini to Claude), `error`, `stop` and `resume`. Ports give no signal when the far end closes, so
+   the panels ping every 4 s and report a peer that stops answering.
+
+How each side reads and writes:
+
+- **Claude Code on the web.** The panel reads the session's raw markdown from the React transcript (the same data
+  the `claude_code_transcript.js` bookmarklet exports), so a `gemini` fence arrives intact. It types into
+  `[data-testid="code-prompt-input"]` and sends with Enter.
+- **claude.ai chat.** The panel finds the rendered block's `code.language-gemini` element in the latest replies, and
+  types into `[data-testid="chat-input"]`.
+- **Gemini.** The panel types into `rich-textarea .ql-editor`, clicks send, waits until the answer has stopped
+  changing for 2.5 s with no Stop button showing, and passes the answer back. The first message carries a short
+  note telling Gemini it is talking with Claude through a relay.
 
 The switchboard has to be a popup, because a hidden iframe can't do its job. claude.ai and Gemini refuse to be
 framed and won't frame other sites, and a SharedWorker in a cross-site frame is partitioned per top-level site, so a

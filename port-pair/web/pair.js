@@ -1,38 +1,50 @@
 /* @title: Port Pair */
-/* @description: Connect this Claude or Gemini tab to the other one over a private MessagePort, introduced by a switchboard popup */
+/* @description: Let Claude (claude.ai chat or Claude Code on the web) talk to Gemini: Claude's ```gemini blocks go to Gemini, Gemini's answers come back as Claude's next message */
 /* @domains: claude.ai, gemini.google.com */
 (() => {
   "use strict";
   const SB = "https://austegard.com/experiments/port-pair/web/switchboard.html";
   const SB_ORIGIN = new URL(SB).origin;
-  const BUILD = "2026-12-06a";
+  const BUILD = "2026-12-06b";
+  const FENCE = "gemini"; /* the fenced-block language Claude uses to address Gemini */
 
   if (window.__portPair) { window.__portPair.show(); return; }
 
   /* Open the switchboard first, synchronously, while the bookmark click still counts as a user gesture. */
-  const popup = window.open(SB + "?log=1", "port-pair-" + location.host, "popup,width=440,height=600");
+  const popup = window.open(SB + "?log=1", "port-pair-" + location.host, "popup,width=420,height=520");
 
-  /* Site adapters. Every selector list is tried in order; the first that matches wins and is logged once,
-     so a selector that has gone stale shows up in the switchboard log instead of failing silently. */
+  /* ---------- site adapters ----------
+     Each selector list is tried in order; the first match is logged once, so a stale selector shows up in the log. */
   const ADAPTERS = {
-    "claude.ai": {
-      label: "Claude",
-      composer: ['div.ProseMirror[contenteditable="true"]', '[contenteditable="true"][role="textbox"]', 'fieldset [contenteditable="true"]'],
-      send: ['button[aria-label="Send message"]', 'button[aria-label="Send Message"]', 'fieldset button[type="submit"]'],
-      replies: [".font-claude-response", ".font-claude-message", '[data-testid="assistant-message"]'],
-      busy: ['[data-is-streaming="true"]', 'button[aria-label="Stop response"]'],
+    "claude-code": {
+      label: "Claude Code", role: "lead",
+      composer: ['[data-testid="code-prompt-input"]', 'div.ProseMirror[contenteditable="true"]'],
+      send: [], /* Enter sends (the box says so); there is no stable send button to click */
+      read: "fiber",
     },
-    "gemini.google.com": {
-      label: "Gemini",
+    "claude-chat": {
+      label: "Claude", role: "lead",
+      composer: ['[data-testid="chat-input"]', 'div.ProseMirror[contenteditable="true"]'],
+      send: ['button[aria-label="Send message"]', 'button[aria-label="Send Message"]'],
+      replies: [".font-claude-response", ".font-claude-message", '[data-testid="assistant-message"]'],
+      read: "dom",
+    },
+    "gemini": {
+      label: "Gemini", role: "follow",
       composer: ['rich-textarea .ql-editor[contenteditable="true"]', '.ql-editor[contenteditable="true"]', '[contenteditable="true"][role="textbox"]'],
       send: ["button.send-button", 'button[aria-label="Send message"]', 'button[aria-label*="Send"]'],
       replies: ["model-response message-content", "model-response .model-response-text", "model-response"],
       busy: ['button[aria-label="Stop response"]', "button.stop", ".stop-icon"],
     },
   };
-  /* Test pages run on localhost:<port>; they declare which real site they imitate. */
-  const siteKey = ADAPTERS[location.hostname] ? location.hostname : (document.documentElement.dataset.ppSite || "");
-  const A = ADAPTERS[siteKey] || null;
+  function siteKey() {
+    const host = location.hostname === "localhost" ? (document.documentElement.dataset.ppSite || "") : location.hostname;
+    if (host === "gemini.google.com") return "gemini";
+    if (host === "claude.ai") return location.pathname.startsWith("/code") ? "claude-code" : "claude-chat";
+    return "";
+  }
+  const KEY = siteKey();
+  const A = ADAPTERS[KEY] || null;
   const me = A ? A.label : location.hostname;
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -48,15 +60,9 @@
     }
     return all ? [] : null;
   }
-  function lastReply() {
-    const els = pick("replies", true);
-    const outer = els.filter((e) => !els.some((o) => o !== e && o.contains(e)));
-    const el = outer[outer.length - 1];
-    return { count: outer.length, text: el ? el.innerText.trim() : "" };
-  }
 
   /* ---------- state, log ---------- */
-  const S = { linked: false, peer: null, peerHost: "", lastPong: 0, rtt: 0, auto: false, turns: 3, running: false, stopped: false };
+  const S = { linked: false, peer: null, peerHost: "", lastPong: 0, rtt: 0, sent: 0, max: 12, busy: false, stopped: false, primed: false };
   let link = null, peerPort = null, ui = null;
   const pending = [];
   function log(level, msg, attrs) {
@@ -64,6 +70,84 @@
     const rec = { t: "log", level, msg: String(msg), attrs: attrs || null };
     if (link) link.postMessage(rec); else if (pending.length < 200) pending.push(rec);
     if (ui) ui.line(level, msg);
+  }
+
+  /* ---------- reading Claude's own messages ---------- */
+  /* Claude Code on the web: the React transcript holds raw markdown entries ({author, items:[{kind:"text", text}]}). */
+  function fiberEntries() {
+    const hosts = [...document.querySelectorAll('[data-testid="epitaxy-virtual-transcript"]')];
+    const sess = (location.pathname.match(/session_[A-Za-z0-9_-]+/) || [])[0];
+    let best = null;
+    for (const h of hosts) {
+      const k = Object.keys(h).find((x) => x.startsWith("__reactFiber$"));
+      let node = k ? h[k] : null, hops = 0, entries = null, sid = null;
+      while (node && hops++ < 80) {
+        const p = node.memoizedProps;
+        if (p && !entries && Array.isArray(p.entries) && p.entries.length) entries = p.entries;
+        if (p && !sid) for (const v of Object.values(p)) { if (typeof v === "string" && /^session_[A-Za-z0-9_-]+$/.test(v)) { sid = v; break; } }
+        if (entries && sid) break;
+        node = node.return;
+      }
+      if (!entries) continue;
+      const r = h.getBoundingClientRect();
+      const score = (sess && sid === sess ? 1e9 : 0) + r.width * r.height;
+      if (!best || score > best.score) best = { entries, score };
+    }
+    return best ? best.entries : null;
+  }
+  const isUser = (a) => /user|human/i.test(String(a || ""));
+  let authorsLogged = false;
+  /* Returns every block Claude addressed to Gemini, oldest first, each with a stable id. */
+  function claudeBlocks() {
+    const out = [];
+    if (A && A.read === "fiber") {
+      const entries = fiberEntries();
+      if (!entries) return null;
+      if (!authorsLogged) { authorsLogged = true; log("info", "transcript authors: " + [...new Set(entries.map((e) => String(e.author)))].join(", ")); }
+      entries.forEach((e, i) => {
+        if (isUser(e.author)) return;
+        const text = (e.items || []).filter((it) => (it.kind || it.type) === "text").map((it) => String(it.text || "")).join("\n\n");
+        const re = new RegExp("(^|\\n)(`{3,})" + FENCE + "[^\\n]*\\n([\\s\\S]*?)\\n\\2(?=\\n|$)", "g");
+        let m, j = 0;
+        while ((m = re.exec(text))) out.push({ id: `${e.sourceUuid || i}#${j++}`, text: m[3].trim(), entry: i });
+      });
+    } else {
+      /* claude.ai chat: rendered markdown, so look for the code element of a ```gemini block. */
+      const els = pick("replies", true);
+      const outer = els.filter((x) => !els.some((o) => o !== x && o.contains(x)));
+      outer.forEach((el, i) => {
+        el.querySelectorAll(`code.language-${FENCE}, code[class*="language-${FENCE}"]`).forEach((c, j) => out.push({ id: `${i}#${j}`, text: c.innerText.trim(), entry: i }));
+      });
+    }
+    return out;
+  }
+
+  /* Lead side: watch for new blocks; send each once it has stopped changing for 2.5 s. */
+  const sentIds = new Set();
+  const draft = new Map(); /* id -> { text, since } */
+  function primeExisting() {
+    const blocks = claudeBlocks();
+    if (blocks === null) { log("warn", "could not find the transcript yet; will keep looking"); return false; }
+    blocks.forEach((b) => sentIds.add(b.id));
+    log("info", `watching Claude's replies (${blocks.length} earlier ${FENCE} block${blocks.length === 1 ? "" : "s"} ignored)`);
+    return true;
+  }
+  function watchLead() {
+    if (!S.primed) { S.primed = primeExisting(); return; }
+    if (S.stopped || !peerPort) return;
+    const blocks = claudeBlocks() || [];
+    const now = Date.now();
+    for (const b of blocks) {
+      if (sentIds.has(b.id) || !b.text) continue;
+      const d = draft.get(b.id);
+      if (!d || d.text !== b.text) { draft.set(b.id, { text: b.text, since: now }); continue; }
+      if (now - d.since < 2500) continue;
+      if (S.sent >= S.max) { log("warn", `reached ${S.max} messages; press Stop then Resume to allow more`); S.stopped = true; render(); return; }
+      sentIds.add(b.id); draft.delete(b.id); S.sent++;
+      send({ t: "relay", text: b.text, from: me, first: S.sent === 1 });
+      log("info", `sent block ${S.sent}/${S.max} to ${S.peer || "peer"} (${b.text.length} chars)`);
+      render();
+    }
   }
 
   /* ---------- composer automation ---------- */
@@ -81,36 +165,50 @@
       await sleep(100);
       if (norm(ed.innerText).includes(probe)) return "paste";
     }
-    /* The editor took the paste but the text is not in the box: claude.ai turns a long paste into an attachment. */
     if (handled) return "paste (not visible in the box, likely attached)";
     document.execCommand("insertText", false, text);
     await sleep(150);
     if (norm(ed.innerText).includes(probe)) return "insertText";
     throw new Error("could not put text into the composer");
   }
+  function pressEnter(ed) {
+    for (const type of ["keydown", "keypress", "keyup"]) {
+      ed.dispatchEvent(new KeyboardEvent(type, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+    }
+  }
   async function submit() {
-    for (let i = 0; i < 150; i++) {
+    const ed = pick("composer");
+    const tries = (A.send || []).length ? 50 : 0;
+    for (let i = 0; i < tries; i++) {
       const b = pick("send");
-      if (b && !b.disabled && b.getAttribute("aria-disabled") !== "true") { b.click(); return "click"; }
+      if (b && !b.disabled && b.getAttribute("aria-disabled") !== "true") { b.click(); await sleep(300); if (!norm(ed && ed.innerText)) return "click"; }
       await sleep(100);
     }
-    const ed = pick("composer");
-    if (!ed) throw new Error("no send button and no composer");
-    ed.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
-    return "enter key";
+    if (!ed) throw new Error("no composer to send from");
+    ed.focus();
+    pressEnter(ed);
+    await sleep(400);
+    if (norm(ed.innerText)) log("warn", "pressed Enter but the text is still in the box; send it by hand");
+    return "Enter";
+  }
+  function lastReply() {
+    const els = pick("replies", true);
+    const outer = els.filter((e) => !els.some((o) => o !== e && o.contains(e)));
+    const el = outer[outer.length - 1];
+    return { count: outer.length, text: el ? el.innerText.trim() : "" };
   }
   async function awaitReply(before) {
     const t0 = Date.now();
     let last = "", stableSince = 0;
-    while (Date.now() - t0 < 240000) {
+    while (Date.now() - t0 < 300000) {
       await sleep(500);
       if (S.stopped) throw new Error("stopped");
       const now = lastReply();
       if (!(now.count > before.count || (now.text && now.text !== before.text))) continue;
       if (now.text !== last) { last = now.text; stableSince = Date.now(); continue; }
-      if (now.text && !pick("busy") && Date.now() - stableSince >= 2000) return now.text;
+      if (now.text && !pick("busy") && Date.now() - stableSince >= 2500) return now.text;
     }
-    throw new Error("no finished reply after 240 s");
+    throw new Error("no finished reply after 300 s");
   }
 
   /* ---------- peer protocol ---------- */
@@ -119,29 +217,36 @@
     peerPort.postMessage(msg);
     return true;
   }
-  function relayLast() {
-    const { text } = lastReply();
-    if (!text) { log("warn", "no reply on this page to send"); return; }
-    S.stopped = false;
-    const left = S.auto ? S.turns : 0;
-    if (send({ t: "relay", text, from: me, left })) log("info", `sent last reply (${text.length} chars, ${left} hops left)`);
-  }
+  const GEMINI_PRIMER = "You are now talking with Claude, an AI model made by Anthropic. A small script relays messages between you: " +
+    "each message you receive is from Claude, and your reply is sent back to Claude as written. The person who set this up can read both sides.\n\n";
   async function onRelay(m) {
-    const body = `${m.from} said:\n\n${m.text}`;
+    if (S.stopped) { log("info", `ignored a message from ${m.from}: stopped`); return; }
+    S.busy = true; render();
     try {
-      const how = await insert(body);
-      log("info", `inserted ${body.length} chars from ${m.from} via ${how}`);
-      if (!S.auto || S.stopped) { if (ui) ui.flash(`${m.from}'s reply is in the box. Review it and send.`); return; }
-      S.running = true; render();
-      const before = lastReply();
-      log("info", `submitted via ${await submit()}`);
-      const reply = await awaitReply(before);
-      log("info", `reply finished (${reply.length} chars)`);
-      if (m.left > 0 && !S.stopped) send({ t: "relay", text: reply, from: me, left: m.left - 1 });
-      else log("info", "auto loop finished");
+      if (A && A.role === "follow") {
+        /* Gemini: send what Claude wrote, wait for the answer, pass the answer back. */
+        const body = (m.first ? GEMINI_PRIMER : "") + m.text;
+        log("info", `inserted ${body.length} chars from ${m.from} via ${await insert(body)}`);
+        const before = lastReply();
+        log("info", `sent via ${await submit()}`);
+        const reply = await awaitReply(before);
+        log("info", `reply finished (${reply.length} chars), passing it to ${m.from}`);
+        send({ t: "reply", text: reply, from: me });
+      } else {
+        log("warn", `${m.from} sent a relay to a ${me} tab; ignored`);
+      }
     } catch (e) {
       log("error", "relay failed: " + e.message);
-    } finally { S.running = false; render(); }
+      send({ t: "error", text: e.message, from: me });
+    } finally { S.busy = false; render(); }
+  }
+  async function onReply(m) {
+    /* Claude: Gemini's answer becomes Claude's next user message. */
+    try {
+      const body = `${m.from}:\n\n${m.text}`;
+      log("info", `inserted ${body.length} chars from ${m.from} via ${await insert(body)}`);
+      log("info", `sent via ${await submit()}`);
+    } catch (e) { log("error", "could not hand the reply to Claude: " + e.message); }
   }
   function onPeer(port, host) {
     if (peerPort) try { peerPort.close(); } catch (e) {}
@@ -151,9 +256,11 @@
       if (m.t === "hi") { S.peer = m.label || m.host; log("info", `paired with ${S.peer} (${m.host})`); }
       else if (m.t === "ping") port.postMessage({ t: "pong", at: m.at });
       else if (m.t === "pong") { S.lastPong = Date.now(); S.rtt = Math.round(performance.now() - m.at); }
-      else if (m.t === "chat") { log("info", `${S.peer || "peer"}: ${m.text}`); if (ui) ui.flash(`${S.peer || "peer"}: ${m.text}`); }
       else if (m.t === "relay") onRelay(m);
-      else if (m.t === "stop") { S.stopped = true; log("info", "peer stopped the loop"); }
+      else if (m.t === "reply") onReply(m);
+      else if (m.t === "error") log("error", `${m.from}: ${m.text}`);
+      else if (m.t === "stop") { S.stopped = true; log("info", "the other tab pressed Stop"); }
+      else if (m.t === "resume") { S.stopped = false; log("info", "the other tab pressed Resume"); }
       render();
     };
     port.postMessage({ t: "hi", label: me, host: location.host, title: document.title, build: BUILD });
@@ -163,6 +270,7 @@
     if (peerPort) peerPort.postMessage({ t: "ping", at: performance.now() });
     render();
   }, 4000);
+  if (A && A.role === "lead") setInterval(watchLead, 1000);
 
   /* ---------- switchboard handshake ----------
      The popup announces itself; we answer with a fresh channel and keep resending until it acks that exact channel. */
@@ -177,7 +285,7 @@
       if (m.t === "ack" && myN === waitingFor && !S.linked) {
         link = ch.port1; S.linked = true; waitingFor = 0;
         for (const rec of pending.splice(0)) link.postMessage(rec);
-        log("info", `linked to switchboard (${me} on ${location.host}, build ${BUILD})`);
+        log("info", `linked to switchboard (${me} on ${location.host}${location.pathname.startsWith("/code") ? "/code" : ""}, build ${BUILD})`);
         render();
       } else if (m.t === "peer" && ch.port1 === link && ev.ports[0]) {
         onPeer(ev.ports[0], m.host);
@@ -194,6 +302,9 @@
   }, 500);
 
   /* ---------- panel (shadow DOM, createElement only: Gemini enforces Trusted Types) ---------- */
+  const PRIMER = "You're connected to Gemini (gemini.google.com) through Port Pair. To say something to Gemini, put it in a fenced code block " +
+    "whose language is `" + FENCE + "`. Each such block is sent to Gemini as its prompt once you stop writing it, and Gemini's answer comes back " +
+    "to you as a user message that starts with \"Gemini:\". Text outside those blocks stays here with me. To end the exchange, reply without a block.\n\n";
   function el(tag, attrs, ...kids) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -208,40 +319,41 @@
     const css = new CSSStyleSheet();
     css.replaceSync(`
       :host { all: initial; }
-      .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 300px; font: 12px/1.4 system-ui, sans-serif;
+      .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 280px; font: 12px/1.4 system-ui, sans-serif;
              background: #111; color: #eee; border: 1px solid #444; border-radius: 10px; padding: 10px; box-shadow: 0 6px 24px #0008; }
       .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
       button { font: inherit; background: #2a2a2a; color: #eee; border: 1px solid #555; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
-      button:hover { background: #3a3a3a; } button:disabled { opacity: .5; cursor: default; }
-      input[type=number] { width: 3.5em; font: inherit; } input[type=text] { flex: 1; font: inherit; min-width: 0; }
+      button:hover { background: #3a3a3a; }
+      input[type=number] { width: 3.5em; font: inherit; }
       .st { font-weight: 600; } .ok { color: #7fd17f; } .bad { color: #e88; } .muted { color: #999; }
-      .log { margin-top: 6px; max-height: 110px; overflow: auto; color: #bbb; font: 11px/1.35 ui-monospace, monospace; white-space: pre-wrap; }
-      .flash { margin-top: 6px; color: #ffd27f; }
+      .log { margin-top: 6px; max-height: 100px; overflow: auto; color: #bbb; font: 11px/1.35 ui-monospace, monospace; white-space: pre-wrap; }
       .x { float: right; border: 0; background: none; color: #999; font-size: 14px; padding: 0 2px; }`);
     root.adoptedStyleSheets = [css];
     const status = el("div", { class: "st" });
     const peer = el("div", {});
-    const flash = el("div", { class: "flash" });
+    const count = el("span", { class: "muted" });
     const logBox = el("div", { class: "log" });
-    const auto = el("input", { type: "checkbox", onchange: () => { S.auto = auto.checked; render(); } });
-    const turns = el("input", { type: "number", min: "0", max: "20", value: String(S.turns), onchange: () => { S.turns = Math.max(0, +turns.value | 0); } });
-    const sendBtn = el("button", { text: "Send last reply →", onclick: relayLast });
-    const stopBtn = el("button", { text: "Stop", onclick: () => { S.stopped = true; send({ t: "stop" }); log("info", "stopped"); } });
-    const say = el("input", { type: "text", placeholder: "say something to the other tab" });
-    const sayBtn = el("button", { text: "Say", onclick: () => { if (say.value && send({ t: "chat", text: say.value })) { log("info", `me: ${say.value}`); say.value = ""; } } });
-    say.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") sayBtn.click(); });
+    const stopBtn = el("button", { text: "Stop", onclick: () => {
+      S.stopped = !S.stopped; send({ t: S.stopped ? "stop" : "resume" });
+      if (!S.stopped) { S.sent = 0; S.primed = false; }
+      log("info", S.stopped ? "stopped" : "resumed"); render();
+    } });
+    const lead = A && A.role === "lead";
+    const max = el("input", { type: "number", min: "1", max: "100", value: String(S.max), title: "Most blocks to send before stopping",
+      onchange: () => { S.max = Math.max(1, +max.value | 0); render(); } });
+    const primerBtn = el("button", { text: "Insert primer", title: "Put the instructions for talking to Gemini into the input box",
+      onclick: () => insert(PRIMER).then((how) => log("info", "primer inserted via " + how), (e) => log("error", e.message)) });
     const box = el("div", { class: "box" },
       el("button", { class: "x", text: "×", title: "Hide (run the bookmarklet again to show)", onclick: () => { host.style.display = "none"; } }),
       el("div", { text: `Port Pair · ${me}` }), status, peer,
-      el("div", { class: "row" }, sendBtn, stopBtn),
-      el("div", { class: "row" }, el("label", {}, auto, " Auto-send what arrives, then reply back for"), turns, el("span", { text: "hops" })),
-      el("div", { class: "row" }, say, sayBtn), flash, logBox);
+      lead ? el("div", { class: "row" }, primerBtn, stopBtn, el("span", { text: "max" }), max, count) : el("div", { class: "row" }, stopBtn),
+      logBox);
     root.append(box);
     document.documentElement.append(host);
     return {
-      host, status, peer, sendBtn, flash: (t) => { flash.textContent = t; },
+      host, status, peer, stopBtn, count,
       line: (level, msg) => {
-        logBox.append(el("div", { class: level === "error" ? "bad" : level === "warn" ? "bad" : "", text: msg }));
+        logBox.append(el("div", { class: level === "error" || level === "warn" ? "bad" : "", text: msg }));
         while (logBox.childNodes.length > 40) logBox.firstChild.remove();
         logBox.scrollTop = logBox.scrollHeight;
       },
@@ -256,23 +368,23 @@
       : "Waiting for the switchboard popup…";
     ui.status.className = "st " + (S.linked ? "ok" : popup ? "muted" : "bad");
     ui.peer.textContent = !peerPort ? "No peer yet: run Port Pair in the other tab"
-      : alive ? `Peer: ${S.peer || S.peerHost} ✓ ${S.rtt} ms${S.running ? " · working…" : ""}`
+      : alive ? `Peer: ${S.peer || S.peerHost} ✓${S.busy ? " · waiting for its answer…" : ""}${S.stopped ? " · stopped" : ""}`
       : `Peer ${S.peer || S.peerHost} not answering (tab closed or asleep?)`;
-    ui.peer.className = peerPort && alive ? "ok" : "muted";
+    ui.peer.className = peerPort && alive && !S.stopped ? "ok" : "muted";
+    ui.stopBtn.textContent = S.stopped ? "Resume" : "Stop";
+    ui.count.textContent = `sent ${S.sent}`;
   }
 
   ui = buildUI();
-  if (!A) log("warn", `no site adapter for ${location.hostname}: chat works, composer automation does not`);
+  if (!A) log("warn", `no site adapter for ${location.hostname}${location.pathname}`);
   render();
 
   /* A small API for the console and for tests. */
   window.__portPair = {
     show: () => { ui.host.style.display = ""; },
-    state: () => ({ ...S, hasPeer: !!peerPort }),
-    say: (text) => send({ t: "chat", text }),
-    relayLast,
-    setAuto: (on, turns) => { S.auto = !!on; if (turns != null) S.turns = turns; render(); },
-    stop: () => { S.stopped = true; send({ t: "stop" }); },
-    lastReply,
+    state: () => ({ ...S, hasPeer: !!peerPort, site: KEY }),
+    blocks: claudeBlocks,
+    stop: () => { S.stopped = true; send({ t: "stop" }); render(); },
+    primer: PRIMER,
   };
 })();
