@@ -4776,6 +4776,22 @@ except the text layers at ±31, which cost 0.48; the ±31 that held on the Ettin
 here. Activations stayed in fp32. Individual predictions still move (19% of entities at 0.5 changed on 56 inputs),
 so score packing on the full benchmark. (`gliner-browser/results/pack_cost_biedge.json`)
 
+### A rank-2 LoRA spike on Ettin-17m matches rank 8; train it at r2 rather than SVD-cutting to r2 (sky-labeler-nested-rank)
+
+On four Sky Labeler labels (1,097 posts, 3 seeds) a spike trained at rank 2 scored as well as rank 8 and 16 (Topic
+0.726 vs 0.705 vs 0.699) at 222 KB instead of 491 KB. SVD-cutting a trained r16 spike to r2 lost 0.08 on Topic
+(0.649), and a qdylora-style nested run's r2 prefix sat between (0.690). The cut is harmless by r8. Before spending
+on rank, measure rank 2. (`sky-labeler-nested-rank/results/summary.json`)
+
+### A frozen decision head shared across spikes costs nothing if it has seen the label's shape (sky-labeler-nested-rank)
+
+A Linear-GELU-LN-Linear head trained on the frozen base's [MASK] features for four labels, then frozen, with an r2
+LoRA per label trained against it, tied each label's own-head spike (paired gaps -0.012 to +0.019). Trained only on
+the other three labels it still tied on yes/no labels and a 3-way sentiment label but lost 0.118 on a 10-option
+topic label, and an untrained frozen head lost on sentiment too. Bake a head trained on a broad label pool into the
+base and ship new labels as LoRA only (89,600 B at r2), except labels whose options the head has never seen.
+(`sky-labeler-nested-rank/results/shared/summary.json`)
+
 ### Merge a LoRA into ±31 int8 codes at the base scale / 4, not back to ±31 (ettin-kernel-profile)
 
 Codes held to ±31 leave int8 room to absorb a merged LoRA delta. Set each column's scale to the base scale / 4

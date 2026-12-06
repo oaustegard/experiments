@@ -1,0 +1,134 @@
+# Nested-rank LoRA spikes on Sky Labeler
+
+Sky Labeler labels Bluesky posts with "spikes": small LoRA adapters plus a decision head on one frozen Ettin-17m model, trained in the browser. LoRA is a way to adapt a model by training two thin matrices per layer; "rank" (r2, r8, r16) is how thin, so a lower rank is a smaller file. The decision head is a small network that turns the encoder's output into a label. Each spike today is rank 8 with its own head (491 KB). This experiment asked two things about making spikes smaller. Can one nested-rank run (qdylora's method: train at rank 16 while sampling a prefix rank each step) give usable spikes at every rank, better than cutting a big spike down by SVD? And can the decision head be trained once, frozen and baked into the base, so a spike is only its LoRA?
+
+Terms used below. Arm names: `sep-r2` is a spike trained separately at rank 2 with its own head, and it is the baseline; `nested-rN` is the rank-N prefix of the nested run; `svd16-rN` is a rank-16 spike cut to rank N. "Paired gap" is an arm's test score minus `sep-r2`'s on the same label and seed, averaged over seeds. Scores are accuracy (Topic, Sentiment) or AUC (Shitpost, Sarcasm; 0.5 is chance). `base31` is the shipped Ettin-17m with its weights rounded to integer codes in the range -31 to 31. `LoraRef` is adapter-library's slow NumPy reference implementation of a spike, which the browser engine is built to match.
+
+## Answer
+
+Rank barely matters on this data, and a frozen shared head costs nothing on labels it has seen. A separately trained rank-2 spike is Topic's best arm at 0.726 <!-- @evidence[[results/summary.json#by_arm.topic.sep-r2.mean]] --> accuracy, against 0.705 <!-- @evidence[[results/summary.json#by_arm.topic.sep-r8.mean]] --> for rank 8, at 222 KB instead of 491 KB. One nested run's prefixes match dedicated spikes at r8 and r16, trail a dedicated r2 by about 3 points on Topic, and beat an SVD cut of an r16 spike only at r1 and r2 (Topic r1 0.679 <!-- @evidence[[results/summary.json#by_arm.topic.nested-r1.mean]] --> against 0.582 <!-- @evidence[[results/summary.json#by_arm.topic.svd16-r1.mean]] -->). A head trained on all four labels and then frozen ties every label's own-head r2 spike (paired gap -0.012 to +0.019), so a spike shrinks to 89,600 bytes of LoRA. A frozen head that never saw the label ties on the yes/no labels and Sentiment and scores -0.118 <!-- @evidence[[results/shared/summary.json#frozen-loo-r2.topic.paired_vs_sep_r2]] --> against sep-r2 on Topic, negative in every seed. A label with many options needs the head to have seen it. A larger test set or a teacher other than Sonnet could move the small gaps; all of them sit inside a 224-post test set's noise except Topic's leave-one-out loss.
+
+## Findings
+
+1. A rank-2 spike scores as well as rank 8 or 16 on all four labels: Topic 0.726 <!-- @evidence[[results/summary.json#by_arm.topic.sep-r2.mean]] --> (r2) vs 0.705 (r8) vs 0.699 <!-- @evidence[[results/summary.json#by_arm.topic.sep-r16.mean]] --> (r16); no label gains more than its seed range from r8 over r2. An r2 spike is 54% smaller (Round 1, `results/summary.json`).
+2. A head trained on all four labels' training splits, then frozen, with an r2 LoRA trained per label against it, ties sep-r2 everywhere: paired gaps -0.012 (Topic), +0.019 (Sentiment), -0.004 (Shitpost), +0.002 (Sarcasm) (Round 2, `results/shared/summary.json`).
+3. A frozen head trained only on the other three labels has a paired gap of -0.118 <!-- @evidence[[results/shared/summary.json#frozen-loo-r2.topic.paired_vs_sep_r2]] --> on Topic, negative in all three seeds, and ties on Sentiment (-0.010 <!-- @evidence[[results/shared/summary.json#frozen-loo-r2.sentiment.paired_vs_sep_r2]] -->), Shitpost and Sarcasm. An untrained frozen head fails on Topic and Sentiment too (-0.119, -0.076 <!-- @evidence[[results/shared/summary.json#frozen-rand-r2.sentiment.paired_vs_sep_r2]] -->), so what carries over is the head's training (Round 2).
+4. On Shitpost and Sarcasm the LoRA adds little: the pooled head on the bare base scores AUC 0.839 <!-- @evidence[[results/shared/summary.json#bare-pool.shitpost.mean]] --> and 0.709 <!-- @evidence[[results/shared/summary.json#bare-pool.sarcasm.mean]] -->, level with every spike (Round 2, `results/shared/heads.json`).
+5. Nested prefixes match dedicated spikes at r8 and r16 (paired means -0.025 to +0.027, signs changing by seed) and trail a dedicated r2 on Topic by 0.036 paired, negative in all three seeds (Round 1).
+6. SVD-cutting a trained r16 spike is the worst of the ways tried to get a small one: Topic 0.582 <!-- @evidence[[results/summary.json#by_arm.topic.svd16-r1.mean]] --> at r1 and 0.649 <!-- @evidence[[results/summary.json#by_arm.topic.svd16-r2.mean]] --> at r2, against 0.679 and 0.690 <!-- @evidence[[results/summary.json#by_arm.topic.nested-r2.mean]] --> for the nested prefixes. The gap is gone by r8 (Round 1).
+7. The torch rebuild of base31 and every packed spike agree with adapter-library's `LoraRef`, the spec the browser engine follows: largest logit gap 0.0022 over 144 Round-1 spikes and under 0.0054 for the frozen-head spikes (`run/check_masked.py`, result files).
+
+For Sky Labeler this suggests: train spikes at r2 directly rather than SVD-cutting to it; one nested run is the way to get progressive loading (r2 first, the rest later) at a 3-point cost at r2 on Topic; and a head trained on a broad pool of labels can be baked into the base so that new labels shaped like ones it has seen (yes/no, small choice sets) ship as a 90 KB LoRA. The extension's own path merges several library spikes and then cuts; that path was not tested here.
+
+## Method
+
+Data, prompt, split and base are those of `sky-labeler-starters` (commit d264999): 1,097 Bluesky posts labelled by Sonnet, the extension's prompt token for token, posts split 70/10/20 by a hash of their URI (782 train, 91 validation, 224 test), and the base the extension ships, Ettin-17m fake-quantized to base31. The rare-yes labels repeat their yes posts to about a third of training, as the starters do (Shitpost 6x, Sarcasm 5x).
+
+Huggingface.co is refused from the container this ran in, so `run/nested.py` rebuilds the base from the shipped `adapter-library/web/models/base31` manifest and weights in a small torch ModernBERT that follows browser-decider's NumPy reference op for op. On three padded test posts its hidden states match the reference within 0.00007. That is the function stock Ettin-17m plus `lora.fake_quant` with 31 computes.
+
+Each label and seed trains these arms, with the same targets (Wqkv, attention Wo, Wi and MLP Wo in all 7 layers), decision head, optimizer, schedule, 10 epochs and seed:
+
+- **nested**: one run at R=16. Each step samples an active rank b from {1, 2, 4, 8, 16} (uniform, a function of seed and step, as qdylora's `RankSampler`). The LoRA code is masked to its first b components (qdylora's `RankGate`), and only those components are updated, by a port of qdylora's `MaskedAdamW` (per-component step clocks; inactive weights and moments untouched). The scale stays constant across b. All five prefixes are scored from the one run. The head is trained with the LoRA and shared by every prefix.
+- **separate r2, r8, r16**: a plain spike trained at that rank.
+- **SVD cut**: the separate r16 spike's weight delta, per module, cut to r1, r2, r4 and r8 by SVD, head kept.
+
+Every arm uses scale 2 on B·A (adapter-library's alpha 16 over rank 8), so `pack_system.pack_spike` packs any arm or prefix unchanged and the step size on the delta is the same at every rank. The optimizer is adapter-library's recipe for all arms (AdamW 5e-4, head at 1.6x, weight decay 0.01, 6% warmup then linear decay, clip 1.0), not qdylora's defaults (beta2 0.95, no weight decay), so that masking is the only difference between nested and separate training. Best epoch is chosen by validation KL: for a separate spike on its own, for the nested run on the mean over its five prefixes. `run/check_masked.py` checks the port: with a full mask the optimizer matches `torch.optim.AdamW` (max difference 1e-6); with a prefix mask, inactive weights, moments and clocks stay bit-identical; a gated rank-16 module at b=4 computes the same output as a rank-4 module.
+
+Scores are on the 224 test posts: accuracy for Topic (top topic is one of Sonnet's) and Sentiment, AUC of p(yes) for Shitpost and Sarcasm. Every packed spike was re-scored on 24 test posts through adapter-library's `LoraRef`, the NumPy spec the browser engine follows; the largest logit gap was 0.0022.
+
+The shared-head follow-up (`run/shared_head.py`) trains a head of the same Linear-GELU-LayerNorm-Linear shape on cached [MASK] features of the frozen base, with no LoRA, then freezes it, and trains only an r2 LoRA per label against it with the spike recipe. Three heads: **pool**, trained on all four labels' training splits; **loo**, trained on the other three labels only, so it has never seen the label under test (the real case for a new label); **rand**, the untrained init (control). The comparison is `sep-r2` from Round 1, same split, seed and recipe with its own head. **bare** rows are a head on the base with no LoRA at all.
+
+### Limits
+
+- One teacher (Sonnet), 1,097 posts, one 224-post test set. Small differences are inside the noise stated above.
+- 10 epochs with best-epoch selection on a 91-post validation set. The nested run picks its epoch by the mean validation KL of its five prefixes, which is one choice among several; a per-prefix pick would favour the nested arm.
+- Optimizer settings are adapter-library's, not qdylora's (beta2 0.999 and weight decay 0.01 instead of 0.95 and 0). The rank schedule is qdylora's default: uniform over 1, 2, 4, 8, 16, so r16 gets about a fifth of the full-rank steps.
+- The yes/no labels are trained on oversampled data (the starters' recipe), and their AUCs rest on 20 or 21 yes posts.
+- Run on 4 CPU cores with torch 2.10, 1 thread per run, 4 runs at a time: about 8 to 9 minutes per spike (17 for Topic), 2 h 45 min for the grid. Nothing was cut from the planned grid.
+- The shared-head test pools only four labels and tests only r2 and fp32 heads.
+
+### Files
+
+- `run/nested.py`: the base31 torch model, the ported `RankGate` and `MaskedAdamW`, training, SVD cut and scoring. `python3 -I run/nested.py --label topic --seed 0`
+- `run/check_masked.py`: the three checks on the port.
+- `run/queue.sh`: the job order used here; `run/table.py`: builds `results/table.md` and `results/summary.json`.
+- `results/<label>-s<seed>.json`: every arm's score, bytes, best epoch, per-epoch validation KL, steps per rank for the nested run, and the `LoraRef` gap.
+- `logs/`: training logs. `old-topic-s0-buggy-prefix.log` is the first Topic run, stopped when the bug was found.
+- `run/shared_head.py`: the frozen-head follow-up (`heads` caches features and trains the pooled and leave-one-out heads; `arm` trains an r2 LoRA against one). `run/queue_shared.sh` ran it; `run/table_shared.py` builds `results/shared/table.md` and `summary.json`.
+- `results/shared/`: `heads.json` (each head's best epoch, validation KL and bare-base test scores), `<label>-s<seed>-<arm>.json` per frozen-head run. Head weights are in `results/shared/heads/` (3.9 MB, fp32).
+
+## Log
+
+### Round 1 (2026-12-06): nested prefixes against separate spikes and SVD cuts
+
+Oskar: "Run the spike test", the test proposed on 2026-12-05 for anyalignment-ai/qdylora (MIT).
+
+Mean over seeds 0, 1 and 2, with the range in brackets. Bytes are the packed spike as the extension stores it: 44.8 KB of LoRA per rank plus the 133 KB decision head, which every arm carries.
+
+| Arm | bytes | topic (acc) | sentiment (acc) | shitpost (AUC) | sarcasm (AUC) |
+|---|---|---|---|---|---|
+| nested r1 | 177 KB | 0.679 (0.670-0.692, n=3) | 0.457 (0.429-0.500, n=3) | 0.826 (0.799-0.854, n=3) | 0.730 (0.710-0.744, n=3) |
+| nested r2 | 222 KB | 0.690 (0.670-0.728, n=3) | 0.488 (0.478-0.504, n=3) | 0.837 (0.814-0.853, n=3) | 0.727 (0.712-0.739, n=3) |
+| nested r4 | 312 KB | 0.699 (0.683-0.728, n=3) | 0.490 (0.469-0.500, n=3) | 0.835 (0.808-0.852, n=3) | 0.699 (0.659-0.735, n=3) |
+| nested r8 | 491 KB | 0.719 (0.692-0.732, n=3) | 0.490 (0.455-0.522, n=3) | 0.844 (0.814-0.887, n=3) | 0.712 (0.672-0.761, n=3) |
+| nested r16 | 849 KB | 0.707 (0.688-0.723, n=3) | 0.499 (0.487-0.513, n=3) | 0.832 (0.806-0.873, n=3) | 0.749 (0.722-0.766, n=3) |
+| separate r2 | 222 KB | 0.726 (0.701-0.741, n=3) | 0.513 (0.500-0.527, n=3) | 0.841 (0.811-0.876, n=3) | 0.707 (0.693-0.716, n=3) |
+| separate r8 | 491 KB | 0.705 (0.674-0.750, n=3) | 0.490 (0.473-0.509, n=3) | 0.835 (0.814-0.859, n=3) | 0.734 (0.687-0.760, n=3) |
+| separate r16 | 849 KB | 0.699 (0.670-0.714, n=3) | 0.524 (0.478-0.567, n=3) | 0.840 (0.821-0.854, n=3) | 0.722 (0.626-0.774, n=3) |
+| SVD of sep r16 to r1 | 177 KB | 0.582 (0.518-0.638, n=3) | 0.467 (0.460-0.473, n=3) | 0.800 (0.771-0.827, n=3) | 0.730 (0.668-0.793, n=3) |
+| SVD of sep r16 to r2 | 222 KB | 0.649 (0.621-0.679, n=3) | 0.496 (0.469-0.522, n=3) | 0.817 (0.809-0.834, n=3) | 0.693 (0.574-0.774, n=3) |
+| SVD of sep r16 to r4 | 312 KB | 0.679 (0.661-0.710, n=3) | 0.516 (0.487-0.562, n=3) | 0.828 (0.819-0.845, n=3) | 0.706 (0.605-0.764, n=3) |
+| SVD of sep r16 to r8 | 491 KB | 0.704 (0.683-0.728, n=3) | 0.513 (0.478-0.554, n=3) | 0.835 (0.815-0.848, n=3) | 0.717 (0.616-0.768, n=3) |
+
+The same comparisons paired by seed (nested prefix minus the other arm at the same rank; each seed's value in brackets):
+
+| Paired difference (same seed) | topic | sentiment | shitpost | sarcasm |
+|---|---|---|---|---|
+| nested r2 - separate r2 | -0.036 (-0.009, -0.067, -0.031) | -0.025 (+0.004, -0.036, -0.045) | -0.004 (+0.032, -0.062, +0.017) | +0.019 (+0.036, -0.004, +0.027) |
+| nested r2 - SVD cut r2 | +0.042 (+0.049, +0.027, +0.049) | -0.007 (+0.036, -0.018, -0.040) | +0.020 (+0.034, -0.020, +0.045) | +0.034 (+0.156, -0.062, +0.007) |
+| nested r8 - separate r8 | +0.013 (-0.018, +0.040, +0.018) | +0.000 (+0.013, +0.018, -0.031) | +0.008 (-0.029, -0.020, +0.073) | -0.022 (-0.014, -0.056, +0.005) |
+| nested r8 - SVD cut r8 | +0.015 (+0.004, +0.049, -0.009) | -0.024 (+0.013, +0.013, -0.098) | +0.009 (-0.018, -0.028, +0.072) | -0.005 (+0.056, -0.063, -0.008) |
+| nested r16 - separate r16 | +0.007 (+0.009, +0.040, -0.027) | -0.025 (-0.040, +0.036, -0.071) | -0.007 (-0.036, -0.038, +0.053) | +0.027 (+0.132, -0.045, -0.008) |
+
+For scale: one test set of 224 posts gives accuracy a standard error of about 0.03, and the yes/no labels have only 20 or 21 yes posts in test, so AUC moves by several points from seed to seed (Sarcasm's separate r16 ranges from 0.626 to 0.774).
+
+**Nested prefixes against separate spikes.** At r8 and r16 the nested prefixes score the same as spikes trained at that rank, within seed noise, on all four labels (paired means between -0.025 and +0.027, with signs that change from seed to seed). At r2 the nested prefix trails on Topic in all three seeds (0.690 against 0.726, -0.036 paired) and on Sentiment in two of three; on the yes/no labels it ties. So one nested run stands in for the r8 and r16 spikes, and costs a little at r2 on the multi-option labels.
+
+**Nested prefixes against SVD truncation.** The nested run wins where the cut is deep. On Topic its r1 prefix scores 0.679 against 0.582 for the r16 spike cut to r1, and its r2 prefix 0.690 against 0.649 (better in all three seeds). The gap closes by r4 and is gone at r8 (0.719 against 0.704, within noise). Shitpost shows the same shape at a smaller size (r1 0.826 against 0.800). On Sentiment and Sarcasm the differences are within noise.
+
+**Rank barely matters on this data.** Topic's best arm is the separately trained r2 spike (0.726, 222 KB), ahead of every r8 and r16 arm. No label gains from r8 over r2 by more than its seed range. The starters ship r8 (491 KB); an r2 spike would be 54% smaller with no measured loss.
+
+**Verdict.** Nested prefixes match separately trained spikes at r8 and r16 and trail by about 3 points at r2 on Topic; they beat SVD truncation clearly only at r1 and r2 on Topic (and a little on Shitpost), and tie it at r8.
+
+- One nested r16 run gives usable r1 to r16 spikes, so progressive loading (r2 first, the rest later) works without training each rank. The r2 prefix is the weakest point: about 3 points under a dedicated r2 on Topic.
+- If the extension wants small spikes, training at r2 directly is as good as anything tested here. SVD-cutting an r16 spike to r2 is the worst way to get one (Topic 0.649).
+- This SVD arm cuts one trained spike. The extension's path merges several library spikes and then cuts; that was not tested here.
+
+- The first pass scored every nested prefix with the r1 weights: the code read the prefixes from the model after scoring had zeroed its higher components. All four seed-0 nested runs were retrained after the fix (prefixes now sliced from a saved copy). The first pass's separate and SVD arms were unaffected and are kept; the result files say so.
+- Each packed spike was re-scored through `LoraRef` on 24 test posts; the largest logit gap over all 144 spikes was 0.0022.
+
+### Round 2 (2026-12-06): one frozen head for every spike
+
+Oskar: "why not roll the head into the core Ettin model and leave each LoRA at 90 KB?"
+
+Today each spike carries its own 133 KB head. If the head could be fixed and baked into the base, a spike would be its LoRA alone: 89,600 bytes at r2 (fp16 A and B). `run/shared_head.py` tests that.
+
+A head (same Linear-GELU-LayerNorm-Linear shape) is trained on cached [MASK] features of the frozen base, no LoRA, then frozen; each label then trains only an r2 LoRA against it with the spike recipe. Three heads: **pool**, trained on all four labels' training splits; **loo**, trained on the other three labels only, so it has never seen the label under test (the real case for a new spike); **rand**, the untrained init (control). The comparison is `sep-r2` from the main grid, same split, seed and recipe with its own head. **bare** rows are a head on the base with no LoRA at all.
+
+| arm (mean of seeds; paired gap vs sep-r2) | topic acc | sentiment acc | shitpost AUC | sarcasm AUC |
+|---|---|---|---|---|
+| sep-r2 | 0.726 (+0.000) | 0.513 (+0.000) | 0.841 (+0.000) | 0.707 (+0.000) |
+| frozen-pool-r2 | 0.714 (-0.012) | 0.533 (+0.019) | 0.838 (-0.004) | 0.709 (+0.002) |
+| frozen-loo-r2 | 0.609 (-0.118) | 0.503 (-0.010) | 0.835 (-0.006) | 0.707 (-0.001) |
+| frozen-rand-r2 | 0.607 (-0.119) | 0.438 (-0.076) | 0.828 (-0.013) | 0.751 (+0.044) |
+| bare-pool | 0.592 (-0.134) | 0.497 (-0.016) | 0.839 (-0.002) | 0.709 (+0.002) |
+| bare-loo | 0.067 (-0.659) | 0.272 (-0.241) | 0.574 (-0.267) | 0.592 (-0.116) |
+
+Per-seed gaps vs sep-r2: pool topic -0.036/-0.004/+0.004, sentiment +0.036/+0.013/+0.009; loo topic -0.129/-0.112/-0.112; rand sentiment -0.085/-0.058/-0.085.
+
+- **A frozen head that has seen the label costs nothing.** frozen-pool-r2 is within noise of sep-r2 on all four labels (-0.012 to +0.019).
+- **A frozen head that has never seen the label works for the yes/no labels and Sentiment, not for Topic.** frozen-loo-r2 ties on Sentiment, Shitpost and Sarcasm, and loses 0.118 on Topic in every seed. The r2 LoRA cannot turn a head that never learned topic names into a topic scorer. The untrained head fails the same way on Topic and also on Sentiment, so the head's training is what carries over, not just any fixed head.
+- **On Shitpost and Sarcasm the LoRA adds little.** The pooled head on the bare base already scores 0.839 and 0.709, level with every spike in the main grid.
+- LoraRef gaps stay under 0.0054 for every frozen-head spike.
+
+For Sky Labeler: bake a head trained on a broad pool of labels into the base, and new labels shaped like ones it has seen ship as a 90 KB LoRA, about 40% of today's 222 KB r2 spike. Labels of a new shape (many options with their own names, like Topic) need the head retrained on them, or their own head. Not tested: int8 heads, heads pooled over more than four labels, ranks other than r2. Same limits as above apply (one 1,097-post set, 224 test posts, AUC noise of a few points on the yes/no labels).

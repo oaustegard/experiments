@@ -1,0 +1,19 @@
+features topic: 782/91/224 in 15s
+features sentiment: 782/91/224 in 7s
+features shitpost: 1107/91/224 in 7s
+features sarcasm: 1050/91/224 in 7s
+head pool s0: best ep 30 val_kl 0.7266 bare {'topic': 0.6160714285714286, 'sentiment': 0.5178571428571429, 'shitpost': 0.8501055594651654, 'sarcasm': 0.7154411764705882}
+head loo-topic s0: best ep 28 val_kl 0.5554 bare {'topic': 0.06696428571428571, 'sentiment': 0.48214285714285715, 'shitpost': 0.8470560638048322, 'sarcasm': 0.7022058823529411}
+head loo-sentiment s0: best ep 25 val_kl 0.6348 bare {'topic': 0.625, 'sentiment': 0.27232142857142855, 'shitpost': 0.8343889279849871, 'sarcasm': 0.7102941176470589}
+head loo-shitpost s0: best ep 34 val_kl 0.8989 bare {'topic': 0.5491071428571429, 'sentiment': 0.4955357142857143, 'shitpost': 0.6091954022988506, 'sarcasm': 0.671078431372549}
+head loo-sarcasm s0: best ep 33 val_kl 0.8855 bare {'topic': 0.6160714285714286, 'sentiment': 0.49107142857142855, 'shitpost': 0.8414262256626789, 'sarcasm': 0.5821078431372549}
+head pool s1: best ep 31 val_kl 0.7574 bare {'topic': 0.5803571428571429, 'sentiment': 0.49107142857142855, 'shitpost': 0.8311048557353976, 'sarcasm': 0.707843137254902}
+head loo-topic s1: best ep 19 val_kl 0.5452 bare {'topic': 0.06696428571428571, 'sentiment': 0.46875, 'shitpost': 0.8327468918601924, 'sarcasm': 0.7022058823529411}
+head loo-sentiment s1: best ep 28 val_kl 0.6579 bare {'topic': 0.5982142857142857, 'sentiment': 0.27232142857142855, 'shitpost': 0.8383767300023458, 'sarcasm': 0.7066176470588236}
+head loo-shitpost s1: best ep 24 val_kl 0.9098 bare {'topic': 0.53125, 'sentiment': 0.4955357142857143, 'shitpost': 0.5763546798029556, 'sarcasm': 0.6625}
+head loo-sarcasm s1: best ep 37 val_kl 0.8750 bare {'topic': 0.5848214285714286, 'sentiment': 0.5089285714285714, 'shitpost': 0.8329814684494488, 'sarcasm': 0.6004901960784313}
+head pool s2: best ep 23 val_kl 0.7541 bare {'topic': 0.5803571428571429, 'sentiment': 0.48214285714285715, 'shitpost': 0.8362655406990382, 'sarcasm': 0.7044117647058824}
+head loo-topic s2: best ep 23 val_kl 0.5569 bare {'topic': 0.06696428571428571, 'sentiment': 0.49107142857142855, 'shitpost': 0.8393150363593713, 'sarcasm': 0.6950980392156862}
+head loo-sentiment s2: best ep 31 val_kl 0.6430 bare {'topic': 0.6205357142857143, 'sentiment': 0.27232142857142855, 'shitpost': 0.842129955430448, 'sarcasm': 0.6924019607843137}
+head loo-shitpost s2: best ep 35 val_kl 0.9072 bare {'topic': 0.6026785714285714, 'sentiment': 0.5133928571428571, 'shitpost': 0.5371803893971382, 'sarcasm': 0.6735294117647059}
+head loo-sarcasm s2: best ep 30 val_kl 0.8867 bare {'topic': 0.6026785714285714, 'sentiment': 0.48660714285714285, 'shitpost': 0.8372038470560638, 'sarcasm': 0.5926470588235294}

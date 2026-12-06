@@ -1,0 +1,260 @@
+{
+ "pool-s0": {
+  "best_epoch": 30,
+  "val_kl": 0.7266468722835291,
+  "n_train": 3721,
+  "labels": [
+   "topic",
+   "sentiment",
+   "shitpost",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.6160714285714286,
+   "sentiment": 0.5178571428571429,
+   "shitpost": 0.8501055594651654,
+   "sarcasm": 0.7154411764705882
+  },
+  "sec": 20.5
+ },
+ "loo-topic-s0": {
+  "best_epoch": 28,
+  "val_kl": 0.5553641199751617,
+  "n_train": 2939,
+  "labels": [
+   "sentiment",
+   "shitpost",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.06696428571428571,
+   "sentiment": 0.48214285714285715,
+   "shitpost": 0.8470560638048322,
+   "sarcasm": 0.7022058823529411
+  },
+  "sec": 13.1
+ },
+ "loo-sentiment-s0": {
+  "best_epoch": 25,
+  "val_kl": 0.6347597081362868,
+  "n_train": 2939,
+  "labels": [
+   "topic",
+   "shitpost",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.625,
+   "sentiment": 0.27232142857142855,
+   "shitpost": 0.8343889279849871,
+   "sarcasm": 0.7102941176470589
+  },
+  "sec": 14.6
+ },
+ "loo-shitpost-s0": {
+  "best_epoch": 34,
+  "val_kl": 0.8988742921059268,
+  "n_train": 2614,
+  "labels": [
+   "topic",
+   "sentiment",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.5491071428571429,
+   "sentiment": 0.4955357142857143,
+   "shitpost": 0.6091954022988506,
+   "sarcasm": 0.671078431372549
+  },
+  "sec": 13.1
+ },
+ "loo-sarcasm-s0": {
+  "best_epoch": 33,
+  "val_kl": 0.8854854390585797,
+  "n_train": 2671,
+  "labels": [
+   "topic",
+   "sentiment",
+   "shitpost"
+  ],
+  "bare_test": {
+   "topic": 0.6160714285714286,
+   "sentiment": 0.49107142857142855,
+   "shitpost": 0.8414262256626789,
+   "sarcasm": 0.5821078431372549
+  },
+  "sec": 15.1
+ },
+ "pool-s1": {
+  "best_epoch": 31,
+  "val_kl": 0.7574141362632599,
+  "n_train": 3721,
+  "labels": [
+   "topic",
+   "sentiment",
+   "shitpost",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.5803571428571429,
+   "sentiment": 0.49107142857142855,
+   "shitpost": 0.8311048557353976,
+   "sarcasm": 0.707843137254902
+  },
+  "sec": 22.1
+ },
+ "loo-topic-s1": {
+  "best_epoch": 19,
+  "val_kl": 0.5451685708559896,
+  "n_train": 2939,
+  "labels": [
+   "sentiment",
+   "shitpost",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.06696428571428571,
+   "sentiment": 0.46875,
+   "shitpost": 0.8327468918601924,
+   "sarcasm": 0.7022058823529411
+  },
+  "sec": 14.2
+ },
+ "loo-sentiment-s1": {
+  "best_epoch": 28,
+  "val_kl": 0.6578516318639923,
+  "n_train": 2939,
+  "labels": [
+   "topic",
+   "shitpost",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.5982142857142857,
+   "sentiment": 0.27232142857142855,
+   "shitpost": 0.8383767300023458,
+   "sarcasm": 0.7066176470588236
+  },
+  "sec": 15.3
+ },
+ "loo-shitpost-s1": {
+  "best_epoch": 24,
+  "val_kl": 0.9097953994975495,
+  "n_train": 2614,
+  "labels": [
+   "topic",
+   "sentiment",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.53125,
+   "sentiment": 0.4955357142857143,
+   "shitpost": 0.5763546798029556,
+   "sarcasm": 0.6625
+  },
+  "sec": 14.4
+ },
+ "loo-sarcasm-s1": {
+  "best_epoch": 37,
+  "val_kl": 0.8749837818426628,
+  "n_train": 2671,
+  "labels": [
+   "topic",
+   "sentiment",
+   "shitpost"
+  ],
+  "bare_test": {
+   "topic": 0.5848214285714286,
+   "sentiment": 0.5089285714285714,
+   "shitpost": 0.8329814684494488,
+   "sarcasm": 0.6004901960784313
+  },
+  "sec": 14.2
+ },
+ "pool-s2": {
+  "best_epoch": 23,
+  "val_kl": 0.754114318075642,
+  "n_train": 3721,
+  "labels": [
+   "topic",
+   "sentiment",
+   "shitpost",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.5803571428571429,
+   "sentiment": 0.48214285714285715,
+   "shitpost": 0.8362655406990382,
+   "sarcasm": 0.7044117647058824
+  },
+  "sec": 22.1
+ },
+ "loo-topic-s2": {
+  "best_epoch": 23,
+  "val_kl": 0.5568650987894436,
+  "n_train": 2939,
+  "labels": [
+   "sentiment",
+   "shitpost",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.06696428571428571,
+   "sentiment": 0.49107142857142855,
+   "shitpost": 0.8393150363593713,
+   "sarcasm": 0.6950980392156862
+  },
+  "sec": 15.5
+ },
+ "loo-sentiment-s2": {
+  "best_epoch": 31,
+  "val_kl": 0.6429567014683882,
+  "n_train": 2939,
+  "labels": [
+   "topic",
+   "shitpost",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.6205357142857143,
+   "sentiment": 0.27232142857142855,
+   "shitpost": 0.842129955430448,
+   "sarcasm": 0.6924019607843137
+  },
+  "sec": 15.3
+ },
+ "loo-shitpost-s2": {
+  "best_epoch": 35,
+  "val_kl": 0.9072234426819002,
+  "n_train": 2614,
+  "labels": [
+   "topic",
+   "sentiment",
+   "sarcasm"
+  ],
+  "bare_test": {
+   "topic": 0.6026785714285714,
+   "sentiment": 0.5133928571428571,
+   "shitpost": 0.5371803893971382,
+   "sarcasm": 0.6735294117647059
+  },
+  "sec": 13.8
+ },
+ "loo-sarcasm-s2": {
+  "best_epoch": 30,
+  "val_kl": 0.886697121071658,
+  "n_train": 2671,
+  "labels": [
+   "topic",
+   "sentiment",
+   "shitpost"
+  ],
+  "bare_test": {
+   "topic": 0.6026785714285714,
+   "sentiment": 0.48660714285714285,
+   "shitpost": 0.8372038470560638,
+   "sarcasm": 0.5926470588235294
+  },
+  "sec": 13.9
+ }
+}
