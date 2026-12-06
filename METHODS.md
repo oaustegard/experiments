@@ -760,17 +760,23 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 - **The public R2 bucket serves pre-compressed files: upload with `Content-Encoding: br`.** It answers with that
   header and CORS for austegard.com, and browsers decode it (`kokoro-web/upload_r2.py`). Files over GitHub's 100 MB
   limit can live there.
-- **To join two tabs on sites you don't control, introduce them through same-origin popups and a SharedWorker
-  (`port-pair/web/`).** Two tabs opened separately have no window handle to each other. Each tab opens a popup on
-  your origin and passes it a channel. The popups share one SharedWorker, which creates a `MessageChannel` and hands
-  one port to each popup, and each popup passes its port to its tab. The channel keeps working after both popups
-  close (headless test). A hidden iframe can't stand in for the popup, because a SharedWorker in a cross-site frame
-  is partitioned per top-level site. Ports never report that the far end has closed: ping, or use a Web Lock.
+- **To join two tabs on sites you don't control, introduce them through popups on your own origin and a
+  SharedWorker (`port-pair/web/`).** Two tabs opened separately have no window handle to each other. Each tab opens
+  a popup on your origin (both popups on the same one) and sends it a `MessageChannel` port with `postMessage`. The
+  popups share one SharedWorker, which creates a new `MessageChannel` and hands one port to each popup, and each
+  popup passes its port to its tab. Preconditions: popups allowed, and the host site's Cross-Origin-Opener-Policy
+  must leave the tab its popup handle (`unsafe-none` or `same-origin-allow-popups`; `same-origin` cuts it). In a
+  headless test the channel kept working after both popups closed; live sites are untested. A hidden iframe can't
+  stand in for the popup, because a SharedWorker in a cross-site frame is partitioned per top-level site. Ports never
+  report that the far end closed: ping across the tab-to-tab channel. A Web Lock held by each popup lets the worker
+  see a popup close, but only within your origin.
 - **`curl https://claude.ai/...` returns the Cloudflare challenge page, and its headers are not the app's.** It
-  answered 403 with `Cross-Origin-Opener-Policy: same-origin` and a strict CSP. The claude.ai app keeps a working
-  handle to popups it opens, because the pruner bookmarklet's `window.open` + `postMessage` works there. Don't infer
-  claude.ai's opener or CSP policy from curl. gemini.google.com answers curl with its real headers
-  (`same-origin-allow-popups`, a nonce CSP and `require-trusted-types-for 'script'`).
+  answered 403 with `Cross-Origin-Opener-Policy: same-origin` and a strict CSP. The app has kept popup handles: the
+  claude.ai pruner bookmarklet (`claude_pruner.js` in oaustegard/bookmarklets) opens a popup and posts to it, and
+  that file was last changed 2026-12-01. Don't infer claude.ai's opener or CSP policy from curl. gemini.google.com
+  answers curl with its real headers: COOP `same-origin-allow-popups` (popup handles survive), a nonce-based CSP
+  (which likely blocks `javascript:` bookmarklets in Chrome; a DevTools console paste still runs) and
+  `require-trusted-types-for 'script'` (injected UI must use `createElement`/`textContent`, not `innerHTML`).
 - **Playwright `waitForFunction` with an `async` predicate returned at once** (port-pair test). It reported success
   before the condition held, so the predicate's Promise was evidently treated as a truthy value. Use a synchronous
   predicate.
