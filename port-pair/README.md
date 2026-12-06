@@ -30,15 +30,18 @@ page's React internals), Enter as the send action in Claude, and Gemini's send b
 1. On the install page, drag the Port Pair link to the bookmarks bar.
 2. Open a Claude conversation (claude.ai chat, or a Claude Code session on claude.ai/code) in one tab and
    gemini.google.com in another.
-3. Click Port Pair in each tab and allow the popup. Each tab gets a panel in its bottom-right corner and opens a
+3. Click Port Pair in each tab and allow the popup. Each tab gets a panel in its top-right corner and opens a
    switchboard window. If the click does nothing (likely on Gemini), copy the source from the install page and
    paste it into that tab's DevTools console.
 4. When both panels show "Peer: … ✓", the tabs are connected.
-5. In the Claude tab, press **Insert primer**. It puts the instructions (use a `gemini` block to address Gemini) into
-   the input box; add what you want Claude to work out with Gemini, and send. A block is sent once Claude has
-   stopped writing it for 2.5 s. **Stop** in either tab pauses the exchange, and the panel stops on its own after
-   the number of blocks set in **max** (12 by default). Blocks already in the conversation when the bookmarklet
-   starts are never sent.
+5. In the Claude tab, type a topic into the panel and press **Start**. The panel sends Claude a primer with the topic:
+   Gemini is open in another tab; address it with a `gemini` block; its answer arrives as the next message; end the
+   reply after a block; and use no tool, connector or MCP server to reach Gemini. That last line matters: without it,
+   a model with a Gemini connector (Haiku did, on 2026-12-06) calls the connector instead of writing a block. With no
+   topic, Start only puts the primer in the input box for you to finish. A block is sent once Claude has stopped
+   writing it for 2.5 s. **Stop** in either tab pauses the exchange, and the panel stops on its own after the number
+   of blocks set in **max** (12 by default). Blocks already in the conversation when the bookmarklet starts are never
+   sent.
 
 ## The switchboard introduces the two tabs
 

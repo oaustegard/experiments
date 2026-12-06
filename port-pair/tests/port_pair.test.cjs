@@ -136,6 +136,11 @@ function check(name, cond, detail) { console.log(`${cond ? "PASS" : "FAIL"} ${na
     await run(chat);
     const blocks = await chat.evaluate(() => window.__portPair.blocks());
     check("chat page: detected as claude.ai chat", (await chat.evaluate(() => window.__portPair.state().site)) === "claude-chat");
+    await chat.evaluate(() => window.__portPair.start("Ask Gemini whether a hot dog is a sandwich."));
+    const box = await chat.evaluate(() => document.querySelector('[data-testid="chat-input"]').innerText);
+    check("Start puts the primer and the topic in the chat box", /Do not use any tool, connector, MCP server/.test(box) && /hot dog is a sandwich/.test(box), JSON.stringify(box.slice(0, 60)));
+    const top = await chat.evaluate(() => getComputedStyle(document.querySelector("#port-pair-host").shadowRoot.querySelector(".box")).top);
+    check("panel sits at the top", top === "16px", top);
     check("chat page: finds the rendered gemini block", blocks && blocks.length === 1 && blocks[0].text === "Is a hot dog a sandwich?", JSON.stringify(blocks));
 
     const tt = errors.filter((e) => /Trusted/i.test(e));

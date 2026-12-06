@@ -5,7 +5,7 @@
   "use strict";
   const SB = "https://austegard.com/experiments/port-pair/web/switchboard.html";
   const SB_ORIGIN = new URL(SB).origin;
-  const BUILD = "2026-12-06b";
+  const BUILD = "2026-12-06c";
   const FENCE = "gemini"; /* the fenced-block language Claude uses to address Gemini */
 
   if (window.__portPair) { window.__portPair.show(); return; }
@@ -302,15 +302,30 @@
   }, 500);
 
   /* ---------- panel (shadow DOM, createElement only: Gemini enforces Trusted Types) ---------- */
-  const PRIMER = "You're connected to Gemini (gemini.google.com) through Port Pair. To say something to Gemini, put it in a fenced code block " +
-    "whose language is `" + FENCE + "`. Each such block is sent to Gemini as its prompt once you stop writing it, and Gemini's answer comes back " +
-    "to you as a user message that starts with \"Gemini:\". Text outside those blocks stays here with me. To end the exchange, reply without a block.\n\n";
+  /* What Claude needs to hear before it will use the relay. Without the "no tools" line a model with a Gemini connector
+     calls that instead, and without "end your reply" it may wait inside its turn for an answer that cannot arrive. */
+  const PRIMER = "Gemini (gemini.google.com) is open in another tab of my browser, connected to this conversation by Port Pair, " +
+    "a bookmarklet. You talk to Gemini by writing a fenced code block in your reply whose language tag is " + FENCE + ": three backticks, " +
+    "the word " + FENCE + ", your message to Gemini, then three closing backticks. The bookmarklet copies each such block into Gemini's " +
+    "input box and sends it once you have finished writing it. Gemini's answer will arrive here as my next message, starting with " +
+    "\"Gemini:\".\n\n" +
+    "Do not use any tool, connector, MCP server or API to reach Gemini, even if you have one: this relay is the conversation I want, " +
+    "and it only works through blocks in your visible reply. After writing a block, end your reply and wait for the answer. " +
+    "Put anything meant for me outside the block. To end the conversation with Gemini, reply without a " + FENCE + " block.\n\n";
+  async function start(topic) {
+    const t = (topic || "").trim();
+    log("info", `primer inserted via ${await insert(PRIMER + (t ? "What I'd like you to take up with Gemini: " + t : ""))}`);
+    if (!t) { log("info", "no topic given: the primer is in the box for you to finish and send"); return; }
+    S.stopped = false; S.sent = 0;
+    log("info", `started: sent via ${await submit()}`);
+    render();
+  }
   function el(tag, attrs, ...kids) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
       if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k === "text") e.textContent = v; else e.setAttribute(k, v);
     }
-    for (const k of kids) e.append(k);
+    for (const k of kids) if (k != null) e.append(k);
     return e;
   }
   function buildUI() {
@@ -319,12 +334,12 @@
     const css = new CSSStyleSheet();
     css.replaceSync(`
       :host { all: initial; }
-      .box { position: fixed; right: 16px; bottom: 16px; z-index: 2147483647; width: 280px; font: 12px/1.4 system-ui, sans-serif;
+      .box { position: fixed; right: 16px; top: 16px; z-index: 2147483647; width: 280px; font: 12px/1.4 system-ui, sans-serif;
              background: #111; color: #eee; border: 1px solid #444; border-radius: 10px; padding: 10px; box-shadow: 0 6px 24px #0008; }
       .row { display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
       button { font: inherit; background: #2a2a2a; color: #eee; border: 1px solid #555; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
       button:hover { background: #3a3a3a; }
-      input[type=number] { width: 3.5em; font: inherit; }
+      input[type=number] { width: 3.5em; font: inherit; } input[type=text] { flex: 1; min-width: 0; font: inherit; }
       .st { font-weight: 600; } .ok { color: #7fd17f; } .bad { color: #e88; } .muted { color: #999; }
       .log { margin-top: 6px; max-height: 100px; overflow: auto; color: #bbb; font: 11px/1.35 ui-monospace, monospace; white-space: pre-wrap; }
       .x { float: right; border: 0; background: none; color: #999; font-size: 14px; padding: 0 2px; }`);
@@ -341,12 +356,15 @@
     const lead = A && A.role === "lead";
     const max = el("input", { type: "number", min: "1", max: "100", value: String(S.max), title: "Most blocks to send before stopping",
       onchange: () => { S.max = Math.max(1, +max.value | 0); render(); } });
-    const primerBtn = el("button", { text: "Insert primer", title: "Put the instructions for talking to Gemini into the input box",
-      onclick: () => insert(PRIMER).then((how) => log("info", "primer inserted via " + how), (e) => log("error", e.message)) });
+    const topic = el("input", { type: "text", placeholder: "What should Claude take up with Gemini?" });
+    topic.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") startBtn.click(); });
+    const startBtn = el("button", { text: "Start", title: "Send Claude the instructions for talking to Gemini, with this topic. With no topic, the instructions are put in the input box for you to finish.",
+      onclick: () => start(topic.value).then(() => { topic.value = ""; }, (e) => log("error", "start failed: " + e.message)) });
     const box = el("div", { class: "box" },
       el("button", { class: "x", text: "×", title: "Hide (run the bookmarklet again to show)", onclick: () => { host.style.display = "none"; } }),
       el("div", { text: `Port Pair · ${me}` }), status, peer,
-      lead ? el("div", { class: "row" }, primerBtn, stopBtn, el("span", { text: "max" }), max, count) : el("div", { class: "row" }, stopBtn),
+      lead ? el("div", { class: "row" }, topic, startBtn) : null,
+      lead ? el("div", { class: "row" }, stopBtn, el("span", { text: "max" }), max, count) : el("div", { class: "row" }, stopBtn),
       logBox);
     root.append(box);
     document.documentElement.append(host);
@@ -386,5 +404,6 @@
     blocks: claudeBlocks,
     stop: () => { S.stopped = true; send({ t: "stop" }); render(); },
     primer: PRIMER,
+    start,
   };
 })();

@@ -7,7 +7,7 @@
   <meta name="description" content="A bookmarklet that connects a claude.ai tab and a gemini.google.com tab over a private MessagePort, so either can hand its latest reply to the other, or let them talk for a few turns.">
   <script src="https://austegard.com/web-utilities/agent-log.js"></script>
   <script src="../../gpu-bridge/web/relay.js"></script>
-  <script>window.Relay && Relay.start({ page: "port-pair-install", build: "2026-12-06b" });</script>
+  <script>window.Relay && Relay.start({ page: "port-pair-install", build: "2026-12-06c" });</script>
   <script type="importmap">
     { "imports": { "preact": "./vendor/preact.module.js", "preact/hooks": "./vendor/hooks.module.js", "htm": "./vendor/htm.module.js" } }
   </script>
@@ -67,9 +67,9 @@
           <li>Open a Claude conversation (claude.ai chat, or a Claude Code session) in one tab and gemini.google.com in
             another.</li>
           <li>Click Port Pair in each tab, and allow the popup if the browser asks. Each tab gets a small panel in the
-            bottom-right corner and opens a switchboard window.</li>
+            top-right corner and opens a switchboard window.</li>
           <li>When both panels read "Peer: … ✓", the tabs are connected.</li>
-          <li>In the Claude tab, press <b>Insert primer</b>, add what you want Claude to work out with Gemini, and send.
+          <li>In the Claude tab, type what you want Claude to take up with Gemini into the panel and press <b>Start</b>. The panel sends Claude short instructions with your topic, including not to use any Gemini tool or connector it may have.
             Claude addresses Gemini by writing a code block whose language is <code>gemini</code>. Each block goes to
             Gemini once Claude stops writing it, and the answer comes back starting with "Gemini:". The exchange ends
             when Claude replies without a block.</li>
