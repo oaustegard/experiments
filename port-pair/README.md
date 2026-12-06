@@ -33,7 +33,8 @@ page's React internals), Enter as the send action in Claude, and Gemini's send b
 3. Click Port Pair in each tab and allow the popup. Each tab gets a panel in its top-right corner and opens a
    switchboard window. If the click does nothing (likely on Gemini), copy the source from the install page and
    paste it into that tab's DevTools console.
-4. When both panels show "Peer: … ✓", the tabs are connected.
+4. When both panels show "Peer: … ✓", the tabs are connected and each switchboard window closes itself (open the
+   switchboard with `?stay=1` to keep it for debugging). To re-pair later, run Port Pair again in both tabs.
 5. In the Claude tab, type a topic into the panel and press **Start**. The panel sends Claude a primer with the topic:
    Gemini is open in another tab; address it with a `gemini` block; its answer arrives as the next message; end the
    reply after a block; and use no tool, connector or MCP server to reach Gemini. That last line matters: without it,

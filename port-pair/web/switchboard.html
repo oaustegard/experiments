@@ -8,7 +8,7 @@
   <script src="https://austegard.com/web-utilities/agent-log.js"></script>
   <script src="../../gpu-bridge/web/relay.js"></script>
   <script>
-    const BUILD = "2026-12-06c";
+    const BUILD = "2026-12-06d";
     window.Relay && Relay.start({ page: "port-pair", build: BUILD });
   </script>
   <script type="importmap">
@@ -51,6 +51,7 @@
       ALLOWED.add("http://localhost:8101"); ALLOWED.add("http://localhost:8102");
     }
 
+    const STAY = new URLSearchParams(location.search).get("stay") === "1";
     const id = crypto.randomUUID();
     const S = { host: "", label: "", linked: false, roster: [], peer: null, lines: [], noOpener: !window.opener };
     const subs = new Set();
@@ -65,6 +66,9 @@
     function forward(port, info) {
       link.postMessage({ t: "peer", host: info.host, label: info.label }, [port]);
       S.peer = info; line("info", `introduced ${S.label} to ${info.label} (${info.host}); the channel is now direct`);
+      // The tabs no longer need this window. Close it shortly after pairing (the pause lets relay.js send the log and
+      // the other popup receive its port), unless ?stay=1 asks to keep it open for debugging.
+      if (!STAY) setTimeout(() => window.close(), 1500);
     }
     async function joinWorker() {
       // Hold a lock for this popup's lifetime: the worker learns the popup is gone when it can take the lock.
@@ -118,7 +122,7 @@
             ? html`<div class="ok">Linked to ${S.label}</div>`
             : html`<div class="muted">Waiting for the tab that opened this window…</div>`}
         ${S.peer
-          ? html`<div class="ok">Paired with ${S.peer.label}. The two tabs now talk directly; you can close this window.</div>`
+          ? html`<div class="ok">Paired with ${S.peer.label}. The two tabs now talk directly${STAY ? "" : "; this window closes itself"}.</div>`
           : S.linked && html`<div class="muted">No peer yet. Run Port Pair in the other tab.</div>`}
         ${others.length > 0 && html`
           <p class="muted" style="margin:10px 0 0">Other open switchboards</p>

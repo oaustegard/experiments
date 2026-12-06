@@ -111,7 +111,9 @@ function check(name, cond, detail) { console.log(`${cond ? "PASS" : "FAIL"} ${na
     check("switchboard logged the refusal", (await popE.textContent("body")).includes("refused a hello from http://localhost:8103"));
     await evil.close();
 
-    await popC.close(); await popG.close();
+    const closed = (p) => p.isClosed() ? Promise.resolve(true) : p.waitForEvent("close", { timeout: 8000 }).then(() => true, () => false);
+    check("both switchboards close themselves after pairing", (await closed(popC)) && (await closed(popG)));
+    check("claude panel reports the switchboard closed after pairing", /closed itself/.test(await claude.evaluate(() => document.querySelector("#port-pair-host").shadowRoot.querySelector(".st").textContent)));
     await claude.waitForTimeout(2500);
     check("an earlier gemini block is not sent", (await gemini.evaluate(() => window.prompts.length)) === 0);
 

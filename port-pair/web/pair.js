@@ -5,7 +5,7 @@
   "use strict";
   const SB = "https://austegard.com/experiments/port-pair/web/switchboard.html";
   const SB_ORIGIN = new URL(SB).origin;
-  const BUILD = "2026-12-06c";
+  const BUILD = "2026-12-06d";
   const FENCE = "gemini"; /* the fenced-block language Claude uses to address Gemini */
 
   if (window.__portPair) { window.__portPair.show(); return; }
@@ -271,6 +271,7 @@
     render();
   }, 4000);
   if (A && A.role === "lead") setInterval(watchLead, 1000);
+  setInterval(render, 1000); /* picks up the switchboard closing itself */
 
   /* ---------- switchboard handshake ----------
      The popup announces itself; we answer with a fresh channel and keep resending until it acks that exact channel. */
@@ -381,7 +382,7 @@
     if (!ui) return;
     const alive = peerPort && Date.now() - S.lastPong < 12000;
     ui.status.textContent = !popup ? "Popup blocked: allow popups for this site and run it again"
-      : S.linked ? "Switchboard linked"
+      : S.linked ? (popup.closed ? (peerPort ? "Paired (the switchboard closed itself)" : "Switchboard closed before pairing: run Port Pair again in both tabs") : "Switchboard linked")
       : popup.closed ? "The switchboard opened but this page has no handle to it (closed, or cut off by the site's opener policy)"
       : "Waiting for the switchboard popup…";
     ui.status.className = "st " + (S.linked ? "ok" : popup ? "muted" : "bad");
