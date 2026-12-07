@@ -27,7 +27,7 @@ Label transfer, which appends each training query to the documents judged releva
 The SciFact number is a split artifact: 126 of 300 test claims have a training twin at cosine ≥ 0.7, often negated. <!-- @evidence[[results/sibling_check.json#scifact.buckets.3.n]] -->
 On the 111 with none above 0.3, transfer moves the ranker from 70.1 <!-- @evidence[[results/sibling_check.json#scifact.buckets.0.lexical]] --> to 70.4. <!-- @evidence[[results/sibling_check.json#scifact.buckets.0.transfer]] -->
 
-PubMed term vectors give the ten-seed SciFact ensemble 74.3, a gain of 1.2 whose 95% interval (−0.2 to 2.5) includes zero. <!-- @evidence[[results/scifact_medline.json#mesh_lsa.ensemble]] --> <!-- @evidence[[results/scifact_medline.json#mesh_lsa.delta_vs_none.0]] -->
+PubMed term vectors give the ten-seed SciFact ensemble 74.3, a 1.2 gain, all on claims with a training twin. <!-- @evidence[[results/scifact_medline.json#mesh_lsa.ensemble]] --> <!-- @evidence[[results/scifact_medline.json#mesh_lsa.ensemble]] --> <!-- @evidence[[results/scifact_medline.json#mesh_lsa.delta_vs_none.0]] -->
 The largest ArguAna error group is a reply arguing the query's own side.
 
 ## Findings
@@ -55,11 +55,14 @@ The largest ArguAna error group is a reply arguing the query's own side.
 6. **Biomedical tokenisation is worth about 3 points of SciFact BM25** (Round 5, `results/scifact_lexical*.json`). Spelling out Greek letters and indexing IL-6 as `il6`, `il` and `6` lifts BM25 from 67.1 <!-- @evidence[[results/scifact_lexical_plain.json#test_bm25]] --> to 70.0. <!-- @evidence[[results/scifact_lexical.json#test_bm25]] -->
 7. **The text-feature ranker beats same-tokenizer BM25 on both biomedical sets** (Round 5, `results/nfcorpus_lexical.json`). NFCorpus gains 3.5 (CI 2.3 to 4.8). <!-- @evidence[[results/nfcorpus_lexical.json#delta_vs_bm25.0]] -->
    SciFact gains 2.0 (CI 0.5 to 3.6). <!-- @evidence[[results/scifact_lexical.json#delta_vs_bm25.0]] -->
-8. **PubMed term vectors give SciFact a small gain that ten seeds cannot separate from zero** (Round 6, `results/scifact_medline.json`). Each arm was trained with ten LightGBM seeds and scored as the average of their predictions.
+8. **PubMed term vectors help the SciFact tree ranker only on claims with a training twin** (Round 6, `results/scifact_medline.json`). Each arm was trained with ten LightGBM seeds and scored as the average of their predictions.
    Against the arm without the vectors, adding MeSH vectors gains 0.5 (CI −0.6 to 1.5), <!-- @evidence[[results/scifact_medline.json#mesh.delta_vs_none.0]] --> abstract-LSA vectors 0.9 (CI −0.4 to 2.2), <!-- @evidence[[results/scifact_medline.json#lsa.delta_vs_none.0]] --> and both 1.2 (CI −0.2 to 2.5). <!-- @evidence[[results/scifact_medline.json#mesh_lsa.delta_vs_none.0]] -->
    On the held-out training slice the seed means are 82.9 without vectors, <!-- @evidence[[results/scifact_medline.json#none.stop_seed_mean]] --> 83.3 with MeSH, <!-- @evidence[[results/scifact_medline.json#mesh.stop_seed_mean]] --> 84.0 with LSA <!-- @evidence[[results/scifact_medline.json#lsa.stop_seed_mean]] --> and 84.3 with both, <!-- @evidence[[results/scifact_medline.json#mesh_lsa.stop_seed_mean]] --> the same order as on test, so choosing the combined arm does not depend on test.
    Single seeds are noisy. Without vectors they range from 70.6 <!-- @evidence[[results/scifact_medline.json#none.seed_min]] --> to 73.2 <!-- @evidence[[results/scifact_medline.json#none.seed_max]] --> (standard deviation 0.8 <!-- @evidence[[results/scifact_medline.json#none.seed_sd]] -->), wider than most SciFact differences on this page.
    With MeSH vectors the first seed scored 75.1, <!-- @evidence[[results/scifact_medline.json#mesh.seed0]] --> the best of its ten.
+   Split at a nearest-training-claim cosine of 0.5, the combined arm scores 77.3 on the 152 claims with a twin <!-- @evidence[[results/scifact_medline.json#twin_split.twin.mesh_lsa]] --> against 74.9 without vectors, <!-- @evidence[[results/scifact_medline.json#twin_split.twin.none]] --> and 71.1 on the 148 without a twin <!-- @evidence[[results/scifact_medline.json#twin_split.no_twin.mesh_lsa]] --> against 71.3. <!-- @evidence[[results/scifact_medline.json#twin_split.no_twin.none]] -->
+   Every PubMed arm scores below the arm without vectors on claims without a twin. On the 111 claims with no training claim above 0.3, the tree ranker without vectors scores 72.3, <!-- @evidence[[results/scifact_medline.json#/twin_split/below_0.3/none]] --> level with the linear BM25 + char n-gram fusion at 71.9. <!-- @evidence[[results/scifact_medline.json#/twin_split/below_0.3/fusion]] -->
+   So most of what the tree ranker adds on SciFact comes from claims that nearly repeat a training claim, as the second attempt in `handwritten-retrieval-fable/` found for its own ranker.
 
 ## Method
 
@@ -210,3 +213,11 @@ tnf, interleukin6, il1; `myocardi` → infarct, angina, ST segment. Single-seed 
 (best iteration 259), LSA 72.14, both 73.36. MeSH scored highest on test but lowest on the
 held-out training slice, which prompted the ten-seed runs. Ten-seed ensembles: none 73.08, MeSH
 73.55, LSA 73.98, both 74.26.
+
+### Round 7 — twin split, after the second attempt
+
+The second attempt (`handwritten-retrieval-fable/`, written by another model without reading
+this directory's code) reported that its LambdaMART gained on SciFact claims with a training
+twin and lost on the rest, and so reported only a linear fusion as its text-only result. The
+same split on these runs: the ranker without PubMed vectors scores 74.86 with a twin and 71.26
+without; with both PubMed kinds, 77.34 and 71.11. The PubMed gain is twin-only.
