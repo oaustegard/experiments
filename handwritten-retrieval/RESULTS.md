@@ -1,34 +1,34 @@
 # Hand-written retrieval for ArguAna, SciFact and NFCorpus
 
-A gist by jxmorris12 ([e46b73b7](https://gist.github.com/jxmorris12/e46b73b75415f98a3e25c435a5d6f8d8)) reports that GPT-6.2 "Astra" wrote dataset-specific retrieval code for three BEIR datasets with no neural inference. It scored nDCG@10 76.38 on ArguAna, 75.61 on SciFact and 41.18 on NFCorpus, against 54.9, 72.8 and 36.5 for CDE (Contextual Document Embeddings, an unsupervised neural retriever). Astra's numbers come from "iterative benchmark development with repeated aggregate feedback" on the test sets. Oskar asked Claude Code on the web to do the same. This directory holds the resulting systems: sparse counts, corpus statistics, SVD, Sinkhorn matching and gradient-boosted trees, with no neural model.
+A gist by jxmorris12 ([e46b73b7](https://gist.github.com/jxmorris12/e46b73b75415f98a3e25c435a5d6f8d8)) reports that GPT-6.2 "Astra" wrote dataset-specific retrieval code for three BEIR datasets with no neural inference. It scored nDCG@10 76.38 on ArguAna, 75.61 on SciFact and 41.18 on NFCorpus, against 54.9, 72.8 and 36.5 for CDE (Contextual Document Embeddings, an unsupervised neural retriever). Astra's numbers come from "iterative benchmark development with repeated aggregate feedback" on the test sets, and it drew on outside resources: ConceptNet, MEDLINE term associations and citing passages. Oskar asked Claude Code on the web to do the same. This directory holds the resulting systems: sparse counts, corpus statistics, SVD, Sinkhorn matching and gradient-boosted trees, with no neural model.
 
-Three datasets, three protocols. ArguAna has no training queries, so its settings were chosen on test queries and checked afterwards on pairs from the original ArguAna training split. SciFact and NFCorpus rankers were fit on their training splits, but test scores were printed beside training scores while the tokenizer and fusion variants were chosen, so those test numbers are not fully blind either.
+Three datasets, three protocols. BEIR ships only ArguAna's test queries, so its settings were chosen on test queries and checked afterwards on pairs from the original ArguAna training split. SciFact and NFCorpus rankers were fit on their training splits, but test scores were printed beside training scores while the tokenizer and feature variants were chosen, so those test numbers are not fully blind either.
 
 | nDCG@10 (test) | ArguAna | SciFact | NFCorpus |
 |---|---:|---:|---:|
 | BM25, BEIR paper (Elasticsearch) | 31.50 | 66.50 | 32.50 |
 | BM25, this harness (k1 1.2, b 0.75) | 41.97 | 67.10 | 31.66 |
 | BM25, biomedical tokenizer | — | 70.04 | 32.62 |
-| CDE | 54.90 | 72.80 | 36.50 |
+| CDE (as quoted in the gist) | 54.90 | 72.80 | 36.50 |
 | Astra (gist; tuned against test) | 76.38 | 75.61 | 41.18 |
 | Unsupervised matching (ArguAna) | 71.97 | — | — |
 | Ranker on text features, fit on training labels | 72.68 | 72.06 | 36.14 |
-| Same ranker, 10 seeds averaged | — | 73.08 | — |
-| Plus PubMed term vectors, 10 seeds averaged | — | 74.26 | — |
+| Same ranker, predictions of 10 seeds averaged | — | 73.08 | — |
+| Plus PubMed term vectors (MeSH and LSA), 10 seeds averaged | — | 74.26 | — |
 | Ranker plus label transfer (see Answer) | — | 85.68 | 46.15 |
 
 ## Answer
 
 On text features alone, these systems score 72.7 on ArguAna, 72.1 on SciFact and 36.1 on NFCorpus. <!-- @evidence[[results/arguana_ltr.json#ltr.full]] --> <!-- @evidence[[results/scifact_lexical.json#test_ltr]] --> <!-- @evidence[[results/nfcorpus_lexical.json#test_ltr]] -->
 That is 17.8 points above CDE on ArguAna, 0.4 below it on NFCorpus, and 3.5 to 5 points below Astra.
-SciFact's 72.1 is one LightGBM seed, 0.7 below CDE; ten seeds average to 73.1, 0.3 above it, so that comparison is inside seed noise. <!-- @evidence[[results/scifact_medline.json#none.ensemble]] -->
+SciFact's 72.1 is one training seed, 0.7 below CDE; averaging ten seeds' predictions gives 73.1, 0.3 above it, so that comparison is inside seed noise. <!-- @evidence[[results/scifact_medline.json#none.ensemble]] -->
 
 Label transfer, which appends each training query to the documents judged relevant to it, gives 85.7 on SciFact <!-- @evidence[[results/scifact_transfer.json#test_ltr]] --> and 46.1 on NFCorpus. <!-- @evidence[[results/nfcorpus_transfer.json#test_ltr]] -->
-The SciFact number is a split artifact: 126 of 300 test claims have a negated or near-identical training twin. <!-- @evidence[[results/sibling_check.json#scifact.buckets.3.n]] -->
-On 111 claims with no close twin, transfer moves the ranker from 70.1 <!-- @evidence[[results/sibling_check.json#scifact.buckets.0.lexical]] --> to 70.4. <!-- @evidence[[results/sibling_check.json#scifact.buckets.0.transfer]] -->
+The SciFact number is a split artifact: 126 of 300 test claims have a training twin at cosine ≥ 0.7, often negated. <!-- @evidence[[results/sibling_check.json#scifact.buckets.3.n]] -->
+On the 111 with none above 0.3, transfer moves the ranker from 70.1 <!-- @evidence[[results/sibling_check.json#scifact.buckets.0.lexical]] --> to 70.4. <!-- @evidence[[results/sibling_check.json#scifact.buckets.0.transfer]] -->
 
-PubMed term vectors, one of Astra's outside resources, lift the ten-seed SciFact ensemble to 74.3 (gain 1.2, 95% CI −0.2 to 2.5). <!-- @evidence[[results/scifact_medline.json#mesh_lsa.ensemble]] --> <!-- @evidence[[results/scifact_medline.json#mesh_lsa.delta_vs_none.0]] -->
-ArguAna's remaining errors are mostly stance.
+PubMed term vectors give the ten-seed SciFact ensemble 74.3, a gain of 1.2 whose 95% interval (−0.2 to 2.5) includes zero. <!-- @evidence[[results/scifact_medline.json#mesh_lsa.ensemble]] --> <!-- @evidence[[results/scifact_medline.json#mesh_lsa.delta_vs_none.0]] -->
+The largest ArguAna error group is a reply arguing the query's own side.
 
 ## Findings
 
@@ -44,9 +44,9 @@ ArguAna's remaining errors are mostly stance.
    A LambdaMART reranker trained on training-split pairs, with features that include similarity to the query's nearest arguments, adds 0.7 (95% CI 0.1 to 1.3), so it does not fix these. <!-- @evidence[[results/arguana_ltr.json#delta_ci.0]] -->
 3. **SciFact's train and test splits share negated sibling claims** (Round 4, `results/sibling_check.json`). On the 126 test claims with a training claim at cosine 0.7 or more, the transfer ranker scores 97.0 <!-- @evidence[[results/sibling_check.json#scifact.buckets.3.transfer]] --> against 70.8 for the text-feature ranker. <!-- @evidence[[results/sibling_check.json#scifact.buckets.3.lexical]] -->
    Of those neighbours, 99% cite the same paper. <!-- @evidence[[results/sibling_check.json#scifact.buckets.3.nn_shares_doc]] -->
-   On a held-out slice of the training split that keeps siblings together, BM25 over the label-expanded documents scores 71.6, <!-- @evidence[[results/scifact_transfer.json#stop_x_expdoc]] --> below plain BM25 at 74.4. <!-- @evidence[[results/scifact_transfer.json#stop_bm25]] -->
+   On a held-out slice of the training split that keeps siblings together, BM25 over the label-expanded documents scores 71.6, <!-- @evidence[[results/scifact_transfer.json#stop_x_expdoc]] --> below plain BM25 at 74.4 on the same slice, <!-- @evidence[[results/scifact_transfer.json#stop_bm25]] --> so without siblings the transfer stops helping.
    Anyone fitting on SciFact's training qrels should validate on a split grouped by shared judged document and report test claims without a close training neighbour separately.
-4. **A per-document constant feature lets a tree ranker memorise SciFact documents** (Round 5, `results/scifact_lexical_plain*.json`). With the plain tokenizer, a document-length feature and a random early-stopping split, the ranker scores 73.7. <!-- @evidence[[results/scifact_lexical_plain_leaky.json#test_ltr]] -->
+4. **A document-length feature with a random early-stopping split probably let the tree ranker memorise SciFact documents** (Round 5, `results/scifact_lexical_plain*.json`). With the plain tokenizer, a document-length feature and a random early-stopping split, the ranker scores 73.7. <!-- @evidence[[results/scifact_lexical_plain_leaky.json#test_ltr]] -->
    Without the feature and with a sibling-grouped split, it scores 67.2, level with BM25. <!-- @evidence[[results/scifact_lexical_plain.json#test_ltr]] -->
    The two runs change both things at once. The transfer arm's citation-count prior is also a per-document constant, by design.
 5. **NFCorpus label transfer helps most where test queries have close training neighbours** (Round 5, `results/sibling_check.json`). NFCorpus queries are titles of NutritionFacts.org pages, and pages on one topic cite the same papers.
@@ -55,11 +55,11 @@ ArguAna's remaining errors are mostly stance.
 6. **Biomedical tokenisation is worth about 3 points of SciFact BM25** (Round 5, `results/scifact_lexical*.json`). Spelling out Greek letters and indexing IL-6 as `il6`, `il` and `6` lifts BM25 from 67.1 <!-- @evidence[[results/scifact_lexical_plain.json#test_bm25]] --> to 70.0. <!-- @evidence[[results/scifact_lexical.json#test_bm25]] -->
 7. **The text-feature ranker beats same-tokenizer BM25 on both biomedical sets** (Round 5, `results/nfcorpus_lexical.json`). NFCorpus gains 3.5 (CI 2.3 to 4.8). <!-- @evidence[[results/nfcorpus_lexical.json#delta_vs_bm25.0]] -->
    SciFact gains 2.0 (CI 0.5 to 3.6). <!-- @evidence[[results/scifact_lexical.json#delta_vs_bm25.0]] -->
-
-8. **PubMed term vectors give SciFact a small gain that ten seeds cannot separate from zero** (Round 6, `results/scifact_medline.json`). One seed with MeSH-based vectors scored 75.1, <!-- @evidence[[results/scifact_medline.json#mesh.seed0]] --> but that seed is the best of ten; the ten average 73.1. <!-- @evidence[[results/scifact_medline.json#mesh.seed_mean]] -->
-   Averaged over ten seeds, adding MeSH vectors moves the ensemble by 0.5 (CI −0.6 to 1.5), <!-- @evidence[[results/scifact_medline.json#mesh.delta_vs_none.0]] --> abstract-LSA vectors by 0.9 (CI −0.4 to 2.2), <!-- @evidence[[results/scifact_medline.json#lsa.delta_vs_none.0]] --> and both by 1.2 (CI −0.2 to 2.5). <!-- @evidence[[results/scifact_medline.json#mesh_lsa.delta_vs_none.0]] -->
-   The held-out training slice ranks the arms in the same order: its seed mean is 82.9 without the vectors <!-- @evidence[[results/scifact_medline.json#none.stop_seed_mean]] --> and 84.3 with both, <!-- @evidence[[results/scifact_medline.json#mesh_lsa.stop_seed_mean]] --> so choosing the combined arm does not depend on test.
-   Seeds of the text-feature ranker alone have a standard deviation of 0.8 on test, <!-- @evidence[[results/scifact_medline.json#none.seed_sd]] --> and their spread of 2.6 points is larger than most SciFact differences on this page.
+8. **PubMed term vectors give SciFact a small gain that ten seeds cannot separate from zero** (Round 6, `results/scifact_medline.json`). Each arm was trained with ten LightGBM seeds and scored as the average of their predictions.
+   Against the arm without the vectors, adding MeSH vectors gains 0.5 (CI −0.6 to 1.5), <!-- @evidence[[results/scifact_medline.json#mesh.delta_vs_none.0]] --> abstract-LSA vectors 0.9 (CI −0.4 to 2.2), <!-- @evidence[[results/scifact_medline.json#lsa.delta_vs_none.0]] --> and both 1.2 (CI −0.2 to 2.5). <!-- @evidence[[results/scifact_medline.json#mesh_lsa.delta_vs_none.0]] -->
+   On the held-out training slice the seed means are 82.9 without vectors, <!-- @evidence[[results/scifact_medline.json#none.stop_seed_mean]] --> 83.3 with MeSH, <!-- @evidence[[results/scifact_medline.json#mesh.stop_seed_mean]] --> 84.0 with LSA <!-- @evidence[[results/scifact_medline.json#lsa.stop_seed_mean]] --> and 84.3 with both, <!-- @evidence[[results/scifact_medline.json#mesh_lsa.stop_seed_mean]] --> the same order as on test, so choosing the combined arm does not depend on test.
+   Single seeds are noisy. Without vectors they range from 70.6 <!-- @evidence[[results/scifact_medline.json#none.seed_min]] --> to 73.2 <!-- @evidence[[results/scifact_medline.json#none.seed_max]] --> (standard deviation 0.8 <!-- @evidence[[results/scifact_medline.json#none.seed_sd]] -->), wider than most SciFact differences on this page.
+   With MeSH vectors the first seed scored 75.1, <!-- @evidence[[results/scifact_medline.json#mesh.seed0]] --> the best of its ten.
 
 ## Method
 
@@ -111,8 +111,9 @@ alone, a kNN vote over training queries, and a citation-count prior. Training qu
 these features cross-fitted over 5 folds, so no query sees its own label. Test queries use
 train (+dev) labels. Test qrels are read only by `ndcg10`.
 
-**PubMed term vectors** (`medline_fetch.py`, `medline_vectors.py`, `ltr.py --medline`). 40 files
-of the 2026 PubMed baseline, every 25th from 0100 to 1075, keeping the 832,444 records with an
+**PubMed term vectors** (`medline_fetch.py`, `medline_vectors.py`, `ltr.py --medline`). 40 of the
+numbered files of the 2026 PubMed baseline at ftp.ncbi.nlm.nih.gov (pubmed26n0100 to n1075, every
+25th), saved to `data/medline/`, keeping the 832,444 records with an
 abstract plus their MeSH headings. Abstracts are tokenised with the biomedical tokenizer; terms
 in at least 10 abstracts (111,429) are kept. Two 200-dimensional term embeddings: `mesh` is a
 truncated SVD of PPMI (context smoothing 0.75) over term × MeSH-descriptor counts, first
@@ -121,7 +122,9 @@ V·√S. Each kind adds four features: cosine between idf-weighted mean term vec
 document, BM25 with the query expanded by each term's 10 nearest terms above cosine 0.5 (and
 with the expansion alone), and an idf-weighted soft match taking each query term's best
 similarity among the document's terms. `--seeds 10` trains ten LightGBM seeds and scores their
-averaged, per-query z-scored predictions; `medline_check.py` compares the arms.
+averaged, per-query z-scored predictions. `--medline` takes one or both kinds. `medline_check.py`
+writes `results/scifact_medline.json`: seed statistics per arm and a paired bootstrap against the
+arm without vectors.
 
 **Sibling check** (`sibling_check.py`). For each test query, its nearest training query by word
 TF-IDF cosine and whether that neighbour shares a judged document. Per-query scores of the
@@ -131,7 +134,7 @@ lexical and transfer arms are averaged per bucket, with edges at cosine 0, 0.3, 
 each `ltr.py` run 30–70 seconds (up to 160 with both PubMed kinds and ten seeds).
 PubMed sample: 431 MB download, about 4.5 minutes to build both vector kinds.
 
-**Dependencies.** `pip install PyStemmer lightgbm pytrec_eval-terrier scikit-learn scipy torch`.
+**Dependencies.** `pip install PyStemmer lightgbm pytrec_eval-terrier scikit-learn scipy torch` (torch runs the 8,674² Sinkhorn; no neural model).
 
 **Reproduce.** `python3 baselines.py; python3 arguana.py; python3 arguana_ltr.py;
 python3 arguana_errors.py; for d in scifact nfcorpus; do for a in lexical transfer; do python3
