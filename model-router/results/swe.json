@@ -1,0 +1,65 @@
+{
+ "n": 295,
+ "haiku_failed": 39,
+ "jev_top_pick": {
+  "haiku": 2,
+  "sonnet": 126,
+  "opus": 167,
+  "fable": 0
+ },
+ "fail_rate_by_jev_pick": {
+  "haiku": 0.5,
+  "sonnet": 0.10317460317460317,
+  "opus": 0.1497005988023952
+ },
+ "arms": {
+  "repository (sympy vs django)": {
+   "auroc": 0.5603465544871795,
+   "ci": [
+    0.48050887059731895,
+    0.6386442806186019
+   ]
+  },
+  "issue length": {
+   "auroc": 0.473056891025641,
+   "ci": [
+    0.3749110075674961,
+    0.5646521276147098
+   ]
+  },
+  "jev, expected tier (incumbent read)": {
+   "auroc": 0.563651842948718,
+   "ci": [
+    0.46505382497826714,
+    0.658722115260888
+   ]
+  },
+  "jev + calibrator from the archive, expected tier": {
+   "auroc": 0.5533854166666666,
+   "ci": [
+    0.4498924147178251,
+    0.6485487779469672
+   ]
+  },
+  "trained on outcomes: logistic over jev outputs (CV)": {
+   "auroc": 0.46654647435897434,
+   "ci": [
+    0.35934649289005005,
+    0.5720024890007516
+   ]
+  },
+  "trained on outcomes: word n-grams of the issue (CV)": {
+   "auroc": 0.5247395833333334,
+   "ci": [
+    0.417354402318112,
+    0.6220223709581351
+   ]
+  }
+ },
+ "calibrated_top_pick": {
+  "haiku": 0,
+  "sonnet": 95,
+  "opus": 200,
+  "fable": 0
+ }
+}
