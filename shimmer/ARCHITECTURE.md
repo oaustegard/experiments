@@ -8,16 +8,23 @@ runs at query time. For each of its 30,000 WordPiece tokens it stores a sparse *
 *impacts* by summing the codes of its tokens. A query is weighted per token by diag², its *query weight*. The
 score is the dot product. Each nonzero becomes one *posting* in an inverted index, so the browser fetches
 only the postings for the query's tokens and runs no model. *Stock* means the published Shimmer, and the
-*codebook* is its code matrix. The three query sets are *free* (wording a visitor who knows the page would
-use), *reworded* (the same need with no shared content words) and *nav* (a page's name typed from memory).
+*codebook* is its code matrix. The query sets are *free* (wording a visitor who knows the page would use),
+*reworded* (the same need with no shared content words) and *nav* (a page's name, or words from it, typed
+from memory).
 The catalog assigns each document several labels from a curated vocabulary, scored with the same model.
 PLAN.md lists the project steps.
 
-2026-12-07. Advisor output for PLAN.md steps 2-5. The numbers come from a probe run today on a 305-document
+Status: written on 2026-12-07 before the build, and built largely as written. Where the shipped search differs
+(the wider codebook of §3 is in the index, catalog labels filter but do not rank, a kind prior in the page),
+`RESULTS.md` says so.
+
+This record is the architecture advice of Fable (a Claude model consulted as architect) for PLAN.md steps
+2-5. Its numbers come from a probe run on 2026-12-07 on a 305-document
 sample (muninn.austegard.com blog/perch/scratch/references plus 66 local markdown files; 3,367 chunks) with
-three query sets scored at page level by MRR@10: muninn-search-ettin's 150 free-wording and 150 reworded
-queries, and 262 navigational queries (three content words sampled from a title). n = 150 per set means
-roughly +/-0.03, and settings chosen on these queries are in-sample until PLAN step 1 re-runs them.
+three query sets scored at page level by MRR@10: 150 free-wording and 150 reworded queries written for
+Muninn's blog in an earlier experiment (muninn-search-ettin), and 262 navigational queries (three content words
+sampled from a title). n = 150 per set means roughly +/-0.03, and settings chosen on these queries are
+in-sample; the 450 site queries in `eval/fixtures/` were written later as a held-out check.
 
 ## 0. What the probe found
 

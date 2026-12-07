@@ -1,7 +1,7 @@
 # Shimmer codebook experiments 1-3 (ARCHITECTURE section 3)
 
 Shimmer (`minishlab/shimmer`, "stock") gives each vocabulary token a sparse code: the token plus up to 15 nearest
-neighbours in `minishlab/blink-8M`'s static embedding table, kept when their cosine is at least 0.4. Fable showed the
+neighbours in `minishlab/blink-8M`'s static embedding table, kept when their cosine is at least 0.4. Fable (a Claude model consulted as architect) showed the
 codes are a closed form of that table (`../probe/p14.py`), so `build_codebook.py` rebuilds them with other settings and
 no training. "Hygiene" drops tokens whose query weight is under 0.1 (punctuation, stopwords). The index keeps at most
 300 postings per chunk by raising an impact floor; that is "pruned". Query sets: BEIR-4 (SciFact, NFCorpus, FiQA,
@@ -9,8 +9,8 @@ ArguAna), the muninn-search-ettin blog queries, and the 450 site queries in `../
 reworded with no shared content words, and navigational). Shipped 2026-12-07 as
 `oaustegard.github.io/scripts/site-search/model-wide/` (search index only; the catalog stays on stock).
 
-**Ship N=15 neighbours, min cosine 0.2, hygiene** (`model-winner/`, 4.4 MB, built by
-`build_codebook.py --neighbours 15 --min-cos 0.2 --hygiene --out model-winner`). Same index size as the spec
+**Ship N=15 neighbours, min cosine 0.2, hygiene** (`model-winner/`, 4.4 MB and gitignored; rebuild it with
+`build_codebook.py --neighbours 15 --min-cos 0.2 --hygiene --out model-winner`). Same index budget as ARCHITECTURE.md §1.4
 (<= 300 postings per chunk, impact floor 51/255 on blog chunks, 56/255 on site chunks), paired 95% CIs vs stock Shimmer:
 
 | set (pruned index) | stock | winner | delta [CI] |
@@ -30,9 +30,9 @@ Unpruned the winner holds 770 / 1,228 per chunk: reworded +0.0746 [+0.0423, +0.1
 so the extra postings add little. Held to stock's own unpruned size (`iso`): BEIR +0.0112 [+0.0069, +0.0156], muninn
 reworded +0.0394 [+0.0115, +0.0717], site reworded +0.0349 [+0.0121, +0.0637].
 
-**Experiment verdicts.** 1 PASS (reworded +0.03 with CI above 0 on both muninn and site; free and nav within 0.01; BEIR
-above stock, not below). 2 PASS (below). 3 FAIL on the strict test: jargon rows stay out of the search model; they serve
-the catalog. The alias table is the one part of exp 3 worth keeping, query-side only.
+**Experiment verdicts.** 1, the wider codebook: PASS (reworded +0.03 with CI above 0 on both muninn and site; free and nav within 0.01; BEIR
+above stock, not below). 2, hygiene alone: PASS (below). 3, a vocabulary row per jargon word plus aliases: FAIL on the
+strict test (below), so jargon rows stay out of the search model. The alias table is the one part of exp 3 worth keeping, as a rewrite applied to queries and documents alike.
 ## Stock reproduction (asserted on every build)
 
     stock reproduction: nnz stock 76292 rebuilt 76292, max |diff| 0.000e+00
@@ -41,7 +41,7 @@ Stock per-dataset BEIR nDCG here equals `eval/results/beir.json` (0.6884/0.3374/
 `model-winner` reloads via `SparseStaticModel.from_pretrained` and reproduces the grid run exactly.
 ## Grid (pruned, <= 300 postings/chunk; deltas vs stock pruned; CIs in `results/grid.json`)
 
-N=25 and 40 at C=0.4 equal N=15 (omitted); at C=0.3 they differ from N=15 by <= +0.005 on reworded (omitted).
+Below, C is the minimum cosine for a neighbour to enter a code. N=25 and 40 at C=0.4 equal N=15 (omitted); at C=0.3 they differ from N=15 by <= +0.005 on reworded (omitted).
 
 | config | BEIR nDCG | muninn rew | muninn free | site rew | site nav | site free | postings blog/site |
 |---|---|---|---|---|---|---|---|
@@ -89,12 +89,13 @@ Stock gets 0.9335 here (ARCHITECTURE quotes 0.952 on its own term list).
 
 Criteria: literal AP to 0.98 (rows + aliases reach 0.977: miss by 0.003; rows alone 0.997), nav +0.005 (met on stock,
 +0.0049, and on the winner, +0.0081, but both CIs touch 0), free and reworded within 0.005 (muninn free -0.0047 on stock
-and site free -0.0056 on the winner are at or past the line, with CIs of +-0.01). Unlike Fable's probe (reworded -0.008 to -0.020),
+and site free -0.0056 on the winner are at or past the line, with CIs of +-0.01). Fable's earlier probe saw reworded fall by 0.008 to 0.020 with jargon rows; here,
 reworded here is flat to positive (+0.013 muninn on stock, +0.007 site on the winner, CIs include 0). Aliases lower literal AP (they rewrite `repository`
 to `repo`, so queries for the longer word lose exact matches) but lift alias-target AP from 0.39 to 0.70 (aliases only).
 Rows alone lower alias-target AP (0.213 vs 0.386): a whole-word `bluesky` row no longer matches `bsky`'s old pieces; the
-alias table carries that. Verdict: FAIL as a search change; keep rows for catalog dimensions, and
-ship the alias table as a query/index rewrite only if the site wants `bsky` to find `bluesky`.
+alias table carries that. Verdict: FAIL as a search change. What shipped (2026-12-07): no jargon rows anywhere (the catalog runs on stock
+Shimmer), and eight hand-picked aliases from the table (`bsky`, AT Protocol, WebGPU, WebAssembly and SparseUp spellings)
+in `oaustegard.github.io/scripts/site-search/aliases.json`.
 ## Caveats
 
 - Site queries: 150 per type, one author, one corpus; reworded CIs (0.05 MRR base) are wide.
@@ -106,4 +107,4 @@ ship the alias table as a query/index rewrite only if the site wants `bsky` to f
 
 `build_codebook.py` (builder + stock assertion), `eval_grid.py` (scoring through `eval/` helpers; per-query arrays in
 `results/perq/`), `aggregate.py` -> `results/grid.json`, `postings_stats.py`, `mine_jargon.py` -> `jargon.json`,
-`jargon_ap.py`, `run_*.sh`. `cache/` (9 MB blink neighbours) is gitignored. `eval/` is untouched.
+`jargon_ap.py`, `run_*.sh`. `cache/` (9 MB blink neighbours) is gitignored.
