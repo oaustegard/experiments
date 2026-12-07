@@ -1,0 +1,147 @@
+# Non-neural retrieval for three BEIR datasets: a second attempt
+
+## Answer
+
+A [gist](https://gist.github.com/jxmorris12/e46b73b75415f98a3e25c435a5d6f8d8) reports that GPT-6.2 "Astra" wrote retrieval systems with no neural inference that score nDCG@10 76.38, 75.61 and 41.18 on BEIR ArguAna, SciFact and NFCorpus, after "repeated aggregate feedback" from the test set. Can a second model do the same without tuning on test?
+
+Mostly.
+Systems built from sparse text features, corpus statistics and term vectors from 1.5M PubMed abstracts score **74.05** on ArguAna, **72.73** on SciFact and **37.64** on NFCorpus. <!-- @evidence[[results/summary.json#label_free.arguana]] @evidence[[results/summary.json#label_free.scifact]] @evidence[[results/summary.json#label_free.nfcorpus]] -->
+CDE, a neural embedder, scores 54.9, 72.8 and 36.5: beaten on ArguAna and NFCorpus, tied on SciFact.
+Astra stays 2.33, 2.88 and 3.54 ahead. <!-- @evidence[[results/summary.json#astra_minus_ours.arguana]] @evidence[[results/summary.json#astra_minus_ours.scifact]] @evidence[[results/summary.json#astra_minus_ours.nfcorpus]] -->
+Training labels tuned only fusion weights and a few scalar settings, at most 19 weights per dataset.
+
+Features built from training relevance labels are a separate result: SciFact 85.67, NFCorpus 48.67. <!-- @evidence[[results/summary.json#with_training_label_features.scifact]] @evidence[[results/summary.json#with_training_label_features.nfcorpus]] -->
+On SciFact that gain sits in test claims that nearly repeat a training claim; on the 104 that share no relevant document with training, the label features move the score by −3.25. <!-- @evidence[[results/summary.json#label_gain.scifact.no_shared_relevant_doc]] -->
+
+Test-score feedback, which Astra had, would change these numbers.
+
+## Findings
+
+Terms used below. A *view* is one score for every query–document pair (BM25, a cosine, and so on), and a *fusion* is a weighted sum of views. *Label-free* means that no relevance label enters a feature or a trained ranker; training labels only tune the fusion weights and a few scalar settings. A test query has a *twin* when some training query has TF-IDF cosine of at least 0.5 to it. *Dev* is NFCorpus's development split. *CDE* is Contextual Document Embeddings, the strongest neural baseline in the gist's table.
+
+1. **Label-free test scores are 74.05, 72.73 and 37.64.** <!-- @evidence[[results/arguana.json#matched.test]] @evidence[[results/scifact.json#fusion_feedback.test]] @evidence[[results/nfcorpus.json#fusion.test]] -->
+   Against CDE that is +19.15 on ArguAna, −0.07 on SciFact and +1.14 on NFCorpus. <!-- @evidence[[results/summary.json#minus_cde.arguana]] @evidence[[results/summary.json#minus_cde.scifact]] @evidence[[results/summary.json#minus_cde.nfcorpus]] -->
+   Against Astra it is −2.33, −2.88 and −3.54. <!-- @evidence[[results/summary.json#minus_astra.arguana]] @evidence[[results/summary.json#minus_astra.scifact]] @evidence[[results/summary.json#minus_astra.nfcorpus]] -->
+   Labels tuned 7 weights and 3 matching settings on ArguAna, 14 weights and 4 feedback settings on SciFact, and 19 weights on NFCorpus (`config` in `results/arguana.json`, `tierA_weights` and `second_pass` in `results/scifact.json` and `results/nfcorpus.json`).
+2. **ArguAna is a matching problem, and matching is worth 8.83 points.** <!-- @evidence[[results/summary.json#arguana_steps.matching]] -->
+   Every ArguAna query is an argument, and its one relevant document is the reply written against it.
+   BM25 alone scores 42.67 and six fused text views score 53.91. <!-- @evidence[[results/arguana.json#bm25_only.test]] @evidence[[results/arguana.json#fused_views.test]] -->
+   Arguments open with a heading and replies do not, so passages with a heading can be demoted; that gives 65.22. <!-- @evidence[[results/arguana.json#fused_plus_reply_cue.test]] -->
+   Sinkhorn scaling of the argument-by-reply score matrix gives 74.05. It pushes every argument toward one reply and every reply toward one argument, across the whole corpus. <!-- @evidence[[results/arguana.json#matched.test]] -->
+   The same system scores 77.15 on 451 held-out validation-prefixed pairs and 79.33 on the 2,448 training-prefixed pairs it was tuned on (`results/arguana.json`). <!-- @evidence[[results/arguana.json#matched.val_pairs]] @evidence[[results/arguana.json#n_val_pairs]] @evidence[[results/arguana.json#matched.train_pairs]] @evidence[[results/arguana.json#n_train_pairs]] -->
+3. **ArguAna holds 109 passage texts that appear twice under different ids, and they explain the gap between validation and test.** <!-- @evidence[[results/arguana.json#n_duplicated_texts]] -->
+   The same debate was filed under two categories; each of the two copies of a reply is the target of its own query, which makes 218 queries.
+   The qrels mark one copy relevant for each query, and only the id says which, so a text-only ranker that finds the reply still puts the right copy first half the time.
+   Those 218 test queries score 55.95; the other 1,188 score 77.37, level with validation. <!-- @evidence[[results/arguana.json#matched.test_reply_text_duplicated.n]] @evidence[[results/arguana.json#matched.test_reply_text_duplicated.ndcg10]] @evidence[[results/arguana.json#matched.test_reply_text_unique.n]] @evidence[[results/arguana.json#matched.test_reply_text_unique.ndcg10]] -->
+   `pytrec_eval` orders exactly tied documents by id, so the test score here is a mean over 10 runs that each break ties with a different random seed; the runs ranged from 73.69 to 74.22 (`arg_final.py`). <!-- @evidence[[results/arguana.json#tie_break_seeds]] @evidence[[results/arguana.json#matched.test_min_seed]] @evidence[[results/arguana.json#matched.test_max_seed]] -->
+4. **A LambdaMART ranker (gradient-boosted trees) trained on SciFact's label-free views memorises documents.**
+   With random query folds it adds 3.79 over the linear fusion; with folds that share no relevant document it adds −0.41 (`results/scifact_cv.json`). <!-- @evidence[[results/scifact_cv.json#random_folds.lambdamart_minus_fusion]] @evidence[[results/scifact_cv.json#doc_disjoint_folds.lambdamart_minus_fusion]] -->
+   On test it scores 76.03, which is +7.97 on the 150 claims with a twin and −1.37 on the 150 without. <!-- @evidence[[results/scifact.json#lambdamart_labelfree_features.test]] @evidence[[results/summary.json#scifact_lambdamart_gain.twin]] @evidence[[results/summary.json#scifact_lambdamart_gain.no_twin]] -->
+   None of its features reads a label, but its 76.03 is a label-based number and is not the SciFact headline.
+5. **SciFact with the label vote scores 85.67, and twins carry the gain.** <!-- @evidence[[results/scifact.json#fusion_plus_label_vote.test]] -->
+   The label vote adds to the label-free score a vote from each training claim for the documents it marked relevant, weighted by how similar its text is to the test claim.
+   The 150 test claims with a twin go from 74.89 to 96.15. <!-- @evidence[[results/scifact.json#twin_split.twin.n]] @evidence[[results/scifact.json#twin_split.twin.fusion_feedback]] @evidence[[results/scifact.json#twin_split.twin.fusion_plus_label_vote]] -->
+   The other 150 go from 70.57 to 75.18. <!-- @evidence[[results/scifact.json#twin_split.no_twin.fusion_feedback]] @evidence[[results/scifact.json#twin_split.no_twin.fusion_plus_label_vote]] -->
+   The 104 claims that share no relevant document with any training claim (a split that needs the test qrels) go from 74.43 to 71.18 (`results/scifact.json`, `twin_split`). <!-- @evidence[[results/scifact.json#twin_split.no_shared_relevant_doc.n]] @evidence[[results/scifact.json#twin_split.no_shared_relevant_doc.fusion_feedback]] @evidence[[results/scifact.json#twin_split.no_shared_relevant_doc.fusion_plus_label_vote]] -->
+6. **NFCorpus with the label vote scores 48.67; the gain is larger for twins, and no test query is free of overlap with training.** <!-- @evidence[[results/nfcorpus.json#fusion_plus_label_vote.test]] -->
+   All 323 test queries share at least one relevant document with a training query, so there is no clean control like SciFact's 104 claims. <!-- @evidence[[results/nfcorpus.json#twin_split.shares_relevant_doc.n]] -->
+   The label features add 13.28 on the 187 queries with a twin and 7.95 on the other 136 (`results/nfcorpus.json`, `twin_split`). <!-- @evidence[[results/summary.json#label_gain.nfcorpus.twin]] @evidence[[results/nfcorpus.json#twin_split.twin.n]] @evidence[[results/summary.json#label_gain.nfcorpus.no_twin]] @evidence[[results/nfcorpus.json#twin_split.no_twin.n]] -->
+   The 7.95 does not show a gain free of overlap: half of NFCorpus queries are one or two words, and a text cosine is a weak test of whether two such queries point at the same documents.
+   A LambdaMART ranker on label-free views scores 38.96. <!-- @evidence[[results/nfcorpus.json#lambdamart_labelfree_features.test]] -->
+   The document-disjoint test from SciFact cannot be run here, because 2,567 of the 2,590 training queries are linked through shared relevant documents; the 38.96 is treated as label-based too (`results/overlap.json`). <!-- @evidence[[results/overlap.json#nfcorpus.largest_component_queries]] @evidence[[results/overlap.json#nfcorpus.train_queries]] -->
+7. **The PubMed term vectors are worth 0.97 on SciFact and 0.80 on NFCorpus.** <!-- @evidence[[results/summary.json#external_resource_gain_test.scifact]] @evidence[[results/summary.json#external_resource_gain_test.nfcorpus]] -->
+   Without any PubMed-derived view, the fusion scores 71.43 on SciFact and 36.84 on NFCorpus (`results/ablation_no_external.json`). <!-- @evidence[[results/ablation_no_external.json#scifact.test]] @evidence[[results/ablation_no_external.json#nfcorpus.test]] -->
+   The most useful view is soft coverage: a query term counts as present in a document that holds one of its nearest neighbour terms.
+   By title match, 8.72% of SciFact documents and 8.12% of NFCorpus documents are themselves in the PubMed sample; whether the gain comes from those documents was not tested (`results/overlap.json`). <!-- @evidence[[results/overlap.json#scifact.pct]] @evidence[[results/overlap.json#nfcorpus.pct]] -->
+8. **Eight further ideas did not help.**
+   On ArguAna, a shared-neighbour "same debate" view moved validation from 77.15 to 76.53 at best, and a consensus of per-view matchings moved it to 76.74 (`results/arguana_negatives.json`). <!-- @evidence[[results/arguana_negatives.json#final_config.val_pairs]] @evidence[[results/arguana_negatives.json#/plus_snn40_weight_0.25/val_pairs]] @evidence[[results/arguana_negatives.json#/plus_median_of_per_view_matchings_0.25/val_pairs]] -->
+   A logistic classifier for "argument or reply" reached 96.63% on validation passages against 96.3% for the heading rule alone. <!-- @evidence[[results/arguana_negatives.json#reply_classifier_val_acc_pct]] @evidence[[results/arguana_negatives.json#heading_rule_val_acc_pct]] -->
+   On NFCorpus, a pseudo-relevance feedback pass tuned on one half of dev changed the other half by −0.09 and −0.36, so it is switched off (`results/nfcorpus.json`, `second_log`). <!-- @evidence[[results/nfcorpus.json#second_log.heldout_half_gains.0]] @evidence[[results/nfcorpus.json#second_log.heldout_half_gains.1]] -->
+   The other four are in the log: reciprocal-rank agreement on ArguAna, NFCorpus weights fit on train plus dev, separate NFCorpus weights for short and long queries, and PubMed document frequencies on SciFact.
+
+## Method
+
+**Task and rules.** BEIR `arguana`, `scifact` and `nfcorpus` from the UKP zips. The metric is `pytrec_eval` `ndcg_cut.10` on the test qrels, on a 0–100 scale, after dropping a returned document whose id equals the query id. No embedding model, transformer or LLM call sits anywhere in the scoring path, and no paid API was used. Everything is counting, weighting, sparse matrix products, a truncated SVD, Sinkhorn scaling and, in the label-based arms, gradient-boosted trees. The reference numbers for BM25, CDE and Astra are copied from the gist's table.
+
+**Shared pieces (`common.py`, `feats.py`).** Tokens are lower-cased alphanumeric runs, filtered by a 149-word English stop list written out in `common.py` and stemmed with the Snowball English stemmer (PyStemmer 3.1.0). The views are BM25 on title plus text, on title, on body, unstemmed and on bigrams; TF-IDF cosine on words and on character 4- and 5-grams; LSA cosine (SVD of the corpus TF-IDF matrix); IDF-weighted coverage of query terms; Dirichlet query likelihood; RM3 feedback; BM25 smoothed over each document's 10 nearest neighbours; best-sentence BM25. Each view is standardised per query. The views are added with weights found by coordinate ascent on nDCG@10 (`fuse.py`).
+
+**ArguAna (`arguana.py`, `arg_tune2.py`, `arg_final.py`).** The corpus holds 8,674 passages, and 1,298 of the 1,406 query texts are themselves corpus passages. A passage is either an argument (called a *point* here) or a reply to one.
+- *What the scorer reads.* Passage text only. It never reads an id, the order of the corpus file, or the `title` field, which only test passages have. Ids are read in two places outside the scorer: to build tuning labels, as described in the last bullet, and by the evaluator.
+- *Reply cue.* In this corpus an argument opens with a short heading followed by a double space, and a reply starts straight into its first sentence. This is a formatting habit of the source site, and the system depends on it. On passages with non-test ids the rule is right 97.09% of the time. The points are the 4,486 texts that either have a heading or are a query; the candidate replies are the 4,327 corpus passages without a heading.
+- *Views.* Six text views carry weight: word TF-IDF cosine, character TF-IDF cosine, LSA cosine, the heading against the whole reply, the heading against the reply's first sentence, and the point against the reply's first two sentences. A seventh input is a 0/1 flag that is set when the reply's first footnote number is the point's last footnote number plus one.
+- *Matching.* Sinkhorn scaling alternately normalises the rows and the columns of the fused point-by-reply matrix (temperature 1.5 on the standardised scores, 100 rounds). Afterwards each point spreads one unit over the replies and each reply receives about one unit, so a reply that fits another point better is marked down for this one. A query's ranking is its row of the scaled matrix, with all heading passages placed below all candidate replies.
+- *What it was tuned on.* ArguAna ships no training qrels. Its corpus ids carry the split of the original dataset (`training-`, `validation-`, `test-`), and a point `…-pro01a` is answered by `…-pro01b`. The 2,448 training-prefixed pairs served as tuning labels for the seven weights, the temperature, the number of rounds and the penalty on heading passages. The 451 validation-prefixed pairs are the held-out check. No parameter was chosen on them. They were printed next to the training numbers throughout, and four ideas were rejected with both numbers in view.
+- *Transductive.* The matching runs over all passages at once, test queries included. It scores this corpus and would have to be rerun for a new passage.
+
+**SciFact and NFCorpus (`views.py`, `emb_views.py`, `emb_views2.py`, `fuse.py`, `second.py`, `final_sn.py`).** The label-free system is the fusion, with weights fit on the train split. SciFact has 14 non-zero weights, fit on 809 training claims, and scores 73.01 in 5-fold cross-validation. NFCorpus has 19, fit on 2,590 training queries, and scores 34.50 on dev against 29.67 for BM25. SciFact adds a feedback pass tuned on train: the top 5 fused documents form a centroid in TF-IDF and LSA space, and every document is scored against it. On NFCorpus the same pass was tuned on dev and did not hold up on held-out dev halves, so it is off. BEIR's NFCorpus train qrels are all grade 1 while dev and test are graded, which is why dev decides there.
+
+**External resource (`pubmed_fetch.py`, `pubmed_vec.py`).** One: a sample of the public PubMed 2026 baseline, every ninth file from 500 to 1049. That is 62 files and 1,548,490 records with an abstract. The fetcher keeps title, abstract and MeSH headings. For the 18,176 stems that occur in the two target corpora, two count tables were built: co-occurrence with each other inside a sentence, and co-occurrence with the 27,742 MeSH headings assigned to the abstract. The counts were turned into smoothed positive PMI and factorised with a randomised SVD to 300 dimensions, the first of which is dropped. The vectors feed a centroid-cosine view, a BM25 expanded with neighbour terms, and soft coverage. The sample holds no relevance labels. By title match it does hold 452 SciFact and 295 NFCorpus documents (`pubmed_overlap.py`), and the effect of that overlap on the gain was not measured. Nothing external was used for ArguAna.
+
+**Label-based arms (`ltr.py`, `final_sn.py`, LightGBM 4.7.0).** Reported separately.
+- *LambdaMART over the label-free views.* It reranks the top 100 documents.
+- *Label vote.* The label-free score plus votes from training queries: a training query votes for the documents it marked relevant, in proportion to its text similarity to the test query. NFCorpus adds a second vote. Take the top 10 label-free documents for the test query. Any training query that marked one of them relevant then votes for the other documents it marked relevant. A training query never sees its own labels. The mixing weights were chosen on dev for NFCorpus and on train, leave-one-out, for SciFact.
+- *LambdaMART with the label features added.*
+
+**Twin check.** For each test query, the TF-IDF cosine to its nearest training query is computed from text alone, and 0.5 splits "twin" from "no twin". A second split needs the test qrels and is used only for reporting: whether the test query shares a relevant document with any training query. The check was not run as a separate experiment for the fusion weights. The same split shows no sign that they are inflated, because the fusion gains more over BM25 on queries without a twin: 4.54 against 2.65 on SciFact, and 7.12 against 3.09 on NFCorpus.
+
+**Test evaluations.** One thing changed after a look at test scores: the order of tied documents on ArguAna. The first ArguAna test run used `pytrec_eval`'s id order and scored 73.49. Its per-query scores led to the duplicated texts (round 2 of the log), and the two later runs order ties at random and score 74.05. The weights were identical in all three. No parameter of any system changed after that system's first test score. Each NFCorpus system was scored on test once. Each SciFact system was scored twice with the identical configuration; one idea tried in between (PubMed document frequencies) was rejected on train cross-validation. The ablation without PubMed views was scored on test once per dataset, after everything else was fixed.
+
+**Independence.** This is the second attempt at the same task; a different model's attempt is in `handwritten-retrieval/`. That directory was not opened before these results were pushed. Its index row in the root `README.md` was read by accident at the start, before any code was written. The row names its scores, the heading cue and Sinkhorn, so those two ArguAna ideas cannot be claimed as independent. Its notes paragraph in the README and three of its `METHODS.md` headings were read by accident after all numbers here were final.
+
+## Log
+
+### Round 1 — ArguAna views and the reply cue
+
+Scored each view on the training-prefixed pairs: BM25 46.1, word cosine 54.9, character cosine 51.5, LSA 46.0, heading-to-reply BM25 38.6. Among non-test passages, 2,928 of 3,001 arguments open with a heading and 2,873 of 2,974 replies do not. An oracle check with true debates and true reply sets put greedy top-1 at 55% and a Hungarian assignment at 71–75%, which said that matching mattered more than better similarity. Re-weighting terms by their rarity inside the query's 16 or 32 nearest passages scored below the plain fusion (60–62 against 63), so the script was dropped. Footnote continuity (the reply's first reference number is the point's last plus one) holds for 39 of 827 training pairs that carry numbers and 44 of 5,197 same-debate non-pairs; the tuner gave it weight 2.
+
+### Round 2 — ArguAna matching
+
+A first Sinkhorn over all columns with a soft reply bonus did nothing (train 63.6 against 66.4 unmatched). Restricting columns to passages without a heading and working at a temperature near 1 on standardised scores gave 75–77 on training pairs. Coordinate ascent on weights, temperature, penalty and iterations reached train 79.33, validation 77.15. Validation would have preferred a softer penalty on heading passages (78.53 at penalty 10, where train drops to 78.25); 5.76% of validation replies are wrongly flagged as points against 3.06% in training. The train-chosen value was kept.
+
+| arm | train pairs | validation pairs | test |
+|---|---|---|---|
+| BM25 | 46.31 | 47.90 | 42.67 |
+| six fused views | 57.42 | 58.70 | 53.91 |
+| + reply cue | 69.32 | 67.90 | 65.22 |
+| + matching | 79.33 | 77.15 | 74.05 |
+
+The first test run scored 73.49 with `pytrec_eval`'s id-based tie-breaking. Test sat 3.7 under validation, so I split the per-query test scores by whether the query's id is a corpus id: 75.26 (1,298 queries) against 52.20 (108). All 108 of those query texts are in the corpus under another id: BEIR kept one copy of an argument that was filed twice. A text-only count then found 109 passage texts stored under two ids, all of them replies: the same debate filed under two categories, replies kept twice, arguments kept once. `pytrec_eval` puts the higher id first among tied documents, so which copy came first depended on the ids. A jitter of 1e-7 on the scores did not break the ties, because `trec_eval` reads scores as 32-bit floats; emitting ranks did. Mean over 10 seeds: 74.05.
+
+### Round 3 — SciFact and NFCorpus fusion without external data
+
+All views computed from the target corpus alone. SciFact train: BM25 69.83, fusion 71.72, 5-fold CV 70.54. NFCorpus: train 32.35 to 35.91, dev 29.67 to 34.10; RM3, LSA and neighbour smoothing take the large weights.
+
+### Round 4 — PubMed term vectors
+
+Nearest neighbours of the vectors look right ("statin": pravastatin, hypercholesterolemia, fibrate, simvastatin). Soft coverage and soft BM25 took SciFact CV to 73.01 and NFCorpus dev to 34.31. A second batch (BM25 and coverage with PubMed document frequencies, best-sentence soft coverage) took SciFact CV to 72.63 and NFCorpus dev to 34.50, so SciFact leaves it out and NFCorpus keeps it. Both moves are inside the noise: the two halves of NFCorpus dev score 37.9 and 31.1 with the same system.
+
+| | BM25 | fusion, corpus only | fusion + PubMed vectors | + feedback |
+|---|---|---|---|---|
+| SciFact test | 69.13 | 71.43 | 72.40 | 72.73 |
+| NFCorpus test | 32.85 | 36.84 | 37.64 | off |
+
+### Round 5 — trained rankers and label features
+
+SciFact LambdaMART on label-free views gained 4.4 in random-fold CV in its first run, before the PubMed views existed, and 3.79 in the final one. Folds built from connected components of the query–document relevance graph removed the gain. Dropping the unstandardised scores from its features, which carry document length, did not bring it back. Test, with the twin split at cosine 0.5 (n = 150 and 150 on SciFact, 187 and 136 on NFCorpus):
+
+| SciFact test | all | twin | no twin | shares a relevant doc (196) | shares none (104) |
+|---|---|---|---|---|---|
+| fusion + feedback | 72.73 | 74.89 | 70.57 | 71.83 | 74.43 |
+| LambdaMART, label-free views | 76.03 | 82.86 | 69.20 | 77.71 | 72.88 |
+| + label vote | 85.67 | 96.15 | 75.18 | 93.35 | 71.18 |
+| LambdaMART, label features | 81.84 | 98.11 | 65.58 | 96.61 | 54.01 |
+
+| NFCorpus test | all | twin | no twin | dev |
+|---|---|---|---|---|
+| fusion | 37.64 | 39.82 | 34.64 | 34.50 |
+| LambdaMART, label-free views | 38.96 | 41.35 | 35.66 | 36.17 |
+| + label vote | 48.67 | 53.10 | 42.59 | 44.32 |
+| LambdaMART, label features | 47.44 | 53.76 | 38.75 | 45.01 |
+
+### Round 6 — ideas that did not help
+
+ArguAna: shared-nearest-neighbour view (10 nearest neighbours of a training passage are in its own debate only 58% of the time), consensus of per-view matchings, reciprocal-rank agreement, the logistic point/reply classifier. NFCorpus: feedback pass; weights fit on train plus half of dev scored 34.28 on the held-out halves against 34.50 for train-only weights; separate weights for queries of at most two words and longer ones scored 34.53 on dev against 34.50. SciFact: the second batch of PubMed views.
+
+### Costs
+
+No paid model or API. One cloud session of about two hours on 4 vCPUs. The PubMed sample is a 2.4 GB download reduced to 836 MB of text; the cached score matrices take 5.7 GB. Both are gitignored and rebuilt by `run.sh`.

@@ -1,0 +1,66 @@
+{
+ "nfcorpus": {
+  "dev": 34.1,
+  "test": 36.84,
+  "train": 35.91,
+  "views": [
+   "bm25",
+   "bm25_title",
+   "bm25_body",
+   "bm25_raw",
+   "bm25_bi",
+   "char",
+   "cos",
+   "lsa",
+   "cover",
+   "ql",
+   "rm3",
+   "nbr",
+   "sent_max",
+   "sent_top2"
+  ],
+  "weights": {
+   "bm25": 0.1,
+   "bm25_bi": 0.2,
+   "bm25_raw": 0.35,
+   "bm25_title": 0.35,
+   "char": 1,
+   "cover": 0.2,
+   "lsa": 1.5,
+   "nbr": 2,
+   "rm3": 1.5
+  }
+ },
+ "scifact": {
+  "cv": 70.54,
+  "test": 71.43,
+  "train": 71.72,
+  "views": [
+   "bm25",
+   "bm25_title",
+   "bm25_body",
+   "bm25_raw",
+   "bm25_bi",
+   "char",
+   "cos",
+   "lsa",
+   "cover",
+   "ql",
+   "rm3",
+   "nbr",
+   "sent_max",
+   "sent_top2"
+  ],
+  "weights": {
+   "bm25": 0.75,
+   "bm25_bi": 0.1,
+   "bm25_body": 0.35,
+   "bm25_title": 0.1,
+   "char": 1,
+   "cos": 0.2,
+   "cover": 1.5,
+   "nbr": 0.75,
+   "sent_max": 0.1
+  }
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "arguana_steps": {
+  "matching": 8.83,
+  "reply_cue": 11.31,
+  "val_minus_test": 3.1
+ },
+ "astra_minus_ours": {
+  "arguana": 2.33,
+  "nfcorpus": 3.54,
+  "scifact": 2.88
+ },
+ "external_resource_gain_test": {
+  "nfcorpus": 0.8,
+  "scifact": 0.97
+ },
+ "feedback_gain_test": {
+  "scifact": 0.33
+ },
+ "label_free": {
+  "arguana": 74.05,
+  "nfcorpus": 37.64,
+  "scifact": 72.73
+ },
+ "label_gain": {
+  "nfcorpus": {
+   "no_twin": 7.95,
+   "tercile_high": 15.01,
+   "tercile_low": 6.56,
+   "tercile_mid": 11.53,
+   "twin": 13.28
+  },
+  "scifact": {
+   "no_shared_relevant_doc": -3.25,
+   "no_twin": 4.61,
+   "shares_relevant_doc": 21.52,
+   "twin": 21.26
+  }
+ },
+ "minus_astra": {
+  "arguana": -2.33,
+  "nfcorpus": -3.54,
+  "scifact": -2.88
+ },
+ "minus_cde": {
+  "arguana": 19.15,
+  "nfcorpus": 1.14,
+  "scifact": -0.07
+ },
+ "n_pubmed_abstracts": 1548490,
+ "nfcorpus_dev_gain_over_bm25": 4.83,
+ "nfcorpus_lambdamart_gain": {
+  "all": 1.32,
+  "dev": 1.67
+ },
+ "reference": {
+  "astra": {
+   "arguana": 76.38,
+   "nfcorpus": 41.18,
+   "scifact": 75.61
+  },
+  "bm25_beir": {
+   "arguana": 31.5,
+   "nfcorpus": 32.5,
+   "scifact": 66.5
+  },
+  "cde": {
+   "arguana": 54.9,
+   "nfcorpus": 36.5,
+   "scifact": 72.8
+  }
+ },
+ "scifact_lambdamart_gain": {
+  "all": 3.3,
+  "no_twin": -1.37,
+  "twin": 7.97
+ },
+ "with_training_label_features": {
+  "nfcorpus": 48.67,
+  "scifact": 85.67
+ }
+}

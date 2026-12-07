@@ -3833,6 +3833,22 @@ NFCorpus queries are NutritionFacts.org page titles, and pages on one topic cite
 
 Every ArguAna query is itself a corpus passage, and 108 query ids are not in the corpus, so match the query by text. 109 passages appear twice under different ids, and 5 qrels point at missing documents. Only `test-*` passages have a title, so indexing titles rewards split membership. Arguments open with a short heading followed by two spaces and replies do not; that layout cue alone took word TF-IDF from 51.6 to 62.7 nDCG@10. (`handwritten-retrieval/RESULTS.md`)
 
+### A ranker trained on label-free features can still memorise documents: cross-validate with document-disjoint folds (handwritten-retrieval-fable)
+
+LambdaMART over about 50 label-free score features on SciFact gained 3.79 nDCG@10 over a linear fusion with random query folds and −0.41 with folds built from connected components of the query–document relevance graph, so that no relevant document is in two folds. Raw scores such as query likelihood carry document length, which is enough of a fingerprint for trees to learn "this document is often relevant". On test the same ranker gained 7.97 on claims with a near-copy in training and lost 1.37 on the rest. 196 of 300 SciFact test claims share a relevant document with a training claim, and all 323 NFCorpus test queries do, so a random-fold or train-to-test gain on either dataset says little about a new corpus. A linear fusion with under 20 weights does not have the capacity to do this. (`handwritten-retrieval-fable/sf_cv.py`, `results/scifact_cv.json`)
+
+### `trec_eval` reads scores as 32-bit floats and breaks ties by doc id (handwritten-retrieval-fable)
+
+ArguAna has 109 passage texts stored twice under different ids, so any text-only scorer produces exact ties, and `pytrec_eval` then orders the tied documents by id, descending. The qrels mark one copy relevant, so the id decides the score for 218 of 1,406 queries. A jitter of 1e-7 added to float64 scores does not fix it, because the scores are cast to float32 on the way in. Emit ranks (`100 - i`) as scores after sorting with the jitter, and average a few seeds. The affected queries scored 55.95 against 77.37 for the rest. (`handwritten-retrieval-fable/arg_final.py`)
+
+### PPMI-SVD term vectors from a 1.5M-abstract PubMed sample, used as soft term coverage (handwritten-retrieval-fable)
+
+62 files of the PubMed baseline (2.4 GB download, about 15 minutes with 3 parallel fetches) reduce to 836 MB of title, abstract and MeSH text. For 18,176 target-corpus stems, sentence co-occurrence plus co-occurrence with MeSH headings, smoothed positive PMI and a 300-dimension randomised SVD take about 15 minutes on 4 vCPUs. The view that paid was not centroid cosine but soft coverage: a query term counts as present in a document that holds one of its 10 nearest neighbour terms (cosine at least 0.45), IDF-weighted. Added to a BM25 / TF-IDF / LSA fusion it was worth 0.97 nDCG@10 on SciFact test and 0.80 on NFCorpus. Swapping corpus document frequencies for PubMed ones did not help. (`handwritten-retrieval-fable/pubmed_vec.py`, `emb_views.py`)
+
+### BEIR NFCorpus train qrels are all grade 1; tune on dev (handwritten-retrieval-fable)
+
+Dev and test carry grades 1 and 2, train only 1. A pseudo-relevance feedback pass tuned on train gained 0.9 there and nothing on dev; tuned on one half of dev it lost on the other half. The two dev halves score 37.9 and 31.1 with the same system, so a dev difference under half a point is noise. (`handwritten-retrieval-fable/second.py`)
+
 ## Cache and measurement hygiene
 
 - **A byte-matching decompilation runner has to compare relocations by target, and has to be

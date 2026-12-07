@@ -1,0 +1,70 @@
+{
+ "bm25_only": {
+  "test": 42.67,
+  "test_max_seed": 42.78,
+  "test_min_seed": 42.52,
+  "train_pairs": 46.31,
+  "train_top1": 24.8,
+  "val_pairs": 47.9,
+  "val_top1": 28.16
+ },
+ "config": {
+  "T": 1.5,
+  "iters": 100,
+  "pen": 40,
+  "weights": {
+   "char": 1,
+   "cos": 0.25,
+   "head": 0.125,
+   "headfirst": 0.15,
+   "lsa": 1,
+   "open2": 0.3325,
+   "refnext": 2
+  }
+ },
+ "fused_plus_reply_cue": {
+  "test": 65.22,
+  "test_max_seed": 65.39,
+  "test_min_seed": 64.95,
+  "train_pairs": 69.32,
+  "train_top1": 50.04,
+  "val_pairs": 67.9,
+  "val_top1": 48.56
+ },
+ "fused_views": {
+  "test": 53.91,
+  "test_max_seed": 54.03,
+  "test_min_seed": 53.78,
+  "train_pairs": 57.42,
+  "train_top1": 35.46,
+  "val_pairs": 58.7,
+  "val_top1": 37.92
+ },
+ "matched": {
+  "test": 74.05,
+  "test_max_seed": 74.22,
+  "test_min_seed": 73.69,
+  "test_reply_text_duplicated": {
+   "n": 218,
+   "ndcg10": 55.95
+  },
+  "test_reply_text_unique": {
+   "n": 1188,
+   "ndcg10": 77.37
+  },
+  "train_pairs": 79.33,
+  "train_top1": 65.28,
+  "val_pairs": 77.15,
+  "val_top1": 61.86
+ },
+ "n_duplicated_texts": 109,
+ "n_points": 4486,
+ "n_reply_candidates": 4327,
+ "n_test_queries": 1406,
+ "n_test_queries_not_in_corpus": 108,
+ "n_train_pairs": 2448,
+ "n_val_pairs": 451,
+ "reply_cue_accuracy_nontest_pct": 97.09,
+ "tie_break_seeds": 10,
+ "val_true_reply_flagged_as_reply_pct": 94.24
+}
