@@ -1,0 +1,659 @@
+{
+ "config": {
+  "fixture": "1,241 PMIDs of data/fixture_labels.tsv re-fetched from PubMed E-utilities efetch (title + ' ' + abstract, structured abstract sections joined by spaces)",
+  "queries": "test split, 91 concepts: catalog name, HGNC symbol where present, MeSH heading; 260 queries, text/n_rel verified row by row against results/sparseup_test.json",
+  "metrics": "R@10 = hits in top 10 / min(n_rel, 10); MRR over the full ranking (evaluate.py); ties by evaluate.py's seeded permutation",
+  "recorded_arms": "/home/user/experiments/sparseup-v2-msd-probe/tag-vector/results/sparseup_test.json rows: tag_jaccard, bm25 (rank_bm25 Okapi), tfidf_wc, sparseup_fp32",
+  "my_arms": {
+   "shimmer": "model2vec shimmer",
+   "bm25_bm25s": "bm25s lucene k1=0.9 b=0.4 stemmed, stopwords removed (suite 1's BM25)",
+   "zfuse": "z(bm25_bm25s)+z(shimmer) over the union of each arm's top-100 docs; docs outside the union rank below it",
+   "rrf": "RRF k=60 over each arm's top-100 docs"
+  },
+  "seed": 0,
+  "n_boot": 1000,
+  "docs_with_abstract_under_200_chars": 0
+ },
+ "n_docs": 1241,
+ "shimmer_nnz": {
+  "doc_nnz_mean": 425.31,
+  "doc_nnz_median": 410.0,
+  "doc_nnz_p95": 639.0,
+  "doc_nnz_total": 527813,
+  "query_nnz_mean": 3.73,
+  "n_docs": 1241,
+  "n_queries": 260
+ },
+ "shimmer_timing": {
+  "doc_encode_s": 0.0405,
+  "doc_encode_s_all": [
+   0.1286,
+   0.0444,
+   0.0405
+  ],
+  "docs_per_s": 30613.4,
+  "query_encode_s": 0.00087,
+  "query_encode_s_all": [
+   0.00109,
+   0.00101,
+   0.00087
+  ],
+  "queries_per_s": 297524.4,
+  "ms_per_query": 0.0034
+ },
+ "by_form": {
+  "catalog": {
+   "n_queries": 91,
+   "arms": {
+    "tag_jaccard": {
+     "r10": 0.81,
+     "mrr": 0.9413
+    },
+    "bm25": {
+     "r10": 0.6895,
+     "mrr": 0.9495
+    },
+    "tfidf_wc": {
+     "r10": 0.7303,
+     "mrr": 0.9675
+    },
+    "sparseup_fp32": {
+     "r10": 0.7404,
+     "mrr": 0.9543
+    },
+    "shimmer": {
+     "r10": 0.6917,
+     "mrr": 0.9293
+    },
+    "bm25_bm25s": {
+     "r10": 0.6641,
+     "mrr": 0.8704
+    },
+    "zfuse": {
+     "r10": 0.7088,
+     "mrr": 0.9328
+    },
+    "rrf": {
+     "r10": 0.683,
+     "mrr": 0.9113
+    }
+   },
+   "deltas": {
+    "shimmer-bm25": {
+     "r10": {
+      "d": 0.0023,
+      "lo": -0.0439,
+      "hi": 0.0439
+     },
+     "mrr": {
+      "d": -0.0202,
+      "lo": -0.0626,
+      "hi": 0.0224
+     }
+    },
+    "shimmer-tfidf_wc": {
+     "r10": {
+      "d": -0.0386,
+      "lo": -0.0792,
+      "hi": -0.003
+     },
+     "mrr": {
+      "d": -0.0382,
+      "lo": -0.076,
+      "hi": -0.0019
+     }
+    },
+    "shimmer-tag_jaccard": {
+     "r10": {
+      "d": -0.1183,
+      "lo": -0.1876,
+      "hi": -0.0508
+     },
+     "mrr": {
+      "d": -0.012,
+      "lo": -0.076,
+      "hi": 0.0449
+     }
+    },
+    "shimmer-sparseup_fp32": {
+     "r10": {
+      "d": -0.0487,
+      "lo": -0.0837,
+      "hi": -0.0164
+     },
+     "mrr": {
+      "d": -0.025,
+      "lo": -0.0652,
+      "hi": 0.0119
+     }
+    },
+    "shimmer-bm25_bm25s": {
+     "r10": {
+      "d": 0.0276,
+      "lo": -0.0231,
+      "hi": 0.0748
+     },
+     "mrr": {
+      "d": 0.0588,
+      "lo": 0.0007,
+      "hi": 0.1187
+     }
+    },
+    "zfuse-bm25_bm25s": {
+     "r10": {
+      "d": 0.0446,
+      "lo": 0.0176,
+      "hi": 0.0704
+     },
+     "mrr": {
+      "d": 0.0624,
+      "lo": 0.0198,
+      "hi": 0.1117
+     }
+    },
+    "rrf-bm25_bm25s": {
+     "r10": {
+      "d": 0.0189,
+      "lo": -0.0013,
+      "hi": 0.0393
+     },
+     "mrr": {
+      "d": 0.0409,
+      "lo": 0.0072,
+      "hi": 0.0821
+     }
+    },
+    "zfuse-shimmer": {
+     "r10": {
+      "d": 0.017,
+      "lo": -0.0164,
+      "hi": 0.0535
+     },
+     "mrr": {
+      "d": 0.0036,
+      "lo": -0.0322,
+      "hi": 0.0371
+     }
+    }
+   },
+   "recorded_summary_means": {
+    "tag_jaccard": {
+     "r10": 0.81,
+     "mrr": 0.941
+    },
+    "bm25": {
+     "r10": 0.689,
+     "mrr": 0.95
+    },
+    "tfidf_wc": {
+     "r10": 0.73,
+     "mrr": 0.967
+    },
+    "sparseup_fp32": {
+     "r10": 0.74,
+     "mrr": 0.954
+    }
+   }
+  },
+  "symbol": {
+   "n_queries": 78,
+   "arms": {
+    "tag_jaccard": {
+     "r10": 0.8496,
+     "mrr": 0.9618
+    },
+    "bm25": {
+     "r10": 0.5048,
+     "mrr": 0.8757
+    },
+    "tfidf_wc": {
+     "r10": 0.5811,
+     "mrr": 0.9124
+    },
+    "sparseup_fp32": {
+     "r10": 0.6005,
+     "mrr": 0.9006
+    },
+    "shimmer": {
+     "r10": 0.5397,
+     "mrr": 0.8851
+    },
+    "bm25_bm25s": {
+     "r10": 0.5035,
+     "mrr": 0.8671
+    },
+    "zfuse": {
+     "r10": 0.5816,
+     "mrr": 0.9086
+    },
+    "rrf": {
+     "r10": 0.5336,
+     "mrr": 0.8894
+    }
+   },
+   "deltas": {
+    "shimmer-bm25": {
+     "r10": {
+      "d": 0.0349,
+      "lo": -0.0165,
+      "hi": 0.0914
+     },
+     "mrr": {
+      "d": 0.0094,
+      "lo": -0.039,
+      "hi": 0.0614
+     }
+    },
+    "shimmer-tfidf_wc": {
+     "r10": {
+      "d": -0.0414,
+      "lo": -0.0797,
+      "hi": 0.0002
+     },
+     "mrr": {
+      "d": -0.0273,
+      "lo": -0.0749,
+      "hi": 0.0143
+     }
+    },
+    "shimmer-tag_jaccard": {
+     "r10": {
+      "d": -0.31,
+      "lo": -0.3903,
+      "hi": -0.2281
+     },
+     "mrr": {
+      "d": -0.0767,
+      "lo": -0.1531,
+      "hi": 0.0027
+     }
+    },
+    "shimmer-sparseup_fp32": {
+     "r10": {
+      "d": -0.0609,
+      "lo": -0.1025,
+      "hi": -0.019
+     },
+     "mrr": {
+      "d": -0.0155,
+      "lo": -0.0673,
+      "hi": 0.0359
+     }
+    },
+    "shimmer-bm25_bm25s": {
+     "r10": {
+      "d": 0.0361,
+      "lo": -0.0153,
+      "hi": 0.0932
+     },
+     "mrr": {
+      "d": 0.018,
+      "lo": -0.0323,
+      "hi": 0.0731
+     }
+    },
+    "zfuse-bm25_bm25s": {
+     "r10": {
+      "d": 0.078,
+      "lo": 0.0392,
+      "hi": 0.1207
+     },
+     "mrr": {
+      "d": 0.0415,
+      "lo": 0.0094,
+      "hi": 0.082
+     }
+    },
+    "rrf-bm25_bm25s": {
+     "r10": {
+      "d": 0.0301,
+      "lo": 0.013,
+      "hi": 0.0519
+     },
+     "mrr": {
+      "d": 0.0222,
+      "lo": 0.0042,
+      "hi": 0.0458
+     }
+    },
+    "zfuse-shimmer": {
+     "r10": {
+      "d": 0.0419,
+      "lo": 0.015,
+      "hi": 0.0718
+     },
+     "mrr": {
+      "d": 0.0235,
+      "lo": -0.0101,
+      "hi": 0.0613
+     }
+    }
+   },
+   "recorded_summary_means": {
+    "tag_jaccard": {
+     "r10": 0.85,
+     "mrr": 0.962
+    },
+    "bm25": {
+     "r10": 0.505,
+     "mrr": 0.876
+    },
+    "tfidf_wc": {
+     "r10": 0.581,
+     "mrr": 0.912
+    },
+    "sparseup_fp32": {
+     "r10": 0.601,
+     "mrr": 0.901
+    }
+   }
+  },
+  "mesh": {
+   "n_queries": 91,
+   "arms": {
+    "tag_jaccard": {
+     "r10": 0.5931,
+     "mrr": 0.6815
+    },
+    "bm25": {
+     "r10": 0.638,
+     "mrr": 0.9122
+    },
+    "tfidf_wc": {
+     "r10": 0.6171,
+     "mrr": 0.8709
+    },
+    "sparseup_fp32": {
+     "r10": 0.6962,
+     "mrr": 0.9273
+    },
+    "shimmer": {
+     "r10": 0.6251,
+     "mrr": 0.9015
+    },
+    "bm25_bm25s": {
+     "r10": 0.6119,
+     "mrr": 0.8463
+    },
+    "zfuse": {
+     "r10": 0.6391,
+     "mrr": 0.8908
+    },
+    "rrf": {
+     "r10": 0.6183,
+     "mrr": 0.8966
+    }
+   },
+   "deltas": {
+    "shimmer-bm25": {
+     "r10": {
+      "d": -0.0129,
+      "lo": -0.0499,
+      "hi": 0.0237
+     },
+     "mrr": {
+      "d": -0.0106,
+      "lo": -0.0614,
+      "hi": 0.0392
+     }
+    },
+    "shimmer-tfidf_wc": {
+     "r10": {
+      "d": 0.008,
+      "lo": -0.0297,
+      "hi": 0.0466
+     },
+     "mrr": {
+      "d": 0.0306,
+      "lo": -0.0162,
+      "hi": 0.0776
+     }
+    },
+    "shimmer-tag_jaccard": {
+     "r10": {
+      "d": 0.032,
+      "lo": -0.0678,
+      "hi": 0.124
+     },
+     "mrr": {
+      "d": 0.2201,
+      "lo": 0.1168,
+      "hi": 0.3278
+     }
+    },
+    "shimmer-sparseup_fp32": {
+     "r10": {
+      "d": -0.0711,
+      "lo": -0.1099,
+      "hi": -0.0347
+     },
+     "mrr": {
+      "d": -0.0258,
+      "lo": -0.0682,
+      "hi": 0.0215
+     }
+    },
+    "shimmer-bm25_bm25s": {
+     "r10": {
+      "d": 0.0132,
+      "lo": -0.0244,
+      "hi": 0.0466
+     },
+     "mrr": {
+      "d": 0.0552,
+      "lo": 0.0057,
+      "hi": 0.1111
+     }
+    },
+    "zfuse-bm25_bm25s": {
+     "r10": {
+      "d": 0.0273,
+      "lo": 0.0114,
+      "hi": 0.0446
+     },
+     "mrr": {
+      "d": 0.0445,
+      "lo": 0.0099,
+      "hi": 0.0856
+     }
+    },
+    "rrf-bm25_bm25s": {
+     "r10": {
+      "d": 0.0064,
+      "lo": -0.0075,
+      "hi": 0.02
+     },
+     "mrr": {
+      "d": 0.0503,
+      "lo": 0.0124,
+      "hi": 0.0965
+     }
+    },
+    "zfuse-shimmer": {
+     "r10": {
+      "d": 0.014,
+      "lo": -0.0099,
+      "hi": 0.0405
+     },
+     "mrr": {
+      "d": -0.0107,
+      "lo": -0.0448,
+      "hi": 0.0238
+     }
+    }
+   },
+   "recorded_summary_means": {
+    "tag_jaccard": {
+     "r10": 0.593,
+     "mrr": 0.681
+    },
+    "bm25": {
+     "r10": 0.638,
+     "mrr": 0.912
+    },
+    "tfidf_wc": {
+     "r10": 0.617,
+     "mrr": 0.871
+    },
+    "sparseup_fp32": {
+     "r10": 0.696,
+     "mrr": 0.927
+    }
+   }
+  },
+  "all": {
+   "n_queries": 260,
+   "arms": {
+    "tag_jaccard": {
+     "r10": 0.746,
+     "mrr": 0.8565
+    },
+    "bm25": {
+     "r10": 0.616,
+     "mrr": 0.9143
+    },
+    "tfidf_wc": {
+     "r10": 0.6459,
+     "mrr": 0.9171
+    },
+    "sparseup_fp32": {
+     "r10": 0.683,
+     "mrr": 0.9287
+    },
+    "shimmer": {
+     "r10": 0.6228,
+     "mrr": 0.9063
+    },
+    "bm25_bm25s": {
+     "r10": 0.5977,
+     "mrr": 0.861
+    },
+    "zfuse": {
+     "r10": 0.6462,
+     "mrr": 0.9109
+    },
+    "rrf": {
+     "r10": 0.6155,
+     "mrr": 0.8996
+    }
+   },
+   "deltas": {
+    "shimmer-bm25": {
+     "r10": {
+      "d": 0.0067,
+      "lo": -0.0188,
+      "hi": 0.031
+     },
+     "mrr": {
+      "d": -0.008,
+      "lo": -0.0378,
+      "hi": 0.0184
+     }
+    },
+    "shimmer-tfidf_wc": {
+     "r10": {
+      "d": -0.0231,
+      "lo": -0.0458,
+      "hi": -0.0022
+     },
+     "mrr": {
+      "d": -0.0108,
+      "lo": -0.0377,
+      "hi": 0.0142
+     }
+    },
+    "shimmer-tag_jaccard": {
+     "r10": {
+      "d": -0.1232,
+      "lo": -0.1754,
+      "hi": -0.0697
+     },
+     "mrr": {
+      "d": 0.0498,
+      "lo": -0.0018,
+      "hi": 0.1011
+     }
+    },
+    "shimmer-sparseup_fp32": {
+     "r10": {
+      "d": -0.0602,
+      "lo": -0.0824,
+      "hi": -0.0373
+     },
+     "mrr": {
+      "d": -0.0224,
+      "lo": -0.0468,
+      "hi": 0.0045
+     }
+    },
+    "shimmer-bm25_bm25s": {
+     "r10": {
+      "d": 0.0251,
+      "lo": -0.0008,
+      "hi": 0.0501
+     },
+     "mrr": {
+      "d": 0.0453,
+      "lo": 0.013,
+      "hi": 0.0803
+     }
+    },
+    "zfuse-bm25_bm25s": {
+     "r10": {
+      "d": 0.0486,
+      "lo": 0.0328,
+      "hi": 0.065
+     },
+     "mrr": {
+      "d": 0.0499,
+      "lo": 0.0278,
+      "hi": 0.0749
+     }
+    },
+    "rrf-bm25_bm25s": {
+     "r10": {
+      "d": 0.0179,
+      "lo": 0.0076,
+      "hi": 0.0279
+     },
+     "mrr": {
+      "d": 0.0386,
+      "lo": 0.0174,
+      "hi": 0.0597
+     }
+    },
+    "zfuse-shimmer": {
+     "r10": {
+      "d": 0.0234,
+      "lo": 0.0061,
+      "hi": 0.0401
+     },
+     "mrr": {
+      "d": 0.0046,
+      "lo": -0.015,
+      "hi": 0.0254
+     }
+    }
+   },
+   "recorded_summary_means": {
+    "tag_jaccard": {
+     "r10": 0.746,
+     "mrr": 0.857
+    },
+    "bm25": {
+     "r10": 0.616,
+     "mrr": 0.914
+    },
+    "tfidf_wc": {
+     "r10": 0.646,
+     "mrr": 0.917
+    },
+    "sparseup_fp32": {
+     "r10": 0.683,
+     "mrr": 0.929
+    }
+   }
+  }
+ },
+ "recorded_source": "/home/user/experiments/sparseup-v2-msd-probe/tag-vector/results/sparseup_test.json"
+}

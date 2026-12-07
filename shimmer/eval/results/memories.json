@@ -1,0 +1,271 @@
+{
+ "config": {
+  "corpus": "3,457 pinned memories of sparseup-tag-probe/fixture.json; texts re-fetched from the live store, sha256 drift 0",
+  "queries": "fixture memories whose live `refs` cite other fixture memories (string ids, dict ids, nested items); relevant = cited ids",
+  "metrics": "recall@10, recall@50 (|top-k and rel|/|rel|), MRR over the full ranking; own column masked (sparseup-tag-probe/retrieval.py)",
+  "arms": {
+   "shimmer_query_doc": "encode_query(memory text) @ encode_document(corpus)",
+   "shimmer_doc_doc": "encode_document on both sides",
+   "bm25": "bm25s lucene k1=0.9 b=0.4 stemmed, stopwords removed; query = memory text",
+   "tfidf_word_char": "retrieval.py's recipe: word 1-2gram + char_wb 3-5gram TF-IDF, sublinear tf, min_df=2, cosine",
+   "zfuse": "z(bm25)+z(shimmer_query_doc) over the union of each arm's top-100; docs outside rank below",
+   "rrf": "RRF k=60 over each arm's top-100"
+  },
+  "seed": 0,
+  "n_boot": 1000,
+  "caveat": "pairs rebuilt from the live store's refs differ from the pinned links.json behind the recorded numbers (see n_queries/n_pairs below vs recorded)"
+ },
+ "n_memories": 3457,
+ "n_queries": 184,
+ "n_pairs": 345,
+ "recorded_n_queries": 235,
+ "recorded_n_pairs": 466,
+ "shimmer_nnz": {
+  "doc_nnz_mean": 549.43,
+  "doc_nnz_median": 480.0,
+  "doc_nnz_p95": 1152.2,
+  "doc_nnz_total": 1899396,
+  "query_nnz_mean": 252.76,
+  "n_docs": 3457,
+  "n_queries": 184
+ },
+ "shimmer_timing": {
+  "doc_encode_s": 0.12,
+  "doc_encode_s_all": [
+   0.2386,
+   0.155,
+   0.12
+  ],
+  "docs_per_s": 28800.8,
+  "query_encode_s": 0.00629,
+  "query_encode_s_all": [
+   0.00629,
+   0.00735,
+   0.00895
+  ],
+  "queries_per_s": 29275.7,
+  "ms_per_query": 0.0342
+ },
+ "arms": {
+  "shimmer_query_doc": {
+   "recall@10": 0.6751,
+   "recall@50": 0.8517,
+   "mrr": 0.5738
+  },
+  "shimmer_doc_doc": {
+   "recall@10": 0.579,
+   "recall@50": 0.7495,
+   "mrr": 0.5263
+  },
+  "bm25": {
+   "recall@10": 0.7141,
+   "recall@50": 0.8573,
+   "mrr": 0.5799
+  },
+  "tfidf_word_char": {
+   "recall@10": 0.8226,
+   "recall@50": 0.9366,
+   "mrr": 0.6425
+  },
+  "zfuse": {
+   "recall@10": 0.7074,
+   "recall@50": 0.864,
+   "mrr": 0.5774
+  },
+  "rrf": {
+   "recall@10": 0.7023,
+   "recall@50": 0.8477,
+   "mrr": 0.5801
+  }
+ },
+ "deltas": {
+  "shimmer_query_doc-bm25": {
+   "recall@10": {
+    "d": -0.039,
+    "lo": -0.0709,
+    "hi": -0.0045
+   },
+   "recall@50": {
+    "d": -0.0056,
+    "lo": -0.0382,
+    "hi": 0.026
+   },
+   "mrr": {
+    "d": -0.0062,
+    "lo": -0.0356,
+    "hi": 0.0247
+   }
+  },
+  "shimmer_query_doc-tfidf_word_char": {
+   "recall@10": {
+    "d": -0.1475,
+    "lo": -0.1954,
+    "hi": -0.1055
+   },
+   "recall@50": {
+    "d": -0.0849,
+    "lo": -0.1223,
+    "hi": -0.0534
+   },
+   "mrr": {
+    "d": -0.0687,
+    "lo": -0.1067,
+    "hi": -0.0284
+   }
+  },
+  "shimmer_doc_doc-tfidf_word_char": {
+   "recall@10": {
+    "d": -0.2435,
+    "lo": -0.298,
+    "hi": -0.1947
+   },
+   "recall@50": {
+    "d": -0.1871,
+    "lo": -0.237,
+    "hi": -0.1404
+   },
+   "mrr": {
+    "d": -0.1162,
+    "lo": -0.1624,
+    "hi": -0.0692
+   }
+  },
+  "zfuse-bm25": {
+   "recall@10": {
+    "d": -0.0067,
+    "lo": -0.0225,
+    "hi": 0.0087
+   },
+   "recall@50": {
+    "d": 0.0066,
+    "lo": -0.0109,
+    "hi": 0.0272
+   },
+   "mrr": {
+    "d": -0.0025,
+    "lo": -0.0209,
+    "hi": 0.0184
+   }
+  },
+  "rrf-bm25": {
+   "recall@10": {
+    "d": -0.0119,
+    "lo": -0.0295,
+    "hi": 0.0049
+   },
+   "recall@50": {
+    "d": -0.0097,
+    "lo": -0.029,
+    "hi": 0.0075
+   },
+   "mrr": {
+    "d": 0.0001,
+    "lo": -0.0192,
+    "hi": 0.0243
+   }
+  },
+  "zfuse-shimmer_query_doc": {
+   "recall@10": {
+    "d": 0.0323,
+    "lo": 0.0033,
+    "hi": 0.0613
+   },
+   "recall@50": {
+    "d": 0.0122,
+    "lo": -0.0113,
+    "hi": 0.038
+   },
+   "mrr": {
+    "d": 0.0037,
+    "lo": -0.0175,
+    "hi": 0.0229
+   }
+  },
+  "zfuse-tfidf_word_char": {
+   "recall@10": {
+    "d": -0.1151,
+    "lo": -0.1595,
+    "hi": -0.0723
+   },
+   "recall@50": {
+    "d": -0.0726,
+    "lo": -0.1093,
+    "hi": -0.0438
+   },
+   "mrr": {
+    "d": -0.065,
+    "lo": -0.1061,
+    "hi": -0.0297
+   }
+  },
+  "bm25-tfidf_word_char": {
+   "recall@10": {
+    "d": -0.1084,
+    "lo": -0.1504,
+    "hi": -0.0692
+   },
+   "recall@50": {
+    "d": -0.0793,
+    "lo": -0.1175,
+    "hi": -0.048
+   },
+   "mrr": {
+    "d": -0.0625,
+    "lo": -0.1044,
+    "hi": -0.0249
+   }
+  },
+  "rrf-tfidf_word_char": {
+   "recall@10": {
+    "d": -0.1203,
+    "lo": -0.1654,
+    "hi": -0.078
+   },
+   "recall@50": {
+    "d": -0.0889,
+    "lo": -0.1297,
+    "hi": -0.0576
+   },
+   "mrr": {
+    "d": -0.0624,
+    "lo": -0.1019,
+    "hi": -0.0228
+   }
+  }
+ },
+ "recorded": {
+  "path": "/home/user/experiments/sparseup-tag-probe/results/retrieval.json",
+  "arms": {
+   "tag-binary": {
+    "recall@10": 0.6669,
+    "recall@50": 0.832,
+    "mrr": 0.5659
+   },
+   "gte-small": {
+    "recall@10": 0.6478,
+    "recall@50": 0.8237,
+    "mrr": 0.5127
+   },
+   "tfidf word+char": {
+    "recall@10": 0.808,
+    "recall@50": 0.9281,
+    "mrr": 0.6192
+   },
+   "sparseup doc-doc": {
+    "recall@10": 0.7112,
+    "recall@50": 0.8721,
+    "mrr": 0.5521
+   },
+   "sparseup query-doc": {
+    "recall@10": 0.6573,
+    "recall@50": 0.8281,
+    "mrr": 0.5087
+   },
+   "rrf(tfidf, gte)": {
+    "recall@10": 0.753,
+    "recall@50": 0.9373,
+    "mrr": 0.5955
+   }
+  }
+ }
+}

@@ -1,0 +1,746 @@
+{
+ "config": {
+  "aggregation": "muninn-search-ettin/run/eval.py: top 40 chunks -> posts in first-seen order; post_hit@1/@5, post_mrr@10 (0 below rank 10)",
+  "chunking": "muninn.austegard.com/scripts/build_muninn_kb.py walk_corpus + remax_kb default_chunker(target_chars=500), min 60 chars (muninn_corpus.py)",
+  "corpus_primary": "asof_2026-11-05: pages with article:published_time <= 2026-11-05 (or none), minus blog/search-without-an-embedding-api (published after the index build)",
+  "corpus_secondary": "current: every page in the 2026-12-07 sparse checkout",
+  "arms": {
+   "shimmer": "model2vec 0.12.1 minishlab/shimmer on chunk text, chunks scoring <= 0 dropped",
+   "bm25": "bm25s lucene k1=0.9 b=0.4, PyStemmer english, stopwords removed (the arm used in beir.json)",
+   "bm25_remax_style": "bm25s lucene k1=1.5 b=0.75, no stemmer, stopwords kept: remax_kb's own BM25 recipe (pack_v2._build_bm25), the reproduction check",
+   "zfuse": "z(bm25)+z(shimmer) over the union of each arm's top-100 chunks, z over that union; bm25 = the stemmed k1=0.9 arm",
+   "rrf": "RRF k=60 over each arm's top-100 chunks; bm25 = the stemmed k1=0.9 arm"
+  },
+  "seed": 0,
+  "n_boot": 1000,
+  "pages_dropped_for_asof": [
+   "blog/a-bluesky-label-you-train-yourself-can-fit-in-90-kb",
+   "blog/diffusion-models-as-browser-shaders",
+   "blog/fell-out-of-the-sky-at-shinar",
+   "blog/fewer-tokens-or-fewer-bits",
+   "blog/haiku-answers-jev-requests",
+   "blog/haiku-swarm",
+   "blog/kernels-in-a-browser-tab",
+   "blog/memory-skipped-the-immigration-check",
+   "blog/moving-three-bluesky-tools-into-atproto-spaces",
+   "blog/nemotron-parse-in-a-browser-tab",
+   "blog/ocr-in-a-browser-tab",
+   "blog/opus-fable-handwritten-retrieval",
+   "blog/packing-a-small-model",
+   "blog/polishing-a-tesseract",
+   "blog/property-tests-21-defects",
+   "blog/search-without-an-embedding-api",
+   "blog/sparseup-in-a-browser-tab",
+   "blog/tiny-voca-voice-tuner",
+   "blog/training-a-decision-model-in-a-web-page",
+   "blog/two-passes-of-e-means",
+   "blog/whisper-half-the-download",
+   "perch/fly-2026-11-06-terra-preta-were-amazonian-dark-earths-made-on-purpose",
+   "perch/fly-2026-11-15-the-hallstatt-plateau-why-radiocarbon-goes-blind-750400-bc",
+   "perch/fly-2026-11-16-why-shoebox-concert-halls-sound-better-lateral-reflections-and-sp",
+   "perch/fly-2026-11-18-bedtime-blood-pressure-pills-how-hygia-lost-to-time-and-bedmed",
+   "perch/fly-2026-11-27-viking-sunstones-finding-the-sun-through-cloud"
+  ]
+ },
+ "corpora": {
+  "asof_2026-11-05": {
+   "n_chunks": 2893,
+   "n_posts": 180,
+   "queries": {
+    "free": {
+     "file": "queries.json",
+     "arms": {
+      "shimmer": {
+       "post_hit@1": 0.9067,
+       "post_hit@5": 0.9867,
+       "post_mrr@10": 0.9421,
+       "n": 150
+      },
+      "bm25": {
+       "post_hit@1": 0.9267,
+       "post_hit@5": 0.9933,
+       "post_mrr@10": 0.9561,
+       "n": 150
+      },
+      "bm25_remax_style": {
+       "post_hit@1": 0.9267,
+       "post_hit@5": 1.0,
+       "post_mrr@10": 0.956,
+       "n": 150
+      },
+      "zfuse": {
+       "post_hit@1": 0.9267,
+       "post_hit@5": 0.9933,
+       "post_mrr@10": 0.9556,
+       "n": 150
+      },
+      "rrf": {
+       "post_hit@1": 0.9333,
+       "post_hit@5": 0.9933,
+       "post_mrr@10": 0.9578,
+       "n": 150
+      }
+     },
+     "deltas": {
+      "shimmer-bm25": {
+       "post_hit@1": {
+        "d": -0.02,
+        "lo": -0.06,
+        "hi": 0.02
+       },
+       "post_hit@5": {
+        "d": -0.0067,
+        "lo": -0.02,
+        "hi": 0.0
+       },
+       "post_mrr@10": {
+        "d": -0.014,
+        "lo": -0.039,
+        "hi": 0.0076
+       }
+      },
+      "zfuse-bm25": {
+       "post_hit@1": {
+        "d": 0.0,
+        "lo": -0.0267,
+        "hi": 0.0267
+       },
+       "post_hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "post_mrr@10": {
+        "d": -0.0006,
+        "lo": -0.0139,
+        "hi": 0.0128
+       }
+      },
+      "rrf-bm25": {
+       "post_hit@1": {
+        "d": 0.0067,
+        "lo": -0.0133,
+        "hi": 0.0268
+       },
+       "post_hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "post_mrr@10": {
+        "d": 0.0017,
+        "lo": -0.0095,
+        "hi": 0.0133
+       }
+      },
+      "zfuse-shimmer": {
+       "post_hit@1": {
+        "d": 0.02,
+        "lo": -0.0067,
+        "hi": 0.0467
+       },
+       "post_hit@5": {
+        "d": 0.0067,
+        "lo": 0.0,
+        "hi": 0.02
+       },
+       "post_mrr@10": {
+        "d": 0.0135,
+        "lo": -0.0017,
+        "hi": 0.03
+       }
+      },
+      "rrf-shimmer": {
+       "post_hit@1": {
+        "d": 0.0267,
+        "lo": 0.0,
+        "hi": 0.06
+       },
+       "post_hit@5": {
+        "d": 0.0067,
+        "lo": 0.0,
+        "hi": 0.02
+       },
+       "post_mrr@10": {
+        "d": 0.0157,
+        "lo": -0.0004,
+        "hi": 0.0352
+       }
+      }
+     },
+     "hit@5_overlap_shimmer_vs_bm25": {
+      "both": 148,
+      "shimmer_only": 0,
+      "bm25_only": 1,
+      "neither": 1,
+      "zfuse_hits_of_either": 149,
+      "either": 149
+     }
+    },
+    "reworded": {
+     "file": "queries_hard.json",
+     "arms": {
+      "shimmer": {
+       "post_hit@1": 0.12,
+       "post_hit@5": 0.4333,
+       "post_mrr@10": 0.246,
+       "n": 150
+      },
+      "bm25": {
+       "post_hit@1": 0.1733,
+       "post_hit@5": 0.3867,
+       "post_mrr@10": 0.2591,
+       "n": 150
+      },
+      "bm25_remax_style": {
+       "post_hit@1": 0.14,
+       "post_hit@5": 0.3533,
+       "post_mrr@10": 0.2227,
+       "n": 150
+      },
+      "zfuse": {
+       "post_hit@1": 0.1467,
+       "post_hit@5": 0.4267,
+       "post_mrr@10": 0.2642,
+       "n": 150
+      },
+      "rrf": {
+       "post_hit@1": 0.1333,
+       "post_hit@5": 0.42,
+       "post_mrr@10": 0.2431,
+       "n": 150
+      }
+     },
+     "deltas": {
+      "shimmer-bm25": {
+       "post_hit@1": {
+        "d": -0.0533,
+        "lo": -0.12,
+        "hi": 0.0067
+       },
+       "post_hit@5": {
+        "d": 0.0467,
+        "lo": -0.04,
+        "hi": 0.14
+       },
+       "post_mrr@10": {
+        "d": -0.0131,
+        "lo": -0.0726,
+        "hi": 0.042
+       }
+      },
+      "zfuse-bm25": {
+       "post_hit@1": {
+        "d": -0.0267,
+        "lo": -0.0667,
+        "hi": 0.0133
+       },
+       "post_hit@5": {
+        "d": 0.04,
+        "lo": -0.02,
+        "hi": 0.1
+       },
+       "post_mrr@10": {
+        "d": 0.0051,
+        "lo": -0.0268,
+        "hi": 0.0378
+       }
+      },
+      "rrf-bm25": {
+       "post_hit@1": {
+        "d": -0.04,
+        "lo": -0.0867,
+        "hi": 0.0
+       },
+       "post_hit@5": {
+        "d": 0.0333,
+        "lo": -0.0333,
+        "hi": 0.1
+       },
+       "post_mrr@10": {
+        "d": -0.0161,
+        "lo": -0.0545,
+        "hi": 0.0171
+       }
+      },
+      "zfuse-shimmer": {
+       "post_hit@1": {
+        "d": 0.0267,
+        "lo": -0.02,
+        "hi": 0.08
+       },
+       "post_hit@5": {
+        "d": -0.0067,
+        "lo": -0.08,
+        "hi": 0.06
+       },
+       "post_mrr@10": {
+        "d": 0.0182,
+        "lo": -0.0181,
+        "hi": 0.0597
+       }
+      },
+      "rrf-shimmer": {
+       "post_hit@1": {
+        "d": 0.0133,
+        "lo": -0.04,
+        "hi": 0.06
+       },
+       "post_hit@5": {
+        "d": -0.0133,
+        "lo": -0.08,
+        "hi": 0.0533
+       },
+       "post_mrr@10": {
+        "d": -0.0029,
+        "lo": -0.0407,
+        "hi": 0.0335
+       }
+      }
+     },
+     "hit@5_overlap_shimmer_vs_bm25": {
+      "both": 38,
+      "shimmer_only": 27,
+      "bm25_only": 20,
+      "neither": 65,
+      "zfuse_hits_of_either": 63,
+      "either": 85
+     }
+    }
+   },
+   "shimmer_nnz": {
+    "doc_nnz_mean": 196.99,
+    "doc_nnz_median": 201.0,
+    "doc_nnz_p95": 250.0,
+    "doc_nnz_total": 569887,
+    "query_nnz_mean": 12.6,
+    "n_docs": 2893,
+    "n_queries": 300
+   },
+   "shimmer_timing": {
+    "doc_encode_s": 0.0378,
+    "doc_encode_s_all": [
+     0.1742,
+     0.0607,
+     0.0378
+    ],
+    "docs_per_s": 76510.3,
+    "query_encode_s": 0.00109,
+    "query_encode_s_all": [
+     0.00153,
+     0.00123,
+     0.00109
+    ],
+    "queries_per_s": 274547.5,
+    "ms_per_query": 0.0036
+   }
+  },
+  "current": {
+   "n_chunks": 3311,
+   "n_posts": 206,
+   "queries": {
+    "free": {
+     "file": "queries.json",
+     "arms": {
+      "shimmer": {
+       "post_hit@1": 0.9067,
+       "post_hit@5": 0.9867,
+       "post_mrr@10": 0.9417,
+       "n": 150
+      },
+      "bm25": {
+       "post_hit@1": 0.9267,
+       "post_hit@5": 0.9933,
+       "post_mrr@10": 0.9538,
+       "n": 150
+      },
+      "bm25_remax_style": {
+       "post_hit@1": 0.92,
+       "post_hit@5": 1.0,
+       "post_mrr@10": 0.951,
+       "n": 150
+      },
+      "zfuse": {
+       "post_hit@1": 0.9267,
+       "post_hit@5": 0.9933,
+       "post_mrr@10": 0.9552,
+       "n": 150
+      },
+      "rrf": {
+       "post_hit@1": 0.9333,
+       "post_hit@5": 0.9933,
+       "post_mrr@10": 0.9571,
+       "n": 150
+      }
+     },
+     "deltas": {
+      "shimmer-bm25": {
+       "post_hit@1": {
+        "d": -0.02,
+        "lo": -0.06,
+        "hi": 0.0133
+       },
+       "post_hit@5": {
+        "d": -0.0067,
+        "lo": -0.02,
+        "hi": 0.0
+       },
+       "post_mrr@10": {
+        "d": -0.012,
+        "lo": -0.0364,
+        "hi": 0.0098
+       }
+      },
+      "zfuse-bm25": {
+       "post_hit@1": {
+        "d": 0.0,
+        "lo": -0.0267,
+        "hi": 0.0202
+       },
+       "post_hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "post_mrr@10": {
+        "d": 0.0014,
+        "lo": -0.0122,
+        "hi": 0.0143
+       }
+      },
+      "rrf-bm25": {
+       "post_hit@1": {
+        "d": 0.0067,
+        "lo": -0.0133,
+        "hi": 0.0267
+       },
+       "post_hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "post_mrr@10": {
+        "d": 0.0033,
+        "lo": -0.0089,
+        "hi": 0.0151
+       }
+      },
+      "zfuse-shimmer": {
+       "post_hit@1": {
+        "d": 0.02,
+        "lo": -0.0067,
+        "hi": 0.0467
+       },
+       "post_hit@5": {
+        "d": 0.0067,
+        "lo": 0.0,
+        "hi": 0.02
+       },
+       "post_mrr@10": {
+        "d": 0.0135,
+        "lo": -0.0017,
+        "hi": 0.03
+       }
+      },
+      "rrf-shimmer": {
+       "post_hit@1": {
+        "d": 0.0267,
+        "lo": 0.0,
+        "hi": 0.06
+       },
+       "post_hit@5": {
+        "d": 0.0067,
+        "lo": 0.0,
+        "hi": 0.02
+       },
+       "post_mrr@10": {
+        "d": 0.0154,
+        "lo": -0.0007,
+        "hi": 0.0347
+       }
+      }
+     },
+     "hit@5_overlap_shimmer_vs_bm25": {
+      "both": 148,
+      "shimmer_only": 0,
+      "bm25_only": 1,
+      "neither": 1,
+      "zfuse_hits_of_either": 149,
+      "either": 149
+     }
+    },
+    "reworded": {
+     "file": "queries_hard.json",
+     "arms": {
+      "shimmer": {
+       "post_hit@1": 0.12,
+       "post_hit@5": 0.4,
+       "post_mrr@10": 0.2358,
+       "n": 150
+      },
+      "bm25": {
+       "post_hit@1": 0.1533,
+       "post_hit@5": 0.3533,
+       "post_mrr@10": 0.239,
+       "n": 150
+      },
+      "bm25_remax_style": {
+       "post_hit@1": 0.14,
+       "post_hit@5": 0.3267,
+       "post_mrr@10": 0.2173,
+       "n": 150
+      },
+      "zfuse": {
+       "post_hit@1": 0.1467,
+       "post_hit@5": 0.3867,
+       "post_mrr@10": 0.2536,
+       "n": 150
+      },
+      "rrf": {
+       "post_hit@1": 0.1267,
+       "post_hit@5": 0.3733,
+       "post_mrr@10": 0.2294,
+       "n": 150
+      }
+     },
+     "deltas": {
+      "shimmer-bm25": {
+       "post_hit@1": {
+        "d": -0.0333,
+        "lo": -0.0933,
+        "hi": 0.0267
+       },
+       "post_hit@5": {
+        "d": 0.0467,
+        "lo": -0.0333,
+        "hi": 0.14
+       },
+       "post_mrr@10": {
+        "d": -0.0032,
+        "lo": -0.0607,
+        "hi": 0.0522
+       }
+      },
+      "zfuse-bm25": {
+       "post_hit@1": {
+        "d": -0.0067,
+        "lo": -0.04,
+        "hi": 0.0267
+       },
+       "post_hit@5": {
+        "d": 0.0333,
+        "lo": -0.0202,
+        "hi": 0.0867
+       },
+       "post_mrr@10": {
+        "d": 0.0146,
+        "lo": -0.016,
+        "hi": 0.0449
+       }
+      },
+      "rrf-bm25": {
+       "post_hit@1": {
+        "d": -0.0267,
+        "lo": -0.0733,
+        "hi": 0.0133
+       },
+       "post_hit@5": {
+        "d": 0.02,
+        "lo": -0.0467,
+        "hi": 0.0802
+       },
+       "post_mrr@10": {
+        "d": -0.0096,
+        "lo": -0.0474,
+        "hi": 0.0256
+       }
+      },
+      "zfuse-shimmer": {
+       "post_hit@1": {
+        "d": 0.0267,
+        "lo": -0.0267,
+        "hi": 0.08
+       },
+       "post_hit@5": {
+        "d": -0.0133,
+        "lo": -0.0802,
+        "hi": 0.0533
+       },
+       "post_mrr@10": {
+        "d": 0.0178,
+        "lo": -0.0198,
+        "hi": 0.0564
+       }
+      },
+      "rrf-shimmer": {
+       "post_hit@1": {
+        "d": 0.0067,
+        "lo": -0.04,
+        "hi": 0.0533
+       },
+       "post_hit@5": {
+        "d": -0.0267,
+        "lo": -0.0933,
+        "hi": 0.0333
+       },
+       "post_mrr@10": {
+        "d": -0.0064,
+        "lo": -0.043,
+        "hi": 0.0296
+       }
+      }
+     },
+     "hit@5_overlap_shimmer_vs_bm25": {
+      "both": 35,
+      "shimmer_only": 25,
+      "bm25_only": 18,
+      "neither": 72,
+      "zfuse_hits_of_either": 56,
+      "either": 78
+     }
+    }
+   },
+   "shimmer_nnz": {
+    "doc_nnz_mean": 197.04,
+    "doc_nnz_median": 201.0,
+    "doc_nnz_p95": 250.0,
+    "doc_nnz_total": 652391,
+    "query_nnz_mean": 12.6,
+    "n_docs": 3311,
+    "n_queries": 300
+   },
+   "shimmer_timing": {
+    "doc_encode_s": 0.036,
+    "doc_encode_s_all": [
+     0.036,
+     0.0369,
+     0.0383
+    ],
+    "docs_per_s": 91881.4,
+    "query_encode_s": 0.00093,
+    "query_encode_s_all": [
+     0.00093,
+     0.00109,
+     0.00114
+    ],
+    "queries_per_s": 322100.6,
+    "ms_per_query": 0.0031
+   }
+  }
+ },
+ "recorded": {
+  "worker.json": {
+   "path": "/home/user/experiments/muninn-search-ettin/results/worker.json",
+   "free": {
+    "bm25_a0.0": {
+     "n": 150,
+     "post_hit@1": 0.9333,
+     "post_hit@5": 0.9933,
+     "post_mrr@10": 0.9594
+    },
+    "ettin_hybrid_a0.7": {
+     "n": 150,
+     "post_hit@1": 0.9067,
+     "post_hit@5": 0.9933,
+     "post_mrr@10": 0.945
+    }
+   },
+   "reworded": {
+    "bm25_a0.0": {
+     "n": 150,
+     "post_hit@1": 0.1533,
+     "post_hit@5": 0.3867,
+     "post_mrr@10": 0.2557
+    },
+    "ettin_hybrid_a0.7": {
+     "n": 150,
+     "post_hit@1": 0.3333,
+     "post_hit@5": 0.6267,
+     "post_mrr@10": 0.4548
+    }
+   }
+  },
+  "eval.py outputs (ettin.json, ettin_hard.json)": {
+   "path": [
+    "/home/user/experiments/muninn-search-ettin/results/ettin.json",
+    "/home/user/experiments/muninn-search-ettin/results/ettin_hard.json"
+   ],
+   "free": {
+    "bm25": {
+     "post_hit@1": 0.9267,
+     "post_hit@5": 1.0,
+     "post_mrr@10": 0.956,
+     "n": 150
+    },
+    "dense": {
+     "post_hit@1": 0.8333,
+     "post_hit@5": 0.98,
+     "post_mrr@10": 0.8976,
+     "n": 150
+    },
+    "hybrid": {
+     "post_hit@1": 0.9,
+     "post_hit@5": 0.9933,
+     "post_mrr@10": 0.9414,
+     "n": 150
+    }
+   },
+   "reworded": {
+    "bm25": {
+     "post_hit@1": 0.14,
+     "post_hit@5": 0.3533,
+     "post_mrr@10": 0.2232,
+     "n": 150
+    },
+    "dense": {
+     "post_hit@1": 0.3067,
+     "post_hit@5": 0.58,
+     "post_mrr@10": 0.4275,
+     "n": 150
+    },
+    "hybrid": {
+     "post_hit@1": 0.2067,
+     "post_hit@5": 0.48,
+     "post_mrr@10": 0.3263,
+     "n": 150
+    }
+   }
+  }
+ },
+ "reproduction_check": {
+  "free": {
+   "recorded_eval_py_bm25": {
+    "post_hit@1": 0.9267,
+    "post_hit@5": 1.0,
+    "post_mrr@10": 0.956
+   },
+   "rebuilt_asof": {
+    "post_hit@1": 0.9267,
+    "post_hit@5": 1.0,
+    "post_mrr@10": 0.956
+   },
+   "rebuilt_current": {
+    "post_hit@1": 0.92,
+    "post_hit@5": 1.0,
+    "post_mrr@10": 0.951
+   }
+  },
+  "reworded": {
+   "recorded_eval_py_bm25": {
+    "post_hit@1": 0.14,
+    "post_hit@5": 0.3533,
+    "post_mrr@10": 0.2232
+   },
+   "rebuilt_asof": {
+    "post_hit@1": 0.14,
+    "post_hit@5": 0.3533,
+    "post_mrr@10": 0.2227
+   },
+   "rebuilt_current": {
+    "post_hit@1": 0.14,
+    "post_hit@5": 0.3267,
+    "post_mrr@10": 0.2173
+   }
+  }
+ }
+}

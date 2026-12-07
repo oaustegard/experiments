@@ -1,0 +1,661 @@
+{
+ "config": {
+  "seed": 0,
+  "n_boot": 1000,
+  "bm25": "bm25s 0.3.17 method=lucene k1=0.9 b=0.4, PyStemmer english, stopwords removed (bm25s 'en' list), token pattern (?u)\\b\\w\\w+\\b",
+  "shimmer": "model2vec 0.12.1 SparseStaticModel minishlab/shimmer defaults (max_length 2048), score = encode_query @ encode_document.T",
+  "zfuse": "per query, candidates = union of bm25 top-100 and shimmer top-100; z(bm25)+z(shimmer) with each z over that candidate set (full-matrix scores for every candidate); top 100 kept",
+  "rrf": "per query, sum over the two arms' top-100 lists of 1/(60+rank), rank from 1; top 100 kept",
+  "docs": "title + ' ' + text; queries: test split, at least one positive qrel; ignore_identical_ids; ties by doc id descending (trec_eval)",
+  "sparseup_source": "/home/user/experiments/sparseup-v2/remex/results/summary.json"
+ },
+ "datasets": {
+  "scifact": {
+   "n_docs": 5183,
+   "n_queries": 300,
+   "arms": {
+    "bm25": {
+     "ndcg10": 0.6762,
+     "r100": 0.9127
+    },
+    "shimmer": {
+     "ndcg10": 0.6884,
+     "r100": 0.947
+    },
+    "zfuse": {
+     "ndcg10": 0.7035,
+     "r100": 0.9437
+    },
+    "rrf": {
+     "ndcg10": 0.6932,
+     "r100": 0.9503
+    },
+    "bm25_keep_stopwords": {
+     "ndcg10": 0.6792,
+     "r100": 0.9097
+    },
+    "zfuse_keep_stopwords_bm25": {
+     "ndcg10": 0.703,
+     "r100": 0.9353
+    },
+    "zfull_all_docs": {
+     "ndcg10": 0.704,
+     "r100": 0.9437
+    }
+   },
+   "deltas": {
+    "shimmer-bm25": {
+     "ndcg10": {
+      "d": 0.0123,
+      "lo": -0.0103,
+      "hi": 0.0333
+     },
+     "r100": {
+      "d": 0.0343,
+      "lo": 0.0067,
+      "hi": 0.0643
+     }
+    },
+    "zfuse-bm25": {
+     "ndcg10": {
+      "d": 0.0274,
+      "lo": 0.0141,
+      "hi": 0.0405
+     },
+     "r100": {
+      "d": 0.031,
+      "lo": 0.0133,
+      "hi": 0.0517
+     }
+    },
+    "rrf-bm25": {
+     "ndcg10": {
+      "d": 0.0171,
+      "lo": 0.004,
+      "hi": 0.0316
+     },
+     "r100": {
+      "d": 0.0377,
+      "lo": 0.0187,
+      "hi": 0.0617
+     }
+    },
+    "zfuse-shimmer": {
+     "ndcg10": {
+      "d": 0.0151,
+      "lo": -0.0016,
+      "hi": 0.0318
+     },
+     "r100": {
+      "d": -0.0033,
+      "lo": -0.0233,
+      "hi": 0.0167
+     }
+    }
+   },
+   "shimmer_nnz": {
+    "doc_nnz_mean": 413.52,
+    "doc_nnz_median": 400.0,
+    "doc_nnz_p95": 616.9,
+    "doc_nnz_total": 2143282,
+    "query_nnz_mean": 16.67,
+    "n_docs": 5183,
+    "n_queries": 300
+   },
+   "shimmer_timing": {
+    "doc_encode_s": 0.1387,
+    "doc_encode_s_all": [
+     0.3935,
+     0.1895,
+     0.1387
+    ],
+    "docs_per_s": 37378.7,
+    "query_encode_s": 0.00125,
+    "query_encode_s_all": [
+     0.00155,
+     0.00149,
+     0.00125
+    ],
+    "queries_per_s": 239386.2,
+    "ms_per_query": 0.0042
+   },
+   "bm25_timing": {
+    "index_s": 0.897,
+    "query_scoring_s": 0.015
+   }
+  },
+  "nfcorpus": {
+   "n_docs": 3633,
+   "n_queries": 323,
+   "arms": {
+    "bm25": {
+     "ndcg10": 0.3177,
+     "r100": 0.247
+    },
+    "shimmer": {
+     "ndcg10": 0.3374,
+     "r100": 0.2676
+    },
+    "zfuse": {
+     "ndcg10": 0.3382,
+     "r100": 0.2671
+    },
+    "rrf": {
+     "ndcg10": 0.3329,
+     "r100": 0.2649
+    },
+    "bm25_keep_stopwords": {
+     "ndcg10": 0.3182,
+     "r100": 0.2472
+    },
+    "zfuse_keep_stopwords_bm25": {
+     "ndcg10": 0.3383,
+     "r100": 0.267
+    },
+    "zfull_all_docs": {
+     "ndcg10": 0.339,
+     "r100": 0.268
+    }
+   },
+   "deltas": {
+    "shimmer-bm25": {
+     "ndcg10": {
+      "d": 0.0197,
+      "lo": 0.0072,
+      "hi": 0.0331
+     },
+     "r100": {
+      "d": 0.0206,
+      "lo": 0.0111,
+      "hi": 0.0304
+     }
+    },
+    "zfuse-bm25": {
+     "ndcg10": {
+      "d": 0.0205,
+      "lo": 0.0121,
+      "hi": 0.0298
+     },
+     "r100": {
+      "d": 0.02,
+      "lo": 0.012,
+      "hi": 0.0289
+     }
+    },
+    "rrf-bm25": {
+     "ndcg10": {
+      "d": 0.0152,
+      "lo": 0.0079,
+      "hi": 0.0233
+     },
+     "r100": {
+      "d": 0.0179,
+      "lo": 0.0103,
+      "hi": 0.0268
+     }
+    },
+    "zfuse-shimmer": {
+     "ndcg10": {
+      "d": 0.0008,
+      "lo": -0.0064,
+      "hi": 0.0078
+     },
+     "r100": {
+      "d": -0.0005,
+      "lo": -0.0045,
+      "hi": 0.0035
+     }
+    }
+   },
+   "shimmer_nnz": {
+    "doc_nnz_mean": 450.5,
+    "doc_nnz_median": 452.0,
+    "doc_nnz_p95": 623.0,
+    "doc_nnz_total": 1636659,
+    "query_nnz_mean": 4.35,
+    "n_docs": 3633,
+    "n_queries": 323
+   },
+   "shimmer_timing": {
+    "doc_encode_s": 0.1151,
+    "doc_encode_s_all": [
+     0.1575,
+     0.1447,
+     0.1151
+    ],
+    "docs_per_s": 31569.1,
+    "query_encode_s": 0.00094,
+    "query_encode_s_all": [
+     0.0012,
+     0.00117,
+     0.00094
+    ],
+    "queries_per_s": 343505.9,
+    "ms_per_query": 0.0029
+   },
+   "bm25_timing": {
+    "index_s": 0.514,
+    "query_scoring_s": 0.006
+   }
+  },
+  "fiqa": {
+   "n_docs": 57638,
+   "n_queries": 648,
+   "arms": {
+    "bm25": {
+     "ndcg10": 0.2385,
+     "r100": 0.5382
+    },
+    "shimmer": {
+     "ndcg10": 0.2516,
+     "r100": 0.5392
+    },
+    "zfuse": {
+     "ndcg10": 0.2617,
+     "r100": 0.5543
+    },
+    "rrf": {
+     "ndcg10": 0.2525,
+     "r100": 0.5576
+    },
+    "bm25_keep_stopwords": {
+     "ndcg10": 0.2362,
+     "r100": 0.5316
+    },
+    "zfuse_keep_stopwords_bm25": {
+     "ndcg10": 0.2587,
+     "r100": 0.5468
+    },
+    "zfull_all_docs": {
+     "ndcg10": 0.2628,
+     "r100": 0.55
+    }
+   },
+   "deltas": {
+    "shimmer-bm25": {
+     "ndcg10": {
+      "d": 0.0131,
+      "lo": 0.0002,
+      "hi": 0.0268
+     },
+     "r100": {
+      "d": 0.001,
+      "lo": -0.0157,
+      "hi": 0.0188
+     }
+    },
+    "zfuse-bm25": {
+     "ndcg10": {
+      "d": 0.0232,
+      "lo": 0.0151,
+      "hi": 0.0325
+     },
+     "r100": {
+      "d": 0.0161,
+      "lo": 0.0055,
+      "hi": 0.0273
+     }
+    },
+    "rrf-bm25": {
+     "ndcg10": {
+      "d": 0.014,
+      "lo": 0.0046,
+      "hi": 0.0236
+     },
+     "r100": {
+      "d": 0.0194,
+      "lo": 0.0103,
+      "hi": 0.0293
+     }
+    },
+    "zfuse-shimmer": {
+     "ndcg10": {
+      "d": 0.0101,
+      "lo": 0.001,
+      "hi": 0.0185
+     },
+     "r100": {
+      "d": 0.0151,
+      "lo": 0.0015,
+      "hi": 0.029
+     }
+    }
+   },
+   "shimmer_nnz": {
+    "doc_nnz_mean": 269.92,
+    "doc_nnz_median": 218.0,
+    "doc_nnz_p95": 599.0,
+    "doc_nnz_total": 15557601,
+    "query_nnz_mean": 12.66,
+    "n_docs": 57638,
+    "n_queries": 648
+   },
+   "shimmer_timing": {
+    "doc_encode_s": 1.2004,
+    "doc_encode_s_all": [
+     1.757,
+     1.2004
+    ],
+    "docs_per_s": 48017.5,
+    "query_encode_s": 0.00149,
+    "query_encode_s_all": [
+     0.002,
+     0.00149
+    ],
+    "queries_per_s": 435689.1,
+    "ms_per_query": 0.0023
+   },
+   "bm25_timing": {
+    "index_s": 4.921,
+    "query_scoring_s": 0.359
+   }
+  },
+  "arguana": {
+   "n_docs": 8674,
+   "n_queries": 1406,
+   "arms": {
+    "bm25": {
+     "ndcg10": 0.408,
+     "r100": 0.9381
+    },
+    "shimmer": {
+     "ndcg10": 0.423,
+     "r100": 0.9523
+    },
+    "zfuse": {
+     "ndcg10": 0.4252,
+     "r100": 0.9531
+    },
+    "rrf": {
+     "ndcg10": 0.4194,
+     "r100": 0.9559
+    },
+    "bm25_keep_stopwords": {
+     "ndcg10": 0.3917,
+     "r100": 0.9246
+    },
+    "zfuse_keep_stopwords_bm25": {
+     "ndcg10": 0.4147,
+     "r100": 0.9467
+    },
+    "zfull_all_docs": {
+     "ndcg10": 0.4267,
+     "r100": 0.9531
+    }
+   },
+   "deltas": {
+    "shimmer-bm25": {
+     "ndcg10": {
+      "d": 0.015,
+      "lo": 0.0047,
+      "hi": 0.0251
+     },
+     "r100": {
+      "d": 0.0142,
+      "lo": 0.005,
+      "hi": 0.0235
+     }
+    },
+    "zfuse-bm25": {
+     "ndcg10": {
+      "d": 0.0172,
+      "lo": 0.0106,
+      "hi": 0.0237
+     },
+     "r100": {
+      "d": 0.0149,
+      "lo": 0.0078,
+      "hi": 0.0221
+     }
+    },
+    "rrf-bm25": {
+     "ndcg10": {
+      "d": 0.0114,
+      "lo": 0.0046,
+      "hi": 0.0176
+     },
+     "r100": {
+      "d": 0.0178,
+      "lo": 0.0107,
+      "hi": 0.0249
+     }
+    },
+    "zfuse-shimmer": {
+     "ndcg10": {
+      "d": 0.0022,
+      "lo": -0.005,
+      "hi": 0.0085
+     },
+     "r100": {
+      "d": 0.0007,
+      "lo": -0.0057,
+      "hi": 0.0064
+     }
+    }
+   },
+   "shimmer_nnz": {
+    "doc_nnz_mean": 346.12,
+    "doc_nnz_median": 326.0,
+    "doc_nnz_p95": 609.0,
+    "doc_nnz_total": 3002278,
+    "query_nnz_mean": 135.28,
+    "n_docs": 8674,
+    "n_queries": 1406
+   },
+   "shimmer_timing": {
+    "doc_encode_s": 0.2689,
+    "doc_encode_s_all": [
+     0.27,
+     0.2955,
+     0.2689
+    ],
+    "docs_per_s": 32258.4,
+    "query_encode_s": 0.02464,
+    "query_encode_s_all": [
+     0.04974,
+     0.02464,
+     0.02696
+    ],
+    "queries_per_s": 57050.3,
+    "ms_per_query": 0.0175
+   },
+   "bm25_timing": {
+    "index_s": 1.101,
+    "query_scoring_s": 0.641
+   }
+  }
+ },
+ "macro": {
+  "arms": {
+   "bm25": {
+    "ndcg10": 0.4101,
+    "r100": 0.659
+   },
+   "shimmer": {
+    "ndcg10": 0.4251,
+    "r100": 0.6765
+   },
+   "zfuse": {
+    "ndcg10": 0.4322,
+    "r100": 0.6795
+   },
+   "rrf": {
+    "ndcg10": 0.4245,
+    "r100": 0.6822
+   },
+   "bm25_keep_stopwords": {
+    "ndcg10": 0.4063,
+    "r100": 0.6533
+   },
+   "zfuse_keep_stopwords_bm25": {
+    "ndcg10": 0.4287,
+    "r100": 0.6739
+   },
+   "zfull_all_docs": {
+    "ndcg10": 0.4331,
+    "r100": 0.6787
+   }
+  },
+  "deltas": {
+   "shimmer-bm25": {
+    "ndcg10": {
+     "d": 0.015,
+     "lo": 0.0073,
+     "hi": 0.0228
+    },
+    "r100": {
+     "d": 0.0175,
+     "lo": 0.0088,
+     "hi": 0.0271
+    }
+   },
+   "zfuse-bm25": {
+    "ndcg10": {
+     "d": 0.0221,
+     "lo": 0.0173,
+     "hi": 0.027
+    },
+    "r100": {
+     "d": 0.0205,
+     "lo": 0.0145,
+     "hi": 0.0272
+    }
+   },
+   "rrf-bm25": {
+    "ndcg10": {
+     "d": 0.0144,
+     "lo": 0.0098,
+     "hi": 0.0192
+    },
+    "r100": {
+     "d": 0.0232,
+     "lo": 0.0166,
+     "hi": 0.0298
+    }
+   },
+   "zfuse-shimmer": {
+    "ndcg10": {
+     "d": 0.0071,
+     "lo": 0.0017,
+     "hi": 0.0123
+    },
+    "r100": {
+     "d": 0.003,
+     "lo": -0.0034,
+     "hi": 0.0092
+    }
+   }
+  },
+  "shimmer_nnz_mean_docs_weighted": 297.3568
+ },
+ "sparseup_v2": {
+  "scifact": {
+   "ndcg10": 0.7474,
+   "r100": 0.9833,
+   "n_queries": 300,
+   "n_docs": 5183,
+   "source": "/home/user/experiments/sparseup-v2/remex/results/summary.json#baseline.scifact"
+  },
+  "nfcorpus": {
+   "ndcg10": 0.3895,
+   "r100": 0.3529,
+   "n_queries": 323,
+   "n_docs": 3633,
+   "source": "/home/user/experiments/sparseup-v2/remex/results/summary.json#baseline.nfcorpus"
+  },
+  "fiqa": {
+   "ndcg10": 0.5095,
+   "r100": 0.8106,
+   "n_queries": 648,
+   "n_docs": 57638,
+   "source": "/home/user/experiments/sparseup-v2/remex/results/summary.json#baseline.fiqa"
+  },
+  "arguana": {
+   "ndcg10": 0.5622,
+   "r100": 0.9936,
+   "n_queries": 1406,
+   "n_docs": 8674,
+   "source": "/home/user/experiments/sparseup-v2/remex/results/summary.json#baseline.arguana"
+  },
+  "macro": {
+   "ndcg10": 0.5521,
+   "r100": 0.7851,
+   "source": "/home/user/experiments/sparseup-v2/remex/results/summary.json#macro_base_ndcg10"
+  }
+ },
+ "sensitivity": {
+  "arms_per_dataset": {
+   "scifact": {
+    "bm25_keep_stopwords": {
+     "ndcg10": 0.6792,
+     "r100": 0.9097
+    },
+    "zfuse_keep_stopwords_bm25": {
+     "ndcg10": 0.703,
+     "r100": 0.9353
+    },
+    "zfull_all_docs": {
+     "ndcg10": 0.704,
+     "r100": 0.9437
+    }
+   },
+   "nfcorpus": {
+    "bm25_keep_stopwords": {
+     "ndcg10": 0.3182,
+     "r100": 0.2472
+    },
+    "zfuse_keep_stopwords_bm25": {
+     "ndcg10": 0.3383,
+     "r100": 0.267
+    },
+    "zfull_all_docs": {
+     "ndcg10": 0.339,
+     "r100": 0.268
+    }
+   },
+   "fiqa": {
+    "bm25_keep_stopwords": {
+     "ndcg10": 0.2362,
+     "r100": 0.5316
+    },
+    "zfuse_keep_stopwords_bm25": {
+     "ndcg10": 0.2587,
+     "r100": 0.5468
+    },
+    "zfull_all_docs": {
+     "ndcg10": 0.2628,
+     "r100": 0.55
+    }
+   },
+   "arguana": {
+    "bm25_keep_stopwords": {
+     "ndcg10": 0.3917,
+     "r100": 0.9246
+    },
+    "zfuse_keep_stopwords_bm25": {
+     "ndcg10": 0.4147,
+     "r100": 0.9467
+    },
+    "zfull_all_docs": {
+     "ndcg10": 0.4267,
+     "r100": 0.9531
+    }
+   }
+  },
+  "arms_macro": {
+   "bm25_keep_stopwords": {
+    "ndcg10": 0.4063,
+    "r100": 0.6533
+   },
+   "zfuse_keep_stopwords_bm25": {
+    "ndcg10": 0.4287,
+    "r100": 0.6739
+   },
+   "zfull_all_docs": {
+    "ndcg10": 0.4331,
+    "r100": 0.6787
+   }
+  },
+  "note": "bm25_keep_stopwords: same BM25 with stopwords kept. zfuse_keep_stopwords_bm25: zfuse using that BM25. zfull_all_docs: z over each query's whole score row, no candidate cut."
+ }
+}

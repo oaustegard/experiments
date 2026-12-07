@@ -1,0 +1,45 @@
+{
+ "dataset": "fiqa",
+ "n_docs": 57638,
+ "n_queries": 648,
+ "cpus": 4,
+ "doc_chars_mean": 767.2108,
+ "first_query_batch_call_ms_cold": 85.9321,
+ "first_doc_call_200_docs_ms_cold": 5.3259,
+ "doc_encode_s_runs": [
+  1.724,
+  1.4584,
+  1.6524
+ ],
+ "docs_per_s_best": 39521.667,
+ "docs_per_s_median": 34881.1144,
+ "query_batch_encode_s_best": 0.0011,
+ "queries_per_s_batch": 589592.0623,
+ "single_query_encode_ms": {
+  "median": 0.0289,
+  "p95": 0.047,
+  "max": 0.3427
+ },
+ "single_query_score_top10_ms_scipy_spgemm": {
+  "median": 1.3265,
+  "p95": 1.951,
+  "max": 6.5364
+ },
+ "single_query_score_top10_ms_numpy_postings": {
+  "median": 1.4789,
+  "p95": 2.6121,
+  "max": 6.1023
+ },
+ "query_nnz_mean": 12.6636,
+ "single_query_encode_nnz_min": 2,
+ "doc_nnz_mean": 269.9192,
+ "doc_nnz_total": 15557601,
+ "index_bytes_estimate": {
+  "note": "postings as (u32 doc id, u8 impact) per non-zero, no compression; an estimate, not a built index",
+  "bytes": 77788005
+ },
+ "bm25s": {
+  "index_s": 6.176,
+  "query_scoring_s": 0.348
+ }
+}
