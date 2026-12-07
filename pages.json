@@ -127,6 +127,12 @@
       "blurb": "Define a decision as questions with fixed options, label cases, and train a 0.5 MB specialist for a 10 MB Ettin-17m decision model on your GPU; it loads into the Spiky Ball Decider unchanged"
     },
     {
+      "title": "Sky Labeler starters",
+      "experiment": "sky-labeler-starters",
+      "path": "sky-labeler-starters/out",
+      "blurb": "Starter labels for Sky Labeler: Claude Sonnet's answers on about 1,100 Bluesky posts for Topic, Sentiment, Shitpost, Sarcasm and Rage bait, each with a 90 KB spike trained on them through one shared decision head. The extension downloads them on install; each file also imports by hand."
+    },
+    {
       "title": "Bluesky Account Decider",
       "experiment": "bsky-account-decider",
       "path": "bsky-account-decider/web",

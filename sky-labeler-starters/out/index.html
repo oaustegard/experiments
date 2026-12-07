@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Labeler starters</title>
+<meta name="description" content="Starter label files for Sky Labeler: Sonnet's answers on about 1,100 Bluesky posts for five labels, and a small spike trained on them.">
+<style>
+:root { --bg: #fbfaf7; --fg: #1d1f24; --dim: #5d6370; --accent: #2f5d8a; --rule: #e3e0d8; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14161b; --fg: #e6e4df; --dim: #9aa0ab; --accent: #8db4dc; --rule: #2a2d35; color-scheme: dark; } }
+body { background: var(--bg); color: var(--fg); font: 17px/1.55 Georgia, "Iowan Old Style", serif; margin: 0; padding: 40px 16px; }
+main { max-width: 760px; margin: 0 auto; }
+a { color: var(--accent); }
+table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; font-size: 15px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+td.n { font-variant-numeric: tabular-nums; }
+small, .dim { color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+<h1>Sky Labeler starters</h1>
+<p>Each file is a label for <a href="https://github.com/oaustegard/browser-extensions/tree/main/sky-labeler">Sky Labeler</a>
+(the Chrome extension) or the <a href="https://austegard.com/bsky/sky-labeler.html">Sky Labeler page</a>: Claude Sonnet's answers
+on about 1,100 Bluesky posts for that label, and a spike trained on those answers. The extension loads them on a fresh install;
+the files here can also be imported by hand with <code>import</code>. Accuracy is agreement with Sonnet on 224 held-out posts;
+the baseline always gives the most common answer.</p>
+
+<h2>Version 2 (Sky Labeler 0.5)</h2>
+<p>Each spike is a 90 KB rank-2 LoRA that scores through one decision head shared by all five labels
+(<a href="v2/sky-head-v1.json">sky-head-v1.json</a> and <a href="v2/sky-head-v1.bin">.bin</a>, 133 KB, also inside the extension).
+Sky Labeler 0.4 and older cannot score with these spikes: they import the answers, and the label scores again once it retrains (<code>t</code>).</p>
+<table>
+<tr><th>label</th><th>accuracy</th><th>baseline</th><th>AUC</th></tr>
+<tr><td><a href="v2/topic.label.json">Topic</a></td><td class="n">0.705</td><td class="n">0.339</td><td></td></tr>
+<tr><td><a href="v2/sentiment.label.json">Sentiment</a></td><td class="n">0.513</td><td class="n">0.388</td><td></td></tr>
+<tr><td><a href="v2/shitpost.label.json">Shitpost</a></td><td class="n">0.866</td><td class="n">0.906</td><td class="n">0.828</td></tr>
+<tr><td><a href="v2/sarcasm.label.json">Sarcasm</a></td><td class="n">0.799</td><td class="n">0.911</td><td class="n">0.730</td></tr>
+<tr><td><a href="v2/ragebait.label.json">Rage bait</a></td><td class="n">0.978</td><td class="n">0.978</td><td class="n">0.797</td></tr>
+</table>
+<p class="dim">The list the extension reads: <a href="v2/starters.json">v2/starters.json</a>.</p>
+
+<h2>Version 1 (Sky Labeler 0.4)</h2>
+<p>Each spike is a rank-8 LoRA with its own decision head, 491 KB.
+<a href="topic.label.json">Topic</a> · <a href="sentiment.label.json">Sentiment</a> · <a href="shitpost.label.json">Shitpost</a> ·
+<a href="sarcasm.label.json">Sarcasm</a> · <a href="ragebait.label.json">Rage bait</a> · <a href="starters.json">starters.json</a></p>
+
+<p><small>How they were made, and their limits:
+<a href="https://github.com/oaustegard/experiments/blob/main/sky-labeler-starters/RESULTS.md">sky-labeler-starters/RESULTS.md</a>.</small></p>
+</main>
+</body>
+</html>
