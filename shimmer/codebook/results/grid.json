@@ -1,0 +1,9080 @@
+{
+ "j_s_alias": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4251,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/ndcg10": 0.6884,
+  "beir/nfcorpus/full/ndcg10": 0.3374,
+  "beir/fiqa/full/ndcg10": 0.2516,
+  "beir/arguana/full/ndcg10": 0.423,
+  "beir/macro/full/r100": {
+   "mean": 0.6765,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2676,
+  "beir/fiqa/full/r100": 0.5392,
+  "beir/arguana/full/r100": 0.9523,
+  "postings/beir/scifact/full": 413.5213,
+  "postings/beir/scifact/pruned": 296.5946,
+  "postings/beir/scifact/iso": 361.6954,
+  "postings/beir/nfcorpus/full": 450.4985,
+  "postings/beir/nfcorpus/pruned": 295.9527,
+  "postings/beir/nfcorpus/iso": 391.7748,
+  "postings/beir/fiqa/full": 269.9156,
+  "postings/beir/fiqa/pruned": 239.9502,
+  "postings/beir/fiqa/iso": 239.9502,
+  "postings/beir/arguana/full": 346.1139,
+  "postings/beir/arguana/pruned": 298.6302,
+  "postings/beir/arguana/iso": 305.4841,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4249,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/ndcg10": 0.6891,
+  "beir/nfcorpus/pruned/ndcg10": 0.3342,
+  "beir/fiqa/pruned/ndcg10": 0.2519,
+  "beir/arguana/pruned/ndcg10": 0.4243,
+  "beir/macro/pruned/r100": {
+   "mean": 0.676,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0001
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2665,
+  "beir/fiqa/pruned/r100": 0.5388,
+  "beir/arguana/pruned/r100": 0.9516,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4251,
+   "d": 0.0,
+   "lo": -0.0008,
+   "hi": 0.0007
+  },
+  "beir/scifact/iso/ndcg10": 0.6874,
+  "beir/nfcorpus/iso/ndcg10": 0.3374,
+  "beir/fiqa/iso/ndcg10": 0.2519,
+  "beir/arguana/iso/ndcg10": 0.4238,
+  "beir/macro/iso/r100": {
+   "mean": 0.6762,
+   "d": -0.0004,
+   "lo": -0.0011,
+   "hi": 0.0001
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2672,
+  "beir/fiqa/iso/r100": 0.5388,
+  "beir/arguana/iso/r100": 0.9516,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9421,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.246,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/full": 196.9758,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9454,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2458,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/pruned": 181.4777,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9454,
+   "d": 0.0033,
+   "lo": 0.0,
+   "hi": 0.01
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2458,
+   "d": -0.0002,
+   "lo": -0.0006,
+   "hi": 0.0002
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/iso": 181.4777,
+  "site/all/full/mrr10": {
+   "mean": 0.627,
+   "d": -0.0012,
+   "lo": -0.0034,
+   "hi": 0.0
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9439,
+   "d": -0.0033,
+   "lo": -0.01,
+   "hi": 0.0
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0479,
+   "d": -0.0002,
+   "lo": -0.0005,
+   "hi": 0.0
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/full": 294.5571,
+  "site/all/pruned/mrr10": {
+   "mean": 0.627,
+   "d": -0.0011,
+   "lo": -0.0033,
+   "hi": 0.0
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9439,
+   "d": -0.0033,
+   "lo": -0.01,
+   "hi": 0.0
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0479,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/pruned": 261.9594,
+  "site/all/iso/mrr10": {
+   "mean": 0.627,
+   "d": -0.0012,
+   "lo": -0.0034,
+   "hi": 0.0
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9439,
+   "d": -0.0033,
+   "lo": -0.01,
+   "hi": 0.0
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0479,
+   "d": -0.0002,
+   "lo": -0.0005,
+   "hi": 0.0
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/iso": 261.9594
+ },
+ "j_s_both": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4243,
+   "d": -0.0008,
+   "lo": -0.0018,
+   "hi": -0.0
+  },
+  "beir/scifact/full/ndcg10": 0.6863,
+  "beir/nfcorpus/full/ndcg10": 0.338,
+  "beir/fiqa/full/ndcg10": 0.251,
+  "beir/arguana/full/ndcg10": 0.4218,
+  "beir/macro/full/r100": {
+   "mean": 0.6769,
+   "d": 0.0004,
+   "lo": 0.0,
+   "hi": 0.0009
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2683,
+  "beir/fiqa/full/r100": 0.5392,
+  "beir/arguana/full/r100": 0.9531,
+  "postings/beir/scifact/full": 413.1239,
+  "postings/beir/scifact/pruned": 296.3554,
+  "postings/beir/scifact/iso": 361.3872,
+  "postings/beir/nfcorpus/full": 450.063,
+  "postings/beir/nfcorpus/pruned": 299.7795,
+  "postings/beir/nfcorpus/iso": 391.4198,
+  "postings/beir/fiqa/full": 269.6506,
+  "postings/beir/fiqa/pruned": 239.7288,
+  "postings/beir/fiqa/iso": 239.7288,
+  "postings/beir/arguana/full": 345.6968,
+  "postings/beir/arguana/pruned": 298.291,
+  "postings/beir/arguana/iso": 305.1351,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4242,
+   "d": -0.0007,
+   "lo": -0.0017,
+   "hi": 0.0001
+  },
+  "beir/scifact/pruned/ndcg10": 0.687,
+  "beir/nfcorpus/pruned/ndcg10": 0.3351,
+  "beir/fiqa/pruned/ndcg10": 0.2513,
+  "beir/arguana/pruned/ndcg10": 0.4234,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6764,
+   "d": 0.0004,
+   "lo": 0.0,
+   "hi": 0.0009
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2674,
+  "beir/fiqa/pruned/r100": 0.5388,
+  "beir/arguana/pruned/r100": 0.9523,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4242,
+   "d": -0.0009,
+   "lo": -0.0021,
+   "hi": 0.0002
+  },
+  "beir/scifact/iso/ndcg10": 0.6851,
+  "beir/nfcorpus/iso/ndcg10": 0.3378,
+  "beir/fiqa/iso/ndcg10": 0.2513,
+  "beir/arguana/iso/ndcg10": 0.4227,
+  "beir/macro/iso/r100": {
+   "mean": 0.6765,
+   "d": -0.0,
+   "lo": -0.0008,
+   "hi": 0.0006
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2679,
+  "beir/fiqa/iso/r100": 0.5388,
+  "beir/arguana/iso/r100": 0.9523,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9373,
+   "d": -0.0047,
+   "lo": -0.022,
+   "hi": 0.01
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.98,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2557,
+   "d": 0.0097,
+   "lo": -0.0039,
+   "hi": 0.0251
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4133,
+   "d": -0.02,
+   "lo": -0.0467,
+   "hi": 0.0067
+  },
+  "postings/muninn/full": 190.5099,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9407,
+   "d": -0.0047,
+   "lo": -0.022,
+   "hi": 0.01
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.98,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2586,
+   "d": 0.0128,
+   "lo": -0.0018,
+   "hi": 0.031
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4133,
+   "d": -0.02,
+   "lo": -0.0467,
+   "hi": 0.0067
+  },
+  "postings/muninn/pruned": 175.8462,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9407,
+   "d": -0.0014,
+   "lo": -0.0206,
+   "hi": 0.0156
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.98,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2586,
+   "d": 0.0126,
+   "lo": -0.0018,
+   "hi": 0.0306
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4133,
+   "d": -0.02,
+   "lo": -0.0467,
+   "hi": 0.0067
+  },
+  "postings/muninn/iso": 175.8462,
+  "site/all/full/mrr10": {
+   "mean": 0.627,
+   "d": -0.0012,
+   "lo": -0.0057,
+   "hi": 0.0032
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6756,
+   "d": 0.0044,
+   "lo": -0.0044,
+   "hi": 0.0133
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.945,
+   "d": -0.0022,
+   "lo": -0.0133,
+   "hi": 0.01
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8877,
+   "d": -0.0014,
+   "lo": -0.0096,
+   "hi": 0.0044
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": -0.02,
+   "hi": 0.02
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0482,
+   "d": 0.0001,
+   "lo": -0.0024,
+   "hi": 0.0024
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.0667,
+   "d": 0.0133,
+   "lo": 0.0,
+   "hi": 0.0333
+  },
+  "postings/site/full": 281.6306,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6288,
+   "d": 0.0007,
+   "lo": -0.0039,
+   "hi": 0.0055
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6733,
+   "d": 0.0022,
+   "lo": -0.0044,
+   "hi": 0.0111
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.945,
+   "d": -0.0022,
+   "lo": -0.0133,
+   "hi": 0.01
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.894,
+   "d": 0.0049,
+   "lo": -0.0004,
+   "hi": 0.0141
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": -0.02,
+   "hi": 0.02
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0473,
+   "d": -0.0007,
+   "lo": -0.0039,
+   "hi": 0.0019
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.06,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.0267
+  },
+  "postings/site/pruned": 251.2674,
+  "site/all/iso/mrr10": {
+   "mean": 0.6288,
+   "d": 0.0006,
+   "lo": -0.0039,
+   "hi": 0.0054
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6733,
+   "d": 0.0022,
+   "lo": -0.0044,
+   "hi": 0.0111
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.945,
+   "d": -0.0022,
+   "lo": -0.0133,
+   "hi": 0.01
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.894,
+   "d": 0.0049,
+   "lo": -0.0004,
+   "hi": 0.0141
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": -0.02,
+   "hi": 0.02
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0473,
+   "d": -0.0008,
+   "lo": -0.0041,
+   "hi": 0.0018
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.06,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.0267
+  },
+  "postings/site/iso": 251.2674
+ },
+ "j_s_rows": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4243,
+   "d": -0.0008,
+   "lo": -0.0018,
+   "hi": -0.0
+  },
+  "beir/scifact/full/ndcg10": 0.6863,
+  "beir/nfcorpus/full/ndcg10": 0.338,
+  "beir/fiqa/full/ndcg10": 0.251,
+  "beir/arguana/full/ndcg10": 0.4218,
+  "beir/macro/full/r100": {
+   "mean": 0.6769,
+   "d": 0.0004,
+   "lo": 0.0,
+   "hi": 0.0009
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2683,
+  "beir/fiqa/full/r100": 0.5392,
+  "beir/arguana/full/r100": 0.9531,
+  "postings/beir/scifact/full": 413.1244,
+  "postings/beir/scifact/pruned": 296.3566,
+  "postings/beir/scifact/iso": 361.3884,
+  "postings/beir/nfcorpus/full": 450.0625,
+  "postings/beir/nfcorpus/pruned": 299.7801,
+  "postings/beir/nfcorpus/iso": 391.42,
+  "postings/beir/fiqa/full": 269.6612,
+  "postings/beir/fiqa/pruned": 239.7368,
+  "postings/beir/fiqa/iso": 239.7368,
+  "postings/beir/arguana/full": 345.7179,
+  "postings/beir/arguana/pruned": 298.3047,
+  "postings/beir/arguana/iso": 305.1492,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4242,
+   "d": -0.0007,
+   "lo": -0.0017,
+   "hi": 0.0001
+  },
+  "beir/scifact/pruned/ndcg10": 0.687,
+  "beir/nfcorpus/pruned/ndcg10": 0.3351,
+  "beir/fiqa/pruned/ndcg10": 0.2513,
+  "beir/arguana/pruned/ndcg10": 0.4234,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6764,
+   "d": 0.0004,
+   "lo": 0.0,
+   "hi": 0.0009
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2674,
+  "beir/fiqa/pruned/r100": 0.5387,
+  "beir/arguana/pruned/r100": 0.9523,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4242,
+   "d": -0.0009,
+   "lo": -0.0021,
+   "hi": 0.0002
+  },
+  "beir/scifact/iso/ndcg10": 0.6851,
+  "beir/nfcorpus/iso/ndcg10": 0.3378,
+  "beir/fiqa/iso/ndcg10": 0.2513,
+  "beir/arguana/iso/ndcg10": 0.4227,
+  "beir/macro/iso/r100": {
+   "mean": 0.6765,
+   "d": -0.0001,
+   "lo": -0.0008,
+   "hi": 0.0006
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2679,
+  "beir/fiqa/iso/r100": 0.5387,
+  "beir/arguana/iso/r100": 0.9523,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9373,
+   "d": -0.0047,
+   "lo": -0.022,
+   "hi": 0.01
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.98,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2555,
+   "d": 0.0096,
+   "lo": -0.0039,
+   "hi": 0.025
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4133,
+   "d": -0.02,
+   "lo": -0.0467,
+   "hi": 0.0067
+  },
+  "postings/muninn/full": 190.5748,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9407,
+   "d": -0.0047,
+   "lo": -0.022,
+   "hi": 0.01
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.98,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2583,
+   "d": 0.0125,
+   "lo": -0.002,
+   "hi": 0.0308
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4133,
+   "d": -0.02,
+   "lo": -0.0467,
+   "hi": 0.0067
+  },
+  "postings/muninn/pruned": 175.9153,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9407,
+   "d": -0.0014,
+   "lo": -0.0206,
+   "hi": 0.0156
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.98,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2583,
+   "d": 0.0124,
+   "lo": -0.002,
+   "hi": 0.0306
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4133,
+   "d": -0.02,
+   "lo": -0.0467,
+   "hi": 0.0067
+  },
+  "postings/muninn/iso": 175.9153,
+  "site/all/full/mrr10": {
+   "mean": 0.6272,
+   "d": -0.001,
+   "lo": -0.0055,
+   "hi": 0.0034
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6756,
+   "d": 0.0044,
+   "lo": -0.0044,
+   "hi": 0.0133
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.945,
+   "d": -0.0022,
+   "lo": -0.0133,
+   "hi": 0.01
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8882,
+   "d": -0.0009,
+   "lo": -0.0092,
+   "hi": 0.0053
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": -0.02,
+   "hi": 0.02
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0482,
+   "d": 0.0001,
+   "lo": -0.0024,
+   "hi": 0.0024
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.0667,
+   "d": 0.0133,
+   "lo": 0.0,
+   "hi": 0.0333
+  },
+  "postings/site/full": 281.8125,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6288,
+   "d": 0.0007,
+   "lo": -0.0039,
+   "hi": 0.0055
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6733,
+   "d": 0.0022,
+   "lo": -0.0044,
+   "hi": 0.0111
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.945,
+   "d": -0.0022,
+   "lo": -0.0133,
+   "hi": 0.01
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.894,
+   "d": 0.0049,
+   "lo": -0.0004,
+   "hi": 0.0141
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": -0.02,
+   "hi": 0.02
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0473,
+   "d": -0.0007,
+   "lo": -0.0039,
+   "hi": 0.0019
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.06,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.0267
+  },
+  "postings/site/pruned": 251.4333,
+  "site/all/iso/mrr10": {
+   "mean": 0.6288,
+   "d": 0.0006,
+   "lo": -0.0039,
+   "hi": 0.0054
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6733,
+   "d": 0.0022,
+   "lo": -0.0044,
+   "hi": 0.0111
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.945,
+   "d": -0.0022,
+   "lo": -0.0133,
+   "hi": 0.01
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.894,
+   "d": 0.0049,
+   "lo": -0.0004,
+   "hi": 0.0141
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": -0.02,
+   "hi": 0.02
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0473,
+   "d": -0.0008,
+   "lo": -0.0041,
+   "hi": 0.0018
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.06,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.0267
+  },
+  "postings/site/iso": 251.4333
+ },
+ "j_w_alias": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4294,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/ndcg10": 0.7013,
+  "beir/nfcorpus/full/ndcg10": 0.3385,
+  "beir/fiqa/full/ndcg10": 0.263,
+  "beir/arguana/full/ndcg10": 0.4148,
+  "beir/macro/full/r100": {
+   "mean": 0.6841,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/r100": 0.9477,
+  "beir/nfcorpus/full/r100": 0.2977,
+  "beir/fiqa/full/r100": 0.5435,
+  "beir/arguana/full/r100": 0.9474,
+  "postings/beir/scifact/full": 1619.5232,
+  "postings/beir/scifact/pruned": 295.9772,
+  "postings/beir/scifact/iso": 412.0752,
+  "postings/beir/nfcorpus/full": 1720.7916,
+  "postings/beir/nfcorpus/pruned": 293.6427,
+  "postings/beir/nfcorpus/iso": 445.766,
+  "postings/beir/fiqa/full": 998.794,
+  "postings/beir/fiqa/pruned": 292.7662,
+  "postings/beir/fiqa/iso": 267.4955,
+  "postings/beir/arguana/full": 1315.5867,
+  "postings/beir/arguana/pruned": 294.0415,
+  "postings/beir/arguana/iso": 340.9659,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4353,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/ndcg10": 0.6945,
+  "beir/nfcorpus/pruned/ndcg10": 0.3379,
+  "beir/fiqa/pruned/ndcg10": 0.2636,
+  "beir/arguana/pruned/ndcg10": 0.4454,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6898,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2913,
+  "beir/fiqa/pruned/r100": 0.544,
+  "beir/arguana/pruned/r100": 0.9701,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4363,
+   "d": 0.0069,
+   "lo": 0.0039,
+   "hi": 0.01
+  },
+  "beir/scifact/iso/ndcg10": 0.6977,
+  "beir/nfcorpus/iso/ndcg10": 0.3394,
+  "beir/fiqa/iso/ndcg10": 0.2629,
+  "beir/arguana/iso/ndcg10": 0.4451,
+  "beir/macro/iso/r100": {
+   "mean": 0.6898,
+   "d": 0.0057,
+   "lo": 0.0012,
+   "hi": 0.0104
+  },
+  "beir/scifact/iso/r100": 0.9537,
+  "beir/nfcorpus/iso/r100": 0.2932,
+  "beir/fiqa/iso/r100": 0.5444,
+  "beir/arguana/iso/r100": 0.968,
+  "muninn/free/full/mrr10": {
+   "mean": 0.941,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3213,
+   "d": 0.0007,
+   "lo": -0.002,
+   "hi": 0.0044
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.5133,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "postings/muninn/full": 769.8725,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.941,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.3043,
+   "d": 0.0017,
+   "lo": -0.0017,
+   "hi": 0.0067
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4933,
+   "d": 0.0,
+   "lo": -0.02,
+   "hi": 0.0133
+  },
+  "postings/muninn/pruned": 295.7325,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9391,
+   "d": -0.0019,
+   "lo": -0.0134,
+   "hi": 0.0099
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2884,
+   "d": -0.0322,
+   "lo": -0.0624,
+   "hi": 0.0006
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.48,
+   "d": -0.0267,
+   "lo": -0.0933,
+   "hi": 0.0333
+  },
+  "postings/muninn/iso": 192.9641,
+  "site/all/full/mrr10": {
+   "mean": 0.6419,
+   "d": -0.0022,
+   "lo": -0.0056,
+   "hi": 0.0
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6978,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9422,
+   "d": -0.0067,
+   "lo": -0.0167,
+   "hi": 0.0
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0906,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/full": 1227.4675,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6405,
+   "d": -0.0011,
+   "lo": -0.0033,
+   "hi": 0.0
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9456,
+   "d": -0.0033,
+   "lo": -0.01,
+   "hi": 0.0
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.083,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.12,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/pruned": 298.419,
+  "site/all/iso/mrr10": {
+   "mean": 0.6405,
+   "d": -0.0036,
+   "lo": -0.0087,
+   "hi": 0.0018
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6933,
+   "d": -0.0044,
+   "lo": -0.0156,
+   "hi": 0.0044
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9456,
+   "d": -0.0033,
+   "lo": -0.01,
+   "hi": 0.0
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.083,
+   "d": -0.0075,
+   "lo": -0.021,
+   "hi": 0.007
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.12,
+   "d": -0.0133,
+   "lo": -0.0467,
+   "hi": 0.0133
+  },
+  "postings/site/iso": 289.843
+ },
+ "j_w_both": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4294,
+   "d": 0.0,
+   "lo": -0.0005,
+   "hi": 0.0006
+  },
+  "beir/scifact/full/ndcg10": 0.7013,
+  "beir/nfcorpus/full/ndcg10": 0.3388,
+  "beir/fiqa/full/ndcg10": 0.2629,
+  "beir/arguana/full/ndcg10": 0.4147,
+  "beir/macro/full/r100": {
+   "mean": 0.6841,
+   "d": 0.0,
+   "lo": -0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/r100": 0.9477,
+  "beir/nfcorpus/full/r100": 0.2978,
+  "beir/fiqa/full/r100": 0.5435,
+  "beir/arguana/full/r100": 0.9474,
+  "postings/beir/scifact/full": 1615.7901,
+  "postings/beir/scifact/pruned": 295.72,
+  "postings/beir/scifact/iso": 411.6238,
+  "postings/beir/nfcorpus/full": 1716.3077,
+  "postings/beir/nfcorpus/pruned": 293.4633,
+  "postings/beir/nfcorpus/iso": 445.392,
+  "postings/beir/fiqa/full": 996.516,
+  "postings/beir/fiqa/pruned": 292.4961,
+  "postings/beir/fiqa/iso": 267.2611,
+  "postings/beir/arguana/full": 1312.4973,
+  "postings/beir/arguana/pruned": 293.7383,
+  "postings/beir/arguana/iso": 340.5968,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4353,
+   "d": -0.0,
+   "lo": -0.0004,
+   "hi": 0.0004
+  },
+  "beir/scifact/pruned/ndcg10": 0.6944,
+  "beir/nfcorpus/pruned/ndcg10": 0.3383,
+  "beir/fiqa/pruned/ndcg10": 0.2634,
+  "beir/arguana/pruned/ndcg10": 0.4452,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6899,
+   "d": 0.0001,
+   "lo": -0.0,
+   "hi": 0.0004
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2918,
+  "beir/fiqa/pruned/r100": 0.544,
+  "beir/arguana/pruned/r100": 0.9701,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.436,
+   "d": 0.0066,
+   "lo": 0.0037,
+   "hi": 0.01
+  },
+  "beir/scifact/iso/ndcg10": 0.6977,
+  "beir/nfcorpus/iso/ndcg10": 0.3389,
+  "beir/fiqa/iso/ndcg10": 0.2627,
+  "beir/arguana/iso/ndcg10": 0.4448,
+  "beir/macro/iso/r100": {
+   "mean": 0.6899,
+   "d": 0.0058,
+   "lo": 0.0012,
+   "hi": 0.0104
+  },
+  "beir/scifact/iso/r100": 0.9537,
+  "beir/nfcorpus/iso/r100": 0.2934,
+  "beir/fiqa/iso/r100": 0.5444,
+  "beir/arguana/iso/r100": 0.968,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9444,
+   "d": 0.0034,
+   "lo": -0.003,
+   "hi": 0.0122
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3246,
+   "d": 0.004,
+   "lo": -0.0177,
+   "hi": 0.027
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4867,
+   "d": -0.02,
+   "lo": -0.06,
+   "hi": 0.02
+  },
+  "postings/muninn/full": 709.7318,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9411,
+   "d": 0.0001,
+   "lo": -0.0102,
+   "hi": 0.0104
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.3023,
+   "d": -0.0003,
+   "lo": -0.0199,
+   "hi": 0.0189
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.46,
+   "d": -0.0333,
+   "lo": -0.0733,
+   "hi": 0.0067
+  },
+  "postings/muninn/pruned": 294.5904,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9383,
+   "d": -0.0027,
+   "lo": -0.0182,
+   "hi": 0.0132
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2886,
+   "d": -0.032,
+   "lo": -0.0651,
+   "hi": 0.0011
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4667,
+   "d": -0.04,
+   "lo": -0.1,
+   "hi": 0.02
+  },
+  "postings/muninn/iso": 192.8566,
+  "site/all/full/mrr10": {
+   "mean": 0.6461,
+   "d": 0.002,
+   "lo": -0.0045,
+   "hi": 0.0094
+  },
+  "site/all/full/hit5": {
+   "mean": 0.7,
+   "d": 0.0022,
+   "lo": -0.0044,
+   "hi": 0.0089
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.94,
+   "d": -0.0089,
+   "lo": -0.02,
+   "hi": 0.0011
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8941,
+   "d": 0.0013,
+   "lo": -0.0084,
+   "hi": 0.0108
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.96,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.1042,
+   "d": 0.0137,
+   "lo": 0.002,
+   "hi": 0.0303
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1467,
+   "d": 0.0133,
+   "lo": 0.0,
+   "hi": 0.0333
+  },
+  "postings/site/full": 1109.446,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6449,
+   "d": 0.0033,
+   "lo": -0.002,
+   "hi": 0.0092
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6933,
+   "d": 0.0,
+   "lo": -0.0067,
+   "hi": 0.0067
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9433,
+   "d": -0.0056,
+   "lo": -0.0156,
+   "hi": 0.0022
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.9009,
+   "d": 0.0081,
+   "lo": -0.0,
+   "hi": 0.0187
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.96,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0904,
+   "d": 0.0073,
+   "lo": -0.0024,
+   "hi": 0.0205
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1267,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "postings/site/pruned": 292.6272,
+  "site/all/iso/mrr10": {
+   "mean": 0.6449,
+   "d": 0.0008,
+   "lo": -0.006,
+   "hi": 0.0091
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6933,
+   "d": -0.0044,
+   "lo": -0.0156,
+   "hi": 0.0045
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9433,
+   "d": -0.0056,
+   "lo": -0.0156,
+   "hi": 0.0022
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.9009,
+   "d": 0.0081,
+   "lo": -0.0,
+   "hi": 0.0187
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.96,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0904,
+   "d": -0.0002,
+   "lo": -0.0188,
+   "hi": 0.0189
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1267,
+   "d": -0.0067,
+   "lo": -0.04,
+   "hi": 0.02
+  },
+  "postings/site/iso": 292.6272
+ },
+ "j_w_rows": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4294,
+   "d": -0.0,
+   "lo": -0.0006,
+   "hi": 0.0006
+  },
+  "beir/scifact/full/ndcg10": 0.7013,
+  "beir/nfcorpus/full/ndcg10": 0.3388,
+  "beir/fiqa/full/ndcg10": 0.2629,
+  "beir/arguana/full/ndcg10": 0.4145,
+  "beir/macro/full/r100": {
+   "mean": 0.6841,
+   "d": 0.0,
+   "lo": -0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/r100": 0.9477,
+  "beir/nfcorpus/full/r100": 0.2978,
+  "beir/fiqa/full/r100": 0.5435,
+  "beir/arguana/full/r100": 0.9474,
+  "postings/beir/scifact/full": 1615.7945,
+  "postings/beir/scifact/pruned": 295.7202,
+  "postings/beir/scifact/iso": 411.6243,
+  "postings/beir/nfcorpus/full": 1716.3102,
+  "postings/beir/nfcorpus/pruned": 293.4657,
+  "postings/beir/nfcorpus/iso": 445.3933,
+  "postings/beir/fiqa/full": 996.5401,
+  "postings/beir/fiqa/pruned": 292.5065,
+  "postings/beir/fiqa/iso": 267.27,
+  "postings/beir/arguana/full": 1312.543,
+  "postings/beir/arguana/pruned": 293.7483,
+  "postings/beir/arguana/iso": 340.6094,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4353,
+   "d": -0.0,
+   "lo": -0.0004,
+   "hi": 0.0004
+  },
+  "beir/scifact/pruned/ndcg10": 0.6944,
+  "beir/nfcorpus/pruned/ndcg10": 0.3383,
+  "beir/fiqa/pruned/ndcg10": 0.2634,
+  "beir/arguana/pruned/ndcg10": 0.4452,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6899,
+   "d": 0.0001,
+   "lo": -0.0,
+   "hi": 0.0004
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2918,
+  "beir/fiqa/pruned/r100": 0.544,
+  "beir/arguana/pruned/r100": 0.9701,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.436,
+   "d": 0.0066,
+   "lo": 0.0037,
+   "hi": 0.01
+  },
+  "beir/scifact/iso/ndcg10": 0.6977,
+  "beir/nfcorpus/iso/ndcg10": 0.3389,
+  "beir/fiqa/iso/ndcg10": 0.2627,
+  "beir/arguana/iso/ndcg10": 0.4448,
+  "beir/macro/iso/r100": {
+   "mean": 0.6899,
+   "d": 0.0058,
+   "lo": 0.0012,
+   "hi": 0.0104
+  },
+  "beir/scifact/iso/r100": 0.9537,
+  "beir/nfcorpus/iso/r100": 0.2934,
+  "beir/fiqa/iso/r100": 0.5444,
+  "beir/arguana/iso/r100": 0.968,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9444,
+   "d": 0.0034,
+   "lo": -0.003,
+   "hi": 0.0122
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3253,
+   "d": 0.0047,
+   "lo": -0.0166,
+   "hi": 0.0278
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.5,
+   "d": -0.0067,
+   "lo": -0.0533,
+   "hi": 0.0333
+  },
+  "postings/muninn/full": 709.9976,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9411,
+   "d": 0.0001,
+   "lo": -0.0102,
+   "hi": 0.0104
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.3029,
+   "d": 0.0003,
+   "lo": -0.0191,
+   "hi": 0.0195
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4667,
+   "d": -0.0267,
+   "lo": -0.0667,
+   "hi": 0.0133
+  },
+  "postings/muninn/pruned": 294.6955,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9383,
+   "d": -0.0027,
+   "lo": -0.0182,
+   "hi": 0.0132
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2886,
+   "d": -0.032,
+   "lo": -0.0669,
+   "hi": 0.0012
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4667,
+   "d": -0.04,
+   "lo": -0.1,
+   "hi": 0.02
+  },
+  "postings/muninn/iso": 192.9253,
+  "site/all/full/mrr10": {
+   "mean": 0.6472,
+   "d": 0.0031,
+   "lo": -0.0028,
+   "hi": 0.01
+  },
+  "site/all/full/hit5": {
+   "mean": 0.7,
+   "d": 0.0022,
+   "lo": -0.0044,
+   "hi": 0.0089
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9433,
+   "d": -0.0056,
+   "lo": -0.0156,
+   "hi": 0.0022
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8941,
+   "d": 0.0013,
+   "lo": -0.0084,
+   "hi": 0.0108
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.96,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.1042,
+   "d": 0.0137,
+   "lo": 0.002,
+   "hi": 0.0303
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1467,
+   "d": 0.0133,
+   "lo": 0.0,
+   "hi": 0.0333
+  },
+  "postings/site/full": 1110.1978,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6449,
+   "d": 0.0033,
+   "lo": -0.002,
+   "hi": 0.0092
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6933,
+   "d": 0.0,
+   "lo": -0.0067,
+   "hi": 0.0067
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9433,
+   "d": -0.0056,
+   "lo": -0.0156,
+   "hi": 0.0022
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.9009,
+   "d": 0.0081,
+   "lo": -0.0,
+   "hi": 0.0187
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.96,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0904,
+   "d": 0.0073,
+   "lo": -0.0024,
+   "hi": 0.0205
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1267,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "postings/site/pruned": 292.8014,
+  "site/all/iso/mrr10": {
+   "mean": 0.6449,
+   "d": 0.0008,
+   "lo": -0.006,
+   "hi": 0.0091
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6933,
+   "d": -0.0044,
+   "lo": -0.0156,
+   "hi": 0.0045
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9433,
+   "d": -0.0056,
+   "lo": -0.0156,
+   "hi": 0.0022
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.9009,
+   "d": 0.0081,
+   "lo": -0.0,
+   "hi": 0.0187
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.96,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0904,
+   "d": -0.0002,
+   "lo": -0.0188,
+   "hi": 0.0189
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1267,
+   "d": -0.0067,
+   "lo": -0.04,
+   "hi": 0.02
+  },
+  "postings/site/iso": 292.8014
+ },
+ "n15_c0.25_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4329,
+   "d": 0.0078,
+   "lo": 0.0038,
+   "hi": 0.0117
+  },
+  "beir/scifact/full/ndcg10": 0.7013,
+  "beir/nfcorpus/full/ndcg10": 0.3412,
+  "beir/fiqa/full/ndcg10": 0.2635,
+  "beir/arguana/full/ndcg10": 0.4256,
+  "beir/macro/full/r100": {
+   "mean": 0.6876,
+   "d": 0.0111,
+   "lo": 0.0064,
+   "hi": 0.0164
+  },
+  "beir/scifact/full/r100": 0.9537,
+  "beir/nfcorpus/full/r100": 0.2963,
+  "beir/fiqa/full/r100": 0.546,
+  "beir/arguana/full/r100": 0.9545,
+  "postings/beir/scifact/full": 1202.1657,
+  "postings/beir/scifact/pruned": 299.2663,
+  "postings/beir/scifact/iso": 410.9545,
+  "postings/beir/nfcorpus/full": 1281.921,
+  "postings/beir/nfcorpus/pruned": 295.8472,
+  "postings/beir/nfcorpus/iso": 440.8673,
+  "postings/beir/fiqa/full": 773.4377,
+  "postings/beir/fiqa/pruned": 298.653,
+  "postings/beir/fiqa/iso": 268.6565,
+  "postings/beir/arguana/full": 1013.1599,
+  "postings/beir/arguana/pruned": 298.2076,
+  "postings/beir/arguana/iso": 341.0481,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4331,
+   "d": 0.0082,
+   "lo": 0.0046,
+   "hi": 0.0119
+  },
+  "beir/scifact/pruned/ndcg10": 0.6893,
+  "beir/nfcorpus/pruned/ndcg10": 0.3378,
+  "beir/fiqa/pruned/ndcg10": 0.2614,
+  "beir/arguana/pruned/ndcg10": 0.4438,
+  "beir/macro/pruned/r100": {
+   "mean": 0.69,
+   "d": 0.014,
+   "lo": 0.0092,
+   "hi": 0.0193
+  },
+  "beir/scifact/pruned/r100": 0.957,
+  "beir/nfcorpus/pruned/r100": 0.2859,
+  "beir/fiqa/pruned/r100": 0.5489,
+  "beir/arguana/pruned/r100": 0.968,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4351,
+   "d": 0.01,
+   "lo": 0.0062,
+   "hi": 0.0138
+  },
+  "beir/scifact/iso/ndcg10": 0.6966,
+  "beir/nfcorpus/iso/ndcg10": 0.3411,
+  "beir/fiqa/iso/ndcg10": 0.2595,
+  "beir/arguana/iso/ndcg10": 0.4433,
+  "beir/macro/iso/r100": {
+   "mean": 0.6884,
+   "d": 0.0119,
+   "lo": 0.0066,
+   "hi": 0.0173
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2918,
+  "beir/fiqa/iso/r100": 0.5469,
+  "beir/arguana/iso/r100": 0.968,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9408,
+   "d": -0.0013,
+   "lo": -0.0137,
+   "hi": 0.0092
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2938,
+   "d": 0.0478,
+   "lo": 0.0241,
+   "hi": 0.0765
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.48,
+   "d": 0.0467,
+   "lo": 0.0,
+   "hi": 0.1
+  },
+  "postings/muninn/full": 570.8617,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9411,
+   "d": -0.0043,
+   "lo": -0.0133,
+   "hi": 0.0003
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2911,
+   "d": 0.0453,
+   "lo": 0.0202,
+   "hi": 0.0767
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4533,
+   "d": 0.02,
+   "lo": -0.0202,
+   "hi": 0.06
+  },
+  "postings/muninn/pruned": 296.3419,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9391,
+   "d": -0.003,
+   "lo": -0.01,
+   "hi": 0.0008
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2834,
+   "d": 0.0374,
+   "lo": 0.0102,
+   "hi": 0.0685
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4667,
+   "d": 0.0333,
+   "lo": -0.0133,
+   "hi": 0.08
+  },
+  "postings/muninn/iso": 193.7497,
+  "site/all/full/mrr10": {
+   "mean": 0.6426,
+   "d": 0.0144,
+   "lo": 0.0064,
+   "hi": 0.0239
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6956,
+   "d": 0.0244,
+   "lo": 0.0111,
+   "hi": 0.04
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0839,
+   "d": 0.0358,
+   "lo": 0.0146,
+   "hi": 0.0624
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1267,
+   "d": 0.0733,
+   "lo": 0.0333,
+   "hi": 0.12
+  },
+  "postings/site/full": 873.9014,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6405,
+   "d": 0.0124,
+   "lo": 0.0054,
+   "hi": 0.0212
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6956,
+   "d": 0.0244,
+   "lo": 0.0111,
+   "hi": 0.04
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0776,
+   "d": 0.0297,
+   "lo": 0.0108,
+   "hi": 0.0535
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1267,
+   "d": 0.0733,
+   "lo": 0.0333,
+   "hi": 0.12
+  },
+  "postings/site/pruned": 295.9842,
+  "site/all/iso/mrr10": {
+   "mean": 0.6405,
+   "d": 0.0124,
+   "lo": 0.0053,
+   "hi": 0.0211
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6956,
+   "d": 0.0244,
+   "lo": 0.0111,
+   "hi": 0.04
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0776,
+   "d": 0.0295,
+   "lo": 0.0106,
+   "hi": 0.0535
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1267,
+   "d": 0.0733,
+   "lo": 0.0333,
+   "hi": 0.12
+  },
+  "postings/site/iso": 288.463
+ },
+ "n15_c0.25_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4284,
+   "d": 0.0033,
+   "lo": -0.0007,
+   "hi": 0.0072
+  },
+  "beir/scifact/full/ndcg10": 0.7018,
+  "beir/nfcorpus/full/ndcg10": 0.3414,
+  "beir/fiqa/full/ndcg10": 0.2606,
+  "beir/arguana/full/ndcg10": 0.4097,
+  "beir/macro/full/r100": {
+   "mean": 0.6843,
+   "d": 0.0078,
+   "lo": 0.0033,
+   "hi": 0.0132
+  },
+  "beir/scifact/full/r100": 0.9537,
+  "beir/nfcorpus/full/r100": 0.2966,
+  "beir/fiqa/full/r100": 0.5404,
+  "beir/arguana/full/r100": 0.9467,
+  "postings/beir/scifact/full": 1358.4521,
+  "postings/beir/scifact/pruned": 298.2688,
+  "postings/beir/scifact/iso": 409.1642,
+  "postings/beir/nfcorpus/full": 1451.8891,
+  "postings/beir/nfcorpus/pruned": 295.6936,
+  "postings/beir/nfcorpus/iso": 439.9772,
+  "postings/beir/fiqa/full": 917.7467,
+  "postings/beir/fiqa/pruned": 296.0873,
+  "postings/beir/fiqa/iso": 267.4392,
+  "postings/beir/arguana/full": 1178.0755,
+  "postings/beir/arguana/pruned": 294.8162,
+  "postings/beir/arguana/iso": 343.9238,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4311,
+   "d": 0.0062,
+   "lo": 0.0025,
+   "hi": 0.0099
+  },
+  "beir/scifact/pruned/ndcg10": 0.695,
+  "beir/nfcorpus/pruned/ndcg10": 0.3362,
+  "beir/fiqa/pruned/ndcg10": 0.258,
+  "beir/arguana/pruned/ndcg10": 0.4352,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6852,
+   "d": 0.0093,
+   "lo": 0.0044,
+   "hi": 0.0146
+  },
+  "beir/scifact/pruned/r100": 0.957,
+  "beir/nfcorpus/pruned/r100": 0.2843,
+  "beir/fiqa/pruned/r100": 0.5386,
+  "beir/arguana/pruned/r100": 0.9609,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4305,
+   "d": 0.0054,
+   "lo": 0.0019,
+   "hi": 0.009
+  },
+  "beir/scifact/iso/ndcg10": 0.6953,
+  "beir/nfcorpus/iso/ndcg10": 0.3389,
+  "beir/fiqa/iso/ndcg10": 0.2578,
+  "beir/arguana/iso/ndcg10": 0.43,
+  "beir/macro/iso/r100": {
+   "mean": 0.6831,
+   "d": 0.0065,
+   "lo": 0.0011,
+   "hi": 0.0121
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2902,
+  "beir/fiqa/iso/r100": 0.5357,
+  "beir/arguana/iso/r100": 0.9595,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9413,
+   "d": -0.0007,
+   "lo": -0.013,
+   "hi": 0.01
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3011,
+   "d": 0.0551,
+   "lo": 0.0294,
+   "hi": 0.0862
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4933,
+   "d": 0.06,
+   "lo": 0.0132,
+   "hi": 0.1133
+  },
+  "postings/muninn/full": 691.9917,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9413,
+   "d": -0.0041,
+   "lo": -0.0133,
+   "hi": 0.0008
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2856,
+   "d": 0.0398,
+   "lo": 0.0147,
+   "hi": 0.0701
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.46,
+   "d": 0.0267,
+   "lo": -0.02,
+   "hi": 0.0733
+  },
+  "postings/muninn/pruned": 299.0062,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9394,
+   "d": -0.0026,
+   "lo": -0.01,
+   "hi": 0.0014
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2706,
+   "d": 0.0246,
+   "lo": -0.0019,
+   "hi": 0.0566
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.46,
+   "d": 0.0267,
+   "lo": -0.02,
+   "hi": 0.0668
+  },
+  "postings/muninn/iso": 193.1721,
+  "site/all/full/mrr10": {
+   "mean": 0.6438,
+   "d": 0.0157,
+   "lo": 0.0073,
+   "hi": 0.0258
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0422
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0869,
+   "d": 0.0388,
+   "lo": 0.0154,
+   "hi": 0.0662
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.04,
+   "hi": 0.1267
+  },
+  "postings/site/full": 1015.8785,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6408,
+   "d": 0.0127,
+   "lo": 0.0052,
+   "hi": 0.0218
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6956,
+   "d": 0.0244,
+   "lo": 0.0111,
+   "hi": 0.04
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0778,
+   "d": 0.0298,
+   "lo": 0.0092,
+   "hi": 0.0534
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1267,
+   "d": 0.0733,
+   "lo": 0.0333,
+   "hi": 0.12
+  },
+  "postings/site/pruned": 298.7526,
+  "site/all/iso/mrr10": {
+   "mean": 0.6403,
+   "d": 0.0122,
+   "lo": 0.005,
+   "hi": 0.0214
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6933,
+   "d": 0.0222,
+   "lo": 0.0111,
+   "hi": 0.0378
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0762,
+   "d": 0.0281,
+   "lo": 0.0084,
+   "hi": 0.0517
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.12,
+   "d": 0.0667,
+   "lo": 0.0333,
+   "hi": 0.1067
+  },
+  "postings/site/iso": 291.3918
+ },
+ "n15_c0.2_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4294,
+   "d": 0.0043,
+   "lo": -0.0002,
+   "hi": 0.0087
+  },
+  "beir/scifact/full/ndcg10": 0.7013,
+  "beir/nfcorpus/full/ndcg10": 0.3385,
+  "beir/fiqa/full/ndcg10": 0.263,
+  "beir/arguana/full/ndcg10": 0.4148,
+  "beir/macro/full/r100": {
+   "mean": 0.6841,
+   "d": 0.0075,
+   "lo": 0.0019,
+   "hi": 0.0135
+  },
+  "beir/scifact/full/r100": 0.9477,
+  "beir/nfcorpus/full/r100": 0.2977,
+  "beir/fiqa/full/r100": 0.5435,
+  "beir/arguana/full/r100": 0.9474,
+  "postings/beir/scifact/full": 1619.5223,
+  "postings/beir/scifact/pruned": 295.9774,
+  "postings/beir/scifact/iso": 412.076,
+  "postings/beir/nfcorpus/full": 1720.7911,
+  "postings/beir/nfcorpus/pruned": 293.6433,
+  "postings/beir/nfcorpus/iso": 445.7658,
+  "postings/beir/fiqa/full": 998.7868,
+  "postings/beir/fiqa/pruned": 292.7703,
+  "postings/beir/fiqa/iso": 267.4989,
+  "postings/beir/arguana/full": 1315.5868,
+  "postings/beir/arguana/pruned": 294.0433,
+  "postings/beir/arguana/iso": 340.969,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4353,
+   "d": 0.0105,
+   "lo": 0.0064,
+   "hi": 0.0146
+  },
+  "beir/scifact/pruned/ndcg10": 0.6945,
+  "beir/nfcorpus/pruned/ndcg10": 0.3379,
+  "beir/fiqa/pruned/ndcg10": 0.2636,
+  "beir/arguana/pruned/ndcg10": 0.4454,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6898,
+   "d": 0.0138,
+   "lo": 0.0078,
+   "hi": 0.0204
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2913,
+  "beir/fiqa/pruned/r100": 0.544,
+  "beir/arguana/pruned/r100": 0.9701,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4363,
+   "d": 0.0112,
+   "lo": 0.0069,
+   "hi": 0.0156
+  },
+  "beir/scifact/iso/ndcg10": 0.6977,
+  "beir/nfcorpus/iso/ndcg10": 0.3394,
+  "beir/fiqa/iso/ndcg10": 0.2629,
+  "beir/arguana/iso/ndcg10": 0.4451,
+  "beir/macro/iso/r100": {
+   "mean": 0.6898,
+   "d": 0.0133,
+   "lo": 0.0071,
+   "hi": 0.0195
+  },
+  "beir/scifact/iso/r100": 0.9537,
+  "beir/nfcorpus/iso/r100": 0.2932,
+  "beir/fiqa/iso/r100": 0.5444,
+  "beir/arguana/iso/r100": 0.968,
+  "muninn/free/full/mrr10": {
+   "mean": 0.941,
+   "d": -0.0011,
+   "lo": -0.0163,
+   "hi": 0.0133
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3206,
+   "d": 0.0746,
+   "lo": 0.0423,
+   "hi": 0.1119
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.5067,
+   "d": 0.0733,
+   "lo": 0.0198,
+   "hi": 0.1333
+  },
+  "postings/muninn/full": 769.8686,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.941,
+   "d": -0.0044,
+   "lo": -0.014,
+   "hi": 0.0008
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.3026,
+   "d": 0.0568,
+   "lo": 0.026,
+   "hi": 0.0906
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4933,
+   "d": 0.06,
+   "lo": 0.0,
+   "hi": 0.1133
+  },
+  "postings/muninn/pruned": 295.7366,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9391,
+   "d": -0.003,
+   "lo": -0.0107,
+   "hi": 0.0014
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2854,
+   "d": 0.0394,
+   "lo": 0.0115,
+   "hi": 0.0717
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4733,
+   "d": 0.04,
+   "lo": -0.0133,
+   "hi": 0.0867
+  },
+  "postings/muninn/iso": 192.9578,
+  "site/all/full/mrr10": {
+   "mean": 0.6441,
+   "d": 0.0159,
+   "lo": 0.0053,
+   "hi": 0.0279
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0444
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0906,
+   "d": 0.0425,
+   "lo": 0.0146,
+   "hi": 0.0749
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.0333,
+   "hi": 0.1333
+  },
+  "postings/site/full": 1227.521,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6416,
+   "d": 0.0135,
+   "lo": 0.0047,
+   "hi": 0.024
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6933,
+   "d": 0.0222,
+   "lo": 0.0111,
+   "hi": 0.0378
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.083,
+   "d": 0.0351,
+   "lo": 0.0121,
+   "hi": 0.0638
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.12,
+   "d": 0.0667,
+   "lo": 0.0333,
+   "hi": 0.1067
+  },
+  "postings/site/pruned": 298.5106,
+  "site/all/iso/mrr10": {
+   "mean": 0.6416,
+   "d": 0.0134,
+   "lo": 0.0046,
+   "hi": 0.024
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6933,
+   "d": 0.0222,
+   "lo": 0.0111,
+   "hi": 0.0378
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.083,
+   "d": 0.0349,
+   "lo": 0.0121,
+   "hi": 0.0637
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.12,
+   "d": 0.0667,
+   "lo": 0.0333,
+   "hi": 0.1067
+  },
+  "postings/site/iso": 289.9262
+ },
+ "n15_c0.2_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4258,
+   "d": 0.0007,
+   "lo": -0.0037,
+   "hi": 0.0052
+  },
+  "beir/scifact/full/ndcg10": 0.7043,
+  "beir/nfcorpus/full/ndcg10": 0.3385,
+  "beir/fiqa/full/ndcg10": 0.2599,
+  "beir/arguana/full/ndcg10": 0.4004,
+  "beir/macro/full/r100": {
+   "mean": 0.6801,
+   "d": 0.0036,
+   "lo": -0.0022,
+   "hi": 0.0097
+  },
+  "beir/scifact/full/r100": 0.9477,
+  "beir/nfcorpus/full/r100": 0.298,
+  "beir/fiqa/full/r100": 0.5373,
+  "beir/arguana/full/r100": 0.9374,
+  "postings/beir/scifact/full": 1905.6182,
+  "postings/beir/scifact/pruned": 292.0882,
+  "postings/beir/scifact/iso": 407.8395,
+  "postings/beir/nfcorpus/full": 2028.7575,
+  "postings/beir/nfcorpus/pruned": 291.5467,
+  "postings/beir/nfcorpus/iso": 444.1682,
+  "postings/beir/fiqa/full": 1268.9784,
+  "postings/beir/fiqa/pruned": 296.4654,
+  "postings/beir/fiqa/iso": 263.6674,
+  "postings/beir/arguana/full": 1618.5178,
+  "postings/beir/arguana/pruned": 296.4472,
+  "postings/beir/arguana/iso": 342.776,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4315,
+   "d": 0.0066,
+   "lo": 0.0024,
+   "hi": 0.0108
+  },
+  "beir/scifact/pruned/ndcg10": 0.6957,
+  "beir/nfcorpus/pruned/ndcg10": 0.3383,
+  "beir/fiqa/pruned/ndcg10": 0.2584,
+  "beir/arguana/pruned/ndcg10": 0.4337,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6862,
+   "d": 0.0102,
+   "lo": 0.0042,
+   "hi": 0.0167
+  },
+  "beir/scifact/pruned/r100": 0.9543,
+  "beir/nfcorpus/pruned/r100": 0.2895,
+  "beir/fiqa/pruned/r100": 0.5385,
+  "beir/arguana/pruned/r100": 0.9623,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4316,
+   "d": 0.0065,
+   "lo": 0.0023,
+   "hi": 0.0105
+  },
+  "beir/scifact/iso/ndcg10": 0.6967,
+  "beir/nfcorpus/iso/ndcg10": 0.3406,
+  "beir/fiqa/iso/ndcg10": 0.2584,
+  "beir/arguana/iso/ndcg10": 0.4306,
+  "beir/macro/iso/r100": {
+   "mean": 0.6842,
+   "d": 0.0076,
+   "lo": 0.0017,
+   "hi": 0.0133
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.291,
+  "beir/fiqa/iso/r100": 0.5392,
+  "beir/arguana/iso/r100": 0.9595,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9418,
+   "d": -0.0003,
+   "lo": -0.0148,
+   "hi": 0.0149
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3281,
+   "d": 0.0821,
+   "lo": 0.0497,
+   "hi": 0.1196
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.5,
+   "d": 0.0667,
+   "lo": 0.0067,
+   "hi": 0.1267
+  },
+  "postings/muninn/full": 997.8133,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.941,
+   "d": -0.0044,
+   "lo": -0.014,
+   "hi": 0.0008
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.301,
+   "d": 0.0552,
+   "lo": 0.0225,
+   "hi": 0.0919
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.48,
+   "d": 0.0467,
+   "lo": -0.0133,
+   "hi": 0.1002
+  },
+  "postings/muninn/pruned": 293.2924,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9391,
+   "d": -0.003,
+   "lo": -0.0107,
+   "hi": 0.0014
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2854,
+   "d": 0.0394,
+   "lo": 0.0123,
+   "hi": 0.0704
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.46,
+   "d": 0.0267,
+   "lo": -0.02,
+   "hi": 0.0733
+  },
+  "postings/muninn/iso": 193.4117,
+  "site/all/full/mrr10": {
+   "mean": 0.6473,
+   "d": 0.0191,
+   "lo": 0.0091,
+   "hi": 0.031
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0444
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0993,
+   "d": 0.0513,
+   "lo": 0.0229,
+   "hi": 0.0834
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.0333,
+   "hi": 0.1333
+  },
+  "postings/site/full": 1495.833,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6395,
+   "d": 0.0114,
+   "lo": 0.0026,
+   "hi": 0.0222
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6933,
+   "d": 0.0222,
+   "lo": 0.0111,
+   "hi": 0.0378
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0762,
+   "d": 0.0282,
+   "lo": 0.0046,
+   "hi": 0.0576
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.12,
+   "d": 0.0667,
+   "lo": 0.0333,
+   "hi": 0.1067
+  },
+  "postings/site/pruned": 299.0347,
+  "site/all/iso/mrr10": {
+   "mean": 0.6401,
+   "d": 0.012,
+   "lo": 0.0027,
+   "hi": 0.0228
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6933,
+   "d": 0.0222,
+   "lo": 0.0111,
+   "hi": 0.0378
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.078,
+   "d": 0.0299,
+   "lo": 0.0059,
+   "hi": 0.059
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.12,
+   "d": 0.0667,
+   "lo": 0.0333,
+   "hi": 0.1067
+  },
+  "postings/site/iso": 290.5385
+ },
+ "n15_c0.3_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4316,
+   "d": 0.0065,
+   "lo": 0.0032,
+   "hi": 0.0097
+  },
+  "beir/scifact/full/ndcg10": 0.6946,
+  "beir/nfcorpus/full/ndcg10": 0.3391,
+  "beir/fiqa/full/ndcg10": 0.2606,
+  "beir/arguana/full/ndcg10": 0.4322,
+  "beir/macro/full/r100": {
+   "mean": 0.6872,
+   "d": 0.0106,
+   "lo": 0.0065,
+   "hi": 0.0155
+  },
+  "beir/scifact/full/r100": 0.9537,
+  "beir/nfcorpus/full/r100": 0.2885,
+  "beir/fiqa/full/r100": 0.547,
+  "beir/arguana/full/r100": 0.9595,
+  "postings/beir/scifact/full": 781.7372,
+  "postings/beir/scifact/pruned": 296.1686,
+  "postings/beir/scifact/iso": 407.682,
+  "postings/beir/nfcorpus/full": 855.7399,
+  "postings/beir/nfcorpus/pruned": 297.7104,
+  "postings/beir/nfcorpus/iso": 442.1869,
+  "postings/beir/fiqa/full": 517.9292,
+  "postings/beir/fiqa/pruned": 299.0791,
+  "postings/beir/fiqa/iso": 267.7786,
+  "postings/beir/arguana/full": 674.5681,
+  "postings/beir/arguana/pruned": 295.7663,
+  "postings/beir/arguana/iso": 339.7297,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4311,
+   "d": 0.0062,
+   "lo": 0.0032,
+   "hi": 0.0092
+  },
+  "beir/scifact/pruned/ndcg10": 0.6881,
+  "beir/nfcorpus/pruned/ndcg10": 0.336,
+  "beir/fiqa/pruned/ndcg10": 0.2588,
+  "beir/arguana/pruned/ndcg10": 0.4413,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6864,
+   "d": 0.0105,
+   "lo": 0.0064,
+   "hi": 0.0153
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.281,
+  "beir/fiqa/pruned/r100": 0.5467,
+  "beir/arguana/pruned/r100": 0.9644,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4338,
+   "d": 0.0087,
+   "lo": 0.0056,
+   "hi": 0.0119
+  },
+  "beir/scifact/iso/ndcg10": 0.696,
+  "beir/nfcorpus/iso/ndcg10": 0.3391,
+  "beir/fiqa/iso/ndcg10": 0.2594,
+  "beir/arguana/iso/ndcg10": 0.4405,
+  "beir/macro/iso/r100": {
+   "mean": 0.6866,
+   "d": 0.0101,
+   "lo": 0.0063,
+   "hi": 0.0146
+  },
+  "beir/scifact/iso/r100": 0.9503,
+  "beir/nfcorpus/iso/r100": 0.2848,
+  "beir/fiqa/iso/r100": 0.5478,
+  "beir/arguana/iso/r100": 0.9637,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9417,
+   "d": -0.0004,
+   "lo": -0.0104,
+   "hi": 0.0092
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2758,
+   "d": 0.0298,
+   "lo": 0.0078,
+   "hi": 0.0569
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.44,
+   "d": 0.0067,
+   "lo": -0.0267,
+   "hi": 0.04
+  },
+  "postings/muninn/full": 362.2841,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9417,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2768,
+   "d": 0.031,
+   "lo": 0.0088,
+   "hi": 0.058
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.44,
+   "d": 0.0067,
+   "lo": -0.0333,
+   "hi": 0.0467
+  },
+  "postings/muninn/pruned": 297.5112,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9383,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2758,
+   "d": 0.0298,
+   "lo": 0.0051,
+   "hi": 0.0577
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4467,
+   "d": 0.0133,
+   "lo": -0.0333,
+   "hi": 0.0533
+  },
+  "postings/muninn/iso": 196.1984,
+  "site/all/full/mrr10": {
+   "mean": 0.6378,
+   "d": 0.0097,
+   "lo": 0.0034,
+   "hi": 0.0176
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6889,
+   "d": 0.0178,
+   "lo": 0.0067,
+   "hi": 0.0311
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8895,
+   "d": 0.0003,
+   "lo": -0.0032,
+   "hi": 0.0044
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0729,
+   "d": 0.0248,
+   "lo": 0.0078,
+   "hi": 0.0463
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1067,
+   "d": 0.0533,
+   "lo": 0.02,
+   "hi": 0.0867
+  },
+  "postings/site/full": 544.5336,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6348,
+   "d": 0.0067,
+   "lo": 0.0018,
+   "hi": 0.0131
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6867,
+   "d": 0.0156,
+   "lo": 0.0044,
+   "hi": 0.0289
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8895,
+   "d": 0.0003,
+   "lo": -0.0032,
+   "hi": 0.0044
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0637,
+   "d": 0.0158,
+   "lo": 0.0032,
+   "hi": 0.0331
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1,
+   "d": 0.0467,
+   "lo": 0.02,
+   "hi": 0.08
+  },
+  "postings/site/pruned": 298.0595,
+  "site/all/iso/mrr10": {
+   "mean": 0.6351,
+   "d": 0.007,
+   "lo": 0.002,
+   "hi": 0.0135
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6867,
+   "d": 0.0156,
+   "lo": 0.0044,
+   "hi": 0.0289
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8895,
+   "d": 0.0003,
+   "lo": -0.0032,
+   "hi": 0.0044
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0647,
+   "d": 0.0167,
+   "lo": 0.0039,
+   "hi": 0.0335
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1,
+   "d": 0.0467,
+   "lo": 0.02,
+   "hi": 0.08
+  },
+  "postings/site/iso": 291.6199
+ },
+ "n15_c0.3_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4272,
+   "d": 0.0021,
+   "lo": -0.0009,
+   "hi": 0.0052
+  },
+  "beir/scifact/full/ndcg10": 0.6956,
+  "beir/nfcorpus/full/ndcg10": 0.3387,
+  "beir/fiqa/full/ndcg10": 0.258,
+  "beir/arguana/full/ndcg10": 0.4164,
+  "beir/macro/full/r100": {
+   "mean": 0.6831,
+   "d": 0.0066,
+   "lo": 0.0022,
+   "hi": 0.0111
+  },
+  "beir/scifact/full/r100": 0.9537,
+  "beir/nfcorpus/full/r100": 0.2881,
+  "beir/fiqa/full/r100": 0.5384,
+  "beir/arguana/full/r100": 0.9523,
+  "postings/beir/scifact/full": 851.0174,
+  "postings/beir/scifact/pruned": 293.9747,
+  "postings/beir/scifact/iso": 409.562,
+  "postings/beir/nfcorpus/full": 931.8203,
+  "postings/beir/nfcorpus/pruned": 295.1142,
+  "postings/beir/nfcorpus/iso": 444.4955,
+  "postings/beir/fiqa/full": 580.3845,
+  "postings/beir/fiqa/pruned": 294.6761,
+  "postings/beir/fiqa/iso": 264.9547,
+  "postings/beir/arguana/full": 744.7446,
+  "postings/beir/arguana/pruned": 296.8982,
+  "postings/beir/arguana/iso": 345.7876,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4299,
+   "d": 0.005,
+   "lo": 0.0021,
+   "hi": 0.0082
+  },
+  "beir/scifact/pruned/ndcg10": 0.6934,
+  "beir/nfcorpus/pruned/ndcg10": 0.3366,
+  "beir/fiqa/pruned/ndcg10": 0.2579,
+  "beir/arguana/pruned/ndcg10": 0.4317,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6832,
+   "d": 0.0072,
+   "lo": 0.003,
+   "hi": 0.0116
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2795,
+  "beir/fiqa/pruned/r100": 0.5422,
+  "beir/arguana/pruned/r100": 0.9573,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4288,
+   "d": 0.0037,
+   "lo": 0.0007,
+   "hi": 0.0064
+  },
+  "beir/scifact/iso/ndcg10": 0.6917,
+  "beir/nfcorpus/iso/ndcg10": 0.3391,
+  "beir/fiqa/iso/ndcg10": 0.2557,
+  "beir/arguana/iso/ndcg10": 0.4286,
+  "beir/macro/iso/r100": {
+   "mean": 0.6824,
+   "d": 0.0059,
+   "lo": 0.0021,
+   "hi": 0.0103
+  },
+  "beir/scifact/iso/r100": 0.9503,
+  "beir/nfcorpus/iso/r100": 0.2834,
+  "beir/fiqa/iso/r100": 0.5409,
+  "beir/arguana/iso/r100": 0.9552,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9417,
+   "d": -0.0004,
+   "lo": -0.0104,
+   "hi": 0.0092
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2704,
+   "d": 0.0244,
+   "lo": 0.0037,
+   "hi": 0.049
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": -0.0333,
+   "hi": 0.0333
+  },
+  "postings/muninn/full": 411.0422,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9417,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2708,
+   "d": 0.025,
+   "lo": 0.0029,
+   "hi": 0.0496
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4467,
+   "d": 0.0133,
+   "lo": -0.02,
+   "hi": 0.0467
+  },
+  "postings/muninn/pruned": 299.1701,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9383,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2637,
+   "d": 0.0178,
+   "lo": -0.0011,
+   "hi": 0.0413
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4533,
+   "d": 0.02,
+   "lo": -0.02,
+   "hi": 0.06
+  },
+  "postings/muninn/iso": 196.3381,
+  "site/all/full/mrr10": {
+   "mean": 0.6388,
+   "d": 0.0107,
+   "lo": 0.0042,
+   "hi": 0.0186
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6889,
+   "d": 0.0178,
+   "lo": 0.0067,
+   "hi": 0.0311
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8902,
+   "d": 0.0011,
+   "lo": -0.0022,
+   "hi": 0.0045
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0751,
+   "d": 0.027,
+   "lo": 0.0096,
+   "hi": 0.0494
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1067,
+   "d": 0.0533,
+   "lo": 0.02,
+   "hi": 0.0933
+  },
+  "postings/site/full": 603.2003,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6336,
+   "d": 0.0055,
+   "lo": 0.002,
+   "hi": 0.0099
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6889,
+   "d": 0.0178,
+   "lo": 0.0067,
+   "hi": 0.0311
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8902,
+   "d": 0.0011,
+   "lo": -0.0022,
+   "hi": 0.0045
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0594,
+   "d": 0.0115,
+   "lo": 0.0035,
+   "hi": 0.0218
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1067,
+   "d": 0.0533,
+   "lo": 0.02,
+   "hi": 0.0867
+  },
+  "postings/site/pruned": 298.0329,
+  "site/all/iso/mrr10": {
+   "mean": 0.6337,
+   "d": 0.0055,
+   "lo": 0.0019,
+   "hi": 0.0099
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6911,
+   "d": 0.02,
+   "lo": 0.0089,
+   "hi": 0.0333
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8902,
+   "d": 0.0011,
+   "lo": -0.0022,
+   "hi": 0.0045
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0596,
+   "d": 0.0115,
+   "lo": 0.0035,
+   "hi": 0.0217
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1133,
+   "d": 0.06,
+   "lo": 0.0267,
+   "hi": 0.1
+  },
+  "postings/site/iso": 292.0242
+ },
+ "n15_c0.4_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4299,
+   "d": 0.0048,
+   "lo": 0.0034,
+   "hi": 0.0061
+  },
+  "beir/scifact/full/ndcg10": 0.6871,
+  "beir/nfcorpus/full/ndcg10": 0.3375,
+  "beir/fiqa/full/ndcg10": 0.2568,
+  "beir/arguana/full/ndcg10": 0.438,
+  "beir/macro/full/r100": {
+   "mean": 0.6794,
+   "d": 0.0029,
+   "lo": 0.0011,
+   "hi": 0.0047
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2674,
+  "beir/fiqa/full/r100": 0.541,
+  "beir/arguana/full/r100": 0.9623,
+  "postings/beir/scifact/full": 384.3948,
+  "postings/beir/scifact/pruned": 299.9755,
+  "postings/beir/scifact/iso": 335.3629,
+  "postings/beir/nfcorpus/full": 418.1833,
+  "postings/beir/nfcorpus/pruned": 299.2097,
+  "postings/beir/nfcorpus/iso": 362.5965,
+  "postings/beir/fiqa/full": 242.7867,
+  "postings/beir/fiqa/pruned": 214.2849,
+  "postings/beir/fiqa/iso": 214.2849,
+  "postings/beir/arguana/full": 314.6913,
+  "postings/beir/arguana/pruned": 276.9092,
+  "postings/beir/arguana/iso": 276.9092,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4296,
+   "d": 0.0047,
+   "lo": 0.003,
+   "hi": 0.0064
+  },
+  "beir/scifact/pruned/ndcg10": 0.6858,
+  "beir/nfcorpus/pruned/ndcg10": 0.3362,
+  "beir/fiqa/pruned/ndcg10": 0.2564,
+  "beir/arguana/pruned/ndcg10": 0.44,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6787,
+   "d": 0.0028,
+   "lo": 0.0009,
+   "hi": 0.0045
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2669,
+  "beir/fiqa/pruned/r100": 0.5393,
+  "beir/arguana/pruned/r100": 0.9616,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4302,
+   "d": 0.0051,
+   "lo": 0.0036,
+   "hi": 0.0065
+  },
+  "beir/scifact/iso/ndcg10": 0.6864,
+  "beir/nfcorpus/iso/ndcg10": 0.3378,
+  "beir/fiqa/iso/ndcg10": 0.2564,
+  "beir/arguana/iso/ndcg10": 0.44,
+  "beir/macro/iso/r100": {
+   "mean": 0.6787,
+   "d": 0.0022,
+   "lo": 0.0003,
+   "hi": 0.0041
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2669,
+  "beir/fiqa/iso/r100": 0.5393,
+  "beir/arguana/iso/r100": 0.9616,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9415,
+   "d": -0.0006,
+   "lo": -0.0017,
+   "hi": 0.0
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2467,
+   "d": 0.0007,
+   "lo": -0.0076,
+   "hi": 0.0106
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4267,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "postings/muninn/full": 175.3118,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9415,
+   "d": -0.0039,
+   "lo": -0.0106,
+   "hi": 0.0
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2471,
+   "d": 0.0013,
+   "lo": -0.0071,
+   "hi": 0.0112
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4267,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "postings/muninn/pruned": 161.1148,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9415,
+   "d": -0.0006,
+   "lo": -0.0017,
+   "hi": 0.0
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2471,
+   "d": 0.0011,
+   "lo": -0.0071,
+   "hi": 0.0111
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4267,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "postings/muninn/iso": 161.1148,
+  "site/all/full/mrr10": {
+   "mean": 0.6278,
+   "d": -0.0003,
+   "lo": -0.0011,
+   "hi": 0.0002
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6733,
+   "d": 0.0022,
+   "lo": 0.0,
+   "hi": 0.0067
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8884,
+   "d": -0.0008,
+   "lo": -0.0023,
+   "hi": 0.0
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0479,
+   "d": -0.0002,
+   "lo": -0.0019,
+   "hi": 0.001
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.06,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "postings/site/full": 267.9571,
+  "site/all/pruned/mrr10": {
+   "mean": 0.628,
+   "d": -0.0001,
+   "lo": -0.001,
+   "hi": 0.001
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8884,
+   "d": -0.0008,
+   "lo": -0.0023,
+   "hi": 0.0
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0485,
+   "d": 0.0006,
+   "lo": -0.0017,
+   "hi": 0.0036
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/pruned": 237.5985,
+  "site/all/iso/mrr10": {
+   "mean": 0.628,
+   "d": -0.0001,
+   "lo": -0.001,
+   "hi": 0.0009
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8884,
+   "d": -0.0008,
+   "lo": -0.0023,
+   "hi": 0.0
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0485,
+   "d": 0.0004,
+   "lo": -0.0018,
+   "hi": 0.0035
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/iso": 237.5985
+ },
+ "n15_c0.4_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4251,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/ndcg10": 0.6884,
+  "beir/nfcorpus/full/ndcg10": 0.3374,
+  "beir/fiqa/full/ndcg10": 0.2516,
+  "beir/arguana/full/ndcg10": 0.423,
+  "beir/macro/full/r100": {
+   "mean": 0.6765,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2676,
+  "beir/fiqa/full/r100": 0.5392,
+  "beir/arguana/full/r100": 0.9523,
+  "postings/beir/scifact/full": 413.5215,
+  "postings/beir/scifact/pruned": 296.5956,
+  "postings/beir/scifact/iso": 361.6961,
+  "postings/beir/nfcorpus/full": 450.4979,
+  "postings/beir/nfcorpus/pruned": 295.9532,
+  "postings/beir/nfcorpus/iso": 391.7751,
+  "postings/beir/fiqa/full": 269.9192,
+  "postings/beir/fiqa/pruned": 239.9516,
+  "postings/beir/fiqa/iso": 239.9516,
+  "postings/beir/arguana/full": 346.1238,
+  "postings/beir/arguana/pruned": 298.6336,
+  "postings/beir/arguana/iso": 305.488,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4249,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/ndcg10": 0.6891,
+  "beir/nfcorpus/pruned/ndcg10": 0.3342,
+  "beir/fiqa/pruned/ndcg10": 0.2519,
+  "beir/arguana/pruned/ndcg10": 0.4243,
+  "beir/macro/pruned/r100": {
+   "mean": 0.676,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2665,
+  "beir/fiqa/pruned/r100": 0.5387,
+  "beir/arguana/pruned/r100": 0.9516,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4251,
+   "d": 0.0,
+   "lo": -0.0008,
+   "hi": 0.0007
+  },
+  "beir/scifact/iso/ndcg10": 0.6874,
+  "beir/nfcorpus/iso/ndcg10": 0.3374,
+  "beir/fiqa/iso/ndcg10": 0.2519,
+  "beir/arguana/iso/ndcg10": 0.4238,
+  "beir/macro/iso/r100": {
+   "mean": 0.6761,
+   "d": -0.0004,
+   "lo": -0.0011,
+   "hi": 0.0001
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2672,
+  "beir/fiqa/iso/r100": 0.5387,
+  "beir/arguana/iso/r100": 0.9516,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9421,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.246,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/full": 196.9882,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9454,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2458,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/pruned": 181.4981,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9454,
+   "d": 0.0033,
+   "lo": 0.0,
+   "hi": 0.01
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2458,
+   "d": -0.0002,
+   "lo": -0.0006,
+   "hi": 0.0002
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/iso": 181.4981,
+  "site/all/full/mrr10": {
+   "mean": 0.6281,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0481,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/full": 294.5978,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6281,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0479,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/pruned": 262.0038,
+  "site/all/iso/mrr10": {
+   "mean": 0.6281,
+   "d": -0.0001,
+   "lo": -0.0002,
+   "hi": 0.0
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0479,
+   "d": -0.0002,
+   "lo": -0.0005,
+   "hi": 0.0
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/iso": 262.0038
+ },
+ "n25_c0.25_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4331,
+   "d": 0.008,
+   "lo": 0.0037,
+   "hi": 0.0123
+  },
+  "beir/scifact/full/ndcg10": 0.7027,
+  "beir/nfcorpus/full/ndcg10": 0.3427,
+  "beir/fiqa/full/ndcg10": 0.2648,
+  "beir/arguana/full/ndcg10": 0.4223,
+  "beir/macro/full/r100": {
+   "mean": 0.6881,
+   "d": 0.0116,
+   "lo": 0.0068,
+   "hi": 0.0171
+  },
+  "beir/scifact/full/r100": 0.9537,
+  "beir/nfcorpus/full/r100": 0.299,
+  "beir/fiqa/full/r100": 0.5469,
+  "beir/arguana/full/r100": 0.9531,
+  "postings/beir/scifact/full": 1483.8796,
+  "postings/beir/scifact/pruned": 294.6334,
+  "postings/beir/scifact/iso": 407.9267,
+  "postings/beir/nfcorpus/full": 1603.0498,
+  "postings/beir/nfcorpus/pruned": 292.9882,
+  "postings/beir/nfcorpus/iso": 442.0314,
+  "postings/beir/fiqa/full": 974.3487,
+  "postings/beir/fiqa/pruned": 294.3944,
+  "postings/beir/fiqa/iso": 263.4382,
+  "postings/beir/arguana/full": 1285.4754,
+  "postings/beir/arguana/pruned": 293.1069,
+  "postings/beir/arguana/iso": 345.9741,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4334,
+   "d": 0.0085,
+   "lo": 0.0046,
+   "hi": 0.0123
+  },
+  "beir/scifact/pruned/ndcg10": 0.6906,
+  "beir/nfcorpus/pruned/ndcg10": 0.3373,
+  "beir/fiqa/pruned/ndcg10": 0.2612,
+  "beir/arguana/pruned/ndcg10": 0.4443,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6889,
+   "d": 0.013,
+   "lo": 0.0083,
+   "hi": 0.0182
+  },
+  "beir/scifact/pruned/r100": 0.957,
+  "beir/nfcorpus/pruned/r100": 0.2844,
+  "beir/fiqa/pruned/r100": 0.5463,
+  "beir/arguana/pruned/r100": 0.968,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4341,
+   "d": 0.009,
+   "lo": 0.0049,
+   "hi": 0.013
+  },
+  "beir/scifact/iso/ndcg10": 0.6952,
+  "beir/nfcorpus/iso/ndcg10": 0.3376,
+  "beir/fiqa/iso/ndcg10": 0.2625,
+  "beir/arguana/iso/ndcg10": 0.4412,
+  "beir/macro/iso/r100": {
+   "mean": 0.6893,
+   "d": 0.0127,
+   "lo": 0.0074,
+   "hi": 0.0181
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2939,
+  "beir/fiqa/iso/r100": 0.5488,
+  "beir/arguana/iso/r100": 0.9673,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9408,
+   "d": -0.0013,
+   "lo": -0.0137,
+   "hi": 0.0092
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3025,
+   "d": 0.0565,
+   "lo": 0.0308,
+   "hi": 0.0905
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.48,
+   "d": 0.0467,
+   "lo": 0.0,
+   "hi": 0.0933
+  },
+  "postings/muninn/full": 702.6754,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9411,
+   "d": -0.0043,
+   "lo": -0.0133,
+   "hi": 0.0003
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2997,
+   "d": 0.0539,
+   "lo": 0.0263,
+   "hi": 0.088
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4533,
+   "d": 0.02,
+   "lo": -0.02,
+   "hi": 0.06
+  },
+  "postings/muninn/pruned": 293.73,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9391,
+   "d": -0.003,
+   "lo": -0.01,
+   "hi": 0.0008
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2869,
+   "d": 0.041,
+   "lo": 0.0132,
+   "hi": 0.0749
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4733,
+   "d": 0.04,
+   "lo": -0.0068,
+   "hi": 0.0867
+  },
+  "postings/muninn/iso": 191.9972,
+  "site/all/full/mrr10": {
+   "mean": 0.6422,
+   "d": 0.014,
+   "lo": 0.0065,
+   "hi": 0.0235
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6956,
+   "d": 0.0244,
+   "lo": 0.0111,
+   "hi": 0.04
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0826,
+   "d": 0.0345,
+   "lo": 0.0138,
+   "hi": 0.0595
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1267,
+   "d": 0.0733,
+   "lo": 0.0333,
+   "hi": 0.12
+  },
+  "postings/site/full": 1054.7026,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6422,
+   "d": 0.0141,
+   "lo": 0.0066,
+   "hi": 0.0235
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.7,
+   "d": 0.0289,
+   "lo": 0.0156,
+   "hi": 0.0467
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0826,
+   "d": 0.0346,
+   "lo": 0.0149,
+   "hi": 0.0596
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.14,
+   "d": 0.0867,
+   "lo": 0.0467,
+   "hi": 0.14
+  },
+  "postings/site/pruned": 294.8888,
+  "site/all/iso/mrr10": {
+   "mean": 0.6416,
+   "d": 0.0134,
+   "lo": 0.0061,
+   "hi": 0.0228
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0422
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0809,
+   "d": 0.0328,
+   "lo": 0.0133,
+   "hi": 0.0564
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.04,
+   "hi": 0.1267
+  },
+  "postings/site/iso": 287.1817
+ },
+ "n25_c0.25_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4296,
+   "d": 0.0045,
+   "lo": 0.0003,
+   "hi": 0.0089
+  },
+  "beir/scifact/full/ndcg10": 0.7037,
+  "beir/nfcorpus/full/ndcg10": 0.3431,
+  "beir/fiqa/full/ndcg10": 0.2619,
+  "beir/arguana/full/ndcg10": 0.4096,
+  "beir/macro/full/r100": {
+   "mean": 0.6847,
+   "d": 0.0081,
+   "lo": 0.0035,
+   "hi": 0.0137
+  },
+  "beir/scifact/full/r100": 0.9537,
+  "beir/nfcorpus/full/r100": 0.2992,
+  "beir/fiqa/full/r100": 0.542,
+  "beir/arguana/full/r100": 0.9438,
+  "postings/beir/scifact/full": 1646.8545,
+  "postings/beir/scifact/pruned": 292.6124,
+  "postings/beir/scifact/iso": 404.6618,
+  "postings/beir/nfcorpus/full": 1780.4803,
+  "postings/beir/nfcorpus/pruned": 299.1467,
+  "postings/beir/nfcorpus/iso": 439.1363,
+  "postings/beir/fiqa/full": 1123.1493,
+  "postings/beir/fiqa/pruned": 298.059,
+  "postings/beir/fiqa/iso": 268.047,
+  "postings/beir/arguana/full": 1454.8829,
+  "postings/beir/arguana/pruned": 296.3339,
+  "postings/beir/arguana/iso": 338.1433,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4306,
+   "d": 0.0057,
+   "lo": 0.0018,
+   "hi": 0.0096
+  },
+  "beir/scifact/pruned/ndcg10": 0.6931,
+  "beir/nfcorpus/pruned/ndcg10": 0.3366,
+  "beir/fiqa/pruned/ndcg10": 0.2582,
+  "beir/arguana/pruned/ndcg10": 0.4344,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6849,
+   "d": 0.0089,
+   "lo": 0.004,
+   "hi": 0.0143
+  },
+  "beir/scifact/pruned/r100": 0.957,
+  "beir/nfcorpus/pruned/r100": 0.2841,
+  "beir/fiqa/pruned/r100": 0.5375,
+  "beir/arguana/pruned/r100": 0.9609,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.43,
+   "d": 0.0049,
+   "lo": 0.0013,
+   "hi": 0.0089
+  },
+  "beir/scifact/iso/ndcg10": 0.6943,
+  "beir/nfcorpus/iso/ndcg10": 0.3382,
+  "beir/fiqa/iso/ndcg10": 0.2566,
+  "beir/arguana/iso/ndcg10": 0.431,
+  "beir/macro/iso/r100": {
+   "mean": 0.684,
+   "d": 0.0075,
+   "lo": 0.0018,
+   "hi": 0.0129
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.292,
+  "beir/fiqa/iso/r100": 0.5356,
+  "beir/arguana/iso/r100": 0.9616,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9413,
+   "d": -0.0007,
+   "lo": -0.013,
+   "hi": 0.01
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3049,
+   "d": 0.059,
+   "lo": 0.0326,
+   "hi": 0.0916
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.48,
+   "d": 0.0467,
+   "lo": 0.0,
+   "hi": 0.0933
+  },
+  "postings/muninn/full": 828.2572,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9413,
+   "d": -0.0041,
+   "lo": -0.0133,
+   "hi": 0.0008
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.295,
+   "d": 0.0492,
+   "lo": 0.0225,
+   "hi": 0.084
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.46,
+   "d": 0.0267,
+   "lo": -0.02,
+   "hi": 0.0667
+  },
+  "postings/muninn/pruned": 293.7636,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9394,
+   "d": -0.0026,
+   "lo": -0.01,
+   "hi": 0.0014
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2765,
+   "d": 0.0305,
+   "lo": 0.0031,
+   "hi": 0.0652
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.46,
+   "d": 0.0267,
+   "lo": -0.02,
+   "hi": 0.0668
+  },
+  "postings/muninn/iso": 195.7477,
+  "site/all/full/mrr10": {
+   "mean": 0.6434,
+   "d": 0.0152,
+   "lo": 0.0069,
+   "hi": 0.0253
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6956,
+   "d": 0.0244,
+   "lo": 0.0111,
+   "hi": 0.04
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0855,
+   "d": 0.0374,
+   "lo": 0.0145,
+   "hi": 0.066
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1267,
+   "d": 0.0733,
+   "lo": 0.0333,
+   "hi": 0.12
+  },
+  "postings/site/full": 1202.1631,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6421,
+   "d": 0.014,
+   "lo": 0.0063,
+   "hi": 0.0238
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0422
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0816,
+   "d": 0.0336,
+   "lo": 0.0121,
+   "hi": 0.0579
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.04,
+   "hi": 0.1267
+  },
+  "postings/site/pruned": 296.7927,
+  "site/all/iso/mrr10": {
+   "mean": 0.641,
+   "d": 0.0128,
+   "lo": 0.0056,
+   "hi": 0.022
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0422
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0782,
+   "d": 0.0301,
+   "lo": 0.0106,
+   "hi": 0.0549
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.04,
+   "hi": 0.1267
+  },
+  "postings/site/iso": 289.3124
+ },
+ "n25_c0.2_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4295,
+   "d": 0.0044,
+   "lo": -0.0006,
+   "hi": 0.0091
+  },
+  "beir/scifact/full/ndcg10": 0.7042,
+  "beir/nfcorpus/full/ndcg10": 0.3447,
+  "beir/fiqa/full/ndcg10": 0.2617,
+  "beir/arguana/full/ndcg10": 0.4075,
+  "beir/macro/full/r100": {
+   "mean": 0.6855,
+   "d": 0.0089,
+   "lo": 0.0027,
+   "hi": 0.0152
+  },
+  "beir/scifact/full/r100": 0.951,
+  "beir/nfcorpus/full/r100": 0.3043,
+  "beir/fiqa/full/r100": 0.5449,
+  "beir/arguana/full/r100": 0.9417,
+  "postings/beir/scifact/full": 2542.7467,
+  "postings/beir/scifact/pruned": 294.3351,
+  "postings/beir/scifact/iso": 406.0833,
+  "postings/beir/nfcorpus/full": 2692.5519,
+  "postings/beir/nfcorpus/pruned": 294.8626,
+  "postings/beir/nfcorpus/iso": 445.158,
+  "postings/beir/fiqa/full": 1566.2188,
+  "postings/beir/fiqa/pruned": 291.0546,
+  "postings/beir/fiqa/iso": 264.2472,
+  "postings/beir/arguana/full": 2064.0395,
+  "postings/beir/arguana/pruned": 292.3914,
+  "postings/beir/arguana/iso": 341.5843,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4343,
+   "d": 0.0094,
+   "lo": 0.0044,
+   "hi": 0.014
+  },
+  "beir/scifact/pruned/ndcg10": 0.6951,
+  "beir/nfcorpus/pruned/ndcg10": 0.3401,
+  "beir/fiqa/pruned/ndcg10": 0.2619,
+  "beir/arguana/pruned/ndcg10": 0.44,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6906,
+   "d": 0.0146,
+   "lo": 0.008,
+   "hi": 0.0213
+  },
+  "beir/scifact/pruned/r100": 0.9577,
+  "beir/nfcorpus/pruned/r100": 0.2932,
+  "beir/fiqa/pruned/r100": 0.5441,
+  "beir/arguana/pruned/r100": 0.9673,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4352,
+   "d": 0.0101,
+   "lo": 0.0054,
+   "hi": 0.0145
+  },
+  "beir/scifact/iso/ndcg10": 0.696,
+  "beir/nfcorpus/iso/ndcg10": 0.3432,
+  "beir/fiqa/iso/ndcg10": 0.2632,
+  "beir/arguana/iso/ndcg10": 0.4385,
+  "beir/macro/iso/r100": {
+   "mean": 0.6901,
+   "d": 0.0136,
+   "lo": 0.0068,
+   "hi": 0.02
+  },
+  "beir/scifact/iso/r100": 0.9477,
+  "beir/nfcorpus/iso/r100": 0.2973,
+  "beir/fiqa/iso/r100": 0.5461,
+  "beir/arguana/iso/r100": 0.9694,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9473,
+   "d": 0.0053,
+   "lo": -0.013,
+   "hi": 0.023
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3281,
+   "d": 0.0821,
+   "lo": 0.0472,
+   "hi": 0.119
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4933,
+   "d": 0.06,
+   "lo": 0.0067,
+   "hi": 0.1135
+  },
+  "postings/muninn/full": 1224.0449,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9443,
+   "d": -0.0011,
+   "lo": -0.0133,
+   "hi": 0.01
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.3023,
+   "d": 0.0565,
+   "lo": 0.0252,
+   "hi": 0.0957
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.48,
+   "d": 0.0467,
+   "lo": -0.0133,
+   "hi": 0.1067
+  },
+  "postings/muninn/pruned": 298.2427,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9391,
+   "d": -0.003,
+   "lo": -0.0107,
+   "hi": 0.0014
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.296,
+   "d": 0.05,
+   "lo": 0.0209,
+   "hi": 0.0901
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.48,
+   "d": 0.0467,
+   "lo": -0.0067,
+   "hi": 0.0933
+  },
+  "postings/muninn/iso": 195.4055,
+  "site/all/full/mrr10": {
+   "mean": 0.6478,
+   "d": 0.0197,
+   "lo": 0.0082,
+   "hi": 0.0332
+  },
+  "site/all/full/hit5": {
+   "mean": 0.7022,
+   "d": 0.0311,
+   "lo": 0.0156,
+   "hi": 0.0511
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.1018,
+   "d": 0.0537,
+   "lo": 0.0227,
+   "hi": 0.0909
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1467,
+   "d": 0.0933,
+   "lo": 0.0467,
+   "hi": 0.1467
+  },
+  "postings/site/full": 1934.5352,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6454,
+   "d": 0.0173,
+   "lo": 0.0075,
+   "hi": 0.0293
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.7,
+   "d": 0.0289,
+   "lo": 0.0133,
+   "hi": 0.0467
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0944,
+   "d": 0.0465,
+   "lo": 0.0205,
+   "hi": 0.0776
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.14,
+   "d": 0.0867,
+   "lo": 0.04,
+   "hi": 0.14
+  },
+  "postings/site/pruned": 298.8153,
+  "site/all/iso/mrr10": {
+   "mean": 0.6442,
+   "d": 0.016,
+   "lo": 0.0067,
+   "hi": 0.0274
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.7,
+   "d": 0.0289,
+   "lo": 0.0133,
+   "hi": 0.0467
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0908,
+   "d": 0.0427,
+   "lo": 0.0178,
+   "hi": 0.0717
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.14,
+   "d": 0.0867,
+   "lo": 0.04,
+   "hi": 0.14
+  },
+  "postings/site/iso": 289.7242
+ },
+ "n25_c0.2_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4246,
+   "d": -0.0005,
+   "lo": -0.0055,
+   "hi": 0.0045
+  },
+  "beir/scifact/full/ndcg10": 0.706,
+  "beir/nfcorpus/full/ndcg10": 0.3437,
+  "beir/fiqa/full/ndcg10": 0.2581,
+  "beir/arguana/full/ndcg10": 0.3907,
+  "beir/macro/full/r100": {
+   "mean": 0.6816,
+   "d": 0.005,
+   "lo": -0.0015,
+   "hi": 0.0115
+  },
+  "beir/scifact/full/r100": 0.9503,
+  "beir/nfcorpus/full/r100": 0.3043,
+  "beir/fiqa/full/r100": 0.5378,
+  "beir/arguana/full/r100": 0.9339,
+  "postings/beir/scifact/full": 2969.9311,
+  "postings/beir/scifact/pruned": 297.2427,
+  "postings/beir/scifact/iso": 410.8921,
+  "postings/beir/nfcorpus/full": 3151.0705,
+  "postings/beir/nfcorpus/pruned": 299.548,
+  "postings/beir/nfcorpus/iso": 440.0204,
+  "postings/beir/fiqa/full": 1968.6836,
+  "postings/beir/fiqa/pruned": 292.7208,
+  "postings/beir/fiqa/iso": 266.5143,
+  "postings/beir/arguana/full": 2517.319,
+  "postings/beir/arguana/pruned": 292.8845,
+  "postings/beir/arguana/iso": 341.015,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4309,
+   "d": 0.006,
+   "lo": 0.0015,
+   "hi": 0.0105
+  },
+  "beir/scifact/pruned/ndcg10": 0.6942,
+  "beir/nfcorpus/pruned/ndcg10": 0.3397,
+  "beir/fiqa/pruned/ndcg10": 0.2589,
+  "beir/arguana/pruned/ndcg10": 0.4307,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6862,
+   "d": 0.0103,
+   "lo": 0.0034,
+   "hi": 0.0166
+  },
+  "beir/scifact/pruned/r100": 0.951,
+  "beir/nfcorpus/pruned/r100": 0.293,
+  "beir/fiqa/pruned/r100": 0.5357,
+  "beir/arguana/pruned/r100": 0.9651,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4316,
+   "d": 0.0065,
+   "lo": 0.002,
+   "hi": 0.0108
+  },
+  "beir/scifact/iso/ndcg10": 0.6994,
+  "beir/nfcorpus/iso/ndcg10": 0.3424,
+  "beir/fiqa/iso/ndcg10": 0.2601,
+  "beir/arguana/iso/ndcg10": 0.4243,
+  "beir/macro/iso/r100": {
+   "mean": 0.6857,
+   "d": 0.0091,
+   "lo": 0.0028,
+   "hi": 0.0149
+  },
+  "beir/scifact/iso/r100": 0.9497,
+  "beir/nfcorpus/iso/r100": 0.2945,
+  "beir/fiqa/iso/r100": 0.5376,
+  "beir/arguana/iso/r100": 0.9609,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9484,
+   "d": 0.0064,
+   "lo": -0.0107,
+   "hi": 0.0234
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3235,
+   "d": 0.0775,
+   "lo": 0.0443,
+   "hi": 0.1144
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4867,
+   "d": 0.0533,
+   "lo": -0.0133,
+   "hi": 0.1135
+  },
+  "postings/muninn/full": 1571.6049,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.941,
+   "d": -0.0044,
+   "lo": -0.014,
+   "hi": 0.0008
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2983,
+   "d": 0.0525,
+   "lo": 0.0213,
+   "hi": 0.0912
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.46,
+   "d": 0.0267,
+   "lo": -0.0333,
+   "hi": 0.0867
+  },
+  "postings/muninn/pruned": 293.2973,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9424,
+   "d": 0.0004,
+   "lo": -0.0096,
+   "hi": 0.01
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2895,
+   "d": 0.0435,
+   "lo": 0.0118,
+   "hi": 0.0821
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4667,
+   "d": 0.0333,
+   "lo": -0.02,
+   "hi": 0.08
+  },
+  "postings/muninn/iso": 195.0871,
+  "site/all/full/mrr10": {
+   "mean": 0.6499,
+   "d": 0.0217,
+   "lo": 0.0112,
+   "hi": 0.0345
+  },
+  "site/all/full/hit5": {
+   "mean": 0.7067,
+   "d": 0.0356,
+   "lo": 0.02,
+   "hi": 0.0556
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9487,
+   "d": 0.0015,
+   "lo": -0.007,
+   "hi": 0.0117
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.1073,
+   "d": 0.0592,
+   "lo": 0.0286,
+   "hi": 0.0943
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.16,
+   "d": 0.1067,
+   "lo": 0.0598,
+   "hi": 0.1602
+  },
+  "postings/site/full": 2340.86,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6431,
+   "d": 0.015,
+   "lo": 0.0055,
+   "hi": 0.0266
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.7022,
+   "d": 0.0311,
+   "lo": 0.0156,
+   "hi": 0.0489
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0868,
+   "d": 0.0388,
+   "lo": 0.0135,
+   "hi": 0.068
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1467,
+   "d": 0.0933,
+   "lo": 0.0532,
+   "hi": 0.14
+  },
+  "postings/site/pruned": 297.501,
+  "site/all/iso/mrr10": {
+   "mean": 0.6422,
+   "d": 0.014,
+   "lo": 0.0048,
+   "hi": 0.0253
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.7,
+   "d": 0.0289,
+   "lo": 0.0156,
+   "hi": 0.0445
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0841,
+   "d": 0.036,
+   "lo": 0.0111,
+   "hi": 0.0655
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.14,
+   "d": 0.0867,
+   "lo": 0.0467,
+   "hi": 0.1333
+  },
+  "postings/site/iso": 288.5716
+ },
+ "n25_c0.3_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4322,
+   "d": 0.0071,
+   "lo": 0.0037,
+   "hi": 0.0104
+  },
+  "beir/scifact/full/ndcg10": 0.6972,
+  "beir/nfcorpus/full/ndcg10": 0.3382,
+  "beir/fiqa/full/ndcg10": 0.2614,
+  "beir/arguana/full/ndcg10": 0.4318,
+  "beir/macro/full/r100": {
+   "mean": 0.6865,
+   "d": 0.0099,
+   "lo": 0.0057,
+   "hi": 0.0147
+  },
+  "beir/scifact/full/r100": 0.9537,
+  "beir/nfcorpus/full/r100": 0.2881,
+  "beir/fiqa/full/r100": 0.5453,
+  "beir/arguana/full/r100": 0.9587,
+  "postings/beir/scifact/full": 841.3332,
+  "postings/beir/scifact/pruned": 299.5761,
+  "postings/beir/scifact/iso": 405.4131,
+  "postings/beir/nfcorpus/full": 932.0542,
+  "postings/beir/nfcorpus/pruned": 295.8624,
+  "postings/beir/nfcorpus/iso": 442.0663,
+  "postings/beir/fiqa/full": 557.7179,
+  "postings/beir/fiqa/pruned": 296.7823,
+  "postings/beir/fiqa/iso": 264.6049,
+  "postings/beir/arguana/full": 730.3112,
+  "postings/beir/arguana/pruned": 298.8212,
+  "postings/beir/arguana/iso": 344.3958,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4309,
+   "d": 0.006,
+   "lo": 0.0031,
+   "hi": 0.0091
+  },
+  "beir/scifact/pruned/ndcg10": 0.6877,
+  "beir/nfcorpus/pruned/ndcg10": 0.3358,
+  "beir/fiqa/pruned/ndcg10": 0.2594,
+  "beir/arguana/pruned/ndcg10": 0.4407,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6861,
+   "d": 0.0101,
+   "lo": 0.006,
+   "hi": 0.0149
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2809,
+  "beir/fiqa/pruned/r100": 0.5453,
+  "beir/arguana/pruned/r100": 0.9644,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4338,
+   "d": 0.0087,
+   "lo": 0.0055,
+   "hi": 0.012
+  },
+  "beir/scifact/iso/ndcg10": 0.6957,
+  "beir/nfcorpus/iso/ndcg10": 0.3391,
+  "beir/fiqa/iso/ndcg10": 0.2607,
+  "beir/arguana/iso/ndcg10": 0.4396,
+  "beir/macro/iso/r100": {
+   "mean": 0.6866,
+   "d": 0.01,
+   "lo": 0.0061,
+   "hi": 0.0145
+  },
+  "beir/scifact/iso/r100": 0.9503,
+  "beir/nfcorpus/iso/r100": 0.2849,
+  "beir/fiqa/iso/r100": 0.548,
+  "beir/arguana/iso/r100": 0.963,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9422,
+   "d": 0.0002,
+   "lo": -0.0098,
+   "hi": 0.01
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2826,
+   "d": 0.0366,
+   "lo": 0.0119,
+   "hi": 0.0651
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4467,
+   "d": 0.0133,
+   "lo": -0.02,
+   "hi": 0.0467
+  },
+  "postings/muninn/full": 386.3491,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9417,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2822,
+   "d": 0.0364,
+   "lo": 0.0128,
+   "hi": 0.0646
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.44,
+   "d": 0.0067,
+   "lo": -0.0333,
+   "hi": 0.04
+  },
+  "postings/muninn/pruned": 297.2717,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9383,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2748,
+   "d": 0.0289,
+   "lo": 0.0042,
+   "hi": 0.0569
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4467,
+   "d": 0.0133,
+   "lo": -0.0333,
+   "hi": 0.0533
+  },
+  "postings/muninn/iso": 193.3557,
+  "site/all/full/mrr10": {
+   "mean": 0.6378,
+   "d": 0.0097,
+   "lo": 0.0034,
+   "hi": 0.0176
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6889,
+   "d": 0.0178,
+   "lo": 0.0067,
+   "hi": 0.0311
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8895,
+   "d": 0.0003,
+   "lo": -0.0032,
+   "hi": 0.0044
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0729,
+   "d": 0.0248,
+   "lo": 0.0078,
+   "hi": 0.0463
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1067,
+   "d": 0.0533,
+   "lo": 0.02,
+   "hi": 0.0867
+  },
+  "postings/site/full": 577.7383,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6342,
+   "d": 0.0061,
+   "lo": 0.0021,
+   "hi": 0.011
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6867,
+   "d": 0.0156,
+   "lo": 0.0044,
+   "hi": 0.0289
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8895,
+   "d": 0.0003,
+   "lo": -0.0032,
+   "hi": 0.0044
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.062,
+   "d": 0.014,
+   "lo": 0.0043,
+   "hi": 0.0269
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1,
+   "d": 0.0467,
+   "lo": 0.02,
+   "hi": 0.08
+  },
+  "postings/site/pruned": 293.5116,
+  "site/all/iso/mrr10": {
+   "mean": 0.6342,
+   "d": 0.006,
+   "lo": 0.002,
+   "hi": 0.0109
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6867,
+   "d": 0.0156,
+   "lo": 0.0044,
+   "hi": 0.0289
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8895,
+   "d": 0.0003,
+   "lo": -0.0032,
+   "hi": 0.0044
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.062,
+   "d": 0.0139,
+   "lo": 0.0041,
+   "hi": 0.0268
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1,
+   "d": 0.0467,
+   "lo": 0.02,
+   "hi": 0.08
+  },
+  "postings/site/iso": 293.5116
+ },
+ "n25_c0.3_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4276,
+   "d": 0.0025,
+   "lo": -0.0008,
+   "hi": 0.0061
+  },
+  "beir/scifact/full/ndcg10": 0.698,
+  "beir/nfcorpus/full/ndcg10": 0.3378,
+  "beir/fiqa/full/ndcg10": 0.2585,
+  "beir/arguana/full/ndcg10": 0.4162,
+  "beir/macro/full/r100": {
+   "mean": 0.6821,
+   "d": 0.0056,
+   "lo": 0.0016,
+   "hi": 0.0099
+  },
+  "beir/scifact/full/r100": 0.9503,
+  "beir/nfcorpus/full/r100": 0.2882,
+  "beir/fiqa/full/r100": 0.5382,
+  "beir/arguana/full/r100": 0.9516,
+  "postings/beir/scifact/full": 911.307,
+  "postings/beir/scifact/pruned": 296.8864,
+  "postings/beir/scifact/iso": 406.6407,
+  "postings/beir/nfcorpus/full": 1009.1255,
+  "postings/beir/nfcorpus/pruned": 299.014,
+  "postings/beir/nfcorpus/iso": 443.3165,
+  "postings/beir/fiqa/full": 620.4888,
+  "postings/beir/fiqa/pruned": 297.6707,
+  "postings/beir/fiqa/iso": 266.934,
+  "postings/beir/arguana/full": 800.7916,
+  "postings/beir/arguana/pruned": 299.2977,
+  "postings/beir/arguana/iso": 341.7981,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4298,
+   "d": 0.0049,
+   "lo": 0.0019,
+   "hi": 0.0082
+  },
+  "beir/scifact/pruned/ndcg10": 0.6932,
+  "beir/nfcorpus/pruned/ndcg10": 0.3364,
+  "beir/fiqa/pruned/ndcg10": 0.2584,
+  "beir/arguana/pruned/ndcg10": 0.4311,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6833,
+   "d": 0.0074,
+   "lo": 0.0031,
+   "hi": 0.0117
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2796,
+  "beir/fiqa/pruned/r100": 0.5427,
+  "beir/arguana/pruned/r100": 0.9573,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4284,
+   "d": 0.0033,
+   "lo": 0.0004,
+   "hi": 0.0061
+  },
+  "beir/scifact/iso/ndcg10": 0.6918,
+  "beir/nfcorpus/iso/ndcg10": 0.3385,
+  "beir/fiqa/iso/ndcg10": 0.2559,
+  "beir/arguana/iso/ndcg10": 0.4276,
+  "beir/macro/iso/r100": {
+   "mean": 0.6831,
+   "d": 0.0066,
+   "lo": 0.0028,
+   "hi": 0.011
+  },
+  "beir/scifact/iso/r100": 0.9503,
+  "beir/nfcorpus/iso/r100": 0.2836,
+  "beir/fiqa/iso/r100": 0.5413,
+  "beir/arguana/iso/r100": 0.9573,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9422,
+   "d": 0.0002,
+   "lo": -0.0098,
+   "hi": 0.01
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2763,
+   "d": 0.0304,
+   "lo": 0.0071,
+   "hi": 0.0559
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.44,
+   "d": 0.0067,
+   "lo": -0.0267,
+   "hi": 0.04
+  },
+  "postings/muninn/full": 435.4428,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9417,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2712,
+   "d": 0.0253,
+   "lo": 0.0028,
+   "hi": 0.051
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4467,
+   "d": 0.0133,
+   "lo": -0.02,
+   "hi": 0.0467
+  },
+  "postings/muninn/pruned": 295.2959,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9383,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2681,
+   "d": 0.0221,
+   "lo": 0.0013,
+   "hi": 0.0474
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4533,
+   "d": 0.02,
+   "lo": -0.02,
+   "hi": 0.06
+  },
+  "postings/muninn/iso": 193.289,
+  "site/all/full/mrr10": {
+   "mean": 0.6387,
+   "d": 0.0106,
+   "lo": 0.0041,
+   "hi": 0.0185
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6889,
+   "d": 0.0178,
+   "lo": 0.0067,
+   "hi": 0.0311
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8902,
+   "d": 0.0011,
+   "lo": -0.0022,
+   "hi": 0.0045
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0748,
+   "d": 0.0267,
+   "lo": 0.0091,
+   "hi": 0.0487
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1067,
+   "d": 0.0533,
+   "lo": 0.02,
+   "hi": 0.0933
+  },
+  "postings/site/full": 636.7764,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6339,
+   "d": 0.0058,
+   "lo": 0.0022,
+   "hi": 0.0103
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6889,
+   "d": 0.0178,
+   "lo": 0.0067,
+   "hi": 0.0311
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8902,
+   "d": 0.0011,
+   "lo": -0.0022,
+   "hi": 0.0045
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0603,
+   "d": 0.0124,
+   "lo": 0.0042,
+   "hi": 0.0231
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1067,
+   "d": 0.0533,
+   "lo": 0.02,
+   "hi": 0.0867
+  },
+  "postings/site/pruned": 299.5079,
+  "site/all/iso/mrr10": {
+   "mean": 0.634,
+   "d": 0.0058,
+   "lo": 0.0022,
+   "hi": 0.0103
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6911,
+   "d": 0.02,
+   "lo": 0.0089,
+   "hi": 0.0333
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8902,
+   "d": 0.0011,
+   "lo": -0.0022,
+   "hi": 0.0045
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0605,
+   "d": 0.0124,
+   "lo": 0.0041,
+   "hi": 0.0233
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1133,
+   "d": 0.06,
+   "lo": 0.0267,
+   "hi": 0.1
+  },
+  "postings/site/iso": 293.3721
+ },
+ "n25_c0.4_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4299,
+   "d": 0.0048,
+   "lo": 0.0034,
+   "hi": 0.0061
+  },
+  "beir/scifact/full/ndcg10": 0.6872,
+  "beir/nfcorpus/full/ndcg10": 0.3375,
+  "beir/fiqa/full/ndcg10": 0.2568,
+  "beir/arguana/full/ndcg10": 0.438,
+  "beir/macro/full/r100": {
+   "mean": 0.6794,
+   "d": 0.0029,
+   "lo": 0.0011,
+   "hi": 0.0047
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2674,
+  "beir/fiqa/full/r100": 0.541,
+  "beir/arguana/full/r100": 0.9623,
+  "postings/beir/scifact/full": 385.4717,
+  "postings/beir/scifact/pruned": 296.4503,
+  "postings/beir/scifact/iso": 335.9776,
+  "postings/beir/nfcorpus/full": 419.6961,
+  "postings/beir/nfcorpus/pruned": 299.7908,
+  "postings/beir/nfcorpus/iso": 363.4729,
+  "postings/beir/fiqa/full": 242.8904,
+  "postings/beir/fiqa/pruned": 214.306,
+  "postings/beir/fiqa/iso": 214.306,
+  "postings/beir/arguana/full": 314.963,
+  "postings/beir/arguana/pruned": 276.9428,
+  "postings/beir/arguana/iso": 276.9428,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4296,
+   "d": 0.0047,
+   "lo": 0.003,
+   "hi": 0.0064
+  },
+  "beir/scifact/pruned/ndcg10": 0.6858,
+  "beir/nfcorpus/pruned/ndcg10": 0.3362,
+  "beir/fiqa/pruned/ndcg10": 0.2564,
+  "beir/arguana/pruned/ndcg10": 0.44,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6787,
+   "d": 0.0028,
+   "lo": 0.0009,
+   "hi": 0.0045
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2669,
+  "beir/fiqa/pruned/r100": 0.5393,
+  "beir/arguana/pruned/r100": 0.9616,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4302,
+   "d": 0.0051,
+   "lo": 0.0036,
+   "hi": 0.0065
+  },
+  "beir/scifact/iso/ndcg10": 0.6865,
+  "beir/nfcorpus/iso/ndcg10": 0.3378,
+  "beir/fiqa/iso/ndcg10": 0.2564,
+  "beir/arguana/iso/ndcg10": 0.44,
+  "beir/macro/iso/r100": {
+   "mean": 0.6787,
+   "d": 0.0022,
+   "lo": 0.0003,
+   "hi": 0.0041
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2669,
+  "beir/fiqa/iso/r100": 0.5393,
+  "beir/arguana/iso/r100": 0.9616,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9415,
+   "d": -0.0006,
+   "lo": -0.0017,
+   "hi": 0.0
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2467,
+   "d": 0.0007,
+   "lo": -0.0076,
+   "hi": 0.0106
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4267,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "postings/muninn/full": 175.3422,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9415,
+   "d": -0.0039,
+   "lo": -0.0106,
+   "hi": 0.0
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2471,
+   "d": 0.0013,
+   "lo": -0.0071,
+   "hi": 0.0112
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4267,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "postings/muninn/pruned": 161.1224,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9415,
+   "d": -0.0006,
+   "lo": -0.0017,
+   "hi": 0.0
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2471,
+   "d": 0.0011,
+   "lo": -0.0071,
+   "hi": 0.0111
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4267,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "postings/muninn/iso": 161.1224,
+  "site/all/full/mrr10": {
+   "mean": 0.6278,
+   "d": -0.0003,
+   "lo": -0.0011,
+   "hi": 0.0002
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6733,
+   "d": 0.0022,
+   "lo": 0.0,
+   "hi": 0.0067
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8884,
+   "d": -0.0008,
+   "lo": -0.0023,
+   "hi": 0.0
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0479,
+   "d": -0.0002,
+   "lo": -0.0019,
+   "hi": 0.001
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.06,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "postings/site/full": 268.0179,
+  "site/all/pruned/mrr10": {
+   "mean": 0.628,
+   "d": -0.0001,
+   "lo": -0.001,
+   "hi": 0.001
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8884,
+   "d": -0.0008,
+   "lo": -0.0023,
+   "hi": 0.0
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0485,
+   "d": 0.0006,
+   "lo": -0.0017,
+   "hi": 0.0036
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/pruned": 237.6126,
+  "site/all/iso/mrr10": {
+   "mean": 0.628,
+   "d": -0.0001,
+   "lo": -0.001,
+   "hi": 0.0009
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8884,
+   "d": -0.0008,
+   "lo": -0.0023,
+   "hi": 0.0
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0485,
+   "d": 0.0004,
+   "lo": -0.0018,
+   "hi": 0.0035
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/iso": 237.6126
+ },
+ "n25_c0.4_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4251,
+   "d": -0.0,
+   "lo": -0.0002,
+   "hi": 0.0
+  },
+  "beir/scifact/full/ndcg10": 0.6885,
+  "beir/nfcorpus/full/ndcg10": 0.3374,
+  "beir/fiqa/full/ndcg10": 0.2516,
+  "beir/arguana/full/ndcg10": 0.4228,
+  "beir/macro/full/r100": {
+   "mean": 0.6765,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2676,
+  "beir/fiqa/full/r100": 0.5392,
+  "beir/arguana/full/r100": 0.9523,
+  "postings/beir/scifact/full": 414.5985,
+  "postings/beir/scifact/pruned": 296.9558,
+  "postings/beir/scifact/iso": 362.3108,
+  "postings/beir/nfcorpus/full": 452.0107,
+  "postings/beir/nfcorpus/pruned": 296.4412,
+  "postings/beir/nfcorpus/iso": 392.6515,
+  "postings/beir/fiqa/full": 270.0228,
+  "postings/beir/fiqa/pruned": 239.9727,
+  "postings/beir/fiqa/iso": 239.9727,
+  "postings/beir/arguana/full": 346.3955,
+  "postings/beir/arguana/pruned": 298.6649,
+  "postings/beir/arguana/iso": 305.5217,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4249,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/ndcg10": 0.6891,
+  "beir/nfcorpus/pruned/ndcg10": 0.3342,
+  "beir/fiqa/pruned/ndcg10": 0.2519,
+  "beir/arguana/pruned/ndcg10": 0.4243,
+  "beir/macro/pruned/r100": {
+   "mean": 0.676,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2665,
+  "beir/fiqa/pruned/r100": 0.5387,
+  "beir/arguana/pruned/r100": 0.9516,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4251,
+   "d": 0.0,
+   "lo": -0.0008,
+   "hi": 0.0007
+  },
+  "beir/scifact/iso/ndcg10": 0.6874,
+  "beir/nfcorpus/iso/ndcg10": 0.3374,
+  "beir/fiqa/iso/ndcg10": 0.2519,
+  "beir/arguana/iso/ndcg10": 0.4238,
+  "beir/macro/iso/r100": {
+   "mean": 0.6761,
+   "d": -0.0004,
+   "lo": -0.0011,
+   "hi": 0.0001
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2672,
+  "beir/fiqa/iso/r100": 0.5387,
+  "beir/arguana/iso/r100": 0.9516,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9421,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.246,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/full": 197.0187,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9454,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2458,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/pruned": 181.5057,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9454,
+   "d": 0.0033,
+   "lo": 0.0,
+   "hi": 0.01
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2458,
+   "d": -0.0002,
+   "lo": -0.0006,
+   "hi": 0.0002
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/iso": 181.5057,
+  "site/all/full/mrr10": {
+   "mean": 0.6281,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0481,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/full": 294.6586,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6281,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0479,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/pruned": 262.0179,
+  "site/all/iso/mrr10": {
+   "mean": 0.6281,
+   "d": -0.0001,
+   "lo": -0.0002,
+   "hi": 0.0
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0479,
+   "d": -0.0002,
+   "lo": -0.0005,
+   "hi": 0.0
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/iso": 262.0179
+ },
+ "n40_c0.25_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4337,
+   "d": 0.0086,
+   "lo": 0.0045,
+   "hi": 0.013
+  },
+  "beir/scifact/full/ndcg10": 0.7032,
+  "beir/nfcorpus/full/ndcg10": 0.3431,
+  "beir/fiqa/full/ndcg10": 0.2653,
+  "beir/arguana/full/ndcg10": 0.4234,
+  "beir/macro/full/r100": {
+   "mean": 0.689,
+   "d": 0.0124,
+   "lo": 0.0068,
+   "hi": 0.0182
+  },
+  "beir/scifact/full/r100": 0.9503,
+  "beir/nfcorpus/full/r100": 0.3007,
+  "beir/fiqa/full/r100": 0.5503,
+  "beir/arguana/full/r100": 0.9545,
+  "postings/beir/scifact/full": 1654.2491,
+  "postings/beir/scifact/pruned": 298.032,
+  "postings/beir/scifact/iso": 403.8171,
+  "postings/beir/nfcorpus/full": 1809.8657,
+  "postings/beir/nfcorpus/pruned": 297.5189,
+  "postings/beir/nfcorpus/iso": 439.7963,
+  "postings/beir/fiqa/full": 1094.3834,
+  "postings/beir/fiqa/pruned": 297.466,
+  "postings/beir/fiqa/iso": 265.7751,
+  "postings/beir/arguana/full": 1457.8781,
+  "postings/beir/arguana/pruned": 296.7024,
+  "postings/beir/arguana/iso": 341.1556,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.434,
+   "d": 0.0091,
+   "lo": 0.0052,
+   "hi": 0.0129
+  },
+  "beir/scifact/pruned/ndcg10": 0.6927,
+  "beir/nfcorpus/pruned/ndcg10": 0.3372,
+  "beir/fiqa/pruned/ndcg10": 0.2615,
+  "beir/arguana/pruned/ndcg10": 0.4447,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6887,
+   "d": 0.0128,
+   "lo": 0.0078,
+   "hi": 0.0179
+  },
+  "beir/scifact/pruned/r100": 0.957,
+  "beir/nfcorpus/pruned/r100": 0.2847,
+  "beir/fiqa/pruned/r100": 0.5459,
+  "beir/arguana/pruned/r100": 0.9673,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4348,
+   "d": 0.0097,
+   "lo": 0.0058,
+   "hi": 0.0137
+  },
+  "beir/scifact/iso/ndcg10": 0.6967,
+  "beir/nfcorpus/iso/ndcg10": 0.3381,
+  "beir/fiqa/iso/ndcg10": 0.2628,
+  "beir/arguana/iso/ndcg10": 0.4417,
+  "beir/macro/iso/r100": {
+   "mean": 0.6895,
+   "d": 0.0129,
+   "lo": 0.0079,
+   "hi": 0.0179
+  },
+  "beir/scifact/iso/r100": 0.9503,
+  "beir/nfcorpus/iso/r100": 0.2932,
+  "beir/fiqa/iso/r100": 0.5477,
+  "beir/arguana/iso/r100": 0.9666,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9408,
+   "d": -0.0013,
+   "lo": -0.0137,
+   "hi": 0.0092
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3037,
+   "d": 0.0577,
+   "lo": 0.0316,
+   "hi": 0.091
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4933,
+   "d": 0.06,
+   "lo": 0.0133,
+   "hi": 0.1067
+  },
+  "postings/muninn/full": 776.3619,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9411,
+   "d": -0.0043,
+   "lo": -0.0133,
+   "hi": 0.0003
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.3008,
+   "d": 0.055,
+   "lo": 0.027,
+   "hi": 0.0898
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4533,
+   "d": 0.02,
+   "lo": -0.02,
+   "hi": 0.06
+  },
+  "postings/muninn/pruned": 296.4221,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9391,
+   "d": -0.003,
+   "lo": -0.01,
+   "hi": 0.0008
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2869,
+   "d": 0.041,
+   "lo": 0.0132,
+   "hi": 0.0749
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4733,
+   "d": 0.04,
+   "lo": -0.0068,
+   "hi": 0.0867
+  },
+  "postings/muninn/iso": 192.7784,
+  "site/all/full/mrr10": {
+   "mean": 0.6425,
+   "d": 0.0144,
+   "lo": 0.0068,
+   "hi": 0.0237
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6956,
+   "d": 0.0244,
+   "lo": 0.0111,
+   "hi": 0.04
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8939,
+   "d": 0.0048,
+   "lo": -0.0012,
+   "hi": 0.0146
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0825,
+   "d": 0.0344,
+   "lo": 0.0137,
+   "hi": 0.0594
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1267,
+   "d": 0.0733,
+   "lo": 0.0333,
+   "hi": 0.12
+  },
+  "postings/site/full": 1149.5182,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6421,
+   "d": 0.014,
+   "lo": 0.0066,
+   "hi": 0.0234
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.7,
+   "d": 0.0289,
+   "lo": 0.0156,
+   "hi": 0.0467
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0825,
+   "d": 0.0345,
+   "lo": 0.0147,
+   "hi": 0.0595
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.14,
+   "d": 0.0867,
+   "lo": 0.0467,
+   "hi": 0.14
+  },
+  "postings/site/pruned": 296.7405,
+  "site/all/iso/mrr10": {
+   "mean": 0.6416,
+   "d": 0.0134,
+   "lo": 0.0061,
+   "hi": 0.0228
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0422
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0808,
+   "d": 0.0327,
+   "lo": 0.0132,
+   "hi": 0.0562
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.04,
+   "hi": 0.1267
+  },
+  "postings/site/iso": 288.9069
+ },
+ "n40_c0.25_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4297,
+   "d": 0.0046,
+   "lo": 0.0005,
+   "hi": 0.009
+  },
+  "beir/scifact/full/ndcg10": 0.7039,
+  "beir/nfcorpus/full/ndcg10": 0.343,
+  "beir/fiqa/full/ndcg10": 0.263,
+  "beir/arguana/full/ndcg10": 0.4088,
+  "beir/macro/full/r100": {
+   "mean": 0.6855,
+   "d": 0.0089,
+   "lo": 0.0036,
+   "hi": 0.0147
+  },
+  "beir/scifact/full/r100": 0.9503,
+  "beir/nfcorpus/full/r100": 0.3008,
+  "beir/fiqa/full/r100": 0.5462,
+  "beir/arguana/full/r100": 0.9445,
+  "postings/beir/scifact/full": 1822.5499,
+  "postings/beir/scifact/pruned": 295.6116,
+  "postings/beir/scifact/iso": 410.3778,
+  "postings/beir/nfcorpus/full": 1995.0895,
+  "postings/beir/nfcorpus/pruned": 295.4897,
+  "postings/beir/nfcorpus/iso": 447.7036,
+  "postings/beir/fiqa/full": 1246.9993,
+  "postings/beir/fiqa/pruned": 292.6421,
+  "postings/beir/fiqa/iso": 262.9526,
+  "postings/beir/arguana/full": 1630.0994,
+  "postings/beir/arguana/pruned": 299.3792,
+  "postings/beir/arguana/iso": 342.2018,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4308,
+   "d": 0.0059,
+   "lo": 0.0019,
+   "hi": 0.0098
+  },
+  "beir/scifact/pruned/ndcg10": 0.6951,
+  "beir/nfcorpus/pruned/ndcg10": 0.3367,
+  "beir/fiqa/pruned/ndcg10": 0.258,
+  "beir/arguana/pruned/ndcg10": 0.4334,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6849,
+   "d": 0.009,
+   "lo": 0.0041,
+   "hi": 0.0145
+  },
+  "beir/scifact/pruned/r100": 0.957,
+  "beir/nfcorpus/pruned/r100": 0.2844,
+  "beir/fiqa/pruned/r100": 0.5382,
+  "beir/arguana/pruned/r100": 0.9602,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.431,
+   "d": 0.0059,
+   "lo": 0.0022,
+   "hi": 0.0098
+  },
+  "beir/scifact/iso/ndcg10": 0.6978,
+  "beir/nfcorpus/iso/ndcg10": 0.3386,
+  "beir/fiqa/iso/ndcg10": 0.2566,
+  "beir/arguana/iso/ndcg10": 0.4309,
+  "beir/macro/iso/r100": {
+   "mean": 0.6837,
+   "d": 0.0072,
+   "lo": 0.0016,
+   "hi": 0.0125
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2927,
+  "beir/fiqa/iso/r100": 0.535,
+  "beir/arguana/iso/r100": 0.9602,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9413,
+   "d": -0.0007,
+   "lo": -0.013,
+   "hi": 0.01
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3031,
+   "d": 0.0572,
+   "lo": 0.0312,
+   "hi": 0.09
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.5,
+   "d": 0.0667,
+   "lo": 0.02,
+   "hi": 0.1135
+  },
+  "postings/muninn/full": 905.9374,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9413,
+   "d": -0.0041,
+   "lo": -0.0133,
+   "hi": 0.0008
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.295,
+   "d": 0.0492,
+   "lo": 0.0225,
+   "hi": 0.084
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.46,
+   "d": 0.0267,
+   "lo": -0.02,
+   "hi": 0.0667
+  },
+  "postings/muninn/pruned": 295.8244,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9394,
+   "d": -0.0026,
+   "lo": -0.01,
+   "hi": 0.0014
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2765,
+   "d": 0.0305,
+   "lo": 0.0031,
+   "hi": 0.0652
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.46,
+   "d": 0.0267,
+   "lo": -0.02,
+   "hi": 0.0668
+  },
+  "postings/muninn/iso": 196.4131,
+  "site/all/full/mrr10": {
+   "mean": 0.6438,
+   "d": 0.0156,
+   "lo": 0.0073,
+   "hi": 0.0256
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6956,
+   "d": 0.0244,
+   "lo": 0.0111,
+   "hi": 0.04
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8947,
+   "d": 0.0056,
+   "lo": 0.0,
+   "hi": 0.0156
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0855,
+   "d": 0.0374,
+   "lo": 0.0145,
+   "hi": 0.066
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1267,
+   "d": 0.0733,
+   "lo": 0.0333,
+   "hi": 0.12
+  },
+  "postings/site/full": 1301.682,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6422,
+   "d": 0.0141,
+   "lo": 0.0064,
+   "hi": 0.0239
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0422
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0819,
+   "d": 0.034,
+   "lo": 0.0123,
+   "hi": 0.0586
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.04,
+   "hi": 0.1267
+  },
+  "postings/site/pruned": 298.3272,
+  "site/all/iso/mrr10": {
+   "mean": 0.6411,
+   "d": 0.0129,
+   "lo": 0.0056,
+   "hi": 0.0222
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0422
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0786,
+   "d": 0.0305,
+   "lo": 0.011,
+   "hi": 0.0552
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.04,
+   "hi": 0.1267
+  },
+  "postings/site/iso": 290.7411
+ },
+ "n40_c0.2_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4291,
+   "d": 0.004,
+   "lo": -0.0013,
+   "hi": 0.0089
+  },
+  "beir/scifact/full/ndcg10": 0.7044,
+  "beir/nfcorpus/full/ndcg10": 0.3446,
+  "beir/fiqa/full/ndcg10": 0.263,
+  "beir/arguana/full/ndcg10": 0.4043,
+  "beir/macro/full/r100": {
+   "mean": 0.6864,
+   "d": 0.0098,
+   "lo": 0.0037,
+   "hi": 0.0162
+  },
+  "beir/scifact/full/r100": 0.951,
+  "beir/nfcorpus/full/r100": 0.3063,
+  "beir/fiqa/full/r100": 0.5493,
+  "beir/arguana/full/r100": 0.9388,
+  "postings/beir/scifact/full": 3649.5807,
+  "postings/beir/scifact/pruned": 291.0228,
+  "postings/beir/scifact/iso": 406.52,
+  "postings/beir/nfcorpus/full": 3844.6821,
+  "postings/beir/nfcorpus/pruned": 293.8065,
+  "postings/beir/nfcorpus/iso": 437.4203,
+  "postings/beir/fiqa/full": 2257.5885,
+  "postings/beir/fiqa/pruned": 295.5841,
+  "postings/beir/fiqa/iso": 267.4796,
+  "postings/beir/arguana/full": 2978.945,
+  "postings/beir/arguana/pruned": 299.3728,
+  "postings/beir/arguana/iso": 340.4701,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4326,
+   "d": 0.0077,
+   "lo": 0.0031,
+   "hi": 0.0121
+  },
+  "beir/scifact/pruned/ndcg10": 0.694,
+  "beir/nfcorpus/pruned/ndcg10": 0.3382,
+  "beir/fiqa/pruned/ndcg10": 0.2601,
+  "beir/arguana/pruned/ndcg10": 0.4382,
+  "beir/macro/pruned/r100": {
+   "mean": 0.69,
+   "d": 0.014,
+   "lo": 0.0066,
+   "hi": 0.0208
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2954,
+  "beir/fiqa/pruned/r100": 0.5442,
+  "beir/arguana/pruned/r100": 0.9666,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4328,
+   "d": 0.0077,
+   "lo": 0.003,
+   "hi": 0.012
+  },
+  "beir/scifact/iso/ndcg10": 0.697,
+  "beir/nfcorpus/iso/ndcg10": 0.3411,
+  "beir/fiqa/iso/ndcg10": 0.2583,
+  "beir/arguana/iso/ndcg10": 0.4348,
+  "beir/macro/iso/r100": {
+   "mean": 0.6882,
+   "d": 0.0116,
+   "lo": 0.0045,
+   "hi": 0.018
+  },
+  "beir/scifact/iso/r100": 0.9463,
+  "beir/nfcorpus/iso/r100": 0.2989,
+  "beir/fiqa/iso/r100": 0.5415,
+  "beir/arguana/iso/r100": 0.9659,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9473,
+   "d": 0.0053,
+   "lo": -0.0122,
+   "hi": 0.0227
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3291,
+   "d": 0.0831,
+   "lo": 0.0457,
+   "hi": 0.1245
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4933,
+   "d": 0.06,
+   "lo": 0.0,
+   "hi": 0.12
+  },
+  "postings/muninn/full": 1774.5904,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9377,
+   "d": -0.0077,
+   "lo": -0.02,
+   "hi": 0.0004
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.3059,
+   "d": 0.0601,
+   "lo": 0.0286,
+   "hi": 0.1007
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.48,
+   "d": 0.0467,
+   "lo": -0.0133,
+   "hi": 0.1067
+  },
+  "postings/muninn/pruned": 298.5766,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.938,
+   "d": -0.0041,
+   "lo": -0.014,
+   "hi": 0.0014
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2919,
+   "d": 0.0459,
+   "lo": 0.0162,
+   "hi": 0.0842
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4733,
+   "d": 0.04,
+   "lo": -0.0133,
+   "hi": 0.0933
+  },
+  "postings/muninn/iso": 193.4587,
+  "site/all/full/mrr10": {
+   "mean": 0.6489,
+   "d": 0.0207,
+   "lo": 0.0094,
+   "hi": 0.0336
+  },
+  "site/all/full/hit5": {
+   "mean": 0.7044,
+   "d": 0.0333,
+   "lo": 0.0178,
+   "hi": 0.0533
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9478,
+   "d": 0.0006,
+   "lo": -0.0089,
+   "hi": 0.0117
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8939,
+   "d": 0.0048,
+   "lo": -0.0012,
+   "hi": 0.0146
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.1049,
+   "d": 0.0568,
+   "lo": 0.0264,
+   "hi": 0.0919
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1533,
+   "d": 0.1,
+   "lo": 0.0533,
+   "hi": 0.1533
+  },
+  "postings/site/full": 2751.651,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6444,
+   "d": 0.0163,
+   "lo": 0.0069,
+   "hi": 0.0278
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0444
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0916,
+   "d": 0.0436,
+   "lo": 0.0177,
+   "hi": 0.0725
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.0333,
+   "hi": 0.1333
+  },
+  "postings/site/pruned": 298.8209,
+  "site/all/iso/mrr10": {
+   "mean": 0.6444,
+   "d": 0.0162,
+   "lo": 0.0069,
+   "hi": 0.0277
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6978,
+   "d": 0.0267,
+   "lo": 0.0133,
+   "hi": 0.0444
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8928,
+   "d": 0.0037,
+   "lo": -0.003,
+   "hi": 0.0142
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0915,
+   "d": 0.0434,
+   "lo": 0.0174,
+   "hi": 0.0723
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1333,
+   "d": 0.08,
+   "lo": 0.0333,
+   "hi": 0.1333
+  },
+  "postings/site/iso": 289.4637
+ },
+ "n40_c0.2_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4231,
+   "d": -0.002,
+   "lo": -0.0072,
+   "hi": 0.0029
+  },
+  "beir/scifact/full/ndcg10": 0.7035,
+  "beir/nfcorpus/full/ndcg10": 0.3432,
+  "beir/fiqa/full/ndcg10": 0.2586,
+  "beir/arguana/full/ndcg10": 0.3871,
+  "beir/macro/full/r100": {
+   "mean": 0.6809,
+   "d": 0.0044,
+   "lo": -0.002,
+   "hi": 0.0109
+  },
+  "beir/scifact/full/r100": 0.9503,
+  "beir/nfcorpus/full/r100": 0.3062,
+  "beir/fiqa/full/r100": 0.5391,
+  "beir/arguana/full/r100": 0.9282,
+  "postings/beir/scifact/full": 4192.3911,
+  "postings/beir/scifact/pruned": 292.9261,
+  "postings/beir/scifact/iso": 409.6222,
+  "postings/beir/nfcorpus/full": 4429.3977,
+  "postings/beir/nfcorpus/pruned": 297.0498,
+  "postings/beir/nfcorpus/iso": 443.1478,
+  "postings/beir/fiqa/full": 2774.7616,
+  "postings/beir/fiqa/pruned": 296.141,
+  "postings/beir/fiqa/iso": 268.8524,
+  "postings/beir/arguana/full": 3563.0393,
+  "postings/beir/arguana/pruned": 298.3579,
+  "postings/beir/arguana/iso": 338.2252,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4279,
+   "d": 0.003,
+   "lo": -0.002,
+   "hi": 0.0077
+  },
+  "beir/scifact/pruned/ndcg10": 0.6897,
+  "beir/nfcorpus/pruned/ndcg10": 0.3391,
+  "beir/fiqa/pruned/ndcg10": 0.2538,
+  "beir/arguana/pruned/ndcg10": 0.4289,
+  "beir/macro/pruned/r100": {
+   "mean": 0.687,
+   "d": 0.0111,
+   "lo": 0.0037,
+   "hi": 0.0177
+  },
+  "beir/scifact/pruned/r100": 0.9543,
+  "beir/nfcorpus/pruned/r100": 0.2952,
+  "beir/fiqa/pruned/r100": 0.5363,
+  "beir/arguana/pruned/r100": 0.9623,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4299,
+   "d": 0.0048,
+   "lo": 0.0,
+   "hi": 0.0093
+  },
+  "beir/scifact/iso/ndcg10": 0.6976,
+  "beir/nfcorpus/iso/ndcg10": 0.3411,
+  "beir/fiqa/iso/ndcg10": 0.2555,
+  "beir/arguana/iso/ndcg10": 0.4253,
+  "beir/macro/iso/r100": {
+   "mean": 0.6846,
+   "d": 0.0081,
+   "lo": 0.0016,
+   "hi": 0.014
+  },
+  "beir/scifact/iso/r100": 0.9497,
+  "beir/nfcorpus/iso/r100": 0.2982,
+  "beir/fiqa/iso/r100": 0.5333,
+  "beir/arguana/iso/r100": 0.9573,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9488,
+   "d": 0.0067,
+   "lo": -0.0111,
+   "hi": 0.0238
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.3231,
+   "d": 0.0771,
+   "lo": 0.0413,
+   "hi": 0.1146
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4933,
+   "d": 0.06,
+   "lo": 0.0,
+   "hi": 0.1267
+  },
+  "postings/muninn/full": 2229.3135,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9421,
+   "d": -0.0033,
+   "lo": -0.0133,
+   "hi": 0.0033
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.3062,
+   "d": 0.0604,
+   "lo": 0.0281,
+   "hi": 0.099
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.46,
+   "d": 0.0267,
+   "lo": -0.0333,
+   "hi": 0.0867
+  },
+  "postings/muninn/pruned": 292.9112,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9424,
+   "d": 0.0004,
+   "lo": -0.0118,
+   "hi": 0.0107
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2953,
+   "d": 0.0493,
+   "lo": 0.0172,
+   "hi": 0.0896
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4667,
+   "d": 0.0333,
+   "lo": -0.02,
+   "hi": 0.0802
+  },
+  "postings/muninn/iso": 192.9015,
+  "site/all/full/mrr10": {
+   "mean": 0.6504,
+   "d": 0.0222,
+   "lo": 0.0117,
+   "hi": 0.035
+  },
+  "site/all/full/hit5": {
+   "mean": 0.7089,
+   "d": 0.0378,
+   "lo": 0.0222,
+   "hi": 0.0578
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9476,
+   "d": 0.0004,
+   "lo": -0.0092,
+   "hi": 0.0114
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8947,
+   "d": 0.0056,
+   "lo": 0.0,
+   "hi": 0.0156
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.1089,
+   "d": 0.0608,
+   "lo": 0.03,
+   "hi": 0.0956
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1667,
+   "d": 0.1133,
+   "lo": 0.06,
+   "hi": 0.1667
+  },
+  "postings/site/full": 3277.0169,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6435,
+   "d": 0.0154,
+   "lo": 0.0056,
+   "hi": 0.027
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.7022,
+   "d": 0.0311,
+   "lo": 0.0156,
+   "hi": 0.0489
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0879,
+   "d": 0.04,
+   "lo": 0.0136,
+   "hi": 0.0697
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1467,
+   "d": 0.0933,
+   "lo": 0.0532,
+   "hi": 0.14
+  },
+  "postings/site/pruned": 296.709,
+  "site/all/iso/mrr10": {
+   "mean": 0.6435,
+   "d": 0.0153,
+   "lo": 0.0056,
+   "hi": 0.0269
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.7022,
+   "d": 0.0311,
+   "lo": 0.0156,
+   "hi": 0.0489
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9489,
+   "d": 0.0017,
+   "lo": -0.0067,
+   "hi": 0.0117
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8936,
+   "d": 0.0044,
+   "lo": -0.0022,
+   "hi": 0.0144
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0879,
+   "d": 0.0398,
+   "lo": 0.0135,
+   "hi": 0.0695
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1467,
+   "d": 0.0933,
+   "lo": 0.0532,
+   "hi": 0.14
+  },
+  "postings/site/iso": 287.5749
+ },
+ "n40_c0.3_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4322,
+   "d": 0.0071,
+   "lo": 0.0038,
+   "hi": 0.0105
+  },
+  "beir/scifact/full/ndcg10": 0.6972,
+  "beir/nfcorpus/full/ndcg10": 0.3385,
+  "beir/fiqa/full/ndcg10": 0.2615,
+  "beir/arguana/full/ndcg10": 0.4315,
+  "beir/macro/full/r100": {
+   "mean": 0.6858,
+   "d": 0.0093,
+   "lo": 0.0055,
+   "hi": 0.0138
+  },
+  "beir/scifact/full/r100": 0.9503,
+  "beir/nfcorpus/full/r100": 0.2881,
+  "beir/fiqa/full/r100": 0.5461,
+  "beir/arguana/full/r100": 0.9587,
+  "postings/beir/scifact/full": 858.196,
+  "postings/beir/scifact/pruned": 293.9795,
+  "postings/beir/scifact/iso": 406.5205,
+  "postings/beir/nfcorpus/full": 957.2232,
+  "postings/beir/nfcorpus/pruned": 296.4913,
+  "postings/beir/nfcorpus/iso": 443.8962,
+  "postings/beir/fiqa/full": 566.5528,
+  "postings/beir/fiqa/pruned": 297.1655,
+  "postings/beir/fiqa/iso": 264.8452,
+  "postings/beir/arguana/full": 745.8143,
+  "postings/beir/arguana/pruned": 299.212,
+  "postings/beir/arguana/iso": 344.9886,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4312,
+   "d": 0.0063,
+   "lo": 0.0034,
+   "hi": 0.0094
+  },
+  "beir/scifact/pruned/ndcg10": 0.689,
+  "beir/nfcorpus/pruned/ndcg10": 0.3358,
+  "beir/fiqa/pruned/ndcg10": 0.2593,
+  "beir/arguana/pruned/ndcg10": 0.4408,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6857,
+   "d": 0.0098,
+   "lo": 0.0056,
+   "hi": 0.0143
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2809,
+  "beir/fiqa/pruned/r100": 0.5445,
+  "beir/arguana/pruned/r100": 0.9637,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.434,
+   "d": 0.0089,
+   "lo": 0.0056,
+   "hi": 0.012
+  },
+  "beir/scifact/iso/ndcg10": 0.6962,
+  "beir/nfcorpus/iso/ndcg10": 0.3391,
+  "beir/fiqa/iso/ndcg10": 0.2606,
+  "beir/arguana/iso/ndcg10": 0.44,
+  "beir/macro/iso/r100": {
+   "mean": 0.6865,
+   "d": 0.01,
+   "lo": 0.0061,
+   "hi": 0.0146
+  },
+  "beir/scifact/iso/r100": 0.9503,
+  "beir/nfcorpus/iso/r100": 0.2849,
+  "beir/fiqa/iso/r100": 0.5485,
+  "beir/arguana/iso/r100": 0.9623,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9422,
+   "d": 0.0002,
+   "lo": -0.0098,
+   "hi": 0.01
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2826,
+   "d": 0.0366,
+   "lo": 0.0119,
+   "hi": 0.0651
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4467,
+   "d": 0.0133,
+   "lo": -0.02,
+   "hi": 0.0467
+  },
+  "postings/muninn/full": 391.3598,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9417,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2822,
+   "d": 0.0364,
+   "lo": 0.0128,
+   "hi": 0.0646
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.44,
+   "d": 0.0067,
+   "lo": -0.0333,
+   "hi": 0.04
+  },
+  "postings/muninn/pruned": 298.3063,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9383,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2748,
+   "d": 0.0289,
+   "lo": 0.0042,
+   "hi": 0.0569
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4467,
+   "d": 0.0133,
+   "lo": -0.0333,
+   "hi": 0.0533
+  },
+  "postings/muninn/iso": 193.4238,
+  "site/all/full/mrr10": {
+   "mean": 0.6378,
+   "d": 0.0097,
+   "lo": 0.0034,
+   "hi": 0.0176
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6889,
+   "d": 0.0178,
+   "lo": 0.0067,
+   "hi": 0.0311
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8895,
+   "d": 0.0003,
+   "lo": -0.0032,
+   "hi": 0.0044
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0729,
+   "d": 0.0248,
+   "lo": 0.0078,
+   "hi": 0.0463
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1067,
+   "d": 0.0533,
+   "lo": 0.02,
+   "hi": 0.0867
+  },
+  "postings/site/full": 584.8848,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6342,
+   "d": 0.0061,
+   "lo": 0.0021,
+   "hi": 0.011
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6867,
+   "d": 0.0156,
+   "lo": 0.0044,
+   "hi": 0.0289
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8895,
+   "d": 0.0003,
+   "lo": -0.0032,
+   "hi": 0.0044
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.062,
+   "d": 0.014,
+   "lo": 0.0043,
+   "hi": 0.0269
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1,
+   "d": 0.0467,
+   "lo": 0.02,
+   "hi": 0.08
+  },
+  "postings/site/pruned": 293.6355,
+  "site/all/iso/mrr10": {
+   "mean": 0.6342,
+   "d": 0.006,
+   "lo": 0.002,
+   "hi": 0.0109
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6867,
+   "d": 0.0156,
+   "lo": 0.0044,
+   "hi": 0.0289
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8895,
+   "d": 0.0003,
+   "lo": -0.0032,
+   "hi": 0.0044
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.062,
+   "d": 0.0139,
+   "lo": 0.0041,
+   "hi": 0.0268
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1,
+   "d": 0.0467,
+   "lo": 0.02,
+   "hi": 0.08
+  },
+  "postings/site/iso": 293.6355
+ },
+ "n40_c0.3_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.428,
+   "d": 0.0029,
+   "lo": -0.0004,
+   "hi": 0.0065
+  },
+  "beir/scifact/full/ndcg10": 0.6982,
+  "beir/nfcorpus/full/ndcg10": 0.3381,
+  "beir/fiqa/full/ndcg10": 0.2586,
+  "beir/arguana/full/ndcg10": 0.417,
+  "beir/macro/full/r100": {
+   "mean": 0.6824,
+   "d": 0.0059,
+   "lo": 0.0019,
+   "hi": 0.0102
+  },
+  "beir/scifact/full/r100": 0.9503,
+  "beir/nfcorpus/full/r100": 0.2881,
+  "beir/fiqa/full/r100": 0.5395,
+  "beir/arguana/full/r100": 0.9516,
+  "postings/beir/scifact/full": 928.279,
+  "postings/beir/scifact/pruned": 297.2832,
+  "postings/beir/scifact/iso": 407.556,
+  "postings/beir/nfcorpus/full": 1034.4129,
+  "postings/beir/nfcorpus/pruned": 299.5343,
+  "postings/beir/nfcorpus/iso": 444.8428,
+  "postings/beir/fiqa/full": 629.5257,
+  "postings/beir/fiqa/pruned": 297.9357,
+  "postings/beir/fiqa/iso": 267.1059,
+  "postings/beir/arguana/full": 816.4792,
+  "postings/beir/arguana/pruned": 299.6042,
+  "postings/beir/arguana/iso": 342.2499,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4298,
+   "d": 0.0049,
+   "lo": 0.0019,
+   "hi": 0.0082
+  },
+  "beir/scifact/pruned/ndcg10": 0.6932,
+  "beir/nfcorpus/pruned/ndcg10": 0.3364,
+  "beir/fiqa/pruned/ndcg10": 0.2585,
+  "beir/arguana/pruned/ndcg10": 0.431,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6835,
+   "d": 0.0075,
+   "lo": 0.0032,
+   "hi": 0.0119
+  },
+  "beir/scifact/pruned/r100": 0.9537,
+  "beir/nfcorpus/pruned/r100": 0.2797,
+  "beir/fiqa/pruned/r100": 0.5432,
+  "beir/arguana/pruned/r100": 0.9573,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4285,
+   "d": 0.0034,
+   "lo": 0.0006,
+   "hi": 0.0063
+  },
+  "beir/scifact/iso/ndcg10": 0.6918,
+  "beir/nfcorpus/iso/ndcg10": 0.3385,
+  "beir/fiqa/iso/ndcg10": 0.256,
+  "beir/arguana/iso/ndcg10": 0.4278,
+  "beir/macro/iso/r100": {
+   "mean": 0.6833,
+   "d": 0.0067,
+   "lo": 0.003,
+   "hi": 0.0111
+  },
+  "beir/scifact/iso/r100": 0.9503,
+  "beir/nfcorpus/iso/r100": 0.2837,
+  "beir/fiqa/iso/r100": 0.5418,
+  "beir/arguana/iso/r100": 0.9573,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9422,
+   "d": 0.0002,
+   "lo": -0.0098,
+   "hi": 0.01
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2763,
+   "d": 0.0304,
+   "lo": 0.0071,
+   "hi": 0.0559
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.44,
+   "d": 0.0067,
+   "lo": -0.0267,
+   "hi": 0.04
+  },
+  "postings/muninn/full": 440.5614,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9417,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2712,
+   "d": 0.0253,
+   "lo": 0.0028,
+   "hi": 0.051
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4467,
+   "d": 0.0133,
+   "lo": -0.02,
+   "hi": 0.0467
+  },
+  "postings/muninn/pruned": 295.7497,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9383,
+   "d": -0.0037,
+   "lo": -0.0117,
+   "hi": 0.0003
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2681,
+   "d": 0.0221,
+   "lo": 0.0013,
+   "hi": 0.0474
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4533,
+   "d": 0.02,
+   "lo": -0.02,
+   "hi": 0.06
+  },
+  "postings/muninn/iso": 193.3353,
+  "site/all/full/mrr10": {
+   "mean": 0.6387,
+   "d": 0.0106,
+   "lo": 0.0041,
+   "hi": 0.0185
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6889,
+   "d": 0.0178,
+   "lo": 0.0067,
+   "hi": 0.0311
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8902,
+   "d": 0.0011,
+   "lo": -0.0022,
+   "hi": 0.0045
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0748,
+   "d": 0.0267,
+   "lo": 0.0091,
+   "hi": 0.0487
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.1067,
+   "d": 0.0533,
+   "lo": 0.02,
+   "hi": 0.0933
+  },
+  "postings/site/full": 644.0607,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6339,
+   "d": 0.0058,
+   "lo": 0.0022,
+   "hi": 0.0103
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6889,
+   "d": 0.0178,
+   "lo": 0.0067,
+   "hi": 0.0311
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8902,
+   "d": 0.0011,
+   "lo": -0.0022,
+   "hi": 0.0045
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0603,
+   "d": 0.0124,
+   "lo": 0.0042,
+   "hi": 0.0231
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.1067,
+   "d": 0.0533,
+   "lo": 0.02,
+   "hi": 0.0867
+  },
+  "postings/site/pruned": 299.6112,
+  "site/all/iso/mrr10": {
+   "mean": 0.634,
+   "d": 0.0058,
+   "lo": 0.0022,
+   "hi": 0.0103
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6911,
+   "d": 0.02,
+   "lo": 0.0089,
+   "hi": 0.0333
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9511,
+   "d": 0.0039,
+   "lo": 0.0,
+   "hi": 0.0111
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8902,
+   "d": 0.0011,
+   "lo": -0.0022,
+   "hi": 0.0045
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0605,
+   "d": 0.0124,
+   "lo": 0.0041,
+   "hi": 0.0233
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.1133,
+   "d": 0.06,
+   "lo": 0.0267,
+   "hi": 0.1
+  },
+  "postings/site/iso": 293.468
+ },
+ "n40_c0.4_h": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4299,
+   "d": 0.0048,
+   "lo": 0.0034,
+   "hi": 0.0061
+  },
+  "beir/scifact/full/ndcg10": 0.6872,
+  "beir/nfcorpus/full/ndcg10": 0.3375,
+  "beir/fiqa/full/ndcg10": 0.2568,
+  "beir/arguana/full/ndcg10": 0.438,
+  "beir/macro/full/r100": {
+   "mean": 0.6794,
+   "d": 0.0029,
+   "lo": 0.0011,
+   "hi": 0.0047
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2674,
+  "beir/fiqa/full/r100": 0.541,
+  "beir/arguana/full/r100": 0.9623,
+  "postings/beir/scifact/full": 385.4717,
+  "postings/beir/scifact/pruned": 296.4503,
+  "postings/beir/scifact/iso": 335.9776,
+  "postings/beir/nfcorpus/full": 419.6961,
+  "postings/beir/nfcorpus/pruned": 299.7908,
+  "postings/beir/nfcorpus/iso": 363.4729,
+  "postings/beir/fiqa/full": 242.8904,
+  "postings/beir/fiqa/pruned": 214.306,
+  "postings/beir/fiqa/iso": 214.306,
+  "postings/beir/arguana/full": 314.963,
+  "postings/beir/arguana/pruned": 276.9428,
+  "postings/beir/arguana/iso": 276.9428,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4296,
+   "d": 0.0047,
+   "lo": 0.003,
+   "hi": 0.0064
+  },
+  "beir/scifact/pruned/ndcg10": 0.6858,
+  "beir/nfcorpus/pruned/ndcg10": 0.3362,
+  "beir/fiqa/pruned/ndcg10": 0.2564,
+  "beir/arguana/pruned/ndcg10": 0.44,
+  "beir/macro/pruned/r100": {
+   "mean": 0.6787,
+   "d": 0.0028,
+   "lo": 0.0009,
+   "hi": 0.0045
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2669,
+  "beir/fiqa/pruned/r100": 0.5393,
+  "beir/arguana/pruned/r100": 0.9616,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4302,
+   "d": 0.0051,
+   "lo": 0.0036,
+   "hi": 0.0065
+  },
+  "beir/scifact/iso/ndcg10": 0.6865,
+  "beir/nfcorpus/iso/ndcg10": 0.3378,
+  "beir/fiqa/iso/ndcg10": 0.2564,
+  "beir/arguana/iso/ndcg10": 0.44,
+  "beir/macro/iso/r100": {
+   "mean": 0.6787,
+   "d": 0.0022,
+   "lo": 0.0003,
+   "hi": 0.0041
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2669,
+  "beir/fiqa/iso/r100": 0.5393,
+  "beir/arguana/iso/r100": 0.9616,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9415,
+   "d": -0.0006,
+   "lo": -0.0017,
+   "hi": 0.0
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.2467,
+   "d": 0.0007,
+   "lo": -0.0076,
+   "hi": 0.0106
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4267,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "postings/muninn/full": 175.3422,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9415,
+   "d": -0.0039,
+   "lo": -0.0106,
+   "hi": 0.0
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2471,
+   "d": 0.0013,
+   "lo": -0.0071,
+   "hi": 0.0112
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4267,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "postings/muninn/pruned": 161.1224,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9415,
+   "d": -0.0006,
+   "lo": -0.0017,
+   "hi": 0.0
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2471,
+   "d": 0.0011,
+   "lo": -0.0071,
+   "hi": 0.0111
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4267,
+   "d": -0.0067,
+   "lo": -0.02,
+   "hi": 0.0
+  },
+  "postings/muninn/iso": 161.1224,
+  "site/all/full/mrr10": {
+   "mean": 0.6278,
+   "d": -0.0003,
+   "lo": -0.0011,
+   "hi": 0.0002
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6733,
+   "d": 0.0022,
+   "lo": 0.0,
+   "hi": 0.0067
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8884,
+   "d": -0.0008,
+   "lo": -0.0023,
+   "hi": 0.0
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0479,
+   "d": -0.0002,
+   "lo": -0.0019,
+   "hi": 0.001
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.06,
+   "d": 0.0067,
+   "lo": 0.0,
+   "hi": 0.02
+  },
+  "postings/site/full": 268.0179,
+  "site/all/pruned/mrr10": {
+   "mean": 0.628,
+   "d": -0.0001,
+   "lo": -0.001,
+   "hi": 0.001
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8884,
+   "d": -0.0008,
+   "lo": -0.0023,
+   "hi": 0.0
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0485,
+   "d": 0.0006,
+   "lo": -0.0017,
+   "hi": 0.0036
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/pruned": 237.6126,
+  "site/all/iso/mrr10": {
+   "mean": 0.628,
+   "d": -0.0001,
+   "lo": -0.001,
+   "hi": 0.0009
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8884,
+   "d": -0.0008,
+   "lo": -0.0023,
+   "hi": 0.0
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0485,
+   "d": 0.0004,
+   "lo": -0.0018,
+   "hi": 0.0035
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/iso": 237.6126
+ },
+ "n40_c0.4_n": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4251,
+   "d": -0.0,
+   "lo": -0.0002,
+   "hi": 0.0
+  },
+  "beir/scifact/full/ndcg10": 0.6885,
+  "beir/nfcorpus/full/ndcg10": 0.3374,
+  "beir/fiqa/full/ndcg10": 0.2516,
+  "beir/arguana/full/ndcg10": 0.4228,
+  "beir/macro/full/r100": {
+   "mean": 0.6765,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2676,
+  "beir/fiqa/full/r100": 0.5392,
+  "beir/arguana/full/r100": 0.9523,
+  "postings/beir/scifact/full": 414.5985,
+  "postings/beir/scifact/pruned": 296.9558,
+  "postings/beir/scifact/iso": 362.3108,
+  "postings/beir/nfcorpus/full": 452.0107,
+  "postings/beir/nfcorpus/pruned": 296.4412,
+  "postings/beir/nfcorpus/iso": 392.6515,
+  "postings/beir/fiqa/full": 270.0228,
+  "postings/beir/fiqa/pruned": 239.9727,
+  "postings/beir/fiqa/iso": 239.9727,
+  "postings/beir/arguana/full": 346.3955,
+  "postings/beir/arguana/pruned": 298.6649,
+  "postings/beir/arguana/iso": 305.5217,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4249,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/ndcg10": 0.6891,
+  "beir/nfcorpus/pruned/ndcg10": 0.3342,
+  "beir/fiqa/pruned/ndcg10": 0.2519,
+  "beir/arguana/pruned/ndcg10": 0.4243,
+  "beir/macro/pruned/r100": {
+   "mean": 0.676,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2665,
+  "beir/fiqa/pruned/r100": 0.5387,
+  "beir/arguana/pruned/r100": 0.9516,
+  "beir/macro/iso/ndcg10": {
+   "mean": 0.4251,
+   "d": 0.0,
+   "lo": -0.0008,
+   "hi": 0.0007
+  },
+  "beir/scifact/iso/ndcg10": 0.6874,
+  "beir/nfcorpus/iso/ndcg10": 0.3374,
+  "beir/fiqa/iso/ndcg10": 0.2519,
+  "beir/arguana/iso/ndcg10": 0.4238,
+  "beir/macro/iso/r100": {
+   "mean": 0.6761,
+   "d": -0.0004,
+   "lo": -0.0011,
+   "hi": 0.0001
+  },
+  "beir/scifact/iso/r100": 0.947,
+  "beir/nfcorpus/iso/r100": 0.2672,
+  "beir/fiqa/iso/r100": 0.5387,
+  "beir/arguana/iso/r100": 0.9516,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9421,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.246,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/full": 197.0187,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9454,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2458,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/pruned": 181.5057,
+  "muninn/free/iso/mrr10": {
+   "mean": 0.9454,
+   "d": 0.0033,
+   "lo": 0.0,
+   "hi": 0.01
+  },
+  "muninn/free/iso/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/iso/mrr10": {
+   "mean": 0.2458,
+   "d": -0.0002,
+   "lo": -0.0006,
+   "hi": 0.0002
+  },
+  "muninn/reworded/iso/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/iso": 181.5057,
+  "site/all/full/mrr10": {
+   "mean": 0.6281,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0481,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/full": 294.6586,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6281,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0479,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/pruned": 262.0179,
+  "site/all/iso/mrr10": {
+   "mean": 0.6281,
+   "d": -0.0001,
+   "lo": -0.0002,
+   "hi": 0.0
+  },
+  "site/all/iso/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/iso/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/iso/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/iso/mrr10": {
+   "mean": 0.0479,
+   "d": -0.0002,
+   "lo": -0.0005,
+   "hi": 0.0
+  },
+  "site/reworded/iso/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/iso": 262.0179
+ },
+ "stock": {
+  "beir/macro/full/ndcg10": {
+   "mean": 0.4251,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/ndcg10": 0.6884,
+  "beir/nfcorpus/full/ndcg10": 0.3374,
+  "beir/fiqa/full/ndcg10": 0.2516,
+  "beir/arguana/full/ndcg10": 0.423,
+  "beir/macro/full/r100": {
+   "mean": 0.6765,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/full/r100": 0.947,
+  "beir/nfcorpus/full/r100": 0.2676,
+  "beir/fiqa/full/r100": 0.5392,
+  "beir/arguana/full/r100": 0.9523,
+  "postings/beir/scifact/full": 413.5215,
+  "postings/beir/scifact/pruned": 296.5956,
+  "postings/beir/nfcorpus/full": 450.4979,
+  "postings/beir/nfcorpus/pruned": 295.9532,
+  "postings/beir/fiqa/full": 269.9192,
+  "postings/beir/fiqa/pruned": 239.9516,
+  "postings/beir/arguana/full": 346.1238,
+  "postings/beir/arguana/pruned": 298.6336,
+  "beir/macro/pruned/ndcg10": {
+   "mean": 0.4249,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/ndcg10": 0.6891,
+  "beir/nfcorpus/pruned/ndcg10": 0.3342,
+  "beir/fiqa/pruned/ndcg10": 0.2519,
+  "beir/arguana/pruned/ndcg10": 0.4243,
+  "beir/macro/pruned/r100": {
+   "mean": 0.676,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "beir/scifact/pruned/r100": 0.947,
+  "beir/nfcorpus/pruned/r100": 0.2665,
+  "beir/fiqa/pruned/r100": 0.5387,
+  "beir/arguana/pruned/r100": 0.9516,
+  "muninn/free/full/mrr10": {
+   "mean": 0.9421,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/full/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/mrr10": {
+   "mean": 0.246,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/full/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/full": 196.9882,
+  "muninn/free/pruned/mrr10": {
+   "mean": 0.9454,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/free/pruned/hit5": {
+   "mean": 0.9867,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/mrr10": {
+   "mean": 0.2458,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "muninn/reworded/pruned/hit5": {
+   "mean": 0.4333,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/muninn/pruned": 181.4981,
+  "site/all/full/mrr10": {
+   "mean": 0.6281,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/all/full/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/full/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/full/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/mrr10": {
+   "mean": 0.0481,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/full/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/full": 294.5978,
+  "site/all/pruned/mrr10": {
+   "mean": 0.6281,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/all/pruned/hit5": {
+   "mean": 0.6711,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/mrr10": {
+   "mean": 0.9472,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/free/pruned/hit5": {
+   "mean": 0.9933,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/mrr10": {
+   "mean": 0.8891,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/nav/pruned/hit5": {
+   "mean": 0.9667,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/mrr10": {
+   "mean": 0.0479,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "site/reworded/pruned/hit5": {
+   "mean": 0.0533,
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "postings/site/pruned": 262.0038
+ }
+}
