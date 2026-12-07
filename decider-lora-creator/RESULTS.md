@@ -78,7 +78,7 @@ The two pipelines' starts, bases and training loops still differ; a run separati
   the exact mean of their B·A deltas (stacked to rank 24), then SVD-cut to rank 8 with A = sqrt(S)·Vᵀ and
   B = U·sqrt(S), with heads averaged. This is adapter-library's library start, rebuilt from the packed
   fp16 spikes.
-- **LoRA backend.** ettin-wgsl-train's `Trainer` (rank 8, alpha 16, LoRA on Wqkv, Wo, Wi and Wo_mlp from round 3, head trained too),
+- **LoRA backend.** ettin-wgsl-train's `Trainer` (rank 8, alpha 16, LoRA on Wqkv, Wo, Wi and Wo_mlp from round 3, head trained too; from round 7 rank 2 and a frozen head are options),
   behind `WgslTrainerBackend`: lr 5e-4 for the LoRA and 8e-4 for the head, AdamW with weight decay 0.01, gradient norm clipped at 1.0, the same warmup and
   decay, batch 16. These are run/lora.py's settings. Packed B carries alpha/r; the trainer's B does not, so the adapter rescales both ways.
 - **Head-only backend.** Base + start LoRA frozen on adapter-library's SpikeEngine. Each sequence's
@@ -278,4 +278,37 @@ average at both sizes, with no seed worse (the differences by seed are +0.6, +3.
 0.0, +2.4 at 1,200). Three seeds cannot put a tight interval on that. The demo now defaults to the merged
 start (`massive.json` `init`), and the page's hints quote these numbers. The blog post's 85% is the fresh
 adapter's.
+
+### Round 7 (2026-12-07): rank 2, a frozen shared head, and stacked spikes
+
+Oskar: "Ship the shared head and redo the trainers." sky-labeler-nested-rank found that a decision head trained
+on several labels and then frozen ties each label's own head, so a spike trained against it can store only its
+LoRA (89,600 bytes at rank 2, against 491 KB for rank 8 with a head). Changes:
+
+- ettin-wgsl-train's `adamStep` takes `freezeHead`, which stops the update at the head's offset. The page's
+  backends take `rank` (alpha 2×rank) and a settable `freezeHead`.
+- `creator.js` gains `stripHead`, `withHead` and `freshSpike`. A spike trained against a frozen head drops the
+  head and names it in `sm.sharedHead`; `withHead` attaches it before the engine or a trainer reads the spike,
+  and refuses a head with another id.
+- The page has a Rank select (8 by default, or 2), a "Freeze the head" box, and a start from Sky Labeler's
+  shared head `sky-head-v1` (from sky-labeler-starters `out/v2/`). The default stays rank 8 from the
+  library: in sky-labeler-nested-rank's Round 3, with 32 to 128 answers, the library mean cut to rank 2
+  scored below the same mean at rank 8, behind in all 12 label-and-seed pairs at 128.
+- adapter-library's engine can hold several spikes at once (`setStack`, see its log); the page's head-only
+  backend sets the slot ranges before it records a batch.
+
+Two checks join the page. Check 8 (`lora_rank2_frozen_head`) trains a rank-2 LoRA from a zero B against a
+frozen head. The head must come back byte for byte, the LoRA must move, the LoRA-only export must be 89,600
+bytes, and with the head attached again it must reload in a fresh engine with the trainer's answers. Check 9
+(`stack_matches_single`) stacks two workflow spikes at rank 8 and the third cut to rank 2, and scores one batch
+spread over the three against each spike alone. In headless Chromium on SwiftShader, run one at a time with
+`only=` (n = 4, one test case, one epoch): check 8 passes, with the head unchanged, the LoRA moved and the
+reload within 1.8e-6; check 9 passes with max |diff| 0 over 5 sequences
+(`results/check_page-lora_rank2_frozen_head.json`, `results/check_page-stack_matches_single.json`). Check 8
+first failed on `lora_moved`: one step did not beat the untrained start on validation, so the run kept the
+start; it now trains with `startCandidate: false`. The whole page was not run there: SwiftShader scores a
+340-token sequence in about 19 s, so the page's 30-minute limit ran out during check 3, on the old engine as
+well as the new. Checks 1 to 7 last passed together on the Mac (Round 5, bridge `creator-resume-2`); the page now takes `only=`, and `run/check.mjs`
+`CHECK_TIMEOUT_MS`. In Node (`run/check_js.mjs`), check 9 strips a spike's head and reattaches it byte for
+byte; all 10 checks pass.
 

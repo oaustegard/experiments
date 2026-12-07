@@ -120,7 +120,7 @@ export async function runChecks({ device, models, code, fetchBytes = null, n = 1
   const lb2 = await LoraBackend.create(device, manifest, weights(), { module: trainer ?? new URL("../../ettin-wgsl-train/web/train.js", code).href, pad: tok.pad, maxSeqs: 16, maxRows, rank: 2, freezeHead: true });
   const shared = C.headOf(init, { id: "check-head" }), start2 = C.freshSpike(manifest, shared, { rank: 2 });
   await lb2.loadSpike(start2.sm, start2.bytes);
-  const f = await C.train(lb2, data, { epochs, lr: 5e-4, bs: 16, seed: 0 });
+  const f = await C.train(lb2, data, { epochs, lr: 5e-4, bs: 16, seed: 0, startCandidate: false });   // a trained epoch, so the LoRA must have moved
   const out = await lb2.exportSpike(), outHead = C.headOf(out), lo = C.stripHead(out, "check-head");
   const headSame = outHead.bytes.length === shared.bytes.length && outHead.bytes.every((x, i) => x === shared.bytes[i]);
   const u = C.unpackSpike(out.sm, out.bytes), bMoved = u.layers.some((L) => L.Wqkv.B.some((x) => x !== 0));

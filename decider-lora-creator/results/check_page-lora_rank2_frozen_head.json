@@ -1,0 +1,22 @@
+{
+ "prompt_ids_match": {
+  "ok": true,
+  "sequences": 20,
+  "mismatched": 0
+ },
+ "head_vs_numpy_ref": {
+  "ok": true,
+  "cases": 6,
+  "max_abs_logit_diff": 0.000038623809814453125,
+  "argmax_same": 6
+ },
+ "lora_rank2_frozen_head": {
+  "ok": true,
+  "head_unchanged": true,
+  "lora_moved": true,
+  "lora_bytes": 89600,
+  "test_acc": 0.8,
+  "export_reload_max_logit_diff": 0.0000017881393432617188
+ },
+ "ok": true
+}
