@@ -3821,6 +3821,18 @@ Measured on an M5 Max (128 GB) running Ternary Bonsai 2.5 27B through the PrismM
 - **A conv net's output inside the image depends on how far you pad it.** Padding a page's detector input with zeros to a bigger canvas changed the output by up to 36 more than 8 pixels from the page edge (output range 72), because layers past the first see the padded region's activations, not zeros. Convert one model per exact input size, or test a canvas before using it. (`indra-coreml/results/det_padding.json`)
 - **Convert ONNX to Core ML in a process of its own.** onnx2torch plus coremltools needed `Clip` rewritten as Less/Where (its Min/Max become an empty concat), rank-6 reshapes and DepthToSpace as grouped convolutions, and `onnxsim` folding at fixed shapes. torch 2.7 on Apple Silicon segfaulted in NNPACK's convolution while tracing (turn NNPACK off), and a process holding both ONNX Runtime and Core ML models crashed when Core ML freed a numpy input on its own queue without the GIL (keep a reference to recent inputs). (`indra-coreml/onnx_prep.py`, `builders.py`, `indra_coreml.py`)
 
+### SciFact's train and test splits share negated sibling claims (handwritten-retrieval)
+
+126 of SciFact's 300 test claims have a training claim at word TF-IDF cosine 0.7 or more, usually the same sentence negated or with one number changed ("...is effective at decreasing homelessness" / "...is not effective..."), and 99% of those pairs cite the same paper. Anything fit on SciFact's training qrels can score through the sibling. A LambdaMART ranker with features that carry training labels into documents scored 85.7 on test against 72.1 for the same ranker on text features. On the 111 test claims with no training claim above cosine 0.3 it added 0.3. On a held-out slice of train that keeps siblings together, BM25 over the label-expanded documents scored 71.6 against 74.4 for plain BM25. A ranker with a per-document constant (document length) and a random early-stopping split scored 73.7, against 67.2 without the feature and with a sibling-grouped split (both changed at once). If you fit anything on SciFact train: group claims that share a judged document before any split, keep per-document constants out of the features, and report test claims with no close training neighbour separately. (`handwritten-retrieval/RESULTS.md`)
+
+### NFCorpus label transfer is largest for test queries near a training query (handwritten-retrieval)
+
+NFCorpus queries are NutritionFacts.org page titles, and pages on one topic cite the same papers. Carrying training labels into documents moved a text-feature ranker from 33.9 to 35.3 on the 73 test queries whose nearest training query is below cosine 0.3, and from 40.5 to 54.8 on the 96 at 0.7 or more. Report the split by neighbour similarity alongside any number that uses NFCorpus training qrels. (`handwritten-retrieval/RESULTS.md`)
+
+### ArguAna's corpus has traps for retrieval and evaluation (handwritten-retrieval)
+
+Every ArguAna query is itself a corpus passage, and 108 query ids are not in the corpus, so match the query by text. 109 passages appear twice under different ids, and 5 qrels point at missing documents. Only `test-*` passages have a title, so indexing titles rewards split membership. Arguments open with a short heading followed by two spaces and replies do not; that layout cue alone took word TF-IDF from 51.6 to 62.7 nDCG@10. (`handwritten-retrieval/RESULTS.md`)
+
 ## Cache and measurement hygiene
 
 - **A byte-matching decompilation runner has to compare relocations by target, and has to be
