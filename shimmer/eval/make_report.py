@@ -32,6 +32,12 @@ rep = M["reproduction_check"]
 
 w("# shimmer on our corpora: retrieval, speed and index size")
 w("")
+w("[shimmer](https://huggingface.co/minishlab/shimmer) is MinishLab's sparse static retrieval model: a lookup table that maps each WordPiece token to itself and a few related tokens, with BM25-like saturation and no corpus statistics. "
+  "This file measures it against the retrievers we already run. SparseUp v2 is Linkup's 149M-parameter learned sparse encoder (`../../sparseup-v2`); "
+  "the Ettin hybrid is the dense+BM25 search on muninn.austegard.com (`../../muninn-search-ettin`); the tag vector is a dictionary of MSD catalog analytes (`../../sparseup-v2-msd-probe`); "
+  "the memories fixture is 3,457 Muninn memory notes, where a note's relevant documents are the notes it cites (`../../sparseup-tag-probe`). "
+  "Rows marked recorded are copied from those experiments, not re-run. Brackets are paired bootstrap 95% confidence intervals. Rebuild everything with `bash run_all.sh` from this directory.")
+w("")
 w(f"On the four BEIR sets shimmer averages nDCG@10 {f(mac['shimmer']['ndcg10'])} against {f(mac['bm25']['ndcg10'])} for BM25 ({d(mdl['shimmer-bm25']['ndcg10'])}) and "
   f"{f(B['sparseup_v2']['macro']['ndcg10'])} for SparseUp v2: a small, real gain over BM25, far from a learned encoder. Fused with BM25 by z-score it beats BM25 on all four sets "
   f"(macro {f(mac['zfuse']['ndcg10'])}, {d(mdl['zfuse-bm25']['ndcg10'])}; R@100 {f(mac['zfuse']['r100'])} against {f(mac['bm25']['r100'])}). "
