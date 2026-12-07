@@ -145,3 +145,26 @@ ArguAna: shared-nearest-neighbour view (10 nearest neighbours of a training pass
 ### Costs
 
 No paid model or API. One cloud session of about two hours on 4 vCPUs. The PubMed sample is a 2.4 GB download reduced to 836 MB of text; the cached score matrices take 5.7 GB. Both are gitignored and rebuilt by `run.sh`.
+
+### Comparison with `handwritten-retrieval/`
+
+Read after commit `1dfe09a` put this file on `main`. Its numbers are quoted from its `RESULTS.md` and `results/sibling_check.json`.
+
+| nDCG@10, test | ArguAna | SciFact | NFCorpus |
+|---|---|---|---|
+| first attempt, no label transfer | 71.97 matching, 72.68 with a reranker | 72.06 one seed, 73.08 ten seeds, 74.26 ten seeds with PubMed vectors | 36.14 |
+| this attempt, label-free | 74.05 | 72.73 | 37.64 |
+| first attempt, label transfer | — | 85.68 | 46.15 |
+| this attempt, label vote | — | 85.67 | 48.67 |
+
+**ArguAna.** Both attempts use the heading cue and a corpus-wide Sinkhorn over word, character and LSA views; as the Method says, this attempt had read that much in the first attempt's index row. This one adds the views that compare the heading with the reply, restricts the matching to passages without a heading, and scores 2.08 above the first attempt's matching. The tuning data differ. The first attempt chose its settings on half of the test queries and checked them on 2,970 training-split pairs (75.3). This one tuned on 2,448 training-prefixed pairs and checked on 451 validation-prefixed pairs (77.15), with test left out. The first attempt lists the 109 duplicated texts in `METHODS.md` but not what they do to the score; I did not check how its test scoring orders ties. Its error analysis has a result this attempt did not look for: in 269 of its 614 top-1 misses the top result is a reply from the same debate written against the other side.
+
+**SciFact.** The first attempt's headline is a LambdaMART ranker fit on training labels, the kind that memorised documents here. Its ranker does not show that pattern. It leaves out document length and stops early on a split that keeps claims with a shared document together, and its per-bucket scores are 74.0 on test claims with a training neighbour at cosine 0.5 or more and 70.0 on the rest. The linear fusion here scores 74.89 and 70.57 on the same kind of split, and the LambdaMART here 82.86 and 69.20. So its 72.06 and this attempt's 72.73 are comparable, and its ten-seed ensemble with PubMed vectors, 74.26, is 1.53 above this attempt. Both attempts found the memorisation. The first found it through a document-length feature (73.7 against 67.2, with two things changed at once); the document-disjoint folds here isolate it (+3.79 against −0.41).
+
+**NFCorpus.** 37.64 here against 36.14, and 48.67 against 46.15 with labels. The label gap is the second vote, in which the top label-free documents bring in documents that training queries marked relevant alongside them.
+
+**PubMed vectors.** The first attempt sampled 40 files (832,444 abstracts) and built MeSH PPMI vectors and abstract-level LSA vectors; this one sampled 62 files (1,548,490 abstracts) and built one set from sentence co-occurrence plus MeSH. Its gain on SciFact is 1.2 with a 95% interval of −0.2 to 2.5; the gain here is 0.97. This attempt computed no confidence intervals. The first attempt's interval, and its single-seed spread of 0.8, say that a one-point difference on SciFact's 300 test claims is inside the noise. That applies to the 0.97 here, to 72.73 against CDE's 72.8, and to 72.73 against 72.06.
+
+**Label transfer and twins.** The two attempts agree: 85.68 and 85.67 on SciFact, both carried by test claims that nearly repeat a training claim. The first attempt reports +0.3 on its 111 claims with no training claim above cosine 0.3; this one reports −3.25 on the 104 claims that share no relevant document with training.
+
+**Protocol.** The first attempt says its SciFact and NFCorpus test scores were printed during development. Here every system's configuration was fixed before its first test score, and the one change made after seeing test scores is the tie order on ArguAna.
