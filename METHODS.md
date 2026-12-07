@@ -798,6 +798,12 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   weights for the `kmodel.decoder.generator.stft.*` initializers to `onnxruntime.SessionOptions.add_initializer`
   (formulas in `kokoro-onnx-kinescript/stft_probe.py`, `stft_correction`). (`kokoro-onnx-kinescript` Findings 4, 5)
 
+- **Kinescript 2.5.1: `kine render` writes the video, then fails with `[Errno 36] File name too long` when a voice
+  line's `text` is over 255 bytes and contains a dot.** The render receipt (`kinescript/receipt.py`, `inputs`) tries
+  every scene string under 1,024 characters that holds `.`, `/` or `\` as a file path, and `Path.is_file()` raises
+  ENAMETOOLONG outside the `try` that guards `resolve()`. Pass `--no-receipt`, or keep each narration line under
+  255 bytes. (`handwritten-retrieval-explainer`)
+
 - **A model with random noise inside (Kokoro's vocoder, any NSF source) needs a second run of the reference arm as
   the floor.** Two PyTorch Kokoro runs correlate at 0.985, not 1.0. Seed with `torch.manual_seed` for exact A/B
   tests of a component swap. (`kokoro-onnx-kinescript` round 3)

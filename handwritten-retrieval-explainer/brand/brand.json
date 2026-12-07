@@ -1,0 +1,49 @@
+{
+ "kinescriptBrand": 1,
+ "id": "muninn",
+ "name": "Muninn",
+ "default": "paper",
+ "palettes": {
+  "paper": {"bg": "#f5f0e8", "surface": "#ebe4d6", "text": "#1e2a4a", "muted": "#66604f",
+            "accent": "#a8452f", "accent2": "#2b3a67", "positive": "#4a6f4e"},
+  "night": {"bg": "#10172b", "surface": "#18213d", "text": "#e8e2d4", "muted": "#a8a291",
+            "accent": "#f08a73", "accent2": "#b3bff0", "positive": "#9fc7a3"}
+ },
+ "fonts": {
+  "display": {"family": "Fraunces", "license": "OFL",
+              "files": [{"file": "fonts/Fraunces.ttf"}, {"file": "fonts/Fraunces-Italic.ttf", "italic": true}]},
+  "body": {"family": "Source Serif 4", "license": "OFL",
+           "files": [{"file": "fonts/SourceSerif4.ttf"}, {"file": "fonts/SourceSerif4-Italic.ttf", "italic": true}]},
+  "mono": {"family": "DM Mono", "license": "OFL",
+           "files": [{"file": "fonts/DMMono-Regular.ttf", "weight": 400}, {"file": "fonts/DMMono-Medium.ttf", "weight": 500}]}
+ },
+ "text": {
+  "title": {"font": "display", "size": 120, "weight": 650},
+  "heading": {"font": "display", "size": 72, "weight": 600},
+  "body": {"font": "body", "size": 44, "weight": 400},
+  "caption": {"font": "body", "size": 34, "weight": 500},
+  "label": {"font": "mono", "size": 28, "weight": 500}
+ },
+ "charts": {"series": ["accent", "accent2", "positive", "muted"], "color": "accent2", "highlight": "accent",
+            "axis": {"color": "muted", "width": 3}},
+ "components": {
+  "lowerThird": {"accent": "accent", "plate": "surface"},
+  "titleCard": {"accent": "accent"},
+  "callout": {"accent": "accent", "boxColor": "surface"},
+  "progress": {"color": "accent"}
+ },
+ "logos": {
+  "mark": {"file": "logos/mark.png", "onDark": "logos/mark-dark.png", "alt": "Muninn (a perched raven)"},
+  "minHeight": 48
+ },
+ "placements": {"corner": {"anchor": "bottomright", "margin": "4%", "height": "8%"}},
+ "bug": {"logo": "mark", "placement": "corner", "opacity": 0.85},
+ "motion": {"enter": "rise", "exit": "fade"},
+ "outro": {"title": "Muninn", "url": "muninn.austegard.com", "dur": 3},
+ "audio": {
+  "voice": {"backend": "kokoro", "speaker": "bm_fable,bm_fable,bm_lewis", "rate": 0.9},
+  "mix": {"loudness": -16}
+ },
+ "grade": {"grain": 0.03},
+ "lock": ["palettes", "fonts"]
+}
