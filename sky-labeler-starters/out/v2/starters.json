@@ -1,0 +1,56 @@
+{
+ "teacher": "claude sonnet",
+ "head": {
+  "id": "sky-head-v1",
+  "json": "sky-head-v1.json",
+  "bin": "sky-head-v1.bin",
+  "sha256": "3cff989b181ca1d0cceb9a3ee6c0bb17a19dd5716c283f734d1e9bd8a2ec2dd4"
+ },
+ "labels": [
+  {
+   "id": "sentiment",
+   "file": "sentiment.label.json",
+   "version": "37a11c0a81a2",
+   "posts": 1097,
+   "test": 0.5133928571428571,
+   "nTest": 224,
+   "prior": 0.38839285714285715
+  },
+  {
+   "id": "sarcasm",
+   "file": "sarcasm.label.json",
+   "version": "d45e8f50d963",
+   "posts": 1097,
+   "test": 0.7991071428571429,
+   "nTest": 224,
+   "prior": 0.9107142857142857
+  },
+  {
+   "id": "shitpost",
+   "file": "shitpost.label.json",
+   "version": "247035e22317",
+   "posts": 1097,
+   "test": 0.8660714285714286,
+   "nTest": 224,
+   "prior": 0.90625
+  },
+  {
+   "id": "topic",
+   "file": "topic.label.json",
+   "version": "6c7873163ec3",
+   "posts": 1097,
+   "test": 0.7053571428571429,
+   "nTest": 224,
+   "prior": 0.3392857142857143
+  },
+  {
+   "id": "ragebait",
+   "file": "ragebait.label.json",
+   "version": "eea7f8cd9c65",
+   "posts": 1097,
+   "test": 0.9776785714285714,
+   "nTest": 224,
+   "prior": 0.9776785714285714
+  }
+ ]
+}

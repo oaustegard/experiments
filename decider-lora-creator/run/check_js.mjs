@@ -1,6 +1,7 @@
 // Pure-JS checks for the creator (no GPU): head gradient vs central differences, fp16 bit patterns,
 // pack/unpack against a real adapter-library spike (byte-identical repack), the exact library merge,
-// and rank truncation (singular values written to out/truncate.json for run/check_truncate.py).
+// rank truncation (singular values written to out/truncate.json for run/check_truncate.py), and the
+// shared-head helpers (stripHead, headOf, withHead, freshSpike).
 //   node run/check_js.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -165,6 +166,27 @@ const merged = C.mergeSpikes(ws);
     ![...b.val, ...b.test].some((c) => c.source === "synthetic");
   const w = C.datasetWarnings({ questions: {} }, [...mkc(3, "r"), ...syn]);
   check("synthetic_train_only", ok && w.length === 2, { train: [a.train.length, b.train.length], warnings: w });
+}
+
+// 9. shared heads: stripHead + headOf + withHead give back the spike exactly; freshSpike puts a zero-B rank-2
+// LoRA around a given head; withHead refuses a missing or different head and leaves a spike with its own alone.
+{
+  const s = load("everyday", "emails"), man = JSON.parse(fs.readFileSync(path.join(spikeDir, "base31", "manifest.json")));
+  const h = C.headOf(s, { id: "test-head" }), lo = C.stripHead(s, "test-head"), back = C.withHead(lo, h);
+  const u0 = C.unpackSpike(s.sm, s.bytes), u1 = C.unpackSpike(back.sm, back.bytes);
+  const eq = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const sameLayers = u0.layers.every((L, i) => Object.keys(L).every((k) => eq(L[k].A, u1.layers[i][k].A) && eq(L[k].B, u1.layers[i][k].B)));
+  const sameHead = ["w0", "b0", "lnw", "lnb", "w1"].every((k) => eq(u0.head[k], u1.head[k])) && u0.head.b1 === u1.head.b1;
+  const throws = (f) => { try { f(); return false; } catch { return true; } };
+  const refuses = throws(() => C.withHead(lo, null)) && throws(() => C.withHead(lo, { ...h, sm: { ...h.sm, id: "other" } }));
+  const ownKept = C.withHead(s, null).bytes === s.bytes;
+  const f = C.freshSpike(man, h, { rank: 2 }), uf = C.unpackSpike(f.sm, f.bytes);
+  const zeroB = uf.layers.every((L) => Object.values(L).every((m) => m.r === 2 && m.B.every((x) => x === 0)));
+  const freshHead = ["w0", "b0", "lnw", "lnb", "w1"].every((k) => eq(u0.head[k], uf.head[k]));
+  const fl = C.stripHead(f, "test-head");
+  const ok = sameLayers && sameHead && refuses && ownKept && zeroB && freshHead && !lo.sm.head && lo.sm.sharedHead === "test-head" &&
+    lo.bytes.length === 358400 && h.bytes.length === 133120 && fl.bytes.length === 89600;
+  check("shared_head_round_trip", ok, { sameLayers, sameHead, refuses, ownKept, freshZeroB: zeroB, freshHead, loraBytes: [lo.bytes.length, fl.bytes.length], headBytes: h.bytes.length });
 }
 
 fs.writeFileSync(path.join(here, "..", "results", "check_js.json"), JSON.stringify(results, null, 1));

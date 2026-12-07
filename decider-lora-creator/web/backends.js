@@ -39,6 +39,7 @@ export class RowEngine extends SpikeEngine {
     let off = 0;
     for (const s of seqs) { for (const p of s.pos) idx.push(off + p); off += s.ids.length; }
     if (idx.length > this.maxPos) throw new Error(`${idx.length} options exceed maxPos ${this.maxPos}`);
+    this.writeSlots(seqs);   // the LoRA mask: every sequence on the spike in slot 0 unless it names another
     const u = new ArrayBuffer(48);
     new Uint32Array(u, 0, 2).set([H, idx.length]);
     this.device.queue.writeBuffer(this.gatherU, 0, u);
@@ -255,11 +256,15 @@ export class HeadBackend {
 // Differences that matter: its B is stored without the alpha/r scale (packed spikes carry it), and it has
 // no LoRA on Wo_mlp, so a start spike's Wo_mlp delta is dropped (this.dropped reports its size) and the
 // exported spike's Wo_mlp is zero. Body lr = lr, head lr = headMult * lr (run/lora.py: 5e-4 and 8e-4).
+// rank: the trainer's LoRA rank (a start spike of higher rank is cut to it by SVD). alpha defaults to
+// 2 * rank, so B A carries the same scale (2) at every rank and a spike packs the same way. freezeHead
+// (settable between runs) trains the LoRA against the start spike's head and leaves the head as it is:
+// the setup for a shared head (sky-labeler-nested-rank Round 2).
 export class WgslTrainerBackend {
   static async create(device, manifest, weights, opts = {}) {
-    const { Trainer, pad, rank = 8, alpha = 16, maxSeqs = 16, maxRows = 16 * 1024, headMult = 1.6 } = opts;
+    const { Trainer, pad, rank = 8, alpha = 2 * rank, maxSeqs = 16, maxRows = 16 * 1024, headMult = 1.6, freezeHead = false } = opts;
     const t = await Trainer.create(device, { manifest, weights, maxRows, maxSeqs, maxPool: maxSeqs * 32, maxSeg: maxSeqs, rank, alpha });
-    const b = new WgslTrainerBackend(t, { pad, rank, alpha, maxSeqs, maxRows, headMult, L: manifest.layers.length });
+    const b = new WgslTrainerBackend(t, { pad, rank, alpha, maxSeqs, maxRows, headMult, freezeHead, L: manifest.layers.length });
     if (opts.init) await b.loadSpike(opts.init.sm, opts.init.bytes);
     return b;
   }
@@ -296,7 +301,7 @@ export class WgslTrainerBackend {
     const t = this.t;
     t.loadBatch(this.collate(seqs, targets));
     t.forwardBackward({ T: 1, slot: 0 });
-    t.adamStep({ lr, lrHead: lr * this.headMult, wd: weightDecay, step: ++this.step_, clip: 1.0 });
+    t.adamStep({ lr, lrHead: lr * this.headMult, wd: weightDecay, step: ++this.step_, clip: 1.0, freezeHead: !!this.freezeHead });
     const loss = (await t.read(t.LOSS, 1))[0];
     return { loss };
   }
@@ -529,7 +534,7 @@ export class LoraBackend {
     if (mod.Trainer?.create && mod.Trainer.prototype?.forwardBackward)   // ettin-wgsl-train's API
       return WgslTrainerBackend.create(device, manifest, weights, { ...opts, Trainer: mod.Trainer });
     const T = await LoraBackend.load(opts.module);
-    const t = await T.create(device, manifest, weights, { rank: 8, alpha: 16, maxTokens: 4096, maxSeqs: 16, maxPos: 2048, seed: 0, ...opts.trainer });
+    const t = await T.create(device, manifest, weights, { rank: opts.rank ?? 8, alpha: 2 * (opts.rank ?? 8), maxTokens: 4096, maxSeqs: 16, maxPos: 2048, seed: 0, ...opts.trainer });
     const b = new LoraBackend(t);
     if (opts.init) await b.loadSpike(opts.init.sm, opts.init.bytes);
     return b;

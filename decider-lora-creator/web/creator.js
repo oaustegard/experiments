@@ -248,6 +248,59 @@ export function packSpike({ layers, head }, meta = {}) {
   return { sm: { layers: L, head: hd, ...meta }, bytes };
 }
 
+// ---- shared heads: a spike that leaves its head out ----
+//
+// A head trained on several decisions and then frozen can serve every spike trained against it, so such
+// a spike is stored as its LoRA alone (89,600 bytes at rank 2 on Ettin-17m, against 222 KB with a head of
+// its own) and names its head in sm.sharedHead. A shared head is { sm: { id, head }, bytes }: the head part
+// of a packed spike. withHead() attaches it before the engine or a trainer reads the spike; stripHead()
+// takes it back off. Records are copied byte for byte, so the f16 values never round-trip.
+const HEAD_KEYS = ["w0", "b0", "ln_w", "ln_b", "w1"];
+const u8 = (b) => (b instanceof Uint8Array ? b : new Uint8Array(b));
+function copyRecords(recs, bytes) {   // -> the records laid out back to back, 4-byte aligned, and their bytes
+  let off = 0;
+  const out = recs.map((r) => { off += (4 - (off % 4)) % 4; const o = { ...r, offset: off }; off += r.length; return o; });
+  const b = new Uint8Array(off);
+  recs.forEach((r, i) => b.set(bytes.subarray(r.offset, r.offset + r.length), out[i].offset));
+  return { out, bytes: b };
+}
+// The spike's LoRA only, naming the head it was trained against.
+export function stripHead({ sm, bytes }, headId) {
+  const recs = [];
+  sm.layers.forEach((L) => MODS.forEach((k) => recs.push(L[k].A, L[k].B)));
+  const { out, bytes: b } = copyRecords(recs, u8(bytes));
+  let j = 0;
+  const layers = sm.layers.map((L) => Object.fromEntries(MODS.map((k) => [k, { ...L[k], A: out[j++], B: out[j++] }])));
+  const { head, ...rest } = sm;
+  return { sm: { ...rest, layers, sharedHead: headId }, bytes: b };
+}
+// The head of a packed spike, as a shared head file.
+export function headOf({ sm, bytes }, meta = {}) {
+  const { out, bytes: b } = copyRecords(HEAD_KEYS.map((k) => sm.head[k]), u8(bytes));
+  return { sm: { ...meta, head: { ...Object.fromEntries(HEAD_KEYS.map((k, i) => [k, out[i]])), b1: sm.head.b1 } }, bytes: b };
+}
+// A spike with its head attached. A spike that has a head of its own comes back unchanged.
+export function withHead({ sm, bytes }, head) {
+  if (sm.head) return { sm, bytes };
+  if (!head) throw new Error(`this spike needs the shared head ${sm.sharedHead ?? "(unnamed)"}, which is not loaded`);
+  if (sm.sharedHead && head.sm.id && sm.sharedHead !== head.sm.id) throw new Error(`this spike was trained against head ${sm.sharedHead}, not ${head.sm.id}`);
+  const a = u8(bytes), hb = u8(head.bytes), base = a.length + ((4 - (a.length % 4)) % 4), b = new Uint8Array(base + hb.length);
+  b.set(a); b.set(hb, base);
+  const h = Object.fromEntries(Object.entries(head.sm.head).map(([k, r]) => [k, typeof r === "object" ? { ...r, offset: r.offset + base } : r]));
+  return { sm: { ...sm, head: h }, bytes: b };
+}
+export function unpackHead(sm, bytes) {
+  const b = u8(bytes), t = (x) => fromF16(new Uint16Array(b.buffer.slice(b.byteOffset + x.offset, b.byteOffset + x.offset + x.length)));
+  const h = sm.head;
+  return { w0: t(h.w0), b0: t(h.b0), lnw: t(h.ln_w), lnb: t(h.ln_b), w1: t(h.w1), b1: h.b1 };
+}
+// A fresh rank-r LoRA (as scratchSpike's) around a given head: the start for a spike trained against a
+// shared head, frozen or not. B is zero, so the start scores exactly as the head does on the stock base.
+export function freshSpike(manifest, head, { rank = 2, seed = 0 } = {}) {
+  const s = scratchSpike(manifest, { rank, seed }), u = unpackSpike(s.sm, s.bytes);
+  return packSpike({ layers: u.layers, head: unpackHead(head.sm, head.bytes) }, { id: "fresh", sharedHead: head.sm.id });
+}
+
 // The library start: the mean of several spikes' weight deltas, kept exact by stacking their ranks
 // (sum_i B_i A_i / n = [B_1 .. B_n] / n . [A_1; ..; A_n]), with their heads averaged. Three rank-8
 // spikes give rank 24, inside the engine's padded rank of 32. The page then cuts it to rank 8 by SVD

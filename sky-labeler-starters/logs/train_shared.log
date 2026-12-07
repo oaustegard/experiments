@@ -1,0 +1,62 @@
+head sky-head-v1: best epoch 28 val_kl 0.6092 bare [('sentiment', 0.473), ('sarcasm', 0.696), ('shitpost', 0.828), ('topic', 0.576), ('ragebait', 0.711)] 138s
+  epoch 0 val_kl 1.0417 steps 49 03:48:43
+  epoch 1 val_kl 1.0053 steps 98 03:49:35
+  epoch 2 val_kl 1.0271 steps 147 03:50:20
+  epoch 3 val_kl 1.0643 steps 196 03:51:02
+  epoch 4 val_kl 1.0747 steps 245 03:51:49
+  epoch 5 val_kl 1.1071 steps 294 03:52:41
+  epoch 6 val_kl 1.1275 steps 343 03:53:27
+  epoch 7 val_kl 1.1882 steps 392 03:54:23
+  epoch 8 val_kl 1.1640 steps 441 03:55:15
+  epoch 9 val_kl 1.2141 steps 490 03:56:08
+[sentiment] test 0.513 vs prior 0.388 on 224 (acc 0.513); val 0.5384615384615384; best epoch 1; lora 89600 B; torch-vs-ref gap 0.0002; 656s
+  epoch 0 val_kl 0.4866 steps 66 03:59:56
+  epoch 1 val_kl 0.3445 steps 132 04:00:51
+  epoch 2 val_kl 0.3697 steps 198 04:01:48
+  epoch 3 val_kl 0.4206 steps 264 04:02:40
+  epoch 4 val_kl 0.3549 steps 330 04:03:33
+  epoch 5 val_kl 0.3730 steps 396 04:04:29
+  epoch 6 val_kl 0.4177 steps 462 04:05:20
+  epoch 7 val_kl 0.5399 steps 528 04:06:17
+  epoch 8 val_kl 0.4857 steps 594 04:07:15
+  epoch 9 val_kl 0.4802 steps 660 04:08:13
+[sarcasm] test 0.799 vs prior 0.911 on 224 (auc 0.730); val 0.8021978021978022; best epoch 1; lora 89600 B; torch-vs-ref gap 0.0007; 715s
+  epoch 0 val_kl 0.4551 steps 70 04:11:52
+  epoch 1 val_kl 0.3187 steps 140 04:12:45
+  epoch 2 val_kl 0.3119 steps 210 04:13:41
+  epoch 3 val_kl 0.4185 steps 280 04:14:18
+  epoch 4 val_kl 0.3913 steps 350 04:15:16
+  epoch 0 val_kl 0.4551 steps 70 04:16:43
+  epoch 1 val_kl 0.3187 steps 140 04:17:22
+  epoch 2 val_kl 0.3119 steps 210 04:18:04
+  epoch 3 val_kl 0.4185 steps 280 04:18:37
+  epoch 4 val_kl 0.3913 steps 350 04:19:14
+  epoch 5 val_kl 0.3679 steps 420 04:20:02
+  epoch 6 val_kl 0.3844 steps 490 04:20:38
+  epoch 7 val_kl 0.4264 steps 560 04:21:14
+  epoch 8 val_kl 0.4661 steps 630 04:22:01
+  epoch 9 val_kl 0.4969 steps 700 04:22:48
+[shitpost] test 0.866 vs prior 0.906 on 224 (auc 0.828); val 0.8791208791208791; best epoch 2; lora 89600 B; torch-vs-ref gap 0.0006; 518s
+  epoch 0 val_kl 1.3495 steps 49 04:26:12
+  epoch 1 val_kl 1.3431 steps 98 04:27:35
+  epoch 2 val_kl 1.2498 steps 147 04:28:59
+  epoch 3 val_kl 1.2710 steps 196 04:30:28
+  epoch 4 val_kl 1.2281 steps 245 04:32:00
+  epoch 5 val_kl 1.2552 steps 294 04:33:29
+  epoch 6 val_kl 1.1987 steps 343 04:35:09
+  epoch 7 val_kl 1.1632 steps 392 04:36:35
+  epoch 8 val_kl 1.1585 steps 441 04:38:08
+  epoch 9 val_kl 1.1531 steps 490 04:39:42
+[topic] test 0.705 vs prior 0.339 on 224 (acc 0.705); val 0.7362637362637363; best epoch 9; lora 89600 B; torch-vs-ref gap 0.0005; 1048s
+  epoch 0 val_kl 0.0125 steps 73 04:42:44
+  epoch 1 val_kl 0.0184 steps 146 04:43:13
+  epoch 2 val_kl 0.0009 steps 219 04:43:44
+  epoch 3 val_kl 0.0004 steps 292 04:44:15
+  epoch 4 val_kl 0.0009 steps 365 04:44:45
+  epoch 5 val_kl 0.0025 steps 438 04:45:15
+  epoch 6 val_kl 0.0009 steps 511 04:45:45
+  epoch 7 val_kl 0.0011 steps 584 04:46:16
+  epoch 8 val_kl 0.0010 steps 657 04:46:46
+  epoch 9 val_kl 0.0011 steps 730 04:47:18
+[ragebait] test 0.978 vs prior 0.978 on 224 (auc 0.797); val 1.0; best epoch 3; lora 89600 B; torch-vs-ref gap 0.0009; 358s
+EXIT 0

@@ -1,0 +1,66 @@
+{
+ "id": "sky-head-v1",
+ "head": {
+  "w0": {
+   "offset": 0,
+   "length": 131072,
+   "dims": [
+    256,
+    256
+   ],
+   "dtype": "float16"
+  },
+  "b0": {
+   "offset": 131072,
+   "length": 512,
+   "dims": [
+    256
+   ],
+   "dtype": "float16"
+  },
+  "ln_w": {
+   "offset": 131584,
+   "length": 512,
+   "dims": [
+    256
+   ],
+   "dtype": "float16"
+  },
+  "ln_b": {
+   "offset": 132096,
+   "length": 512,
+   "dims": [
+    256
+   ],
+   "dtype": "float16"
+  },
+  "w1": {
+   "offset": 132608,
+   "length": 512,
+   "dims": [
+    256
+   ],
+   "dtype": "float16"
+  },
+  "b1": 0.06703994423151016
+ },
+ "base": "base31",
+ "labels": [
+  "sentiment",
+  "sarcasm",
+  "shitpost",
+  "topic",
+  "ragebait"
+ ],
+ "posts": 1097,
+ "teacher": "claude sonnet (claude -p)",
+ "best_epoch": 28,
+ "val_kl": 0.6092018587072163,
+ "bare_test": {
+  "sentiment": 0.4732142857142857,
+  "sarcasm": 0.6963235294117647,
+  "shitpost": 0.8278207834858081,
+  "topic": 0.5758928571428571,
+  "ragebait": 0.7105022831050228
+ }
+}

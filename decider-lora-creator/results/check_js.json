@@ -33,7 +33,7 @@
   ],
   "err2": 0.02681163061085361,
   "norm2": 0.4952877164285557,
-  "ms": 104
+  "ms": 82
  },
  "pause_resume_exact": {
   "ok": true,
@@ -94,5 +94,19 @@
    "1 synthetic case is marked test; synthetic cases only train, so it will train",
    "more synthetic cases (15) than real ones (3): the score will be on real cases only, and the model may learn the teacher's style"
   ]
+ },
+ "shared_head_round_trip": {
+  "ok": true,
+  "sameLayers": true,
+  "sameHead": true,
+  "refuses": true,
+  "ownKept": true,
+  "freshZeroB": true,
+  "freshHead": true,
+  "loraBytes": [
+   358400,
+   89600
+  ],
+  "headBytes": 133120
  }
 }

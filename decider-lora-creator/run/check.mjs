@@ -1,5 +1,6 @@
 // Serve the experiments repo root and run decider-lora-creator's pages in headless Chromium on SwiftShader.
 //   node run/check.mjs check [query]     -> web/check.html, prints window.__result, writes results/check_page.json
+//                                           (results/check_page-<only>.json with only=; CHECK_TIMEOUT_MS sets the wait)
 //   node run/check.mjs flow              -> index.html?demo: a short head-only run through the UI, screenshot to out/
 import { createRequire } from "node:module";
 import http from "node:http";
@@ -16,16 +17,17 @@ const server = http.createServer((req, res) => {
 const port = server.address().port, which = process.argv[2] || "check";
 const browser = await chromium.launch({ args: ["--enable-unsafe-webgpu", "--use-angle=swiftshader", "--use-webgpu-adapter=swiftshader", "--enable-features=Vulkan", "--use-vulkan=swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 1000, height: 900 }, deviceScaleFactor: which === "flow" ? 2 : 1 });
-page.on("console", (m) => { if (m.type() === "error") console.log("console:", m.text()); });
+page.on("console", (m) => { if (m.type() === "error" || (which === "check" && m.type() === "log")) console.log("console:", m.text()); });
 page.on("pageerror", (e) => console.log("pageerror:", e.message));
 const base = `http://localhost:${port}/decider-lora-creator/web/`;
 fs.mkdirSync(path.join(exp, "out"), { recursive: true });
 if (which === "check") {
   await page.goto(base + "check.html" + (process.argv[3] ? "?" + process.argv[3] : ""));
-  await page.waitForFunction(() => window.__result, null, { timeout: 1800000 });
+  await page.waitForFunction(() => window.__result, null, { timeout: +(process.env.CHECK_TIMEOUT_MS || 1800000) });
   const r = await page.evaluate(() => window.__result);
   console.log(JSON.stringify(r, null, 1));
-  fs.writeFileSync(path.join(exp, "results", "check_page.json"), JSON.stringify(r, null, 1));
+  const only = new URLSearchParams(process.argv[3] ?? "").get("only");   // a partial run keeps its own file
+  fs.writeFileSync(path.join(exp, "results", only ? `check_page-${only.replace(/,/g, "+")}.json` : "check_page.json"), JSON.stringify(r, null, 1));
   process.exitCode = r.ok ? 0 : 1;
 } else if (which === "embed") {
   // the ready-made page, served from another origin than the runtime (as a user's site would be), answers two

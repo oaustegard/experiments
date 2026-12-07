@@ -1,0 +1,33 @@
+{
+ "prompt_ids_match": {
+  "ok": true,
+  "sequences": 20,
+  "mismatched": 0
+ },
+ "head_vs_numpy_ref": {
+  "ok": true,
+  "cases": 6,
+  "max_abs_logit_diff": 0.000038623809814453125,
+  "argmax_same": 6
+ },
+ "stack_matches_single": {
+  "ok": true,
+  "ranges": [
+   [
+    0,
+    8
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    16,
+    18
+   ]
+  ],
+  "sequences": 5,
+  "max_abs_logit_diff": 0
+ },
+ "ok": true
+}

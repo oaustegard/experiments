@@ -8,6 +8,13 @@
 // states over a token range (the state), the kNN memory's key. (3) maxPos defaults to 2048 so the
 // pooled rows fit the gather. run/pack_system.py's LoraRef is the NumPy spec.
 //
+// Stacked spikes: setStack([spike, ...]) packs several spikes' LoRAs side by side in the rank-32 buffer
+// (eight rank-4 spikes, sixteen of rank 2, or a mix up to 32 components) and score() takes seq.slot, the
+// index of the spike a sequence is scored with. After each A x, a mask zeroes every component outside the
+// sequence's own slot, so B (A x) is that spike's delta alone and each sequence scores as it would with
+// its spike set on its own; the head is the slot's head. One batch can mix labels, and switching spikes
+// between batches costs nothing. setSpike(sm, bytes) is a stack of one.
+//
 // Original header:
 // DeciderEngine: Ettin-17m (ModernBERT) as a typed-decision cross-encoder, in hand-written WGSL.
 //
@@ -45,7 +52,23 @@ function gelu(x) {
   return 0.5 * x * (1 + Math.sign(x) * y);
 }
 
-const LR = 32;   // LoRA rank as stored on the GPU (the spikes' rank 8, zero-padded to the matmul tile)
+const LR = 32;   // LoRA rank as stored on the GPU (one spike zero-padded, or several side by side, to the matmul tile)
+export const STACK_RANK = LR;
+
+// lt [T, LR] = A x: zero the components outside the slot of the token's sequence (rng: [lo, hi) per sequence).
+const LORA_MASK = HEADER + /* wgsl */ `
+@group(0) @binding(2) var<storage, read> tok: array<u32>;
+@group(0) @binding(3) var<storage, read> rng: array<u32>;
+@group(0) @binding(4) var<storage, read_write> lt: array<f32>;
+@compute @workgroup_size(256)
+fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let R = p.a.x;   // the stored rank
+  let idx = gid.x + gid.y * 65535u * 256u;
+  if (idx >= dn.n.x * R) { return; }
+  let t = idx / R; let j = idx % R;
+  let b = tok[t * 4u + 2u];
+  if (j < rng[b * 2u] || j >= rng[b * 2u + 1u]) { lt[idx] = 0.0; }
+}`;
 
 function f16(u16) {
   const out = new Float32Array(u16.length);
@@ -83,7 +106,7 @@ export class SpikeEngine extends SeqEngine {
       e: buf(T * H, "e"), h: buf(T * H, "h"), a: buf(T * H, "a"), o: buf(T * H, "o"),
       qkv: buf(T * 3 * H, "qkv"), u: buf(T * 2 * I, "u"), g: buf(T * I, "g"),
       idx: buf(this.maxPos, "idx", U.COPY_DST), out: buf(this.maxPos * H, "out"),
-      lt: buf(T * LR, "lora tmp"),
+      lt: buf(T * LR, "lora tmp"), rng: buf(this.maxSeqs * 2, "lora slot per sequence", U.COPY_DST),
     };
     // LoRA buffer layout: per layer and module, A [LR, K] then B [N, LR], f32 words
     this.loraLayout = [];
@@ -100,7 +123,7 @@ export class SpikeEngine extends SeqEngine {
     this.loraWords = lw;
     this.loraW = this.upload(new Float32Array(lw), "lora A/B (zero until setSpike)");
     this.b = B_;
-    this.shaders = { ...KERNELS };
+    this.shaders = { ...KERNELS, lora_mask: LORA_MASK };
     const word = (t) => { if (t.offset % 4) throw new Error("unaligned f32 tensor"); return t.offset / 4; };
 
     const lins = [];
@@ -119,6 +142,7 @@ export class SpikeEngine extends SeqEngine {
     const lora = (i, k, X, Y) => {
       const s = this.loraLayout[i][k];
       matmul(this, { fmt: "f32", offs: [s.offA], N: LR, K: s.K }, this.loraW, X, B_.lt, { rowsSel: 0, bias: NONE });
+      this.step("lora_mask", { a: [LR] }, [B_.tok, B_.rng, B_.lt], (n) => { const g = Math.ceil(n[0] * LR / 256); return g <= 65535 ? [g] : [65535, Math.ceil(g / 65535)]; });
       matmul(this, { fmt: "f32", offs: [s.offB], N: s.N, K: LR }, this.loraW, B_.lt, Y, { rowsSel: 0, bias: NONE, accumulate: true });
     };
     const ln = (w, X, Y) => norm(this, "ln", this.W, word(w), X, Y, { D: H, eps: m.eps, bOff: NONE, mode: 0, rowsSel: 0 });
@@ -153,23 +177,50 @@ export class SpikeEngine extends SeqEngine {
 
   // Swap in a spike: sm is its manifest part (pack_system.py pack_spike), bytes its .bin.
   setSpike(sm, bytes) {
-    const u16 = (t) => new Uint16Array(bytes.buffer, bytes.byteOffset + t.offset, t.length / 2);
-    const w = new Float32Array(this.loraWords);
-    sm.layers.forEach((L, i) => {
-      for (const k of ["Wqkv", "Wo", "Wi", "Wo_mlp"]) {
-        const s = this.loraLayout[i][k], r = L[k].r, A = f16(u16(L[k].A)), B = f16(u16(L[k].B));
-        if (L[k].K !== s.K || L[k].N !== s.N || r > LR) throw new Error(`spike shape mismatch at layer ${i} ${k}`);
-        w.set(A, s.offA);                                           // rows r..LR-1 stay zero
-        for (let n = 0; n < s.N; n++) for (let j = 0; j < r; j++) w[s.offB + n * LR + j] = B[n * r + j];
-      }
-    });
-    this.device.queue.writeBuffer(this.loraW, 0, w);
-    const h = sm.head;
-    this.head = { w0: f16(u16(h.w0)), b0: f16(u16(h.b0)), lnw: f16(u16(h.ln_w)), lnb: f16(u16(h.ln_b)), w1: f16(u16(h.w1)), b1: h.b1 };
+    this.setStack([{ sm, bytes }]);
     this.spike = sm.id ?? "router";
   }
 
-  // seqs: [{ ids, pos, pool? }] with pos the [MASK] indexes inside each sequence and pool an optional
+  // Several spikes side by side: spikes[i] = { sm, bytes }, each with its head (attach a shared one first),
+  // their ranks summing to at most STACK_RANK. A sequence picks one with seq.slot (default 0). Returns the
+  // component range [lo, hi) of each slot.
+  setStack(spikes) {
+    const w = new Float32Array(this.loraWords), heads = [], ranges = [];
+    let lo = 0;
+    for (const { sm, bytes } of spikes) {
+      const u16 = (t) => new Uint16Array(bytes.buffer, bytes.byteOffset + t.offset, t.length / 2);
+      const r = sm.layers[0].Wqkv.r;
+      if (lo + r > LR) throw new Error(`a stack holds ${LR} LoRA components; these spikes need more`);
+      sm.layers.forEach((L, i) => {
+        for (const k of ["Wqkv", "Wo", "Wi", "Wo_mlp"]) {
+          const s = this.loraLayout[i][k], A = f16(u16(L[k].A)), B = f16(u16(L[k].B));
+          if (L[k].K !== s.K || L[k].N !== s.N || L[k].r !== r) throw new Error(`spike shape mismatch at layer ${i} ${k}`);
+          w.set(A, s.offA + lo * s.K);                                // A rows lo..lo+r-1
+          for (let n = 0; n < s.N; n++) for (let j = 0; j < r; j++) w[s.offB + n * LR + lo + j] = B[n * r + j];
+        }
+      });
+      const h = sm.head;
+      if (!h) throw new Error(`spike ${sm.id ?? ""} has no head: attach its shared head (creator.js withHead) first`);
+      heads.push({ w0: f16(u16(h.w0)), b0: f16(u16(h.b0)), lnw: f16(u16(h.ln_w)), lnb: f16(u16(h.ln_b)), w1: f16(u16(h.w1)), b1: h.b1 });
+      ranges.push([lo, lo + r]);
+      lo += r;
+    }
+    this.device.queue.writeBuffer(this.loraW, 0, w);
+    this.heads = heads; this.ranges = ranges; this.head = heads[0];
+    this.spike = spikes.length === 1 ? (spikes[0].sm.id ?? "router") : `stack of ${spikes.length}`;
+    return ranges.map((x) => x.slice());
+  }
+
+  // Each sequence's component range, for the mask; a subclass that records its own batch calls this too.
+  writeSlots(seqs) {
+    if (!this.ranges) throw new Error("no spike set: call setSpike or setStack first");
+    const slots = seqs.map((s) => s.slot ?? 0), rng = new Uint32Array(Math.max(2, seqs.length * 2));
+    slots.forEach((k, b) => { if (!this.ranges[k]) throw new Error(`no slot ${k} in the stack`); rng.set(this.ranges[k], 2 * b); });
+    this.device.queue.writeBuffer(this.b.rng, 0, rng);
+    return slots;
+  }
+
+  // seqs: [{ ids, pos, slot?, pool? }] with pos the [MASK] indexes inside each sequence and pool an optional
   // [start, end) token range to mean-pool into a key. Returns one Float32Array of raw logits per
   // sequence (temperature not applied); the array's .keys holds each sequence's key or null.
   async score(seqs) {
@@ -185,6 +236,7 @@ export class SpikeEngine extends SeqEngine {
     }
     const nOpt = seqs.reduce((a, s) => a + s.pos.length, 0);
     if (idx.length > this.maxPos) throw new Error(`${idx.length} options exceed maxPos ${this.maxPos}`);
+    const slots = this.writeSlots(seqs);
     const u = new ArrayBuffer(48);
     new Uint32Array(u, 0, 2).set([H, idx.length]);
     this.device.queue.writeBuffer(this.gatherU, 0, u);
@@ -201,7 +253,9 @@ export class SpikeEngine extends SeqEngine {
     await this.readPos.mapAsync(GPUMapMode.READ, 0, n);
     const rows = new Float32Array(this.readPos.getMappedRange(0, n).slice(0));
     this.readPos.unmap();
-    const z = this.headLogits(rows, nOpt);
+    const rowHead = [];
+    seqs.forEach((s, b) => { for (let i = 0; i < s.pos.length; i++) rowHead.push(this.heads[slots[b]]); });
+    const z = this.headLogits(rows, nOpt, rowHead);
     const out = [];
     let j = 0;
     for (const s of seqs) { out.push(z.subarray(j, j + s.pos.length)); j += s.pos.length; }
@@ -218,10 +272,12 @@ export class SpikeEngine extends SeqEngine {
     return out;
   }
 
-  headLogits(rows, P) {
-    const H = this.m.hidden, { w0, b0, lnw, lnb, w1, b1 } = this.head, eps = this.m.eps;
+  // rowHead[r]: the head for row r (default this.head for every row)
+  headLogits(rows, P, rowHead = null) {
+    const H = this.m.hidden, eps = this.m.eps;
     const z = new Float32Array(P), h = new Float32Array(H);
     for (let r = 0; r < P; r++) {
+      const { w0, b0, lnw, lnb, w1, b1 } = rowHead?.[r] ?? this.head;
       const x = rows.subarray(r * H, r * H + H);
       let mu = 0;
       for (let o = 0; o < H; o++) {

@@ -298,8 +298,11 @@ export class Trainer extends SpecRunner {
   }
 
   // AdamW with global-norm clipping, PyTorch's update order. step counts from 1.
-  adamStep({ lr, lrHead = lr, wd = 0.01, step, clip = 1.0, b1 = 0.9, b2 = 0.999, eps = 1e-8 }) {
-    const n = this.nParams;
+  // freezeHead: the head is not a parameter of this step. Its gradients stay out of the clipping norm and
+  // its weights, moments and decay are untouched (the head sits after the LoRA in the flat vector, so both
+  // kernels stop at headOff), which is PyTorch with the head's requires_grad off.
+  adamStep({ lr, lrHead = lr, wd = 0.01, step, clip = 1.0, b1 = 0.9, b2 = 0.999, eps = 1e-8, freezeHead = false }) {
+    const n = freezeHead ? this.headOff : this.nParams;
     this.op("sqsum", [this.GRD, this.PARTN], { n }, this.NPART);
     this.op("norm", [this.PARTN, this.NRM], { n: this.NPART }, 1);
     this.op("adamw", [this.PRM, this.GRD, this.AM, this.AV, this.NRM], { n, headOff: this.headOff, lr, lrHead, wd, b1, b2, eps,

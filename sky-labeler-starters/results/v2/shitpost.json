@@ -1,0 +1,73 @@
+{
+ "test": 0.8660714285714286,
+ "nTest": 224,
+ "prior": 0.90625,
+ "val": 0.8791208791208791,
+ "nTrain": 782,
+ "nVal": 91,
+ "bestEpoch": 2,
+ "mode": "LoRA r2, shared head",
+ "starter": true,
+ "teacher": "Sonnet",
+ "ms": 517538,
+ "at": 1796617475897,
+ "label": "shitpost",
+ "metric": "auc",
+ "value": 0.8278207834858081,
+ "auc": 0.8278207834858081,
+ "said_yes": 33,
+ "n_yes_test": 21,
+ "lora_bytes": 89600,
+ "max_logit_gap_torch_vs_ref": 0.000579833984375,
+ "temps": {
+  "noul": 1.4572180821818477
+ },
+ "common": "false",
+ "counts": {
+  "true": 77,
+  "false": 796
+ },
+ "yes_repeat": 6,
+ "log": [
+  {
+   "epoch": 0,
+   "val_kl": 0.4551497980612283
+  },
+  {
+   "epoch": 1,
+   "val_kl": 0.31867098766005403
+  },
+  {
+   "epoch": 2,
+   "val_kl": 0.3119417528533105
+  },
+  {
+   "epoch": 3,
+   "val_kl": 0.41847895916760597
+  },
+  {
+   "epoch": 4,
+   "val_kl": 0.3913008186473384
+  },
+  {
+   "epoch": 5,
+   "val_kl": 0.36788997884994296
+  },
+  {
+   "epoch": 6,
+   "val_kl": 0.3844050627867528
+  },
+  {
+   "epoch": 7,
+   "val_kl": 0.42639047677039077
+  },
+  {
+   "epoch": 8,
+   "val_kl": 0.4661201058955924
+  },
+  {
+   "epoch": 9,
+   "val_kl": 0.49688803465740095
+  }
+ ]
+}

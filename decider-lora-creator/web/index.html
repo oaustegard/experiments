@@ -140,9 +140,11 @@ to show how a related start helps.</p>
 <h2>3. Train</h2>
 <div class="card">
   <h3>Start from</h3>
-  <p class="small muted">The spike's starting weights: one library spike, or the mean of several. A mean is cut to rank 8
-  by SVD, as adapter-library does for its library start. Tick none to start from scratch: a fresh adapter and head on the stock model,
-  which needs more labelled cases (adapter-library: 0.58 against 0.67 for a library start, at 64 cases on an unseen workflow).</p>
+  <p class="small muted">The spike's starting weights: one library spike, or the mean of several. A mean is cut by SVD to the rank chosen
+  under What trains, as adapter-library does for its library start. Tick none to start from scratch: a fresh adapter and head on the stock model,
+  which needs more labelled cases (adapter-library: 0.58 against 0.67 for a library start, at 64 cases on an unseen workflow).
+  Or start from Sky Labeler's shared head (Sky Labeler is a Chrome extension that labels Bluesky posts): a decision head trained on its five
+  Bluesky labels, with a fresh adapter whose B is zero, so the start scores as that head does on the stock model.</p>
   <div id="lib" class="liblist"></div>
 </div>
 <div class="card">
@@ -152,10 +154,16 @@ to show how a related start helps.</p>
   cases against 54% for the prior, where LoRA reaches 73% (<a href="https://github.com/oaustegard/experiments/blob/main/decider-lora-creator/RESULTS.md">results</a>).</label><br>
   <label class="pill small"><input type="radio" name="be" value="lora" checked> the LoRA adapter and the head, with a WebGPU backward pass through the encoder.
   On the invoice demo it reaches 73% at 64 labelled cases and 84% at 300 (10 seeds), slightly ahead of the same training in PyTorch.</label><br>
-  <p class="small muted">The adapter trains at rank 8: 358 KB of LoRA plus the 133 KB head. On Sky Labeler's Bluesky labels a spike trained at rank 2 scored as well
-  at 222 KB, while a rank-16 spike cut to rank 2 by SVD scored worse; and a head trained on several labels, then frozen and shared, tied each label's own head,
-  which would leave a spike at 90 KB of LoRA. A frozen head that had never seen a 12-option label lost 12 points on it. This page does not offer rank 2 or a shared head yet
-  (<a href="https://github.com/oaustegard/experiments/blob/main/sky-labeler-nested-rank/RESULTS.md">results</a>).</p>
+  <div class="row small"><label class="f">LoRA rank <select id="rank"><option value="8">8 (358 KB of LoRA)</option><option value="2">2 (90 KB of LoRA)</option></select></label>
+    <label class="pill small"><input type="checkbox" id="freeze"> freeze the head: train the adapter against the start's head and leave the head as it is</label></div>
+  <p class="small muted">A spike is its LoRA (44.8 KB per rank) plus a 133 KB head. On Sky Labeler's Bluesky labels, with about 800 labelled posts, a spike
+  trained at rank 2 scored as well as one at rank 8, and a rank-16 spike cut to rank 2 by SVD scored worse. Sky Labeler's shared head, frozen, tied each
+  label's own head on the labels it was trained with, so a spike trained against it can be stored as its LoRA alone (90 KB at rank 2); a frozen head that
+  had never seen Topic, a 12-option label, scored 12 points below a head trained with it, and a frozen untrained head fails. Freeze only a trained head.
+  With 32 to 128 answers on those labels, a library mean cut to rank 2 scored below the same mean at rank 8 (behind in all 12 label-and-seed pairs at 128), so a library start keeps rank 8; the shared head beat the library start on new yes/no labels, and lost to it on Topic. On decisions other than Bluesky labels the shared head is untested
+  (<a href="https://github.com/oaustegard/experiments/blob/main/sky-labeler-nested-rank/RESULTS.md">results</a>). The invoice figures above and in the hints
+  are at rank 8. Download spike saves the whole spike, head included, either way. The freeze box is ignored when the head alone trains; the rank then
+  only sets where a library mean is cut.</p>
   <div class="row small"><label class="f" style="flex:1">trainer module (exports <code>LoraTrainer</code>)<input id="mod" value="../../ettin-wgsl-train/web/train.js"></label>
     <button id="modcheck">Check</button></div>
   <div id="modstat" class="small muted">LoRA training runs on ettin-wgsl-train's WebGPU backward pass (gradients checked against PyTorch). It needs a few hundred MB of GPU memory. Its LoRA covers Wqkv, Wo, Wi and Wo_mlp.</div>
@@ -221,6 +229,9 @@ const LIBRARY = [
   { set: "everyday", ids: ["transactions", "emails", "reviews"] },
 ];
 const STORE = "decider-lora-creator/v1";
+// Sky Labeler's shared head (sky-labeler-starters/run/train_shared.py): a start of its own, a fresh LoRA around it
+const HEADS = new URL("../../sky-labeler-starters/out/v2/", location.href);
+const SHARED = "head/sky-head-v1";
 const params = new URLSearchParams(location.search);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // errors read as one plain message where the action was taken; the stack goes to the console
@@ -384,9 +395,17 @@ function renderLib() {
   $("lib").innerHTML = LIBRARY.flatMap(({ set, ids }) => ids.map((id) => {
     const k = `${set}/${id}`;
     return `<label class="pill"><input type="checkbox" value="${k}" ${S.init.includes(k) ? "checked" : ""}> ${esc(id.replace(/_/g, " "))} <span class="tag">${set}</span></label>`;
-  })).join("");
+  })).join("") + `<label class="pill"><input type="checkbox" value="${SHARED}" ${S.init.includes(SHARED) ? "checked" : ""}> Sky Labeler's shared head <span class="tag">sky-head-v1</span></label>`;
 }
-$("lib").addEventListener("change", () => { S.init = [...$("lib").querySelectorAll("input:checked")].map((x) => x.value); save(); });
+// the shared head is a start on its own: ticking it clears the library spikes, and ticking a library spike clears it
+$("lib").addEventListener("change", (ev) => {
+  const boxes = [...$("lib").querySelectorAll("input")];
+  if (ev.target.checked) for (const b of boxes) if ((b.value === SHARED) !== (ev.target.value === SHARED)) b.checked = false;
+  S.init = boxes.filter((x) => x.checked).map((x) => x.value); save();
+});
+let sharedHead = null;
+const loadShared = () => (sharedHead ??= Promise.all([fetch(new URL("sky-head-v1.json", HEADS)).then((r) => r.json()),
+  fetch(new URL("sky-head-v1.bin", HEADS)).then((r) => r.arrayBuffer())]).then(([sm, b]) => ({ sm, bytes: new Uint8Array(b) })));
 const spikeCache = new Map();
 async function fetchSpike(k) {
   if (!spikeCache.has(k)) {
@@ -397,11 +416,13 @@ async function fetchSpike(k) {
   }
   return spikeCache.get(k);
 }
-async function startSpike(keys) {
-  if (!keys.length) return C.scratchSpike((await loadBase()).manifest);   // nothing ticked: start from scratch
+// rank: a mean is cut to it here; a single spike of higher rank is cut by the trainer when it loads
+async function startSpike(keys, rank = 8) {
+  if (!keys.length) return C.scratchSpike((await loadBase()).manifest, { rank });   // nothing ticked: start from scratch
+  if (keys.includes(SHARED)) return C.freshSpike((await loadBase()).manifest, await loadShared(), { rank });
   const sp = await Promise.all(keys.map(fetchSpike));
   if (sp.length === 1) return sp[0];
-  const merged = truncateRank(C.mergeSpikes(sp.map((s) => C.unpackSpike(s.sm, s.bytes))), 8);
+  const merged = truncateRank(C.mergeSpikes(sp.map((s) => C.unpackSpike(s.sm, s.bytes))), rank);
   return C.packSpike(merged, { id: "library-merge", from: keys });
 }
 
@@ -423,7 +444,7 @@ async function loadBase() {
   return base;
 }
 let loraBackend = null, loraKey = "";
-async function backendFor(kind, init, sizes = {}) {
+async function backendFor(kind, init, sizes = {}, { rank = 8, freezeHead = false } = {}) {
   if (params.get("backend") === "fake") return (await import("./fake_backend.js")).FakeBackend.create({ delay: +params.get("fakeDelay") || 0 });   // tests only (run/check.mjs resume)
   const { device, manifest, weights, tok } = await loadBase();
   if (kind === "head") {
@@ -433,10 +454,10 @@ async function backendFor(kind, init, sizes = {}) {
   }
   const mod = $("mod").value.trim();
   if (!mod) throw new Error("Enter the WGSL trainer's module path in section 3, or train the head only.");
-  const maxSeqs = sizes.maxSeqs ?? 16, maxRows = Math.max(sizes.maxRows ?? 0, maxSeqs * 512), key = `${mod}|${maxSeqs}|${maxRows}`;
-  if (loraBackend && loraKey === key) { await loraBackend.loadSpike(init.sm, init.bytes); return loraBackend; }
+  const maxSeqs = sizes.maxSeqs ?? 16, maxRows = Math.max(sizes.maxRows ?? 0, maxSeqs * 512), key = `${mod}|${maxSeqs}|${maxRows}|${rank}`;
+  if (loraBackend && loraKey === key) { loraBackend.freezeHead = freezeHead; await loraBackend.loadSpike(init.sm, init.bytes); return loraBackend; }
   loraBackend?.t?.destroy?.();
-  loraBackend = await LoraBackend.create(device, manifest, weights, { module: new URL(mod, location.href).href, init, pad: tok.pad, maxSeqs, maxRows });
+  loraBackend = await LoraBackend.create(device, manifest, weights, { module: new URL(mod, location.href).href, init, pad: tok.pad, maxSeqs, maxRows, rank, freezeHead });
   loraKey = key;
   return loraBackend;
 }
@@ -529,11 +550,13 @@ document.addEventListener("visibilitychange", () => { if (training && document.v
 $("awake").onchange = () => { if (training) holdAwake($("awake").checked); };
 
 const cfgFromUI = () => ({ kind: document.querySelector('input[name="be"]:checked').value, module: $("mod").value.trim(), init: S.init.slice(),
+  rank: +$("rank").value, freezeHead: $("freeze").checked,
   split: { valFrac: num("valp") / 100, testFrac: num("testp") / 100, seed: num("seed"), maxTrain: num("maxtr"), maxTest: num("maxte") },
   train: { epochs: num("epochs"), lr: num("lr"), bs: num("bs"), seed: num("seed") } });
 function cfgToUI(cfg) {
   document.querySelector(`input[name="be"][value="${cfg.kind}"]`).checked = true;
   if (cfg.module) $("mod").value = cfg.module;
+  $("rank").value = String(cfg.rank ?? 8); $("freeze").checked = !!cfg.freezeHead;   // runs saved before these options were rank 8, head trained
   S.init = cfg.init.slice(); renderLib();
   $("valp").value = cfg.split.valFrac * 100; $("testp").value = cfg.split.testFrac * 100; $("seed").value = cfg.split.seed;
   $("maxtr").value = cfg.split.maxTrain; $("maxte").value = cfg.split.maxTest;
@@ -545,11 +568,11 @@ async function prepare(cfg, startRes = null) {
   if (errs.length) throw new Error(errs.slice(0, 12).join("\n"));
   const { tok } = await loadBase();
   $("tstat").textContent = "Preparing the start spike…";
-  const init = await startSpike(cfg.init);
+  const init = await startSpike(cfg.init, cfg.rank ?? 8);
   const sp = C.splitCases(S.cases, cfg.split);
   const data = { train: C.examples(S.decision, sp.train, tok.build), val: C.examples(S.decision, sp.val, tok.build), test: C.examples(S.decision, sp.test, tok.build) };
   const maxLen = Math.max(...[...data.train, ...data.val, ...data.test].map((e) => e.ids.length));
-  const backend = await backendFor(cfg.kind, init, { maxSeqs: cfg.train.bs, maxRows: cfg.train.bs * maxLen });
+  const backend = await backendFor(cfg.kind, init, { maxSeqs: cfg.train.bs, maxRows: cfg.train.bs * maxLen }, { rank: cfg.rank ?? 8, freezeHead: cfg.kind === "lora" && !!cfg.freezeHead });
   if (backend.dropped) $("modstat").textContent = `The start spike's Wo_mlp delta (largest weight ${backend.dropped.toFixed(3)}) is dropped: this trainer has no LoRA on Wo_mlp.`;
   const t0 = performance.now();
   if (backend.warm) {
@@ -598,7 +621,10 @@ function done(ctx, res) {
   $("moreRow").hidden = !finished;
   active = backend;
   trained = { ...res.spike, sm: { ...res.spike.sm, base: BASE_ID, id: S.decision.id || "my_decision", description: S.decision.description, questions: S.decision.questions, temps: res.temps,
-    trained: { backend: backend.name, start: cfg.init, train_cases: sp.train.length, best_epoch: res.bestEpoch, test_accuracy: res.test?.accuracy ?? null, date: new Date().toISOString().slice(0, 10) } } };
+    trained: { backend: backend.name, start: cfg.init, rank: cfg.kind === "lora" ? cfg.rank ?? 8 : undefined, frozen_head: cfg.kind === "lora" && !!cfg.freezeHead,
+      train_cases: sp.train.length, best_epoch: res.bestEpoch, test_accuracy: res.test?.accuracy ?? null, date: new Date().toISOString().slice(0, 10) } } };
+  // trained against the shared head and left it as it was: C.stripHead(trained, id) gives the 90 KB LoRA-only form
+  if (cfg.kind === "lora" && cfg.freezeHead && cfg.init.includes(SHARED)) trained.sm.sharedHead = SHARED.split("/")[1];
   const info = { backend: backend.name, trainCases: sp.train.length, valCases: sp.val.length, testCases: sp.test.length, seed: cfg.split.seed, encodeS };
   resultsTable(res, startRes, info);
   $("tstat").textContent = `Done. Best epoch ${res.bestEpoch} of ${res.epochsRun} run.`;
@@ -658,7 +684,7 @@ $("try").onclick = async () => {
     const state = $("tstate").value.trim(); if (!state) throw new Error("paste a case first");
     const { tok } = await loadBase();
     let b = active, temps = trained?.sm.temps ?? {};
-    if (!b) { $("trystat").textContent = "Loading the start spike…"; b = await backendFor("head", await startSpike(S.init)); }
+    if (!b) { $("trystat").textContent = "Loading the start spike…"; b = await backendFor("head", await startSpike(S.init, +$("rank").value)); }
     const exs = Object.entries(S.decision.questions).map(([n, q]) => ({ q: n, type: q.type, opts: C.optionsOf(q), ...tok.build(q.type, q.instructions, C.optionsOf(q), state) }));
     const t = performance.now(), z = await b.score(exs);
     $("trystat").textContent = `${(performance.now() - t).toFixed(0)} ms, ${trained ? "trained spike" : "start spike (not trained yet)"}`;

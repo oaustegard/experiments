@@ -6,7 +6,9 @@ Terms used below. Arm names: `sep-r2` is a spike trained separately at rank 2 wi
 
 ## Answer
 
-Rank barely matters on this data, and a frozen shared head costs nothing on labels it has seen. A separately trained rank-2 spike is Topic's best arm at 0.726 <!-- @evidence[[results/summary.json#by_arm.topic.sep-r2.mean]] --> accuracy, against 0.705 <!-- @evidence[[results/summary.json#by_arm.topic.sep-r8.mean]] --> for rank 8, at 222 KB instead of 491 KB. One nested run's prefixes match dedicated spikes at r8 and r16, trail a dedicated r2 by about 3 points on Topic, and beat an SVD cut of an r16 spike only at r1 and r2 (Topic r1 0.679 <!-- @evidence[[results/summary.json#by_arm.topic.nested-r1.mean]] --> against 0.582 <!-- @evidence[[results/summary.json#by_arm.topic.svd16-r1.mean]] -->). A head trained on all four labels and then frozen ties every label's own-head r2 spike (paired gap -0.012 to +0.019), so a spike shrinks to 89,600 bytes of LoRA. A frozen head that never saw the label ties on the yes/no labels and Sentiment and scores -0.118 <!-- @evidence[[results/shared/summary.json#frozen-loo-r2.topic.paired_vs_sep_r2]] --> against sep-r2 on Topic, negative in every seed. A label with many options needs the head to have seen it. A larger test set or a teacher other than Sonnet could move the small gaps; all of them sit inside a 224-post test set's noise except Topic's leave-one-out loss.
+A separately trained rank-2 spike is Topic's best arm at 0.726 <!-- @evidence[[results/summary.json#by_arm.topic.sep-r2.mean]] --> accuracy, against 0.705 <!-- @evidence[[results/summary.json#by_arm.topic.sep-r8.mean]] --> for rank 8, at 222 KB instead of 491 KB. A nested run's prefixes match dedicated spikes at r8 and r16. A head trained on all four labels and then frozen ties every label's own-head r2 spike (paired gap -0.012 to +0.019), so a spike shrinks to 89,600 bytes of LoRA. A frozen head that never saw the label scores -0.118 <!-- @evidence[[results/shared/summary.json#frozen-loo-r2.topic.paired_vs_sep_r2]] --> against sep-r2 on Topic, negative in every seed: a label with many options needs the head to have seen it.
+
+With a few dozen answers (Round 3), a pooled head that trains is the better start for a yes/no label (Sarcasm AUC 0.698 <!-- @evidence[[results/small/summary.json#sarcasm.n128.loo-init.mean]] --> at 128 answers against 0.594 <!-- @evidence[[results/small/summary.json#sarcasm.n128.lib8.mean]] --> from Sky Labeler 0.4's library start), and the library start at rank 8 stays better for a choice label (Topic 0.494 <!-- @evidence[[results/small/summary.json#topic.n128.lib8.mean]] --> against 0.360 <!-- @evidence[[results/small/summary.json#topic.n128.loo-init.mean]] -->). Sky Labeler 0.5 ships that rule. Gaps under 0.05 are within test noise.
 
 ## Findings
 
@@ -16,9 +18,10 @@ Rank barely matters on this data, and a frozen shared head costs nothing on labe
 4. On Shitpost and Sarcasm the LoRA adds little: the pooled head on the bare base scores AUC 0.839 <!-- @evidence[[results/shared/summary.json#bare-pool.shitpost.mean]] --> and 0.709 <!-- @evidence[[results/shared/summary.json#bare-pool.sarcasm.mean]] -->, level with every spike (Round 2, `results/shared/heads.json`).
 5. Nested prefixes match dedicated spikes at r8 and r16 (paired means -0.025 to +0.027, signs changing by seed) and trail a dedicated r2 on Topic by 0.036 paired, negative in all three seeds (Round 1).
 6. SVD-cutting a trained r16 spike is the worst of the ways tried to get a small one: Topic 0.582 <!-- @evidence[[results/summary.json#by_arm.topic.svd16-r1.mean]] --> at r1 and 0.649 <!-- @evidence[[results/summary.json#by_arm.topic.svd16-r2.mean]] --> at r2, against 0.679 and 0.690 <!-- @evidence[[results/summary.json#by_arm.topic.nested-r2.mean]] --> for the nested prefixes. The gap is gone by r8 (Round 1).
-7. The torch rebuild of base31 and every packed spike agree with adapter-library's `LoraRef`, the spec the browser engine follows: largest logit gap 0.0022 over 144 Round-1 spikes and under 0.0054 for the frozen-head spikes (`run/check_masked.py`, result files).
+7. With 32 to 128 answers (Round 3), a leave-one-out head with a fresh rank-2 LoRA, head training, beats the 0.4 library start on the yes/no labels at 32 and 64 answers (Shitpost AUC 0.757 <!-- @evidence[[results/small/summary.json#shitpost.n64.loo-init.mean]] --> against 0.550 <!-- @evidence[[results/small/summary.json#shitpost.n64.lib8.mean]] --> at 64) and ties or beats it at 128. On Topic the library start leads from 64 answers (0.433 <!-- @evidence[[results/small/summary.json#topic.n64.lib8.mean]] --> against 0.311 at 64); on Sentiment the starts tie until 128, where the paired gap from the library start is -0.028 <!-- @evidence[[results/small/summary.json#sentiment.n128.paired.loo-init-lib8]] -->. Training the head beats freezing it at every n (mean paired gap +0.021 <!-- @evidence[[results/small/summary.json#pooled.n128.loo-init-loo-frozen.mean]] --> at 128, 7 of 12 pairs). The library mean cut to rank 2 scores below rank 8: mean gap -0.055 <!-- @evidence[[results/small/summary.json#pooled.n128.lib2-lib8.mean]] --> at 128, behind in all 12 pairs.
+8. The torch rebuild of base31 and every packed spike agree with adapter-library's `LoraRef`, the spec the browser engine follows: largest logit gap 0.0022 over 144 Round-1 spikes and under 0.0054 for the frozen-head spikes (`run/check_masked.py`, result files).
 
-For Sky Labeler this suggests: train spikes at r2 directly rather than SVD-cutting to it; one nested run is the way to get progressive loading (r2 first, the rest later) at a 3-point cost at r2 on Topic; and a head trained on a broad pool of labels can be baked into the base so that new labels shaped like ones it has seen (yes/no, small choice sets) ship as a 90 KB LoRA. The extension's own path merges several library spikes and then cuts; that path was not tested here.
+For Sky Labeler this suggests: train spikes at r2 directly rather than SVD-cutting to it; one nested run is the way to get progressive loading (r2 first, the rest later) at a 3-point cost at r2 on Topic; and a head trained on a broad pool of labels can be baked into the base so that new labels shaped like ones it has seen (yes/no, small choice sets) ship as a 90 KB LoRA. Round 3 tested the extension's own path at small n: the library start should stay at rank 8, and it remains the better start for a new label with many options; a new yes/no label should start from a pooled head. Sky Labeler 0.5 ships that rule: its five default labels train against a frozen head pooled over all five (`sky-head-v1`, from `sky-labeler-starters`), new yes/no labels start from that head and train it, and new choice labels start from the rank-8 library merge.
 
 ## Method
 
@@ -55,6 +58,8 @@ The shared-head follow-up (`run/shared_head.py`) trains a head of the same Linea
 - `results/<label>-s<seed>.json`: every arm's score, bytes, best epoch, per-epoch validation KL, steps per rank for the nested run, and the `LoraRef` gap.
 - `logs/`: training logs. `old-topic-s0-buggy-prefix.log` is the first Topic run, stopped when the bug was found.
 - `run/shared_head.py`: the frozen-head follow-up (`heads` caches features and trains the pooled and leave-one-out heads; `arm` trains an r2 LoRA against one). `run/queue_shared.sh` ran it; `run/table_shared.py` builds `results/shared/table.md` and `summary.json`.
+- `run/small_n.py`: Round 3, one label, n and seed, all four starts (`python3 -I run/small_n.py --label sarcasm --n 32 --seed 0`); `run/queue_small.sh` ran the grid; `run/table_small.py` builds `results/small/table.md` and `summary.json`.
+- `results/small/<label>-n<n>-s<seed>.json`: every start's score, untrained score, best epoch, steps and per-epoch log. `logs/small-*.log`: the runs.
 - `results/shared/`: `heads.json` (each head's best epoch, validation KL and bare-base test scores), `<label>-s<seed>-<arm>.json` per frozen-head run. Head weights are in `results/shared/heads/` (3.9 MB, fp32).
 
 ## Log
@@ -132,3 +137,38 @@ Per-seed gaps vs sep-r2: pool topic -0.036/-0.004/+0.004, sentiment +0.036/+0.01
 - LoraRef gaps stay under 0.0054 for every frozen-head spike.
 
 For Sky Labeler: bake a head trained on a broad pool of labels into the base, and new labels shaped like ones it has seen ship as a 90 KB LoRA, about 40% of today's 222 KB r2 spike. Labels of a new shape (many options with their own names, like Topic) need the head retrained on them, or their own head. Not tested: int8 heads, heads pooled over more than four labels, ranks other than r2. Same limits as above apply (one 1,097-post set, 224 test posts, AUC noise of a few points on the yes/no labels).
+
+### Round 3 (2026-12-07): a label trained from a few dozen answers
+
+Oskar: "Ship the shared head and redo the trainers." Rounds 1 and 2 trained on 782 posts. A user of Sky Labeler trains a new label on their own answers, a few dozen at a time, so before changing the extension's trainer `run/small_n.py` compares starts at that size. A simulated user answers n posts (32, 64 or 128) drawn at random from the 873 train and validation posts; 15% of them choose the best epoch and the rest train with the extension's recipe (10 epochs, LoRA lr 5e-4, head 1.6x, batch 16). Scores are on the same 224 test posts. Four starts, seeds 0 to 2, every label:
+
+- `lib8`: Sky Labeler 0.4's start, the mean of its seven library spikes cut to rank 8 by SVD, heads averaged, all trained.
+- `lib2`: the same mean cut to rank 2 (the creator page at rank 2).
+- `loo-frozen`: Round 2's leave-one-out head, which never saw the label, frozen, with a fresh rank-2 LoRA (A random, B zero).
+- `loo-init`: the same, with the head training too.
+
+The table is `results/small/table.md`; means over three seeds:
+
+| label | n | lib8 | lib2 | loo-frozen | loo-init |
+|---|---|---|---|---|---|
+| topic (acc) | 32 | 0.226 | 0.271 | 0.153 | 0.240 |
+| topic | 64 | 0.433 | 0.351 | 0.308 | 0.311 |
+| topic | 128 | 0.494 | 0.366 | 0.321 | 0.360 |
+| sentiment (acc) | 32 | 0.304 | 0.290 | 0.347 | 0.344 |
+| sentiment | 64 | 0.406 | 0.397 | 0.396 | 0.394 |
+| sentiment | 128 | 0.436 | 0.400 | 0.399 | 0.408 |
+| shitpost (AUC) | 32 | 0.492 | 0.427 | 0.546 | 0.645 |
+| shitpost | 64 | 0.550 | 0.510 | 0.710 | 0.757 |
+| shitpost | 128 | 0.668 | 0.631 | 0.639 | 0.667 |
+| sarcasm (AUC) | 32 | 0.467 | 0.503 | 0.637 | 0.647 |
+| sarcasm | 64 | 0.515 | 0.458 | 0.633 | 0.639 |
+| sarcasm | 128 | 0.594 | 0.573 | 0.689 | 0.698 |
+
+Always giving the most common answer scores 0.339 on Topic and 0.388 on Sentiment, so at 32 answers no start beats it on either; the untrained starts score 0.067 to 0.080 on Topic because their heads never learned its options. Seed ranges are wide at small n (Topic `lib8` at 32: 0.085 to 0.397).
+
+- **New yes/no labels: start from a pooled head and train it.** The leave-one-out head carries over to Shitpost and Sarcasm from the first answers (untrained AUC 0.574 and 0.592, against 0.404 and 0.417 for the library start) and keeps most of that lead through 64 answers. At 128 it ties on Shitpost and leads by 0.104 on Sarcasm.
+- **New choice labels: keep the library start.** On Topic the leave-one-out head never catches up (0.360 against 0.494 at 128), as Round 2 found with 782 posts. On Sentiment the starts tie at 32 and 64, and the library start leads at 128.
+- **A head that trains beats a frozen one at small n** (mean paired gap +0.048 at 32, +0.014 at 64, +0.021 at 128), most on Shitpost. A new label that is not one the head saw is worth a head of its own, 222 KB instead of 90 KB.
+- **Keep the library start at rank 8.** Cut to rank 2 it scores lower at 64 and 128 answers (mean paired gap -0.047 and -0.055; at 128 behind in all 12 pairs). Rank 2 is enough for a spike trained from a fresh LoRA (Round 1), not for one cut from the merged library deltas.
+
+Not tested: a frozen head that saw the label, at small n (Sky Labeler's default labels train against such a head, with about 800 starter answers as well, the Round 2 setting); heads pooled over more labels; other seeds of the sample of answers. 36 runs, 4 at a time on 4 CPU cores, about 75 minutes.

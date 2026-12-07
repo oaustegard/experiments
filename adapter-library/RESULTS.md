@@ -571,3 +571,19 @@ the base at `web/models/base31/`, swapped in the seven refit spikes, pointed `sy
 workflows to 0.2.0 and everyday to 0.3.0, and rebuilt the page's fixtures (31133eea). The ±63 base stays at
 `web/models/base/` for spikes that record it. decider-lora-creator trains new spikes on base31.
 
+### 2026-12-07: stacked spikes in the engine
+
+Sky Labeler's spikes shrank to rank 2 against one shared head (sky-labeler-nested-rank, sky-labeler-starters
+v2), so several fit in the engine's rank-32 LoRA buffer at once. `SpikeEngine.setStack(spikes)` packs each
+spike's A rows and B columns into its own range of the 32 components and keeps one head per spike. A
+`lora_mask` kernel after each A·x zeroes, for each token, the components outside its sequence's range, which
+the sequence's `slot` picks (`writeSlots`). So one batch can score posts for several spikes, and switching
+between them writes nothing. `setSpike` is `setStack` of one spike. A spike's rank plus the ranks before it
+must fit in `STACK_RANK` (32): 16 spikes at rank 2, or 4 at rank 8.
+
+Checks. `_lib/wgsl/tests/engine_ab.mjs` against the engine before the change, on the shipped spikes: 6 outputs, 18 values,
+max |diff| 0. decider-lora-creator's check 9 (`stack_matches_single`) stacks two workflow spikes at rank 8
+and the third cut to rank 2 (slots [0, 8), [8, 16), [16, 18)), scores one batch of 5 sequences spread over the
+three, and compares with each spike loaded alone: max |diff| 0, in headless Chromium on SwiftShader
+(decider-lora-creator `results/check_page-stack_matches_single.json`).
+

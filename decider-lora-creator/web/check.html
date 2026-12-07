@@ -4,9 +4,31 @@
 <style>:root{--bg:#fbfaf7;--fg:#1d1c19}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#171715;--fg:#efede7}}
 :root[data-theme="dark"]{--bg:#171715;--fg:#efede7}body{background:var(--bg);color:var(--fg);font:14px system-ui;margin:16px}pre{white-space:pre-wrap}</style></head>
 <body><h1>Creator checks</h1>
-<p>Correctness checks for the <a href="index.html">decision spike creator</a>. Needs WebGPU; serve from the experiments repo root (<code>node run/check.mjs check</code>). Each check reports <code>ok</code>. (1) the page's prompt builder against the token ids that the training code produces for the demo (web/fixtures.json, from run/make_fixtures.py); (2) the head-only trainer's logits (frozen encoder, decision head in JS) against
-adapter-library's NumPy reference, to under 1e-3; (3) a short head-only training run on the invoice demo (train loss must fall), and the exported spike reloaded into a fresh
-inference engine (same top option on every test case). Checks (4)–(6) run the WebGPU LoRA trainer from ettin-wgsl-train: its logits against the head-only path, a weight round trip, and a short LoRA run. <code>?n=16&test=6&epochs=3</code> (the defaults) set labelled cases, test cases and epochs, and <code>lora=0</code> skips (4)–(6); on a software GPU this takes 10–30 minutes.</p><pre id="out">running…</pre>
+<p>Correctness checks for the <a href="index.html">decision spike creator</a>. A spike is a small LoRA adapter on the frozen
+Ettin-17m encoder plus a decision head (a two-layer network that scores each option); the creator trains spikes in the page, either the head
+alone on cached encoder output (the head-only backend) or the LoRA and head through ettin-wgsl-train's WebGPU backward pass (the LoRA backend).
+Needs WebGPU. <code>node run/check.mjs check</code>, run from <code>decider-lora-creator/</code>, serves the experiments repo and runs this page in
+headless Chromium on a software GPU; in a browser, serve the repo root and open this page. Results appear below as JSON, one entry per check with
+<code>ok</code>, and an overall <code>ok</code> at the end. The start spike is the mean of three library spikes cut to rank 8; the data is the
+invoice demo (<code>demo/invoice_processing.json</code>).</p>
+<ol>
+<li>The prompt builder's token ids against those of the Python training code (<code>fixtures.json</code>, from <code>run/make_fixtures.py</code>).</li>
+<li>Head-only logits (frozen encoder, then the head in JS) against adapter-library's NumPy reference, to under 1e-3.</li>
+<li>A short head-only run: train loss must fall, and the exported spike reloaded into a fresh engine gives the same top option on every test case.</li>
+<li>The LoRA backend's logits against the head-only backend's on the same start, to under 0.02.</li>
+<li>Load a spike into the LoRA backend and export it again: the same weights to fp16 precision (relative error under 2e-3).</li>
+<li>A short LoRA run: train loss must fall, and its export reloads with the same top options.</li>
+<li>A run paused mid-epoch and resumed, on each backend, must end where an unpaused run ends (logits within 1e-4).</li>
+<li>A rank-2 LoRA trained against the start spike's head, frozen (the setup of a head shared by many spikes, which then store only their LoRA:
+44.8 KB per rank, 89,600 bytes at rank 2): the head must come back unchanged to the byte, and the LoRA with the head attached again must score
+as the trainer does (logits within 0.05).</li>
+<li>The engine (adapter-library's SpikeEngine) can hold several spikes side by side and score each sequence with the one it names by slot. Three
+spikes of ranks 8, 8 and 2 (a mix of sizes), stacked, score one batch whose sequences name different spikes; each must match that spike scoring
+alone to 1e-4.</li>
+</ol>
+<p><code>?n=16&amp;test=6&amp;epochs=3</code> (the defaults) set labelled cases, test cases and epochs, and <code>lora=0</code> skips checks 4–9, and
+<code>only=lora_rank2_frozen_head,stack_matches_single</code> runs checks 1 and 2 and the named ones.
+On a real GPU the page takes a few minutes. On a software GPU (headless Chromium on SwiftShader) scoring one sequence of about 340 tokens takes about 19 s, so the whole page takes hours there; use <code>only</code> with <code>test=1</code>.</p><pre id="out">running…</pre>
 <script type="module">
 import { runChecks } from "./checks.js";
 const out = document.getElementById("out"), q = new URLSearchParams(location.search), R = {};
@@ -14,7 +36,7 @@ try {
   const adapter = await navigator.gpu.requestAdapter();
   const device = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
   const res = await runChecks({ device, models: new URL("../../adapter-library/web/models/", location.href).href, code: new URL("./", location.href).href,
-    n: +(q.get("n") ?? 16), test: +(q.get("test") ?? 6), epochs: +(q.get("epochs") ?? 3), lora: q.get("lora") !== "0",
+    n: +(q.get("n") ?? 16), test: +(q.get("test") ?? 6), epochs: +(q.get("epochs") ?? 3), lora: q.get("lora") !== "0", only: q.get("only")?.split(",") ?? null,
     log: (k, v) => { R[k] = v; out.textContent = JSON.stringify(R, null, 1); console.log(k, JSON.stringify(v)); } });
   window.__result = res; out.textContent = JSON.stringify(res, null, 1);
 } catch (e) { R.error = String(e.stack || e); window.__result = R; out.textContent = JSON.stringify(R, null, 1); }
