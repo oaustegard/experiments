@@ -1,0 +1,41 @@
+{
+ "n_docs": 5183,
+ "n_queries": 300,
+ "arms": {
+  "stock": {
+   "ndcg10": 0.6884
+  },
+  "A": {
+   "ndcg10": 0.6918,
+   "d_vs_stock": {
+    "d": 0.0034,
+    "lo": -0.0001,
+    "hi": 0.008
+   }
+  },
+  "B": {
+   "ndcg10": 0.686,
+   "d_vs_stock": {
+    "d": -0.0024,
+    "lo": -0.0089,
+    "hi": 0.0036
+   }
+  },
+  "C": {
+   "ndcg10": 0.6846,
+   "d_vs_stock": {
+    "d": -0.0039,
+    "lo": -0.0105,
+    "hi": 0.0023
+   }
+  }
+ },
+ "timing_s": {
+  "rewrite_A_s": 43.1,
+  "rewrite_B_s": 48.3,
+  "encode_stock_s": 0.8,
+  "encode_A_s": 0.6,
+  "encode_B_s": 0.6,
+  "encode_C_s": 0.6
+ }
+}

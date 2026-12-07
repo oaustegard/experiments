@@ -1,0 +1,51 @@
+{
+ "n_docs": 5183,
+ "n_queries": 300,
+ "arms": {
+  "stock": {
+   "ndcg10": 0.6884
+  },
+  "A": {
+   "ndcg10": 0.6918,
+   "d_vs_stock": {
+    "d": 0.0034,
+    "lo": -0.0001,
+    "hi": 0.008
+   }
+  },
+  "B": {
+   "ndcg10": 0.686,
+   "d_vs_stock": {
+    "d": -0.0024,
+    "lo": -0.0089,
+    "hi": 0.0036
+   }
+  },
+  "C": {
+   "ndcg10": 0.6846,
+   "d_vs_stock": {
+    "d": -0.0039,
+    "lo": -0.0105,
+    "hi": 0.0023
+   }
+  },
+  "D_pubmedbert": {
+   "ndcg10": 0.6896,
+   "d_vs_stock": {
+    "d": 0.0012,
+    "lo": -0.0188,
+    "hi": 0.0213
+   }
+  }
+ },
+ "timing_s": {
+  "rewrite_A_s": 37.6,
+  "rewrite_B_s": 38.0,
+  "rewrite_D_s": 37.0,
+  "encode_stock_s": 0.3,
+  "encode_A_s": 0.2,
+  "encode_B_s": 0.3,
+  "encode_C_s": 0.2,
+  "encode_D_pubmedbert_s": 0.2
+ }
+}
