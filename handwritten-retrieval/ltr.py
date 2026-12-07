@@ -155,6 +155,78 @@ class Lexical:
         return out
 
 
+class MedlineVectors:
+    """Query-document features from PubMed term vectors (see medline_vectors.py)."""
+
+    def __init__(self, lex: Lexical, kind: str, path=None):
+        from common import DATA
+        z = np.load(path or DATA / "medline" / "vectors.npz")
+        mv = {t: i for i, t in enumerate(z["vocab"].tolist())}
+        V = len(lex.v.idx)
+        vec = z[kind]
+        vec = vec / (np.linalg.norm(vec, axis=1, keepdims=True) + 1e-9)
+        E = np.zeros((V, vec.shape[1]), np.float32)
+        self.has = np.zeros(V, bool)
+        for t, i in lex.v.idx.items():
+            j = mv.get(t)
+            if j is not None:
+                E[i] = vec[j]
+                self.has[i] = True
+        self.E = E
+        self.lex = lex
+        # idf-weighted mean of term vectors per document
+        W = lex.D.copy().astype(np.float32)
+        W.data = 1 + np.log(W.data)
+        W = W.multiply(lex.idf[None, :]).tocsr()
+        Dv = W @ E
+        self.Dv = Dv / (np.linalg.norm(Dv, axis=1, keepdims=True) + 1e-9)
+        self.kind = kind
+
+    def features(self, qtexts, k_nn=10, tau=0.5):
+        lex, E = self.lex, self.E
+        V = len(lex.v.idx)
+        Q = pad(count_matrix([lex.tok(t) for t in qtexts], lex.v, grow=False), V)
+        Qb = Q.copy()
+        Qb.data[:] = 1
+        Qw = Qb.multiply(lex.idf[None, :]).tocsr()
+        qv = np.asarray(Qw @ E)
+        qv = qv / (np.linalg.norm(qv, axis=1, keepdims=True) + 1e-9)
+        F = {f"{self.kind}_cos": qv @ self.Dv.T}
+        # query expansion: each query term adds its k nearest corpus terms above tau
+        qterms = np.unique(Qb.indices)
+        qterms = qterms[self.has[qterms]]
+        sims = E[qterms] @ E.T  # (nq_terms, V)
+        sims[:, ~self.has] = 0
+        sims[np.arange(len(qterms)), qterms] = 0
+        top = np.argpartition(-sims, k_nn, axis=1)[:, :k_nn]
+        tv = np.take_along_axis(sims, top, 1)
+        tv[tv < tau] = 0
+        nb = {t: (top[r], tv[r]) for r, t in enumerate(qterms)}
+        rows, cols, vals = [], [], []
+        soft = np.zeros((len(qtexts), lex.N))
+        Db = lex.Db.tocsr()
+        for qi in range(Qb.shape[0]):
+            for t in Qb.indices[Qb.indptr[qi]:Qb.indptr[qi + 1]]:
+                if t not in nb:
+                    continue
+                cs, ws = nb[t]
+                m = ws > 0
+                rows.extend([qi] * int(m.sum()))
+                cols.extend(cs[m].tolist())
+                vals.extend(ws[m].tolist())
+                # soft match: best similarity of any document term to t, idf-weighted
+                srow = np.where(sims[np.searchsorted(qterms, t)] >= tau, sims[np.searchsorted(qterms, t)], 0)
+                srow[t] = 1.0
+                best = Db.multiply(srow[None, :]).max(1).toarray().ravel()
+                soft[qi] += lex.idf[t] * best
+        Qx = sp.csr_matrix((np.array(vals, np.float32), (rows, cols)), shape=(len(qtexts), V))
+        bm = lex.bm["bm25"]
+        F[f"{self.kind}_qexp"] = np.asarray(((Qb + 0.5 * Qx) @ bm.W.T).todense())
+        F[f"{self.kind}_qexp_only"] = np.asarray((Qx @ bm.W.T).todense())
+        F[f"{self.kind}_soft"] = soft / (np.asarray(Qw.sum(1)) + 1e-9)
+        return F
+
+
 def transfer_features(corpus, queries, train_rel, qtexts):
     """Label-transfer features from (train query text, judged docs) pairs."""
     di = {d["_id"]: i for i, d in enumerate(corpus)}
@@ -241,9 +313,13 @@ def main():
     ap.add_argument("dataset", choices=["scifact", "nfcorpus"])
     ap.add_argument("--arm", choices=["lexical", "transfer"], default="lexical")
     ap.add_argument("--tok", choices=["plain", "bio"], default="bio")
+    ap.add_argument("--medline", nargs="*", default=[], choices=["mesh", "lsa"],
+                    help="add PubMed term-vector features of these kinds")
     ap.add_argument("--leaky", action="store_true",
                     help="reproduce the leaky setup: a document-length feature and a random "
                          "(not sibling-grouped) early-stopping split")
+    ap.add_argument("--seeds", type=int, default=1,
+                    help="train this many LightGBM seeds; score their averaged prediction and report each")
     args = ap.parse_args()
     t0 = time.time()
     corpus, queries, qrels = load(args.dataset)
@@ -285,6 +361,16 @@ def main():
     fit_rel = {q: all_train_rel[q] for q in fit_q}
     folds = np.array_split(rng.permutation(len(fit_q)), 5)
 
+    if args.medline:
+        mvs = [MedlineVectors(lex, k) for k in args.medline]
+        _base_feat = lex.features
+
+        def with_medline(qtexts):
+            F = _base_feat(qtexts)
+            for mv in mvs:
+                F.update(mv.features(qtexts))
+            return F
+        lex.features = with_medline
     if args.leaky:
         _feat = lex.features
 
@@ -323,21 +409,34 @@ def main():
                   num_leaves=15, min_data_in_leaf=50, feature_fraction=0.7, bagging_fraction=0.8,
                   bagging_freq=1, lambdarank_truncation_level=30, verbose=-1, seed=0,
                   num_threads=4)
-    model = lgb.train(params, dtr, 3000, valid_sets=[dva], callbacks=[lgb.early_stopping(150, verbose=False)])
-    pred = model.predict(Xt, num_iteration=model.best_iteration).reshape(len(test_q), NCAND)
+    preds, seed_runs = [], []
+    for seed in range(args.seeds):
+        model = lgb.train({**params, "seed": seed}, dtr, 3000, valid_sets=[dva],
+                          callbacks=[lgb.early_stopping(150, verbose=False)])
+        p = model.predict(Xt, num_iteration=model.best_iteration).reshape(len(test_q), NCAND)
+        p = (p - p.mean(1, keepdims=True)) / (p.std(1, keepdims=True) + 1e-9)
+        Si = np.full((len(test_q), len(dids)), -1e9)
+        np.put_along_axis(Si, ct, p, 1)
+        seed_runs.append({"seed": seed, "best_iter": model.best_iteration,
+                          "stop_ndcg": model.best_score["valid_0"]["ndcg@10"] * 100,
+                          "test": ndcg10(run_from_scores(Si, test_q, dids, k=1000), qrels["test"])})
+        preds.append(p)
+    pred = np.mean(preds, 0)
     S = np.full((len(test_q), len(dids)), -1e9)
     np.put_along_axis(S, ct, pred, 1)
     m, pq = ndcg10(run_from_scores(S, test_q, dids, k=1000), qrels["test"], per_query=True)
     _, pq_bm = ndcg10(run_from_scores(Ftest["bm25"], test_q, dids, k=1000), qrels["test"], per_query=True)
     out.update(test_ltr=m, best_iter=model.best_iteration,
-               stop_ndcg=model.best_score["valid_0"]["ndcg@10"] * 100,
+               stop_ndcg=model.best_score["valid_0"]["ndcg@10"] * 100, seed_runs=seed_runs,
                delta_vs_bm25=paired_bootstrap(pq, pq_bm),
                importance=dict(sorted(zip(fnames, model.feature_importance("gain").round(1).tolist()),
                                       key=lambda x: -x[1])[:15]),
                seconds=round(time.time() - t0))
-    print({k: v for k, v in out.items() if k != "importance"})
+    print({k: v for k, v in out.items() if k not in ("importance", "seed_runs")})
+    for r in seed_runs:
+        print("  ", r)
     save_json({"per_query": pq, "per_query_fusion": pq_fuse, "per_query_bm25": pq_bm, **out},
-              HERE / "results" / f"{args.dataset}_{args.arm}{'_' + args.tok if args.tok != 'bio' else ''}{'_leaky' if args.leaky else ''}.json")
+              HERE / "results" / f"{args.dataset}_{args.arm}{'_' + args.tok if args.tok != 'bio' else ''}{'_leaky' if args.leaky else ''}{''.join('_' + k for k in args.medline)}{f'_s{args.seeds}' if args.seeds > 1 else ''}.json")
 
 
 if __name__ == "__main__":
