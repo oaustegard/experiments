@@ -1,5 +1,18 @@
 # Shimmer: architecture decisions
 
+This is the design record for a static search and catalog over austegard.com, muninn.austegard.com and
+the markdown of the public oaustegard repos. The search model is
+[Shimmer](https://huggingface.co/minishlab/shimmer). Shimmer is a lookup table, not a neural network that
+runs at query time. For each of its 30,000 WordPiece tokens it stores a sparse *code*: the token itself (its
+*diag* value) plus a few related tokens (its *expansion*). A chunk of text becomes a sparse vector of
+*impacts* by summing the codes of its tokens. A query is weighted per token by diag², its *query weight*. The
+score is the dot product. Each nonzero becomes one *posting* in an inverted index, so the browser fetches
+only the postings for the query's tokens and runs no model. *Stock* means the published Shimmer, and the
+*codebook* is its code matrix. The three query sets are *free* (wording a visitor who knows the page would
+use), *reworded* (the same need with no shared content words) and *nav* (a page's name typed from memory).
+The catalog assigns each document several labels from a curated vocabulary, scored with the same model.
+PLAN.md lists the project steps.
+
 2026-12-07. Advisor output for PLAN.md steps 2-5. The numbers come from a probe run today on a 305-document
 sample (muninn.austegard.com blog/perch/scratch/references plus 66 local markdown files; 3,367 chunks) with
 three query sets scored at page level by MRR@10: muninn-search-ettin's 150 free-wording and 150 reworded
