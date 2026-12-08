@@ -56,7 +56,15 @@ def periodic_runs(m, pmax=96, min_len=200):
             if e - s0 >= min_len and (best[s0:e] == 0).mean() > 0.5:
                 runs.append((s0, e, p))
                 best[s0:e] = np.where(best[s0:e] == 0, p, best[s0:e])
-    return sorted(runs)
+    # a loop glitches now and then (a 20-gram ban flips one character), which splits it into pieces: join runs of the
+    # same period whose gap is at most two periods
+    merged = []
+    for s, e, p in sorted(runs):
+        if merged and merged[-1][2] == p and s - merged[-1][1] <= 2 * p:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], e), p)
+        else:
+            merged.append((s, e, p))
+    return merged
 
 
 def analyse(rec, min_chars):
@@ -69,7 +77,7 @@ def analyse(rec, min_chars):
     longest = None
     for s, e, p in runs:
         cs, ce = src[s], (src[e - 1] + 1 if e - 1 < len(src) else len(text))
-        if ce - cs >= min_chars:
+        if ce - cs >= min_chars or (e - s) / p >= 100:   # long, or a short template repeated 100 times
             loop_char[cs:ce] = True
         if longest is None or ce - cs > longest[0]:
             longest = (int(ce - cs), p, round((e - s) / p, 1), m[s:s + p], int(cs))
