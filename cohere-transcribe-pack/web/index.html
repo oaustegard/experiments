@@ -93,7 +93,7 @@ a { color: var(--acc); }
 const PACKS = [   // one place for the pack directories and sizes
   { id: "all", label: "All 14 languages, 4-bit", dir: "nano-g128/", size: "~216 MB", english: false },
 ];
-const BUILD = "2026-12-08-1";   // keep equal to build.json
+const BUILD = "2026-12-08-2";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "cohere-transcribe-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -113,7 +113,7 @@ fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).t
 }).catch(() => {});
 
 
-const BASE = new URLSearchParams(location.search).get("packbase") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/cohere-transcribe-pack/"   /* move to model-packs.austegard.workers.dev once its allow-list is deployed */;
+const BASE = new URLSearchParams(location.search).get("packbase") || "https://model-packs.austegard.workers.dev/models/cohere-transcribe-pack/";
 const WORKER = new URLSearchParams(location.search).get("worker") || "worker.js";   // ?worker= swaps in a mock for tests
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);

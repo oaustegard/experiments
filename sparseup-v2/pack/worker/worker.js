@@ -24,7 +24,8 @@ const ALLOWED = [
   "models/whisper-pack/base-r63/", "models/whisper-pack/base.en-r63/",
   "models/whisper-pack/small-r63/", "models/whisper-pack/small.en-r63/",
   "models/whisper-pack/turbo-en-r15/", "models/whisper-pack/turbo-t4r31/",   // anything-to-text, whisper-pack page
-  "kokoro-web/kokoro-v1.0-web-20261113.onnx",               // Kokoro Voice, kokoro-web page
+  "models/cohere-transcribe-pack/nano-g128/",               // anything-to-text, cohere-transcribe-pack page
+  "kokoro-web/kokoro-v1.0-web-20261113.onnx",              // Kokoro Voice, kokoro-web page
   "models/pandoc/pandoc-3.10-b47c9de52b5b.wasm",            // anything-to-text
 ];
 
