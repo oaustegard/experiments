@@ -70,6 +70,14 @@ CASES = {
     "icon512-q4": dict(S=512, scheme="all=g32r7", max_new=256),
     "icon512": dict(S=512, scheme="bf16", max_new=256),
     "icon2048": dict(S=2048, scheme="bf16", max_new=16),
+    # quality cases: the model card's native S=2048, full greedy generation, bf16 against the q4 pack's arithmetic
+    "fix2048-bf16": dict(S=2048, scheme="bf16", max_new=2048),
+    "fix2048-q4": dict(S=2048, scheme="all=g32r7", max_new=2048),
+    "pin2048-bf16": dict(S=2048, scheme="bf16", max_new=2048, image="web/samples/icon.png"),
+    "pin2048-q4": dict(S=2048, scheme="all=g32r7", max_new=2048, image="web/samples/icon.png"),
+    # routed experts at 3-bit storage (codes -3..3, fp16 scale per 32), everything else as the q4 pack
+    "fix2048-e3": dict(S=2048, scheme="all=g32r7,exp=g32r3", max_new=2048),
+    "pin2048-e3": dict(S=2048, scheme="all=g32r7,exp=g32r3", max_new=2048, image="web/samples/icon.png"),
 }
 EXPERT_RE = re.compile(r"model\.layers\.(\d+)\.mlp\.experts\.(\d+)\.(gate|up|down)_proj\.weight")
 
@@ -548,7 +556,8 @@ def run_case(case, model, cfg, tok, qstat, load_s, load_rss, args):
     reset_hwm()
     PEAK.reset()
     log(f"== {case}: S={S} scheme={scheme} max_new={max_new}")
-    image = prepare_image(IMAGE, S)
+    img_path = ROOT / c["image"] if "image" in c else IMAGE
+    image = prepare_image(img_path, S)
     inp = build_inputs(tok, image, S)
     q, rows, T = inp["q"], inp["rows"], len(inp["ids"])
     d = Dumper(model, outdir)
@@ -594,7 +603,7 @@ def run_case(case, model, cfg, tok, qstat, load_s, load_rss, args):
         case=case, S=S, q=q, scheme=scheme, weights="bf16 checkpoint upcast to fp32 (exact)" if scheme == "bf16" else
         f"quant.py scheme {scheme}: non-expert matrices are c*s in fp32 written into the weights, routed experts keep int8 codes + fp16 "
         f"scales and are dequantized per call with quant.dequant", quant_stats=qstat,
-        image=str(IMAGE.relative_to(ROOT)), image_sha256=hashlib.sha256(IMAGE.read_bytes()).hexdigest(), image_size=list(Image.open(IMAGE).size),
+        image=str(img_path.relative_to(ROOT)), image_sha256=hashlib.sha256(img_path.read_bytes()).hexdigest(), image_size=list(Image.open(img_path).size),
         prompt=PROMPT, prompt_ids=inp["ids"], n_prompt=T, image_token_id=inp["image_id"], image_start=s0, image_len=rows,
         image_span=[s0, s0 + rows], image_rows_layout=f"{q} rows of ({q} tokens + image_newline), then view_seperator = {q}*({q}+1)+1 = {rows}",
         text_ids_after_image=inp["ids"][s0 + rows:], bos=0, eos=1,
