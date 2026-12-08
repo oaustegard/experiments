@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>unlimited-svg-pack end to end</title>
+<pre id="log"></pre>
+<script type="module">
+// The whole engine through web/usvg.js, as web/app.js calls it: pixels -> vision -> decoder -> detokenizer.
+//   usvg.html?pack=q4&ref=icon512-q4&gen=160
+// Feeds the reference's pixels.npy and compares the generated ids with its greedy_ids.npy. window.__result holds
+// the numbers; test/check_usvg.mjs prints and judges them.
+import { USVG } from "../web/usvg.js";
+
+const q = new URLSearchParams(location.search);
+const packName = q.get("pack") || "q4", refName = q.get("ref") || "icon512-q4", gen = +(q.get("gen") || 160);
+const logEl = document.getElementById("log");
+const log = (...a) => { const s = a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "); logEl.textContent += s + "\n"; console.log(s); };
+const res = { pack: packName, ref: refName, gen };
+window.__result = null;
+
+async function npy(name) {
+  const r = await fetch(`../out/ref/${refName}/${name}.npy`);
+  if (!r.ok) throw new Error(`${name}.npy: HTTP ${r.status}`);
+  const buf = await r.arrayBuffer(), u8 = new Uint8Array(buf), dv = new DataView(buf);
+  const hlen = u8[6] === 1 ? dv.getUint16(8, true) : dv.getUint32(8, true), start = (u8[6] === 1 ? 10 : 12) + hlen;
+  const head = new TextDecoder().decode(u8.subarray(start - hlen, start));
+  const descr = /'descr':\s*'([^']+)'/.exec(head)[1], shape = /'shape':\s*\(([^)]*)\)/.exec(head)[1].split(",").map((s) => s.trim()).filter(Boolean).map(Number);
+  const body = buf.slice(start);
+  const data = descr === "<f4" ? new Float32Array(body) : descr === "<i4" ? new Int32Array(body) : descr === "<i8" ? Int32Array.from(new BigInt64Array(body), Number) : null;
+  if (!data) throw new Error(`${name}.npy: dtype ${descr}`);
+  return { shape, data };
+}
+
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  const device = await adapter.requestDevice();
+  device.addEventListener("uncapturederror", (e) => { res.gpuError = e.error.message; log("GPU ERROR", e.error.message); });
+  const info = adapter.info ?? {};
+  res.device = `${info.vendor} ${info.architecture} ${info.description}`.trim();
+  const pixels = await npy("pixels"), S = pixels.shape[1];
+  const want = Array.from((await npy("greedy_ids")).data);
+  let t = performance.now();
+  const t0 = t;
+  // exactly app.js's loadEngine call, plus the test's own knobs (vocab location, no Cache Storage, a small context)
+  const model = await USVG.load(device, `../out/packs/${packName}/`, { size: S, maxCtx: +(q.get("maxctx") || 1024), vocab: "../out/vocab.json", pack: { cache: false },
+    onProgress: (f, label) => { if (performance.now() - t > 5000) { t = performance.now(); log(`loading ${typeof f === "number" ? (100 * f).toFixed(0) + "%" : ""} ${label ?? ""}`); } } });
+  res.loadMs = Math.round(performance.now() - t0);
+  res.scheme = model.pack.manifest.scheme;
+  log("loaded in", res.loadMs, "ms");
+  let calls = 0, lastText = "", lastN = 0;
+  // exactly app.js's runModel call
+  const out = await model.svg(pixels.data, { temperature: 0, maxTokens: gen, seed: 0, size: S, signal: new AbortController().signal,
+    onText: (text, n) => { calls++; lastText = text; lastN = n; } });
+  const eos = model.dec.cfg.eos, ref = want.filter((x) => x !== eos).slice(0, gen), ids = Array.from(out.ids);
+  let same = 0;
+  while (same < ref.length && same < ids.length && ids[same] === ref[same]) same++;
+  res.out = { tokens: out.tokens, stopped: out.stopped, tokPerS: out.tokPerS, visionMs: Math.round(out.visionMs), prefillMs: Math.round(out.prefillMs), decodeMs: Math.round(out.decodeMs),
+    keys: Object.keys(out), textType: typeof out.text };
+  res.ids = ids; res.refIds = ref; res.same = same; res.refEndedAtEos = want[want.length - 1] === eos && want.length <= gen;
+  res.text = out.text; res.onText = { calls, lastN, lastEqualsFinal: lastText === out.text };
+  res.dispatchesPerStep = model.dec.dispatchesPerStep;
+  log("ids", { n: ids.length, ref: ref.length, same, stopped: out.stopped }, "onText", res.onText);
+  model.destroy();
+} catch (e) { res.error = String(e && e.stack || e); log("ERROR", res.error); }
+window.__result = res;
+</script>

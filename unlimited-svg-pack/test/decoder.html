@@ -54,22 +54,21 @@ try {
   res.device = `${info.vendor} ${info.architecture} ${info.description}`.trim();
   res.limits = { binding: device.limits.maxStorageBufferBindingSize, buffer: device.limits.maxBufferSize };
   const smoke = !!q.get("smoke");
-  // nometa=1 (a diagnostic, not the check): the case's meta.json is absent, so the prompt is rebuilt from the pack's constants
-  let meta = smoke || q.get("nometa") ? null : await (await fetch(`../out/ref/${refName}/meta.json`)).json();
+  const meta = smoke ? null : await (await fetch(`../out/ref/${refName}/meta.json`)).json();
   let t = performance.now();
   const tLoad = t;
   const pack = await Pack.open(`../out/packs/${packName}/`, { cache: false });
   res.packScheme = pack.manifest.scheme;
   const man = { bos: pack.manifest.bos ?? 0, imageToken: pack.manifest.config.image_token_id };
-  const dec = await Decoder.create(device, pack, { maxCtx: +(q.get("maxctx") || 1024), onProgress: (f, label) => { if (performance.now() - t > 5000) { t = performance.now(); log(`loading ${(100 * f).toFixed(0)}% ${label}`); } } });
+  const dec = await Decoder.create(device, pack, { maxCtx: +(q.get("maxctx") || 1024), kvF32: !!q.get("kv32"), onProgress: (f, label) => { if (performance.now() - t > 5000) { t = performance.now(); log(`loading ${(100 * f).toFixed(0)}% ${label}`); } } });
   pack.release();
   res.loadMs = Math.round(performance.now() - tLoad);
+  res.kv = dec.kv32 ? "f32" : "fp16";
   res.weightMB = +(dec.weightBytes / 1e6).toFixed(1); res.shaders = dec.shaderCount;
   log("loaded", packName, res.weightMB, "MB of decoder weights,", res.shaders, "shaders");
   if (smoke) { await selfCheck(dec, man); throw null; }
 
   const rows = await npy("img_rows");
-  if (!meta) { meta = { prompt_ids: [man.bos, ...Array(rows.shape[0]).fill(man.imageToken), 125430, 28], image_start: 1, image_len: rows.shape[0], S: null, scheme: null }; res.noMeta = true; }
   res.case = { S: meta.S, scheme: meta.scheme, promptTokens: meta.prompt_ids.length, imageStart: meta.image_start, imageLen: meta.image_len };
   if (rows.shape[0] !== meta.image_len) throw new Error(`img_rows has ${rows.shape[0]} rows, meta says ${meta.image_len}`);
   const refs = {};
@@ -77,7 +76,16 @@ try {
   const E = refs.router1.shape[1], T = meta.prompt_ids.length, K = dec.cfg.topk;
   if (refs.prompt_embeds.shape[0] !== T) throw new Error(`the reference has ${refs.prompt_embeds.shape[0]} prompt positions, the prompt has ${T}`);
   const got = {};
+  // every MoE layer's own 6th-vs-7th expert gap (difference of router logits) per position: a gap near zero is
+  // where float rounding can pick a different expert set than the reference did
+  const gaps = res.routerGaps = {};
   const probe = async (name, info) => {
+    if (/^router\d+$/.test(name)) {
+      const pr = await info.read(), per = [];
+      for (let i = 0; i < info.T; i++) { const tp = top(pr, i * info.cols, info.cols, K + 1); per.push(Math.log(pr[i * info.cols + tp[K - 1]] / pr[i * info.cols + tp[K]])); }
+      const o = gaps[name] || (gaps[name] = { per: [] });
+      o.per.push(...per);
+    }
     if (!refs[name]) return;
     const add = (k, a) => { const o = got[k]; if (!o) { got[k] = a.slice(); return; } const n = new a.constructor(o.length + a.length); n.set(o); n.set(a, o.length); got[k] = n; };
     add(name, await info.read());
@@ -85,7 +93,20 @@ try {
   };
   const temp = +(q.get("temp") || 0);
   const out = await dec.generate(meta.prompt_ids, meta.image_start, rows.data, { maxTokens: gen, probe, batch: +(q.get("batch") || 16), temperature: temp, seed: +(q.get("seed") || 0) });
-  for (const name of Object.keys(refs)) { res[name] = cmp(got[name], refs[name].data); log(name, res[name]); }
+  for (const name of Object.keys(refs)) {
+    res[name] = cmp(got[name], refs[name].data);
+    // per prompt position: where the error sits (one position far off points at an expert near-tie, all of them at rounding)
+    const cols = refs[name].shape.length > 1 ? refs[name].shape[1] : 0, r = refs[name].data, g = got[name];
+    if (cols && g.length === r.length) {
+      const per = [];
+      for (let i = 0; i < r.length / cols; i++) { let m = 0; for (let j = i * cols; j < (i + 1) * cols; j++) m = Math.max(m, Math.abs(g[j] - r[j])); per.push(m / res[name].maxref); }
+      const sorted = per.slice().sort((a, b) => a - b), worst = per.indexOf(sorted[sorted.length - 1]);
+      res[name].rows = { n: per.length, over: per.filter((x) => x > 1e-3).length, worstRow: worst, worst: +sorted[sorted.length - 1].toExponential(3),
+        second: +(sorted[sorted.length - 2] ?? 0).toExponential(3), median: +sorted[per.length >> 1].toExponential(3) };
+    }
+    log(name, res[name]);
+  }
+  for (const o of Object.values(gaps)) { const m = Math.min(...o.per); o.min = +m.toExponential(3); o.at = o.per.indexOf(m); o.per = o.per.map((x) => +x.toExponential(3)); }
   const lg = refs.logits_last.data;
   res.argmax = { gpu: argmax(got.logits_last), ref: argmax(lg) };
   { const s = Float32Array.from(lg).sort(); res.argmax.refMargin = +(s[s.length - 1] - s[s.length - 2]).toFixed(4); }
@@ -133,7 +154,7 @@ async function selfCheck(dec, man) {
   if (a.stopped !== "max" && a.ids.length >= 2) a = await dec.generate(prompt, 1, rows, { maxTokens: a.ids.length, batch: 16 });   // it met eos: stop just before
   const m = a.ids.length;
   sm.ids = Array.from(a.ids); sm.stopped = a.stopped; sm.prefillMs = Math.round(a.prefillMs); sm.msPerToken = m > 1 ? +(a.decodeMs / (m - 1)).toFixed(1) : null;
-  sm.dispatchesPerStep = dec.dispatchesPerStep; sm.expectedDispatches = 8 * dec.cfg.layers + 3;
+  sm.dispatchesPerStep = dec.dispatchesPerStep; sm.expectedDispatches = 6 * dec.cfg.layers - 1 + 2;   // 5 for the dense layer, 6 per MoE layer, head and sampler
   sm.prefillFinite = finite(L0); sm.prefillArgmax = argmax(L0);
   log("A", { ids: sm.ids, stopped: sm.stopped, prefillMs: sm.prefillMs, msPerToken: sm.msPerToken, dispatches: sm.dispatchesPerStep });
   if (m >= 2 && a.stopped === "max") {

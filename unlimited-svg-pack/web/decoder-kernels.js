@@ -108,22 +108,80 @@ fn tb(id: u32, h: u32, H: u32) -> f32 { _ = ${TS}[0]; return bf2(${TB}[(id * H +
 
 const TREE = (n, op) => `for (var st = ${n / 2}u; st > 0u; st >>= 1u) { if (li < st) { ${op} } workgroupBarrier(); }`;
 
+// Preludes that build a kernel's input vector in workgroup memory (X: array<vec4<f32>, K / 4>), for 256 threads.
+// RMS norm of the K floats of XR with gains GN: X = XR * rsqrt(mean(XR^2) + eps) * GN. Uses red[0 .. 255].
+const normPre = (XR, GN, X, K, eps) => `{
+    var q = 0.0;
+    for (var j = li; j < ${K / 4}u; j += 256u) { let v = ${XR}[j]; q += dot(v, v); }
+    red[li] = q;
+    workgroupBarrier();
+    ${TREE(256, "red[li] += red[li + st];")}
+    let inv = inverseSqrt(red[0] / ${K}.0 + ${eps});
+    workgroupBarrier();
+    for (var j = li; j < ${K / 4}u; j += 256u) { ${X}[j] = ${XR}[j] * inv * ${GN}[j]; }
+  }
+  workgroupBarrier();`;
+// Decode attention's output [heads, HD] from dattn1's per-chunk (max, sum) pairs PML and weighted value sums PA
+// (array<vec4<f32>>): chunks are rescaled to the common max and the total normalized. ST[0] is the position.
+const attnPre = (X, K, HD, maxChunks) => `{
+    let nc = ST[0] / 256u + 1u;
+    for (var j = li; j < ${K / 4}u; j += 256u) {
+      let base = (j / ${HD / 4}u) * ${maxChunks}; let d4 = j % ${HD / 4}u;
+      var M = -1.0e30;
+      for (var c = 0u; c < nc; c++) { M = max(M, PML[base + c].x); }
+      var L = 0.0; var A = vec4<f32>(0.0);
+      for (var c = 0u; c < nc; c++) {
+        let ml = PML[base + c];
+        let w = exp(ml.x - M);
+        L += ml.y * w; A += PA[(base + c) * ${HD / 4}u + d4] * w;
+      }
+      ${X}[j] = A / L;
+    }
+  }
+  workgroupBarrier();`;
+
+// KV cache element access. The cache is array<u32>; per position and head it holds HD values as fp16 pairs (HD / 2
+// words, the default) or, with f32 set, as float bits (HD words). hw = words per head.
+const kvHW = (HD, f32) => (f32 ? HD : HD / 2);
+// 4 consecutive values from word offset `w` (the head's base) at value index 4 * e
+const kv4 = (buf, w, e, f32) => (f32
+  ? `bitcast<vec4<f32>>(vec4<u32>(${buf}[${w} + (${e}) * 4u], ${buf}[${w} + (${e}) * 4u + 1u], ${buf}[${w} + (${e}) * 4u + 2u], ${buf}[${w} + (${e}) * 4u + 3u]))`
+  : `vec4<f32>(unpack2x16float(${buf}[${w} + (${e}) * 2u]), unpack2x16float(${buf}[${w} + (${e}) * 2u + 1u]))`);
+// 2 consecutive values at value index 2 * i
+const kv2 = (buf, w, i, f32) => (f32 ? `vec2<f32>(bitcast<f32>(${buf}[${w} + (${i}) * 2u]), bitcast<f32>(${buf}[${w} + (${i}) * 2u + 1u]))` : `unpack2x16float(${buf}[${w} + (${i})])`);
+// store the pair v (vec2) at value index 2 * i
+const kvPut = (buf, w, i, v, f32) => (f32 ? `${buf}[${w} + (${i}) * 2u] = bitcast<u32>(${v}.x); ${buf}[${w} + (${i}) * 2u + 1u] = bitcast<u32>(${v}.y);` : `${buf}[${w} + (${i})] = pack2x16float(${v});`);
+
 // ---- decode ----------------------------------------------------------------------------------------------------
 
 // One row of activations through a matrix: 32 output rows per workgroup, 8 threads per row taking the row's
 // 32-column groups in turn (each group: one scale, 32 codes).
 //   glu: Y[n] = silu(dot(W[n], x)) * dot(W[n + N], x) over a [2N, K] gate|up matrix.
 // a = (N, K / 32, x offset in vec4s, y offset in floats)
-export const mvWGSL = (fmt, { glu = false, acc = false, G = 32 } = {}) => HEAD + /* wgsl */ `
+//   pre "norm" (K given): the input is rms-normed first, x = XR / sqrt(mean(XR^2) + f.x) * GN, in every workgroup
+//            (K reads on top of the 32 K a workgroup's rows cost), which saves the norm's own dispatch.
+//            Bindings: W, S, XR, Y, GN.
+//   pre "attn" (K, HD given): the input is decode attention's output, combined here from dattn1's per-chunk
+//            partial sums (the work of dattn2). Bindings: W, S, ST, Y, PML, PA.  b.x = max chunks
+// With a prelude the x offset a.z must be 0.
+export const mvWGSL = (fmt, { glu = false, acc = false, G = 32, pre = null, K = 0, HD = 0 } = {}) => HEAD + /* wgsl */ `
 @group(0) @binding(1) var<storage, read> W: array<u32>;
 @group(0) @binding(2) var<storage, read> S: array<${STYPE[fmt]}>;
-@group(0) @binding(3) var<storage, read> X: array<vec4<f32>>;
+${pre === "norm" ? `@group(0) @binding(3) var<storage, read> XR: array<vec4<f32>>;
+@group(0) @binding(5) var<storage, read> GN: array<vec4<f32>>;
+var<workgroup> X: array<vec4<f32>, ${K / 4}>;`
+  : pre === "attn" ? `@group(0) @binding(3) var<storage, read> ST: array<u32>;
+@group(0) @binding(5) var<storage, read> PML: array<vec2<f32>>;
+@group(0) @binding(6) var<storage, read> PA: array<vec4<f32>>;
+var<workgroup> X: array<vec4<f32>, ${K / 4}>;`
+  : "@group(0) @binding(3) var<storage, read> X: array<vec4<f32>>;"}
 @group(0) @binding(4) var<storage, read_write> Y: array<f32>;
 ${weightFns(fmt, "w", "W", "S", "X", G)}
 var<workgroup> red: array<f32, ${glu ? 512 : 256}>;
 @compute @workgroup_size(256)
 fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let N = p.a.x; let ng = p.a.y;
+  ${pre === "norm" ? normPre("XR", "GN", "X", K, "p.f.x") : pre === "attn" ? attnPre("X", K, HD, "p.b.x") : ""}
   let lane = li & 7u;
   let n = (wg.x + wg.y * 65535u) * 32u + (li >> 3u);
   let nn = min(n, N - 1u);
@@ -148,10 +206,14 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) l
 // rotate-half pair is at hand once the rows are summed: q is rotated into Q [heads, HD] (f32); k is rotated and
 // stored, and v stored, as fp16 at cache position ST[0]. CS rows: [cos (HD/2) | sin (HD/2)] per position.
 // a = (heads, K / 32, cache words per position)
-export const mvqkvWGSL = (fmt, HD, G = 32) => HEAD + /* wgsl */ `
+// With K given the input is rms-normed first in every workgroup (see mv's "norm" prelude): binding 3 is the raw
+// x, and the gains are the K floats of CS from float offset b.x (decoder.js appends every layer's gains to the RoPE
+// table, which keeps this kernel at 8 storage buffers, the default per-stage limit).  f.x = eps
+export const mvqkvWGSL = (fmt, HD, G = 32, K = 0, f32 = false) => HEAD + /* wgsl */ `
 @group(0) @binding(1) var<storage, read> W: array<u32>;
 @group(0) @binding(2) var<storage, read> S: array<${STYPE[fmt]}>;
-@group(0) @binding(3) var<storage, read> X: array<vec4<f32>>;
+${K ? `@group(0) @binding(3) var<storage, read> XR: array<vec4<f32>>;
+var<workgroup> X: array<vec4<f32>, ${K / 4}>;` : "@group(0) @binding(3) var<storage, read> X: array<vec4<f32>>;"}
 @group(0) @binding(4) var<storage, read_write> Q: array<f32>;
 @group(0) @binding(5) var<storage, read_write> KC: array<u32>;
 @group(0) @binding(6) var<storage, read_write> VC: array<u32>;
@@ -164,6 +226,20 @@ var<workgroup> rs: array<f32, 32>;
 @compute @workgroup_size(256)
 fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let heads = p.a.x; let ng = p.a.y; let kvw = p.a.z;
+  ${K ? `{
+    var q = 0.0;
+    for (var j = li; j < ${K / 4}u; j += 256u) { let v = XR[j]; q += dot(v, v); }
+    red[li] = q;
+    workgroupBarrier();
+    ${TREE(256, "red[li] += red[li + st];")}
+    let inv = inverseSqrt(red[0] / ${K}.0 + p.f.x);
+    workgroupBarrier();
+    for (var j = li; j < ${K / 4}u; j += 256u) {
+      let go = p.b.x + j * 4u;
+      X[j] = XR[j] * inv * vec4<f32>(CS[go], CS[go + 1u], CS[go + 2u], CS[go + 3u]);
+    }
+  }
+  workgroupBarrier();` : ""}
   let lane = li & 7u; let r = li >> 3u;
   let hp = wg.x / WPH;                       // part * heads + head
   let d0 = (wg.x % WPH) * 16u;
@@ -197,9 +273,9 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) l
       let qo = h * HD + dd;
       Q[qo] = lo.x; Q[qo + 1u] = lo.y; Q[qo + H2] = hi.x; Q[qo + H2 + 1u] = hi.y;
     } else {
-      let w = pos * kvw + h * H2 + dd / 2u;
-      if (part == 1u) { KC[w] = pack2x16float(lo); KC[w + ${HD / 4}u] = pack2x16float(hi); }
-      else { VC[w] = pack2x16float(lo); VC[w + ${HD / 4}u] = pack2x16float(hi); }
+      let w = pos * kvw + h * ${kvHW(HD, f32)}u;
+      if (part == 1u) { ${kvPut("KC", "w", "dd / 2u", "lo", f32)} ${kvPut("KC", "w", `dd / 2u + ${HD / 4}u`, "hi", f32)} }
+      else { ${kvPut("VC", "w", "dd / 2u", "lo", f32)} ${kvPut("VC", "w", `dd / 2u + ${HD / 4}u`, "hi", f32)} }
     }
   }
 }`;
@@ -208,7 +284,7 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) l
 // 256 keys, head): scores, the chunk's own max m and sum l of exp(score - m), and the exp-weighted sum of its
 // values. Stage 2 rescales the chunks to the common max and normalizes. The grid of stage 1 grows with the position.
 // a = (heads, 0, cache words per position, max chunks)  f.x = score scale
-export const dattn1WGSL = (HD) => HEAD + /* wgsl */ `
+export const dattn1WGSL = (HD, f32 = false) => HEAD + /* wgsl */ `
 @group(0) @binding(1) var<storage, read> ST: array<u32>;
 @group(0) @binding(2) var<storage, read> Q: array<vec4<f32>>;
 @group(0) @binding(3) var<storage, read> KC: array<u32>;
@@ -228,9 +304,9 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) l
     var s = -1.0e30;
     if (key < nk) {
       var a = 0.0;
-      let w = key * kvw + h * ${HD / 2}u;
+      let w = key * kvw + h * ${kvHW(HD, f32)}u;
       for (var e = 0u; e < ${HD / 4}u; e++) {
-        a += dot(Q[h * ${HD / 4}u + e], vec4<f32>(unpack2x16float(KC[w + e * 2u]), unpack2x16float(KC[w + e * 2u + 1u])));
+        a += dot(Q[h * ${HD / 4}u + e], ${kv4("KC", "w", "e", f32)});
       }
       s = a * p.f.x;
     }
@@ -256,7 +332,7 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) l
   if (li < ${HD / 2}u) {
     let n = min(256u, nk - c * 256u);
     var acc = vec2<f32>(0.0);
-    for (var j = 0u; j < n; j++) { acc += sc[j] * unpack2x16float(VC[(c * 256u + j) * kvw + h * ${HD / 2}u + li]); }
+    for (var j = 0u; j < n; j++) { let w = (c * 256u + j) * kvw + h * ${kvHW(HD, f32)}u; acc += sc[j] * ${kv2("VC", "w", "li", f32)}; }
     PA[slot * ${HD}u + 2u * li] = acc.x; PA[slot * ${HD}u + 2u * li + 1u] = acc.y;
   }
 }`;
@@ -634,7 +710,7 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_id) lid:
 // on k on its way into the fp16 cache; v goes to the cache unchanged. Row t is position and cache slot b.x + t.
 // Each thread takes dims 2j, 2j + 1 and their partners + HD/2 of one (row, part, head).
 // a = (T, heads)  b = (first position, cache words per position)
-export const ropekvWGSL = (HD) => HEAD + /* wgsl */ `
+export const ropekvWGSL = (HD, f32 = false) => HEAD + /* wgsl */ `
 @group(0) @binding(1) var<storage, read_write> QKV: array<f32>;
 @group(0) @binding(2) var<storage, read_write> KC: array<u32>;
 @group(0) @binding(3) var<storage, read_write> VC: array<u32>;
@@ -664,9 +740,9 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   if (part == 0u) {
     QKV[base] = lo.x; QKV[base + 1u] = lo.y; QKV[base + H2] = hi.x; QKV[base + H2 + 1u] = hi.y;
   } else {
-    let w = pos * p.b.y + h * H2 + j;
-    if (part == 1u) { KC[w] = pack2x16float(lo); KC[w + Q4] = pack2x16float(hi); }
-    else { VC[w] = pack2x16float(lo); VC[w + Q4] = pack2x16float(hi); }
+    let w = pos * p.b.y + h * ${kvHW(HD, f32)}u;
+    if (part == 1u) { ${kvPut("KC", "w", "j", "lo", f32)} ${kvPut("KC", "w", "j + Q4", "hi", f32)} }
+    else { ${kvPut("VC", "w", "j", "lo", f32)} ${kvPut("VC", "w", "j + Q4", "hi", f32)} }
   }
 }`;
 
@@ -674,7 +750,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
 // threads per (64 queries, head), one query per thread; keys in blocks of KB through workgroup memory with an
 // online softmax. Query t sits at position pos0 + t and sees keys 0 .. pos0 + t.
 // a = (Tq, q row stride in floats, heads, cache words per position)  b.x = pos0  f.x = score scale
-export const attnWGSL = (HD, KB = 8) => {
+export const attnWGSL = (HD, KB = 8, f32 = false) => {
   const E4 = HD / 4;
   return HEAD + /* wgsl */ `
 @group(0) @binding(1) var<storage, read> Q: array<vec4<f32>>;
@@ -700,9 +776,9 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) l
       let key = kb + idx / ${E4}u;
       let e = idx % ${E4}u;
       if (key < kEnd) {
-        let w = key * kvw + h * ${HD / 2}u + e * 2u;
-        Ks[idx] = vec4<f32>(unpack2x16float(KC[w]), unpack2x16float(KC[w + 1u]));
-        Vs[idx] = vec4<f32>(unpack2x16float(VC[w]), unpack2x16float(VC[w + 1u]));
+        let w = key * kvw + h * ${kvHW(HD, f32)}u;
+        Ks[idx] = ${kv4("KC", "w", "e", f32)};
+        Vs[idx] = ${kv4("VC", "w", "e", f32)};
       } else { Ks[idx] = vec4<f32>(0.0); Vs[idx] = vec4<f32>(0.0); }
     }
     workgroupBarrier();

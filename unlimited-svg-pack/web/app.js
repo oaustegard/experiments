@@ -33,10 +33,10 @@ const [PRE, SV] = await Promise.all([import("./preprocess.js" + Q), import("./sv
 const params = new URLSearchParams(location.search);
 const MOCK = ["1", "true", "yes"].includes(params.get("mock"));
 const R2 = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/unlimited-svg-pack/";
-// gb: the download (gzip shards), an estimate until the packs are on R2 (3.3 B weights at 4.5 bits each, and at 8 bits)
+// gb: the download, the sum of the gzip shards in each manifest on R2
 export const PACKS = {
-  q4: { dir: "q4/", gb: 1.9, label: "4-bit weights (default)" },
-  int8: { dir: "int8/", gb: 3.4, label: "8-bit weights" },
+  q4: { dir: "q4/", gb: 1.6, label: "4-bit weights (default)" },
+  int8: { dir: "int8/", gb: 3.0, label: "8-bit weights" },
 };
 const packParam = params.get("pack");
 const PACK_OVERRIDE = packParam && !PACKS[packParam] ? new URL(packParam.endsWith("/") ? packParam : packParam + "/", location.href).href : null;

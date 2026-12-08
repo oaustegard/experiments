@@ -128,8 +128,9 @@ function rope(v, vo, hd, cs, pos) {
 // The whole decoder in float64 with a KV cache (k and v rounded to fp16, as the engine caches them).
 // M: { cfg, table, head, norm, layers: [{ ln1, ln2, qkv, o, gu, down } | { ..., router, sgu, sdown, xgu, xdown }] }, matrices dequantized.
 export class Ref {
-  constructor(M, maxPos = 4096) {
-    this.M = M; this.n = 0;
+  // exact: the cache keeps float64 values (the f32-cache option); otherwise keys and values round through fp16
+  constructor(M, maxPos = 4096, exact = false) {
+    this.M = M; this.n = 0; this.r16 = exact ? (x) => x : h16;
     this.cs = KN.ropeRows(maxPos, KN.invFreq(M.cfg.theta, M.cfg.hd));
     this.kc = M.layers.map(() => []); this.vc = M.layers.map(() => []);
   }
@@ -145,7 +146,7 @@ export class Ref {
       const att = new Float64Array(H), ks = new Float64Array(H), vs = new Float64Array(H);
       for (let h = 0; h < heads; h++) {
         const q = rope(qkv, h * hd, hd, this.cs, pos), k = rope(qkv, H + h * hd, hd, this.cs, pos);
-        for (let d = 0; d < hd; d++) { ks[h * hd + d] = h16(k[d]); vs[h * hd + d] = h16(qkv[2 * H + h * hd + d]); }
+        for (let d = 0; d < hd; d++) { ks[h * hd + d] = this.r16(k[d]); vs[h * hd + d] = this.r16(qkv[2 * H + h * hd + d]); }
         const sc = new Float64Array(pos + 1);
         for (let j = 0; j <= pos; j++) {
           const kj = j === pos ? ks : this.kc[li][j];
@@ -241,6 +242,57 @@ for (const fmt of ["q4", "i8", "bf16"]) add(`mv_glu_${fmt}`, async (d, r) => {
   const m = d.mat(q), X = d.up(x), Y = d._buf(N * 4);
   await d.run((l) => d._mv(l, m, X, Y, { glu: true }));
   return { err: rel(await d.read(Y, N), Float64Array.from({ length: N }, (_, n) => silu(dotRow(q.deq, n, K, x)) * dotRow(q.deq, N + n, K, x))) };
+});
+
+// mv with a prelude: the RMS norm, or the combine of decode attention's chunks, inside the matvec's workgroups
+for (const [fmt, glu] of [["q4", false], ["i8", true], ["bf16", false], ["q4", true]]) add(`mv_norm_${fmt}_${+glu}`, async (d, r) => {
+  const N = 100, K = 1280, q = quant(fmt, randn(r, (glu ? 2 : 1) * N * K, 0.05), (glu ? 2 : 1) * N, K), x = randn(r, K, 3), g = randn(r, K).map((v) => 1 + 0.2 * v), y0 = randn(r, N);
+  const m = d.mat(q), X = d.up(x), Y = d.up(y0);
+  await d.run((l) => d._mv(l, m, X, Y, { glu, acc: !glu, norm: { buf: d.up(g) } }));
+  const xn = rms(x, 0, g, K, d.cfg.eps);
+  const ref = Float64Array.from({ length: N }, (_, n) => (glu ? silu(dotRow(q.deq, n, K, xn)) * dotRow(q.deq, N + n, K, xn) : y0[n] + dotRow(q.deq, n, K, xn)));
+  return { err: rel(await d.read(Y, N), ref) };
+});
+add("mv_attn_q4", async (d, r) => {   // dattn1's partial sums -> attention output -> o_proj, against the float64 attention
+  const heads = 2, hd = 128, H = heads * hd, ctx = 1024, kvw = H / 2, scale = hd ** -0.5, N = 96;
+  d.cfg = { heads, hd, H, eps: 1e-6 }; d.maxChunks = 4;
+  d.b = { q: d._buf(H * 4), st: d._buf(16), pml: d._buf(heads * 4 * 8), pa: d._buf(heads * 4 * hd * 4) };
+  const kf = randn(r, ctx * H).map(h16), vf = randn(r, ctx * H).map(h16), pk = (f) => Uint16Array.from(f, toHalf);
+  const q4 = quant("q4", randn(r, N * H, 0.05), N, H), m = d.mat(q4);
+  const KC = d.up(pk(kf)), VC = d.up(pk(vf)), b = d.b;
+  let err = 0;
+  for (const pos of [0, 255, 256, 700]) {
+    const q = randn(r, H, 1.5), y0 = randn(r, N), Y = d.up(y0);
+    d.dev.queue.writeBuffer(b.q, 0, Float32Array.from(q));
+    d.dev.queue.writeBuffer(b.st, 0, new Uint32Array([pos, 0, 0, 0]));
+    await d.run((l) => {
+      d._step(l, `dattn1_${hd}`, () => KN.dattn1WGSL(hd), { a: [heads, 0, kvw, d.maxChunks], f: [scale] }, [b.st, b.q, KC, VC, b.pml, b.pa], Math.floor(pos / 256) + 1, heads);
+      d._mv(l, m, null, Y, { acc: true, attn: true });
+    });
+    const att = new Float64Array(H);
+    for (let h = 0; h < heads; h++) {
+      const sc = new Float64Array(pos + 1);
+      for (let j = 0; j <= pos; j++) { let s = 0; for (let e = 0; e < hd; e++) s += q[h * hd + e] * kf[j * H + h * hd + e]; sc[j] = s * scale; }
+      const p = softmax(sc);
+      for (let j = 0; j <= pos; j++) for (let e = 0; e < hd; e++) att[h * hd + e] += p[j] * vf[j * H + h * hd + e];
+    }
+    err = Math.max(err, rel(await d.read(Y, N), Float64Array.from({ length: N }, (_, n) => y0[n] + dotRow(q4.deq, n, H, att))));
+  }
+  return { err };
+});
+for (const [fmt, heads, hd] of [["q4", 2, 128], ["i8", 3, 64]]) add(`mvqkv_norm_${fmt}_${heads}x${hd}`, async (d, r) => {
+  const H = heads * hd, K = 160, pos = 5, ctx = 8, kvw = H / 2, goff = ctx * hd + 24;
+  const q = quant(fmt, randn(r, 3 * H * K, 0.08), 3 * H, K), x = randn(r, K, 3), g = randn(r, K).map((v) => 1 + 0.2 * v), cs = KN.ropeRows(ctx, KN.invFreq(10000, hd));
+  const csg = new Float32Array(goff + K); csg.set(cs); csg.set(g, goff);
+  const m = d.mat(q), X = d.up(x), Q = d._buf(H * 4), KC = d._buf(ctx * kvw * 4), VC = d._buf(ctx * kvw * 4), CS = d.up(csg), ST = d.up(new Uint32Array([pos, 0, 0, 0]));
+  await d.run((l) => d._step(l, `mvqkv_${fmt}_${hd}_n${K}`, () => KN.mvqkvWGSL(fmt, hd, 32, K), { a: [heads, K / 32, kvw], b: [goff], f: [1e-6] }, [m.W, m.S, X, Q, KC, VC, CS, ST], 3 * heads * (hd / 32)));
+  const xn = rms(x, 0, g, K, 1e-6), y = Float64Array.from({ length: 3 * H }, (_, n) => dotRow(q.deq, n, K, xn));
+  const qr = new Float64Array(H), kr = new Float64Array(H);
+  for (let h = 0; h < heads; h++) { qr.set(rope(y, h * hd, hd, cs, pos), h * hd); kr.set(rope(y, H + h * hd, hd, cs, pos), h * hd); }
+  const kc = halves(await d.read(KC, ctx * kvw, 0, Uint32Array)), vc = halves(await d.read(VC, ctx * kvw, 0, Uint32Array));
+  const kref = new Float64Array(ctx * H), vref = new Float64Array(ctx * H);
+  kref.set(kr, pos * H); vref.set(y.subarray(2 * H), pos * H);
+  return { err: rel(await d.read(Q, H), qr), err16: Math.max(rel(kc, kref), rel(vc, vref)) };
 });
 
 // mvqkv: fused q|k|v matvec + RoPE + fp16 cache write
@@ -522,13 +574,13 @@ export function tinyModel(seed, { fmt = "q4", mixed = false } = {}) {
   return { cfg, M, pack };
 }
 
-for (const [label, o] of [["q4", {}], ["mixed", { mixed: true }]]) add(`decoder_tiny_${label}`, async (d0, r, device, log) => {
+for (const [label, o] of [["q4", {}], ["mixed", { mixed: true }], ["kv32", { kv32: true }]]) add(`decoder_tiny_${label}`, async (d0, r, device, log) => {
   const { cfg, M, pack } = tinyModel(label === "q4" ? 11 : 12, o), { H, V, E } = cfg;
   const P = 250, nImg = 73, imageStart = 1, gen = 40;
   const ids = Array.from({ length: P }, (_, i) => (i === 0 ? 0 : 2 + Math.floor(r() * (V - 2))));
   const img = Float32Array.from(randn(r, nImg * H));
   // reference: prefill, then greedy steps (token 1 is the end token and is never produced here: its logit is not special)
-  const ref = new Ref(M), hs = [[], [], []], probs = [];
+  const ref = new Ref(M, 4096, !!o.kv32), hs = [[], [], []], probs = [];
   let last = null;
   for (let t = 0; t < P; t++) {
     const emb = t >= imageStart && t < imageStart + nImg ? img.subarray((t - imageStart) * H, (t - imageStart + 1) * H) : M.table.subarray(ids[t] * H, (ids[t] + 1) * H);
@@ -546,7 +598,7 @@ for (const [label, o] of [["q4", {}], ["mixed", { mixed: true }]]) add(`decoder_
     if (tok === cfg.eos) break;
     lg = ref.logits(ref.step(M.table.subarray(tok * H, (tok + 1) * H)).hs[2]);
   }
-  const dec = await Decoder.create(device, pack, { maxCtx: 512 });
+  const dec = await Decoder.create(device, pack, { maxCtx: 512, kvF32: !!o.kv32 });   // kv32: the f32 KV cache option
   const res = { err: 0, ints: true, notes: {} };
   try {
     const seen = {};
@@ -571,7 +623,7 @@ for (const [label, o] of [["q4", {}], ["mixed", { mixed: true }]]) add(`decoder_
     const s3 = await dec.generate(ids, imageStart, img, { maxTokens: 24, temperature: 0.9, topK: 20, seed: 6 });
     res.ints = res.ints && same(s1.ids, s2.ids) && !same(s1.ids, s3.ids) && !same(s1.ids, a.ids.subarray(0, s1.ids.length)) && s1.ids.every((t) => t >= 0 && t < V);
     // replay the sampled run on the reference: each token must be the reference's draw from its own top-k
-    const ref2 = new Ref(M);
+    const ref2 = new Ref(M, 4096, !!o.kv32);
     let l2 = null, replay = true;
     for (let t = 0; t < P; t++) l2 = ref2.step(t >= imageStart && t < imageStart + nImg ? img.subarray((t - imageStart) * H, (t - imageStart + 1) * H) : M.table.subarray(ids[t] * H, (ids[t] + 1) * H));
     let lr = ref2.logits(l2.hs[2]);

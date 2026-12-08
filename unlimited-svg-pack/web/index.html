@@ -77,9 +77,9 @@ kbd { font: .85em var(--mono); border:1px solid var(--line); border-radius:4px; 
 <body>
 <main>
 <h1>Unlimited-SVG, in a tab</h1>
-<p class="lede">Baidu's <a href="https://huggingface.co/baidu/Unlimited-SVG">Unlimited-SVG</a> redraws an image as a structured, editable SVG. Here it runs entirely in this tab, on your GPU through WebGPU. The first time, the page downloads the model's weights (about <span id="gb-q4">1.9 GB</span> at 4 bits, more at 8 bits) and your browser keeps them in its cache for next time. Apart from the page's own files, that download is the only thing it fetches, and no image you load leaves your device. The SVG is written token by token, and the preview draws it as it grows.</p>
+<p class="lede">Baidu's <a href="https://huggingface.co/baidu/Unlimited-SVG">Unlimited-SVG</a> redraws an image as a structured, editable SVG. Here it runs in this tab, on your GPU through WebGPU. The first time, the page downloads the model's weights (about <span id="gb-q4">1.6 GB</span> at 4 bits, more at 8 bits) and your browser keeps them in its cache for next time. Besides the page itself, the weights are all it downloads, and no image you load leaves your device. The SVG is written token by token, and the preview draws it as it grows.</p>
 <p id="nogpu" hidden role="alert">WebGPU is not available in this browser, so this page cannot run the model. Try a recent Chrome or Edge, or Safari 26.</p>
-<p id="mocknote" hidden role="note">Mock mode: this SVG is canned, not made from your image, and nothing is downloaded.</p>
+<p id="mocknote" hidden role="note">Mock mode: this is a fixed sample SVG, not one made from your image, and nothing is downloaded.</p>
 
 <div class="card">
   <div class="controls">
@@ -99,7 +99,7 @@ kbd { font: .85em var(--mono); border:1px solid var(--line); border-radius:4px; 
       <div class="hint">Default 0: greedy, which always picks the most likely next token, so the same image gives the same SVG. Use 0 to 0.3 for diagrams, charts and CAD that need exact detail, and 0.5 to 0.8 for photos and natural scenes, where a higher temperature keeps the model from repeating itself.</div></div>
     <div><label for="maxtok">Max tokens</label>
       <input id="maxtok" type="number" min="256" max="16384" step="256" value="8192" inputmode="numeric">
-      <div class="hint">Default 8,192, up to 16,384. Output stops at the limit and the SVG is closed off as it stands, so a cut-off drawing is still valid. A complex image can need 10,000 tokens or more; a longer SVG means a longer wait and more GPU memory.</div></div>
+      <div class="hint">Default 8,192, enough for most icons and diagrams; up to 16,384. Output stops at the limit and the SVG is closed off as it stands, so a cut-off drawing is still valid. A complex image can need 10,000 tokens or more; a longer SVG means a longer wait and more GPU memory.</div></div>
     <div><label for="seed">Seed</label>
       <div class="row" style="flex-wrap:nowrap"><input id="seed" type="number" min="0" step="1" value="0" inputmode="numeric"><button id="reseed" type="button" title="Pick a random seed">Random</button></div>
       <div class="hint">Default 0. It matters only when the temperature is above 0: the same seed, image and settings repeat the same sampling. Random fills in a new seed.</div></div>
@@ -143,10 +143,10 @@ kbd { font: .85em var(--mono); border:1px solid var(--line); border-radius:4px; 
 </div>
 
 <footer>
-<p><b>How it runs.</b> The model has 3.3 billion parameters, about 0.5 billion of them active for each token it writes. A vision encoder (a SAM ViT-B and a CLIP-L) compresses the image into the image tokens counted above, and a 12-layer mixture-of-experts decoder writes the SVG from them. Both are hand-written WebGPU compute shaders. The 4-bit weights are stored as 4-bit integers with one scale per 32 weights; the 8-bit weights as 8-bit integers with one scale per row. The image is prepared as the reference Python code does. How fast it runs on different GPUs has not been measured yet.</p>
-<p><b>The SVG is cleaned before it is shown.</b> Scripts, foreignObject, event-handler attributes and links to other documents are removed from the preview and from what Copy and Download give you; a line under the preview says when that happened. A style block in the SVG stays in what you copy and download (unless it imports or fetches something, which is removed too). On this page its rules apply to the preview only, so they cannot restyle the page.</p>
-<p>To look at the page without a model, add <code>?mock=1</code> to the address: it streams a canned SVG and downloads nothing.</p>
-<p>Model: <a href="https://huggingface.co/baidu/Unlimited-SVG">baidu/Unlimited-SVG</a> (MIT), built on DeepSeek-OCR. Sample images were drawn for this page. Source and measurements: <a href="https://github.com/oaustegard/experiments/tree/main/unlimited-svg-pack">experiments/unlimited-svg-pack</a>.</p>
+<p><b>How it runs.</b> The model has 3.3 billion parameters, about 0.5 billion of them active for each token it writes. A vision encoder (a SAM ViT-B and a CLIP-L) compresses the image into the image tokens counted above, and a 12-layer mixture-of-experts decoder writes the SVG from them. Both are hand-written WebGPU compute shaders. The 4-bit weights are stored as 4-bit integers with one scale per 32 weights; the 8-bit weights as 8-bit integers with one scale per row. The image is squared and resized exactly as Baidu's Python code does it. How fast it runs on different GPUs has not been measured yet.</p>
+<p><b>The SVG is cleaned before it is shown.</b> Scripts, foreignObject, event-handler attributes and links to other documents are removed from the preview and from what Copy and Download give you; a line under the preview says when that happened. A style block in the SVG stays in what you copy and download (unless it imports or fetches something, which is removed too). On this page its rules apply inside the preview only, so they cannot restyle the page.</p>
+<p>To look at the page without a model, add <code>?mock=1</code> to the address: it streams a fixed sample SVG and downloads nothing.</p>
+<p>Model: <a href="https://huggingface.co/baidu/Unlimited-SVG">baidu/Unlimited-SVG</a> (MIT), built on DeepSeek-OCR. Sample images were drawn for this page. Source: <a href="https://github.com/oaustegard/experiments/tree/main/unlimited-svg-pack">experiments/unlimited-svg-pack</a>.</p>
 </footer>
 </main>
 <script type="module">

@@ -12,11 +12,12 @@
 // How a token is computed. Weights stay packed (4-bit codes with one fp16 scale per 32, or int8, or bf16) and the
 // kernels read them as they are. Prefill runs the prompt through tiled matmuls and causal flash attention; its
 // MoE layers route every token on the GPU, group the (token, expert) pairs by expert there, and run one tiled
-// matmul per group of 64 rows. Decoding one token is a fixed chain of 99 dispatches with nothing read back: per
-// layer the RMS norm, the fused q|k|v matvec that also applies RoPE and writes the fp16 KV cache, attention over
-// the cache in chunks of 256 keys, the output projection, and then for a MoE layer three dispatches: norm + router
-// matvec + softmax + top-6 selection; the gate|up matvec over the 6 selected experts' rows of the expert stack and
-// the shared expert, with SwiGLU; the down matvecs with the routing-weighted sum into the residual. The last
+// matmul per group of 64 rows. Decoding one token is a fixed chain of 73 dispatches with nothing read back: per
+// layer the fused q|k|v matvec (which first RMS-norms its input in workgroup memory, then applies RoPE and writes
+// the fp16 KV cache), attention over the cache in chunks of 256 keys, the output projection (which first combines
+// the chunks' partial sums), and then for a MoE layer three dispatches: norm + router matvec + softmax + top-6
+// selection; the gate|up matvec over the 6 selected experts' rows of the expert stack and the shared expert, with
+// SwiGLU; the down matvecs with the routing-weighted sum into the residual. The output head norms its own input; the last
 // dispatch picks the next token (argmax, or temperature / top-k sampling with a seeded hash) and writes its
 // embedding for the next step. Token ids are read back a batch of steps at a time.
 //
@@ -77,7 +78,8 @@ export class Decoder {
     this.maxCtx = Math.min(opts.maxCtx ?? 16384, cfg.maxPos ?? Infinity);
     this.pipes = {}; this.owned = [];
     this.kv = null; this.kvCap = 0;
-    this.kvw = cfg.heads * cfg.hd / 2;          // fp16 cache: u32 words per position
+    this.kv32 = !!opts.kvF32;                   // opts.kvF32: keep the KV cache in f32 (twice the memory and attention bytes)
+    this.kvw = cfg.heads * cfg.hd / (this.kv32 ? 1 : 2);   // u32 words per position
     this.busy = false;
   }
 
@@ -207,12 +209,19 @@ export class Decoder {
     for (const m of [this.w.table, this.w.head, ...this.w.layers.flatMap((L) => [L.qkv, L.o, L.gu, L.down, L.sgu, L.sdown, L.xgu, L.xdown])]) if (m && !m.S) m.S = this.zero;
     this.maxChunks = Math.ceil(this.maxCtx / 256);
     const b = this.b = {
-      cs: this._data(KN.ropeRows(this.maxCtx, KN.invFreq(c.theta, c.hd)), "rope"),
+      cs: this._buf((this.maxCtx * c.hd + c.layers * c.H) * 4, "rope+gains"),   // RoPE rows, then every layer's first-norm gains
       st: this._buf(32, "state"), out: this._buf(this.maxCtx * 4, "out"), logits: this._buf(c.V * 4, "logits"),
       x: this._buf(c.H * 4, "x"), xn: this._buf(c.H * 4, "xn"), q: this._buf(c.H * 4, "q"), att: this._buf(c.H * 4, "att"),
       hid: this._buf(Math.max(c.I0, c.topk * c.I + c.IS) * 4, "hid"), sel: this._buf(2 * c.topk * 4, "sel"),
       pml: this._buf(c.heads * this.maxChunks * 8, "pml"), pa: this._buf(c.heads * this.maxChunks * c.hd * 4, "pa"),
     };
+    this.gainOff = this.maxCtx * c.hd;
+    dev.queue.writeBuffer(b.cs, 0, KN.ropeRows(this.maxCtx, KN.invFreq(c.theta, c.hd)));
+    {
+      const enc = dev.createCommandEncoder();
+      this.w.layers.forEach((Ly, i) => enc.copyBufferToBuffer(Ly.ln1.buf, 0, b.cs, (this.gainOff + i * c.H) * 4, c.H * 4));
+      dev.queue.submit([enc.finish()]);
+    }
     // every shader both passes use, compiled together
     this._collect = new Map();
     const nil = this.w.layers.map(() => ({ K: null, V: null }));
@@ -231,10 +240,14 @@ export class Decoder {
   }
 
   // ---- recording helpers ----
-  _mv(list, w, X, Y, { glu = false, acc = false } = {}) {
-    const N = glu ? w.N / 2 : w.N;
-    this._step(list, `mv_${fkey(w)}_${+glu}${+acc}`, () => KN.mvWGSL(w.fmt, { glu, acc, G: w.G }), { a: [N, w.K / 32, 0, 0] },
-      [w.W, w.S, X, Y], ...grid2(Math.ceil(N / 32)));
+  // norm: { buf } of gains: X is rms-normed inside the kernel. attn: true: the input is the attention output,
+  // combined inside the kernel from b.pml / b.pa (X is ignored).
+  _mv(list, w, X, Y, { glu = false, acc = false, norm = null, attn = false } = {}) {
+    const N = glu ? w.N / 2 : w.N, c = this.cfg, b = this.b;
+    const pre = norm ? "norm" : attn ? "attn" : null;
+    this._step(list, `mv_${fkey(w)}_${+glu}${+acc}${pre ? "_" + pre + w.K : ""}`, () => KN.mvWGSL(w.fmt, { glu, acc, G: w.G, pre, K: w.K, HD: c.hd }),
+      { a: [N, w.K / 32, 0, 0], b: [this.maxChunks], f: [c.eps] },
+      pre === "norm" ? [w.W, w.S, X, Y, norm.buf] : pre === "attn" ? [w.W, w.S, b.st, Y, b.pml, b.pa] : [w.W, w.S, X, Y], ...grid2(Math.ceil(N / 32)));
   }
   _mm(list, w, X, Y, T, { glu = false, acc = false, group = null } = {}) {
     const name = `mm_${fkey(w)}_${+glu}${+!!group}${+acc}`, make = () => KN.mmWGSL(w.fmt, { glu, grouped: !!group, acc, G: w.G });
@@ -250,10 +263,14 @@ export class Decoder {
     this._step(list, "norm", () => KN.NORM, { a: [this.cfg.H, rows], b: [xrow, 0], f: [this.cfg.eps] }, [g.buf, X, Y], ...grid2(rows));
   }
   // The last three dispatches of every pass: final norm (row xrow of X), output head, next token.
-  _tail(list, X, xrow, sm) {
+  // fused (decode, xrow 0): the norm runs inside the head's kernel.
+  _tail(list, X, xrow, sm, fused = false) {
     const c = this.cfg, b = this.b, t = this.w.table;
-    this._norm(list, this.w.norm, X, b.xn, 1, xrow);
-    this._mv(list, this.w.head, b.xn, b.logits);
+    if (fused) this._mv(list, this.w.head, X, b.logits, { norm: this.w.norm });
+    else {
+      this._norm(list, this.w.norm, X, b.xn, 1, xrow);
+      this._mv(list, this.w.head, b.xn, b.logits);
+    }
     this._step(list, `sample_${fkey(t)}`, () => KN.sampleWGSL(t.fmt, t.G), { a: [c.V, sm.k, sm.seed, this.maxCtx], b: [c.H], f: [sm.invT] },
       [b.logits, b.st, b.out, t.W, t.S, b.x], 1);
   }
@@ -263,16 +280,14 @@ export class Decoder {
     const c = this.cfg, b = this.b, scale = c.hd ** -0.5;
     list.attn = [];
     this.w.layers.forEach((Ly, li) => {
-      this._norm(list, Ly.ln1, b.x, b.xn, 1);
-      this._step(list, `mvqkv_${fkey(Ly.qkv)}_${c.hd}`, () => KN.mvqkvWGSL(Ly.qkv.fmt, c.hd, Ly.qkv.G), { a: [c.heads, c.H / 32, this.kvw] },
-        [Ly.qkv.W, Ly.qkv.S, b.xn, b.q, kv[li].K, kv[li].V, b.cs, b.st], 3 * c.heads * (c.hd / 32));
-      list.attn.push(this._step(list, `dattn1_${c.hd}`, () => KN.dattn1WGSL(c.hd), { a: [c.heads, 0, this.kvw, this.maxChunks], f: [scale] },
+      this._step(list, `mvqkv_${fkey(Ly.qkv)}_${c.hd}_n${c.H}_${+this.kv32}`, () => KN.mvqkvWGSL(Ly.qkv.fmt, c.hd, Ly.qkv.G, c.H, this.kv32),
+        { a: [c.heads, c.H / 32, this.kvw], b: [this.gainOff + li * c.H], f: [c.eps] },
+        [Ly.qkv.W, Ly.qkv.S, b.x, b.q, kv[li].K, kv[li].V, b.cs, b.st], 3 * c.heads * (c.hd / 32));
+      list.attn.push(this._step(list, `dattn1_${c.hd}_${+this.kv32}`, () => KN.dattn1WGSL(c.hd, this.kv32), { a: [c.heads, 0, this.kvw, this.maxChunks], f: [scale] },
         [b.st, b.q, kv[li].K, kv[li].V, b.pml, b.pa], 1, c.heads));
-      this._step(list, `dattn2_${c.hd}`, () => KN.dattn2WGSL(c.hd), { a: [c.heads, 0, 0, this.maxChunks] }, [b.st, b.pml, b.pa, b.att], c.heads);
-      this._mv(list, Ly.o, b.att, b.x, { acc: true });
+      this._mv(list, Ly.o, null, b.x, { acc: true, attn: true });
       if (!Ly.moe) {
-        this._norm(list, Ly.ln2, b.x, b.xn, 1);
-        this._mv(list, Ly.gu, b.xn, b.hid, { glu: true });
+        this._mv(list, Ly.gu, b.x, b.hid, { glu: true, norm: Ly.ln2 });
         this._mv(list, Ly.down, b.hid, b.x, { acc: true });
       } else {
         const fe = fkey(Ly.xgu), fs = fkey(Ly.sgu), fde = fkey(Ly.xdown), fds = fkey(Ly.sdown);
@@ -284,7 +299,7 @@ export class Decoder {
           [b.sel, Ly.xdown.W, Ly.xdown.S, Ly.sdown.W, Ly.sdown.S, b.hid, b.x], Math.ceil(c.H / 32));
       }
     });
-    this._tail(list, b.x, 0, sm);
+    this._tail(list, b.x, 0, sm, true);
     return list;
   }
 
@@ -309,9 +324,9 @@ export class Decoder {
     this.w.layers.forEach((Ly, li) => {
       this._norm(list, Ly.ln1, p.x, p.xn, T);
       this._mm(list, Ly.qkv, p.xn, p.qkv, T);
-      this._step(list, `ropekv_${c.hd}`, () => KN.ropekvWGSL(c.hd), { a: [T, c.heads], b: [c0, this.kvw] }, [p.qkv, kv[li].K, kv[li].V, this.b.cs],
+      this._step(list, `ropekv_${c.hd}_${+this.kv32}`, () => KN.ropekvWGSL(c.hd, this.kv32), { a: [T, c.heads], b: [c0, this.kvw] }, [p.qkv, kv[li].K, kv[li].V, this.b.cs],
         ...grid2(Math.ceil(T * 3 * c.heads * (c.hd / 4) / 64)));
-      this._step(list, `attn_${c.hd}`, () => KN.attnWGSL(c.hd), { a: [T, 3 * c.H, c.heads, this.kvw], b: [c0], f: [scale] }, [p.qkv, kv[li].K, kv[li].V, p.att],
+      this._step(list, `attn_${c.hd}_${+this.kv32}`, () => KN.attnWGSL(c.hd, 8, this.kv32), { a: [T, 3 * c.H, c.heads, this.kvw], b: [c0], f: [scale] }, [p.qkv, kv[li].K, kv[li].V, p.att],
         Math.ceil(T / 64), c.heads);
       this._mm(list, Ly.o, p.att, p.x, T, { acc: true });
       this._norm(list, Ly.ln2, p.x, p.xn, T);
@@ -453,7 +468,7 @@ export class Decoder {
 
     // decode
     const ids = [first];
-    let stopped = first === c.eos ? "eos" : maxTokens <= 1 ? "max" : null;
+    let stopped = first === c.eos && !opts.ignoreEos ? "eos" : maxTokens <= 1 ? "max" : null;
     if (opts.onTokens && first !== c.eos) opts.onTokens([first], ids);
     let dec = null;
     const per2 = Math.max(1, opts.batch ?? 16);
@@ -493,7 +508,7 @@ export class Decoder {
         const fresh = [];
         for (const t of got) {
           ids.push(t);
-          if (t === c.eos) { stopped = "eos"; break; }
+          if (t === c.eos && !opts.ignoreEos) { stopped = "eos"; break; }
           fresh.push(t);
         }
         if (opts.onTokens && fresh.length) opts.onTokens(fresh, ids);
@@ -505,7 +520,7 @@ export class Decoder {
       for (const j of inflight) { try { await reads[j.slot].mapAsync(GPUMapMode.READ); reads[j.slot].unmap(); } catch (e) { /* device lost */ } }
       if (dec) this._free(dec);
     }
-    if (ids[ids.length - 1] === c.eos) ids.pop();
+    if (ids[ids.length - 1] === c.eos && !opts.ignoreEos) ids.pop();
     return this._result(ids, stopped, prefillMs, performance.now() - t1, P, seed);
   }
 
