@@ -1,0 +1,451 @@
+{
+ "packs": {
+  "q4": {
+   "scheme": "all=g32r7",
+   "shards": 30,
+   "gzip_mb": 1646.7,
+   "raw_mb": 1893.0,
+   "parts_mb": {
+    "sam": 52.2,
+    "exact": 18.3,
+    "clip": 170.8,
+    "prj": 1.5,
+    "tab": 93.1,
+    "attn": 44.2,
+    "dense": 14.8,
+    "shared": 42.6,
+    "exp": 1362.5,
+    "head": 93.1
+   },
+   "exp_share": 0.72
+  },
+  "int8": {
+   "scheme": "all=r127",
+   "shards": 55,
+   "gzip_mb": 3034.5,
+   "raw_mb": 3361.6,
+   "parts_mb": {
+    "sam": 92.9,
+    "exact": 18.3,
+    "clip": 303.8,
+    "prj": 2.6,
+    "tab": 166.0,
+    "attn": 78.9,
+    "dense": 26.4,
+    "shared": 75.9,
+    "exp": 2430.9,
+    "head": 166.0
+   }
+  },
+  "mix_raw_mb_estimate": 2293.3
+ },
+ "quality": {
+  "blank-white_test_fixtures_icon": {
+   "image": "test/fixtures/icon.png",
+   "scheme": "none",
+   "S": null,
+   "tokens": null,
+   "stopped": null,
+   "svg_complete": null,
+   "ssim": 0.8143,
+   "mae": 33.67,
+   "ms_per_token": null
+  },
+  "fix2048-bf16": {
+   "image": "test/fixtures/icon.png",
+   "scheme": "bf16",
+   "S": 2048,
+   "tokens": 350,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9612,
+   "mae": 3.05,
+   "ms_per_token": 575.51
+  },
+  "fix2048-int8": {
+   "image": "test/fixtures/icon.png",
+   "scheme": "all=r127",
+   "S": 2048,
+   "tokens": 349,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9657,
+   "mae": 2.69,
+   "ms_per_token": 1049.7
+  },
+  "fix2048-q4": {
+   "image": "test/fixtures/icon.png",
+   "scheme": "all=g32r7",
+   "S": 2048,
+   "tokens": 345,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.926,
+   "mae": 4.68,
+   "ms_per_token": 1582.21
+  },
+  "fix2048-e3": {
+   "image": "test/fixtures/icon.png",
+   "scheme": "all=g32r7,exp=g32r3",
+   "S": 2048,
+   "tokens": 4,
+   "stopped": "eos",
+   "svg_complete": false,
+   "ssim": null,
+   "mae": null,
+   "ms_per_token": 1250.64
+  },
+  "blank-white_web_samples_icon": {
+   "image": "web/samples/icon.png",
+   "scheme": "none",
+   "S": null,
+   "tokens": null,
+   "stopped": null,
+   "svg_complete": null,
+   "ssim": 0.7299,
+   "mae": 75.2,
+   "ms_per_token": null
+  },
+  "pin2048-bf16": {
+   "image": "web/samples/icon.png",
+   "scheme": "bf16",
+   "S": 2048,
+   "tokens": 343,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9859,
+   "mae": 0.88,
+   "ms_per_token": 553.44
+  },
+  "pin2048-int8": {
+   "image": "web/samples/icon.png",
+   "scheme": "all=r127",
+   "S": 2048,
+   "tokens": 343,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9859,
+   "mae": 0.88,
+   "ms_per_token": 1063.6
+  },
+  "pin2048-q4": {
+   "image": "web/samples/icon.png",
+   "scheme": "all=g32r7",
+   "S": 2048,
+   "tokens": 343,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9777,
+   "mae": 1.56,
+   "ms_per_token": 1180.11
+  },
+  "pin2048-e3": {
+   "image": "web/samples/icon.png",
+   "scheme": "all=g32r7,exp=g32r3",
+   "S": 2048,
+   "tokens": 344,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9637,
+   "mae": 2.71,
+   "ms_per_token": 1070.88
+  },
+  "blank-white_web_samples_chart": {
+   "image": "web/samples/chart.png",
+   "scheme": "none",
+   "S": null,
+   "tokens": null,
+   "stopped": null,
+   "svg_complete": null,
+   "ssim": 0.7951,
+   "mae": 29.38,
+   "ms_per_token": null
+  },
+  "chart2048-bf16": {
+   "image": "web/samples/chart.png",
+   "scheme": "bf16",
+   "S": 2048,
+   "tokens": 706,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9551,
+   "mae": 3.48,
+   "ms_per_token": 574.05
+  },
+  "chart2048-int8": {
+   "image": "web/samples/chart.png",
+   "scheme": "all=r127",
+   "S": 2048,
+   "tokens": 659,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9582,
+   "mae": 3.09,
+   "ms_per_token": 1135.52
+  },
+  "chart2048-mix": {
+   "image": "web/samples/chart.png",
+   "scheme": "all=r127,exp=g32r7",
+   "S": 2048,
+   "tokens": 632,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9466,
+   "mae": 3.68,
+   "ms_per_token": 1131.73
+  },
+  "chart2048-q4": {
+   "image": "web/samples/chart.png",
+   "scheme": "all=g32r7",
+   "S": 2048,
+   "tokens": 680,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9254,
+   "mae": 4.67,
+   "ms_per_token": 1123.57
+  },
+  "blank-white_web_samples_diagram": {
+   "image": "web/samples/diagram.png",
+   "scheme": "none",
+   "S": null,
+   "tokens": null,
+   "stopped": null,
+   "svg_complete": null,
+   "ssim": 0.8668,
+   "mae": 8.79,
+   "ms_per_token": null
+  },
+  "diagram2048-bf16": {
+   "image": "web/samples/diagram.png",
+   "scheme": "bf16",
+   "S": 2048,
+   "tokens": 608,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9799,
+   "mae": 2.17,
+   "ms_per_token": 666.62
+  },
+  "diagram2048-int8": {
+   "image": "web/samples/diagram.png",
+   "scheme": "all=r127",
+   "S": 2048,
+   "tokens": 607,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9797,
+   "mae": 2.23,
+   "ms_per_token": 1104.06
+  },
+  "diagram2048-mix": {
+   "image": "web/samples/diagram.png",
+   "scheme": "all=r127,exp=g32r7",
+   "S": 2048,
+   "tokens": 612,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.97,
+   "mae": 2.83,
+   "ms_per_token": 1135.4
+  },
+  "diagram2048-q4": {
+   "image": "web/samples/diagram.png",
+   "scheme": "all=g32r7",
+   "S": 2048,
+   "tokens": 612,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9445,
+   "mae": 4.12,
+   "ms_per_token": 1206.33
+  },
+  "blank-white_web_samples_drawing": {
+   "image": "web/samples/drawing.png",
+   "scheme": "none",
+   "S": null,
+   "tokens": null,
+   "stopped": null,
+   "svg_complete": null,
+   "ssim": 0.8555,
+   "mae": 11.91,
+   "ms_per_token": null
+  },
+  "drawing2048-bf16": {
+   "image": "web/samples/drawing.png",
+   "scheme": "bf16",
+   "S": 2048,
+   "tokens": 525,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9736,
+   "mae": 2.38,
+   "ms_per_token": 578.89
+  },
+  "drawing2048-int8": {
+   "image": "web/samples/drawing.png",
+   "scheme": "all=r127",
+   "S": 2048,
+   "tokens": 525,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.976,
+   "mae": 2.23,
+   "ms_per_token": 1094.06
+  },
+  "drawing2048-mix": {
+   "image": "web/samples/drawing.png",
+   "scheme": "all=r127,exp=g32r7",
+   "S": 2048,
+   "tokens": 544,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9307,
+   "mae": 6.12,
+   "ms_per_token": 1137.3
+  },
+  "drawing2048-q4": {
+   "image": "web/samples/drawing.png",
+   "scheme": "all=g32r7",
+   "S": 2048,
+   "tokens": 1159,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.924,
+   "mae": 6.8,
+   "ms_per_token": 1159.27
+  },
+  "fix1024-q4": {
+   "image": "test/fixtures/icon.png",
+   "scheme": "all=g32r7",
+   "S": 1024,
+   "tokens": 587,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.8433,
+   "mae": 12.29,
+   "ms_per_token": 1053.63
+  },
+  "icon512-q4": {
+   "image": "test/fixtures/icon.png",
+   "scheme": "all=g32r7",
+   "S": 512,
+   "tokens": 149,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.8143,
+   "mae": 33.67,
+   "ms_per_token": 1117.05
+  },
+  "pin1024-q4": {
+   "image": "web/samples/icon.png",
+   "scheme": "all=g32r7",
+   "S": 1024,
+   "tokens": 344,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.9331,
+   "mae": 10.04,
+   "ms_per_token": 1078.49
+  },
+  "pin512-q4": {
+   "image": "web/samples/icon.png",
+   "scheme": "all=g32r7",
+   "S": 512,
+   "tokens": 151,
+   "stopped": "eos",
+   "svg_complete": true,
+   "ssim": 0.7443,
+   "mae": 60.52,
+   "ms_per_token": 1061.94
+  }
+ },
+ "ladder": {
+  "bf16": {
+   "n": 5,
+   "ssim": 0.9711,
+   "mae": 2.39
+  },
+  "int8": {
+   "n": 5,
+   "ssim": 0.9731,
+   "mae": 2.22
+  },
+  "mix": {
+   "n": 3,
+   "ssim": 0.9491,
+   "mae": 4.21
+  },
+  "q4": {
+   "n": 5,
+   "ssim": 0.9395,
+   "mae": 4.37
+  },
+  "e3": {
+   "n": 1,
+   "ssim": 0.9637,
+   "mae": 2.71
+  }
+ },
+ "vision_512": {
+  "sam_patch": 9.11e-07,
+  "sam_block1": 1.33e-05,
+  "sam_block2": 1.17e-05,
+  "sam_block11": 4.22e-06,
+  "sam_out": 3.2e-06,
+  "clip_out": 3.43e-05,
+  "proj_out": 3.1e-05,
+  "img_rows": 3.1e-05,
+  "worst": 3.430678689358459e-05
+ },
+ "decoder_fp16kv": {
+  "prompt_embeds": 0.0,
+  "dec_h0": 2.93e-05,
+  "dec_h1": 1.17e-05,
+  "dec_h11": 0.00115,
+  "router1": 0.000127,
+  "logits_last": 0.00111,
+  "argmax_equal": true,
+  "greedy": {
+   "n": 148,
+   "same": 148,
+   "stopped": "eos"
+  },
+  "dispatches_per_step": 73,
+  "weight_mb": 1654
+ },
+ "decoder_f32kv": {
+  "prompt_embeds": 0.0,
+  "dec_h0": 1.86e-06,
+  "dec_h1": 1.29e-06,
+  "dec_h11": 4.71e-06,
+  "router1": 9.15e-07,
+  "logits_last": 4.49e-06,
+  "argmax_equal": true,
+  "greedy": {
+   "n": 32,
+   "same": 32,
+   "stopped": "max"
+  },
+  "dispatches_per_step": 73,
+  "weight_mb": 1654
+ },
+ "end_to_end": {
+  "tokens": 148,
+  "stopped": "eos",
+  "same": 148,
+  "dispatches_per_step": 73
+ },
+ "keep": {
+  "n_images": 24,
+  "max_new": 1024,
+  "prefill_touched": 54.75,
+  "cover95_per_image": 48.64,
+  "cover99_per_image": 57.84,
+  "recall_k16": 0.5273,
+  "recall_k32": 0.7804,
+  "unmasked_wellformed": "6/8",
+  "masked_wellformed_k32_keep": "0/8",
+  "static_prune_k32_mb": 681.0
+ }
+}

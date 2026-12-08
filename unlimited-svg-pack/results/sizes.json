@@ -1,0 +1,94 @@
+[
+ {
+  "case": "blank-white:test_fixtures_icon",
+  "image": "test/fixtures/icon.png",
+  "scheme": "none",
+  "ssim": 0.8143,
+  "mae": 33.67
+ },
+ {
+  "case": "fix2048-q4",
+  "image": "test/fixtures/icon.png",
+  "scheme": "all=g32r7",
+  "S": 2048,
+  "tokens": 345,
+  "stopped": "eos",
+  "svg_complete": true,
+  "render_error": null,
+  "ms_per_token": 1582.21,
+  "ssim": 0.926,
+  "mae": 4.68
+ },
+ {
+  "case": "fix1024-q4",
+  "image": "test/fixtures/icon.png",
+  "scheme": "all=g32r7",
+  "S": 1024,
+  "tokens": 587,
+  "stopped": "eos",
+  "svg_complete": true,
+  "render_error": null,
+  "ms_per_token": 1053.63,
+  "ssim": 0.8433,
+  "mae": 12.29
+ },
+ {
+  "case": "icon512-q4",
+  "image": "test/fixtures/icon.png",
+  "scheme": "all=g32r7",
+  "S": 512,
+  "tokens": 149,
+  "stopped": "eos",
+  "svg_complete": true,
+  "render_error": null,
+  "ms_per_token": 1117.05,
+  "ssim": 0.8143,
+  "mae": 33.67
+ },
+ {
+  "case": "blank-white:web_samples_icon",
+  "image": "web/samples/icon.png",
+  "scheme": "none",
+  "ssim": 0.7299,
+  "mae": 75.2
+ },
+ {
+  "case": "pin2048-q4",
+  "image": "web/samples/icon.png",
+  "scheme": "all=g32r7",
+  "S": 2048,
+  "tokens": 343,
+  "stopped": "eos",
+  "svg_complete": true,
+  "render_error": null,
+  "ms_per_token": 1180.11,
+  "ssim": 0.9777,
+  "mae": 1.56
+ },
+ {
+  "case": "pin1024-q4",
+  "image": "web/samples/icon.png",
+  "scheme": "all=g32r7",
+  "S": 1024,
+  "tokens": 344,
+  "stopped": "eos",
+  "svg_complete": true,
+  "render_error": null,
+  "ms_per_token": 1078.49,
+  "ssim": 0.9331,
+  "mae": 10.04
+ },
+ {
+  "case": "pin512-q4",
+  "image": "web/samples/icon.png",
+  "scheme": "all=g32r7",
+  "S": 512,
+  "tokens": 151,
+  "stopped": "eos",
+  "svg_complete": true,
+  "render_error": null,
+  "ms_per_token": 1061.94,
+  "ssim": 0.7443,
+  "mae": 60.52
+ }
+]

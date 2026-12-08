@@ -6,7 +6,7 @@
 //   ?pack=q4|int8       which download to select; any other value is taken as the pack's base URL (with a / at the end)
 //   ?size=512 ?temp=0.3 ?max=4096 ?seed=7     initial settings
 //   ?log=1              the GPU bridge's page log (relay.js)
-const BUILD = "2026-12-08-a";   // keep equal to build.json
+const BUILD = "2026-12-08-b";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "unlimited-svg", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -176,7 +176,7 @@ for (const [k, p] of Object.entries(PACKS)) {
 E.pack.value = PACKS[packParam] ? packParam : "q4";
 $("gb-q4").textContent = PACKS.q4.gb + " GB";
 E.packinfo.textContent = PACK_OVERRIDE ? "A pack from the address you gave (?pack=)."
-  : `4-bit is the default and the smaller download (about ${PACKS.q4.gb} GB). 8-bit is about ${PACKS.int8.gb} GB and stays closer to the original weights. How much quality 4-bit costs on this model has not been measured yet.`;
+  : `4-bit is the default and the smaller download (about ${PACKS.q4.gb} GB). 8-bit is about ${PACKS.int8.gb} GB and draws like the original weights. On five test images, 4-bit kept every shape and label but let curves and proportions drift a little (a mast drawn twice, a circle slightly too big).`;
 if (PACK_OVERRIDE) { E.pack.disabled = true; }
 const flagKey = (url) => "usvg:loaded:" + url;
 async function inBrowserCache(url) {   // does Cache Storage hold anything under the pack's URL? (null: cannot tell)

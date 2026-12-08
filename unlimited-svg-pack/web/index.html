@@ -87,13 +87,8 @@ kbd { font: .85em var(--mono); border:1px solid var(--line); border-radius:4px; 
       <select id="pack"></select>
       <div class="hint" id="packinfo"></div>
       <div class="hint" id="packnote"></div></div>
-    <div><label for="size">Image size fed to the model</label>
-      <select id="size">
-        <option value="2048" selected>2048 px, the model's native size (1,024 image tokens)</option>
-        <option value="1024">1024 px (256 image tokens)</option>
-        <option value="512">512 px (64 image tokens)</option>
-      </select>
-      <div class="hint">Default 2048. The image becomes a grid of (size / 64) x (size / 64) tokens before the model starts writing. Smaller sizes are quicker and lose fine detail such as small text.</div></div>
+    <div><span class="lbl">Image size</span><input type="hidden" id="size" value="2048">
+      <div class="hint">The image is fitted to 2048 x 2048, the size the model was made for, and becomes 1,024 image tokens. Smaller inputs were tried and measured worse: at 1024 px shapes land in the wrong places, and at 512 px the drawing has little to do with the image.</div></div>
     <div><label for="temp">Temperature</label>
       <input id="temp" type="number" min="0" max="2" step="0.05" value="0" inputmode="decimal">
       <div class="hint">Default 0: greedy, which always picks the most likely next token, so the same image gives the same SVG. Use 0 to 0.3 for diagrams, charts and CAD that need exact detail, and 0.5 to 0.8 for photos and natural scenes, where a higher temperature keeps the model from repeating itself.</div></div>
@@ -143,7 +138,7 @@ kbd { font: .85em var(--mono); border:1px solid var(--line); border-radius:4px; 
 </div>
 
 <footer>
-<p><b>How it runs.</b> The model has 3.3 billion parameters, about 0.5 billion of them active for each token it writes. A vision encoder (a SAM ViT-B and a CLIP-L) compresses the image into the image tokens counted above, and a 12-layer mixture-of-experts decoder writes the SVG from them. Both are hand-written WebGPU compute shaders. The 4-bit weights are stored as 4-bit integers with one scale per 32 weights; the 8-bit weights as 8-bit integers with one scale per row. The image is squared and resized exactly as Baidu's Python code does it. How fast it runs on different GPUs has not been measured yet.</p>
+<p><b>How it runs.</b> The model has 3.3 billion parameters, about 0.5 billion of them active for each token it writes. A vision encoder (a SAM ViT-B and a CLIP-L) compresses the image into 1,024 image tokens, and a 12-layer mixture-of-experts decoder writes the SVG from them. Both are hand-written WebGPU compute shaders. The 4-bit weights are stored as 4-bit integers with one scale per 32 weights; the 8-bit weights as 8-bit integers with one scale per row. The image is squared and resized exactly as Baidu's Python code does it. How fast it runs on different GPUs has not been measured yet.</p>
 <p><b>The SVG is cleaned before it is shown.</b> Scripts, foreignObject, event-handler attributes and links to other documents are removed from the preview and from what Copy and Download give you; a line under the preview says when that happened. A style block in the SVG stays in what you copy and download (unless it imports or fetches something, which is removed too). On this page its rules apply inside the preview only, so they cannot restyle the page.</p>
 <p>To look at the page without a model, add <code>?mock=1</code> to the address: it streams a fixed sample SVG and downloads nothing.</p>
 <p>Model: <a href="https://huggingface.co/baidu/Unlimited-SVG">baidu/Unlimited-SVG</a> (MIT), built on DeepSeek-OCR. Sample images were drawn for this page. Source: <a href="https://github.com/oaustegard/experiments/tree/main/unlimited-svg-pack">experiments/unlimited-svg-pack</a>.</p>
