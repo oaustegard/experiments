@@ -1,0 +1,692 @@
+{
+ "baseline": "f32",
+ "n_by_set": {
+  "ls-clean": 300,
+  "ls-other": 300,
+  "fleurs-ar_eg": 50,
+  "fleurs-de_de": 50,
+  "fleurs-el_gr": 50,
+  "fleurs-en_us": 50,
+  "fleurs-es_419": 50,
+  "fleurs-fr_fr": 50,
+  "fleurs-it_it": 50,
+  "fleurs-ja_jp": 50,
+  "fleurs-ko_kr": 50,
+  "fleurs-nl_nl": 50,
+  "fleurs-pl_pl": 50,
+  "fleurs-pt_br": 50,
+  "fleurs-vi_vn": 50,
+  "fleurs-cmn_hans_cn": 50
+ },
+ "pools": {
+  "English": [
+   "ls-clean",
+   "ls-other"
+  ],
+  "FLEURS-en": [
+   "fleurs-en_us"
+  ],
+  "FLEURS-13": [
+   "fleurs-ar_eg",
+   "fleurs-de_de",
+   "fleurs-el_gr",
+   "fleurs-es_419",
+   "fleurs-fr_fr",
+   "fleurs-it_it",
+   "fleurs-ja_jp",
+   "fleurs-ko_kr",
+   "fleurs-nl_nl",
+   "fleurs-pl_pl",
+   "fleurs-pt_br",
+   "fleurs-vi_vn",
+   "fleurs-cmn_hans_cn"
+  ],
+  "FLEURS-13-macro": [
+   "fleurs-ar_eg",
+   "fleurs-de_de",
+   "fleurs-el_gr",
+   "fleurs-es_419",
+   "fleurs-fr_fr",
+   "fleurs-it_it",
+   "fleurs-ja_jp",
+   "fleurs-ko_kr",
+   "fleurs-nl_nl",
+   "fleurs-pl_pl",
+   "fleurs-pt_br",
+   "fleurs-vi_vn",
+   "fleurs-cmn_hans_cn"
+  ]
+ },
+ "rows": [
+  {
+   "scheme": "f32",
+   "raw_mb": 1823.9,
+   "entropy_mb": 1823.9,
+   "English": {
+    "rate": 2.229,
+    "base_rate": 2.229,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.168,
+    "base_rate": 5.168,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.037,
+    "base_rate": 6.037,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.643,
+    "base_rate": 6.643,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "enc=r31,dec=r63",
+   "raw_mb": 459.4,
+   "entropy_mb": 417.1,
+   "English": {
+    "rate": 2.282,
+    "base_rate": 2.229,
+    "diff": 0.053,
+    "ci": [
+     -0.017,
+     0.124
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.168,
+    "base_rate": 5.168,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.037,
+    "base_rate": 6.037,
+    "diff": 0.0,
+    "ci": [
+     -0.098,
+     0.094
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.649,
+    "base_rate": 6.643,
+    "diff": 0.006,
+    "ci": [
+     -0.114,
+     0.12
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "enc=r15,dec=r63",
+   "raw_mb": 415.2,
+   "entropy_mb": 371.0,
+   "English": {
+    "rate": 2.193,
+    "base_rate": 2.229,
+    "diff": -0.036,
+    "ci": [
+     -0.123,
+     0.047
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.258,
+    "base_rate": 5.168,
+    "diff": 0.091,
+    "ci": [
+     -0.187,
+     0.413
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.146,
+    "base_rate": 6.037,
+    "diff": 0.109,
+    "ci": [
+     -0.12,
+     0.362
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.761,
+    "base_rate": 6.643,
+    "diff": 0.118,
+    "ci": [
+     -0.12,
+     0.371
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "all=r63",
+   "raw_mb": 403.1,
+   "entropy_mb": 358.4,
+   "English": {
+    "rate": 2.229,
+    "base_rate": 2.229,
+    "diff": 0.0,
+    "ci": [
+     -0.035,
+     0.036
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.168,
+    "base_rate": 5.168,
+    "diff": 0.0,
+    "ci": [
+     -0.27,
+     0.266
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 5.982,
+    "base_rate": 6.037,
+    "diff": -0.055,
+    "ci": [
+     -0.143,
+     0.027
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.595,
+    "base_rate": 6.643,
+    "diff": -0.048,
+    "ci": [
+     -0.15,
+     0.04
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "enc=g32r7m,dec=r15",
+   "raw_mb": 375.5,
+   "entropy_mb": 353.4,
+   "English": {
+    "rate": 2.3,
+    "base_rate": 2.229,
+    "diff": 0.071,
+    "ci": [
+     -0.054,
+     0.199
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.077,
+    "base_rate": 5.168,
+    "diff": -0.091,
+    "ci": [
+     -0.598,
+     0.353
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.157,
+    "base_rate": 6.037,
+    "diff": 0.12,
+    "ci": [
+     -0.14,
+     0.408
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.757,
+    "base_rate": 6.643,
+    "diff": 0.114,
+    "ci": [
+     -0.146,
+     0.404
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "all=r31",
+   "raw_mb": 346.4,
+   "entropy_mb": 300.5,
+   "English": {
+    "rate": 2.291,
+    "base_rate": 2.229,
+    "diff": 0.062,
+    "ci": [
+     0.0,
+     0.134
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.168,
+    "base_rate": 5.168,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 5.972,
+    "base_rate": 6.037,
+    "diff": -0.065,
+    "ci": [
+     -0.165,
+     0.032
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.593,
+    "base_rate": 6.643,
+    "diff": -0.05,
+    "ci": [
+     -0.155,
+     0.058
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "enc=g32r7m,dec=r63,tab=g32r7",
+   "raw_mb": 334.6,
+   "entropy_mb": 312.3,
+   "English": {
+    "rate": 2.273,
+    "base_rate": 2.229,
+    "diff": 0.044,
+    "ci": [
+     -0.08,
+     0.168
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.077,
+    "base_rate": 5.168,
+    "diff": -0.091,
+    "ci": [
+     -0.598,
+     0.353
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.13,
+    "base_rate": 6.037,
+    "diff": 0.093,
+    "ci": [
+     -0.131,
+     0.352
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.759,
+    "base_rate": 6.643,
+    "diff": 0.116,
+    "ci": [
+     -0.112,
+     0.387
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "all=g32r15m,tab=r63",
+   "raw_mb": 320.3,
+   "entropy_mb": 302.0,
+   "English": {
+    "rate": 2.3,
+    "base_rate": 2.229,
+    "diff": 0.071,
+    "ci": [
+     0.0,
+     0.148
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.258,
+    "base_rate": 5.168,
+    "diff": 0.091,
+    "ci": [
+     0.0,
+     0.284
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 5.982,
+    "base_rate": 6.037,
+    "diff": -0.055,
+    "ci": [
+     -0.305,
+     0.207
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.63,
+    "base_rate": 6.643,
+    "diff": -0.013,
+    "ci": [
+     -0.216,
+     0.222
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "all=g32r15m",
+   "raw_mb": 317.1,
+   "entropy_mb": 300.0,
+   "English": {
+    "rate": 2.282,
+    "base_rate": 2.229,
+    "diff": 0.053,
+    "ci": [
+     -0.035,
+     0.145
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.168,
+    "base_rate": 5.168,
+    "diff": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.173,
+    "base_rate": 6.037,
+    "diff": 0.136,
+    "ci": [
+     -0.033,
+     0.359
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.788,
+    "base_rate": 6.643,
+    "diff": 0.145,
+    "ci": [
+     -0.019,
+     0.352
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "all=r15,tab=r63",
+   "raw_mb": 294.0,
+   "entropy_mb": 245.7,
+   "English": {
+    "rate": 2.256,
+    "base_rate": 2.229,
+    "diff": 0.027,
+    "ci": [
+     -0.089,
+     0.142
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.258,
+    "base_rate": 5.168,
+    "diff": 0.091,
+    "ci": [
+     -0.284,
+     0.497
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.048,
+    "base_rate": 6.037,
+    "diff": 0.011,
+    "ci": [
+     -0.23,
+     0.27
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.678,
+    "base_rate": 6.643,
+    "diff": 0.035,
+    "ci": [
+     -0.213,
+     0.299
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "all=r15",
+   "raw_mb": 289.8,
+   "entropy_mb": 241.3,
+   "English": {
+    "rate": 2.247,
+    "base_rate": 2.229,
+    "diff": 0.018,
+    "ci": [
+     -0.095,
+     0.13
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.258,
+    "base_rate": 5.168,
+    "diff": 0.091,
+    "ci": [
+     -0.284,
+     0.497
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.266,
+    "base_rate": 6.037,
+    "diff": 0.229,
+    "ci": [
+     -0.027,
+     0.524
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.883,
+    "base_rate": 6.643,
+    "diff": 0.24,
+    "ci": [
+     0.006,
+     0.519
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "all=g32r7m",
+   "raw_mb": 260.5,
+   "entropy_mb": 241.5,
+   "English": {
+    "rate": 2.291,
+    "base_rate": 2.229,
+    "diff": 0.062,
+    "ci": [
+     -0.063,
+     0.189
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.077,
+    "base_rate": 5.168,
+    "diff": -0.091,
+    "ci": [
+     -0.656,
+     0.436
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.173,
+    "base_rate": 6.037,
+    "diff": 0.136,
+    "ci": [
+     -0.064,
+     0.347
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.815,
+    "base_rate": 6.643,
+    "diff": 0.172,
+    "ci": [
+     -0.052,
+     0.408
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "all=g64r7m",
+   "raw_mb": 246.3,
+   "entropy_mb": 222.8,
+   "English": {
+    "rate": 2.193,
+    "base_rate": 2.229,
+    "diff": -0.036,
+    "ci": [
+     -0.171,
+     0.098
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 5.077,
+    "base_rate": 5.168,
+    "diff": -0.091,
+    "ci": [
+     -0.6,
+     0.352
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.173,
+    "base_rate": 6.037,
+    "diff": 0.136,
+    "ci": [
+     -0.124,
+     0.395
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.777,
+    "base_rate": 6.643,
+    "diff": 0.134,
+    "ci": [
+     -0.132,
+     0.396
+    ],
+    "n": 650
+   }
+  },
+  {
+   "scheme": "all=g128r7m",
+   "raw_mb": 239.2,
+   "entropy_mb": 213.1,
+   "English": {
+    "rate": 2.264,
+    "base_rate": 2.229,
+    "diff": 0.036,
+    "ci": [
+     -0.089,
+     0.166
+    ],
+    "n": 600
+   },
+   "FLEURS-en": {
+    "rate": 4.896,
+    "base_rate": 5.168,
+    "diff": -0.272,
+    "ci": [
+     -0.836,
+     0.199
+    ],
+    "n": 50
+   },
+   "FLEURS-13": {
+    "rate": 6.173,
+    "base_rate": 6.037,
+    "diff": 0.136,
+    "ci": [
+     -0.236,
+     0.486
+    ],
+    "n": 650
+   },
+   "FLEURS-13-macro": {
+    "rate": 6.824,
+    "base_rate": 6.643,
+    "diff": 0.181,
+    "ci": [
+     -0.103,
+     0.486
+    ],
+    "n": 650
+   }
+  }
+ ]
+}

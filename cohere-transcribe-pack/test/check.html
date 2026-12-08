@@ -1,0 +1,73 @@
+<!doctype html><meta charset="utf-8"><title>cohere-transcribe-pack engine check</title><pre id="log"></pre>
+<script type="module">
+import { Cohere } from "../web/cohere.js";
+import { Tokenizer } from "../web/tokenizer.js";
+import { Transcriber } from "../web/transcribe.js";
+import { logMel } from "../web/mel.js";
+const log = (s) => { document.getElementById("log").textContent += s + "\n"; console.log(s); };
+const f32 = async (u) => new Float32Array(await (await fetch(u)).arrayBuffer());
+const stats = (a, b) => {
+  let mx = 0, dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < b.length; i++) { mx = Math.max(mx, Math.abs(a[i] - b[i])); dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+  return { max: mx, cos: dot / Math.sqrt(na * nb) };
+};
+const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+// largest |start or end difference| in ms against [[text, s, e]]; Infinity when the words differ
+const wordDiff = (got, want) => {
+  if (got.length !== want.length || !got.every((w, i) => w.text === want[i][0])) return Infinity;
+  let d = 0;
+  got.forEach((w, i) => { d = Math.max(d, Math.abs(w.timestamp[0] - want[i][1]), Math.abs(w.timestamp[1] - want[i][2])); });
+  return Math.round(d * 1000);
+};
+try {
+  const q = new URLSearchParams(location.search), only = q.get("only"), pack = q.get("pack") || "nano-r63";
+  const adapter = await navigator.gpu.requestAdapter();
+  const device = await adapter.requestDevice();
+  device.addEventListener("uncapturederror", (e) => log("GPU error: " + e.error.message));
+  const fx = await (await fetch("fixtures/engine.json")).json();
+  const base = `../packs/${pack}/`, shared = new Map();
+  let t0 = performance.now();
+  const model = await Cohere.load(device, base);
+  const tr = new Transcriber(model, await Tokenizer.load(base + "tokenizer.json", { shared }), await Tokenizer.load(base + "alignment_tokenizer.json", { shared }));
+  log(`${pack} (${model.m.scheme}) loaded in ${(performance.now() - t0).toFixed(0)} ms`);
+  const rows = [];
+  for (const c of fx.cases) {
+    if (only && !c.name.includes(only)) continue;
+    const pcm = await f32(`fixtures/pcm-${c.name}.bin`);
+    const mel = logMel(pcm);
+    const melDiff = stats(mel.data, await f32(`fixtures/mel-${c.name}.bin`)).max;
+    t0 = performance.now();
+    await model.encode(mel);
+    const encMs = performance.now() - t0;
+    const e = stats(await model.probe("enc", c.T * model.dims.enc_d), await f32(`fixtures/enc-${c.name}.bin`));
+    const row = { name: c.name, seconds: pcm.length / 16000, melDiff, encCos: e.cos, encMax: e.max, encMs: Math.round(encMs) };
+    let first = null;
+    const a = await model.decode(model.prompt(c.runs[0].language), { onLogits: (l, n) => { if (n === 0) first = l; } });
+    const l = stats(first, await f32(`fixtures/logits-${c.name}.bin`));
+    row.logitCos = l.cos; row.logitMax = l.max;
+    row.same = eq(a.ids, c.runs[0].ids);
+    for (const r of c.runs) {   // the whole pipeline, language given then auto
+      const tm = {};
+      const out = await tr.transcribe(pcm, { language: r.language, timings: tm });
+      const k = r.language === "auto" ? "Auto" : "";
+      row["same" + k] = eq(out.ids[0], r.ids) && out.text === r.text;
+      row["wordMs" + k] = wordDiff(out.words, r.words);
+      row["hfSame" + k] = r.hf_same;
+      row.tokens = r.ids.length; row.msPerToken = Math.round(tm.decode / (r.ids.length + 1)); row.alignMs = Math.round(tm.align);
+      row.segments = out.chunks.length;
+    }
+    rows.push(row);
+    log(JSON.stringify(row));
+  }
+  if (!only || only === "long") {
+    const pcm = await f32("fixtures/pcm-long.bin"), L = fx.long, tm = {};
+    const out = await tr.transcribe(pcm, { language: "auto", timings: tm });
+    const row = { name: "long", seconds: L.seconds, pieces: out.windows, same: out.ids.length === L.ids.length && out.ids.every((x, i) => eq(x, L.ids[i])) && out.text === L.text,
+      wordMs: wordDiff(out.words, L.words), tokens: tm.tokens, encMs: Math.round(tm.encode), msPerToken: Math.round(tm.decode / (tm.tokens + out.windows)),
+      totalMs: Math.round(tm.total), segments: out.chunks.map((s) => s.timestamp.join("-")).join(" ") };
+    rows.push(row);
+    log(JSON.stringify(row));
+  }
+  window.result = { rows };
+} catch (e) { log("ERROR " + (e.stack || e)); window.result = { error: String(e.stack || e) }; }
+</script>

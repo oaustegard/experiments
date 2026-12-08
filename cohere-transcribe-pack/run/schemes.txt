@@ -1,0 +1,16 @@
+# order: baseline, regular-tier candidates, then aggressive English-tier candidates
+f32
+all=r63
+all=r31
+enc=r31,dec=r63
+all=r15
+enc=r15,dec=r63
+all=g32r15m
+enc=g32r7m,dec=r63,tab=g32r7
+all=g32r7m
+# added after the T4 pilot (~4 min per scheme): finer probes of the 4-5 bit region
+all=g64r7m
+all=g128r7m
+enc=g32r7m,dec=r15
+all=g32r15m,tab=r63
+all=r15,tab=r63
