@@ -6,7 +6,7 @@ Writes PACK_DIR/host/{manifest.json, tokenizer.json, weights-NNN.bin.gz}. The ho
 --upload the files go to the public R2 bucket under KEY_PREFIX, each shard stored with
 Content-Encoding: gzip so the browser inflates it (token handling as kokoro-web/upload_r2.py).
 """
-import argparse, gzip, json, os, shutil, subprocess, sys, tempfile
+import argparse, gzip, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 BUCKET = "austegard-media"
@@ -22,7 +22,11 @@ def put(path, key, ctype, encoding=None):
         cmd = ["curl", "-sS", "-X", "PUT", "-H", f"@{h.name}", "-H", f"Content-Type: {ctype}"]
         if encoding:
             cmd += ["-H", f"Content-Encoding: {encoding}"]
-        r = subprocess.run(cmd + ["--data-binary", f"@{path}", url], capture_output=True, text=True)
+        for attempt in range(6):   # R2 answers code 971 ("please wait") to bursts; back off and retry
+            r = subprocess.run(cmd + ["--data-binary", f"@{path}", url], capture_output=True, text=True)
+            if '"code":971' not in r.stdout.replace(" ", ""):
+                break
+            time.sleep(10 * 2 ** attempt)
     finally:
         os.unlink(h.name)
     if r.returncode != 0 or '"success":true' not in r.stdout.replace(" ", ""):
