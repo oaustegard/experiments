@@ -2,7 +2,7 @@
 // (2048 x 2048 input, greedy, the engine's default 20-gram block), on a few images per job, up to the model's full
 // context. Returns the generated ids per image; loops/label.py finds the soft loops in them.
 //
-// inputs: meta = {web, pack, maxTokens, simplify ("off" | "light" | "medium" | "strong"), items: [{key, name, w, h}]}, and one u8 RGBA array per item under its key.
+// inputs: meta = {web, pack, maxTokens, simplify ("off" | "light" | "medium" | "strong"), capture ({layers, every}, optional), items: [{key, name, w, h}]}, and one u8 RGBA array per item under its key.
 const { meta } = ctx.inputs;
 const web = meta.web, cacheKey = "usvg:" + meta.pack;
 const KN = await ctx.importModule(web + "decoder-kernels.js");
@@ -27,11 +27,20 @@ for (let i = 0; i < n; i++) {
   if (meta.simplify && meta.simplify !== "off") src = (await ctx.importModule(web + "simplify.js")).simplify(src, meta.simplify);
   const pixels = PRE.toPixels(src, 2048);
   const t0 = performance.now();
-  const r = await model.svg(pixels, { temperature: 0, seed: 0, size: 2048, maxTokens: meta.maxTokens, noRepeatNgram: meta.ngram ?? 20,
+  const r = await model.svg(pixels, { temperature: 0, seed: 0, size: 2048, maxTokens: meta.maxTokens, noRepeatNgram: meta.ngram ?? 20, capture: meta.capture,
     onText: (text, k) => ctx.progress(0.05 + 0.95 * (i + k / meta.maxTokens) / n, `${it.name}: ${k} tokens`) });
   const ms = Math.round(performance.now() - t0);
   ctx.log(it.name, r.tokens, "tokens,", r.stopped, ",", Math.round(r.tokPerS), "tok/s,", ms, "ms");
   out["ids_" + it.key] = Int32Array.from(r.ids ?? []);
-  out.items.push({ key: it.key, name: it.name, tokens: r.tokens, stopped: r.stopped, tokPerS: r.tokPerS, ms, visionMs: r.visionMs, prefillMs: r.prefillMs, decodeMs: r.decodeMs });
+  if (r.capture) {   // residual stream rows, sent as fp16 bits: [layers, rows, H]
+    const f = r.capture.data, h16 = new Uint16Array(f.length), fv = new Float32Array(1), iv = new Uint32Array(fv.buffer);
+    for (let k = 0; k < f.length; k++) {
+      fv[0] = f[k]; const x = iv[0], sgn = (x >>> 16) & 0x8000, e = ((x >>> 23) & 0xff) - 112, m = x & 0x7fffff;
+      h16[k] = e <= 0 ? sgn : e >= 31 ? sgn | 0x7c00 : sgn | (e << 10) | ((m + 0x1000) >>> 13);
+    }
+    out["cap_" + it.key] = h16;
+    it.capture = { layers: r.capture.layers, every: r.capture.every, rows: r.capture.rows, H: r.capture.H };
+  }
+  out.items.push({ key: it.key, name: it.name, capture: it.capture, tokens: r.tokens, stopped: r.stopped, tokPerS: r.tokPerS, ms, visionMs: r.visionMs, prefillMs: r.prefillMs, decodeMs: r.decodeMs });
 }
 return out;

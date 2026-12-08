@@ -27,7 +27,7 @@ try {
   const page = await browser.newPage();
   page.on("console", (m) => console.log("  [page]", m.text().slice(0, 600)));
   page.on("pageerror", (e) => console.log("  [page error]", e.message));
-  await page.goto(`${url}/${EXP}/test/usvg.html?pack=${pack}&ref=${ref}&gen=${gen}${arg("maxctx") ? "&maxctx=" + arg("maxctx") : ""}${arg("ngram") ? "&ngram=" + arg("ngram") : ""}`);
+  await page.goto(`${url}/${EXP}/test/usvg.html?pack=${pack}&ref=${ref}&gen=${gen}${arg("maxctx") ? "&maxctx=" + arg("maxctx") : ""}${arg("ngram") ? "&ngram=" + arg("ngram") : ""}${arg("capture") ? "&capture=" + arg("capture") + "&every=" + arg("every", "4") : ""}`);
   await page.waitForFunction("window.__result != null", null, { timeout: +arg("timeout", "3600") * 1000, polling: 2000 });
   res = await page.evaluate("window.__result");
 } catch (e) { console.log("the page did not finish: " + String(e.message || e).split("\n")[0]); } finally { await browser.close(); server.close(); }
@@ -55,6 +55,7 @@ console.log(`dispatches per decode step: ${res.dispatchesPerStep}`);
 console.log(`SwiftShader: load ${res.loadMs} ms, vision ${o.visionMs} ms, prefill ${o.prefillMs} ms, decode ${o.decodeMs} ms (not GPU timings)`);
 console.log(res.text.split("\n").slice(0, 4).join("\n") + "\n  ...");
 if (res.gpuError) console.log("GPU error: " + res.gpuError);
+if (res.capture) console.log("capture norms [layer, row, |x|]: " + JSON.stringify(res.capture.norms));
 const ok = idsOk && stopOk && textOk && shapeOk && !res.gpuError;
 console.log(ok ? "PASS" : "FAILED");
 process.exit(ok ? 0 : 1);

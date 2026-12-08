@@ -609,6 +609,23 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
   L[OUT[t + n - 1u]] = -1.0e30;
 }`;
 
+// Activation capture for analysis: when the tokens written so far (ST[2]) are a multiple of `every`, copy the
+// residual stream X [H] into row ST[2] / every of slot `slot` of CAP [slots, rows, H]. In a decode step the residual
+// belongs to the last token written, and the step's output is token ST[2].
+// a = (H, every, slot, rows)
+export const captureWGSL = () => HEAD + /* wgsl */ `
+@group(0) @binding(1) var<storage, read> ST: array<u32>;
+@group(0) @binding(2) var<storage, read> X: array<f32>;
+@group(0) @binding(3) var<storage, read_write> CAP: array<f32>;
+@compute @workgroup_size(256)
+fn main(@builtin(local_invocation_index) li: u32) {
+  let n = ST[2]; let H = p.a.x;
+  if (n % p.a.y != 0u) { return; }
+  let r = n / p.a.y;
+  if (r >= p.a.w) { return; }
+  for (var h = li; h < H; h += 256u) { CAP[(p.a.z * p.a.w + r) * H + h] = X[h]; }
+}`;
+
 // ---- prefill ---------------------------------------------------------------------------------------------------
 
 // Decoder input rows: Y[t] = token table row MAP[t], or image row (MAP[t] & 0x7fffffff) when its top bit is set.

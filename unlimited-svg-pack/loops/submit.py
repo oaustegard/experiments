@@ -34,6 +34,8 @@ def main():
     ap.add_argument("--prefix", default="loops1")
     ap.add_argument("--only", default="", help="comma-separated name substrings")
     ap.add_argument("--simplify", default="off", choices=["off", "light", "medium", "strong"])
+    ap.add_argument("--capture", default="", help="comma-separated layers whose residual stream to capture")
+    ap.add_argument("--every", type=int, default=16)
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     files = sorted(p for p in IMGS.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
@@ -50,6 +52,8 @@ def main():
             items.append({"key": key, "name": p.stem, "w": w, "h": h})
             inputs += ["--input", f"{key}={tmp / f'{a.prefix}-{j}-{key}.npy'}"]
         meta = {"web": WEB, "pack": PACK, "maxTokens": a.max_tokens, "ngram": 20, "simplify": a.simplify, "items": items}
+        if a.capture:
+            meta["capture"] = {"layers": [int(x) for x in a.capture.split(",")], "every": a.every}
         jid = f"{a.prefix}-{j // a.per:02d}"
         cmd = [sys.executable, str(BRIDGE), "submit", str(ROOT / "loops" / "job.js"), "--id", jid,
                "--note", f"usvg loops ({a.simplify}): " + ", ".join(i["name"] for i in items), "--timeout", "1800000", "--target", "Mac",

@@ -300,6 +300,8 @@ export class Decoder {
         this._step(list, `moedown_${fde}_${fds}`, () => KN.moedownWGSL(Ly.xdown.fmt, Ly.sdown.fmt, { topk: c.topk, Ge: Ly.xdown.G, Gs: Ly.sdown.G }), { a: [c.H, c.I, c.IS, c.topk] },
           [b.sel, Ly.xdown.W, Ly.xdown.S, Ly.sdown.W, Ly.sdown.S, b.hid, b.x], Math.ceil(c.H / 32));
       }
+      const cap = this._cap, slot = cap ? cap.layers.indexOf(li) : -1;
+      if (slot >= 0) this._step(list, "capture", () => KN.captureWGSL(), { a: [c.H, cap.every, slot, cap.rows] }, [b.st, b.x, cap.buf], 1);
     });
     this._tail(list, b.x, 0, sm, true);
     return list;
@@ -397,7 +399,7 @@ export class Decoder {
     this.busy = true;
     const tmp = [];
     try { return await this._generate(promptIds, imageStart, rows, opts, tmp); }
-    finally { for (const b of tmp) b.destroy(); this.busy = false; }
+    finally { for (const b of tmp) b.destroy(); if (this._cap) { this._cap.buf.destroy(); this._cap = null; } this.busy = false; }
   }
 
   async _generate(promptIds, imageStart, rows, opts, tmp) {
@@ -409,6 +411,12 @@ export class Decoder {
     const seed = (opts.seed ?? Math.floor(Math.random() * 4294967296)) >>> 0;
     const sm = temperature > 0 ? { k: Math.max(1, Math.min(opts.topK || 50, KN.MAXK, c.V)), seed, invT: 1 / temperature } : { k: 1, seed, invT: 1 };
     sm.ngram = Math.max(0, Math.floor(opts.noRepeatNgram ?? 20));
+    // opts.capture = { layers: [li, ...], every }: residual stream after those layers, every `every` decode steps
+    this._cap = null;
+    if (opts.capture && opts.capture.layers && opts.capture.layers.length) {
+      const every = Math.max(1, opts.capture.every | 0 || 16), rows = Math.floor(maxTokens / every) + 1, layers = opts.capture.layers.slice();
+      this._cap = { layers, every, rows, buf: this._buf(layers.length * rows * c.H * 4, "capture", null) };   // freed after the readback
+    }
     const aborted = () => !!(opts.signal && opts.signal.aborted);
 
     // the prompt: token ids, with the image positions pointing at rows of the image buffer
@@ -525,7 +533,13 @@ export class Decoder {
       if (dec) this._free(dec);
     }
     if (ids[ids.length - 1] === c.eos && !opts.ignoreEos) ids.pop();
-    return this._result(ids, stopped, prefillMs, performance.now() - t1, P, seed);
+    const res = this._result(ids, stopped, prefillMs, performance.now() - t1, P, seed);
+    if (this._cap) {
+      const cp = this._cap;
+      try { res.capture = { layers: cp.layers, every: cp.every, rows: cp.rows, H: c.H, data: await this.read(cp.buf, cp.layers.length * cp.rows * c.H) }; }
+      finally { cp.buf.destroy(); this._cap = null; }
+    }
+    return res;
   }
 
   _result(ids, stopped, prefillMs, decodeMs, promptTokens, seed) {

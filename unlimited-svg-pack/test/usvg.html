@@ -47,13 +47,16 @@ try {
   log("loaded in", res.loadMs, "ms");
   let calls = 0, lastText = "", lastN = 0;
   // exactly app.js's runModel call
-  const out = await model.svg(pixels.data, { temperature: 0, maxTokens: gen, seed: 0, size: S, signal: new AbortController().signal, noRepeatNgram: +(q.get("ngram") || 0),   // the reference ids are plain greedy
+  const out = await model.svg(pixels.data, { temperature: 0, maxTokens: gen, seed: 0, size: S, signal: new AbortController().signal, noRepeatNgram: +(q.get("ngram") || 0), capture: q.get("capture") ? { layers: q.get("capture").split(",").map(Number), every: +(q.get("every") || 4) } : undefined,   // the reference ids are plain greedy
     onText: (text, n) => { calls++; lastText = text; lastN = n; } });
   const eos = model.dec.cfg.eos, ref = want.filter((x) => x !== eos).slice(0, gen), ids = Array.from(out.ids);
   let same = 0;
   while (same < ref.length && same < ids.length && ids[same] === ref[same]) same++;
   res.out = { tokens: out.tokens, stopped: out.stopped, tokPerS: out.tokPerS, visionMs: Math.round(out.visionMs), prefillMs: Math.round(out.prefillMs), decodeMs: Math.round(out.decodeMs),
     keys: Object.keys(out), textType: typeof out.text };
+  if (out.capture) { const cp = out.capture, H = cp.H, rows = [];
+    for (let l = 0; l < cp.layers.length; l++) for (let r = 0; r < cp.rows; r++) { let ss = 0; for (let h = 0; h < H; h++) ss += cp.data[(l * cp.rows + r) * H + h] ** 2; rows.push([cp.layers[l], r, +Math.sqrt(ss).toFixed(3)]); }
+    res.capture = { layers: cp.layers, every: cp.every, rows: cp.rows, norms: rows }; }
   res.ids = ids; res.refIds = ref; res.same = same; res.refEndedAtEos = want[want.length - 1] === eos && want.length <= gen;
   res.text = out.text; res.onText = { calls, lastN, lastEqualsFinal: lastText === out.text };
   res.dispatchesPerStep = model.dec.dispatchesPerStep;

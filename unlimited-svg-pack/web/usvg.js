@@ -92,7 +92,7 @@ export class USVG {
       let text = "", n = 0;
       const out = await this.dec.generate(pr.ids, pr.imageStart, rows, {
         imageRows: vis.rows, temperature: opts.temperature, topK: opts.topK, seed: opts.seed, maxTokens: opts.maxTokens,
-        signal: opts.signal, stopOnLoop: opts.stopOnLoop, batch: opts.batch, noRepeatNgram: opts.noRepeatNgram,
+        signal: opts.signal, stopOnLoop: opts.stopOnLoop, batch: opts.batch, noRepeatNgram: opts.noRepeatNgram, capture: opts.capture,
         onPrefill: (done, total) => stage("prefill", done / total),
         onTokens: (fresh, all) => {
           for (const id of fresh) text += d.push(id);
@@ -104,7 +104,7 @@ export class USVG {
       text += d.flush();
       if (opts.onText) opts.onText(text, out.ids.length);
       return { text, ids: out.ids, tokens: out.ids.length, tokPerS: out.tokPerS, stopped: out.stopped, prefillMs: out.prefillMs,
-        decodeMs: out.decodeMs, visionMs, promptTokens: out.promptTokens, seed: out.seed };
+        decodeMs: out.decodeMs, visionMs, promptTokens: out.promptTokens, seed: out.seed, capture: out.capture };
     } finally { this.busy = false; }
   }
 
