@@ -3,10 +3,10 @@
 // fall into a stroke that repeats until the limit. Simplifying removes the texture and keeps the edges:
 //
 //   1. shrink to the level's working size (PIL bicubic, as preprocess.js resizes)
-//   2. Kuwahara filter: each pixel takes the mean colour of the least varied of the four quadrants around it,
+//   2. Kuwahara filter: each pixel takes the mean color of the least varied of the four quadrants around it,
 //      which flattens texture into patches while keeping edges sharp
-//   3. k-means in RGB to the level's number of colours (k-means++ start on a sample of pixels)
-//   4. a 3 x 3 majority filter on the colour labels, to remove specks
+//   3. k-means in RGB to the level's number of colors (k-means++ start on a sample of pixels)
+//   4. a 3 x 3 majority filter on the color labels, to remove specks
 //
 //   const out = simplify(rgbaOf(bitmap), "medium");   // { data: RGBA bytes, width, height }, opaque
 //
@@ -15,9 +15,9 @@
 import { flattenAlpha, resizeBicubic } from "./preprocess.js";
 
 export const LEVELS = {
-  light: { side: 1024, radius: 2, colors: 32, majority: 1, label: "Light: 32 colours" },
-  medium: { side: 768, radius: 3, colors: 16, majority: 1, label: "Medium: 16 colours" },
-  strong: { side: 512, radius: 4, colors: 8, majority: 2, label: "Strong: 8 colours" },
+  light: { side: 1024, radius: 2, colors: 32, majority: 1, label: "Light: 32 colors" },
+  medium: { side: 768, radius: 3, colors: 16, majority: 1, label: "Medium: 16 colors" },
+  strong: { side: 512, radius: 4, colors: 8, majority: 2, label: "Strong: 8 colors" },
 };
 
 // Kuwahara over an RGB image with summed-area tables (cost independent of the radius).
