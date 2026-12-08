@@ -3,15 +3,23 @@
     python3 run/pack.py --scheme all=r63 --out packs/nano-r63
 
 Scheme grammar and arithmetic are quant.py's (parts tab, sub, enc.attn, enc.ff, enc.conv, proj, dec.self,
-dec.cross, dec.ff, ctc; specs r<L>, g<G>r<L>, optional m, f16, f32). The WGSL engine reads r<L> parts only
-(int8 codes, one fp16 scale per output row, any L up to 127); the other specs pack for ref.py.
+dec.cross, dec.ff, ctc; specs r<L>, g<G>r<L>, optional m, f16, f32). The WGSL engine reads r<L> parts (int8
+codes, one fp16 scale per output row, any L up to 127) and g<G>r<L> parts with L <= 7 and G a multiple of 32
+that divides K (4-bit codes, one fp16 scale per group); the other specs pack for ref.py.
 
 manifest.json: {"format": "cohere-transcribe-pack/1", "scheme", "specs", "dims", "generation", "features",
 "ctc", "weights"}. `weights` mirrors ref.tree_from_state_dict; every leaf is a record
 {"offset", "length", "dims", "dtype"} into weights.bin (4-byte aligned) or a matrix:
-  int8     {"q": int8 [rows, K] (one row per output), "s": float16 [rows] (or [rows, K / G] with "group": G),
-            "K", "N", "rows", "b": float16 [rows] or absent}; rows = N padded to a multiple of 32 with zero rows
-            (only the CTC head needs it), so a tiled kernel can write whole tiles
+  "fmt": "i8"     {"q": int8 [rows, K] (one row per output), "s": float16 [rows] (or [rows, ceil(K / G)] with
+            "group": G), "K", "N", "rows", "b": float16 [rows] or absent}; rows = N padded to a multiple of 32
+            with zero rows (only the CTC head needs it), so a tiled kernel can write whole tiles. Packs written
+            before "fmt" existed are all i8.
+  "fmt": "nib4"   g<G>r<L> with L <= 7: {"q": uint8 [rows, K8 / 2], "s": float16 [rows, ceil(K / G)], "group": G,
+            ...}. Two codes per byte, each a 4-bit two's complement nibble (code & 15, so -7..7), the code of
+            the even input index in the low nibble: code[k] = sext4((q[k >> 1] >> (4 * (k & 1))) & 15). A row
+            is K8 = K rounded up to a multiple of 8 codes (zero codes after K), so it fills whole little-endian
+            32-bit words, 8 codes each from the low bits up. Weight [n, k] = code * s[n, k // G]; when G does
+            not divide K the last scale covers the K % G tail. The manifest repeats this under "formats".
   f16|f32  {"f16" | "f32": [N, K], "K", "N", "b"}
 Everything else is fp16 (norm weights, biases, the subsampler's convolutions as [out, k...]), except each
 conv module's depthwise convolution: its BatchNorm (running statistics, eps 1e-5) is folded into the weight
@@ -58,6 +66,23 @@ class Packer:
         return self.off
 
 
+FORMATS = {
+    "i8": "q: int8 [rows, K], one code per byte; weight[n, k] = q[n, k] * s[n] (or s[n, k // group])",
+    "nib4": "q: uint8 [rows, K8 / 2], K8 = K rounded up to a multiple of 8; two 4-bit two's complement codes per "
+            "byte, even k in the low nibble: code = sext4((q[n, k >> 1] >> (4 * (k & 1))) & 15); "
+            "weight[n, k] = code * s[n, k // group]",
+}
+
+
+def nibbles(codes: np.ndarray) -> np.ndarray:
+    """int8 codes [rows, K] in -8..7 -> uint8 [rows, K8 / 2]: two's complement nibbles, even k low."""
+    rows, K = codes.shape
+    assert codes.min() >= -8 and codes.max() <= 7
+    c = np.zeros((rows, -(-K // 8) * 8), np.uint8)
+    c[:, :K] = codes.astype(np.uint8) & 15
+    return np.ascontiguousarray(c[:, 0::2] | (c[:, 1::2] << 4))
+
+
 def build(scheme: str, out, snapshot: str = ref.SNAPSHOT) -> dict:
     import torch
     from transformers import CohereAsrV2ForConditionalGeneration
@@ -92,7 +117,12 @@ def build(scheme: str, out, snapshot: str = ref.SNAPSHOT) -> dict:
             if rows != N:
                 codes = np.concatenate([codes, np.zeros((rows - N, K), np.int8)])
                 scales = np.concatenate([scales, np.zeros((rows - N, *scales.shape[1:]), np.float16)])
-            r.update(q=P.add(codes, np.int8), s=P.add(scales, np.float16), rows=rows, L=int(g[2]))
+            if group and int(g[2]) <= 7:
+                r.update(fmt="nib4", q=P.add(nibbles(codes), np.uint8))
+                assert np.array_equal(ref.unnibble(np.frombuffer(nibbles(codes), np.uint8).reshape(rows, -1), K), codes)
+            else:
+                r.update(fmt="i8", q=P.add(codes, np.int8))
+            r.update(s=P.add(scales, np.float16), rows=rows, L=int(g[2]))
             if group:
                 r["group"] = group
         if b is not None:
@@ -115,7 +145,7 @@ def build(scheme: str, out, snapshot: str = ref.SNAPSHOT) -> dict:
     weights = walk_tree(tree)
     size = P.close()
     atok = json.loads((Path(snapshot) / "alignment_tokenizer" / "tokenizer.json").read_text())
-    m = {"format": "cohere-transcribe-pack/1", "model": MODEL, "scheme": scheme, "specs": specs,
+    m = {"format": "cohere-transcribe-pack/1", "model": MODEL, "scheme": scheme, "specs": specs, "formats": FORMATS,
          "dims": ref.dims_of(cfg), "generation": ref.generation_of(snapshot),
          "features": {"sampling_rate": ref.SR, "n_fft": ref.N_FFT, "win_length": ref.WIN, "hop_length": ref.HOP,
                       "preemphasis": ref.PREEMPH, "max_audio_clip_s": ref.MAX_CLIP_S,

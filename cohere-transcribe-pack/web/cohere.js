@@ -9,8 +9,12 @@
 //   const { ids } = await m.decode(m.prompt("en", "verbatim"));
 //   const lp = await m.ctcLogProbs(classes);             // [frames * classes.length], for align.js
 //
-// Weights stay int8 on the GPU: every matrix is codes [N, K] (4 per u32) with one scale per output
-// row, the token table included (it also serves as the output projection). Activations are f32.
+// Weights stay quantized on the GPU, in the pack's own layout. A matrix is either int8 codes [N, K]
+// (4 per u32) with one scale per output row ("i8": the token table, which also serves as the output
+// projection, and every matrix of an r<L> pack), or 4-bit codes (8 per u32, two's complement nibbles,
+// low bits first) with one scale per group of G inputs of each row ("nib4": the matrices of a g<G>r7
+// pack, half the bytes). Each has a tiled whole-sequence kernel (the library's matmul_i8, MM_G4 here)
+// and a one-row kernel for the decoder (GEMV, GEMV_G4). Activations are f32.
 // The encoder is recorded once as a list of dispatches whose grids follow the clip's frame count.
 // The decoder keeps its position and current token in a GPU buffer and picks the next token with an
 // argmax kernel, so several tokens run in one submit and only the token ids are read back.
@@ -261,6 +265,88 @@ fn main(@builtin(global_invocation_id) g: vec3<u32>) {
   if (p.b.y != 0u) { Y[n] += y; } else { Y[n] = y; }
 }`;
 
+// ---- 4-bit grouped matrices ("nib4") ---------------------------------------------------------------
+// Eight codes of one word as two vec4: sign-extend each nibble by shifting it to the top of an i32.
+const NIB = /* wgsl */ `
+fn nibLo(w: u32) -> vec4<f32> { return vec4<f32>(bitcast<vec4<i32>>(vec4<u32>(w) << vec4<u32>(28u, 24u, 20u, 16u)) >> vec4<u32>(28u)); }
+fn nibHi(w: u32) -> vec4<f32> { return vec4<f32>(bitcast<vec4<i32>>(vec4<u32>(w) << vec4<u32>(12u, 8u, 4u, 0u)) >> vec4<u32>(28u)); }`;
+
+// The library's tiled matmul (workgroup: 32 outputs x 8 k-splits, 8 rows; each thread decodes its
+// weights once and applies them to all 8 rows) for nib4 codes in Wt: Y[r, n] (+)= alpha * sum over
+// groups of scale[n, g] * sum_k code[n, k] X[r, k] (+ bias). Blocks of 32 codes (4 words); a block lies
+// inside one group (G a multiple of 32), whose scale multiplies the block's partial sums.
+// p.a = (codes word offset in Wt, scales word offset in W, groups per row, N),
+// p.b = (K, rows selector, bias word offset or NONE, bit 1: accumulate), p.f.x = alpha.
+const mmG4WGSL = (G) => HEADER + /* wgsl */ `
+@group(0) @binding(2) var<storage, read> W: array<u32>;
+@group(0) @binding(3) var<storage, read> Wt: array<u32>;
+@group(0) @binding(4) var<storage, read> X: array<vec4<f32>>;
+@group(0) @binding(5) var<storage, read_write> Y: array<f32>;
+var<workgroup> red: array<f32, 2048>;
+${NIB}
+@compute @workgroup_size(256)
+fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) l: u32) {
+  let N = p.a.w; let K = p.b.x; let K4 = K / 4u;
+  let rows = dn.n[p.b.y];
+  let nl = l % 32u; let ks = l / 32u;
+  let n = wid.x * 32u + nl;
+  let r0 = wid.y * 8u;
+  let bps = K / 256u;
+  let wo = p.a.x + n * (K / 8u); let so = p.a.y + n * p.a.z;
+  var rr: array<u32, 8>;
+  for (var t = 0u; t < 8u; t++) { rr[t] = min(r0 + t, rows - 1u) * K4; }
+  var acc = array<f32, 8>(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+  for (var b = ks * bps; b < (ks + 1u) * bps; b++) {
+    var part = array<f32, 8>(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    for (var w = 0u; w < 4u; w++) {
+      let word = Wt[wo + b * 4u + w];
+      let lo = nibLo(word); let hi = nibHi(word);
+      let k4 = b * 8u + w * 2u;
+      for (var t = 0u; t < 8u; t++) { part[t] += dot(lo, X[rr[t] + k4]) + dot(hi, X[rr[t] + k4 + 1u]); }
+    }
+    let sc = bitcast<f32>(W[so + b / ${G / 32}u]);
+    for (var t = 0u; t < 8u; t++) { acc[t] += sc * part[t]; }
+  }
+  for (var t = 0u; t < 8u; t++) { red[(ks * 8u + t) * 32u + nl] = acc[t]; }
+  workgroupBarrier();
+  let t = l / 32u;
+  let r = r0 + t;
+  if (r >= rows) { return; }
+  var s = 0.0;
+  for (var j = 0u; j < 8u; j++) { s += red[(j * 8u + t) * 32u + nl]; }
+  s = s * p.f.x;
+  if (p.b.z != ${NONE}u) { s += bitcast<f32>(W[p.b.z + n]); }
+  if ((p.b.w & 2u) != 0u) { Y[r * N + n] += s; } else { Y[r * N + n] = s; }
+}`;
+
+// One-row nib4 matmul, one thread per output walking its row a group at a time.
+// p.a = (codes word offset, scales word offset, bias word offset or NONE, N),
+// p.b = (K / 8, accumulate, groups per row, G / 8).
+const GEMV_G4 = HEADER + /* wgsl */ `
+@group(0) @binding(2) var<storage, read> W: array<u32>;
+@group(0) @binding(3) var<storage, read> Wt: array<u32>;
+@group(0) @binding(4) var<storage, read> X: array<vec4<f32>>;
+@group(0) @binding(5) var<storage, read_write> Y: array<f32>;
+${NIB}
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) g: vec3<u32>) {
+  let n = g.x;
+  if (n >= p.a.w * dn.n.x) { return; }
+  let K8 = p.b.x; let wo = p.a.x + n * K8; let so = p.a.y + n * p.b.z;
+  var y = 0.0;
+  for (var gi = 0u; gi < p.b.z; gi++) {
+    var acc = vec4<f32>(0.0);
+    let end = min((gi + 1u) * p.b.w, K8);
+    for (var b = gi * p.b.w; b < end; b++) {
+      let word = Wt[wo + b];
+      acc += nibLo(word) * X[2u * b] + nibHi(word) * X[2u * b + 1u];
+    }
+    y += (acc.x + acc.y + acc.z + acc.w) * bitcast<f32>(W[so + gi]);
+  }
+  if (p.a.z != ${NONE}u) { y += bitcast<f32>(W[p.a.z + n]); }
+  if (p.b.y != 0u) { Y[n] += y; } else { Y[n] = y; }
+}`;
+
 // Self-attention inputs for the token at st.position, from X = [q (nh heads) | k (nkv) | v (nkv)]:
 // q and k get the per-head RMS norm and RoPE; q goes to Q, k and v to the cache row of this position.
 // p.a = (q_norm w, k_norm w) word offsets, p.f.x = eps.
@@ -403,7 +489,7 @@ fn main() {
   st[0] = np; st[1] = tok; hist[np] = tok;
 }`;
 
-const SHADERS = { lse: LSE, ctc_gather: CTC_GATHER, embed: EMBED, gemv: GEMV, argmax: ARGMAX, advance: ADVANCE };
+const SHADERS = { lse: LSE, ctc_gather: CTC_GATHER, embed: EMBED, gemv: GEMV, gemv_g4: GEMV_G4, argmax: ARGMAX, advance: ADVANCE };
 const U = GPUBufferUsage;
 
 function halfToFloat(u16) {
@@ -416,7 +502,7 @@ function halfToFloat(u16) {
 }
 
 // One GPU buffer pair under construction: f32 parameters (norm weights, scales, biases, small
-// convolutions) and int8 matrix codes. Offsets are in 32-bit words.
+// convolutions) and matrix codes (int8 or 4-bit, as the pack stores them). Offsets are in 32-bit words.
 class Group {
   constructor() { this.f = []; this.fn = 0; this.c = []; this.cn = 0; }
   addF(arr) {
@@ -436,10 +522,12 @@ class Group {
     const f = new Float32Array(Math.max(4, this.fn));
     for (const [at, a] of this.f) f.set(a, at);
     const out = { P: e.upload(f, label + ".p") };
+    e.weightBytes.f32 += f.byteLength;
     if (this.cn) {
       const c = new Uint8Array(this.cn * 4);
       for (const [at, a] of this.c) c.set(a, at * 4);
       out.Wt = e.upload(c, label + ".q");
+      e.weightBytes.codes += c.byteLength;
     }
     return out;
   }
@@ -511,6 +599,9 @@ export class Cohere extends SeqEngine {
     this.cap = this.gen.max_length + this.burst;    // decoder positions with room for a burst past the end
     this.T = 0;
     this.ph = {};
+    // GPU bytes the weights take: quantized matrix codes, and everything stored as f32 (scales, biases,
+    // norms, convolutions). gpuBytes (set by _build) adds the activation buffers, caches and tables.
+    this.weightBytes = { codes: 0, f32: 0 };
   }
 
   async _build(bytes) {
@@ -533,8 +624,12 @@ export class Cohere extends SeqEngine {
     const mat = (g, recs, biasScale = 1) => {
       let N = 0;
       const K = recs[0].K, scales = [], biases = [], codes = [];
+      const fmt = recs[0].fmt ?? "i8", G = recs[0].group ?? 0;   // packs from before "fmt" are all int8
+      if (fmt === "nib4" && (G % 32 || K % 256)) throw new Error(`4-bit matrices need groups of a multiple of 32 and K a multiple of 256 (G ${G}, K ${K})`);
       for (const r of recs) {
-        if (!r.q || r.group) throw new Error(`this engine reads int8 matrices with one scale per row (scheme ${m.scheme})`);
+        if (!r.q || (fmt !== "i8" && fmt !== "nib4") || (fmt === "i8" && r.group))
+          throw new Error(`this engine reads int8 matrices with one scale per row and 4-bit matrices with group scales (scheme ${m.scheme})`);
+        if ((r.fmt ?? "i8") !== fmt || (r.group ?? 0) !== G) throw new Error("fused matrices need one format");
         if (r.K !== K) throw new Error("fused matrices need one K");
         const rows = r.rows ?? r.N;
         codes.push(bytes.subarray(r.q.offset, r.q.offset + r.q.length));
@@ -543,7 +638,8 @@ export class Cohere extends SeqEngine {
         N += rows;
       }
       const cat = (parts, n) => { const o = new Float32Array(n); let at = 0; for (const p of parts) { if (p) o.set(p, at); at += (p ? p.length : 0); } return o; };
-      const offs = [0, g.addF(cat(scales, N))];
+      const ng = fmt === "nib4" ? Math.ceil(K / G) : 1;
+      const offs = [0, g.addF(cat(scales, N * ng)), ng];
       let bias = NONE;
       if (biases.some(Boolean)) {
         const b = new Float32Array(N);
@@ -553,7 +649,7 @@ export class Cohere extends SeqEngine {
         bias = g.addF(b);
       }
       offs[0] = codes.map((c) => g.addC(c))[0];
-      return { fmt: "i8", offs, N, K, bias };
+      return { fmt: fmt === "nib4" ? "g4" : "i8", offs, N, K, bias, G, ng };
     };
     const vec = (g, r) => g.addF(f32of(r));
     // conv weights [out, taps] as [tap][out], so 4 channels of one tap are one vec4
@@ -574,7 +670,12 @@ export class Cohere extends SeqEngine {
       this.dyn = keep;
       return (this.ph[name] = [from, this.steps.length]);
     };
-    const mm = (g, w_, X, Y, o = {}) => matmul(this, w_, g.P, X, Y, { Wt: g.Wt, bias: w_.bias, ...o });
+    const mm = (g, w_, X, Y, o = {}) => {
+      if (w_.fmt !== "g4") return matmul(this, w_, g.P, X, Y, { Wt: g.Wt, bias: w_.bias, ...o });
+      if (w_.N % 32) throw new Error("matmul g4: N must be a multiple of 32");
+      this.step(use("mm_g4_" + w_.G, () => mmG4WGSL(w_.G)), { a: [w_.offs[0], w_.offs[1], w_.ng, w_.N], b: [w_.K, 0, w_.bias, o.accumulate ? 2 : 0], f: [o.alpha ?? 1] },
+        [g.P, g.Wt, X, Y], (n) => [w_.N / 32, Math.ceil(n[0] / 8)]);
+    };
     const rms = (g, off, X, Y, Dn, eps) => norm(this, "rms", g.P, off, X, Y, { D: Dn, eps });
     const flat = (count) => (n) => split(Math.ceil(count(n) / 256));
 
@@ -659,7 +760,7 @@ export class Cohere extends SeqEngine {
     // ---- decoder weights, then the encoder's tail: final norm, projector, cross-attention keys and values
     const gt = new Group();
     const tabScale = gt.addF(f32of(w.tab.s)), dnorm = vec(gt, w.dec_norm);
-    if (!w.tab.q || w.tab.group) throw new Error("the token table must be int8 with one scale per row");
+    if (!w.tab.q || w.tab.group || (w.tab.fmt ?? "i8") !== "i8") throw new Error("the token table must be int8 with one scale per row");
     const tabCodes = gt.addC(bytes.subarray(w.tab.q.offset, w.tab.q.offset + w.tab.q.length));
     const GT = gt.finish(this, "table");
     const layers = w.dec.map((L, i) => {
@@ -690,8 +791,9 @@ export class Cohere extends SeqEngine {
     buf(2 * DF, "dgu"); buf(DF, "dh"); buf(V, "logits");
     const ropeD = this.upload(ropeTable([d.dec_theta], dhd, this.cap), "rope.dec");
     const scale = 1 / Math.sqrt(dhd);
-    const gemv = (G, w_, X, Y, accumulate = false) =>
-      this.step("gemv", { a: [w_.offs[0], w_.offs[1], w_.bias, w_.N], b: [w_.K / 4, accumulate ? 1 : 0], f: [1] }, [G.P, G.Wt, X, Y], () => [Math.ceil(w_.N / 64)]);
+    const gemv = (G, w_, X, Y, accumulate = false) => w_.fmt === "g4"
+      ? this.step("gemv_g4", { a: [w_.offs[0], w_.offs[1], w_.bias, w_.N], b: [w_.K / 8, accumulate ? 1 : 0, w_.ng, w_.G / 8] }, [G.P, G.Wt, X, Y], () => [Math.ceil(w_.N / 64)])
+      : this.step("gemv", { a: [w_.offs[0], w_.offs[1], w_.bias, w_.N], b: [w_.K / 4, accumulate ? 1 : 0], f: [1] }, [G.P, G.Wt, X, Y], () => [Math.ceil(w_.N / 64)]);
     phase("body", this.dynDec, () => {
       this.step("embed", { a: [tabScale, DD / 4] }, [GT.P, GT.Wt, b.st, b.dx], () => [Math.ceil(DD / 4 / 64)]);
       for (const o of layers) {
@@ -723,6 +825,7 @@ export class Cohere extends SeqEngine {
     });
     this.readHist = dev.createBuffer({ size: (this.cap + 4) * 4, usage: U.MAP_READ | U.COPY_DST, label: "hist.read" });
     this._owned.push(this.readHist);
+    this.gpuBytes = this._owned.reduce((n, x) => n + x.size, 0);
   }
 
   // Record the dispatches of one phase ([from, to) of this.steps) with grids for the sizes n.

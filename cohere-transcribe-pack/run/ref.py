@@ -232,6 +232,14 @@ def generation_of(tok_dir) -> dict:
             "languages": {l: vocab[f"<|{l}|>"] for l in LANGUAGES}, "unklang": vocab["<|unklang|>"]}
 
 
+def unnibble(q, K):
+    """A "nib4" matrix (pack.py): uint8 [rows, K8 / 2] -> int8 codes [rows, K]."""
+    c = np.empty((q.shape[0], q.shape[1] * 2), np.int8)
+    c[:, 0::2] = q & 15
+    c[:, 1::2] = q >> 4
+    return ((c ^ 8) - 8)[:, :K]
+
+
 def load(pack_dir) -> "Model":
     """Read a pack (pack.py): every leaf decoded to float32 (codes times scale)."""
     pack_dir = Path(pack_dir)
@@ -246,7 +254,8 @@ def load(pack_dir) -> "Model":
 
     def matrix(r):
         if "q" in r:
-            q, s = t(r["q"]).astype(f32), t(r["s"]).astype(f32)
+            q, s = t(r["q"]), t(r["s"]).astype(f32)
+            q = (unnibble(q, r["K"]) if r.get("fmt") == "nib4" else q).astype(f32)
             w = q * s[:, None] if s.ndim == 1 else q * np.repeat(s, r["group"], axis=1)[:, : q.shape[1]]
         else:
             w = t(r["f16"] if "f16" in r else r["f32"]).astype(f32)

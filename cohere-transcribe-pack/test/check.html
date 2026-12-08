@@ -20,16 +20,17 @@ const wordDiff = (got, want) => {
   return Math.round(d * 1000);
 };
 try {
-  const q = new URLSearchParams(location.search), only = q.get("only"), pack = q.get("pack") || "nano-r63";
+  const q = new URLSearchParams(location.search), only = q.get("only");
   const adapter = await navigator.gpu.requestAdapter();
   const device = await adapter.requestDevice();
   device.addEventListener("uncapturederror", (e) => log("GPU error: " + e.error.message));
   const fx = await (await fetch("fixtures/engine.json")).json();
+  const pack = q.get("pack") || fx.pack;   // the fixtures are ref.py on one pack's weights: check that pack
   const base = `../packs/${pack}/`, shared = new Map();
   let t0 = performance.now();
   const model = await Cohere.load(device, base);
   const tr = new Transcriber(model, await Tokenizer.load(base + "tokenizer.json", { shared }), await Tokenizer.load(base + "alignment_tokenizer.json", { shared }));
-  log(`${pack} (${model.m.scheme}) loaded in ${(performance.now() - t0).toFixed(0)} ms`);
+  log(`${pack} (${model.m.scheme}) loaded in ${(performance.now() - t0).toFixed(0)} ms; GPU weights ${(model.weightBytes.codes / 1e6).toFixed(1)} MB codes + ${(model.weightBytes.f32 / 1e6).toFixed(1)} MB f32, all buffers ${(model.gpuBytes / 1e6).toFixed(1)} MB`);
   const rows = [];
   for (const c of fx.cases) {
     if (only && !c.name.includes(only)) continue;
