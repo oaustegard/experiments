@@ -117,6 +117,11 @@ def main():
         for s in shards:
             put(sdir / Path(s["file"]).name, f"{a.upload}/{s['file']}", "application/octet-stream")
             print("  up", s["file"], flush=True)
+        # the page's tokenizer looks for vocab.json beside the pack first (web/usvg.js)
+        vocab = Path(__file__).resolve().parent.parent / "out" / "vocab.json"
+        if not vocab.exists():
+            sys.exit(f"{vocab} missing: run run/vocab.py first, the page cannot detokenize without it")
+        put(vocab, f"{a.upload}/vocab.json", "application/json")
         put(mpath, f"{a.upload}/manifest.json", "application/json")
         print(f"{PUBLIC}/{a.upload}/manifest.json")
 
