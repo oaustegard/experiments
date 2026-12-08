@@ -102,6 +102,63 @@ CPU fp32), on the raw texts and on arm A's alias-rewritten texts. Same fusion pr
 4. Cost: SparseUp needs its 150M-parameter encoder at query time (~39-43 active terms per query; 1,241 abstracts encoded in
    ~7 min on 4 CPUs). BM25 needs nothing. The inference-free (tokenizer-only query) mode remains untested.
 
+## Arm H: hierarchy nodes as dimensions (2026-12-08)
+
+Question (Oskar): should the domain vector be hierarchical (MeSH-style) and matryoshka-ordered? Predictions in
+PREDICTIONS-hier.md, written before the run. Arm H adds one dimension per hierarchy node to C: MeSH tree ancestors of the
+130 fixture headings (197 nodes kept) and HGNC gene groups with their parents (296 nodes, 488 concepts). A concept row codes
+each ancestor at alpha^depth; a node name in text adds the node token. Nodes covering >20% of a source's concepts are dropped.
+New query sets: one family query per node with >= 2 fixture concepts (text = node name, relevant = union of members'
+documents): MeSH 30 dev / 72 test, HGNC 13 / 38. Test R@10, paired CI vs C:
+
+| arm | identifier (260) | MeSH families (72) | HGNC families (38) | nnz/doc |
+|---|---|---|---|---|
+| C | 0.819 | 0.431 | 0.484 | 418 |
+| BM25 raw | 0.598 | 0.397 | 0.484 | |
+| H0 both (node-name tokens, no edges) | 0.808 (-0.011 [-0.022, -0.001]) | 0.431 | 0.503 | 420 |
+| H HGNC, alpha 1 | 0.822 | 0.456 (+0.025 [+0.010, +0.043]) | 0.771 (+0.287) | 423 |
+| H MeSH, alpha 1 | 0.818 | 0.807 (+0.376) | 0.574 (+0.090 [+0.026, +0.158]) | 425 |
+| **H both, alpha 1 (dev choice)** | **0.819 (-0.000 [-0.010, +0.010])** | **0.814 (+0.383 [+0.325, +0.443])** | **0.795 (+0.311 [+0.240, +0.382])** | 429 |
+| H both, alpha 0.25 | 0.812 | 0.585 | 0.682 | 429 |
+| S both (queries expanded too), alpha 0.5 | 0.814 (-0.005 [-0.018, +0.009]) | 0.699 | 0.721 | |
+| S both, alpha 0.75 | 0.780 (-0.039 [-0.056, -0.021]) | 0.771 | 0.753 | |
+| S both, alpha 1 | 0.748 (-0.071 [-0.094, -0.048]) | 0.797 | 0.758 | |
+| H both alpha 1, depth <= 1 / <= 2 | | 0.604 / 0.700 | 0.697 / 0.729 | |
+
+Truncation to each document's top-k weights (test R@10, identifier / MeSH families / HGNC families):
+
+| k | C | H both, alpha 1 |
+|---|---|---|
+| 8 | 0.583 / 0.325 / 0.416 | 0.518 / **0.843** / **0.863** |
+| 32 | 0.749 / 0.397 / 0.487 | 0.739 / 0.815 / 0.818 |
+| 64 | 0.797 / 0.406 / 0.490 | 0.791 / 0.793 / 0.795 |
+| 128 | 0.818 / 0.425 / 0.492 | 0.819 / 0.811 / 0.795 |
+| all (~420) | 0.819 / 0.431 / 0.484 | 0.819 / 0.814 / 0.795 |
+
+1. **Document-side ancestors are free for identifier queries.** Shimmer does not expand queries, so an IL-17A query never
+   carries the IL-17 family dimension and siblings cannot blur into it. H both at alpha 1 keeps identifier R@10 at 0.819
+   while family queries rise by 0.31-0.38. The sibling-blur cost is real only when queries are expanded too (S): -0.039 at
+   alpha 0.75, -0.071 at alpha 1. Alpha 1, the grid edge, won on dev: with nothing to lose on the identifier side, decay only
+   lowers a member-mentioning document below one that names the family outright.
+2. **The gain belongs to the taxonomy the query is phrased in.** HGNC groups lift HGNC-family queries by +0.287 but MeSH-family
+   queries by only +0.025; MeSH nodes lift HGNC families by +0.090. Same-source cells are partly circular (the family's
+   relevant set is defined by membership in that same tree), so the cross-source numbers are the conservative ones. Loading
+   both trees gets both gains and costs nothing measurable.
+3. **The node edges do the work, not the node names.** Node-name tokens alone (H0) add nothing to family queries and cost
+   identifier queries 0.011 (MeSH-heading queries contain node names such as "Antigens").
+4. **Depth matters.** Parents alone give 45% (MeSH) and 64% (HGNC) of the all-depth gain at alpha 1.
+5. **Weight-ordered truncation is already a matryoshka.** Cutting H documents to their 8 largest weights keeps family queries at
+   0.84-0.86 (above the full vector) while identifier queries fall to 0.52; identifier fidelity needs about 128 of ~420
+   dimensions (top-64 -0.028, top-128 -0.000). The hierarchy puts coarse dimensions at the top of the weight order, so a
+   prefix by weight is a coarse view without any matryoshka training.
+
+Predictions: P1 right (identifier within 0.01); P2 wrong (cross-source gain +0.025, predicted > 0.10); P3a right (no
+doc-side cost); P3b half (S costs 0.039-0.071 at alpha 0.75-1, not at 0.5); P4 wrong (H0 ~0); P5 wrong (top-32 -0.070); P6
+wrong (45-64%); P7 right. Caveats: family relevance is the union of members' MeSH indexing, not judged family relevance; 72
+and 38 test family queries; MeSH nodes exist only for the 130 fixture concepts; multi-comma MeSH names are reordered crudely
+("Differentiation, T-Lymphocyte Antigens"). Files: hier_sources.py (builds data/hier.json from NLM SPARQL and HGNC tables),
+run_h.py, results/h.json; 19 min on 4 CPUs, mostly re-running the family-name regex per arm.
+
 ## Caveats
 
 - Aliases and relevance both derive from the same catalog/MeSH world: the tagger was built for the tag-vector study,

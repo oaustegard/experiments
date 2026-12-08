@@ -1,0 +1,3263 @@
+{
+ "config": {
+  "generic_frac": 0.2,
+  "n_nodes": 493,
+  "nodes_by_src": {
+   "mesh": 197,
+   "hgnc": 296
+  },
+  "n_queries": {
+   "ident": {
+    "dev": 115,
+    "test": 260
+   },
+   "fam_mesh": {
+    "dev": 30,
+    "test": 72
+   },
+   "fam_hgnc": {
+    "dev": 13,
+    "test": 38
+   }
+  },
+  "dev_choice_alpha": {
+   "mesh": 1.0,
+   "hgnc": 1.0,
+   "both": 1.0
+  },
+  "family_queries": {
+   "mesh": [
+    {
+     "text": "Acute-Phase Proteins",
+     "split": "test",
+     "members": 4,
+     "n_rel": 53
+    },
+    {
+     "text": "Alpha-Globulins",
+     "split": "dev",
+     "members": 3,
+     "n_rel": 28
+    },
+    {
+     "text": "Antigens",
+     "split": "test",
+     "members": 16,
+     "n_rel": 158
+    },
+    {
+     "text": "CD Antigens",
+     "split": "test",
+     "members": 10,
+     "n_rel": 103
+    },
+    {
+     "text": "Differentiation Antigens",
+     "split": "test",
+     "members": 13,
+     "n_rel": 134
+    },
+    {
+     "text": "Differentiation, T-Lymphocyte Antigens",
+     "split": "test",
+     "members": 4,
+     "n_rel": 42
+    },
+    {
+     "text": "Surface Antigens",
+     "split": "test",
+     "members": 16,
+     "n_rel": 158
+    },
+    {
+     "text": "Apolipoproteins",
+     "split": "test",
+     "members": 3,
+     "n_rel": 25
+    },
+    {
+     "text": "Apoproteins",
+     "split": "test",
+     "members": 3,
+     "n_rel": 25
+    },
+    {
+     "text": "B7 Antigens",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Beta-Globulins",
+     "split": "test",
+     "members": 2,
+     "n_rel": 20
+    },
+    {
+     "text": "Biomarkers",
+     "split": "dev",
+     "members": 13,
+     "n_rel": 134
+    },
+    {
+     "text": "Biopolymers",
+     "split": "test",
+     "members": 2,
+     "n_rel": 20
+    },
+    {
+     "text": "Blood Coagulation Factors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 13
+    },
+    {
+     "text": "Blood Proteins",
+     "split": "test",
+     "members": 15,
+     "n_rel": 179
+    },
+    {
+     "text": "Bone Morphogenetic Proteins",
+     "split": "test",
+     "members": 2,
+     "n_rel": 20
+    },
+    {
+     "text": "Calcium-Binding Proteins",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Carbohydrates",
+     "split": "test",
+     "members": 21,
+     "n_rel": 223
+    },
+    {
+     "text": "Carrier Proteins",
+     "split": "test",
+     "members": 10,
+     "n_rel": 109
+    },
+    {
+     "text": "Chemokines",
+     "split": "dev",
+     "members": 3,
+     "n_rel": 29
+    },
+    {
+     "text": "CC Chemokines",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 19
+    },
+    {
+     "text": "Chemotactic Factors",
+     "split": "dev",
+     "members": 3,
+     "n_rel": 29
+    },
+    {
+     "text": "Collagenases",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 21
+    },
+    {
+     "text": "Colony-Stimulating Factors",
+     "split": "test",
+     "members": 4,
+     "n_rel": 32
+    },
+    {
+     "text": "Complement System Proteins",
+     "split": "test",
+     "members": 2,
+     "n_rel": 16
+    },
+    {
+     "text": "Costimulatory and Inhibitory T-Cell Receptors",
+     "split": "test",
+     "members": 3,
+     "n_rel": 34
+    },
+    {
+     "text": "Cytokines",
+     "split": "test",
+     "members": 25,
+     "n_rel": 254
+    },
+    {
+     "text": "Cytoskeletal Proteins",
+     "split": "test",
+     "members": 3,
+     "n_rel": 42
+    },
+    {
+     "text": "EGF Family of Proteins",
+     "split": "test",
+     "members": 3,
+     "n_rel": 29
+    },
+    {
+     "text": "Endopeptidases",
+     "split": "test",
+     "members": 10,
+     "n_rel": 98
+    },
+    {
+     "text": "Extracellular Matrix Proteins",
+     "split": "test",
+     "members": 4,
+     "n_rel": 43
+    },
+    {
+     "text": "Galectins",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Globulins",
+     "split": "test",
+     "members": 8,
+     "n_rel": 84
+    },
+    {
+     "text": "Glycoconjugates",
+     "split": "test",
+     "members": 21,
+     "n_rel": 223
+    },
+    {
+     "text": "Glycoproteins",
+     "split": "test",
+     "members": 21,
+     "n_rel": 223
+    },
+    {
+     "text": "Glycoside Hydrolases",
+     "split": "test",
+     "members": 2,
+     "n_rel": 19
+    },
+    {
+     "text": "Growth Differentiation Factors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 19
+    },
+    {
+     "text": "Hematopoietic Cell Growth Factors",
+     "split": "test",
+     "members": 4,
+     "n_rel": 32
+    },
+    {
+     "text": "Hormones",
+     "split": "dev",
+     "members": 5,
+     "n_rel": 61
+    },
+    {
+     "text": "Hormone Substitutes, and Hormone Antagonists Hormones",
+     "split": "dev",
+     "members": 5,
+     "n_rel": 61
+    },
+    {
+     "text": "Hydrolases",
+     "split": "test",
+     "members": 15,
+     "n_rel": 149
+    },
+    {
+     "text": "Immune Checkpoint Proteins",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 21
+    },
+    {
+     "text": "Immunoproteins",
+     "split": "test",
+     "members": 4,
+     "n_rel": 50
+    },
+    {
+     "text": "Inflammation Mediators",
+     "split": "dev",
+     "members": 3,
+     "n_rel": 29
+    },
+    {
+     "text": "Insulin-Like Growth Factor Binding Proteins",
+     "split": "test",
+     "members": 4,
+     "n_rel": 39
+    },
+    {
+     "text": "Interferon Type I",
+     "split": "dev",
+     "members": 3,
+     "n_rel": 29
+    },
+    {
+     "text": "Interferons",
+     "split": "dev",
+     "members": 3,
+     "n_rel": 29
+    },
+    {
+     "text": "Interleukins",
+     "split": "test",
+     "members": 6,
+     "n_rel": 69
+    },
+    {
+     "text": "Intermediate Filament Proteins",
+     "split": "test",
+     "members": 2,
+     "n_rel": 20
+    },
+    {
+     "text": "Intracellular Signaling Peptides and Proteins",
+     "split": "test",
+     "members": 16,
+     "n_rel": 184
+    },
+    {
+     "text": "Keratins",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 20
+    },
+    {
+     "text": "Lectins",
+     "split": "dev",
+     "members": 3,
+     "n_rel": 28
+    },
+    {
+     "text": "Lipids",
+     "split": "test",
+     "members": 3,
+     "n_rel": 25
+    },
+    {
+     "text": "Lipocalins",
+     "split": "test",
+     "members": 2,
+     "n_rel": 23
+    },
+    {
+     "text": "Lipoproteins",
+     "split": "dev",
+     "members": 3,
+     "n_rel": 25
+    },
+    {
+     "text": "Macromolecular Substances",
+     "split": "test",
+     "members": 2,
+     "n_rel": 20
+    },
+    {
+     "text": "Matrix Metalloproteinases",
+     "split": "test",
+     "members": 4,
+     "n_rel": 40
+    },
+    {
+     "text": "Secreted Matrix Metalloproteinases",
+     "split": "dev",
+     "members": 4,
+     "n_rel": 40
+    },
+    {
+     "text": "Membrane Glycoproteins",
+     "split": "test",
+     "members": 11,
+     "n_rel": 119
+    },
+    {
+     "text": "Metalloendopeptidases",
+     "split": "test",
+     "members": 5,
+     "n_rel": 50
+    },
+    {
+     "text": "Metalloproteases",
+     "split": "dev",
+     "members": 5,
+     "n_rel": 50
+    },
+    {
+     "text": "Mitogen-Activated Protein Kinase Kinases",
+     "split": "test",
+     "members": 2,
+     "n_rel": 16
+    },
+    {
+     "text": "Neoplasm Proteins",
+     "split": "dev",
+     "members": 5,
+     "n_rel": 81
+    },
+    {
+     "text": "Nerve Growth Factors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Nerve Tissue Proteins",
+     "split": "dev",
+     "members": 5,
+     "n_rel": 61
+    },
+    {
+     "text": "Oncogene Proteins",
+     "split": "test",
+     "members": 4,
+     "n_rel": 70
+    },
+    {
+     "text": "Parkinson Disease Associated Proteins",
+     "split": "test",
+     "members": 3,
+     "n_rel": 30
+    },
+    {
+     "text": "Peptide Hormones",
+     "split": "test",
+     "members": 4,
+     "n_rel": 51
+    },
+    {
+     "text": "Peptide Hydrolases",
+     "split": "test",
+     "members": 11,
+     "n_rel": 108
+    },
+    {
+     "text": "Phosphotransferases",
+     "split": "test",
+     "members": 13,
+     "n_rel": 140
+    },
+    {
+     "text": "Phosphotransferases (Alcohol Group Acceptor)",
+     "split": "dev",
+     "members": 13,
+     "n_rel": 140
+    },
+    {
+     "text": "Polymers",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 20
+    },
+    {
+     "text": "Proprotein Convertases",
+     "split": "test",
+     "members": 3,
+     "n_rel": 31
+    },
+    {
+     "text": "Protein Kinases",
+     "split": "test",
+     "members": 13,
+     "n_rel": 140
+    },
+    {
+     "text": "Protein Precursors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Protein Serine-Threonine Kinases",
+     "split": "dev",
+     "members": 5,
+     "n_rel": 71
+    },
+    {
+     "text": "Protein-Tyrosine Kinases",
+     "split": "test",
+     "members": 10,
+     "n_rel": 92
+    },
+    {
+     "text": "Secretory Proteinase Inhibitory Proteins",
+     "split": "test",
+     "members": 5,
+     "n_rel": 48
+    },
+    {
+     "text": "Proto-Oncogene Proteins",
+     "split": "test",
+     "members": 4,
+     "n_rel": 70
+    },
+    {
+     "text": "Receptor Protein-Tyrosine Kinases",
+     "split": "test",
+     "members": 8,
+     "n_rel": 76
+    },
+    {
+     "text": "Cell Surface Receptors",
+     "split": "dev",
+     "members": 24,
+     "n_rel": 237
+    },
+    {
+     "text": "Cytokine Receptors",
+     "split": "test",
+     "members": 5,
+     "n_rel": 52
+    },
+    {
+     "text": "Growth Factor Receptors",
+     "split": "dev",
+     "members": 8,
+     "n_rel": 74
+    },
+    {
+     "text": "Immunologic Receptors",
+     "split": "test",
+     "members": 10,
+     "n_rel": 105
+    },
+    {
+     "text": "Peptide Receptors",
+     "split": "test",
+     "members": 10,
+     "n_rel": 91
+    },
+    {
+     "text": "TIE Receptors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 19
+    },
+    {
+     "text": "Tumor Necrosis Factor Receptors",
+     "split": "test",
+     "members": 3,
+     "n_rel": 33
+    },
+    {
+     "text": "Vascular Endothelial Growth Factor Receptors",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 21
+    },
+    {
+     "text": "Virus Receptors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 21
+    },
+    {
+     "text": "Scleroproteins",
+     "split": "test",
+     "members": 6,
+     "n_rel": 63
+    },
+    {
+     "text": "Serine Endopeptidases",
+     "split": "test",
+     "members": 4,
+     "n_rel": 37
+    },
+    {
+     "text": "Kazal Type Serine Peptidase Inhibitors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Serine Proteases",
+     "split": "test",
+     "members": 4,
+     "n_rel": 37
+    },
+    {
+     "text": "Serpins",
+     "split": "test",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Serum Globulins",
+     "split": "dev",
+     "members": 7,
+     "n_rel": 76
+    },
+    {
+     "text": "TGF-beta Superfamily Proteins",
+     "split": "dev",
+     "members": 4,
+     "n_rel": 40
+    },
+    {
+     "text": "Tetraspanins",
+     "split": "test",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Tissue Inhibitor of Metalloproteinases",
+     "split": "test",
+     "members": 2,
+     "n_rel": 21
+    },
+    {
+     "text": "Transcription Factors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 32
+    },
+    {
+     "text": "Transferases",
+     "split": "test",
+     "members": 13,
+     "n_rel": 140
+    },
+    {
+     "text": "Transforming Growth Factors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 19
+    },
+    {
+     "text": "Tumor Necrosis Factors",
+     "split": "test",
+     "members": 7,
+     "n_rel": 85
+    }
+   ],
+   "hgnc": [
+    {
+     "text": "Apolipoproteins",
+     "split": "test",
+     "members": 4,
+     "n_rel": 34
+    },
+    {
+     "text": "B7 family",
+     "split": "test",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "C2 domain containing",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 21
+    },
+    {
+     "text": "Calycin structural superfamily",
+     "split": "test",
+     "members": 2,
+     "n_rel": 23
+    },
+    {
+     "text": "Chemokine ligands",
+     "split": "test",
+     "members": 3,
+     "n_rel": 29
+    },
+    {
+     "text": "Colony stimulating factors",
+     "split": "test",
+     "members": 3,
+     "n_rel": 22
+    },
+    {
+     "text": "Cytokines",
+     "split": "dev",
+     "members": 20,
+     "n_rel": 208
+    },
+    {
+     "text": "EGF ligand family",
+     "split": "test",
+     "members": 3,
+     "n_rel": 29
+    },
+    {
+     "text": "Fibronectin type III domain containing",
+     "split": "test",
+     "members": 4,
+     "n_rel": 37
+    },
+    {
+     "text": "Galectins",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Glycoside hydrolase family",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 19
+    },
+    {
+     "text": "I-set domain containing",
+     "split": "test",
+     "members": 4,
+     "n_rel": 39
+    },
+    {
+     "text": "Ig-like cell adhesion molecule family",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 26
+    },
+    {
+     "text": "Immunoglobulin like domain containing",
+     "split": "test",
+     "members": 4,
+     "n_rel": 41
+    },
+    {
+     "text": "Immunoglobulin superfamily domain containing",
+     "split": "dev",
+     "members": 15,
+     "n_rel": 152
+    },
+    {
+     "text": "Insulin family",
+     "split": "test",
+     "members": 2,
+     "n_rel": 45
+    },
+    {
+     "text": "Insulin like growth factor binding proteins",
+     "split": "test",
+     "members": 4,
+     "n_rel": 39
+    },
+    {
+     "text": "Insulin/relaxin superfamily",
+     "split": "test",
+     "members": 2,
+     "n_rel": 45
+    },
+    {
+     "text": "Interleukin 2 family",
+     "split": "test",
+     "members": 2,
+     "n_rel": 25
+    },
+    {
+     "text": "Interleukin families",
+     "split": "test",
+     "members": 6,
+     "n_rel": 75
+    },
+    {
+     "text": "Interleukins",
+     "split": "test",
+     "members": 6,
+     "n_rel": 69
+    },
+    {
+     "text": "Kinases",
+     "split": "test",
+     "members": 11,
+     "n_rel": 123
+    },
+    {
+     "text": "Lipocalins",
+     "split": "test",
+     "members": 2,
+     "n_rel": 23
+    },
+    {
+     "text": "M10 matrix metallopeptidases",
+     "split": "test",
+     "members": 4,
+     "n_rel": 40
+    },
+    {
+     "text": "Metallopeptidases",
+     "split": "dev",
+     "members": 5,
+     "n_rel": 50
+    },
+    {
+     "text": "Metzincin metallopeptidases",
+     "split": "test",
+     "members": 5,
+     "n_rel": 50
+    },
+    {
+     "text": "MicroRNA host genes",
+     "split": "test",
+     "members": 3,
+     "n_rel": 27
+    },
+    {
+     "text": "MicroRNA protein coding host genes",
+     "split": "test",
+     "members": 3,
+     "n_rel": 27
+    },
+    {
+     "text": "Mitogen-activated protein kinase cascade",
+     "split": "test",
+     "members": 2,
+     "n_rel": 16
+    },
+    {
+     "text": "Mitogen-activated protein kinase kinases",
+     "split": "test",
+     "members": 2,
+     "n_rel": 16
+    },
+    {
+     "text": "Neuropeptides",
+     "split": "test",
+     "members": 5,
+     "n_rel": 72
+    },
+    {
+     "text": "Oxidoreductases",
+     "split": "test",
+     "members": 3,
+     "n_rel": 26
+    },
+    {
+     "text": "Peroxidases",
+     "split": "test",
+     "members": 2,
+     "n_rel": 20
+    },
+    {
+     "text": "Proprotein convertase subtilisin/kexin family",
+     "split": "test",
+     "members": 2,
+     "n_rel": 22
+    },
+    {
+     "text": "Protein kinase families",
+     "split": "dev",
+     "members": 11,
+     "n_rel": 123
+    },
+    {
+     "text": "Receptor kinases",
+     "split": "test",
+     "members": 7,
+     "n_rel": 67
+    },
+    {
+     "text": "Receptor tyrosine kinases",
+     "split": "dev",
+     "members": 7,
+     "n_rel": 67
+    },
+    {
+     "text": "STE kinase families",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 16
+    },
+    {
+     "text": "Serine/threonine protein kinase families",
+     "split": "test",
+     "members": 4,
+     "n_rel": 60
+    },
+    {
+     "text": "Serpin peptidase inhibitors",
+     "split": "test",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Sushi domain containing",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Tetraspanin family",
+     "split": "test",
+     "members": 2,
+     "n_rel": 18
+    },
+    {
+     "text": "Tissue inhibitor of metallopeptidases",
+     "split": "test",
+     "members": 2,
+     "n_rel": 21
+    },
+    {
+     "text": "Transforming growth factor beta superfamily",
+     "split": "dev",
+     "members": 3,
+     "n_rel": 30
+    },
+    {
+     "text": "Tumor necrosis factor receptor superfamily",
+     "split": "test",
+     "members": 4,
+     "n_rel": 42
+    },
+    {
+     "text": "Tumor necrosis factor superfamily",
+     "split": "test",
+     "members": 7,
+     "n_rel": 85
+    },
+    {
+     "text": "Tyrosine kinase with immunoglobulin like and EGF like domains family",
+     "split": "test",
+     "members": 2,
+     "n_rel": 19
+    },
+    {
+     "text": "Tyrosine protein kinase families",
+     "split": "test",
+     "members": 7,
+     "n_rel": 67
+    },
+    {
+     "text": "V-set domain containing",
+     "split": "test",
+     "members": 7,
+     "n_rel": 73
+    },
+    {
+     "text": "VEGF receptor tyrosine kinase family",
+     "split": "dev",
+     "members": 2,
+     "n_rel": 21
+    },
+    {
+     "text": "WAP four-disulfide core domain containing",
+     "split": "test",
+     "members": 2,
+     "n_rel": 18
+    }
+   ]
+  }
+ },
+ "arms": {
+  "C": {
+   "nnz_doc": 418.1,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8192,
+    "test_mrr": 0.9549
+   },
+   "fam_mesh": {
+    "dev": 0.43,
+    "test": 0.4306,
+    "test_mrr": 0.6474
+   },
+   "fam_hgnc": {
+    "dev": 0.3231,
+    "test": 0.4842,
+    "test_mrr": 0.6677
+   }
+  },
+  "H0_mesh": {
+   "nnz_doc": 419.1,
+   "edges": null,
+   "ident": {
+    "dev": 0.8496,
+    "test": 0.8115,
+    "test_mrr": 0.952,
+    "d_test_vs_C": {
+     "d": -0.0077,
+     "lo": -0.0184,
+     "hi": 0.0012
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4319,
+    "test_mrr": 0.6544,
+    "d_test_vs_C": {
+     "d": 0.0014,
+     "lo": -0.0181,
+     "hi": 0.0208
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3462,
+    "test": 0.5105,
+    "test_mrr": 0.6867,
+    "d_test_vs_C": {
+     "d": 0.0263,
+     "lo": -0.0263,
+     "hi": 0.0921
+    }
+   }
+  },
+  "H_mesh_0.1": {
+   "nnz_doc": 424.9,
+   "edges": 711,
+   "ident": {
+    "dev": 0.8514,
+    "test": 0.8135,
+    "test_mrr": 0.9543,
+    "d_test_vs_C": {
+     "d": -0.0057,
+     "lo": -0.0159,
+     "hi": 0.0026
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4733,
+    "test": 0.5181,
+    "test_mrr": 0.7306,
+    "d_test_vs_C": {
+     "d": 0.0875,
+     "lo": 0.0542,
+     "hi": 0.1208
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3538,
+    "test": 0.5237,
+    "test_mrr": 0.7262,
+    "d_test_vs_C": {
+     "d": 0.0395,
+     "lo": -0.0158,
+     "hi": 0.1053
+    }
+   }
+  },
+  "S_mesh_0.1": {
+   "nnz_doc": 424.9,
+   "edges": null,
+   "ident": {
+    "dev": 0.8548,
+    "test": 0.8212,
+    "test_mrr": 0.9564,
+    "d_test_vs_C": {
+     "d": 0.002,
+     "lo": -0.0105,
+     "hi": 0.0142
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4733,
+    "test": 0.5167,
+    "test_mrr": 0.7306,
+    "d_test_vs_C": {
+     "d": 0.0861,
+     "lo": 0.0514,
+     "hi": 0.1167
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3538,
+    "test": 0.5237,
+    "test_mrr": 0.7263,
+    "d_test_vs_C": {
+     "d": 0.0395,
+     "lo": -0.0158,
+     "hi": 0.1053
+    }
+   }
+  },
+  "Hd1_mesh_0.1": {
+   "nnz_doc": 421.0,
+   "edges": null,
+   "ident": {
+    "dev": 0.8514,
+    "test": 0.8135,
+    "test_mrr": 0.9524,
+    "d_test_vs_C": {
+     "d": -0.0057,
+     "lo": -0.0159,
+     "hi": 0.0026
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4733,
+    "test": 0.5014,
+    "test_mrr": 0.7238,
+    "d_test_vs_C": {
+     "d": 0.0708,
+     "lo": 0.0361,
+     "hi": 0.1056
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3462,
+    "test": 0.5237,
+    "test_mrr": 0.7262,
+    "d_test_vs_C": {
+     "d": 0.0395,
+     "lo": -0.0158,
+     "hi": 0.1053
+    }
+   }
+  },
+  "Hd2_mesh_0.1": {
+   "nnz_doc": 422.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8514,
+    "test": 0.8135,
+    "test_mrr": 0.9543,
+    "d_test_vs_C": {
+     "d": -0.0057,
+     "lo": -0.0159,
+     "hi": 0.0026
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4733,
+    "test": 0.5139,
+    "test_mrr": 0.7294,
+    "d_test_vs_C": {
+     "d": 0.0833,
+     "lo": 0.05,
+     "hi": 0.1167
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3538,
+    "test": 0.5237,
+    "test_mrr": 0.7262,
+    "d_test_vs_C": {
+     "d": 0.0395,
+     "lo": -0.0158,
+     "hi": 0.1053
+    }
+   }
+  },
+  "H_mesh_0.25": {
+   "nnz_doc": 424.9,
+   "edges": 711,
+   "ident": {
+    "dev": 0.8504,
+    "test": 0.8139,
+    "test_mrr": 0.9559,
+    "d_test_vs_C": {
+     "d": -0.0053,
+     "lo": -0.0154,
+     "hi": 0.0028
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.5433,
+    "test": 0.5875,
+    "test_mrr": 0.7961,
+    "d_test_vs_C": {
+     "d": 0.1569,
+     "lo": 0.1125,
+     "hi": 0.2
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3462,
+    "test": 0.5316,
+    "test_mrr": 0.716,
+    "d_test_vs_C": {
+     "d": 0.0474,
+     "lo": -0.0053,
+     "hi": 0.1105
+    }
+   }
+  },
+  "S_mesh_0.25": {
+   "nnz_doc": 424.9,
+   "edges": null,
+   "ident": {
+    "dev": 0.8555,
+    "test": 0.8235,
+    "test_mrr": 0.9582,
+    "d_test_vs_C": {
+     "d": 0.0043,
+     "lo": -0.0076,
+     "hi": 0.0168
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.5433,
+    "test": 0.5861,
+    "test_mrr": 0.7961,
+    "d_test_vs_C": {
+     "d": 0.1556,
+     "lo": 0.1111,
+     "hi": 0.1986
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3462,
+    "test": 0.5395,
+    "test_mrr": 0.7137,
+    "d_test_vs_C": {
+     "d": 0.0553,
+     "lo": -0.0026,
+     "hi": 0.1263
+    }
+   }
+  },
+  "Hd1_mesh_0.25": {
+   "nnz_doc": 421.0,
+   "edges": null,
+   "ident": {
+    "dev": 0.8487,
+    "test": 0.8132,
+    "test_mrr": 0.9524,
+    "d_test_vs_C": {
+     "d": -0.006,
+     "lo": -0.0163,
+     "hi": 0.0023
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4967,
+    "test": 0.5514,
+    "test_mrr": 0.7488,
+    "d_test_vs_C": {
+     "d": 0.1208,
+     "lo": 0.0792,
+     "hi": 0.1611
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3385,
+    "test": 0.5289,
+    "test_mrr": 0.713,
+    "d_test_vs_C": {
+     "d": 0.0447,
+     "lo": -0.0106,
+     "hi": 0.1105
+    }
+   }
+  },
+  "Hd2_mesh_0.25": {
+   "nnz_doc": 422.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8504,
+    "test": 0.8139,
+    "test_mrr": 0.9559,
+    "d_test_vs_C": {
+     "d": -0.0053,
+     "lo": -0.0154,
+     "hi": 0.0028
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.53,
+    "test": 0.5778,
+    "test_mrr": 0.7857,
+    "d_test_vs_C": {
+     "d": 0.1472,
+     "lo": 0.1042,
+     "hi": 0.1889
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3462,
+    "test": 0.5289,
+    "test_mrr": 0.716,
+    "d_test_vs_C": {
+     "d": 0.0447,
+     "lo": -0.0105,
+     "hi": 0.1079
+    }
+   }
+  },
+  "H_mesh_0.5": {
+   "nnz_doc": 424.9,
+   "edges": 711,
+   "ident": {
+    "dev": 0.853,
+    "test": 0.8146,
+    "test_mrr": 0.9559,
+    "d_test_vs_C": {
+     "d": -0.0046,
+     "lo": -0.0138,
+     "hi": 0.0034
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.6367,
+    "test": 0.6917,
+    "test_mrr": 0.8489,
+    "d_test_vs_C": {
+     "d": 0.2611,
+     "lo": 0.2083,
+     "hi": 0.3153
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3692,
+    "test": 0.5605,
+    "test_mrr": 0.7448,
+    "d_test_vs_C": {
+     "d": 0.0763,
+     "lo": 0.0211,
+     "hi": 0.1368
+    }
+   }
+  },
+  "S_mesh_0.5": {
+   "nnz_doc": 424.9,
+   "edges": null,
+   "ident": {
+    "dev": 0.8359,
+    "test": 0.8136,
+    "test_mrr": 0.9591,
+    "d_test_vs_C": {
+     "d": -0.0056,
+     "lo": -0.0189,
+     "hi": 0.0077
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.6367,
+    "test": 0.6889,
+    "test_mrr": 0.8489,
+    "d_test_vs_C": {
+     "d": 0.2583,
+     "lo": 0.2056,
+     "hi": 0.3125
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3692,
+    "test": 0.5605,
+    "test_mrr": 0.7427,
+    "d_test_vs_C": {
+     "d": 0.0763,
+     "lo": 0.0105,
+     "hi": 0.1474
+    }
+   }
+  },
+  "Hd1_mesh_0.5": {
+   "nnz_doc": 421.0,
+   "edges": null,
+   "ident": {
+    "dev": 0.8487,
+    "test": 0.8135,
+    "test_mrr": 0.9517,
+    "d_test_vs_C": {
+     "d": -0.0057,
+     "lo": -0.016,
+     "hi": 0.003
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.5033,
+    "test": 0.5847,
+    "test_mrr": 0.7604,
+    "d_test_vs_C": {
+     "d": 0.1542,
+     "lo": 0.1014,
+     "hi": 0.2014
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3385,
+    "test": 0.5395,
+    "test_mrr": 0.7262,
+    "d_test_vs_C": {
+     "d": 0.0553,
+     "lo": -0.0053,
+     "hi": 0.1237
+    }
+   }
+  },
+  "Hd2_mesh_0.5": {
+   "nnz_doc": 422.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.853,
+    "test": 0.8132,
+    "test_mrr": 0.9559,
+    "d_test_vs_C": {
+     "d": -0.006,
+     "lo": -0.0165,
+     "hi": 0.0025
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.5867,
+    "test": 0.6417,
+    "test_mrr": 0.8209,
+    "d_test_vs_C": {
+     "d": 0.2111,
+     "lo": 0.1597,
+     "hi": 0.2611
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3462,
+    "test": 0.5526,
+    "test_mrr": 0.7404,
+    "d_test_vs_C": {
+     "d": 0.0684,
+     "lo": 0.0131,
+     "hi": 0.1316
+    }
+   }
+  },
+  "H_mesh_0.75": {
+   "nnz_doc": 424.9,
+   "edges": 711,
+   "ident": {
+    "dev": 0.8513,
+    "test": 0.8162,
+    "test_mrr": 0.9598,
+    "d_test_vs_C": {
+     "d": -0.003,
+     "lo": -0.0121,
+     "hi": 0.0048
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.7433,
+    "test": 0.7722,
+    "test_mrr": 0.9097,
+    "d_test_vs_C": {
+     "d": 0.3417,
+     "lo": 0.2875,
+     "hi": 0.3986
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4154,
+    "test": 0.5658,
+    "test_mrr": 0.7659,
+    "d_test_vs_C": {
+     "d": 0.0816,
+     "lo": 0.021,
+     "hi": 0.15
+    }
+   }
+  },
+  "S_mesh_0.75": {
+   "nnz_doc": 424.9,
+   "edges": null,
+   "ident": {
+    "dev": 0.8021,
+    "test": 0.7707,
+    "test_mrr": 0.9544,
+    "d_test_vs_C": {
+     "d": -0.0485,
+     "lo": -0.0642,
+     "hi": -0.0325
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.7433,
+    "test": 0.7653,
+    "test_mrr": 0.9097,
+    "d_test_vs_C": {
+     "d": 0.3347,
+     "lo": 0.2778,
+     "hi": 0.3931
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4154,
+    "test": 0.5553,
+    "test_mrr": 0.7456,
+    "d_test_vs_C": {
+     "d": 0.0711,
+     "lo": -0.0026,
+     "hi": 0.1474
+    }
+   }
+  },
+  "Hd1_mesh_0.75": {
+   "nnz_doc": 421.0,
+   "edges": null,
+   "ident": {
+    "dev": 0.8478,
+    "test": 0.8135,
+    "test_mrr": 0.9517,
+    "d_test_vs_C": {
+     "d": -0.0057,
+     "lo": -0.016,
+     "hi": 0.003
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.53,
+    "test": 0.5958,
+    "test_mrr": 0.7673,
+    "d_test_vs_C": {
+     "d": 0.1653,
+     "lo": 0.1111,
+     "hi": 0.2208
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3385,
+    "test": 0.5447,
+    "test_mrr": 0.713,
+    "d_test_vs_C": {
+     "d": 0.0605,
+     "lo": 0.0,
+     "hi": 0.1316
+    }
+   }
+  },
+  "Hd2_mesh_0.75": {
+   "nnz_doc": 422.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8504,
+    "test": 0.8139,
+    "test_mrr": 0.9578,
+    "d_test_vs_C": {
+     "d": -0.0053,
+     "lo": -0.0158,
+     "hi": 0.0035
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.6433,
+    "test": 0.675,
+    "test_mrr": 0.8273,
+    "d_test_vs_C": {
+     "d": 0.2444,
+     "lo": 0.193,
+     "hi": 0.2973
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3538,
+    "test": 0.5605,
+    "test_mrr": 0.7573,
+    "d_test_vs_C": {
+     "d": 0.0763,
+     "lo": 0.0184,
+     "hi": 0.1447
+    }
+   }
+  },
+  "H_mesh_1.0": {
+   "nnz_doc": 424.9,
+   "edges": 711,
+   "ident": {
+    "dev": 0.8513,
+    "test": 0.8183,
+    "test_mrr": 0.9598,
+    "d_test_vs_C": {
+     "d": -0.001,
+     "lo": -0.0094,
+     "hi": 0.0076
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.79,
+    "test": 0.8069,
+    "test_mrr": 0.9421,
+    "d_test_vs_C": {
+     "d": 0.3764,
+     "lo": 0.3194,
+     "hi": 0.4375
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4231,
+    "test": 0.5737,
+    "test_mrr": 0.7648,
+    "d_test_vs_C": {
+     "d": 0.0895,
+     "lo": 0.0263,
+     "hi": 0.1579
+    }
+   }
+  },
+  "S_mesh_1.0": {
+   "nnz_doc": 424.9,
+   "edges": null,
+   "ident": {
+    "dev": 0.7623,
+    "test": 0.7353,
+    "test_mrr": 0.9491,
+    "d_test_vs_C": {
+     "d": -0.0839,
+     "lo": -0.1064,
+     "hi": -0.0638
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.79,
+    "test": 0.7931,
+    "test_mrr": 0.9352,
+    "d_test_vs_C": {
+     "d": 0.3625,
+     "lo": 0.2985,
+     "hi": 0.4292
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4231,
+    "test": 0.5658,
+    "test_mrr": 0.7419,
+    "d_test_vs_C": {
+     "d": 0.0816,
+     "lo": 0.0026,
+     "hi": 0.1632
+    }
+   }
+  },
+  "Hd1_mesh_1.0": {
+   "nnz_doc": 421.0,
+   "edges": null,
+   "ident": {
+    "dev": 0.8478,
+    "test": 0.8128,
+    "test_mrr": 0.9517,
+    "d_test_vs_C": {
+     "d": -0.0064,
+     "lo": -0.0169,
+     "hi": 0.0025
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.5333,
+    "test": 0.6,
+    "test_mrr": 0.7805,
+    "d_test_vs_C": {
+     "d": 0.1694,
+     "lo": 0.1167,
+     "hi": 0.2236
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3308,
+    "test": 0.5474,
+    "test_mrr": 0.713,
+    "d_test_vs_C": {
+     "d": 0.0632,
+     "lo": 0.0026,
+     "hi": 0.1342
+    }
+   }
+  },
+  "Hd2_mesh_1.0": {
+   "nnz_doc": 422.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8504,
+    "test": 0.8151,
+    "test_mrr": 0.9578,
+    "d_test_vs_C": {
+     "d": -0.0041,
+     "lo": -0.0145,
+     "hi": 0.0041
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.6533,
+    "test": 0.6972,
+    "test_mrr": 0.8477,
+    "d_test_vs_C": {
+     "d": 0.2667,
+     "lo": 0.2139,
+     "hi": 0.3209
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3538,
+    "test": 0.5658,
+    "test_mrr": 0.7573,
+    "d_test_vs_C": {
+     "d": 0.0816,
+     "lo": 0.0211,
+     "hi": 0.15
+    }
+   }
+  },
+  "H0_hgnc": {
+   "nnz_doc": 418.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8512,
+    "test": 0.8173,
+    "test_mrr": 0.9549,
+    "d_test_vs_C": {
+     "d": -0.0019,
+     "lo": -0.0056,
+     "hi": 0.0015
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4375,
+    "test_mrr": 0.6417,
+    "d_test_vs_C": {
+     "d": 0.0069,
+     "lo": -0.0042,
+     "hi": 0.0194
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3077,
+    "test": 0.4921,
+    "test_mrr": 0.706,
+    "d_test_vs_C": {
+     "d": 0.0079,
+     "lo": -0.0184,
+     "hi": 0.0342
+    }
+   }
+  },
+  "H_hgnc_0.1": {
+   "nnz_doc": 422.5,
+   "edges": 1254,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.82,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0008,
+     "lo": -0.0035,
+     "hi": 0.0062
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4444,
+    "test_mrr": 0.6503,
+    "d_test_vs_C": {
+     "d": 0.0139,
+     "lo": 0.0014,
+     "hi": 0.0292
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3692,
+    "test": 0.6026,
+    "test_mrr": 0.7283,
+    "d_test_vs_C": {
+     "d": 0.1184,
+     "lo": 0.0763,
+     "hi": 0.1658
+    }
+   }
+  },
+  "S_hgnc_0.1": {
+   "nnz_doc": 422.5,
+   "edges": null,
+   "ident": {
+    "dev": 0.8493,
+    "test": 0.8257,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0064,
+     "lo": -0.0007,
+     "hi": 0.0146
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4444,
+    "test_mrr": 0.6503,
+    "d_test_vs_C": {
+     "d": 0.0139,
+     "lo": 0.0014,
+     "hi": 0.0292
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3692,
+    "test": 0.6053,
+    "test_mrr": 0.7327,
+    "d_test_vs_C": {
+     "d": 0.1211,
+     "lo": 0.0789,
+     "hi": 0.1685
+    }
+   }
+  },
+  "Hd1_hgnc_0.1": {
+   "nnz_doc": 420.7,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.82,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0008,
+     "lo": -0.0035,
+     "hi": 0.0062
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4417,
+    "test_mrr": 0.6487,
+    "d_test_vs_C": {
+     "d": 0.0111,
+     "lo": -0.0014,
+     "hi": 0.025
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3385,
+    "test": 0.5895,
+    "test_mrr": 0.7249,
+    "d_test_vs_C": {
+     "d": 0.1053,
+     "lo": 0.0632,
+     "hi": 0.15
+    }
+   }
+  },
+  "Hd2_hgnc_0.1": {
+   "nnz_doc": 421.8,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.82,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0008,
+     "lo": -0.0035,
+     "hi": 0.0062
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4444,
+    "test_mrr": 0.6503,
+    "d_test_vs_C": {
+     "d": 0.0139,
+     "lo": 0.0014,
+     "hi": 0.0292
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3692,
+    "test": 0.6026,
+    "test_mrr": 0.7283,
+    "d_test_vs_C": {
+     "d": 0.1184,
+     "lo": 0.0763,
+     "hi": 0.1658
+    }
+   }
+  },
+  "H_hgnc_0.25": {
+   "nnz_doc": 422.5,
+   "edges": 1254,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8196,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0004,
+     "lo": -0.0038,
+     "hi": 0.0058
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4431,
+    "test_mrr": 0.6526,
+    "d_test_vs_C": {
+     "d": 0.0125,
+     "lo": -0.0,
+     "hi": 0.0264
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4692,
+    "test": 0.6526,
+    "test_mrr": 0.8164,
+    "d_test_vs_C": {
+     "d": 0.1684,
+     "lo": 0.1211,
+     "hi": 0.2237
+    }
+   }
+  },
+  "S_hgnc_0.25": {
+   "nnz_doc": 422.5,
+   "edges": null,
+   "ident": {
+    "dev": 0.8485,
+    "test": 0.8281,
+    "test_mrr": 0.9554,
+    "d_test_vs_C": {
+     "d": 0.0089,
+     "lo": 0.0012,
+     "hi": 0.0174
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4431,
+    "test_mrr": 0.6457,
+    "d_test_vs_C": {
+     "d": 0.0125,
+     "lo": -0.0,
+     "hi": 0.0264
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4769,
+    "test": 0.6579,
+    "test_mrr": 0.834,
+    "d_test_vs_C": {
+     "d": 0.1737,
+     "lo": 0.1184,
+     "hi": 0.2368
+    }
+   }
+  },
+  "Hd1_hgnc_0.25": {
+   "nnz_doc": 420.7,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8196,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0004,
+     "lo": -0.0038,
+     "hi": 0.0058
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4417,
+    "test_mrr": 0.6487,
+    "d_test_vs_C": {
+     "d": 0.0111,
+     "lo": -0.0014,
+     "hi": 0.025
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3692,
+    "test": 0.6132,
+    "test_mrr": 0.7816,
+    "d_test_vs_C": {
+     "d": 0.1289,
+     "lo": 0.0789,
+     "hi": 0.1842
+    }
+   }
+  },
+  "Hd2_hgnc_0.25": {
+   "nnz_doc": 421.8,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8196,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0004,
+     "lo": -0.0038,
+     "hi": 0.0058
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4431,
+    "test_mrr": 0.6526,
+    "d_test_vs_C": {
+     "d": 0.0125,
+     "lo": -0.0,
+     "hi": 0.0264
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4615,
+    "test": 0.6421,
+    "test_mrr": 0.8033,
+    "d_test_vs_C": {
+     "d": 0.1579,
+     "lo": 0.1079,
+     "hi": 0.2158
+    }
+   }
+  },
+  "H_hgnc_0.5": {
+   "nnz_doc": 422.5,
+   "edges": 1254,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8211,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0019,
+     "lo": -0.0023,
+     "hi": 0.0069
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4458,
+    "test_mrr": 0.6595,
+    "d_test_vs_C": {
+     "d": 0.0153,
+     "lo": 0.0028,
+     "hi": 0.0306
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.5923,
+    "test": 0.7105,
+    "test_mrr": 0.8697,
+    "d_test_vs_C": {
+     "d": 0.2263,
+     "lo": 0.1684,
+     "hi": 0.2922
+    }
+   }
+  },
+  "S_hgnc_0.5": {
+   "nnz_doc": 422.5,
+   "edges": null,
+   "ident": {
+    "dev": 0.8494,
+    "test": 0.8264,
+    "test_mrr": 0.9514,
+    "d_test_vs_C": {
+     "d": 0.0072,
+     "lo": -0.0029,
+     "hi": 0.018
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4486,
+    "test_mrr": 0.6526,
+    "d_test_vs_C": {
+     "d": 0.0181,
+     "lo": 0.0056,
+     "hi": 0.0333
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.5923,
+    "test": 0.7079,
+    "test_mrr": 0.8697,
+    "d_test_vs_C": {
+     "d": 0.2237,
+     "lo": 0.1605,
+     "hi": 0.2974
+    }
+   }
+  },
+  "Hd1_hgnc_0.5": {
+   "nnz_doc": 420.7,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.82,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0008,
+     "lo": -0.0035,
+     "hi": 0.0062
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4431,
+    "test_mrr": 0.6487,
+    "d_test_vs_C": {
+     "d": 0.0125,
+     "lo": -0.0,
+     "hi": 0.0292
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4154,
+    "test": 0.6368,
+    "test_mrr": 0.7852,
+    "d_test_vs_C": {
+     "d": 0.1526,
+     "lo": 0.0974,
+     "hi": 0.2132
+    }
+   }
+  },
+  "Hd2_hgnc_0.5": {
+   "nnz_doc": 421.8,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.82,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0008,
+     "lo": -0.0035,
+     "hi": 0.0062
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4444,
+    "test_mrr": 0.6595,
+    "d_test_vs_C": {
+     "d": 0.0139,
+     "lo": 0.0014,
+     "hi": 0.0306
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.5538,
+    "test": 0.6789,
+    "test_mrr": 0.825,
+    "d_test_vs_C": {
+     "d": 0.1947,
+     "lo": 0.1368,
+     "hi": 0.2632
+    }
+   }
+  },
+  "H_hgnc_0.75": {
+   "nnz_doc": 422.5,
+   "edges": 1254,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8212,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.002,
+     "lo": -0.0027,
+     "hi": 0.0084
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.44,
+    "test": 0.4556,
+    "test_mrr": 0.6614,
+    "d_test_vs_C": {
+     "d": 0.025,
+     "lo": 0.0097,
+     "hi": 0.0431
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.6462,
+    "test": 0.7553,
+    "test_mrr": 0.8837,
+    "d_test_vs_C": {
+     "d": 0.2711,
+     "lo": 0.2079,
+     "hi": 0.3368
+    }
+   }
+  },
+  "S_hgnc_0.75": {
+   "nnz_doc": 422.5,
+   "edges": null,
+   "ident": {
+    "dev": 0.8374,
+    "test": 0.8203,
+    "test_mrr": 0.9466,
+    "d_test_vs_C": {
+     "d": 0.0011,
+     "lo": -0.011,
+     "hi": 0.0144
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.44,
+    "test": 0.4569,
+    "test_mrr": 0.6545,
+    "d_test_vs_C": {
+     "d": 0.0264,
+     "lo": 0.0097,
+     "hi": 0.0472
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.6615,
+    "test": 0.7553,
+    "test_mrr": 0.8881,
+    "d_test_vs_C": {
+     "d": 0.2711,
+     "lo": 0.2026,
+     "hi": 0.3421
+    }
+   }
+  },
+  "Hd1_hgnc_0.75": {
+   "nnz_doc": 420.7,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8205,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0013,
+     "lo": -0.0035,
+     "hi": 0.0076
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4367,
+    "test": 0.4431,
+    "test_mrr": 0.6487,
+    "d_test_vs_C": {
+     "d": 0.0125,
+     "lo": -0.0,
+     "hi": 0.0292
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4308,
+    "test": 0.6579,
+    "test_mrr": 0.7962,
+    "d_test_vs_C": {
+     "d": 0.1737,
+     "lo": 0.1158,
+     "hi": 0.2395
+    }
+   }
+  },
+  "Hd2_hgnc_0.75": {
+   "nnz_doc": 421.8,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8205,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0013,
+     "lo": -0.0035,
+     "hi": 0.0076
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4367,
+    "test": 0.4486,
+    "test_mrr": 0.6614,
+    "d_test_vs_C": {
+     "d": 0.0181,
+     "lo": 0.0041,
+     "hi": 0.0347
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.6,
+    "test": 0.7026,
+    "test_mrr": 0.8354,
+    "d_test_vs_C": {
+     "d": 0.2184,
+     "lo": 0.1579,
+     "hi": 0.2921
+    }
+   }
+  },
+  "H_hgnc_1.0": {
+   "nnz_doc": 422.5,
+   "edges": 1254,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8216,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0024,
+     "lo": -0.0023,
+     "hi": 0.0087
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4467,
+    "test": 0.4556,
+    "test_mrr": 0.6637,
+    "d_test_vs_C": {
+     "d": 0.025,
+     "lo": 0.0097,
+     "hi": 0.0431
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.7,
+    "test": 0.7711,
+    "test_mrr": 0.8846,
+    "d_test_vs_C": {
+     "d": 0.2868,
+     "lo": 0.2211,
+     "hi": 0.3526
+    }
+   }
+  },
+  "S_hgnc_1.0": {
+   "nnz_doc": 422.5,
+   "edges": null,
+   "ident": {
+    "dev": 0.8196,
+    "test": 0.809,
+    "test_mrr": 0.9464,
+    "d_test_vs_C": {
+     "d": -0.0102,
+     "lo": -0.0253,
+     "hi": 0.0047
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.45,
+    "test": 0.4556,
+    "test_mrr": 0.6568,
+    "d_test_vs_C": {
+     "d": 0.025,
+     "lo": 0.0069,
+     "hi": 0.0458
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.7154,
+    "test": 0.7737,
+    "test_mrr": 0.889,
+    "d_test_vs_C": {
+     "d": 0.2895,
+     "lo": 0.2158,
+     "hi": 0.3632
+    }
+   }
+  },
+  "Hd1_hgnc_1.0": {
+   "nnz_doc": 420.7,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8205,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0013,
+     "lo": -0.0035,
+     "hi": 0.0076
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4367,
+    "test": 0.4431,
+    "test_mrr": 0.6487,
+    "d_test_vs_C": {
+     "d": 0.0125,
+     "lo": -0.0,
+     "hi": 0.0292
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4462,
+    "test": 0.6605,
+    "test_mrr": 0.7971,
+    "d_test_vs_C": {
+     "d": 0.1763,
+     "lo": 0.1184,
+     "hi": 0.2421
+    }
+   }
+  },
+  "Hd2_hgnc_1.0": {
+   "nnz_doc": 421.8,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.8205,
+    "test_mrr": 0.9551,
+    "d_test_vs_C": {
+     "d": 0.0013,
+     "lo": -0.0035,
+     "hi": 0.0076
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4367,
+    "test": 0.4486,
+    "test_mrr": 0.6637,
+    "d_test_vs_C": {
+     "d": 0.0181,
+     "lo": 0.0041,
+     "hi": 0.0347
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.6231,
+    "test": 0.7079,
+    "test_mrr": 0.836,
+    "d_test_vs_C": {
+     "d": 0.2237,
+     "lo": 0.1632,
+     "hi": 0.2948
+    }
+   }
+  },
+  "H0_both": {
+   "nnz_doc": 419.7,
+   "edges": null,
+   "ident": {
+    "dev": 0.8436,
+    "test": 0.8082,
+    "test_mrr": 0.952,
+    "d_test_vs_C": {
+     "d": -0.011,
+     "lo": -0.0221,
+     "hi": -0.0012
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4333,
+    "test": 0.4306,
+    "test_mrr": 0.6564,
+    "d_test_vs_C": {
+     "d": 0.0,
+     "lo": -0.0208,
+     "hi": 0.0209
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3308,
+    "test": 0.5026,
+    "test_mrr": 0.7149,
+    "d_test_vs_C": {
+     "d": 0.0184,
+     "lo": -0.0368,
+     "hi": 0.0842
+    }
+   }
+  },
+  "H_both_0.1": {
+   "nnz_doc": 429.3,
+   "edges": 1965,
+   "ident": {
+    "dev": 0.8479,
+    "test": 0.8111,
+    "test_mrr": 0.9543,
+    "d_test_vs_C": {
+     "d": -0.0081,
+     "lo": -0.019,
+     "hi": 0.0018
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.48,
+    "test": 0.5167,
+    "test_mrr": 0.719,
+    "d_test_vs_C": {
+     "d": 0.0861,
+     "lo": 0.0514,
+     "hi": 0.1194
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3846,
+    "test": 0.6289,
+    "test_mrr": 0.7774,
+    "d_test_vs_C": {
+     "d": 0.1447,
+     "lo": 0.0842,
+     "hi": 0.2159
+    }
+   }
+  },
+  "S_both_0.1": {
+   "nnz_doc": 429.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.8521,
+    "test": 0.82,
+    "test_mrr": 0.9564,
+    "d_test_vs_C": {
+     "d": 0.0008,
+     "lo": -0.0118,
+     "hi": 0.0133
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.48,
+    "test": 0.5167,
+    "test_mrr": 0.719,
+    "d_test_vs_C": {
+     "d": 0.0861,
+     "lo": 0.0514,
+     "hi": 0.1194
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3846,
+    "test": 0.6237,
+    "test_mrr": 0.7766,
+    "d_test_vs_C": {
+     "d": 0.1395,
+     "lo": 0.0789,
+     "hi": 0.2132
+    }
+   }
+  },
+  "Hd1_both_0.1": {
+   "nnz_doc": 423.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8462,
+    "test": 0.8108,
+    "test_mrr": 0.9524,
+    "d_test_vs_C": {
+     "d": -0.0085,
+     "lo": -0.0193,
+     "hi": 0.0017
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4767,
+    "test": 0.5042,
+    "test_mrr": 0.711,
+    "d_test_vs_C": {
+     "d": 0.0736,
+     "lo": 0.0403,
+     "hi": 0.107
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3615,
+    "test": 0.6105,
+    "test_mrr": 0.7761,
+    "d_test_vs_C": {
+     "d": 0.1263,
+     "lo": 0.0684,
+     "hi": 0.1947
+    }
+   }
+  },
+  "Hd2_both_0.1": {
+   "nnz_doc": 426.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.8479,
+    "test": 0.8111,
+    "test_mrr": 0.9543,
+    "d_test_vs_C": {
+     "d": -0.0081,
+     "lo": -0.019,
+     "hi": 0.0018
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.48,
+    "test": 0.5125,
+    "test_mrr": 0.7179,
+    "d_test_vs_C": {
+     "d": 0.0819,
+     "lo": 0.0472,
+     "hi": 0.1153
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3846,
+    "test": 0.6263,
+    "test_mrr": 0.7766,
+    "d_test_vs_C": {
+     "d": 0.1421,
+     "lo": 0.0842,
+     "hi": 0.2132
+    }
+   }
+  },
+  "H_both_0.25": {
+   "nnz_doc": 429.3,
+   "edges": 1965,
+   "ident": {
+    "dev": 0.8478,
+    "test": 0.8119,
+    "test_mrr": 0.9559,
+    "d_test_vs_C": {
+     "d": -0.0073,
+     "lo": -0.018,
+     "hi": 0.0024
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.54,
+    "test": 0.5847,
+    "test_mrr": 0.8007,
+    "d_test_vs_C": {
+     "d": 0.1542,
+     "lo": 0.1083,
+     "hi": 0.1973
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4615,
+    "test": 0.6816,
+    "test_mrr": 0.8429,
+    "d_test_vs_C": {
+     "d": 0.1974,
+     "lo": 0.1342,
+     "hi": 0.2659
+    }
+   }
+  },
+  "S_both_0.25": {
+   "nnz_doc": 429.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.8483,
+    "test": 0.8248,
+    "test_mrr": 0.9592,
+    "d_test_vs_C": {
+     "d": 0.0056,
+     "lo": -0.0056,
+     "hi": 0.0176
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.54,
+    "test": 0.5847,
+    "test_mrr": 0.8007,
+    "d_test_vs_C": {
+     "d": 0.1542,
+     "lo": 0.1083,
+     "hi": 0.1972
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4692,
+    "test": 0.6763,
+    "test_mrr": 0.8416,
+    "d_test_vs_C": {
+     "d": 0.1921,
+     "lo": 0.1289,
+     "hi": 0.2632
+    }
+   }
+  },
+  "Hd1_both_0.25": {
+   "nnz_doc": 423.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8478,
+    "test": 0.8108,
+    "test_mrr": 0.9524,
+    "d_test_vs_C": {
+     "d": -0.0085,
+     "lo": -0.0192,
+     "hi": 0.0016
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.5,
+    "test": 0.5528,
+    "test_mrr": 0.7418,
+    "d_test_vs_C": {
+     "d": 0.1222,
+     "lo": 0.0792,
+     "hi": 0.1639
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3923,
+    "test": 0.6421,
+    "test_mrr": 0.8086,
+    "d_test_vs_C": {
+     "d": 0.1579,
+     "lo": 0.0895,
+     "hi": 0.2316
+    }
+   }
+  },
+  "Hd2_both_0.25": {
+   "nnz_doc": 426.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.8478,
+    "test": 0.8119,
+    "test_mrr": 0.9559,
+    "d_test_vs_C": {
+     "d": -0.0073,
+     "lo": -0.018,
+     "hi": 0.0024
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.53,
+    "test": 0.5764,
+    "test_mrr": 0.7903,
+    "d_test_vs_C": {
+     "d": 0.1458,
+     "lo": 0.1027,
+     "hi": 0.1875
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4538,
+    "test": 0.6658,
+    "test_mrr": 0.8218,
+    "d_test_vs_C": {
+     "d": 0.1816,
+     "lo": 0.1158,
+     "hi": 0.2553
+    }
+   }
+  },
+  "H_both_0.5": {
+   "nnz_doc": 429.3,
+   "edges": 1965,
+   "ident": {
+    "dev": 0.8478,
+    "test": 0.8145,
+    "test_mrr": 0.9559,
+    "d_test_vs_C": {
+     "d": -0.0047,
+     "lo": -0.0142,
+     "hi": 0.0053
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.63,
+    "test": 0.7042,
+    "test_mrr": 0.8396,
+    "d_test_vs_C": {
+     "d": 0.2736,
+     "lo": 0.2208,
+     "hi": 0.325
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.6308,
+    "test": 0.7342,
+    "test_mrr": 0.8936,
+    "d_test_vs_C": {
+     "d": 0.25,
+     "lo": 0.1842,
+     "hi": 0.3211
+    }
+   }
+  },
+  "S_both_0.5": {
+   "nnz_doc": 429.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.8272,
+    "test": 0.8143,
+    "test_mrr": 0.9531,
+    "d_test_vs_C": {
+     "d": -0.005,
+     "lo": -0.0184,
+     "hi": 0.0086
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.6367,
+    "test": 0.6986,
+    "test_mrr": 0.8396,
+    "d_test_vs_C": {
+     "d": 0.2681,
+     "lo": 0.2166,
+     "hi": 0.3222
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.6308,
+    "test": 0.7211,
+    "test_mrr": 0.9111,
+    "d_test_vs_C": {
+     "d": 0.2368,
+     "lo": 0.1737,
+     "hi": 0.3079
+    }
+   }
+  },
+  "Hd1_both_0.5": {
+   "nnz_doc": 423.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8469,
+    "test": 0.8115,
+    "test_mrr": 0.9517,
+    "d_test_vs_C": {
+     "d": -0.0077,
+     "lo": -0.0179,
+     "hi": 0.0026
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.4933,
+    "test": 0.5889,
+    "test_mrr": 0.7531,
+    "d_test_vs_C": {
+     "d": 0.1583,
+     "lo": 0.1083,
+     "hi": 0.2056
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4308,
+    "test": 0.6711,
+    "test_mrr": 0.8123,
+    "d_test_vs_C": {
+     "d": 0.1868,
+     "lo": 0.1184,
+     "hi": 0.2632
+    }
+   }
+  },
+  "Hd2_both_0.5": {
+   "nnz_doc": 426.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.8478,
+    "test": 0.8119,
+    "test_mrr": 0.9559,
+    "d_test_vs_C": {
+     "d": -0.0073,
+     "lo": -0.0178,
+     "hi": 0.0029
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.5767,
+    "test": 0.6458,
+    "test_mrr": 0.8186,
+    "d_test_vs_C": {
+     "d": 0.2153,
+     "lo": 0.1653,
+     "hi": 0.2639
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.5692,
+    "test": 0.6974,
+    "test_mrr": 0.8278,
+    "d_test_vs_C": {
+     "d": 0.2132,
+     "lo": 0.1447,
+     "hi": 0.2868
+    }
+   }
+  },
+  "H_both_0.75": {
+   "nnz_doc": 429.3,
+   "edges": 1965,
+   "ident": {
+    "dev": 0.8478,
+    "test": 0.8166,
+    "test_mrr": 0.9598,
+    "d_test_vs_C": {
+     "d": -0.0026,
+     "lo": -0.0124,
+     "hi": 0.0072
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.74,
+    "test": 0.7792,
+    "test_mrr": 0.9028,
+    "d_test_vs_C": {
+     "d": 0.3486,
+     "lo": 0.2931,
+     "hi": 0.4069
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.7,
+    "test": 0.7789,
+    "test_mrr": 0.9079,
+    "d_test_vs_C": {
+     "d": 0.2947,
+     "lo": 0.2263,
+     "hi": 0.3684
+    }
+   }
+  },
+  "S_both_0.75": {
+   "nnz_doc": 429.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.7788,
+    "test": 0.7803,
+    "test_mrr": 0.9543,
+    "d_test_vs_C": {
+     "d": -0.0389,
+     "lo": -0.0564,
+     "hi": -0.0208
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.7433,
+    "test": 0.7708,
+    "test_mrr": 0.9028,
+    "d_test_vs_C": {
+     "d": 0.3403,
+     "lo": 0.2819,
+     "hi": 0.3987
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.7154,
+    "test": 0.7526,
+    "test_mrr": 0.8947,
+    "d_test_vs_C": {
+     "d": 0.2684,
+     "lo": 0.1947,
+     "hi": 0.3447
+    }
+   }
+  },
+  "Hd1_both_0.75": {
+   "nnz_doc": 423.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8461,
+    "test": 0.812,
+    "test_mrr": 0.9517,
+    "d_test_vs_C": {
+     "d": -0.0072,
+     "lo": -0.018,
+     "hi": 0.0038
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.5233,
+    "test": 0.6,
+    "test_mrr": 0.7554,
+    "d_test_vs_C": {
+     "d": 0.1694,
+     "lo": 0.1153,
+     "hi": 0.225
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4538,
+    "test": 0.6974,
+    "test_mrr": 0.8276,
+    "d_test_vs_C": {
+     "d": 0.2132,
+     "lo": 0.1421,
+     "hi": 0.2895
+    }
+   }
+  },
+  "Hd2_both_0.75": {
+   "nnz_doc": 426.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.8469,
+    "test": 0.8135,
+    "test_mrr": 0.9578,
+    "d_test_vs_C": {
+     "d": -0.0057,
+     "lo": -0.0164,
+     "hi": 0.0047
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.64,
+    "test": 0.6806,
+    "test_mrr": 0.8203,
+    "d_test_vs_C": {
+     "d": 0.25,
+     "lo": 0.1986,
+     "hi": 0.3014
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.6385,
+    "test": 0.7289,
+    "test_mrr": 0.8458,
+    "d_test_vs_C": {
+     "d": 0.2447,
+     "lo": 0.1763,
+     "hi": 0.3158
+    }
+   }
+  },
+  "H_both_1.0": {
+   "nnz_doc": 429.3,
+   "edges": 1965,
+   "ident": {
+    "dev": 0.8478,
+    "test": 0.819,
+    "test_mrr": 0.9598,
+    "d_test_vs_C": {
+     "d": -0.0002,
+     "lo": -0.0104,
+     "hi": 0.0101
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.7933,
+    "test": 0.8139,
+    "test_mrr": 0.9352,
+    "d_test_vs_C": {
+     "d": 0.3833,
+     "lo": 0.325,
+     "hi": 0.4431
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.7615,
+    "test": 0.7947,
+    "test_mrr": 0.9087,
+    "d_test_vs_C": {
+     "d": 0.3105,
+     "lo": 0.2395,
+     "hi": 0.3816
+    }
+   }
+  },
+  "S_both_1.0": {
+   "nnz_doc": 429.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.7536,
+    "test": 0.7483,
+    "test_mrr": 0.9491,
+    "d_test_vs_C": {
+     "d": -0.0709,
+     "lo": -0.0938,
+     "hi": -0.0482
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.7933,
+    "test": 0.7972,
+    "test_mrr": 0.9248,
+    "d_test_vs_C": {
+     "d": 0.3667,
+     "lo": 0.2972,
+     "hi": 0.4319
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.7769,
+    "test": 0.7579,
+    "test_mrr": 0.8835,
+    "d_test_vs_C": {
+     "d": 0.2737,
+     "lo": 0.1894,
+     "hi": 0.3579
+    }
+   }
+  },
+  "Hd1_both_1.0": {
+   "nnz_doc": 423.6,
+   "edges": null,
+   "ident": {
+    "dev": 0.8461,
+    "test": 0.8116,
+    "test_mrr": 0.9517,
+    "d_test_vs_C": {
+     "d": -0.0076,
+     "lo": -0.0192,
+     "hi": 0.0036
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.53,
+    "test": 0.6042,
+    "test_mrr": 0.7693,
+    "d_test_vs_C": {
+     "d": 0.1736,
+     "lo": 0.1194,
+     "hi": 0.2292
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.4769,
+    "test": 0.6974,
+    "test_mrr": 0.8285,
+    "d_test_vs_C": {
+     "d": 0.2132,
+     "lo": 0.1421,
+     "hi": 0.2895
+    }
+   }
+  },
+  "Hd2_both_1.0": {
+   "nnz_doc": 426.3,
+   "edges": null,
+   "ident": {
+    "dev": 0.8469,
+    "test": 0.8147,
+    "test_mrr": 0.9578,
+    "d_test_vs_C": {
+     "d": -0.0045,
+     "lo": -0.015,
+     "hi": 0.0058
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.6533,
+    "test": 0.7,
+    "test_mrr": 0.8408,
+    "d_test_vs_C": {
+     "d": 0.2694,
+     "lo": 0.2167,
+     "hi": 0.3236
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.6769,
+    "test": 0.7289,
+    "test_mrr": 0.8467,
+    "d_test_vs_C": {
+     "d": 0.2447,
+     "lo": 0.1763,
+     "hi": 0.3158
+    }
+   }
+  },
+  "bm25_raw": {
+   "nnz_doc": null,
+   "edges": null,
+   "ident": {
+    "dev": 0.5363,
+    "test": 0.5977,
+    "test_mrr": 0.861,
+    "d_test_vs_C": {
+     "d": -0.2216,
+     "lo": -0.2668,
+     "hi": -0.1728
+    }
+   },
+   "fam_mesh": {
+    "dev": 0.43,
+    "test": 0.3972,
+    "test_mrr": 0.5857,
+    "d_test_vs_C": {
+     "d": -0.0333,
+     "lo": -0.0736,
+     "hi": 0.0014
+    }
+   },
+   "fam_hgnc": {
+    "dev": 0.3385,
+    "test": 0.4842,
+    "test_mrr": 0.7149,
+    "d_test_vs_C": {
+     "d": 0.0,
+     "lo": -0.0684,
+     "hi": 0.0816
+    }
+   }
+  }
+ },
+ "truncation_topk": {
+  "C_top8": {
+   "ident": 0.5826,
+   "fam_mesh": 0.325,
+   "fam_hgnc": 0.4158,
+   "nnz_doc": 8.1,
+   "d_ident_vs_full": {
+    "d": -0.2366,
+    "lo": -0.2631,
+    "hi": -0.2104
+   }
+  },
+  "H_both_top8": {
+   "ident": 0.5179,
+   "fam_mesh": 0.8431,
+   "fam_hgnc": 0.8632,
+   "nnz_doc": 10.4,
+   "d_ident_vs_full": {
+    "d": -0.3012,
+    "lo": -0.3333,
+    "hi": -0.2695
+   }
+  },
+  "C_top16": {
+   "ident": 0.6724,
+   "fam_mesh": 0.3708,
+   "fam_hgnc": 0.4658,
+   "nnz_doc": 16.1,
+   "d_ident_vs_full": {
+    "d": -0.1468,
+    "lo": -0.1691,
+    "hi": -0.1262
+   }
+  },
+  "H_both_top16": {
+   "ident": 0.636,
+   "fam_mesh": 0.825,
+   "fam_hgnc": 0.8421,
+   "nnz_doc": 17.2,
+   "d_ident_vs_full": {
+    "d": -0.183,
+    "lo": -0.2088,
+    "hi": -0.1579
+   }
+  },
+  "C_top32": {
+   "ident": 0.7488,
+   "fam_mesh": 0.3972,
+   "fam_hgnc": 0.4868,
+   "nnz_doc": 32.0,
+   "d_ident_vs_full": {
+    "d": -0.0704,
+    "lo": -0.0844,
+    "hi": -0.0557
+   }
+  },
+  "H_both_top32": {
+   "ident": 0.7387,
+   "fam_mesh": 0.8153,
+   "fam_hgnc": 0.8184,
+   "nnz_doc": 32.5,
+   "d_ident_vs_full": {
+    "d": -0.0803,
+    "lo": -0.096,
+    "hi": -0.0669
+   }
+  },
+  "C_top64": {
+   "ident": 0.7968,
+   "fam_mesh": 0.4056,
+   "fam_hgnc": 0.4895,
+   "nnz_doc": 64.0,
+   "d_ident_vs_full": {
+    "d": -0.0224,
+    "lo": -0.0309,
+    "hi": -0.0146
+   }
+  },
+  "H_both_top64": {
+   "ident": 0.7909,
+   "fam_mesh": 0.7931,
+   "fam_hgnc": 0.7947,
+   "nnz_doc": 64.3,
+   "d_ident_vs_full": {
+    "d": -0.0281,
+    "lo": -0.0373,
+    "hi": -0.0196
+   }
+  },
+  "C_top128": {
+   "ident": 0.8176,
+   "fam_mesh": 0.425,
+   "fam_hgnc": 0.4921,
+   "nnz_doc": 128.0,
+   "d_ident_vs_full": {
+    "d": -0.0016,
+    "lo": -0.0039,
+    "hi": 0.0008
+   }
+  },
+  "H_both_top128": {
+   "ident": 0.8186,
+   "fam_mesh": 0.8111,
+   "fam_hgnc": 0.7947,
+   "nnz_doc": 128.1,
+   "d_ident_vs_full": {
+    "d": -0.0004,
+    "lo": -0.0031,
+    "hi": 0.0019
+   }
+  }
+ },
+ "seconds": 1120.1
+}
