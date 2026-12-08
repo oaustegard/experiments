@@ -40,9 +40,9 @@ button:disabled, select:disabled, input:disabled { opacity:.5; cursor:not-allowe
 .samples button small { display:block; color:var(--mute); font-size:.74rem; line-height:1.2; }
 .samples button span { line-height:1.2; }
 #status { min-height:1.4em; margin:.5rem 0 0; }
-#status.err, #nogpu { color: var(--err); }
+#status.err, #nogpu, #toosmall { color: var(--err); }
 #status.warn { color: var(--warn); }
-#nogpu, #mocknote { margin: 12px 0 0; padding: 10px 14px; border: 1px solid currentColor; border-radius: 8px; }
+#nogpu, #toosmall, #mocknote { margin: 12px 0 0; padding: 10px 14px; border: 1px solid currentColor; border-radius: 8px; }
 #mocknote { color: var(--warn); }
 progress { width:100%; height:8px; margin-top:8px; }
 #stats { font-size:.85rem; color:var(--mute); font-family: var(--mono); min-height:1.3em; }
@@ -77,7 +77,8 @@ kbd { font: .85em var(--mono); border:1px solid var(--line); border-radius:4px; 
 <body>
 <main>
 <h1>Unlimited-SVG, in a tab</h1>
-<p class="lede">Baidu's <a href="https://huggingface.co/baidu/Unlimited-SVG">Unlimited-SVG</a> redraws an image as a structured, editable SVG. Here it runs in this tab, on your GPU through WebGPU. The first time, the page downloads the model's weights (about <span id="gb-q4">1.6 GB</span> at 4 bits, more at 8 bits) and your browser keeps them in its cache for next time. Besides the page itself, the weights are all it downloads, and no image you load leaves your device. The SVG is written token by token, and the preview draws it as it grows.</p>
+<p class="lede">Baidu's <a href="https://huggingface.co/baidu/Unlimited-SVG">Unlimited-SVG</a> redraws an image as a structured, editable SVG. Here it runs in this tab, on your GPU through WebGPU. The first time, the page downloads the model's weights (about <span id="gb-q4">1.6 GB</span> at 4 bits, more at 8 bits) and your browser keeps them in its cache for next time. Besides the page itself, the weights are all it downloads, and no image you load leaves your device. It needs a laptop or desktop with at least 8 GB of memory; phones and tablets cannot hold the model. The SVG is written token by token, and the preview draws it as it grows.</p>
+<p id="toosmall" hidden role="alert"></p>
 <p id="nogpu" hidden role="alert">WebGPU is not available in this browser, so this page cannot run the model. Try a recent Chrome or Edge, or Safari 26.</p>
 <p id="mocknote" hidden role="note">Mock mode: this is a fixed sample SVG, not one made from your image, and nothing is downloaded.</p>
 

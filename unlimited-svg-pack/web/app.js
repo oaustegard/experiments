@@ -6,7 +6,7 @@
 //   ?pack=q4|int8       which download to select; any other value is taken as the pack's base URL (with a / at the end)
 //   ?size=512 ?temp=0.3 ?max=4096 ?seed=7     initial settings
 //   ?log=1              the GPU bridge's page log (relay.js)
-const BUILD = "2026-12-08-b";   // keep equal to build.json
+const BUILD = "2026-12-08-c";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "unlimited-svg", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -49,7 +49,7 @@ const SAMPLES = [
 ];
 
 const $ = (id) => document.getElementById(id);
-const E = Object.fromEntries(["nogpu", "mocknote", "pack", "packinfo", "packnote", "size", "temp", "maxtok", "seed", "reseed", "drop", "file", "imginfo", "samples",
+const E = Object.fromEntries(["nogpu", "toosmall", "mocknote", "pack", "packinfo", "packnote", "size", "temp", "maxtok", "seed", "reseed", "drop", "file", "imginfo", "samples",
   "go", "stop", "copy", "dl", "bar", "status", "stats", "inimg", "inempty", "inname", "preview", "outinfo", "outnote", "raw", "srcinfo"].map((k) => [k, $(k)]));   // looked up once: ids inside an SVG cannot shadow them
 const state = { adapter: null, device: null, engine: null, engineKey: null, image: null, abort: null, busy: false, run: null, prep: null };
 window.__usvg = { state, SV, PRE };
@@ -137,11 +137,35 @@ const mock = {
 };
 
 // --- WebGPU --------------------------------------------------------------------------------------------------
+// Phones and tablets crash: the 4-bit model alone is 1.65 GB of GPU buffers, past what a mobile tab may hold, and the
+// browser kills the tab rather than failing an allocation the page could catch. So the page refuses them before any
+// download. WebGPU does not report GPU memory; navigator.deviceMemory (Chromium only, in GB, capped at 8) is the one
+// size signal a page gets. ?force=1 skips the check, for a desktop it misjudges.
+export const MIN_RAM_GB = 8;
+const FORCE = ["1", "true", "yes"].includes(params.get("force"));
+function deviceTooSmall() {
+  const ua = navigator.userAgent || "";
+  const mobile = (navigator.userAgentData && navigator.userAgentData.mobile) || /iPhone|iPad|iPod|Android|Mobile/i.test(ua)
+    || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);   // iPadOS asks for the desktop site and says it is a Mac
+  if (mobile) return "a phone or tablet";
+  const ram = navigator.deviceMemory;
+  if (typeof ram === "number" && ram < MIN_RAM_GB) return `a device that reports ${ram} GB of memory`;
+  return null;
+}
 async function initGPU() {
+  const small = deviceTooSmall();
+  if (small) {
+    L.warn("device refused", { why: small, ua: navigator.userAgent, ram: navigator.deviceMemory ?? null, touch: navigator.maxTouchPoints, forced: FORCE });
+    if (!FORCE) { E.toosmall.textContent = `This page needs a laptop or desktop with at least ${MIN_RAM_GB} GB of memory, and this looks like ${small}. The model takes about 1.7 GB of GPU memory, which crashes a phone's browser tab, so the page will not load it here.`; E.toosmall.hidden = false; return false; }
+  }
   if (!navigator.gpu) { E.nogpu.hidden = false; L.warn("no navigator.gpu"); return false; }
   let adapter = null;
   try { adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }); } catch (e) { L.warn("requestAdapter failed", { message: String(e && e.message || e) }); }
   if (!adapter) { E.nogpu.hidden = false; L.warn("no adapter"); return false; }
+  if ((adapter.info && adapter.info.isFallbackAdapter) || adapter.isFallbackAdapter) {
+    L.warn("fallback adapter refused", { forced: FORCE });
+    if (!FORCE) { E.toosmall.textContent = "This browser offers only a software GPU, which would take hours per image. Turn on hardware acceleration in its settings, or use another browser."; E.toosmall.hidden = false; return false; }
+  }
   state.adapter = adapter;
   const info = adapter.info || {};
   L.log("adapter", { vendor: info.vendor, arch: info.architecture, desc: info.description, features: [...adapter.features].sort().join(","),
