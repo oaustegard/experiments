@@ -76,10 +76,20 @@ pack `r15,tab=r63` (5-bit matrices, 7-bit token table):
 | 26 s | 98 ms | 60 ms | 146 ms | 7 ms | 311 ms |
 | 46 s, 2 pieces | 134 ms | 129 ms | 305 ms | 17 ms | 585 ms |
 
-<!-- 4BIT -->
+The shipped 4-bit pack `nano-g128` on the same Mac and clips:
 
-Loading that pack from R2 (Cloudflare object storage) took 39.2 s on that machine, cold. Text matched the Hugging Face model on all three
-clips. The job is [`bridge/time-job.js`](bridge/time-job.js), run through the GPU Bridge, which runs a job
+| clip | mel | encode | decode | align | total |
+|---|---:|---:|---:|---:|---:|
+| 10 s | 58 ms | 32 ms | 53 ms | 4 ms | 145 ms |
+| 26 s | 374 ms | 65 ms | 104 ms | 9 ms | 549 ms |
+| 46 s, 2 pieces | 125 ms | 107 ms | 275 ms | 8 ms | 506 ms |
+
+Decoding is 10 to 29% faster with 4-bit weights and encoding is within 17% either way. The mel step runs the
+same code for both packs, so its 374 ms on the 26 s clip is variation on the machine. The 4-bit pack produced the
+same text as the 5-bit pack on all three clips.
+
+Loading the 5-bit pack from R2 (Cloudflare object storage) took 39.2 s on that machine, cold. The 4-bit
+pack's load took 4.5 s on its third attempt, after two failed fetches, so it is not a cold measurement. The 5-bit pack's text matched the Hugging Face model on all three clips. The job is [`bridge/time-job.js`](bridge/time-job.js), run through the GPU Bridge, which runs a job
 in a browser tab on Oskar's laptop.
 
 ## Limits
