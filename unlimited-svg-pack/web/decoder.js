@@ -225,7 +225,7 @@ export class Decoder {
     // every shader both passes use, compiled together
     this._collect = new Map();
     const nil = this.w.layers.map(() => ({ K: null, V: null }));
-    this._recordDecode([], nil, { k: 1, seed: 0, invT: 1 });
+    this._recordDecode([], nil, { k: 1, seed: 0, invT: 1, ngram: 20 });
     this._recordPrefill([], nil, {}, 0, 1, true);
     const shaders = this._collect;
     this._collect = null;
@@ -271,6 +271,8 @@ export class Decoder {
       this._norm(list, this.w.norm, X, b.xn, 1, xrow);
       this._mv(list, this.w.head, b.xn, b.logits);
     }
+    if (sm.ngram > 1) this._step(list, "ngramban", () => KN.ngramBanWGSL(), { a: [sm.ngram, this.maxCtx] }, [b.st, b.out, b.logits],
+      Math.ceil(this.maxCtx / 256));
     this._step(list, `sample_${fkey(t)}`, () => KN.sampleWGSL(t.fmt, t.G), { a: [c.V, sm.k, sm.seed, this.maxCtx], b: [c.H], f: [sm.invT] },
       [b.logits, b.st, b.out, t.W, t.S, b.x], 1);
   }
@@ -386,6 +388,7 @@ export class Decoder {
   // opts: maxTokens (to the end of the context), temperature (0 = greedy), topK (50, at most 256; used when
   //   temperature > 0), seed (random when omitted), onTokens(newIds, allIds) per readback batch, signal,
   //   batch (16 decode steps per submit; ids are read back once per batch, two batches in flight),
+  //   noRepeatNgram (20, as Baidu's infer(): no n-gram of the output appears twice; 0 turns it off),
   //   chunk (1152 prompt tokens per prefill pass), stopOnLoop (false; true stops a repeating cycle with
   //   stopped "loop"), onPrefill(done, total), probe(name, info) for parity checks.
   // Returns { ids (without the end token), prefillMs, decodeMs, tokPerS, stopped, promptTokens, seed }.
@@ -405,6 +408,7 @@ export class Decoder {
     const temperature = opts.temperature ?? 0;
     const seed = (opts.seed ?? Math.floor(Math.random() * 4294967296)) >>> 0;
     const sm = temperature > 0 ? { k: Math.max(1, Math.min(opts.topK || 50, KN.MAXK, c.V)), seed, invT: 1 / temperature } : { k: 1, seed, invT: 1 };
+    sm.ngram = Math.max(0, Math.floor(opts.noRepeatNgram ?? 20));
     const aborted = () => !!(opts.signal && opts.signal.aborted);
 
     // the prompt: token ids, with the image positions pointing at rows of the image buffer

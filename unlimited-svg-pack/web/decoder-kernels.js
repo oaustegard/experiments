@@ -589,6 +589,26 @@ fn main(@builtin(local_invocation_index) li: u32) {
   for (var h = li; h < H; h += 256u) { X[h] = tb(id, h, H); }
 }`;
 
+// No repeated n-gram (Hugging Face's no_repeat_ngram_size, which Baidu's infer() sets to 20): a token that would
+// complete an n-gram already in the output gets logit -1e30 before sample picks. Thread t checks whether the n-gram
+// starting at OUT[t] has the same first n - 1 tokens as the output's last n - 1; if so its last token is banned.
+// Only generated tokens are scanned: the prompt ends in " SVG:", so no n-gram reaching into it can recur.
+// a = (n, OUT capacity)  ST[2] = tokens written so far
+export const ngramBanWGSL = () => HEAD + /* wgsl */ `
+@group(0) @binding(1) var<storage, read> ST: array<u32>;
+@group(0) @binding(2) var<storage, read> OUT: array<u32>;
+@group(0) @binding(3) var<storage, read_write> L: array<f32>;
+@compute @workgroup_size(256)
+fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let n = p.a.x; let w = min(ST[2], p.a.y);
+  let t = gid.x;
+  if (n < 2u || w < n || t + n > w) { return; }   // the n-gram at t must end before the last n - 1 tokens start
+  let tail = w - n + 1u;
+  if (t == tail) { return; }
+  for (var j = 0u; j < n - 1u; j++) { if (OUT[t + j] != OUT[tail + j]) { return; } }
+  L[OUT[t + n - 1u]] = -1.0e30;
+}`;
+
 // ---- prefill ---------------------------------------------------------------------------------------------------
 
 // Decoder input rows: Y[t] = token table row MAP[t], or image row (MAP[t] & 0x7fffffff) when its top bit is set.

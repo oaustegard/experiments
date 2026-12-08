@@ -47,7 +47,7 @@ try {
   log("loaded in", res.loadMs, "ms");
   let calls = 0, lastText = "", lastN = 0;
   // exactly app.js's runModel call
-  const out = await model.svg(pixels.data, { temperature: 0, maxTokens: gen, seed: 0, size: S, signal: new AbortController().signal,
+  const out = await model.svg(pixels.data, { temperature: 0, maxTokens: gen, seed: 0, size: S, signal: new AbortController().signal, noRepeatNgram: +(q.get("ngram") || 0),   // the reference ids are plain greedy
     onText: (text, n) => { calls++; lastText = text; lastN = n; } });
   const eos = model.dec.cfg.eos, ref = want.filter((x) => x !== eos).slice(0, gen), ids = Array.from(out.ids);
   let same = 0;

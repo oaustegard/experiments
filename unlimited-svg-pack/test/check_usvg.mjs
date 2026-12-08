@@ -3,7 +3,7 @@
 // signal, onText })), on the reference case's pixels.npy. Vision, decoder and detokenizer all run; the generated ids
 // must equal the reference's greedy_ids.npy, and the text must equal web/tokenizer.js's decode of those ids.
 //
-//   node test/check_usvg.mjs [--pack q4] [--ref icon512-q4] [--gen 160] [--timeout 3600] [--out results/x.json]
+//   node test/check_usvg.mjs [--pack q4] [--ref icon512-q4] [--gen 160] [--ngram 20] [--timeout 3600] [--out results/x.json]
 //
 // Exits 0 on a pass, 1 on a failure, 3 when the pack, the vocabulary or the reference case is not there yet.
 import fs from "node:fs";
@@ -27,7 +27,7 @@ try {
   const page = await browser.newPage();
   page.on("console", (m) => console.log("  [page]", m.text().slice(0, 600)));
   page.on("pageerror", (e) => console.log("  [page error]", e.message));
-  await page.goto(`${url}/${EXP}/test/usvg.html?pack=${pack}&ref=${ref}&gen=${gen}${arg("maxctx") ? "&maxctx=" + arg("maxctx") : ""}`);
+  await page.goto(`${url}/${EXP}/test/usvg.html?pack=${pack}&ref=${ref}&gen=${gen}${arg("maxctx") ? "&maxctx=" + arg("maxctx") : ""}${arg("ngram") ? "&ngram=" + arg("ngram") : ""}`);
   await page.waitForFunction("window.__result != null", null, { timeout: +arg("timeout", "3600") * 1000, polling: 2000 });
   res = await page.evaluate("window.__result");
 } catch (e) { console.log("the page did not finish: " + String(e.message || e).split("\n")[0]); } finally { await browser.close(); server.close(); }

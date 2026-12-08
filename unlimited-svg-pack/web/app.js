@@ -6,7 +6,7 @@
 //   ?pack=q4|int8       which download to select; any other value is taken as the pack's base URL (with a / at the end)
 //   ?size=512 ?temp=0.3 ?max=4096 ?seed=7     initial settings
 //   ?log=1              the GPU bridge's page log (relay.js)
-const BUILD = "2026-12-08-d";   // keep equal to build.json
+const BUILD = "2026-12-08-e";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "unlimited-svg", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {

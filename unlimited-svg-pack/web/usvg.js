@@ -74,7 +74,7 @@ export class USVG {
   }
 
   // Image -> SVG text. opts: temperature, topK, seed, maxTokens, size, signal, onText(textSoFar, tokens),
-  // onTokens(newIds, allIds), onStage("vision" | "prefill" | "decode", fraction), stopOnLoop.
+  // onTokens(newIds, allIds), onStage("vision" | "prefill" | "decode", fraction), stopOnLoop, noRepeatNgram (20).
   async svg(pixels, opts = {}) {
     if (this.busy) throw new Error("USVG.svg is already running");
     this.busy = true;
@@ -92,7 +92,7 @@ export class USVG {
       let text = "", n = 0;
       const out = await this.dec.generate(pr.ids, pr.imageStart, rows, {
         imageRows: vis.rows, temperature: opts.temperature, topK: opts.topK, seed: opts.seed, maxTokens: opts.maxTokens,
-        signal: opts.signal, stopOnLoop: opts.stopOnLoop, batch: opts.batch,
+        signal: opts.signal, stopOnLoop: opts.stopOnLoop, batch: opts.batch, noRepeatNgram: opts.noRepeatNgram,
         onPrefill: (done, total) => stage("prefill", done / total),
         onTokens: (fresh, all) => {
           for (const id of fresh) text += d.push(id);
