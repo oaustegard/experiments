@@ -19,7 +19,7 @@ same rewritten text scores 0.747**, so C's margin over an alias-aware BM25 is +0
 distilled from PubMedBERT (D) is no better than A (0.756, -0.012 [-0.034, +0.010]) at 4 minutes of distillation.
 As a hybrid, z-fusing C with BM25 gives **0.841** (+0.022 [+0.007, +0.038] over C alone, +0.243 over raw BM25). So it
 replaces BM25 as the lexical leg only once aliases are rewritten; fusing with BM25 still adds a little on top.
-Total build cost: about 1 hour of labour if the alias dictionary exists (here it came from earlier work), about 2 CPU
+**Fusing C with stock SparseUp v2 on alias-rewritten text instead of BM25 gives 0.863** (+0.044 [+0.025, +0.062] over C, +0.022 [+0.011, +0.034] over C + BM25), and that SparseUp arm alone, with no training, scores 0.7995, a tie with the 4,000-step vocab-tuned SparseUp (0.800). Arm F below. Total build cost: about 1 hour of labour if the alias dictionary exists (here it came from earlier work), about 2 CPU
 minutes for A-C, ~10 CPU minutes for D. Without a curated dictionary the labour is the dictionary, not the model.
 
 ## Arms (test split: 91 concepts, 260 queries; R@10 / MRR; CI = paired bootstrap vs stock, 1,000 resamples, seed 0)
@@ -35,6 +35,11 @@ minutes for A-C, ~10 CPU minutes for D. Without a curated dictionary the labour 
 | D PubMedBERT static table + rewrite | 0.779 | 0.800 | 0.694 | 0.7558 | +0.133 [+0.094, +0.173] | 0.943 | 0.6896 (+0.001 [-0.019, +0.021]) |
 | E1 C + raw BM25, z-fused (λ=0.5 from dev) | 0.866 | 0.887 | 0.777 | **0.8411** | +0.218 [+0.180, +0.256] | 0.967 | - |
 | E2 C + rewritten BM25 (λ=1) | 0.861 | 0.900 | 0.760 | 0.8370 | +0.214 [+0.172, +0.254] | 0.973 | - |
+| F1 stock SparseUp v2, raw text | 0.740 | 0.601 | 0.696 | 0.6830 | +0.060 [+0.037, +0.082] | 0.928 | - |
+| F2 stock SparseUp v2, alias-rewritten text | 0.810 | 0.829 | 0.764 | 0.7995 | +0.177 [+0.142, +0.212] | 0.977 | - |
+| F3 C + F1, z-fused (λ=0.25 from dev) | 0.875 | 0.907 | 0.777 | 0.8502 | +0.227 | 0.978 | - |
+| F4 C + F2, z-fused (λ=1 from dev) | 0.885 | 0.915 | 0.798 | **0.8634** | +0.241 | 0.984 | - |
+| F5 C + raw BM25 (0.5) + F2 (λ=1 from dev) | 0.885 | 0.907 | 0.803 | 0.8627 | +0.240 | 0.980 | - |
 | ref: tag vector / TF-IDF | | | | 0.746 / 0.646 | | | |
 | ref: tuned SparseUp v2 / stock | | | | 0.800 / 0.683 | | | 0.744 / 0.748 |
 
@@ -75,6 +80,28 @@ different minutes. Wall figures above are from the clean run.
 6. **Form pattern.** MeSH-heading queries stay the weakest (0.71-0.78): the heading often names a concept family, not
    an alias the dictionary holds.
 
+## Arm F: SparseUp v2 as the fusion partner (2026-12-08)
+
+Question (Oskar): z-fusing C with BM25 helped; would C + SparseUp v2 help too? The tuned SparseUp checkpoint was never
+saved, so this uses the stock model (`Linkup-Platform/linkup-sparseup-embed-v2`, PyTorch reference `sparseup-v2/pack/ref.py`,
+CPU fp32), on the raw texts and on arm A's alias-rewritten texts. Same fusion protocol as E; partner weight from dev.
+
+| test, R@10 (CI paired, 1,000 resamples) | all | vs C | vs E1 (C + BM25) |
+|---|---|---|---|
+| F1 SparseUp, raw | 0.683 | -0.136 [-0.177, -0.095] | |
+| F2 SparseUp, alias text | 0.7995 | -0.020 [-0.047, +0.007] | |
+| F3 C + F1 | 0.850 | +0.031 [+0.018, +0.046] | +0.009 [-0.001, +0.019] |
+| **F4 C + F2** | **0.863** | +0.044 [+0.025, +0.062] | **+0.022 [+0.011, +0.034]** |
+| F5 C + BM25 + F2 | 0.863 | +0.043 [+0.023, +0.063] | +0.022 [+0.012, +0.033] |
+
+1. **The alias rewrite does for stock SparseUp what fine-tuning did.** F2 (0.7995, MRR 0.977) ties the vocab-tuned model
+   (0.800, MRR 0.969) that needed 696 new rows and two GPU training stages. F1 reproduces the recorded stock 0.683 exactly.
+2. **SparseUp on rewritten text is a better partner for C than BM25.** F4 beats E1 by +0.022 with the CI clear of 0, and the
+   gain is spread across forms (catalog +0.019, symbol +0.028, MeSH +0.021), not only MeSH as with BM25.
+3. **BM25 adds nothing once SparseUp is in** (F5 = F4). Without the rewrite, SparseUp as partner ties BM25 (F3 vs E1).
+4. Cost: SparseUp needs its 150M-parameter encoder at query time (~39-43 active terms per query; 1,241 abstracts encoded in
+   ~7 min on 4 CPUs). BM25 needs nothing. The inference-free (tokenizer-only query) mode remains untested.
+
 ## Caveats
 
 - Aliases and relevance both derive from the same catalog/MeSH world: the tagger was built for the tag-vector study,
@@ -92,6 +119,6 @@ different minutes. Wall figures above are from the clean run.
 ## Files
 
 `lib.py` shared code; `run_abc.py` (A-C, dev sweep); `run_d.py` (distill, closed form, dev sweep; args: teacher tag 1);
-`run_e.py` (fusion, `python3 run_e.py pubmedbert`); `scifact.py` (guard; with `pubmedbert` for D). `results/`: abc.json,
-d_pubmedbert.json, e.json, c_vs_b.json, scifact.json, scifact_pubmedbert.json. `vb/` rebuilds vocab.json (from data/hgnc.txt,
+`run_e.py` (fusion, `python3 run_e.py pubmedbert`); `run_f_encode.py` + `run_f.py` (SparseUp fusion, after run_abc; needs `transformers` and the weights in `../../sparseup-v2/pack/hf`); `scifact.py` (guard; with `pubmedbert` for D). `results/`: abc.json,
+d_pubmedbert.json, e.json, f.json, c_vs_b.json, scifact.json, scifact_pubmedbert.json. `vb/` rebuilds vocab.json (from data/hgnc.txt,
 gitignored along with model_pubmedbert/ and caches). Run order: run_abc, run_d, scifact, run_e.
