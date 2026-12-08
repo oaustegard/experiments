@@ -1,0 +1,621 @@
+{
+ "config": {
+  "n_mmsvg": 20,
+  "n_photo": 4,
+  "max_new": 1024,
+  "ks": [
+   16,
+   32
+  ],
+  "seed": 0,
+  "hf_model": "baidu/Unlimited-SVG",
+  "n_images": 24,
+  "n_completed": 24,
+  "n_train": 16,
+  "n_test": 8,
+  "failed": [],
+  "missing": [],
+  "groups": {
+   "icon": 10,
+   "illustration": 10,
+   "photo": 4
+  },
+  "job_wall_seconds": 3567.4940342903137,
+  "n_gpus": 1
+ },
+ "train": [
+  "mmsvg-icon-222250d7",
+  "mmsvg-icon-51d2b898",
+  "mmsvg-icon-699954c8",
+  "mmsvg-icon-76943273",
+  "mmsvg-icon-81ffafe6",
+  "mmsvg-icon-84c5eb8c",
+  "mmsvg-icon-93e27911",
+  "mmsvg-icon-a03e0a7f",
+  "mmsvg-illustration-92642628",
+  "mmsvg-illustration-a50d7d49",
+  "mmsvg-illustration-b18ba42d",
+  "mmsvg-illustration-d597452d",
+  "mmsvg-illustration-ea77234a",
+  "photo-astronaut",
+  "photo-chelsea",
+  "photo-coffee"
+ ],
+ "test": [
+  "mmsvg-icon-3345715f",
+  "mmsvg-icon-c5ec5896",
+  "mmsvg-illustration-03e1a3ab",
+  "mmsvg-illustration-3c5742a8",
+  "mmsvg-illustration-77c9a54f",
+  "mmsvg-illustration-f625f764",
+  "mmsvg-illustration-f729059b",
+  "photo-rocket"
+ ],
+ "coverage": {
+  "layers": [
+   {
+    "layer": 1,
+    "prefill_touched": {
+     "mean": 52.71,
+     "min": 41,
+     "max": 56
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 54,
+     "per_image_mean": 51.92,
+     "per_image_median": 52.0,
+     "per_image_max": 54
+    },
+    "cover99": {
+     "pooled": 61,
+     "per_image_mean": 59.88,
+     "per_image_median": 60.0,
+     "per_image_max": 61
+    },
+    "decode_mass_on_prefill_touched": 0.7423
+   },
+   {
+    "layer": 2,
+    "prefill_touched": {
+     "mean": 56.5,
+     "min": 46,
+     "max": 60
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 53,
+     "per_image_mean": 48.88,
+     "per_image_median": 50.0,
+     "per_image_max": 52
+    },
+    "cover99": {
+     "pooled": 60,
+     "per_image_mean": 58.12,
+     "per_image_median": 59.0,
+     "per_image_max": 60
+    },
+    "decode_mass_on_prefill_touched": 0.8403
+   },
+   {
+    "layer": 3,
+    "prefill_touched": {
+     "mean": 54.12,
+     "min": 40,
+     "max": 57
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 51,
+     "per_image_mean": 47.0,
+     "per_image_median": 48.0,
+     "per_image_max": 51
+    },
+    "cover99": {
+     "pooled": 60,
+     "per_image_mean": 56.92,
+     "per_image_median": 57.5,
+     "per_image_max": 59
+    },
+    "decode_mass_on_prefill_touched": 0.8293
+   },
+   {
+    "layer": 4,
+    "prefill_touched": {
+     "mean": 59.33,
+     "min": 46,
+     "max": 62
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 53,
+     "per_image_mean": 45.92,
+     "per_image_median": 46.0,
+     "per_image_max": 52
+    },
+    "cover99": {
+     "pooled": 60,
+     "per_image_mean": 55.79,
+     "per_image_median": 56.0,
+     "per_image_max": 59
+    },
+    "decode_mass_on_prefill_touched": 0.9352
+   },
+   {
+    "layer": 5,
+    "prefill_touched": {
+     "mean": 53.71,
+     "min": 42,
+     "max": 56
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 52,
+     "per_image_mean": 46.96,
+     "per_image_median": 48.0,
+     "per_image_max": 52
+    },
+    "cover99": {
+     "pooled": 59,
+     "per_image_mean": 56.54,
+     "per_image_median": 57.0,
+     "per_image_max": 60
+    },
+    "decode_mass_on_prefill_touched": 0.805
+   },
+   {
+    "layer": 6,
+    "prefill_touched": {
+     "mean": 48.58,
+     "min": 45,
+     "max": 50
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 53,
+     "per_image_mean": 47.17,
+     "per_image_median": 47.5,
+     "per_image_max": 52
+    },
+    "cover99": {
+     "pooled": 60,
+     "per_image_mean": 56.25,
+     "per_image_median": 56.0,
+     "per_image_max": 60
+    },
+    "decode_mass_on_prefill_touched": 0.626
+   },
+   {
+    "layer": 7,
+    "prefill_touched": {
+     "mean": 48.25,
+     "min": 42,
+     "max": 50
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 53,
+     "per_image_mean": 47.71,
+     "per_image_median": 48.5,
+     "per_image_max": 53
+    },
+    "cover99": {
+     "pooled": 61,
+     "per_image_mean": 57.46,
+     "per_image_median": 58.0,
+     "per_image_max": 60
+    },
+    "decode_mass_on_prefill_touched": 0.676
+   },
+   {
+    "layer": 8,
+    "prefill_touched": {
+     "mean": 55.21,
+     "min": 47,
+     "max": 58
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 56,
+     "per_image_mean": 50.54,
+     "per_image_median": 51.0,
+     "per_image_max": 54
+    },
+    "cover99": {
+     "pooled": 62,
+     "per_image_mean": 59.33,
+     "per_image_median": 60.0,
+     "per_image_max": 61
+    },
+    "decode_mass_on_prefill_touched": 0.8265
+   },
+   {
+    "layer": 9,
+    "prefill_touched": {
+     "mean": 58.08,
+     "min": 47,
+     "max": 62
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 53,
+     "per_image_mean": 49.29,
+     "per_image_median": 50.0,
+     "per_image_max": 52
+    },
+    "cover99": {
+     "pooled": 60,
+     "per_image_mean": 58.29,
+     "per_image_median": 59.0,
+     "per_image_max": 60
+    },
+    "decode_mass_on_prefill_touched": 0.8635
+   },
+   {
+    "layer": 10,
+    "prefill_touched": {
+     "mean": 58.08,
+     "min": 49,
+     "max": 61
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 54,
+     "per_image_mean": 49.54,
+     "per_image_median": 51.0,
+     "per_image_max": 52
+    },
+    "cover99": {
+     "pooled": 61,
+     "per_image_mean": 58.33,
+     "per_image_median": 59.0,
+     "per_image_max": 60
+    },
+    "decode_mass_on_prefill_touched": 0.8741
+   },
+   {
+    "layer": 11,
+    "prefill_touched": {
+     "mean": 57.67,
+     "min": 53,
+     "max": 61
+    },
+    "decode_touched_pooled": 64,
+    "cover95": {
+     "pooled": 55,
+     "per_image_mean": 50.12,
+     "per_image_median": 51.0,
+     "per_image_max": 54
+    },
+    "cover99": {
+     "pooled": 62,
+     "per_image_mean": 59.38,
+     "per_image_median": 60.0,
+     "per_image_max": 62
+    },
+    "decode_mass_on_prefill_touched": 0.833
+   }
+  ],
+  "mean_over_layers": {
+   "prefill_touched": 54.75,
+   "cover95_pooled": 53.36,
+   "cover99_pooled": 60.55,
+   "cover95_per_image": 48.64,
+   "cover99_per_image": 57.84,
+   "decode_mass_on_prefill_touched": 0.8047
+  }
+ },
+ "predictor": {
+  "lambda_scale_c_per_layer": [
+   1.0,
+   3.1622776601683795,
+   3.1622776601683795,
+   3.1622776601683795,
+   1.0,
+   0.31622776601683794,
+   0.31622776601683794,
+   0.31622776601683794,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "loo_r2_per_layer": [
+   0.441,
+   0.511,
+   0.537,
+   0.554,
+   0.489,
+   0.605,
+   0.582,
+   0.585,
+   0.556,
+   0.481,
+   0.447
+  ],
+  "note": "ridge from prefill frequency vector to decode routing-mass share, per layer; lambda chosen by leave-one-out on the train split; loo_r2 is 1 - LOO SSE / total variance",
+  "refit_matches_job_masks": true
+ },
+ "recall_of_decode_mass": {
+  "split": "test",
+  "chance": 0.5,
+  "by_k": {
+   "k16": {
+    "keep": {
+     "mean": 0.5273,
+     "worst_image": 0.483,
+     "worst_layer": 0.4917,
+     "per_layer": [
+      0.4922,
+      0.5468,
+      0.5403,
+      0.5762,
+      0.5632,
+      0.5322,
+      0.4917,
+      0.5092,
+      0.5191,
+      0.5156,
+      0.5137
+     ]
+    },
+    "prefill": {
+     "mean": 0.1333,
+     "worst_image": 0.0968,
+     "worst_layer": 0.0881,
+     "per_layer": [
+      0.1273,
+      0.1109,
+      0.0994,
+      0.0881,
+      0.1231,
+      0.1253,
+      0.1372,
+      0.1592,
+      0.1671,
+      0.1741,
+      0.1539
+     ]
+    },
+    "static": {
+     "mean": 0.4892,
+     "worst_image": 0.3086,
+     "worst_layer": 0.4458,
+     "per_layer": [
+      0.4661,
+      0.519,
+      0.5013,
+      0.5451,
+      0.5279,
+      0.4778,
+      0.4458,
+      0.4701,
+      0.4698,
+      0.4671,
+      0.4913
+     ]
+    },
+    "oracle": {
+     "mean": 0.5461,
+     "worst_image": 0.5077,
+     "worst_layer": 0.5106,
+     "per_layer": [
+      0.5106,
+      0.562,
+      0.5572,
+      0.5942,
+      0.5789,
+      0.5503,
+      0.5192,
+      0.5254,
+      0.5402,
+      0.5341,
+      0.5353
+     ]
+    }
+   },
+   "k32": {
+    "keep": {
+     "mean": 0.7804,
+     "worst_image": 0.7466,
+     "worst_layer": 0.7456,
+     "per_layer": [
+      0.7456,
+      0.785,
+      0.7924,
+      0.8184,
+      0.8109,
+      0.7898,
+      0.7857,
+      0.757,
+      0.7764,
+      0.7554,
+      0.7679
+     ]
+    },
+    "prefill": {
+     "mean": 0.3704,
+     "worst_image": 0.2819,
+     "worst_layer": 0.3253,
+     "per_layer": [
+      0.3253,
+      0.3335,
+      0.3524,
+      0.4033,
+      0.4579,
+      0.3403,
+      0.3585,
+      0.3626,
+      0.3663,
+      0.4131,
+      0.361
+     ]
+    },
+    "static": {
+     "mean": 0.7523,
+     "worst_image": 0.6177,
+     "worst_layer": 0.7172,
+     "per_layer": [
+      0.738,
+      0.7659,
+      0.7783,
+      0.7892,
+      0.7882,
+      0.7491,
+      0.7482,
+      0.7172,
+      0.7389,
+      0.7187,
+      0.7434
+     ]
+    },
+    "oracle": {
+     "mean": 0.7987,
+     "worst_image": 0.7745,
+     "worst_layer": 0.7644,
+     "per_layer": [
+      0.7644,
+      0.8017,
+      0.8103,
+      0.8343,
+      0.8272,
+      0.8076,
+      0.801,
+      0.7764,
+      0.7907,
+      0.7823,
+      0.7899
+     ]
+    }
+   }
+  }
+ },
+ "generation": {
+  "split": "test",
+  "max_new_tokens": 1024,
+  "unmasked": {
+   "n": 8,
+   "identical_prefix_mean": 727.8,
+   "identical_prefix_median": 680.0,
+   "identical_prefix_frac_of_unmasked": 1.0,
+   "fully_identical": 8,
+   "well_formed_svg": 6,
+   "well_formed_frac": 0.75,
+   "rendered": 6,
+   "ssim_vs_unmasked_mean": 1.0,
+   "ssim_vs_input_mean": 0.9596,
+   "hit_token_cap": 2,
+   "mean_new_tokens": 727.8
+  },
+  "masked": {
+   "k16": {
+    "keep": {
+     "n": 8,
+     "identical_prefix_mean": 1.0,
+     "identical_prefix_median": 1.0,
+     "identical_prefix_frac_of_unmasked": 0.0015,
+     "fully_identical": 0,
+     "well_formed_svg": 0,
+     "well_formed_frac": 0.0,
+     "rendered": 0,
+     "ssim_vs_unmasked_mean": null,
+     "ssim_vs_input_mean": null,
+     "hit_token_cap": 8,
+     "mean_new_tokens": 1024.0
+    },
+    "prefill": {
+     "n": 8,
+     "identical_prefix_mean": 1.6,
+     "identical_prefix_median": 1.0,
+     "identical_prefix_frac_of_unmasked": 0.0022,
+     "fully_identical": 0,
+     "well_formed_svg": 0,
+     "well_formed_frac": 0.0,
+     "rendered": 0,
+     "ssim_vs_unmasked_mean": null,
+     "ssim_vs_input_mean": null,
+     "hit_token_cap": 8,
+     "mean_new_tokens": 1024.0
+    },
+    "static": {
+     "n": 8,
+     "identical_prefix_mean": 1.0,
+     "identical_prefix_median": 1.0,
+     "identical_prefix_frac_of_unmasked": 0.0015,
+     "fully_identical": 0,
+     "well_formed_svg": 0,
+     "well_formed_frac": 0.0,
+     "rendered": 0,
+     "ssim_vs_unmasked_mean": null,
+     "ssim_vs_input_mean": null,
+     "hit_token_cap": 8,
+     "mean_new_tokens": 1024.0
+    }
+   },
+   "k32": {
+    "keep": {
+     "n": 8,
+     "identical_prefix_mean": 1.2,
+     "identical_prefix_median": 1.0,
+     "identical_prefix_frac_of_unmasked": 0.0018,
+     "fully_identical": 0,
+     "well_formed_svg": 0,
+     "well_formed_frac": 0.0,
+     "rendered": 0,
+     "ssim_vs_unmasked_mean": null,
+     "ssim_vs_input_mean": null,
+     "hit_token_cap": 8,
+     "mean_new_tokens": 1024.0
+    },
+    "prefill": {
+     "n": 8,
+     "identical_prefix_mean": 4.0,
+     "identical_prefix_median": 4.0,
+     "identical_prefix_frac_of_unmasked": 0.0056,
+     "fully_identical": 0,
+     "well_formed_svg": 0,
+     "well_formed_frac": 0.0,
+     "rendered": 0,
+     "ssim_vs_unmasked_mean": null,
+     "ssim_vs_input_mean": null,
+     "hit_token_cap": 8,
+     "mean_new_tokens": 1024.0
+    },
+    "static": {
+     "n": 8,
+     "identical_prefix_mean": 1.0,
+     "identical_prefix_median": 1.0,
+     "identical_prefix_frac_of_unmasked": 0.0015,
+     "fully_identical": 0,
+     "well_formed_svg": 0,
+     "well_formed_frac": 0.0,
+     "rendered": 0,
+     "ssim_vs_unmasked_mean": null,
+     "ssim_vs_input_mean": null,
+     "hit_token_cap": 8,
+     "mean_new_tokens": 1024.0
+    }
+   }
+  },
+  "note": "ssim on 512x512 grey renders (cairosvg, white background); vs_input compares to the 2048-pad-gray input thumbnail (None when out/keep/inputs is absent); ssim means are over outputs that are well formed and render"
+ },
+ "static_prune_bytes": {
+  "assumption": "4.5 bits/weight (4-bit codes + fp16 scale per 32); routed experts 2.42B of 3.33B params; ungzipped",
+  "routed_experts_mb": 1361.0,
+  "whole_model_mb": 1873.0,
+  "by_k": {
+   "k16": {
+    "kept_experts_per_layer": 16,
+    "saved_mb": 1021.0,
+    "saved_frac_of_pack": 0.545,
+    "pack_mb_after": 852.0
+   },
+   "k32": {
+    "kept_experts_per_layer": 32,
+    "saved_mb": 681.0,
+    "saved_frac_of_pack": 0.363,
+    "pack_mb_after": 1192.0
+   }
+  }
+ },
+ "answer": "24 of 24 images completed (16 train, 8 test). Per layer, prefill touches 54.75 of 64 experts on average and decode needs 48.64 per image (53.36 pooled across images) for 95% of its routing mass and 57.84 (60.55 pooled) for 99%. At k=16 the share of decode routing mass kept is KEEP 0.5273, prefill-frequency 0.1333, static 0.4892 (oracle 0.5461). At k=32 the share of decode routing mass kept is KEEP 0.7804, prefill-frequency 0.3704, static 0.7523 (oracle 0.7987). keep: not usable at k in [16, 32] (usable = well-formed outputs within 0.1 of unmasked, SSIM to unmasked output at least 0.9, no extra repetition loops). prefill: not usable at k in [16, 32] (usable = well-formed outputs within 0.1 of unmasked, SSIM to unmasked output at least 0.9, no extra repetition loops). static: not usable at k in [16, 32] (usable = well-formed outputs within 0.1 of unmasked, SSIM to unmasked output at least 0.9, no extra repetition loops). Detail: k16 keep: prefix 1.0 tokens, well-formed 0/8, SSIM None, capped 8; k16 prefill: prefix 1.6 tokens, well-formed 0/8, SSIM None, capped 8; k16 static: prefix 1.0 tokens, well-formed 0/8, SSIM None, capped 8; k32 keep: prefix 1.2 tokens, well-formed 0/8, SSIM None, capped 8; k32 prefill: prefix 4.0 tokens, well-formed 0/8, SSIM None, capped 8; k32 static: prefix 1.0 tokens, well-formed 0/8, SSIM None, capped 8. Unmasked: well-formed 6/8, capped 2. A static prune would save 1021 MB at k=16 (55% of the q4 pack), 681 MB at k=32 (36% of the q4 pack)."
+}

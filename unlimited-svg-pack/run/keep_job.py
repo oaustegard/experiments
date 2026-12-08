@@ -23,12 +23,16 @@ from pathlib import Path
 import numpy as np
 
 CFG = dict(n_mmsvg=40, n_photo=8, max_new=2048, ks=(16, 32), seed=0, hf_model="baidu/Unlimited-SVG")
-OUT = Path(os.environ.get("KEEP_OUT", "/kaggle/working/keep"))
+if os.environ.get("KEEP_PILOT") == "1" or "--pilot" in sys.argv:   # smoke test: 4 images, 96 new tokens
+    CFG.update(n_mmsvg=2, n_photo=2, max_new=96)
+if os.environ.get("KEEP_REDUCED") == "1" or "--reduced" in sys.argv:   # fits ~2.5 h of one T4: 24 images, 1024 new tokens
+    CFG.update(n_mmsvg=20, n_photo=4, max_new=1024)
+OUT = Path(os.environ.get("KEEP_OUT", "/content/job/out/keep" if os.path.isdir("/content/job") else "/kaggle/working/keep"))
 TMP = Path("/tmp/keep_work")
 NL, NE, TOPK = 11, 64, 6          # routed layers (1..11), experts, experts per token
 SELECTORS = ("keep", "prefill", "static")
 T0 = time.time()
-TIME_BUDGET_S = 10.5 * 3600
+TIME_BUDGET_S = (2.6 if ("--reduced" in sys.argv or os.environ.get("KEEP_REDUCED") == "1") else 10.5) * 3600
 
 
 def log(*a):
@@ -150,7 +154,40 @@ def split(items):
 
 # ---------------------------------------------------------------- worker (GPU)
 
+def _chunked_sam_forward(self, x, chunk=1024):
+    """Same maths as the SAM Attention.forward in deepencoder.py, but the rel-pos bias is built per block of queries.
+    The original materialises a [heads, N, N] bias (12 GB at S=2048), which does not fit a 15-23 GB GPU next to the weights."""
+    import torch
+    B, H, W, _ = x.shape
+    qkv = self.qkv(x).reshape(B, H * W, 3, self.num_heads, -1).permute(2, 0, 3, 1, 4)
+    q, k, v = qkv.reshape(3, B * self.num_heads, H * W, -1).unbind(0)
+    rel_h, rel_w = None, None
+    if self.use_rel_pos:
+        rel_h, rel_w = _add_rel(q, self.rel_pos_h, self.rel_pos_w, (H, W), (H, W))
+    q = q.view(B, self.num_heads, H * W, -1); k = k.view(B, self.num_heads, H * W, -1); v = v.view(B, self.num_heads, H * W, -1)
+    if self.use_rel_pos:
+        rel_h = rel_h.view(B, self.num_heads, rel_h.size(1), rel_h.size(2), rel_h.size(3))
+        rel_w = rel_w.view(B, self.num_heads, rel_w.size(1), rel_w.size(2), rel_w.size(3))
+        outs = []
+        for a in range(0, H * W, chunk):
+            b = a + chunk
+            bias = (rel_h[:, :, a:b] + rel_w[:, :, a:b]).view(B, self.num_heads, min(b, H * W) - a, -1)
+            outs.append(torch.nn.functional.scaled_dot_product_attention(q[:, :, a:b], k, v, attn_mask=bias))
+        x = torch.cat(outs, 2)
+    else:
+        x = torch.nn.functional.scaled_dot_product_attention(q, k, v)
+    x = x.view(B, self.num_heads, H, W, -1).permute(0, 2, 3, 1, 4).reshape(B, H, W, -1)
+    return self.proj(x)
+
+
 class Runner:
+    def _chunk_sam_attention(self):
+        import sys, types
+        mod = next(m for n, m in sys.modules.items() if n.endswith(".deepencoder") and hasattr(m, "add_decomposed_rel_pos"))
+        global _add_rel
+        _add_rel = mod.add_decomposed_rel_pos
+        mod.Attention.forward = _chunked_sam_forward
+
     def __init__(self):
         import torch
         self.torch = torch
@@ -165,11 +202,25 @@ class Runner:
         if len(weights) == 1:
             with safe_open(weights[0], framework="pt", device="cpu") as shard:
                 meta = shard.metadata()
-            if meta is None:
-                options = {"low_cpu_mem_usage": False, "state_dict": load_file(weights[0])}
+            if meta is None:   # no "format" metadata: transformers refuses it; add it by rewriting the header only (streaming, low RAM)
+                import struct, shutil
+                src = Path(os.path.realpath(weights[0]))
+                with open(src, "rb") as fi:
+                    n = struct.unpack("<Q", fi.read(8))[0]
+                    hdr = json.loads(fi.read(n))
+                    hdr["__metadata__"] = {"format": "pt"}
+                    hb = json.dumps(hdr).encode(); hb += b" " * (-len(hb) % 8)
+                    tmp = src.with_name(src.name + ".fixed")
+                    with open(tmp, "wb") as fo:
+                        fo.write(struct.pack("<Q", len(hb))); fo.write(hb); shutil.copyfileobj(fi, fo, 1 << 24)
+                if weights[0].is_symlink():
+                    weights[0].unlink()
+                os.replace(tmp, weights[0] if not weights[0].exists() else src)
         self.model = AutoModel.from_pretrained(
             path, trust_remote_code=True, use_safetensors=True, torch_dtype=torch.bfloat16,
             attn_implementation="eager", **options).eval().cuda()
+        options.clear(); torch.cuda.empty_cache()
+        self._chunk_sam_attention()
         self.state = dict(mask=None, rec=None)
         self._patch_gates()
         orig = self.model.generate
@@ -335,7 +386,7 @@ def sh(cmd):
 def run_workers(phase, ngpu):
     procs = []
     for w in range(ngpu):
-        env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(w), KEEP_OUT=str(OUT), PYTHONUNBUFFERED="1")
+        env = dict(os.environ, KEEP_PILOT=os.environ.get("KEEP_PILOT") or ("1" if "--pilot" in sys.argv else "0"), KEEP_REDUCED="1" if "--reduced" in sys.argv else os.environ.get("KEEP_REDUCED", "0"), CUDA_VISIBLE_DEVICES=str(w), KEEP_OUT=str(OUT), PYTHONUNBUFFERED="1")
         p = subprocess.Popen([sys.executable, os.path.abspath(__file__), "--worker", str(w), str(ngpu), str(phase)], env=env,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
