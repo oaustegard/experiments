@@ -2,7 +2,7 @@
 // (2048 x 2048 input, greedy, the engine's default 20-gram block), on a few images per job, up to the model's full
 // context. Returns the generated ids per image; loops/label.py finds the soft loops in them.
 //
-// inputs: meta = {web, pack, maxTokens, items: [{key, name, w, h}]}, and one u8 RGBA array per item under its key.
+// inputs: meta = {web, pack, maxTokens, simplify ("off" | "light" | "medium" | "strong"), items: [{key, name, w, h}]}, and one u8 RGBA array per item under its key.
 const { meta } = ctx.inputs;
 const web = meta.web, cacheKey = "usvg:" + meta.pack;
 const KN = await ctx.importModule(web + "decoder-kernels.js");
@@ -23,7 +23,9 @@ const n = meta.items.length;
 for (let i = 0; i < n; i++) {
   const it = meta.items[i];
   const rgba = ctx.inputs[it.key];
-  const pixels = PRE.toPixels({ data: new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength), width: it.w, height: it.h }, 2048);
+  let src = { data: new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength), width: it.w, height: it.h };
+  if (meta.simplify && meta.simplify !== "off") src = (await ctx.importModule(web + "simplify.js")).simplify(src, meta.simplify);
+  const pixels = PRE.toPixels(src, 2048);
   const t0 = performance.now();
   const r = await model.svg(pixels, { temperature: 0, seed: 0, size: 2048, maxTokens: meta.maxTokens, noRepeatNgram: meta.ngram ?? 20,
     onText: (text, k) => ctx.progress(0.05 + 0.95 * (i + k / meta.maxTokens) / n, `${it.name}: ${k} tokens`) });

@@ -6,7 +6,7 @@
 //   ?pack=q4|int8       which download to select; any other value is taken as the pack's base URL (with a / at the end)
 //   ?size=512 ?temp=0.3 ?max=4096 ?seed=7     initial settings
 //   ?log=1              the GPU bridge's page log (relay.js)
-const BUILD = "2026-12-08-f";   // keep equal to build.json
+const BUILD = "2026-12-08-g";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "unlimited-svg", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -28,7 +28,7 @@ fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).t
 
 // The other modules load under the same ?b= as this one, so they are as fresh as it is.
 const Q = new URL(import.meta.url).search;
-const [PRE, SV] = await Promise.all([import("./preprocess.js" + Q), import("./svgview.js" + Q)]);
+const [PRE, SV, SIMP] = await Promise.all([import("./preprocess.js" + Q), import("./svgview.js" + Q), import("./simplify.js" + Q)]);
 
 const params = new URLSearchParams(location.search);
 const MOCK = ["1", "true", "yes"].includes(params.get("mock"));
@@ -49,7 +49,7 @@ const SAMPLES = [
 ];
 
 const $ = (id) => document.getElementById(id);
-const E = Object.fromEntries(["nogpu", "toosmall", "mocknote", "pack", "packinfo", "packnote", "size", "temp", "maxtok", "seed", "reseed", "drop", "file", "imginfo", "samples",
+const E = Object.fromEntries(["nogpu", "toosmall", "simplify", "mocknote", "pack", "packinfo", "packnote", "size", "temp", "maxtok", "seed", "reseed", "drop", "file", "imginfo", "samples",
   "go", "stop", "copy", "dl", "bar", "status", "stats", "inimg", "inempty", "inname", "preview", "outinfo", "outnote", "raw", "srcinfo"].map((k) => [k, $(k)]));   // looked up once: ids inside an SVG cannot shadow them
 const state = { adapter: null, device: null, engine: null, engineKey: null, image: null, abort: null, busy: false, run: null, prep: null };
 window.__usvg = { state, SV, PRE };
@@ -290,7 +290,7 @@ async function setImage(blob, name) {
   catch (e) { throw new Error(`The browser could not read ${name} as an image.`); }
   if (state.image && state.image.url) URL.revokeObjectURL(state.image.url);
   const url = URL.createObjectURL(blob);
-  state.image = { name, bitmap: bmp, width: bmp.width, height: bmp.height, url, bytes: blob.size };
+  state.image = { name, bitmap: bmp, width: bmp.width, height: bmp.height, url, bytes: blob.size, simple: {} };
   E.inimg.src = url; E.inimg.hidden = false; E.inempty.hidden = true;
   E.inname.textContent = name;
   E.imginfo.textContent = `${name}: ${bmp.width} x ${bmp.height} px, ${nf(blob.size / 1024)} KB. It will be fitted to a square on gray, as the model expects.`;
@@ -298,7 +298,36 @@ async function setImage(blob, name) {
   E.go.disabled = state.busy || !canRun();
   setStatus(canRun() ? "Ready. Press Generate." : "");
   L.log("image", { name, width: bmp.width, height: bmp.height, bytes: blob.size, type: blob.type });
+  await showSimplified();
 }
+// The image the model gets: the original bitmap, or its simplified copy (web/simplify.js), made once per level.
+async function modelSource() {
+  const im = state.image, lv = E.simplify.value;
+  if (!im || lv === "off") return im && im.bitmap;
+  if (!im.simple[lv]) {
+    const t0 = performance.now();
+    const out = SIMP.simplify(PRE.rgbaOf(im.bitmap), lv);
+    const c = new OffscreenCanvas(out.width, out.height);
+    c.getContext("2d").putImageData(new ImageData(out.data, out.width, out.height), 0, 0);
+    out.url = URL.createObjectURL(await c.convertToBlob({ type: "image/png" }));
+    im.simple[lv] = out;
+    L.log("simplify", { level: lv, ms: Math.round(performance.now() - t0), size: [out.width, out.height] });
+  }
+  return im.simple[lv];
+}
+async function showSimplified() {
+  const im = state.image;
+  if (!im) return;
+  const lv = E.simplify.value;
+  if (lv === "off") { E.inimg.src = im.url; E.inname.textContent = im.name; return; }
+  E.inname.textContent = `${im.name}, simplifying…`;
+  await frame();
+  const s = await modelSource();
+  if (state.image !== im || E.simplify.value !== lv) return;
+  E.inimg.src = s.url;
+  E.inname.textContent = `${im.name}, simplified (${lv})`;
+}
+E.simplify.onchange = () => { L.log("simplify chosen", { level: E.simplify.value }); showSimplified().catch(fail); };
 const canRun = () => MOCK || !!state.adapter;
 E.file.onchange = async (e) => {
   const f = e.target.files[0];
@@ -331,7 +360,7 @@ document.addEventListener("drop", async (e) => {
 // --- settings ------------------------------------------------------------------------------------------------
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function initial(id, name) { if (params.get(name) !== null) E[id].value = params.get(name); }
-initial("temp", "temp"); initial("maxtok", "max"); initial("seed", "seed"); initial("size", "size");
+initial("temp", "temp"); initial("simplify", "simplify"); initial("maxtok", "max"); initial("seed", "seed"); initial("size", "size");
 E.reseed.onclick = () => { E.seed.value = Math.floor(Math.random() * 1e6); };
 function readSettings() {
   const num = (el, d) => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : d; };
@@ -342,7 +371,7 @@ function readSettings() {
 }
 
 // --- generating ----------------------------------------------------------------------------------------------
-const CONTROLS = ["pack", "size", "temp", "maxtok", "seed", "reseed", "file", "go"];
+const CONTROLS = ["pack", "size", "simplify", "temp", "maxtok", "seed", "reseed", "file", "go"];
 function lock(busy) {
   state.busy = busy;
   for (const id of CONTROLS) E[id].disabled = busy || (id === "pack" && !!PACK_OVERRIDE);
@@ -374,9 +403,9 @@ async function generate() {
     setStatus("Preparing the image…");
     await frame();
     const t1 = performance.now();
-    const pixels = PRE.toPixels(state.image.bitmap, o.size);
+    const pixels = PRE.toPixels(await modelSource(), o.size);
     run.preMs = Math.round(performance.now() - t1);
-    L.log("preprocess", { size: o.size, ms: run.preMs, image: [state.image.width, state.image.height] });
+    L.log("preprocess", { size: o.size, ms: run.preMs, image: [state.image.width, state.image.height], simplify: E.simplify.value });
     run.genAt = performance.now();
     setStatus("Reading the image: vision encoder and prompt…");
     L.log("generate start", { temperature: o.temperature, maxTokens: o.maxTokens, seed: o.seed, size: o.size, mock: MOCK });

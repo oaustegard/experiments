@@ -34,6 +34,8 @@ button:disabled, select:disabled, input:disabled { opacity:.5; cursor:not-allowe
 #drop { border:2px dashed var(--line); border-radius:10px; padding:14px; margin-top:12px; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; transition: background .1s, border-color .1s; }
 #drop.over { border-color:var(--acc); background:var(--soft); }
 #drop .msg { flex:1 1 16rem; }
+#drop .simp { flex:1 1 100%; display:grid; gap:4px; }
+#drop .simp select { justify-self:start; }
 .samples { display:flex; gap:8px; flex-wrap:wrap; }
 .samples button { display:flex; align-items:center; gap:8px; padding:5px 10px 5px 5px; text-align:left; }
 .samples button img { width:34px; height:34px; object-fit:cover; border-radius:4px; background:#fff; border:1px solid var(--line); }
@@ -105,6 +107,9 @@ kbd { font: .85em var(--mono); border:1px solid var(--line); border-radius:4px; 
     <div class="msg"><b>Drop an image here</b>, paste one (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>V</kbd>), or pick a file:
       <input id="file" type="file" accept="image/*" aria-label="Choose an image file">
       <div class="hint" id="imginfo">Any format your browser can draw (PNG, JPEG, WebP, GIF and more). Transparent areas turn white, and the image is fitted to a 2048 x 2048 square on gray, the size the model was made for.</div></div>
+    <div class="simp"><label for="simplify">Simplify the image first</label>
+      <select id="simplify"><option value="off">Off</option><option value="light">Light: 32 colours</option><option value="medium">Medium: 16 colours</option><option value="strong">Strong: 8 colours</option></select>
+      <div class="hint">For busy photos. The model draws texture such as fur, feathers or leaves as long runs of near-identical strokes, which can use up the token limit or get stuck repeating one stroke. Simplifying flattens texture into patches of a few colours and keeps the edges, so the SVG has fewer, larger shapes. The Input pane shows what the model will see.</div></div>
     <div class="samples" id="samples" aria-label="Sample images"></div>
   </div>
 
