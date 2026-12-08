@@ -1,0 +1,148 @@
+{
+ "pack": "q4",
+ "seed": 0,
+ "scheme": "all=g32r7",
+ "tensors": [
+  {
+   "name": "model.layers.7.mlp.experts.gate_up_proj",
+   "leaves": [
+    "model.layers.7.mlp.experts.gate_up_proj.w",
+    "model.layers.7.mlp.experts.gate_up_proj.s"
+   ]
+  },
+  {
+   "name": "model.layers.7.mlp.experts.down_proj",
+   "leaves": [
+    "model.layers.7.mlp.experts.down_proj.w",
+    "model.layers.7.mlp.experts.down_proj.s"
+   ]
+  },
+  {
+   "name": "model.embed_tokens",
+   "leaves": [
+    "model.embed_tokens.w",
+    "model.embed_tokens.s"
+   ]
+  },
+  {
+   "name": "model.sam_model.neck.2",
+   "leaves": [
+    "model.sam_model.neck.2.w",
+    "model.sam_model.neck.2.s"
+   ]
+  },
+  {
+   "name": "model.vision_model.transformer.layers.12.layer_norm1.bias",
+   "leaves": [
+    "model.vision_model.transformer.layers.12.layer_norm1.bias"
+   ]
+  },
+  {
+   "name": "model.layers.3.mlp.experts.down_proj",
+   "leaves": [
+    "model.layers.3.mlp.experts.down_proj.w",
+    "model.layers.3.mlp.experts.down_proj.s"
+   ]
+  },
+  {
+   "name": "model.sam_model.blocks.6.attn.proj",
+   "leaves": [
+    "model.sam_model.blocks.6.attn.proj.w",
+    "model.sam_model.blocks.6.attn.proj.s",
+    "model.sam_model.blocks.6.attn.proj.b"
+   ]
+  },
+  {
+   "name": "model.vision_model.transformer.layers.10.mlp.fc1",
+   "leaves": [
+    "model.vision_model.transformer.layers.10.mlp.fc1.w",
+    "model.vision_model.transformer.layers.10.mlp.fc1.s",
+    "model.vision_model.transformer.layers.10.mlp.fc1.b"
+   ]
+  },
+  {
+   "name": "model.vision_model.transformer.layers.2.self_attn.qkv_proj",
+   "leaves": [
+    "model.vision_model.transformer.layers.2.self_attn.qkv_proj.w",
+    "model.vision_model.transformer.layers.2.self_attn.qkv_proj.s",
+    "model.vision_model.transformer.layers.2.self_attn.qkv_proj.b"
+   ]
+  },
+  {
+   "name": "model.sam_model.neck.0",
+   "leaves": [
+    "model.sam_model.neck.0.w",
+    "model.sam_model.neck.0.s"
+   ]
+  },
+  {
+   "name": "model.vision_model.transformer.layers.4.mlp.fc1",
+   "leaves": [
+    "model.vision_model.transformer.layers.4.mlp.fc1.w",
+    "model.vision_model.transformer.layers.4.mlp.fc1.s",
+    "model.vision_model.transformer.layers.4.mlp.fc1.b"
+   ]
+  },
+  {
+   "name": "model.sam_model.blocks.9.mlp.lin2",
+   "leaves": [
+    "model.sam_model.blocks.9.mlp.lin2.w",
+    "model.sam_model.blocks.9.mlp.lin2.s",
+    "model.sam_model.blocks.9.mlp.lin2.b"
+   ]
+  },
+  {
+   "name": "model.sam_model.blocks.10.mlp.lin2",
+   "leaves": [
+    "model.sam_model.blocks.10.mlp.lin2.w",
+    "model.sam_model.blocks.10.mlp.lin2.s",
+    "model.sam_model.blocks.10.mlp.lin2.b"
+   ]
+  },
+  {
+   "name": "model.layers.3.mlp.experts.gate_up_proj",
+   "leaves": [
+    "model.layers.3.mlp.experts.gate_up_proj.w",
+    "model.layers.3.mlp.experts.gate_up_proj.s"
+   ]
+  },
+  {
+   "name": "model.vision_model.transformer.layers.11.self_attn.out_proj",
+   "leaves": [
+    "model.vision_model.transformer.layers.11.self_attn.out_proj.w",
+    "model.vision_model.transformer.layers.11.self_attn.out_proj.s",
+    "model.vision_model.transformer.layers.11.self_attn.out_proj.b"
+   ]
+  },
+  {
+   "name": "model.layers.1.input_layernorm.weight",
+   "leaves": [
+    "model.layers.1.input_layernorm.weight"
+   ]
+  },
+  {
+   "name": "model.vision_model.transformer.layers.6.layer_norm2.bias",
+   "leaves": [
+    "model.vision_model.transformer.layers.6.layer_norm2.bias"
+   ]
+  },
+  {
+   "name": "model.layers.10.post_attention_layernorm.weight",
+   "leaves": [
+    "model.layers.10.post_attention_layernorm.weight"
+   ]
+  },
+  {
+   "name": "model.sam_model.blocks.6.norm2.weight",
+   "leaves": [
+    "model.sam_model.blocks.6.norm2.weight"
+   ]
+  },
+  {
+   "name": "model.sam_model.blocks.4.attn.rel_pos_w",
+   "leaves": [
+    "model.sam_model.blocks.4.attn.rel_pos_w"
+   ]
+  }
+ ]
+}

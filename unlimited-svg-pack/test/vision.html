@@ -1,0 +1,112 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>unlimited-svg-pack vision encoder checks</title>
+<pre id="log"></pre>
+<script type="module">
+// Checks of web/vision.js, driven by test/check_vision.mjs (headless Chromium on SwiftShader):
+//   ?ops=1[&only=text]                      kernel parity cases (test/vision_ops.mjs)
+//   ?pack=q4&ref=icon512-q4                 the encoder against run/ref.py dumps in out/ref/<ref>/ (or &refbase=URL)
+//   ?pack=q4&plan=2048[&run=1]              record the dispatches for a size; run=1 also encodes noise and checks it is finite
+//   &maxBinding=BYTES                       plan as if the storage binding limit were that small (forces row chunks)
+const P = new URLSearchParams(location.search);
+const logEl = document.getElementById("log");
+const log = (...a) => { const s = a.map((x) => typeof x === "string" ? x : JSON.stringify(x)).join(" "); logEl.textContent += s + "\n"; console.log(s); };
+const res = { mode: P.get("ops") ? "ops" : P.get("plan") ? "plan" : "parity" };
+window.__result = null;
+
+async function npy(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+  const buf = await r.arrayBuffer(), u8 = new Uint8Array(buf), v1 = u8[6] === 1;
+  const start = v1 ? 10 : 12, len = v1 ? u8[8] | (u8[9] << 8) : new DataView(buf).getUint32(8, true);
+  const head = new TextDecoder().decode(u8.subarray(start, start + len));
+  const descr = /'descr':\s*'([^']+)'/.exec(head)[1];
+  if (descr !== "<f4" || /'fortran_order':\s*True/.test(head)) throw new Error(`${url}: expected C-order float32, got ${head}`);
+  const shape = /'shape':\s*\(([^)]*)\)/.exec(head)[1].split(",").map((s) => s.trim()).filter(Boolean).map(Number);
+  return { shape, data: new Float32Array(buf.slice(start + len)) };
+}
+function cmp(got, ref) {
+  let md = 0, mr = 0, dot = 0, na = 0, nb = 0, bad = got.length !== ref.length;
+  for (let i = 0; i < ref.length; i++) {
+    const d = Math.abs(got[i] - ref[i]);
+    if (!(d <= md)) md = d;                      // NaN sticks
+    mr = Math.max(mr, Math.abs(ref[i])); dot += got[i] * ref[i]; na += got[i] * got[i]; nb += ref[i] * ref[i];
+  }
+  return { rel: bad ? Infinity : md / mr, maxdiff: md, maxref: mr, cos: dot / Math.sqrt(na * nb), n: ref.length };
+}
+const describe = (vis) => ({ size: vis.size, tokens: vis.g * vis.g, rows: vis.rows, dispatches: vis.dispatches, kinds: vis.kinds, segments: vis.segments.length,
+  macs: vis.cost, buffersMB: Math.round(Object.values(vis.b).reduce((n, b) => n + b.size, 0) / 1e6) });
+
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) throw new Error("no WebGPU adapter");
+  const device = await adapter.requestDevice();   // default limits on purpose: the engine must fit them
+  device.addEventListener("uncapturederror", (e) => { res.gpuError = e.error.message; log("GPU ERROR", e.error.message); });
+  device.lost.then((i) => { res.error = "device lost: " + i.message; log(res.error); window.__result = res; });
+  const info = adapter.info || {};
+  res.device = `${info.vendor || ""} ${info.architecture || ""} ${info.description || ""}`.trim();
+  if (res.mode === "ops") {
+    const { runVisionOps } = await import("./vision_ops.mjs");
+    res.results = await runVisionOps(device, { only: P.get("only") || "", log });
+  } else {
+    const { Pack } = await import("../web/pack.js");
+    const { Vision } = await import("../web/vision.js");
+    const packName = P.get("pack") || "q4", maxBinding = P.get("maxBinding") ? +P.get("maxBinding") : undefined;
+    const pack = await Pack.open(`../out/packs/${packName}/`, { cache: false });
+    res.pack = packName; res.scheme = pack.manifest.scheme;
+    if (res.mode === "plan") {
+      const S = +P.get("plan");
+      let t = performance.now();
+      const vis = await Vision.create(device, pack, { size: S, maxBinding });
+      res.createMs = Math.round(performance.now() - t);
+      Object.assign(res, describe(vis));
+      log(res);
+      if (P.get("run")) {
+        const px = new Float32Array(3 * S * S);
+        for (let i = 0; i < px.length; i++) px[i] = Math.sin(i * 0.001) * 0.8;
+        t = performance.now();
+        const out = await vis.encode(px, { onProgress: (f, name) => log(`  ${name} ${(f * 100).toFixed(0)}% ${Math.round(performance.now() - t)} ms`) });
+        res.encodeMs = Math.round(performance.now() - t);
+        const rows = await vis.r.read(out, vis.rows * vis.dim);
+        let mx = 0, finite = true;
+        for (const v of rows) { if (!Number.isFinite(v)) finite = false; mx = Math.max(mx, Math.abs(v)); }
+        res.finite = finite; res.maxAbs = mx;
+        vis.release();   // free the activations, encode again: the plan is rebuilt and the rows must be the same bits
+        const again = await vis.r.read(await vis.encode(px), vis.rows * vis.dim);
+        res.sameAfterRelease = again.every((v, i) => v === rows[i]);
+        vis.destroy();
+      }
+    } else {
+      const ref = P.get("ref") || "icon512-q4", base = P.get("refbase") || `../out/ref/${ref}/`;
+      const mr = await fetch(base + "meta.json");
+      if (!mr.ok) throw new Error(`${base}meta.json: HTTP ${mr.status}. run/ref.py writes meta.json last, so this reference case is missing or incomplete`);
+      const meta = await mr.json();
+      const px = await npy(base + "pixels.npy"), S = px.shape[px.shape.length - 1];
+      res.ref = ref; res.refScheme = meta.scheme;
+      let t = performance.now();
+      const vis = await Vision.create(device, pack, { size: S, maxBinding });
+      res.createMs = Math.round(performance.now() - t);
+      Object.assign(res, describe(vis));
+      log("created", res.createMs, "ms;", vis.dispatches, "dispatches");
+      const want = (P.get("names") || "sam_patch,sam_block1,sam_block2,sam_block11,sam_out,clip_out,proj_out,img_rows").split(",");
+      res.rows = {};
+      t = performance.now();
+      await vis.encode(px.data, { tap: async (name, read, out) => {
+        if (!want.includes(name)) return;
+        const got = await read(), r = await npy(`${base}${name}.npy`);
+        let want32 = r.data;
+        if (name === "sam_out") {   // dumped NCHW without batch [C, q, q]; the engine keeps token rows [q * q, C]
+          const [C, h, w] = r.shape;
+          want32 = new Float32Array(r.data.length);
+          for (let c = 0; c < C; c++) for (let i = 0; i < h * w; i++) want32[i * C + c] = r.data[c * h * w + i];
+        }
+        res.rows[name] = cmp(got, want32);
+        log(name, res.rows[name], `${Math.round(performance.now() - t)} ms`);
+      } });
+      res.encodeMs = Math.round(performance.now() - t);
+      res.missing = want.filter((n) => !res.rows[n]);
+    }
+  }
+} catch (e) { res.error = String(e && e.stack || e); log("ERROR", res.error); }
+window.__result = res;
+</script>

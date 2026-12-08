@@ -1,0 +1,160 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>unlimited-svg-pack decoder parity</title>
+<pre id="log"></pre>
+<script type="module">
+// Parity of web/decoder.js against a run/ref.py case, with the reference's own image rows as the image:
+//   decoder.html?pack=q4&ref=icon512-q4&gen=32[&maxctx=1024][&limits=max][&batch=16][&temp=0.5&seed=1]
+// Compares the prefill intermediates the reference dumps (prompt_embeds, dec_h0, dec_h1, dec_h11, router1,
+// logits_last), the prefill argmax, the layer-1 expert choices and the first `gen` greedy ids. window.__result
+// holds the numbers; test/check_decoder.mjs prints and judges them.
+//   decoder.html?pack=q4&smoke=1[&gen=10]
+// needs no reference: it runs the real pack on made-up image rows and checks the engine against itself (the decode
+// kernels against the prefill kernels at the same position, readback batch sizes, a seeded sampling replay).
+import { Pack } from "../web/pack.js";
+import { Decoder } from "../web/decoder.js";
+
+const q = new URLSearchParams(location.search);
+const packName = q.get("pack") || "q4", refName = q.get("ref") || "icon512-q4", gen = +(q.get("gen") || 32);
+const logEl = document.getElementById("log");
+const log = (...a) => { const s = a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "); logEl.textContent += s + "\n"; console.log(s); };
+const res = { pack: packName, ref: refName, gen };
+window.__result = null;
+
+// A .npy file (little-endian f4, f2 or i4/i8, C order) -> { shape, data }.
+async function npy(name) {
+  const r = await fetch(`../out/ref/${refName}/${name}.npy`);
+  if (!r.ok) throw new Error(`${name}.npy: HTTP ${r.status}`);
+  const buf = await r.arrayBuffer(), u8 = new Uint8Array(buf), dv = new DataView(buf);
+  if (u8[0] !== 0x93 || String.fromCharCode(...u8.subarray(1, 6)) !== "NUMPY") throw new Error(`${name}.npy: not an npy file`);
+  const hlen = u8[6] === 1 ? dv.getUint16(8, true) : dv.getUint32(8, true), start = (u8[6] === 1 ? 10 : 12) + hlen;
+  const head = new TextDecoder().decode(u8.subarray(start - hlen, start));
+  const descr = /'descr':\s*'([^']+)'/.exec(head)[1], shape = /'shape':\s*\(([^)]*)\)/.exec(head)[1].split(",").map((s) => s.trim()).filter(Boolean).map(Number);
+  if (/'fortran_order':\s*True/.test(head)) throw new Error(`${name}.npy: Fortran order`);
+  const body = buf.slice(start);
+  const data = descr === "<f4" ? new Float32Array(body) : descr === "<i4" ? new Int32Array(body) : descr === "<i8" ? Int32Array.from(new BigInt64Array(body), Number)
+    : descr === "<f2" ? new Uint16Array(body) : null;
+  if (!data) throw new Error(`${name}.npy: dtype ${descr}`);
+  return { shape, data };
+}
+function cmp(got, ref) {
+  let md = 0, mr = 0, nan = 0;
+  for (let i = 0; i < ref.length; i++) { const d = Math.abs(got[i] - ref[i]); if (!(d === d)) nan++; md = Math.max(md, d); mr = Math.max(mr, Math.abs(ref[i])); }
+  return { rel: nan || got.length !== ref.length ? Infinity : +(md / mr).toExponential(3), maxdiff: +md.toExponential(3), maxref: +mr.toPrecision(4), n: ref.length };
+}
+const argmax = (a) => { let m = 0; for (let i = 1; i < a.length; i++) if (a[i] > a[m]) m = i; return m; };
+const top = (p, o, n, k) => Array.from({ length: n }, (_, i) => i).sort((a, b) => p[o + b] - p[o + a] || a - b).slice(0, k);
+
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  const lim = adapter.limits;
+  const device = await adapter.requestDevice(q.get("limits") === "max" ? { requiredLimits: { maxStorageBufferBindingSize: lim.maxStorageBufferBindingSize, maxBufferSize: lim.maxBufferSize } } : {});
+  device.addEventListener("uncapturederror", (e) => { res.gpuError = e.error.message; log("GPU ERROR", e.error.message); });
+  const info = adapter.info ?? {};
+  res.device = `${info.vendor} ${info.architecture} ${info.description}`.trim();
+  res.limits = { binding: device.limits.maxStorageBufferBindingSize, buffer: device.limits.maxBufferSize };
+  const smoke = !!q.get("smoke");
+  // nometa=1 (a diagnostic, not the check): the case's meta.json is absent, so the prompt is rebuilt from the pack's constants
+  let meta = smoke || q.get("nometa") ? null : await (await fetch(`../out/ref/${refName}/meta.json`)).json();
+  let t = performance.now();
+  const tLoad = t;
+  const pack = await Pack.open(`../out/packs/${packName}/`, { cache: false });
+  res.packScheme = pack.manifest.scheme;
+  const man = { bos: pack.manifest.bos ?? 0, imageToken: pack.manifest.config.image_token_id };
+  const dec = await Decoder.create(device, pack, { maxCtx: +(q.get("maxctx") || 1024), onProgress: (f, label) => { if (performance.now() - t > 5000) { t = performance.now(); log(`loading ${(100 * f).toFixed(0)}% ${label}`); } } });
+  pack.release();
+  res.loadMs = Math.round(performance.now() - tLoad);
+  res.weightMB = +(dec.weightBytes / 1e6).toFixed(1); res.shaders = dec.shaderCount;
+  log("loaded", packName, res.weightMB, "MB of decoder weights,", res.shaders, "shaders");
+  if (smoke) { await selfCheck(dec, man); throw null; }
+
+  const rows = await npy("img_rows");
+  if (!meta) { meta = { prompt_ids: [man.bos, ...Array(rows.shape[0]).fill(man.imageToken), 125430, 28], image_start: 1, image_len: rows.shape[0], S: null, scheme: null }; res.noMeta = true; }
+  res.case = { S: meta.S, scheme: meta.scheme, promptTokens: meta.prompt_ids.length, imageStart: meta.image_start, imageLen: meta.image_len };
+  if (rows.shape[0] !== meta.image_len) throw new Error(`img_rows has ${rows.shape[0]} rows, meta says ${meta.image_len}`);
+  const refs = {};
+  for (const name of ["prompt_embeds", "dec_h0", "dec_h1", "dec_h11", "router1", "logits_last"]) refs[name] = await npy(name);
+  const E = refs.router1.shape[1], T = meta.prompt_ids.length, K = dec.cfg.topk;
+  if (refs.prompt_embeds.shape[0] !== T) throw new Error(`the reference has ${refs.prompt_embeds.shape[0]} prompt positions, the prompt has ${T}`);
+  const got = {};
+  const probe = async (name, info) => {
+    if (!refs[name]) return;
+    const add = (k, a) => { const o = got[k]; if (!o) { got[k] = a.slice(); return; } const n = new a.constructor(o.length + a.length); n.set(o); n.set(a, o.length); got[k] = n; };
+    add(name, await info.read());
+    if (name === "router1") add("sel1", await info.sel());
+  };
+  const temp = +(q.get("temp") || 0);
+  const out = await dec.generate(meta.prompt_ids, meta.image_start, rows.data, { maxTokens: gen, probe, batch: +(q.get("batch") || 16), temperature: temp, seed: +(q.get("seed") || 0) });
+  for (const name of Object.keys(refs)) { res[name] = cmp(got[name], refs[name].data); log(name, res[name]); }
+  const lg = refs.logits_last.data;
+  res.argmax = { gpu: argmax(got.logits_last), ref: argmax(lg) };
+  { const s = Float32Array.from(lg).sort(); res.argmax.refMargin = +(s[s.length - 1] - s[s.length - 2]).toFixed(4); }
+
+  // layer-1 expert choices against the reference's, and how close the 6th and 7th experts are in the reference
+  const rp = refs.router1.data;
+  let differ = 0, minGap = Infinity, near05 = 0, near005 = 0;
+  for (let i = 0; i < T; i++) {
+    const want = top(rp, i * E, E, K + 1), mine = Array.from(got.sel1.slice(i * 2 * K, i * 2 * K + K));
+    if (mine.slice().sort((a, b) => a - b).join() !== want.slice(0, K).sort((a, b) => a - b).join()) differ++;
+    const gap = Math.log(rp[i * E + want[K - 1]] / rp[i * E + want[K]]);     // difference of the two logits
+    minGap = Math.min(minGap, gap);
+    if (gap < 0.05) near05++;
+    if (gap < 0.005) near005++;
+  }
+  res.router1_choice = { tokens: T, differ, minLogitGap: +minGap.toExponential(3), gapUnder0_05: near05, gapUnder0_005: near005 };
+  log("router1 choices", res.router1_choice);
+
+  const want = Array.from((await npy("greedy_ids")).data).slice(0, gen);
+  let same = 0;
+  while (same < want.length && same < out.ids.length && out.ids[same] === want[same]) same++;
+  // the reference's ids include its end token when it stopped there; ours never do
+  const wantNoEos = want.filter((x) => x !== dec.cfg.eos);
+  res.greedy = { n: out.ids.length, wanted: wantNoEos.length, same, stopped: out.stopped, ids: Array.from(out.ids), ref: want };
+  res.dispatchesPerStep = dec.dispatchesPerStep;
+  res.prefillMs = Math.round(out.prefillMs); res.decodeMs = Math.round(out.decodeMs);
+  res.msPerToken = out.ids.length > 1 ? +(out.decodeMs / (out.ids.length - 1)).toFixed(1) : null;
+  res.kvCap = dec.kvCap;
+  log("argmax", res.argmax, "greedy", { n: res.greedy.n, same, stopped: out.stopped }, "dispatches/step", res.dispatchesPerStep);
+  dec.destroy();
+} catch (e) { if (e !== null) { res.error = String(e && e.stack || e); log("ERROR", res.error); } }
+window.__result = res;
+
+// The real pack with no reference: a 512-px-shaped prompt (bos, 73 image positions, " SVG:") over made-up image rows.
+async function selfCheck(dec, man) {
+  const H = dec.cfg.H, V = dec.cfg.V, n = 73, M = Math.max(3, +(q.get("gen") || 10));
+  const prompt = [man.bos, ...Array(n).fill(man.imageToken), 125430, 28];
+  let sd = 12345;
+  const u = () => { sd = (sd + 0x6d2b79f5) | 0; let x = Math.imul(sd ^ (sd >>> 15), 1 | sd); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const rows = Float32Array.from({ length: n * H }, () => 0.05 * Math.sqrt(-2 * Math.log(1 - u())) * Math.cos(2 * Math.PI * u()));
+  const finite = (a) => a.every((x) => x === x && Math.abs(x) < 1e30);
+  const sm = res.smoke = { promptTokens: prompt.length };
+  let L0 = null;
+  let a = await dec.generate(prompt, 1, rows, { maxTokens: M, batch: 16, probe: async (name, info) => { if (name === "logits_last") L0 = await info.read(); } });
+  if (a.stopped !== "max" && a.ids.length >= 2) a = await dec.generate(prompt, 1, rows, { maxTokens: a.ids.length, batch: 16 });   // it met eos: stop just before
+  const m = a.ids.length;
+  sm.ids = Array.from(a.ids); sm.stopped = a.stopped; sm.prefillMs = Math.round(a.prefillMs); sm.msPerToken = m > 1 ? +(a.decodeMs / (m - 1)).toFixed(1) : null;
+  sm.dispatchesPerStep = dec.dispatchesPerStep; sm.expectedDispatches = 8 * dec.cfg.layers + 3;
+  sm.prefillFinite = finite(L0); sm.prefillArgmax = argmax(L0);
+  log("A", { ids: sm.ids, stopped: sm.stopped, prefillMs: sm.prefillMs, msPerToken: sm.msPerToken, dispatches: sm.dispatchesPerStep });
+  if (m >= 2 && a.stopped === "max") {
+    // logits of token m-1 from the decode kernels, then the same position from a (two-chunk) prefill of prompt + m-1 tokens
+    const LA = await dec.read(dec.b.logits, V);
+    let LB = null;
+    const b = await dec.generate([...prompt, ...sm.ids.slice(0, m - 1)], 1, rows, { maxTokens: 1, chunk: 64, imageRows: n, probe: async (name, info) => { if (name === "logits_last") LB = await info.read(); } });
+    const s = Float32Array.from(LA).sort();
+    sm.decodeVsPrefill = { ...cmp(LB, LA), decodeFinite: finite(LA), decodeId: sm.ids[m - 1], prefillId: b.ids[0], margin: +(s[V - 1] - s[V - 2]).toFixed(4) };
+    log("decode kernels vs prefill kernels at token", m - 1, sm.decodeVsPrefill);
+    // readback batching and sampling at the real vocabulary size, on a short prompt (SwiftShader's prefill is slow)
+    const short = [man.bos, ...Array(9).fill(man.imageToken), 125430, 28], few = rows.subarray(0, 9 * H);
+    const c1 = await dec.generate(short, 1, few, { maxTokens: 8, batch: 16 }), c2 = await dec.generate(short, 1, few, { maxTokens: 8, batch: 3 });
+    sm.batchIndependent = Array.from(c1.ids).join() === Array.from(c2.ids).join();
+    const d1 = await dec.generate(short, 1, few, { maxTokens: 6, temperature: 0.8, topK: 50, seed: 7, batch: 16 });
+    const d2 = await dec.generate(short, 1, few, { maxTokens: 6, temperature: 0.8, topK: 50, seed: 7, batch: 2 });
+    const d3 = await dec.generate(short, 1, few, { maxTokens: 6, temperature: 0.8, topK: 50, seed: 8, batch: 16 });
+    sm.sampled = { seed7: Array.from(d1.ids), replayEqual: Array.from(d1.ids).join() === Array.from(d2.ids).join(), seed8: Array.from(d3.ids) };
+    log("batch independent", sm.batchIndependent, "sampling", sm.sampled);
+  }
+  sm.kvCap = dec.kvCap;
+  dec.destroy();
+}
+</script>
