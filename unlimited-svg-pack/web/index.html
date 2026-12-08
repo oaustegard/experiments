@@ -77,7 +77,8 @@ kbd { font: .85em var(--mono); border:1px solid var(--line); border-radius:4px; 
 <body>
 <main>
 <h1>Unlimited-SVG, in a tab</h1>
-<p class="lede">Baidu's <a href="https://huggingface.co/baidu/Unlimited-SVG">Unlimited-SVG</a> redraws an image as a structured, editable SVG. Here it runs in this tab, on your GPU through WebGPU. The first time, the page downloads the model's weights (about <span id="gb-q4">1.6 GB</span> at 4 bits, more at 8 bits) and your browser keeps them in its cache for next time. Besides the page itself, the weights are all it downloads, and no image you load leaves your device. It needs a laptop or desktop with at least 8 GB of memory; phones and tablets cannot hold the model. The SVG is written token by token, and the preview draws it as it grows.</p>
+<p class="lede">Baidu's <a href="https://huggingface.co/baidu/Unlimited-SVG">Unlimited-SVG</a> redraws an image as a structured, editable SVG. Here it runs in this tab, on your GPU through WebGPU. The first time, the page downloads the model's weights (about <span id="gb-q4">1.6 GB</span> at 4 bits, more at 8 bits) and your browser keeps them in its cache for next time. Besides the page itself, the weights are all it downloads, and no image you load leaves your device. The SVG is written token by token, and the preview draws it as it grows.</p>
+<p class="hint">It needs a laptop or desktop with at least 8 GB of RAM. The model takes about 1.7 GB of GPU memory, which crashes a phone or tablet browser tab, so the page will not load it on one.</p>
 <p id="toosmall" hidden role="alert"></p>
 <p id="nogpu" hidden role="alert">WebGPU is not available in this browser, so this page cannot run the model. Try a recent Chrome or Edge, or Safari 26.</p>
 <p id="mocknote" hidden role="note">Mock mode: this is a fixed sample SVG, not one made from your image, and nothing is downloaded.</p>
