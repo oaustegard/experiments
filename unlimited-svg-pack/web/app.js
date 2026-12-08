@@ -6,7 +6,7 @@
 //   ?pack=q4|int8       which download to select; any other value is taken as the pack's base URL (with a / at the end)
 //   ?size=512 ?temp=0.3 ?max=4096 ?seed=7     initial settings
 //   ?log=1              the GPU bridge's page log (relay.js)
-const BUILD = "2026-12-08-e";   // keep equal to build.json
+const BUILD = "2026-12-08-f";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "unlimited-svg", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -484,7 +484,14 @@ function currentSvg() {
   const run = state.run;
   if (!run) return null;
   const p = SV.prepare(run.text);   // fresh: the preview may be a few hundred ms behind
-  return p.ok ? { text: SV.svgText(p), complete: p.complete } : null;
+  if (!p.ok) return null;
+  let text = SV.svgText(p);
+  // A stopped run's last tag is cut off and the parser drops it, and that tag is often the one the model was stuck
+  // in (a path repeating its strokes): keep its text as a comment just before the closing </svg>.
+  const tail = p.complete ? "" : p.source.slice(p.source.lastIndexOf(">") + 1).trim();
+  if (tail.startsWith("<") && text.endsWith("</svg>"))
+    text = text.slice(0, -6) + `\n<!-- cut off mid-tag when generation stopped (${tail.length} characters):\n${tail.replace(/--/g, "- -")}\n-->\n</svg>`;
+  return { text, complete: p.complete };
 }
 E.copy.onclick = async () => {
   const s = currentSvg();
