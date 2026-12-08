@@ -1,0 +1,1096 @@
+From 4297b22795b9ea571bbfab22972cb59891cb5e1c Mon Sep 17 00:00:00 2001
+From: Oskar Austegard <oskar@austegard.com>
+Date: Tue, 8 Dec 2026 01:21:20 +0000
+Subject: [PATCH] inkling-dev: critics, rethinks and a confidence level in
+ every result
+
+dev_submit and dev_goal now return confidence: a level (high, medium,
+low, none), the reasons that capped it and the signals behind it. The
+level is a set of rules over the selection signals: lead-group size
+against min_agree, the runner-up's score, different code inside the
+leading group, counted cases the winner fails, critic objections. It is
+not a calibrated probability. dev_wait's `next` line now depends on the
+level.
+
+Critic lanes (`critics`, default 4 through the MCP, 0 to turn off)
+review the leading patch and the runner-up once min_agree candidates
+pass the gate. A critic answers with a test file the patch fails, up to
+two OBJECTION lines, or NO OBJECTION. Its test joins the matrix. A
+critique with a failing test or an objection starts rethink lanes
+(`rethink`, default 4) that write a fresh implementation. Rethinks never
+vote. A rethink that fails a case its parent passes is rejected. One
+that passes everything the winner passes plus more replaces the winner
+(winner_via "rethink"). Others come back as `alternatives`.
+
+Why: the inkling-dev goal is one task in, one result with confidence
+out. The tournament already chose by execution, but it never said how
+sure it was, and the planned design-challenge lanes did not exist.
+CEAPE trial 5 is the case the confidence rules are built around: the
+leading group held 6 correct and 4 wrong candidates, and no test
+separated them. That now scores low.
+
+Also: early stop cancels implementer lanes only, so critic and rethink
+lanes finish. Goal subtasks get the critic settings, and the goal's
+level is the lowest subtask level, capped by the merge.
+
+Tests: test_lanes_dev.py has 32 tests (25 before, all still pass), run
+under Linux with the fake serve-batch and INKLING_DEV_NO_JAIL, so the
+Seatbelt jail test was skipped. test_dev.py: 22 pass. Critics and
+rethinks have not run on the real engine.
+
+Apply from the repository root:
+    git am < 0001-inkling-dev-critics-confidence.patch
+or, without a commit:
+    git apply 0001-inkling-dev-critics-confidence.patch
+Then on the Mac:
+    python3 tools/inkling-local/test_lanes_dev.py
+---
+ README.md             |  55 +++++-
+ inkling_dev_mcp.py    |  65 +++++--
+ inkling_goal.py       |  40 ++++-
+ inkling_tournament.py | 398 +++++++++++++++++++++++++++++++++++++++---
+ test_lanes_dev.py     | 127 +++++++++++++-
+ 5 files changed, 641 insertions(+), 44 deletions(-)
+
+diff --git a/tools/inkling-local/README.md b/tools/inkling-local/README.md
+index 8559beb..1b67be7 100644
+--- a/tools/inkling-local/README.md
++++ b/tools/inkling-local/README.md
+@@ -394,8 +394,8 @@ planning. The serial `dev_task` further down is unchanged.
+ 3. **Merge.** The winners' files are copied onto one copy of the project, the test command runs on the result, and so
+    does every adversarial test file a winner passed in full.
+ 
+-Result: `outcome` (`ok`, `merged_fails_tests`, `partial`, `no_winner`), the plan and how many planners agreed, one line
+-per subtask (outcome, candidates, gated, top group, counted and discriminating tests, early stop), the merged test
++Result: `outcome` (`ok`, `merged_fails_tests`, `partial`, `no_winner`), `confidence` (below), the plan and how many
++planners agreed, one line per subtask (outcome, candidates, gated, top group, counted and discriminating tests, early stop), the merged test
+ result, the diff, and `merged_dir`. `dev_apply(run_id)` applies the merged patch.
+ 
+ | `dev_goal` argument | Default | Notes |
+@@ -445,6 +445,39 @@ All `dev_submit` arguments also apply (lane counts default to an even share of t
+   than `max_tokens`). Measured test writers averaged about 1,050 tokens; a writer that never closes its edit block
+   otherwise runs to the full 4,096 and sets the job's finish time. A reply cut off there yields no file.
+ - **Repair.** If half the implementers are back and none passes, repair lanes start from the two closest failures.
++- **Critics** (`critics`, default 4 through the MCP; 0 turns them off). Once `min_agree` candidates pass the gate
++  (or after generation, if fewer do), critic lanes review the leading patch and the runner-up. A critic replies with a
++  test file the patch fails (expected values from the task only), up to two
++  `OBJECTION: <file>:<function> - <what goes wrong>` lines, or `NO OBJECTION`. A critic's test joins the matrix like
++  any other test file.
++- **Rethinks** (`rethink`, default 4 lanes). A critique with a failing test or an objection starts rethink lanes, two
++  per critique: implementers that see the critiqued patch, the objections and the test's failure output, and write a
++  fresh implementation against the original files. A rethink has seen a peer's patch, so it never votes in the
++  grouping. It is weighed against the voted winner instead. A rethink that fails any case its parent passes is
++  rejected. One that passes every case the winner passes plus at least one more replaces the winner
++  (`winner_via: "rethink"`). Any other rethink with new code comes back in `alternatives`, which `dev_apply(candidate=)`
++  can apply.
++- **Confidence.** Every result has `confidence`: `level` (`high`, `medium`, `low`, `none`), the `reasons` that capped
++  it, and the `signals` behind it. The level starts at high and each rule that fires caps it:
++
++  | Signal | Cap |
++  |---|---|
++  | no winner | none |
++  | no `test_command` | medium |
++  | no generated test case passed by a gated candidate (the pick is patch agreement) | medium; low without a `test_command` |
++  | fewer than `min_agree` candidates in the leading group | low |
++  | runner-up group within 2x of the leader's score | medium |
++  | leading group holds different code, some of it never shown to a disambiguation lane (CEAPE trial 5) | low |
++  | leading group holds different code that the disambiguation tests did not tell apart | medium |
++  | a counted test case that other candidates pass fails on the winner | medium |
++  | the winner is a rethink | medium |
++  | a critic objection to the winner's code that no test settled | medium |
++
++  The levels are rules, not calibrated probabilities. Calibrating them needs tournaments graded on hidden holdout
++  tests; trials 2-5 and the six-task runs give 14, which is too few. A goal's level is the lowest of its subtasks'
++  levels. A merged test failure, an adversarial file failing on the merged project, a subtask without a winner or a
++  file conflict caps it at low. A multi-subtask plan that fewer than half of the usable plans chose caps it at medium.
++  `dev_wait`'s `next` line says what to do at each level.
+ 
+ Every test and `RUN` command executes under `sandbox-exec`: no IP networking, writes only inside the candidate's copy
+ and a private scratch folder, secrets-named environment variables dropped. Reads are not restricted.
+@@ -459,6 +492,8 @@ and a private scratch folder, secrets-named environment variables dropped. Reads
+ | `min_agree`, `disambiguate` | 4, 6 | Early-stop group size; disambiguation lanes (0 turns it off). |
+ | `disambiguate_rounds` | 2 | 1: no second disambiguation wave after generation (faster; see trial 5 below). |
+ | `test_max_tokens` | 2048 | Reply cap for test writers and disambiguators (not exposed in `dev_submit`; set in the spec). |
++| `critics` | 4 | Critic lanes on the leading patch and the runner-up (0: off). |
++| `rethink` | 4 | Rethink lanes after critiques (two per critique, up to this number). `dev_submit` accepts it; the schema leaves it out. |
+ | `mode` | `oneshot` | `agent`: READ / LIST / RUN / edit / DONE over `max_turns` (12) turns, each turn an extension of the parked session. |
+ | `rounds` | 2 | 1 turns repair off. |
+ | `think`, `max_tokens` | off, 4096 | |
+@@ -643,16 +678,26 @@ are left for a workload that shows prefill as the bottleneck.
+   next request; parked sessions and warm prefixes are lost).
+ - Goal subtasks are gated without the other subtasks' changes, so a subtask whose tests need another subtask's code
+   is judged on "no new failures" only; the merged test run is the real check.
++- Critics review the leader at the moment they start (once `min_agree` candidates are gated), which can differ from
++  the final winner. A critique of the same code counts as a critique of the winner.
++- A rethink sees the critic's failure output, so it can satisfy a wrong critic test. The rule that it must keep every
++  case its parent passes catches this only when an independent test contradicts the critic. That is why a rethink
++  winner is capped at medium.
++- A design objection with no test (speed, an API shape) cannot make a rethink win, because selection needs an executed
++  difference. Such rethinks come back as `alternatives`, and the objection caps confidence at medium.
++- Critics and rethinks have not run on the real engine yet. They are tested only with the fake `serve-batch`.
+ - `test_batch.py`'s "four tools listed" check predates this work and fails because `inkling-batch` now lists six.
+ 
+ ```bash
+ python3 tools/inkling-local/test_lanes_dev.py
+ ```
+ 
+-24 tests, fake `serve-batch`, no GPU (the jail test is skipped inside Claude Code's sandbox, where Seatbelt cannot nest):
++32 tests, fake `serve-batch`, no GPU (the jail test is skipped inside Claude Code's sandbox, where Seatbelt cannot nest):
+ edits, the lanes client, tournaments (one-shot, agent, repair, no test command, own tests out of the gate, early stop,
+-disambiguation, warm-prefix reuse, a winner's own failing test dropped, straggler cut, lane budget lending), the job
+-tools (`dev_goal` plan, build, merge and apply; one-subtask plan adopting the speculative tournament; submit / wait / apply;
++disambiguation, warm-prefix reuse, a winner's own failing test dropped, straggler cut, lane budget lending), the
++confidence rules and objection parsing, critics (no objection gives high; a critic test plus a rethink fixing a flaw
++every implementer shares; an objection without a test giving alternatives; a rethink that loses a case being
++rejected), the job tools (`dev_goal` plan, build, merge and apply; one-subtask plan adopting the speculative tournament; submit / wait / apply;
+ cancel; input errors) and the threaded server.
+ 
+ ### Serial harness: `dev_task`
+diff --git a/tools/inkling-local/inkling_dev_mcp.py b/tools/inkling-local/inkling_dev_mcp.py
+index 2f37f53..dfcbb2c 100644
+--- a/tools/inkling-local/inkling_dev_mcp.py
++++ b/tools/inkling-local/inkling_dev_mcp.py
+@@ -544,6 +544,7 @@ class Job:
+         if self.result:
+             d["outcome"] = self.result.get("status")
+             d["winner"] = self.result.get("winner")
++            d["confidence"] = (self.result.get("confidence") or {}).get("level")
+         if self.error:
+             d["error"] = self.error
+         return d
+@@ -602,6 +603,8 @@ def _submit_spec(args: dict) -> dict:
+         "min_agree": _int_arg(args, "min_agree", 4, 1, MAX_CANDIDATES),
+         "disambiguate": _int_arg(args, "disambiguate", 6, 0, MAX_ADVERSARIAL),
+         "disambiguate_rounds": _int_arg(args, "disambiguate_rounds", 2, 1, 2),
++        "critics": _int_arg(args, "critics", 4, 0, MAX_ADVERSARIAL),
++        "rethink": _int_arg(args, "rethink", 4, 0, MAX_CANDIDATES),
+         "rounds": _int_arg(args, "rounds", 2, 1, 3),
+         "max_turns": _int_arg(args, "max_turns", 12, 1, 40),
+         "max_tokens": _int_arg(args, "max_tokens", 4096 if think == "off" else 8000, 256, 16000),
+@@ -626,10 +629,14 @@ def _compact(job: Job) -> dict:
+     for cid, m in list(res.get("matrix", {}).items())[:48]:
+         bits = f" adv={m['adv']}" if m.get("adv") else ""
+         extra = f" turns={m['turns']}" if m.get("turns") else ""
++        extra += f" rethink-of={m['parent']} ({m.get('rethink')})" if m.get("parent") else ""
+         lines.append(f"{cid}: {m['status']}{bits} diff={m.get('diff_lines')}{extra}")
+     run_dir = os.path.join(_out_dir(), job.id)
++    conf = res.get("confidence") or {"level": "none", "reasons": []}
+     out.update({
+-        "outcome": res.get("status"), "winner": res.get("winner"), "runner_up": res.get("runner_up"),
++        "outcome": res.get("status"),
++        "confidence": {"level": conf["level"], "reasons": conf.get("reasons", [])},
++        "winner": res.get("winner"), "winner_via": res.get("winner_via"), "runner_up": res.get("runner_up"),
+         "mode": res.get("mode"), "rounds_used": res.get("rounds_used"),
+         "groups": res.get("groups", [])[:3],
+         "adversarial": f"{sum(t['status'] == 'ok' for t in adv)} of {len(adv)} test files written; "
+@@ -637,6 +644,8 @@ def _compact(job: Job) -> dict:
+                        f"counted (passed by a candidate that passes your tests), "
+                        f"{sum(t.get('discriminating_cases', 0) for t in adv)} discriminating",
+         "discriminating_cases": res.get("discriminating_columns", [])[:20],
++        **({"critiques": [_crit_line(c) for c in res["critiques"]]} if res.get("critiques") else {}),
++        **({"alternatives": res["alternatives"]} if res.get("alternatives") else {}),
+         "matrix": lines,
+         "winner_files": res.get("winner_files"),
+         **({"dropped_winner_tests": res["dropped_winner_tests"]} if res.get("dropped_winner_tests") else {}),
+@@ -652,11 +661,38 @@ def _compact(job: Job) -> dict:
+     patch = res.get("winner_patch") or ""
+     if patch:
+         out["winner_diff"] = patch[:DIFF_PREVIEW_JOB] + (f"\n... [clipped; full patch at {out['patch']}]" if len(patch) > DIFF_PREVIEW_JOB else "")
+-    out["next"] = ("Unverified. Read winner_diff, run your own tests in candidate_dir, then dev_apply(run_id) (dry run first). "
+-                   "include_adversarial=true also adds the adversarial test files the candidate passes in full; candidate=<id> applies another one.")
++    out["next"] = _next_step(conf["level"], "winner_diff", "candidate_dir") + (
++        " include_adversarial=true also adds the adversarial test files the candidate passes in full; "
++        "candidate=<id> applies another one (see alternatives).")
+     return out
+ 
+ 
++def _crit_line(c: dict) -> str:
++    """One line per critique: target, what the critic found, and what the rethinks did."""
++    found = []
++    if c.get("test"):
++        found.append(f"test {c['test']} " + ("fails on the target" if c.get("test_fails_target") else "passes on the target"))
++    found += [f"objection: {o}" for o in c.get("objections", [])]
++    if not found:
++        found.append(c.get("status") or "no answer")
++    rt = ", ".join(f"{r['id']} {r.get('outcome') or r.get('status')}" for r in c.get("rethinks", []))
++    return f"{c['id']} on {c['target']}: " + "; ".join(found) + (f" -> rethinks: {rt}" if rt else "")
++
++
++def _next_step(level: str, diff_key: str, dir_key: str) -> str:
++    """What the caller should do with a result at this confidence level."""
++    if level == "high":
++        return (f"Confidence high (rules, not a calibrated probability). Skim {diff_key}, run your tests in {dir_key}, "
++                "then dev_apply(run_id) (dry run first).")
++    if level == "medium":
++        return (f"Confidence medium: read confidence.reasons and {diff_key} closely and run your tests in {dir_key} "
++                "before dev_apply(run_id) (dry run first).")
++    if level == "low":
++        return (f"Confidence low: treat {diff_key} as a draft. Read confidence.reasons; re-run with a sharper task, more "
++                "candidates or a test_command, or fix it yourself.")
++    return "No usable result. Read the reasons and closest failure output; narrow the task or add a test_command."
++
++
+ def _sub_line(k: int, st: dict, r: dict) -> dict:
+     adv = r.get("adversarial_tests", [])
+     d = {"subtask": k + 1, "title": st["title"], "files": st["files"], "outcome": r.get("status"), "winner": r.get("winner"),
+@@ -664,6 +700,7 @@ def _sub_line(k: int, st: dict, r: dict) -> dict:
+          "top_group": (r.get("groups") or [{}])[0], "tests_counted": r.get("counted_columns"),
+          "discriminating": len(r.get("discriminating_columns") or []),
+          "adversarial_files": sum(t["status"] == "ok" for t in adv), "stopped_early": r.get("stopped_early"),
++         "confidence": (r.get("confidence") or {}).get("level"), "winner_via": r.get("winner_via"),
+          "elapsed_s": r.get("elapsed_s"), "occupancy": r.get("occupancy")}
+     if r.get("error"):
+         d["error"] = r["error"]
+@@ -679,7 +716,7 @@ def _compact_goal(job: Job, out: dict) -> dict:
+     m = res["merged"]
+     run_dir = os.path.join(_out_dir(), job.id)
+     out.update({
+-        "outcome": res["status"], "plan_info": res["plan_info"],
++        "outcome": res["status"], "confidence": res.get("confidence"), "plan_info": res["plan_info"],
+         "subtasks": [_sub_line(k, st, r) for k, (st, r) in enumerate(zip(res["plan"], res["subtasks"]))],
+         "merged_test_pass": m.get("test_pass"), "conflicts": m["conflicts"],
+         "adversarial_on_merged": f"{sum(a['pass'] for a in m['adversarial_on_merged'])} of {len(m['adversarial_on_merged'])} pass",
+@@ -694,8 +731,8 @@ def _compact_goal(job: Job, out: dict) -> dict:
+     patch = m.get("patch") or ""
+     if patch:
+         out["diff"] = patch[:DIFF_PREVIEW_JOB] + (f"\n... [clipped; full patch at {out['patch']}]" if len(patch) > DIFF_PREVIEW_JOB else "")
+-    out["next"] = ("Unverified. Read the diff and run the real tests in merged_dir, then dev_apply(run_id) (dry run "
+-                   "first). If a subtask has no winner, start a narrower dev_goal for that part.")
++    out["next"] = _next_step((res.get("confidence") or {}).get("level", "none"), "diff", "merged_dir") + (
++        " If a subtask has no winner, start a narrower dev_goal for that part.")
+     return out
+ 
+ 
+@@ -888,6 +925,7 @@ _SUBMIT_PROPS = {
+     "files": {"type": "array", "items": {"type": "string"}, "description": "Paths (relative to source_dir) shown to every lane: the files to change, the tests, style examples. May name files that do not exist yet. Optional for small projects (all text files are shown if they fit) and for mode=agent."},
+     "candidates": {"type": "integer", "description": f"Implementer lanes, 1..{MAX_CANDIDATES} (default 8). Use 8-16 for small tasks; more for hard ones."},
+     "adversarial": {"type": "integer", "description": f"Adversarial test-writer lanes, 0..{MAX_ADVERSARIAL} (default 4). They see the task, not the implementations, and write a new test file each."},
++    "critics": {"type": "integer", "description": f"Critic lanes, 0..{MAX_ADVERSARIAL} (default 4; 0 turns critique off). Once the leaders pass your tests, critics review the leading patch and the runner-up and reply with a test the patch fails and/or OBJECTION lines. A critique starts rethink lanes that write a fresh implementation; a rethink that passes everything the winner passes plus more replaces it, others come back as alternatives."},
+     "mode": {"type": "string", "enum": ["oneshot", "agent"], "description": "oneshot (default): each lane replies with edit blocks in one turn. agent: each lane works over several turns in its own copy (READ/LIST/RUN/edit/DONE); slower, for tasks that need exploring or iterating on test failures."},
+     "rounds": {"type": "integer", "description": "1..3 (default 2): if nothing passes test_command, a repair round re-tries from the closest failures."},
+     "max_turns": {"type": "integer", "description": "Agent mode: turns per lane, 1..40 (default 12)."},
+@@ -906,6 +944,7 @@ _GOAL_PROPS = {
+     "source_dir": _SUBMIT_PROPS["source_dir"],
+     "test_command": _SUBMIT_PROPS["test_command"],
+     "files": {"type": "array", "items": {"type": "string"}, "description": "Optional: paths (relative to source_dir) worth showing the planners, for projects too big to show whole."},
++    "critics": _SUBMIT_PROPS["critics"],
+     "label": _SUBMIT_PROPS["label"],
+     "include": _SUBMIT_PROPS["include"],
+     "exclude": _SUBMIT_PROPS["exclude"],
+@@ -918,7 +957,8 @@ TOOLS = [
+             "Hand a coding goal to local Inkling and get one tested patch back. Returns a job_id at once. Inkling plans "
+             "the goal into parallel subtasks, runs many implementers plus adversarial test writers per subtask, tests "
+             "every candidate in jailed copies, picks winners by execution, merges them and runs your test_command on "
+-            "the result. You choose nothing else. Start every independent goal before calling dev_wait. Output is "
++            "the result. You choose nothing else. Start every independent goal before calling dev_wait. The result "
++            "has a confidence level (high, medium, low, none) with the reasons that capped it; output is still "
+             "unverified: read the diff and run the tests before dev_apply."),
+         "inputSchema": {"type": "object", "properties": _GOAL_PROPS, "required": ["goal", "source_dir"]},
+     },
+@@ -931,15 +971,18 @@ TOOLS = [
+             "your test_command and every adversarial test against every candidate in a Seatbelt jail (no network, writes "
+             "only in the copy); and picks the winner by execution: passes your tests, then agreement between candidates "
+             "and the adversarial tests that some passing candidate satisfies (CodeT-style), then the smallest diff. "
+-            "Jobs share the engine's lanes, so submit ALL independent tasks first, then call dev_wait. Output is "
+-            "unverified: read the winning diff and run the real tests before dev_apply."),
++            "Critic lanes then challenge the leading patches and rethink lanes answer the critiques. The result has a "
++            "confidence level (high, medium, low, none) with the reasons that capped it. Jobs share the engine's "
++            "lanes, so submit ALL independent tasks first, then call dev_wait. Output is unverified: read the winning "
++            "diff and run the real tests before dev_apply."),
+         "inputSchema": {"type": "object", "properties": _SUBMIT_PROPS, "required": ["task", "source_dir"]},
+     },
+     {
+         "name": "dev_wait",
+         "description": (
+-            "Wait for jobs from dev_goal or dev_submit and return each finished job's compact result: outcome, winner, runner-up, "
+-            "the candidate x adversarial-test matrix, the winning diff, and paths. mode 'any' (default) returns as soon "
++            "Wait for jobs from dev_goal or dev_submit and return each finished job's compact result: outcome, confidence "
++            "(level and reasons), winner, runner-up, critiques and alternatives, the candidate x adversarial-test matrix, "
++            "the winning diff, and paths. mode 'any' (default) returns as soon "
+             "as one of the jobs finishes, so you can review it while the others run; 'all' waits for every one. Without "
+             "job_ids it waits on every job not yet reported."),
+         "inputSchema": {"type": "object", "properties": {
+diff --git a/tools/inkling-local/inkling_goal.py b/tools/inkling-local/inkling_goal.py
+index af975de..d1d2bb6 100644
+--- a/tools/inkling-local/inkling_goal.py
++++ b/tools/inkling-local/inkling_goal.py
+@@ -28,8 +28,8 @@ from concurrent.futures import ThreadPoolExecutor
+ from typing import Any, Callable
+ 
+ from inkling_lanes import LaneEngine, LaneError
+-from inkling_tournament import (ADV_COMMANDS, BUDGET, SYSTEM, TEXT_EXT, Canceled, Tournament, clone_tree, file_tree,
+-                                files_block, is_test_path, make_patch, per_test_results, run_jailed, safe_rel)
++from inkling_tournament import (ADV_COMMANDS, BUDGET, LEVELS, SYSTEM, TEXT_EXT, Canceled, Tournament, clone_tree,
++                                file_tree, files_block, is_test_path, make_patch, per_test_results, run_jailed, safe_rel)
+ 
+ PLAN_SUFFIX = """
+ 
+@@ -123,6 +123,37 @@ def choose_plan(plans: list[list[dict]]) -> tuple[list[dict] | None, dict]:
+                   "subtasks": len(pick)}
+ 
+ 
++def goal_confidence(status: str, plan: list[dict], results: list[dict], merged: dict, plan_info: dict) -> dict:
++    """A goal's confidence: the lowest of its subtasks' levels, capped by the merge. Merged tests or a winner's
++    adversarial tests failing on the merged project, a subtask without a winner, or a file conflict: low. Planners
++    split across shapes for a multi-subtask plan: medium."""
++    level, reasons = 3, []
++
++    def cap(lvl: str, why: str) -> None:
++        nonlocal level
++        level = min(level, LEVELS.index(lvl))
++        reasons.append(f"{lvl}: {why}")
++
++    if status in ("no_winner", "canceled"):
++        return {"level": "none", "reasons": [f"none: {status}"]}
++    for k, (st, r) in enumerate(zip(plan, results)):
++        c = r.get("confidence") or {"level": "none", "reasons": [f"none: {r.get('status')}"]}
++        level = min(level, LEVELS.index(c["level"]))
++        tag = f"subtask {k + 1} ({st.get('title', '')})" if len(plan) > 1 else "tournament"
++        reasons += [f"{tag}: {x}" for x in c.get("reasons", [])]
++    if merged.get("subtasks_without_winner") or merged.get("conflicts"):
++        cap("low", "a subtask has no winner or two subtasks changed the same file")
++    if merged.get("test_pass") is False:
++        cap("low", "the merged project fails your test command")
++    bad = [a for a in merged.get("adversarial_on_merged", []) if not a["pass"]]
++    if bad:
++        cap("low", f"{len(bad)} adversarial test file(s) a winner passed fail on the merged project")
++    votes, valid = plan_info.get("votes_for_chosen"), plan_info.get("valid_plans")
++    if len(plan) > 1 and votes and valid and 2 * votes < valid:
++        cap("medium", f"only {votes} of {valid} usable plans chose this split")
++    return {"level": LEVELS[level], "reasons": reasons}
++
++
+ class Goal:
+     """spec keys: goal, run_dir (pristine snapshot in a/), test_command, files (hints shown to the planners),
+     planners, max_subtasks, candidates, adversarial, mode, think, max_tokens, test_timeout_s, adversarial_command,
+@@ -255,6 +286,7 @@ class Goal:
+                 "test_timeout_s": s["test_timeout_s"], "adversarial_command": s.get("adversarial_command"),
+                 "max_context_chars": s["max_context_chars"], "min_agree": s["min_agree"],
+                 "disambiguate": s["disambiguate"], "disambiguate_rounds": s.get("disambiguate_rounds", 2),
++                "critics": s.get("critics", 0), "rethink": s.get("rethink", 4),
+                 "gate": "existing",
+                 # other subtasks' tests may fail until the merge: a subtask must not break what passed before
+                 "gate_tests": "strict" if st.get("whole") else "no_regress"}
+@@ -411,6 +443,8 @@ class Goal:
+             for k in tot:
+                 tot[k] += int(res.get(k) or 0)
+         self._report("done")
+-        return {"kind": "goal", "status": status, "plan": [{k: v for k, v in st.items() if k != "whole"} for st in plan],
++        confidence = goal_confidence(status, plan, results, merged, plan_info)
++        return {"kind": "goal", "status": status, "confidence": confidence,
++                "plan": [{k: v for k, v in st.items() if k != "whole"} for st in plan],
+                 "plan_info": plan_info, "subtasks": results, "merged": merged, "timings_s": self.timings,
+                 **tot, "elapsed_s": round(time.monotonic() - self.t0, 1)}
+diff --git a/tools/inkling-local/inkling_tournament.py b/tools/inkling-local/inkling_tournament.py
+index 425de5e..2d0dee2 100644
+--- a/tools/inkling-local/inkling_tournament.py
++++ b/tools/inkling-local/inkling_tournament.py
+@@ -19,6 +19,17 @@ disposable copy under a Seatbelt jail (writes only inside the copy and a scratch
+   4. inside the group the smallest diff wins.
+ If no candidate passes the caller's tests, the failures closest to passing seed a repair round.
+ 
++Critics (spec `critics`, off unless set): once the leaders are gated, critic lanes are shown the leading patch and
++the runner-up and asked what is wrong with them: a test file the patch fails (expected values from the task only),
++which joins the matrix like any other test, and/or up to two OBJECTION lines for problems a test cannot show. A
++critique with a failing test or an objection starts rethink lanes: implementers that see the patch, the objection and
++the failure output, and write a fresh implementation. Rethink candidates are not independent samples, so they never
++vote in the grouping. A rethink that loses any counted case its parent passed is rejected; one that passes every
++counted case the winner passes plus more replaces the winner; any other is returned as an alternative.
++
++Every result carries `confidence`: a level (high, medium, low, none), the reasons that capped it, and the signals it
++was computed from. The levels are rules over those signals, not calibrated probabilities.
++
+ The result is evidence for the caller to check, not a verdict: the caller still reads the diff and runs the real tests.
+ Standard library only.
+ """
+@@ -360,7 +371,84 @@ def _role(session: str, tag: str) -> str:
+     """Lane role from its session name j<tag><kind><n>...: i or a implementer, t test writer, d disambiguator."""
+     rest = session[len("j" + tag):] if session.startswith("j" + tag) else session
+     m = re.match(r"r?\d*([a-z])", rest)
+-    return {"i": "implement", "a": "implement", "t": "test", "d": "disambiguate", "p": "plan"}.get(m.group(1), m.group(1)) if m else "other"
++    return {"i": "implement", "a": "implement", "t": "test", "d": "disambiguate", "p": "plan", "k": "critic",
++            "w": "rethink"}.get(m.group(1), m.group(1)) if m else "other"
++
++
++_OBJ_LINE = re.compile(r"^\s*[-*]?\s*\**OBJECTION\**\s*:\s*(.+?)\s*$", re.M)
++_NO_OBJ = re.compile(r"^\s*NO OBJECTIONS?\.?\s*$", re.M | re.I)
++MAX_OBJECTIONS = 2
++
++
++def parse_objections(text: str) -> list[str]:
++    """OBJECTION: lines from a critic's reply, at most two, each cut to 300 characters. Lines that say there is
++    nothing to object to are dropped."""
++    out = []
++    for m in _OBJ_LINE.finditer(text):
++        o = m.group(1).strip().strip("`")
++        if o and not re.fullmatch(r"(none|n/?a|nothing)\.?", o, re.I):
++            out.append(o[:300])
++    return out[:MAX_OBJECTIONS]
++
++
++LEVELS = ("none", "low", "medium", "high")
++
++
++def assess_confidence(sig: dict) -> dict:
++    """Confidence in a tournament's winner, from the selection signals. Starts at high and every rule that fires caps
++    it, with its reason. Rules, in the order they are checked:
++      * no winner: none;
++      * no test_command: at most medium (nothing gated the candidates on the caller's tests);
++      * no counted generated test case: at most medium, or low without a test_command (the pick is patch agreement);
++      * fewer than min_agree candidates in the leading group: low;
++      * runner-up group within 2x of the leader's score: medium;
++      * the leading group holds different code changes: low if some of that code was never shown to a disambiguation
++        lane (CEAPE trial 5: a group of 6 right and 4 wrong candidates, no test told them apart), medium if every one
++        was and they still pass the same tests (possibly equivalent, unverified);
++      * counted test cases that other candidates pass fail on the winner: medium;
++      * the winner is a rethink: medium (its extra evidence is a test one critic wrote);
++      * each critic objection to the winner that no rethink resolved: medium.
++    `sig` keys: winner (bool), has_tests, gate_relative, counted, lead_size, min_agree, lead_score, runner_score,
++    lead_patches, lead_unprobed, winner_failed_counted, via_rethink, objections (list of str)."""
++    level, reasons = 3, []
++
++    def cap(lvl: str, why: str) -> None:
++        nonlocal level
++        level = min(level, LEVELS.index(lvl))
++        reasons.append(f"{lvl}: {why}")
++
++    if not sig.get("winner"):
++        return {"level": "none", "reasons": ["none: no candidate passed the gate"], "signals": sig}
++    has_tests = bool(sig.get("has_tests"))
++    if not has_tests:
++        cap("medium", "no test_command: candidates were not gated on your tests")
++    if not sig.get("counted"):
++        cap("medium" if has_tests else "low",
++            "no generated test case was passed by a gated candidate, so the pick is by patch agreement")
++    lead, need = int(sig.get("lead_size") or 0), int(sig.get("min_agree") or 1)
++    if lead < need:
++        cap("low", f"only {lead} candidate(s) agree on the winner's behaviour (min_agree {need})")
++    ls, rs = sig.get("lead_score") or 0, sig.get("runner_score") or 0
++    if rs and ls < 2 * rs:
++        cap("medium", f"the runner-up group scores {rs} against the leader's {ls} (under 2x)")
++    n_pat = int(sig.get("lead_patches") or 0)
++    if n_pat > 1 and sig.get("lead_unprobed"):
++        cap("low", f"the leading group holds {n_pat} different code changes that pass the same tests, and some of "
++                   "that code was never shown to a disambiguation lane")
++    elif n_pat > 1:
++        cap("medium", f"the leading group holds {n_pat} different code changes that the disambiguation tests did not "
++                      "tell apart (possibly equivalent; unverified)")
++    if sig.get("winner_failed_counted"):
++        cap("medium", f"{sig['winner_failed_counted']} test case(s) that other candidates pass fail on the winner")
++    if sig.get("via_rethink"):
++        cap("medium", "the winner is a rethink written after a critic's objection; its extra evidence is a test "
++                      "one critic wrote")
++    for o in sig.get("objections") or []:
++        cap("medium", f"critic objection to the winner that no test settled: {o}")
++    if sig.get("gate_relative"):
++        reasons.append("note: the test command already failed before the change; candidates were gated on no new "
++                       "failures")
++    return {"level": LEVELS[level], "reasons": reasons, "signals": sig}
+ 
+ 
+ def occupancy(log: list[dict], elapsed: float) -> dict:
+@@ -452,7 +540,8 @@ class Tournament:
+     test_max_tokens (reply cap for test writers and disambiguators, default 2048, never above max_tokens),
+     gate ('existing'|'all': whether the candidate's own test files take part in the gate), gate_tests ('strict': the
+     test command must pass | 'no_regress': when it already fails on the untouched project, nothing that passed there
+-    may fail). `progress(dict)` receives stage updates; `cancel` is a threading.Event.
++    may fail), critics (critic lanes on the leading patch and the runner-up, default 0: off), rethink (lanes for
++    rethinks after critiques, default 4). `progress(dict)` receives stage updates; `cancel` is a threading.Event.
+ 
+     Flow: one prefill of the shared context; implementer, test-writer and (later) repair and disambiguation lanes are
+     forks of it. Every finished candidate is gated on the caller's test command with the candidate's own new or
+@@ -488,6 +577,9 @@ class Tournament:
+         self.running: dict[Any, tuple] = {}  # decoding lanes: id -> (start, role, pending)
+         self.cut: list[str] = []
+         self.ref: dict | None = None       # the test command on the untouched project
++        self.critiques: list[dict] = []    # critic replies: target, objections, test id, rethink candidates
++        self.dis_seen: set[str] = set()    # normalized code shown to a disambiguation lane
++        self.n_dis = 0
+ 
+     # ------------------------------------------------------------------ lanes
+ 
+@@ -631,6 +723,40 @@ class Tournament:
+                 f"test a distinct descriptive name. Reply with exactly one edit block with an empty SEARCH section:\n\n"
+                 f"FILE: {path}\n<<<<<<< SEARCH\n=======\n(the whole test file)\n>>>>>>> REPLACE")
+ 
++    def _critic_suffix(self, path: str, cmd: list[str] | None, patch: str) -> str:
++        t = (f"\n\nREVIEW THIS CHANGE. Another engineer wrote it for the task above:\n\n--- CHANGE (diff) ---\n{patch[:5000]}\n\n"
++             "YOUR JOB: do NOT rewrite it. Find what is wrong with it: a requirement of the task it misses, an input it "
++             "gets wrong, or a design choice that will break (wrong data structure, work that grows badly with input "
++             "size, error handling that hides failures, coupling that breaks other callers).\n")
++        if cmd:
++            run = " ".join(c.replace("{file}", path) for c in cmd)
++            t += ("1. If you can show a wrong result, write a NEW self-contained test file that this change fails. Take "
++                  "every expected value from the TASK text only (work it out step by step), never from the change. "
++                  "Import the code under test the same way the existing tests do. It will be run from the project "
++                  f"root as: {run}\nIt must exit with a non-zero status if any check fails. Give every test a distinct "
++                  "descriptive name. Write it as exactly one edit block with an empty SEARCH section:\n\n"
++                  f"FILE: {path}\n<<<<<<< SEARCH\n=======\n(the whole test file)\n>>>>>>> REPLACE\n\n"
++                  "2. For each problem a test cannot show, write one line:\n")
++        else:
++            t += "For each problem, write one line:\n"
++        t += (f"OBJECTION: <file>:<function or line> - <what goes wrong, and when>\nAt most {MAX_OBJECTIONS}. Object only "
++              "to what the task states or clearly implies, not to style. If you find nothing wrong, reply exactly: "
++              "NO OBJECTION")
++        return t
++
++    def _rethink_suffix(self, k: int, target: dict, crit: dict, failure: str | None) -> str:
++        t = self._impl_suffix(k, None)
++        t += ("\n\nA REVIEWER OBJECTED TO THIS EARLIER IMPLEMENTATION OF THE TASK:\n"
++              + _code_only(target.get("patch") or "")[:5000])
++        if crit.get("objections"):
++            t += "\n\nObjections:\n" + "\n".join("- " + o for o in crit["objections"])
++        if failure:
++            t += "\n\nThe reviewer's test fails on it. Test output (tail):\n" + failure[-1500:]
++        t += ("\n\nDecide whether each objection is right, with the TASK text as the authority. Write edit blocks against "
++              "the ORIGINAL files shown above (not against the earlier implementation) that implement the whole task "
++              "and fix every objection you agree with. Keep everything the earlier implementation got right.")
++        return t
++
+     def _agent_suffix(self, i: int) -> str:
+         hint = HINTS[i % len(HINTS)]
+         return ("\n\nYOU ARE AN AGENT working in your own copy of this project. Each reply must contain exactly ONE "
+@@ -658,10 +784,14 @@ class Tournament:
+         except LaneError as e:
+             rec.update(status="lane_error", error=str(e))
+             return rec
++        return self._from_reply(rec, r)
++
++    def _from_reply(self, rec: dict, r: dict) -> dict:
++        """Apply a one-shot reply's edit blocks to a fresh copy and gate the result."""
+         reply = r.get("content", "")
+         rec.update(finish=r.get("finish"), gen_tokens=r.get("gen_tokens"), reply=reply)
+         edits = parse_edits(reply)
+-        d = self._cand_dir(cid)
++        d = self._cand_dir(rec["id"])
+         clone_tree(self.a, d)
+         res = apply_edits(d, edits, self._forbid_tests)
+         rec.update(edits=len(edits), applied=res["applied"], edit_failures=res["failed"][:10])
+@@ -671,6 +801,41 @@ class Tournament:
+         self._baseline(rec, d)
+         return rec
+ 
++    def _critic(self, j: int, target: dict, ext: str, cmd: list[str] | None, adv_dir: str) -> dict:
++        """One critic lane on one gated candidate. Returns the critique; its test file, if any, is in c['test']."""
++        path = os.path.join(adv_dir, f"{ADV_PREFIX}k{j}{ext}") if adv_dir else f"{ADV_PREFIX}k{j}{ext}"
++        c: dict[str, Any] = {"id": f"k{j}", "target": target["id"], "objections": [], "test": None, "status": None,
++                             "rethinks": []}
++        try:
++            r = self._lane(self._critic_suffix(path, cmd, _code_only(target.get("patch") or "")), high=True,
++                           from_=self.base, session=f"j{self.tag}k{j}", max_tokens=self._test_cap(),
++                           think_off=not self.s["think"])
++        except LaneError as e:
++            c.update(status="lane_error", error=str(e))
++            return c
++        content = r.get("content", "")
++        c["objections"] = parse_objections(content)
++        if cmd:
++            t = self._take_test({"id": c["id"], "kind": "critic", "path": path, "status": None, "target": target["id"]}, r)
++            if t["status"] == "ok":
++                c["test"] = t
++        c["status"] = ("objection" if c["objections"] or c["test"] else
++                       "no_objection" if _NO_OBJ.search(content) else "no_answer")
++        return c
++
++    def _rethink(self, k: int, target: dict, crit: dict, failure: str | None) -> dict:
++        """A fresh implementation after a critique. It records its parent (the critiqued candidate) and never votes."""
++        cid = f"r3c{k}"
++        rec = {"id": cid, "round": 3, "mode": "oneshot", "status": None, "variant": k % len(HINTS),
++               "parent": target["id"], "critique": crit["id"]}
++        try:
++            r = self._lane(self._rethink_suffix(k, target, crit, failure), from_=self.base,
++                           session=f"j{self.tag}w3x{k}", max_tokens=self.s["max_tokens"], think_off=not self.s["think"])
++        except LaneError as e:
++            rec.update(status="lane_error", error=str(e))
++            return rec
++        return self._from_reply(rec, r)
++
+     def _agent(self, rnd: int, i: int) -> dict:
+         cid = f"r{rnd}c{i}"
+         rec = {"id": cid, "round": rnd, "mode": "agent", "status": None, "turns": 0, "actions": [], "variant": i % len(HINTS)}
+@@ -912,9 +1077,11 @@ class Tournament:
+     # ------------------------------------------------------------------ selection
+ 
+     def _groups(self) -> tuple[list[dict], list[dict], list[str], list[str]]:
+-        """CodeT-style grouping of the eligible candidates. Returns (groups, pool, counted, discriminating)."""
++        """CodeT-style grouping of the eligible candidates. Returns (groups, pool, counted, discriminating). Rethink
++        candidates (they saw a peer's patch and a critique, so they are not independent samples) are left out of the
++        pool; `_select` weighs them against the winner."""
+         with self.lock:
+-            pool = [r for r in self.records if r.get("eligible")]
++            pool = [r for r in self.records if r.get("eligible") and not r.get("parent")]
+             tids = {t["id"] for t in self.adv + self.own if t["status"] == "ok"} | {"base"}
+             columns = sorted({c for r in pool for c in r.get("adv", {}) if c.split(":", 1)[0] in tids})
+             # a test whose cases were listed for some candidates but which crashed for others counts as failed there
+@@ -995,6 +1162,23 @@ class Tournament:
+             distinct.setdefault(r["code_norm"], r)
+         return list(distinct.values())[:3] if len(distinct) >= 2 else []
+ 
++    def _leaders(self) -> tuple[dict | None, dict | None]:
++        """The candidate selection would pick now, and the runner-up: the best candidate with different code."""
++        groups, pool, _, _ = self._groups()
++        if not groups:
++            return None, None
++        for r in pool:
++            self._norm(r)
++        byid = {r["id"]: r for r in pool}
++        lead = [byid[m] for m in groups[0]["members"]]
++        # inside the group: the most common code change, then the smallest diff
++        freq = Counter(r["code_norm"] for r in lead)
++        winner = min(lead, key=lambda r: (-freq[r["code_norm"]], r.get("diff_lines", 10 ** 9), r["id"]))
++        order = {m: k for k, g in enumerate(groups) for m in g["members"]}
++        rest = [r for r in pool if r is not winner and r.get("code_norm") != winner.get("code_norm")]
++        runner = min(rest, key=lambda r: (order.get(r["id"], 99), r.get("diff_lines", 10 ** 9))) if rest else None
++        return winner, runner
++
+     def _confident(self) -> bool:
+         groups, pool, counted, _ = self._groups()
+         need = self.s.get("min_agree", 3)
+@@ -1013,9 +1197,13 @@ class Tournament:
+         n_adv = s["adversarial"] if adv_cmd else 0
+         n_dis = s.get("disambiguate", 6) if adv_cmd else 0
+         has_tests = bool(s.get("test_command"))
++        n_crit = int(s.get("critics", 0) or 0)
++        n_rethink = int(s.get("rethink", 4) or 0) if n_crit else 0
++        self.n_dis = n_dis
+         BUDGET.register(self.key)
+         self.cell_pool = ThreadPoolExecutor(max_workers=_CPU, thread_name_prefix="cells")
+-        lane_pool = ThreadPoolExecutor(max_workers=n_impl + n_adv + 2 * n_dis + max(2, n_impl // 2) + 2, thread_name_prefix="lanes")
++        lane_pool = ThreadPoolExecutor(max_workers=n_impl + n_adv + 2 * n_dis + max(2, n_impl // 2) + n_crit + n_rethink + 2,
++                                       thread_name_prefix="lanes")
+         prefix_tokens, rounds_used, stopped_early, dis_used = None, 1, False, 0
+         lease = files_lease = None
+         self.prefix_cached = False
+@@ -1071,7 +1259,7 @@ class Tournament:
+             adv_jobs_total = n_adv
+             repaired = False
+             dis_futs: list = []
+-            dis_seen: set[str] = set()
++            dis_seen: set[str] = self.dis_seen
+             dis_count = [0]
+             waves = 0               # disambiguation waves launched: 1 during generation, 2 once implementers are done
+ 
+@@ -1091,6 +1279,64 @@ class Tournament:
+                 dis_count[0] += n
+                 dis_used += n
+                 return futs
++
++            crit_futs: list = []
++            rethink_futs: list = []
++            crit_state = {"launched": False, "rethought": False}
++
++            def launch_critics() -> None:
++                crit_state["launched"] = True
++                winner, runner = self._leaders()
++                targets = [x for x in (winner, runner) if x]
++                if not targets:
++                    return
++                self.events.append(f"critics: {n_crit} lanes on {', '.join(x['id'] for x in targets)} "
++                                   f"after {len(self.records)} candidates")
++
++                def crit_job(j: int, target: dict) -> None:
++                    try:
++                        c = self._critic(j, target, ext, adv_cmd, adv_dir)
++                    except Canceled:
++                        return
++                    with self.lock:
++                        self.critiques.append(c)
++                    if c.get("test"):
++                        self._add_test(c["test"])
++                crit_futs.extend(lane_pool.submit(crit_job, j, targets[j % len(targets)]) for j in range(n_crit))
++
++            def launch_rethink() -> None:
++                crit_state["rethought"] = True
++                byid = {r["id"]: r for r in self.records}
++                todo = []
++                with self.lock:
++                    crits = sorted(self.critiques, key=lambda c: c["id"])
++                for c in crits:
++                    target = byid.get(c["target"])
++                    if target is None:
++                        continue
++                    t = c.get("test")
++                    cells = {k: v for k, v in (target.get("adv") or {}).items() if t and k.split(":", 1)[0] == t["id"]}
++                    c["test_fails_target"] = bool(cells) and not all(cells.values())
++                    if c["objections"] or c["test_fails_target"]:
++                        failure = (target.get("adv_fail_output") or {}).get(t["id"]) if c["test_fails_target"] else None
++                        todo.append((not c["test_fails_target"], c, target, failure))
++                if not todo or not n_rethink:
++                    return
++                todo.sort(key=lambda x: x[0])          # critiques with a failing test first
++                n = min(n_rethink, 2 * len(todo))
++                self.events.append(f"rethink: {n} lanes after {len(todo)} critique(s)")
++
++                def rethink_job(k: int, c: dict, target: dict, failure: str | None) -> None:
++                    try:
++                        rec = self._rethink(k, target, c, failure)
++                    except Canceled:
++                        return
++                    c["rethinks"].append(rec["id"])
++                    self._add_candidate(rec)
++                for k in range(n):
++                    _, c, target, failure = todo[k % len(todo)]
++                    rethink_futs.append(lane_pool.submit(rethink_job, k, c, target, failure))
++
+             while True:
+                 if self.cancel.is_set():
+                     raise Canceled()
+@@ -1134,13 +1380,21 @@ class Tournament:
+                         self._stage(f"disambiguate: {max(2, n_dis // 2)} test writers see {min(3, len(pick))} different patches")
+                         dis_futs += launch_dis(pick, max(2, n_dis // 2))
+                         waves = 2
++                # critics: once the leaders are gated, on the leading patch and the runner-up; rethinks once the
++                # critiques are back and their tests have run against the critiqued candidates
++                if (n_crit and not crit_state["launched"] and len(gated) >= max(2, s.get("min_agree", 3))
++                        and n_done >= max(2, n_impl // 4)):
++                    launch_critics()
++                if (crit_futs and not crit_state["rethought"] and all(f.done() for f in crit_futs)
++                        and not any(not f.done() for f in self.cell_futs)):
++                    launch_rethink()
+                 if (not done and not self.stop_gen.is_set() and adv_done >= adv_jobs_total and gated
+                         and not any(not f.done() for f in self.cell_futs + dis_futs) and self._confident()):
+                     stopped_early = True
+                     self.stop_gen.set()
+                     self.events.append(f"early stop after {n_done} candidates: a clear group of agreeing candidates")
+-                    with self.lock:
+-                        live = list(self.pending.values())
++                    with self.lock:     # implementer lanes only: critic and rethink lanes run on
++                        live = [p for _, role, p in self.running.values() if role == "implement"]
+                     for p in live:
+                         self.eng.cancel(p)
+                 if done:
+@@ -1169,6 +1423,20 @@ class Tournament:
+                 waves += 1
+                 self._wait(more, ("disambiguate",))
+                 self._drain_cells()
++            if n_crit:
++                gated_now = any(r.get("eligible") and not r.get("parent") for r in self.records)
++                if not crit_state["launched"] and gated_now:
++                    self._stage(f"critique: {n_crit} critic lanes")
++                    launch_critics()
++                if crit_futs:
++                    self._wait(crit_futs, ("critic",))
++                    self._drain_cells()
++                    if not crit_state["rethought"]:
++                        launch_rethink()
++                    if rethink_futs:
++                        self._stage(f"rethink: {len(rethink_futs)} lanes")
++                    self._wait(rethink_futs, ("rethink",))
++                    self._drain_cells()
+         except Canceled:
+             return {"status": "canceled", **self.counts}
+         finally:
+@@ -1204,6 +1472,89 @@ class Tournament:
+         self.events.append(f"winner {winner['id']}: dropped its own test file(s) it fails: {', '.join(b['path'] for b in bad)}")
+         return bad
+ 
++    def _weigh_rethinks(self, winner: dict | None, runner: dict | None) -> tuple[dict | None, dict | None, bool]:
++        """Rethink candidates against the voted winner. Here a case counts if any gated candidate, rethinks included,
++        passes it. A rethink that fails a case its parent passes is rejected; one that passes every case the winner
++        passes and at least one more replaces the winner; any other with new code is an alternative."""
++        with self.lock:
++            elig = [r for r in self.records if r.get("eligible")]
++            tids = {t["id"] for t in self.adv + self.own if t["status"] == "ok"} | {"base"}
++        rethinks = [r for r in elig if r.get("parent")]
++        if not rethinks or winner is None:
++            return winner, runner, False
++        cols = {c for r in elig for c, v in (r.get("adv") or {}).items() if v and c.split(":", 1)[0] in tids}
++
++        def sig(r: dict | None) -> set:
++            return {c for c in cols if ((r or {}).get("adv") or {}).get(c)}
++        byid = {r["id"]: r for r in elig}
++        w_sig, better = sig(winner), []
++        for r in sorted(rethinks, key=lambda r: r["id"]):
++            self._norm(r)
++            par = byid.get(r["parent"])
++            lost = sorted(sig(par) - sig(r))
++            if lost:
++                r.update(rethink_outcome="rejected", rethink_lost=lost[:20])
++                continue
++            extra = sig(r) - w_sig
++            if extra and w_sig <= sig(r):
++                r.update(rethink_outcome="dominates", rethink_extra=sorted(extra)[:20])
++                better.append(r)
++            elif r.get("code_norm") in (winner.get("code_norm"), (par or {}).get("code_norm")):
++                r["rethink_outcome"] = "same_code"
++            else:
++                r["rethink_outcome"] = "alternative"
++        if not better:
++            return winner, runner, False
++        best = min(better, key=lambda r: (-len(r["rethink_extra"]), r.get("diff_lines", 10 ** 9), r["id"]))
++        best["rethink_outcome"] = "winner"
++        self.events.append(f"rethink {best['id']} (after critique {best.get('critique')} of {best['parent']}) passes every "
++                           f"case {winner['id']} passes plus {len(best['rethink_extra'])} more: it replaces {winner['id']}")
++        return best, winner, True
++
++    def _critique_report(self) -> list[dict]:
++        byid = {r["id"]: r for r in self.records}
++        out = []
++        for c in sorted(self.critiques, key=lambda c: c["id"]):
++            out.append({"id": c["id"], "target": c["target"], "status": c["status"], "objections": c["objections"],
++                        "test": c["test"]["id"] if c.get("test") else None,
++                        "test_fails_target": c.get("test_fails_target"),
++                        "rethinks": [{"id": k, "status": byid.get(k, {}).get("status"),
++                                      "outcome": byid.get(k, {}).get("rethink_outcome")} for k in sorted(c["rethinks"])]})
++        return out
++
++    def _confidence(self, winner: dict | None, via_rethink: bool, groups: list[dict], counted: list[str]) -> dict:
++        s = self.s
++        byid = {r["id"]: r for r in self.records}
++        lead = groups[0] if groups else {}
++        lead_codes = {byid[m].get("code_norm") for m in lead.get("members", [])}
++        failed = [c for c in counted if not ((winner or {}).get("adv") or {}).get(c)] if winner else []
++        objections = []
++        for c in sorted(self.critiques, key=lambda c: c["id"]):
++            # critics start early, on the leader of the moment; a critique of the same code is a critique of the
++            # winner even when selection later breaks the tie in favour of another candidate id
++            target = byid.get(c["target"], {})
++            if not winner or (c["target"] != winner["id"] and target.get("code_norm") != winner.get("code_norm")):
++                continue
++            alts = [k for k in c["rethinks"] if byid.get(k, {}).get("rethink_outcome") == "alternative"]
++            note = f" (rethink candidate(s) {', '.join(alts)} pass the same tests: see alternatives)" if alts else ""
++            for o in c["objections"]:
++                objections.append(f"{o}{note}")
++            t = c.get("test")
++            if t and c.get("test_fails_target") and not any(k.split(":", 1)[0] == t["id"] for k in counted):
++                objections.append(f"critic {c['id']}'s test fails on the winner and no other candidate passes it{note}")
++        sig = {
++            "winner": winner is not None, "has_tests": bool(s.get("test_command")),
++            "gate_relative": bool(self.ref and not self.ref["pass"] and s.get("gate_tests", "strict") == "no_regress"),
++            "candidates": len(self.records), "gated": sum(1 for r in self.records if r.get("eligible") and not r.get("parent")),
++            "counted": len(counted), "lead_size": len(lead.get("members", [])), "min_agree": int(s.get("min_agree", 3)),
++            "lead_score": lead.get("score"), "runner_score": groups[1]["score"] if len(groups) > 1 else None,
++            "lead_patches": len(lead_codes),
++            "lead_unprobed": len(lead_codes) > 1 and (not self.n_dis or bool(lead_codes - self.dis_seen)),
++            "winner_failed_counted": len(failed), "via_rethink": via_rethink, "objections": objections,
++            "critiques": len(self.critiques),
++        }
++        return assess_confidence(sig)
++
+     def _select(self, shown: list[str], prefix_tokens: Any, rounds_used: int, adv_cmd: list[str] | None,
+                 stopped_early: bool = False, dis_used: int = 0) -> dict:
+         s = self.s
+@@ -1215,21 +1566,12 @@ class Tournament:
+         for r in recs:
+             if r.get("status") in ("pass", "fail", "timeout", "untested") or (r.get("mode") == "agent" and r.get("status")):
+                 self._norm(r)
+-        winner = None
+-        if groups:
+-            byid = {r["id"]: r for r in pool}
+-            lead = [byid[m] for m in groups[0]["members"]]
+-            # inside the group: the most common code change, then the smallest diff
+-            freq = Counter(r["code_norm"] for r in lead)
+-            winner = min(lead, key=lambda r: (-freq[r["code_norm"]], r.get("diff_lines", 10 ** 9), r["id"]))
+-            for g in groups:
+-                g["distinct_patches"] = len({byid[m]["code_norm"] for m in g["members"]})
+-        runner = None
+-        if winner:
+-            order = {m: k for k, g in enumerate(groups) for m in g["members"]}
+-            rest = [r for r in pool if r is not winner and r.get("code_norm") != winner.get("code_norm")]
+-            if rest:
+-                runner = min(rest, key=lambda r: (order.get(r["id"], 99), r.get("diff_lines", 10 ** 9)))
++        winner, runner = self._leaders()
++        byid = {r["id"]: r for r in recs}
++        for g in groups:
++            g["distinct_patches"] = len({byid[m]["code_norm"] for m in g["members"]})
++        winner, runner, via_rethink = self._weigh_rethinks(winner, runner)
++        confidence = self._confidence(winner, via_rethink, groups, counted)
+         dropped = self._drop_failing_own(winner, file_of) if winner else []
+         status = "winner" if winner else ("no_candidate_passed" if has_tests else "no_candidate")
+         valid = [t for t in self.adv if t["status"] == "ok"]
+@@ -1261,6 +1603,8 @@ class Tournament:
+             matrix[r["id"]] = {"status": r.get("status"), "base": r.get("base_pass"), "adv": cell,
+                                "diff_lines": r.get("diff_lines"), "applied": r.get("applied"),
+                                "turns": r.get("turns"), "variant": r.get("variant")}
++            if r.get("parent"):
++                matrix[r["id"]].update(parent=r["parent"], rethink=r.get("rethink_outcome") or r.get("status"))
+         for r in recs:
+             if r.get("adv"):
+                 r["adv_files_passed"] = [t["id"] for t in valid
+@@ -1269,7 +1613,13 @@ class Tournament:
+         self._stage("done")
+         return {
+             "status": status, "mode": s["mode"], "timings_s": self.timings,
++            "confidence": confidence,
+             "winner": winner["id"] if winner else None, "runner_up": runner["id"] if runner else None,
++            "winner_via": ("rethink" if via_rethink else "vote") if winner else None,
++            "critiques": self._critique_report(),
++            "alternatives": [{"id": r["id"], "parent": r["parent"], "critique": r.get("critique"),
++                              "diff_lines": r.get("diff_lines")}
++                             for r in recs if r.get("rethink_outcome") == "alternative"],
+             "winner_patch": winner.get("patch") if winner else None,
+             "winner_files": winner.get("files") if winner else [],
+             "dropped_winner_tests": dropped,
+diff --git a/tools/inkling-local/test_lanes_dev.py b/tools/inkling-local/test_lanes_dev.py
+index a86104a..9323665 100644
+--- a/tools/inkling-local/test_lanes_dev.py
++++ b/tools/inkling-local/test_lanes_dev.py
+@@ -68,18 +68,34 @@ def edit(body, extra=""):
+     return "FILE: calc.py\n<<<<<<< SEARCH\n    raise NotImplementedError\n=======\n" + body + "\n>>>>>>> REPLACE\n" + extra
+ def newfile(path, text):
+     return f"FILE: {path}\n<<<<<<< SEARCH\n=======\n{text}>>>>>>> REPLACE\n"
++GUARDED = "    if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):\n        raise TypeError('numbers only')\n    return a + b"
++OBJECTION = "OBJECTION: calc.py:add - accepts strings and lists and returns their concatenation instead of raising"
+ def reply_set(kind, text, i):
+     # own: 0 correct + a wrong own test, 1 subtle bug, 2 correct + a right own test (the negative case)
+     # dis / early: 0 correct, 1 subtle bug (dis) or correct written differently (early)
++    # critic sets (implementers / test writers / critic / rethink):
++    #   clean: correct / NEG / no objection;  flaw: subtle bug everywhere / WEAK / a NEG test / correct
++    #   objection: correct / WEAK / an objection / correct with a type check (passes the same tests)
++    #   regress: correct / NEG / an objection / the subtle bug (loses the negative case its parent passes)
++    if "A REVIEWER OBJECTED" in text:
++        return {"flaw": edit("    return a + b"), "objection": edit(GUARDED),
++                "regress": edit("    return a + b if a >= 0 else 0")}.get(kind, edit("    return a + b"))
++    if "REVIEW THIS CHANGE" in text:
++        path = re.search(r"FILE: (\S+)\n<<<<<<< SEARCH", text).group(1)
++        return {"clean": "NO OBJECTION", "flaw": "The negative case is wrong.\n" + newfile(path, NEG)}.get(kind, OBJECTION)
+     if "Several implementations" in text:
+         path = re.search(r"test file `([^`]+)`", text).group(1)
+         return newfile(path, NEG)
+     if "YOUR JOB: do NOT implement" in text:
+         path = re.search(r"test file `([^`]+)`", text).group(1)
+-        return newfile(path, WEAK)
++        return newfile(path, NEG if kind in ("clean", "regress") else WEAK)
+     if "YOUR JOB: implement" in text:
+         if os.environ.get("FAKE_LANES_SLOW"):
+             time.sleep(float(os.environ["FAKE_LANES_SLOW"]))
++        if kind == "flaw":
++            return edit("    return a + b if a >= 0 else 0")
++        if kind in ("clean", "objection", "regress"):
++            return edit("    return a + b")
+         if kind == "own":
+             return [edit("    return a + b", newfile("test_extra_wrong.py", WRONG)), edit("    return a + b if a >= 0 else 0"),
+                     edit("    return a + b", newfile("test_extra_neg.py", NEG))][i % 3]
+@@ -466,6 +482,111 @@ class TournamentTests(FakeEngineCase):
+         self.assertEqual(res["disambiguation_lanes"], 2 if res["groups"][0]["distinct_patches"] > 1 else 0)
+ 
+ 
++class ConfidenceRuleTests(unittest.TestCase):
++    """assess_confidence on hand-made signals: one case per rule."""
++
++    BASE = {"winner": True, "has_tests": True, "counted": 5, "lead_size": 8, "min_agree": 4, "lead_score": 48,
++            "runner_score": 6, "lead_patches": 1, "lead_unprobed": False, "winner_failed_counted": 0,
++            "via_rethink": False, "objections": []}
++
++    def level(self, **over) -> tuple[str, list[str]]:
++        c = t.assess_confidence({**self.BASE, **over})
++        return c["level"], c["reasons"]
++
++    def test_rules(self) -> None:
++        self.assertEqual(self.level(), ("high", []))
++        self.assertEqual(self.level(winner=False)[0], "none")
++        self.assertEqual(self.level(has_tests=False)[0], "medium")
++        self.assertEqual(self.level(has_tests=False, counted=0)[0], "low")      # patch agreement only
++        self.assertEqual(self.level(counted=0)[0], "medium")
++        self.assertEqual(self.level(lead_size=2)[0], "low")
++        lvl, why = self.level(runner_score=30)
++        self.assertEqual(lvl, "medium")
++        self.assertIn("30 against the leader's 48", why[0])
++        # CEAPE trial 5: a leading group holding different code that no disambiguation lane saw
++        lvl, why = self.level(lead_patches=2, lead_unprobed=True)
++        self.assertEqual(lvl, "low")
++        self.assertIn("never shown to a disambiguation lane", why[0])
++        self.assertEqual(self.level(lead_patches=2)[0], "medium")
++        self.assertEqual(self.level(winner_failed_counted=1)[0], "medium")
++        self.assertEqual(self.level(via_rethink=True)[0], "medium")
++        lvl, why = self.level(objections=["calc.py:add - x", "calc.py:add - y"])
++        self.assertEqual((lvl, len(why)), ("medium", 2))
++        # the lowest cap wins, and every rule that fired is listed
++        lvl, why = self.level(lead_size=1, runner_score=40, via_rethink=True)
++        self.assertEqual((lvl, len(why)), ("low", 3))
++
++    def test_parse_objections(self) -> None:
++        self.assertEqual(t.parse_objections("OBJECTION: a.py:f - x\n- **OBJECTION**: b.py:g - y\nOBJECTION: c - z"),
++                         ["a.py:f - x", "b.py:g - y"])
++        self.assertEqual(t.parse_objections("OBJECTION: none\nNO OBJECTION"), [])
++
++
++class CriticTests(FakeEngineCase):
++    run_t = TournamentTests.run_t
++
++    def test_confidence_reported_for_a_close_runner_up(self) -> None:
++        res = self.run_t(min_agree=2)          # {c0, c3} scores 8 against {c1, c4}'s 6
++        self.assertEqual(res["confidence"]["level"], "medium", res["confidence"])
++        self.assertTrue(any("under 2x" in r for r in res["confidence"]["reasons"]), res["confidence"])
++        self.assertEqual(res["critiques"], [])                 # critics are off unless the spec asks for them
++        self.assertEqual(res["winner_via"], "vote")
++
++    def test_clear_agreement_and_no_objection_is_high(self) -> None:
++        os.environ["FAKE_LANES_SET"] = "clean"
++        res = self.run_t(critics=2, min_agree=3)
++        self.assertEqual(res["status"], "winner")
++        self.assertEqual((res["confidence"]["level"], res["confidence"]["reasons"]), ("high", []), res["confidence"])
++        self.assertEqual([c["status"] for c in res["critiques"]], ["no_objection", "no_objection"])
++        self.assertFalse(any(k.startswith("r3") for k in res["matrix"]))      # nothing to rethink
++        self.assertIn("critic", res["occupancy"]["lane_seconds_by_role"])
++
++    def test_critic_test_and_rethink_fix_a_shared_flaw(self) -> None:
++        # every implementer has the same bug and the test writers miss it; a critic's test exposes it, a rethink
++        # fixes it, and the rethink passes every case the voted winner passes plus the critic's: it wins
++        os.environ["FAKE_LANES_SET"] = "flaw"
++        res = self.run_t(critics=2, rethink=2, min_agree=3)
++        self.assertEqual(res["status"], "winner", res["events"])
++        self.assertEqual(res["winner_via"], "rethink", res["events"])
++        self.assertTrue(res["winner"].startswith("r3c"), res["winner"])
++        self.assertIn("return a + b\n", res["winner_patch"])
++        self.assertNotIn("if a >= 0", res["winner_patch"])
++        self.assertTrue(all(c["test_fails_target"] for c in res["critiques"]), res["critiques"])
++        self.assertEqual([a["kind"] for a in res["adversarial_tests"]].count("critic"), 2)
++        self.assertEqual(res["confidence"]["level"], "medium")
++        self.assertTrue(any("rethink" in r for r in res["confidence"]["reasons"]), res["confidence"])
++        # rethinks never vote: the groups hold only the six originals
++        self.assertEqual(sum(len(g["members"]) for g in res["groups"]), 6)
++
++    def test_objection_without_a_test_returns_alternatives(self) -> None:
++        os.environ["FAKE_LANES_SET"] = "objection"
++        res = self.run_t(critics=2, rethink=4, min_agree=3)
++        self.assertEqual(res["winner_via"], "vote")
++        self.assertTrue(res["winner"].startswith("r1c"))
++        self.assertEqual(len(res["alternatives"]), 4, res["alternatives"])
++        # critics start on the leader of the moment; with identical code everywhere that is the winner's code
++        self.assertTrue(all(a["parent"] in res["groups"][0]["members"] for a in res["alternatives"]), res["alternatives"])
++        self.assertEqual(res["confidence"]["level"], "medium", res["confidence"])
++        objs = [r for r in res["confidence"]["reasons"] if "critic objection" in r]
++        self.assertEqual(len(objs), 2, res["confidence"])
++        self.assertIn("see alternatives", objs[0])
++        self.assertEqual(res["critiques"][0]["objections"], t.parse_objections(OBJ_TEXT))
++
++    def test_rethink_that_loses_a_case_is_rejected(self) -> None:
++        os.environ["FAKE_LANES_SET"] = "regress"
++        res = self.run_t(critics=1, rethink=2, min_agree=3)
++        self.assertEqual(res["winner_via"], "vote")
++        outcomes = [r["outcome"] for c in res["critiques"] for r in c["rethinks"]]
++        self.assertEqual(outcomes, ["rejected", "rejected"], res["critiques"])
++        self.assertEqual(res["alternatives"], [])
++        self.assertEqual(res["matrix"]["r3c0"]["rethink"], "rejected")
++        self.assertEqual(res["confidence"]["level"], "medium")         # the objection stands, unresolved
++        self.assertNotIn("see alternatives", " ".join(res["confidence"]["reasons"]))
++
++
++OBJ_TEXT = "OBJECTION: calc.py:add - accepts strings and lists and returns their concatenation instead of raising"
++
++
+ # ---------------------------------------------------------------------------------------------------- MCP job tools
+ 
+ class JobToolTests(FakeEngineCase):
+@@ -508,6 +629,8 @@ class JobToolTests(FakeEngineCase):
+         self.assertEqual(self.call("dev_wait", {"timeout_s": 0})["note"], "no unreported jobs")
+         res = got[0]
+         self.assertEqual(res["outcome"], "winner", res)
++        self.assertIn(res["confidence"]["level"], ("low", "medium", "high"), res["confidence"])
++        self.assertTrue(res["next"].startswith("Confidence"), res["next"])
+         self.assertIn(res["winner"], ("r1c0", "r1c3"))
+         # column order follows which test writer finished first
+         self.assertTrue(any(line.startswith("r1c1: pass") and " t0:1/2" in " " + line.split("adv=", 1)[-1]
+@@ -534,6 +657,8 @@ class JobToolTests(FakeEngineCase):
+         w = self.call("dev_wait", {"mode": "all", "timeout_s": 120})
+         res = w["finished"][0]
+         self.assertEqual(res["outcome"], "ok", json.dumps(res, indent=1)[:3000])
++        self.assertIn(res["confidence"]["level"], ("low", "medium", "high"), res["confidence"])
++        self.assertTrue(all(st["confidence"] for st in res["subtasks"]), res["subtasks"])
+         self.assertEqual(res["plan_info"]["valid_plans"], 4)          # 6 planners, every third reply unusable
+         self.assertEqual([st["files"] for st in res["subtasks"]], [["calc.py"], ["mul.py"]])
+         self.assertTrue(res["merged_test_pass"])
+-- 
+2.43.0
+
