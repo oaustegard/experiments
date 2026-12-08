@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--simplify", default="off", choices=["off", "light", "medium", "strong"])
     ap.add_argument("--capture", default="", help="comma-separated layers whose residual stream to capture")
     ap.add_argument("--every", type=int, default=16)
+    ap.add_argument("--web", default=WEB, help="module base URL; a commit-pinned CDN copy loads fresh code in a tab that already imported the site's")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     files = sorted(p for p in IMGS.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
@@ -51,7 +52,7 @@ def main():
             np.save(tmp / f"{a.prefix}-{j}-{key}.npy", arr.reshape(-1))
             items.append({"key": key, "name": p.stem, "w": w, "h": h})
             inputs += ["--input", f"{key}={tmp / f'{a.prefix}-{j}-{key}.npy'}"]
-        meta = {"web": WEB, "pack": PACK, "maxTokens": a.max_tokens, "ngram": 20, "simplify": a.simplify, "items": items}
+        meta = {"web": a.web, "pack": PACK, "maxTokens": a.max_tokens, "ngram": 20, "simplify": a.simplify, "items": items}
         if a.capture:
             meta["capture"] = {"layers": [int(x) for x in a.capture.split(",")], "every": a.every}
         jid = f"{a.prefix}-{j // a.per:02d}"

@@ -4,7 +4,11 @@
 //
 // inputs: meta = {web, pack, maxTokens, simplify ("off" | "light" | "medium" | "strong"), capture ({layers, every}, optional), items: [{key, name, w, h}]}, and one u8 RGBA array per item under its key.
 const { meta } = ctx.inputs;
-const web = meta.web, cacheKey = "usvg:" + meta.pack;
+// The tab keeps the loaded model across jobs. Key it by the module base too: a job that loads the code from another
+// URL (a commit-pinned CDN copy, since import() caches each URL for the tab's lifetime) gets a model built from that
+// code, and models built from other code are destroyed first to free their GPU memory.
+const web = meta.web, cacheKey = "usvg:" + web + "|" + meta.pack;
+for (const [k, m] of ctx.cache) if (k.startsWith("usvg:") && k !== cacheKey) { try { m.destroy?.(); } catch (e) { ctx.log("destroy", String(e)); } ctx.cache.delete(k); }
 const KN = await ctx.importModule(web + "decoder-kernels.js");
 if (typeof KN.ngramBanWGSL !== "function") throw new Error("the cached decoder-kernels.js predates the 20-gram block; reload the bridge page");
 const PRE = await ctx.importModule(web + "preprocess.js");
@@ -32,6 +36,7 @@ for (let i = 0; i < n; i++) {
   const ms = Math.round(performance.now() - t0);
   ctx.log(it.name, r.tokens, "tokens,", r.stopped, ",", Math.round(r.tokPerS), "tok/s,", ms, "ms");
   out["ids_" + it.key] = Int32Array.from(r.ids ?? []);
+  if (meta.capture && !r.capture) throw new Error("capture was asked for but the model returned none: its code predates capture (" + web + ")");
   if (r.capture) {   // residual stream rows, sent as fp16 bits: [layers, rows, H]
     const f = r.capture.data, h16 = new Uint16Array(f.length), fv = new Float32Array(1), iv = new Uint32Array(fv.buffer);
     for (let k = 0; k < f.length; k++) {
