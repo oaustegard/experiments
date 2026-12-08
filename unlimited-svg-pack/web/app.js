@@ -6,7 +6,7 @@
 //   ?pack=q4|int8       which download to select; any other value is taken as the pack's base URL (with a / at the end)
 //   ?size=512 ?temp=0.3 ?max=4096 ?seed=7     initial settings
 //   ?log=1              the GPU bridge's page log (relay.js)
-const BUILD = "2026-12-08-c";   // keep equal to build.json
+const BUILD = "2026-12-08-d";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "unlimited-svg", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -71,7 +71,7 @@ async function loadEngine(device, url, onProgress, signal) {
   catch (e) { throw new Error("The model code (usvg.js) did not load: " + (e && e.message || e) + ". Add ?mock=1 to the address to try the page without it."); }
   const USVG = mod.USVG || mod.default || mod;
   if (!USVG || typeof USVG.load !== "function") throw new Error("usvg.js does not export USVG.load.");
-  return USVG.load(device, url, { onProgress, signal });
+  return USVG.load(device, url, { onProgress, signal, maxCtx: MAX_CTX });   // the KV cache grows as the SVG does
 }
 async function runModel(model, pixels, o, onText) {
   const r = await model.svg(pixels, { temperature: o.temperature, maxTokens: o.maxTokens, seed: o.seed, size: o.size, signal: o.signal, onText });
@@ -142,6 +142,8 @@ const mock = {
 // download. WebGPU does not report GPU memory; navigator.deviceMemory (Chromium only, in GB, capped at 8) is the one
 // size signal a page gets. ?force=1 skips the check, for a desktop it misjudges.
 export const MIN_RAM_GB = 8;
+// The decoder has 32,768 positions; the 2048 px image prompt takes 1,060 of them.
+const MAX_CTX = 32768, MAX_TOKENS = MAX_CTX - 1060;
 const FORCE = ["1", "true", "yes"].includes(params.get("force"));
 function deviceTooSmall() {
   const ua = navigator.userAgent || "";
@@ -333,7 +335,7 @@ initial("temp", "temp"); initial("maxtok", "max"); initial("seed", "seed"); init
 E.reseed.onclick = () => { E.seed.value = Math.floor(Math.random() * 1e6); };
 function readSettings() {
   const num = (el, d) => { const v = parseFloat(el.value); return Number.isFinite(v) ? v : d; };
-  const o = { temperature: clamp(num(E.temp, 0), 0, 2), maxTokens: Math.round(clamp(num(E.maxtok, 8192), 16, 16384)),
+  const o = { temperature: clamp(num(E.temp, 0), 0, 2), maxTokens: Math.round(clamp(num(E.maxtok, 8192), 16, MAX_TOKENS)),
     seed: Math.floor(clamp(num(E.seed, 0), 0, 4294967295)), size: +E.size.value || 2048 };
   E.temp.value = o.temperature; E.maxtok.value = o.maxTokens; E.seed.value = o.seed;
   return o;
