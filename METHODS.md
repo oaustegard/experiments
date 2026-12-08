@@ -6309,15 +6309,15 @@ are measured on the actual prompt shape. Ember accepts `minimal`, which `claude 
 ### Packing Cohere Transcribe for the browser (cohere-transcribe-pack)
 
 - **Count a multilingual vocabulary's script split before planning a per-language pack.** Cohere Transcribe 2 Nano's
-  14 languages share 16,384 tokens, 10,130 of them pure ASCII, so an English-only pack would have saved about 6 MB
-  of 216. (`cohere-transcribe-pack/RESULTS.md`, Model)
-- **4-bit codes with one scale per 128 weights and a clip search held a 456M speech model on 14 languages.** The
-  same codes with one scale per row cost +0.28 WER points on English and +0.72 on 13 FLEURS languages; groups of 128
-  cost +0.06 and −0.01, intervals including zero, for 38 MB more. Whisper at per-row 4 bits had collapsed past 80
-  WER. (`cohere-transcribe-pack/results/table.json`)
+  14 languages share 16,384 tokens, 10,130 of them pure ASCII. English needs only those, so an English-only pack
+  could drop the other rows and save about 6 MB of a 216 MB pack. (`cohere-transcribe-pack/RESULTS.md`, Model)
+- **4-bit codes with one scale per 128 weights kept a 456M speech model's accuracy on 14 languages.** With one scale
+  per row, the same codes cost +0.28 WER points on English and +0.72 on 13 FLEURS languages; with one scale per 128
+  weights and the clip range chosen by mean-squared error, +0.06 and −0.01, intervals including zero, for 38 MB more
+  than per-row. Whisper at per-row 4 bits scored over 80 WER (`whisper-pack` Finding 3).
+  (`cohere-transcribe-pack/results/table.json`)
 - **R2's REST upload answers a burst of PUTs with a JSON error carrying code 971 ("please wait").** curl exits 0 on
-  it, so check the body for the code and back off, 10 s doubling.
-  (`cohere-transcribe-pack/run/shard.py`)
+  it, so check the body for the code and back off, 10 s doubling. (`cohere-transcribe-pack/run/shard.py`)
 
 ### Packing Whisper for the browser (whisper-pack)
 
