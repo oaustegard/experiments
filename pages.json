@@ -8,6 +8,16 @@
       "blurb": "Enterprise IT risks as plain 1-in-N odds on one log scale: a phishing email clicked, a hard drive dying today, a git commit leaking a password, set against an ordinary company's daily risk. 58 rows, each from a published count with its source, a likely range and a calculator, plus a comparer that turns any two risks into how many times likelier and how often each goes wrong"
     },
     {
+      "title": "Unlimited-SVG, packed",
+      "experiment": "unlimited-svg-pack",
+      "path": [
+        "unlimited-svg-pack/web",
+        "_lib/wgsl/runtime.js",
+        "_lib/wgsl/kernels.js"
+      ],
+      "blurb": "Baidu's Unlimited-SVG (3.3B mixture-of-experts) redrawing an image as a structured, editable SVG in the tab, on hand-written WebGPU kernels, from a 1.6 GB 4-bit pack (3.0 GB at 8 bits) that the browser keeps: the preview draws the SVG as the model writes it"
+    },
+    {
       "title": "PaddleOCR-VL, packed",
       "experiment": "paddleocr-vl-pack",
       "path": "paddleocr-vl-pack/web",

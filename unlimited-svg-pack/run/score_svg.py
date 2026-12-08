@@ -4,10 +4,11 @@
 
 For each case: the greedy text from meta.json is cut at the last </svg> (a run that hit max_new keeps what it has and
 is closed with </svg> so it still renders), rendered with cairosvg at 512 x 512, and compared with the input prepared
-the way the model saw it (alpha flattened onto white, ImageOps.pad to a square on gray 127, here at 512). Metrics: SSIM
+the way the model saw it (alpha flattened onto white, ImageOps.pad to a square on gray 127, here at 512). Metrics, over the image's own area only (the
+gray padding is left out, since the model may draw it as anything): SSIM
 (scikit-image, grayscale, data_range 255) and mean absolute error over RGB in grey levels, plus, per image, what an
 empty white SVG scores (the floor: SSIM is high for any mostly white render). Writes <out>.json and
-<out>-<image stem>.png (input, then each case's render, labelled). Rendering runs model output through cairosvg, so
+<out>-<image path with / as _>.png (input, then each case's render, labelled). Rendering runs model output through cairosvg, so
 run this inside scripts/jail.sh (no network, unprivileged), like the model itself.
 """
 import argparse
@@ -32,6 +33,23 @@ def prepared_input(path):
         bg = Image.new("RGBA", img.size, (255, 255, 255, 255))
         img = Image.alpha_composite(bg, img)
     return ImageOps.pad(img.convert("RGB"), (R, R), Image.BICUBIC, color=(127, 127, 127))
+
+
+def content_box(path):
+    """The part of the R x R padded square that holds the image (ImageOps.pad centres it), as a crop box."""
+    w, h = Image.open(path).size
+    if w >= h:
+        ch = round(R * h / w)
+        return (0, (R - ch) // 2, R, (R - ch) // 2 + ch)
+    cw = round(R * w / h)
+    return ((R - cw) // 2, 0, (R - cw) // 2 + cw, R)
+
+
+def metrics(ref, out, box):
+    a, b = ref.crop(box), out.crop(box)
+    ssim = structural_similarity(np.asarray(a.convert("L")), np.asarray(b.convert("L")), data_range=255)
+    mae = np.abs(np.asarray(a, np.float64) - np.asarray(b, np.float64)).mean()
+    return round(float(ssim), 4), round(float(mae), 2)
 
 
 def render(text):
@@ -62,20 +80,17 @@ def main():
         row = dict(case=meta["case"], image=meta["image"], scheme=meta["scheme"], S=meta["S"], tokens=g["n"],
                    stopped=g["stopped"], svg_complete=complete, render_error=err,
                    ms_per_token=meta.get("timing", {}).get("ms_per_token"))
+        box = content_box(src)
         if out is not None:
-            x, y = np.asarray(ref, np.float64), np.asarray(out, np.float64)
-            row["ssim"] = round(float(structural_similarity(np.asarray(ref.convert("L")), np.asarray(out.convert("L")),
-                                                            data_range=255)), 4)
-            row["mae"] = round(float(np.abs(x - y).mean()), 2)
-        if src.stem not in sheets:  # floor for this image: what an empty white SVG scores
+            row["ssim"], row["mae"] = metrics(ref, out, box)
+        key = meta["image"].replace("/", "_").rsplit(".", 1)[0]
+        if key not in sheets:  # floor for this image: what an empty white SVG scores
             white = Image.new("RGB", (R, R), "white")
-            rows.append(dict(case=f"blank-white:{src.stem}", image=meta["image"], scheme="none",
-                             ssim=round(float(structural_similarity(np.asarray(ref.convert("L")), np.asarray(white.convert("L")),
-                                                                    data_range=255)), 4),
-                             mae=round(float(np.abs(np.asarray(ref, np.float64) - 255.0).mean()), 2)))
+            ssim, mae = metrics(ref, white, box)
+            rows.append(dict(case=f"blank-white:{key}", image=meta["image"], scheme="none", ssim=ssim, mae=mae))
             print(json.dumps(rows[-1]))
         rows.append(row)
-        sheets.setdefault(src.stem, [("input", ref)]).append((f"{meta['case']}  ssim {row.get('ssim', '-')}", out))
+        sheets.setdefault(key, [("input", ref)]).append((f"{meta['case']}  ssim {row.get('ssim', '-')}", out))
         print(json.dumps(row))
     outp = Path(a.out)
     outp.parent.mkdir(parents=True, exist_ok=True)

@@ -75,6 +75,10 @@ CASES = {
     "fix2048-q4": dict(S=2048, scheme="all=g32r7", max_new=2048),
     "pin2048-bf16": dict(S=2048, scheme="bf16", max_new=2048, image="web/samples/icon.png"),
     "pin2048-q4": dict(S=2048, scheme="all=g32r7", max_new=2048, image="web/samples/icon.png"),
+    "fix2048-int8": dict(S=2048, scheme="all=r127", max_new=2048),
+    "pin2048-int8": dict(S=2048, scheme="all=r127", max_new=2048, image="web/samples/icon.png"),
+    **{f"{n}2048-{k}": dict(S=2048, scheme=sch, max_new=4096, image=f"web/samples/{n}.png")
+       for n in ("chart", "diagram", "drawing") for k, sch in (("bf16", "bf16"), ("q4", "all=g32r7"))},
     # routed experts at 3-bit storage (codes -3..3, fp16 scale per 32), everything else as the q4 pack
     "fix2048-e3": dict(S=2048, scheme="all=g32r7,exp=g32r3", max_new=2048),
     "pin2048-e3": dict(S=2048, scheme="all=g32r7,exp=g32r3", max_new=2048, image="web/samples/icon.png"),
