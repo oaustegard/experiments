@@ -93,7 +93,7 @@ a { color: var(--acc); }
 const PACKS = [   // one place for the pack directories and sizes
   { id: "all", label: "All 14 languages, 4-bit", dir: "nano-g128/", size: "~216 MB", english: false },
 ];
-const BUILD = "2026-12-08-3";   // keep equal to build.json
+const BUILD = "2026-12-08-4";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "cohere-transcribe-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -126,7 +126,7 @@ const packName = () => curPack().dir.replace(/\/$/, "");
 const effLang = () => curPack().english ? "en" : $("lang").value;
 
 const controls = ["pack", "lang", "mode", "file", "rec"].map($);
-let busy = false;
+let busy = false, loggedQuarter = -1;
 function setBusy(b) { busy = b; controls.forEach((c) => { c.disabled = b || !navigator.gpu; }); if (!b) refresh(); }
 function status(t, err) { const s = $("status"); s.textContent = t; s.className = err ? "err" : ""; }
 function refresh() {
@@ -164,7 +164,10 @@ function getWorker() {
     const m = e.data;
     if (m.type === "download") {
       const p = m.payload;
-      if (p && p.total) { $("bar").hidden = false; $("bar").value = p.loaded / p.total;
+      if (p && p.total) {
+        const q = Math.floor(4 * p.loaded / p.total);   // log each quarter, so a phone that dies mid-download shows where
+        if (q > loggedQuarter) { loggedQuarter = q; L.log("download", { mb: Math.round(p.loaded / 1048576), of: Math.round(p.total / 1048576) }); }
+        $("bar").hidden = false; $("bar").value = p.loaded / p.total;
         status(`Downloading pack: ${(p.loaded / 1048576).toFixed(0)} of ${(p.total / 1048576).toFixed(0)} MB`); }
     } else if (m.type === "partial") { $("partial").textContent = m.text;
     } else if (m.type === "progress") {
