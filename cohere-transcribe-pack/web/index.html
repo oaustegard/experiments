@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cohere Transcribe 2 Nano, packed</title>
+<meta name="description" content="Cohere Transcribe 2 Nano speech-to-text running entirely in your browser tab on WebGPU, from a quantized weight pack.">
+<style>
+:root { --bg:#fafaf7; --fg:#1d1d1b; --mute:#63635d; --line:#d8d8d0; --card:#fff; --acc:#1f5fbf; --accfg:#fff; --err:#b3261e; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#16171a; --fg:#e8e8e3; --mute:#9a9a92; --line:#33353a; --card:#1e2024; --acc:#6ea2f0; --accfg:#0d1626; --err:#f2877f; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width: 44rem; margin: 0 auto; padding: 24px 16px 40px; }
+h1 { font-size: 1.7rem; margin: 0 0 .4rem; }
+p { margin: 0 0 1rem; }
+.grid { display:grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 1.2rem 0; }
+@media (max-width: 480px) { .grid { grid-template-columns: 1fr; } }
+label { display:block; font-size:.85rem; color:var(--mute); margin-bottom:2px; }
+select, input[type=file] { width:100%; font:inherit; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin: 1rem 0; }
+button { font:inherit; padding:9px 16px; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--fg); cursor:pointer; }
+button.rec.on { border-color: var(--err); color: var(--err); }
+button:disabled, select:disabled, input:disabled { opacity:.5; cursor:not-allowed; }
+:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+.hint { color:var(--mute); font-size:.9rem; }
+#status { min-height:1.5em; margin: .5rem 0; }
+#status.err, #nogpu { color: var(--err); }
+progress { width:100%; height:10px; }
+#bar[hidden] { display:none; }
+#partial { white-space:pre-wrap; color:var(--mute); margin: .5rem 0; }
+ol#segs { list-style:none; padding:0; margin:1rem 0; }
+#segs li { display:flex; gap:12px; padding:6px 0; border-top:1px solid var(--line); }
+#segs time { flex:none; font:.82rem/1.7 ui-monospace,Menlo,Consolas,monospace; color:var(--mute); }
+#text { white-space:pre-wrap; margin:.5rem 0; }
+body.drag main { outline:2px dashed var(--acc); outline-offset:-6px; }
+#stats { font-size:.9rem; color:var(--mute); }
+footer { margin-top:2.5rem; padding-top:1rem; border-top:1px solid var(--line); font-size:.85rem; color:var(--mute); }
+a { color: var(--acc); }
+</style>
+<script src="../../gpu-bridge/web/relay.js" onerror="void 0"></script>
+</head>
+<body>
+<main>
+<h1>Cohere Transcribe 2 Nano, packed</h1>
+<p>This is Cohere's Transcribe 2 Nano speech-to-text model (14 languages, word timestamps) running entirely in this browser tab on WebGPU, from a quantized weight pack that is downloaded once and cached by your browser. Nothing you record or load is uploaded anywhere.</p>
+<p id="nogpu" hidden role="alert">WebGPU is not available in this browser, so this page cannot run the model. Try a recent Chrome, Edge or Safari on a device with WebGPU.</p>
+
+<div class="grid">
+  <div hidden><label for="pack">Pack</label>
+    <select id="pack"></select></div>
+  <div><label for="lang">Language</label>
+    <select id="lang">
+      <option value="auto">Auto-detect</option>
+      <option value="ar">Arabic</option><option value="de">German</option><option value="el">Greek</option>
+      <option value="en">English</option><option value="es">Spanish</option><option value="fr">French</option>
+      <option value="it">Italian</option><option value="ja">Japanese</option><option value="ko">Korean</option>
+      <option value="nl">Dutch</option><option value="pl">Polish</option><option value="pt">Portuguese</option>
+      <option value="vi">Vietnamese</option><option value="zh">Chinese</option>
+    </select>
+    <div class="hint" id="langnote" hidden></div></div>
+  <div><label for="mode">Transcript</label>
+    <select id="mode">
+      <option value="verbatim" selected>Verbatim (keeps "uh" and repeats)</option>
+      <option value="clean">Clean (drops fillers)</option>
+    </select></div>
+  <div style="grid-column:1/-1"><label for="file">Audio or video file (or drop one anywhere on this page)</label>
+    <input id="file" type="file" accept="audio/*,video/*"></div>
+</div>
+<div class="row">
+  <button id="rec" class="rec" type="button">Record</button>
+  <button id="dltxt" type="button" disabled>Download .txt</button>
+  <button id="dlsrt" type="button" disabled>Download .srt</button>
+  <span class="hint" id="dl"></span>
+</div>
+
+<div id="status" role="status" aria-live="polite"></div>
+<progress id="bar" max="1" value="0" hidden></progress>
+<div id="partial" aria-live="off"></div>
+<div id="text"></div>
+<ol id="segs"></ol>
+<div id="stats"></div>
+
+<footer>
+  Model: <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Cohere Transcribe 2 Nano</a> by Cohere and Cohere Labs (Apache-2.0). Packs: quantized copies of its weights, run on a hand-written WebGPU engine.
+  All processing is client-side; nothing is uploaded.
+  <a href="https://github.com/oaustegard/experiments/tree/main/cohere-transcribe-pack">Source</a>
+</footer>
+</main>
+<script>
+"use strict";
+const PACKS = [   // one place for the pack directories and sizes
+  { id: "all", label: "All 14 languages, 4-bit", dir: "nano-g128/", size: "~216 MB", english: false },
+];
+const BUILD = "2026-12-08-1";   // keep equal to build.json
+const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
+  .start({ page: "cohere-transcribe-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
+const L = {
+  log: (m, a) => { try { (relay.log || (() => {}))(m, a); } catch (e) {} },
+  warn: (m, a) => { try { (relay.warn || (() => {}))(m, a); } catch (e) {} },
+  error: (m, a) => { try { (relay.error || (() => {}))(m, a); } catch (e) {} },
+};
+fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
+  if (!b || !b.build || b.build === BUILD) return;
+  L.warn("stale page", { running: BUILD, current: b.build });
+  let tried = null;
+  try { tried = sessionStorage.getItem("coheretranscribepack:reloaded-for"); sessionStorage.setItem("coheretranscribepack:reloaded-for", b.build); } catch (e) {}
+  if (tried === b.build) return;
+  const url = new URL(location.href);
+  url.searchParams.set("b", b.build);
+  location.replace(url.href);
+}).catch(() => {});
+
+
+const BASE = new URLSearchParams(location.search).get("packbase") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/cohere-transcribe-pack/"   /* move to model-packs.austegard.workers.dev once its allow-list is deployed */;
+const WORKER = new URLSearchParams(location.search).get("worker") || "worker.js";   // ?worker= swaps in a mock for tests
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const clipUrl = params.get("clip");
+
+for (const p of PACKS) { const o = document.createElement("option"); o.value = p.id; o.textContent = `${p.label} (${p.size})`; $("pack").append(o); }
+const curPack = () => PACKS.find((p) => p.id === $("pack").value) || PACKS[0];
+const packUrl = () => new URL(BASE + curPack().dir, location.href).href;
+const packName = () => curPack().dir.replace(/\/$/, "");
+const effLang = () => curPack().english ? "en" : $("lang").value;
+
+const controls = ["pack", "lang", "mode", "file", "rec"].map($);
+function setBusy(b) { controls.forEach((c) => { c.disabled = b || !navigator.gpu; }); if (!b) refresh(); }
+function status(t, err) { const s = $("status"); s.textContent = t; s.className = err ? "err" : ""; }
+function refresh() {
+  const eng = curPack().english;
+  if (eng) $("lang").value = "en";
+  $("lang").disabled = eng || !navigator.gpu;
+  $("langnote").hidden = !eng;
+  $("dl").textContent = `Download: ${curPack().size} (gzip), first use only.`;
+}
+$("pack").addEventListener("change", () => { refresh(); L.log("pack chosen", { pack: packName(), url: packUrl() }); });
+$("lang").addEventListener("change", () => L.log("language chosen", { language: $("lang").value }));
+$("mode").addEventListener("change", () => L.log("mode chosen", { mode: $("mode").value }));
+
+const fmt = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + s.toFixed(1).padStart(4, "0"); };
+const srtTime = (t) => { const ms = Math.round(t * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
+  return [h, m, s].map((x) => String(x).padStart(2, "0")).join(":") + "," + String(ms % 1000).padStart(3, "0"); };
+function toSrt(chunks, secs) {
+  return chunks.map((c, i) => `${i + 1}\n${srtTime(c.timestamp[0])} --> ${srtTime(c.timestamp[1] == null ? secs : c.timestamp[1])}\n${c.text.trim()}\n`).join("\n");
+}
+function save(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+let last = null;
+$("dltxt").addEventListener("click", () => last && save("transcript.txt", last.text.trim() + "\n", "text/plain"));
+$("dlsrt").addEventListener("click", () => last && save("transcript.srt", toSrt(last.chunks, last.secs), "application/x-subrip"));
+
+// ---- worker ----
+let worker = null, loadedUrl = null, waiter = null;
+function getWorker() {
+  if (worker) return worker;
+  worker = new Worker(WORKER + (WORKER.includes("?") ? "&" : "?") + "b=" + encodeURIComponent(BUILD), { type: "module" });
+  worker.onmessage = (e) => {
+    const m = e.data;
+    if (m.type === "download") {
+      const p = m.payload;
+      if (p && p.total) { $("bar").hidden = false; $("bar").value = p.loaded / p.total;
+        status(`Downloading pack: ${(p.loaded / 1048576).toFixed(0)} of ${(p.total / 1048576).toFixed(0)} MB`); }
+    } else if (m.type === "partial") { $("partial").textContent = m.text;
+    } else if (m.type === "progress") {
+      status(`Transcribing: window ${m.windowsDone} of ${m.totalWindows}`);
+      $("bar").hidden = false; $("bar").value = m.frac;
+    } else if (m.type === "log") { L.log("worker: " + m.message);
+    } else if (m.type === "error") { L.error("worker error: " + m.message); if (waiter) { const w = waiter; waiter = null; w.reject(new Error(m.message)); }
+    } else if (m.type === "ready" || m.type === "complete") { if (waiter) { const w = waiter; waiter = null; w.resolve(m); } }
+  };
+  worker.onerror = (e) => { const msg = e.message || "worker failed to start"; L.error("worker onerror: " + msg); if (waiter) { const w = waiter; waiter = null; w.reject(new Error(msg)); } };
+  return worker;
+}
+function ask(msg, transfer) {
+  return new Promise((resolve, reject) => { waiter = { resolve, reject }; getWorker().postMessage(msg, transfer || []); });
+}
+
+// ---- audio ----
+async function decodeTo16k(arrayBuffer) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  let buf;
+  try { buf = await ctx.decodeAudioData(arrayBuffer); } finally { try { ctx.close(); } catch (e) {} }
+  const n = Math.max(1, Math.ceil(buf.duration * 16000));
+  const off = new OfflineAudioContext(1, n, 16000);   // one channel: the graph mixes down to mono
+  const src = off.createBufferSource();
+  src.buffer = buf; src.connect(off.destination); src.start();
+  const out = await off.startRendering();
+  return out.getChannelData(0);
+}
+
+async function run(getAudio, label) {
+  if (!navigator.gpu) return;
+  setBusy(true);
+  $("segs").textContent = ""; $("stats").textContent = ""; $("partial").textContent = ""; $("text").textContent = "";
+  $("dltxt").disabled = $("dlsrt").disabled = true; last = null;
+  try {
+    const url = packUrl(), name = packName(), language = effLang(), mode = $("mode").value;
+    L.log("run start", { source: label, pack: name, language, mode });
+    status("Decoding audio...");
+    const audio = await getAudio();
+    const secs = audio.length / 16000;
+    L.log("audio decoded", { seconds: +secs.toFixed(2) });
+    if (loadedUrl !== url) {
+      status("Loading pack..."); $("bar").hidden = false; $("bar").value = 0;
+      L.log("load", { pack: name, url });
+      const t0 = performance.now();
+      await ask({ type: "load", model: url });
+      loadedUrl = url;
+      L.log("ready", { pack: name, seconds: +((performance.now() - t0) / 1000).toFixed(1) });
+    }
+    status("Transcribing..."); $("bar").value = 0;
+    L.log("transcribe start", { audioSeconds: +secs.toFixed(2), language, mode });
+    const t1 = performance.now();
+    const r = await ask({ type: "transcribe", audio, language, mode }, [audio.buffer]);
+    const took = r.elapsed || (performance.now() - t1) / 1000;
+    $("partial").textContent = "";
+    $("text").textContent = (r.text || "").trim();
+    const ol = $("segs");
+    for (const c of r.chunks || []) {
+      const li = document.createElement("li"), t = document.createElement("time"), s = document.createElement("span");
+      t.textContent = `[${fmt(c.timestamp[0])} – ${fmt(c.timestamp[1] == null ? secs : c.timestamp[1])}]`;
+      s.textContent = c.text.trim();
+      li.append(t, s); ol.append(li);
+    }
+    last = { text: r.text || "", chunks: r.chunks || [], secs };
+    $("dltxt").disabled = $("dlsrt").disabled = false;
+    $("stats").textContent = `Audio ${secs.toFixed(1)} s, took ${took.toFixed(1)} s (${(secs / took).toFixed(1)}x real time), language ${r.language || language}, mode ${mode}, pack ${name}`;
+    status("Done.");
+    L.log("complete", { audioSeconds: +secs.toFixed(2), elapsedSeconds: +took.toFixed(2), segments: (r.chunks || []).length, language: r.language, mode, pack: name });
+    window.result = { text: r.text, chunks: r.chunks, words: r.words, elapsed: r.elapsed, language: r.language };
+  } catch (err) {
+    const msg = err && err.message ? err.message : String(err);
+    status("Error: " + msg, true);
+    L.error("run failed: " + msg);
+    window.result = { error: msg };
+  } finally {
+    $("bar").hidden = true;
+    setBusy(false);
+  }
+}
+
+const runFile = (f) => run(async () => decodeTo16k(await f.arrayBuffer()), "file " + f.name);
+$("file").addEventListener("change", () => { const f = $("file").files[0]; if (f) runFile(f); });
+for (const ev of ["dragenter", "dragover"]) document.addEventListener(ev, (e) => { e.preventDefault(); document.body.classList.add("drag"); });
+for (const ev of ["dragleave", "drop"]) document.addEventListener(ev, (e) => { e.preventDefault(); document.body.classList.remove("drag"); });
+document.addEventListener("drop", (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && navigator.gpu && !$("file").disabled) { L.log("file dropped", { name: f.name }); runFile(f); } });
+
+let recorder = null, chunks = [], stream = null;
+$("rec").addEventListener("click", async () => {
+  if (recorder) { recorder.stop(); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) { status("Microphone unavailable: " + err.message, true); L.error("getUserMedia: " + err.message); return; }
+  chunks = []; recorder = new MediaRecorder(stream);
+  recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: recorder.mimeType });
+    stream.getTracks().forEach((t) => t.stop()); recorder = null;
+    $("rec").textContent = "Record"; $("rec").classList.remove("on");
+    run(async () => decodeTo16k(await blob.arrayBuffer()), "recording");
+  };
+  recorder.start();
+  $("rec").textContent = "Stop"; $("rec").classList.add("on");
+  status("Recording...");
+});
+
+refresh();
+L.log("load page", { build: BUILD, webgpu: !!navigator.gpu, packbase: BASE });
+if (!navigator.gpu) {
+  $("nogpu").hidden = false;
+  setBusy(true);
+  status("WebGPU is not available.", true);
+  L.warn("no WebGPU");
+  if (clipUrl) window.result = { error: "WebGPU is not available" };
+} else if (clipUrl) {
+  run(async () => {
+    const r = await fetch(clipUrl);
+    if (!r.ok) throw new Error("clip fetch failed: " + r.status);
+    return new Float32Array(await r.arrayBuffer());
+  }, "clip " + clipUrl);
+}
+</script>
+</body>
+</html>

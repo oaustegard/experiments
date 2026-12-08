@@ -30,6 +30,16 @@
       "blurb": "IBM's Granite Docling V2 500M turning a page image or PDF into DocLang (headings, text, tables, formulas, pictures, each with its box and reading order) in the tab on hand-written WebGPU kernels: an int8 pack (488 MB) by default, IBM's exact bf16 weights (857 MB) as an option, with boxes over the page, a rendered preview and Markdown export"
     },
     {
+      "title": "Cohere Transcribe 2 Nano, packed",
+      "experiment": "cohere-transcribe-pack",
+      "path": [
+        "cohere-transcribe-pack/web",
+        "_lib/wgsl/runtime.js",
+        "_lib/wgsl/kernels.js"
+      ],
+      "blurb": "Speech to text in 14 languages in the tab on your GPU: Cohere's Transcribe 2 Nano (456M) from a 216 MB 4-bit pack on hand-written WebGPU kernels, as accurate as the full-precision model in every language tested, with word timestamps, a language selector and verbatim or clean transcripts"
+    },
+    {
       "title": "Whisper, packed",
       "experiment": "whisper-pack",
       "path": "whisper-pack/web",
