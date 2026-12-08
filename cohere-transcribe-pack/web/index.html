@@ -93,7 +93,7 @@ a { color: var(--acc); }
 const PACKS = [   // one place for the pack directories and sizes
   { id: "all", label: "All 14 languages, 4-bit", dir: "nano-g128/", size: "~216 MB", english: false },
 ];
-const BUILD = "2026-12-08-2";   // keep equal to build.json
+const BUILD = "2026-12-08-3";   // keep equal to build.json
 const relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {}, warn() {}, error() {} })
   .start({ page: "cohere-transcribe-pack", build: BUILD }) || { log() {}, warn() {}, error() {} };
 const L = {
@@ -126,7 +126,8 @@ const packName = () => curPack().dir.replace(/\/$/, "");
 const effLang = () => curPack().english ? "en" : $("lang").value;
 
 const controls = ["pack", "lang", "mode", "file", "rec"].map($);
-function setBusy(b) { controls.forEach((c) => { c.disabled = b || !navigator.gpu; }); if (!b) refresh(); }
+let busy = false;
+function setBusy(b) { busy = b; controls.forEach((c) => { c.disabled = b || !navigator.gpu; }); if (!b) refresh(); }
 function status(t, err) { const s = $("status"); s.textContent = t; s.className = err ? "err" : ""; }
 function refresh() {
   const eng = curPack().english;
@@ -194,6 +195,29 @@ async function decodeTo16k(arrayBuffer) {
   return out.getChannelData(0);
 }
 
+// One load per pack URL, started when the page opens; a run that starts mid-download waits on the same
+// promise. A failed load is forgotten so the next run tries again.
+let loading = null, loadingUrl = null;
+function ensureLoaded() {
+  const url = packUrl(), name = packName();
+  if (loadedUrl === url) return Promise.resolve();
+  if (loading && loadingUrl === url) return loading;
+  loadingUrl = url;
+  L.log("load", { pack: name, url });
+  const t0 = performance.now();
+  loading = ask({ type: "load", model: url }).then(() => {
+    loadedUrl = url;
+    L.log("ready", { pack: name, seconds: +((performance.now() - t0) / 1000).toFixed(1) });
+    if (!busy) { $("bar").hidden = true; status("Pack loaded. Choose a file or record."); }
+  }, (err) => {
+    loading = loadingUrl = null;
+    L.error("load failed: " + (err && err.message || err));
+    if (!busy) { $("bar").hidden = true; status("Error loading pack: " + (err && err.message || err) + ". Choosing a file tries again.", true); }
+    throw err;
+  });
+  return loading;
+}
+
 async function run(getAudio, label) {
   if (!navigator.gpu) return;
   setBusy(true);
@@ -206,14 +230,7 @@ async function run(getAudio, label) {
     const audio = await getAudio();
     const secs = audio.length / 16000;
     L.log("audio decoded", { seconds: +secs.toFixed(2) });
-    if (loadedUrl !== url) {
-      status("Loading pack..."); $("bar").hidden = false; $("bar").value = 0;
-      L.log("load", { pack: name, url });
-      const t0 = performance.now();
-      await ask({ type: "load", model: url });
-      loadedUrl = url;
-      L.log("ready", { pack: name, seconds: +((performance.now() - t0) / 1000).toFixed(1) });
-    }
+    if (loadedUrl !== url) { status("Loading pack..."); $("bar").hidden = false; await ensureLoaded(); }
     status("Transcribing..."); $("bar").value = 0;
     L.log("transcribe start", { audioSeconds: +secs.toFixed(2), language, mode });
     const t1 = performance.now();
@@ -278,7 +295,10 @@ if (!navigator.gpu) {
   status("WebGPU is not available.", true);
   L.warn("no WebGPU");
   if (clipUrl) window.result = { error: "WebGPU is not available" };
-} else if (clipUrl) {
+} else {
+  ensureLoaded().catch(() => {});   // download the pack while the user picks a file
+}
+if (navigator.gpu && clipUrl) {
   run(async () => {
     const r = await fetch(clipUrl);
     if (!r.ok) throw new Error("clip fetch failed: " + r.status);

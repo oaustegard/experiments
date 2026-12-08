@@ -533,6 +533,22 @@ class Group {
   }
 }
 
+// fetch() and read the body, retrying network failures (Safari reports them as "Load failed") with a
+// short backoff; the error names the file, so a failure on a phone says which download broke.
+export async function fetchBytes(url, tries = 4) {
+  const name = url.slice(url.lastIndexOf("/") + 1);
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw Object.assign(new Error(name + ": HTTP " + res.status), { status: res.status });
+      return new Uint8Array(await res.arrayBuffer());
+    } catch (e) {
+      if (i >= tries || (e.status && e.status < 500)) throw new Error(`${name}: ${e.message} (attempt ${i})`);
+      await new Promise((r) => setTimeout(r, 1000 * 2 ** i));
+    }
+  }
+}
+
 async function fetchWeights(base, manifest, onProgress) {
   const inflate = async (part) => new Uint8Array(await new Response(new Blob([part]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
   if (manifest.shards) {   // hosted packs: gzip shards, fetched in order
@@ -540,9 +556,7 @@ async function fetchWeights(base, manifest, onProgress) {
     const all = new Uint8Array(total);
     let at = 0;
     for (const s of manifest.shards) {
-      const res = await fetch(base + s.file);
-      if (!res.ok) throw new Error(s.file + ": HTTP " + res.status);
-      let part = new Uint8Array(await res.arrayBuffer());
+      let part = await fetchBytes(base + s.file);
       // a host that did not send Content-Encoding: gzip leaves the shard compressed
       if (part.length !== s.bytes && part[0] === 0x1f && part[1] === 0x8b) part = await inflate(part);
       if (part.length !== s.bytes) throw new Error(`${s.file}: ${part.length} bytes, expected ${s.bytes}`);
@@ -573,9 +587,7 @@ export class Cohere extends SeqEngine {
   // opts.maxSeconds (longest clip one encode() takes, default the pack's 35 s), opts.timestamps (false
   // leaves the CTC head out).
   static async load(device, base, opts = {}) {
-    const res = await fetch(base + "manifest.json");
-    if (!res.ok) throw new Error("manifest: HTTP " + res.status);
-    const manifest = await res.json();
+    const manifest = JSON.parse(new TextDecoder().decode(await fetchBytes(base + "manifest.json")));
     if (manifest.format !== "cohere-transcribe-pack/1") throw new Error("not a cohere-transcribe-pack/1 manifest");
     return Cohere.fromBytes(device, manifest, await fetchWeights(base, manifest, opts.onProgress), opts);
   }
