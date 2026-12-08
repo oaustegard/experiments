@@ -47,7 +47,17 @@ try {
   log("loaded in", res.loadMs, "ms");
   let calls = 0, lastText = "", lastN = 0;
   // exactly app.js's runModel call
-  const out = await model.svg(pixels.data, { temperature: 0, maxTokens: gen, seed: 0, size: S, signal: new AbortController().signal, noRepeatNgram: +(q.get("ngram") || 0), capture: q.get("capture") ? { layers: q.get("capture").split(",").map(Number), every: +(q.get("every") || 4) } : undefined,   // the reference ids are plain greedy
+  // &ablate=3-8&alpha=1&where=attn: a seeded random unit direction per layer, to exercise the plumbing (alpha 0 must leave the ids as they are)
+  function abl() {
+    if (!q.get("ablate")) return undefined;
+    const [lo, hi] = q.get("ablate").split("-").map(Number), layers = [], H = 1280;
+    for (let l = lo; l <= (hi ?? lo); l++) layers.push(l);
+    const dirs = new Float32Array(layers.length * H); let s = 12345;
+    const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296) - 0.5;
+    for (let i = 0; i < layers.length; i++) { let n = 0; for (let h = 0; h < H; h++) { const v = rnd(); dirs[i * H + h] = v; n += v * v; } n = Math.sqrt(n); for (let h = 0; h < H; h++) dirs[i * H + h] /= n; }
+    return { layers, dirs, alpha: +(q.get("alpha") ?? 1), where: q.get("where") || "attn" };
+  }
+  const out = await model.svg(pixels.data, { temperature: 0, maxTokens: gen, seed: 0, size: S, signal: new AbortController().signal, noRepeatNgram: +(q.get("ngram") || 0), ablate: abl(), capture: q.get("capture") ? { layers: q.get("capture").split(",").map(Number), every: +(q.get("every") || 4) } : undefined,   // the reference ids are plain greedy
     onText: (text, n) => { calls++; lastText = text; lastN = n; } });
   const eos = model.dec.cfg.eos, ref = want.filter((x) => x !== eos).slice(0, gen), ids = Array.from(out.ids);
   let same = 0;

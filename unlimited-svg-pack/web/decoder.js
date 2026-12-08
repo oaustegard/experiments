@@ -287,7 +287,10 @@ export class Decoder {
         [Ly.qkv.W, Ly.qkv.S, b.x, b.q, kv[li].K, kv[li].V, b.cs, b.st], 3 * c.heads * (c.hd / 32));
       list.attn.push(this._step(list, `dattn1_${c.hd}_${+this.kv32}`, () => KN.dattn1WGSL(c.hd, this.kv32), { a: [c.heads, 0, this.kvw, this.maxChunks], f: [scale] },
         [b.st, b.q, kv[li].K, kv[li].V, b.pml, b.pa], 1, c.heads));
+      const ab = this._abl, aslot = ab ? ab.layers.indexOf(li) : -1;
+      if (aslot >= 0 && ab.attn) this._step(list, "ablate", () => KN.ablateWGSL(), { a: [c.H, aslot, 0], f: [ab.alpha] }, [ab.dirs, b.x, ab.save], 1);
       this._mv(list, Ly.o, null, b.x, { acc: true, attn: true });
+      if (aslot >= 0 && ab.attn) this._step(list, "ablate", () => KN.ablateWGSL(), { a: [c.H, aslot, 1], f: [ab.alpha] }, [ab.dirs, b.x, ab.save], 1);
       if (!Ly.moe) {
         this._mv(list, Ly.gu, b.x, b.hid, { glu: true, norm: Ly.ln2 });
         this._mv(list, Ly.down, b.hid, b.x, { acc: true });
@@ -300,6 +303,7 @@ export class Decoder {
         this._step(list, `moedown_${fde}_${fds}`, () => KN.moedownWGSL(Ly.xdown.fmt, Ly.sdown.fmt, { topk: c.topk, Ge: Ly.xdown.G, Gs: Ly.sdown.G }), { a: [c.H, c.I, c.IS, c.topk] },
           [b.sel, Ly.xdown.W, Ly.xdown.S, Ly.sdown.W, Ly.sdown.S, b.hid, b.x], Math.ceil(c.H / 32));
       }
+      if (aslot >= 0 && !ab.attn) this._step(list, "ablate", () => KN.ablateWGSL(), { a: [c.H, aslot, 2], f: [ab.alpha] }, [ab.dirs, b.x, ab.save], 1);
       const cap = this._cap, slot = cap ? cap.layers.indexOf(li) : -1;
       if (slot >= 0) this._step(list, "capture", () => KN.captureWGSL(), { a: [c.H, cap.every, slot, cap.rows] }, [b.st, b.x, cap.buf], 1);
     });
@@ -399,7 +403,7 @@ export class Decoder {
     this.busy = true;
     const tmp = [];
     try { return await this._generate(promptIds, imageStart, rows, opts, tmp); }
-    finally { for (const b of tmp) b.destroy(); if (this._cap) { this._cap.buf.destroy(); this._cap = null; } this.busy = false; }
+    finally { for (const b of tmp) b.destroy(); if (this._cap) { this._cap.buf.destroy(); this._cap = null; } this._abl = null; this.busy = false; }
   }
 
   async _generate(promptIds, imageStart, rows, opts, tmp) {
@@ -416,6 +420,16 @@ export class Decoder {
     if (opts.capture && opts.capture.layers && opts.capture.layers.length) {
       const every = Math.max(1, opts.capture.every | 0 || 16), rows = Math.floor(maxTokens / every) + 1, layers = opts.capture.layers.slice();
       this._cap = { layers, every, rows, buf: this._buf(layers.length * rows * c.H * 4, "capture", null) };   // freed after the readback
+    }
+    // opts.ablate = { layers: [li, ...], dirs: Float32Array [layers.length * H] of unit vectors, alpha (1), where ("attn" | "resid") }:
+    // at every decode step (prefill is left alone), remove alpha times the component along that layer's direction from
+    // the attention output of the layer ("attn", what an o_proj edit would do) or from the residual after it ("resid").
+    this._abl = null;
+    if (opts.ablate && opts.ablate.layers && opts.ablate.layers.length) {
+      const a = opts.ablate, dirs = a.dirs instanceof Float32Array ? a.dirs : Float32Array.from(a.dirs);
+      if (dirs.length !== a.layers.length * c.H) throw new Error(`Decoder.generate: ablate.dirs has ${dirs.length} floats, expected ${a.layers.length} x ${c.H}`);
+      if (a.where && a.where !== "attn" && a.where !== "resid") throw new Error(`Decoder.generate: ablate.where is "attn" or "resid", not ${a.where}`);
+      this._abl = { layers: a.layers.slice(), alpha: a.alpha ?? 1, attn: (a.where ?? "attn") === "attn", dirs: this._data(dirs, "ablate", tmp), save: this._buf(c.H * 4, "ablsave", tmp) };
     }
     const aborted = () => !!(opts.signal && opts.signal.aborted);
 

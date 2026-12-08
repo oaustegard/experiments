@@ -626,6 +626,39 @@ fn main(@builtin(local_invocation_index) li: u32) {
   for (var h = li; h < H; h += 256u) { CAP[(p.a.z * p.a.w + r) * H + h] = X[h]; }
 }`;
 
+// Directional ablation, the runtime form of a weight edit (a loop direction removed from what a layer writes).
+// D [n, H] holds unit directions; a = (H, which direction, mode), f.x = alpha. One workgroup.
+//   mode 0: S = X, the residual before the attention output is added
+//   mode 1: X -= alpha (((X - S) . d) d): the direction is taken out of the attention output only
+//   mode 2: X -= alpha ((X . d) d): out of the whole residual
+export const ablateWGSL = () => HEAD + /* wgsl */ `
+@group(0) @binding(1) var<storage, read> D: array<f32>;
+@group(0) @binding(2) var<storage, read_write> X: array<f32>;
+@group(0) @binding(3) var<storage, read_write> S: array<f32>;
+var<workgroup> red: array<f32, 256>;
+@compute @workgroup_size(256)
+fn main(@builtin(local_invocation_index) li: u32) {
+  let H = p.a.x; let off = p.a.y * H; let mode = p.a.z;
+  if (mode == 0u) {
+    for (var h = li; h < H; h += 256u) { S[h] = X[h]; }
+    return;
+  }
+  var acc = 0.0;
+  for (var h = li; h < H; h += 256u) {
+    var v = X[h];
+    if (mode == 1u) { v = v - S[h]; }
+    acc += v * D[off + h];
+  }
+  red[li] = acc;
+  workgroupBarrier();
+  for (var s = 128u; s > 0u; s = s >> 1u) {
+    if (li < s) { red[li] += red[li + s]; }
+    workgroupBarrier();
+  }
+  let c = red[0] * p.f.x;
+  for (var h = li; h < H; h += 256u) { X[h] -= c * D[off + h]; }
+}`;
+
 // ---- prefill ---------------------------------------------------------------------------------------------------
 
 // Decoder input rows: Y[t] = token table row MAP[t], or image row (MAP[t] & 0x7fffffff) when its top bit is set.

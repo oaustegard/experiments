@@ -92,7 +92,7 @@ export class USVG {
       let text = "", n = 0;
       const out = await this.dec.generate(pr.ids, pr.imageStart, rows, {
         imageRows: vis.rows, temperature: opts.temperature, topK: opts.topK, seed: opts.seed, maxTokens: opts.maxTokens,
-        signal: opts.signal, stopOnLoop: opts.stopOnLoop, batch: opts.batch, noRepeatNgram: opts.noRepeatNgram, capture: opts.capture,
+        signal: opts.signal, stopOnLoop: opts.stopOnLoop, batch: opts.batch, noRepeatNgram: opts.noRepeatNgram, capture: opts.capture, ablate: opts.ablate,
         onPrefill: (done, total) => stage("prefill", done / total),
         onTokens: (fresh, all) => {
           for (const id of fresh) text += d.push(id);

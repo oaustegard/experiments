@@ -2,7 +2,7 @@
 // (2048 x 2048 input, greedy, the engine's default 20-gram block), on a few images per job, up to the model's full
 // context. Returns the generated ids per image; loops/label.py finds the soft loops in them.
 //
-// inputs: meta = {web, pack, maxTokens, simplify ("off" | "light" | "medium" | "strong"), capture ({layers, every}, optional), items: [{key, name, w, h}]}, and one u8 RGBA array per item under its key.
+// inputs: meta = {web, pack, maxTokens, simplify ("off" | "light" | "medium" | "strong"), capture ({layers, every}, optional), ablate ({layers, alpha, where}, optional; its directions are the input abl, f32 [layers x H]), items: [{key, name, w, h}]}, and one u8 RGBA array per item under its key.
 const { meta } = ctx.inputs;
 // The tab keeps the loaded model across jobs. Key it by the module base too: a job that loads the code from another
 // URL (a commit-pinned CDN copy, since import() caches each URL for the tab's lifetime) gets a model built from that
@@ -32,6 +32,7 @@ for (let i = 0; i < n; i++) {
   const pixels = PRE.toPixels(src, 2048);
   const t0 = performance.now();
   const r = await model.svg(pixels, { temperature: 0, seed: 0, size: 2048, maxTokens: meta.maxTokens, noRepeatNgram: meta.ngram ?? 20, capture: meta.capture,
+    ablate: meta.ablate ? { layers: meta.ablate.layers, alpha: meta.ablate.alpha, where: meta.ablate.where, dirs: ctx.inputs.abl } : undefined,
     onText: (text, k) => ctx.progress(0.05 + 0.95 * (i + k / meta.maxTokens) / n, `${it.name}: ${k} tokens`) });
   const ms = Math.round(performance.now() - t0);
   ctx.log(it.name, r.tokens, "tokens,", r.stopped, ",", Math.round(r.tokPerS), "tok/s,", ms, "ms");
