@@ -76,7 +76,8 @@ pack `r15,tab=r63` (5-bit matrices, 7-bit token table):
 | 26 s | 98 ms | 60 ms | 146 ms | 7 ms | 311 ms |
 | 46 s, 2 pieces | 134 ms | 129 ms | 305 ms | 17 ms | 585 ms |
 
-The shipped 4-bit pack `nano-g128` on the same Mac and clips:
+The shipped 4-bit pack `nano-g128` on the same Mac and clips. This run is provisional: the laptop was closed in a
+bag, in an unknown power state, and the job finished during a brief wake after two failed fetches.
 
 | clip | mel | encode | decode | align | total |
 |---|---:|---:|---:|---:|---:|
