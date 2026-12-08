@@ -403,7 +403,7 @@ export class Decoder {
     this.busy = true;
     const tmp = [];
     try { return await this._generate(promptIds, imageStart, rows, opts, tmp); }
-    finally { for (const b of tmp) b.destroy(); if (this._cap) { this._cap.buf.destroy(); this._cap = null; } this._abl = null; this.busy = false; }
+    finally { for (const b of tmp) b.destroy(); if (this._cap) { this._cap.buf.destroy(); this._cap = null; } if (this._abl) { this._abl.dirs.destroy(); this._abl.save.destroy(); this._abl = null; } this.busy = false; }
   }
 
   async _generate(promptIds, imageStart, rows, opts, tmp) {
@@ -429,7 +429,7 @@ export class Decoder {
       const a = opts.ablate, dirs = a.dirs instanceof Float32Array ? a.dirs : Float32Array.from(a.dirs);
       if (dirs.length !== a.layers.length * c.H) throw new Error(`Decoder.generate: ablate.dirs has ${dirs.length} floats, expected ${a.layers.length} x ${c.H}`);
       if (a.where && a.where !== "attn" && a.where !== "resid") throw new Error(`Decoder.generate: ablate.where is "attn" or "resid", not ${a.where}`);
-      this._abl = { layers: a.layers.slice(), alpha: a.alpha ?? 1, attn: (a.where ?? "attn") === "attn", dirs: this._data(dirs, "ablate", tmp), save: this._buf(c.H * 4, "ablsave", tmp) };
+      this._abl = { layers: a.layers.slice(), alpha: a.alpha ?? 1, attn: (a.where ?? "attn") === "attn", dirs: this._data(dirs, "ablate", null), save: this._buf(c.H * 4, "ablsave", null) };   // freed in generate(), not with the prefill scratch
     }
     const aborted = () => !!(opts.signal && opts.signal.aborted);
 
