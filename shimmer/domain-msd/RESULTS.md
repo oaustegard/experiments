@@ -168,14 +168,13 @@ Question (Oskar): for a niche domain like MSD, is the right search a hybrid of t
 vocabulary and synonym table, and SPECTER3 (Ai2's scientific-paper embedder, released 2026-12-08)? The fixture's
 queries all name the analyte, which is the sparse arms' strength, so this arm adds a second query set that describes the
 analyte without naming it. Claude Haiku, given only each concept's catalog name, symbol and MeSH heading (no documents), wrote two per concept by
-function, cell source, partner, pathway or disease use (prompt in `dense/queries/PROMPT.md`) (e.g. "tyrosine kinase targeted by crizotinib in non-small-cell lung cancer
-patients carrying a gene rearrangement" for ALK). Of the 260 (130 concepts × 2), the alias tagger found a name in
-one, which was dropped, leaving 78 dev and 181 test queries with the same relevance sets as the identifier queries (median 10 relevant documents).
+function, cell source, partner, pathway or disease use (prompt in `dense/queries/PROMPT.md`; e.g. "tyrosine kinase targeted by crizotinib in non-small-cell lung cancer
+patients carrying a gene rearrangement" for ALK). Of these 260 description queries (130 concepts × 2), the alias tagger found
+a name in one, which was dropped, leaving 78 dev and 181 test queries with the same relevance sets as the identifier queries (median 10 relevant documents).
 
 The dense arm is `allenai/specter3-base` on CPU in bf16, documents as `Title: ...\n\nAbstract: ...`.
 Every choice was made on the dev split pooled over both query sets: documents and queries alias-rewritten (arm A's
-rewrite), query instruction "Given a query, find relevant scientific papers using their title and abstract." (no instruction,
-and a biomedical-question wording, were also tried), and a weight of 2 on the dense z-score (grid 0.25-8). Fusion is
+rewrite), the search instruction "Given a query, find relevant scientific papers using their title and abstract.", and a weight of 2 on the dense z-score (grid 0.25-8). Fusion is
 run_f.py's z-score fusion over the union of each side's top 100. G below is SPECTER3 alone; SU is arm F2.
 
 | test | identifier R@10 (260) | MRR | description R@10 (181) | MRR |
@@ -195,7 +194,7 @@ Paired against F4 (R@10, 1,000 resamples): F4 + G is +0.004 [-0.005, +0.013] on 
 descriptions it is +0.017 [-0.000, +0.033]. The Gs rows use SPECTER3-small, chosen the same way on dev (alias text,
 search instruction; weight 1 with C, 0.5 with F4).
 
-1. **The dense arm adds to description queries and costs nothing on identifier queries.** On names, SPECTER3 alone
+1. **The dense arm adds to description queries and costs nothing on identifier queries.** On identifier queries, SPECTER3 alone
    trails F4 by 0.084, and fusing it in changes F4 by +0.004. On descriptions SPECTER3 alone beats F4 by +0.025 [+0.001,
    +0.049], and the fusion beats both.
 2. **The dictionary helps the dense arm too.** Alias-rewritten documents and queries lift SPECTER3's identifier
@@ -209,19 +208,24 @@ search instruction; weight 1 with C, 0.5 with F4).
    neighbours, gets 0.276.
 4. **C + G is nearly as good as F4 + G** (identifier 0.867 both, description 0.358 against 0.365). Dropping SparseUp
    removes its 150M-parameter query encoder at a cost of 0.007 on descriptions, leaving SPECTER3-base (0.6B) as the only
-   query-time network. That rules out stock Shimmer's serverless in-browser search. Each document then also stores a
-   1,024-dim vector, which `specter3-remex-remax/` compresses to 260 B at R@100 0.899 against float 0.901.
+   query-time network. A network at query time rules out the serverless in-browser
+   search that stock Shimmer allows, since Shimmer runs none. Each document then also stores a
+   1,024-dim vector, which [`specter3-remex-remax/`](../../specter3-remex-remax/RESULTS.md)
+   compresses to 260 B with R@100 0.899 against float 0.901 on SPECTER-Bench (not measured on this fixture). Query
+   latency on CPU was not measured.
 
 5. **SPECTER3-small gives up most of the gain.** On descriptions it scores 0.322 alone, level with F4, and in fusion it
-   adds +0.017 [+0.009, +0.025] to F4 against base's +0.042; F4 + Gs trails F4 + G by 0.025 [0.012, 0.038]. Fused with C
+   adds +0.017 [+0.009, +0.025] to F4 against base's +0.042; F4 + Gs trails F4 + G by 0.025 [+0.012, +0.038]. Fused with C
    alone it adds nothing. On identifier queries small and base fuse to the same 0.866-0.867. Small (270M parameters,
-   640 dims) encoded each document variant in about 2.4 min against roughly 7 for base; for this domain the extra encode time buys
+   640 dims) encoded each version of the documents (raw and alias-rewritten) in about 2.5 min against roughly 7 for
+   base; for this domain the extra encode time buys
    the description-query gain, so base is the dense arm to use.
 
 Caveats: the description queries are one model's wording, written from the names without seeing any document; relevance is MeSH
 indexing, as before. SPECTER3-large was not run. Files: `dense/setup.sh` (rebuilds every gitignored cache
 from scratch and re-runs run_f.py, which reproduces F4 = 0.8634), `dense/encode.py` (`DENSE=small` for SPECTER3-small), `dense/run_g.py` (which, like `results/g.json`, labels SPECTER3-base alone `D` and -small `Ds`),
-`dense/queries/` (the Haiku queries and the concept list they came from), `results/g.json`. Run time on 4 CPUs:
+`dense/queries/` (the Haiku queries and the concept list they came from), `results/g.json`. Run order: `bash dense/setup.sh`, then `python3 dense/encode.py` (and again with `DENSE=small`), then
+`python3 dense/run_g.py`. Run time on 4 CPUs:
 rebuilding the gitignored sparse caches 9.5 min, SPECTER3-base encode 14.6 min and -small 5.2 min (raw and
 alias-rewritten documents each), fusion 1 min.
 
