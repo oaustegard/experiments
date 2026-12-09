@@ -3,10 +3,10 @@
 Reads ../cache_scores.npz, ../cache_sparseup_alias.npz (identifier queries, as run_f.py) and cache_g_*.npz
 (encode.py). Every choice is made on the dev split, pooled over both query sets (one deployed configuration):
   dense variant = documents raw or alias-rewritten x query instruction none / search / biomed
-  partner weight lambda in {0.25, 0.5, 1, 2, 4, 8} for the dense side of each fusion
+  partner weight lambda in {0.25, 0.5, ..., 32} (doubling) for the dense side of each fusion
 Systems: C (Shimmer + dictionary), SU (stock SparseUp v2 on alias text), F4 = C + SU (lambda 1, as run_f.py),
 D (SPECTER3-base), C + D, F4 + D; with cache_g_dense_small.npz present, also Ds (SPECTER3-small, its variant chosen the
-same way), C + Ds, F4 + Ds. Scored once on test, per query set, R@10 and MRR, paired bootstrap CIs vs F4 and vs D.
+same way), C + Ds, F4 + Ds; likewise Dl for SPECTER3-late (cache_g_dense_late.npz, encode_late.py). Scored once on test, per query set, R@10 and MRR, paired bootstrap CIs vs F4 and vs D.
 -> ../results/g.json
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ sys.path.insert(0, str(G.parent))
 from lib import HERE, RESULTS, load_fixture, per_query, boot_idx, paired_ci, r4  # noqa: E402
 from encode import description_queries, PROMPTS  # noqa: E402
 
-LAM = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0]
+LAM = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
 
 texts, ident = load_fixture(); N = len(texts)
 desc, leak = description_queries(ident)
@@ -29,8 +29,9 @@ QS = {"id": ident, "desc": desc}
 sc = np.load(HERE / "cache_scores.npz"); su = np.load(HERE / "cache_sparseup_alias.npz")
 gs = np.load(G / "cache_g_sparse.npz")
 DENSE = {"D": np.load(G / "cache_g_dense.npz")}
-if (G / "cache_g_dense_small.npz").exists():
-    DENSE["Ds"] = np.load(G / "cache_g_dense_small.npz")
+for tag, fn in (("Ds", "cache_g_dense_small.npz"), ("Dl", "cache_g_dense_late.npz")):
+    if (G / fn).exists():
+        DENSE[tag] = np.load(G / fn)
 # the recomputed identifier scores must match the cached ones the earlier arms used
 assert np.allclose(gs["SC_id"], sc["SC"], atol=1e-4), "Shimmer C drifted"
 assert np.corrcoef(gs["SU_id"].ravel(), su["S"].ravel())[0, 1] > 0.9999, "SparseUp drifted"
@@ -104,8 +105,11 @@ for name in chosen:
             rec[qs]["vs_F4"] = compare(p, test["F4"][qs])
         if name not in ("D",):
             rec[qs]["vs_D"] = compare(p, test["D"][qs])
-        if "Ds" in name:  # the same system with SPECTER3-base in place of small
-            rec[qs]["vs_base"] = compare(p, test[name.replace("Ds", "D")][qs])
+        if "+" in name:  # fusion vs its dense model alone
+            rec[qs]["vs_dense"] = compare(p, test[name.split("+")[-1]][qs])
+        for t in ("Ds", "Dl"):  # the same system with SPECTER3-base in place of small / late
+            if t in name:
+                rec[qs]["vs_base"] = compare(p, test[name.replace(t, "D")][qs])
     both = np.concatenate([test[name][qs] for qs in QS])
     rec["both"] = {"r10": r4(both[:, 0].mean())}
     if name != "F4":
@@ -113,7 +117,7 @@ for name in chosen:
     out["systems"][name] = {"keys": chosen[name][0], "weights": chosen[name][1], **rec}
     print(f"{name:6s} id {rec['id']['r10']:.4f}  desc {rec['desc']['r10']:.4f}  both {rec['both']['r10']:.4f}",
           "" if name == "F4" else f" vs F4: id {rec['id']['vs_F4']['r10']} desc {rec['desc']['vs_F4']['r10']}",
-          "" if "Ds" not in name else f" vs base: id {rec['id']['vs_base']['r10']} desc {rec['desc']['vs_base']['r10']}", flush=True)
+          "" if "vs_base" not in rec["id"] else f" vs base: id {rec['id']['vs_base']['r10']} desc {rec['desc']['vs_base']['r10']}", flush=True)
 # per-form breakdown of identifier queries for the main systems
 forms = np.array([q["form"] for q in ident if q["split"] == "test"])
 out["id_by_form"] = {n: {f: r4(test[n]["id"][forms == f, 0].mean()) for f in ("catalog", "symbol", "mesh")} for n in chosen}
