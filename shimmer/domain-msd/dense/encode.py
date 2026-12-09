@@ -6,7 +6,7 @@ Run ../run_abc.py and ../run_f_encode.py first (dense/setup.sh does). Writes, ea
                        / cache_sparseup_alias)
   cache_g_dense.npz    SPECTER3-base cosine scores, documents raw or alias-rewritten, queries with each instruction,
                        for both query sets
-Description queries: queries/description_queries.jsonl (Claude Haiku, from concepts.tsv names; prompt in README.md).
+Description queries: queries/description_queries.jsonl (Claude Haiku, from concepts.tsv names; prompt in queries/PROMPT.md).
 A query is dropped if the alias tagger finds its own analyte in it (a name leak).
 """
 from __future__ import annotations
