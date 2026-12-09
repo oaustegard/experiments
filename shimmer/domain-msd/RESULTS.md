@@ -186,10 +186,14 @@ run_f.py's z-score fusion over the union of each side's top 100. G below is SPEC
 | G, SPECTER3-base alone | 0.780 | 0.986 | 0.348 | 0.642 |
 | C + G | 0.867 | 0.990 | 0.358 | 0.660 |
 | **F4 + G** | **0.867** | 0.989 | **0.365** | 0.668 |
+| Gs, SPECTER3-small alone | 0.758 | 0.975 | 0.322 | 0.627 |
+| C + Gs | 0.863 | 0.985 | 0.323 | 0.624 |
+| F4 + Gs | 0.866 | 0.985 | 0.340 | 0.645 |
 
 Paired against F4 (R@10, 1,000 resamples): F4 + G is +0.004 [-0.005, +0.013] on identifier queries and +0.042
 [+0.027, +0.058] on description queries; over both sets +0.020 [+0.011, +0.028]. Against SPECTER3 alone on
-descriptions it is +0.017 [-0.000, +0.033].
+descriptions it is +0.017 [-0.000, +0.033]. The Gs rows use SPECTER3-small, chosen the same way on dev (alias text,
+search instruction; weight 1 with C, 0.5 with F4).
 
 1. **The dense arm adds to description queries and costs nothing on identifier queries.** On names, SPECTER3 alone
    trails F4 by 0.084, and fusing it in changes F4 by +0.004. On descriptions SPECTER3 alone beats F4 by +0.025 [+0.001,
@@ -208,11 +212,18 @@ descriptions it is +0.017 [-0.000, +0.033].
    query-time network. That rules out stock Shimmer's serverless in-browser search. Each document then also stores a
    1,024-dim vector, which `specter3-remex-remax/` compresses to 260 B at R@100 0.899 against float 0.901.
 
+5. **SPECTER3-small gives up most of the gain.** On descriptions it scores 0.322 alone, level with F4, and in fusion it
+   adds +0.017 [+0.009, +0.025] to F4 against base's +0.042; F4 + Gs trails F4 + G by 0.025 [0.012, 0.038]. Fused with C
+   alone it adds nothing. On identifier queries small and base fuse to the same 0.866-0.867. Small (270M parameters,
+   640 dims) encoded each document variant in about 2.4 min against roughly 7 for base; for this domain the extra encode time buys
+   the description-query gain, so base is the dense arm to use.
+
 Caveats: the description queries are one model's wording, written from the names without seeing any document; relevance is MeSH
-indexing, as before. SPECTER3-small and -large were not run. Files: `dense/setup.sh` (rebuilds every gitignored cache
-from scratch and re-runs run_f.py, which reproduces F4 = 0.8634), `dense/encode.py`, `dense/run_g.py` (which, like `results/g.json`, labels SPECTER3 alone `D`),
+indexing, as before. SPECTER3-large was not run. Files: `dense/setup.sh` (rebuilds every gitignored cache
+from scratch and re-runs run_f.py, which reproduces F4 = 0.8634), `dense/encode.py` (`DENSE=small` for SPECTER3-small), `dense/run_g.py` (which, like `results/g.json`, labels SPECTER3-base alone `D` and -small `Ds`),
 `dense/queries/` (the Haiku queries and the concept list they came from), `results/g.json`. Run time on 4 CPUs:
-rebuilding the gitignored sparse caches 9.5 min, SPECTER3 encode 14.6 min (raw and alias-rewritten documents), fusion 1 min.
+rebuilding the gitignored sparse caches 9.5 min, SPECTER3-base encode 14.6 min and -small 5.2 min (raw and
+alias-rewritten documents each), fusion 1 min.
 
 ## Caveats
 

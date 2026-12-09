@@ -11,7 +11,7 @@ A query is dropped if the alias tagger finds its own analyte in it (a name leak)
 """
 from __future__ import annotations
 
-import json, pickle, sys, time
+import json, os, pickle, sys, time
 from pathlib import Path
 
 import numpy as np
@@ -22,7 +22,10 @@ sys.path.insert(0, str(G.parent))
 from lib import (HERE, load_fixture, vocab, concept_ids, Rewriter, load_shimmer, extend_tokenizer, make_model,  # noqa: E402
                  encode_scores)
 
-MODEL = "allenai/specter3-base"
+# DENSE=small encodes SPECTER3-small (Gemma 3, needs eager attention) into cache_g_dense_small.npz
+SIZE = os.environ.get("DENSE", "base")
+MODEL = f"allenai/specter3-{SIZE}"
+DENSE_CACHE = "cache_g_dense.npz" if SIZE == "base" else f"cache_g_dense_{SIZE}.npz"
 PROMPTS = {"none": "",
            "search": "Instruct: Given a query, find relevant scientific papers using their title and abstract.\nQuery: ",
            "biomed": "Instruct: Given a biomedical question, find relevant scientific papers using their title and abstract.\nQuery: "}
@@ -79,12 +82,13 @@ def main():
         np.savez(out, SC_id=SC_id, SC_desc=SC_desc, SU_id=SU_id, SU_desc=SU_desc, seconds=time.time() - t)
         print("sparse done", round(time.time() - t, 1), "s", flush=True)
 
-    out = G / "cache_g_dense.npz"
+    out = G / DENSE_CACHE
     if not out.exists():
         import torch
         from sentence_transformers import SentenceTransformer
         torch.set_num_threads(4)
-        m = SentenceTransformer(MODEL, device="cpu")
+        m = SentenceTransformer(MODEL, device="cpu",
+                                model_kwargs={"attn_implementation": "eager"} if SIZE == "small" else None)
         m.max_seq_length = 1024
         fields = fixture_fields()
         docs = {"raw": [f"Title: {a}\n\nAbstract: {b}" for a, b in fields],
