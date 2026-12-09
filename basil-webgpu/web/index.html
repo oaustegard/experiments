@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basil-1B in the browser (int4, onnxruntime-web)</title>
+<style>
+:root { --bg:#f4f5f2; --panel:#fff; --ink:#171b16; --muted:#5d665a; --line:#d5d9d0; --accent:#2f7d10; --err:#b33; --mono:ui-monospace,Menlo,Consolas,monospace; color-scheme:light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1210; --panel:#171c17; --ink:#e2e8de; --muted:#8c9788; --line:#2a332a; --accent:#7fd35a; --err:#ff8a80; } }
+* { box-sizing:border-box; } [hidden]{display:none!important}
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,sans-serif; }
+.wrap { max-width:820px; margin:0 auto; padding:18px 16px 40px; display:flex; flex-direction:column; gap:14px; }
+h1 { margin:0; font-size:20px; } p.lede { margin:0; color:var(--muted); }
+section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:10px; }
+h2 { margin:0; font-size:12px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
+textarea, input, select, button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+textarea { width:100%; min-height:90px; resize:vertical; }
+button { cursor:pointer; } button.primary { background:var(--accent); color:#fff; border-color:var(--accent); } button:disabled { opacity:.5; cursor:default; }
+.row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; } label.c { display:flex; gap:6px; align-items:center; }
+input[type=number] { width:90px; }
+progress { width:100%; } .note { font-size:13px; color:var(--muted); margin:0; } .err { color:var(--err); }
+.mono, pre { font-family:var(--mono); font-size:13px; } pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+#out { min-height:4em; } #live { color:var(--muted); border-top:1px dashed var(--line); padding-top:8px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; }
+.stats div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; } .stats b { display:block; font:600 18px var(--mono); } .stats span { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Basil-1B in the browser</h1>
+  <p class="lede">Rhine AI Lab's block-diffusion model, int4-quantized and run with onnxruntime-web on WebGPU. Each 32-token block starts as random tokens and is refined one forward pass at a time.</p>
+
+  <section>
+    <h2>Model</h2>
+    <p class="note" id="msrc">Open this page with <code>?model=&lt;base URL&gt;</code> (the folder holding <code>basil1b_step_int4.onnx</code>, its <code>.onnx.data</code> and <code>tokenizer.json</code>), or pick the files here.</p>
+    <div class="row">
+      <input type="file" id="pick" multiple accept=".onnx,.data,.json">
+      <button id="load">Load picked files</button>
+      <button id="clear" title="Delete the cached copy of the downloaded model">Clear cache</button>
+    </div>
+    <progress id="prog" value="0" max="1" hidden></progress>
+    <p class="note" id="mstat">No model loaded.</p>
+    <p class="note mono" id="adapter"></p>
+  </section>
+
+  <section>
+    <h2>Prompt</h2>
+    <textarea id="prompt">Sara has 4 bags with 6 marbles in each bag. She gives 5 marbles to her brother. How many marbles does Sara have left?</textarea>
+    <div class="row">
+      <label class="c"><input type="checkbox" id="think"> think mode</label>
+      <label class="c">max new tokens <input type="number" id="maxnew" value="256" min="32" step="32"></label>
+      <label class="c">decoding
+        <select id="mode"><option value="step">stepwise (1 token per pass, the contract)</option><option value="thresh">multi-commit by probability (our approximation)</option></select>
+      </label>
+      <label class="c" id="thwrap" hidden>threshold <input type="number" id="th" value="0.9" min="0.05" max="1" step="0.05"></label>
+    </div>
+    <p class="note" id="thnote" hidden>Multi-commit is our own approximation, not Basil's <code>gated_of</code>: every open position whose probability is at least the threshold commits in a pass, and the single best one always does. It is faster and less faithful than the stepwise reference.</p>
+    <div class="row"><button class="primary" id="run" disabled>Run</button><button id="stop" disabled>Stop</button><span class="note" id="seedn"></span></div>
+  </section>
+
+  <section>
+    <h2>Output</h2>
+    <pre id="out"></pre>
+    <pre id="live" hidden></pre>
+    <div class="stats">
+      <div><b id="s-tps">-</b><span>tok/s</span></div><div><b id="s-pps">-</b><span>passes/s</span></div>
+      <div><b id="s-mpp">-</b><span>ms/pass</span></div><div><b id="s-pass">-</b><span>passes</span></div>
+    </div>
+    <p class="note err" id="err" hidden></p>
+  </section>
+</div>
+<script src="https://austegard.com/experiments/gpu-bridge/web/relay.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -21,6 +21,7 @@ CPU (4 vCPUs, no GPU), measured 2026-12-09.
 | `quantize.py` | MatMul to MatMulNBits (int4, block 32), embedding to GatherBlockQuantized |
 | `eval_quant.py` | single-pass parity of a quantized graph against fp32 on real decode states |
 | `prompt.py`, `stepwise.py`, `validate.py` | prompt builder, stepwise sampler, word-problem check |
+| `web/` | the browser page: onnxruntime-web (WebGPU) + `@huggingface/tokenizers`, no build step. `test/` holds the headless check |
 
 Weights and ONNX files are not in the repo (the checkpoint states no license).
 Rebuild them:
@@ -127,9 +128,56 @@ denoise passes plus one extend pass, so the stepwise sampler on this CPU yields
 about 2.4 tokens/s. The 8-bit MatMulNBits kernel is what makes the emb/head-int8
 file slower on CPU.
 
+## The browser page (`web/`)
+
+Open it with the folder that holds the model files as `?model=`:
+
+    https://austegard.com/experiments/basil-webgpu/web/?model=<base URL>
+
+`<base URL>` is a folder containing `basil1b_step_int4.onnx`, `basil1b_step_int4.onnx.data` and
+`tokenizer.json` (+ optional `tokenizer_config.json`); it must allow CORS. No weight URL is hardcoded: the
+checkpoint states no license. Other query parameters: `onnx=<file name>` for another variant, `tok=<url>` for a
+tokenizer elsewhere (also tried: `<base>/tokenizer/` and `<base>/hf/tokenizer/`), `ep=wasm` for the slow CPU
+path, `seed=<n>` for a reproducible run, `mode=thresh&th=0.9`, `log=1` for the agent log (relay.js).
+Without `?model=`, pick the `.onnx`, `.onnx.data` and `tokenizer.json` files in the page.
+
+The download streams into OPFS with a progress bar and is reused on the next visit ("Clear cache" deletes
+it). Run shows each 32-token block being denoised (uncommitted positions are dots), commits tokens into the
+output as blocks finish, and reports tok/s, passes/s, ms/pass and the adapter. The decoding loop is
+`stepwise.py` ported line for line (`web/engine.js`): KV cache kept on the GPU, the 58 replaced tensors
+disposed after each extend pass, only `token` and `prob` read back, fresh Box-Muller noise every pass.
+
+The second decoding mode, multi-commit, commits every open position whose probability is at least the
+threshold (default 0.9) in a pass, and always the single best one. It is our approximation, not Basil's
+`gated_of`; sigma follows the number of committed positions.
+
+`build.json` holds a build id; the page compares it with its own and reloads once when it is stale.
+Logs go through `relay.js` (`Relay.start({page: 'basil-webgpu'})`).
+
+### Headless check
+
+    python3 web/test/trace.py --seed 1 --out web/test/trace-marbles-seed1.json   # Python reference (already committed)
+    node web/test/run.mjs --ep wasm        # or --ep webgpu
+
+`run.mjs` serves `web/` and `/home/user/basil-artifacts` on localhost, runs the marbles question in
+Playwright Chromium with `?seed=1`, and compares the answer and every pass's 32 top-1 tokens against the
+trace. Seeded noise is mulberry32 + Box-Muller (`web/prng.js`), reproduced in numpy by `trace.py`.
+
+Results in this container (4 vCPU, no GPU; marbles question, no-think, `?seed=1`, Playwright Chromium):
+
+| EP | model | run | per-pass tokens vs Python |
+|---|---|---|---|
+| WASM | `basil1b_step_int4_embfp32.onnx` | full answer, 96 denoise + 4 extend passes, "19" | 96/96 passes identical, text identical |
+| WebGPU (SwiftShader, `--enable-unsafe-webgpu --enable-unsafe-swiftshader`) | `basil1b_step_int4.onnx` (default) | first block only (`--max 32`), 32 denoise + 2 extend, ~40 s/pass | 32/32 passes identical |
+
+The WASM EP has no `GatherBlockQuantized`, so its run uses the fp32-embedding file
+(`python3 quantize.py --emb fp32 --out .../basil1b_step_int4_embfp32.onnx`, 1.16 GB) and its own
+trace (`web/test/trace-marbles-seed1-embfp32.json`). WebGPU runs the default int4 file with
+`web/test/trace-marbles-seed1.json`. SwiftShader is a CPU renderer: a full WebGPU answer would take
+about 1.5 hours here, so the headless WebGPU run checks one block. No real-GPU speed was measured.
+
 ## Not done
 
-- No WebGPU run. Operator support was read from the onnxruntime source, not tested.
 - No fp16 variant, no calibration-based quantization (GPTQ and the like).
 - Only the stepwise sampler is ported. The reference's faster samplers commit
   several tokens per pass and use `entropy`, which the graph already returns.
