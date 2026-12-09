@@ -232,10 +232,11 @@ Paired differences in R@10 (1,000 bootstrap resamples, 95% CI):
    its biology matches only part of them.
 5. **Late interaction costs storage and query-time compute.** Each document stores about 330 token vectors of 128
    dims: 84 KB in bf16, against 2 KB for base's 1,024-dim vector in bf16 (or 260 B compressed, per
-   [`specter3-remex-remax/`](../../specter3-remex-remax/RESULTS.md), measured on SPECTER-Bench). Every search runs a
-   0.6B model on the query, which rules out the serverless in-browser search that stock Shimmer allows, since Shimmer
-   runs no network at query time. For 1,241 documents the index is about 100 MB; for a catalog of millions of papers,
-   token-vector compression or a sparse first stage reranked by late would be needed. Query latency was not measured.
+   [`specter3-remex-remax/`](../../specter3-remex-remax/RESULTS.md), measured on SPECTER-Bench). For 1,241 documents
+   the bf16 index is about 104 MB; centered 2-bit remex codes bring it to 16 MB with no measurable loss (next
+   section). Every search runs the 0.6B model on the query, 101 ms on 4 CPUs in bf16. Stock Shimmer runs in a browser
+   with no network at query time; doing that with late means shipping the query encoder's weights,
+   [`specter3-late-wgsl`](../../specter3-late-wgsl/README.md).
 
 Caveats: the description queries are one model's wording, written from the names without seeing any document;
 relevance is MeSH indexing, as before. SPECTER3 was trained on Semantic Scholar data, which likely includes these
@@ -253,6 +254,73 @@ F4 = 0.8634), `dense/encode.py` (base; `DENSE=small` for small), `dense/encode_l
 `python3 dense/run_g.py`. Run time on 4 CPUs: rebuilding the sparse caches 9.5 min; encoding base 14.6 min, small
 5.2 min and late 18 min (raw and alias-rewritten documents each; late's linear-attention layers fall back to a slow
 PyTorch reference implementation on CPU); fusion 2 min.
+
+### Arm G: compressed late index and query encoder (2026-12-09)
+
+The late model's index shrinks 6.4× with no measurable loss. remex at 2 bits per coordinate, centered, stores
+13.1 KB per document against 83.9 KB of bf16 token vectors and changes R@10 by −0.001 on identifier queries and −0.003
+on descriptions, both intervals spanning zero. The query encoder runs at int8 with no loss; at 4 bits by
+round-to-nearest it loses 0.06 on descriptions. `dense/late_compress.py` encodes the alias-rewritten documents and
+both query sets once with the biomedical instruction (`dense/data/late_tokens.npz`, 327.7 scored tokens per document) and
+scores every arm on the test split against the uncompressed index.
+
+Change in R@10 against bf16 token vectors (paired bootstrap, 95% CI). Sizes are remex's own byte count: the
+bit-packed codes, a 4-byte norm per token and, for centered codes, a 4-byte dot with the corpus mean per token.
+remax sizes are its 16 bytes of sign bits per token alone; its query stays float.
+
+| index | KB/doc | identifier | description |
+|---|---|---|---|
+| bf16 token vectors | 83.9 | 0.889 | 0.402 |
+| remex 8-bit, centered | 44.6 | +0.000 | +0.000 |
+| remex 4-bit, centered | 23.6 | −0.001 [−0.003, +0.001] | −0.001 [−0.005, +0.002] |
+| **remex 2-bit, centered** | **13.1** | −0.001 [−0.006, +0.004] | −0.003 [−0.010, +0.005] |
+| remex 1-bit, centered | 7.9 | −0.008 [−0.015, −0.002] | −0.004 [−0.016, +0.008] |
+| remex 1-bit, centered, second rotation | 7.9 | −0.009 [−0.015, −0.004] | −0.009 [−0.018, +0.001] |
+| remex 2-bit, not centered | 11.8 | −0.001 [−0.006, +0.004] | −0.007 [−0.016, +0.003] |
+| remex 1-bit, not centered | 6.6 | −0.016 [−0.025, −0.009] | −0.018 [−0.033, −0.003] |
+| remax sign bits | 5.2 | −0.011 [−0.017, −0.005] | −0.017 [−0.028, −0.003] |
+| remax sign bits of centered tokens | 5.2 | −0.054 [−0.069, −0.040] | −0.057 [−0.073, −0.041] |
+| Ward pool 2 (164 tokens/doc), bf16 | 42.0 | −0.003 [−0.008, +0.001] | −0.005 [−0.010, +0.001] |
+| pool 2 + remex 4-bit, centered | 11.8 | −0.002 [−0.006, +0.002] | −0.008 [−0.014, −0.002] |
+| pool 2 + remex 2-bit, centered | 6.6 | −0.006 [−0.012, −0.000] | −0.009 [−0.017, −0.001] |
+| Ward pool 4 (82 tokens/doc), bf16 | 21.1 | −0.007 [−0.012, −0.002] | −0.005 [−0.012, +0.002] |
+| pool 4 + remex 4-bit, centered | 5.9 | −0.009 [−0.013, −0.004] | −0.002 [−0.010, +0.005] |
+| pool 4 + remex 2-bit, centered | 3.3 | −0.011 [−0.017, −0.005] | −0.008 [−0.017, −0.000] |
+
+| query encoder weights (scored against bf16 document tokens) | identifier | description |
+|---|---|---|
+| int8 per output row, bf16 token table | +0.001 [−0.002, +0.002] | −0.001 [−0.004, +0.002] |
+| int8, int8 token table | −0.000 [−0.002, +0.001] | −0.000 [−0.004, +0.003] |
+| int8, int8 token table, against the 2-bit centered index | −0.001 [−0.006, +0.003] | −0.003 [−0.011, +0.004] |
+| int4 in groups of 64, int8 token table | −0.017 [−0.026, −0.008] | −0.064 [−0.081, −0.045] |
+| int4 in groups of 64, int4 token table | −0.017 [−0.027, −0.008] | −0.060 [−0.078, −0.040] |
+
+1. **2 bits centered costs nothing measurable and 1 bit costs about 0.01.** SPECTER3-late's parent model,
+   pplx-embed-v2-late-0.6b, behaved the same on SciFact (2026-10-10,
+   [A 16× Smaller Index for pplx-embed-v2-late](https://muninn.austegard.com/blog/sixteen-times-smaller-pplx-late-index.html)):
+   2-bit centered matched float32 and 1-bit centered cost 0.015 nDCG@10.
+2. **Centering matters far less after the SPECTER3 fine-tune.** Uncentered 1-bit codes cost 0.016 and 0.018 here;
+   on pplx-late they cost 0.206 nDCG@10. SPECTER3-late's MSD token vectors have a mean pairwise cosine of 0.35, and
+   the mean of the unit-length tokens has length 0.59; pplx-late's SciFact tokens had 0.89 and 0.945. Centering still
+   helps at 1 bit, by 0.008 and 0.014.
+3. **Pooling and bits stack; fewer tokens did not beat fewer bits here.** Paired directly (`dense/late_pairs.py`),
+   half the tokens at 2 bits (6.6 KB) against every token at 1 bit, centered (7.9 KB): +0.002 [−0.005, +0.009] on
+   identifiers, −0.005 [−0.015, +0.006] on descriptions. Against uncentered 1-bit codes at the same 6.6 KB it gains
+   +0.010 [+0.002, +0.018] and +0.009 [−0.006, +0.024]. On SciFact with LateOn, the same half-the-tokens arm beat
+   centered 1-bit by 0.012 [0.001, 0.022] nDCG@10 (2026-11-12,
+   [the LateOn pooling post](https://muninn.austegard.com/blog/fewer-tokens-or-fewer-bits.html#half-the-tokens-at-2-bits-beat-every-token-at-1-bit-by-0-012-on-scifact-in-16-fewer-bytes),
+   mean of four rotations; this is one). The smallest arms that cost about 0.01: a quarter of the tokens at 4 bits
+   (5.9 KB, 14× smaller than bf16) and at 2 bits (3.3 KB, 25× smaller).
+4. **remax's sign bits trail remex's 1-bit codes.** remax keeps no per-token norm, so it is the smallest arm at
+   5.2 KB, and costs 0.011 and 0.017. Taking signs of centered tokens without remex's stored norm and mean dot costs
+   0.054 and 0.057.
+5. **The query encoder's 4-bit loss is in the linear layers.** A 4-bit token table adds nothing to it, and int8
+   weights with an int8 table lose nothing, also against the 2-bit index. A query took 101 ms on 4 CPUs in bf16 (mean
+   of 20). Rotated GPTQ at 4 bits, and the encoder running in a browser on hand-written WGSL, are in
+   [`specter3-late-wgsl`](../../specter3-late-wgsl/README.md).
+
+Files: `dense/late_compress.py` writes `results/g_late_compress.json` and `dense/late_pairs.py` writes `results/g_late_pairs.json`.
+`late_compress.py` encodes `dense/data/late_tokens.npz` on its first run; `late_pairs.py` reads it.
 
 ## Caveats
 

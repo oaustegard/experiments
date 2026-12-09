@@ -1,0 +1,512 @@
+{
+ "tokens_per_doc": 327.7446,
+ "arms": {
+  "float": {
+   "bytes_per_doc": 83902.6,
+   "id": {
+    "r10": 0.8888,
+    "mrr": 0.9962
+   },
+   "desc": {
+    "r10": 0.4023,
+    "mrr": 0.7049
+   },
+   "note": "bf16 token vectors"
+  },
+  "remex 8-bit centered": {
+   "bytes_per_doc": 44573.3,
+   "id": {
+    "r10": 0.8888,
+    "mrr": 0.9962,
+    "vs_float": {
+     "d": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    }
+   },
+   "desc": {
+    "r10": 0.4023,
+    "mrr": 0.7049,
+    "vs_float": {
+     "d": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    }
+   }
+  },
+  "remex 4-bit centered": {
+   "bytes_per_doc": 23597.6,
+   "id": {
+    "r10": 0.888,
+    "mrr": 0.9962,
+    "vs_float": {
+     "d": -0.0008,
+     "lo": -0.0027,
+     "hi": 0.0012
+    }
+   },
+   "desc": {
+    "r10": 0.4012,
+    "mrr": 0.7042,
+    "vs_float": {
+     "d": -0.0011,
+     "lo": -0.0045,
+     "hi": 0.0023
+    }
+   }
+  },
+  "remex 2-bit centered": {
+   "bytes_per_doc": 13109.8,
+   "id": {
+    "r10": 0.888,
+    "mrr": 0.9981,
+    "vs_float": {
+     "d": -0.0008,
+     "lo": -0.006,
+     "hi": 0.0042
+    }
+   },
+   "desc": {
+    "r10": 0.3997,
+    "mrr": 0.698,
+    "vs_float": {
+     "d": -0.0026,
+     "lo": -0.0104,
+     "hi": 0.0049
+    }
+   }
+  },
+  "remex 1-bit centered": {
+   "bytes_per_doc": 7865.9,
+   "id": {
+    "r10": 0.8806,
+    "mrr": 0.989,
+    "vs_float": {
+     "d": -0.0082,
+     "lo": -0.0146,
+     "hi": -0.0018
+    }
+   },
+   "desc": {
+    "r10": 0.3982,
+    "mrr": 0.7172,
+    "vs_float": {
+     "d": -0.0041,
+     "lo": -0.0161,
+     "hi": 0.0079
+    }
+   }
+  },
+  "remex 2-bit": {
+   "bytes_per_doc": 11798.8,
+   "id": {
+    "r10": 0.8877,
+    "mrr": 0.9936,
+    "vs_float": {
+     "d": -0.0011,
+     "lo": -0.0058,
+     "hi": 0.004
+    }
+   },
+   "desc": {
+    "r10": 0.3955,
+    "mrr": 0.7148,
+    "vs_float": {
+     "d": -0.0068,
+     "lo": -0.0163,
+     "hi": 0.0026
+    }
+   }
+  },
+  "remex 1-bit": {
+   "bytes_per_doc": 6554.9,
+   "id": {
+    "r10": 0.8725,
+    "mrr": 0.9891,
+    "vs_float": {
+     "d": -0.0163,
+     "lo": -0.0245,
+     "hi": -0.0087
+    }
+   },
+   "desc": {
+    "r10": 0.3843,
+    "mrr": 0.7103,
+    "vs_float": {
+     "d": -0.018,
+     "lo": -0.0325,
+     "hi": -0.0033
+    }
+   }
+  },
+  "remex 1-bit centered, seed 7": {
+   "bytes_per_doc": 7865.9,
+   "id": {
+    "r10": 0.8795,
+    "mrr": 0.9869,
+    "vs_float": {
+     "d": -0.0092,
+     "lo": -0.0153,
+     "hi": -0.0035
+    }
+   },
+   "desc": {
+    "r10": 0.3936,
+    "mrr": 0.7153,
+    "vs_float": {
+     "d": -0.0087,
+     "lo": -0.0179,
+     "hi": 0.0012
+    }
+   }
+  },
+  "remax 1-bit, float query": {
+   "bytes_per_doc": 5243.9,
+   "id": {
+    "r10": 0.8779,
+    "mrr": 0.9981,
+    "vs_float": {
+     "d": -0.0109,
+     "lo": -0.0168,
+     "hi": -0.0045
+    }
+   },
+   "desc": {
+    "r10": 0.3858,
+    "mrr": 0.7151,
+    "vs_float": {
+     "d": -0.0166,
+     "lo": -0.0282,
+     "hi": -0.0033
+    }
+   }
+  },
+  "remax 1-bit, float query centered": {
+   "bytes_per_doc": 5243.9,
+   "id": {
+    "r10": 0.8352,
+    "mrr": 0.9678,
+    "vs_float": {
+     "d": -0.0536,
+     "lo": -0.0692,
+     "hi": -0.0403
+    }
+   },
+   "desc": {
+    "r10": 0.3451,
+    "mrr": 0.6752,
+    "vs_float": {
+     "d": -0.0572,
+     "lo": -0.0732,
+     "hi": -0.041
+    }
+   }
+  },
+  "Ward pool 2, float": {
+   "bytes_per_doc": 42017.2,
+   "id": {
+    "r10": 0.8855,
+    "mrr": 0.9907,
+    "vs_float": {
+     "d": -0.0033,
+     "lo": -0.0076,
+     "hi": 0.0007
+    }
+   },
+   "desc": {
+    "r10": 0.3977,
+    "mrr": 0.7121,
+    "vs_float": {
+     "d": -0.0046,
+     "lo": -0.0099,
+     "hi": 0.0009
+    }
+   }
+  },
+  "Ward pool 2 + remex 4-bit centered": {
+   "bytes_per_doc": 11817.3,
+   "id": {
+    "r10": 0.8869,
+    "mrr": 0.9869,
+    "vs_float": {
+     "d": -0.0019,
+     "lo": -0.0062,
+     "hi": 0.0024
+    }
+   },
+   "desc": {
+    "r10": 0.3944,
+    "mrr": 0.7103,
+    "vs_float": {
+     "d": -0.0079,
+     "lo": -0.0135,
+     "hi": -0.0021
+    }
+   }
+  },
+  "Ward pool 2 + remex 2-bit centered": {
+   "bytes_per_doc": 6565.2,
+   "id": {
+    "r10": 0.8824,
+    "mrr": 0.9863,
+    "vs_float": {
+     "d": -0.0064,
+     "lo": -0.0121,
+     "hi": -0.0004
+    }
+   },
+   "desc": {
+    "r10": 0.3936,
+    "mrr": 0.7183,
+    "vs_float": {
+     "d": -0.0087,
+     "lo": -0.017,
+     "hi": -0.0006
+    }
+   }
+  },
+  "Ward pool 4, float": {
+   "bytes_per_doc": 21073.7,
+   "id": {
+    "r10": 0.8816,
+    "mrr": 0.9923,
+    "vs_float": {
+     "d": -0.0071,
+     "lo": -0.012,
+     "hi": -0.0021
+    }
+   },
+   "desc": {
+    "r10": 0.3975,
+    "mrr": 0.6914,
+    "vs_float": {
+     "d": -0.0048,
+     "lo": -0.0117,
+     "hi": 0.0023
+    }
+   }
+  },
+  "Ward pool 4 + remex 4-bit centered": {
+   "bytes_per_doc": 5927.0,
+   "id": {
+    "r10": 0.8799,
+    "mrr": 0.9942,
+    "vs_float": {
+     "d": -0.0089,
+     "lo": -0.0134,
+     "hi": -0.0042
+    }
+   },
+   "desc": {
+    "r10": 0.3999,
+    "mrr": 0.6939,
+    "vs_float": {
+     "d": -0.0024,
+     "lo": -0.0095,
+     "hi": 0.0046
+    }
+   }
+  },
+  "Ward pool 4 + remex 2-bit centered": {
+   "bytes_per_doc": 3292.8,
+   "id": {
+    "r10": 0.878,
+    "mrr": 0.9913,
+    "vs_float": {
+     "d": -0.0108,
+     "lo": -0.0169,
+     "hi": -0.0048
+    }
+   },
+   "desc": {
+    "r10": 0.394,
+    "mrr": 0.7112,
+    "vs_float": {
+     "d": -0.0083,
+     "lo": -0.0167,
+     "hi": -0.0001
+    }
+   }
+  },
+  "query int8 linear, bf16 embeddings": {
+   "bytes_per_doc": 83902.6,
+   "id": {
+    "r10": 0.8893,
+    "mrr": 0.9962,
+    "vs_float": {
+     "d": 0.0005,
+     "lo": -0.0015,
+     "hi": 0.0022
+    }
+   },
+   "desc": {
+    "r10": 0.4014,
+    "mrr": 0.7095,
+    "vs_float": {
+     "d": -0.0009,
+     "lo": -0.0043,
+     "hi": 0.0023
+    }
+   }
+  },
+  "query int8 linear, bf16 embeddings, 2-bit index": {
+   "bytes_per_doc": 13109.8,
+   "id": {
+    "r10": 0.8875,
+    "mrr": 0.9981,
+    "vs_float": {
+     "d": -0.0012,
+     "lo": -0.0062,
+     "hi": 0.0034
+    }
+   },
+   "desc": {
+    "r10": 0.3994,
+    "mrr": 0.6934,
+    "vs_float": {
+     "d": -0.0029,
+     "lo": -0.011,
+     "hi": 0.0047
+    }
+   }
+  },
+  "query int8 linear + int8 embeddings": {
+   "bytes_per_doc": 83902.6,
+   "id": {
+    "r10": 0.8885,
+    "mrr": 0.9962,
+    "vs_float": {
+     "d": -0.0003,
+     "lo": -0.0019,
+     "hi": 0.0012
+    }
+   },
+   "desc": {
+    "r10": 0.402,
+    "mrr": 0.7096,
+    "vs_float": {
+     "d": -0.0003,
+     "lo": -0.0037,
+     "hi": 0.003
+    }
+   }
+  },
+  "query int8 linear + int8 embeddings, 2-bit index": {
+   "bytes_per_doc": 13109.8,
+   "id": {
+    "r10": 0.8875,
+    "mrr": 0.9981,
+    "vs_float": {
+     "d": -0.0012,
+     "lo": -0.0062,
+     "hi": 0.0034
+    }
+   },
+   "desc": {
+    "r10": 0.3994,
+    "mrr": 0.6906,
+    "vs_float": {
+     "d": -0.0029,
+     "lo": -0.0107,
+     "hi": 0.0044
+    }
+   }
+  },
+  "query int4 g64 linear, int8 embeddings": {
+   "bytes_per_doc": 83902.6,
+   "id": {
+    "r10": 0.8717,
+    "mrr": 0.9884,
+    "vs_float": {
+     "d": -0.0171,
+     "lo": -0.0261,
+     "hi": -0.008
+    }
+   },
+   "desc": {
+    "r10": 0.3388,
+    "mrr": 0.6862,
+    "vs_float": {
+     "d": -0.0635,
+     "lo": -0.0814,
+     "hi": -0.0446
+    }
+   }
+  },
+  "query int4 g64 linear, int8 embeddings, 2-bit index": {
+   "bytes_per_doc": 13109.8,
+   "id": {
+    "r10": 0.8595,
+    "mrr": 0.9801,
+    "vs_float": {
+     "d": -0.0293,
+     "lo": -0.0413,
+     "hi": -0.0185
+    }
+   },
+   "desc": {
+    "r10": 0.3357,
+    "mrr": 0.6757,
+    "vs_float": {
+     "d": -0.0666,
+     "lo": -0.0854,
+     "hi": -0.0476
+    }
+   }
+  },
+  "query int4 g64 linear + int4 embeddings": {
+   "bytes_per_doc": 83902.6,
+   "id": {
+    "r10": 0.8717,
+    "mrr": 0.9884,
+    "vs_float": {
+     "d": -0.0171,
+     "lo": -0.0265,
+     "hi": -0.0083
+    }
+   },
+   "desc": {
+    "r10": 0.3425,
+    "mrr": 0.685,
+    "vs_float": {
+     "d": -0.0598,
+     "lo": -0.0783,
+     "hi": -0.0399
+    }
+   }
+  },
+  "query int4 g64 linear + int4 embeddings, 2-bit index": {
+   "bytes_per_doc": 13109.8,
+   "id": {
+    "r10": 0.8595,
+    "mrr": 0.98,
+    "vs_float": {
+     "d": -0.0293,
+     "lo": -0.0413,
+     "hi": -0.0185
+    }
+   },
+   "desc": {
+    "r10": 0.3335,
+    "mrr": 0.6713,
+    "vs_float": {
+     "d": -0.0688,
+     "lo": -0.0886,
+     "hi": -0.0496
+    }
+   }
+  }
+ },
+ "pool2_tokens_per_doc": 164.1297,
+ "pool4_tokens_per_doc": 82.3191,
+ "params": {
+  "linear": 336789504,
+  "embedding": 256049152,
+  "total": 594321600,
+  "embedding_names": [
+   "visual.pos_embed",
+   "language_model.embed_tokens"
+  ]
+ },
+ "query_ms_cpu_bf16": 100.6
+}
