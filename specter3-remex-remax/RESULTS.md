@@ -2,7 +2,7 @@
 
 **Started:** 2026-12-09 · **Status:** done (SPECTER3-base, 29 of 54 test sets) · **Runtime:** encode 81 min on Kaggle T4 x2 (two jobs), benchmark 9 min on 4 vCPU
 
-At 128 bytes per vector, the best 1-bit code is a randomly rotated sign code scored against the float query (remax `SignBitQuantizer`, asymmetric). It beats SPECTER3's binary vector by +0.009 nDCG@10 and +0.014 Recall@100. It beats SPECTER3's own float-query rescore by +0.0025 nDCG@10, which is about a third of the gap from rescore to float. For a middle ground, remex 2-bit at the full 1,024 dimensions (256 B of codes) is 16× smaller than float32 and loses 0.001 nDCG@10 and 0.002 R@100. That beats Matryoshka truncation to 512 floats (2 KB) on every metric at an eighth of the bytes. remex 3-bit (384 B) and 4-bit (512 B) match float within 0.0005.
+At 128 bytes per vector, the float query is what matters. SPECTER3's own float-query rescore beats its Hamming binary by +0.0066 nDCG@10 and +0.0128 Recall@100. A randomly rotated sign code (remax `SignBitQuantizer`) adds +0.002 to +0.004 nDCG@10 and +0.002 to +0.003 R@100 under Hamming, at every one of three rotation seeds. With a float query it ties rescore: +0.0005 to +0.0025 nDCG@10 across seeds, R@100 within ±0.001. For a middle ground, remex 2-bit at the full 1,024 dimensions (256 B of codes) is 16× smaller than float32 and loses 0.001 nDCG@10 and 0.002 R@100. That beats Matryoshka truncation to 512 floats (2 KB) on every metric at an eighth of the bytes. remex 3-bit (384 B) and 4-bit (512 B) match float within 0.0005.
 
 ## Question
 
@@ -102,15 +102,16 @@ Two-stage retrieval, against float 1024 (`report.py results_2stage float1024`):
 
 ## Findings
 
-1. **Rotation improves the 1-bit code; centring does not.**
+1. **Rotation improves the Hamming 1-bit code; with a float query it ties rescore. Centring does nothing.**
    - SPECTER3-base vectors are close to isotropic: the corpus mean has norm 0.095 and two random documents have cosine 0.009.
    - Centring changes no 1-bit result at 1,024 dims by more than 0.0007.
    - A randomly rotated sign code beats the raw sign code with a binarised query too: +0.0044 [+0.0029, +0.0059] nDCG@10 and +0.0030 R@100, with the same 128 B, the same Hamming scan and no stored mean.
-   - With a float query, rotation adds +0.0025 over SPECTER3's rescore. A centred sign code without rotation ties rescore (+0.0003).
-   - A plausible reason is unequal coordinate scales. Three output dimensions (2, 13 and 35) are zero to within 1e-36 in every vector, so their sign bits carry nothing. The top 10% of dimensions hold 17% of the variance, against 10% if it were spread evenly. This was measured, but not tested as the cause.
-   - The asymmetric gain is positive on 21 of 29 sets. It is largest on QASPER (+0.012), long-query quote (+0.010) and the PatRepEval paper-to-patent set (+0.008).
+   - With a float query, rotation adds +0.0025 [+0.0012, +0.0037] nDCG@10 over SPECTER3's rescore at seed 0, but +0.0009 and +0.0005 at seeds 1 and 2, whose CIs span zero; R@100 is +0.0004 to +0.0008 at every seed. The float-query gain over rescore is within seed noise. A centred sign code without rotation ties rescore (+0.0003).
+   - The Hamming gain holds at every seed: remax sym uncentred against S3 binary is +0.0044 / +0.0024 / +0.0028 nDCG@10 and +0.0030 / +0.0021 / +0.0027 R@100 at seeds 0 / 1 / 2, all CIs above zero (`results_seed1.json`, `results_seed2.json`, `run_seeds.sh`).
+   - A plausible reason is unequal coordinate scales. Three output dimensions (2, 13 and 35) are zero to within 1e-36 in every vector of the 40,000-vector shard checked, so their sign bits carry nothing. The top 10% of dimensions hold 17% of the variance, against 10% if it were spread evenly. This was measured, but not tested as the cause.
+   - At seed 0 the asymmetric gain is positive on 21 of 29 sets, largest on QASPER (+0.012), long-query quote (+0.010) and the PatRepEval paper-to-patent set (+0.008).
 
-2. **At 128 B the float query matters more than the code.** SPECTER3's rescore recovers 0.0066 of the 0.0147 gap between binary and float. Rotation recovers another 0.0025, which leaves 0.0055. For SPECTER3 the headroom at 1 bit is small, which matches the remax README's note on GOR-style, uniformity-trained encoders. On SPECTER2, centring gave the largest 1-bit lift.
+2. **At 128 B the float query matters more than the code.** SPECTER3's rescore recovers 0.0066 of the 0.0147 gap between binary and float. Rotation recovers 0.0005 to 0.0025 more depending on the seed, which leaves about 0.006. For SPECTER3 the headroom at 1 bit is small, which matches the remax README's note on GOR-style, uniformity-trained encoders. On SPECTER2, centring gave the largest 1-bit lift.
 
 3. **Quantize all 1,024 dimensions rather than truncate the Matryoshka prefix.**
    - remex 2-bit at 1,024 dims (260 B) beats float at 512 dims (2,048 B): +0.0006 nDCG@10 and +0.0073 R@100.
@@ -121,12 +122,12 @@ Two-stage retrieval, against float 1024 (`report.py results_2stage float1024`):
 4. **remex 2-bit uncentred at 1,024 dims is the middle ground.**
    - It stores 256 B of codes plus a 4 B norm that is always 1 for unit vectors. That is 16× smaller than float32 and 2× the binary index.
    - Against float it changes nDCG@10 by −0.0011, R@100 by −0.0020 and R@1000 by −0.0003.
-   - remex 3-bit (392 B) and 4-bit (516 B) are within 0.0005 of float on every metric.
+   - remex 3-bit (392 B centred, 388 B uncentred) and 4-bit (516 B) are within 0.0007 of float on every metric (`results_uncentred.json`).
    - int8 needs 1,024 B for the same quality.
    - Centring is not worth its extra 4 B here (2-bit centred 0.8219 against uncentred 0.8217).
 
 5. **Two-stage retrieval reaches float quality within its first stage's recall.**
-   - A 128 B binary index whose top 1,000 is reranked from remex 4-bit codes (520 B on disk) matches float R@100 within 0.0003 and float nDCG@10 within 0.0003.
+   - A 128 B binary index whose top 1,000 is reranked from remex 4-bit codes (520 B centred or 516 B uncentred, on disk) matches float R@100 within 0.0003 and float nDCG@10 within 0.0003.
    - R@1000 is set by the first stage. The rotated remax code lifts that ceiling by +0.0016 over SPECTER3's binary, at the same index format.
 
 ## Limits
@@ -134,10 +135,10 @@ Two-stage retrieval, against float 1024 (`report.py results_2stage float1024`):
 - One model (SPECTER3-base). small (Gemma 3, eager attention) and large (4B) were not run.
 - 29 of 54 test sets. The missing ones include the list-scored sets and all of PatenTEB.
 - The encode is fp16 on T4, not the authors' bf16 on A100. Float numbers reproduce within 0.002 per set.
-- remax and remex use one rotation seed (0). Seed variance was not measured.
+- The 1-bit arms and remex 2-bit were rerun at rotation seeds 1 and 2 (`run_seeds.sh`); remex 2-bit moves by at most 0.0007, the 1-bit arms by up to 0.002 nDCG@10. Other arms use seed 0 only.
 - Bytes count codes and remex's per-vector scalars, not the centring mean (4 KB per index) or rotation parameters.
-- The cause of the rotation gain (dead dimensions, unequal scales) is unproven.
+- The cause of the Hamming rotation gain (dead dimensions, unequal scales) is unproven. The dead-dimension check covered one shard of 40,000 vectors.
 
 ## Files
 
-`select_sets.py`, `sbdata.py` (readers), `encode_job.py` + `encode_worker.py` + `make_job.py` (Kaggle encode), `fidelity_ref.py`, `bench.py`, `report.py`, `validate.py`, `run_bench.sh`. Results: `results.json`, `results_2stage.json`, `results_attr.json` and their `_perquery.npz` (per-row nDCG@10, per-query R@100 / R@1000 / nDCG@10). Embeddings are not committed: 292,849 × 1,024 fp16, 0.6 GB.
+`select_sets.py`, `sbdata.py` (readers), `encode_job.py` + `encode_worker.py` + `make_job.py` (Kaggle encode), `fidelity_ref.py`, `bench.py` (rotation seed from `BENCH_SEED`), `report.py`, `validate.py`, `run_bench.sh`, `run_seeds.sh`. Results: `results.json`, `results_2stage.json`, `results_attr.json`, `results_seed1.json`, `results_seed2.json`, `results_uncentred.json` and their `_perquery.npz` (per-row nDCG@10, per-query R@100 / R@1000 / nDCG@10). Embeddings are not committed: 292,849 × 1,024 fp16, 0.6 GB.

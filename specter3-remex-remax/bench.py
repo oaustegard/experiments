@@ -10,7 +10,7 @@ Arms (d = Matryoshka prefix, renormalised):
   float<d>        cosine on the truncated float vector                          (S3 baseline)
   bin<d>          sign bits, Hamming (computed as +-1 dot products)             (S3 baseline)
   rescore<d>      float query . sign-bit documents                              (S3 baseline)
-  remax...        remax SignBitQuantizer / StackedSignBitQuantizer codes, seed 0: c = documents
+  remax...        remax SignBitQuantizer / StackedSignBitQuantizer codes, rotation seed $BENCH_SEED (default 0): c = documents
                   centred on the pooled corpus mean before the rotation, sym = binarised query,
                   asym = float query rotated (uncentred), asymqc = float query centred too
   signc<d>        centred sign bits without rotation, float query (isolates the rotation)
@@ -23,6 +23,9 @@ Arms (d = Matryoshka prefix, renormalised):
 from __future__ import annotations
 
 import argparse
+import os
+
+SEED = int(os.environ.get("BENCH_SEED", "0"))  # rotation seed for remax / remex arms
 import json
 import sys
 import time
@@ -108,10 +111,10 @@ def build_arm(name: str, E: np.ndarray, mu: dict) -> Arm:
         center = cu == "c"
         Xd, m = X(d), (mu[d] if center else 0.0)
         if k == 1:
-            q = remax.SignBitQuantizer(d, seed=0)
+            q = remax.SignBitQuantizer(d, seed=SEED)
             R = q.rotation_
         else:
-            q = remax.StackedSignBitQuantizer(d, k, seed=0)
+            q = remax.StackedSignBitQuantizer(d, k, seed=SEED)
             R = q._rotation_matrix
         Y = unpack_pm1(q.encode((Xd - m).astype(np.float32)), k * d)
         tq = T(d)
@@ -128,7 +131,7 @@ def build_arm(name: str, E: np.ndarray, mu: dict) -> Arm:
         # remex<b><c|u><d>, e.g. remex2c512
         b, cu = int(kind[5]), kind[6]
         Xd = X(d)
-        qz = Quantizer(d, bits=b, seed=0, mean=mu[d] if cu == "c" else None)
+        qz = Quantizer(d, bits=b, seed=SEED, mean=mu[d] if cu == "c" else None)
         Y, bias = qz._score_vectors(qz.encode(Xd))
         extra = 8 if cu == "c" else 4
         return Arm(name, d * b / 8 + extra, np.ascontiguousarray(Y, np.float32), T(d),
