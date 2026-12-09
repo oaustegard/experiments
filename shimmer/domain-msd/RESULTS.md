@@ -172,7 +172,7 @@ queries all name the analyte, which is the sparse arms' strength, so this arm ad
 the analyte without naming it. Claude Haiku, given only each concept's catalog name, symbol and MeSH heading (no
 documents), wrote two per concept by function, cell source, partner, pathway or disease use (prompt in
 `dense/queries/PROMPT.md`; e.g. "tyrosine kinase targeted by crizotinib in non-small-cell lung cancer patients carrying
-a gene rearrangement" for ALK). Of these 260 description queries (130 concepts × 2), the alias tagger found a name in
+a gene rearrangement" for ALK). Of the 260 description queries written (130 concepts × 2), the alias tagger found a name in
 one, which was dropped, leaving 78 dev and 181 test queries with the same relevance sets as the identifier queries
 (median 10 relevant documents).
 
@@ -186,8 +186,9 @@ Three SPECTER3 models were run on CPU in bf16, documents as `Title: ...\n\nAbstr
 For each model, every choice was made on the dev split pooled over both query sets: raw or alias-rewritten text (arm
 A's rewrite, on documents and queries), the query instruction (none, "Given a query, find relevant scientific papers
 using their title and abstract.", or the same with "a biomedical question"), and the weight on the dense z-score in
-fusion (0.25 to 32, doubling). Fusion is run_f.py's z-score fusion over the union of each side's top 100. All three
-models chose alias-rewritten text. SU is arm F2.
+fusion (0.25 to 32, doubling). Fusion is run_f.py's z-score fusion over the union of each system's top 100. All three
+models chose alias-rewritten text; base and small chose the general instruction and late the biomedical one; the dense
+weight came out at 2 for base, 0.5 to 1 for small and 32 for late. SU is arm F2.
 
 | test | identifier R@10 (260) | MRR | description R@10 (181) | MRR |
 |---|---|---|---|---|
@@ -215,14 +216,14 @@ Paired differences in R@10 (1,000 bootstrap resamples, 95% CI):
 | F4 + small vs F4 | +0.003 [-0.003, +0.008] | +0.017 [+0.009, +0.025] |
 
 1. **SPECTER3-late on alias-rewritten text beats every hybrid, alone.** It beats the best sparse system (F4) on both
-   query sets, and beats F4 + base by 0.022 on identifiers and 0.039 on descriptions. Fusing the sparse arms into it adds
+   query sets, and beats F4 + base by 0.022 on identifiers and 0.037 on descriptions. Fusing the sparse arms into it adds
    at most 0.004. On dev, the fusion score keeps rising as the late model's weight grows, up to the grid's end at 32,
    where the sparse arms only break ties. Its MRR on identifier queries is 0.996: the first result is almost always
    relevant.
 2. **The dictionary still matters, as a text rewrite, not as a retrieval arm.** Rewriting aliases to one canonical form
    lifts late's dev identifier R@10 from 0.764 to 0.903, and base's from 0.678 to 0.794. On descriptions, which carry no
    aliases, the rewrite moves late from 0.365 to 0.342 and base from 0.307 to 0.300 (dev). An instruction adds 0.03-0.11
-   on identifier queries over none for both models; the two wordings tie.
+   on identifier queries over none for base and late; the two wordings tie.
 3. **With a single-vector model, the hybrid is the right design.** Base alone trails F4 by 0.084 on identifiers and
    fusing it in costs nothing there, while it lifts descriptions by 0.042. Small gives up most of that: +0.017 on
    descriptions, and nothing when fused with C alone.
@@ -235,7 +236,7 @@ Paired differences in R@10 (1,000 bootstrap resamples, 95% CI):
    [`specter3-remex-remax/`](../../specter3-remex-remax/RESULTS.md), measured on SPECTER-Bench). For 1,241 documents
    the bf16 index is about 104 MB; centered 2-bit remex codes bring it to 16 MB with no measurable loss (next
    section). Every search runs the 0.6B model on the query, 101 ms on 4 CPUs in bf16. Stock Shimmer runs in a browser
-   with no network at query time; doing that with late means shipping the query encoder's weights,
+   with no neural network at query time; searching with late in a browser means shipping the query encoder's weights,
    [`specter3-late-wgsl`](../../specter3-late-wgsl/README.md).
 
 Caveats: the description queries are one model's wording, written from the names without seeing any document;
@@ -261,16 +262,21 @@ The late model's index shrinks 6.4× with no measurable loss. remex at 2 bits pe
 13.1 KB per document against 83.9 KB of bf16 token vectors and changes R@10 by −0.001 on identifier queries and −0.003
 on descriptions, both intervals spanning zero. The query encoder runs at int8 with no loss; at 4 bits by
 round-to-nearest it loses 0.06 on descriptions. `dense/late_compress.py` encodes the alias-rewritten documents and
-both query sets once with the biomedical instruction (`dense/data/late_tokens.npz`, 327.7 scored tokens per document) and
-scores every arm on the test split against the uncompressed index.
+both query sets once with the biomedical instruction, as late was run above (`dense/data/late_tokens.npz`, 327.7 scored
+tokens per document), scores every arm on the test split and compares each with the uncompressed index.
 
-Change in R@10 against bf16 token vectors (paired bootstrap, 95% CI). Sizes are remex's own byte count: the
-bit-packed codes, a 4-byte norm per token and, for centered codes, a 4-byte dot with the corpus mean per token.
-remax sizes are its 16 bytes of sign bits per token alone; its query stays float.
+remex rotates each token vector at random and rounds every coordinate to 2^bits levels; "centered" subtracts the
+corpus's mean token first and stores that one vector with the index, and a "second rotation" is another random seed.
+remax stores only the sign of each rotated coordinate. Ward pooling (sentence-transformers' HierarchicalTokenPooling)
+merges each document's most similar token vectors and keeps their means, here to a half or a quarter of the tokens.
+
+Change in R@10 against bf16 token vectors (paired bootstrap, 95% CI; the first row is absolute R@10). remex sizes
+count the bit-packed codes, a 4-byte norm per token and, for centered codes, a 4-byte dot with the corpus mean per
+token. remax sizes are its 16 bytes of sign bits per token alone; its query stays float.
 
 | index | KB/doc | identifier | description |
 |---|---|---|---|
-| bf16 token vectors | 83.9 | 0.889 | 0.402 |
+| bf16 token vectors (R@10) | 83.9 | 0.889 | 0.402 |
 | remex 8-bit, centered | 44.6 | +0.000 | +0.000 |
 | remex 4-bit, centered | 23.6 | −0.001 [−0.003, +0.001] | −0.001 [−0.005, +0.002] |
 | **remex 2-bit, centered** | **13.1** | −0.001 [−0.006, +0.004] | −0.003 [−0.010, +0.005] |
@@ -306,17 +312,17 @@ remax sizes are its 16 bytes of sign bits per token alone; its query stays float
 3. **Pooling and bits stack; fewer tokens did not beat fewer bits here.** Paired directly (`dense/late_pairs.py`),
    half the tokens at 2 bits (6.6 KB) against every token at 1 bit, centered (7.9 KB): +0.002 [−0.005, +0.009] on
    identifiers, −0.005 [−0.015, +0.006] on descriptions. Against uncentered 1-bit codes at the same 6.6 KB it gains
-   +0.010 [+0.002, +0.018] and +0.009 [−0.006, +0.024]. On SciFact with LateOn, the same half-the-tokens arm beat
-   centered 1-bit by 0.012 [0.001, 0.022] nDCG@10 (2026-11-12,
-   [the LateOn pooling post](https://muninn.austegard.com/blog/fewer-tokens-or-fewer-bits.html#half-the-tokens-at-2-bits-beat-every-token-at-1-bit-by-0-012-on-scifact-in-16-fewer-bytes),
-   mean of four rotations; this is one). The smallest arms that cost about 0.01: a quarter of the tokens at 4 bits
-   (5.9 KB, 14× smaller than bf16) and at 2 bits (3.3 KB, 25× smaller).
-4. **remax's sign bits trail remex's 1-bit codes.** remax keeps no per-token norm, so it is the smallest arm at
-   5.2 KB, and costs 0.011 and 0.017. Taking signs of centered tokens without remex's stored norm and mean dot costs
+   +0.010 [+0.002, +0.018] and +0.009 [−0.006, +0.024]. With LightOn's LateOn ColBERT model on SciFact the same
+   comparison favoured pooling by 0.012 nDCG@10, averaged over four rotations
+   ([2026-11-12](https://muninn.austegard.com/blog/fewer-tokens-or-fewer-bits.html#half-the-tokens-at-2-bits-beat-every-token-at-1-bit-by-0-012-on-scifact-in-16-fewer-bytes));
+   these MSD figures are one rotation. A quarter of the tokens costs about 0.01 at 4 bits (5.9 KB, 14× smaller than
+   bf16) and at 2 bits (3.3 KB, 25× smaller).
+4. **remax's sign bits trail remex's 1-bit codes.** remax keeps no per-token norm, so it is the smallest arm that
+   keeps every token, at 5.2 KB, and costs 0.011 and 0.017. Taking signs of centered tokens without remex's stored norm and mean dot costs
    0.054 and 0.057.
 5. **The query encoder's 4-bit loss is in the linear layers.** A 4-bit token table adds nothing to it, and int8
-   weights with an int8 table lose nothing, also against the 2-bit index. A query took 101 ms on 4 CPUs in bf16 (mean
-   of 20). Rotated GPTQ at 4 bits, and the encoder running in a browser on hand-written WGSL, are in
+   weights with an int8 table lose nothing, also against the 2-bit index. 4-bit GPTQ, and the encoder running in a
+   browser on hand-written WGSL, are in
    [`specter3-late-wgsl`](../../specter3-late-wgsl/README.md).
 
 Files: `dense/late_compress.py` writes `results/g_late_compress.json` and `dense/late_pairs.py` writes `results/g_late_pairs.json`.

@@ -1,4 +1,9 @@
-<!doctype html><meta charset="utf-8"><title>SPECTER3-late WGSL check</title><pre id="out"></pre>
+<!doctype html><meta charset="utf-8"><title>SPECTER3-late WGSL check</title>
+<p>Parity check for web/late.js: encodes test/fixture.json's five queries on WebGPU and compares every token vector
+with run/late.py's on the same weights. Driven by test/check.mjs, which serves the experiments repo, opens this page in
+headless Chromium and prints PASS when every token cosine is at least 0.99999. <code>?manifest=../web/manifest-X.json</code>
+selects the pack (default ../web/manifest.json); its .bin is read from ../out/.</p>
+<pre id="out"></pre>
 <script type="module">
 // Parity of web/late.js against run/late.py on the same decoded weights (run/export.py --check wrote
 // test/vectors-<variant>.f32): every token vector of test/fixture.json's queries. The device is requested with
