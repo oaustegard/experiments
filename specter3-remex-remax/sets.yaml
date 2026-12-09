@@ -1,0 +1,712 @@
+# Evaluation sets of the report: 28 development and 54 test sets. part/split name a folder of the data release
+# (<data>/<part>/<split>); partitions are the split= values read from it (default: the split itself; several are pooled).
+# prompt is the task instruction; a symmetric set is scored without it by the SPECTER3 models.
+dev:
+- name: abstractive_descriptions
+  part: abstractive_descriptions
+  group: trained
+  domain: science
+  prompt: Given a query that uses an abstractive description or high level group term, find passages from scientific papers that answer the query and match any concrete entity of the group.
+- name: belb_entity_linking
+  part: belb_entity_linking
+  group: trained
+  domain: science
+  prompt: Given a biomedical text passage with a marked entity mention, find the corresponding knowledge base (KB) entity.
+  entity_markers: repeated_span
+- name: citations_mix5_dev_in
+  part: citations_mix5
+  partitions:
+  - dev_in
+  group: trained
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract which have a citation relationship with it.
+  symmetric: true
+- name: citations_mix5_dev_out
+  part: citations_mix5
+  partitions:
+  - dev_out
+  group: trained
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract which have a citation relationship with it.
+  symmetric: true
+- name: paper
+  part: paper
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+- name: patent_citations_mix5_dev_in
+  part: patent_citations
+  partitions:
+  - dev_in
+  group: trained
+  domain: patent
+  prompt: Given a patent title and abstract, find patents and scientific papers using their title and abstract which have citation relationships to it.
+  symmetric: true
+- name: patent_citations_mix5_dev_out
+  part: patent_citations
+  partitions:
+  - dev_out
+  group: trained
+  domain: patent
+  prompt: Given a patent title and abstract, find patents and scientific papers using their title and abstract which have citation relationships to it.
+  symmetric: true
+- name: patentmatch
+  part: patentmatch
+  group: trained
+  domain: patent
+  prompt: Given a claim from a patent application, find passages from other patents that support or refute it.
+- name: qasper_evidence_reranking
+  part: qasper_evidence_reranking
+  group: trained
+  domain: science
+  prompt: Given a question about a scientific paper, find passages from the paper that provide evidence for its answer.
+- name: quote
+  part: quote
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant passages from scientific papers.
+- name: search_dev_in
+  part: search
+  partitions:
+  - dev_in
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+- name: search_dev_out
+  part: search
+  partitions:
+  - dev_out
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+- name: statement
+  part: statement
+  group: trained
+  domain: science
+  prompt: Given a passage from a scientific paper, find related passages from scientific papers.
+  symmetric: true
+- name: quote_long_query
+  part: quote_pf_required_criteria
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant passages from scientific papers.
+- name: paper_long_query
+  part: paper_pf_required_criteria
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+- name: s2and
+  part: s2and_author_disambiguation
+  group: trained
+  domain: science
+  prompt: Given a scientific paper title and abstract by an author, find other papers written by the same author.
+  symmetric: true
+  list: true
+- name: quote_long_context
+  part: quote_long_context
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant passages from scientific papers.
+  whole_papers: true
+- name: bioasq_synergy_paper
+  part: bioasq_task_b_synergy_paper_relevance
+  group: heldout
+  domain: science
+  prompt: Given a biomedical question, find relevant scientific papers using their title and abstract.
+- name: bioasq_synergy_snippet
+  part: bioasq_task_b_synergy_snippet_reranking
+  group: heldout
+  domain: science
+  prompt: Given a biomedical question, find relevant passages from scientific papers.
+- name: bioasq_task_b_answer
+  part: bioasq_task_b_answer_reranking
+  group: heldout
+  domain: science
+  prompt: Given a biomedical question, find relevant answer texts.
+- name: cure
+  part: cure_snippet_relevance
+  group: heldout
+  domain: science
+  prompt: Given a clinical question, find relevant passages from scientific papers.
+- name: gsrm
+  part: gsrm
+  group: heldout
+  domain: science
+  prompt: Given the title and abstract of a scientific paper written by a reviewer, find other scientific papers using their title and abstract that they would be suitable to review.
+  symmetric: true
+  list: true
+- name: healthver
+  part: healthver_snippet_relevance
+  group: heldout
+  domain: science
+  prompt: Given a health-related claim, find passages from scientific papers that support or refute it.
+- name: mdcr
+  part: mdcr
+  group: heldout
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract which have a citation relationship with it.
+  symmetric: true
+- name: mesh_dev_in
+  part: mesh_v8j
+  partitions:
+  - dev_in
+  group: heldout
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract that share the same Medical Subject Headings (MeSH) with it.
+  symmetric: true
+- name: mesh_dev_out
+  part: mesh_v8j
+  partitions:
+  - dev_out
+  group: heldout
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract that share the same Medical Subject Headings (MeSH) with it.
+  symmetric: true
+- name: mir
+  part: mir
+  group: heldout
+  domain: science
+  prompt: Given a research proposal, find abstracts of scientific papers with a methodological citation relationship to it.
+- name: scifact
+  part: scifact_paper_relevance
+  group: heldout
+  domain: science
+  prompt: Given a scientific claim, find scientific papers using their title and abstract that support or refute it.
+test:
+- name: scidocs
+  part: scidocs_title_abstract_relatedness
+  group: test_only
+  domain: science
+  prompt: Given a scientific paper title, find other related scientific papers using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: trec_biogen
+  part: trec_biogen_paper_relevance
+  group: test_only
+  domain: science
+  prompt: Given a biomedical statement, find scientific papers using their title and abstract that support or refute it.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: nfcorpus
+  part: nfcorpus
+  group: test_only
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: trec_covid
+  part: trec_covid
+  group: test_only
+  domain: science
+  prompt: Given a query on COVID-19, find relevant scientific papers using their title and abstract.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: relish
+  part: relish
+  group: test_only
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other relevant scientific papers using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patenteb_retrieval_mixed
+  part: patenteb_retrieval_mixed
+  group: test_only
+  domain: patent
+  benchmark: patenteb
+  prompt: Given a patent title and abstract, find related patents using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patenteb_retrieval_out
+  part: patenteb_retrieval_out
+  group: test_only
+  domain: patent
+  benchmark: patenteb
+  prompt: Given a patent title and abstract, find related patents using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: lrbench_pc
+  part: lrbench_pc
+  group: test_only
+  domain: science
+  prompt: Given a scientific paper title and abstract, find the scientific paper title and abstract written by a reviewer who would be suitable to review.
+  symmetric: true
+  list: true
+  retrieval:
+    split: test_haystack
+    deep: false
+    scoring: list
+- name: lrbench_rc
+  part: lrbench_rc
+  group: test_only
+  domain: science
+  prompt: Given the title and abstract of a scientific paper written by a reviewer, find other scientific papers using their title and abstract that they would be suitable to review.
+  symmetric: true
+  list: true
+  retrieval:
+    split: test_haystack
+    deep: false
+    scoring: list
+- name: patenteb_effect2full
+  part: patenteb_effect2full
+  group: test_only
+  domain: patent
+  benchmark: patenteb
+  prompt: Given a description of an effect achieved by an invention, find patents using their title and abstract that achieve it.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patenteb_effect2substance
+  part: patenteb_effect2substance
+  group: test_only
+  domain: patent
+  benchmark: patenteb
+  prompt: Given a description of an effect achieved by an invention, find patent abstracts describing the substance that achieves it.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: litsearch
+  part: litsearch
+  group: test_only
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+  retrieval:
+    split: test_haystack
+    deep: false
+- name: patenteb_retrieval_in
+  part: patenteb_retrieval_in
+  group: test_only
+  domain: patent
+  benchmark: patenteb
+  prompt: Given a patent title and abstract, find related patents using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patenteb_problem2full
+  part: patenteb_problem2full
+  group: test_only
+  domain: patent
+  benchmark: patenteb
+  prompt: Given a description of a technical problem, find patents using their title and abstract that solve it.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patenteb_problem2solution
+  part: patenteb_problem2solution
+  group: test_only
+  domain: patent
+  benchmark: patenteb
+  prompt: Given a description of a technical problem, find patent abstracts describing the solution to it.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patenteb_title2full
+  part: patenteb_title2full
+  group: test_only
+  domain: patent
+  benchmark: patenteb
+  prompt: Given a patent title, find the full patent text it belongs to.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: adhteb
+  part: adhteb_public_benchmark
+  partitions:
+  - test_ADNI
+  - test_AMED
+  - test_EPAD
+  - test_NACC
+  group: test_only
+  domain: science
+  prompt: Given a variable name or description from an Alzheimer's disease cohort study, find the definition of the standardized concept it maps to.
+  retrieval:
+    split: test_haystack
+    partitions:
+    - test_ADNI
+    - test_AMED
+    - test_EPAD
+    - test_NACC
+    deep: false
+- name: abstractive_descriptions
+  part: abstractive_descriptions
+  group: trained
+  domain: science
+  prompt: Given a query that uses an abstractive description or high level group term, find passages from scientific papers that answer the query and match any concrete entity of the group.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: citations_mix5_test_in
+  part: citations_mix5
+  partitions:
+  - test_in
+  group: trained
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract which have a citation relationship with it.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    partitions:
+    - test_in
+    deep: true
+- name: citations_mix5_test_out
+  part: citations_mix5
+  partitions:
+  - test_out
+  group: trained
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract which have a citation relationship with it.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    partitions:
+    - test_out
+    deep: true
+- name: patent_citations_mix5_test_in
+  part: patent_citations
+  partitions:
+  - test_in
+  group: trained
+  domain: patent
+  prompt: Given a patent title and abstract, find patents and scientific papers using their title and abstract which have citation relationships to it.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    partitions:
+    - test_in
+    deep: true
+- name: patent_citations_mix5_test_out
+  part: patent_citations
+  partitions:
+  - test_out
+  group: trained
+  domain: patent
+  prompt: Given a patent title and abstract, find patents and scientific papers using their title and abstract which have citation relationships to it.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    partitions:
+    - test_out
+    deep: true
+- name: paper
+  part: paper
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: quote
+  part: quote
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant passages from scientific papers.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: statement
+  part: statement
+  group: trained
+  domain: science
+  prompt: Given a passage from a scientific paper, find related passages from scientific papers.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: search_test_in
+  part: search
+  partitions:
+  - test_in
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+  retrieval:
+    split: test_haystack
+    partitions:
+    - test_in
+    deep: true
+- name: search_test_out
+  part: search
+  partitions:
+  - test_out
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+  retrieval:
+    split: test_haystack
+    partitions:
+    - test_out
+    deep: true
+- name: mdcr
+  part: mdcr
+  group: heldout
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract which have a citation relationship with it.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: cure
+  part: cure_snippet_relevance
+  group: heldout
+  domain: science
+  prompt: Given a clinical question, find relevant passages from scientific papers.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: healthver
+  part: healthver_snippet_relevance
+  group: heldout
+  domain: science
+  prompt: Given a health-related claim, find passages from scientific papers that support or refute it.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: bioasq_synergy_paper
+  part: bioasq_task_b_synergy_paper_relevance
+  group: heldout
+  domain: science
+  prompt: Given a biomedical question, find relevant scientific papers using their title and abstract.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: mesh_test_in
+  part: mesh_v8j
+  partitions:
+  - test_in
+  group: heldout
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract that share the same Medical Subject Headings (MeSH) with it.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    partitions:
+    - test_in
+    deep: true
+- name: mesh_test_out
+  part: mesh_v8j
+  partitions:
+  - test_out
+  group: heldout
+  domain: science
+  prompt: Given a scientific paper title and abstract, find other scientific papers using their title and abstract that share the same Medical Subject Headings (MeSH) with it.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    partitions:
+    - test_out
+    deep: true
+- name: patentmatch
+  part: patentmatch
+  group: trained
+  domain: patent
+  prompt: Given a claim from a patent application, find passages from other patents that support or refute it.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: mir
+  part: mir
+  group: heldout
+  domain: science
+  prompt: Given a research proposal, find abstracts of scientific papers with a methodological citation relationship to it.
+  retrieval:
+    split: test_haystack
+    deep: false
+- name: qasper_evidence_reranking
+  part: qasper_evidence_reranking
+  group: trained
+  domain: science
+  prompt: Given a question about a scientific paper, find passages from the paper that provide evidence for its answer.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: belb_entity_linking
+  part: belb_entity_linking
+  group: trained
+  domain: science
+  prompt: Given a biomedical text passage with a marked entity mention, find the corresponding knowledge base (KB) entity.
+  entity_markers: repeated_span
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: bioasq_task_b_answer
+  part: bioasq_task_b_answer_reranking
+  group: heldout
+  domain: science
+  prompt: Given a biomedical question, find relevant answer texts.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: bioasq_synergy_snippet
+  part: bioasq_task_b_synergy_snippet_reranking
+  group: heldout
+  domain: science
+  prompt: Given a biomedical question, find relevant passages from scientific papers.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: quote_long_context
+  part: quote_long_context
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant passages from scientific papers.
+  whole_papers: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: s2and
+  part: s2and_author_disambiguation
+  group: trained
+  domain: science
+  prompt: Given a scientific paper title and abstract by an author, find other papers written by the same author.
+  symmetric: true
+  list: true
+  retrieval:
+    split: test_haystack
+    deep: false
+    scoring: list
+    scope: judged
+    split_documents: false
+- name: patrepeval_patent_cite
+  part: patrepeval_patent_cite
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a patent title and abstract, find the patents it cites using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patrepeval_patent_paper_citation
+  part: patrepeval_patent_paper_citation
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a patent title and abstract, find the scientific papers it cites using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patrepeval_paper_patent_retrieval
+  part: patrepeval_paper_patent_retrieval
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a scientific paper title and abstract, find the patents that cite it using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patrepeval_ppp_paper_patent
+  part: patrepeval_ppp_paper_patent
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a scientific paper title and abstract, find the patent that discloses the same invention using its title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patrepeval_pqr_patent_paper
+  part: patrepeval_pqr_patent_paper
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a patent title and abstract, find scientific papers written by a researcher who is also an inventor of the patent, using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patrepeval_pqr_paper_patent
+  part: patrepeval_pqr_paper_patent
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a scientific paper title and abstract, find patents invented by a researcher who is also an author of the paper, using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patrepeval_same_inventor
+  part: patrepeval_same_inventor
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a patent title and abstract, find other patents by the same inventor using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patrepeval_same_initial_assignee
+  part: patrepeval_same_initial_assignee
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a patent title and abstract, find other patents originally assigned to the same organization, using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+    scoring: list
+    max_parts: null
+    split_documents: false
+- name: patrepeval_patent_cocite
+  part: patrepeval_patent_cocite
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a patent title and abstract, find patents that are cited together with it by other patents, using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patrepeval_papers_cocite
+  part: patrepeval_papers_cocite
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a scientific paper title and abstract, find scientific papers that are cited together with it in patents, using their title and abstract.
+  symmetric: true
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: patrepeval_assignee_patent_match
+  part: patrepeval_assignee_patent_match
+  group: test_only
+  domain: patent
+  benchmark: patrepeval
+  prompt: Given a patent title and abstract, find other patents originally assigned to the same organization, using their title and abstract.
+  symmetric: true
+  list: true
+  retrieval:
+    split: test_haystack
+    deep: true
+    scoring: list
+    max_parts: null
+    split_documents: false
+- name: quote_long_query
+  part: quote_pf_required_criteria
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant passages from scientific papers.
+  retrieval:
+    split: test_haystack
+    deep: true
+- name: paper_long_query
+  part: paper_pf_required_criteria
+  group: trained
+  domain: science
+  prompt: Given a query, find relevant scientific papers using their title and abstract.
+  retrieval:
+    split: test_haystack
+    deep: true
