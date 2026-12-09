@@ -8,5 +8,5 @@ from pathlib import Path
 HERE = Path(__file__).parent
 names = ["select_sets.py", "sbdata.py", "sets.yaml", "encode_worker.py"]
 sources = {n: (HERE / n).read_text() for n in names}
-job = (HERE / "encode_job.py").read_text().replace("__LIMIT__", sys.argv[1])
+job = (HERE / "encode_job.py").read_text().replace("__LIMIT__", sys.argv[1]).replace("__PART__", sys.argv[2] if len(sys.argv) > 2 else "")
 print("SOURCES = " + repr(sources) + "\n\n" + job)

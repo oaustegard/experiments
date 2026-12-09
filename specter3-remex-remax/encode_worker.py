@@ -7,11 +7,29 @@ import time
 MODEL = "allenai/specter3-base"
 MAX_LEN = 4096
 TOKENS_PER_BATCH = 24576
+ATTN_BUDGET = 2 * 4096 * 4096  # batch * len^2: attention scores dominate memory at long lengths
 OUT = "/kaggle/working"
 WORK = os.path.dirname(os.path.abspath(__file__))
 
 
-def worker(gpu: int, ngpu: int):
+def encode_safe(model, batch):
+    """Encode one batch; on CUDA OOM, split it in half and retry (a single text that still fails is fatal)."""
+    import torch
+    try:
+        with torch.inference_mode():
+            return model.encode(batch, batch_size=len(batch), convert_to_numpy=True,
+                                normalize_embeddings=True, show_progress_bar=False)
+    except torch.OutOfMemoryError:
+        torch.cuda.empty_cache()
+        if len(batch) == 1:
+            raise
+        import numpy as np
+        h = len(batch) // 2
+        print(f"OOM on batch of {len(batch)}, splitting", flush=True)
+        return np.concatenate([encode_safe(model, batch[:h]), encode_safe(model, batch[h:])])
+
+
+def worker(gpu: int, ngpu: int, part: int = -1, nparts: int = 2):
     import numpy as np
     import torch
     from sentence_transformers import SentenceTransformer
@@ -21,25 +39,28 @@ def worker(gpu: int, ngpu: int):
     model = SentenceTransformer(MODEL, device="cuda", model_kwargs={"torch_dtype": torch.float16})
     model.max_seq_length = MAX_LEN
     tok = model.tokenizer
-    lens = [min(len(x), MAX_LEN) for x in tok(texts, add_special_tokens=True, truncation=False)["input_ids"]]
+    lens = []  # chunked: holding every text's token ids at once costs several GB of host RAM per worker
+    for lo in range(0, len(texts), 10000):
+        lens += [min(len(x), MAX_LEN) for x in tok(texts[lo:lo + 10000], add_special_tokens=True, truncation=False)["input_ids"]]
     order = sorted(range(len(texts)), key=lambda i: -lens[i])
     batches, cur = [], []
     for i in order:
-        if cur and (len(cur) + 1) * lens[cur[0]] > TOKENS_PER_BATCH:
+        L = lens[cur[0]] if cur else 0
+        if cur and ((len(cur) + 1) * L > TOKENS_PER_BATCH or (len(cur) + 1) * L * L > ATTN_BUDGET):
             batches.append(cur)
             cur = []
         cur.append(i)
     if cur:
         batches.append(cur)
+    if part >= 0:  # rerun one half of an earlier two-GPU run: its batches[part::nparts], spread over this run's GPUs
+        batches = batches[part::nparts]
     mine = batches[gpu::ngpu]
     total_tok = sum(lens[i] for b in mine for i in b)
     print(f"[gpu{gpu}] {sum(map(len, mine))} texts in {len(mine)} batches, {total_tok / 1e6:.1f}M tokens", flush=True)
     idx, vecs = [], []
     t0, done_tok = time.time(), 0
     for n, b in enumerate(mine):
-        with torch.inference_mode():
-            e = model.encode([texts[i] for i in b], batch_size=len(b), convert_to_numpy=True,
-                             normalize_embeddings=True, show_progress_bar=False)
+        e = encode_safe(model, [texts[i] for i in b])
         if not np.isfinite(e).all():
             print(f"[gpu{gpu}] NON-FINITE in batch {n} (len {lens[b[0]]})", flush=True)
         idx += b
@@ -50,7 +71,7 @@ def worker(gpu: int, ngpu: int):
             print(f"[gpu{gpu}] batch {n + 1}/{len(mine)} {done_tok / 1e6:.1f}/{total_tok / 1e6:.1f}M tok "
                   f"{done_tok / max(el, 1e-9):.0f} tok/s, {el / 60:.1f} min", flush=True)
     V = np.concatenate(vecs)
-    np.savez(os.path.join(OUT, f"emb_{gpu}.npz"), keys=np.array([keys[i] for i in idx]), emb=V.astype(np.float16))
+    np.savez(os.path.join(OUT, f"emb_{gpu}.npz" if part < 0 else f"emb_p{part}_{gpu}.npz"), keys=np.array([keys[i] for i in idx]), emb=V.astype(np.float16))
     fid = set(tab["fidelity"])
     if fid:
         sel = [j for j, i in enumerate(idx) if keys[i] in fid]
@@ -60,4 +81,4 @@ def worker(gpu: int, ngpu: int):
 
 
 if __name__ == "__main__":
-    worker(int(sys.argv[1]), int(sys.argv[2]))
+    worker(int(sys.argv[1]), int(sys.argv[2]), *map(int, sys.argv[3:]))

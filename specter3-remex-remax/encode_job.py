@@ -15,6 +15,7 @@ import sys
 import time
 
 LIMIT = int(os.environ.get("LIMIT", "__LIMIT__"))
+PART = "__PART__"  # "" = all texts; "1" = batches[1::2] of the two-GPU batching
 OUT = "/kaggle/working"
 WORK = "/kaggle/tmp" if os.path.isdir("/kaggle") else "/tmp/s3job"
 
@@ -65,7 +66,7 @@ def main():
     import torch
     ngpu = max(torch.cuda.device_count(), 1)
     print(f"{ngpu} GPUs", flush=True)
-    procs = [subprocess.Popen([sys.executable, os.path.join(WORK, "encode_worker.py"), str(g), str(ngpu)],
+    procs = [subprocess.Popen([sys.executable, os.path.join(WORK, "encode_worker.py"), str(g), str(ngpu)] + ([PART] if PART else []),
                               env={**os.environ, "CUDA_VISIBLE_DEVICES": str(g)}) for g in range(ngpu)]
     codes = [p.wait() for p in procs]
     print("worker exit codes", codes, flush=True)
