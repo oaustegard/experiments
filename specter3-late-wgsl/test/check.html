@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><title>SPECTER3-late WGSL check</title><pre id="out"></pre>
+<script type="module">
+// Parity of web/late.js against run/late.py on the same decoded weights (run/export.py --check wrote
+// test/vectors-<variant>.f32): every token vector of test/fixture.json's queries. The device is requested with
+// WebGPU's DEFAULT limits (128 MiB storage bindings, 16 KiB workgroup memory), as a phone would give.
+import { LateEngine, partsSource } from "../web/late.js";
+const log = (s) => { document.getElementById("out").textContent += s + "\n"; console.log(s); };
+window.result = null;
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  const device = await adapter.requestDevice();
+  device.lost.then((i) => log("device lost: " + i.message));
+  let gpuErr = null;
+  device.onuncapturederror = (e) => { gpuErr = gpuErr ?? e.error.message; log("GPU error: " + e.error.message); };
+  const qp = new URLSearchParams(location.search);
+  const m = await (await fetch(qp.get("manifest") ?? "../web/manifest.json")).json();
+  const fx = (await (await fetch("fixture.json")).json()).queries;
+  const f32 = async (u) => new Float32Array(await (await fetch(u)).arrayBuffer());
+  const ref = await f32(`vectors-${m.variant}.f32`), full = await f32("vectors.f32");
+  const t0 = performance.now();
+  const eng = await LateEngine.create(device, m, partsSource([{ url: "../out/" + m.file }]));
+  const loadMs = performance.now() - t0;
+  log(`loaded ${m.file} (${(m.file_bytes / 1e6).toFixed(1)} MB) in ${(loadMs / 1000).toFixed(1)} s; GPU buffers ${(eng.gpuBytes / 1e6).toFixed(1)} MB, largest ${(eng.maxBuffer / 2 ** 20).toFixed(1)} MiB`);
+  const d = m.out_dim, rows = [];
+  let off = 0;
+  for (const [qi, q] of fx.entries()) {
+    const tp = performance.now();
+    const r = await eng.encode(q.ids);
+    const ms = performance.now() - tp;
+    let cmin = 1, fmin = 1, mx = 0, fsum = 0;
+    for (let i = 0; i < Math.min(r.n, q.n); i++) {
+      let c = 0, cf = 0;
+      for (let j = 0; j < d; j++) {
+        const a = r.vecs[i * d + j], b = ref[(off + i) * d + j];
+        c += a * b; cf += a * full[(off + i) * d + j]; mx = Math.max(mx, Math.abs(a - b));
+      }
+      cmin = Math.min(cmin, c); fmin = Math.min(fmin, cf); fsum += cf;
+    }
+    rows.push({ q: qi, tokens: q.ids.length, n: r.n, ref_n: q.n, span: JSON.stringify(r.span), ref_span: JSON.stringify(q.span ?? null),
+      cosMin: cmin, maxdiff: mx, fullMin: fmin, fullMean: fsum / q.n, ms });
+    off += q.n;
+  }
+  window.result = { loadMs, rows, gpuErr, gpuBytes: eng.gpuBytes, maxBuffer: eng.maxBuffer, variant: m.variant,
+    cosMin: Math.min(...rows.map((x) => x.cosMin)), maxdiff: Math.max(...rows.map((x) => x.maxdiff)),
+    shapesOk: rows.every((x) => x.n === x.ref_n && x.span === x.ref_span) };
+} catch (e) { log("ERROR " + (e?.stack || e)); window.result = { error: String(e?.stack || e) }; }
+</script>
