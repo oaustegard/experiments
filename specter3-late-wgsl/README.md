@@ -35,22 +35,33 @@ normalization. One query holds at most 256 tokens (`create(..., { maxTokens })` 
 matrices are gq4 (4-bit codes on Lloyd-Max levels with an fp16 scale per 32 weights, stored in a randomized-Hadamard
 basis that the engine applies to the activations) or int8 per output row. The token table, 248,320 × 1024, is most of
 the file: 254 MB as int8, 147 MB at 4 bits. It is split into row ranges so no buffer passes WebGPU's default 128 MiB
-binding limit. Three test packs built by round-to-nearest (`--rtn`, no calibration) measured:
+binding limit.
 
-| pack | file | mean token cosine to fp32 (90 tokens) | worst |
-|---|---|---|---|
-| int8 matrices, int8 table | 496 MB | 0.99985 | 0.99911 |
-| gq4 matrices, int8 table | 391 MB | 0.98949 | 0.96712 |
-| gq4 matrices, 4-bit table | 284 MB | 0.98945 | 0.97057 |
+The shipped pack, `web/manifest.json` with `out/late-gq4-embed_rtn4.bin` (283.5 MB), holds gq4 layer matrices fitted
+by GPTQ (calibrated on 1,500 SPECTER-Bench queries) and a 4-bit token table (asymmetric, fp16 scale and 4-bit zero
+point per 32). `run/quant.py` chose it by retrieval on the MSD fixture: 260 identifier and 181 description test
+queries with the biomedical instruction, scored by MaxSim against bf16 document tokens. Change in R@10 against the
+bf16 query encoder (paired bootstrap, 95% CI); token cosine to fp32 over all 634 queries:
 
-The shipped format is not chosen yet. `run/quant.py` fits gq4 by GPTQ (calibrated on 1,500 SPECTER-Bench queries)
-and scores each format by retrieval on the MSD queries, into `results/quant.json`.
+| weights | size | token cosine mean / worst | identifier | description |
+|---|---|---|---|---|
+| bf16 (R@10) | 988 MB | 1 | 0.889 | 0.403 |
+| int8 layers, bf16 table | 749 MB | 0.99987 / 0.997 | −0.000 [−0.002, +0.001] | −0.001 [−0.003, +0.002] |
+| int8 table alone | 734 MB | 1.00000 / 1.000 | −0.001 [−0.002, 0.000] | −0.001 [−0.002, 0.000] |
+| 4-bit table alone | 626 MB | 0.99963 / 0.981 | −0.001 [−0.002, 0.000] | −0.005 [−0.009, −0.001] |
+| gq4 layers | 644 MB | 0.99659 / 0.946 | −0.003 [−0.005, −0.001] | −0.003 [−0.008, +0.002] |
+| plain 4-bit layers (rounded, zero point per 32) | 648 MB | 0.96453 / 0.793 | −0.005 [−0.010, +0.001] | −0.025 [−0.039, −0.012] |
+| int8 layers, 4-bit table | 388 MB | 0.99950 / 0.980 | −0.000 [−0.002, +0.001] | −0.005 [−0.009, −0.001] |
+| **gq4 layers, 4-bit table (shipped)** | **283 MB** | 0.99617 / 0.888 | −0.003 [−0.005, −0.000] | −0.005 [−0.011, +0.002] |
+
+GPTQ in the rotated basis takes 4-bit layers from −0.025 to −0.003 on description queries. The 4-bit table costs
+0.005 on descriptions whatever the layers are. Results: `results/quant.json`.
 
 ## Status
 
-The engine matches the PyTorch reference on the same weights for every format it reads: worst token cosine
-0.99999988 over 90 token vectors, in headless Chromium on SwiftShader (a CPU WebGPU) at WebGPU's default device
-limits. It has not run on a real GPU yet.
+The engine matches the PyTorch reference on the same weights for every format it reads: on the shipped pack the worst
+token cosine is 0.99999993 over 90 token vectors, in headless Chromium on SwiftShader (a CPU WebGPU) at WebGPU's
+default device limits. It has not run on a real GPU yet, and no page hosts it.
 
 ## Files
 
@@ -58,7 +69,7 @@ limits. It has not run on a real GPU yet.
 |---|---|
 | `run/late.py` | The reference: the query encoder in plain PyTorch from `modeling_qwen3_5.py` and the checkpoint's sentence-transformers modules; worst 1 − cos 1.2e-7 against `MultiVectorEncoder.encode_query` in fp32 |
 | `run/ref.py` | Writes `test/fixture.json` (5 queries: ids, instruction span, kept tokens) and `test/vectors.f32` from the HF model |
-| `run/quant.py` | The weight-format sweep: calibration data, Hessians, GPTQ, MSD retrieval per variant |
+| `run/quant.py` | The weight-format sweep: calibration data, Hessians, GPTQ, MSD retrieval per variant (`results/quant.json`) |
 | `run/export.py` | The `.bin` and manifest; `--check` decodes the file with numpy alone, compares it with the quantizer's weights and writes `test/vectors-<variant>.f32` from `run/late.py` on the decoded weights |
 | `run/tok_cases.py` | `test/tok_cases.json`: Python token ids for 945 query strings |
 | `web/late.js` | `LateEngine`: streaming loader, kernels, `encode(ids)` |
