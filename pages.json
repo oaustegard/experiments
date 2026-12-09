@@ -530,6 +530,12 @@
       "experiment": "nemotron-parse-pack",
       "path": "nemotron-parse-pack/web",
       "blurb": "NVIDIA's Nemotron 3.5 Parse (631M parameters) reading a page or a PDF into Markdown with a box, a class and a reading order for every block, tables included, on your GPU through hand-written WebGPU kernels. Weights packed to 8 bits (561 MB, kept by the browser, within a point of full precision on Omni Parse Bench); about 9 s to read a full page on a laptop GPU, then the text at about 55 tokens a second. The older Nemotron Parse 2.0 loads with ?pack=v1"
+    },
+    {
+      "title": "Basil-1B diffusion LM in the browser",
+      "experiment": "basil-webgpu",
+      "path": "basil-webgpu/web",
+      "blurb": "Rhine AI Lab's Basil-1B, a looped block-diffusion language model for math and code, writing in the tab through onnxruntime-web on WebGPU from an int4 ONNX export (703 MB, kept by the browser). Each 32-token block starts as random tokens and is refined in place, one or more tokens committed per pass, and the page shows the block as it settles. The int4 graph answers the same as full precision on our checks; one token per pass or several above a confidence threshold"
     }
   ]
 }

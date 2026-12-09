@@ -4,6 +4,8 @@ One ONNX graph, `basil1b_step_int4.onnx` (+ `.onnx.data`), runs **one forward pa
 over one 32-token block**. The host (JS) owns everything else: the prompt, the
 KV cache, the random numbers and the decoding loop. `stepwise.py` in this folder
 is this contract as running code; when the two disagree, the code is right.
+"The reference" below is the upstream Basil inference code,
+github.com/Rhine-AI-Lab/basil.
 
 The same graph does both kinds of pass. They differ only in what you feed and
 which outputs you fetch:
@@ -13,16 +15,16 @@ which outputs you fetch:
 | **extend** (cache a finished block) | the block's 32 committed tokens | `0.0` | zeros | `present.*` only |
 | **denoise** (refine the current block) | the block's current 32 tokens `xt` | `-ln(alpha)` | zeros on the block's first pass, else the previous pass's `latent_out` | `token`, `prob`, `entropy`, `latent_out` |
 
-## Inputs (63)
+## Inputs (63: 5 fixed + 58 KV)
 
 | name | dtype | shape | meaning |
 |---|---|---|---|
 | `input_ids` | int64 | `[1, 32]` | token ids of this block |
 | `positions` | int64 | `[1, 32]` | absolute positions `lo .. lo+31`, where `lo` = number of tokens already in the cache |
 | `sigma` | float32 | `[1]` | noise level; `0.0` for extend, `-ln(alpha_step)` for denoise |
-| `latent` | float32 | `[1, 32, 2048]` | loophole self-conditioning. All zeros means "no latent" exactly (the norm has no bias) |
+| `latent` | float32 | `[1, 32, 2048]` | loophole self-conditioning: the previous pass's last hidden state, fed back into this pass's input (arXiv 2510.19304). All zeros means "no latent" exactly: the model's norm has no learned bias, so a zero latent normalizes to zero (the graph passes an explicit zero bias to its LayerNormalization nodes) |
 | `loop_noise` | float32 | `[1, 32, 2048]` | **standard normal** N(0,1), freshly drawn for every pass, extend passes included. The graph scales it by `2048^-0.5` itself |
-| `past_key_values.{i}.key` | float32 | `[1, 32, past_len, 64]` | i = 0..28 |
+| `past_key_values.{i}.key` | float32 | `[1, 32, past_len, 64]` | i = 0..28; `past_len` is the number of cached positions, 0 when empty |
 | `past_key_values.{i}.value` | float32 | `[1, 32, past_len, 64]` | i = 0..28 |
 
 ## Outputs (62)
@@ -40,7 +42,7 @@ Full `[32, 65536]` logits never leave the graph.
 
 ## KV layout
 
-- 29 slots, **indexed by executed step, not by layer**. Execution order is layers
+- 29 slots (2 + 5×4 + 7 executed blocks), **indexed by executed step, not by layer**. Execution order is layers
   `0,1 | 2,3,4,5,6 | 2,3,4,5,6 | 2,3,4,5,6 | 2,3,4,5,6 | 7,...,13`. The looped
   layers produce different keys on each of their 4 visits, so slots 2..21 are
   four separate sets. Treat the 58 tensors as opaque.
@@ -106,6 +108,10 @@ on the 32nd. `alpha[32]` is never used. Extend passes use `sigma = 0` exactly.
 
 ## Stepwise loop
 
+In the loop, `x0` is the committed token sequence so far, `xt` the current
+block's tokens (random until committed), `lo` the block's first absolute
+position, and `n_valid` the number of in-budget positions in the block.
+
 ```
 prompt  = build_prompt(text)                      # length is a multiple of 32
 x0      = prompt
@@ -166,29 +172,30 @@ Things in this loop that are easy to get wrong:
 8. `input_ids` and `positions` are int64 (`BigInt64Array`); `token` comes back
    int32.
 
-Differences from the reference engine, on purpose: sigma is fed in fp32 (their
-CUDA engine rounds it to bf16 first; their non-engine path does not), and the
-compute is fp32 rather than bf16.
+Difference from the reference engine, on purpose: the compute is fp32 rather
+than bf16.
 
 ## Running it under onnxruntime-web / WebGPU
 
-Not run here: this box has no GPU, and everything below is from reading the
-onnxruntime WebGPU provider source, not from a browser.
+Verified headless: the full run on the WASM execution provider, and WebGPU through
+SwiftShader (a software renderer) for the first block only, both matching the
+Python trace pass for pass (see README). No run on a real GPU yet.
 
-- Opset 17 plus `com.microsoft` v1. Ops: Add, ArgMax, Cast, Concat, Constant,
-  Cos, Div, Exp, Gather, Gemm, LayerNormalization (always with a bias input),
-  Log, MatMul, Mul, Reciprocal, ReduceMax, ReduceSum, Relu, Reshape, Sigmoid,
-  Sin, Slice, Softmax, Sub, Tanh, Transpose, Unsqueeze, and from
-  `com.microsoft`: MatMulNBits (118 nodes) and GatherBlockQuantized (1 node, the
-  token embedding). No Softplus, TopK, Trilu, random ops, If or Loop.
+- Opset 17 plus `com.microsoft` v1. A WebGPU runtime must support: Add, ArgMax,
+  Cast, Concat, Constant, Cos, Div, Exp, Gather, Gemm, LayerNormalization (the
+  graph always passes an explicit bias input), Log, MatMul, Mul, Reciprocal,
+  ReduceMax, ReduceSum, Relu, Reshape, Sigmoid, Sin, Slice, Softmax, Sub, Tanh,
+  Transpose, Unsqueeze, and from `com.microsoft`: MatMulNBits (118 nodes) and
+  GatherBlockQuantized (1 node, the token embedding).
 - MatMulNBits is `bits=4, block_size=32`, symmetric, no `zero_points` input:
   the configuration the WebGPU provider has its fast paths for.
 - If a runtime build lacks GatherBlockQuantized, re-run `quantize.py --emb fp32`
-  (+450 MB) rather than patching the graph by hand.
+  (+450 MB).
 - All activations and all graph inputs/outputs are float32. No `shader-f16`
   needed, and the pre-norm hidden state reaches magnitudes of several hundred,
   where fp16's precision is poor.
-- Load with `externalData: [{ path: 'basil1b_step_int4.onnx.data', data: <url or buffer> }]`.
+- Load with `externalData: [{ path: 'basil1b_step_int4.onnx.data', data: <url or buffer> }]`
+  (one entry per file; for the sharded export, one per shard listed in `shards.json`).
 - Keep the cache on the GPU: `preferredOutputLocation: 'gpu-buffer'` for the
   `present.*` outputs (and `latent_out`), feed the returned tensors straight
   back, and dispose the previous 58 after each extend pass. Download only

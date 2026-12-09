@@ -8,8 +8,9 @@ for (let i = 0; i < N_STEPS; i++) for (const k of ['key', 'value']) { KV_IN.push
 // alpha[s] = eps + (1-eps)*(1 - t[s]), t = linspace(1,0,33)  ->  sigma[s] = -ln(alpha[s])
 export const sigmas = Array.from({ length: BLOCK + 1 }, (_, s) => -Math.log(Math.max(Math.fround(NOISE_EPS + (1 - NOISE_EPS) * (s / BLOCK)), 1e-12)));
 
-export async function createSession(ort, { ep, modelBytes, dataUrl, dataName, log = () => {} }) {
-  const opts = { executionProviders: [ep], graphOptimizationLevel: 'all', externalData: [{ path: dataName, data: dataUrl }] };
+// externalData: [{path, data}] — one entry per external-data file the graph names (one .data, or the R2 shards).
+export async function createSession(ort, { ep, modelBytes, externalData, log = () => {} }) {
+  const opts = { executionProviders: [ep], graphOptimizationLevel: 'all', externalData };
   if (ep === 'webgpu') {
     const pref = { latent_out: 'gpu-buffer' };
     for (const n of KV_OUT) pref[n] = 'gpu-buffer';

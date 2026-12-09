@@ -8,26 +8,38 @@ The graph runs one forward pass over one 32-token block. The decoding loop lives
 in the host. **[CONTRACT.md](CONTRACT.md)** is the interface a browser page has
 to implement; `stepwise.py` is the same thing in Python.
 
-Nothing here has run on WebGPU yet. All numbers below are onnxruntime 1.29 on
-CPU (4 vCPUs, no GPU), measured 2026-12-09.
+"The reference" below means the upstream Basil inference code,
+[github.com/Rhine-AI-Lab/basil](https://github.com/Rhine-AI-Lab/basil).
+
+Verified headless, in Chromium on a box with no GPU: a full answer on the WASM
+execution provider, and WebGPU through SwiftShader (a software renderer) for the
+first block only. There has been no run on a real GPU, so no GPU speed is
+measured. The tables below are onnxruntime 1.29 on CPU (4 vCPUs), measured
+2026-12-09, except the browser table at the end.
 
 ## Files
 
 | file | what |
 |---|---|
 | `basil_ref.py` | our fp32 PyTorch re-implementation of the backbone at decode time; loads the checkpoint with strict keys |
-| `jail_ref_driver.py`, `parity.py` | run the reference repo's own model in a no-network jail on fixed inputs and compare |
+| `jail_ref_driver.py`, `parity.py` | run the reference's own model inside the jail (`scripts/jail.sh` in `oaustegard/claude-workspace`, which runs the upstream code with no network) on fixed inputs and compare |
 | `export_onnx.py` | `basil_ref.StepGraph` to ONNX, opset 17, fp32, external data |
 | `quantize.py` | MatMul to MatMulNBits (int4, block 32), embedding to GatherBlockQuantized |
 | `eval_quant.py` | single-pass parity of a quantized graph against fp32 on real decode states |
 | `prompt.py`, `stepwise.py`, `validate.py` | prompt builder, stepwise sampler, word-problem check |
+| `shard.py` | split the `.onnx.data` into ≤90 MiB shards + `shards.json` for hosting on R2 |
 | `web/` | the browser page: onnxruntime-web (WebGPU) + `@huggingface/tokenizers`, no build step. `test/` holds the headless check |
 
-Weights and ONNX files are not in the repo (the checkpoint states no license).
-Rebuild them:
+Weights and ONNX files are not in git. The int4 export is served from R2
+(Cloudflare object storage, public URL under "The browser page" below); the
+upstream checkpoint states no license. To rebuild them, `$A` is any scratch
+directory with about 8 GB free. `parity.py` also needs a checkout of the upstream
+repo and the jail; the other steps run without either.
 
 ```sh
+A=/path/to/artifacts
 # config.json, model.safetensors and tokenizer/ from the HF repo into $A/hf
+python3 -c "from huggingface_hub import snapshot_download as d; d('Rhine-AI/basil-1b', local_dir='$A/hf')"
 python3 parity.py --ckpt $A/hf
 python3 export_onnx.py --ckpt $A/hf --out $A/basil1b_step_fp32.onnx
 python3 quantize.py --src $A/basil1b_step_fp32.onnx --out $A/basil1b_step_int4.onnx
@@ -37,8 +49,10 @@ python3 validate.py --model $A/basil1b_step_int4.onnx --n 3
 
 ## Design choices
 
-- **One graph, not two.** An extend pass is the same graph with `sigma=0`, a zero
-  latent, and only the KV outputs fetched. A second graph would mean a second
+- **One graph, not two.** An extend pass (caching a finished block) is the same
+  graph with `sigma=0`, a zero latent, and only the KV outputs fetched. The
+  latent is the model's "loophole" (arXiv 2510.19304): the previous pass's last
+  hidden state, fed back into the next pass's input. A second graph would mean a second
   copy of the weights on the GPU; the output head it would skip is about 4% of a
   pass.
 - **fp32 activations.** Works without `shader-f16`, and the hidden state before
@@ -73,6 +87,10 @@ ONNX graph matches `basil_ref.py` to 1e-6 on `prob` and 6e-5 on KV.
 
 ## Sizes
 
+adaLN is the adaptive layer norm in each block, whose scale and shift come from
+the noise level; its 15 projections are the "adaLN" column. The `_eh8` suffix
+means int8 embedding and head.
+
 | file | embedding | head | adaLN | size |
 |---|---|---|---|---|
 | `basil1b_step_fp32.onnx` | fp32 | fp32 | fp32 | 4001 MB |
@@ -99,9 +117,7 @@ Single pass, 6 passes of one block replayed with identical inputs (`eval_quant.p
 | blocks int8, emb/head int4 | - | - | 0.20 | 0.015 |
 
 Most of the hidden-state error comes from the int4 blocks; int4 on the embedding
-and head moves the output probabilities by a further third. The clipping search
-in `quantize.py` lowers weight error by about 6% over plain max-abs rounding and
-made no measurable difference to these numbers.
+and head moves the output probabilities by a further third.
 
 End to end, stepwise sampler, no-think, 256-token budget, same seeds
 (`validate.py --n 5`):
@@ -123,23 +139,26 @@ first sentence or two. The default is the int4 embedding and head because it is
 134 MB smaller and nothing measured here argues against it; a real ranking needs
 a few hundred GSM8K items.
 
-One pass is 32 positions through 29 block executions. A 32-token block costs 32
+One pass is 32 positions through 29 block executions (the model has 14 blocks;
+layers 2 to 6 run 4 times: 2 + 5×4 + 7 = 29). A 32-token block costs 32
 denoise passes plus one extend pass, so the stepwise sampler on this CPU yields
 about 2.4 tokens/s. The 8-bit MatMulNBits kernel is what makes the emb/head-int8
 file slower on CPU.
 
 ## The browser page (`web/`)
 
-Open it with the folder that holds the model files as `?model=`:
+Open https://austegard.com/experiments/basil-webgpu/web/ and press "Load Basil-1B int4", or go straight there
+with `?model=default`. The default weights are on the austegard-media R2 bucket at
+`https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/basil-1b-int4/`: the graph, `shards.json` and eight
+weight shards of at most 90 MiB (`shard.py` splits the single `.onnx.data`), plus `tokenizer.json`. The
+upstream checkpoint states no license.
 
-    https://austegard.com/experiments/basil-webgpu/web/?model=<base URL>
-
-`<base URL>` is a folder containing `basil1b_step_int4.onnx`, `basil1b_step_int4.onnx.data` and
-`tokenizer.json` (+ optional `tokenizer_config.json`); it must allow CORS. No weight URL is hardcoded: the
-checkpoint states no license. Other query parameters: `onnx=<file name>` for another variant, `tok=<url>` for a
-tokenizer elsewhere (also tried: `<base>/tokenizer/` and `<base>/hf/tokenizer/`), `ep=wasm` for the slow CPU
-path, `seed=<n>` for a reproducible run, `mode=thresh&th=0.9`, `log=1` for the agent log (relay.js).
-Without `?model=`, pick the `.onnx`, `.onnx.data` and `tokenizer.json` files in the page.
+`?model=<base URL>` loads another folder (it must allow CORS) holding the `.onnx` with either its single
+`.onnx.data` or `shards.json` and the shards, and `tokenizer.json` (+ optional `tokenizer_config.json`).
+Other query parameters: `onnx=<file name>` for another variant, `tok=<url>` for a tokenizer elsewhere (it
+falls back to `<base>/tokenizer/` and `<base>/hf/tokenizer/`), `ep=wasm` for the slow CPU path, `seed=<n>` for a
+reproducible run, `mode=thresh&th=0.9`, `log=1` for the page log (`relay.js`, a logging helper that sends the page's log to the author's session). The file picker takes the
+`.onnx`, its `.onnx.data` or all `.bin` shards, and `tokenizer.json`.
 
 The download streams into OPFS with a progress bar and is reused on the next visit ("Clear cache" deletes
 it). Run shows each 32-token block being denoised (uncommitted positions are dots), commits tokens into the
@@ -148,15 +167,13 @@ output as blocks finish, and reports tok/s, passes/s, ms/pass and the adapter. T
 disposed after each extend pass, only `token` and `prob` read back, fresh Box-Muller noise every pass.
 
 The second decoding mode, multi-commit, commits every open position whose probability is at least the
-threshold (default 0.9) in a pass, and always the single best one. It is our approximation, not Basil's
-`gated_of`; sigma follows the number of committed positions.
-
-`build.json` holds a build id; the page compares it with its own and reloads once when it is stale.
-Logs go through `relay.js` (`Relay.start({page: 'basil-webgpu'})`).
+threshold (default 0.9) in a pass, and always the single best one. It is an approximation, not the
+reference's `gated_of` (the upstream repo's recommended multi-token decoder); sigma follows the number of
+committed positions.
 
 ### Headless check
 
-    python3 web/test/trace.py --seed 1 --out web/test/trace-marbles-seed1.json   # Python reference (already committed)
+    python3 web/test/trace.py --seed 1 --out web/test/trace-marbles-seed1.json   # Python reference trace
     node web/test/run.mjs --ep wasm        # or --ep webgpu
 
 `run.mjs` serves `web/` and `/home/user/basil-artifacts` on localhost, runs the marbles question in

@@ -32,9 +32,9 @@ progress { width:100%; } .note { font-size:13px; color:var(--muted); margin:0; }
 
   <section>
     <h2>Model</h2>
-    <p class="note" id="msrc">Open this page with <code>?model=&lt;base URL&gt;</code> (the folder holding <code>basil1b_step_int4.onnx</code>, its <code>.onnx.data</code> and <code>tokenizer.json</code>), or pick the files here.</p>
+    <p class="note" id="msrc"><button id="loaddef">Load Basil-1B int4 (703 MB, kept by the browser after the first download)</button> Or add <code>?model=&lt;base URL&gt;</code> to the address (a CORS-enabled folder with the model files), or pick the files here.</p>
     <div class="row">
-      <input type="file" id="pick" multiple accept=".onnx,.data,.json">
+      <input type="file" id="pick" multiple accept=".onnx,.data,.bin,.json">
       <button id="load">Load picked files</button>
       <button id="clear" title="Delete the cached copy of the downloaded model">Clear cache</button>
     </div>
@@ -47,14 +47,14 @@ progress { width:100%; } .note { font-size:13px; color:var(--muted); margin:0; }
     <h2>Prompt</h2>
     <textarea id="prompt">Sara has 4 bags with 6 marbles in each bag. She gives 5 marbles to her brother. How many marbles does Sara have left?</textarea>
     <div class="row">
-      <label class="c"><input type="checkbox" id="think"> think mode</label>
+      <label class="c"><input type="checkbox" id="think"> think mode <span class="note">(on: the model reasons inside &lt;think&gt;…&lt;/think&gt; before answering; off: it answers directly, shorter)</span></label>
       <label class="c">max new tokens <input type="number" id="maxnew" value="256" min="32" step="32"></label>
       <label class="c">decoding
-        <select id="mode"><option value="step">stepwise (1 token per pass, the contract)</option><option value="thresh">multi-commit by probability (our approximation)</option></select>
+        <select id="mode"><option value="step">stepwise (1 token per pass, matches the model's reference decoder)</option><option value="thresh">multi-commit by probability (faster, may change the output)</option></select>
       </label>
       <label class="c" id="thwrap" hidden>threshold <input type="number" id="th" value="0.9" min="0.05" max="1" step="0.05"></label>
     </div>
-    <p class="note" id="thnote" hidden>Multi-commit is our own approximation, not Basil's <code>gated_of</code>: every open position whose probability is at least the threshold commits in a pass, and the single best one always does. It is faster and less faithful than the stepwise reference.</p>
+    <p class="note" id="thnote" hidden>Multi-commit fixes every position whose probability is at least the threshold in each pass, and always the single most likely one. It needs fewer passes, but the text may differ from stepwise decoding.</p>
     <div class="row"><button class="primary" id="run" disabled>Run</button><button id="stop" disabled>Stop</button><span class="note" id="seedn"></span></div>
   </section>
 

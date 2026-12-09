@@ -43,7 +43,7 @@ async function adapterInfo() {
   return { ep, vendor: i.vendor, architecture: i.architecture, device: i.device, description: i.description, features: [...a.features].includes('shader-f16') ? 'shader-f16' : '', maxBuffer: a.limits.maxBufferSize, maxStorageBinding: a.limits.maxStorageBufferBindingSize };
 }
 
-async function loadModel({ modelFile, dataFile, dataName, tokJson, tokCfg, label }) {
+async function loadModel({ modelFile, data, tokJson, tokCfg, label }) {
   setErr(null); $('run').disabled = true;
   const T0 = performance.now();
   const o = await loadOrt();
@@ -54,9 +54,9 @@ async function loadModel({ modelFile, dataFile, dataName, tokJson, tokCfg, label
   state.pb = new PromptBuilder(tokJson, tokCfg);
   R.log('tokenizer ready', { ids: state.pb.ids });
   const modelBytes = new Uint8Array(await modelFile.arrayBuffer());
-  const dataUrl = URL.createObjectURL(dataFile);
+  const externalData = data.map((d) => ({ path: d.name, data: URL.createObjectURL(d.file) }));
   $('mstat').textContent = 'Creating the session (uploading weights)...';
-  const session = await createSession(o, { ep, modelBytes, dataUrl, dataName, log: R.log });
+  const session = await createSession(o, { ep, modelBytes, externalData, log: R.log });
   state.engine = new Engine(o, session);
   $('mstat').textContent = `Ready in ${((performance.now() - T0) / 1000).toFixed(1)} s (${label}).`;
   $('prog').hidden = true; $('run').disabled = false;
@@ -66,27 +66,34 @@ async function loadModel({ modelFile, dataFile, dataName, tokJson, tokCfg, label
 
 async function loadFromUrl(base) {
   const b = base.replace(/\/+$/, '');
-  const onnxName = Q.get('onnx') || 'basil1b_step_int4.onnx';
-  const dataName = onnxName + '.data';
   const t = performance.now();
   const fetchJson = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); };
+  // shards.json (written by ../shard.py) lists the weight shards; without it, one <onnx>.data file.
+  let manifest = null; try { manifest = await fetchJson(`${b}/shards.json`); } catch (e) { /* single file */ }
+  const onnxName = Q.get('onnx') || manifest?.onnx || 'basil1b_step_int4.onnx';
+  const dataNames = manifest ? manifest.shards.map((s) => s.name) : [onnxName + '.data'];
   let tokJson = null, tokBase = null;
   const cands = Q.get('tok') ? [Q.get('tok')] : [`${b}/tokenizer.json`, `${b}/tokenizer/tokenizer.json`, `${b}/hf/tokenizer/tokenizer.json`];
   for (const u of cands) { try { tokJson = await fetchJson(u); tokBase = u; break; } catch (e) { /* next */ } }
   if (!tokJson) throw new Error('tokenizer.json not found under ' + b + ' (tried ' + cands.join(', ') + '); pass ?tok=<url>');
   let tokCfg = {}; try { tokCfg = await fetchJson(tokBase.replace(/tokenizer\.json$/, 'tokenizer_config.json')); } catch (e) { /* optional */ }
   const m = await getFile(`${b}/${onnxName}`, progress('graph'));
-  const d = await getFile(`${b}/${dataName}`, progress('weights'));
-  R.log('files', { graphBytes: m.bytes, dataBytes: d.bytes, cached: d.cached, ms: Math.round(performance.now() - t) });
-  await loadModel({ modelFile: m.file, dataFile: d.file, dataName, tokJson, tokCfg, label: d.cached ? 'from cache' : 'downloaded' });
+  const data = [];
+  for (const [i, name] of dataNames.entries()) {
+    const d = await getFile(`${b}/${name}`, progress(`weights ${i + 1}/${dataNames.length}`));
+    data.push({ name, file: d.file, bytes: d.bytes, cached: d.cached });
+  }
+  const cached = data.every((d) => d.cached);
+  R.log('files', { graphBytes: m.bytes, dataBytes: data.reduce((n, d) => n + d.bytes, 0), shards: data.length, cached, ms: Math.round(performance.now() - t) });
+  await loadModel({ modelFile: m.file, data, tokJson, tokCfg, label: cached ? 'from cache' : 'downloaded' });
 }
 
 async function loadFromPicker() {
   const fs = [...$('pick').files];
-  const onnx = fs.find((f) => f.name.endsWith('.onnx')), data = fs.find((f) => f.name.endsWith('.data'));
+  const onnx = fs.find((f) => f.name.endsWith('.onnx')), data = fs.filter((f) => /\.(data|bin)$/.test(f.name)).map((f) => ({ name: f.name, file: f }));
   const tok = fs.find((f) => f.name === 'tokenizer.json'), cfg = fs.find((f) => f.name === 'tokenizer_config.json');
-  if (!onnx || !data || !tok) throw new Error('Pick the .onnx, its .onnx.data and tokenizer.json (and optionally tokenizer_config.json).');
-  await loadModel({ modelFile: onnx, dataFile: data, dataName: data.name, tokJson: JSON.parse(await tok.text()), tokCfg: cfg ? JSON.parse(await cfg.text()) : {}, label: 'local files' });
+  if (!onnx || !data.length || !tok) throw new Error('Pick the .onnx, its .onnx.data (or all .bin shards) and tokenizer.json (and optionally tokenizer_config.json).');
+  await loadModel({ modelFile: onnx, data, tokJson: JSON.parse(await tok.text()), tokCfg: cfg ? JSON.parse(await cfg.text()) : {}, label: 'local files' });
 }
 
 // One run. Returns a summary; the Run button and the test harness both go through here.
@@ -142,7 +149,11 @@ $('load').onclick = () => loadFromPicker().catch(setErr);
 $('clear').onclick = async () => { await clearCache(); $('mstat').textContent = 'Cache cleared.'; R.log('cache cleared'); };
 window.basil = { run, ready: () => !!window.basilReady, ep, build: BUILD };
 
-if (Q.get('model')) {
-  $('msrc').textContent = 'Model: ' + Q.get('model');
-  loadFromUrl(Q.get('model')).catch((e) => { setErr(e); window.basilError = String(e && e.stack || e); });
-}
+// Default weights: the int4 graph and its 8 shards on the austegard-media R2 bucket (CORS allows austegard.com).
+const DEFAULT_MODEL = 'https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/basil-1b-int4';
+const startUrl = (base) => {
+  $('msrc').textContent = 'Model: ' + base;
+  loadFromUrl(base).catch((e) => { setErr(e); window.basilError = String(e && e.stack || e); });
+};
+$('loaddef').onclick = () => startUrl(DEFAULT_MODEL);
+if (Q.get('model')) startUrl(Q.get('model') === 'default' ? DEFAULT_MODEL : Q.get('model'));
