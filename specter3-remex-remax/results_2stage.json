@@ -1,0 +1,139 @@
+{
+ "meta": {
+  "n_embeddings": 292849,
+  "sets": [
+   "relish",
+   "litsearch",
+   "adhteb",
+   "abstractive_descriptions",
+   "citations_mix5_test_in",
+   "citations_mix5_test_out",
+   "patent_citations_mix5_test_in",
+   "patent_citations_mix5_test_out",
+   "paper",
+   "quote",
+   "statement",
+   "search_test_in",
+   "search_test_out",
+   "mdcr",
+   "cure",
+   "bioasq_synergy_paper",
+   "patentmatch",
+   "mir",
+   "qasper_evidence_reranking",
+   "bioasq_task_b_answer",
+   "bioasq_synergy_snippet",
+   "patrepeval_patent_cite",
+   "patrepeval_patent_paper_citation",
+   "patrepeval_paper_patent_retrieval",
+   "patrepeval_ppp_paper_patent",
+   "patrepeval_pqr_patent_paper",
+   "patrepeval_pqr_paper_patent",
+   "quote_long_query",
+   "paper_long_query"
+  ],
+  "deep_sets": [
+   "relish",
+   "abstractive_descriptions",
+   "citations_mix5_test_in",
+   "citations_mix5_test_out",
+   "patent_citations_mix5_test_in",
+   "patent_citations_mix5_test_out",
+   "paper",
+   "quote",
+   "statement",
+   "search_test_in",
+   "search_test_out",
+   "mdcr",
+   "cure",
+   "bioasq_synergy_paper",
+   "patentmatch",
+   "qasper_evidence_reranking",
+   "bioasq_task_b_answer",
+   "bioasq_synergy_snippet",
+   "patrepeval_patent_cite",
+   "patrepeval_patent_paper_citation",
+   "patrepeval_paper_patent_retrieval",
+   "patrepeval_ppp_paper_patent",
+   "patrepeval_pqr_patent_paper",
+   "patrepeval_pqr_paper_patent",
+   "quote_long_query",
+   "paper_long_query"
+  ],
+  "mean_norm": {
+   "1024": 0.09493803232908249,
+   "512": 0.10528919100761414,
+   "256": 0.11759788542985916
+  }
+ },
+ "results": [
+  {
+   "arm": "bin1024",
+   "family": "S3 binary",
+   "bytes": 128.0,
+   "rank_ndcg10": 0.8081,
+   "ret_r100": 0.8803,
+   "ret_r1000": 0.9754,
+   "ret_ndcg10": 0.8374
+  },
+  {
+   "arm": "remax1_sym_c1024",
+   "family": "remax",
+   "bytes": 128.0,
+   "rank_ndcg10": 0.8119,
+   "ret_r100": 0.8831,
+   "ret_r1000": 0.977,
+   "ret_ndcg10": 0.8379
+  },
+  {
+   "arm": "float1024",
+   "family": "float",
+   "bytes": 4096,
+   "rank_ndcg10": 0.8228,
+   "ret_r100": 0.9013,
+   "ret_r1000": 0.9815,
+   "ret_ndcg10": 0.8608
+  },
+  {
+   "arm": "remex4c1024",
+   "family": "remex",
+   "bytes": 520.0,
+   "rank_ndcg10": 0.8225,
+   "ret_r100": 0.901,
+   "ret_r1000": 0.9815,
+   "ret_ndcg10": 0.8605
+  },
+  {
+   "arm": "2st:bin1024>float1024",
+   "family": "two-stage",
+   "bytes": "128 + 4096",
+   "ret_r100": 0.9012,
+   "ret_r1000": 0.9758,
+   "ret_ndcg10": 0.8608
+  },
+  {
+   "arm": "2st:bin1024>remex4c1024",
+   "family": "two-stage",
+   "bytes": "128 + 520",
+   "ret_r100": 0.901,
+   "ret_r1000": 0.9758,
+   "ret_ndcg10": 0.8605
+  },
+  {
+   "arm": "2st:remax1_sym_c1024>float1024",
+   "family": "two-stage",
+   "bytes": "128 + 4096",
+   "ret_r100": 0.9013,
+   "ret_r1000": 0.9774,
+   "ret_ndcg10": 0.8608
+  },
+  {
+   "arm": "2st:remax1_sym_c1024>remex4c1024",
+   "family": "two-stage",
+   "bytes": "128 + 520",
+   "ret_r100": 0.901,
+   "ret_r1000": 0.9774,
+   "ret_ndcg10": 0.8605
+  }
+ ]
+}
