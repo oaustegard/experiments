@@ -66,57 +66,61 @@ Measured on Oskar's iPhone (iOS 27.2.1, Chrome iOS 158, WebKit) through the GPU 
 
 ## The hosted copy
 
-The copy is served at `/experiments/arcward-webkit-fix/web/play/`. `build_mirror.py` builds it
-from a crawl of arcward.app, which is a Vite build of ring-world commit `5c7c4d2`. It changes the
-build as follows:
+To try it, open
+[austegard.com/experiments/arcward-webkit-fix/web/play/](https://austegard.com/experiments/arcward-webkit-fix/web/play/).
+A badge in the corner says whether the multiple-scattering shader compiled and counts shaders,
+pipelines and GPU errors. Add `?log=1` to send every report to the GPU bridge's relay log, which
+`scripts/gpu_bridge.py logs` in the claude-workspace repo reads.
 
-- **The shader fix**, as above.
-- **Paths.** The game assumes it is served at `/`. Root-absolute `/assets/` URLs, including those
-  added by Vite's preload helper, are rewritten under the copy's path. The game's two checks for
-  the start page (the path `/`) also accept the copy's path; without that, the game shows "not a
-  ring address" and opens a random ring. The game opens other rings, as "New world" in its menu
-  does, by loading `/r/<ring>` from the site root, which does not exist here. `play-head.html`
-  catches those page loads with the Navigation API, loads the copy with the address in
-  `?aw-at=`, and sets the address with `history.replaceState` just before the game starts. A
-  `<base>` tag keeps the copy's relative URLs pointing at its own directory after that. Browsers
-  without the Navigation API still land on a 404 page.
-- **Cross-origin isolation.** arcward.app sends the headers that make a page cross-origin
-  isolated, which lets the game share memory between its workers through `SharedArrayBuffer`.
-  GitHub Pages cannot send them, so `coi-sw.js`, a service worker, adds them.
-- **No audio worklets.** arcward.app serves 23 audio worklets (`/assets/worklet-*.ts`) as raw
-  TypeScript, which no browser will load there either, so the copy leaves them out.
-- **Diagnostics.** `prelude.js`, prepended to every JS file, reports each shader compilation,
-  async pipeline, uncaptured GPU error and lost device on a `BroadcastChannel`. It also reports
-  the passes, attachment textures and timestamp query set of the first 25 command encoders that
-  fail validation. `play-head.html`, injected into the copy's `<head>`, shows a summary in a
-  corner badge and, when the game is opened as `play/?log=1`, sends every report to the GPU
-  bridge's relay log, where this repo's tools read it.
-- **Frame timing.** Arcward times one frame in four with a 256-slot timestamp query set. At
-  start-up `prelude.js` creates one such set and uses it on a pass. If that fails validation,
-  it hides `timestamp-query` from the device's features and the game skips its timing. This is
-  a test of one suspected cause of the errors below, not a known fix.
+`build_mirror.py` builds the copy from a crawl of arcward.app, a Vite build of ring-world commit
+`5c7c4d2`. Its changes to that build:
 
-In headless Chromium the copy runs cross-origin isolated with no GPU errors (57 shaders and 98
-pipelines in a 45-second session, fewer than the replay because a short desktop session creates
-only what it renders). The only failed requests are its telemetry POSTs to `/_/obs`, which a
-static host rejects. The address bar shows `/r/<ring>/...` while you play, as it does on
-arcward.app, so the browser's reload button lands on a 404 page; to reload the game, open
-`austegard.com/experiments/arcward-webkit-fix/web/play/` again.
+- **The shader fix:** the early return before `workgroupBarrier()` is deleted.
+- **Paths.** The game assumes it is served at the site root. Its `/assets/` URLs, including
+  those from Vite's preload helper, are rewritten under the copy's directory, and its two checks
+  for the start page `/` also accept that directory, so the game does not report "not a ring
+  address". In-game links to other rings, such as "New world" in the menu, stay inside the copy:
+  `play-head.html` catches those page loads with the Navigation API and hands the ring address
+  to the game before it starts. In a browser without the Navigation API they land on a 404 page.
+- **Cross-origin isolation.** arcward.app sends the headers that let the game share memory
+  between its workers through `SharedArrayBuffer`. GitHub Pages cannot send them, so `coi-sw.js`,
+  a service worker, adds them.
+- **No audio worklets.** arcward.app serves 23 audio worklets as raw TypeScript with
+  `content-type: video/mp2t` and `nosniff`, so no browser loads them on arcward.app either. The
+  copy leaves them out.
+- **Diagnostics.** `prelude.js`, prepended to every JS file, reports shader compilations, async
+  pipelines, uncaptured GPU errors and lost devices to the badge. For a command encoder that
+  fails validation, it reports each pass with its attachment textures and timestamp query set,
+  for the first 25 failures so a stream of errors does not swamp the log.
+- **Frame timing.** If a 256-slot timestamp query set, the kind Arcward's frame timer uses, fails
+  validation at start-up, `prelude.js` hides `timestamp-query` and the game does not time its
+  frames. This tests one suspect for the iPhone errors below.
 
-On the iPhone (10 December, first run) the multi-scatter shader compiled, with 114 shaders and
-212 pipelines and none failing, and the device was not lost. The game drew part of the scene but
-was not playable. WebKit raised 2,073 "device mismatch" validation errors in 80 seconds, each of
-which discards a command buffer. WebKit uses that message both for an object from another device
-and for an invalid object. Its source shows one way to get an invalid object: a timestamp query
-set is created invalid, with no error, when Metal cannot allocate a counter sample buffer. The
-frame-timing probe and the encoder reports above are there to find the source; a timer used on
-one frame in four cannot by itself account for up to 66 errors a second. The water-network
-worker also returned a terrain tile instead of a water network three times, a separate bug.
+In headless Chromium the copy runs cross-origin isolated with no GPU errors. The only failed
+requests are its telemetry POSTs to `/_/obs`, which a static host rejects. The address bar shows
+`/r/<ring>/...` while you play, as it does on arcward.app, so the browser's reload button lands
+on a 404 page; open the link above again instead.
 
 The shader fix is on a branch of
 [oaustegard/fork-ring-world](https://github.com/oaustegard/fork-ring-world/tree/claude/fix-webkit-multiscatter-uniformity),
-with a test that fails if the early return comes back and a work-log entry in ring-world's
-`docs/log/` format. The pull request to PaulKinlan/ring-world is not open yet.
+with a test that fails if the early return comes back. The pull request to PaulKinlan/ring-world
+is not open yet.
+
+## Open problem: the copy is not playable on the iPhone
+
+On Oskar's iPhone (Chrome iOS 158, 10 December) the copy compiled all 114 shaders and 212
+pipelines it created in 80 seconds of play, more than the replay because a longer session
+creates more. The device was not lost. The game drew part of the scene, but controls and frames
+were unusable: WebKit raised 2,073 "device mismatch" validation errors, about 26 a second on
+average and up to 66 in busy stretches. Each such error discards a whole command buffer of
+drawing work.
+
+WebKit uses "device mismatch" both for an object from another device and for an invalid object.
+WebKit's code shows one way to get an invalid object: a timestamp query set comes back invalid,
+with no error, when Metal cannot allocate a counter sample buffer. Arcward times only one frame
+in four, so that cannot explain the busiest stretches alone; the encoder reports from the next
+run should name the failing passes. Arcward's water-network worker also returned a terrain tile
+instead of a water network three times, a bug in the game rather than the copy.
 
 ## Files
 
