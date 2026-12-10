@@ -70,7 +70,7 @@ Measured on Oskar's iPhone (iOS 27.2.1, Chrome iOS 158, WebKit) through the GPU 
 To try it, open
 [austegard.com/experiments/arcward-webkit-fix/web/play/](https://austegard.com/experiments/arcward-webkit-fix/web/play/).
 A badge in the corner says whether the multiple-scattering shader compiled, counts shaders,
-pipelines and GPU errors, and shows the audio state. The hosted build is `5c7c4d2-fix9` (ring-world commit, then the
+pipelines and GPU errors, and shows the audio state. The hosted build is `5c7c4d2-fix10` (ring-world commit, then the
 copy's own revision). With `?log=1` the page also
 uploads its reports to a log that Oskar's sessions read, which is how the iPhone results below
 were collected.
@@ -101,9 +101,13 @@ were collected.
   pipelines, uncaptured GPU errors and lost devices to the badge. For a command encoder that
   fails validation, it reports each pass with its attachment textures and timestamp query set,
   for the first 25 failures so a stream of errors does not swamp the log. It also logs the
-  audio context's state, `resume()` calls and each audio worklet that loads or fails.
-- **Audio session.** `prelude.js` asks iOS for the "playback" audio session, which lets Web Audio
-  play while the ring/silent switch is set to silent.
+  audio context's state, where it was created, `resume()` calls and each audio worklet that
+  loads or fails, and the label of each on-screen button a touch lands on.
+- **Audio on iOS.** The game resumes its audio contexts on `pointerdown`, which WebKit on iOS
+  does not accept as a gesture that may start sound. `prelude.js` resumes any context still
+  suspended on the next `touchend` or `click`, unless the game suspended it itself. It also asks
+  iOS for the "playback" audio session, which lets Web Audio play while the ring/silent switch
+  is set to silent.
 - **One start per worker.** The game's four workers (render, sim, worldgen and start view) each
   start only the first time their script runs, because WebKit runs it twice (see below).
 - **Frame timing.** If a 256-slot timestamp query set, the kind Arcward's frame timer uses, fails
@@ -157,14 +161,17 @@ been tried.
 On build `5c7c4d2-fix8`, which started only the render worker once, Oskar reported on 10 December:
 
 - The Up and Down buttons do nothing while flying, and switching from Fly to Walk leaves the
-  player stuck in the air. Both belong to the sim worker. The hosted build `fix9` starts it once
-  too; it has not run on an iPhone yet.
+  player stuck in the air. Both belong to the sim worker. On the iPhone the `fix9` log shows
+  WebKit running the sim worker's script twice too, and the copy now starts it once; whether
+  the buttons work since is not yet known.
 - There is no Craft button, which the desktop game shows beside Walk and Fly. Whether the
   phone layout leaves it out on purpose is not known.
-- No sound in a browser tab (a home-screen install was not tried). The `fix9` log reports the
-  audio context and each worklet. 23 of
-  the game's 35 audio worklets do not load anywhere (see the list of changes above); the other
-  12, including ambience, footsteps and weather, should.
+- No sound in a browser tab (a home-screen install was not tried). In the `fix9` log the game's
+  audio context was created and stayed suspended, and no worklet loaded; on a Mac the same build
+  resumed it on the first click and loaded its worklets. `fix10` adds the `touchend` resume
+  described above; it has not run on an iPhone yet. 23 of the game's 35 audio worklets do not
+  load anywhere (see the list of changes above); the other 12, including ambience, footsteps
+  and weather, should.
 
 Separately, Arcward's water-network worker sometimes receives another job's result (a terrain
 tile, once a plant result) and logs "unexpected genWaterNetwork result kind"; that is in the
