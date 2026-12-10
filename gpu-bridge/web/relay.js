@@ -82,9 +82,13 @@
       cores: navigator.hardwareConcurrency || null, webgpu: !!navigator.gpu, crossOriginIsolated: !!root.crossOriginIsolated,
       started: new Date(Date.now() - (performance.now() - t0)).toISOString() };
     const body = [header, ...records.slice(0, count)].map((r) => JSON.stringify(r)).join("\n") + "\n";
+    // A PUT whose response never arrives (seen on iOS, 2026-12-10) would hold `busy` forever and
+    // stop all later uploads, so give each attempt 20 s.
+    const ctl = typeof AbortController === "function" ? new AbortController() : null;
+    const killer = ctl ? setTimeout(() => ctl.abort(), 20000) : 0;
     try {
       const res = await fetch(`${API}/repos/${repo}/contents/${path}`, {
-        method: "PUT", keepalive,
+        method: "PUT", keepalive, ...(ctl ? { signal: ctl.signal } : {}),
         headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
         body: JSON.stringify({ message: `relay: ${page} ${session} (${count} records)`, content: b64(body), branch: "main",
                                ...(sha ? { sha } : {}) }),
@@ -103,7 +107,10 @@
       }
     } catch (e) {
       show("logging failed: " + e.message, true);
+      sha = null;   // the PUT may have landed; re-read the sha before the next try
+      again = true;
     } finally {
+      clearTimeout(killer);
       busy = false;
       if (again) { again = false; schedule(2000); }
     }

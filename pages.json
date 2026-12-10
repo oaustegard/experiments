@@ -548,7 +548,7 @@
       "blurb": "Rhine AI Lab's Basil-1B, a looped block-diffusion language model for math and code, writing in the tab through onnxruntime-web on WebGPU from an int4 ONNX export (703 MB, kept by the browser). Each 32-token block starts as random tokens and is refined in place, one or more tokens committed per pass, and the page shows the block as it settles. The int4 graph answers the same as full precision on our checks; one token per pass or several above a confidence threshold"
     },
     {
-      "title": "Arcward on iPhone: the shader WebKit rejects",
+      "title": "Arcward on iPhone: a WebKit shader fix",
       "experiment": "arcward-webkit-fix",
       "path": "arcward-webkit-fix/web",
       "blurb": "An unofficial copy of Paul Kinlan's Arcward (arcward.app) with one WGSL shader fixed. WebKit, the engine under Safari and every iOS browser, treats a storage texture's size as varying between threads, so it rejects the workgroupBarrier() after an early return on it, and Arcward drops its multiple-scattering sky pass there. The fixed shader compiles on an iPhone, but the game still hits other WebKit errors there. A button tests your own browser; taken down on request"
