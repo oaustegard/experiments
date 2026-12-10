@@ -118,11 +118,12 @@ What the copy's log showed:
 - **First run**, opened directly: all 114 shaders and 212 pipelines it created compiled, and the
   GPU device was not lost. WebKit raised 2,073 "device mismatch" validation errors in 80 seconds.
   Each such error discards one command buffer, the batch of GPU work for (usually) one frame.
-- **Second run**: a fresh load ran 45 seconds with no errors. After the in-game "New world" link
-  every frame failed, even frames whose only passes were the scene clear and the tone map. Those
-  two passes draw into just three textures: the scene's colour and depth textures and the canvas.
-  Since the first run failed without "New world", the copy's handling of that link is not the
-  only trigger; whether arcward.app itself fails the same way on an iPhone is not known.
+- **Second run**, opened through the in-game "New world" link: every frame failed, even frames
+  whose only passes were the scene clear and the tone map. Those two passes draw into just three
+  textures: the scene's colour and depth textures and the canvas. Since the first run failed
+  without "New world", the copy's handling of that link is not the trigger. The same build ran
+  45 seconds with no errors in Chrome on Oskar's Mac. Whether arcward.app itself fails the same
+  way on an iPhone is not known.
 - **Not the frame timer.** The timestamp query set passed its start-up check, and most failing
   passes do not use it.
 
