@@ -469,6 +469,16 @@
       "blurb": "Ai2's Olmicro 275M base model (Gated DeltaNet plus attention) writing continuations in the page on a hand-written WebGPU engine, 184 MB of 4-bit weights streamed to the GPU"
     },
     {
+      "title": "SPECTER3-late search",
+      "experiment": "specter3-late-wgsl",
+      "path": [
+        "specter3-late-wgsl/web",
+        "gpu-bridge/web/relay.js",
+        "_lib/wgsl/runtime.js"
+      ],
+      "blurb": "Search 1,241 biomedical papers by an analyte's name or a description of it: Ai2's SPECTER3-late encodes the query on your GPU from a 283 MB 4-bit pack on hand-written WebGPU shaders, and MaxSim scores every paper against 2-bit codes of its token vectors, 16 MB in all"
+    },
+    {
       "title": "DOOM Arena",
       "experiment": "trm-doom",
       "path": "trm-doom/web",

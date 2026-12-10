@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPECTER3-late search in your browser</title>
+<style>
+:root { --bg:#fbfaf8; --fg:#1d1b19; --mut:#6b665f; --card:#fff; --line:#ddd8d0; --acc:#1f6f5c; --accfg:#fff; --hit:#e3f1ec; --err:#b3261e; }
+@media (prefers-color-scheme: dark) { :root { --bg:#141615; --fg:#e8ebe9; --mut:#97a19c; --card:#1c201e; --line:#333a37; --acc:#6cc7ad; --accfg:#141615; --hit:#1f3530; --err:#ff8a80; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
+main { max-width:760px; margin:0 auto; padding:16px; }
+h1 { font-size:1.35rem; margin:0 0 4px; }
+p.lead { margin:0 0 12px; color:var(--mut); font-size:.95rem; }
+input { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; flex:1; min-width:12rem; }
+button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:8px; padding:6px 10px; cursor:pointer; }
+button.primary { background:var(--acc); color:var(--accfg); border-color:var(--acc); }
+button:disabled { opacity:.5; cursor:default; }
+.row { display:flex; gap:8px; align-items:center; margin:10px 0; flex-wrap:wrap; }
+.ex { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; }
+.ex button { font-size:.8rem; text-align:left; }
+.exlabel { font-size:.8rem; color:var(--mut); margin-top:6px; }
+#status, #stats, #device, #rewritten { font-size:.85rem; color:var(--mut); margin:4px 0; }
+#status.err { color:var(--err); }
+progress { width:100%; height:8px; }
+ol#results { padding:0; margin:12px 0; list-style:none; }
+ol#results li { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0; display:grid; grid-template-columns:2.2rem 1fr auto; gap:2px 8px; }
+ol#results li.hit { background:var(--hit); }
+.rank { color:var(--mut); font-variant-numeric:tabular-nums; }
+.score { color:var(--mut); font-size:.85rem; font-variant-numeric:tabular-nums; }
+.chips { grid-column:2 / 4; display:flex; flex-wrap:wrap; gap:4px; }
+.chip { font-size:.75rem; border:1px solid var(--line); border-radius:999px; padding:0 8px; color:var(--mut); }
+.chip.on { border-color:var(--acc); color:var(--acc); font-weight:600; }
+a { color:var(--acc); }
+footer { margin-top:20px; font-size:.8rem; color:var(--mut); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+<h1>SPECTER3-late search in your browser</h1>
+<p class="lead">Search 1,241 PubMed papers labelled with the analytes of a biomarker assay catalog (Meso Scale Discovery's),
+by an analyte's name, its gene symbol or a description of it. Ai2's SPECTER3-late turns the query into one vector per
+token on your GPU, from a 283 MB 4-bit pack on hand-written WebGPU shaders. Each paper is scored against 2-bit codes
+of every token in it, computed offline: 16 MB for all 1,241 papers. Needs a browser with WebGPU.</p>
+<div class="row">
+  <input id="q" type="search" aria-label="Query" placeholder="e.g. TNF-α, IL-17A, or a description" autocomplete="off">
+  <button id="go" class="primary">Search</button>
+</div>
+<div class="exlabel">Names and symbols</div>
+<div class="ex" id="ex-id"></div>
+<div class="exlabel">Descriptions that do not name the analyte</div>
+<div class="ex" id="ex-desc"></div>
+<progress id="bar" value="0" max="1" hidden></progress>
+<div id="status">The model (283 MB) and the paper index (16 MB) download on the first search and are kept by the browser after that.</div>
+<div id="rewritten" hidden></div>
+<div id="stats"></div>
+<p id="legend" class="exlabel" hidden>Shaded results are labelled with an analyte your query names (for the description
+examples, the analyte described). Those labels are the relevance judgements behind the recall figures below.</p>
+<ol id="results" aria-live="polite"></ol>
+<div id="device"></div>
+<footer>
+Model: <a href="https://huggingface.co/allenai/specter3-late">allenai/specter3-late</a>. Queries are rewritten to
+the catalog's canonical analyte names before encoding, as the papers were when they were indexed. Nothing you type
+leaves the device. On 441 test queries (names, symbols and descriptions of 131 analytes) this page's setup scores R@10 0.883 for names and symbols, 0.400 for descriptions (0.889 and 0.403 with the full-precision model and uncompressed papers).
+<a href="https://github.com/oaustegard/experiments/tree/main/specter3-late-wgsl">Code and measurements</a>.
+</footer>
+</main>
+<script src="../../gpu-bridge/web/relay.js" onerror="void 0"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

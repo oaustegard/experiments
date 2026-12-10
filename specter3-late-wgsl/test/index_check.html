@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>MSD index scorer check</title>
+<p>Parity check for web/msdindex.js: scores test/index_cases.json's six MSD queries (stored query token vectors)
+against the 2-bit index in ../out/msd-index.bin on WebGPU and compares every document's score with the scores
+remex's RemexIndex.search gave in Python, stored in index_cases.json. Driven by test/index_check.mjs, which prints PASS
+when every score is within 1e-3 and every top-10 is the same.</p>
+<pre id="out"></pre>
+<script type="module">
+import { MaxSimIndex } from "../web/msdindex.js";
+const log = (s) => { document.getElementById("out").textContent += s + "\n"; console.log(s); };
+window.result = null;
+try {
+  const device = await (await navigator.gpu.requestAdapter()).requestDevice();
+  let gpuErr = null;
+  device.onuncapturederror = (e) => { gpuErr = gpuErr ?? e.error.message; log("GPU error: " + e.error.message); };
+  const cases = (await (await fetch("index_cases.json")).json()).cases;
+  const ix = await MaxSimIndex.create(device, await (await fetch("../out/msd-index.bin")).arrayBuffer());
+  const rows = [];
+  for (const c of cases) {
+    const t = performance.now();
+    const got = await ix.score(new Float32Array(c.qvecs), c.n);
+    const ms = performance.now() - t;
+    let mx = 0;
+    for (let d = 0; d < ix.nDocs; d++) mx = Math.max(mx, Math.abs(got[d] - c.scores[d]));
+    const topGot = ix.top(got, 10).map((x) => x.doc).join(","), topRef = ix.top(Float32Array.from(c.scores), 10).map((x) => x.doc).join(",");
+    rows.push({ text: c.text, n: c.n, maxdiff: mx, top10: topGot === topRef, ms });
+    log(`${c.n} tokens  max|diff| ${mx.toExponential(2)}  top-10 ${topGot === topRef ? "same" : "DIFFERS"}  ${ms.toFixed(0)} ms  ${c.text.slice(0, 60)}`);
+  }
+  window.result = { rows, gpuErr, maxdiff: Math.max(...rows.map((r) => r.maxdiff)), top10: rows.every((r) => r.top10) };
+} catch (e) { log("ERROR " + (e.stack || e)); window.result = { error: String(e.stack || e) }; }
+</script>
