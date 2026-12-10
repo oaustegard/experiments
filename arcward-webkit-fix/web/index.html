@@ -6,7 +6,7 @@
 <title>Arcward on iPhone: a WebKit shader fix</title>
 <meta name="description" content="An unofficial copy of Paul Kinlan's Arcward with one WGSL shader fixed so it compiles on WebKit (Safari and every iOS browser).">
 <script src="/experiments/gpu-bridge/web/relay.js"></script>
-<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-4" }); } catch (e) {}</script>
+<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-5" }); } catch (e) {}</script>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #0a0d14; color: #e6e8ee; font: 16px/1.55 system-ui, -apple-system, sans-serif; }
@@ -61,12 +61,12 @@ workgroupBarrier();</code></pre>
 <p>The same early return on a sampled texture's size compiles on WebKit, and so does one on the workgroup id alone.</p>
 
 <h2>The fix</h2>
-<p>The game dispatches one workgroup per texel of <code>msOut</code>, so the condition is never true, and WebGPU discards a write outside a texture in any case. The fix deletes the three lines of the early return. It is on <a href="https://github.com/oaustegard/fork-ring-world/tree/claude/fix-webkit-multiscatter-uniformity">a branch of a fork</a> with a test that checks the return stays removed.</p>
+<p>The game dispatches one workgroup per texel of <code>msOut</code>, so the condition is never true, and WebGPU discards a write outside a texture in any case. The fix deletes the three lines of the early return. It is on <a href="https://github.com/oaustegard/fork-ring-world/tree/claude/fix-webkit-multiscatter-uniformity">a branch of a fork of Paul Kinlan's ring-world repository</a> with a test that checks the return stays removed.</p>
 
 <h2>Recording the game's GPU calls and replaying them on an iPhone</h2>
 <p>We loaded the live build in Chromium emulating an iPhone and recorded every GPU object Arcward created: 71 shader modules, 169 pipelines and 173 textures. We then recreated each one on an iPhone in Chrome for iOS. Only the multiple-scattering shader and its pipeline failed, and the patched shader compiles there. The full write-up is in the <a href="https://github.com/oaustegard/experiments/tree/main/arcward-webkit-fix">experiment's README</a>.</p>
 
-<p class="muted">The fix restores the high-quality sky pass, but the game is still not playable on an iPhone. In every run so far the patched copy compiled all its shaders, then WebKit raised tens of GPU validation errors a second ("device mismatch"), and each one throws away a batch of drawing work. The logs point to the game starting its renderer twice, so that two GPU devices draw to one canvas. The copy now starts it only once; this has not yet been tested on an iPhone. The badge counts the errors as "GPU errors".</p>
+<p class="muted">The fix restores the high-quality sky pass, but the game is still not playable on an iPhone. In every run so far the patched copy compiled all its shaders, then WebKit raised tens of GPU validation errors a second ("device mismatch"), and each one throws away a batch of drawing work. The copy's logs from the iPhone suggest that the game's render worker script runs twice there, so that two renderers with two GPU devices draw to one canvas. The copy starts the renderer only on the script's first run; this has not been tested on an iPhone yet, and neither has the original arcward.app. The badge counts the errors as "GPU errors".</p>
 </main>
 <script>
 (function () {
