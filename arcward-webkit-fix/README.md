@@ -91,7 +91,9 @@ pipelines and GPU errors. Add `?log=1` to send every report to the GPU bridge's 
 - **Diagnostics.** `prelude.js`, prepended to every JS file, reports shader compilations, async
   pipelines, uncaptured GPU errors and lost devices to the badge. For a command encoder that
   fails validation, it reports each pass with its attachment textures and timestamp query set,
-  for the first 25 failures so a stream of errors does not swamp the log.
+  for the first 25 failures so a stream of errors does not swamp the log. For the first 20
+  encoders with render passes, it also draws into each attachment on its own, in an encoder that
+  is never submitted, and reports which attachments WebKit rejects.
 - **Frame timing.** If a 256-slot timestamp query set, the kind Arcward's frame timer uses, fails
   validation at start-up, `prelude.js` hides `timestamp-query` and the game does not time its
   frames. This tests one suspect for the iPhone errors below.
@@ -116,10 +118,14 @@ average and up to 66 in busy stretches. Each such error discards a whole command
 drawing work.
 
 WebKit uses "device mismatch" both for an object from another device and for an invalid object.
-WebKit's code shows one way to get an invalid object: a timestamp query set comes back invalid,
-with no error, when Metal cannot allocate a counter sample buffer. Arcward times only one frame
-in four, so that cannot explain the busiest stretches alone; the encoder reports from the next
-run should name the failing passes. Arcward's water-network worker also returned a terrain tile
+A second run (the copy built as `5c7c4d2-fix3`) narrowed it down. A fresh load ran 45 seconds
+with no errors. After "New world" every frame failed, even frames whose only passes were the
+scene clear and the tone map, which draw into the scene colour and depth textures and the
+canvas. The timestamp query set passed its start-up check and is absent from most failing
+passes, so frame timing is not the cause. One of those three attachment views is invalid.
+WebKit gives a view no Metal texture, and so makes it invalid without any error, when Metal
+fails to create the texture view. The attachment probes in `5c7c4d2-fix4` test each of the three
+on its own. Arcward's water-network worker also returned a terrain tile
 instead of a water network three times, a bug in the game rather than the copy.
 
 ## Files

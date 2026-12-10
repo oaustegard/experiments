@@ -54,6 +54,7 @@
     } else if (m.k === "pipe") { st.pipes++; if (!m.ok) { st.pipeErr++; R.error("pipeline failed: " + m.label + " :: " + m.err); } }
     else if (m.k === "lost") { st.lost = m.reason + " " + (m.msg || ""); R.error("device lost", m); }
     else if (m.k === "uncaptured") { st.gpuErr++; R.warn("gpu uncaptured (" + m.ctx + "): " + m.msg); }
+    else if (m.k === "viewprobe") { (m.encoderFailed || m.views.some(function (v) { return !v.ok; }) ? R.error : R.log)("attachment probe (" + m.ctx + "): encoder " + (m.encoderFailed ? "FAILED" : "ok"), { views: m.views }); }
     else if (m.k === "encerr") { st.gpuErr++; R.error("command encoder failed (" + m.ctx + "): " + m.msg, { encoder: m.encoder, passes: m.passes }); }
     else if (m.k === "device") { st.ts = m.timestampProbe; R.log("device (" + m.ctx + ")", { label: m.label, features: m.features, timestampProbe: m.timestampProbe }); }
     else if (m.k === "console") { (m.lv === "error" ? R.error : R.warn)("[" + m.ctx + "] " + m.msg); }
