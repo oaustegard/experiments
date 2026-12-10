@@ -6,7 +6,7 @@
 <title>Arcward on Safari and iOS: a one-shader fix</title>
 <meta name="description" content="An unofficial copy of Paul Kinlan's Arcward with one WGSL shader fixed so it compiles on WebKit (Safari and every iOS browser).">
 <script src="/experiments/gpu-bridge/web/relay.js"></script>
-<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-1" }); } catch (e) {}</script>
+<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-2" }); } catch (e) {}</script>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #0a0d14; color: #e6e8ee; font: 16px/1.55 system-ui, -apple-system, sans-serif; }
@@ -33,7 +33,7 @@
 
 <p>This page hosts a copy of the arcward.app build of 10 December 2026 (commit <code>5c7c4d2</code>) with that shader fixed, so the fix can be checked on a real device. The same change is on a branch ready to send to the game's repository as a pull request.</p>
 
-<div class="notice"><b>Unofficial copy, here only to show the fix.</b> Arcward and everything in it belong to Paul Kinlan (source: <a href="https://github.com/PaulKinlan/ring-world">PaulKinlan/ring-world</a>). Besides the shader, this copy rewrites asset URLs to work under this path, adds a small diagnostics badge and a service worker, and leaves out 23 audio worklets that arcward.app serves as raw TypeScript. We will take it down at any time on request; to ask, open an issue on <a href="https://github.com/oaustegard/experiments/issues">oaustegard/experiments</a>.</div>
+<div class="notice"><b>Unofficial copy, here only to show the fix.</b> Arcward and everything in it belong to Paul Kinlan (source: <a href="https://github.com/PaulKinlan/ring-world">PaulKinlan/ring-world</a>). Besides the shader, this copy rewrites asset URLs and the start-page check to work under this path, turns off the game's frame timing if timestamp queries fail, adds a small diagnostics badge and a service worker, and leaves out 23 audio worklets that arcward.app serves as raw TypeScript. We will take it down at any time on request; to ask, open an issue on <a href="https://github.com/oaustegard/experiments/issues">oaustegard/experiments</a>.</div>
 
 <div class="buttons">
   <a href="play/">Open the patched copy</a>

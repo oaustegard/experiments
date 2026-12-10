@@ -18,7 +18,7 @@
   } else { boot(); }
   R.log("isolation", { crossOriginIsolated: self.crossOriginIsolated === true });
 
-  var st = { shaders: 0, shaderErr: 0, pipes: 0, pipeErr: 0, ms: "not compiled yet", lost: null, errs: [] };
+  var st = { shaders: 0, shaderErr: 0, pipes: 0, pipeErr: 0, ms: "not compiled yet", lost: null, gpuErr: 0, ts: null };
   var badge = null;
   function draw() {
     if (!document.body) return;
@@ -29,23 +29,24 @@
       document.body.appendChild(badge);
     }
     var ok = st.ms === "compiled";
-    badge.innerHTML = "<b>Unofficial WebKit-fix copy</b> &middot; about &rarr;<br>multi-scatter shader: <b style='color:" + (ok ? "#7f7" : st.ms === "not compiled yet" ? "#ccc" : "#f77") + "'>" + st.ms + "</b><br>shaders " + st.shaders + " (" + st.shaderErr + " errors) &middot; pipelines " + st.pipes + " (" + st.pipeErr + " errors)" + (st.lost ? "<br><b style='color:#f77'>GPU device lost: " + st.lost + "</b>" : "");
+    badge.innerHTML = "<b>Unofficial WebKit-fix copy</b> &middot; about &rarr;<br>multi-scatter shader: <b style='color:" + (ok ? "#7f7" : st.ms === "not compiled yet" ? "#ccc" : "#f77") + "'>" + st.ms + "</b><br>shaders " + st.shaders + " (" + st.shaderErr + " errors) &middot; pipelines " + st.pipes + " (" + st.pipeErr + " errors)" + "<br>GPU errors " + st.gpuErr + (st.ts ? " &middot; timestamps: " + st.ts : "") + (st.lost ? "<br><b style='color:#f77'>GPU device lost: " + st.lost + "</b>" : "");
   }
   var bc; try { bc = new BroadcastChannel("awfix"); } catch (e) {}
   if (bc) bc.onmessage = function (ev) {
     var m = ev.data || {};
     if (m.k === "shader") {
       st.shaders++; if (!m.ok) { st.shaderErr++; R.error("shader failed: " + m.label + " :: " + m.err); }
-      if (m.label === "atmo-hifi ms") { st.ms = m.ok ? "compiled" : "FAILED"; R.log("atmo-hifi ms " + st.ms, { err: m.err || undefined }); }
+      if (m.label === "atmo-hifi ms") { st.ms = m.ok ? "compiled" : "FAILED"; R.log("atmo-hifi ms " + st.ms + " (" + m.ctx + ")", { err: m.err || undefined }); }
     } else if (m.k === "pipe") { st.pipes++; if (!m.ok) { st.pipeErr++; R.error("pipeline failed: " + m.label + " :: " + m.err); } }
     else if (m.k === "lost") { st.lost = m.reason + " " + (m.msg || ""); R.error("device lost", m); }
-    else if (m.k === "uncaptured") { R.warn("gpu uncaptured: " + m.msg); }
-    else if (m.k === "device") { R.log("device features", { features: m.features }); }
-    else if (m.k === "console") { (m.lv === "error" ? R.error : R.warn)("[worker] " + m.msg); }
+    else if (m.k === "uncaptured") { st.gpuErr++; R.warn("gpu uncaptured (" + m.ctx + "): " + m.msg); }
+    else if (m.k === "encerr") { st.gpuErr++; R.error("command encoder failed (" + m.ctx + "): " + m.msg, { encoder: m.encoder, passes: m.passes }); }
+    else if (m.k === "device") { st.ts = m.timestampProbe; R.log("device (" + m.ctx + ")", { label: m.label, features: m.features, timestampProbe: m.timestampProbe }); }
+    else if (m.k === "console") { (m.lv === "error" ? R.error : R.warn)("[" + m.ctx + "] " + m.msg); }
     draw();
   };
   var last = "";
-  setInterval(function () { var o = { shaders: st.shaders, shaderErr: st.shaderErr, pipes: st.pipes, pipeErr: st.pipeErr, ms: st.ms, lost: st.lost }; var j = JSON.stringify(o); if (j !== last) { last = j; R.log("status", o); } }, 5000);
+  setInterval(function () { var o = { shaders: st.shaders, shaderErr: st.shaderErr, pipes: st.pipes, pipeErr: st.pipeErr, gpuErr: st.gpuErr, ms: st.ms, lost: st.lost }; var j = JSON.stringify(o); if (j !== last) { last = j; R.log("status", o); } }, 5000);
   document.addEventListener("DOMContentLoaded", draw);
 })();
 </script>

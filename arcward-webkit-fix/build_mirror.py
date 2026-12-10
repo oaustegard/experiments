@@ -1,9 +1,10 @@
 """Build the patched Arcward mirror served at austegard.com/experiments/arcward-webkit-fix/web/play/.
 
 Input: a crawl of https://arcward.app (index.html, assets/, surfaces, models). Output: web/play/.
-Three changes to the deployed build, nothing else:
+Changes to the deployed build:
   1. the WebKit fix: drop the early return before workgroupBarrier() in buildMultiScatter;
-  2. root-absolute /assets/ URLs rewritten under BASE (the app assumes it is served at /);
+  2. root-absolute /assets/ URLs rewritten under BASE, and BASE accepted wherever the app
+     checks for the root path "/" (the app assumes it is served at /);
   3. a diagnostics prelude in every JS file and a status badge, relay logging and a
      cross-origin-isolation service worker in index.html.
 """
@@ -18,6 +19,7 @@ OLD = "  let dim = textureDimensions(msOut);\n  if (wg.x >= dim.x || wg.y >= dim
 NEW = ("  let dim = textureDimensions(msOut);\n"
        "  // WebKit fix (austegard.com/experiments/arcward-webkit-fix): no early return before the barrier.\n")
 ABS = re.compile(r"""([`"'(])/assets/""")
+ROOT = re.compile(r"([A-Za-z_$][\w$]*)===`/`\|\|\1===``")
 
 if OUT.exists():
     shutil.rmtree(OUT)
@@ -30,7 +32,7 @@ for f in ("icon.svg", "manifest.webmanifest"):
     shutil.copy(SRC / f, OUT / f)
 
 prelude = (HERE / "prelude.js").read_text()
-patched = 0
+patched = rooted = 0
 for p in sorted((OUT / "assets").rglob("*")):
     if p.suffix not in (".js", ".ts", ".json", ".css"):
         continue
@@ -41,10 +43,15 @@ for p in sorted((OUT / "assets").rglob("*")):
     s = ABS.sub(lambda m: m.group(1) + BASE + "assets/", s)
     # Vite's preload helper prefixes "assets/..." dependency paths with the base "/".
     s = re.sub(r"function\(([a-z])\)\{return`/`\+\1\}", lambda m: "function(%s){return`%s`+%s}" % (m.group(1), BASE, m.group(1)), s)
+    # The app opens a random ring only at "/" and shows "not a ring address" for any other
+    # path that is not /r/<ring> or /w/<ring>; treat this copy's own path as "/".
+    s, n = ROOT.subn(lambda m: "%s||%s===`%s`||%s===`%sindex.html`" % (m.group(0), m.group(1), BASE, m.group(1), BASE), s)
+    rooted += n
     if p.suffix == ".js":
         s = prelude + s
     p.write_text(s)
 assert patched == 1, f"expected the shader once, patched {patched}"
+assert rooted == 2, f"expected two root-path checks, patched {rooted}"
 
 html = (SRC / "index.html").read_text()
 html = html.replace('href="/manifest.webmanifest"', f'href="{BASE}manifest.webmanifest"')

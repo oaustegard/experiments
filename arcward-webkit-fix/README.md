@@ -68,8 +68,13 @@ Measured on Oskar's iPhone (iOS 27.2.1, Chrome iOS 158, WebKit) through the GPU 
 
 `build_mirror.py` turns a crawl of arcward.app into `web/play/`. It makes three changes: the
 shader fix, root-absolute `/assets/` URLs rewritten under this path (including Vite's preload
-helper), and diagnostics. Each JS file gets `prelude.js`, which reports every shader compilation,
-async pipeline, uncaptured GPU error and lost device on a `BroadcastChannel`. `play-head.html`
+helper, and the two checks for the root path, which otherwise make the game show "not a ring
+address"), and diagnostics. Each JS file gets `prelude.js`, which reports every shader
+compilation, async pipeline, uncaptured GPU error and lost device on a `BroadcastChannel`. For
+the first 25 command encoders that fail validation, it also reports each pass with the textures
+behind its attachments and its timestamp query set. At start-up it tries one timestamp query set
+of the size Arcward's frame timer uses; if that fails, it hides `timestamp-query` from the
+device's features so the game does not time its frames. `play-head.html`
 shows these reports in a corner badge and sends them to the GPU bridge's relay log when the page
 is opened with `?log=1`. It also registers `coi-sw.js`, a service worker that adds the
 cross-origin isolation headers arcward.app sends and GitHub Pages cannot. The copy is the build of
