@@ -91,12 +91,11 @@ pipelines and GPU errors. Add `?log=1` to send every report to the GPU bridge's 
 - **Diagnostics.** `prelude.js`, prepended to every JS file, reports shader compilations, async
   pipelines, uncaptured GPU errors and lost devices to the badge. For a command encoder that
   fails validation, it reports each pass with its attachment textures and timestamp query set,
-  for the first 25 failures so a stream of errors does not swamp the log. For the first 20
-  encoders with render passes, it also draws into each attachment on its own, in an encoder that
-  is never submitted, and reports which attachments WebKit rejects.
+  for the first 25 failures so a stream of errors does not swamp the log, and probes each render
+  attachment on its own (see the open problem below).
 - **Frame timing.** If a 256-slot timestamp query set, the kind Arcward's frame timer uses, fails
   validation at start-up, `prelude.js` hides `timestamp-query` and the game does not time its
-  frames. This tests one suspect for the iPhone errors below.
+  frames. On the iPhone the set passed, so this changes nothing there.
 
 In headless Chromium the copy runs cross-origin isolated with no GPU errors. The only failed
 requests are its telemetry POSTs to `/_/obs`, which a static host rejects. The address bar shows
@@ -106,27 +105,37 @@ on a 404 page; open the link above again instead.
 The shader fix is on a branch of
 [oaustegard/fork-ring-world](https://github.com/oaustegard/fork-ring-world/tree/claude/fix-webkit-multiscatter-uniformity),
 with a test that fails if the early return comes back. The pull request to PaulKinlan/ring-world
-is not open yet.
+is not open yet: the account it will be opened from needs a working GitHub token.
 
 ## Open problem: the copy is not playable on the iPhone
 
-On Oskar's iPhone (Chrome iOS 158, 10 December) the copy compiled all 114 shaders and 212
-pipelines it created in 80 seconds of play, more than the replay because a longer session
-creates more. The device was not lost. The game drew part of the scene, but Oskar found it
-completely unusable. WebKit raised 2,073 "device mismatch" validation errors, about 26 a second on
-average and up to 66 in busy stretches. Each such error discards a whole command buffer of
-drawing work.
+Unresolved. On Oskar's iPhone (Chrome iOS 158, 10 December 2026) the copy compiles every shader,
+but most frames are thrown away and Oskar found it unusable: it drew only part of the scene. The
+next run, with the probe described below, should show which texture is at fault.
 
-WebKit uses "device mismatch" both for an object from another device and for an invalid object.
-A second run (the copy built as `5c7c4d2-fix3`) narrowed it down. A fresh load ran 45 seconds
-with no errors. After "New world" every frame failed, even frames whose only passes were the
-scene clear and the tone map, which draw into the scene colour and depth textures and the
-canvas. The timestamp query set passed its start-up check and is absent from most failing
-passes, so frame timing is not the cause. One of those three attachment views is invalid.
-WebKit gives a view no Metal texture, and so makes it invalid without any error, when Metal
-fails to create the texture view. The attachment probes in `5c7c4d2-fix4` test each of the three
-on its own. Arcward's water-network worker also returned a terrain tile
-instead of a water network three times, a bug in the game rather than the copy.
+What the copy's log showed:
+
+- **First run**, opened directly: all 114 shaders and 212 pipelines it created compiled, and the
+  GPU device was not lost. WebKit raised 2,073 "device mismatch" validation errors in 80 seconds.
+  Each such error discards one command buffer, the batch of GPU work for (usually) one frame.
+- **Second run**: a fresh load ran 45 seconds with no errors. After the in-game "New world" link
+  every frame failed, even frames whose only passes were the scene clear and the tone map. Those
+  two passes draw into just three textures: the scene's colour and depth textures and the canvas.
+  Since the first run failed without "New world", the copy's handling of that link is not the
+  only trigger; whether arcward.app itself fails the same way on an iPhone is not known.
+- **Not the frame timer.** The timestamp query set passed its start-up check, and most failing
+  passes do not use it.
+
+WebKit reports "device mismatch" both for an object from another GPU device and for an invalid
+object, and the game creates one device. In WebKit's source, a texture view gets no Metal (Apple's
+GPU API) texture, and so is invalid without any error, when Metal fails to create the view. So the
+working guess is that one of the three attachment views is invalid. For the first 20 frames the
+copy now draws into each attachment in a separate encoder that is never submitted, and logs which
+ones WebKit rejects.
+
+Separately, Arcward's water-network worker sometimes receives another job's result (a terrain
+tile, once a plant result) and logs "unexpected genWaterNetwork result kind"; that is in the
+game's code, not the copy's.
 
 ## Files
 
