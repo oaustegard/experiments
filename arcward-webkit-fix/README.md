@@ -70,10 +70,9 @@ Measured on Oskar's iPhone (iOS 27.2.1, Chrome iOS 158, WebKit) through the GPU 
 To try it, open
 [austegard.com/experiments/arcward-webkit-fix/web/play/](https://austegard.com/experiments/arcward-webkit-fix/web/play/).
 A badge in the corner says whether the multiple-scattering shader compiled, counts shaders,
-pipelines and GPU errors, and shows the audio state. The hosted build is `5c7c4d2-fix10` (ring-world commit, then the
-copy's own revision). With `?log=1` the page also
-uploads its reports to a log that Oskar's sessions read, which is how the iPhone results below
-were collected.
+pipelines and GPU errors, and shows the audio state. The hosted build is `5c7c4d2-fix10`: ring-world commit `5c7c4d2`, tenth
+revision of the copy. With `?log=1` the page also uploads its reports to a private log the
+maintainer reads; the iPhone results below were collected that way.
 
 `build_mirror.py` builds the copy from a crawl of arcward.app, a Vite build of ring-world commit
 `5c7c4d2`. Its changes to that build:
@@ -83,12 +82,13 @@ were collected.
 - **Paths.** The game assumes it is served at the site root. Its `/assets/` URLs, including
   those from Vite's preload helper, are rewritten under the copy's directory, and its two checks
   for the start page `/` also accept that directory. Otherwise the game reads the copy's
-  directory as a ring address (`/r/<ring>/...`, the URL of a place in the game) and rejects it. In-game links to other rings, such as "New world" in the menu, stay inside the copy:
+  directory as a place address (`/r/<ring>/...` or `/w/...`, the game's URLs for places on a
+  ring) and rejects it. In-game links to other rings, such as "New world" in the menu, stay inside the copy:
   `play-head.html` catches those page loads with the Navigation API and hands the ring address
   to the game before it starts. The address bar shows `/r/<ring>/...` while you play, so a
   reload or a shared link asks austegard.com for that path. The site's 404 page (in the
   `oaustegard.github.io` repository, not part of this build) sends any `/r/...` or `/w/...`
-  address to the copy the same way.
+  address to the copy, which hands it to the game the same way.
 - **Home screen.** The web app manifest's `start_url` and `id` point at the copy instead of the
   site root, so an icon added to the home screen opens the copy.
 - **Cross-origin isolation.** arcward.app sends the headers that let the game share memory
@@ -102,7 +102,8 @@ were collected.
   fails validation, it reports each pass with its attachment textures and timestamp query set,
   for the first 25 failures so a stream of errors does not swamp the log. It also logs the
   audio context's state, where it was created, `resume()` calls and each audio worklet that
-  loads or fails, and the label of each on-screen button a touch lands on.
+  loads or fails, and the label of each on-screen button a touch lands on, to check whether
+  the flying controls receive touches (see Open problems).
 - **Audio on iOS.** The game resumes its audio contexts on `pointerdown`, which WebKit on iOS
   does not accept as a gesture that may start sound. `prelude.js` resumes any context still
   suspended on the next `touchend` or `click`, unless the game suspended it itself. It also asks
@@ -111,8 +112,8 @@ were collected.
 - **One start per worker.** The game's four workers (render, sim, worldgen and start view) each
   start only the first time their script runs, because WebKit runs it twice (see below).
 - **Frame timing.** If a 256-slot timestamp query set, the kind Arcward's frame timer uses, fails
-  validation at start-up, `prelude.js` hides `timestamp-query` and the game does not time its
-  frames.
+  validation at start-up, `prelude.js` hides `timestamp-query`, so the game skips frame timing
+  rather than failing frames on a browser with broken timestamp queries.
 
 In headless Chromium the copy runs cross-origin isolated with no GPU errors. The only failed
 requests are its telemetry POSTs to `/_/obs`, which a static host rejects.
@@ -120,8 +121,8 @@ requests are its telemetry POSTs to `/_/obs`, which a static host rejects.
 The shader fix is on a branch of
 [oaustegard/fork-ring-world](https://github.com/oaustegard/fork-ring-world/tree/claude/fix-webkit-multiscatter-uniformity),
 with a test that fails if the early return comes back. The pull request to PaulKinlan/ring-world
-is not open yet. The double worker start is not fixed upstream either; the copy works around it
-in the built scripts.
+is not open yet. The double worker start has not been reported upstream yet; the copy works around it in the
+built scripts.
 
 ## Two starts per worker on WebKit
 
@@ -156,26 +157,25 @@ errors.
 arcward.app ships the same scripts, so it should fail the same way on an iPhone; that has not
 been tried.
 
-## Open problems on the iPhone
+## Open problems
 
-On build `5c7c4d2-fix8`, which started only the render worker once, Oskar reported on 10 December:
+On the iPhone, as of build `fix10`:
 
-- The Up and Down buttons do nothing while flying, and switching from Fly to Walk leaves the
-  player stuck in the air. Both belong to the sim worker. On the iPhone the `fix9` log shows
-  WebKit running the sim worker's script twice too, and the copy now starts it once; whether
-  the buttons work since is not yet known.
-- There is no Craft button, which the desktop game shows beside Walk and Fly. Whether the
-  phone layout leaves it out on purpose is not known.
-- No sound in a browser tab (a home-screen install was not tried). In the `fix9` log the game's
-  audio context was created and stayed suspended, and no worklet loaded; on a Mac the same build
-  resumed it on the first click and loaded its worklets. `fix10` adds the `touchend` resume
-  described above; it has not run on an iPhone yet. 23 of the game's 35 audio worklets do not
-  load anywhere (see the list of changes above); the other 12, including ambience, footsteps
-  and weather, should.
+- **Flying controls.** On an earlier build that started only the render worker once, the Up and
+  Down buttons did nothing while flying, and switching from Fly to Walk left the player stuck in
+  the air. Both belong to the sim worker, whose script WebKit also runs twice. The hosted build
+  starts it once; the buttons have not been retested on an iPhone.
+- **Sound.** In a browser tab the game's audio context stays suspended and no audio worklet
+  loads; on a Mac the same build starts its audio on the first click. The `touchend` resume
+  described above is meant to fix this and has not run on an iPhone yet. A home-screen install
+  was not tried. 23 of the game's 35 audio worklets do not load in any browser (see the list
+  of changes above); the other 12, including ambience, footsteps and weather, should.
+- **Craft.** There is no Craft button, which the desktop game shows beside Walk and Fly.
+  Whether the phone layout leaves it out on purpose is not known.
 
-Separately, Arcward's water-network worker sometimes receives another job's result (a terrain
-tile, once a plant result) and logs "unexpected genWaterNetwork result kind"; that is in the
-game's code, not the copy's.
+Separately, Arcward's water-network worker sometimes receives another job's result (a
+terrain tile, once a plant result) and logs "unexpected genWaterNetwork result kind"; that is in
+the game's code, not the copy's.
 
 ## Files
 
