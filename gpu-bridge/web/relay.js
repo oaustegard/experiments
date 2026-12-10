@@ -61,9 +61,14 @@
     if (!active) return;
     if (level === "error" || level === "warn") schedule(2000); else schedule(15000);
   }
+  // Never push back an upload that is already due: a page that warns more often than every 2 s
+  // (an iPhone raising 50 GPU errors a second, 2026-12-10) would otherwise never upload at all.
+  let due = 0;
   function schedule(ms) {
-    if (timer && ms >= 15000) return;
+    const at = performance.now() + ms;
+    if (timer && due <= at) return;
     clearTimeout(timer);
+    due = at;
     timer = setTimeout(() => { timer = 0; flush(); }, ms);
   }
   function b64(s) {
