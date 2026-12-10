@@ -110,8 +110,8 @@ is not open yet.
 
 On Oskar's iPhone (Chrome iOS 158, 10 December) the copy compiled all 114 shaders and 212
 pipelines it created in 80 seconds of play, more than the replay because a longer session
-creates more. The device was not lost. The game drew part of the scene, but controls and frames
-were unusable: WebKit raised 2,073 "device mismatch" validation errors, about 26 a second on
+creates more. The device was not lost. The game drew part of the scene, but Oskar found it
+completely unusable. WebKit raised 2,073 "device mismatch" validation errors, about 26 a second on
 average and up to 66 in busy stretches. Each such error discards a whole command buffer of
 drawing work.
 
