@@ -1,0 +1,94 @@
+;(()=>{const G=globalThis;if(G.__awfix)return;G.__awfix=1;let bc=null;try{bc=new BroadcastChannel("awfix")}catch(e){}
+const send=o=>{try{bc&&bc.postMessage(o)}catch(e){}};
+if(typeof GPUDevice!=="undefined"){const P=GPUDevice.prototype;const sm=P.createShaderModule;
+P.createShaderModule=function(d){const m=sm.call(this,d);try{m.getCompilationInfo().then(ci=>{const e=ci.messages.filter(x=>x.type==="error");send({k:"shader",label:d&&d.label,ok:!e.length,err:e.map(x=>"L"+x.lineNum+": "+x.message).join("; ")})},()=>{})}catch(e){}return m};
+for(const n of["createComputePipelineAsync","createRenderPipelineAsync"]){const f=P[n];if(f)P[n]=function(d){return f.call(this,d).then(p=>{send({k:"pipe",label:d&&d.label,ok:true});return p},e=>{send({k:"pipe",label:d&&d.label,ok:false,err:String(e&&e.message||e)});throw e})}}
+const rd=GPUAdapter.prototype.requestDevice;GPUAdapter.prototype.requestDevice=function(d){return rd.call(this,d).then(dev=>{try{send({k:"device",features:[...dev.features]});dev.addEventListener("uncapturederror",e=>send({k:"uncaptured",msg:String(e.error&&e.error.message).slice(0,600)}));dev.lost.then(i=>send({k:"lost",reason:i.reason,msg:i.message}))}catch(e){}return dev})}}
+if(typeof document==="undefined"&&typeof console!=="undefined"){for(const lv of["error","warn"]){const o=console[lv];if(typeof o!=="function")continue;console[lv]=function(...a){send({k:"console",lv,msg:a.map(x=>x instanceof Error?x.name+": "+x.message:typeof x==="string"?x:(()=>{try{return JSON.stringify(x)}catch(e){return String(x)}})()).join(" ").slice(0,1500)});return o.apply(this,a)}}}
+})();
+import{H as e,Kn as t,W as n,Wt as r,bt as i,qn as a,st as o,un as s,wt as c,zt as l}from"./frame-yield-Ci6ZZjFz.js";var u=i();function d(e){return typeof e==`object`&&!!e&&!Array.isArray(e)}function f(e,t){if(!Object.hasOwn(e,t))return null;let n=e[t];return typeof n==`number`&&Number.isFinite(n)?n:null}function p(e){return e===0?0:e}function m(e,n){if(!d(e)||!Number.isFinite(n)||n<=0)return 0;let r=f(e,`ts0`),i=f(e,`s`);if(r===null||i===null)return 0;let a=r*64;if(Number.isFinite(a)&&Number.isFinite(a+i))return p(t(a+i,n));let o=t(64,n),s=t(r,n)*o,c=t(i,n),l=Number.isFinite(s)?t(t(s,n)+c,n):c;return Number.isFinite(l)?p(l):0}function h(e,n,i){if(!d(e)||!d(n)||typeof e.circumferenceM!=`number`||!Number.isFinite(e.circumferenceM)||e.circumferenceM<=0||typeof e.widthM!=`number`||!Number.isFinite(e.widthM)||e.widthM<=0)return{activity:{skyLight:.5,eclipseBoost:0,activityLevel:0},curtains:[],stormPercent:0,phaseLabel:`QUIET`};let o=f(n,`ts0`),s=f(n,`s`),h=f(n,`u`),g=f(n,`h`);if(o===null||s===null||h===null||g===null)return{activity:{skyLight:.5,eclipseBoost:0,activityLevel:0},curtains:[],stormPercent:0,phaseLabel:`QUIET`};if((Number.isFinite(e.atmosphere?.density)?e.atmosphere.density:0)<=.005)return{activity:{skyLight:0,eclipseBoost:0,activityLevel:0},curtains:[],stormPercent:0,phaseLabel:`QUIET`};let _=e.circumferenceM,v=e.widthM*.5,y=h<0?-h:h,b=l(h,-v,v),x=m(n,_);c(e,x,b,Number.isFinite(i)?i:0,u);let S=l(Number.isFinite(u.skyLight)?u.skyLight:.5,0,1),C=r(.75,.06,S),w=!u.sunVisible&&S<.72?r(.72,.04,S):0,T=l(y/v,0,1),E=r(.35,.92,T),D=p(l(.18+C*.62+w*.55+E*.35,0,1.45)),O=p(l(w,0,1)),k=Math.round(l(D/1.45,0,1)*100),A=`QUIET`;if(O>=.3?A=`ECLIPSE`:E>=.45&&D>=.45?A=`RIM-STORM`:C>=.3&&(A=`TWILIGHT`),S>.94&&O<=.15)return{activity:{skyLight:p(S),eclipseBoost:O,activityLevel:D},curtains:[],stormPercent:k,phaseLabel:`QUIET`};let j=l(v*.78,800,v*.92),M=l(e.radiusM*.035,2400,32e3),N=l(e.rimWallHeightM?e.rimWallHeightM*.08:1600,900,14e3),P=l(N*.9,900,12e3),F=O>=.35?`solar-storm`:E>=.45?`violet-magenta`:`emerald-teal`,I=O>=.25?`violet-magenta`:`emerald-teal`,L=[],R=[-1.1,-.45,.35,1.05];for(let e=0;e<R.length;e++){let n=(R[e]??0)*M*.85,r=t(x+n,_);L.push({pos:a(r,_,j,0),spanS:M,ribbonHeightM:P,baseAltitudeM:N,intensity:p(l(.55+D*.55,.2,1.35)),palette:e%2==0?F:I,phaseOffset:p(e*.25%1)}),L.push({pos:a(r,_,-j,0),spanS:M,ribbonHeightM:P,baseAltitudeM:N,intensity:p(l(.55+D*.55,.2,1.35)),palette:e%2==0?I:F,phaseOffset:p((e*.25+.125)%1)})}return D>=.55&&L.push({pos:a(t(x+M*.3,_),_,b*.4,0),spanS:M*1.15,ribbonHeightM:P*1.15,baseAltitudeM:N*1.1,intensity:p(l(.45+D*.5,.2,1.3)),palette:F,phaseOffset:.37}),{activity:{skyLight:p(S),eclipseBoost:O,activityLevel:D},curtains:L,stormPercent:k,phaseLabel:A}}function g(e){return typeof e==`object`&&!!e&&!Array.isArray(e)}function _(e,t){return Object.hasOwn(e,t)?e[t]:void 0}function v(e){return typeof e!=`string`||e.length===0||e.length>256?null:e}var y={"emerald-teal":!0,"violet-magenta":!0,"solar-storm":!0};function b(e,t,n,r){if(typeof e!=`number`||!Number.isFinite(e))return r;let i=Math.min(Math.max(e,t),n);return i===0?0:i}function x(e){if(!g(e))return null;let t=_(e,`pos`);if(!g(t))return null;let n=_(t,`ts0`),r=_(t,`s`),i=_(t,`u`),a=_(t,`h`);if(typeof n!=`number`||typeof r!=`number`||typeof i!=`number`||typeof a!=`number`||!Number.isFinite(n)||!Number.isFinite(r)||!Number.isFinite(i)||!Number.isFinite(a))return null;let o=_(e,`palette`),s=typeof o==`string`&&Object.hasOwn(y,o)?o:`emerald-teal`,c=_(e,`phaseOffset`);return{pos:{ts0:n===0?0:n,s:r===0?0:r,u:i===0?0:i,h:a===0?0:a},spanS:b(_(e,`spanS`),120,9e4,3200),ribbonHeightM:b(_(e,`ribbonHeightM`),80,8e4,1600),baseAltitudeM:b(_(e,`baseAltitudeM`),200,12e4,1400),intensity:b(_(e,`intensity`),0,1.5,.7),palette:s,...c===void 0?{}:{phaseOffset:b(c,0,1,0)}}}function S(e){if(!Array.isArray(e)||e.length===0)return[];let t=[];for(let n=0;n<e.length&&t.length<16;n++){let r=x(e[n]);r&&t.push(r)}return t}function C(e){return g(e)?{skyLight:b(_(e,`skyLight`),0,1,.4),eclipseBoost:b(_(e,`eclipseBoost`),0,1,0),activityLevel:b(_(e,`activityLevel`),0,1.5,0)}:{skyLight:.4,eclipseBoost:0,activityLevel:0}}function w(e){let t=!1,n=n=>{if(!t&&e)try{e.postMessage(n)}catch{t=!0}};return{send(e,t,r,i){let a=v(e);if(!a)return;let o=g(i)?i:null,s=o?_(o,`active`):void 0,c=o?_(o,`reducedMotion`):void 0;n({type:`setAurora`,ringKey:a,curtains:S(t),activity:C(r),active:typeof s!=`boolean`||s,...typeof c==`boolean`?{reducedMotion:c}:{}})},setReducedMotion(e){n({type:`setReducedMotion`,reducedMotion:!!e})},clear(e){let t=v(e);n({type:`clear`,...t?{ringKey:t}:{}})},close(){if(!t){t=!0;try{e?.close()}catch{}}}}}var T=`aw-rim-aurora-styles`,E=new WeakMap,D=`
+.aw-ra-hud {
+  box-sizing: border-box;
+  position: fixed;
+  top: 204px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100dvw - 24px);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(94, 248, 200, 0.36);
+  background: rgba(11, 14, 24, 0.84);
+  color: #e6fff8;
+  font: 500 12px/1.35 system-ui, -apple-system, sans-serif;
+  pointer-events: auto;
+  transition: opacity 160ms ease;
+}
+.aw-ra-hud[data-phase="ECLIPSE"] {
+  border-color: rgba(232, 114, 255, 0.74);
+}
+.aw-ra-btn {
+  box-sizing: border-box;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: inherit;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.aw-ra-btn:focus-visible {
+  outline: 2px solid #5ef8c8;
+  outline-offset: 2px;
+}
+html.aw-clean .aw-ra-hud,
+body.aw-clean .aw-ra-hud,
+.aw-clean .aw-ra-hud,
+[data-aw-clean] .aw-ra-hud,
+.aw-photo-mode .aw-ra-hud,
+[data-aw-photo-mode] .aw-ra-hud,
+.aw-hud-hidden .aw-ra-hud,
+body:has(.aw-ui.aw-clean) .aw-ra-hud {
+  display: none;
+}
+@media (max-width: 600px) {
+  .aw-ra-hud {
+    top: auto;
+    bottom: 120px;
+    gap: 8px;
+    padding: 4px 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .aw-ra-btn {
+    min-height: 36px;
+    padding: 4px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw-ra-hud {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .aw-ra-hud {
+    forced-color-adjust: auto;
+    border: 2px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .aw-ra-btn {
+    forced-color-adjust: auto;
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .aw-ra-btn:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+`;function O(e){let t=E.get(e)??0;if(E.set(e,t+1),e.getElementById?.(T))return;let n=e.createElement(`style`);n.id=T,n.textContent=D,(e.head??e.documentElement)?.appendChild(n)}function k(e){let t=E.get(e)??0,n=Math.max(0,t-1);if(n>0)E.set(e,n);else{E.delete(e);try{typeof e.querySelector==`function`&&e.querySelector(`.aw-ra-hud`)||e.getElementById?.(T)?.remove()}catch{}}}function A(e){return typeof e==`object`&&!!e&&!Array.isArray(e)}function j(e){if(!e||typeof e!=`object`||Array.isArray(e))return``;try{return o(e)}catch{return``}}function M(e){if(e.documentElement?.classList?.contains?.(`aw-clean`)||e.documentElement?.classList?.contains?.(`aw-photo-mode`)||e.documentElement?.classList?.contains?.(`aw-hud-hidden`)||e.documentElement?.hasAttribute?.(`data-aw-clean`)||e.documentElement?.hasAttribute?.(`data-aw-photo-mode`)||e.body?.classList?.contains?.(`aw-clean`)||e.body?.classList?.contains?.(`aw-photo-mode`)||e.body?.classList?.contains?.(`aw-hud-hidden`)||e.body?.hasAttribute?.(`data-aw-clean`)||e.body?.hasAttribute?.(`data-aw-photo-mode`))return!0;if(typeof e.querySelector!=`function`)return!1;try{return e.querySelector(`.aw-ui.aw-clean`)!=null||e.querySelector(`.aw-clean, [data-aw-clean], .aw-photo-mode, [data-aw-photo-mode], .aw-hud-hidden`)!=null}catch{return!1}}function N(t,r){if(!t||!r||t.isComposing||t.keyCode===229||t.defaultPrevented||t.repeat||t.code!==`KeyA`||!t.altKey||!t.shiftKey||t.ctrlKey||t.metaKey||M(r))return!0;try{if(e(r))return!0}catch{}if(typeof r.querySelector==`function`)try{if(r.querySelector(`[aria-modal="true"]:not([hidden])`)!=null)return!0}catch{}if(typeof t.composedPath==`function`)try{let e=t.composedPath();if(Array.isArray(e)){for(let t=0;t<e.length;t++)if(n(e[t]))return!0}}catch{}return!!(n(t.target)||n(r.activeElement))}function P(e,t={}){let n=A(t)?t:{},r=n.doc??globalThis.document,i=n.win??globalThis.window,a=n.renderSender??(n.renderPort?w(n.renderPort):null),o=!1,c=!0,l=!1,u=null,d=``,f=`QUIET`,p=-1e3,m=null,g,_=null;O(r);let v=r.createElement(`div`);v.className=`aw-ra-hud`;let y=r.createElement(`span`);y.setAttribute(`role`,`status`),y.setAttribute(`aria-live`,`polite`);let b=r.createElement(`button`);b.type=`button`,b.className=`aw-ra-btn`,b.setAttribute(`aria-pressed`,`true`),b.textContent=`Aurora ON (Alt+Shift+A)`,v.appendChild(y),v.appendChild(b),r.body?.appendChild(v);let x=(e,t)=>{y.textContent=e,v.dataset.phase=t,b.setAttribute(`aria-pressed`,c?`true`:`false`),b.textContent=c?`Aurora ON (Alt+Shift+A)`:`Aurora OFF (Alt+Shift+A)`},S=()=>{if(o||!u||!d)return;let t=null;try{t=e?.readCurrentView?.()??null}catch{t=null}let n=t?.pos??{ts0:0,s:0,u:0,h:45},r=typeof t?.timeS==`number`&&Number.isFinite(t.timeS)?t.timeS:0,i=h(u,n,r);try{a?.send(d,c?i.curtains:[],i.activity,{active:c,reducedMotion:l})}catch{}if(i.phaseLabel!==f){f=i.phaseLabel;try{s.event(`render.rim_aurora.phase`,{phase:i.phaseLabel,stormPercent:i.stormPercent})}catch{}}c?i.curtains.length>0?x(`Aurora · ${i.phaseLabel} · ${i.stormPercent}%`,i.phaseLabel):x(`Aurora · QUIET (midday)`,`QUIET`):x(`Rim aurora hidden`,`QUIET`)},C=e=>{if(o)return;let t=j(e);t&&(u=e,d=t,f=`QUIET`,p=-1e3,S())},T=e=>{if(o)return;let t=!!e;if(c!==t){c=t;try{s.event(`render.rim_aurora.toggle`,{visible:c})}catch{}S()}},E=()=>{o||T(!c)},D=e=>{o||e.code!==`Escape`&&(e.code!==`KeyH`||e.altKey||e.shiftKey||e.ctrlKey||e.metaKey)&&(N(e,r)?(e.code===`Space`||e.code===`Enter`||e.code===`KeyW`||e.code===`KeyA`||e.code===`KeyS`||e.code===`KeyD`||e.code.startsWith(`Arrow`))&&e.stopPropagation():(e.stopPropagation(),e.preventDefault(),E()))};v.addEventListener(`keydown`,D),b.addEventListener(`click`,E);let M=e=>{o||N(e,r)||(e.preventDefault(),E())};if(i?.addEventListener(`keydown`,M),typeof i?.matchMedia==`function`)try{_=i.matchMedia(`(prefers-reduced-motion: reduce)`),l=!!_.matches}catch{_=null}let P=e=>{o||(l=!!e.matches,a?.setReducedMotion(l))};_?.addEventListener?.(`change`,P);let F=()=>{if(!(o||m!==null||r.hidden===!0)&&typeof i?.requestAnimationFrame==`function`)try{m=i.requestAnimationFrame(L)}catch{m=null}},I=()=>{if(m===null)return;let e=m;if(m=null,typeof i?.cancelAnimationFrame==`function`)try{i.cancelAnimationFrame(e)}catch{}},L=e=>{if(m=null,o||r.hidden===!0)return;let t=Number.isFinite(e)?e:0;u&&t-p>=500&&(p=t,S()),F()},R=()=>{o||(r.hidden===!0?I():F())};if(typeof r.addEventListener==`function`)try{r.addEventListener(`visibilitychange`,R)}catch{}e?.spec?C(e.spec):x(`Monitoring rim aurora...`,`QUIET`);try{g=e?.onRingChange?.(e=>{!o&&e?.spec&&C(e.spec)})}catch{g=void 0}return F(),{get visible(){return c},setVisible:T,toggleVisible:E,refreshNow(){o||S()},stop(){if(!o){o=!0,I();try{r.removeEventListener?.(`visibilitychange`,R)}catch{}try{g?.()}catch{}try{i?.removeEventListener(`keydown`,M)}catch{}try{v.removeEventListener(`keydown`,D)}catch{}try{_?.removeEventListener?.(`change`,P)}catch{}try{b.removeEventListener(`click`,E)}catch{}try{a?.clear(d||void 0)}catch{}try{a?.close()}catch{}try{v.remove()}catch{}k(r)}}}}export{P as attachRimAurora};

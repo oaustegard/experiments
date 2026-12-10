@@ -1,0 +1,141 @@
+{
+ "device": "iPhone",
+ "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mobile/15E148 Safari/604.1",
+ "runMs": 62554,
+ "env": {
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mobile/15E148 Safari/604.1",
+  "crossOriginIsolated": false,
+  "SharedArrayBuffer": "undefined",
+  "OffscreenCanvas": "function",
+  "Float16Array": "function",
+  "waitAsync": "function",
+  "gpu": true,
+  "wgslLanguageFeatures": [
+   "packed_4x8_integer_dot_product",
+   "pointer_composite_access",
+   "readonly_and_readwrite_storage_textures",
+   "texture_formats_tier1",
+   "unrestricted_pointer_parameters"
+  ],
+  "preferredFormat": "bgra8unorm"
+ },
+ "adapter": {
+  "info": {
+   "vendor": "apple",
+   "architecture": "apple",
+   "description": "apple"
+  },
+  "features": [
+   "depth-clip-control",
+   "depth32float-stencil8",
+   "timestamp-query",
+   "texture-compression-bc",
+   "texture-compression-bc-sliced-3d",
+   "texture-compression-etc2",
+   "texture-compression-astc",
+   "texture-compression-astc-sliced-3d",
+   "indirect-first-instance",
+   "shader-f16",
+   "rg11b10ufloat-renderable",
+   "bgra8unorm-storage",
+   "float32-filterable",
+   "float32-blendable",
+   "clip-distances",
+   "primitive-index",
+   "float16-renderable",
+   "float32-renderable",
+   "core-features-and-limits",
+   "texture-formats-tier1",
+   "texture-formats-tier2"
+  ],
+  "limits": {
+   "maxTextureDimension1D": 16384,
+   "maxTextureDimension2D": 16384,
+   "maxTextureDimension3D": 2048,
+   "maxTextureArrayLayers": 2048,
+   "maxBindGroups": 11,
+   "maxBindGroupsPlusVertexBuffers": 30,
+   "maxBindingsPerBindGroup": 65535,
+   "maxDynamicUniformBuffersPerPipelineLayout": 65535,
+   "maxDynamicStorageBuffersPerPipelineLayout": 65535,
+   "maxSampledTexturesPerShaderStage": 44,
+   "maxSamplersPerShaderStage": 22,
+   "maxStorageBuffersPerShaderStage": 44,
+   "maxStorageTexturesPerShaderStage": 44,
+   "maxUniformBuffersPerShaderStage": 44,
+   "maxUniformBufferBindingSize": 1073741824,
+   "maxStorageBufferBindingSize": 1073741824,
+   "minUniformBufferOffsetAlignment": 32,
+   "minStorageBufferOffsetAlignment": 32,
+   "maxVertexBuffers": 12,
+   "maxBufferSize": 1073741824,
+   "maxVertexAttributes": 30,
+   "maxVertexBufferArrayStride": 65532,
+   "maxInterStageShaderVariables": 31,
+   "maxColorAttachments": 8,
+   "maxColorAttachmentBytesPerSample": 64,
+   "maxComputeWorkgroupStorageSize": 32768,
+   "maxComputeInvocationsPerWorkgroup": 1024,
+   "maxComputeWorkgroupSizeX": 1024,
+   "maxComputeWorkgroupSizeY": 1024,
+   "maxComputeWorkgroupSizeZ": 1024,
+   "maxComputeWorkgroupsPerDimension": 65535,
+   "maxStorageBuffersInFragmentStage": 44,
+   "maxStorageTexturesInFragmentStage": 44,
+   "maxStorageBuffersInVertexStage": 44,
+   "maxStorageTexturesInVertexStage": 44
+  },
+  "requested": [
+   "timestamp-query",
+   "texture-compression-bc",
+   "shader-f16"
+  ]
+ },
+ "summary": {
+  "shaders": 71,
+  "badShaders": 1,
+  "pipelines": 169,
+  "badPipelines": 1,
+  "badTextures": 0,
+  "uncaptured": 0,
+  "lost": null,
+  "slowestPipelines": [
+   "world-markings 1635ms",
+   "terrain.equal 1384ms",
+   "terrain 1355ms",
+   "water.lit 1262ms",
+   "trees mesh opaque equal 1260ms",
+   "trees mesh fade 1259ms",
+   "trees mesh opaque 1257ms",
+   "trees impostor 1251ms"
+  ]
+ },
+ "failedShaders": [
+  {
+   "label": "atmo-hifi ms",
+   "f16": false,
+   "msgs": [
+    "error L372:3 call to 'workgroupBarrier' requires uniform control flow | workgroupBarrier();"
+   ],
+   "errs": [
+    "GPUValidationError: 1 error generated while compiling the shader:\n372:2: call to 'workgroupBarrier' requires uniform control flow"
+   ],
+   "ms": 2
+  }
+ ],
+ "failedPipelines": [
+  {
+   "label": "atmo-hifi ms",
+   "kind": "cp",
+   "errs": [
+    "threw: GPUPipelineError"
+   ],
+   "ms": 2
+  }
+ ],
+ "counts": {
+  "shaders": 71,
+  "pipelines": 169,
+  "textureErrors": 0
+ }
+}

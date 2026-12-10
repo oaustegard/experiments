@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<script src="/experiments/gpu-bridge/web/relay.js"></script>
+<script>
+(function () {
+  var BUILD = "5c7c4d2-fix1";
+  try { Relay.start({ page: "arcward-webkit-fix-play", build: BUILD }); } catch (e) {}
+  var R = window.Relay || { log: function () {}, warn: function () {}, error: function () {} };
+  fetch("build.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (b) {
+    if (b.build !== BUILD && !sessionStorage.getItem("aw-reloaded-" + b.build)) { sessionStorage.setItem("aw-reloaded-" + b.build, "1"); location.reload(); }
+  }).catch(function () {});
+  function boot() { var s = document.createElement("script"); s.type = "module"; s.src = "/experiments/arcward-webkit-fix/web/play/assets/main-BbNxxn-L.js"; document.head.appendChild(s); }
+  if (!self.crossOriginIsolated && "serviceWorker" in navigator && !sessionStorage.getItem("aw-coi-tried")) {
+    sessionStorage.setItem("aw-coi-tried", "1");
+    navigator.serviceWorker.register("coi-sw.js", { scope: "./" }).then(function (reg) {
+      if (navigator.serviceWorker.controller) return boot();
+      navigator.serviceWorker.addEventListener("controllerchange", function () { location.reload(); });
+      setTimeout(boot, 4000);
+    }, function (e) { R.warn("isolation service worker failed: " + e); boot(); });
+  } else { boot(); }
+  R.log("isolation", { crossOriginIsolated: self.crossOriginIsolated === true });
+
+  var st = { shaders: 0, shaderErr: 0, pipes: 0, pipeErr: 0, ms: "not compiled yet", lost: null, errs: [] };
+  var badge = null;
+  function draw() {
+    if (!document.body) return;
+    if (!badge) {
+      badge = document.createElement("a");
+      badge.href = "../";
+      badge.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483646;font:12px/1.35 system-ui,sans-serif;color:#fff;background:#000b;padding:6px 9px;border-radius:6px;text-decoration:none;max-width:70vw";
+      document.body.appendChild(badge);
+    }
+    var ok = st.ms === "compiled";
+    badge.innerHTML = "<b>Unofficial WebKit-fix copy</b> &middot; about &rarr;<br>multi-scatter shader: <b style='color:" + (ok ? "#7f7" : st.ms === "not compiled yet" ? "#ccc" : "#f77") + "'>" + st.ms + "</b><br>shaders " + st.shaders + " (" + st.shaderErr + " errors) &middot; pipelines " + st.pipes + " (" + st.pipeErr + " errors)" + (st.lost ? "<br><b style='color:#f77'>GPU device lost: " + st.lost + "</b>" : "");
+  }
+  var bc; try { bc = new BroadcastChannel("awfix"); } catch (e) {}
+  if (bc) bc.onmessage = function (ev) {
+    var m = ev.data || {};
+    if (m.k === "shader") {
+      st.shaders++; if (!m.ok) { st.shaderErr++; R.error("shader failed: " + m.label + " :: " + m.err); }
+      if (m.label === "atmo-hifi ms") { st.ms = m.ok ? "compiled" : "FAILED"; R.log("atmo-hifi ms " + st.ms, { err: m.err || undefined }); }
+    } else if (m.k === "pipe") { st.pipes++; if (!m.ok) { st.pipeErr++; R.error("pipeline failed: " + m.label + " :: " + m.err); } }
+    else if (m.k === "lost") { st.lost = m.reason + " " + (m.msg || ""); R.error("device lost", m); }
+    else if (m.k === "uncaptured") { R.warn("gpu uncaptured: " + m.msg); }
+    else if (m.k === "device") { R.log("device features", { features: m.features }); }
+    else if (m.k === "console") { (m.lv === "error" ? R.error : R.warn)("[worker] " + m.msg); }
+    draw();
+  };
+  var last = "";
+  setInterval(function () { var o = { shaders: st.shaders, shaderErr: st.shaderErr, pipes: st.pipes, pipeErr: st.pipeErr, ms: st.ms, lost: st.lost }; var j = JSON.stringify(o); if (j !== last) { last = j; R.log("status", o); } }, 5000);
+  document.addEventListener("DOMContentLoaded", draw);
+})();
+</script>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0d14" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/experiments/arcward-webkit-fix/web/play/manifest.webmanifest" />
+    <link rel="icon" href="/experiments/arcward-webkit-fix/web/play/icon.svg" type="image/svg+xml" />
+    <title>Arcward</title>
+    <style>html,body{background:#000;height:100%;margin:0;overflow:hidden}#game{width:100vw;height:100vh;display:block}#boot-message{left:50%;top:calc(max(12px, env(safe-area-inset-top,0px)) + 56px);z-index:28;box-sizing:border-box;color:#fff;background:#333c;border-radius:6px;max-width:min(36rem,100vw - 2rem);padding:.75rem 1rem;font:15px/1.45 system-ui,sans-serif;position:fixed;transform:translate(-50%)}#boot-message[data-kind=error]{background:#7a1d1dee}#boot-message[data-kind=warning]{background:#6b4e0fee}html.aw-clean #boot-message,body.aw-clean #boot-message,body:has(.aw-ui.aw-clean) #boot-message{display:none}@media (forced-colors:active){#boot-message{color:canvastext;forced-color-adjust:auto;background:canvas;border:2px solid canvastext}}</style>
+        <link rel="modulepreload" crossorigin href="/experiments/arcward-webkit-fix/web/play/assets/rolldown-runtime-DK3Fl9T5.js">
+    <link rel="modulepreload" crossorigin href="/experiments/arcward-webkit-fix/web/play/assets/frame-yield-Ci6ZZjFz.js">
+    <link rel="modulepreload" crossorigin href="/experiments/arcward-webkit-fix/web/play/assets/compose-CLTiRb73.js">
+    <link rel="modulepreload" crossorigin href="/experiments/arcward-webkit-fix/web/play/assets/flags-CDBLZt8s.js">
+    <link rel="modulepreload" crossorigin href="/experiments/arcward-webkit-fix/web/play/assets/wire-DGb99pR4.js">
+  </head>
+  <body>
+    <canvas id="game" tabindex="0"></canvas>
+    <div id="boot-message" role="status" hidden></div>
+  </body>
+</html>

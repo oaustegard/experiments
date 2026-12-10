@@ -1,0 +1,30 @@
+{
+ "bisect1": {
+  "device": "iPhone",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mobile/15E148 Safari/604.1",
+  "results": {
+   "full_original": "L372: call to 'workgroupBarrier' requires uniform control flow",
+   "full_allLanesStore": "L370: call to 'workgroupBarrier' requires uniform control flow",
+   "full_noEarlyOut": "L367: call to 'workgroupBarrier' requires uniform control flow",
+   "full_noDimReturn": true,
+   "min_nestedNonUniformIfThenReturn": true,
+   "min_nestedIfNoStore": true,
+   "min_uniformReturnOnly": true,
+   "min_nestedIfNoReturn": true,
+   "min_orCondition": true,
+   "min_loopUniformBound": true
+  }
+ },
+ "bisect2": {
+  "device": "iPhone",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mobile/15E148 Safari/604.1",
+  "results": {
+   "wgId_vs_const": true,
+   "storageTexDims_const": "L8: call to 'workgroupBarrier' requires uniform control flow",
+   "sampledTexDims_const": true,
+   "wgId_vs_storageTexDims": "L9: call to 'workgroupBarrier' requires uniform control flow",
+   "wgId_vs_uniform": true,
+   "fix_noReturn_guardStore": true
+  }
+ }
+}

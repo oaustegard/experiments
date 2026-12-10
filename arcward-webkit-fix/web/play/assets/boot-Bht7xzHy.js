@@ -1,0 +1,104 @@
+;(()=>{const G=globalThis;if(G.__awfix)return;G.__awfix=1;let bc=null;try{bc=new BroadcastChannel("awfix")}catch(e){}
+const send=o=>{try{bc&&bc.postMessage(o)}catch(e){}};
+if(typeof GPUDevice!=="undefined"){const P=GPUDevice.prototype;const sm=P.createShaderModule;
+P.createShaderModule=function(d){const m=sm.call(this,d);try{m.getCompilationInfo().then(ci=>{const e=ci.messages.filter(x=>x.type==="error");send({k:"shader",label:d&&d.label,ok:!e.length,err:e.map(x=>"L"+x.lineNum+": "+x.message).join("; ")})},()=>{})}catch(e){}return m};
+for(const n of["createComputePipelineAsync","createRenderPipelineAsync"]){const f=P[n];if(f)P[n]=function(d){return f.call(this,d).then(p=>{send({k:"pipe",label:d&&d.label,ok:true});return p},e=>{send({k:"pipe",label:d&&d.label,ok:false,err:String(e&&e.message||e)});throw e})}}
+const rd=GPUAdapter.prototype.requestDevice;GPUAdapter.prototype.requestDevice=function(d){return rd.call(this,d).then(dev=>{try{send({k:"device",features:[...dev.features]});dev.addEventListener("uncapturederror",e=>send({k:"uncaptured",msg:String(e.error&&e.error.message).slice(0,600)}));dev.lost.then(i=>send({k:"lost",reason:i.reason,msg:i.message}))}catch(e){}return dev})}}
+if(typeof document==="undefined"&&typeof console!=="undefined"){for(const lv of["error","warn"]){const o=console[lv];if(typeof o!=="function")continue;console[lv]=function(...a){send({k:"console",lv,msg:a.map(x=>x instanceof Error?x.name+": "+x.message:typeof x==="string"?x:(()=>{try{return JSON.stringify(x)}catch(e){return String(x)}})()).join(" ").slice(0,1500)});return o.apply(this,a)}}}
+})();
+import{Gn as e,Kn as t,qn as n,un as r}from"./frame-yield-Ci6ZZjFz.js";import{Wn as i}from"./src-B7L4aCzj.js";import{D as a,ct as o,ht as s}from"./src-CBSex7a3.js";import{collectOverlooksSteps as c,yieldToPage as l}from"./start-view-search-BWRvzy6V.js";var u=4,d=50,f=.85,p=.04,m=`aw-overlook-styles`,h=`
+button.aw-overlook-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 20;
+  box-sizing: border-box;
+  max-width: calc(100dvw - 24px);
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(248, 250, 252, 0.32);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  font: 500 13px/1.2 system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+:where(body:has(.aw-p-audio-captions:not([hidden]):not(:empty))) > button.aw-overlook-btn {
+  bottom: 116px;
+}
+:where(body:has(.aw-p-audio-captions:not([hidden]) .aw-cap-pill:not([hidden]) ~ .aw-cap-pill:not([hidden]))) > button.aw-overlook-btn {
+  bottom: 148px;
+}
+:where(body:has(.aw-toast.aw-show)) > button.aw-overlook-btn {
+  bottom: 168px;
+}
+:where(body:has(.aw-p-audio-captions:not([hidden]):not(:empty)):has(.aw-toast.aw-show)) > button.aw-overlook-btn {
+  bottom: 196px;
+}
+.aw-area button.aw-overlook-btn {
+  position: static;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  flex: 0 0 auto;
+  align-self: flex-end;
+}
+button.aw-overlook-btn:hover:not(:disabled) {
+  background: rgba(30, 41, 59, 0.94);
+  border-color: rgba(186, 230, 253, 0.72);
+}
+button.aw-overlook-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+button.aw-overlook-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+html.aw-clean button.aw-overlook-btn,
+body.aw-clean button.aw-overlook-btn,
+.aw-clean button.aw-overlook-btn,
+body:has(.aw-ui.aw-clean) button.aw-overlook-btn {
+  display: none;
+}
+@media (max-width: 600px) {
+  button.aw-overlook-btn {
+    right: 12px;
+    max-width: calc(100dvw - 24px);
+    min-height: 36px;
+    padding: 8px 10px;
+  }
+  .aw-area button.aw-overlook-btn {
+    position: static;
+    right: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button.aw-overlook-btn {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  button.aw-overlook-btn,
+  button.aw-overlook-btn:hover:not(:disabled) {
+    forced-color-adjust: auto;
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+    backdrop-filter: none;
+  }
+  button.aw-overlook-btn:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  button.aw-overlook-btn:disabled {
+    forced-color-adjust: auto;
+    background: ButtonFace;
+    color: GrayText;
+    border-color: GrayText;
+    opacity: 1;
+  }
+}
+`,g=new WeakMap;function _(e){if(!e||typeof e.getElementById!=`function`||!e.head||typeof e.head.append!=`function`||typeof e.createElement!=`function`)return!1;let t=g.get(e)??0;if(g.set(e,t+1),!e.getElementById(`aw-overlook-styles`)){let t=e.createElement(`style`);t.id=m,t.textContent=h,e.head.append(t)}return!0}function v(e){if(!e)return;let t=g.get(e)??0;if(t<=1){g.delete(e);try{e.getElementById?.(m)?.remove()}catch{}}else g.set(e,t-1)}function y(e){if(!e||typeof e!=`object`||Array.isArray(e)||e.ends!==`caps`)return 0;let t=e.bands;if(typeof t==`number`&&Number.isFinite(t)){if(t<2)return 0;let e=Math.floor(t);return e%2==0?Math.min(12,Math.floor(e/2)):Math.min(12,e)}return(typeof e.generator==`string`?e.generator.trim().toLowerCase():``)===`oneill-banded-v1`?3:0}function b(e,t,n){if(!Number.isFinite(e)||!Number.isFinite(t)||!Number.isFinite(n)||n<=0)return 0;let r=e%n,i=t%n,a=r*i;if(Number.isFinite(a)){let e=a%n;return e===0?0:e}let o=r<0?-1:1;r=Math.abs(r);let s=Math.floor(r),c=(r-s)*i%n,l=i;for(;s>0;)s%2==1&&(c=(c+l)%n),l=(l+l)%n,s=Math.floor(s/2);return c===0?0:o*c}function x(e,n){if(!e||typeof e!=`object`||Array.isArray(e)||!Number.isFinite(n)||n<=0)return 0;let r=Number.isFinite(e.ts0)?e.ts0:0,i=Number.isFinite(e.s)?e.s:0,a=r*64+i;if(Number.isFinite(a)){let e=t(a,n);return e===0?0:e}let o=t(64,n),s=b(r%n,o,n),c=i%n,l=t(s+c,n);return!Number.isFinite(l)||l===0?0:l}function S(n,r,i){try{let t=e(n,r,i);if(Number.isFinite(t))return t}catch{}if(!Number.isFinite(i)||i<=0)return NaN;let a=x(n,i),o=x(r,i),s=t(o-a,i);return s>i*.5&&(s-=i),s===0?0:s}function C(e,n,r=p){let i=y(e);if(i<=0||!e||!n||typeof n!=`object`||Array.isArray(n)||!Number.isFinite(e.circumferenceM)||e.circumferenceM<=0)return!1;let a=Number.isFinite(r)?Math.max(0,Math.min(.2,r)):0,o=x(n,e.circumferenceM),s=t(o/e.circumferenceM*i,1);return s>=.5-a||s<a}function w(e,r){if(!e||typeof e!=`object`||Array.isArray(e))return{ts0:0,s:0,u:0,h:0};let a=r&&typeof r==`object`&&!Array.isArray(r)?r:{ts0:0,s:0,u:0,h:0},o=Number.isFinite(e.circumferenceM)&&e.circumferenceM>0?e.circumferenceM:0,s=Number.isFinite(e.widthM)&&e.widthM>0?e.widthM*.5:0,c=Number.isFinite(a.u)?a.u:0,l=s>1?Math.max(-(s-1),Math.min(s-1,c)):c,u=l===0?0:l,d=Number.isFinite(a.h)?a.h:0;if(e.ends===`caps`&&Number.isFinite(e.radiusM)&&e.radiusM>0){let t=Math.max(0,e.radiusM*f-i);d>t&&(d=t)}let p=d===0?0:d,m=y(e);if(m<=0||o<=0||!C(e,a))return{ts0:Number.isFinite(a.ts0)&&a.ts0!==0?a.ts0:0,s:Number.isFinite(a.s)&&a.s!==0?a.s:0,u,h:p};let h=x(a,o)/o*m,g=Math.floor(h)%m,_=h-Math.floor(h)>.75?(g+1)%m:g,v=t((_+.25)/m*o,o);return n(v,o,u,p)}function T(e){return typeof e==`object`&&!!e&&!Array.isArray(e)&&Number.isFinite(e.ts0)&&Number.isFinite(e.s)&&Number.isFinite(e.u)&&Number.isFinite(e.h)}function E(e,t,n,r,i=d){if(!Array.isArray(e))return-1;let a=e.length;if(a===0)return-1;if(a===1)return 0;let o=Number.isFinite(n)&&n>=0?(Math.floor(n)+1)%a:0;if(!T(t)||!Number.isFinite(i)||!(i>0)||!Number.isFinite(r)||r<=0)return o;for(let n=0;n<a;n++){let s=(o+n)%a,c=e[s];if(!c||!T(c.pos))continue;let l=S(t,c.pos,r),u=t.u-c.pos.u;if(Number.isFinite(l)&&Number.isFinite(u)&&Math.hypot(l,u)>=i)return s}return o}function D(e){if(!e||typeof e!=`object`)return!1;let t=e;if(t.isContentEditable)return!0;let n=t.getAttribute?.(`contenteditable`)?.toLowerCase();if(n===``||n===`true`||n===`plaintext-only`)return!0;let r=t.getAttribute?.(`role`)?.toLowerCase();if(r===`textbox`||r===`searchbox`||r===`combobox`)return!0;let i=t.tagName?.toUpperCase();if(i===`TEXTAREA`||i===`SELECT`)return!0;if(i===`INPUT`){let e=t.type?.toLowerCase();return e!==`button`&&e!==`submit`&&e!==`reset`&&e!==`checkbox`&&e!==`radio`&&e!==`range`&&e!==`file`&&e!==`color`&&e!==`image`}return!1}function O(e,t){if(!e||e.defaultPrevented||e.repeat||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.key!==`g`&&e.key!==`G`&&e.key!==`n`&&e.key!==`N`)return!0;if(typeof e.composedPath==`function`)try{let t=e.composedPath();if(Array.isArray(t)){for(let e of t)if(D(e))return!0}}catch{}if(D(e.target)||D(t?.activeElement??null))return!0;if(t&&typeof t.querySelector==`function`)try{if(t.querySelector(`dialog[open]`)||t.querySelector(`[aria-modal="true"]:not([hidden])`)||t.querySelector(`.aw-ui.aw-clean`)||t.querySelector(`.aw-clean`))return!0}catch{}return!!(t?.documentElement?.classList?.contains(`aw-clean`)||t?.body?.classList?.contains(`aw-clean`))}async function k(e,t,n,r){let i=performance.now(),d=s(e);if(r.aborted)return[];if(performance.now()-i>=u){if(await l(),r.aborted)return[];i=performance.now()}let f=c(e,a(d),t,d.waterLevelM,(e,t,n)=>o(d,e,t,n),n);for(;;){let e=f.next();if(e.done)return e.value;if(r.aborted)return[];if(performance.now()-i>=u){if(await l(),r.aborted)return[];i=performance.now()}}}function A(e,t={}){let a=t&&typeof t==`object`&&!Array.isArray(t)?t:{},o={count:a.count??5,minSeparationM:a.minSeparationM??2e3,...a.maxSquares===void 0?{}:{maxSquares:a.maxSquares}},s=a.minHopM!==void 0&&Number.isFinite(a.minHopM)?Math.max(0,a.minHopM):d,c=typeof a.collect==`function`?a.collect:k,l=!1,u=!1,f,p=null,m=-1,h=null,g=null,y,b=null,x,S=(e,t)=>{g&&(g.textContent=e,g.disabled=t,g.setAttribute(`aria-busy`,t?`true`:`false`))},C=async()=>{if(l||u)return;let t=e.spec,a=e.sim;if(!t||!a||!Number.isFinite(t.radiusM)||t.radiusM<=0||!Number.isFinite(t.widthM)||t.widthM<=0||!Number.isFinite(t.circumferenceM)||t.circumferenceM<=0)return;f!==t&&(f=t,p=null,m=-1);let d=null;try{d=e.readLiveView?.()?.pos??null}catch{d=null}let g=T(d)?d:null;if(!p){u=!0;let r=new AbortController;h=r;let i=r.signal;S(`Searching vistas…`,!0);try{let a=g??n(0,t.circumferenceM,0,0),s=await c(t,a,o,i);if(l)return;if(i.aborted||e.spec!==t){h===r&&S(`Next overlook (G)`,!1);return}p=Array.isArray(s)?s.filter(e=>e&&T(e.pos)):[]}catch{!l&&!i.aborted&&h===r&&S(`Next overlook (G)`,!1);return}finally{h===r&&(u=!1,h=null)}}if(l||e.spec!==t||!e.sim)return;if(!p||p.length===0){S(`No overlooks found`,!1);return}let _=null;try{_=e.readLiveView?.()?.pos??null}catch{_=null}let v=E(p,T(_)?_:g,m,t.circumferenceM,s),y=p[v];if(!y||!T(y.pos))return;let b=Array.isArray(y.look)&&Number.isFinite(y.look[0])?y.look[0]:0,x=Array.isArray(y.look)&&Number.isFinite(y.look[1])?y.look[1]:0,C=Number.isFinite(y.horizonRad)?y.horizonRad*180/Math.PI:0,D=w(t,y.pos);m=v;try{e.sim.send({v:1,type:`setMode`,mode:`walk`}),e.sim.send({v:1,type:`teleport`,pos:{...D,h:D.h+i},look:[b,x]})}catch{}try{r.event(`overlook.hop`,{index:v,count:p.length,horizonDeg:C})}catch{}S(`Next overlook ${v+1}/${p.length} (G)`,!1)},D=e=>{l||O(e,typeof document<`u`?document:void 0)||(e.preventDefault(),C())};return Promise.resolve(e?.started).then(t=>{if(!t||l||typeof document>`u`)return;_(document)&&(y=document);let n=document.createElement(`button`);n.type=`button`,n.className=`aw-overlook-btn`,n.dataset.flag=`next-overlook`,n.textContent=`Next overlook (G)`,n.setAttribute(`aria-keyshortcuts`,`n g`),n.setAttribute(`aria-label`,`Jump to next scenic overlook (shortcuts N or G)`),n.addEventListener(`click`,()=>{l||C()});let r=()=>{let e=typeof document.querySelector==`function`?document.querySelector(`.aw-area.aw-bottom-right`):null;if(!e)return!1;let t=e.querySelector(`[data-panel="telemetry-notice"]`);return t?e.insertBefore(n,t):n.parentElement!==e&&e.append(n),b?.disconnect(),b=null,!0};r()||(document.body.append(n),typeof MutationObserver<`u`&&(b=new MutationObserver(()=>{l||g!==n?(b?.disconnect(),b=null):r()}),b.observe(document.body,{childList:!0,subtree:!0}))),g=n,x=e.onRingChange?.(t=>{if(l)return;let n=h;h=null,u=!1;try{n?.abort()}catch{}f=t?.spec??e.spec,p=null,m=-1,S(`Next overlook (G)`,!1)}),window.addEventListener(`keydown`,D)},()=>{}),()=>{if(l)return;l=!0;let e=x;x=void 0;try{e?.()}catch{}let t=h;h=null,u=!1;try{t?.abort()}catch{}if(typeof window<`u`)try{window.removeEventListener(`keydown`,D)}catch{}let n=b;b=null;try{n?.disconnect()}catch{}let r=g;g=null;try{r?.remove()}catch{}let i=y;y=void 0,v(i)}}export{A as attachNextOverlook};

@@ -1,0 +1,51 @@
+<script src="/experiments/gpu-bridge/web/relay.js"></script>
+<script>
+(function () {
+  var BUILD = "__BUILD__";
+  try { Relay.start({ page: "arcward-webkit-fix-play", build: BUILD }); } catch (e) {}
+  var R = window.Relay || { log: function () {}, warn: function () {}, error: function () {} };
+  fetch("build.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (b) {
+    if (b.build !== BUILD && !sessionStorage.getItem("aw-reloaded-" + b.build)) { sessionStorage.setItem("aw-reloaded-" + b.build, "1"); location.reload(); }
+  }).catch(function () {});
+  function boot() { var s = document.createElement("script"); s.type = "module"; s.src = "__MAIN__"; document.head.appendChild(s); }
+  if (!self.crossOriginIsolated && "serviceWorker" in navigator && !sessionStorage.getItem("aw-coi-tried")) {
+    sessionStorage.setItem("aw-coi-tried", "1");
+    navigator.serviceWorker.register("coi-sw.js", { scope: "./" }).then(function (reg) {
+      if (navigator.serviceWorker.controller) return boot();
+      navigator.serviceWorker.addEventListener("controllerchange", function () { location.reload(); });
+      setTimeout(boot, 4000);
+    }, function (e) { R.warn("isolation service worker failed: " + e); boot(); });
+  } else { boot(); }
+  R.log("isolation", { crossOriginIsolated: self.crossOriginIsolated === true });
+
+  var st = { shaders: 0, shaderErr: 0, pipes: 0, pipeErr: 0, ms: "not compiled yet", lost: null, errs: [] };
+  var badge = null;
+  function draw() {
+    if (!document.body) return;
+    if (!badge) {
+      badge = document.createElement("a");
+      badge.href = "../";
+      badge.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483646;font:12px/1.35 system-ui,sans-serif;color:#fff;background:#000b;padding:6px 9px;border-radius:6px;text-decoration:none;max-width:70vw";
+      document.body.appendChild(badge);
+    }
+    var ok = st.ms === "compiled";
+    badge.innerHTML = "<b>Unofficial WebKit-fix copy</b> &middot; about &rarr;<br>multi-scatter shader: <b style='color:" + (ok ? "#7f7" : st.ms === "not compiled yet" ? "#ccc" : "#f77") + "'>" + st.ms + "</b><br>shaders " + st.shaders + " (" + st.shaderErr + " errors) &middot; pipelines " + st.pipes + " (" + st.pipeErr + " errors)" + (st.lost ? "<br><b style='color:#f77'>GPU device lost: " + st.lost + "</b>" : "");
+  }
+  var bc; try { bc = new BroadcastChannel("awfix"); } catch (e) {}
+  if (bc) bc.onmessage = function (ev) {
+    var m = ev.data || {};
+    if (m.k === "shader") {
+      st.shaders++; if (!m.ok) { st.shaderErr++; R.error("shader failed: " + m.label + " :: " + m.err); }
+      if (m.label === "atmo-hifi ms") { st.ms = m.ok ? "compiled" : "FAILED"; R.log("atmo-hifi ms " + st.ms, { err: m.err || undefined }); }
+    } else if (m.k === "pipe") { st.pipes++; if (!m.ok) { st.pipeErr++; R.error("pipeline failed: " + m.label + " :: " + m.err); } }
+    else if (m.k === "lost") { st.lost = m.reason + " " + (m.msg || ""); R.error("device lost", m); }
+    else if (m.k === "uncaptured") { R.warn("gpu uncaptured: " + m.msg); }
+    else if (m.k === "device") { R.log("device features", { features: m.features }); }
+    else if (m.k === "console") { (m.lv === "error" ? R.error : R.warn)("[worker] " + m.msg); }
+    draw();
+  };
+  var last = "";
+  setInterval(function () { var o = { shaders: st.shaders, shaderErr: st.shaderErr, pipes: st.pipes, pipeErr: st.pipeErr, ms: st.ms, lost: st.lost }; var j = JSON.stringify(o); if (j !== last) { last = j; R.log("status", o); } }, 5000);
+  document.addEventListener("DOMContentLoaded", draw);
+})();
+</script>
