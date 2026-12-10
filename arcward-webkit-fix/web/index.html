@@ -6,7 +6,7 @@
 <title>Arcward on iPhone: two WebKit fixes</title>
 <meta name="description" content="An unofficial copy of Paul Kinlan's Arcward with one WGSL shader fixed so it compiles on WebKit (Safari and every iOS browser).">
 <script src="/experiments/gpu-bridge/web/relay.js"></script>
-<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-7" }); } catch (e) {}</script>
+<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-8" }); } catch (e) {}</script>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #0a0d14; color: #e6e8ee; font: 16px/1.55 system-ui, -apple-system, sans-serif; }
@@ -31,7 +31,7 @@
 
 <p><a href="https://arcward.app">Arcward</a> is Paul Kinlan's browser game, a walkable ringworld drawn with WebGPU. On an iPhone one of its shaders fails to compile, and the game skips the rendering pass that uses it, which builds part of the high-quality sky. Worse, WebKit runs each of the game's worker scripts twice, so the render worker starts two renderers, each with its own GPU device, on one canvas, and WebKit throws most frames away as "device mismatch" errors. We measured this in Chrome for iOS. Safari and every other iOS browser use the same engine, Apple's WebKit.</p>
 
-<p>Below is a copy of the arcward.app build of 10 December 2026 (ring-world commit <code>5c7c4d2</code>) with the shader fixed and each worker started once, for checking both fixes on a phone. On an iPhone it draws without GPU errors; some controls and sound fail there, and the <a href="https://github.com/oaustegard/experiments/tree/main/arcward-webkit-fix">README</a> lists them. The shader change is also on a branch, ready to send to the game's repository as a pull request.</p>
+<p>Below is a copy of the arcward.app build of 10 December 2026 (ring-world commit <code>5c7c4d2</code>) with the shader fixed and each worker started once, for checking both fixes on a phone. On an iPhone it draws without GPU errors; some controls and sound fail there, and the <a href="https://github.com/oaustegard/experiments/tree/main/arcward-webkit-fix">README</a> lists them. Both changes are also on a branch, ready to send to the game's repository as a pull request.</p>
 
 <div class="notice"><b>Unofficial copy, here only to show the fixes.</b> Arcward and everything in it belong to Paul Kinlan (source: <a href="https://github.com/PaulKinlan/ring-world">PaulKinlan/ring-world</a>). We will take it down at any time on request; to ask, open an issue on <a href="https://github.com/oaustegard/experiments/issues">oaustegard/experiments</a>.</div>
 <p class="muted">To run from this address, the copy also rewrites its asset paths and the game's start-page check, and adds a service worker for the cross-origin isolation headers that GitHub Pages cannot send. It leaves out 23 audio worklets, which arcward.app serves as raw TypeScript; browsers refuse to load them there too. It adds a diagnostics badge, and it turns off the game's frame timing if timestamp queries fail.</p>
@@ -61,7 +61,7 @@ workgroupBarrier();</code></pre>
 <p>The same early return on a sampled texture's size compiles on WebKit, and so does one on the workgroup id alone.</p>
 
 <h2>The fix</h2>
-<p>The game dispatches one workgroup per texel of <code>msOut</code>, so the condition is never true, and WebGPU discards a write outside a texture in any case. The fix deletes the three lines of the early return. It is on <a href="https://github.com/oaustegard/fork-ring-world/tree/claude/fix-webkit-multiscatter-uniformity">a branch of a fork of Paul Kinlan's ring-world repository</a> with a test that checks the return stays removed.</p>
+<p>The game dispatches one workgroup per texel of <code>msOut</code>, so the condition is never true, and WebGPU discards a write outside a texture in any case. The fix deletes the three lines of the early return. It is on <a href="https://github.com/oaustegard/fork-ring-world/tree/claude/webkit-iphone">a branch of a fork of Paul Kinlan's ring-world repository</a>, with the worker fix and a test for each.</p>
 
 <h2>Recording the game's GPU calls and replaying them on an iPhone</h2>
 <p>We loaded the live build in Chromium emulating an iPhone and recorded every GPU object Arcward created: 71 shader modules, 169 pipelines and 173 textures. We then recreated each one on an iPhone in Chrome for iOS. Only the multiple-scattering shader and its pipeline failed, and the patched shader compiles there. The full write-up is in the <a href="https://github.com/oaustegard/experiments/tree/main/arcward-webkit-fix">experiment's README</a>.</p>

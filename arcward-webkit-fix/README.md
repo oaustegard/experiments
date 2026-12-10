@@ -118,11 +118,12 @@ maintainer reads; the iPhone results below were collected that way.
 In headless Chromium the copy runs cross-origin isolated with no GPU errors. The only failed
 requests are its telemetry POSTs to `/_/obs`, which a static host rejects.
 
-The shader fix is on a branch of
-[oaustegard/fork-ring-world](https://github.com/oaustegard/fork-ring-world/tree/claude/fix-webkit-multiscatter-uniformity),
-with a test that fails if the early return comes back. The pull request to PaulKinlan/ring-world
-is not open yet. The double worker start has not been reported upstream yet; the copy works around it in the
-built scripts.
+Both fixes are on the branch
+[`claude/webkit-iphone`](https://github.com/oaustegard/fork-ring-world/tree/claude/webkit-iphone)
+of oaustegard/fork-ring-world, on top of ring-world's `main` of 10 December (`5fd1e9c`). In the
+game's source the worker fix makes `bootstrapSeededWorker` run once per worker scope, and each
+fix has a test that fails without it. The pull request to PaulKinlan/ring-world is not open
+yet.
 
 ## Two starts per worker on WebKit
 
