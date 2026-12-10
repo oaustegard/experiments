@@ -3,6 +3,20 @@ const IID=Math.random().toString(36).slice(2,6);
 let bc=null;try{bc=new BroadcastChannel("awfix")}catch(e){}
 const CTX=(typeof document==="undefined"?"worker:"+(G.name||"?"):"page")+"#"+IID;
 const send=o=>{try{o.ctx=CTX;bc&&bc.postMessage(o)}catch(e){}};G.__awNote=msg=>send({k:"note",msg});
+// Sound: the AudioContext's state, resume() and each worklet module, for the badge and the log.
+// iOS plays Web Audio only when the ring/silent switch is on ring, unless the page asks for the
+// "playback" audio session.
+if(typeof document!=="undefined"&&typeof AudioContext!=="undefined"){
+let na=0;const au=(msg,x)=>{if(++na<=80)send(Object.assign({k:"audio",msg},x||{}))};
+try{const s=navigator.audioSession;if(!s)au("navigator.audioSession absent");else{const t0=s.type;try{s.type="playback"}catch(e){}au("audio session type "+t0+" -> "+s.type)}}catch(e){au("audio session error "+e)}
+const A=G.AudioContext;let nc=0;
+G.AudioContext=function(...args){const c=new A(...args),id="ac"+(++nc);au(id+" created, "+c.state+", "+c.sampleRate+" Hz",{state:c.state});
+c.addEventListener("statechange",()=>au(id+" "+c.state,{state:c.state}));
+const r=c.resume.bind(c);c.resume=()=>r().then(v=>{au(id+" resume() ok, "+c.state,{state:c.state});return v},e=>{au(id+" resume() failed: "+e,{state:c.state});throw e});
+try{const w=c.audioWorklet,am=w.addModule.bind(w);w.addModule=(u,o)=>am(u,o).then(v=>{au("worklet loaded "+String(u).split("/").pop(),{wok:1});return v},e=>{au("worklet failed "+String(u).split("/").pop()+": "+(e&&e.message||e),{wfail:1});throw e})}catch(e){}
+return c};G.AudioContext.prototype=A.prototype;try{Object.setPrototypeOf(G.AudioContext,A)}catch(e){}
+if(G.webkitAudioContext===A)G.webkitAudioContext=G.AudioContext;
+}
 if(typeof GPUDevice!=="undefined"){
 // Shader and pipeline results for the badge.
 const P=GPUDevice.prototype;const sm=P.createShaderModule;

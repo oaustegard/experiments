@@ -5,7 +5,7 @@
 <script src="/experiments/gpu-bridge/web/relay.js?v=20261210c"></script>
 <script>
 (function () {
-  var BUILD = "5c7c4d2-fix8", BASE = "/experiments/arcward-webkit-fix/web/play/", ENTRY = location.href;
+  var BUILD = "5c7c4d2-fix9", BASE = "/experiments/arcward-webkit-fix/web/play/", ENTRY = location.href;
   // The game navigates to /r/<ring> and /w/<ring> at the site root, which does not exist here.
   // Catch those page loads, come back to this page with the address in ?aw-at=, and give the
   // game that address (history.replaceState) just before it starts.
@@ -36,7 +36,7 @@
   } else { boot(); }
   R.log("isolation", { crossOriginIsolated: self.crossOriginIsolated === true, navigationApi: !!window.navigation });
 
-  var st = { shaders: 0, shaderErr: 0, pipes: 0, pipeErr: 0, ms: "not compiled yet", lost: null, gpuErr: 0, ts: null };
+  var st = { shaders: 0, shaderErr: 0, pipes: 0, pipeErr: 0, ms: "not compiled yet", lost: null, gpuErr: 0, ts: null, audio: null, wok: 0, wfail: 0 };
   var badge = null;
   function draw() {
     if (!document.body) return;
@@ -47,7 +47,7 @@
       document.body.appendChild(badge);
     }
     var ok = st.ms === "compiled";
-    badge.innerHTML = "<b>Unofficial WebKit-fix copy</b> &middot; about &rarr;<br>multi-scatter shader: <b style='color:" + (ok ? "#7f7" : st.ms === "not compiled yet" ? "#ccc" : "#f77") + "'>" + st.ms + "</b><br>shaders " + st.shaders + " (" + st.shaderErr + " errors) &middot; pipelines " + st.pipes + " (" + st.pipeErr + " errors)" + "<br>GPU errors " + st.gpuErr + (st.ts ? " &middot; timestamps: " + st.ts : "") + (st.lost ? "<br><b style='color:#f77'>GPU device lost: " + st.lost + "</b>" : "");
+    badge.innerHTML = "<b>Unofficial WebKit-fix copy</b> &middot; about &rarr;<br>multi-scatter shader: <b style='color:" + (ok ? "#7f7" : st.ms === "not compiled yet" ? "#ccc" : "#f77") + "'>" + st.ms + "</b><br>shaders " + st.shaders + " (" + st.shaderErr + " errors) &middot; pipelines " + st.pipes + " (" + st.pipeErr + " errors)" + "<br>GPU errors " + st.gpuErr + (st.ts ? " &middot; timestamps: " + st.ts : "") + (st.audio ? "<br>audio " + st.audio + " &middot; worklets " + st.wok + " loaded, " + st.wfail + " failed" : "") + (st.lost ? "<br><b style='color:#f77'>GPU device lost: " + st.lost + "</b>" : "");
   }
   var bc; try { bc = new BroadcastChannel("awfix"); } catch (e) {}
   if (bc) bc.onmessage = function (ev) {
@@ -58,6 +58,7 @@
     } else if (m.k === "pipe") { st.pipes++; if (!m.ok) { st.pipeErr++; R.error("pipeline failed: " + m.label + " :: " + m.err); } }
     else if (m.k === "lost") { st.lost = m.reason + " " + (m.msg || ""); R.error("device lost", m); }
     else if (m.k === "uncaptured") { st.gpuErr++; R.warn("gpu uncaptured (" + m.ctx + "): " + m.msg); }
+    else if (m.k === "audio") { if (m.state) st.audio = m.state; if (m.wok) st.wok++; if (m.wfail) st.wfail++; R.log("audio: " + m.msg); }
     else if (m.k === "note") { R.warn("note (" + m.ctx + "): " + m.msg); }
     else if (m.k === "configure") { R.log("canvas configure (" + m.ctx + ")", m); }
     else if (m.k === "viewprobe") { (m.encoderFailed || m.views.some(function (v) { return !v.ok; }) ? R.error : R.log)("attachment probe (" + m.ctx + "): encoder on " + m.encoderDevice + " " + (m.encoderFailed ? "FAILED" : "ok"), { views: m.views }); }
@@ -67,7 +68,7 @@
     draw();
   };
   var last = "";
-  setInterval(function () { var o = { shaders: st.shaders, shaderErr: st.shaderErr, pipes: st.pipes, pipeErr: st.pipeErr, gpuErr: st.gpuErr, ms: st.ms, lost: st.lost }; var j = JSON.stringify(o); if (j !== last) { last = j; R.log("status", o); } }, 5000);
+  setInterval(function () { var o = { shaders: st.shaders, shaderErr: st.shaderErr, pipes: st.pipes, pipeErr: st.pipeErr, gpuErr: st.gpuErr, ms: st.ms, lost: st.lost, audio: st.audio, wok: st.wok, wfail: st.wfail }; var j = JSON.stringify(o); if (j !== last) { last = j; R.log("status", o); } }, 5000);
   document.addEventListener("DOMContentLoaded", draw);
 })();
 </script>

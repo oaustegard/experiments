@@ -26,10 +26,12 @@ uniform. Only Chrome for iOS was measured; Safari and every other iOS browser us
 engine. Removing the early return fixes it. The pass dispatches exactly one workgroup per
 texel, so no workgroup lies outside the texture and the return was never taken.
 
-The fix restores one rendering pass. It does not show that the game runs on an iPhone. Arcward
-skips a pass that fails to initialise and carries on, so this shader alone does not stop the
-game there. The patched copy has not yet been played on an iPhone. If it stops there, the cause lies
-elsewhere, perhaps memory or GPU time, and this investigation did not reach it.
+The shader fix restores one rendering pass; Arcward skips a pass that fails to initialise and
+carries on, so that shader alone did not stop the game on an iPhone. What did was a second WebKit
+difference: each of the game's workers runs its own script twice there, so the render worker
+started two renderers on one canvas and most frames failed. With each worker started once, the
+copy draws on an iPhone without GPU errors. Some controls and sound still do not work there (see
+the open problems below).
 
 ## Findings
 
@@ -82,7 +84,9 @@ pipelines and GPU errors. Add `?log=1` to send every report to the GPU bridge's 
   for the start page `/` also accept that directory, so the game does not report "not a ring
   address". In-game links to other rings, such as "New world" in the menu, stay inside the copy:
   `play-head.html` catches those page loads with the Navigation API and hands the ring address
-  to the game before it starts. In a browser without the Navigation API they land on a 404 page.
+  to the game before it starts. The site's 404 page sends any other `/r/...` or `/w/...`
+  address (a reload, a shared link, a home-screen icon) to the copy the same way.
+- **Home screen.** The web app manifest starts at the copy instead of the site root.
 - **Cross-origin isolation.** arcward.app sends the headers that let the game share memory
   between its workers through `SharedArrayBuffer`. GitHub Pages cannot send them, so `coi-sw.js`,
   a service worker, adds them.
@@ -93,66 +97,70 @@ pipelines and GPU errors. Add `?log=1` to send every report to the GPU bridge's 
   pipelines, uncaptured GPU errors and lost devices to the badge. For a command encoder that
   fails validation, it reports each pass with its attachment textures and timestamp query set,
   for the first 25 failures so a stream of errors does not swamp the log, and probes each render
-  attachment on its own (see the open problem below).
-- **One renderer.** The render worker's script starts the renderer only the first time it runs
-  in a worker, in case WebKit runs that script twice (see the open problem below).
+  attachment on its own. It also logs the audio context's state, `resume()` calls and each audio
+  worklet that loads or fails, and asks iOS for the "playback" audio session, which lets Web
+  Audio play while the ring/silent switch is set to silent.
+- **One start per worker.** The game's four workers (render, sim, worldgen and start view) each
+  start only the first time their script runs, because WebKit runs it twice (see below).
 - **Frame timing.** If a 256-slot timestamp query set, the kind Arcward's frame timer uses, fails
   validation at start-up, `prelude.js` hides `timestamp-query` and the game does not time its
   frames. On the iPhone the set passed, so this changes nothing there.
 
 In headless Chromium the copy runs cross-origin isolated with no GPU errors. The only failed
 requests are its telemetry POSTs to `/_/obs`, which a static host rejects. The address bar shows
-`/r/<ring>/...` while you play, as it does on arcward.app, so the browser's reload button lands
-on a 404 page; open the link above again instead.
+`/r/<ring>/...` while you play, as it does on arcward.app.
 
 The shader fix is on a branch of
 [oaustegard/fork-ring-world](https://github.com/oaustegard/fork-ring-world/tree/claude/fix-webkit-multiscatter-uniformity),
 with a test that fails if the early return comes back. The pull request to PaulKinlan/ring-world
 is not open yet.
 
-## Open problem: the copy is not playable on the iPhone
+## Two starts per worker on WebKit
 
-On Oskar's iPhone (Chrome iOS 158, 10 December 2026) the copy compiles every shader, but most
-frames are thrown away and Oskar found it unusable: it drew only part of the scene. WebKit raises
-tens of "device mismatch" validation errors a second, and each one discards a command buffer, the
-batch of GPU work for (usually) one frame. WebKit reports "device mismatch" both for an object
-from another GPU device and for an invalid object.
+On Oskar's iPhone (Chrome iOS 158, 10 December 2026) the copy first compiled every shader but
+threw most frames away: WebKit raised tens of "device mismatch" validation errors a second, and
+each one discards a command buffer, the batch of GPU work for (usually) one frame. WebKit
+reports "device mismatch" both for an object from another GPU device and for an invalid object.
 
-The likely cause is that the render worker's script runs twice, so that two renderers with two
-GPU devices draw to one canvas. The copy includes a guard against this, described below, which
-has not yet run on an iPhone.
+The cause is that each of the game's workers runs its own script twice. A worker's script, such
+as the render worker's `render-CJbeYGDz.js`, starts the worker when it runs, and a chunk that
+the worker loads imports the script back by the same URL. A browser should treat the worker's
+own script and that import as one module. WebKit treats them as two, so the render worker
+started two renderers with two GPU devices on one canvas. The canvas belongs to whichever
+device configured it last, and every frame from the other renderer failed.
 
 What the copy's log showed on the iPhone:
 
 - **Opened directly:** all 114 shaders and 212 pipelines compiled and the device was not lost,
-  but 2,073 "device mismatch" errors arrived in 80 seconds. The same build ran 45 seconds with no
-  errors in Chrome on Oskar's Mac.
-- **Opened through the in-game "New world" link:** every frame failed, even frames whose only
-  passes were the scene clear and the tone map. Those two passes draw into just three textures:
-  the scene's colour and depth textures and the canvas.
-- **With each attachment probed:** the copy drew into each attachment in a separate encoder that
-  was never submitted. The render worker had created two GPU devices a millisecond apart, though
-  the game asks for one, and the probes came in pairs at the same moment, one from each device's
-  renderer. In one of each pair the canvas texture was rejected and the frame failed; in the
-  other it passed. The scene's colour and depth textures always passed.
-- **Not the frame timer.** The timestamp query set passed its start-up check, and most failing
-  passes do not use it.
+  but 2,073 "device mismatch" errors arrived in 80 seconds. The same build ran 45 seconds with
+  no errors in Chrome on Oskar's Mac.
+- **With each attachment probed** (drawn into in a separate encoder that is never submitted):
+  the render worker created two GPU devices a millisecond apart, though the game asks for one,
+  and the probes came in pairs at the same moment, one from each renderer. In one of each pair
+  the canvas texture was rejected and the frame failed; in the other it passed. The scene's
+  colour and depth textures always passed.
+- **With the render worker guarded** (build `fix8`): the log reported "render worker entry
+  evaluated 2 times; extra start skipped", one device, and no GPU errors in 25 seconds. Oskar
+  saw the scene drawn correctly.
 
-That script, `render-CJbeYGDz.js`, starts the renderer when it runs, and two other chunks import
-it by the same URL. A browser should treat the worker's own script and a later import of that URL
-as one module. If WebKit treats them as two, the worker starts two renderers with two devices on
-one canvas. The canvas then belongs to whichever device configured it last, and every frame from
-the other renderer fails with "device mismatch". Chromium behaves the same way when the worker's
-URL differs from the import URL (adding a `#hash` is enough): two devices and 844 errors in 40
-seconds.
+Chromium behaves the same way when a worker's URL differs from the import URL (adding a `#hash`
+is enough): two devices and 844 errors in 40 seconds. With the guard on all four workers and
+every worker URL given a `#hash`, Chromium logs four skipped starts and no errors.
 
-The guard counts how many times the script runs in each worker and starts the renderer only on
-the first run. A second run is reported in the `?log=1` relay log as "render worker entry
-evaluated 2 times; extra start skipped". In Chromium with the worker URL given a `#hash`, the
-guard leaves one device and no errors.
+arcward.app ships the same scripts, so it should fail the same way on an iPhone; that has not
+been tried.
 
-If this is the cause, arcward.app fails the same way on an iPhone. The next steps are an iPhone
-run of the guarded copy and a run of arcward.app itself; neither has been done yet.
+## Open problems on the iPhone
+
+With the render worker guarded, Oskar reported on 10 December:
+
+- The Up and Down buttons do nothing while flying, and switching from Fly to Walk leaves the
+  player stuck in the air. Both belong to the sim worker, which `fix8` did not guard yet; the
+  `fix9` build guards it, and its log says whether WebKit started it twice.
+- There is no Craft button, which the desktop game shows beside Walk and Fly.
+- No sound in a browser tab. The `fix9` log reports the audio context and each worklet. 23 of
+  the game's 35 audio worklets do not load anywhere (see the list of changes above); the other
+  12, including ambience, footsteps and weather, should.
 
 Separately, Arcward's water-network worker sometimes receives another job's result (a terrain
 tile, once a plant result) and logs "unexpected genWaterNetwork result kind"; that is in the

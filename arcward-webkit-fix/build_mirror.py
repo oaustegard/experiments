@@ -8,7 +8,7 @@ Changes to the deployed build:
   3. a diagnostics prelude in every JS file and a status badge, relay logging and a
      cross-origin-isolation service worker in index.html.
 """
-import re, shutil, sys
+import json, re, shutil, sys
 from pathlib import Path
 
 BASE = "/experiments/arcward-webkit-fix/web/play/"
@@ -19,7 +19,8 @@ OLD = "  let dim = textureDimensions(msOut);\n  if (wg.x >= dim.x || wg.y >= dim
 NEW = ("  let dim = textureDimensions(msOut);\n"
        "  // WebKit fix (austegard.com/experiments/arcward-webkit-fix): no early return before the barrier.\n")
 ABS = re.compile(r"""([`"'(])/assets/""")
-RBOOT = re.compile(r"([A-Za-z_$][\w$]*)\(async\(\)=>\{let\[\{absS:")
+# A worker entry chunk ends by starting its worker: X(async()=>{let ... start<Name>Worker ...}).
+RBOOT = re.compile(r"([A-Za-z_$][\w$]*)\(async\(\)=>\{let(?=[^}]{0,40}?\bstart(\w+)Worker\b|\[[\s\S]{0,2000}?\{start(\w+)Worker:)")
 ROOT = re.compile(r"([A-Za-z_$][\w$]*)===`/`\|\|\1===``")
 
 if OUT.exists():
@@ -29,8 +30,16 @@ shutil.copytree(SRC / "assets", OUT / "assets")
 # load there too. GitHub Pages would not ship .ts, so drop them: they 404 here instead.
 for p in (OUT / "assets").glob("*.ts"):
     p.unlink()
-for f in ("icon.svg", "manifest.webmanifest"):
-    shutil.copy(SRC / f, OUT / f)
+shutil.copy(SRC / "icon.svg", OUT / "icon.svg")
+# Home-screen installs start at the copy, not at the site root. The scope stays "/" because
+# the game's own addresses are /r/... and /w/... (the site's 404 page sends those to the copy).
+man = json.loads((SRC / "manifest.webmanifest").read_text())
+assert man["start_url"] == "/" and man["id"] == "/", man
+man["id"] = man["start_url"] = BASE
+man["name"] += " (WebKit-fix copy)"
+for ic in man.get("icons", []):
+    ic["src"] = BASE + ic["src"].lstrip("/")
+(OUT / "manifest.webmanifest").write_text(json.dumps(man, indent=2) + "\n")
 
 prelude = (HERE / "prelude.js").read_text()
 patched = rooted = rboot = 0
@@ -48,18 +57,24 @@ for p in sorted((OUT / "assets").rglob("*")):
     # path that is not /r/<ring> or /w/<ring>; treat this copy's own path as "/".
     s, n = ROOT.subn(lambda m: "%s||%s===`%s`||%s===`%sindex.html`" % (m.group(0), m.group(1), BASE, m.group(1), BASE), s)
     rooted += n
-    # The render worker's entry chunk starts the worker when it is evaluated, and chunks it
-    # imports import it back. If the browser evaluates it a second time (WebKit appears to:
-    # two devices and two renderers on one canvas), start the worker only once.
-    if "startRenderWorker" in s and "absS" in s:
-        s, n = RBOOT.subn(lambda m: "(((globalThis.__awRB=(globalThis.__awRB||0)+1)>1)?(globalThis.__awNote&&globalThis.__awNote(`render worker entry evaluated ${globalThis.__awRB} times; extra start skipped`),()=>{}):%s)(async()=>{let[{absS:" % m.group(1), s)
+    # Each worker's entry chunk starts the worker when it is evaluated, and a chunk it loads
+    # imports it back. WebKit evaluates the worker script and that import as two modules
+    # (seen on an iPhone: two renderers and two GPU devices on one canvas), so the worker
+    # starts twice. Start it only on the first evaluation in each worker.
+    if p.name.startswith(("render-", "sim-", "worldgen-", "start-view-")) and "Worker" in s:
+        def guard(m):
+            name = m.group(2) or m.group(3)
+            k = "__awBoot" + name
+            return ("(((globalThis.%s=(globalThis.%s||0)+1)>1)?(globalThis.__awNote&&globalThis.__awNote(`%s worker entry evaluated ${globalThis.%s} times; extra start skipped`),()=>{}):%s)(async()=>{let"
+                    % (k, k, name, k, m.group(1)))
+        s, n = RBOOT.subn(guard, s)
         rboot += n
     if p.suffix == ".js":
         s = prelude + s
     p.write_text(s)
 assert patched == 1, f"expected the shader once, patched {patched}"
 assert rooted == 2, f"expected two root-path checks, patched {rooted}"
-assert rboot == 1, f"expected one render worker start, patched {rboot}"
+assert rboot == 4, f"expected four worker starts (render, sim, worldgen, start-view), patched {rboot}"
 
 html = (SRC / "index.html").read_text()
 html = html.replace('href="/manifest.webmanifest"', f'href="{BASE}manifest.webmanifest"')

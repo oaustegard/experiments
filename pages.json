@@ -551,7 +551,7 @@
       "title": "Arcward on iPhone: a WebKit shader fix",
       "experiment": "arcward-webkit-fix",
       "path": "arcward-webkit-fix/web",
-      "blurb": "An unofficial copy of Paul Kinlan's Arcward (arcward.app) with one WGSL shader fixed. WebKit, the engine under Safari and every iOS browser, treats a storage texture's size as varying between threads, so it rejects the workgroupBarrier() after an early return on it, and Arcward drops its multiple-scattering sky pass there. The fixed shader compiles on an iPhone, but the game still hits other WebKit errors there. A button tests your own browser; taken down on request"
+      "blurb": "An unofficial copy of Paul Kinlan's Arcward (arcward.app) with one WGSL shader fixed. WebKit, the engine under Safari and every iOS browser, treats a storage texture's size as varying between threads, so it rejects the workgroupBarrier() after an early return on it, and Arcward drops its multiple-scattering sky pass there. WebKit also runs each of the game's worker scripts twice, which put two renderers on one canvas; the copy starts each worker once and now draws on an iPhone, though some controls and sound do not work yet. A button tests your own browser; taken down on request"
     }
   ]
 }

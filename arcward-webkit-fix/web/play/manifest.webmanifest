@@ -1,17 +1,30 @@
 {
-  "name": "Arcward",
+  "name": "Arcward (WebKit-fix copy)",
   "short_name": "Arcward",
   "description": "Walk a ringworld under its star.",
-  "id": "/",
-  "start_url": "/",
+  "id": "/experiments/arcward-webkit-fix/web/play/",
+  "start_url": "/experiments/arcward-webkit-fix/web/play/",
   "scope": "/",
   "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone"],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
   "orientation": "landscape",
   "background_color": "#0a0d14",
   "theme_color": "#0a0d14",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    {
+      "src": "/experiments/arcward-webkit-fix/web/play/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/experiments/arcward-webkit-fix/web/play/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
   ]
 }
