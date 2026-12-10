@@ -4,39 +4,40 @@
 
 ## Answer
 
-`pplx-embed-v2-quant` (2026-10-10) compressed pplx-embed-v2-late's token vectors with remex but never pooled them. Does pooling plus more bits beat every token at 1 bit at the same size, as it did on LateOn?
+pplx-embed-v2-late-0.6b is Perplexity's late-interaction (ColBERT-style) embedder: it stores one 128-number vector per token. The index shrinks two ways: pooling merges each document's most similar token vectors, and remex quantization stores each number in fewer bits. On LateOn, another ColBERT, pooled tokens at 2 to 4 bits beat every token at 1 bit in fewer bytes (`lateon-pool-remex`). Does the same hold for pplx?
 
-Yes on NFCorpus by a wide margin, and on SciFact by a margin whose interval touches zero. A quarter of each document's tokens at 4 bits (5.8 KB per document) scores +0.023 nDCG@10 over every token at 1 bit (7.7 KB) on NFCorpus <!-- @evidence[[summary.json#nfcorpus.pairs.st pf4 4-bit vs none 1-bit.delta.0]] -->, interval +0.017 to +0.031, and ties the float32 index at 1/28 of its size. On SciFact the same arm scores +0.0065 <!-- @evidence[[summary.json#scifact.pairs.st pf4 4-bit vs none 1-bit.delta.0]] -->, and half the tokens at 2 bits +0.0075 <!-- @evidence[[summary.json#scifact.pairs.st pf2 2-bit vs none 1-bit.delta.0]] -->, both intervals starting just below zero.
+Yes on NFCorpus; on SciFact the margin's interval touches zero. A quarter of each document's tokens at 4 bits (5.8 KB per document) scores +0.023 nDCG@10 over every token at 1 bit (7.7 KB) on NFCorpus <!-- @evidence[[summary.json#nfcorpus.pairs.st pf4 4-bit vs none 1-bit.delta.0]] --> (+0.017 to +0.031) and ties float32 at 1/28 of its size. On SciFact the same arm scores +0.0065 <!-- @evidence[[summary.json#scifact.pairs.st pf4 4-bit vs none 1-bit.delta.0]] -->, and half the tokens at 2 bits +0.0075 <!-- @evidence[[summary.json#scifact.pairs.st pf2 2-bit vs none 1-bit.delta.0]] -->, both intervals starting just below zero.
 
-Pooling by two costs nothing in floats on either corpus (+0.0008, +0.0009). The last bit costs 0.014 to 0.015, more than on LateOn, so there is more to recover. On a new collection use half the tokens at 2 bits or a quarter at 4 bits, about 6 KB per document in remex's own byte count. A third collection, or page images (the model's main target), would settle SciFact.
+Halving the tokens is free in float32 (+0.0008, +0.0009); going from 2 bits to 1 costs 0.014 to 0.015. Use half the tokens at 2 bits or a quarter at 4 bits, about 6 KB per document. A third collection would settle SciFact.
 
 ## Findings
 
-1. **A quarter of the tokens at 4 bits beats every token at 1 bit on NFCorpus by +0.023, interval clear of zero, at 75% of the bytes** <!-- @evidence[[summary.json#nfcorpus.pairs.st pf4 4-bit vs none 1-bit.delta.0]] -->, 4 of 4 seeds. Half the tokens at 2 bits: +0.019 <!-- @evidence[[summary.json#nfcorpus.pairs.st pf2 2-bit vs none 1-bit.delta.0]] -->. A quarter at 2 bits, 3.2 KB: +0.016 <!-- @evidence[[summary.json#nfcorpus.pairs.st pf4 2-bit vs none 1-bit.delta.0]] -->. (`results_nfcorpus.jsonl`)
+1. **A quarter of the tokens at 4 bits beats every token at 1 bit on NFCorpus by +0.023, interval clear of zero, at 75% of the bytes** <!-- @evidence[[summary.json#nfcorpus.pairs.st pf4 4-bit vs none 1-bit.delta.0]] -->, ahead in 4 of 4 rotation seeds. Half the tokens at 2 bits: +0.019 <!-- @evidence[[summary.json#nfcorpus.pairs.st pf2 2-bit vs none 1-bit.delta.0]] -->. A quarter at 2 bits, 3.2 KB: +0.016 <!-- @evidence[[summary.json#nfcorpus.pairs.st pf4 2-bit vs none 1-bit.delta.0]] -->. (`results_nfcorpus.jsonl`)
 2. **On SciFact the pooled arms lead every-token-at-1-bit by under 0.01, intervals touching zero.** Half the tokens at 2 bits +0.0075 [−0.0011, +0.0153], 4 of 4 seeds; a quarter at 4 bits +0.0065 [−0.0033, +0.0163], 3 of 4, at 6.0 and 5.4 KB against 7.2 KB. (`results_scifact.jsonl`)
 3. **Pooling by two is free in floats; pooling by four costs SciFact 0.007.** Float32 MaxSim on half the tokens: +0.0008 SciFact <!-- @evidence[[summary.json#scifact.pairs.st pf2 fp32 vs none fp32.delta.0]] -->, +0.0009 NFCorpus <!-- @evidence[[summary.json#nfcorpus.pairs.st pf2 fp32 vs none fp32.delta.0]] -->. A quarter: −0.0071 SciFact <!-- @evidence[[summary.json#scifact.pairs.st pf4 fp32 vs none fp32.delta.0]] --> (interval −0.016 to +0.001), +0.0019 NFCorpus. SciFact's quarter-token cost is why its 4-bit arm gains less there.
-4. **The last bit costs 0.014 on SciFact and 0.015 on NFCorpus through remex's own search** <!-- @evidence[[summary.json#scifact.pairs.none 2-bit vs none 1-bit.delta.0]] --> <!-- @evidence[[summary.json#nfcorpus.pairs.none 2-bit vs none 1-bit.delta.0]] -->, both intervals clear of zero and 4 of 4 seeds. LateOn's was 0.010 and 0.0085. Unlike LateOn, the October decode-path score was close: every token at 1 bit scores 0.768 here against 0.765 and 0.761 (two seeds) by q·decode(x).
-5. **Unpooled 2-bit codes lose −0.0069 to float32 on NFCorpus** <!-- @evidence[[summary.json#nfcorpus.pairs.none 2-bit vs none fp32.delta.0]] -->, interval clear of zero, and tie it on SciFact (+0.0017). 8 bits matches float32 on both corpora (+0.0001, +0.0003).
-6. **The Kaggle T4 encode reproduces the October CPU encode**: SciFact float32 nDCG@10 0.7802 <!-- @evidence[[summary.json#scifact.rows.none fp32.ndcg]] --> and 1,559,411 tokens, both identical. NFCorpus float32 scores 0.4069 (320 tokens per document).
+4. **Going from 2 bits to 1 costs 0.014 on SciFact and 0.015 on NFCorpus** <!-- @evidence[[summary.json#scifact.pairs.none 2-bit vs none 1-bit.delta.0]] --> <!-- @evidence[[summary.json#nfcorpus.pairs.none 2-bit vs none 1-bit.delta.0]] -->, both intervals clear of zero and 4 of 4 seeds, against 0.010 and 0.0085 on LateOn.
+5. **Unpooled 2-bit codes score −0.0069 against float32 on NFCorpus** <!-- @evidence[[summary.json#nfcorpus.pairs.none 2-bit vs none fp32.delta.0]] -->, interval clear of zero, and tie it on SciFact (+0.0017). 8 bits matches float32 on both corpora (+0.0001, +0.0003).
+6. **The Kaggle T4 encode reproduces the CPU encode of `pplx-embed-v2-quant` (2026-10-10)**: SciFact float32 nDCG@10 0.7802 <!-- @evidence[[summary.json#scifact.rows.none fp32.ndcg]] --> and 1,559,411 tokens, both identical. NFCorpus float32 scores 0.4069 (320 tokens per document).
 
 ## Method
 
-- **Model:** `perplexity-ai/pplx-embed-v2-late-0.6b`, sentence-transformers 6.3 `MultiVectorEncoder`, transformers 5.27, float32 on Kaggle T4 x2 (`encode_job.py`, one corpus per GPU). Card settings: `[Q] `/`[D] ` prompts, query length 1024, document length 4096, no query expansion, document-side punctuation skiplist. Tokens unit-norm to 2e-7.
+- **Model:** `perplexity-ai/pplx-embed-v2-late-0.6b`, sentence-transformers 6.3 `MultiVectorEncoder`, transformers 5.27, float32 on Kaggle T4 x2 (`encode_job.py`, one corpus per GPU). Card settings: `[Q] `/`[D] ` prompts, query length 1024, document length 4096, no query expansion, document-side punctuation skiplist. Every token vector has length 1 to within 2e-7.
 - **Corpora:** BEIR SciFact (5,183 docs, 300 test queries, 300.9 tokens/doc) and NFCorpus (3,633 docs, 323 queries, graded qrels, 319.6 tokens/doc).
 - **Pooling:** sentence-transformers `HierarchicalTokenPooling` at pool factor 2 and 4 (Ward on 1 − cos, first token kept, cluster means renormalised), applied to the stored unpooled tokens.
-- **Codec and scoring:** remex 2.2.1 `RemexIndex(similarity="maxsim", center=True, dim=128)` at 1, 2, 4 and 8 bits, searched with remex's centered estimator, rotation seeds 42, 1, 2, 3. Float arms: exact sum-of-MaxSim on float32 tokens. Every query against every document; query-time cost not measured.
+- **Codec and scoring:** remex 2.2.1 `RemexIndex(similarity="maxsim", center=True, dim=128)` at 1, 2, 4 and 8 bits, which subtracts the corpus mean token, rotates and rounds each coordinate, and scores queries from the codes directly. Rotation seeds 42, 1, 2, 3. A document's score is MaxSim: each query token takes its highest similarity over the document's tokens, summed. Float arms compute it exactly on float32 tokens. Every query against every document; query-time cost not measured.
 - **Bytes per document:** remex's `nbytes` (codes plus two float32 per vector), the count `lateon-pool-remex` round 3 used. The "codes only" column drops the two floats, the count `pplx-embed-v2-quant` used (9.6 KB at 2 bits there).
 - **Statistics:** nDCG@10. Each quantized arm's per-query score is its mean over the four seeds; differences get a 5,000-resample paired bootstrap over queries (95% CI), with the count of seeds in which a beat b.
-- **Arms:** `lateon-pool-remex` round 3's nine, plus half the tokens at 1 bit and the three token sets in float32.
+- **Arms:** `none` (every token) at 1, 2, 4, 8 bits; `st pf2` (half the tokens) at 1, 2, 4 bits; `st pf4` (a quarter) at 2, 4, 8 bits; and each of the three token sets in float32. `st` is sentence-transformers pooling. The quantized arms other than `st pf2 1-bit` are `lateon-pool-remex` round 3's, so the two models compare row for row.
 
 Reproduce:
 
 ```
 pip install "sentence-transformers>=6.3" "remex>=2.2" kagglesdk requests
-sed 's/__LIMIT__/0/' encode_job.py > /tmp/job.py      # pilot: __LIMIT__ -> 100
+# Kaggle API token saved for the proxy (claude-workspace docs/kaggle.md)
+sed 's/__LIMIT__/0/' encode_job.py > /tmp/job.py      # 0 = every document; 100 = pilot (100 shortest + 100 longest)
 python3 <claude-workspace>/scripts/kaggle_job.py push pplx-pool-encode /tmp/job.py --accel gpu --internet
 python3 <claude-workspace>/scripts/kaggle_job.py pull pplx-pool-encode .work/
-python3 bench.py      # results_<corpus>.jsonl, resumable
+python3 bench.py      # reads .work/<corpus>/tokens.npy etc.; writes results_<corpus>.jsonl, resumable
 python3 report.py     # tables + summary.json
 ```
 
