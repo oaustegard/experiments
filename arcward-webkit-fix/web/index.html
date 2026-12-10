@@ -48,7 +48,7 @@
 <table id="results" hidden><thead><tr><th>Shader</th><th>Result</th></tr></thead><tbody></tbody></table>
 <p id="env" class="muted"></p>
 
-<h2>WebKit, <code>workgroupBarrier()</code> and storage-texture sizes</h2>
+<h2>Storage-texture sizes in WebKit's barrier check</h2>
 <p>In WGSL, WebGPU's shading language, a compute shader may call <code>workgroupBarrier()</code> only where every thread in the workgroup reaches it. The compiler checks that no thread can return early on a value that differs between threads. Arcward's multiple-scattering shader, which builds a lookup table for the sky, returns early when the workgroup lies outside its output texture:</p>
 <pre><code>let dim = textureDimensions(msOut);   // msOut is a storage texture
 if (wg.x &gt;= dim.x || wg.y &gt;= dim.y) {
