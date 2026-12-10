@@ -61,7 +61,9 @@ m = re.search(r'<script type="module" crossorigin src="([^"]+)"></script>\n?', h
 assert m, "main module tag not found"
 html = html.replace(m.group(0), "")
 BUILD = sys.argv[3]
-head = (HERE / "play-head.html").read_text().replace("__MAIN__", m.group(1)).replace("__BUILD__", BUILD)
+head = (HERE / "play-head.html").read_text().replace("__MAIN__", m.group(1)).replace("__BUILD__", BUILD).replace("__BASE__", BASE)
+# Relative URLs must resolve under BASE even after the page shows the game a /r/<ring> path.
+head = f'<base href="{BASE}">\n' + head
 html = html.replace("<head>", "<head>\n" + head, 1)
 (OUT / "index.html").write_text(html)
 shutil.copy(HERE / "coi-sw.js", OUT / "coi-sw.js")

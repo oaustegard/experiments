@@ -1,22 +1,36 @@
 <script src="/experiments/gpu-bridge/web/relay.js"></script>
 <script>
 (function () {
-  var BUILD = "__BUILD__";
+  var BUILD = "__BUILD__", BASE = "__BASE__", ENTRY = location.href;
+  // The game navigates to /r/<ring> and /w/<ring> at the site root, which does not exist here.
+  // Catch those page loads, come back to this page with the address in ?aw-at=, and give the
+  // game that address (history.replaceState) just before it starts.
+  var AT = /^\/[rw](\/|$)/;
+  try {
+    if (window.navigation) navigation.addEventListener("navigate", function (e) {
+      var u = new URL(e.destination.url);
+      if (e.destination.sameDocument || u.origin !== location.origin || !AT.test(u.pathname) || !e.cancelable) return;
+      e.preventDefault();
+      location.assign(BASE + "?aw-at=" + encodeURIComponent(u.pathname + u.search + u.hash));
+    });
+  } catch (e) {}
+  var at = new URLSearchParams(location.search).get("aw-at");
+  if (at && !AT.test(at)) at = null;
   try { Relay.start({ page: "arcward-webkit-fix-play", build: BUILD }); } catch (e) {}
   var R = window.Relay || { log: function () {}, warn: function () {}, error: function () {} };
   fetch("build.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (b) {
-    if (b.build !== BUILD && !sessionStorage.getItem("aw-reloaded-" + b.build)) { sessionStorage.setItem("aw-reloaded-" + b.build, "1"); location.reload(); }
+    if (b.build !== BUILD && !sessionStorage.getItem("aw-reloaded-" + b.build)) { sessionStorage.setItem("aw-reloaded-" + b.build, "1"); location.replace(ENTRY); }
   }).catch(function () {});
-  function boot() { var s = document.createElement("script"); s.type = "module"; s.src = "__MAIN__"; document.head.appendChild(s); }
+  function boot() { if (at) { try { history.replaceState(history.state, "", at); } catch (e) {} R.log("address from aw-at", { at: at }); } var s = document.createElement("script"); s.type = "module"; s.src = "__MAIN__"; document.head.appendChild(s); }
   if (!self.crossOriginIsolated && "serviceWorker" in navigator && !sessionStorage.getItem("aw-coi-tried")) {
     sessionStorage.setItem("aw-coi-tried", "1");
     navigator.serviceWorker.register("coi-sw.js", { scope: "./" }).then(function (reg) {
       if (navigator.serviceWorker.controller) return boot();
-      navigator.serviceWorker.addEventListener("controllerchange", function () { location.reload(); });
+      navigator.serviceWorker.addEventListener("controllerchange", function () { location.replace(ENTRY); });
       setTimeout(boot, 4000);
     }, function (e) { R.warn("isolation service worker failed: " + e); boot(); });
   } else { boot(); }
-  R.log("isolation", { crossOriginIsolated: self.crossOriginIsolated === true });
+  R.log("isolation", { crossOriginIsolated: self.crossOriginIsolated === true, navigationApi: !!window.navigation });
 
   var st = { shaders: 0, shaderErr: 0, pipes: 0, pipeErr: 0, ms: "not compiled yet", lost: null, gpuErr: 0, ts: null };
   var badge = null;
@@ -24,7 +38,7 @@
     if (!document.body) return;
     if (!badge) {
       badge = document.createElement("a");
-      badge.href = "../";
+      badge.href = BASE + "../";
       badge.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483646;font:12px/1.35 system-ui,sans-serif;color:#fff;background:#000b;padding:6px 9px;border-radius:6px;text-decoration:none;max-width:70vw";
       document.body.appendChild(badge);
     }

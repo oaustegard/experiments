@@ -74,7 +74,12 @@ build as follows:
 - **Paths.** The game assumes it is served at `/`. Root-absolute `/assets/` URLs, including those
   added by Vite's preload helper, are rewritten under the copy's path. The game's two checks for
   the start page (the path `/`) also accept the copy's path; without that, the game shows "not a
-  ring address" and opens a random ring.
+  ring address" and opens a random ring. The game opens other rings, as "New world" in its menu
+  does, by loading `/r/<ring>` from the site root, which does not exist here. `play-head.html`
+  catches those page loads with the Navigation API, loads the copy with the address in
+  `?aw-at=`, and sets the address with `history.replaceState` just before the game starts. A
+  `<base>` tag keeps the copy's relative URLs pointing at its own directory after that. Browsers
+  without the Navigation API still land on a 404 page.
 - **Cross-origin isolation.** arcward.app sends the headers that make a page cross-origin
   isolated, which lets the game share memory between its workers through `SharedArrayBuffer`.
   GitHub Pages cannot send them, so `coi-sw.js`, a service worker, adds them.
@@ -94,8 +99,8 @@ build as follows:
 In headless Chromium the copy runs cross-origin isolated with no GPU errors (57 shaders and 98
 pipelines in a 45-second session, fewer than the replay because a short desktop session creates
 only what it renders). The only failed requests are its telemetry POSTs to `/_/obs`, which a
-static host rejects. The game rewrites the address bar to `/r/<ring>/...` as you move, and that
-path does not exist on this site, so to reload the game, open
+static host rejects. The address bar shows `/r/<ring>/...` while you play, as it does on
+arcward.app, so the browser's reload button lands on a 404 page; to reload the game, open
 `austegard.com/experiments/arcward-webkit-fix/web/play/` again.
 
 On the iPhone (10 December, first run) the multi-scatter shader compiled, with 114 shaders and
