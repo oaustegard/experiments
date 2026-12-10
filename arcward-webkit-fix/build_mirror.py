@@ -19,6 +19,7 @@ OLD = "  let dim = textureDimensions(msOut);\n  if (wg.x >= dim.x || wg.y >= dim
 NEW = ("  let dim = textureDimensions(msOut);\n"
        "  // WebKit fix (austegard.com/experiments/arcward-webkit-fix): no early return before the barrier.\n")
 ABS = re.compile(r"""([`"'(])/assets/""")
+RBOOT = re.compile(r"([A-Za-z_$][\w$]*)\(async\(\)=>\{let\[\{absS:")
 ROOT = re.compile(r"([A-Za-z_$][\w$]*)===`/`\|\|\1===``")
 
 if OUT.exists():
@@ -32,7 +33,7 @@ for f in ("icon.svg", "manifest.webmanifest"):
     shutil.copy(SRC / f, OUT / f)
 
 prelude = (HERE / "prelude.js").read_text()
-patched = rooted = 0
+patched = rooted = rboot = 0
 for p in sorted((OUT / "assets").rglob("*")):
     if p.suffix not in (".js", ".ts", ".json", ".css"):
         continue
@@ -47,11 +48,18 @@ for p in sorted((OUT / "assets").rglob("*")):
     # path that is not /r/<ring> or /w/<ring>; treat this copy's own path as "/".
     s, n = ROOT.subn(lambda m: "%s||%s===`%s`||%s===`%sindex.html`" % (m.group(0), m.group(1), BASE, m.group(1), BASE), s)
     rooted += n
+    # The render worker's entry chunk starts the worker when it is evaluated, and chunks it
+    # imports import it back. If the browser evaluates it a second time (WebKit appears to:
+    # two devices and two renderers on one canvas), start the worker only once.
+    if "startRenderWorker" in s and "absS" in s:
+        s, n = RBOOT.subn(lambda m: "(((globalThis.__awRB=(globalThis.__awRB||0)+1)>1)?(globalThis.__awNote&&globalThis.__awNote(`render worker entry evaluated ${globalThis.__awRB} times; extra start skipped`),()=>{}):%s)(async()=>{let[{absS:" % m.group(1), s)
+        rboot += n
     if p.suffix == ".js":
         s = prelude + s
     p.write_text(s)
 assert patched == 1, f"expected the shader once, patched {patched}"
 assert rooted == 2, f"expected two root-path checks, patched {rooted}"
+assert rboot == 1, f"expected one render worker start, patched {rboot}"
 
 html = (SRC / "index.html").read_text()
 html = html.replace('href="/manifest.webmanifest"', f'href="{BASE}manifest.webmanifest"')

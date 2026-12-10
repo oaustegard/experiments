@@ -93,6 +93,8 @@ pipelines and GPU errors. Add `?log=1` to send every report to the GPU bridge's 
   fails validation, it reports each pass with its attachment textures and timestamp query set,
   for the first 25 failures so a stream of errors does not swamp the log, and probes each render
   attachment on its own (see the open problem below).
+- **One renderer.** The render worker's script starts the renderer only the first time it runs
+  in a worker (see the open problem below).
 - **Frame timing.** If a 256-slot timestamp query set, the kind Arcward's frame timer uses, fails
   validation at start-up, `prelude.js` hides `timestamp-query` and the game does not time its
   frames. On the iPhone the set passed, so this changes nothing there.
@@ -111,7 +113,7 @@ is not open yet: the account it will be opened from needs a working GitHub token
 
 Unresolved. On Oskar's iPhone (Chrome iOS 158, 10 December 2026) the copy compiles every shader,
 but most frames are thrown away and Oskar found it unusable: it drew only part of the scene. The
-next run, with the probe described below, should show which texture is at fault.
+copy now has a fix for the likely cause, described below, which has not yet run on an iPhone.
 
 What the copy's log showed:
 
@@ -128,11 +130,24 @@ What the copy's log showed:
   passes do not use it.
 
 WebKit reports "device mismatch" both for an object from another GPU device and for an invalid
-object, and the game creates one device. In WebKit's source, a texture view gets no Metal (Apple's
-GPU API) texture, and so is invalid without any error, when Metal fails to create the view. So the
-working guess is that one of the three attachment views is invalid. For the first 20 frames the
-copy now draws into each attachment in a separate encoder that is never submitted, and logs which
-ones WebKit rejects.
+object. A third run drew into each attachment in a separate encoder that was never submitted. The
+scene's colour and depth textures always passed. The probes came in pairs at the same moment: in
+one, the canvas texture was rejected and the frame failed; in the other, it passed. The same run
+logged two GPU devices in the render worker, created a millisecond apart, though the game asks for
+one.
+
+The likely cause is that the render worker's script runs twice. That script,
+`render-CJbeYGDz.js`, starts the renderer when it runs, and two other chunks import it by the
+same URL. A browser should treat the worker's own script and a later import of that URL as one
+module. If WebKit treats them as two, the worker starts two renderers with two devices on one
+canvas. The canvas then belongs to whichever device configured it last, and every frame from the
+other renderer fails with "device mismatch". Chromium did exactly this when an earlier build of
+the copy gave the worker a different URL: two devices and 844 errors in 40 seconds. If this is
+the cause, arcward.app fails the same way on an iPhone.
+
+The copy now counts how many times that script runs in each worker and starts the renderer only
+on the first; a second run is logged as a note on the badge's log. With the doubling forced in
+Chromium, this leaves one device and no errors. It has not yet run on the iPhone.
 
 Separately, Arcward's water-network worker sometimes receives another job's result (a terrain
 tile, once a plant result) and logs "unexpected genWaterNetwork result kind"; that is in the

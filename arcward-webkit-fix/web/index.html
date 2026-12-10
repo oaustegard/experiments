@@ -6,7 +6,7 @@
 <title>Arcward on iPhone: a WebKit shader fix</title>
 <meta name="description" content="An unofficial copy of Paul Kinlan's Arcward with one WGSL shader fixed so it compiles on WebKit (Safari and every iOS browser).">
 <script src="/experiments/gpu-bridge/web/relay.js"></script>
-<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-3" }); } catch (e) {}</script>
+<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-4" }); } catch (e) {}</script>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #0a0d14; color: #e6e8ee; font: 16px/1.55 system-ui, -apple-system, sans-serif; }
@@ -66,7 +66,7 @@ workgroupBarrier();</code></pre>
 <h2>Recording the game's GPU calls and replaying them on an iPhone</h2>
 <p>We loaded the live build in Chromium emulating an iPhone and recorded every GPU object Arcward created: 71 shader modules, 169 pipelines and 173 textures. We then recreated each one on an iPhone in Chrome for iOS. Only the multiple-scattering shader and its pipeline failed, and the patched shader compiles there. The full write-up is in the <a href="https://github.com/oaustegard/experiments/tree/main/arcward-webkit-fix">experiment's README</a>.</p>
 
-<p class="muted">The fix restores the high-quality sky pass, but the game is still not playable on an iPhone. In every run so far the patched copy compiled all its shaders, then WebKit raised tens of GPU validation errors a second ("device mismatch"), and each one throws away a batch of drawing work. We have not found the cause yet. The badge counts these as "GPU errors".</p>
+<p class="muted">The fix restores the high-quality sky pass, but the game is still not playable on an iPhone. In every run so far the patched copy compiled all its shaders, then WebKit raised tens of GPU validation errors a second ("device mismatch"), and each one throws away a batch of drawing work. The logs point to the game starting its renderer twice, so that two GPU devices draw to one canvas. The copy now starts it only once; this has not yet been tested on an iPhone. The badge counts the errors as "GPU errors".</p>
 </main>
 <script>
 (function () {
