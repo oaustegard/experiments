@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arcward on iPhone: a WebKit shader fix</title>
+<title>Arcward on iPhone: two WebKit fixes</title>
 <meta name="description" content="An unofficial copy of Paul Kinlan's Arcward with one WGSL shader fixed so it compiles on WebKit (Safari and every iOS browser).">
 <script src="/experiments/gpu-bridge/web/relay.js"></script>
-<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-6" }); } catch (e) {}</script>
+<script>try { Relay.start({ page: "arcward-webkit-fix", build: "landing-7" }); } catch (e) {}</script>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #0a0d14; color: #e6e8ee; font: 16px/1.55 system-ui, -apple-system, sans-serif; }
@@ -27,13 +27,13 @@
 </head>
 <body>
 <main>
-<h1>Arcward on iPhone: a WebKit shader fix</h1>
+<h1>Arcward on iPhone: two WebKit fixes</h1>
 
-<p><a href="https://arcward.app">Arcward</a> is Paul Kinlan's browser game, a walkable ringworld drawn with WebGPU. On an iPhone one of its shaders fails to compile, and the game skips the rendering pass that uses it, which builds part of the high-quality sky. We measured this in Chrome for iOS. Safari and every other iOS browser use the same engine, Apple's WebKit.</p>
+<p><a href="https://arcward.app">Arcward</a> is Paul Kinlan's browser game, a walkable ringworld drawn with WebGPU. On an iPhone one of its shaders fails to compile, and the game skips the rendering pass that uses it, which builds part of the high-quality sky. Worse, WebKit runs each of the game's worker scripts twice, so the render worker starts two renderers, each with its own GPU device, on one canvas, and WebKit throws most frames away as "device mismatch" errors. We measured this in Chrome for iOS. Safari and every other iOS browser use the same engine, Apple's WebKit.</p>
 
-<p>Below is a copy of the arcward.app build of 10 December 2026 (ring-world commit <code>5c7c4d2</code>) with that shader fixed, for checking the fix on a phone. The change is also on a branch, ready to send to the game's repository as a pull request.</p>
+<p>Below is a copy of the arcward.app build of 10 December 2026 (ring-world commit <code>5c7c4d2</code>) with the shader fixed and each worker started once, for checking both fixes on a phone. On an iPhone it draws without GPU errors; some controls and sound fail there, and the <a href="https://github.com/oaustegard/experiments/tree/main/arcward-webkit-fix">README</a> lists them. The shader change is also on a branch, ready to send to the game's repository as a pull request.</p>
 
-<div class="notice"><b>Unofficial copy, here only to show the fix.</b> Arcward and everything in it belong to Paul Kinlan (source: <a href="https://github.com/PaulKinlan/ring-world">PaulKinlan/ring-world</a>). We will take it down at any time on request; to ask, open an issue on <a href="https://github.com/oaustegard/experiments/issues">oaustegard/experiments</a>.</div>
+<div class="notice"><b>Unofficial copy, here only to show the fixes.</b> Arcward and everything in it belong to Paul Kinlan (source: <a href="https://github.com/PaulKinlan/ring-world">PaulKinlan/ring-world</a>). We will take it down at any time on request; to ask, open an issue on <a href="https://github.com/oaustegard/experiments/issues">oaustegard/experiments</a>.</div>
 <p class="muted">To run from this address, the copy also rewrites its asset paths and the game's start-page check, and adds a service worker for the cross-origin isolation headers that GitHub Pages cannot send. It leaves out 23 audio worklets, which arcward.app serves as raw TypeScript; browsers refuse to load them there too. It adds a diagnostics badge, and it turns off the game's frame timing if timestamp queries fail.</p>
 
 <div class="buttons">
@@ -43,7 +43,7 @@
 <p class="muted">The badge in the corner of the copy shows whether the shader compiled in your browser and counts failed shaders, failed pipelines and other GPU errors.</p>
 
 <h2>Test your browser</h2>
-<p>The button compiles four shaders with your browser's WebGPU: the deployed shader, the fixed one, and two small cases explained below. On our iPhone (iOS 27.2.1, Chrome 158) WebKit rejected the deployed shader and the storage-texture case. Chrome on a computer compiles all four, and so does naga, Firefox's shader compiler.</p>
+<p>The button compiles four shaders with your browser's WebGPU: the deployed shader, the fixed one, and two small cases: an early return on a storage texture's size and one on a sampled texture's size. On our iPhone (iOS 27.2.1, Chrome 158) WebKit rejected the deployed shader and the storage-texture case. Chrome on a computer compiles all four, and so does naga, Firefox's shader compiler.</p>
 <button id="run">Run the test</button>
 <table id="results" hidden><thead><tr><th>Shader</th><th>Result</th></tr></thead><tbody></tbody></table>
 <p id="env" class="muted"></p>
@@ -66,7 +66,7 @@ workgroupBarrier();</code></pre>
 <h2>Recording the game's GPU calls and replaying them on an iPhone</h2>
 <p>We loaded the live build in Chromium emulating an iPhone and recorded every GPU object Arcward created: 71 shader modules, 169 pipelines and 173 textures. We then recreated each one on an iPhone in Chrome for iOS. Only the multiple-scattering shader and its pipeline failed, and the patched shader compiles there. The full write-up is in the <a href="https://github.com/oaustegard/experiments/tree/main/arcward-webkit-fix">experiment's README</a>.</p>
 
-<p class="muted">The fix restores the high-quality sky pass. A second problem made the game unplayable on an iPhone: WebKit runs each of the game's worker scripts twice, so the render worker started two renderers, each with its own GPU device, drawing to one canvas, and WebKit threw most frames away as "device mismatch" errors. The copy starts each worker only once, and on an iPhone it now draws without GPU errors. Some controls and sound still do not work there; the <a href="https://github.com/oaustegard/experiments/tree/main/arcward-webkit-fix">README</a> lists them. The badge counts GPU errors and shows the audio state.</p>
+<p class="muted">The shader fix restores the high-quality sky pass. The badge in the copy also counts GPU errors, which show whether each worker started once, and shows the audio state.</p>
 </main>
 <script>
 (function () {
