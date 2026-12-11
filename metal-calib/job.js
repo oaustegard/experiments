@@ -151,7 +151,22 @@ function stats(xs, samples = true) {
   if (samples) d.samples = xs;
   return d;
 }
-const report = (t, samples = true) => ({ gpu_ms: stats(t.gpu, samples), wall_ms: stats(t.wall, samples), enc_ms: stats(t.enc, samples) });
+const report = (t, samples = true) => Object.assign({ gpu_ms: stats(t.gpu, samples), wall_ms: stats(t.wall, samples), enc_ms: stats(t.enc, samples) },
+  t.inner ? { dispatches_per_pass: t.inner } : {});
+// A kernel shorter than the clocks can resolve is dispatched several times in one pass and the
+// times divided: enough repeats to fill TARGET_MS, found from a short probe. The first run on a
+// Mac (2026-12-11) showed Chrome rounding timestamp queries to 65.536 us, and a 64 MB copy takes
+// five of those.
+const TARGET_MS = o.targetMs || 20;
+async function measure(run) {
+  const probe = await timed(3, run);
+  const one = median(probe.gpu) ?? median(probe.wall);
+  const inner = one >= TARGET_MS ? 1 : Math.min(256, Math.ceil(TARGET_MS / Math.max(one, 0.05)));
+  const t = await timed(reps, (pass) => { for (let i = 0; i < inner; i++) run(pass); });
+  for (const k of ["gpu", "wall", "enc"]) t[k] = t[k].map((x) => (x == null ? null : x / inner));
+  t.inner = inner;
+  return t;
+}
 const scaled = (x, f) => (x == null ? null : f(x));
 
 // Read a few 4-byte elements back, as f32 or u32.
@@ -239,7 +254,7 @@ await section("bandwidth", async () => {
     const n = mb * 2 ** 20 / 4, g = grid(n);
     for (const [kernel, bufs, bytesPer] of [["copy_f32", [s1, d], 8], ["triad_f32", [s1, s2, d], 12]]) {
       rows.push(await row({ kernel, mb_per_buffer: mb }, async () => {
-        const t = await timed(reps, (await setup(K[kernel](), { n, row: g.row, a: 3 }, bufs, g)).run);
+        const t = await measure((await setup(K[kernel](), { n, row: g.row, a: 3 }, bufs, g)).run);
         return Object.assign(report(t), { gb_per_s: scaled(median(t.gpu) ?? median(t.wall), (x) => n * bytesPer / (x / 1000) / 1e9),
           rate_from: median(t.gpu) == null ? "wall" : "gpu", check: await peek(d, [0, 1, n - 1]) });
       }));
@@ -257,7 +272,7 @@ await section("alu", async () => {
   for (const [kernel, code] of aluKernels) {
     if (kernel === "alu_f16" && !hasF16) { rows.push({ kernel, skipped: "no shader-f16" }); continue; }
     rows.push(await row({ kernel, threads: aluN, iterations: aluK }, async () => {
-      const t = await timed(reps, (await setup(code(), { n: aluN, row: g.row, k: aluK, a: 0.999, b: 0.001 }, [d], g)).run);
+      const t = await measure((await setup(code(), { n: aluN, row: g.row, k: aluK, a: 0.999, b: 0.001 }, [d], g)).run);
       return Object.assign(report(t), { giga_iterations_per_s: scaled(median(t.gpu) ?? median(t.wall), (x) => aluN * aluK / (x / 1000) / 1e9),
         rate_from: median(t.gpu) == null ? "wall" : "gpu", check: await peek(d, [1, 2, aluN - 1], kernel === "alu_u32" ? Uint32Array : Float32Array) });
     }));
@@ -273,8 +288,8 @@ await section("threadgroup", async () => {
   const limit = Math.min(L.maxComputeWorkgroupSizeX, L.maxComputeInvocationsPerWorkgroup), rows = [];
   for (const wg of [32, 64, 128, 256, 512, 1024].filter((w) => w <= limit)) {
     const ga = grid(aluN, wg), gc = grid(n, wg);
-    const alu = await timed(reps, (await setup(K.alu("f32"), { n: aluN, row: ga.row, k: aluK, a: 0.999, b: 0.001 }, [d], ga)).run);
-    const copy = await timed(reps, (await setup(K.copy_f32(), { n, row: gc.row }, [s, d], gc)).run);
+    const alu = await measure((await setup(K.alu("f32"), { n: aluN, row: ga.row, k: aluK, a: 0.999, b: 0.001 }, [d], ga)).run);
+    const copy = await measure((await setup(K.copy_f32(), { n, row: gc.row }, [s, d], gc)).run);
     rows.push({ threads_per_group: wg, alu_f32: report(alu, false), copy_f32: report(copy, false) });
   }
   return { max_threads_per_group: limit, copy_mb: sweepMB, rows };
@@ -295,7 +310,7 @@ await section("matvec", async () => {
     if (filled.error) { runs.push(filled); continue; }
     const g = grid(mvRows);
     for (let width = 1; width <= 8; width++) runs.push(await row({ type: ft, width }, async () => {
-      const t = await timed(reps, (await setup(K.matvec(ft, width), { n: mvRows, row: g.row, cols: mvCols }, [w, x, y], g)).run);
+      const t = await measure((await setup(K.matvec(ft, width), { n: mvRows, row: g.row, cols: mvCols }, [w, x, y], g)).run);
       return Object.assign(report(t), { weights_gb_per_s: scaled(median(t.gpu) ?? median(t.wall), (v) => mvRows * mvCols * size / (v / 1000) / 1e9),
         rate_from: median(t.gpu) == null ? "wall" : "gpu", check: await peek(y, [0, mvRows - 1, (width - 1) * mvRows]) });
     }));

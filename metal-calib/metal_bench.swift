@@ -109,6 +109,7 @@ struct Timing {
     var wall: [Double] = []
     var enc: [Double] = []
     var errors: [String] = []
+    var inner = 0
 }
 func timed(reps: Int, warm: Int = 2, _ encode: (MTLComputeCommandEncoder) -> Void) -> Timing {
     var t = Timing()
@@ -136,6 +137,22 @@ func timed(reps: Int, warm: Int = 2, _ encode: (MTLComputeCommandEncoder) -> Voi
     return t
 }
 
+// A short kernel is dispatched several times in one command buffer and the times divided, enough
+// repeats to fill targetMs. Metal's stamps do not need it; the WebGPU side does (its timestamps
+// step by 65.536 us in Chrome), and both sides must measure the same thing.
+let targetMs = 20.0
+func measure(_ encode: (MTLComputeCommandEncoder) -> Void) -> Timing {
+    let probe = timed(reps: 3, encode)
+    let one = median(probe.gpu) ?? 0
+    let inner = one >= targetMs ? 1 : min(256, Int((targetMs / max(one, 0.05)).rounded(.up)))
+    var t = timed(reps: reps) { enc in for _ in 0..<inner { encode(enc) } }
+    t.gpu = t.gpu.map { $0 / Double(inner) }
+    t.wall = t.wall.map { $0 / Double(inner) }
+    t.enc = t.enc.map { $0 / Double(inner) }
+    t.inner = inner
+    return t
+}
+
 func clean(_ x: Double?) -> Any {
     guard let x = x, x.isFinite else { return NSNull() }
     return x
@@ -154,6 +171,7 @@ func report(_ t: Timing, samples: Bool = true) -> [String: Any] {
     var d: [String: Any] = ["gpu_ms": stats(t.gpu, samples: samples), "wall_ms": stats(t.wall, samples: samples),
                             "enc_ms": stats(t.enc, samples: samples)]
     if !t.errors.isEmpty { d["errors"] = Array(Set(t.errors)) }
+    if t.inner > 0 { d["dispatches_per_pass"] = t.inner }
     return d
 }
 
@@ -234,7 +252,7 @@ do {
         let n = (mb << 20) / 4
         let g = grid(n)
         for (name, bufs, bytesPer) in [("copy_f32", [s1, d], 8), ("triad_f32", [s1, s2, d], 12)] {
-            let t = timed(reps: reps, run(name, params(n: n, row: g.row, a: 3), bufs, g))
+            let t = measure(run(name, params(n: n, row: g.row, a: 3), bufs, g))
             var r = report(t)
             r["kernel"] = name
             r["mb_per_buffer"] = mb
@@ -255,7 +273,7 @@ do {
     let g = grid(aluN)
     var rows: [[String: Any]] = []
     for name in aluKernels {
-        let t = timed(reps: reps, run(name, params(n: aluN, row: g.row, k: aluK, a: 0.999, b: 0.001), [d], g))
+        let t = measure(run(name, params(n: aluN, row: g.row, k: aluK, a: 0.999, b: 0.001), [d], g))
         var r = report(t)
         r["kernel"] = name
         r["threads"] = aluN
@@ -279,8 +297,8 @@ do {
     var rows: [[String: Any]] = []
     for wg in [32, 64, 128, 256, 512, 1024] where wg <= limit {
         let ga = grid(aluN, wg), gc = grid(n, wg)
-        let alu = timed(reps: reps, run("alu_f32", params(n: aluN, row: ga.row, k: aluK, a: 0.999, b: 0.001), [d], ga))
-        let copy = timed(reps: reps, run("copy_f32", params(n: n, row: gc.row), [s, d], gc))
+        let alu = measure(run("alu_f32", params(n: aluN, row: ga.row, k: aluK, a: 0.999, b: 0.001), [d], ga))
+        let copy = measure(run("copy_f32", params(n: n, row: gc.row), [s, d], gc))
         rows.append(["threads_per_group": wg, "alu_f32": report(alu, samples: false), "copy_f32": report(copy, samples: false)])
     }
     tests["threadgroup"] = ["max_threads_per_group": limit, "execution_width": pipeline("alu_f32").threadExecutionWidth,
@@ -300,7 +318,7 @@ do {
         _ = timed(reps: 1, warm: 0, run("fill_" + ft, params(n: mvCols * 8, row: gx.row), [x], gx))
         let g = grid(mvRows)
         for width in 1...8 {
-            let t = timed(reps: reps, run("matvec_\(ft)_\(width)", params(n: mvRows, row: g.row, cols: mvCols), [w, x, y], g))
+            let t = measure(run("matvec_\(ft)_\(width)", params(n: mvRows, row: g.row, cols: mvCols), [w, x, y], g))
             var r = report(t)
             r["type"] = ft
             r["width"] = width
