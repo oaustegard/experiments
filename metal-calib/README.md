@@ -2,8 +2,9 @@
 
 Two benchmarks that run the same kernels on the same GPU, one through native Metal and one through
 WebGPU in a browser, and write the same JSON. Their purpose is to supply measured constants to a
-cost model of the GPU, of the kind that rejects a kernel idea before anyone builds it. Neither has
-run on a GPU yet (2026-12-11): both are checked on a CPU only, as described under Checks.
+cost model of the GPU, of the kind that rejects a kernel idea before anyone builds it. The WebGPU half
+ran on a Mac on 2026-12-11 (`results/webgpu.json`); the Metal half has not run yet, so there is no
+ratio between them so far.
 
 The [GPU Bridge](../gpu-bridge/README.md) can time WGSL kernels on
 an Apple GPU from a cloud session, but a browser puts its own WebGPU layer between the kernel and
@@ -25,6 +26,27 @@ Every timed run reports three clocks: `enc_ms` (building the commands on the CPU
 (submit until the GPU reports done) and `gpu_ms` (the GPU's own stamps: `gpuStartTime` and
 `gpuEndTime` in Metal, a timestamp query in WebGPU). Each kernel also reports a few output values
 as `check`, so two results can be confirmed to have computed the same thing.
+
+## First WebGPU result
+
+Run `metal-calib-2` through the GPU Bridge, 2026-12-11: a Mac in Chrome 158, adapter `apple metal-3`.
+WebGPU does not report which Apple chip it is. Times are the GPU's own timestamps, medians of 9.
+
+| test | result |
+|---|---|
+| tiny dispatch, 1,000 in one pass | 1.31 µs each bound once, 1.25 µs rebound each time; 2.0 to 2.1 µs wall |
+| single-dispatch round trip | 0.2 ms wall |
+| copy, 64 and 256 MB per buffer | 391 and 393 GB/s |
+| triad, 64 and 256 MB per buffer | 429 and 424 GB/s |
+| arithmetic, 4M threads by 4,096 multiply-adds | 18.2 ms in f32 and in f16, 17.3 ms in u32 |
+| threads per group, 32 to 1,024 | arithmetic 18.1 to 20.2 ms; 64 MB copy 0.62 ms at 32, 0.30 to 0.34 ms from 64 up |
+| matvec f32, 1 to 8 columns | 0.62 to 0.65 ms |
+| matvec f16, 1 to 8 columns | 0.36 ms at 1 column, 0.44 ms at 8 |
+
+Chrome rounded timestamp queries to 65.536 µs and `performance.now()` to 100 µs in this run. A
+kernel shorter than 20 ms is therefore dispatched several times in one pass and its time divided
+(`dispatches_per_pass` in the result). The `alu_u32` check values equal the same recurrence
+computed in Python.
 
 ## Run the Metal half
 
