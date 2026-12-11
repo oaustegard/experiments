@@ -1,0 +1,110 @@
+{
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "questions": 500,
+ "tokens": {
+  "median": 308,
+  "p95": 392,
+  "max": 596
+ },
+ "rows": [
+  {
+   "variant": "hf_torch_fp32",
+   "ms_median_t1": 43.6,
+   "ms_mean_t1": 43.59,
+   "ms_median_t4": 20.82,
+   "ms_mean_t4": 21.59,
+   "accuracy": 0.758,
+   "agree_ref": 1.0,
+   "max_dp": 0.0,
+   "mean_dp": 0.0
+  },
+  {
+   "variant": "lean_torch_fp32",
+   "ms_median_t1": 43.61,
+   "ms_mean_t1": 43.0,
+   "ms_median_t4": 18.65,
+   "ms_mean_t4": 19.47,
+   "accuracy": 0.758,
+   "agree_ref": 1.0,
+   "max_dp": 0.0,
+   "mean_dp": 0.0
+  },
+  {
+   "variant": "lean_torch_band",
+   "ms_median_t1": 44.24,
+   "ms_mean_t1": 44.73,
+   "ms_median_t4": 20.69,
+   "ms_mean_t4": 20.8,
+   "accuracy": 0.758,
+   "agree_ref": 1.0,
+   "max_dp": 0.0,
+   "mean_dp": 0.0
+  },
+  {
+   "variant": "lean_torch_band_bf16",
+   "ms_median_t1": 30.71,
+   "ms_mean_t1": 31.89,
+   "ms_median_t4": 19.06,
+   "ms_mean_t4": 21.44,
+   "accuracy": 0.758,
+   "agree_ref": 0.996,
+   "max_dp": 0.0093,
+   "mean_dp": 0.0019
+  },
+  {
+   "variant": "lean_torch_band_int8",
+   "ms_median_t1": 33.06,
+   "ms_mean_t1": 32.36,
+   "ms_median_t4": 17.39,
+   "ms_mean_t4": 17.77,
+   "accuracy": 0.532,
+   "agree_ref": 0.586,
+   "max_dp": 0.6665,
+   "mean_dp": 0.202
+  },
+  {
+   "variant": "ort_fp32",
+   "ms_median_t1": 45.48,
+   "ms_mean_t1": 45.02,
+   "ms_median_t4": 20.0,
+   "ms_mean_t4": 19.3,
+   "accuracy": 0.758,
+   "agree_ref": 1.0,
+   "max_dp": 0.0,
+   "mean_dp": 0.0
+  },
+  {
+   "variant": "ort_band_fp32",
+   "ms_median_t1": 41.27,
+   "ms_mean_t1": 40.44,
+   "ms_median_t4": 18.87,
+   "ms_mean_t4": 18.64,
+   "accuracy": 0.758,
+   "agree_ref": 1.0,
+   "max_dp": 0.0,
+   "mean_dp": 0.0
+  },
+  {
+   "variant": "ort_band_int8",
+   "ms_median_t1": 27.9,
+   "ms_mean_t1": 27.35,
+   "ms_median_t4": 15.54,
+   "ms_mean_t4": 15.04,
+   "accuracy": 0.564,
+   "agree_ref": 0.618,
+   "max_dp": 0.6397,
+   "mean_dp": 0.199
+  },
+  {
+   "variant": "ort_band_int8_perchannel",
+   "ms_median_t1": 27.98,
+   "ms_mean_t1": 26.88,
+   "ms_median_t4": 16.04,
+   "ms_mean_t4": 15.63,
+   "accuracy": 0.562,
+   "agree_ref": 0.612,
+   "max_dp": 0.628,
+   "mean_dp": 0.1958
+  }
+ ]
+}

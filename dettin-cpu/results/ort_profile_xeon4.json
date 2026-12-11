@@ -1,0 +1,38 @@
+{
+ "threads_1": {
+  "ms_mean": 41.52,
+  "percent_by_op": {
+   "MatMul": 42.9,
+   "LayerNormalization": 15.1,
+   "Softmax": 9.1,
+   "FusedMatMul": 8.8,
+   "Add": 3.0,
+   "Slice": 2.5,
+   "Concat": 2.5,
+   "Mul": 1.9,
+   "Gelu": 1.9,
+   "Gather": 1.8,
+   "Split": 1.4,
+   "Transpose": 1.3,
+   "(outside kernels)": 5.5
+  }
+ },
+ "threads_4": {
+  "ms_mean": 19.69,
+  "percent_by_op": {
+   "MatMul": 29.8,
+   "LayerNormalization": 10.9,
+   "FusedMatMul": 6.5,
+   "Slice": 6.4,
+   "Softmax": 6.0,
+   "Concat": 5.5,
+   "Add": 5.4,
+   "Mul": 4.4,
+   "Transpose": 3.7,
+   "Gather": 3.4,
+   "Pad": 2.8,
+   "Split": 2.1,
+   "(outside kernels)": 8.1
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "int8_classes": [
+  {
+   "quantized": "none",
+   "ms_median_t1": 40.4,
+   "ms_median_t4": 17.47,
+   "accuracy": 0.758,
+   "agree_ref": 1.0,
+   "mean_dp": 0.0,
+   "max_dp": 0.0
+  },
+  {
+   "quantized": "qkv",
+   "ms_median_t1": 35.67,
+   "ms_median_t4": 16.92,
+   "accuracy": 0.752,
+   "agree_ref": 0.972,
+   "mean_dp": 0.0167,
+   "max_dp": 0.132
+  },
+  {
+   "quantized": "attn_wo",
+   "ms_median_t1": 37.7,
+   "ms_median_t4": 16.84,
+   "accuracy": 0.76,
+   "agree_ref": 0.982,
+   "mean_dp": 0.006,
+   "max_dp": 0.0233
+  },
+  {
+   "quantized": "mlp_wi",
+   "ms_median_t1": 31.54,
+   "ms_median_t4": 16.1,
+   "accuracy": 0.76,
+   "agree_ref": 0.962,
+   "mean_dp": 0.0168,
+   "max_dp": 0.091
+  },
+  {
+   "quantized": "mlp_wo",
+   "ms_median_t1": 34.45,
+   "ms_median_t4": 16.79,
+   "accuracy": 0.54,
+   "agree_ref": 0.606,
+   "mean_dp": 0.1987,
+   "max_dp": 0.6489
+  },
+  {
+   "quantized": "head",
+   "ms_median_t1": 39.13,
+   "ms_median_t4": 17.38,
+   "accuracy": 0.758,
+   "agree_ref": 0.984,
+   "mean_dp": 0.005,
+   "max_dp": 0.0168
+  },
+  {
+   "quantized": "qkv+attn_wo+mlp_wi+head",
+   "ms_median_t1": 27.55,
+   "ms_median_t4": 16.45,
+   "accuracy": 0.74,
+   "agree_ref": 0.954,
+   "mean_dp": 0.0229,
+   "max_dp": 0.149
+  }
+ ],
+ "caps": [
+  {
+   "cap": "none",
+   "tokens_median": 308,
+   "ms_median_t1": 37.79,
+   "ms_median_t4": 16.86,
+   "accuracy": 0.758,
+   "agree_ref": 1.0,
+   "mean_dp": 0.0,
+   "max_dp": 0.0
+  },
+  {
+   "cap": 256,
+   "tokens_median": 256,
+   "ms_median_t1": 27.19,
+   "ms_median_t4": 13.1,
+   "accuracy": 0.68,
+   "agree_ref": 0.85,
+   "mean_dp": 0.0737,
+   "max_dp": 0.8496
+  },
+  {
+   "cap": 192,
+   "tokens_median": 192,
+   "ms_median_t1": 21.74,
+   "ms_median_t4": 10.7,
+   "accuracy": 0.612,
+   "agree_ref": 0.738,
+   "mean_dp": 0.1268,
+   "max_dp": 0.8821
+  },
+  {
+   "cap": 128,
+   "tokens_median": 128,
+   "ms_median_t1": 12.63,
+   "ms_median_t4": 7.67,
+   "accuracy": 0.39,
+   "agree_ref": 0.418,
+   "mean_dp": 0.2595,
+   "max_dp": 0.9332
+  }
+ ],
+ "note": "caps cut the tail of the state; the question and its options are kept whole",
+ "threads": [
+  {
+   "threads": 1,
+   "ms_median": 37.71
+  },
+  {
+   "threads": 2,
+   "ms_median": 22.95
+  },
+  {
+   "threads": 3,
+   "ms_median": 18.61
+  },
+  {
+   "threads": 4,
+   "ms_median": 16.2
+  }
+ ]
+}
