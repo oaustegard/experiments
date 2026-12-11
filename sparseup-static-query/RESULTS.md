@@ -143,6 +143,140 @@ reweights the query's own words, and it mostly adds words that depend on the res
 - Documents were encoded with the full model in every arm. Document-side changes were not tested.
 - The table's size in bytes and the time per query of each arm were not measured.
 
+## Follow-up: the two BM25 rankings Post Search runs without a model
+
+Post Search (austegard.com/bsky/post-search/) searches 8,472 of Oskar's posts: his Bluesky posts and imported
+Twitter and Mastodon archives. Each post has a SparseUp document vector, cut to its 128 heaviest terms. With no
+model loaded the page fuses two rankings by reciprocal rank (1/(60 + rank) over the top 300 of each):
+
+- **text BM25**: BM25 over the post text. When some posts contain every query word, only those are ranked.
+- **terms BM25**: each query word is looked up as a whole word among the vocabulary strings of the posts'
+  SparseUp terms and scored by BM25, with the term's SparseUp weight in the place of a term frequency. A post
+  matches only on its 16 heaviest terms, so that a broad one-word query does not bring in every post that
+  carries the word as a faint expansion.
+
+Its Hybrid mode downloads the model and fuses text BM25 with the encoder's ranking instead. Oskar asked how
+terms BM25 compares with the "tokens, binary" arm above, called tokens from here on (the query through the
+SparseUp tokenizer, weight 1 per token, dot product with the document vector), and what a fusion of text BM25
+with it reaches. The plan and eight predictions are the addendum in [`PLAN.md`](PLAN.md), committed before these
+runs. `run/first_pass.py` ports both BM25 scorers from the page's `search.js`; on 15 queries over the posts its
+scores match the page's own JavaScript, run in Node, to 2e-6.
+
+Replacing terms BM25 with tokens is better on every data set here. On the posts, the page's current fusion puts
+the wanted post in the top 10 less often than its text BM25 does alone, and text BM25 fused with tokens comes
+within 0.02 of Hybrid mode on that measure.
+
+### On the posts
+
+There are no relevance judgments for the posts, so each query here is written to find one known post. 240 posts
+of at least 80 characters were sampled (120 Bluesky, 90 Twitter, 30 Mastodon). For each, a small language model
+(Claude Haiku) wrote a keyword query of 2 to 4 words and a natural-language query of 6 to 14 words that describes
+the post in other words. The queries are in `data/post_queries.jsonl`, keyed by post id. Two scores: how often
+that post is in the top 10, and MRR@10, the mean of 1/rank of that post, counted as 0 when it is below rank 10.
+Brackets are 95% paired bootstrap intervals (`results/first_pass_posts.json`).
+
+| ranking | keyword: in top 10 | keyword: MRR@10 | natural language: in top 10 | natural language: MRR@10 |
+|---|---|---|---|---|
+| text BM25 | 0.967 | 0.895 | 0.892 | 0.831 |
+| terms BM25 | 0.758 | 0.614 | 0.688 | 0.534 |
+| terms BM25 without the 16-term cut | 0.871 | 0.752 | 0.896 | 0.815 |
+| tokens | 0.971 | 0.925 | 0.925 | 0.857 |
+| text BM25 + terms BM25 (the page today) | 0.913 | 0.837 | 0.763 | 0.629 |
+| text BM25 + tokens | 0.979 | 0.917 | 0.921 | 0.862 |
+| encoder | 0.983 | 0.941 | 0.963 | 0.913 |
+| text BM25 + encoder (Hybrid mode) | 0.979 | 0.924 | 0.942 | 0.868 |
+
+| difference, in top 10 | keyword | natural language |
+|---|---|---|
+| the page today − text BM25 alone | −0.054 [−0.088, −0.025] | −0.129 [−0.183, −0.079] |
+| text BM25 + tokens − the page today | +0.067 [+0.033, +0.100] | +0.158 [+0.108, +0.208] |
+| Hybrid mode − text BM25 + tokens | 0.000 [−0.008, +0.013] | +0.021 [+0.004, +0.042] |
+| tokens − terms BM25 | +0.213 [+0.158, +0.267] | +0.238 [+0.179, +0.296] |
+
+Two things hold terms BM25 back. One is the 16-term cut, as the third row shows; the same cut applied to tokens
+costs it 0.125 (keyword) and 0.133 (natural language) in top-10 rate. The other is the whole-word lookup: 21% of
+the keyword queries' words and 8% of the natural-language queries' words have no entry among the term strings,
+because SparseUp splits them into pieces. Tokens split the query the same way the documents were split.
+
+### On the four BEIR sets and MSD
+
+The same rankings on the data of the sections above (`results/first_pass_beir.json`,
+`results/first_pass_msd.json`). These queries are sentences, so unlike on the posts text BM25 ranks any document
+that matches a query word. Terms BM25 sees documents cut to 128 terms, as on the page; tokens and the encoder
+see the full vectors. Text BM25 is the page's scorer and scores 0.427, where the 0.410 quoted at the top is a
+different BM25 implementation with other settings.
+
+| ranking | BEIR macro nDCG@10 | BEIR macro R@100 | MSD alias text R@10 | MSD raw text R@10 |
+|---|---|---|---|---|
+| text BM25 | 0.427 | 0.660 | 0.807 | 0.616 |
+| terms BM25 | 0.267 | 0.548 | 0.253 | 0.191 |
+| terms BM25 without the 16-term cut | 0.356 | 0.628 | 0.316 | 0.249 |
+| tokens | 0.442 | 0.696 | 0.735 | 0.592 |
+| text BM25 + terms BM25 | 0.369 | 0.682 | 0.661 | 0.532 |
+| text BM25 + tokens | 0.470 | 0.706 | 0.814 | 0.653 |
+| encoder | 0.551 | 0.785 | 0.800 | 0.683 |
+| text BM25 + encoder | 0.500 | 0.765 | 0.824 | 0.687 |
+
+| difference, BEIR macro nDCG@10 | |
+|---|---|
+| tokens − terms BM25 | +0.175 [+0.157, +0.191] |
+| tokens − text BM25 | +0.015 [+0.004, +0.026] |
+| text BM25 + tokens − text BM25 + terms BM25 | +0.100 [+0.088, +0.113] |
+| text BM25 + tokens − tokens | +0.028 [+0.021, +0.036] |
+| text BM25 + tokens − text BM25 | +0.043 [+0.037, +0.050] |
+| text BM25 + encoder − text BM25 + tokens | +0.030 [+0.025, +0.035] |
+| text BM25 + encoder − encoder | −0.052 [−0.060, −0.043] |
+
+### Findings
+
+1. **Tokens beat terms BM25 on every data set**: by 0.21 (keyword) and 0.24 (natural language) in top-10 rate
+   on the posts, 0.175 macro nDCG@10 on the BEIR sets, and 0.48 R@10 on MSD alias text, where analyte names are
+   split into word pieces that a whole-word lookup cannot find.
+2. **The page's current fusion is worse than its text BM25 alone on the posts.** Reciprocal rank fusion gives
+   both rankings equal say, so a much weaker second ranking pushes the wanted post down.
+3. **Text BM25 fused with tokens beats both of its parts on the BEIR sets** (0.470 against 0.427 and 0.442). On
+   the posts it beats text BM25 (+0.013 keyword and +0.029 natural language in top-10 rate, +0.02 and +0.03 in
+   MRR@10) and is level with tokens alone: top-10 rate 0.979 against 0.971 for keyword queries and 0.921 against
+   0.925 for natural-language ones, with every interval spanning zero.
+4. **The model adds little on these post queries.** Hybrid mode is level with text BM25 + tokens on keyword
+   queries and 0.021 ahead on natural-language ones. On the BEIR sets the encoder is worth more: text BM25 +
+   encoder is 0.030 above text BM25 + tokens, and the encoder alone is 0.081 above it.
+5. **Equal-weight fusion with text BM25 costs the encoder.** The encoder alone beats its fusion with text BM25
+   on the BEIR sets (0.551 against 0.500) and on the posts' natural-language queries (MRR@10 0.913 against
+   0.868; top-10 rate 0.963 against 0.942, where the interval spans zero).
+6. **As a first stage whose top 100 a model would then re-rank, text BM25 + tokens keeps just under 90% of the
+   encoder's recall at 100 on the BEIR sets** (0.706 against 0.785). On the posts it has the wanted post in its
+   top 100 for 99.6% of keyword and 97.1% of natural-language queries.
+
+For the page this points to replacing terms BM25 with tokens. The page would need the SparseUp tokenizer and
+fold map in the tab without the model; the 128-term vectors it already has are the ones tokens were scored
+against on the posts. The page is unchanged.
+
+### Predictions for the follow-up
+
+Four of eight right.
+
+| | prediction | result |
+|---|---|---|
+| F1 | tokens beat terms BM25 on all four BEIR sets, by at least 0.10 macro | right: +0.175, all four |
+| F2 | without the 16-term cut, terms BM25 is 0.01 to 0.05 below tokens | wrong: 0.085 below |
+| F3 | text BM25 macro between 0.38 and 0.42 | wrong: 0.427 |
+| F4 | text BM25 + tokens macro between 0.46 and 0.49, above both parts | right: 0.470 |
+| F5 | text BM25 + tokens beats text BM25 + terms BM25 by at least 0.03 | right: +0.100 |
+| F6 | text BM25 + encoder is below the encoder alone | right: 0.500 against 0.551 |
+| F7 | R@100 of text BM25 + tokens is at least 90% of the encoder's | wrong, narrowly: 89.98% |
+| F8 | MSD alias text, text BM25 + tokens between 0.75 and 0.79 | wrong: 0.814 |
+
+### Limits of the follow-up
+
+- The post queries were written by a model that had the post in front of it, so they share more words with
+  the post than a person's memory would. That favours every word-matching ranking over the encoder.
+- Each query is scored on one post. The test does not measure how many unrelated posts a broad one-word query
+  brings in, which is what the page's 16-term cut limits. Tokens without that cut rank every post that carries
+  the term anywhere among its 128.
+- One sample of 240 posts and one set of queries. The intervals cover query sampling only.
+- The encoder ran in fp32 on CPU; the page runs an int8 pack on WebGPU.
+
 ## Reproduce
 
 ```bash
@@ -153,6 +287,15 @@ sh run/msd_setup.sh                 # MSD fixture and SparseUp weights; needs sh
 python3 run/msd_encode.py           # MSD vectors on CPU, about 15 minutes
 python3 run/evaluate.py beir        # -> results/beir.json
 python3 run/evaluate.py msd         # -> results/msd.json
+# follow-up: the page's BM25 rankings against tokens; the first two need cache/full and the MSD steps above
+python3 run/first_pass.py beir      # -> results/first_pass_beir.json
+python3 run/first_pass.py msd       # -> results/first_pass_msd.json
+git clone --depth 1 -b bsky-post-search-data https://github.com/oaustegard/oaustegard.github.io cache/site-data
+mkdir -p cache/posts && cp cache/site-data/post-search.bin cache/posts/
+python3 run/first_pass.py posts     # -> results/first_pass_posts.json
 ```
+
+The post snapshot is rebuilt and overwritten daily. The one of 2026-12-11 used here is not kept, so a rerun
+scores a slightly larger set of posts and its numbers will differ a little.
 
 `model2vec`, `bm25s` and `PyStemmer` are for the Shimmer side of the MSD fixture. `cache/` is not committed. The Kaggle run's vectors match a CPU run of the same code to 5e-5.
