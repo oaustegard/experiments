@@ -333,7 +333,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 ## Per-experiment notes
 
-### metal-calib
+### `metal-calib/` — one Apple GPU timed through Metal and through WebGPU
 
 `metal_bench.swift` (native Metal, reads `kernels.metal`) and `job.js` (a GPU Bridge job with the same kernels in WGSL) time dispatch cost, memory bandwidth, arithmetic rate, threadgroup size and a matrix-vector product at 1 to 8 token columns, and write the same JSON. Neither has run on a GPU. `sh test/check.sh` runs the Metal kernels as C++ on a CPU and the WGSL ones on SwiftShader and compares their outputs; the Swift file is compiled on Linux against a stand-in for the Metal module, so its calls into the real Metal API are untested.
 
