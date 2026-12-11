@@ -28,7 +28,12 @@ from common import boot_idx, macro_paired_ci, paired_ci, r4, tie_key
 from evaluate import SETS, Tables, load_qrels, query_matrices, unpack
 
 K1, B, RRF_K, DEPTH, KEEP, TERM_TOP = 1.2, 0.75, 60, 300, 128, 16
-STOP = set(["a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "from", "has", "have", "he", "her", "his", "i", "if", "in", "into", "is", "it", "its", "me", "my", "no", "not", "of", "on", "or", "our", "she", "so", "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "was", "we", "were", "what", "when", "which", "who", "will", "with", "you", "your"])
+STOP = {
+    "a", "an", "and", "are", "as", "at", "be", "but", "by", "for", "from", "has", "have", "he", "her", "his",
+    "i", "if", "in", "into", "is", "it", "its", "me", "my", "no", "not", "of", "on", "or", "our", "she", "so",
+    "that", "the", "their", "them", "then", "there", "these", "they", "this", "to", "was", "we", "were", "what",
+    "when", "which", "who", "will", "with", "you", "your",
+}
 WORD = re.compile(r"[^\W_]+")
 
 
