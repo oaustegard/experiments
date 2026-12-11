@@ -85,3 +85,30 @@ No relevance judgments exist for the posts themselves. The posts are much shorte
 | F6 | text BM25 + encoder is below the encoder alone on macro nDCG@10 | 0.6 |
 | F7 | R@100 of text BM25 + tokens is at least 90% of the encoder's R@100, macro | 0.5 |
 | F8 | MSD alias text, R@10: text BM25 + tokens between 0.75 and 0.79 (tokens alone 0.735) | 0.5 |
+
+## Addendum 2, 2026-12-11: queries that share no word with the post, and dense embedders
+
+Oskar: the reason Post Search uses SparseUp is search by meaning, and he is not tied to SparseUp. The 240 queries
+of the first addendum share too many words with their posts to tell a semantic ranking from a lexical one.
+
+Test set: 1,000 posts (the 240 plus 760 more, sampled the same way), each with three queries written by Claude
+Haiku: keyword, natural language, and **no-overlap**, a description of the post in which no content word, after
+the page's stop list and plural stemmer, occurs in the post or its link title. A script enforces the last rule,
+so text BM25 scores zero on those queries by construction. Corpus: the 8,472 posts of the 2026-12-11 snapshot.
+Score: the wanted post in the top 10, and MRR@10.
+
+Rankings: the ones of the first addendum, Shimmer, and four dense embedders scored by cosine over fp32
+vectors: `minishlab/potion-retrieval-32M` (static, no network at query time), `MongoDB/mdbr-leaf-ir` (23M),
+and the two models `ettin-native` tuned on Bluesky posts and packed for the browser, leaf-ir (16 MB download)
+and Ettin-17m (10 MB). Each is scored alone, fused with text BM25, and fused with text BM25 and tokens.
+
+| | prediction, on no-overlap queries unless noted (wanted post in top 10) | confidence |
+|---|---|---|
+| S1 | SparseUp encoder between 0.45 and 0.65 | 0.5 |
+| S2 | tokens (SparseUp documents, query words at weight 1) at least 0.25, and at least 0.15 below the encoder | 0.6 |
+| S3 | Shimmer at most 0.20, below tokens | 0.7 |
+| S4 | tuned leaf-ir is the best single ranking and beats the SparseUp encoder by at least 0.05 | 0.5 |
+| S5 | tuned Ettin-17m within 0.05 of the SparseUp encoder, either side | 0.4 |
+| S6 | potion-retrieval-32M between Shimmer and tuned Ettin-17m | 0.7 |
+| S7 | on keyword queries every dense embedder alone is at least 0.03 below text BM25 + tokens | 0.6 |
+| S8 | averaged over the three query types, the best ranking is a fusion that includes a dense embedder, and it beats text BM25 + SparseUp encoder (Hybrid mode) | 0.6 |
