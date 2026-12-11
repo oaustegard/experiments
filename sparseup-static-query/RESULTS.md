@@ -277,6 +277,99 @@ Four of eight right.
 - One sample of 240 posts and one set of queries. The intervals cover query sampling only.
 - The encoder ran in fp32 on CPU; the page runs an int8 pack on WebGPU.
 
+## Follow-up 2: search by meaning on the posts
+
+Oskar's reason for SparseUp on Post Search is search by meaning, and he is not tied to SparseUp. The queries of
+the follow-up above share too many words with their posts to test that. This run uses 1,000 posts (those 240
+plus 760 sampled the same way) and adds a third query per post, **no-overlap**: a description, written by Claude
+Haiku, in which no content word occurs in the post or its link title after the page's stop list and plural
+stemmer. A script enforced the rule. Example: for a post announcing "Cohere Transcribe Nano, client-side, in
+your browser, on your phone", the query is "an announcement of a compact voice-to-words system that works
+offline on a handheld gadget". The queries are in `data/post_queries_1000.jsonl`. The plan and eight predictions
+are the second addendum in [`PLAN.md`](PLAN.md), committed before the queries existed.
+
+Added rankings: Shimmer, and four dense embedders scored by cosine over fp32 vectors. `potion-retrieval-32M`
+is a static table with no network at query time. `leaf-ir` is `MongoDB/mdbr-leaf-ir` (23M parameters). "leaf-ir
+tuned" and "Ettin-17m tuned" are the two models that `ettin-native/` tuned on Bluesky posts and packed for the
+browser at 16 MB and 10 MB. Scores are the share of queries with the wanted post in the top 10
+(`results/semantic_posts.json`, which also has MRR@10); "mean" averages the three query types.
+
+| ranking | keyword | natural language | no-overlap | mean | no-overlap, in top 100 |
+|---|---|---|---|---|---|
+| text BM25 | 0.943 | 0.631 | 0.000 | 0.525 | 0.001 |
+| terms BM25 | 0.755 | 0.448 | 0.026 | 0.410 | 0.084 |
+| tokens | 0.960 | 0.744 | 0.100 | 0.601 | 0.261 |
+| Shimmer | 0.967 | 0.690 | 0.017 | 0.558 | 0.096 |
+| potion-retrieval-32M | 0.905 | 0.632 | 0.199 | 0.579 | 0.431 |
+| Ettin-17m tuned | 0.930 | 0.796 | 0.409 | 0.712 | 0.700 |
+| leaf-ir | 0.976 | 0.840 | 0.519 | 0.778 | 0.763 |
+| leaf-ir tuned | 0.982 | 0.864 | 0.572 | 0.806 | 0.825 |
+| SparseUp encoder | 0.984 | 0.863 | 0.481 | 0.776 | 0.726 |
+| *fused by reciprocal rank* | | | | | |
+| text BM25 + terms BM25 (the page with no model) | 0.906 | 0.508 | 0.001 | 0.472 | 0.060 |
+| text BM25 + tokens | 0.972 | 0.723 | 0.002 | 0.566 | 0.175 |
+| text BM25 + SparseUp encoder (Hybrid mode) | 0.974 | 0.763 | 0.008 | 0.582 | 0.637 |
+| text BM25 + leaf-ir tuned | 0.976 | 0.803 | 0.105 | 0.628 | 0.743 |
+| text BM25 + tokens + leaf-ir tuned | 0.983 | 0.838 | 0.132 | 0.651 | 0.685 |
+| tokens + leaf-ir tuned | 0.983 | 0.861 | 0.336 | 0.727 | 0.768 |
+| SparseUp encoder + Ettin-17m tuned | 0.976 | 0.882 | 0.529 | 0.796 | 0.819 |
+| SparseUp encoder + leaf-ir tuned | 0.988 | 0.907 | 0.615 | 0.837 | 0.865 |
+
+Differences in top-10 rate on no-overlap queries, 95% paired bootstrap: SparseUp encoder − tokens
++0.381 [+0.347, +0.412]; leaf-ir tuned − SparseUp encoder +0.091 [+0.061, +0.123];
+Ettin-17m tuned − SparseUp encoder -0.072 [-0.105, -0.038]; leaf-ir tuned − leaf-ir
++0.053 [+0.029, +0.077]. Mean over the three query types: SparseUp encoder + leaf-ir tuned −
+Hybrid mode +0.255 [+0.243, +0.267].
+
+### Findings
+
+1. **No ranking without a query-time model searches by meaning.** On no-overlap queries tokens score 0.100,
+   Shimmer 0.017 and the static dense table 0.199, against 0.481 for the SparseUp encoder. SparseUp's document
+   expansion alone recovers little; the query has to be encoded.
+2. **Fusing with text BM25 removes search by meaning, and the page's Hybrid mode does that.** The SparseUp
+   encoder alone finds the wanted post for 0.481 of no-overlap queries; fused with text BM25 it finds 0.008. The
+   query's words occur in other posts, so text BM25 returns 300 of them, and reciprocal rank fusion puts every
+   post that both rankings list above a post that only one lists. A post ranked first by one ranking and absent
+   from the other scores 1/61, less than a post ranked 60th by both. Every dense embedder drops the same way, and
+   on natural-language queries the fusion costs the SparseUp encoder 0.100 (0.763 against 0.863).
+3. **Tuned leaf-ir is the best single ranking**: level with the SparseUp encoder on keyword and natural-language
+   queries and 0.091 ahead on no-overlap ones, at 16 MB against SparseUp's 151 MB. Stock leaf-ir is also ahead of
+   SparseUp there (0.519). Tuned Ettin-17m, the 10 MB model, is 0.05 to 0.07 behind SparseUp on all three.
+4. **The best ranking fuses the two encoders and leaves text BM25 out**: SparseUp encoder + leaf-ir tuned
+   scores 0.988, 0.907 and 0.615. Two rankings that both search by meaning agree on the wanted post, so the
+   fusion helps where fusion with text BM25 hurts.
+5. **On keyword queries almost everything is level.** Ten of the rankings in the table are between 0.97 and 0.99.
+
+For the page: Hybrid mode should not fuse the encoder with text BM25 at equal weight. The measured options are
+to rank by the encoder alone when a model is loaded, to replace SparseUp with tuned leaf-ir (a ninth of the
+download, better on meaning), or to run both. With no model loaded, text BM25 + tokens remains the best
+ranking, and it cannot find a post by meaning. The page is unchanged.
+
+### Predictions for follow-up 2
+
+Five of eight right.
+
+| | prediction (no-overlap queries unless noted) | result |
+|---|---|---|
+| S1 | SparseUp encoder between 0.45 and 0.65 | right: 0.481 |
+| S2 | tokens at least 0.25, and at least 0.15 below the encoder | wrong: 0.100 |
+| S3 | Shimmer at most 0.20, below tokens | right: 0.017 |
+| S4 | tuned leaf-ir is the best single ranking, at least 0.05 above the SparseUp encoder | right: +0.091 |
+| S5 | tuned Ettin-17m within 0.05 of the SparseUp encoder | wrong: 0.072 below |
+| S6 | potion-retrieval-32M between Shimmer and tuned Ettin-17m | right: 0.199 |
+| S7 | keyword queries: every dense embedder alone at least 0.03 below text BM25 + tokens | wrong: leaf-ir tuned 0.982 against 0.972 |
+| S8 | best mean is a fusion with a dense embedder, above Hybrid mode | right: 0.837 against 0.582 |
+
+### Limits of follow-up 2
+
+- The tuned embedders were trained on queries that Claude Haiku wrote for Bluesky posts, and Claude Haiku wrote
+  these queries too. That favours them over SparseUp and stock leaf-ir by an unknown amount.
+- No-overlap queries are harder than what a person types; real queries sit between them and the keyword ones.
+- Each query is scored on one post, and other posts on the same subject count as misses.
+- Only equal-weight reciprocal rank fusion was tried. A fusion that weights the rankings, or one that uses text
+  BM25 only when it matches every query word, was not.
+- Dense vectors were fp32 on CPU; the browser packs are int8 with a 4-bit token table.
+
 ## Reproduce
 
 ```bash
@@ -293,6 +386,11 @@ python3 run/first_pass.py msd       # -> results/first_pass_msd.json
 git clone --depth 1 -b bsky-post-search-data https://github.com/oaustegard/oaustegard.github.io cache/site-data
 mkdir -p cache/posts && cp cache/site-data/post-search.bin cache/posts/
 python3 run/first_pass.py posts     # -> results/first_pass_posts.json
+# follow-up 2: unzip st-leafir-tuned-leafir-c-epoch2.zip and st-ettin17m-tuned-e17-cap-c-epoch1.zip from the
+# ettin-native-20261021 release of this repository into cache/dense/st-leafirc/ and cache/dense/st-e17c/
+pip install sentence-transformers
+python3 run/semantic.py encode      # dense vectors for the posts, a few minutes on 4 CPUs
+python3 run/semantic.py             # -> results/semantic_posts.json
 ```
 
 The post snapshot is rebuilt and overwritten daily. The one of 2026-12-11 used here is not kept, so a rerun
