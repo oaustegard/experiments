@@ -204,6 +204,7 @@ def main():
     from datasets import load_dataset
 
     smoke = MODE == "smoke"
+    stages = os.environ.get("SU_STAGES", "single,fit,beir").split(",")   # a CPU run can do the table stages alone
     out = Path(OUT)
     out.mkdir(parents=True, exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -220,45 +221,47 @@ def main():
     info.update(cls=cls, sep=sep, query_prefix_ids=prefix)
     print("query template", ids, pool, flush=True)
 
-    # 1. one-token queries for the whole vocabulary
-    t0 = time.time()
-    vocab = list(range(su.V))[: 500 if smoke else su.V]
-    toks = [([cls] + prefix + [t] + [sep], [1] + [0] * len(prefix) + [1, 1]) for t in vocab]
-    at = 1 + len(prefix)
-    S_val = np.zeros((len(vocab), su.k), dtype=np.float32)
-    S_dim = np.zeros((len(vocab), su.k), dtype=np.int32)
-    S_own = np.zeros(len(vocab), dtype=np.float32)
+    if "single" in stages:
+        # 1. one-token queries for the whole vocabulary
+        t0 = time.time()
+        vocab = list(range(su.V))[: 500 if smoke else su.V]
+        toks = [([cls] + prefix + [t] + [sep], [1] + [0] * len(prefix) + [1, 1]) for t in vocab]
+        at = 1 + len(prefix)
+        S_val = np.zeros((len(vocab), su.k), dtype=np.float32)
+        S_dim = np.zeros((len(vocab), su.k), dtype=np.int32)
+        S_own = np.zeros(len(vocab), dtype=np.float32)
 
-    def grab(b, vals, f, ids, keep, pooled):
-        S_val[b] = vals[:, at].cpu().numpy()
-        S_dim[b] = f[:, at].cpu().numpy()
-        S_own[b] = pooled.gather(1, su.fold[ids[:, at]][:, None])[:, 0].cpu().numpy()
+        def grab(b, vals, f, ids, keep, pooled):
+            S_val[b] = vals[:, at].cpu().numpy()
+            S_dim[b] = f[:, at].cpu().numpy()
+            S_own[b] = pooled.gather(1, su.fold[ids[:, at]][:, None])[:, 0].cpu().numpy()
 
-    su.encode_tok(toks, budget, log="single", each=grab)
-    np.savez_compressed(out / "single.npz", val=S_val, dim=S_dim, own=S_own)
-    info["single_s"] = round(time.time() - t0, 1)
-    print("single done", info["single_s"], "s", flush=True)
+        su.encode_tok(toks, budget, log="single", each=grab)
+        np.savez_compressed(out / "single.npz", val=S_val, dim=S_dim, own=S_own)
+        info["single_s"] = round(time.time() - t0, 1)
+        print("single done", info["single_s"], "s", flush=True)
 
-    # 2. fitting statistics from MS MARCO queries
-    t0 = time.time()
-    q = load_dataset("mteb/msmarco", "queries")["queries"]
-    rng = np.random.default_rng(0)
-    n_fit, n_held = (2000, 300) if smoke else (200000, 5000)
-    pick = rng.permutation(len(q))[: n_fit + n_held]
-    texts = [q[int(i)]["text"] for i in pick]
-    toks = [su.tokenize(t, "query") for t in texts]
-    fit = Fit(su)
-    su.encode_tok(toks[:n_fit], budget, log="fit", each=fit.add)
-    np.savez_compressed(out / "fit.npz", **fit.result())
-    H = su.encode_tok(toks[n_fit:], budget)
-    sp.save_npz(out / "heldout_vec.npz", H)
-    np.savez_compressed(out / "heldout.npz", **pack_ids(toks[n_fit:]))
-    info.update(fit_queries=n_fit, heldout=n_held, msmarco_queries=len(q), fit_s=round(time.time() - t0, 1))
-    print("fit done", info["fit_s"], "s", flush=True)
-    (out / "info.json").write_text(json.dumps(info, indent=1))
+    if "fit" in stages:
+        # 2. fitting statistics from MS MARCO queries
+        t0 = time.time()
+        q = load_dataset("mteb/msmarco", "queries")["queries"]
+        rng = np.random.default_rng(0)
+        n_fit, n_held = (2000, 300) if smoke else (200000, 5000)
+        pick = rng.permutation(len(q))[: n_fit + n_held]
+        texts = [q[int(i)]["text"] for i in pick]
+        toks = [su.tokenize(t, "query") for t in texts]
+        fit = Fit(su)
+        su.encode_tok(toks[:n_fit], budget, log="fit", each=fit.add)
+        np.savez_compressed(out / "fit.npz", **fit.result())
+        H = su.encode_tok(toks[n_fit:], budget)
+        sp.save_npz(out / "heldout_vec.npz", H)
+        np.savez_compressed(out / "heldout.npz", **pack_ids(toks[n_fit:]))
+        info.update(fit_queries=n_fit, heldout=n_held, msmarco_queries=len(q), fit_s=round(time.time() - t0, 1))
+        print("fit done", info["fit_s"], "s", flush=True)
+        (out / "info.json").write_text(json.dumps(info, indent=1))
 
     # 3. BEIR documents and queries, smallest corpus first, each written as it finishes
-    for name in SETS[:1] if smoke else SETS:
+    for name in (SETS[:1] if smoke else SETS) if "beir" in stages else []:
         t0 = time.time()
         dids, dtext, qids, qtext, _ = load_beir(name)
         if smoke:

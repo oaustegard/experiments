@@ -1,0 +1,755 @@
+{
+ "fit": {
+  "queries": 200000,
+  "tokens_seen_n_min": 14855,
+  "V": 50370,
+  "table_nnz": 483451,
+  "table_rows": 50370
+ },
+ "sets": {
+  "scifact": {
+   "n_queries": 300,
+   "n_docs": 5183,
+   "doc_nnz": 294.2257,
+   "arms": {
+    "encoder": {
+     "ndcg10": 0.7476,
+     "r100": 0.9833,
+     "d_vs_encoder": {
+      "d": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "tok_binary": {
+     "ndcg10": 0.6819,
+     "r100": 0.941,
+     "d_vs_encoder": {
+      "d": -0.0656,
+      "lo": -0.0889,
+      "hi": -0.0442
+     }
+    },
+    "tok_idf": {
+     "ndcg10": 0.6796,
+     "r100": 0.952,
+     "d_vs_encoder": {
+      "d": -0.068,
+      "lo": -0.0924,
+      "hi": -0.0462
+     }
+    },
+    "weight": {
+     "ndcg10": 0.6998,
+     "r100": 0.9543,
+     "d_vs_encoder": {
+      "d": -0.0478,
+      "lo": -0.0704,
+      "hi": -0.0256
+     }
+    },
+    "expand": {
+     "ndcg10": 0.7012,
+     "r100": 0.947,
+     "d_vs_encoder": {
+      "d": -0.0463,
+      "lo": -0.0701,
+      "hi": -0.0235
+     }
+    },
+    "expand_nospecial": {
+     "ndcg10": 0.7006,
+     "r100": 0.947,
+     "d_vs_encoder": {
+      "d": -0.047,
+      "lo": -0.0707,
+      "hi": -0.0237
+     }
+    },
+    "expand_single": {
+     "ndcg10": 0.6954,
+     "r100": 0.941,
+     "d_vs_encoder": {
+      "d": -0.0522,
+      "lo": -0.0774,
+      "hi": -0.0277
+     }
+    },
+    "expand_k4": {
+     "ndcg10": 0.7018,
+     "r100": 0.9403,
+     "d_vs_encoder": {
+      "d": -0.0458,
+      "lo": -0.067,
+      "hi": -0.0244
+     }
+    },
+    "expand_k8": {
+     "ndcg10": 0.6989,
+     "r100": 0.9437,
+     "d_vs_encoder": {
+      "d": -0.0486,
+      "lo": -0.0728,
+      "hi": -0.0252
+     }
+    },
+    "expand_k24": {
+     "ndcg10": 0.7019,
+     "r100": 0.9503,
+     "d_vs_encoder": {
+      "d": -0.0457,
+      "lo": -0.0684,
+      "hi": -0.023
+     }
+    },
+    "expand_sum": {
+     "ndcg10": 0.6932,
+     "r100": 0.9403,
+     "d_vs_encoder": {
+      "d": -0.0543,
+      "lo": -0.0778,
+      "hi": -0.0314
+     }
+    },
+    "expand_idf": {
+     "ndcg10": 0.6905,
+     "r100": 0.9543,
+     "d_vs_encoder": {
+      "d": -0.0571,
+      "lo": -0.078,
+      "hi": -0.0343
+     }
+    }
+   },
+   "diagnostics": {
+    "encoder_lexical_share_nnz": 0.1959,
+    "encoder_lexical_share_mass": 0.3953,
+    "content_tokens_per_query": 18.35,
+    "content_tokens_unseen_share": 0.1886,
+    "nnz_per_query": {
+     "encoder": 57.3533,
+     "tok_binary": 17.1633,
+     "tok_idf": 17.1633,
+     "weight": 17.1633,
+     "expand": 186.4233,
+     "expand_nospecial": 175.8,
+     "expand_single": 140.4533,
+     "expand_k4": 68.5933,
+     "expand_k8": 131.47,
+     "expand_k24": 320.4233,
+     "expand_sum": 186.4233,
+     "expand_idf": 186.4233
+    },
+    "cosine_to_encoder": {
+     "encoder": 1.0,
+     "tok_binary": 0.4808,
+     "tok_idf": 0.3591,
+     "weight": 0.5766,
+     "expand": 0.5815,
+     "expand_nospecial": 0.5817,
+     "expand_single": 0.4576,
+     "expand_k4": 0.6155,
+     "expand_k8": 0.5842,
+     "expand_k24": 0.5824,
+     "expand_sum": 0.585,
+     "expand_idf": 0.4822
+    }
+   }
+  },
+  "nfcorpus": {
+   "n_queries": 323,
+   "n_docs": 3633,
+   "doc_nnz": 307.8494,
+   "arms": {
+    "encoder": {
+     "ndcg10": 0.3894,
+     "r100": 0.353,
+     "d_vs_encoder": {
+      "d": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "tok_binary": {
+     "ndcg10": 0.3163,
+     "r100": 0.2708,
+     "d_vs_encoder": {
+      "d": -0.0731,
+      "lo": -0.0897,
+      "hi": -0.0583
+     }
+    },
+    "tok_idf": {
+     "ndcg10": 0.3112,
+     "r100": 0.2718,
+     "d_vs_encoder": {
+      "d": -0.0782,
+      "lo": -0.0954,
+      "hi": -0.0619
+     }
+    },
+    "weight": {
+     "ndcg10": 0.3201,
+     "r100": 0.2733,
+     "d_vs_encoder": {
+      "d": -0.0693,
+      "lo": -0.0855,
+      "hi": -0.0544
+     }
+    },
+    "expand": {
+     "ndcg10": 0.3147,
+     "r100": 0.2946,
+     "d_vs_encoder": {
+      "d": -0.0747,
+      "lo": -0.0911,
+      "hi": -0.0598
+     }
+    },
+    "expand_nospecial": {
+     "ndcg10": 0.3163,
+     "r100": 0.2945,
+     "d_vs_encoder": {
+      "d": -0.0731,
+      "lo": -0.0893,
+      "hi": -0.0586
+     }
+    },
+    "expand_single": {
+     "ndcg10": 0.3127,
+     "r100": 0.2807,
+     "d_vs_encoder": {
+      "d": -0.0767,
+      "lo": -0.0926,
+      "hi": -0.0612
+     }
+    },
+    "expand_k4": {
+     "ndcg10": 0.3136,
+     "r100": 0.2809,
+     "d_vs_encoder": {
+      "d": -0.0757,
+      "lo": -0.0934,
+      "hi": -0.0601
+     }
+    },
+    "expand_k8": {
+     "ndcg10": 0.3154,
+     "r100": 0.2932,
+     "d_vs_encoder": {
+      "d": -0.074,
+      "lo": -0.0907,
+      "hi": -0.059
+     }
+    },
+    "expand_k24": {
+     "ndcg10": 0.3151,
+     "r100": 0.2952,
+     "d_vs_encoder": {
+      "d": -0.0743,
+      "lo": -0.0908,
+      "hi": -0.0593
+     }
+    },
+    "expand_sum": {
+     "ndcg10": 0.3159,
+     "r100": 0.2945,
+     "d_vs_encoder": {
+      "d": -0.0735,
+      "lo": -0.0892,
+      "hi": -0.0586
+     }
+    },
+    "expand_idf": {
+     "ndcg10": 0.3088,
+     "r100": 0.2893,
+     "d_vs_encoder": {
+      "d": -0.0806,
+      "lo": -0.0991,
+      "hi": -0.0656
+     }
+    }
+   },
+   "diagnostics": {
+    "encoder_lexical_share_nnz": 0.0929,
+    "encoder_lexical_share_mass": 0.2795,
+    "content_tokens_per_query": 5.1579,
+    "content_tokens_unseen_share": 0.3794,
+    "nnz_per_query": {
+     "encoder": 39.192,
+     "tok_binary": 5.0836,
+     "tok_idf": 5.0836,
+     "weight": 5.0836,
+     "expand": 69.4025,
+     "expand_nospecial": 50.6966,
+     "expand_single": 41.4582,
+     "expand_k4": 26.9164,
+     "expand_k8": 49.6749,
+     "expand_k24": 121.6409,
+     "expand_sum": 69.4025,
+     "expand_idf": 69.4025
+    },
+    "cosine_to_encoder": {
+     "encoder": 1.0,
+     "tok_binary": 0.465,
+     "tok_idf": 0.4197,
+     "weight": 0.4894,
+     "expand": 0.6292,
+     "expand_nospecial": 0.614,
+     "expand_single": 0.5286,
+     "expand_k4": 0.6246,
+     "expand_k8": 0.6279,
+     "expand_k24": 0.6313,
+     "expand_sum": 0.63,
+     "expand_idf": 0.5373
+    }
+   }
+  },
+  "fiqa": {
+   "n_queries": 648,
+   "n_docs": 57638,
+   "doc_nnz": 215.5999,
+   "arms": {
+    "encoder": {
+     "ndcg10": 0.506,
+     "r100": 0.8088,
+     "d_vs_encoder": {
+      "d": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "tok_binary": {
+     "ndcg10": 0.3332,
+     "r100": 0.626,
+     "d_vs_encoder": {
+      "d": -0.1728,
+      "lo": -0.1957,
+      "hi": -0.1514
+     }
+    },
+    "tok_idf": {
+     "ndcg10": 0.3008,
+     "r100": 0.5698,
+     "d_vs_encoder": {
+      "d": -0.2053,
+      "lo": -0.2282,
+      "hi": -0.1835
+     }
+    },
+    "weight": {
+     "ndcg10": 0.3607,
+     "r100": 0.6498,
+     "d_vs_encoder": {
+      "d": -0.1453,
+      "lo": -0.1668,
+      "hi": -0.1242
+     }
+    },
+    "expand": {
+     "ndcg10": 0.3751,
+     "r100": 0.6847,
+     "d_vs_encoder": {
+      "d": -0.1309,
+      "lo": -0.1504,
+      "hi": -0.112
+     }
+    },
+    "expand_nospecial": {
+     "ndcg10": 0.3756,
+     "r100": 0.6839,
+     "d_vs_encoder": {
+      "d": -0.1304,
+      "lo": -0.1498,
+      "hi": -0.1112
+     }
+    },
+    "expand_single": {
+     "ndcg10": 0.3435,
+     "r100": 0.6635,
+     "d_vs_encoder": {
+      "d": -0.1625,
+      "lo": -0.1833,
+      "hi": -0.1418
+     }
+    },
+    "expand_k4": {
+     "ndcg10": 0.3688,
+     "r100": 0.6768,
+     "d_vs_encoder": {
+      "d": -0.1372,
+      "lo": -0.1579,
+      "hi": -0.117
+     }
+    },
+    "expand_k8": {
+     "ndcg10": 0.3739,
+     "r100": 0.6812,
+     "d_vs_encoder": {
+      "d": -0.1321,
+      "lo": -0.1523,
+      "hi": -0.1132
+     }
+    },
+    "expand_k24": {
+     "ndcg10": 0.3769,
+     "r100": 0.683,
+     "d_vs_encoder": {
+      "d": -0.1291,
+      "lo": -0.1489,
+      "hi": -0.1104
+     }
+    },
+    "expand_sum": {
+     "ndcg10": 0.3673,
+     "r100": 0.6722,
+     "d_vs_encoder": {
+      "d": -0.1388,
+      "lo": -0.1587,
+      "hi": -0.12
+     }
+    },
+    "expand_idf": {
+     "ndcg10": 0.3318,
+     "r100": 0.6452,
+     "d_vs_encoder": {
+      "d": -0.1743,
+      "lo": -0.1957,
+      "hi": -0.1542
+     }
+    }
+   },
+   "diagnostics": {
+    "encoder_lexical_share_nnz": 0.1316,
+    "encoder_lexical_share_mass": 0.3054,
+    "content_tokens_per_query": 13.5988,
+    "content_tokens_unseen_share": 0.1253,
+    "nnz_per_query": {
+     "encoder": 61.5926,
+     "tok_binary": 12.9398,
+     "tok_idf": 12.9398,
+     "weight": 12.9398,
+     "expand": 139.4028,
+     "expand_nospecial": 128.9784,
+     "expand_single": 102.0633,
+     "expand_k4": 50.9799,
+     "expand_k8": 97.0941,
+     "expand_k24": 245.6991,
+     "expand_sum": 139.4028,
+     "expand_idf": 139.4028
+    },
+    "cosine_to_encoder": {
+     "encoder": 1.0,
+     "tok_binary": 0.4146,
+     "tok_idf": 0.3118,
+     "weight": 0.5074,
+     "expand": 0.6163,
+     "expand_nospecial": 0.6164,
+     "expand_single": 0.4327,
+     "expand_k4": 0.6198,
+     "expand_k8": 0.6158,
+     "expand_k24": 0.6186,
+     "expand_sum": 0.6134,
+     "expand_idf": 0.4848
+    }
+   }
+  },
+  "arguana": {
+   "n_queries": 1406,
+   "n_docs": 8674,
+   "doc_nnz": 315.731,
+   "arms": {
+    "encoder": {
+     "ndcg10": 0.5616,
+     "r100": 0.9929,
+     "d_vs_encoder": {
+      "d": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "tok_binary": {
+     "ndcg10": 0.4349,
+     "r100": 0.9474,
+     "d_vs_encoder": {
+      "d": -0.1266,
+      "lo": -0.1423,
+      "hi": -0.1107
+     }
+    },
+    "tok_idf": {
+     "ndcg10": 0.434,
+     "r100": 0.9531,
+     "d_vs_encoder": {
+      "d": -0.1275,
+      "lo": -0.1434,
+      "hi": -0.112
+     }
+    },
+    "weight": {
+     "ndcg10": 0.4564,
+     "r100": 0.9609,
+     "d_vs_encoder": {
+      "d": -0.1052,
+      "lo": -0.1203,
+      "hi": -0.0904
+     }
+    },
+    "expand": {
+     "ndcg10": 0.4387,
+     "r100": 0.9602,
+     "d_vs_encoder": {
+      "d": -0.1229,
+      "lo": -0.139,
+      "hi": -0.1083
+     }
+    },
+    "expand_nospecial": {
+     "ndcg10": 0.4386,
+     "r100": 0.9602,
+     "d_vs_encoder": {
+      "d": -0.1229,
+      "lo": -0.139,
+      "hi": -0.1083
+     }
+    },
+    "expand_single": {
+     "ndcg10": 0.4014,
+     "r100": 0.941,
+     "d_vs_encoder": {
+      "d": -0.1601,
+      "lo": -0.177,
+      "hi": -0.1442
+     }
+    },
+    "expand_k4": {
+     "ndcg10": 0.4494,
+     "r100": 0.9659,
+     "d_vs_encoder": {
+      "d": -0.1122,
+      "lo": -0.1265,
+      "hi": -0.0973
+     }
+    },
+    "expand_k8": {
+     "ndcg10": 0.4445,
+     "r100": 0.963,
+     "d_vs_encoder": {
+      "d": -0.117,
+      "lo": -0.1329,
+      "hi": -0.102
+     }
+    },
+    "expand_k24": {
+     "ndcg10": 0.4378,
+     "r100": 0.9595,
+     "d_vs_encoder": {
+      "d": -0.1237,
+      "lo": -0.14,
+      "hi": -0.1088
+     }
+    },
+    "expand_sum": {
+     "ndcg10": 0.4946,
+     "r100": 0.9765,
+     "d_vs_encoder": {
+      "d": -0.0669,
+      "lo": -0.081,
+      "hi": -0.0533
+     }
+    },
+    "expand_idf": {
+     "ndcg10": 0.4184,
+     "r100": 0.9509,
+     "d_vs_encoder": {
+      "d": -0.1432,
+      "lo": -0.1592,
+      "hi": -0.1275
+     }
+    }
+   },
+   "diagnostics": {
+    "encoder_lexical_share_nnz": 0.4368,
+    "encoder_lexical_share_mass": 0.6049,
+    "content_tokens_per_query": 240.3009,
+    "content_tokens_unseen_share": 0.1781,
+    "nnz_per_query": {
+     "encoder": 97.6799,
+     "tok_binary": 138.111,
+     "tok_idf": 138.111,
+     "weight": 138.111,
+     "expand": 1192.2582,
+     "expand_nospecial": 1188.7489,
+     "expand_single": 977.2425,
+     "expand_k4": 488.5043,
+     "expand_k8": 889.7155,
+     "expand_k24": 1851.8499,
+     "expand_sum": 1192.2582,
+     "expand_idf": 1192.2582
+    },
+    "cosine_to_encoder": {
+     "encoder": 1.0,
+     "tok_binary": 0.3855,
+     "tok_idf": 0.3151,
+     "weight": 0.4809,
+     "expand": 0.3879,
+     "expand_nospecial": 0.3879,
+     "expand_single": 0.2976,
+     "expand_k4": 0.4239,
+     "expand_k8": 0.3925,
+     "expand_k24": 0.3881,
+     "expand_sum": 0.4776,
+     "expand_idf": 0.2943
+    }
+   }
+  }
+ },
+ "macro": {
+  "encoder": {
+   "ndcg10": 0.5511,
+   "d_vs_encoder": {
+    "d": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  "tok_binary": {
+   "ndcg10": 0.4416,
+   "d_vs_encoder": {
+    "d": -0.1095,
+    "lo": -0.1197,
+    "hi": -0.1005
+   }
+  },
+  "tok_idf": {
+   "ndcg10": 0.4314,
+   "d_vs_encoder": {
+    "d": -0.1197,
+    "lo": -0.1311,
+    "hi": -0.1102
+   }
+  },
+  "weight": {
+   "ndcg10": 0.4592,
+   "d_vs_encoder": {
+    "d": -0.0919,
+    "lo": -0.1014,
+    "hi": -0.0824
+   }
+  },
+  "expand": {
+   "ndcg10": 0.4574,
+   "d_vs_encoder": {
+    "d": -0.0937,
+    "lo": -0.1031,
+    "hi": -0.0849
+   }
+  },
+  "expand_nospecial": {
+   "ndcg10": 0.4578,
+   "d_vs_encoder": {
+    "d": -0.0933,
+    "lo": -0.1028,
+    "hi": -0.0847
+   }
+  },
+  "expand_single": {
+   "ndcg10": 0.4383,
+   "d_vs_encoder": {
+    "d": -0.1129,
+    "lo": -0.1231,
+    "hi": -0.1036
+   }
+  },
+  "expand_k4": {
+   "ndcg10": 0.4584,
+   "d_vs_encoder": {
+    "d": -0.0927,
+    "lo": -0.1019,
+    "hi": -0.0836
+   }
+  },
+  "expand_k8": {
+   "ndcg10": 0.4582,
+   "d_vs_encoder": {
+    "d": -0.093,
+    "lo": -0.1028,
+    "hi": -0.0841
+   }
+  },
+  "expand_k24": {
+   "ndcg10": 0.458,
+   "d_vs_encoder": {
+    "d": -0.0932,
+    "lo": -0.1028,
+    "hi": -0.0845
+   }
+  },
+  "expand_sum": {
+   "ndcg10": 0.4678,
+   "d_vs_encoder": {
+    "d": -0.0834,
+    "lo": -0.0923,
+    "hi": -0.0744
+   }
+  },
+  "expand_idf": {
+   "ndcg10": 0.4374,
+   "d_vs_encoder": {
+    "d": -0.1138,
+    "lo": -0.1239,
+    "hi": -0.1046
+   }
+  },
+  "expand_minus_weight": {
+   "d": -0.0018,
+   "lo": -0.0097,
+   "hi": 0.0068
+  },
+  "expand_minus_tok_idf": {
+   "d": 0.026,
+   "lo": 0.0174,
+   "hi": 0.036
+  },
+  "weight_minus_tok_idf": {
+   "d": 0.0278,
+   "lo": 0.0217,
+   "hi": 0.0347
+  },
+  "tok_idf_minus_tok_binary": {
+   "d": -0.0102,
+   "lo": -0.0161,
+   "hi": -0.0042
+  }
+ },
+ "heldout_msmarco": {
+  "encoder_lexical_share_nnz": 0.1181,
+  "encoder_lexical_share_mass": 0.3183,
+  "content_tokens_per_query": 7.1456,
+  "content_tokens_unseen_share": 0.0193,
+  "nnz_per_query": {
+   "encoder": 40.4662,
+   "tok_binary": 7.0496,
+   "weight": 7.0496,
+   "expand": 88.5302,
+   "expand_nospecial": 73.944,
+   "expand_single": 53.7516,
+   "expand_k4": 30.558,
+   "expand_k8": 58.3582,
+   "expand_k24": 167.5882,
+   "expand_sum": 88.5302
+  },
+  "cosine_to_encoder": {
+   "encoder": 1.0,
+   "tok_binary": 0.4417,
+   "weight": 0.5442,
+   "expand": 0.7944,
+   "expand_nospecial": 0.795,
+   "expand_single": 0.5171,
+   "expand_k4": 0.7656,
+   "expand_k8": 0.7905,
+   "expand_k24": 0.7959,
+   "expand_sum": 0.7871
+  }
+ }
+}
