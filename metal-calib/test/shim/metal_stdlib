@@ -1,0 +1,9 @@
+// Stand-in for <metal_stdlib> so kernels.metal compiles as C++ on a CPU (test/check.sh).
+#pragma once
+namespace metal {}
+typedef unsigned int uint;
+typedef _Float16 half;
+struct uint3 { uint x, y, z; };
+#define kernel
+#define device
+#define constant const

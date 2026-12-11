@@ -3820,6 +3820,12 @@ Measured on an M5 Max (128 GB) running Ternary Bonsai 2.5 27B through the PrismM
   makes the work affordable beside a GPU. (`ane-workloads/RESULTS.md`, Finding 4)
 - **Bonsai's MTP head gains 1.19x on Metal at 0.914 draft acceptance** (45.8 to 54.3 tok/s, one drafted token; prefill
   unchanged), well under the 1.9x a free verify would give. (`bonsai-metal-bench/RESULTS.md`, Finding 5)
+- **A Metal compute kernel file compiles as C++ on Linux behind a nine-line stand-in for `<metal_stdlib>`, so a WGSL
+  port of it can be checked without a Mac.** Define `kernel` and `device` as empty, `constant` as `const`, `half` as
+  `_Float16` and `uint3` as a struct, pass `-Wno-unknown-attributes` for the `[[buffer(n)]]` attributes, and call each
+  kernel once per thread of the grid. Built with `-ffp-contract=off`, 14 kernels matched their WGSL ports on SwiftShader
+  to 1e-4, and a WGSL kernel with one constant changed failed. This covers kernels that use scalars and pointers only;
+  vector types and Metal intrinsics would need a larger stand-in. (`metal-calib/test/shim/metal_stdlib`, `test/ref.cpp`)
 - **`ct.models.MLModel(path).get_compiled_model_path()` hands back a path that dies with the model object.** The temporary
   is garbage-collected, coremltools deletes the compiled `.mlmodelc`, and `MLComputePlan.load_from_path` then fails with
   "model is not found at URL". Keep the `MLModel` in a variable until the plan has loaded. (`ane-workloads/crossenc_coreml.py`)
