@@ -48,3 +48,40 @@ and z-fused with Shimmer arm C as in `run_f.py` (weight chosen on dev).
 | P8 | MSD alone, alias text: expansion table R@10 within 0.02 of the encoder's 0.7995 | 0.5 |
 | P9 | MSD fused with Shimmer C: expansion table within 0.01 of the encoder's 0.863 | 0.6 |
 | P10 | at least 60% of the encoder's query weight mass sits on dimensions of the query's own tokens | 0.6 |
+
+## Addendum 2026-12-11: the query's own tokens against the BM25 that Post Search runs
+
+Question (Oskar): austegard.com/bsky/post-search/ answers without a model by fusing two rankings, BM25 over the
+post text and BM25 over the posts' SparseUp terms. How does the second compare with the query's own tokens at
+weight 1 (the "tokens, binary" arm above), and what does a fusion of text BM25 with those tokens reach?
+
+Arms, on the same BEIR-4 and MSD data and the same document vectors as above. The two BM25 scorers are ported
+from `bsky/post-search/search.js` (oaustegard.github.io, 2026-12-11): k1 1.2, b 0.75, its stop list, its plural
+stemmer, reciprocal rank fusion with k 60 over the top 300 of each ranking.
+
+1. **text BM25**: BM25 over the document text; a document matching any query word is ranked.
+2. **terms BM25**: each query word is looked up as a whole word among the vocabulary strings of the documents'
+   SparseUp terms, and scored by BM25 with the term's weight as its frequency. As on the page, a document keeps
+   its 128 heaviest terms and matches only on the 16 heaviest.
+3. **tokens**: the query run through the SparseUp tokenizer and fold, weight 1 per token, dot product with the
+   full document vector.
+4. **text BM25 + terms BM25**, fused: what the page does today.
+5. **text BM25 + tokens**, fused.
+6. **encoder** and **text BM25 + encoder**, fused: the page's Hybrid mode, as the reference.
+
+Reported as variants: terms BM25 without the 16-term cut; tokens against documents cut to 128 terms; text BM25
+that ranks only documents matching every query word when any exist (the page's rule).
+
+No relevance judgments exist for the posts themselves. The posts are much shorter than any document here, and the
+16-term cut was chosen for them, so arm 2 is expected to look worse here than it is on the page.
+
+| | prediction | confidence |
+|---|---|---|
+| F1 | tokens beat terms BM25 on all four BEIR sets, by at least 0.10 macro nDCG@10 | 0.8 |
+| F2 | without the 16-term cut, terms BM25 is still below tokens macro, by 0.01 to 0.05 | 0.5 |
+| F3 | text BM25 macro between 0.38 and 0.42, below tokens (0.442) | 0.7 |
+| F4 | text BM25 + tokens macro between 0.46 and 0.49, above both of its parts | 0.6 |
+| F5 | text BM25 + tokens beats text BM25 + terms BM25 by at least 0.03 macro | 0.6 |
+| F6 | text BM25 + encoder is below the encoder alone on macro nDCG@10 | 0.6 |
+| F7 | R@100 of text BM25 + tokens is at least 90% of the encoder's R@100, macro | 0.5 |
+| F8 | MSD alias text, R@10: text BM25 + tokens between 0.75 and 0.79 (tokens alone 0.735) | 0.5 |
