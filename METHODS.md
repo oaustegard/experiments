@@ -4323,8 +4323,8 @@ Lessons from measuring Jev as a completion judge on 158 worker attempts (`tempor
   fewer than 5 times in fitting. Weighting those tokens by IDF in place of 1 costs a further 0.010, since the document weights already carry term importance. A table trained with a retrieval loss
   (Li-LSR, arXiv 2505.01452) was not tried. (`sparseup-static-query/RESULTS.md`)
 - **Equal-weight reciprocal rank fusion with a much weaker second ranking scores below the stronger ranking alone.**
-  Post Search (austegard.com/bsky/post-search/, a search page over Oskar's posts) fuses BM25 over the post text with
-  a second BM25 that matches query words against the vocabulary strings of each post's SparseUp terms. In a test of
+  Post Search (austegard.com/bsky/post-search/, a search page over Oskar's posts) fused, until 2026-12-12, BM25 over the post text with
+  a second BM25 that matched query words against the vocabulary strings of each post's SparseUp terms. In a test of
   240 queries, each written to find one known post, the fusion puts that post in the top 10 less often than text
   BM25 alone (0.913 against 0.967 for keyword queries, 0.763 against 0.892 for natural-language ones); the second
   ranking alone scores 0.758 and 0.688. SparseUp's query encoder shows the same on four BEIR sets: 0.551 macro
@@ -4334,14 +4334,16 @@ Lessons from measuring Jev as a completion judge on 158 worker attempts (`tempor
   lexical ranking lists 300 other posts, and every post listed by both rankings outscores one listed by a single
   ranking (first place in one list alone is 1/61, 60th in both is 2/120). The SparseUp encoder finds the wanted post
   for 0.481 of such queries alone and 0.008 fused with text BM25. `sparseup-static-query/RESULTS.md`, follow-up sections.
-- **A known-item test with written, multi-word queries hides a ranking that is broken for one word.** The
+- **A known-item test with written, multi-word queries hides a ranking that fails on one-word queries.** The
   tokens ranking on Post Search (the query through SparseUp's tokenizer, scored against each post's SparseUp
   terms) found the wanted post in the top 10 for 0.960 of 1,000 written keyword queries. For the one-word
   query "musk" none of its top 10 posts contained the word: the tokenizer splits lowercase "musk" into "mus"
-  and "k", and the posts carry the term for "Musk". For a random string it returned 745 posts on average. A written
-  query's other words carry it past both. Before a ranking ships, also run one-word queries for words the
+  and "k", and the posts carry the term for "Musk". For a random string it returned 745 posts on average. The other words of a
+  written query hide both failures. Before a ranking ships, also run one-word queries for words the
   corpus uses (share of the top 10 that contain the word: 0.265 for the 142 words split this way, 0.653
-  after the fix) and strings no document contains (share that return anything: 100%, then 0.5%).
+  once such a word is looked up whole in the list of terms the posts carry) and strings no document contains
+  (share that return anything: 100%, and 0.5% once the pieces of an unknown word can no longer bring a post
+  into the results on their own).
   `sparseup-static-query/RESULTS.md`, follow-up 3.
 - **Naming banned phrases in a drafter's context did not prime them in Opus 5.5 at effort low.** Drafts written with the voice signature and declauding (every tell named) had 4.88 lint hits per 1,000 words; drafts from a brief with none named had 5.34, CI on the difference [-1.60, +2.93] over 12 tasks × 4 drafts. The caps-emphasis rebound (+2.5 log-odds for a named word on a 321M model) does not transfer to stylistic tells at this resolution. Do not budget a tic reduction from stripping prohibitions out of a writer prompt; a do-because brief bought a small focus gain instead. (`positive-writer-brief/RESULTS.md`)
 - **A cross-family judge panel shows self-preference worth about half a point on a 7-point scale.** In `gemini-drafter`, Opus and Sonnet judges and a `gemini-4-carbon` judge rated the same shuffled, unlabelled Opus and Gemini drafts in identical prompts. The Gemini judge favoured Gemini's drafts by +0.43 on register and +0.70 on focus more than the Claude judges did. A model-versus-model comparison judged by one family alone carries that bias in a known direction. Use judges from both families and report the gap, or treat a single family's verdict as one-sided. Swapping the drafter to Gemini 4 Carbon did not improve register (+0.03 under Claude judges), so do not expect a different vendor's drafter to remove the stock constructions an editor pass catches. (`gemini-drafter/RESULTS.md`)

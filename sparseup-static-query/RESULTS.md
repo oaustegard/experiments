@@ -372,9 +372,11 @@ Five of eight right.
 
 ## Follow-up 3: the token ranking on Post Search
 
-On 2026-12-12 Post Search replaced its term ranking with the tokens ranking, fused with text BM25 as before.
+On 2026-12-12 Post Search replaced the second of its two rankings, the one fused with text BM25 when no model
+is loaded. That was terms BM25 (follow-up 1): whole query words looked up among each post's 16 heaviest
+SparseUp terms. It is now the tokens ranking.
 Three things were tested first, on the 8,472 posts of the 2026-12-11 snapshot and the 1,000 keyword and
-natural-language queries of follow-up 2: lowercase queries, words the tokenizer splits into pieces, and words
+1,000 natural-language queries of follow-up 2: lowercase queries, words the tokenizer splits into pieces, and words
 no post uses. `run/lowercase.py` writes `results/lowercase_posts.json`; the predictions are in `PLAN.md`,
 addenda 3 to 3d, each committed before its run.
 
@@ -383,7 +385,7 @@ sum of its weights on them, over its 128 stored terms.
 
 - **tokens**: the query through SparseUp's tokenizer, as in the earlier follow-ups.
 - **words**: each query word and its stem looked up in the snapshot's vocab section, which maps a lowercased
-  word to the ids of the terms spelled that way. This is the lookup the page's old term ranking used.
+  word to the ids of the terms spelled that way. Terms BM25 used this lookup.
 - **both**: the union of the two.
 - **split rule**: tokens, except that a word the tokenizer splits into several pieces uses the vocab
   section's term ids when the vocab section knows the word.
@@ -403,10 +405,13 @@ Share of queries with the wanted post in the top 10:
 | split and all-pieces rules | 0.948 | 0.958 | 0.731 | 0.717 |
 | split and admission rules (on the page) | 0.969 | 0.971 | 0.747 | 0.725 |
 
+Terms BM25 fused with text BM25, which this replaces on the page, scored 0.906 and 0.508 on the same queries
+(follow-up 2).
+
 One-word queries, scored by the share of the ranking's top 10 posts that contain the word. A post about the
 word that never uses it counts as a miss.
 
-| words that 5 or more posts use | words | tokens | with the rule |
+| words that 5 or more posts use | count | tokens | with the rule |
 |---|---|---|---|
 | split by the tokenizer, known to the vocab section | 142 | 0.265 | 0.653 (split rule) |
 | split by the tokenizer, unknown to the vocab section | 365 | 0.498 | 0.566 (all-pieces rule) |
@@ -432,11 +437,12 @@ tokens ranking (745 posts on average), and 1 does with the all-pieces rule or th
 4. **Requiring all the pieces of an unknown word removes nonsense matches and costs 0.013 on keyword
    queries** (fusion, [-0.020, -0.006]). SparseUp does not keep every piece of a word among a post's 128
    terms, and a handle inside a link splits differently from the same word typed after a space: "strava",
-   "washingtonpost" and "ccotw" fall from 0.9 or 1.0 to 0.
+   "washingtonpost" and "ccotw" fall from 0.9 or 1.0 to 0 in the one-word test, although the rule raises the
+   average over the 365 unknown words.
 5. **Letting the pieces score without letting them admit a post removes the same nonsense at no cost.** The
    admission rule returns posts for 1 random string in 200, and matches the split rule on the 1,000 queries
    (0.971 and 0.725).
-6. **The page computes what the script computes.** Post Search with both rules, driven in headless Chromium
+6. **The page computes what the script computes.** Post Search with the split and admission rules, driven in headless Chromium
    over the 1,000 queries, gives 0.971 and 0.725 in the top 10 and MRR@10 of 0.9007 and 0.5806, the script's
    numbers to four places.
 
@@ -469,9 +475,10 @@ Nine of twelve right.
   the split rule adds that do not contain the word are about it.
 - The no-overlap queries of follow-up 2 were not rerun with the rules. The fusion with text BM25 found 0.002 of
   those posts with plain tokens, and the rules do not change how the fusion treats them.
-- The old term ranking matched a post only on its 16 heaviest terms, to keep out weak matches such as "Musk"
-  in replies to "@aseemk". Tokens over all 128 terms scored higher in follow-up 1 (0.971 against 0.846 on
-  keyword queries), and those weak matches are back at the bottom of a "musk" search.
+- Terms BM25 matched a post only on its 16 heaviest terms, to keep out weak matches: replies to "@aseemk"
+  carry the term "Musk" far down their 128, from the handle's pieces. On the 240 queries of follow-up 1,
+  tokens alone scored 0.971 on keyword queries over all 128 terms and 0.846 over the heaviest 16, so the page
+  uses all 128, and a "musk" search lists those replies last.
 - Punctuation is a term too, so an unknown word followed by "!" still returns the 126 posts that carry the
   term "!".
 
@@ -496,7 +503,8 @@ python3 run/first_pass.py posts     # -> results/first_pass_posts.json
 pip install sentence-transformers
 python3 run/semantic.py encode      # dense vectors for the posts, a few minutes on 4 CPUs
 python3 run/semantic.py             # -> results/semantic_posts.json
-# follow-up 3: the model pack's tokenizer and the fold file Post Search serves
+# follow-up 3: needs cache/posts/post-search.bin from the follow-up steps above, the model pack's tokenizer
+# and the fold file Post Search serves
 mkdir -p cache/pack && pip install tokenizers
 curl -o cache/pack/tokenizer.json https://model-packs.austegard.workers.dev/sparseup-v2/int8-v1/tokenizer.json
 curl -o cache/pack/fold.bin https://raw.githubusercontent.com/oaustegard/oaustegard.github.io/main/bsky/post-search/sparseup/fold.bin
