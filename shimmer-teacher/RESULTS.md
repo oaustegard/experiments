@@ -65,16 +65,18 @@ each was embedded as the bare string `x`, so a piece and its word-initial twin g
 have a top-1 cosine above 0.999. Keeping blink's rows for `##` pieces and taking the union of both graphs would close it
 (rung 1b in `DESIGN.md`). It is not run.
 
-## Rung 2: query weights fitted to reranker labels (`fit_qw.py`, run after the above)
+## Rung 2: query weights fitted to reranker labels (`fit_qw.py`)
 
-Rung 2 asks whether a stronger teacher can improve the weights, which carry most of Shimmer's score. The documents
+Rung 2 (step 2 of `DESIGN.md`'s ladder; predictions in `PREDICTIONS-rung2.md`) asks whether a stronger teacher can improve the weights, which carry most of Shimmer's score. The documents
 stay frozen as the wider codebook encodes them, so a score is linear in the 30,000 query weights. The weights were fit
 directly on `lightonai/embeddings-fine-tuning-filtered-en`, split `nq_en`: 104,030 Natural Questions training queries,
 each with a positive, 10 mined hard negatives scored by the mxbai-rerank-large-v2 cross-encoder, and 10 random
 passages. Arm A is cross-entropy on the positive. Arm B is KL to the reranker's softmax. Both start from wider's
 weights, with an L2 penalty λ on the change in log weight. λ was chosen by MRR on 10,000 held-out NQ queries, as
-registered in `PREDICTIONS-rung2.md` before the run. The features reproduce the model's own scores to 2.4e-7, and step
-0 reproduces wider exactly (0.4353). 19,541 tokens appear in the training queries.
+registered in `PREDICTIONS-rung2.md` before the run. Each (query, passage) pair is stored as a per-token feature vector
+whose dot product with the weights gives the score; these reproduce the model's own scores to 2.4e-7, and the
+unfitted weights reproduce wider exactly (0.4353). 19,541 tokens appear in the training queries; the other weights
+cannot move.
 
 | λ | arm A: NQ val MRR | arm A: BEIR-4 pruned (delta vs wider [CI]) | arm B: NQ val MRR | arm B: BEIR-4 pruned (delta [CI]) |
 |---|---|---|---|---|
@@ -88,8 +90,8 @@ On NQ the fit works: held-out MRR rises from 0.653 to 0.697. On BEIR-4 every fit
 blink's, and the further the weights move, the larger the loss. All four sets lose at the selected λ. Arm A loses
 SciFact 0.695 to 0.669, NFCorpus 0.338 to 0.328, FiQA 0.264 to 0.241 and ArguAna 0.445 to 0.424. Weights fit to one
 labelled domain (104k NQ questions) transfer worse than blink's norms, which came from contrastive training on 96M
-pairs across many sources. Both predictions were wrong. Fable predicted 0.438, and I predicted 0.437 to 0.438 with
-gains on FiQA and SciFact. Under the registered stop rule (below 0.440), the weights are closed for this method.
+pairs across many sources. Both predictions were wrong. Fable predicted 0.438, and Opus (running the experiment)
+predicted 0.437 to 0.438 with gains on FiQA and SciFact. Under the registered stop rule (below 0.440), the weights are closed for this method.
 
 Not tried: a multi-domain fit (the set's MS MARCO, HotpotQA, FEVER and TriviaQA splits, about 1.3M more queries)
 with early stopping on a held-out domain rather than held-out NQ, and fitting document-side weights.
@@ -98,7 +100,7 @@ with early stopping on a held-out domain rather than held-out NQ, and fitting do
 
 The remaining rungs in `DESIGN.md` are not run. They are fitted link values on the union of both graphs (predicted
 0.446), EmbeddingGemma-2 as a label source for a corpus with no relevance labels, and EmbeddingGemma-2 at index time.
-Rung 2's result lowers the odds for rung 3, which fits link values the same way on similar data. None of these
+Rung 2's result lowers the odds for rung 3, which would fit the link values the same way on similar data. None of these
 rebuilds Shimmer from the teacher.
 
 ## Prior evidence pointing the same way
