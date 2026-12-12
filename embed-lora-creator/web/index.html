@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedding Adapter Creator</title>
+<meta name="description" content="Drop your files and train a 93 KB search adapter for a 10 MB Ettin-17m embedding model on your GPU, in the browser. Download the adapter, the model and the index.">
+<script src="../../gpu-bridge/web/relay.js"></script>
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --fg: #1d1c19; --muted: #6e6c64; --line: #e4e2db; --code: #f3f1ec;
+    --accent: #2f6db3; --val: #c07a1f; --ok: #2e7d4f; --bad: #b3452f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171715; --panel: #201f1c; --fg: #efede7; --muted: #a6a39a; --line: #34322d; --code: #2a2925;
+      --accent: #6aa5e8; --val: #e3a54f; --ok: #5cc28a; --bad: #e07a63; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 32px 0 8px; display: flex; gap: 8px; align-items: baseline; }
+  h2 .n { color: var(--muted); font-weight: 500; font-size: 14px; }
+  p { margin: 6px 0; max-width: 760px; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  input, select, button, textarea { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  input, select, button { padding: 6px 10px; max-width: 100%; }
+  input[type=number] { width: 92px; }
+  textarea { width: 100%; padding: 8px; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  button { cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  label.f { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+  label.f > input, label.f > select { color: var(--fg); font-size: 14px; }
+  .pill { display: inline-flex; gap: 6px; align-items: center; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0; }
+  #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 26px 16px; text-align: center; background: var(--panel); }
+  #drop.over { border-color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .bar { height: 6px; background: var(--code); border-radius: 3px; overflow: hidden; margin: 6px 0; }
+  .bar div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 500; }
+  code, pre { background: var(--code); border-radius: 3px; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { padding: 0 4px; } pre { padding: 10px; overflow-x: auto; }
+  svg text { fill: var(--muted); font-size: 11px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hit { font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .hit .src { color: var(--muted); font-size: 12px; }
+  .hit.moved { border-left: 3px solid var(--accent); padding-left: 8px; }
+  @media (max-width: 640px) { .cols { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Embedding adapter creator</h1>
+<p>Drop a set of documents and this page trains a small adapter that tunes a search model to them, on your GPU. The model is
+Ettin-17m, a 10 MB text embedder (<a href="https://austegard.com/bsky/embedders/">it runs this Bluesky search</a>). The adapter is a
+rank-2 LoRA: 44,800 numbers in a 93 KB file that changes how the model reads your vocabulary and leaves the 11.6 MB model file as it is.
+You download the adapter, the model and an index of your passages. The files stay in the browser.</p>
+<p class="small muted">No questions are needed. The page makes its own training pairs from the text: it takes one sentence out of a
+passage and trains the model to find the passage that sentence came from, among passages that look like it. On two public test
+sets that lifted search quality for real questions by <span id="claim">a measured amount (see the write-up)</span>. Questions written
+for your passages do better; section 2 has a prompt for getting them from an AI agent.
+<a href="https://github.com/oaustegard/experiments/blob/main/embed-lora-creator/RESULTS.md">Write-up and measurements</a>.</p>
+<div id="env" class="small muted">Checking WebGPU…</div>
+<div id="err" class="bad small"></div>
+
+<h2>1. Files <span class="n" id="fsum"></span></h2>
+<div id="drop">
+  <p>Drop files or a folder here</p>
+  <div class="row" style="justify-content:center">
+    <label class="pill small"><input type="file" id="files" multiple> files</label>
+    <label class="pill small"><input type="file" id="folder" webkitdirectory> folder</label>
+    <button id="demo">Load demo: this repository's methods ledger</button>
+  </div>
+</div>
+<div class="row">
+  <label class="f">extensions<input id="exts" value="txt md html htm rst org csv" size="28"></label>
+  <label class="f">passage size, characters<input id="target" type="number" value="480" min="200" max="900" step="20"></label>
+  <button id="rechunk">Re-cut passages</button>
+</div>
+<p class="small muted">Files are cut into passages of about this size at paragraph and sentence ends. The model reads the first 128
+tokens of a passage, about 500 characters of English, so longer passages lose their tails. <span id="trunc"></span></p>
+
+<h2>2. Queries <span class="n" id="qsum">optional</span></h2>
+<details id="prep"><summary>Write training queries with an AI agent</summary>
+  <p class="small">Download the passages, give them to the AI agent you use together with this prompt, and paste what it returns.
+  With 20 or more queries, every fifth is held out and scored before and after training.</p>
+  <div class="row"><button id="chunksDl" disabled>Download chunks.jsonl</button><button id="promptCopy">Copy prompt</button><span id="promptStat" class="small muted"></span></div>
+  <textarea id="qtext" rows="5" placeholder='{"query": "how do I rotate the api key", "id": "docs/auth.md#chunk-3"}'></textarea>
+  <div class="row"><button id="qimport" disabled>Import queries</button><label class="pill small"><input type="file" id="qfile" accept=".jsonl,.json,.txt"> or a file</label><span id="qstat" class="small"></span></div>
+</details>
+
+<h2>3. Train</h2>
+<div class="row">
+  <label class="f">pairs from<select id="mode"><option value="cloze">the text (cloze)</option><option value="queries" disabled>imported queries</option><option value="both" disabled>both, alternating</option></select></label>
+  <label class="f">steps<input id="steps" type="number" value="300" min="2" max="5000"></label>
+  <label class="f">pairs per step<select id="pairs"><option>32</option><option>16</option><option>8</option></select></label>
+  <label class="f">rank<select id="rank"><option>2</option><option>4</option><option>8</option></select></label>
+  <label class="f">seed<input id="seed" type="number" value="0" min="0"></label>
+  <label class="pill small"><input type="checkbox" id="hard" checked> look-alike batches</label>
+</div>
+<div class="row"><button id="train" class="primary" disabled>Train adapter</button><button id="stop" disabled>Stop</button><span id="status" class="small muted"></span></div>
+<div class="bar"><div id="prog"></div></div>
+<svg id="plot" width="100%" height="120" viewBox="0 0 600 120" preserveAspectRatio="none" style="display:none"></svg>
+<p class="small muted">A step reads 2 × pairs passages. On an Apple laptop GPU 300 steps of 32 pairs take about a minute; the first run
+also downloads the model (11.6 MB) and embeds every passage once. Fewer pairs per step need less GPU memory (about 450 MB at 32).</p>
+
+<h2>4. Result</h2>
+<div id="result" class="muted small">Train an adapter to see scores.</div>
+<div id="try" style="display:none">
+  <div class="row"><input id="q" placeholder="Try a search" size="48"><button id="go">Search</button></div>
+  <div class="cols"><div><b class="small">Base model</b><div id="hitsBase"></div></div><div><b class="small">With the adapter</b><div id="hitsLora"></div></div></div>
+</div>
+
+<h2>5. Download</h2>
+<div class="row">
+  <button id="dlLora" class="primary" disabled>Adapter (.lora)</button>
+  <button id="dlModel" disabled>Model (.zip, 13 MB)</button>
+  <button id="dlIndex" disabled>Index of your passages (.zip)</button>
+  <label class="f">name<input id="name" value="my-corpus" size="16"></label>
+</div>
+<details><summary>Using the files</summary>
+  <p class="small">The adapter only works with the model file it was trained against; its header records that file's SHA-256. The
+  index holds your passages and their vectors made with the adapter, so search queries must be embedded with the adapter too.</p>
+  <pre>// browser, WebGPU: the model stays packed (int8 weights, 4-bit token table), the adapter runs beside it
+import { LoraEmbedEngine } from "https://austegard.com/experiments/embed-lora-creator/web/engine.js";
+import { parseAdapter } from "https://austegard.com/experiments/embed-lora-creator/web/adapter.js";
+const eng = await LoraEmbedEngine.create(device, manifest, modelOnnxBytes);
+eng.setAdapter(parseAdapter(loraBytes));
+const vecs = await eng.embed([tokenIds]);        // Float32Array[n * 768], unit rows
+
+# Python (PyTorch, CPU): run/model.py in the repository
+from model import Package, load_adapter, embed, encode, QUERY_PROMPT
+pkg = Package("e17c-t4-w8L63"); model, header = load_adapter("my-corpus.lora", pkg)
+q = embed(model, [encode(pkg.tokenizer(), "my question", QUERY_PROMPT)])</pre>
+  <p class="small">Queries take the prefix <code>Represent this sentence for searching relevant passages: </code>; passages take none.
+  File formats: <a href="https://github.com/oaustegard/experiments/blob/main/embed-lora-creator/web/adapter.js">adapter.js</a>.</p>
+</details>
+</main>
+
+<script type="module">
+const BUILD = "2026-12-12-1";
+const relay = window.Relay ?? { start() {}, log() {}, warn() {}, error() {} };
+relay.start({ page: "embed-lora-creator", build: BUILD });
+// A cached copy of this page reloads itself once when build.json names a newer build.
+fetch("build.json", { cache: "no-store" }).then((r) => r.json()).then((b) => {
+  if (b.build && b.build !== BUILD && sessionStorage.getItem("elc:reloaded") !== b.build) {
+    sessionStorage.setItem("elc:reloaded", b.build);
+    location.reload();
+  }
+}).catch(() => {});
+
+const C = await import(`./creator.js?v=${BUILD}`);
+const $ = (id) => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+const S = { files: [], chunks: [], qraw: null, model: null, creator: null, device: null, vecs: null, base: null, run: null, abort: null };
+const fmt = (x) => x.toFixed(3);
+const err = (e) => { $("err").textContent = String(e?.message ?? e); relay.error("error", { message: String(e?.stack ?? e) }); };
+window.addEventListener("unhandledrejection", (e) => err(e.reason));
+
+// ---- WebGPU ----
+async function getDevice() {
+  if (S.device) return S.device;
+  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" });
+  if (!adapter) throw new Error("This browser has no WebGPU adapter. Training needs WebGPU (Chrome, Edge, Safari 18+ or Firefox 141+).");
+  const L = adapter.limits;
+  S.device = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: L.maxStorageBufferBindingSize, maxBufferSize: L.maxBufferSize,
+    maxStorageBuffersPerShaderStage: L.maxStorageBuffersPerShaderStage } });
+  S.device.addEventListener("uncapturederror", (e) => err("GPU error: " + e.error.message));
+  S.device.lost.then((i) => { err(`The GPU device was lost (${i.message || i.reason}). Reload the page; try fewer pairs per step.`); S.device = null; S.creator = null; });
+  return S.device;
+}
+(async () => {
+  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" }).catch(() => null);
+  if (!adapter) { $("env").innerHTML = '<span class="bad">No WebGPU in this browser: the page can cut passages but cannot train.</span>'; return; }
+  const info = adapter.info ?? {};
+  $("env").textContent = `WebGPU: ${[info.vendor, info.architecture || info.device].filter(Boolean).join(" ") || "available"}`;
+  relay.log("webgpu", { vendor: info.vendor, arch: info.architecture, maxBuf: adapter.limits.maxStorageBufferBindingSize });
+})();
+
+// ---- files ----
+function recut() {
+  const exts = $("exts").value.toLowerCase().split(/[\s,]+/).map((x) => x.replace(/^\./, "")).filter(Boolean);
+  S.chunks = C.makeChunks(S.files, { exts, targetChars: Number($("target").value) || 480 });
+  S.creator?.setCorpus && (S.corpusStale = true);
+  S.vecs = S.base = S.run = null;
+  const nf = new Set(S.chunks.map((c) => c.meta.source_path)).size;
+  $("fsum").textContent = S.files.length ? `${S.files.length} files read, ${nf} used, ${S.chunks.length} passages` : "";
+  const cloze = S.chunks.filter((c) => C.clozePair(c.text, Math.random)).length;
+  $("trunc").textContent = S.chunks.length ? `${cloze} of ${S.chunks.length} passages have three or more sentences and can make a training pair.` : "";
+  $("train").disabled = S.chunks.length < 8;
+  $("chunksDl").disabled = $("qimport").disabled = !S.chunks.length;
+  for (const id of ["dlLora", "dlModel", "dlIndex"]) $(id).disabled = true;
+  $("result").textContent = "Train an adapter to see scores."; $("try").style.display = "none";
+  if (S.qraw) importQueries(S.qraw);
+  relay.log("corpus", { files: S.files.length, chunks: S.chunks.length, cloze });
+}
+async function addFiles(list) {
+  for (const f of list) {
+    if (f.size > 20e6) continue;
+    const name = f.webkitRelativePath || f.relPath || f.name;
+    S.files.push({ name, text: await f.text() });
+  }
+  recut();
+}
+async function walk(entry, prefix, out) {
+  if (entry.isFile) { const f = await new Promise((res, rej) => entry.file(res, rej)); f.relPath = prefix + f.name; out.push(f); }
+  else if (entry.isDirectory) {
+    const rd = entry.createReader();
+    for (;;) { const es = await new Promise((res, rej) => rd.readEntries(res, rej)); if (!es.length) break; for (const e of es) await walk(e, prefix + entry.name + "/", out); }
+  }
+}
+const drop = $("drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", async (e) => {
+  e.preventDefault(); drop.classList.remove("over");
+  const out = [], items = [...(e.dataTransfer.items ?? [])].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
+  if (items.length) for (const it of items) await walk(it, "", out); else out.push(...e.dataTransfer.files);
+  addFiles(out).catch(err);
+});
+$("files").onchange = (e) => addFiles(e.target.files).catch(err);
+$("folder").onchange = (e) => addFiles(e.target.files).catch(err);
+$("rechunk").onclick = recut;
+$("demo").onclick = async () => {
+  $("fsum").textContent = "loading the demo…";
+  const url = P.get("demo") ?? "https://raw.githubusercontent.com/oaustegard/experiments/main/METHODS.md";
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`demo: HTTP ${r.status}`);
+  S.files = [{ name: url.split("/").pop(), text: await r.text() }];
+  $("name").value = "methods-ledger";
+  recut();
+};
+
+// ---- queries ----
+function importQueries(text) {
+  try {
+    const { pairs, skipped } = C.parseQueries(text, S.chunks);
+    S.qraw = text; S.qpairs = pairs;
+    $("qstat").textContent = `${pairs.length} queries matched to passages` + (skipped ? `, ${skipped} skipped (no passage with that id)` : "");
+    $("qsum").textContent = pairs.length ? `${pairs.length} imported` : "optional";
+    for (const o of $("mode").options) if (o.value !== "cloze") o.disabled = pairs.length < 4;
+    if (pairs.length >= 32 && $("mode").value === "cloze") $("mode").value = "both";
+    relay.log("queries", { n: pairs.length, skipped });
+  } catch (e) { $("qstat").innerHTML = `<span class="bad">${String(e.message)}</span>`; }
+}
+$("qimport").onclick = () => importQueries($("qtext").value);
+$("qfile").onchange = async (e) => { const f = e.target.files[0]; if (f) importQueries(await f.text()); };
+$("promptCopy").onclick = async () => { await navigator.clipboard.writeText(C.agentPrompt(S.chunks.length)); $("promptStat").textContent = "copied"; };
+const save = (bytes, name, type = "application/octet-stream") => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+$("chunksDl").onclick = () => save(S.chunks.map((c) => JSON.stringify(c)).join("\n") + "\n", "chunks.jsonl", "application/jsonl");
+
+// ---- train ----
+const status = (t, frac = null) => { $("status").textContent = t; if (frac !== null) $("prog").style.width = `${Math.round(100 * frac)}%`; };
+function plot(losses) {
+  const svg = $("plot");
+  if (losses.length < 2) return;
+  svg.style.display = "";
+  const W = 600, H = 120, k = Math.max(1, Math.floor(losses.length / 40)), sm = [];
+  for (let i = 0; i < losses.length; i++) { const a = Math.max(0, i - k + 1); let s = 0; for (let j = a; j <= i; j++) s += losses[j]; sm.push(s / (i - a + 1)); }
+  const mx = Math.max(...sm) * 1.05 || 1;
+  const pts = sm.map((v, i) => `${(i / (sm.length - 1)) * W},${H - 14 - (v / mx) * (H - 24)}`).join(" ");
+  svg.innerHTML = `<polyline fill="none" stroke="var(--accent)" stroke-width="1.5" points="${pts}"/><text x="4" y="12">training loss ${sm[sm.length - 1].toFixed(3)} (starts ${sm[0].toFixed(3)})</text>`;
+}
+const row = (name, b, a) => `<tr><td>${name}</td><td class="num">${b.n}</td>` +
+  ["hit@1", "hit@10", "mrr@10"].map((k) => `<td class="num">${fmt(b[k])}</td><td class="num ${a[k] > b[k] ? "ok" : a[k] < b[k] ? "bad" : ""}">${fmt(a[k])}</td>`).join("") + "</tr>";
+
+async function train() {
+  $("err").textContent = "";
+  $("train").disabled = true; $("stop").disabled = false;
+  S.abort = new AbortController();
+  const rank = Number($("rank").value), pairs = Number($("pairs").value), steps = Number($("steps").value), seed = Number($("seed").value) || 0;
+  const mode = $("mode").value, hard = $("hard").checked;
+  try {
+    const device = await getDevice();
+    if (!S.model) {
+      status("downloading the model…", 0);
+      S.model = await C.loadModel(P.get("model") ?? C.MODEL_BASE, { tokenizers: P.get("tokenizers") ?? C.TOKENIZERS, onProgress: (n, t) => status(`downloading the model… ${(n / 1e6).toFixed(1)} MB`, t ? 0.1 * n / t : 0) });
+      relay.log("model", { bytes: S.model.weights.length, sha256: S.model.sha256 });
+      $("dlModel").disabled = false;
+    }
+    if (!S.creator || S.creator.rank !== rank || S.creator.trainer.max.B !== 2 * pairs) {
+      status("compiling the trainer…", 0.1);
+      S.creator = await C.Creator.create(device, S.model, { rank, maxPairs: pairs });
+      S.corpusStale = true;
+      relay.log("trainer", { rank, pairs, initMs: Math.round(S.creator.initMs), nParams: S.creator.trainer.nParams });
+    }
+    const cr = S.creator;
+    if (S.corpusStale || cr.chunks !== S.chunks) { status("reading passages…", 0.12); await new Promise((r) => setTimeout(r)); cr.setCorpus(S.chunks); S.corpusStale = false; S.base = null; }
+    cr.setQueries(S.qpairs ?? [], seed);
+    const nProbe = cr.planProbes(200, seed);
+    if (!S.base) {
+      const t0 = performance.now();
+      S.base = await cr.embedCorpus(null, (n, t) => status(`embedding ${t} passages with the base model… ${n}`, 0.12 + 0.18 * n / t));
+      relay.log("embed base", { n: S.chunks.length, ms: Math.round(performance.now() - t0) });
+    } else cr.trainer.setParams(cr.zero);
+    cr.baseVecs = S.base;
+    status("scoring the base model…", 0.3);
+    const before = await cr.evaluate(S.base);
+    relay.log("before", before);
+    const losses = [];
+    const res = await cr.train({ steps, P: pairs, mode, hard, seed, signal: S.abort.signal, onStep: ({ step, loss, msPerStep }) => {
+      status(`step ${step} of ${steps}, loss ${loss.toFixed(3)}, ${Math.round(msPerStep)} ms a step`, 0.3 + 0.5 * step / steps);
+      if (step % 25 === 0 || step === steps) relay.log("step", { step, loss: Number(loss.toFixed(4)), msPerStep: Math.round(msPerStep) });
+    } });
+    losses.push(...res.losses); plot(losses);
+    relay.log("trained", { steps: res.steps, ms: Math.round(res.ms), stopped: res.stopped, lossStart: losses[0], lossEnd: losses[losses.length - 1] });
+    const t1 = performance.now();
+    S.vecs = await cr.embedCorpus(res.flat, (n, t) => status(`embedding ${t} passages with the adapter… ${n}`, 0.8 + 0.18 * n / t));
+    const after = await cr.evaluate(S.vecs);
+    relay.log("after", { ...after, embedMs: Math.round(performance.now() - t1) });
+    S.run = { rank, pairs, steps: res.steps, mode, hard, seed, ms: Math.round(res.ms), before, after, chunks: S.chunks.length, queries: (S.qpairs ?? []).length,
+      loss_start: losses.slice(0, 10).reduce((a, b) => a + b, 0) / Math.min(10, losses.length), loss_end: losses.slice(-10).reduce((a, b) => a + b, 0) / Math.min(10, losses.length), build: BUILD };
+    const bytes = cr.adapterFile(S.run).length;
+    let html = `<div class="scroll"><table><tr><th>held-out test</th><th class="num">n</th><th class="num">hit@1 base</th><th class="num">adapter</th><th class="num">hit@10 base</th><th class="num">adapter</th><th class="num">MRR@10 base</th><th class="num">adapter</th></tr>`;
+    if (before.queries) html += row("your queries", before.queries, after.queries);
+    if (before.cloze) html += row("sentence finds its passage", before.cloze, after.cloze);
+    html += `</table></div><p class="small muted">${res.stopped ? "Stopped early. " : ""}${res.steps} steps in ${(res.ms / 1000).toFixed(1)} s. The adapter file is ${(bytes / 1000).toFixed(1)} KB.` +
+      (before.cloze ? ` The sentence test takes one sentence out of each of ${nProbe} passages the training never used and asks for the rest of that passage among all ${S.chunks.length}. It is the task the adapter trained on, so it shows that training worked, and says less about real questions than held-out queries do.` : "") + `</p>`;
+    $("result").innerHTML = html; $("result").classList.remove("muted");
+    $("try").style.display = "";
+    for (const id of ["dlLora", "dlIndex"]) $(id).disabled = false;
+    status(`done: ${res.steps} steps`, 1);
+  } catch (e) { err(e); status("failed"); }
+  $("train").disabled = S.chunks.length < 8; $("stop").disabled = true;
+}
+$("train").onclick = train;
+$("stop").onclick = () => S.abort?.abort();
+
+// ---- try a search ----
+async function search() {
+  const cr = S.creator, q = $("q").value.trim();
+  if (!cr || !S.vecs || !q) return;
+  const ids = [cr.model.encode(q, cr.model.queryPrompt)];
+  cr.trainer.setParams(cr.zero);
+  const qb = await cr.trainer.embed(ids);
+  cr.trainer.setParams(cr.flat);
+  const ql = await cr.trainer.embed(ids);
+  const hb = C.topK(qb, S.base, cr.dim, 5), hl = C.topK(ql, S.vecs, cr.dim, 5), inBase = new Set(hb.map((h) => h.doc));
+  const show = (hits, mark) => hits.map((h) => { const c = S.chunks[h.doc], d = document.createElement("div");
+    d.className = "hit" + (mark && !inBase.has(h.doc) ? " moved" : "");
+    const s = document.createElement("div"); s.className = "src"; s.textContent = `${h.score.toFixed(3)} · ${c.id}`;
+    const t = document.createElement("div"); t.textContent = c.text.length > 260 ? c.text.slice(0, 260) + "…" : c.text;
+    d.append(s, t); return d; });
+  $("hitsBase").replaceChildren(...show(hb, false)); $("hitsLora").replaceChildren(...show(hl, true));
+}
+$("go").onclick = () => search().catch(err);
+$("q").onkeydown = (e) => { if (e.key === "Enter") search().catch(err); };
+
+// ---- downloads ----
+const nm = () => ($("name").value.trim() || "adapter").replace(/[^\w.-]+/g, "-");
+$("dlLora").onclick = () => { const b = S.creator.adapterFile(S.run); save(b, `${nm()}.lora`); relay.log("download adapter", { bytes: b.length }); };
+$("dlModel").onclick = () => save(C.modelZip(S.model), `${S.model.name}.zip`, "application/zip");
+$("dlIndex").onclick = () => save(C.indexZip(nm(), S.chunks, S.vecs, S.creator.dim, { model: S.model.name, model_sha256: S.model.sha256, adapter: `${nm()}.lora`,
+  query_prompt: S.model.queryPrompt, max_tokens: C.MAX_TOKENS }), `${nm()}-index.zip`, "application/zip");
+
+// run/check.mjs drives the page through these
+window.ELC = { S, C, train, recut, importQueries };
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+ "pass": true,
+ "gpu": "swiftshader",
+ "steps": 2,
+ "checks": {
+  "demo corpus cut into passages": {
+   "pass": true,
+   "nChunks": 23
+  },
+  "queries import matches ids and counts the rest as skipped": {
+   "pass": true,
+   "n": 1,
+   "stat": "1 queries matched to passages, 1 skipped (no passage with that id)"
+  },
+  "the page trains and scores": {
+   "pass": true,
+   "status": "done: 2 steps",
+   "err": "",
+   "run": {
+    "rank": 2,
+    "pairs": 4,
+    "steps": 2,
+    "mode": "cloze",
+    "hard": true,
+    "seed": 0,
+    "ms": 98043,
+    "before": {
+     "cloze": {
+      "n": 4,
+      "hit@1": 0.5,
+      "hit@10": 1,
+      "mrr@10": 0.6000000000000001
+     }
+    },
+    "after": {
+     "cloze": {
+      "n": 4,
+      "hit@1": 0.5,
+      "hit@10": 1,
+      "mrr@10": 0.6000000000000001
+     }
+    },
+    "chunks": 23,
+    "queries": 0,
+    "loss_start": 1.0321985483169556,
+    "loss_end": 1.0321985483169556,
+    "build": "2026-12-12-1"
+   },
+   "table": 2,
+   "wallS": 279
+  },
+  "the adapter in the packed engine gives the trainer's vectors": {
+   "pass": true,
+   "minCos": 0.9999999434710376
+  },
+  "the engine without an adapter gives the base vectors": {
+   "pass": true,
+   "minCos": 0.9999999307503138
+  },
+  "the adapter changes the vectors": {
+   "pass": true,
+   "cos": [
+    0.999881,
+    0.999462,
+    0.999797,
+    0.999804,
+    0.999935
+   ]
+  },
+  "adapter file size": {
+   "pass": true,
+   "bytes": 93192,
+   "rank": 2
+  },
+  "model and index zips are written": {
+   "pass": true,
+   "modelZip": 13376993
+  },
+  "no page errors": {
+   "pass": true,
+   "errors": []
+  }
+ }
+}

@@ -1,0 +1,48 @@
+{
+ "min_cos_engine_vs_pytorch": 0.9999999403953552,
+ "rank": 2,
+ "scale": 2,
+ "base_sha256": "c651ae63ce5da707d03ebc13c8c6cf7066438c39b5311d8aecdc5433a274f822",
+ "trained": {
+  "rank": 2,
+  "pairs": 4,
+  "steps": 2,
+  "mode": "cloze",
+  "hard": true,
+  "seed": 0,
+  "ms": 98043,
+  "before": {
+   "cloze": {
+    "n": 4,
+    "hit@1": 0.5,
+    "hit@10": 1,
+    "mrr@10": 0.6000000000000001
+   }
+  },
+  "after": {
+   "cloze": {
+    "n": 4,
+    "hit@1": 0.5,
+    "hit@10": 1,
+    "mrr@10": 0.6000000000000001
+   }
+  },
+  "chunks": 23,
+  "queries": 0,
+  "loss_start": 1.0321985483169556,
+  "loss_end": 1.0321985483169556,
+  "build": "2026-12-12-1"
+ },
+ "index": {
+  "files": [
+   "check/chunks.jsonl",
+   "check/index.json",
+   "check/vectors.f32"
+  ],
+  "n": 23,
+  "dim": 768,
+  "chunks": 23,
+  "max_norm_err": 5.960464477539063e-08
+ },
+ "pass": true
+}
