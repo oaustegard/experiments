@@ -112,3 +112,22 @@ and Ettin-17m (10 MB). Each is scored alone, fused with text BM25, and fused wit
 | S6 | potion-retrieval-32M between Shimmer and tuned Ettin-17m | 0.7 |
 | S7 | on keyword queries every dense embedder alone is at least 0.03 below text BM25 + tokens | 0.6 |
 | S8 | averaged over the three query types, the best ranking is a fusion that includes a dense embedder, and it beats text BM25 + SparseUp encoder (Hybrid mode) | 0.6 |
+
+## Addendum 3, 2026-12-12: lowercase queries against the token ranking
+
+Post Search is getting text BM25 + tokens as its no-model ranking. SparseUp's tokenizer is case-sensitive:
+"musk" becomes the pieces "mus" and "k", and never reaches the term " Musk" folds to. The written queries are
+capitalised as a careful writer would; people type lowercase. The ranking the page had before looked whole query
+words up, case-insensitively, in the snapshot's vocab section (word to term ids).
+
+Test: the 1,000 posts' keyword and natural-language queries, as written and lowercased, against three ways of
+choosing the query's terms, each at weight 1 over the posts' 128 stored terms: **tokens** (the tokenizer),
+**words** (each query word and its stem looked up in the vocab section), and **both** (their union). Each is scored
+alone and fused with text BM25 (AND rule), which ignores case.
+
+| | prediction (wanted post in top 10) | confidence |
+|---|---|---|
+| L1 | lowercasing lowers tokens alone on keyword queries by at least 0.03 | 0.6 |
+| L2 | "both" on lowercased keyword queries is within 0.01 of tokens on the queries as written | 0.5 |
+| L3 | on queries as written, text + both and text + tokens differ by less than 0.01, both kinds | 0.7 |
+| L4 | on lowercased keyword queries, text + both beats text + tokens by at least 0.005 | 0.5 |
