@@ -27,8 +27,8 @@ measured. The tables below are onnxruntime 1.29 on CPU (4 vCPUs), measured
 | `quantize.py` | MatMul to MatMulNBits (int4, block 32), embedding to GatherBlockQuantized |
 | `eval_quant.py` | single-pass parity of a quantized graph against fp32 on real decode states |
 | `prompt.py`, `stepwise.py`, `validate.py` | prompt builder, stepwise sampler, word-problem check |
-| `loop_graphs.py`, `check_loop_graphs.py` | one graph per loop count S, sharing the canonical weights; their checks (see "Loop count") |
-| `loop_sweep.py`, `summarize_sweep.py` | GSM8K accuracy against loop count with the PyTorch reference on CUDA (one worker per GPU), and its summary |
+| `loop_graphs.py`, `check_loop_graphs.py` | one graph per loop count S, all reading the default graph's weight shards, and their checks (see "Loop count") |
+| `loop_sweep.py`, `summarize_sweep.py` | GSM8K (grade-school maths word problems) accuracy against loop count with the PyTorch reference on CUDA (one worker per GPU), and its summary |
 | `shard.py` | split the `.onnx.data` into ≤90 MiB shards + `shards.json` for hosting on R2 |
 | `web/` | the browser page: onnxruntime-web (WebGPU) + `@huggingface/tokenizers`, no build step. `test/` holds the headless check |
 
@@ -149,16 +149,18 @@ file slower on CPU.
 
 ## Loop count (`?loops=N`, 1 to 11)
 
-Layers 2 to 6 are visited S times per pass. The trained and default S is 4 (the model was trained with S drawn
-from 1..4); the page also offers 1 to 11. The weights do not depend on S (a looped layer's weights are one
-initializer shared by every visit), so each S is a small graph, `basil1b_step_int4_L{S}.onnx` (0.3 MB at S=1 to
-0.9 MB at S=11), whose tensors point into the same R2 shards as `basil1b_step_int4.onnx`. `loop_graphs.py` builds
-them: export with `export_onnx.py --loops S`, quantize, then copy `location/offset/length` from the matching
-canonical initializer. Most initializers match by name. The exporter numbers the large MatMul weights
-(`onnx::MatMul_<n>`) with a counter that shifts with S, so those match by the name and input slot of the first node
-that consumes them. `check_loop_graphs.py same4` confirms the pipeline's S=4 graph gives bit-identical outputs to
-the canonical one; `check_loop_graphs.py agree` compares each S against fp32 `basil_ref` at the same S. Choosing another S on the page swaps the graph and session and reuses the cached shards.
-Only the executed-step count changes: 2 + 5S + 7 steps, so also the KV slots.
+Basil's layers 2 to 6 form a core that runs S times in every pass. The model was trained with S drawn from 1 to 4 and
+runs S = 4 by default. The page runs any S from 1 to 11: add `?loops=N` to the URL or use the "loops" menu, which
+loads the graph for that S and keeps the cached weights. S above 4 was never trained, so what it does to answers is
+untested; the GSM8K sweep (`loop_sweep.py`) that measures accuracy against S has not produced results yet.
+
+A pass executes 2 + 5S + 7 blocks (2 before the core, 5 core layers S times, 7 after), and each executed block keeps
+its own KV slot. The weights are the same for every S, since a core layer's weights are stored once however often it
+runs, so each S needs only a small graph file, `basil1b_step_int4_L{S}.onnx` (0.3 to 0.9 MB; S = 4 is the default
+`basil1b_step_int4.onnx`), which reads its tensors from the same eight R2 weight shards. `loop_graphs.py` builds these
+graphs from the default graph's weights. Checked with `check_loop_graphs.py`: built this way, the S = 4 graph gives
+bit-identical outputs to the default graph, and at S = 1, 8 and 11 the int4 graph agrees with the fp32 PyTorch model
+at the same S on 0.80, 0.74 and 0.79 of top-1 tokens (192 positions), against 0.77 at S = 4.
 
 | S | steps = KV slots | KV per cached 32-token block | pass cost vs S=4 |
 |---|---|---|---|
@@ -174,8 +176,7 @@ Only the executed-step count changes: 2 + 5S + 7 steps, so also the KV slots.
 | 10 | 59 | 30.9 MB | 2.03 |
 | 11 | 64 | 33.6 MB | 2.21 |
 
-Pass cost is (2 + 5S + 7)/29, counting block executions; the head and embedding are fixed. S other than 1 to 4
-was never trained, so outputs beyond 4 are an experiment, not a quality claim.
+Pass cost counts block executions relative to S = 4, (2 + 5S + 7)/29; it is not a measured time, and the embedding and output head cost the same at every S.
 
 ## The browser page (`web/`)
 

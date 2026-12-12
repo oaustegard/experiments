@@ -15,7 +15,15 @@ which outputs you fetch:
 | **extend** (cache a finished block) | the block's 32 committed tokens | `0.0` | zeros | `present.*` only |
 | **denoise** (refine the current block) | the block's current 32 tokens `xt` | `-ln(alpha)` | zeros on the block's first pass, else the previous pass's `latent_out` | `token`, `prob`, `entropy`, `latent_out` |
 
-## Inputs (5 fixed + 2 per KV slot: 63 at the trained S=4, see KV layout)
+## Loop count S
+
+The model's layers 2 to 6 form a core that runs S times in every pass. The model was trained with S drawn from 1 to 4
+and runs S = 4 by default; `basil1b_step_int4.onnx` is the S = 4 graph, and `basil1b_step_int4_L{S}.onnx` (S = 1..11,
+except 4) are the same weights with a different S. A pass executes 2 + 5S + 7 blocks (2 before the core, 5 core layers
+S times, 7 after), 29 at S = 4, and each executed block has its own KV slot. Everything below holds for any S; the
+counts in brackets are for S = 4.
+
+## Inputs (5 + 2 per KV slot [63])
 
 | name | dtype | shape | meaning |
 |---|---|---|---|
@@ -23,11 +31,11 @@ which outputs you fetch:
 | `positions` | int64 | `[1, 32]` | absolute positions `lo .. lo+31`, where `lo` = number of tokens already in the cache |
 | `sigma` | float32 | `[1]` | noise level; `0.0` for extend, `-ln(alpha_step)` for denoise |
 | `latent` | float32 | `[1, 32, 2048]` | loophole self-conditioning: the previous pass's last hidden state, fed back into this pass's input (arXiv 2510.19304). All zeros means "no latent" exactly: the model's norm has no learned bias, so a zero latent normalizes to zero (the graph passes an explicit zero bias to its LayerNormalization nodes) |
-| `loop_noise` | float32 | `[1, 32, 2048]` | **standard normal** N(0,1), freshly drawn for every pass, extend passes included. The graph scales it by `2048^-0.5` itself |
-| `past_key_values.{i}.key` | float32 | `[1, 32, past_len, 64]` | i = 0..28; `past_len` is the number of cached positions, 0 when empty |
-| `past_key_values.{i}.value` | float32 | `[1, 32, past_len, 64]` | i = 0..28 |
+| `loop_noise` | float32 | `[1, 32, 2048]` | **standard normal** N(0,1), freshly drawn for every pass, extend passes included. The graph scales it by `2048^-0.5` |
+| `past_key_values.{i}.key` | float32 | `[1, 32, past_len, 64]` | i = 0 .. 2+5S+6 [0..28]; `past_len` is the number of cached positions, 0 when empty |
+| `past_key_values.{i}.value` | float32 | `[1, 32, past_len, 64]` | same i |
 
-## Outputs (62)
+## Outputs (4 + 2 per KV slot [62])
 
 | name | dtype | shape | meaning |
 |---|---|---|---|
@@ -42,24 +50,21 @@ Full `[32, 65536]` logits never leave the graph.
 
 ## KV layout
 
-- 2 + 5S + 7 slots for a graph with S core loops (29 slots at the trained S=4; S is 1..11), **indexed by executed step, not by layer**.
-  `past_key_values.{i}.*` / `present.{i}.*` run over i in 0..2+5S+6, and a host reads S from the graph's input names.
-  The KV size per cached block scales with the slot count: 0.524 MB per slot (7.3 MB at S=1, 15.2 MB at S=4, 33.6 MB at S=11).
-  The text below describes S=4. Execution order is layers
-  `0,1 | 2,3,4,5,6 | 2,3,4,5,6 | 2,3,4,5,6 | 2,3,4,5,6 | 7,...,13`. The looped
-  layers produce different keys on each of their 4 visits, so slots 2..21 are
-  four separate sets. Treat the 58 tensors as opaque.
+- 2 + 5S + 7 slots [29], **indexed by executed step, not by layer**. A host can read S from the graph: count the
+  `past_key_values.{i}.key` inputs (the slot count n) and S = (n - 9) / 5. Execution order at S = 4 is layers
+  `0,1 | 2,3,4,5,6 | 2,3,4,5,6 | 2,3,4,5,6 | 2,3,4,5,6 | 7,...,13`. The core layers produce different keys on each
+  visit, so slots 2 .. 5S+1 [2..21] are S separate sets. Treat the 2 x (2 + 5S + 7) [58] tensors as opaque.
 - Axes are `[batch=1, heads=32, tokens, head_dim=64]`. Keys already have the
   rotary rotation applied.
 - **Only an extend pass's `present.*` goes into the cache.** A denoise pass
   attends over the cache plus its own block; its own keys are of noisy tokens and
-  are thrown away. After an extend pass, replace all 58 cache tensors with the
-  58 `present.*` outputs.
-- The empty cache is 58 tensors of shape `[1, 32, 0, 64]`. In onnxruntime-web
+  are thrown away. After an extend pass, replace all cache tensors with the
+  `present.*` outputs.
+- The empty cache is 2 x (2 + 5S + 7) [58] tensors of shape `[1, 32, 0, 64]`. In onnxruntime-web
   create these as CPU tensors (`new ort.Tensor('float32', new Float32Array(0), [1,32,0,64])`);
   a zero-length tensor cannot be a GPU buffer.
-- Size: 15.2 MB per cached block at S=4 (58 x 32 heads x 32 tokens x 64 x 4 bytes); 2 x (2 + 5S + 7) tensors in general.
-  A 64-token prompt plus 256 new tokens is 10 blocks = 152 MB.
+- Size: 0.524 MB per slot per cached block (key and value, 2 x 32 heads x 32 tokens x 64 x 4 bytes): 7.3 MB at
+  S = 1, 15.2 MB at S = 4, 33.6 MB at S = 11. At S = 4 a 64-token prompt plus 256 new tokens is 10 blocks = 152 MB.
 
 ## Prompt token ids
 
