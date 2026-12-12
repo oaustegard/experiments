@@ -350,23 +350,35 @@ class Runner:
         if rc is None:
             res["status"], res["error"] = "error", f"Timed out after {timeout_ms} ms"
             return
-        dtypes = {str(o.get("buffer")): o.get("dtype") for o in spec.get("outputs", [])}
+        # metal_run writes <out>/<job name>/<buffer>.bin for every job of a job or batch; each goes to
+        # results/<id>/<job name>/<buffer>.bin, keyed "<job name>/<buffer>", dtype from that job's outputs.
+        dtypes = {}
+        for jf in in_dir.rglob("*.json"):
+            try:
+                js = json.loads(jf.read_text())
+            except (OSError, ValueError):
+                continue
+            if isinstance(js, dict) and js.get("format") == "metal-job/1":
+                for o in js.get("outputs", []) or []:
+                    dtypes[f"{js.get('name')}/{o.get('buffer')}"] = o.get("dtype")
         outputs: dict = {}
         rj = out_dir / "results.json"
         if rj.is_file():
             outputs["results"] = json.loads(rj.read_text())
         bufs = {}
         for b in sorted(out_dir.glob("*/*.bin")):
-            dt = dtypes.get(b.stem)
+            rel = b.relative_to(out_dir).as_posix()
+            key = rel[:-4]
+            dt = dtypes.get(key)
             dt = dt if dt in ITEM else "u8"
             data = b.read_bytes()
-            files[f"results/{job['id']}/{b.name}"] = {"bytes": data}
-            bufs[b.stem] = {"dtype": dt, "length": len(data) // ITEM[dt], "file": b.name}
+            files[f"results/{job['id']}/{rel}"] = {"bytes": data}
+            bufs[key] = {"dtype": dt, "length": len(data) // ITEM[dt], "file": rel}
         if bufs:
             outputs["buffers"] = bufs
-        for rp in out_dir.glob("*/report.json"):
-            if rp.stat().st_size < 1_000_000:
-                outputs["report"] = json.loads(rp.read_text())
+        reports = sorted(out_dir.glob("*/report.json"))
+        if len(reports) == 1 and reports[0].stat().st_size < 1_000_000:
+            outputs["report"] = json.loads(reports[0].read_text())
         res["outputs"] = outputs
         if rc != 0:
             res["status"], res["error"] = "error", f"metal command exited with status {rc}"

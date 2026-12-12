@@ -89,12 +89,30 @@ try:
     assert r.returncode == 0, r.stdout
     res = fetch("m1")
     assert res["status"] == "done" and res["kind"] == "metal" and res["device"] and res["sandbox"] == "none", res
-    assert res["outputs"]["results"] and res["outputs"]["buffers"]["1"]["dtype"] == "f32", res["outputs"]
+    assert res["outputs"]["results"] and res["outputs"]["buffers"]["calib_tiny/1"]["dtype"] == "f32", res["outputs"]
     sh("python3", f"{EMU}/validation/run_emulator.py", "--out", "direct", str(job))
     import numpy as np
-    assert np.load(S / "out-m1" / "1.npy").tobytes() == (S / "direct/calib_tiny/1.bin").read_bytes()
+    assert np.load(S / "out-m1" / "calib_tiny" / "1.npy").tobytes() == (S / "direct/calib_tiny/1.bin").read_bytes()
+    assert (S / "out-m1" / "calib_tiny" / "1.bin").read_bytes() == (S / "direct/calib_tiny/1.bin").read_bytes()
     assert git("--git-dir", "bare.git", "log", "--format=%s", "main").count("gpu-bridge: m1 done") == 1
     ok(1, "metal job ran via run_emulator, fetched bytes equal a direct run")
+
+    # 1b. a whole job directory as one batch; fetch lays it out as metal_run does, so compare.py reads it
+    # The int-division probe divides by zero on purpose, so the emulator check refuses the batch
+    # and names that job; --no-check submits it anyway.
+    ref = cli("submit-metal", f"{EMU}/validation/jobs/probes", "--id", "mb", check=False)
+    assert ref.returncode == 1 and "probe_int_div_edge: diagnostic error" in ref.stderr, ref.stderr[-800:]
+    cli("submit-metal", f"{EMU}/validation/jobs/probes", "--id", "mb", "--note", "probes batch", "--no-check")
+    r = wait("mb")
+    assert r.returncode == 0, r.stdout
+    res = fetch("mb")
+    names = sorted({k.split("/")[0] for k in res["outputs"]["buffers"]})
+    assert res["status"] == "done" and len(names) == 3, (res["status"], names)
+    sh("python3", f"{EMU}/validation/run_emulator.py", "--out", "direct-mb", f"{EMU}/validation/jobs/probes")
+    cmp = subprocess.run(["python3", f"{EMU}/validation/compare.py", str(S / "out-mb"), str(S / "direct-mb"), "--strict", "--jobs", f"{EMU}/validation/jobs/probes"],
+                         capture_output=True, text=True)
+    assert cmp.returncode == 0 and "3 compared: 3 pass" in cmp.stdout, cmp.stdout + cmp.stderr
+    ok("1b", "probes directory as one batch job; compare.py on the fetched result: 3 of 3 pass")
 
     # 2. out-of-bounds kernel refused by the emulator check
     d = S / "oob"; d.mkdir()
@@ -181,7 +199,7 @@ try:
     assert "results/long1/claim.json" not in t and "results/long1/result.json" not in t, t
     assert "gpu-bridge: release long1" in git("--git-dir", "bare.git", "log", "--format=%s", "main")
     ok(7, "SIGINT killed the job and released its claim")
-    print(f"SUMMARY: native e2e {len(passed)} of 7 scenarios passed (6 required + interrupt)")
+    print(f"SUMMARY: native e2e {len(passed)} of 8 scenarios passed")
 except Exception:
     print("FAIL after scenarios", passed, file=sys.stderr)
     print("--- runner log ---", file=sys.stderr)
