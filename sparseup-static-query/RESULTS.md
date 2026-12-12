@@ -370,6 +370,111 @@ Five of eight right.
   BM25 only when it matches every query word, was not.
 - Dense vectors were fp32 on CPU; the browser packs are int8 with a 4-bit token table.
 
+## Follow-up 3: the token ranking on Post Search
+
+On 2026-12-12 Post Search replaced its term ranking with the tokens ranking, fused with text BM25 as before.
+Three things were tested first, on the 8,472 posts of the 2026-12-11 snapshot and the 1,000 keyword and
+natural-language queries of follow-up 2: lowercase queries, words the tokenizer splits into pieces, and words
+no post uses. `run/lowercase.py` writes `results/lowercase_posts.json`; the predictions are in `PLAN.md`,
+addenda 3 to 3d, each committed before its run.
+
+The rankings differ in how they choose the query's terms. Every term counts once, and a post's score is the
+sum of its weights on them, over its 128 stored terms.
+
+- **tokens**: the query through SparseUp's tokenizer, as in the earlier follow-ups.
+- **words**: each query word and its stem looked up in the snapshot's vocab section, which maps a lowercased
+  word to the ids of the terms spelled that way. This is the lookup the page's old term ranking used.
+- **both**: the union of the two.
+- **split rule**: tokens, except that a word the tokenizer splits into several pieces uses the vocab
+  section's term ids when the vocab section knows the word.
+- **all-pieces rule**, on top of the split rule: a split word the vocab section does not know scores only on
+  posts that carry every one of its pieces.
+- **admission rule**, on top of the split rule: the pieces of such a word always add to a post's score, but a
+  post is ranked only if it matches another of the query's terms or carries every piece of one such word.
+
+Share of queries with the wanted post in the top 10:
+
+| query terms | keyword, alone | keyword, with text BM25 | natural language, alone | natural language, with text BM25 |
+|---|---|---|---|---|
+| tokens | 0.960 | 0.972 | 0.744 | 0.723 |
+| words | 0.881 | 0.948 | 0.690 | 0.693 |
+| both | 0.966 | 0.970 | 0.730 | 0.717 |
+| split rule | 0.969 | 0.971 | 0.747 | 0.724 |
+| split and all-pieces rules | 0.948 | 0.958 | 0.731 | 0.717 |
+| split and admission rules (on the page) | 0.969 | 0.971 | 0.747 | 0.725 |
+
+One-word queries, scored by the share of the ranking's top 10 posts that contain the word. A post about the
+word that never uses it counts as a miss.
+
+| words that 5 or more posts use | words | tokens | with the rule |
+|---|---|---|---|
+| split by the tokenizer, known to the vocab section | 142 | 0.265 | 0.653 (split rule) |
+| split by the tokenizer, unknown to the vocab section | 365 | 0.498 | 0.566 (all-pieces rule) |
+| not split | 2,756 | 0.629 | |
+
+Of 200 random strings of 6 to 9 lowercase letters that occur in no post, all 200 return posts through the
+tokens ranking (745 posts on average), and 1 does with the all-pieces rule or the admission rule.
+
+### Findings
+
+1. **Lowercase typing costs little, because the model's fold already merges case.** Two tokens that differ
+   in case or leading space are one term ("apple" and "Apple", "github" and "GitHub"). The keyword queries
+   were lowercase as written; only 1 of 1,000 changes when lowercased. Lowercasing the natural-language
+   queries, 367 of which change, moves tokens alone from 0.744 to 0.729 (-0.015 [-0.023, -0.008]) and the
+   fusion with text BM25 from 0.723 to 0.721.
+2. **The loss sits in words whose capitalised form is one token and whose lowercase form is not.** "Musk" is
+   one token; "musk" is the pieces "mus" and "k", and no post about Musk carries those. For the 142 such
+   words, the split rule raises the share of the top 10 that contain the word from 0.265 to 0.653 (+0.388
+   [0.327, 0.443]), level with words the tokenizer does not split (0.629). The 1,000 queries do not show the
+   problem, because their other words carry them: the split rule changes the fusion by -0.001 and +0.001.
+3. **Adding the old word lookup for every word does not help.** "both" is 0.002 and 0.006 below tokens in the
+   fusion.
+4. **Requiring all the pieces of an unknown word removes nonsense matches and costs 0.013 on keyword
+   queries** (fusion, [-0.020, -0.006]). SparseUp does not keep every piece of a word among a post's 128
+   terms, and a handle inside a link splits differently from the same word typed after a space: "strava",
+   "washingtonpost" and "ccotw" fall from 0.9 or 1.0 to 0.
+5. **Letting the pieces score without letting them admit a post removes the same nonsense at no cost.** The
+   admission rule returns posts for 1 random string in 200, and matches the split rule on the 1,000 queries
+   (0.971 and 0.725).
+6. **The page computes what the script computes.** Post Search with both rules, driven in headless Chromium
+   over the 1,000 queries, gives 0.971 and 0.725 in the top 10 and MRR@10 of 0.9007 and 0.5806, the script's
+   numbers to four places.
+
+Post Search now runs text BM25 fused with tokens under the split and admission rules when no model is loaded.
+It loads the tokenizer (3.6 MB) and the model's fold (101 KB) and no weights. With a model loaded it ranks by
+the SparseUp encoder alone, after follow-up 2.
+
+### Predictions for follow-up 3
+
+Nine of twelve right.
+
+| | prediction (wanted post in top 10 unless noted) | result |
+|---|---|---|
+| L1 | lowercasing lowers tokens alone on keyword queries by at least 0.03 | wrong: 0.000, the queries were already lowercase |
+| L2 | "both" on lowercased keyword queries within 0.01 of tokens on the queries as written | right: 0.966 against 0.960 |
+| L3 | queries as written: text + both and text + tokens differ by less than 0.01 | right: -0.002 and -0.006 |
+| L4 | lowercased keyword queries: text + both beats text + tokens by at least 0.005 | wrong: -0.002 |
+| P1 | split words, pieces: share of the top 10 containing the word at most 0.35 | right: 0.265 |
+| P2 | split words, split rule: at least 0.6, and at least 0.3 above the pieces | right: 0.653, +0.388 |
+| P3 | 1,000 queries: text + split-rule tokens within 0.005 of text + tokens | right: -0.001 and +0.001 |
+| A1 | 1,000 queries: the all-pieces rule within 0.005 of the split rule alone, in the fusion | wrong: -0.013 on keyword queries |
+| A2 | unknown split words: the all-pieces rule changes the share by less than 0.1 | right: +0.068 |
+| A3 | random strings: at least 90% return posts without the rule, at most 20% with it | right: 100% and 0.5% |
+| E1 | 1,000 queries: the admission rule within 0.003 of the split rule alone, in the fusion | right: 0.000 and +0.001 |
+| E2 | random strings: at most 2% return posts with the admission rule | right: 0.5% |
+
+### Limits of follow-up 3
+
+- The one-word test counts a post as right only when it contains the word. It cannot say whether the posts
+  the split rule adds that do not contain the word are about it.
+- The no-overlap queries of follow-up 2 were not rerun with the rules. The fusion with text BM25 found 0.002 of
+  those posts with plain tokens, and the rules do not change how the fusion treats them.
+- The old term ranking matched a post only on its 16 heaviest terms, to keep out weak matches such as "Musk"
+  in replies to "@aseemk". Tokens over all 128 terms scored higher in follow-up 1 (0.971 against 0.846 on
+  keyword queries), and those weak matches are back at the bottom of a "musk" search.
+- Punctuation is a term too, so an unknown word followed by "!" still returns the 126 posts that carry the
+  term "!".
+
 ## Reproduce
 
 ```bash
@@ -391,6 +496,11 @@ python3 run/first_pass.py posts     # -> results/first_pass_posts.json
 pip install sentence-transformers
 python3 run/semantic.py encode      # dense vectors for the posts, a few minutes on 4 CPUs
 python3 run/semantic.py             # -> results/semantic_posts.json
+# follow-up 3: the model pack's tokenizer and the fold file Post Search serves
+mkdir -p cache/pack && pip install tokenizers
+curl -o cache/pack/tokenizer.json https://model-packs.austegard.workers.dev/sparseup-v2/int8-v1/tokenizer.json
+curl -o cache/pack/fold.bin https://raw.githubusercontent.com/oaustegard/oaustegard.github.io/main/bsky/post-search/sparseup/fold.bin
+python3 run/lowercase.py            # -> results/lowercase_posts.json
 ```
 
 The post snapshot is rebuilt and overwritten daily. The one of 2026-12-11 used here is not kept, so a rerun

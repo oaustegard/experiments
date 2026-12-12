@@ -1,0 +1,2509 @@
+{
+ "snapshot_built": "2026-12-11T06:37:56Z",
+ "n_posts": 8472,
+ "n_queries_per_kind": 1000,
+ "sets": {
+  "kw/written": {
+   "queries_changed_by_lowercasing": 0.001,
+   "arms": {
+    "tokens": {
+     "r10": 0.96,
+     "mrr10": 0.8959
+    },
+    "text+tokens": {
+     "r10": 0.972,
+     "mrr10": 0.9019
+    },
+    "words": {
+     "r10": 0.881,
+     "mrr10": 0.7733
+    },
+    "text+words": {
+     "r10": 0.948,
+     "mrr10": 0.8686
+    },
+    "both": {
+     "r10": 0.966,
+     "mrr10": 0.9037
+    },
+    "text+both": {
+     "r10": 0.97,
+     "mrr10": 0.9003
+    },
+    "split": {
+     "r10": 0.969,
+     "mrr10": 0.911
+    },
+    "text+split": {
+     "r10": 0.971,
+     "mrr10": 0.9026
+    },
+    "split_and": {
+     "r10": 0.948,
+     "mrr10": 0.8743
+    },
+    "text+split_and": {
+     "r10": 0.958,
+     "mrr10": 0.8851
+    },
+    "split_admit": {
+     "r10": 0.969,
+     "mrr10": 0.9111
+    },
+    "text+split_admit": {
+     "r10": 0.971,
+     "mrr10": 0.9007
+    }
+   }
+  },
+  "kw/lower": {
+   "queries_changed_by_lowercasing": 0.001,
+   "arms": {
+    "tokens": {
+     "r10": 0.96,
+     "mrr10": 0.8959
+    },
+    "text+tokens": {
+     "r10": 0.972,
+     "mrr10": 0.9019
+    },
+    "words": {
+     "r10": 0.881,
+     "mrr10": 0.7733
+    },
+    "text+words": {
+     "r10": 0.948,
+     "mrr10": 0.8686
+    },
+    "both": {
+     "r10": 0.966,
+     "mrr10": 0.9037
+    },
+    "text+both": {
+     "r10": 0.97,
+     "mrr10": 0.9003
+    },
+    "split": {
+     "r10": 0.969,
+     "mrr10": 0.911
+    },
+    "text+split": {
+     "r10": 0.971,
+     "mrr10": 0.9026
+    },
+    "split_and": {
+     "r10": 0.948,
+     "mrr10": 0.8743
+    },
+    "text+split_and": {
+     "r10": 0.958,
+     "mrr10": 0.8851
+    },
+    "split_admit": {
+     "r10": 0.969,
+     "mrr10": 0.9111
+    },
+    "text+split_admit": {
+     "r10": 0.971,
+     "mrr10": 0.9007
+    }
+   }
+  },
+  "nl/written": {
+   "queries_changed_by_lowercasing": 0.367,
+   "arms": {
+    "tokens": {
+     "r10": 0.744,
+     "mrr10": 0.6104
+    },
+    "text+tokens": {
+     "r10": 0.723,
+     "mrr10": 0.5808
+    },
+    "words": {
+     "r10": 0.69,
+     "mrr10": 0.5497
+    },
+    "text+words": {
+     "r10": 0.693,
+     "mrr10": 0.5355
+    },
+    "both": {
+     "r10": 0.73,
+     "mrr10": 0.5996
+    },
+    "text+both": {
+     "r10": 0.717,
+     "mrr10": 0.5703
+    },
+    "split": {
+     "r10": 0.747,
+     "mrr10": 0.614
+    },
+    "text+split": {
+     "r10": 0.724,
+     "mrr10": 0.5804
+    },
+    "split_and": {
+     "r10": 0.731,
+     "mrr10": 0.5949
+    },
+    "text+split_and": {
+     "r10": 0.717,
+     "mrr10": 0.5717
+    },
+    "split_admit": {
+     "r10": 0.747,
+     "mrr10": 0.6145
+    },
+    "text+split_admit": {
+     "r10": 0.725,
+     "mrr10": 0.5806
+    }
+   }
+  },
+  "nl/lower": {
+   "queries_changed_by_lowercasing": 0.367,
+   "arms": {
+    "tokens": {
+     "r10": 0.729,
+     "mrr10": 0.5956
+    },
+    "text+tokens": {
+     "r10": 0.721,
+     "mrr10": 0.5738
+    },
+    "words": {
+     "r10": 0.69,
+     "mrr10": 0.5497
+    },
+    "text+words": {
+     "r10": 0.693,
+     "mrr10": 0.5355
+    },
+    "both": {
+     "r10": 0.728,
+     "mrr10": 0.591
+    },
+    "text+both": {
+     "r10": 0.717,
+     "mrr10": 0.5683
+    },
+    "split": {
+     "r10": 0.747,
+     "mrr10": 0.6135
+    },
+    "text+split": {
+     "r10": 0.724,
+     "mrr10": 0.58
+    },
+    "split_and": {
+     "r10": 0.731,
+     "mrr10": 0.5946
+    },
+    "text+split_and": {
+     "r10": 0.717,
+     "mrr10": 0.5716
+    },
+    "split_admit": {
+     "r10": 0.746,
+     "mrr10": 0.6134
+    },
+    "text+split_admit": {
+     "r10": 0.725,
+     "mrr10": 0.5801
+    }
+   }
+  }
+ },
+ "pairs": {
+  "kw: tokens (lower) - tokens (written)": {
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "kw: both (lower) - tokens (written)": {
+   "d": 0.006,
+   "lo": 0.001,
+   "hi": 0.012
+  },
+  "kw: text+both (written) - text+tokens (written)": {
+   "d": -0.002,
+   "lo": -0.005,
+   "hi": 0.0
+  },
+  "kw: text+both (lower) - text+tokens (lower)": {
+   "d": -0.002,
+   "lo": -0.005,
+   "hi": 0.0
+  },
+  "kw: text+both (lower) - text+tokens (written)": {
+   "d": -0.002,
+   "lo": -0.005,
+   "hi": 0.0
+  },
+  "kw: text+split (written) - text+tokens (written)": {
+   "d": -0.001,
+   "lo": -0.005,
+   "hi": 0.002
+  },
+  "kw: text+split (lower) - text+tokens (lower)": {
+   "d": -0.001,
+   "lo": -0.005,
+   "hi": 0.002
+  },
+  "kw: split (written) - tokens (written)": {
+   "d": 0.009,
+   "lo": 0.002,
+   "hi": 0.016
+  },
+  "kw: text+split_and (written) - text+split (written)": {
+   "d": -0.013,
+   "lo": -0.02,
+   "hi": -0.006
+  },
+  "kw: split_and (written) - split (written)": {
+   "d": -0.021,
+   "lo": -0.031,
+   "hi": -0.012
+  },
+  "kw: text+split_admit (written) - text+split (written)": {
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "kw: split_admit (written) - split (written)": {
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "kw: text+split_admit (written) - text+tokens (written)": {
+   "d": -0.001,
+   "lo": -0.005,
+   "hi": 0.002
+  },
+  "nl: tokens (lower) - tokens (written)": {
+   "d": -0.015,
+   "lo": -0.023,
+   "hi": -0.008
+  },
+  "nl: both (lower) - tokens (written)": {
+   "d": -0.016,
+   "lo": -0.03,
+   "hi": -0.002
+  },
+  "nl: text+both (written) - text+tokens (written)": {
+   "d": -0.006,
+   "lo": -0.014,
+   "hi": 0.003
+  },
+  "nl: text+both (lower) - text+tokens (lower)": {
+   "d": -0.004,
+   "lo": -0.013,
+   "hi": 0.005
+  },
+  "nl: text+both (lower) - text+tokens (written)": {
+   "d": -0.006,
+   "lo": -0.014,
+   "hi": 0.003
+  },
+  "nl: text+split (written) - text+tokens (written)": {
+   "d": 0.001,
+   "lo": -0.002,
+   "hi": 0.004
+  },
+  "nl: text+split (lower) - text+tokens (lower)": {
+   "d": 0.003,
+   "lo": -0.001,
+   "hi": 0.007
+  },
+  "nl: split (written) - tokens (written)": {
+   "d": 0.003,
+   "lo": -0.002,
+   "hi": 0.008
+  },
+  "nl: text+split_and (written) - text+split (written)": {
+   "d": -0.007,
+   "lo": -0.015,
+   "hi": 0.001
+  },
+  "nl: split_and (written) - split (written)": {
+   "d": -0.016,
+   "lo": -0.027,
+   "hi": -0.006
+  },
+  "nl: text+split_admit (written) - text+split (written)": {
+   "d": 0.001,
+   "lo": 0.0,
+   "hi": 0.003
+  },
+  "nl: split_admit (written) - split (written)": {
+   "d": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  },
+  "nl: text+split_admit (written) - text+tokens (written)": {
+   "d": 0.002,
+   "lo": -0.001,
+   "hi": 0.006
+  }
+ },
+ "single_words": {
+  "split_words": 142,
+  "whole_words": 2756,
+  "examples": [
+   "agi",
+   "ais",
+   "ala",
+   "amazon",
+   "america",
+   "american",
+   "april",
+   "arxiv",
+   "aws",
+   "azure",
+   "bia",
+   "biden",
+   "bing",
+   "bloomberg",
+   "blr",
+   "bluetooth",
+   "boston",
+   "california",
+   "cameron",
+   "ceo",
+   "china",
+   "chinese",
+   "chn",
+   "claude",
+   "clinton",
+   "cms",
+   "cnn",
+   "covid",
+   "david",
+   "december",
+   "democrat",
+   "dns",
+   "doe",
+   "donald",
+   "edu",
+   "elon",
+   "epa",
+   "erik",
+   "eva",
+   "french"
+  ],
+  "split_words_pieces": 0.2648,
+  "split_words_rule": 0.6526,
+  "whole_words_tokens": 0.6292,
+  "rule_minus_pieces": {
+   "d": 0.3878,
+   "lo": 0.3269,
+   "hi": 0.4428
+  },
+  "per_word": {
+   "agi": [
+    0.4,
+    0.6
+   ],
+   "ais": [
+    0.3,
+    0.4
+   ],
+   "ala": [
+    0.0,
+    0.0
+   ],
+   "amazon": [
+    0.7,
+    1.0
+   ],
+   "america": [
+    0.0,
+    0.5
+   ],
+   "american": [
+    0.1,
+    0.9
+   ],
+   "april": [
+    0.0,
+    0.5
+   ],
+   "arxiv": [
+    1.0,
+    0.9
+   ],
+   "aws": [
+    0.3,
+    0.9
+   ],
+   "azure": [
+    0.7,
+    0.7
+   ],
+   "bia": [
+    0.0,
+    0.0
+   ],
+   "biden": [
+    0.1,
+    0.9
+   ],
+   "bing": [
+    0.2,
+    0.6
+   ],
+   "bloomberg": [
+    0.6,
+    0.7
+   ],
+   "blr": [
+    0.0,
+    0.0
+   ],
+   "bluetooth": [
+    0.8,
+    0.8
+   ],
+   "boston": [
+    0.3,
+    0.5
+   ],
+   "california": [
+    0.7,
+    0.7
+   ],
+   "cameron": [
+    1.0,
+    1.0
+   ],
+   "ceo": [
+    0.0,
+    0.7
+   ],
+   "china": [
+    0.0,
+    0.8
+   ],
+   "chinese": [
+    0.1,
+    0.7
+   ],
+   "chn": [
+    0.0,
+    0.25
+   ],
+   "claude": [
+    1.0,
+    0.8
+   ],
+   "clinton": [
+    0.1,
+    0.8
+   ],
+   "cms": [
+    0.1,
+    0.5
+   ],
+   "cnn": [
+    0.1,
+    0.8
+   ],
+   "covid": [
+    0.4,
+    0.9
+   ],
+   "david": [
+    0.0,
+    0.8
+   ],
+   "december": [
+    0.0,
+    0.4
+   ],
+   "democrat": [
+    0.0,
+    0.3
+   ],
+   "dns": [
+    0.1,
+    0.9
+   ],
+   "doe": [
+    0.0,
+    1.0
+   ],
+   "donald": [
+    0.0,
+    0.4
+   ],
+   "edu": [
+    0.0,
+    0.4
+   ],
+   "elon": [
+    0.1,
+    0.3
+   ],
+   "epa": [
+    0.0,
+    0.625
+   ],
+   "erik": [
+    0.0,
+    0.9
+   ],
+   "eva": [
+    0.0,
+    0.6
+   ],
+   "french": [
+    0.0,
+    0.4
+   ],
+   "generative": [
+    0.7,
+    0.5714
+   ],
+   "gif": [
+    0.1,
+    0.8
+   ],
+   "gmail": [
+    0.7,
+    0.4
+   ],
+   "gop": [
+    0.1,
+    0.7
+   ],
+   "gov": [
+    0.0,
+    0.7
+   ],
+   "gps": [
+    0.0,
+    0.6
+   ],
+   "gpu": [
+    1.0,
+    0.3
+   ],
+   "gulf": [
+    0.3,
+    0.5
+   ],
+   "hadoop": [
+    0.3,
+    1.0
+   ],
+   "hillary": [
+    0.1,
+    0.6
+   ],
+   "iframe": [
+    0.5,
+    0.6667
+   ],
+   "india": [
+    0.0,
+    0.3
+   ],
+   "inkling": [
+    0.9,
+    0.8
+   ],
+   "instagram": [
+    0.1,
+    0.7
+   ],
+   "interestingly": [
+    0.0,
+    0.1
+   ],
+   "ios": [
+    0.1,
+    1.0
+   ],
+   "ipad": [
+    0.5,
+    1.0
+   ],
+   "iphone": [
+    0.0,
+    1.0
+   ],
+   "ita": [
+    0.0,
+    0.4
+   ],
+   "january": [
+    0.1,
+    0.4
+   ],
+   "jesus": [
+    0.0,
+    0.6
+   ],
+   "john": [
+    0.3,
+    0.7
+   ],
+   "july": [
+    0.1,
+    0.9
+   ],
+   "june": [
+    0.0,
+    0.5
+   ],
+   "kaz": [
+    0.0,
+    0.7
+   ],
+   "korea": [
+    0.0,
+    0.4
+   ],
+   "lincoln": [
+    0.0,
+    0.7
+   ],
+   "linkedin": [
+    0.8,
+    0.9
+   ],
+   "lisa": [
+    0.0,
+    0.7
+   ],
+   "luckily": [
+    0.0,
+    0.8
+   ],
+   "luna": [
+    0.4,
+    0.8
+   ],
+   "markdown": [
+    0.7,
+    0.7
+   ],
+   "maryland": [
+    0.1,
+    0.9
+   ],
+   "mcp": [
+    1.0,
+    1.0
+   ],
+   "mexico": [
+    0.0,
+    0.6667
+   ],
+   "michael": [
+    0.2,
+    0.7
+   ],
+   "microsoft": [
+    0.0,
+    1.0
+   ],
+   "monday": [
+    0.1,
+    0.5
+   ],
+   "morse": [
+    0.1,
+    0.5
+   ],
+   "mozilla": [
+    0.0,
+    0.5
+   ],
+   "musk": [
+    0.0,
+    0.6
+   ],
+   "muslim": [
+    0.0,
+    0.6
+   ],
+   "mvc": [
+    0.7,
+    0.5
+   ],
+   "nah": [
+    0.0,
+    0.8
+   ],
+   "nasa": [
+    0.3,
+    0.5
+   ],
+   "nato": [
+    0.1,
+    1.0
+   ],
+   "nbc": [
+    0.1,
+    0.5
+   ],
+   "netflix": [
+    0.8,
+    0.9
+   ],
+   "norman": [
+    0.0,
+    0.6
+   ],
+   "norway": [
+    0.2,
+    1.0
+   ],
+   "norwegian": [
+    0.5,
+    1.0
+   ],
+   "nova": [
+    0.3,
+    0.5
+   ],
+   "npr": [
+    0.6,
+    0.9
+   ],
+   "obama": [
+    0.0,
+    0.9
+   ],
+   "ocr": [
+    0.6,
+    0.5
+   ],
+   "october": [
+    0.3,
+    0.6
+   ],
+   "olympic": [
+    0.6,
+    1.0
+   ],
+   "oop": [
+    0.0,
+    0.0
+   ],
+   "opus": [
+    1.0,
+    0.5
+   ],
+   "oscar": [
+    0.4,
+    0.4
+   ],
+   "ouch": [
+    0.2,
+    0.0
+   ],
+   "pete": [
+    0.0,
+    0.9
+   ],
+   "psa": [
+    0.1,
+    1.0
+   ],
+   "rant": [
+    0.4,
+    0.5
+   ],
+   "raven": [
+    0.0,
+    0.4
+   ],
+   "reddit": [
+    0.8,
+    0.9
+   ],
+   "republican": [
+    0.0,
+    0.9
+   ],
+   "roi": [
+    0.1,
+    0.6
+   ],
+   "rubio": [
+    0.7,
+    0.7778
+   ],
+   "russia": [
+    0.0,
+    0.4
+   ],
+   "russian": [
+    0.0,
+    0.8
+   ],
+   "safari": [
+    1.0,
+    1.0
+   ],
+   "sarah": [
+    0.0,
+    0.6
+   ],
+   "sas": [
+    0.9,
+    0.9
+   ],
+   "saturday": [
+    0.3,
+    0.5
+   ],
+   "scribe": [
+    0.6,
+    0.5
+   ],
+   "senate": [
+    0.0,
+    0.5
+   ],
+   "september": [
+    0.3,
+    0.7
+   ],
+   "shakespeare": [
+    0.4,
+    0.5
+   ],
+   "simon": [
+    0.3,
+    1.0
+   ],
+   "slo": [
+    0.0,
+    0.0
+   ],
+   "substack": [
+    0.0,
+    1.0
+   ],
+   "sunday": [
+    0.0,
+    0.8571
+   ],
+   "svg": [
+    0.6,
+    0.9
+   ],
+   "sweden": [
+    0.0,
+    0.4
+   ],
+   "tao": [
+    0.2,
+    0.5
+   ],
+   "tesla": [
+    0.4,
+    0.9
+   ],
+   "ugh": [
+    0.0,
+    0.7
+   ],
+   "usa": [
+    0.0,
+    1.0
+   ],
+   "verizon": [
+    1.0,
+    1.0
+   ],
+   "volkswagen": [
+    0.8,
+    0.6
+   ],
+   "warren": [
+    0.4,
+    0.6
+   ],
+   "washington": [
+    0.0,
+    0.2
+   ],
+   "whoa": [
+    0.0,
+    0.7778
+   ],
+   "wikipedia": [
+    0.4,
+    0.0
+   ],
+   "yahoo": [
+    0.7,
+    0.7
+   ],
+   "yam": [
+    0.8,
+    0.8
+   ],
+   "yep": [
+    0.3,
+    1.0
+   ],
+   "york": [
+    0.0,
+    0.5
+   ],
+   "yorker": [
+    0.0,
+    0.7143
+   ],
+   "yuk": [
+    0.6,
+    0.6
+   ],
+   "zen": [
+    0.3,
+    0.6667
+   ]
+  }
+ },
+ "unknown_split_words": {
+  "words": 365,
+  "examples": [
+   "absurdle",
+   "acronym",
+   "addresse",
+   "adtech",
+   "advertiser",
+   "aeyu",
+   "aftenposten",
+   "agentic",
+   "agentically",
+   "aisteam",
+   "allenai",
+   "alway",
+   "analysi",
+   "anecdotal",
+   "anthropic",
+   "anyhow",
+   "appliedi",
+   "argh",
+   "aseemk",
+   "atlassian",
+   "atproto",
+   "attentiontoken",
+   "austegard",
+   "awfully",
+   "axio",
+   "axshon",
+   "balsamiq",
+   "basi",
+   "bedrock",
+   "beltway",
+   "beltwaytraffic",
+   "bernhardsson",
+   "bethesda",
+   "bigdata",
+   "blatant",
+   "blogpost",
+   "bluesky",
+   "bookmark",
+   "bookmarklet",
+   "bori"
+  ],
+  "pieces_sum": 0.4975,
+  "pieces_together": 0.5656,
+  "together_minus_sum": {
+   "d": 0.0681,
+   "lo": 0.0383,
+   "hi": 0.1011
+  },
+  "per_word": {
+   "absurdle": [
+    0.0,
+    0.0
+   ],
+   "acronym": [
+    0.4,
+    1.0
+   ],
+   "addresse": [
+    0.0,
+    0.0
+   ],
+   "adtech": [
+    0.5,
+    0.5
+   ],
+   "advertiser": [
+    0.2857,
+    1.0
+   ],
+   "aeyu": [
+    0.0,
+    0.0
+   ],
+   "aftenposten": [
+    0.4,
+    0.0
+   ],
+   "agentic": [
+    0.9,
+    0.9
+   ],
+   "agentically": [
+    0.5,
+    0.8333
+   ],
+   "aisteam": [
+    0.5,
+    0.0
+   ],
+   "allenai": [
+    0.2,
+    0.0
+   ],
+   "alway": [
+    0.0,
+    0.0
+   ],
+   "analysi": [
+    0.0,
+    0.0
+   ],
+   "anecdotal": [
+    0.4,
+    0.0
+   ],
+   "anthropic": [
+    0.8,
+    0.8
+   ],
+   "anyhow": [
+    0.0,
+    0.0
+   ],
+   "appliedi": [
+    0.5,
+    0.0
+   ],
+   "argh": [
+    0.3,
+    0.0
+   ],
+   "aseemk": [
+    0.2,
+    0.0
+   ],
+   "atlassian": [
+    0.9,
+    1.0
+   ],
+   "atproto": [
+    0.8,
+    0.8
+   ],
+   "attentiontoken": [
+    0.6,
+    0.6
+   ],
+   "austegard": [
+    1.0,
+    1.0
+   ],
+   "awfully": [
+    0.1,
+    0.0
+   ],
+   "axio": [
+    0.9,
+    0.9
+   ],
+   "axshon": [
+    0.3,
+    0.0
+   ],
+   "balsamiq": [
+    0.7,
+    1.0
+   ],
+   "basi": [
+    0.0,
+    0.0
+   ],
+   "bedrock": [
+    0.6,
+    0.75
+   ],
+   "beltway": [
+    0.5,
+    0.5
+   ],
+   "beltwaytraffic": [
+    0.9,
+    0.875
+   ],
+   "bernhardsson": [
+    0.5,
+    1.0
+   ],
+   "bethesda": [
+    0.7,
+    1.0
+   ],
+   "bigdata": [
+    0.7,
+    0.7
+   ],
+   "blatant": [
+    0.6,
+    1.0
+   ],
+   "blogpost": [
+    0.0,
+    0.0
+   ],
+   "bluesky": [
+    0.9,
+    0.9
+   ],
+   "bookmark": [
+    0.0,
+    0.0
+   ],
+   "bookmarklet": [
+    0.9,
+    0.9
+   ],
+   "bori": [
+    0.0,
+    0.0
+   ],
+   "bsky": [
+    0.9,
+    0.9
+   ],
+   "btw": [
+    0.2,
+    0.2
+   ],
+   "businesse": [
+    0.0,
+    0.0
+   ],
+   "canva": [
+    0.0,
+    0.0
+   ],
+   "captcha": [
+    0.5,
+    1.0
+   ],
+   "caveat": [
+    0.2,
+    0.6667
+   ],
+   "cblivenyc": [
+    1.0,
+    0.0
+   ],
+   "ccotw": [
+    1.0,
+    0.0
+   ],
+   "chao": [
+    0.0,
+    0.0
+   ],
+   "chatg": [
+    0.2,
+    0.2
+   ],
+   "chatgpt": [
+    0.6,
+    0.6
+   ],
+   "christma": [
+    0.0,
+    0.0
+   ],
+   "chromebook": [
+    0.5,
+    0.5
+   ],
+   "chuckle": [
+    0.3,
+    1.0
+   ],
+   "citnaj": [
+    0.9,
+    1.0
+   ],
+   "clothe": [
+    0.0,
+    0.0
+   ],
+   "cloudflare": [
+    0.7,
+    0.7
+   ],
+   "codebase": [
+    0.9,
+    0.9
+   ],
+   "codex": [
+    0.3,
+    0.3
+   ],
+   "comind": [
+    0.9,
+    0.9
+   ],
+   "confidently": [
+    0.1,
+    1.0
+   ],
+   "congratulation": [
+    0.5,
+    0.0
+   ],
+   "constellation": [
+    0.9,
+    0.9
+   ],
+   "convo": [
+    0.4,
+    0.5
+   ],
+   "cooky": [
+    0.0,
+    0.0
+   ],
+   "copilot": [
+    0.2,
+    0.2
+   ],
+   "couchbase": [
+    1.0,
+    1.0
+   ],
+   "crashe": [
+    0.0,
+    0.0
+   ],
+   "cubiq": [
+    0.7,
+    0.7778
+   ],
+   "customerservice": [
+    0.6,
+    0.6
+   ],
+   "cze": [
+    0.1,
+    0.0
+   ],
+   "dall": [
+    0.4,
+    0.6
+   ],
+   "darn": [
+    0.2,
+    0.0
+   ],
+   "datacenter": [
+    0.7,
+    0.0
+   ],
+   "datascience": [
+    0.6,
+    0.8571
+   ],
+   "davinci": [
+    0.7,
+    0.0
+   ],
+   "declauding": [
+    1.0,
+    1.0
+   ],
+   "deepwiki": [
+    0.7,
+    0.7
+   ],
+   "demdebate": [
+    0.5,
+    1.0
+   ],
+   "deoldified": [
+    0.4,
+    0.8
+   ],
+   "deoldify": [
+    1.0,
+    1.0
+   ],
+   "devcamp": [
+    0.5,
+    1.0
+   ],
+   "devop": [
+    0.2,
+    0.5
+   ],
+   "digiday": [
+    0.9,
+    1.0
+   ],
+   "distillation": [
+    0.5,
+    0.5556
+   ],
+   "doable": [
+    0.2,
+    0.3333
+   ],
+   "eero": [
+    0.8,
+    0.8
+   ],
+   "embedder": [
+    0.9,
+    0.9
+   ],
+   "embeddinggemma": [
+    0.5,
+    0.5
+   ],
+   "emoji": [
+    0.6,
+    0.5
+   ],
+   "ephemeral": [
+    0.5,
+    1.0
+   ],
+   "equifax": [
+    0.7,
+    1.0
+   ],
+   "eriskii": [
+    0.6,
+    1.0
+   ],
+   "ettin": [
+    0.0,
+    0.0
+   ],
+   "evergreen": [
+    0.7,
+    1.0
+   ],
+   "exhausting": [
+    0.5,
+    1.0
+   ],
+   "explainer": [
+    0.3,
+    0.8
+   ],
+   "fable": [
+    1.0,
+    1.0
+   ],
+   "federated": [
+    0.5,
+    0.8333
+   ],
+   "fio": [
+    0.7,
+    0.7
+   ],
+   "fixe": [
+    0.0,
+    0.0
+   ],
+   "forbe": [
+    0.0,
+    0.0
+   ],
+   "furuknap": [
+    0.6,
+    1.0
+   ],
+   "fwiw": [
+    0.0,
+    0.0
+   ],
+   "gannett": [
+    1.0,
+    1.0
+   ],
+   "gannettdigital": [
+    0.3,
+    0.0
+   ],
+   "gbr": [
+    0.0,
+    0.0
+   ],
+   "geek": [
+    0.5,
+    0.5
+   ],
+   "gemini": [
+    0.8,
+    0.8
+   ],
+   "gemma": [
+    0.6,
+    0.6
+   ],
+   "gerrymandering": [
+    0.6,
+    1.0
+   ],
+   "gist": [
+    1.0,
+    1.0
+   ],
+   "githubcopilot": [
+    0.8,
+    0.8
+   ],
+   "githubusercontent": [
+    0.5,
+    1.0
+   ],
+   "glasse": [
+    0.0,
+    0.0
+   ],
+   "goe": [
+    0.2,
+    0.4
+   ],
+   "gogh": [
+    0.5,
+    0.5556
+   ],
+   "goodside": [
+    0.6,
+    0.6
+   ],
+   "gopdebate": [
+    0.9,
+    1.0
+   ],
+   "gpt": [
+    1.0,
+    1.0
+   ],
+   "gpus": [
+    0.0,
+    0.0
+   ],
+   "gravy": [
+    0.5,
+    1.0
+   ],
+   "groan": [
+    0.6,
+    0.8571
+   ],
+   "grok": [
+    0.5,
+    1.0
+   ],
+   "grouch": [
+    0.4,
+    0.4
+   ],
+   "grumble": [
+    1.0,
+    1.0
+   ],
+   "haacked": [
+    0.6,
+    1.0
+   ],
+   "hah": [
+    0.0,
+    0.0
+   ],
+   "haiku": [
+    0.9,
+    0.9
+   ],
+   "hailuo": [
+    0.6,
+    1.0
+   ],
+   "hallucinate": [
+    0.4,
+    0.5
+   ],
+   "hallucination": [
+    0.8,
+    0.8
+   ],
+   "hamachi": [
+    0.5,
+    1.0
+   ],
+   "hashtag": [
+    0.3,
+    0.3
+   ],
+   "hei": [
+    0.0,
+    0.0
+   ],
+   "hellowindowsmyoldfriend": [
+    0.6,
+    0.0
+   ],
+   "hmmm": [
+    0.4,
+    0.0
+   ],
+   "homescreen": [
+    0.8,
+    0.8889
+   ],
+   "howto": [
+    0.0,
+    0.0
+   ],
+   "huggingface": [
+    1.0,
+    1.0
+   ],
+   "iangilman": [
+    1.0,
+    0.0
+   ],
+   "icl": [
+    0.0,
+    0.0
+   ],
+   "infuriating": [
+    0.5,
+    1.0
+   ],
+   "instagr": [
+    0.0,
+    0.0
+   ],
+   "ironically": [
+    0.5,
+    1.0
+   ],
+   "iterating": [
+    0.6,
+    0.6667
+   ],
+   "itune": [
+    0.0,
+    0.0
+   ],
+   "jeffdean": [
+    0.2,
+    1.0
+   ],
+   "jev": [
+    1.0,
+    1.0
+   ],
+   "jina": [
+    0.9,
+    0.9
+   ],
+   "jira": [
+    0.9,
+    0.9
+   ],
+   "jpn": [
+    0.0,
+    0.0
+   ],
+   "jule": [
+    0.9,
+    0.9
+   ],
+   "kdoctor": [
+    0.6,
+    1.0
+   ],
+   "kubernete": [
+    0.0,
+    0.0
+   ],
+   "kudo": [
+    0.1,
+    1.0
+   ],
+   "lego": [
+    0.2,
+    0.1429
+   ],
+   "letta": [
+    1.0,
+    1.0
+   ],
+   "lexical": [
+    0.5,
+    1.0
+   ],
+   "litellm": [
+    0.1,
+    0.0
+   ],
+   "llama": [
+    0.5,
+    0.5
+   ],
+   "llm": [
+    0.9,
+    0.9
+   ],
+   "lnkd": [
+    0.2,
+    0.0
+   ],
+   "lora": [
+    0.1,
+    0.5
+   ],
+   "lottie": [
+    0.5,
+    1.0
+   ],
+   "lyric": [
+    0.0,
+    0.0
+   ],
+   "macbook": [
+    0.6,
+    0.8571
+   ],
+   "mashable": [
+    0.7,
+    0.7778
+   ],
+   "mashup": [
+    0.4,
+    0.8
+   ],
+   "mastodon": [
+    1.0,
+    1.0
+   ],
+   "matryoshka": [
+    1.0,
+    1.0
+   ],
+   "mattpodwysocki": [
+    0.7,
+    0.0
+   ],
+   "meme": [
+    0.3,
+    0.0
+   ],
+   "mgrdcm": [
+    0.6,
+    1.0
+   ],
+   "mockup": [
+    0.5,
+    0.5
+   ],
+   "modevtablet": [
+    0.0,
+    0.0
+   ],
+   "moe": [
+    0.3,
+    0.5714
+   ],
+   "mojo": [
+    0.5,
+    0.7143
+   ],
+   "monad": [
+    0.8,
+    0.8
+   ],
+   "multimodal": [
+    0.5,
+    0.5556
+   ],
+   "muninn": [
+    0.9,
+    0.9
+   ],
+   "naively": [
+    0.2,
+    1.0
+   ],
+   "nathanaeljone": [
+    0.3,
+    0.0
+   ],
+   "nerdlegame": [
+    0.6,
+    1.0
+   ],
+   "nextdoor": [
+    0.6,
+    0.75
+   ],
+   "niemanlab": [
+    1.0,
+    1.0
+   ],
+   "nlp": [
+    0.4,
+    0.6667
+   ],
+   "nope": [
+    0.2,
+    0.5
+   ],
+   "norge": [
+    0.0,
+    0.0
+   ],
+   "norsk": [
+    0.0,
+    0.0
+   ],
+   "notebooklm": [
+    0.9,
+    0.9
+   ],
+   "notono": [
+    1.0,
+    1.0
+   ],
+   "nprone": [
+    0.5,
+    0.625
+   ],
+   "nrk": [
+    0.8,
+    0.8
+   ],
+   "nuance": [
+    0.7,
+    0.875
+   ],
+   "nuanced": [
+    0.8,
+    0.8
+   ],
+   "nyt": [
+    0.0,
+    0.0
+   ],
+   "nytcore": [
+    0.5,
+    1.0
+   ],
+   "nyti": [
+    0.0,
+    0.0
+   ],
+   "nytime": [
+    1.0,
+    1.0
+   ],
+   "oar": [
+    0.1,
+    0.1
+   ],
+   "oaustegard": [
+    0.9,
+    0.0
+   ],
+   "offloading": [
+    0.5,
+    0.8333
+   ],
+   "omg": [
+    0.0,
+    0.0
+   ],
+   "ooh": [
+    0.0,
+    0.0
+   ],
+   "openai": [
+    0.9,
+    0.9
+   ],
+   "orchestrating": [
+    0.6,
+    1.0
+   ],
+   "orchestration": [
+    0.4,
+    0.6667
+   ],
+   "oskar": [
+    0.9,
+    0.9
+   ],
+   "osloexpl": [
+    1.0,
+    1.0
+   ],
+   "oslopolice": [
+    1.0,
+    1.0
+   ],
+   "outage": [
+    0.0,
+    0.0
+   ],
+   "paging": [
+    0.3,
+    1.0
+   ],
+   "pandora": [
+    0.7,
+    1.0
+   ],
+   "pareto": [
+    0.6,
+    0.5
+   ],
+   "parrot": [
+    0.5,
+    1.0
+   ],
+   "passe": [
+    0.0,
+    0.0
+   ],
+   "pastebin": [
+    0.6,
+    1.0
+   ],
+   "pedantic": [
+    0.5,
+    0.8333
+   ],
+   "pelican": [
+    0.7,
+    0.7
+   ],
+   "percepta": [
+    0.5,
+    0.0
+   ],
+   "perhap": [
+    0.0,
+    0.0
+   ],
+   "personalization": [
+    0.4,
+    0.0
+   ],
+   "pfiffer": [
+    0.0,
+    0.0
+   ],
+   "phew": [
+    0.0,
+    0.0
+   ],
+   "planner": [
+    0.1,
+    1.0
+   ],
+   "plausibly": [
+    0.4,
+    0.0
+   ],
+   "playboy": [
+    0.7,
+    0.8
+   ],
+   "playlist": [
+    0.0,
+    0.0
+   ],
+   "politico": [
+    0.6,
+    0.8571
+   ],
+   "popvox": [
+    0.8,
+    1.0
+   ],
+   "portability": [
+    0.4,
+    0.6667
+   ],
+   "potus": [
+    0.2,
+    0.5
+   ],
+   "preact": [
+    1.0,
+    1.0
+   ],
+   "prefect": [
+    0.6,
+    1.0
+   ],
+   "promptengineering": [
+    0.2,
+    0.2
+   ],
+   "prune": [
+    0.6,
+    0.6
+   ],
+   "pruner": [
+    0.5,
+    0.0
+   ],
+   "pvox": [
+    0.5,
+    1.0
+   ],
+   "pytorch": [
+    0.1,
+    0.0
+   ],
+   "quaint": [
+    0.5,
+    1.0
+   ],
+   "quantize": [
+    0.3,
+    0.75
+   ],
+   "quantized": [
+    0.7,
+    0.7
+   ],
+   "quantizing": [
+    0.7,
+    0.7
+   ],
+   "queryselector": [
+    0.2,
+    0.75
+   ],
+   "qwen": [
+    0.7,
+    0.7
+   ],
+   "readme": [
+    1.0,
+    1.0
+   ],
+   "realdonaldtrump": [
+    0.2,
+    0.0
+   ],
+   "remax": [
+    0.7,
+    0.7
+   ],
+   "remex": [
+    0.7,
+    0.7
+   ],
+   "retweet": [
+    1.0,
+    1.0
+   ],
+   "reuter": [
+    0.2,
+    1.0
+   ],
+   "ridiculously": [
+    0.7,
+    0.8333
+   ],
+   "rlhf": [
+    0.4,
+    0.8
+   ],
+   "robconery": [
+    0.5,
+    1.0
+   ],
+   "rockwell": [
+    0.5,
+    0.8333
+   ],
+   "rollingstone": [
+    0.8,
+    0.8
+   ],
+   "rtfm": [
+    0.1,
+    0.0
+   ],
+   "sandbox": [
+    0.3,
+    0.3
+   ],
+   "sander": [
+    0.0,
+    0.0
+   ],
+   "scammer": [
+    0.4,
+    0.4444
+   ],
+   "scotus": [
+    0.2,
+    0.0
+   ],
+   "searche": [
+    0.0,
+    0.0
+   ],
+   "serverless": [
+    0.5,
+    0.5
+   ],
+   "sery": [
+    0.0,
+    0.0
+   ],
+   "shanselman": [
+    1.0,
+    1.0
+   ],
+   "sharepoint": [
+    0.6,
+    0.9
+   ],
+   "shrug": [
+    0.5,
+    0.7143
+   ],
+   "simonwillison": [
+    0.6,
+    1.0
+   ],
+   "simplistic": [
+    0.4,
+    1.0
+   ],
+   "siri": [
+    0.9,
+    0.7
+   ],
+   "sitter": [
+    0.1,
+    0.25
+   ],
+   "skeet": [
+    0.5,
+    0.4444
+   ],
+   "slop": [
+    0.4,
+    0.4
+   ],
+   "smh": [
+    0.2,
+    0.1429
+   ],
+   "smid": [
+    0.2,
+    0.8333
+   ],
+   "smolagent": [
+    0.5,
+    1.0
+   ],
+   "snort": [
+    0.5,
+    0.7143
+   ],
+   "softwaredoug": [
+    0.6,
+    1.0
+   ],
+   "solr": [
+    0.2,
+    0.0
+   ],
+   "sonnet": [
+    0.9,
+    0.9
+   ],
+   "sorta": [
+    0.3,
+    0.0
+   ],
+   "sota": [
+    0.9,
+    0.9
+   ],
+   "spoiler": [
+    0.7,
+    1.0
+   ],
+   "spotify": [
+    1.0,
+    1.0
+   ],
+   "squrl": [
+    1.0,
+    1.0
+   ],
+   "stackexchange": [
+    0.0,
+    0.0
+   ],
+   "stackoverflow": [
+    1.0,
+    1.0
+   ],
+   "starbuck": [
+    0.0,
+    0.0
+   ],
+   "stateful": [
+    0.9,
+    0.9
+   ],
+   "strava": [
+    0.9,
+    0.0
+   ],
+   "strudel": [
+    0.6,
+    0.8
+   ],
+   "subagent": [
+    0.7,
+    0.7
+   ],
+   "sui": [
+    0.2,
+    0.0
+   ],
+   "summarizing": [
+    0.4,
+    0.5
+   ],
+   "suno": [
+    0.1,
+    0.0
+   ],
+   "svk": [
+    0.2,
+    0.5
+   ],
+   "swagger": [
+    0.5,
+    0.7143
+   ],
+   "swipe": [
+    0.6,
+    0.75
+   ],
+   "synergy": [
+    0.5,
+    1.0
+   ],
+   "synthesi": [
+    0.0,
+    0.0
+   ],
+   "tableteer": [
+    0.8,
+    1.0
+   ],
+   "takeaway": [
+    0.3,
+    0.75
+   ],
+   "taxe": [
+    0.2,
+    0.1
+   ],
+   "tdd": [
+    0.5,
+    0.7143
+   ],
+   "tdi": [
+    1.0,
+    1.0
+   ],
+   "techcrunch": [
+    0.5,
+    0.7143
+   ],
+   "texa": [
+    0.0,
+    0.0
+   ],
+   "tfw": [
+    0.8,
+    0.875
+   ],
+   "theatlantic": [
+    0.8,
+    0.0
+   ],
+   "theguardian": [
+    0.5,
+    1.0
+   ],
+   "themselve": [
+    0.0,
+    0.0
+   ],
+   "theverge": [
+    0.7,
+    1.0
+   ],
+   "tiktok": [
+    0.8,
+    1.0
+   ],
+   "tivo": [
+    1.0,
+    1.0
+   ],
+   "tooling": [
+    0.6,
+    0.6
+   ],
+   "tps": [
+    0.2,
+    0.2
+   ],
+   "traveler": [
+    0.4,
+    0.8
+   ],
+   "trending": [
+    0.8,
+    0.9
+   ],
+   "tryscroll": [
+    0.5,
+    0.0
+   ],
+   "turboquant": [
+    0.9,
+    1.0
+   ],
+   "turing": [
+    0.5,
+    0.7143
+   ],
+   "turso": [
+    0.6,
+    0.6
+   ],
+   "tvanfleet": [
+    0.6,
+    0.8333
+   ],
+   "tweeting": [
+    0.8,
+    0.8
+   ],
+   "twitpic": [
+    0.5,
+    0.0
+   ],
+   "twitterblue": [
+    0.7,
+    0.7
+   ],
+   "typo": [
+    0.2,
+    0.125
+   ],
+   "uhm": [
+    0.8,
+    0.8889
+   ],
+   "ukr": [
+    0.0,
+    0.0
+   ],
+   "uninstall": [
+    0.1,
+    0.5
+   ],
+   "unsubscribe": [
+    0.7,
+    0.7
+   ],
+   "usat": [
+    0.7,
+    0.7
+   ],
+   "usatoday": [
+    0.8,
+    0.8
+   ],
+   "usatodaynetwork": [
+    0.9,
+    1.0
+   ],
+   "usecase": [
+    0.0,
+    0.0
+   ],
+   "userstyle": [
+    0.5,
+    0.5
+   ],
+   "ut\u00f8ya": [
+    1.0,
+    1.0
+   ],
+   "vcpu": [
+    0.4,
+    0.4
+   ],
+   "verizonfio": [
+    0.1,
+    0.1
+   ],
+   "visualstudio": [
+    0.5,
+    0.0
+   ],
+   "waffle": [
+    0.6,
+    1.0
+   ],
+   "wapo": [
+    0.5,
+    0.5
+   ],
+   "wapoengineering": [
+    0.5,
+    1.0
+   ],
+   "washingtonpost": [
+    1.0,
+    0.0
+   ],
+   "waze": [
+    1.0,
+    1.0
+   ],
+   "webex": [
+    0.8,
+    0.8
+   ],
+   "webgpu": [
+    0.6,
+    0.6
+   ],
+   "wgsl": [
+    0.8,
+    0.8
+   ],
+   "whitewind": [
+    0.9,
+    0.9
+   ],
+   "whtwnd": [
+    0.7,
+    0.0
+   ],
+   "wikitribune": [
+    0.7,
+    1.0
+   ],
+   "wishful": [
+    0.4,
+    0.5
+   ],
+   "wishlist": [
+    0.3,
+    0.4
+   ],
+   "wisp": [
+    0.5,
+    0.7143
+   ],
+   "worldcup": [
+    0.6,
+    0.6
+   ],
+   "writeup": [
+    0.3,
+    0.3
+   ],
+   "wsj": [
+    0.5,
+    0.5
+   ],
+   "wtf": [
+    0.2,
+    1.0
+   ],
+   "xcancel": [
+    1.0,
+    1.0
+   ],
+   "xkcd": [
+    0.6,
+    0.8
+   ],
+   "yay": [
+    0.7,
+    0.7
+   ],
+   "youtu": [
+    1.0,
+    1.0
+   ],
+   "yup": [
+    0.1,
+    0.1
+   ],
+   "zeitgeist": [
+    0.7,
+    0.0
+   ]
+  }
+ },
+ "random_strings": {
+  "strings": 200,
+  "examples": [
+   "qnhibbaev",
+   "xnpzsqoo",
+   "hvrakwoat",
+   "wecwaoch",
+   "kkaadar",
+   "qgqtjlzu",
+   "jryqvrskw",
+   "psvnji",
+   "msxbynj",
+   "ogispnit"
+  ],
+  "return_posts_sum": 1.0,
+  "return_posts_together": 0.005,
+  "return_posts_admit": 0.005,
+  "mean_posts_sum": 745.08,
+  "mean_posts_together": 0.005
+ }
+}
