@@ -1,0 +1,326 @@
+{
+ "metal": "metal-rerun.json",
+ "webgpu": "webgpu.json",
+ "rows": [
+  {
+   "test": "dispatch",
+   "row": "bound_once (us per dispatch)",
+   "clock": "gpu",
+   "metal": 1.4072499761823565,
+   "webgpu": 1.31072,
+   "ratio": 0.9314052387165593
+  },
+  {
+   "test": "dispatch",
+   "row": "rebind (us per dispatch)",
+   "clock": "gpu",
+   "metal": 1.2892083323094994,
+   "webgpu": 1.245184,
+   "ratio": 0.9658516539133487
+  },
+  {
+   "test": "dispatch",
+   "row": "round trip (ms)",
+   "clock": "wall",
+   "metal": 0.13170799612998962,
+   "webgpu": 0.20000000298023224,
+   "ratio": 1.5185107120059864
+  },
+  {
+   "test": "bandwidth",
+   "row": "copy_f32 4 MB",
+   "clock": "gpu",
+   "metal": 0.011071289122810413,
+   "webgpu": 0.021248,
+   "ratio": 1.91919836654092
+  },
+  {
+   "test": "bandwidth",
+   "row": "triad_f32 4 MB",
+   "clock": "gpu",
+   "metal": 0.019632649809864233,
+   "webgpu": 0.021248,
+   "ratio": 1.0822787655145842
+  },
+  {
+   "test": "bandwidth",
+   "row": "copy_f32 64 MB",
+   "clock": "gpu",
+   "metal": 0.24404985119222797,
+   "webgpu": 0.3435354838709677,
+   "ratio": 1.4076447176375413
+  },
+  {
+   "test": "bandwidth",
+   "row": "triad_f32 64 MB",
+   "clock": "gpu",
+   "metal": 0.3724266975445466,
+   "webgpu": 0.4691781818181818,
+   "ratio": 1.2597866503973245
+  },
+  {
+   "test": "bandwidth",
+   "row": "copy_f32 256 MB",
+   "clock": "gpu",
+   "metal": 1.00498214375139,
+   "webgpu": 1.3675178666666667,
+   "ratio": 1.3607384719911602
+  },
+  {
+   "test": "bandwidth",
+   "row": "triad_f32 256 MB",
+   "clock": "gpu",
+   "metal": 1.4805625001567282,
+   "webgpu": 1.900544,
+   "ratio": 1.2836634723618987
+  },
+  {
+   "test": "alu",
+   "row": "alu_f32",
+   "clock": "gpu",
+   "metal": 11.47912499436643,
+   "webgpu": 18.18624,
+   "ratio": 1.5842880018228915
+  },
+  {
+   "test": "alu",
+   "row": "alu_f16",
+   "clock": "gpu",
+   "metal": 11.528479168191552,
+   "webgpu": 18.18624,
+   "ratio": 1.5775055611999547
+  },
+  {
+   "test": "alu",
+   "row": "alu_u32",
+   "clock": "gpu",
+   "metal": 11.394145840313286,
+   "webgpu": 17.334272,
+   "ratio": 1.521331413774794
+  },
+  {
+   "test": "threadgroup",
+   "row": "alu_f32 at 32",
+   "clock": "gpu",
+   "metal": 11.489833341329359,
+   "webgpu": 18.153472,
+   "ratio": 1.579959557350696
+  },
+  {
+   "test": "threadgroup",
+   "row": "copy_f32 at 32",
+   "clock": "gpu",
+   "metal": 0.36618601214805885,
+   "webgpu": 0.6249325714285714,
+   "ratio": 1.7065986976473977
+  },
+  {
+   "test": "threadgroup",
+   "row": "alu_f32 at 64",
+   "clock": "gpu",
+   "metal": 11.48549999925308,
+   "webgpu": 18.120704,
+   "ratio": 1.5777026686847258
+  },
+  {
+   "test": "threadgroup",
+   "row": "copy_f32 at 64",
+   "clock": "gpu",
+   "metal": 0.24792530485883174,
+   "webgpu": 0.34459251612903224,
+   "ratio": 1.389904577611562
+  },
+  {
+   "test": "threadgroup",
+   "row": "alu_f32 at 128",
+   "clock": "gpu",
+   "metal": 11.484895832836628,
+   "webgpu": 18.153472,
+   "ratio": 1.5806388028437448
+  },
+  {
+   "test": "threadgroup",
+   "row": "copy_f32 at 128",
+   "clock": "gpu",
+   "metal": 0.24917073194335057,
+   "webgpu": 0.3072531948051948,
+   "ratio": 1.2331030711706918
+  },
+  {
+   "test": "threadgroup",
+   "row": "alu_f32 at 256",
+   "clock": "gpu",
+   "metal": 11.49077083391603,
+   "webgpu": 18.18624,
+   "ratio": 1.5826823337492468
+  },
+  {
+   "test": "threadgroup",
+   "row": "copy_f32 at 256",
+   "clock": "gpu",
+   "metal": 0.24873475620818392,
+   "webgpu": 0.32662296774193544,
+   "ratio": 1.3131376278937124
+  },
+  {
+   "test": "threadgroup",
+   "row": "alu_f32 at 512",
+   "clock": "gpu",
+   "metal": 11.544729175511748,
+   "webgpu": 18.415616,
+   "ratio": 1.5951535735513418
+  },
+  {
+   "test": "threadgroup",
+   "row": "copy_f32 at 512",
+   "clock": "gpu",
+   "metal": 0.24853353658350322,
+   "webgpu": 0.3065393548387097,
+   "ratio": 1.233392318206189
+  },
+  {
+   "test": "threadgroup",
+   "row": "alu_f32 at 1024",
+   "clock": "gpu",
+   "metal": 11.60824998805765,
+   "webgpu": 20.185088,
+   "ratio": 1.738857107726491
+  },
+  {
+   "test": "threadgroup",
+   "row": "copy_f32 at 1024",
+   "clock": "gpu",
+   "metal": 0.2485205761421426,
+   "webgpu": 0.30442529032258064,
+   "ratio": 1.2249500425609148
+  },
+  {
+   "test": "matvec",
+   "row": "f32 x1",
+   "clock": "gpu",
+   "metal": 0.40558749984484166,
+   "webgpu": 0.622592,
+   "ratio": 1.5350374462678802
+  },
+  {
+   "test": "matvec",
+   "row": "f32 x2",
+   "clock": "gpu",
+   "metal": 0.40443333331495523,
+   "webgpu": 0.6187369411764706,
+   "ratio": 1.5298861152342875
+  },
+  {
+   "test": "matvec",
+   "row": "f32 x3",
+   "clock": "gpu",
+   "metal": 0.4084208334097639,
+   "webgpu": 0.6215349677419355,
+   "ratio": 1.5218003512527891
+  },
+  {
+   "test": "matvec",
+   "row": "f32 x4",
+   "clock": "gpu",
+   "metal": 0.4054013602863237,
+   "webgpu": 0.6283745882352941,
+   "ratio": 1.5500061168800487
+  },
+  {
+   "test": "matvec",
+   "row": "f32 x5",
+   "clock": "gpu",
+   "metal": 0.41062000032979995,
+   "webgpu": 0.6278771612903226,
+   "ratio": 1.5290954186012053
+  },
+  {
+   "test": "matvec",
+   "row": "f32 x6",
+   "clock": "gpu",
+   "metal": 0.41264583356678486,
+   "webgpu": 0.6532459354838709,
+   "ratio": 1.5830668392733112
+  },
+  {
+   "test": "matvec",
+   "row": "f32 x7",
+   "clock": "gpu",
+   "metal": 0.42122482651999843,
+   "webgpu": 0.6380122352941177,
+   "ratio": 1.5146596191044472
+  },
+  {
+   "test": "matvec",
+   "row": "f32 x8",
+   "clock": "gpu",
+   "metal": 0.42772395863721613,
+   "webgpu": 0.6405615483870968,
+   "ratio": 1.4976050217715386
+  },
+  {
+   "test": "matvec",
+   "row": "f16 x1",
+   "clock": "gpu",
+   "metal": 0.24386178865381403,
+   "webgpu": 0.36109050980392154,
+   "ratio": 1.4807178762906774
+  },
+  {
+   "test": "matvec",
+   "row": "f16 x2",
+   "clock": "gpu",
+   "metal": 0.24518524107231524,
+   "webgpu": 0.35621987096774194,
+   "ratio": 1.4528601697631467
+  },
+  {
+   "test": "matvec",
+   "row": "f16 x3",
+   "clock": "gpu",
+   "metal": 0.2477762345397086,
+   "webgpu": 0.3662305882352941,
+   "ratio": 1.4780698758928068
+  },
+  {
+   "test": "matvec",
+   "row": "f16 x4",
+   "clock": "gpu",
+   "metal": 0.2491116253544151,
+   "webgpu": 0.38293584313725487,
+   "ratio": 1.537205831291277
+  },
+  {
+   "test": "matvec",
+   "row": "f16 x5",
+   "clock": "gpu",
+   "metal": 0.2530274262115407,
+   "webgpu": 0.40863623529411763,
+   "ratio": 1.614987914205324
+  },
+  {
+   "test": "matvec",
+   "row": "f16 x6",
+   "clock": "gpu",
+   "metal": 0.2663273025016104,
+   "webgpu": 0.4185367272727273,
+   "ratio": 1.5715126588277464
+  },
+  {
+   "test": "matvec",
+   "row": "f16 x7",
+   "clock": "gpu",
+   "metal": 0.2804855325343346,
+   "webgpu": 0.4140683636363636,
+   "ratio": 1.4762556909621602
+  },
+  {
+   "test": "matvec",
+   "row": "f16 x8",
+   "clock": "gpu",
+   "metal": 0.2975176766719387,
+   "webgpu": 0.4436283076923077,
+   "ratio": 1.4910989916793402
+  }
+ ]
+}

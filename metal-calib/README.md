@@ -5,14 +5,15 @@ WebGPU in a browser, and write the same JSON. They measure the constants a cost 
 needs: a model that predicts a kernel's time from its dispatches and the bytes it moves, so a kernel
 design can be rejected before anyone builds it.
 [A post on modeling an M5 Max GPU this way](https://dj.kz/posts/four-refuted-kernels-self-calibrating-adaptive-k/)
-prompted the pair; no such model exists in this repository yet. The WebGPU half ran on an M5 Max on
-2026-12-11 (`results/webgpu.json`). The Metal half has not run.
+prompted the pair; no such model exists in this repository yet. Both halves have run on one M5 Max
+with 128 GB of unified memory: WebGPU on 2026-12-11, Metal on 2026-12-12.
 
 The [GPU Bridge](../gpu-bridge/README.md) lets a Claude Code session in the cloud run WGSL kernels
 on the GPU of a Mac that has the bridge page open, and returns their timings. A browser puts its
-WebGPU layer between the kernel and Metal, so those timings may differ from native ones. Once both
-halves have run on one machine, dividing the two results test by test will say which bridge timings
-can stand in for Metal ones and by how much the others are off.
+WebGPU layer between the kernel and Metal, so those timings differ from native ones. On this M5
+Max, the cost of a dispatch is the same through both, and kernel bodies take 1.3 to 1.4 times as
+long through WebGPU when they stream memory and 1.4 to 1.6 times as long when they loop over
+arithmetic or a matrix-vector product.
 
 ## Tests and the constants they give
 
@@ -30,12 +31,55 @@ Every timed run reports three clocks: `enc_ms` (building the commands on the CPU
 `gpuEndTime` in Metal, a timestamp query in WebGPU). Each kernel also reports a few output values
 as `check`, so two results can be confirmed to have computed the same thing.
 
+## Metal against WebGPU
+
+Metal ran three times on 2026-12-12 under an exclusive GPU lease, on mains power, macOS 27.2.1
+(build 26B131), thermal state nominal: [`metal.json`](results/metal.json) (Metal's default fast
+math), [`metal-safe.json`](results/metal-safe.json) (safe math) and
+[`metal-rerun.json`](results/metal-rerun.json) (fast math again, half an hour later). All three
+match the CPU reference on all 25 checked rows. The WebGPU figures are from the job described in
+the next section, run about 16 hours earlier on the same machine. Metal times are on
+`gpuStartTime` and `gpuEndTime`, which step in tens of nanoseconds, so its kernels were repeated
+within a pass the same way only to keep the two methods equal.
+
+| test | Metal, three runs | WebGPU | WebGPU / Metal |
+|---|---|---|---|
+| tiny dispatch, bound again before each of 1,000 | 1.21 to 1.29 µs | 1.25 µs | 0.96 to 1.03 |
+| tiny dispatch, bound once | 1.21 to 1.92 µs | 1.31 µs | 0.68 to 1.08 |
+| one dispatch per command buffer, submitted and waited for (wall) | 0.13 to 0.14 ms | 0.2 ms | 1.41 to 1.52 |
+| copy and triad, 64 and 256 MB per buffer | 534 to 560 GB/s | 391 to 429 GB/s | 1.28 to 1.38 |
+| arithmetic, 4M threads by 4,096 multiply-adds, f32, f16, u32 | 11.4 to 11.5 ms | 17.3 to 18.2 ms | 1.52 to 1.58 |
+| matvec f32, 1 to 8 token columns | 0.40 to 0.45 ms | 0.62 to 0.65 ms | 1.42 to 1.59 |
+| matvec f16, 1 to 8 token columns | 0.24 to 0.30 ms | 0.36 to 0.44 ms | 1.42 to 1.61 |
+| 64 MB copy at 32 threads per group | 0.37 ms | 0.62 ms | 1.70 |
+
+The ratio for every row is in [`ratio.json`](results/ratio.json),
+[`ratio-safe.json`](results/ratio-safe.json) and [`ratio-rerun.json`](results/ratio-rerun.json).
+
+- **Dispatch cost transfers.** A dispatch inside a pass costs 1.2 to 1.3 µs on the GPU through
+  either API. The bound-once figure varied from 1.21 to 1.92 µs across Metal runs, with single
+  passes up to 4 µs, so the rebound figure is the steadier one. A round trip from submit to
+  completion costs 0.13 to 0.14 ms through Metal and 0.2 ms through Chrome, whose wall clock steps
+  by 0.1 ms.
+- **Kernel bodies take longer through WebGPU.** The arithmetic kernel reads no memory inside its
+  loop and still takes 1.52 to 1.58 times as long, so the extra time comes from the code Chrome
+  generates and not from memory access. Which part of that code costs it was not measured here.
+- **Math mode changes nothing measurable for these kernels.** Safe and fast math differ by under 5%
+  on every row, and the second fast-math run differs from the first by as much (5% on the f32
+  matvec).
+- **The f16 matvec growth with width is native.** From 1 to 8 token columns it takes 22% longer on
+  Metal (0.245 to 0.30 ms) and 23% longer through WebGPU, against 5% for f32 on Metal.
+- **Small buffers stream faster natively.** At 4 MB per buffer the Metal copy reached 758 GB/s,
+  against about 545 GB/s at 64 MB and up; the bandwidth row above leaves the 4 MB rows out.
+
+To turn a bridge timing of kernels like these into a Metal estimate, divide by about 1.3 for one
+that streams memory and about 1.5 for one that loops; carry dispatch counts across unchanged.
+
 ## WebGPU result
 
 One job through the GPU Bridge on 2026-12-11, in Chrome 158 on an M5 Max with 128 GB of unified
 memory; the full output is [`results/webgpu.json`](results/webgpu.json). WebGPU reports the adapter
-only as `apple metal-3`, so the file's `device.machine` field was filled in from Oskar's statement of which machine ran it. The Metal half has not run, so these are WebGPU timings with nothing yet to
-divide them by.
+only as `apple metal-3`, so the file's `device.machine` field was filled in from Oskar's statement of which machine ran it.
 
 Chrome rounded timestamp queries to 65.536 µs in this job and `performance.now()`, the source of the
 wall times, to 100 µs. Most kernels finish in under 2 ms, about 30 timestamp steps, so `job.js` dispatches a kernel several
@@ -71,10 +115,9 @@ What a cost model can take from it:
 - Threads per group change little between 64 and 512. A copy takes twice as long at 32, and
   arithmetic takes 10% longer at 1,024.
 
-The post that prompted this measured the same chip through native Metal and gives two figures to
-set beside these: about 1.75 µs per tiny dispatch, and 680 GB/s for one of its kernels. The first
-is close to the 1.3 µs here. The second is well above the 390 to 430 GB/s here, and this job cannot
-say whether the difference comes from WebGPU or from the kernels being different ones.
+The post that prompted this measured the same chip through native Metal and gives about 1.75 µs
+per tiny dispatch and 680 GB/s for one of its kernels. Native Metal here gave 1.2 to 1.3 µs and
+about 545 GB/s, with different kernels from the post's.
 
 The outputs of this job match a CPU reference. `test/ref.cpp` ran `kernels.metal` as C++ at the
 same sizes (see Checks; `results/cpu_reference.json`), and `test/compare_checks.py` found the Mac's
@@ -132,7 +175,8 @@ nothing.
 Not covered by the check:
 
 - `metal_bench.swift` compiles with Swift 6.0.3 on Linux against a hand-written stand-in for the
-  Metal module, so its Swift is checked and its use of the real Metal API is not.
+  Metal module, so its Swift is checked there and its use of the real Metal API is not. It built
+  and ran unchanged on the M5 Max.
 - SwiftShader has no `shader-f16`, so the f16 WGSL kernels are validated by naga and not executed.
   In `job.js` a kernel that fails to compile reports the error in its own row.
 - The sizes above assume a Mac. On a phone, pass smaller ones through `opts` (see the top of
