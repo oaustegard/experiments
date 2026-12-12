@@ -6620,3 +6620,13 @@ are measured on the actual prompt shape. Ember accepts `minimal`, which `claude 
   `mxbai-edge-colbert-v0-17m` scores 0.731. (`shimmer-corpus-overlay/results/partners_scifact.json`)
 - **`pip install pylate` downgrades torch.** It pulled torch 2.11.0 over 2.15.0; reinstall the CPU wheel
   after it.
+
+### A static sparse model's quality does not come from its distillation teacher (shimmer-teacher)
+
+Shimmer's codes are a closed form of a static table: per-token norm as weight, nearest neighbours as expansion. Ablated
+on BEIR-4, the weights alone equal in-corpus IDF (0.409 vs BM25 0.410), and the neighbours add the margin (0.425).
+Swapping the neighbour graph for one distilled from EmbeddingGemma-2 (single-token passes, cosines quantile-matched to
+the original) costs 0.005, and the teacher's unit-norm outputs carry no term weights. Before proposing "same recipe,
+stronger teacher" for a static model, check where the target table was shaped: blink-8M's was shaped by contrastive
+training on 96M pairs, not by its bge-base teacher. A single-token distill also cannot tell `##x` from `x`. See
+[`shimmer-teacher/RESULTS.md`](shimmer-teacher/RESULTS.md).

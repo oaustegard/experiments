@@ -1,0 +1,61 @@
+[eg2pool_s] EG2 pooled: rows whose top-1 cosine > 0.999: 6090
+[eg2pool_s] code nnz 74459 (table pooled, n_neighbours 15, min_similarity 0.4, hygiene False)
+scifact ndcg full 0.6922 pruned 0.6922 {'full': 365.67837159945975, 'floor': 26, 'pruned': 297.16496237700176}
+nfcorpus ndcg full 0.3289 pruned 0.3290 {'full': 396.7049270575282, 'floor': 32, 'pruned': 298.756674924305}
+fiqa ndcg full 0.2429 pruned 0.2431 {'full': 240.766091814428, 'floor': 16, 'pruned': 220.40011797772303}
+arguana ndcg full 0.4174 pruned 0.4181 {'full': 302.64791330412726, 'floor': 16, 'pruned': 275.98720313580816}
+[eg2pool_s] scifact nDCG@10 full 0.6922 pruned 0.6922
+[eg2pool_s] nfcorpus nDCG@10 full 0.3289 pruned 0.3290
+[eg2pool_s] fiqa nDCG@10 full 0.2429 pruned 0.2431
+[eg2pool_s] arguana nDCG@10 full 0.4174 pruned 0.4181
+[eg2pool_s] macro nDCG@10 full 0.4204 pruned 0.4206
+[eg2pool_w] EG2 pooled: rows whose top-1 cosine > 0.999: 6090
+[eg2pool_w] code nnz 470105 (table pooled, n_neighbours 15, min_similarity 0.2, hygiene True)
+scifact ndcg full 0.6949 pruned 0.7012 {'full': 1597.04321821339, 'floor': 61, 'pruned': 293.32047076982445}
+nfcorpus ndcg full 0.3300 pruned 0.3281 {'full': 1695.7247453894852, 'floor': 62, 'pruned': 296.8359482521332}
+fiqa ndcg full 0.2543 pruned 0.2529 {'full': 985.8931954613277, 'floor': 47, 'pruned': 299.29419827197336}
+arguana ndcg full 0.4145 pruned 0.4363 {'full': 1299.8329490431174, 'floor': 53, 'pruned': 297.0359695642149}
+[eg2pool_w] scifact nDCG@10 full 0.6949 pruned 0.7012
+[eg2pool_w] nfcorpus nDCG@10 full 0.3300 pruned 0.3281
+[eg2pool_w] fiqa nDCG@10 full 0.2543 pruned 0.2529
+[eg2pool_w] arguana nDCG@10 full 0.4145 pruned 0.4363
+[eg2pool_w] macro nDCG@10 full 0.4234 pruned 0.4296
+[eg2word_s] EG2 wordmean: rows whose top-1 cosine > 0.999: 6090
+[eg2word_s] code nnz 76018 (table wordmean, n_neighbours 15, min_similarity 0.4, hygiene False)
+scifact ndcg full 0.6929 pruned 0.6919 {'full': 403.5925139880378, 'floor': 32, 'pruned': 295.9604476172101}
+nfcorpus ndcg full 0.3281 pruned 0.3284 {'full': 430.32094687586016, 'floor': 35, 'pruned': 298.8282411230388}
+fiqa ndcg full 0.2416 pruned 0.2420 {'full': 262.1945938443388, 'floor': 16, 'pruned': 240.4785211145425}
+arguana ndcg full 0.4177 pruned 0.4177 {'full': 326.714895088771, 'floor': 16, 'pruned': 297.6367304588425}
+[eg2word_s] scifact nDCG@10 full 0.6929 pruned 0.6919
+[eg2word_s] nfcorpus nDCG@10 full 0.3281 pruned 0.3284
+[eg2word_s] fiqa nDCG@10 full 0.2416 pruned 0.2420
+[eg2word_s] arguana nDCG@10 full 0.4177 pruned 0.4177
+[eg2word_s] macro nDCG@10 full 0.4201 pruned 0.4200
+[eg2word_w] EG2 wordmean: rows whose top-1 cosine > 0.999: 6090
+[eg2word_w] code nnz 471429 (table wordmean, n_neighbours 15, min_similarity 0.2, hygiene True)
+scifact ndcg full 0.6968 pruned 0.6992 {'full': 1628.2529423114026, 'floor': 63, 'pruned': 291.8583831757669}
+nfcorpus ndcg full 0.3292 pruned 0.3284 {'full': 1734.8846683181944, 'floor': 62, 'pruned': 299.55821635012387}
+fiqa ndcg full 0.2551 pruned 0.2528 {'full': 1016.5481626704604, 'floor': 48, 'pruned': 292.86042194385647}
+arguana ndcg full 0.4221 pruned 0.4399 {'full': 1332.838136961033, 'floor': 53, 'pruned': 298.8146183998155}
+[eg2word_w] scifact nDCG@10 full 0.6968 pruned 0.6992
+[eg2word_w] nfcorpus nDCG@10 full 0.3292 pruned 0.3284
+[eg2word_w] fiqa nDCG@10 full 0.2551 pruned 0.2528
+[eg2word_w] arguana nDCG@10 full 0.4221 pruned 0.4399
+[eg2word_w] macro nDCG@10 full 0.4258 pruned 0.4301
+wrote /home/user/experiments/shimmer-teacher/results/2x2.json
+stock      nnz    76292  macro full 0.4251  pruned 0.4249
+winner     nnz   474397  macro full 0.4294  pruned 0.4353
+eg2pool_s  nnz    74459  macro full 0.4204  pruned 0.4206
+eg2pool_w  nnz   470105  macro full 0.4234  pruned 0.4296
+eg2word_s  nnz    76018  macro full 0.4201  pruned 0.4200
+eg2word_w  nnz   471429  macro full 0.4258  pruned 0.4301
+winner vs stock        pruned +0.0105 [+0.0064, +0.0146]  full +0.0043 [-0.0002, +0.0087]
+eg2pool_s vs stock     pruned -0.0043 [-0.0083, -0.0007]  full -0.0047 [-0.0087, -0.0009]
+eg2pool_w vs stock     pruned +0.0047 [+0.0006, +0.0087]  full -0.0017 [-0.0057, +0.0020]
+eg2word_s vs stock     pruned -0.0049 [-0.0088, -0.0012]  full -0.0050 [-0.0089, -0.0011]
+eg2word_w vs stock     pruned +0.0052 [+0.0016, +0.0084]  full +0.0007 [-0.0029, +0.0042]
+stock vs winner        pruned -0.0105 [-0.0146, -0.0064]  full -0.0043 [-0.0087, +0.0002]
+eg2pool_s vs winner    pruned -0.0148 [-0.0204, -0.0094]  full -0.0090 [-0.0145, -0.0034]
+eg2pool_w vs winner    pruned -0.0057 [-0.0103, -0.0014]  full -0.0060 [-0.0104, -0.0014]
+eg2word_s vs winner    pruned -0.0153 [-0.0210, -0.0097]  full -0.0093 [-0.0147, -0.0035]
+eg2word_w vs winner    pruned -0.0053 [-0.0095, -0.0009]  full -0.0036 [-0.0079, +0.0008]

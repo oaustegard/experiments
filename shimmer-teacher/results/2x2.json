@@ -1,0 +1,290 @@
+{
+ "ci": "macro (mean over datasets) paired delta of nDCG@10; 95% percentile CI from 1000 query resamples per dataset, seed 0",
+ "datasets": [
+  "scifact",
+  "nfcorpus",
+  "fiqa",
+  "arguana"
+ ],
+ "n_queries": {
+  "scifact": 300,
+  "nfcorpus": 323,
+  "fiqa": 648,
+  "arguana": 1406
+ },
+ "arms": {
+  "stock": {
+   "code_nnz": 76292,
+   "macro_ndcg10": {
+    "full": 0.4251,
+    "pruned": 0.4249
+   },
+   "per_dataset": {
+    "scifact": {
+     "full": 0.6884,
+     "pruned": 0.6891
+    },
+    "nfcorpus": {
+     "full": 0.3374,
+     "pruned": 0.3342
+    },
+    "fiqa": {
+     "full": 0.2516,
+     "pruned": 0.2519
+    },
+    "arguana": {
+     "full": 0.423,
+     "pruned": 0.4243
+    }
+   }
+  },
+  "winner": {
+   "code_nnz": 474397,
+   "macro_ndcg10": {
+    "full": 0.4294,
+    "pruned": 0.4353
+   },
+   "per_dataset": {
+    "scifact": {
+     "full": 0.7013,
+     "pruned": 0.6945
+    },
+    "nfcorpus": {
+     "full": 0.3385,
+     "pruned": 0.3379
+    },
+    "fiqa": {
+     "full": 0.263,
+     "pruned": 0.2636
+    },
+    "arguana": {
+     "full": 0.4148,
+     "pruned": 0.4454
+    }
+   }
+  },
+  "eg2pool_s": {
+   "code_nnz": 74459,
+   "macro_ndcg10": {
+    "full": 0.4204,
+    "pruned": 0.4206
+   },
+   "per_dataset": {
+    "scifact": {
+     "full": 0.6922,
+     "pruned": 0.6922
+    },
+    "nfcorpus": {
+     "full": 0.3289,
+     "pruned": 0.329
+    },
+    "fiqa": {
+     "full": 0.2429,
+     "pruned": 0.2431
+    },
+    "arguana": {
+     "full": 0.4174,
+     "pruned": 0.4181
+    }
+   }
+  },
+  "eg2pool_w": {
+   "code_nnz": 470105,
+   "macro_ndcg10": {
+    "full": 0.4234,
+    "pruned": 0.4296
+   },
+   "per_dataset": {
+    "scifact": {
+     "full": 0.6949,
+     "pruned": 0.7012
+    },
+    "nfcorpus": {
+     "full": 0.33,
+     "pruned": 0.3281
+    },
+    "fiqa": {
+     "full": 0.2543,
+     "pruned": 0.2529
+    },
+    "arguana": {
+     "full": 0.4145,
+     "pruned": 0.4363
+    }
+   }
+  },
+  "eg2word_s": {
+   "code_nnz": 76018,
+   "macro_ndcg10": {
+    "full": 0.4201,
+    "pruned": 0.42
+   },
+   "per_dataset": {
+    "scifact": {
+     "full": 0.6929,
+     "pruned": 0.6919
+    },
+    "nfcorpus": {
+     "full": 0.3281,
+     "pruned": 0.3284
+    },
+    "fiqa": {
+     "full": 0.2416,
+     "pruned": 0.242
+    },
+    "arguana": {
+     "full": 0.4177,
+     "pruned": 0.4177
+    }
+   }
+  },
+  "eg2word_w": {
+   "code_nnz": 471429,
+   "macro_ndcg10": {
+    "full": 0.4258,
+    "pruned": 0.4301
+   },
+   "per_dataset": {
+    "scifact": {
+     "full": 0.6968,
+     "pruned": 0.6992
+    },
+    "nfcorpus": {
+     "full": 0.3292,
+     "pruned": 0.3284
+    },
+    "fiqa": {
+     "full": 0.2551,
+     "pruned": 0.2528
+    },
+    "arguana": {
+     "full": 0.4221,
+     "pruned": 0.4399
+    }
+   }
+  }
+ },
+ "arms_without_perq": [],
+ "deltas": {
+  "winner vs stock": {
+   "pruned": {
+    "d": 0.0105,
+    "lo": 0.0064,
+    "hi": 0.0146
+   },
+   "full": {
+    "d": 0.0043,
+    "lo": -0.0002,
+    "hi": 0.0087
+   }
+  },
+  "eg2pool_s vs stock": {
+   "pruned": {
+    "d": -0.0043,
+    "lo": -0.0083,
+    "hi": -0.0007
+   },
+   "full": {
+    "d": -0.0047,
+    "lo": -0.0087,
+    "hi": -0.0009
+   }
+  },
+  "eg2pool_w vs stock": {
+   "pruned": {
+    "d": 0.0047,
+    "lo": 0.0006,
+    "hi": 0.0087
+   },
+   "full": {
+    "d": -0.0017,
+    "lo": -0.0057,
+    "hi": 0.002
+   }
+  },
+  "eg2word_s vs stock": {
+   "pruned": {
+    "d": -0.0049,
+    "lo": -0.0088,
+    "hi": -0.0012
+   },
+   "full": {
+    "d": -0.005,
+    "lo": -0.0089,
+    "hi": -0.0011
+   }
+  },
+  "eg2word_w vs stock": {
+   "pruned": {
+    "d": 0.0052,
+    "lo": 0.0016,
+    "hi": 0.0084
+   },
+   "full": {
+    "d": 0.0007,
+    "lo": -0.0029,
+    "hi": 0.0042
+   }
+  },
+  "stock vs winner": {
+   "pruned": {
+    "d": -0.0105,
+    "lo": -0.0146,
+    "hi": -0.0064
+   },
+   "full": {
+    "d": -0.0043,
+    "lo": -0.0087,
+    "hi": 0.0002
+   }
+  },
+  "eg2pool_s vs winner": {
+   "pruned": {
+    "d": -0.0148,
+    "lo": -0.0204,
+    "hi": -0.0094
+   },
+   "full": {
+    "d": -0.009,
+    "lo": -0.0145,
+    "hi": -0.0034
+   }
+  },
+  "eg2pool_w vs winner": {
+   "pruned": {
+    "d": -0.0057,
+    "lo": -0.0103,
+    "hi": -0.0014
+   },
+   "full": {
+    "d": -0.006,
+    "lo": -0.0104,
+    "hi": -0.0014
+   }
+  },
+  "eg2word_s vs winner": {
+   "pruned": {
+    "d": -0.0153,
+    "lo": -0.021,
+    "hi": -0.0097
+   },
+   "full": {
+    "d": -0.0093,
+    "lo": -0.0147,
+    "hi": -0.0035
+   }
+  },
+  "eg2word_w vs winner": {
+   "pruned": {
+    "d": -0.0053,
+    "lo": -0.0095,
+    "hi": -0.0009
+   },
+   "full": {
+    "d": -0.0036,
+    "lo": -0.0079,
+    "hi": 0.0008
+   }
+  }
+ }
+}
