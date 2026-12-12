@@ -1,0 +1,131 @@
+docs 50000/896271  pairs 166814  2s
+docs 100000/896271  pairs 326654  5s
+docs 150000/896271  pairs 480204  7s
+docs 200000/896271  pairs 627357  9s
+docs 250000/896271  pairs 771647  11s
+docs 300000/896271  pairs 911429  13s
+docs 350000/896271  pairs 1048294  15s
+docs 400000/896271  pairs 1183033  17s
+docs 450000/896271  pairs 1314038  19s
+docs 500000/896271  pairs 1442730  21s
+docs 550000/896271  pairs 1569173  23s
+docs 600000/896271  pairs 1693182  25s
+docs 650000/896271  pairs 1815844  27s
+docs 700000/896271  pairs 1936936  29s
+docs 750000/896271  pairs 2055700  31s
+docs 800000/896271  pairs 2173021  33s
+docs 850000/896271  pairs 2288430  35s
+docs 896271/896271  pairs 2394630  37s
+phi (2394630, 30000) nnz 4968840; wrote /home/user/experiments/shimmer-teacher/cache/phi_nq.npz
+/home/user/experiments/shimmer-teacher/fit_qw.py:111: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. To silence this warning, explicitly opt in or out. See `torch.sparse.check_sparse_tensor_invariants.__doc__` for guidance.  (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/Context.cpp:916.)
+  return torch.sparse_coo_tensor(i, torch.tensor(sub.data), sub.shape).coalesce()
+train 104030 val 10000 queries; tokens seen in training 19541
+[A] step 0 (wider): {'val_loss': 1.6169068813323975, 'val_mrr': 0.6525634527206421, 'train_loss': 1.6097850799560547}
+/home/user/experiments/shimmer-teacher/fit_qw.py:157: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:820.)
+  print(f"[{arm} lam {lam:g}] step {step} train {float(L):.4f} pen {float(pen):.4f}", flush=True)
+[A lam 1e-05] step 0 train 1.6098 pen 0.0000
+[A lam 1e-05] step 150 train 1.3114 pen 0.0301
+[A lam 1e-05] step 300 train 1.3113 pen 0.0301
+[A lam 1e-05] step 450 train 1.3113 pen 0.0301
+[A lam 1e-05] step 599 train 1.3113 pen 0.0301
+[A lam 1e-05] {'val_loss': 1.4102908372879028, 'val_mrr': 0.6968610286712646, 'train_loss': 1.3113356828689575, 'dlog_abs_mean': 0.28687357902526855, 'dlog_p95': 0.8198671936988831}
+[A lam 0.0001] step 0 train 1.6098 pen 0.0000
+[A lam 0.0001] step 150 train 1.3847 pen 0.0380
+[A lam 0.0001] step 300 train 1.3847 pen 0.0380
+[A lam 0.0001] step 450 train 1.3847 pen 0.0380
+[A lam 0.0001] step 599 train 1.3847 pen 0.0380
+[A lam 0.0001] {'val_loss': 1.4236323833465576, 'val_mrr': 0.6927662491798401, 'train_loss': 1.3846988677978516, 'dlog_abs_mean': 0.0792289525270462, 'dlog_p95': 0.2874431610107422}
+[A lam 0.001] step 0 train 1.6098 pen 0.0000
+[A lam 0.001] step 150 train 1.4708 pen 0.0346
+[A lam 0.001] step 300 train 1.4708 pen 0.0346
+[A lam 0.001] step 450 train 1.4708 pen 0.0346
+[A lam 0.001] step 599 train 1.4708 pen 0.0346
+[A lam 0.001] {'val_loss': 1.4866632223129272, 'val_mrr': 0.6809955835342407, 'train_loss': 1.4708412885665894, 'dlog_abs_mean': 0.013468634337186813, 'dlog_p95': 0.05047088861465454}
+[A lam 0.01] step 0 train 1.6098 pen 0.0000
+[A lam 0.01] step 150 train 1.5622 pen 0.0266
+[A lam 0.01] step 300 train 1.5622 pen 0.0266
+[A lam 0.01] step 450 train 1.5622 pen 0.0266
+[A lam 0.01] step 599 train 1.5622 pen 0.0266
+[A lam 0.01] {'val_loss': 1.5714565515518188, 'val_mrr': 0.6640819311141968, 'train_loss': 1.5621849298477173, 'dlog_abs_mean': 0.0017823809757828712, 'dlog_p95': 0.006160258315503597}
+[A] selected lam 1e-05 by NQ val MRR
+[B] step 0 (wider): {'val_loss': 0.8588471412658691, 'val_mrr': 0.6525634527206421, 'train_loss': 0.8481062650680542}
+[B lam 1e-05] step 0 train 0.8481 pen 0.0000
+[B lam 1e-05] step 150 train 0.7004 pen 0.0163
+[B lam 1e-05] step 300 train 0.7004 pen 0.0163
+[B lam 1e-05] step 450 train 0.7004 pen 0.0163
+[B lam 1e-05] step 599 train 0.7004 pen 0.0163
+[B lam 1e-05] {'val_loss': 0.740333080291748, 'val_mrr': 0.6920516490936279, 'train_loss': 0.7003903388977051, 'dlog_abs_mean': 0.20527082681655884, 'dlog_p95': 0.6057024598121643}
+[B lam 0.0001] step 0 train 0.8481 pen 0.0000
+[B lam 0.0001] step 150 train 0.7408 pen 0.0216
+[B lam 0.0001] step 300 train 0.7408 pen 0.0216
+[B lam 0.0001] step 450 train 0.7408 pen 0.0216
+[B lam 0.0001] step 599 train 0.7408 pen 0.0216
+[B lam 0.0001] {'val_loss': 0.7620515823364258, 'val_mrr': 0.6870349645614624, 'train_loss': 0.740831732749939, 'dlog_abs_mean': 0.05505639687180519, 'dlog_p95': 0.20350472629070282}
+[B lam 0.001] step 0 train 0.8481 pen 0.0000
+[B lam 0.001] step 150 train 0.7896 pen 0.0192
+[B lam 0.001] step 300 train 0.7896 pen 0.0192
+[B lam 0.001] step 450 train 0.7896 pen 0.0192
+[B lam 0.001] step 599 train 0.7896 pen 0.0192
+[B lam 0.001] {'val_loss': 0.804195761680603, 'val_mrr': 0.6777284741401672, 'train_loss': 0.7895715236663818, 'dlog_abs_mean': 0.009084359742701054, 'dlog_p95': 0.03394775465130806}
+[B lam 0.01] step 0 train 0.8481 pen 0.0000
+[B lam 0.01] step 150 train 0.8375 pen 0.0055
+[B lam 0.01] step 300 train 0.8375 pen 0.0055
+[B lam 0.01] step 450 train 0.8375 pen 0.0055
+[B lam 0.01] step 599 train 0.8375 pen 0.0055
+[B lam 0.01] {'val_loss': 0.8487631678581238, 'val_mrr': 0.6566309332847595, 'train_loss': 0.8374547362327576, 'dlog_abs_mean': 0.001111616031266749, 'dlog_p95': 0.003957508597522974}
+[B] selected lam 1e-05 by NQ val MRR
+scifact ndcg full 0.7013 pruned 0.6945 {'full': 1619.522284391279, 'floor': 67, 'pruned': 295.97742620104185}
+nfcorpus ndcg full 0.3385 pruned 0.3379 {'full': 1720.7910817506192, 'floor': 69, 'pruned': 293.6432700247729}
+fiqa ndcg full 0.2630 pruned 0.2636 {'full': 998.7868420139491, 'floor': 56, 'pruned': 292.77025573406434}
+arguana ndcg full 0.4148 pruned 0.4454 {'full': 1315.5868111597879, 'floor': 61, 'pruned': 294.04334793636156}
+[qw_init] macro nDCG@10 full 0.4294 pruned 0.4353
+scifact ndcg full 0.6749 pruned 0.6687 {'full': 1619.522284391279, 'floor': 67, 'pruned': 295.97742620104185}
+nfcorpus ndcg full 0.3329 pruned 0.3283 {'full': 1720.7910817506192, 'floor': 69, 'pruned': 293.6432700247729}
+fiqa ndcg full 0.2461 pruned 0.2405 {'full': 998.7868420139491, 'floor': 56, 'pruned': 292.77025573406434}
+arguana ndcg full 0.3885 pruned 0.4236 {'full': 1315.5868111597879, 'floor': 61, 'pruned': 294.04334793636156}
+[qw_A_1e-05] macro nDCG@10 full 0.4106 pruned 0.4153
+scifact ndcg full 0.6990 pruned 0.6874 {'full': 1619.522284391279, 'floor': 67, 'pruned': 295.97742620104185}
+nfcorpus ndcg full 0.3366 pruned 0.3345 {'full': 1720.7910817506192, 'floor': 69, 'pruned': 293.6432700247729}
+fiqa ndcg full 0.2511 pruned 0.2538 {'full': 998.7868420139491, 'floor': 56, 'pruned': 292.77025573406434}
+arguana ndcg full 0.3981 pruned 0.4262 {'full': 1315.5868111597879, 'floor': 61, 'pruned': 294.04334793636156}
+[qw_A_0.0001] macro nDCG@10 full 0.4212 pruned 0.4255
+scifact ndcg full 0.6976 pruned 0.6888 {'full': 1619.522284391279, 'floor': 67, 'pruned': 295.97742620104185}
+nfcorpus ndcg full 0.3392 pruned 0.3392 {'full': 1720.7910817506192, 'floor': 69, 'pruned': 293.6432700247729}
+fiqa ndcg full 0.2537 pruned 0.2551 {'full': 998.7868420139491, 'floor': 56, 'pruned': 292.77025573406434}
+arguana ndcg full 0.4093 pruned 0.4367 {'full': 1315.5868111597879, 'floor': 61, 'pruned': 294.04334793636156}
+[qw_A_0.001] macro nDCG@10 full 0.4250 pruned 0.4300
+scifact ndcg full 0.7017 pruned 0.6916 {'full': 1619.522284391279, 'floor': 67, 'pruned': 295.97742620104185}
+nfcorpus ndcg full 0.3396 pruned 0.3382 {'full': 1720.7910817506192, 'floor': 69, 'pruned': 293.6432700247729}
+fiqa ndcg full 0.2603 pruned 0.2621 {'full': 998.7868420139491, 'floor': 56, 'pruned': 292.77025573406434}
+arguana ndcg full 0.4128 pruned 0.4444 {'full': 1315.5868111597879, 'floor': 61, 'pruned': 294.04334793636156}
+[qw_A_0.01] macro nDCG@10 full 0.4286 pruned 0.4341
+scifact ndcg full 0.6906 pruned 0.6874 {'full': 1619.522284391279, 'floor': 67, 'pruned': 295.97742620104185}
+nfcorpus ndcg full 0.3383 pruned 0.3342 {'full': 1720.7910817506192, 'floor': 69, 'pruned': 293.6432700247729}
+fiqa ndcg full 0.2471 pruned 0.2460 {'full': 998.7868420139491, 'floor': 56, 'pruned': 292.77025573406434}
+arguana ndcg full 0.3931 pruned 0.4262 {'full': 1315.5868111597879, 'floor': 61, 'pruned': 294.04334793636156}
+[qw_B_1e-05] macro nDCG@10 full 0.4173 pruned 0.4234
+scifact ndcg full 0.7031 pruned 0.6937 {'full': 1619.522284391279, 'floor': 67, 'pruned': 295.97742620104185}
+nfcorpus ndcg full 0.3390 pruned 0.3370 {'full': 1720.7910817506192, 'floor': 69, 'pruned': 293.6432700247729}
+fiqa ndcg full 0.2551 pruned 0.2530 {'full': 998.7868420139491, 'floor': 56, 'pruned': 292.77025573406434}
+arguana ndcg full 0.4019 pruned 0.4327 {'full': 1315.5868111597879, 'floor': 61, 'pruned': 294.04334793636156}
+[qw_B_0.0001] macro nDCG@10 full 0.4248 pruned 0.4291
+scifact ndcg full 0.7003 pruned 0.6911 {'full': 1619.522284391279, 'floor': 67, 'pruned': 295.97742620104185}
+nfcorpus ndcg full 0.3401 pruned 0.3392 {'full': 1720.7910817506192, 'floor': 69, 'pruned': 293.6432700247729}
+fiqa ndcg full 0.2569 pruned 0.2579 {'full': 998.7868420139491, 'floor': 56, 'pruned': 292.77025573406434}
+arguana ndcg full 0.4109 pruned 0.4405 {'full': 1315.5868111597879, 'floor': 61, 'pruned': 294.04334793636156}
+[qw_B_0.001] macro nDCG@10 full 0.4270 pruned 0.4322
+scifact ndcg full 0.7037 pruned 0.6941 {'full': 1619.522284391279, 'floor': 67, 'pruned': 295.97742620104185}
+nfcorpus ndcg full 0.3388 pruned 0.3382 {'full': 1720.7910817506192, 'floor': 69, 'pruned': 293.6432700247729}
+fiqa ndcg full 0.2624 pruned 0.2629 {'full': 998.7868420139491, 'floor': 56, 'pruned': 292.77025573406434}
+arguana ndcg full 0.4144 pruned 0.4452 {'full': 1315.5868111597879, 'floor': 61, 'pruned': 294.04334793636156}
+[qw_B_0.01] macro nDCG@10 full 0.4298 pruned 0.4351
+init       pruned 0.4353 {'d': 0.0, 'lo': 0.0, 'hi': 0.0}  full 0.4294
+A_1e-05    pruned 0.4153 {'d': -0.020070963138121352, 'lo': -0.026785148174716774, 'hi': -0.01405491560703441}  full 0.4106
+A_0.0001   pruned 0.4255 {'d': -0.009876397027683847, 'lo': -0.01402625197231952, 'hi': -0.006134661883705431}  full 0.4212
+A_0.001    pruned 0.4300 {'d': -0.005385457320046886, 'lo': -0.008152458464055903, 'hi': -0.003069157080948071}  full 0.4250
+A_0.01     pruned 0.4341 {'d': -0.0012805426761605169, 'lo': -0.0025865618212440634, 'hi': -0.00019985058744181338}  full 0.4286
+B_1e-05    pruned 0.4234 {'d': -0.011900841183295681, 'lo': -0.01718014947805894, 'hi': -0.007245146448509005}  full 0.4173
+B_0.0001   pruned 0.4291 {'d': -0.0062360966495778256, 'lo': -0.009295020146505665, 'hi': -0.003293951772650124}  full 0.4248
+B_0.001    pruned 0.4322 {'d': -0.003177652844209878, 'lo': -0.00522627140106544, 'hi': -0.0013699693448631302}  full 0.4270
+B_0.01     pruned 0.4351 {'d': -0.0002459666155482347, 'lo': -0.0006482329422074357, 'hi': 0.00014329175477067557}  full 0.4298

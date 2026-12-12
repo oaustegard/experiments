@@ -65,15 +65,41 @@ each was embedded as the bare string `x`, so a piece and its word-initial twin g
 have a top-1 cosine above 0.999. Keeping blink's rows for `##` pieces and taking the union of both graphs would close it
 (rung 1b in `DESIGN.md`). It is not run.
 
+## Rung 2: query weights fitted to reranker labels (`fit_qw.py`, run after the above)
+
+Rung 2 asks whether a stronger teacher can improve the weights, which carry most of Shimmer's score. The documents
+stay frozen as the wider codebook encodes them, so a score is linear in the 30,000 query weights. The weights were fit
+directly on `lightonai/embeddings-fine-tuning-filtered-en`, split `nq_en`: 104,030 Natural Questions training queries,
+each with a positive, 10 mined hard negatives scored by the mxbai-rerank-large-v2 cross-encoder, and 10 random
+passages. Arm A is cross-entropy on the positive. Arm B is KL to the reranker's softmax. Both start from wider's
+weights, with an L2 penalty λ on the change in log weight. λ was chosen by MRR on 10,000 held-out NQ queries, as
+registered in `PREDICTIONS-rung2.md` before the run. The features reproduce the model's own scores to 2.4e-7, and step
+0 reproduces wider exactly (0.4353). 19,541 tokens appear in the training queries.
+
+| λ | arm A: NQ val MRR | arm A: BEIR-4 pruned (delta vs wider [CI]) | arm B: NQ val MRR | arm B: BEIR-4 pruned (delta [CI]) |
+|---|---|---|---|---|
+| none (wider) | 0.653 | 0.4353 | 0.653 | 0.4353 |
+| 1e-5 (selected) | 0.697 | 0.4153 (-0.020 [-0.027, -0.014]) | 0.692 | 0.4234 (-0.012 [-0.017, -0.007]) |
+| 1e-4 | 0.693 | 0.4255 (-0.010 [-0.014, -0.006]) | 0.687 | 0.4291 (-0.006 [-0.009, -0.003]) |
+| 1e-3 | 0.681 | 0.4300 (-0.005 [-0.008, -0.003]) | 0.678 | 0.4322 (-0.003 [-0.005, -0.001]) |
+| 1e-2 | 0.664 | 0.4341 (-0.001 [-0.003, -0.000]) | 0.657 | 0.4351 (-0.000 [-0.001, +0.000]) |
+
+On NQ the fit works: held-out MRR rises from 0.653 to 0.697. On BEIR-4 every fitted weight table scores below
+blink's, and the further the weights move, the larger the loss. All four sets lose at the selected λ. Arm A loses
+SciFact 0.695 to 0.669, NFCorpus 0.338 to 0.328, FiQA 0.264 to 0.241 and ArguAna 0.445 to 0.424. Weights fit to one
+labelled domain (104k NQ questions) transfer worse than blink's norms, which came from contrastive training on 96M
+pairs across many sources. Both predictions were wrong. Fable predicted 0.438, and I predicted 0.437 to 0.438 with
+gains on FiQA and SciFact. Under the registered stop rule (below 0.440), the weights are closed for this method.
+
+Not tried: a multi-domain fit (the set's MS MARCO, HotpotQA, FEVER and TriviaQA splits, about 1.3M more queries)
+with early stopping on a held-out domain rather than held-out NQ, and fitting document-side weights.
+
 ## What a stronger teacher could still do
 
-These are not run, and `DESIGN.md` gives the predictions and stop rules. The cheapest test is to fit the 30,000 query
-weights directly through the formula, which is linear in them once the documents are frozen. The data would be
-`lightonai/embeddings-fine-tuning-filtered-en`, which already carries cross-encoder (mxbai-rerank-large-v2) scores, a
-stronger teacher than EmbeddingGemma-2. Fable estimates the fit at under 30 minutes on CPU and predicts 0.438 against the
-wider codebook's 0.4353. After that come fitted link values on the union of both graphs (predicted
-0.446), EmbeddingGemma-2 as a label source for a corpus with no relevance labels, or EmbeddingGemma-2 at index time.
-None of these rebuilds Shimmer from the teacher.
+The remaining rungs in `DESIGN.md` are not run. They are fitted link values on the union of both graphs (predicted
+0.446), EmbeddingGemma-2 as a label source for a corpus with no relevance labels, and EmbeddingGemma-2 at index time.
+Rung 2's result lowers the odds for rung 3, which fits link values the same way on similar data. None of these
+rebuilds Shimmer from the teacher.
 
 ## Prior evidence pointing the same way
 
@@ -92,7 +118,8 @@ None of these rebuilds Shimmer from the teacher.
 - `run_2x2.py`: builds the codebooks and scores them through `../shimmer/codebook/eval_grid.py`.
 - `results/2x2.json` and `results/perq/`: per-arm scores and per-query arrays.
 - `decomp.py` and `decomp.json`: the ablation above.
-- `peek.py`: reads the schema of the LightOn labelled set that rung 2 would use.
+- `peek.py`: reads the schema of the LightOn labelled set.
+- `fit_qw.py`, `PREDICTIONS-rung2.md`, `results/rung2_fit.json`, `results/rung2.json`, `results/qw/`: rung 2.
 - `DESIGN.md`: Fable's memo.
 - `LINEAGE.md`: sourced notes on how blink-8M and Shimmer were made; its "Short answers" section is the summary.
 - `EG2-CARD.md`: sourced notes on EmbeddingGemma-2.
