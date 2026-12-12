@@ -3833,6 +3833,14 @@ Measured on an M5 Max (128 GB) running Ternary Bonsai 2.5 27B through the PrismM
   makes the work affordable beside a GPU. (`ane-workloads/RESULTS.md`, Finding 4)
 - **Bonsai's MTP head gains 1.19x on Metal at 0.914 draft acceptance** (45.8 to 54.3 tok/s, one drafted token; prefill
   unchanged), well under the 1.9x a free verify would give. (`bonsai-metal-bench/RESULTS.md`, Finding 5)
+- **A GPU Bridge timing on a Mac overstates native Metal by about 1.3x for kernels that stream memory and
+  1.5x for kernels that loop; dispatch counts carry over unchanged.** On one M5 Max, the same kernels through
+  Chrome 158's WebGPU and through native Metal: a dispatch inside a pass cost 1.2 to 1.3 µs on the GPU through
+  either; copy and triad at 64 MB and up took 1.28 to 1.38x as long through WebGPU (about 545 GB/s natively,
+  391 to 429 through Chrome); a 4,096-step multiply-add loop with no memory traffic took 1.52 to 1.58x; a
+  matrix-vector product took 1.42 to 1.61x. Metal's fast and safe math modes differed by under 5%. Chrome
+  rounds WebGPU timestamp queries to 65.536 µs, so repeat a short kernel within one pass and divide.
+  (`metal-calib/README.md`, `results/ratio*.json`)
 - **A Metal compute kernel file compiles as C++ on Linux behind a nine-line stand-in for `<metal_stdlib>`, so a WGSL
   port of it can be checked without a Mac.** Define `kernel` and `device` as empty, `constant` as `const`, `half` as
   `_Float16` and `uint3` as a struct, pass `-Wno-unknown-attributes` for the `[[buffer(n)]]` attributes, and call each
