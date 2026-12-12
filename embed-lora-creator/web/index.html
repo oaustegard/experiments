@@ -64,13 +64,15 @@
 Ettin-17m, a text embedder in an 11.6 MB file (the same file <a href="https://austegard.com/bsky/embedders/">this comparison of query
 embedders</a> loads). It turns a query or a passage of text into a list of 768 numbers, and the passages whose numbers lie closest to
 the query's are the search results. The adapter is a LoRA, a small set of extra weights that run beside the model's own: at the
-default rank 2 it is a 93 KB file, and the model file is left as it is. You download the adapter, the model and an index (your
-passages with their numbers, ready to search). Your documents are not uploaded: cutting, training and search all run in this tab.
+default rank 2 it is a 93 KB file. You download the adapter, the model and an index (your
+passages with their numbers, ready to search). Your documents are not uploaded: reading, training and search all run in this tab.
 The page needs WebGPU and was tested in Chrome on a Mac.</p>
 <p class="small muted">Training needs pairs of a query and the passage it should find. The page makes them from the text: it takes one
 sentence out of a passage, uses it as the query, and trains the model to pick the rest of that passage out of a batch of other
-passages. <span id="claim"></span>Queries written for your passages can be added in section 2, which has a prompt for getting them
-from an AI agent.
+passages. On two public test sets with known answers, an adapter trained that way at the settings below moved nDCG@10 (a 0 to 1 score of how well the top 10
+results match the known answers) from 0.510 to 0.546 on SciFact's 5,183 passages and from 0.256 to 0.276 on NFCorpus's 3,633.
+Queries written for your passages can be added in section 2, which has a prompt for getting them from an AI agent. With the test
+sets' own training queries mixed in, SciFact reached 0.569 and NFCorpus scored 0.275, no better than without them.
 <a href="https://github.com/oaustegard/experiments/blob/main/embed-lora-creator/RESULTS.md">Write-up and measurements</a>.</p>
 <div id="env" class="small muted">Checking WebGPU…</div>
 <div id="err" class="bad small"></div>
@@ -96,7 +98,8 @@ training pair, and training needs at least as many such passages as pairs per st
 
 <h2>2. Queries <span class="n" id="qsum">optional</span></h2>
 <details id="prep"><summary>Write training queries with an AI agent</summary>
-  <p class="small">Download the passages, give them to the AI agent you use together with this prompt, and paste what it returns.
+  <p class="small">Download the passages, give them to the AI agent you use together with this prompt, and paste what it returns:
+  one JSON object per line with a <code>query</code> and the <code>id</code> of the passage it should find. The prompt asks for 200 or more.
   With 20 or more queries, every fifth is held out and scored before and after training.</p>
   <div class="row"><button id="chunksDl" disabled>Download passages (chunks.jsonl)</button><button id="promptCopy">Copy prompt</button><span id="promptStat" class="small muted"></span></div>
   <details><summary class="small">Show the prompt</summary><pre id="promptText" style="white-space:pre-wrap"></pre></details>
@@ -117,11 +120,14 @@ training pair, and training needs at least as many such passages as pairs per st
 <div class="bar"><div id="prog"></div></div>
 <svg id="plot" width="100%" height="120" viewBox="0 0 600 120" preserveAspectRatio="none" style="display:none"></svg>
 <p class="small muted">At 32 pairs per step, a step reads 64 texts: 32 queries and their 32 passages. With look-alike batches on,
-a step's passages are one random passage and the ones the untrained model finds most similar to it, so the model has to tell
+a step's passages are one random passage and the ones the model finds most similar before training to it, so the model has to tell
 similar passages apart; with it off they are drawn at random. Rank sets the adapter's size: about 93 KB at rank 2 and four times that
 at rank 8. The seed fixes the random choices, so the same files, settings and seed train on the same pairs. Stop ends the run and keeps
-what the adapter has learned so far. <span id="speed"></span>The first run also downloads the model and embeds every passage once.
-Fewer pairs per step need less GPU memory.</p>
+what the adapter has learned so far. On a Mac with an Apple GPU, 300 steps of 32 pairs took 26 seconds and embedding 5,183 passages took 2 seconds. More steps
+helped on SciFact: in one run with random batches, 1,000 steps scored 0.557 where 300 scored 0.545. Rank 8 scored 0.548 there, and
+8 pairs per step scored 0.525, so lower the pairs only if the GPU runs out of memory. A first run downloads the model and embeds
+every passage once before training starts. The page keeps up to 200 passages out of training and reports, before and after, how
+high a sentence taken from each of them ranks its own passage (MRR@10, from 0 to 1).</p>
 
 <h2>4. Result</h2>
 <div id="result" class="muted small">Train an adapter to see scores.</div>
@@ -141,13 +147,13 @@ Fewer pairs per step need less GPU memory.</p>
   <p class="small">The adapter only works with the model file it was trained against; its header records that file's SHA-256. The
   index holds your passages and their vectors made with the adapter, so search queries must be embedded with the adapter too.
   Queries take the prefix <code>Represent this sentence for searching relevant passages: </code>; passages take none.</p>
-  <p class="small">Unzip the model and the index next to your page. The model folder holds <code>model.onnx</code> (the weights),
+  <p class="small">Unzip the model and the index next to your page; <code>my-corpus</code> below is the file name set above. The model folder holds <code>model.onnx</code> (the weights, 11.6 MB),
   <code>manifest.json</code>, <code>meta.json</code> and <code>tokenizer.json</code>. The index folder holds <code>index.json</code>
   (counts, the vector size, the model's and adapter's hashes), <code>chunks.jsonl</code> (one passage per line) and
-  <code>vectors.f32</code> (one row of 768 float32 numbers per passage, in the same order, each of length 1). The adapter file is a
+  <code>vectors.f32</code> (one row of 768 float32 numbers per passage, in the same order, each row scaled to unit length). The adapter file is a
   JSON header followed by float16 weights; <a href="https://github.com/oaustegard/experiments/blob/main/embed-lora-creator/web/adapter.js">adapter.js</a>
   reads and writes it.</p>
-  <pre>// Browser, WebGPU. The model's weights stay as shipped and the adapter's run beside them.
+  <pre>// Browser, WebGPU.
 const web = "https://austegard.com/experiments/embed-lora-creator/web/";
 const { loadModel, topK } = await import(web + "creator.js");
 const { LoraEmbedEngine } = await import(web + "engine.js");
@@ -164,16 +170,16 @@ const passages = (await (await fetch("./my-corpus/chunks.jsonl")).text()).trim()
 const q = await engine.embed([model.encode("my question", model.queryPrompt)]);   // 768 numbers
 for (const hit of topK(q, vectors, 768, 5)) console.log(hit.score.toFixed(3), passages[hit.doc].text);
 
-# Python, CPU: run/model.py from github.com/oaustegard/experiments, folder embed-lora-creator
+# Python, CPU, with numpy, torch and tokenizers. Run it from embed-lora-creator/run in github.com/oaustegard/experiments.
 from model import Package, load_adapter, embed, encode, QUERY_PROMPT
 pkg = Package("e17c-t4-w8L63")                       # the unzipped model folder
 model, header = load_adapter("my-corpus.lora", pkg)
-q = embed(model, [encode(pkg.tokenizer(), "my question", QUERY_PROMPT)])   # compare with vectors.f32 by dot product</pre>
+q = embed(model, [encode(pkg.tokenizer(), "my question", QUERY_PROMPT)])   # 768 numbers; the passage with the largest dot product in vectors.f32 is the top hit</pre>
 </details>
 </main>
 
 <script type="module">
-const BUILD = "2026-12-12-1";
+const BUILD = "2026-12-12-3";
 const relay = window.Relay ?? { start() {}, log() {}, warn() {}, error() {} };
 relay.start({ page: "embed-lora-creator", build: BUILD });
 // A cached copy of this page reloads itself once when build.json names a newer build.

@@ -147,6 +147,21 @@
       "blurb": "Define a decision as questions with fixed options, label cases, and train a 0.5 MB specialist for a 10 MB Ettin-17m decision model on your GPU; it loads into the Spiky Ball Decider unchanged"
     },
     {
+      "title": "Embedding Adapter Creator",
+      "experiment": "embed-lora-creator",
+      "path": [
+        "embed-lora-creator/web",
+        "kb-packer-web/vendor/lexkb-web.mjs",
+        "gpu-bridge/web/relay.js",
+        "_lib/wgsl/runtime.js",
+        "_lib/wgsl/kernels.js",
+        "_lib/wgsl/train/spec.js",
+        "_lib/wgsl/train/kernels.js",
+        "_lib/wgsl/train/nce.js"
+      ],
+      "blurb": "Drop a set of documents and train a 93 KB adapter that tunes the 11.6 MB Ettin-17m search model to them on your GPU, with no written queries; download the adapter, the model and a searchable index of your passages"
+    },
+    {
       "title": "Sky Labeler starters",
       "experiment": "sky-labeler-starters",
       "path": "sky-labeler-starters/out",

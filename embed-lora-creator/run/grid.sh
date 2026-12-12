@@ -28,6 +28,11 @@ ARMS=(
   # longer runs
   "--data scifact --pairs sup --steps 1000 --eval-at 300"
   "--data scifact --pairs sup --head train --steps 1000 --eval-at 300"
+  # the head pair at four times the learning rate
+  "--data scifact --pairs sup --lr 2e-3"
+  "--data scifact --pairs sup --head train --lr 2e-3"
+  "--data nfcorpus --pairs sup --head train --lr 2e-3"
+  "--data nfcorpus --pairs sup --lr 2e-3"
 )
 PART=${1:-0}; THREADS=${2:-0}
 [ "$THREADS" -gt 0 ] && export OMP_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS

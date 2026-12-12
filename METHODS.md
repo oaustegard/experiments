@@ -2157,6 +2157,19 @@ the result.
   table. A fully fine-tuned model lost 0.0075 to the same packing (browser-decider). The fp16 adapter
   itself cost nothing: on an fp32 base it matched PyTorch (0.704 vs 0.704). Fake-quantize the frozen base
   before LoRA training, as QLoRA does. (`adapter-library/RESULTS.md`, system v0.1.0)
+- **A LoRA for an embedder can be trained from the corpus alone, with one sentence of a passage as the
+  query.** Inverse-cloze pairs (a sentence against its passage without it) with in-batch negatives, rank 2 on
+  every layer of the Ettin-17m embedder in its 11.6 MB int8 file, output matrix frozen, 300 steps of 32 pairs:
+  mean nDCG@10 over three seeds went from 0.510 to 0.546 on SciFact and from 0.256 to 0.276 on NFCorpus. The
+  starting scores are low because the page reads 128 tokens of a passage. Training on a data set's own
+  training queries in place of the text pairs scored 0.585 on SciFact and 0.249 on NFCorpus, below its
+  starting score; alternating the two kinds of pair scored 0.569 and 0.275. Filling a batch with a passage's
+  nearest neighbours under the starting model matched random batches on SciFact and led by 0.005 on NFCorpus.
+  (`embed-lora-creator/RESULTS.md`)
+- **Check a learning rate on a second data set before adopting it.** Raising a rank-2 embedder LoRA's rate
+  from 5e-4 to 2e-3 lifted SciFact nDCG@10 from 0.585 to 0.636 when training on the set's own queries
+  (three seeds, output matrix frozen). The same change took NFCorpus from 0.249 to 0.205, below the 0.256 of
+  the model with no adapter. (`embed-lora-creator/RESULTS.md` findings 4 and 5)
 - **Route among adapters with a decision-model adapter that reads their descriptions, and don't split a
   task into sub-topic adapters that share its questions.** On 12 Typed Decisions families (3 per
   workflow), a LoRA router on frozen Ettin-17m with one described option per adapter plus `none` routed

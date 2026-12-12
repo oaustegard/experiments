@@ -1,11 +1,11 @@
 {
  "pass": true,
  "gpu": "swiftshader",
- "steps": 2,
+ "steps": 3,
  "checks": {
   "demo corpus cut into passages": {
    "pass": true,
-   "nChunks": 23
+   "nChunks": 29
   },
   "queries import matches ids and counts the rest as skipped": {
    "pass": true,
@@ -14,44 +14,44 @@
   },
   "the page trains and scores": {
    "pass": true,
-   "status": "done: 2 steps",
+   "status": "done: 3 steps",
    "err": "",
    "run": {
     "rank": 2,
     "pairs": 4,
-    "steps": 2,
+    "steps": 3,
     "mode": "cloze",
     "hard": true,
     "seed": 0,
-    "ms": 80784,
+    "ms": 138705,
     "before": {
      "cloze": {
-      "n": 4,
-      "hit@1": 0.5,
-      "hit@10": 1,
-      "mrr@10": 0.6000000000000001
+      "n": 5,
+      "hit@1": 0.6,
+      "hit@10": 0.8,
+      "mrr@10": 0.6222222222222222
      }
     },
     "after": {
      "cloze": {
-      "n": 4,
-      "hit@1": 0.5,
-      "hit@10": 1,
-      "mrr@10": 0.6000000000000001
+      "n": 5,
+      "hit@1": 0.6,
+      "hit@10": 0.8,
+      "mrr@10": 0.6222222222222222
      }
     },
-    "chunks": 23,
+    "chunks": 29,
     "queries": 0,
-    "loss_start": 1.0321985483169556,
-    "loss_end": 1.0321985483169556,
-    "build": "2026-12-12-1"
+    "loss_start": 1.2550118764241536,
+    "loss_end": 1.2550118764241536,
+    "build": "2026-12-12-3"
    },
    "table": 2,
-   "wallS": 230
+   "wallS": 306
   },
   "the adapter in the packed engine gives the trainer's vectors": {
    "pass": true,
-   "minCos": 0.9999999434710376
+   "minCos": 0.9999999616437852
   },
   "the engine without an adapter gives the base vectors": {
    "pass": true,
@@ -60,16 +60,16 @@
   "the adapter changes the vectors": {
    "pass": true,
    "cos": [
-    0.999881,
-    0.999462,
-    0.999797,
-    0.999804,
-    0.999935
+    0.99989,
+    0.999876,
+    0.999888,
+    0.999888,
+    0.999944
    ]
   },
   "adapter file size": {
    "pass": true,
-   "bytes": 93192,
+   "bytes": 93196,
    "rank": 2
   },
   "model and index zips are written": {
@@ -79,7 +79,7 @@
   "the usage snippet's calls find a passage on a default device": {
    "pass": true,
    "top": 3,
-   "score": 1,
+   "score": 1.0000001192092896,
    "errs": [],
    "prompt": 1379
   },
