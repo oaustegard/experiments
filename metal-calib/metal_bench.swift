@@ -6,14 +6,16 @@
 //   cd metal-calib && swiftc -O metal_bench.swift -o metal_bench
 //   python3 -m _lib.gpulease run --exclusive --name metal-calib -- metal-calib/metal_bench   (from the repo root)
 //
-// Options: --quick (small sizes), --out PATH (default results/metal.json beside
-// the binary), --kernels PATH (default kernels.metal beside the binary).
+// Options: --quick (small sizes), --safe-math (compile kernels.metal with Metal's safe math mode;
+// the default is Metal's own, fast), --out PATH (default results/metal.json beside the binary, or
+// results/metal-safe.json with --safe-math), --kernels PATH (default kernels.metal beside the binary).
 import Foundation
 import Metal
 
 // ---------------------------------------------------------------- arguments
 
 var quick = false
+var safeMath = false
 var outPath: String? = nil
 var kernelsPath: String? = nil
 do {
@@ -21,6 +23,7 @@ do {
     while let a = it.next() {
         switch a {
         case "--quick": quick = true
+        case "--safe-math": safeMath = true
         case "--out": outPath = it.next()
         case "--kernels": kernelsPath = it.next()
         default:
@@ -45,7 +48,13 @@ guard let queue = device.makeCommandQueue() else { fail("no command queue") }
 let kernelsURL = kernelsPath.map { URL(fileURLWithPath: $0) } ?? here.appendingPathComponent("kernels.metal")
 guard let source = try? String(contentsOf: kernelsURL, encoding: .utf8) else { fail("cannot read \(kernelsURL.path)") }
 let library: MTLLibrary
-do { library = try device.makeLibrary(source: source, options: nil) } catch { fail("kernels.metal did not compile: \(error)") }
+// Metal's default math mode is fast: the compiler may fuse and reorder floating-point operations.
+// --safe-math turns that off, for comparison with a WebGPU implementation that compiles differently.
+let compileOptions = MTLCompileOptions()
+if safeMath {
+    if #available(macOS 15.0, *) { compileOptions.mathMode = .safe } else { compileOptions.fastMathEnabled = false }
+}
+do { library = try device.makeLibrary(source: source, options: compileOptions) } catch { fail("kernels.metal did not compile: \(error)") }
 
 var pipelines: [String: MTLComputePipelineState] = [:]
 func pipeline(_ name: String) -> MTLComputePipelineState {
@@ -338,6 +347,7 @@ let result: [String: Any] = [
     "backend": "metal",
     "schema": 1,
     "quick": quick,
+    "math_mode": safeMath ? "safe" : "fast (Metal's default)",
     "date": ISO8601DateFormatter().string(from: Date()),
     "device": [
         "name": device.name,
@@ -354,7 +364,7 @@ let result: [String: Any] = [
     ] as [String: Any],
     "tests": tests,
 ]
-let outURL = outPath.map { URL(fileURLWithPath: $0) } ?? here.appendingPathComponent("results/metal.json")
+let outURL = outPath.map { URL(fileURLWithPath: $0) } ?? here.appendingPathComponent(safeMath ? "results/metal-safe.json" : "results/metal.json")
 do {
     try FileManager.default.createDirectory(at: outURL.deletingLastPathComponent(), withIntermediateDirectories: true)
     let data = try JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys])

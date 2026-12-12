@@ -91,19 +91,25 @@ runs (`_lib/gpulease.py`).
 ```sh
 (cd metal-calib && swiftc -O metal_bench.swift -o metal_bench)
 python3 -m _lib.gpulease run --exclusive --name metal-calib -- metal-calib/metal_bench
+python3 -m _lib.gpulease run --exclusive --name metal-calib -- metal-calib/metal_bench --safe-math
 ```
 
 It reads `kernels.metal` from beside the binary, compiles it at start, and writes
-`metal-calib/results/metal.json`. `--quick` uses small sizes. Then check that Metal computed the
-same values as the CPU reference, and divide the two results:
+`metal-calib/results/metal.json`. `--quick` uses small sizes. Metal compiles kernels in its fast
+math mode by default, which lets the compiler fuse and reorder floating-point operations;
+`--safe-math` turns that off and writes `results/metal-safe.json`. Run both, since it is not known
+which mode the browser's WebGPU layer uses. Then check that Metal computed the same values as the
+CPU reference, and divide the two results:
 
 ```sh
 python3 metal-calib/test/compare_checks.py metal-calib/results/cpu_reference.json metal-calib/results/metal.json
-python3 metal-calib/compare.py
+python3 metal-calib/test/compare_checks.py metal-calib/results/cpu_reference.json metal-calib/results/metal-safe.json
+python3 metal-calib/compare.py                                   # fast math
+python3 metal-calib/compare.py metal-calib/results/metal-safe.json  # safe math
 ```
 
 `compare.py` prints each row's median time on both sides and the ratio WebGPU / Metal, on GPU time
-where both have it, and writes `results/ratio.json`.
+where both have it, and writes `results/ratio.json` (or `results/ratio-safe.json`).
 
 ## Run the WebGPU half
 

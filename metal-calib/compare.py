@@ -3,7 +3,7 @@
     python3 metal-calib/compare.py [metal.json] [webgpu.json]     (defaults: results/ beside this file)
 
 Prints a Markdown table of median times and the ratio WebGPU / Metal for each row both results
-have, and writes results/ratio.json. A ratio above 1 is what the browser's WebGPU layer costs on
+have, and writes results/ratio.json (ratio-safe.json for metal-safe.json). A ratio above 1 is what the browser's WebGPU layer costs on
 top of native Metal. GPU time is compared where both sides have it, wall time otherwise.
 """
 import json
@@ -52,7 +52,7 @@ def main():
     metal, web = load(metal_path), load(web_path)
     m, w = rows(metal["tests"]), rows(web["tests"])
     table = []
-    print(f"Metal: {metal.get('device', {}).get('name')} | WebGPU: {web.get('device', {}).get('machine') or web.get('device', {}).get('adapter', {}).get('architecture')}\n")
+    print(f"Metal: {metal.get('device', {}).get('name')}, math {metal.get('math_mode')} | WebGPU: {web.get('device', {}).get('machine') or web.get('device', {}).get('adapter', {}).get('architecture')}\n")
     print("| test | row | clock | Metal | WebGPU | WebGPU / Metal |\n|---|---|---|---|---|---|")
     for key in m:
         if key not in w:
@@ -66,7 +66,8 @@ def main():
     missing = sorted(set(m) ^ set(w))
     if missing:
         print(f"\nIn only one result: {missing}")
-    out = HERE / "results" / "ratio.json"
+    stem = metal_path.stem
+    out = HERE / "results" / ("ratio" + (stem[len("metal"):] if stem.startswith("metal") else "-" + stem) + ".json")
     json.dump({"metal": str(metal_path.name), "webgpu": str(web_path.name), "rows": table}, open(out, "w"), indent=1)
     print(f"\nwrote {out}")
 
