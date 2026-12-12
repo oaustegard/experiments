@@ -49,7 +49,7 @@ def mine_terms(docs, tok, min_df):
                 k = key(c); seen.add(k); shape.setdefault(k, Counter())[c] += 1
         df.update(seen)
     out = []
-    for k, n in df.most_common():
+    for k, n in sorted(df.items(), key=lambda kv: (-kv[1], kv[0])):   # ties by key: most_common's tie order follows string hashing
         if n < min_df:
             break
         s = shape[k].most_common(1)[0][0]

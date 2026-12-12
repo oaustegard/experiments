@@ -2,9 +2,10 @@
 
     python3 agent_aliases.py <msd|scifact|nfcorpus> [max terms, default 3000]
 
-Calls `claude -p --model haiku` with no tools, four at a time, 150 terms a call. Raw replies go to agent/raw/<set>/,
+Calls `claude -p --model haiku` with no tools, four at a time, 150 terms a call. Raw replies go to agent/raw/<set>/ (named by a hash of prompt and batch),
 token counts and cost to agent/log_<set>.json, the overlay to overlays/<set>/agent.json. No query is read.
 """
+import hashlib
 import json
 import re
 import subprocess
@@ -19,6 +20,11 @@ BATCH = 150
 PROMPT = (HERE / "agent" / "PROMPT.md").read_text()
 SYSTEM = "You write JSON lines and nothing else: no prose, no code fence."
 SENT = re.compile(r"(?<=[.!?])\s+")
+
+
+def cache_name(body):
+    """A reply's cache file, named by the prompt and the batch it answers."""
+    return f"{hashlib.sha1((PROMPT + body).encode()).hexdigest()[:16]}.jsonl"
 
 
 def snippets(docs, concepts, vocab):
@@ -87,10 +93,10 @@ def main(name, cap):
     raw = HERE / "agent" / "raw" / name; raw.mkdir(parents=True, exist_ok=True)
 
     def one(b):
-        f = raw / f"{b:03d}.jsonl"
+        body = "\n".join(f"{concepts[i][0]}\t{snip.get(i, '')}" for i in batches[b])
+        f = raw / cache_name(body)
         if f.exists():
             return parse(f.read_text()), {}, 0.0
-        body = "\n".join(f"{concepts[i][0]}\t{snip.get(i, '')}" for i in batches[b])
         text, usage, cost = ask(PROMPT + "\n\n" + body)
         f.write_text(text)
         return parse(text), usage, cost

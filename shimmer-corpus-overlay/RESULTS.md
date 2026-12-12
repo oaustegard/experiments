@@ -18,8 +18,9 @@ MSD is scored by recall@10 (the share of a query's relevant documents in the top
 nDCG@10 (0 to 1, how well the top 10 match the known relevant documents). *Stock* is Shimmer unchanged. An *overlay* is the
 edit: a list of *concepts*, each a set of surface forms, and optional weighted *links* between concepts. Each
 concept gets one new vocabulary row; wherever one of its surfaces appears in a document or a query, the
-concept's token is appended after it. *Term rows* are concepts with one surface each: corpus words the
-tokenizer splits into three or more pieces, and hyphenated symbols. The *hand dictionary* is the alias
+concept's token is appended after it. *Term rows* are concepts with one surface each: corpus words of three or more
+characters that the tokenizer splits into two or more pieces, and hyphenated symbols that contain a digit,
+two capitals or a Greek letter. The *hand dictionary* is the alias
 dictionary built for this catalog in `shimmer/domain-msd/` from catalog names and HGNC, the human gene
 naming database. *Packed* Ettin-17m is the 11.6 MB int8 file of that embedder from `embed-lora-creator/`;
 it makes one vector per text by averaging its token states (*pooling*). A *late-interaction* model keeps one
@@ -237,3 +238,28 @@ Limits. The synonym gain is measured on one catalog. The alias list and hand dic
 the interval. The fusion comparisons in `results/partners_extra.json` were computed after the cold read, from the saved per-query scores. Fusion weights come from development queries of the same set; a corpus with no queries would
 have to use a fixed weight (0.5 was picked for 8 of 14 fusions on SciFact; NFCorpus picks ranged from 0.125 to 4). The MaxSim
 probe of the packed model was run at 128 tokens only.
+
+### Round 2 (2026-12-12): a recipe for any corpus
+
+`RECIPE.md` and `recipe.py` turn the alias list into a build step for any JSONL corpus: mine terms, ask Haiku,
+apply the alias overlay, save the model and index, search. Questions: what row weight to use when a corpus
+has no labelled queries, and does the build reproduce Round 1.
+
+- **Row weight.** Development-query scores by `g` for each overlay are in `results/g_sweep_dev.json`. The
+  alias list at `g` = 1 is at or above stock on all three sets (MSD 0.773 against 0.627, SciFact 0.722
+  against 0.711, NFCorpus 0.321 against 0.319); at `g` = 8 SciFact falls to 0.622. On test, the alias list at
+  `g` = 1 scores MSD 0.812 (+0.189 [0.158, 0.218]), SciFact 0.700 (+0.012 [0.004, 0.020]) and NFCorpus 0.338
+  (+0.001 [-0.002, 0.004]). This is the recipe's default. (`results/g_sweep_dev.json`, `default_g1_test`)
+- **Reproduction.** From the MSD corpus as JSONL, its 115 development queries, the Round 1 term list and the
+  cached replies, `recipe.py build` picks the alias list at `g` = 8 and the saved model scores 0.8639 on test,
+  as in Round 1.
+- **Haiku variance.** A build that mined the terms afresh asked Haiku again ($0.108): 804 groups and 0.8618 on
+  test, against 799 and 0.8639. Those replies are not kept in the repository.
+- **Term order.** `mine_terms` ordered terms of equal document frequency by Python's string-hash order, which
+  changes between processes, so the batches sent to Haiku differed between runs. It now orders them by
+  frequency, then alphabetically; rerunning `mine.py` gives a different order from the committed term lists.
+  Cached replies are now named by a hash of the prompt and the batch they answer.
+- **Late interaction on MSD.** `mxbai-edge-colbert-v0-17m` on raw text scores 0.701 on MSD, below Shimmer with
+  the alias list (0.864). Fused with it, 0.868 (+0.004 over the alias list); BM25 fused with the alias list
+  scores 0.859. (`results/partners_msd.json`)
+

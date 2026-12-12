@@ -6618,6 +6618,12 @@ are measured on the actual prompt shape. Ember accepts `minimal`, which `claude 
 - **Try MaxSim over an embedder's token states before training a late-interaction head.** The packed
   Ettin-17m, untrained for it, scored 0.587 on SciFact that way against 0.510 pooled (+0.077 [0.043, 0.108]); the trained
   `mxbai-edge-colbert-v0-17m` scores 0.731. (`shimmer-corpus-overlay/results/partners_scifact.json`)
+- **Without labelled queries, add a Shimmer overlay at row weight 1.** The alias list's best weight on MSD (8)
+  costs SciFact 0.09 nDCG@10 below stock; at 1 it scored at or above stock on all three sets' development
+  queries. (`shimmer-corpus-overlay/results/g_sweep_dev.json`)
+- **Order ties explicitly when a list feeds a cache or a batch.** `Counter.most_common` orders equal counts by
+  insertion, which for strings collected through a set follows per-process hash randomisation; the term
+  batches sent to Haiku changed between runs until ties were sorted by key. (`shimmer-corpus-overlay/mine.py`)
 - **`pip install pylate` downgrades torch.** It pulled torch 2.11.0 over 2.15.0; reinstall the CPU wheel
   after it.
 
