@@ -162,7 +162,7 @@ with it reaches. The plan and eight predictions are the addendum in [`PLAN.md`](
 runs. `run/first_pass.py` ports both BM25 scorers from the page's `search.js`; on 15 queries over the posts its
 scores match the page's own JavaScript, run in Node, to 2e-6.
 
-Replacing terms BM25 with tokens is better on every data set here. On the posts, the page's current fusion puts
+Replacing terms BM25 with tokens is better on every data set here. On the posts, the fusion the page ran at the time puts
 the wanted post in the top 10 less often than its text BM25 does alone, and text BM25 fused with tokens comes
 within 0.02 of Hybrid mode on that measure.
 
@@ -232,7 +232,7 @@ different BM25 implementation with other settings.
 1. **Tokens beat terms BM25 on every data set**: by 0.21 (keyword) and 0.24 (natural language) in top-10 rate
    on the posts, 0.175 macro nDCG@10 on the BEIR sets, and 0.48 R@10 on MSD alias text, where analyte names are
    split into word pieces that a whole-word lookup cannot find.
-2. **The page's current fusion is worse than its text BM25 alone on the posts.** Reciprocal rank fusion gives
+2. **The fusion the page ran at the time is worse than its text BM25 alone on the posts.** Reciprocal rank fusion gives
    both rankings equal say, so a much weaker second ranking pushes the wanted post down.
 3. **Text BM25 fused with tokens beats both of its parts on the BEIR sets** (0.470 against 0.427 and 0.442). On
    the posts it beats text BM25 (+0.013 keyword and +0.029 natural language in top-10 rate, +0.02 and +0.03 in
