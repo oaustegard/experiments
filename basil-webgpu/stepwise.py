@@ -25,18 +25,21 @@ class Stepper:
         so = ort.SessionOptions()
         so.intra_op_num_threads = threads
         self.sess = ort.InferenceSession(model_path, so, providers=["CPUExecutionProvider"])
+        # KV slots follow the graph: 2 + 5S + 7 executed steps for S loops (29 at S=4)
+        self.kv_in = [i.name for i in self.sess.get_inputs() if i.name.startswith("past_key_values.")]
+        self.kv_out = [n.replace("past_key_values.", "present.") for n in self.kv_in]
         self.reset()
         self.pass_seconds = []
 
     def reset(self):
-        self.kv = [np.zeros((1, HEADS, 0, HEAD_DIM), np.float32) for _ in KV_IN]
+        self.kv = [np.zeros((1, HEADS, 0, HEAD_DIM), np.float32) for _ in self.kv_in]
         self.cache_len = 0
 
     def _feeds(self, ids, lo, sigma, latent, noise):
         f = {"input_ids": np.asarray(ids, np.int64).reshape(1, BLOCK),
              "positions": np.arange(lo, lo + BLOCK, dtype=np.int64)[None],
              "sigma": np.array([sigma], np.float32), "latent": latent, "loop_noise": noise}
-        f.update(zip(KV_IN, self.kv))
+        f.update(zip(self.kv_in, self.kv))
         return f
 
     def extend(self, ids, noise):
@@ -44,7 +47,7 @@ class Stepper:
         sigma 0, zero latent; keep only the KV."""
         t = time.time()
         z = np.zeros((1, BLOCK, DIM), np.float32)
-        self.kv = self.sess.run(KV_OUT, self._feeds(ids, self.cache_len, 0.0, z, noise))
+        self.kv = self.sess.run(self.kv_out, self._feeds(ids, self.cache_len, 0.0, z, noise))
         self.cache_len += BLOCK
         self.pass_seconds.append(time.time() - t)
 

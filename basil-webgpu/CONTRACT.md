@@ -15,7 +15,7 @@ which outputs you fetch:
 | **extend** (cache a finished block) | the block's 32 committed tokens | `0.0` | zeros | `present.*` only |
 | **denoise** (refine the current block) | the block's current 32 tokens `xt` | `-ln(alpha)` | zeros on the block's first pass, else the previous pass's `latent_out` | `token`, `prob`, `entropy`, `latent_out` |
 
-## Inputs (63: 5 fixed + 58 KV)
+## Inputs (5 fixed + 2 per KV slot: 63 at the trained S=4, see KV layout)
 
 | name | dtype | shape | meaning |
 |---|---|---|---|
@@ -42,7 +42,10 @@ Full `[32, 65536]` logits never leave the graph.
 
 ## KV layout
 
-- 29 slots (2 + 5×4 + 7 executed blocks), **indexed by executed step, not by layer**. Execution order is layers
+- 2 + 5S + 7 slots for a graph with S core loops (29 slots at the trained S=4; S is 1..11), **indexed by executed step, not by layer**.
+  `past_key_values.{i}.*` / `present.{i}.*` run over i in 0..2+5S+6, and a host reads S from the graph's input names.
+  The KV size per cached block scales with the slot count: 0.524 MB per slot (7.3 MB at S=1, 15.2 MB at S=4, 33.6 MB at S=11).
+  The text below describes S=4. Execution order is layers
   `0,1 | 2,3,4,5,6 | 2,3,4,5,6 | 2,3,4,5,6 | 2,3,4,5,6 | 7,...,13`. The looped
   layers produce different keys on each of their 4 visits, so slots 2..21 are
   four separate sets. Treat the 58 tensors as opaque.
@@ -55,7 +58,7 @@ Full `[32, 65536]` logits never leave the graph.
 - The empty cache is 58 tensors of shape `[1, 32, 0, 64]`. In onnxruntime-web
   create these as CPU tensors (`new ort.Tensor('float32', new Float32Array(0), [1,32,0,64])`);
   a zero-length tensor cannot be a GPU buffer.
-- Size: 15.2 MB per cached block (58 x 32 heads x 32 tokens x 64 x 4 bytes).
+- Size: 15.2 MB per cached block at S=4 (58 x 32 heads x 32 tokens x 64 x 4 bytes); 2 x (2 + 5S + 7) tensors in general.
   A 64-token prompt plus 256 new tokens is 10 blocks = 152 MB.
 
 ## Prompt token ids

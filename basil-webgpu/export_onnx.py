@@ -13,16 +13,18 @@ import onnx
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from basil_ref import BasilRef, N_STEPS, StepGraph  # noqa: E402
+from basil_ref import BasilRef, StepGraph  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--ckpt", default="/home/user/basil-artifacts/hf")
 ap.add_argument("--out", default="/home/user/basil-artifacts/basil1b_step_fp32.onnx")
+ap.add_argument("--loops", type=int, default=None, help="core loop count S (default: trained 4); steps = 2 + 5S + 7")
 ap.add_argument("--opset", type=int, default=17)
 a = ap.parse_args()
 
 model = BasilRef.load(a.ckpt)
-graph = StepGraph(model).eval()
+graph = StepGraph(model, a.loops).eval()
+N_STEPS = graph.n_steps
 H, hd, D = 32, 64, 2048
 P = 32
 args = (torch.zeros(1, 32, dtype=torch.int64), torch.arange(P, P + 32, dtype=torch.int64)[None],

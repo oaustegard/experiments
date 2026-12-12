@@ -1,19 +1,27 @@
 // Host-side decoding loop over the ONNX step graph: port of stepwise.py (see ../CONTRACT.md).
 // The KV cache stays on the GPU: present.* outputs are gpu-buffer tensors fed straight back as the
 // next extend/denoise past. Only token/prob (32 numbers each) are downloaded per denoise pass.
-export const N_STEPS = 29, BLOCK = 32, DIM = 2048, HEADS = 32, HEAD_DIM = 64, VOCAB = 65536, NOISE_EPS = 1e-3;
-const KV_IN = [], KV_OUT = [];
-for (let i = 0; i < N_STEPS; i++) for (const k of ['key', 'value']) { KV_IN.push(`past_key_values.${i}.${k}`); KV_OUT.push(`present.${i}.${k}`); }
+export const N_STEPS = 29, MAX_LOOPS = 11, BLOCK = 32, DIM = 2048, HEADS = 32, HEAD_DIM = 64, VOCAB = 65536, NOISE_EPS = 1e-3;
+// Executed steps for S core loops: 2 + 5S + 7 (29 at the trained S=4). KV slots are indexed by executed step.
+export const stepsFor = (loops) => 2 + 5 * loops + 7;
+const kvNames = (n) => {
+  const kin = [], kout = [];
+  for (let i = 0; i < n; i++) for (const k of ['key', 'value']) { kin.push(`past_key_values.${i}.${k}`); kout.push(`present.${i}.${k}`); }
+  return { kin, kout };
+};
+// The step count a session was exported with, read from its input names (not a constant).
+export const stepsOf = (session) => session.inputNames.filter((n) => n.startsWith('past_key_values.') && n.endsWith('.key')).length;
 
 // alpha[s] = eps + (1-eps)*(1 - t[s]), t = linspace(1,0,33)  ->  sigma[s] = -ln(alpha[s])
 export const sigmas = Array.from({ length: BLOCK + 1 }, (_, s) => -Math.log(Math.max(Math.fround(NOISE_EPS + (1 - NOISE_EPS) * (s / BLOCK)), 1e-12)));
 
 // externalData: [{path, data}] — one entry per external-data file the graph names (one .data, or the R2 shards).
-export async function createSession(ort, { ep, modelBytes, externalData, log = () => {} }) {
+// loops: the graph's core loop count, only used to name the KV outputs that stay on the GPU.
+export async function createSession(ort, { ep, modelBytes, externalData, loops = 4, log = () => {} }) {
   const opts = { executionProviders: [ep], graphOptimizationLevel: 'all', externalData };
   if (ep === 'webgpu') {
     const pref = { latent_out: 'gpu-buffer' };
-    for (const n of KV_OUT) pref[n] = 'gpu-buffer';
+    for (const n of kvNames(stepsFor(loops)).kout) pref[n] = 'gpu-buffer';
     opts.preferredOutputLocation = pref;
   }
   const t = performance.now();
@@ -28,13 +36,23 @@ const disposeAll = (ts) => { for (const t of ts) if (isGpu(t)) t.dispose(); };
 export class Engine {
   constructor(ort, session) {
     this.ort = ort; this.session = session;
+    this.steps = stepsOf(session);
+    this.loops = (this.steps - 9) / 5;
+    if (!Number.isInteger(this.loops) || this.loops < 1) throw new Error(`graph has ${this.steps} KV steps, not 2 + 5S + 7`);
+    ({ kin: this.KV_IN, kout: this.KV_OUT } = kvNames(this.steps));
     this.zeros = new ort.Tensor('float32', new Float32Array(BLOCK * DIM), [1, BLOCK, DIM]);   // never disposed, reused
     this.resetCache();
+  }
+  // Free the GPU buffers and the session. Call before creating another session over the same weights.
+  async dispose() {
+    if (this.kv) disposeAll(this.kv);
+    this.kv = [];
+    await this.session.release();
   }
   resetCache() {
     if (this.kv) disposeAll(this.kv);
     // zero-length past: a CPU tensor (a zero-sized tensor cannot be a GPU buffer)
-    this.kv = KV_IN.map(() => new this.ort.Tensor('float32', new Float32Array(0), [1, HEADS, 0, HEAD_DIM]));
+    this.kv = this.KV_IN.map(() => new this.ort.Tensor('float32', new Float32Array(0), [1, HEADS, 0, HEAD_DIM]));
     this.cacheLen = 0;
   }
   _feeds(ids, lo, sigma, latent, noise) {
@@ -45,14 +63,14 @@ export class Engine {
       sigma: new T('float32', new Float32Array([sigma]), [1]),
       latent, loop_noise: new T('float32', noise, [1, BLOCK, DIM]),
     };
-    KV_IN.forEach((n, i) => { f[n] = this.kv[i]; });
+    this.KV_IN.forEach((n, i) => { f[n] = this.kv[i]; });
     return f;
   }
   // Clean pass over one committed block: sigma 0, zero latent, fetch present.* only; they replace the cache.
   async extend(ids, noise) {
-    const out = await this.session.run(this._feeds(ids, this.cacheLen, 0.0, this.zeros, noise), KV_OUT);
+    const out = await this.session.run(this._feeds(ids, this.cacheLen, 0.0, this.zeros, noise), this.KV_OUT);
     const old = this.kv;
-    this.kv = KV_OUT.map((n) => out[n]);
+    this.kv = this.KV_OUT.map((n) => out[n]);
     disposeAll(old);
     this.cacheLen += BLOCK;
   }

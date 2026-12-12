@@ -162,22 +162,25 @@ class Backbone(nn.Module):
         self.output = nn.Linear(dim, cfg["vocab_size"], bias=False)
         self.loophole_norm = _LoopholeNorm(dim)
         self.loop_write = _LoopWrite(dim)
+        self.cfg_loops = cfg["loop_inference_loops"]
+        self.n_layers = cfg["n_layers"]
         ll = cfg["loop_layers"]
-        n = cfg["loop_inference_loops"]
-        lo, hi = ll[0], ll[-1] + 1
-        # (layer index, loop iteration or None), in execution order
-        self.schedule = (
-            [(i, None) for i in range(lo)]
-            + [(i, it) for it in range(n) for i in range(lo, hi)]
-            + [(i, None) for i in range(hi, cfg["n_layers"])]
-        )
-        self.loop_start = lo
+        self.loop_lo, self.loop_hi = ll[0], ll[-1] + 1
+        self.loop_start = self.loop_lo
+        self.schedule = self.make_schedule(self.cfg_loops)
         assert len(self.schedule) == N_STEPS
         assert cfg["loop_state_init"] == "noise" and cfg["loop_input_injection"] == "prelude"
         assert not cfg["loop_iter_conditioning"] and cfg["adaLN"] and cfg["loophole"]
         # DiagonalWrite constants, filled by finalize() once weights are loaded
         self.register_buffer("lw_alpha", torch.zeros(dim), persistent=False)
         self.register_buffer("lw_delta", torch.zeros(dim), persistent=False)
+
+    def make_schedule(self, n_loops):
+        """(layer index, loop iteration or None) in execution order for n_loops core loops."""
+        lo, hi = self.loop_lo, self.loop_hi
+        return ([(i, None) for i in range(lo)]
+                + [(i, it) for it in range(n_loops) for i in range(lo, hi)]
+                + [(i, None) for i in range(hi, self.n_layers)])
 
     @torch.no_grad()
     def finalize(self):
@@ -187,8 +190,11 @@ class Backbone(nn.Module):
         self.lw_delta.copy_(delta.float())
         self.lw_alpha.copy_(torch.exp(-delta * torch.exp(lw.log_rate.double())).float())
 
-    def hidden(self, input_ids, positions, sigma, latent, loop_noise, past=None):
-        """Returns (final-normed out, latent_out, [(k_full, v_full)] * 29)."""
+    def hidden(self, input_ids, positions, sigma, latent, loop_noise, past=None, n_loops=None):
+        """Returns (final-normed out, latent_out, [(k_full, v_full)] per executed step).
+        n_loops: core loop count for this call (default: config loop_inference_loops);
+        `past` must then hold one (k, v) per step of that schedule."""
+        schedule = self.schedule if n_loops is None else self.make_schedule(n_loops)
         h = self.tok_embeddings.embedding[input_ids]
         if latent is not None:
             ln = self.loophole_norm
@@ -198,7 +204,7 @@ class Backbone(nn.Module):
         cos, sin = freqs.cos()[:, None], freqs.sin()[:, None]  # [B,1,S,hd/2]
         write_src = None
         kvs = []
-        for step, (index, it) in enumerate(self.schedule):
+        for step, (index, it) in enumerate(schedule):
             if it is not None and index == self.loop_start:
                 if write_src is None:
                     write_src = h
@@ -213,9 +219,32 @@ class Backbone(nn.Module):
         out = self.norm.norm_final(h) * (1 + scale) + shift
         return out, h, kvs
 
-    def logits(self, input_ids, positions, sigma, latent, loop_noise, past=None):
-        out, lat, kvs = self.hidden(input_ids, positions, sigma, latent, loop_noise, past)
+    def logits(self, input_ids, positions, sigma, latent, loop_noise, past=None, n_loops=None):
+        out, lat, kvs = self.hidden(input_ids, positions, sigma, latent, loop_noise, past, n_loops)
         return self.output(out), lat, kvs
+
+
+def _load_safetensors(path):
+    """safetensors.torch.load_file, or a minimal reader when the package is absent."""
+    try:
+        from safetensors.torch import load_file
+        return load_file(str(path))
+    except ImportError:
+        pass
+    dt = {"BF16": torch.bfloat16, "F16": torch.float16, "F32": torch.float32}
+    with open(path, "rb") as f:
+        n = int.from_bytes(f.read(8), "little")
+        hdr = json.loads(f.read(n))
+        base = 8 + n
+        out = {}
+        for k, m in hdr.items():
+            if k == "__metadata__":
+                continue
+            a, b = m["data_offsets"]
+            f.seek(base + a)
+            buf = bytearray(f.read(b - a))
+            out[k] = torch.frombuffer(buf, dtype=dt[m["dtype"]]).reshape(m["shape"]).clone()
+    return out
 
 
 class BasilRef(nn.Module):
@@ -228,12 +257,10 @@ class BasilRef(nn.Module):
 
     @classmethod
     def load(cls, ckpt_dir: str | Path) -> "BasilRef":
-        from safetensors.torch import load_file
-
         ckpt_dir = Path(ckpt_dir)
         cfg = json.loads((ckpt_dir / "config.json").read_text())
         model = cls(cfg)
-        sd = {k: v.float() for k, v in load_file(str(ckpt_dir / "model.safetensors")).items()}
+        sd = {k: v.float() for k, v in _load_safetensors(ckpt_dir / "model.safetensors").items()}
         missing, unexpected = model.load_state_dict(sd, strict=True)
         assert not missing and not unexpected
         model.backbone.finalize()
@@ -260,13 +287,17 @@ class StepGraph(nn.Module):
       -> (token, prob, entropy, latent_out, present_k0, present_v0, ...)
     """
 
-    def __init__(self, model: BasilRef):
+    def __init__(self, model: BasilRef, n_loops=None):
         super().__init__()
         self.backbone = model.backbone
+        self.n_loops = n_loops
+        # executed steps: head + loop body * n_loops + tail (29 at the trained 4 loops)
+        self.n_steps = N_STEPS if n_loops is None else len(self.backbone.make_schedule(n_loops))
 
     def forward(self, input_ids, positions, sigma, latent, loop_noise, *past_flat):
-        past = [(past_flat[2 * i], past_flat[2 * i + 1]) for i in range(N_STEPS)]
-        logits, lat, kvs = self.backbone.logits(input_ids, positions, sigma, latent, loop_noise, past)
+        assert len(past_flat) == 2 * self.n_steps
+        past = [(past_flat[2 * i], past_flat[2 * i + 1]) for i in range(self.n_steps)]
+        logits, lat, kvs = self.backbone.logits(input_ids, positions, sigma, latent, loop_noise, past, self.n_loops)
         token, prob, ent = top1_reduce(logits)
         flat = [t for kv in kvs for t in kv]
         return (token.to(torch.int32), prob, ent, lat, *flat)

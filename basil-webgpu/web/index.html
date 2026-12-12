@@ -52,6 +52,9 @@ progress { width:100%; } .note { font-size:13px; color:var(--muted); margin:0; }
       <label class="c">decoding
         <select id="mode"><option value="step">stepwise (1 token per pass, matches the model's reference decoder)</option><option value="thresh">multi-commit by probability (faster, may change the output)</option></select>
       </label>
+      <label class="c">loops
+        <select id="loops"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select> <span class="note">this one goes to 11</span>
+      </label>
       <label class="c" id="thwrap" hidden>threshold <input type="number" id="th" value="0.9" min="0.05" max="1" step="0.05"></label>
     </div>
     <p class="note" id="thnote" hidden>Multi-commit fixes every position whose probability is at least the threshold in each pass, and always the single most likely one. It needs fewer passes, but the text may differ from stepwise decoding.</p>
@@ -64,7 +67,7 @@ progress { width:100%; } .note { font-size:13px; color:var(--muted); margin:0; }
     <pre id="live" hidden></pre>
     <div class="stats">
       <div><b id="s-tps">-</b><span>tok/s</span></div><div><b id="s-pps">-</b><span>passes/s</span></div>
-      <div><b id="s-mpp">-</b><span>ms/pass</span></div><div><b id="s-pass">-</b><span>passes</span></div>
+      <div><b id="s-mpp">-</b><span>ms/pass</span></div><div><b id="s-pass">-</b><span>passes</span></div><div><b id="s-loops">4</b><span>loops</span></div>
     </div>
     <p class="note err" id="err" hidden></p>
   </section>
