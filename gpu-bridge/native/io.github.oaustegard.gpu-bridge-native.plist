@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>io.github.oaustegard.gpu-bridge-native</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/CHANGE_ME/experiments/gpu-bridge/native/runner.py</string>
+    <string>--metal-run</string>
+    <string>/Users/CHANGE_ME/metal-emulator/validation/mac/metal_run</string>
+  </array>
+  <key>KeepAlive</key><true/>
+  <key>RunAtLoad</key><true/>
+  <key>StandardOutPath</key><string>/Users/CHANGE_ME/Library/Logs/gpu-bridge-native.log</string>
+  <key>StandardErrorPath</key><string>/Users/CHANGE_ME/Library/Logs/gpu-bridge-native.log</string>
+</dict>
+</plist>

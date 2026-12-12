@@ -1,0 +1,27 @@
+;; sandbox-exec profile for native-runner python jobs (macOS).
+;; Parameters (sandbox-exec -D): WORK (job work dir), HF (HF cache), VENV, HOME_REAL, NETWORK ("1" or "0").
+;; Later rules win, so the denies come after the broad allows.
+(version 1)
+(allow default)
+
+;; Network: off unless the job.json says "network": true, then outbound only.
+(deny network*)
+(if (string=? (param "NETWORK") "1")
+    (allow network-outbound))
+
+;; Writes: only the job work dir, the HF cache, the venv's __pycache__, and the system temp dirs.
+(deny file-write*)
+(allow file-write*
+    (subpath (param "WORK"))
+    (subpath (param "HF"))
+    (regex (string-append "^" (param "VENV") "/.*/__pycache__/"))
+    (subpath "/private/var/folders")
+    (subpath "/private/tmp")
+    (subpath "/dev"))
+
+;; Secrets the job must not read.
+(deny file-read*
+    (subpath (string-append (param "HOME_REAL") "/.ssh"))
+    (subpath (string-append (param "HOME_REAL") "/Library/Keychains"))
+    (subpath (string-append (param "HOME_REAL") "/.config/gh"))
+    (literal (string-append (param "HOME_REAL") "/.netrc")))
