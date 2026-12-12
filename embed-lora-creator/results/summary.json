@@ -92,6 +92,32 @@
     0.0009
    ]
   },
+  "nfcorpus-sup-frozen-r2-s0-lr0.002": {
+   "run": "nfcorpus-sup-frozen-r2-s0-lr0.002",
+   "data": "nfcorpus",
+   "pairs": "sup",
+   "head": "frozen",
+   "rank": 2,
+   "seed": 0,
+   "trainable": 44800,
+   "adapter_bytes_f16": 89600,
+   "ndcg@10_start": null,
+   "ndcg@10_mid": {
+    "100": 0.2364
+   },
+   "steps": 300,
+   "ndcg@10": 0.2466,
+   "hit@10": 0.5944,
+   "loss_last20": 3.1751,
+   "base": 0.256,
+   "delta": -0.0094,
+   "delta_ci95": [
+    -0.0275,
+    0.0084
+   ],
+   "up": 98,
+   "down": 94
+  },
   "nfcorpus-sup-frozen-r2-s0": {
    "run": "nfcorpus-sup-frozen-r2-s0",
    "data": "nfcorpus",
@@ -147,6 +173,37 @@
    "vs_frozen_ci95": [
     0.0058,
     0.0312
+   ]
+  },
+  "nfcorpus-sup-train-r2-s0-lr0.002": {
+   "run": "nfcorpus-sup-train-r2-s0-lr0.002",
+   "data": "nfcorpus",
+   "pairs": "sup",
+   "head": "train",
+   "rank": 2,
+   "seed": 0,
+   "trainable": 241408,
+   "adapter_bytes_f16": 482816,
+   "ndcg@10_start": null,
+   "ndcg@10_mid": {
+    "100": 0.2165
+   },
+   "steps": 300,
+   "ndcg@10": 0.2334,
+   "hit@10": 0.5728,
+   "loss_last20": 3.1096,
+   "base": 0.256,
+   "delta": -0.0226,
+   "delta_ci95": [
+    -0.0431,
+    -0.0022
+   ],
+   "up": 86,
+   "down": 108,
+   "vs_frozen": -0.0132,
+   "vs_frozen_ci95": [
+    -0.0276,
+    0.001
    ]
   },
   "nfcorpus-sup-train-r2-s0": {
@@ -351,6 +408,32 @@
     0.0142
    ]
   },
+  "scifact-sup-frozen-r2-s0-lr0.002": {
+   "run": "scifact-sup-frozen-r2-s0-lr0.002",
+   "data": "scifact",
+   "pairs": "sup",
+   "head": "frozen",
+   "rank": 2,
+   "seed": 0,
+   "trainable": 44800,
+   "adapter_bytes_f16": 89600,
+   "ndcg@10_start": null,
+   "ndcg@10_mid": {
+    "100": 0.5939
+   },
+   "steps": 300,
+   "ndcg@10": 0.6456,
+   "hit@10": 0.8167,
+   "loss_last20": 0.0294,
+   "base": 0.5101,
+   "delta": 0.1355,
+   "delta_ci95": [
+    0.0982,
+    0.1734
+   ],
+   "up": 116,
+   "down": 43
+  },
   "scifact-sup-frozen-r2-s0-n1000": {
    "run": "scifact-sup-frozen-r2-s0-n1000",
    "data": "scifact",
@@ -458,6 +541,37 @@
    "vs_frozen_ci95": [
     -0.0116,
     0.0472
+   ]
+  },
+  "scifact-sup-train-r2-s0-lr0.002": {
+   "run": "scifact-sup-train-r2-s0-lr0.002",
+   "data": "scifact",
+   "pairs": "sup",
+   "head": "train",
+   "rank": 2,
+   "seed": 0,
+   "trainable": 241408,
+   "adapter_bytes_f16": 482816,
+   "ndcg@10_start": null,
+   "ndcg@10_mid": {
+    "100": 0.6478
+   },
+   "steps": 300,
+   "ndcg@10": 0.6733,
+   "hit@10": 0.82,
+   "loss_last20": 0.0198,
+   "base": 0.5101,
+   "delta": 0.1632,
+   "delta_ci95": [
+    0.124,
+    0.2031
+   ],
+   "up": 108,
+   "down": 32,
+   "vs_frozen": 0.0277,
+   "vs_frozen_ci95": [
+    0.0041,
+    0.0515
    ]
   },
   "scifact-sup-train-r2-s0-n1000": {

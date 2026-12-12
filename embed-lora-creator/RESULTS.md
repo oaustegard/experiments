@@ -23,23 +23,22 @@ on a test set's held-out queries: 0 to 1, how well the top 10 results match the 
 
 ## Answer
 
-A text-only adapter improves search on both test sets. The head can stay frozen and shared: that costs
+A text-only adapter improves search on both test sets. The head can stay frozen and shared, which costs
 nothing measurable with text-only training. With real queries, training it scores 0.04 to 0.05 higher on
-SciFact, at 300 steps and at 1,000.
+SciFact at 300 and 1,000 steps, and 0.03 at four times the learning rate.
 
 Text-only, on the Mac (300 steps in 26 s, a 93 KB adapter, head frozen, three seeds): SciFact goes from 0.510 to 0.546 and NFCorpus from 0.256 to 0.276.
 <!-- @evidence[[results/summary.json#mac.scifact.arms.cloze_hard.mean]] --> <!-- @evidence[[results/summary.json#mac.nfcorpus.arms.cloze_hard.mean]] -->
-The page reads 128 tokens of a text. With 512 tokens and float32 weights the untrained model scores 0.583 on SciFact, and the gain was not measured there.
+The page reads 128 tokens of a text. With 512 tokens and float32 weights the untrained model scores 0.583 on SciFact; the gain was not measured there.
 
-The head comparisons are in PyTorch, trained minus frozen. With text-only
-pairs, one seed each, the difference was -0.003 and +0.008 on SciFact and -0.0004 on NFCorpus, each interval
+Head comparisons are PyTorch, trained minus frozen. With text-only
+pairs, one seed each, it was -0.003 and +0.008 on SciFact and -0.0004 on NFCorpus, each interval
 inside ±0.021. With real queries at 300 steps it was +0.046 and +0.050 on SciFact (two seeds), +0.010 on
 NFCorpus. At 1,000 steps on SciFact the frozen head scored 0.652 and the trained head 0.693.
 A head trained on the other set's queries, then frozen, scored within 0.007 of the model's own.
+A trained head would add 393 KB to each adapter.
 
-A trained head would add 393 KB to each 93 KB adapter.
-
-Both test sets are scientific or medical; trained-head runs used one learning rate.
+Both test sets are scientific or medical.
 
 ## Findings
 
@@ -69,7 +68,9 @@ Both test sets are scientific or medical; trained-head runs used one learning ra
    0.619 at 1,000 steps (seed 1), <!-- @evidence[[results/summary.json#mac.scifact.arms.queries_1000.mean]] -->
    0.620 at rank 8 (seeds 1 and 2) and 0.650 at rank 8 and 1,000 steps (seed 1). <!-- @evidence[[results/summary.json#mac.scifact.arms.queries_r8_1000.mean]] -->
    The Mac's 0.619 at 1,000 steps is below PyTorch's 0.652 for the same arm: the Mac run is another seed and
-   trains on four fifths of the queries. No trained-head run used a rate other than 5e-4.
+   trains on four fifths of the queries.
+   At 2e-3 and 300 steps in PyTorch, seed 0, the trained head still leads on SciFact: 0.673 against 0.646, +0.028 [0.004, 0.052].
+   On NFCorpus at that rate it trails: 0.233 against 0.247, -0.013 [-0.028, 0.001]. (`results/scifact-sup-train-r2-s0-lr0.002.json`, `results/nfcorpus-sup-train-r2-s0-lr0.002.json`)
    (`results/summary.json`, `results/bridge_scifact_sweep.json`, `results/bridge_scifact_lr2e3.json`)
 5. **The higher learning rate hurts NFCorpus, so the page stays at 5e-4.** Mac, frozen head, three seeds, 2e-3 against 5e-4:
    real queries 0.205 against 0.249, <!-- @evidence[[results/summary.json#mac.nfcorpus.arms.queries_lr2e3.mean]] -->
@@ -228,6 +229,8 @@ PyTorch, rank 2, 300 steps at 5e-4, seed 0 unless marked (`results/summary.json`
 | real queries | borrowed from the other set, frozen | 0.583 | 0.240 |
 | real queries, 1,000 steps | frozen | 0.652 | |
 | real queries, 1,000 steps | trained | 0.693 | |
+| real queries, 2e-3 | frozen | 0.646 | 0.247 |
+| real queries, 2e-3 | trained | 0.673 | 0.233 |
 
 What broke. The head-alone run crashed in the reference model, which listed LoRA tensors that a rank-0 model
 does not have. Splitting the grid into two 2-thread processes ran at about 6 s a step where one 4-thread
@@ -236,4 +239,4 @@ skipped when its result file is complete, so the grid resumed. The first draft o
 "runs this Bluesky search"; the linked page is a comparison of three query embedders. After the SciFact sweep
 the page's learning rate was about to go to 2e-3; the NFCorpus runs at that rate stopped it.
 
-Reading at the time. A frozen head suits a page whose training needs no queries: nothing measurable is lost there, and an adapter stays at 93 KB. With real queries on SciFact the trained head is worth 0.04 to 0.05 at both run lengths, so a page that trains mainly on imported queries would have a reason to train the head and ship 485 KB adapters. NFCorpus disagrees with SciFact on the learning rate and on whether its queries help at all, so two test sets are not enough to set a rate for real queries.
+Reading at the time. A frozen head suits a page whose training needs no queries: nothing measurable is lost there, and an adapter stays at 93 KB. With real queries on SciFact the trained head is worth 0.03 to 0.05 at both run lengths and both rates, so a page that trains mainly on imported queries would have a reason to train the head and ship 485 KB adapters. NFCorpus disagrees with SciFact on the learning rate and on whether its queries help at all, so two test sets are not enough to set a rate for real queries.
