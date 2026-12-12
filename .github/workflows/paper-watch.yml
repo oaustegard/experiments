@@ -1,0 +1,58 @@
+# paper-watch bookkeeping, so the scheduled Claude session never runs repo code.
+#
+# The session reads paper-watch/queue.json (data), reviews the papers, and
+# commits paper-watch/results.json with the day's review file. This workflow
+# does the two script steps around that:
+#   - results.json present -> `paperwatch.py record` merges it into seen.json,
+#     then results.json is deleted (record is not idempotent: it counts attempts).
+#   - every run -> `paperwatch.py queue` rebuilds queue.json from the feed.
+# The cron runs ahead of the scheduled session (~01:48 UTC). Pushes made with
+# GITHUB_TOKEN do not re-trigger workflows, so there is no loop.
+name: paper-watch
+
+on:
+  schedule:
+    - cron: '7 0 * * *'
+  push:
+    branches: [main]
+    paths: ['paper-watch/results.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: paper-watch
+  cancel-in-progress: false
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Record results
+        working-directory: paper-watch
+        run: |
+          if [ -f results.json ]; then
+            python3 paperwatch.py record seen.json results.json
+            git rm -q results.json
+          fi
+
+      - name: Build queue
+        working-directory: paper-watch
+        run: python3 paperwatch.py queue seen.json queue.json
+
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898299+github-actions[bot]@users.noreply.github.com'
+          git add -A paper-watch
+          git diff --cached --quiet && exit 0
+          git commit -q -m "paper-watch: ledger/queue update (${{ github.event_name }})"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1

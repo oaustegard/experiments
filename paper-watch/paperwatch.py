@@ -110,7 +110,8 @@ def cmd_queue(seen_path, queue_path):
             queue.append({**p, "retry": True, "previous": prev})
     queue.sort(key=lambda p: (p["rank"] or 99, -p["upvotes"]))
     with open(queue_path, "w") as f:
-        json.dump({"since": since.isoformat(), "scanned": len(found), "queue": queue}, f, indent=1)
+        json.dump({"generated": datetime.now(timezone.utc).isoformat(), "since": since.isoformat(),
+                   "scanned": len(found), "queue": queue}, f, indent=1)
     print("scanned %d papers since %s; queued %d (%d retries)"
           % (len(found), since.isoformat(), len(queue), sum(q["retry"] for q in queue)))
 
