@@ -5,7 +5,7 @@ WebGPU in a browser, and write the same JSON. They measure the constants a cost 
 needs: a model that predicts a kernel's time from its dispatches and the bytes it moves, so an idea
 can be rejected before anyone builds it.
 [A post on modeling an M5 Max GPU this way](https://dj.kz/posts/four-refuted-kernels-self-calibrating-adaptive-k/)
-prompted the pair; no such model exists in this repository yet. The WebGPU half ran on a Mac on
+prompted the pair; no such model exists in this repository yet. The WebGPU half ran on an M5 Max on
 2026-12-11 (`results/webgpu.json`). The Metal half has not run.
 
 The [GPU Bridge](../gpu-bridge/README.md) lets a Claude Code session in the cloud run WGSL kernels
@@ -32,9 +32,9 @@ as `check`, so two results can be confirmed to have computed the same thing.
 
 ## WebGPU result
 
-One job through the GPU Bridge on 2026-12-11, in Chrome 158 on a Mac; the full output is
-[`results/webgpu.json`](results/webgpu.json). The chip is not recorded: WebGPU reports the adapter
-only as `apple metal-3`. The Metal half has not run, so these are WebGPU timings with nothing yet to
+One job through the GPU Bridge on 2026-12-11, in Chrome 158 on an M5 Max with 128 GB of unified
+memory; the full output is [`results/webgpu.json`](results/webgpu.json). WebGPU reports the adapter
+only as `apple metal-3`, so the machine is named in the file's `device.machine` field by hand. The Metal half has not run, so these are WebGPU timings with nothing yet to
 divide them by.
 
 Chrome rounded timestamp queries to 65.536 µs in this job and `performance.now()`, the source of the
