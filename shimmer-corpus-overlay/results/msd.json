@@ -1,0 +1,424 @@
+{
+ "set": "msd",
+ "metric": "r10",
+ "n_docs": 1241,
+ "n_test": 260,
+ "n_dev": 115,
+ "arms": {
+  "stock": {
+   "test": 0.6228,
+   "dev": 0.6266,
+   "by_form": {
+    "catalog": 0.6917,
+    "symbol": 0.5397,
+    "mesh": 0.6251
+   }
+  },
+  "terms": {
+   "concepts": 2864,
+   "edges": 0,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 1.0,
+   "w": 1.0,
+   "dev": 0.6947,
+   "dev_stock": 0.6266,
+   "test": 0.7212,
+   "vs_stock": {
+    "d": 0.0984,
+    "lo": 0.0762,
+    "hi": 0.1208
+   },
+   "touched": {
+    "docs": 0.9984,
+    "test_queries": 0.8423
+   },
+   "by_form": {
+    "catalog": 0.806,
+    "symbol": 0.6428,
+    "mesh": 0.7036
+   }
+  },
+  "abbrev1": {
+   "concepts": 1483,
+   "edges": 0,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 1.0,
+   "w": 1.0,
+   "dev": 0.7006,
+   "dev_stock": 0.6266,
+   "test": 0.7483,
+   "vs_stock": {
+    "d": 0.1255,
+    "lo": 0.0969,
+    "hi": 0.152
+   },
+   "touched": {
+    "docs": 0.9984,
+    "test_queries": 0.8
+   },
+   "by_form": {
+    "catalog": 0.8192,
+    "symbol": 0.699,
+    "mesh": 0.7197
+   },
+   "vs_terms": {
+    "d": 0.0271,
+    "lo": 0.0043,
+    "hi": 0.0488
+   }
+  },
+  "abbrev1+terms": {
+   "concepts": 3779,
+   "edges": 0,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 1.0,
+   "w": 1.0,
+   "dev": 0.7238,
+   "dev_stock": 0.6266,
+   "test": 0.7595,
+   "vs_stock": {
+    "d": 0.1367,
+    "lo": 0.1089,
+    "hi": 0.1639
+   },
+   "touched": {
+    "docs": 1.0,
+    "test_queries": 0.9385
+   },
+   "by_form": {
+    "catalog": 0.8271,
+    "symbol": 0.7007,
+    "mesh": 0.7421
+   },
+   "vs_terms": {
+    "d": 0.0382,
+    "lo": 0.02,
+    "hi": 0.0566
+   }
+  },
+  "abbrev2": {
+   "concepts": 387,
+   "edges": 0,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 1.0,
+   "w": 1.0,
+   "dev": 0.7165,
+   "dev_stock": 0.6266,
+   "test": 0.7048,
+   "vs_stock": {
+    "d": 0.082,
+    "lo": 0.0577,
+    "hi": 0.1061
+   },
+   "touched": {
+    "docs": 0.9678,
+    "test_queries": 0.6423
+   },
+   "by_form": {
+    "catalog": 0.7786,
+    "symbol": 0.6327,
+    "mesh": 0.6929
+   },
+   "vs_terms": {
+    "d": -0.0164,
+    "lo": -0.0377,
+    "hi": 0.0044
+   }
+  },
+  "abbrev2+terms": {
+   "concepts": 2956,
+   "edges": 0,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 1.0,
+   "w": 1.0,
+   "dev": 0.7359,
+   "dev_stock": 0.6266,
+   "test": 0.7432,
+   "vs_stock": {
+    "d": 0.1204,
+    "lo": 0.0974,
+    "hi": 0.1448
+   },
+   "touched": {
+    "docs": 0.9992,
+    "test_queries": 0.9192
+   },
+   "by_form": {
+    "catalog": 0.8211,
+    "symbol": 0.6668,
+    "mesh": 0.7308
+   },
+   "vs_terms": {
+    "d": 0.022,
+    "lo": 0.0088,
+    "hi": 0.0361
+   }
+  },
+  "agent": {
+   "concepts": 799,
+   "edges": 0,
+   "mode": "append",
+   "g": 8.0,
+   "keep": 1.0,
+   "w": 1.0,
+   "dev": 0.8368,
+   "dev_stock": 0.6266,
+   "test": 0.8639,
+   "vs_stock": {
+    "d": 0.2411,
+    "lo": 0.2051,
+    "hi": 0.2775
+   },
+   "touched": {
+    "docs": 0.9694,
+    "test_queries": 0.8846
+   },
+   "by_form": {
+    "catalog": 0.8894,
+    "symbol": 0.9021,
+    "mesh": 0.8056
+   },
+   "vs_terms": {
+    "d": 0.1427,
+    "lo": 0.1098,
+    "hi": 0.177
+   }
+  },
+  "agent+terms": {
+   "concepts": 2668,
+   "edges": 0,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 1.0,
+   "w": 1.0,
+   "dev": 0.829,
+   "dev_stock": 0.6266,
+   "test": 0.86,
+   "vs_stock": {
+    "d": 0.2372,
+    "lo": 0.2015,
+    "hi": 0.2722
+   },
+   "touched": {
+    "docs": 0.9984,
+    "test_queries": 0.9385
+   },
+   "by_form": {
+    "catalog": 0.8876,
+    "symbol": 0.896,
+    "mesh": 0.8014
+   },
+   "vs_terms": {
+    "d": 0.1387,
+    "lo": 0.1076,
+    "hi": 0.1729
+   }
+  },
+  "cooc1": {
+   "concepts": 2864,
+   "edges": 6646,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 0.5,
+   "w": 0.1,
+   "dev": 0.7055,
+   "dev_stock": 0.6266,
+   "test": 0.7408,
+   "vs_stock": {
+    "d": 0.118,
+    "lo": 0.0939,
+    "hi": 0.1425
+   },
+   "touched": {
+    "docs": 0.9984,
+    "test_queries": 0.8423
+   },
+   "by_form": {
+    "catalog": 0.8243,
+    "symbol": 0.6853,
+    "mesh": 0.705
+   },
+   "vs_terms": {
+    "d": 0.0196,
+    "lo": 0.0091,
+    "hi": 0.0321
+   }
+  },
+  "cooc2": {
+   "concepts": 2864,
+   "edges": 21646,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 1.0,
+   "w": 0.1,
+   "dev": 0.7052,
+   "dev_stock": 0.6266,
+   "test": 0.7223,
+   "vs_stock": {
+    "d": 0.0995,
+    "lo": 0.0746,
+    "hi": 0.1231
+   },
+   "touched": {
+    "docs": 0.9984,
+    "test_queries": 0.8423
+   },
+   "by_form": {
+    "catalog": 0.8104,
+    "symbol": 0.6635,
+    "mesh": 0.6845
+   },
+   "vs_terms": {
+    "d": 0.001,
+    "lo": -0.0085,
+    "hi": 0.011
+   }
+  },
+  "blink": {
+   "concepts": 2864,
+   "edges": 9945,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 0.5,
+   "w": 0.1,
+   "dev": 0.6978,
+   "dev_stock": 0.6266,
+   "test": 0.7072,
+   "vs_stock": {
+    "d": 0.0844,
+    "lo": 0.0646,
+    "hi": 0.1046
+   },
+   "touched": {
+    "docs": 0.9984,
+    "test_queries": 0.8423
+   },
+   "by_form": {
+    "catalog": 0.7913,
+    "symbol": 0.6271,
+    "mesh": 0.6916
+   },
+   "vs_terms": {
+    "d": -0.0141,
+    "lo": -0.0205,
+    "hi": -0.0083
+   }
+  },
+  "ettin": {
+   "concepts": 2864,
+   "edges": 22906,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 0.5,
+   "w": 0.1,
+   "dev": 0.6938,
+   "dev_stock": 0.6266,
+   "test": 0.7058,
+   "vs_stock": {
+    "d": 0.083,
+    "lo": 0.0599,
+    "hi": 0.1049
+   },
+   "touched": {
+    "docs": 0.9984,
+    "test_queries": 0.8423
+   },
+   "by_form": {
+    "catalog": 0.7918,
+    "symbol": 0.6367,
+    "mesh": 0.679
+   },
+   "vs_terms": {
+    "d": -0.0154,
+    "lo": -0.0253,
+    "hi": -0.0068
+   }
+  },
+  "agent+cooc1": {
+   "concepts": 2668,
+   "edges": 6646,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 0.5,
+   "w": 0.1,
+   "dev": 0.8406,
+   "dev_stock": 0.6266,
+   "test": 0.8715,
+   "vs_stock": {
+    "d": 0.2487,
+    "lo": 0.2126,
+    "hi": 0.2846
+   },
+   "touched": {
+    "docs": 0.9984,
+    "test_queries": 0.9385
+   },
+   "by_form": {
+    "catalog": 0.8971,
+    "symbol": 0.9179,
+    "mesh": 0.8061
+   },
+   "vs_terms": {
+    "d": 0.1503,
+    "lo": 0.1196,
+    "hi": 0.1849
+   }
+  },
+  "hand": {
+   "concepts": 695,
+   "edges": 0,
+   "mode": "append",
+   "g": 2.0,
+   "keep": 1.0,
+   "w": 1.0,
+   "dev": 0.8614,
+   "dev_stock": 0.6266,
+   "test": 0.8424,
+   "vs_stock": {
+    "d": 0.2196,
+    "lo": 0.1852,
+    "hi": 0.2548
+   },
+   "touched": {
+    "docs": 0.9339,
+    "test_queries": 0.8885
+   },
+   "by_form": {
+    "catalog": 0.8828,
+    "symbol": 0.8961,
+    "mesh": 0.756
+   }
+  },
+  "hand+terms": {
+   "concepts": 3267,
+   "edges": 0,
+   "mode": "append",
+   "g": 8.0,
+   "keep": 1.0,
+   "w": 1.0,
+   "dev": 0.8684,
+   "dev_stock": 0.6266,
+   "test": 0.8477,
+   "vs_stock": {
+    "d": 0.2249,
+    "lo": 0.1873,
+    "hi": 0.2609
+   },
+   "touched": {
+    "docs": 0.9992,
+    "test_queries": 0.9769
+   },
+   "by_form": {
+    "catalog": 0.8825,
+    "symbol": 0.8974,
+    "mesh": 0.7704
+   }
+  }
+ },
+ "seconds": 44.3
+}

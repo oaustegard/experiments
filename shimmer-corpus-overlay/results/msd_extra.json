@@ -1,0 +1,57 @@
+{
+ "paired": {
+  "agent - hand": {
+   "d": 0.0215,
+   "lo": -0.0019,
+   "hi": 0.0431
+  },
+  "agent - hand+terms": {
+   "d": 0.0162,
+   "lo": -0.0075,
+   "hi": 0.0372
+  },
+  "agent+terms - hand+terms": {
+   "d": 0.0122,
+   "lo": -0.0108,
+   "hi": 0.0328
+  },
+  "abbrev1+terms - hand+terms": {
+   "d": -0.0883,
+   "lo": -0.1219,
+   "hi": -0.058
+  },
+  "agent+cooc1 - agent": {
+   "d": 0.0076,
+   "lo": -0.0039,
+   "hi": 0.0188
+  },
+  "abbrev1+terms - terms": {
+   "d": 0.0382,
+   "lo": 0.02,
+   "hi": 0.0566
+  },
+  "cooc1 - terms": {
+   "d": 0.0196,
+   "lo": 0.0091,
+   "hi": 0.0321
+  }
+ },
+ "words_only": {
+  "concepts": 2454,
+  "test": 0.6693,
+  "vs_stock": {
+   "d": 0.0465,
+   "lo": 0.0299,
+   "hi": 0.0644
+  }
+ },
+ "symbols_only": {
+  "concepts": 410,
+  "test": 0.6725,
+  "vs_stock": {
+   "d": 0.0497,
+   "lo": 0.0333,
+   "hi": 0.0682
+  }
+ }
+}
