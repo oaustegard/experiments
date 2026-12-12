@@ -1,4 +1,4 @@
-"""Lowercase queries against the token ranking on the posts (PLAN.md addendum 3).
+"""Lowercase queries, split words and nonsense words against the token ranking on the posts (PLAN.md addenda 3, 3b, 3c).
 
     python3 run/lowercase.py      # -> results/lowercase_posts.json
 
@@ -54,6 +54,31 @@ def main():
                 add |= set(ids)
         return dims | add
 
+    def and_parts(q):
+        """Both rules: split_dims, and a split word the vocab does not know becomes a group of pieces that count only together."""
+        dims, add, groups = tokens(q), set(), []
+        for w in sorted(set(fp.words(q))):
+            pieces = [int(fold[i]) for i in tok.encode(" " + w, add_special_tokens=False).ids]
+            if len(pieces) < 2:
+                continue
+            ids = [i for k in {w, fp.stem(w)} for i in vocab.get(k, [])]
+            dims -= set(pieces)
+            if ids:
+                add |= set(ids)
+            else:
+                groups.append(sorted(set(pieces)))
+        return dims | add, groups
+
+    def and_scores(qs):
+        parts = [and_parts(q) for q in qs]
+        S = (matrix([d for d, _ in parts]) @ DT).toarray()
+        for i, (_, groups) in enumerate(parts):
+            for g in groups:
+                sub = DT[g]
+                full = np.asarray((sub > 0).sum(0)).ravel() == len(g)
+                S[i] += np.asarray(sub.sum(0)).ravel() * full
+        return S
+
     def matrix(sets):
         rr = [i for i, s in enumerate(sets) for _ in s]
         cc = [d for s in sets for d in s]
@@ -75,6 +100,11 @@ def main():
                     k = np.array([next((j for j, x in enumerate(top[i]) if x == target[i]), 10 ** 6) for i in range(len(qs))])
                     rank[kind, case, name] = k
                     e["arms"][name] = {"r10": r4((k < 10).mean()), "mrr10": r4(np.where(k < 10, 1 / (k + 1), 0).mean())}
+            R = fp.ranked(and_scores(qs))                    # addendum 3c
+            for name, top in (("split_and", R), ("text+split_and", fp.rrf(T, R))):
+                k = np.array([next((j for j, x in enumerate(top[i]) if x == target[i]), 10 ** 6) for i in range(len(qs))])
+                rank[kind, case, name] = k
+                e["arms"][name] = {"r10": r4((k < 10).mean()), "mrr10": r4(np.where(k < 10, 1 / (k + 1), 0).mean())}
             res["sets"][f"{kind}/{case}"] = e
             print(kind, case, {a: x["r10"] for a, x in e["arms"].items()}, flush=True)
     res["pairs"] = {}
@@ -83,7 +113,8 @@ def main():
                                  (("written", "text+both"), ("written", "text+tokens")), (("lower", "text+both"), ("lower", "text+tokens")),
                                  (("lower", "text+both"), ("written", "text+tokens")),
                                  (("written", "text+split"), ("written", "text+tokens")), (("lower", "text+split"), ("lower", "text+tokens")),
-                                 (("written", "split"), ("written", "tokens"))]:
+                                 (("written", "split"), ("written", "tokens")),
+                                 (("written", "text+split_and"), ("written", "text+split")), (("written", "split_and"), ("written", "split"))]:
             d = (rank[kind, ca, a] < 10).astype(float) - (rank[kind, cb, b] < 10)
             res["pairs"][f"{kind}: {a} ({ca}) - {b} ({cb})"] = {k: r4(x) for k, x in paired_ci(d, bi).items()}
     # Addendum 3b: one-word queries for the words the tokenizer splits when typed lowercase.
@@ -91,7 +122,8 @@ def main():
     for d, t in enumerate(dtext):
         for w in set(fp.content(t)):
             has.setdefault(fp.stem(w), set()).add(d)
-    cand = sorted(w for w, ds in has.items() if len(ds) >= 5 and w.isalpha() and len(w) >= 3 and w in vocab)
+    used = sorted(w for w, ds in has.items() if len(ds) >= 5 and w.isalpha() and len(w) >= 3)
+    cand = [w for w in used if w in vocab]
     is_split = {w: len(tok.encode(" " + w, add_special_tokens=False).ids) > 1 for w in cand}
 
     def share(ws, dims_of):
@@ -106,6 +138,30 @@ def main():
         "rule_minus_pieces": {k: r4(x) for k, x in paired_ci(b - a, boot_idx(len(sw))).items()},
         "per_word": {w: [r4(x), r4(y)] for w, x, y in zip(sw, a, b)}}
     print({k: v for k, v in res["single_words"].items() if k != "per_word"})
+    # Addendum 3c: split words the vocab does not know, and random strings no post contains.
+    def share_s(ws, S):
+        top = fp.ranked(S, depth=10)
+        return np.array([np.mean([d in has[w] for d in row[row >= 0]]) if (row >= 0).any() else 0.0 for w, row in zip(ws, top)])
+
+    unk = [w for w in used if w not in vocab and fp.stem(w) not in vocab and len(tok.encode(" " + w, add_special_tokens=False).ids) > 1]
+    a, b = share_s(unk, (matrix([tokens(w) for w in unk]) @ DT).toarray()), share_s(unk, and_scores(unk))
+    rng = np.random.default_rng(0)
+    rand = []
+    while len(rand) < 200:
+        w = "".join(rng.choice(list("abcdefghijklmnopqrstuvwxyz"), int(rng.integers(6, 10))))
+        if w not in has and fp.stem(w) not in has and w not in vocab:
+            rand.append(w)
+    n_sum, n_and = ((matrix([tokens(w) for w in rand]) @ DT).toarray() > 0).sum(1), (and_scores(rand) > 0).sum(1)
+    res["unknown_split_words"] = {
+        "words": len(unk), "examples": unk[:40], "pieces_sum": r4(a.mean()), "pieces_together": r4(b.mean()),
+        "together_minus_sum": {k: r4(x) for k, x in paired_ci(b - a, boot_idx(len(unk))).items()},
+        "per_word": {w: [r4(x), r4(y)] for w, x, y in zip(unk, a, b)}}
+    res["random_strings"] = {
+        "strings": len(rand), "examples": rand[:10],
+        "return_posts_sum": r4((n_sum > 0).mean()), "return_posts_together": r4((n_and > 0).mean()),
+        "mean_posts_sum": r4(n_sum.mean()), "mean_posts_together": r4(n_and.mean())}
+    print({k: v for k, v in res["unknown_split_words"].items() if k != "per_word"})
+    print(res["random_strings"])
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "lowercase_posts.json").write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res["pairs"], indent=1))

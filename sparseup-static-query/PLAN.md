@@ -153,3 +153,22 @@ that contain the word (posts about the word that never use it count as misses, f
 | P1 | pieces: mean share of the top 10 containing the word at most 0.35 | 0.6 |
 | P2 | split rule: at least 0.6, and at least 0.3 above the pieces | 0.6 |
 | P3 | on the 1,000 keyword and natural-language queries, text + split-rule tokens is within 0.005 of text + tokens (top 10) | 0.7 |
+
+### Addendum 3c, 2026-12-12, written after P1 to P3 ran: a split word's pieces count only together
+
+Seen on the page with the split rule in place: the nonsense query "zzzzqqq" returns 300 posts, because its
+pieces "zz", "q" and "z" each match some post's terms. A mistyped word, or a word no post uses, does the same.
+
+**All-pieces rule**: a word that the tokenizer splits and the vocab section does not know ("bluesky" is "blues"
+and "ky"; "openai" is "open" and "ai") adds to a post's score only when the post carries every one of its
+pieces; then it adds the sum of their weights, as before.
+
+Tests: the 1,000 keyword and natural-language queries; one-word queries for the words that 5 or more posts use,
+the tokenizer splits and the vocab section does not know (share of the top 10 that contain the word); and 200
+random strings of 6 to 9 lowercase letters that occur in no post (share that return any post).
+
+| | prediction | confidence |
+|---|---|---|
+| A1 | 1,000 queries: text + tokens with both rules is within 0.005 of text + tokens with the split rule alone (top 10), both kinds | 0.6 |
+| A2 | split words unknown to the vocab section: the all-pieces rule changes the share of the top 10 containing the word by less than 0.1 | 0.6 |
+| A3 | random strings: at least 90% return posts without the rule, at most 20% with it | 0.7 |
