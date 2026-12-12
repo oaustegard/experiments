@@ -63,9 +63,10 @@ kernels here finish in under 2 ms, a few dozen timestamp steps, so `job.js` disp
 several times in one pass, enough to fill 20 ms, and divides the time (`dispatches_per_pass` in the
 result). The copies and matvecs were repeated 12 to 62 times and the arithmetic kernels twice.
 
-The outputs of this run are confirmed for one kernel: the three `check` values of `alu_u32`
-(4,096 steps of `x = x * 1664525 + 1013904223` in 32 bits) equal the same steps computed in Python.
-The other kernels' outputs from the Mac have not been compared with a reference.
+The outputs of this run match a CPU reference. `test/ref.cpp` ran `kernels.metal` as C++ at the
+same sizes (`results/cpu_reference.json`), and `test/compare_checks.py` found the Mac's `check`
+values equal for all 25 timed rows (6 bandwidth, 3 arithmetic, 16 matvec), f16 kernels included:
+integers exactly, floats to a relative 1e-4.
 
 ## Run the Metal half
 
