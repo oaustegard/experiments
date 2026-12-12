@@ -131,3 +131,25 @@ alone and fused with text BM25 (AND rule), which ignores case.
 | L2 | "both" on lowercased keyword queries is within 0.01 of tokens on the queries as written | 0.5 |
 | L3 | on queries as written, text + both and text + tokens differ by less than 0.01, both kinds | 0.7 |
 | L4 | on lowercased keyword queries, text + both beats text + tokens by at least 0.005 | 0.5 |
+
+### Addendum 3b, 2026-12-12, written after L1 to L4 ran: words the tokenizer splits
+
+L1 to L4 turned out to test little: the keyword queries were already lowercase (1 in 1,000 changes), and the
+model's fold merges case variants that are both tokens ("apple" and "Apple" are one term). What remains is a
+word whose capitalised form is one token and whose lowercase form is not: "claude" becomes "cl", "a", "ude" and
+"musk" becomes "mus", "k", while the posts carry the terms " Claude" and " Musk". The 1,000 written queries hide
+this, because their other words carry the query.
+
+**Split rule**: for a query word that the tokenizer splits into several pieces and that the vocab section knows
+(itself or its stem), drop the pieces and use the vocab section's term ids for the word. Every other word keeps
+its tokens.
+
+Single-word test: every word that occurs in at least 5 posts' text, is known to the vocab section and is split
+by the tokenizer when typed lowercase, used as a one-word query. Score: the share of the token ranking's top 10
+that contain the word (posts about the word that never use it count as misses, for both rankings alike).
+
+| | prediction | confidence |
+|---|---|---|
+| P1 | pieces: mean share of the top 10 containing the word at most 0.35 | 0.6 |
+| P2 | split rule: at least 0.6, and at least 0.3 above the pieces | 0.6 |
+| P3 | on the 1,000 keyword and natural-language queries, text + split-rule tokens is within 0.005 of text + tokens (top 10) | 0.7 |
