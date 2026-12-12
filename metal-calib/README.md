@@ -66,8 +66,8 @@ What a cost model can take from it:
 - Multiplying 8 token columns by the weight matrix in one pass costs 3% more than 1 column in f32,
   which fits a pass whose time goes to reading the weights once. In f16 it costs 23% more, and this
   job does not say why.
-- f16 arithmetic runs at the rate of f32. The f16 matvec is faster than the f32 one by about the
-  ratio of their weight bytes at 1 column.
+- f16 arithmetic runs at the rate of f32. At 1 column the f16 matvec takes 0.58 of the f32
+  time, with half the weight bytes to read.
 - Threads per group change little between 64 and 512. A copy takes twice as long at 32, and
   arithmetic takes 10% longer at 1,024.
 
