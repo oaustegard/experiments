@@ -172,3 +172,18 @@ random strings of 6 to 9 lowercase letters that occur in no post (share that ret
 | A1 | 1,000 queries: text + tokens with both rules is within 0.005 of text + tokens with the split rule alone (top 10), both kinds | 0.6 |
 | A2 | split words unknown to the vocab section: the all-pieces rule changes the share of the top 10 containing the word by less than 0.1 | 0.6 |
 | A3 | random strings: at least 90% return posts without the rule, at most 20% with it | 0.7 |
+
+### Addendum 3d, 2026-12-12, written after A1 to A3 ran: unknown pieces score, but do not admit a post
+
+The all-pieces rule removed the nonsense matches and cost 0.013 on keyword queries: SparseUp does not store
+every piece of a word in a post's 128 terms, and a handle inside a link splits differently from the same word
+typed with a space before it ("strava", "washingtonpost" and "ccotw" went from 0.9 or 1.0 to 0).
+
+**Admission rule**: pieces of a split word the vocab section does not know still add their weights to a post's
+score, but a post enters the ranking only if it matches one of the query's other terms, or carries every piece of
+one such word.
+
+| | prediction | confidence |
+|---|---|---|
+| E1 | 1,000 queries: text + tokens with the split and admission rules is within 0.003 of text + tokens with the split rule alone (top 10), both kinds | 0.7 |
+| E2 | random strings: at most 2% return posts | 0.8 |

@@ -1,4 +1,4 @@
-"""Lowercase queries, split words and nonsense words against the token ranking on the posts (PLAN.md addenda 3, 3b, 3c).
+"""Lowercase queries, split words and nonsense words against the token ranking on the posts (PLAN.md addenda 3 to 3d).
 
     python3 run/lowercase.py      # -> results/lowercase_posts.json
 
@@ -69,14 +69,23 @@ def main():
                 groups.append(sorted(set(pieces)))
         return dims | add, groups
 
-    def and_scores(qs):
+    def and_scores(qs, admit=False):
+        """admit=False: an unknown split word scores only on posts with all its pieces (3c). admit=True: its pieces
+        always score, but a post needs another matching term, or all the pieces of one such word, to be ranked (3d)."""
         parts = [and_parts(q) for q in qs]
         S = (matrix([d for d, _ in parts]) @ DT).toarray()
         for i, (_, groups) in enumerate(parts):
+            ok = S[i] > 0
             for g in groups:
                 sub = DT[g]
                 full = np.asarray((sub > 0).sum(0)).ravel() == len(g)
-                S[i] += np.asarray(sub.sum(0)).ravel() * full
+                if admit:
+                    ok |= full
+                    S[i] += np.asarray(sub.sum(0)).ravel()
+                else:
+                    S[i] += np.asarray(sub.sum(0)).ravel() * full
+            if admit:
+                S[i] *= ok
         return S
 
     def matrix(sets):
@@ -100,8 +109,8 @@ def main():
                     k = np.array([next((j for j, x in enumerate(top[i]) if x == target[i]), 10 ** 6) for i in range(len(qs))])
                     rank[kind, case, name] = k
                     e["arms"][name] = {"r10": r4((k < 10).mean()), "mrr10": r4(np.where(k < 10, 1 / (k + 1), 0).mean())}
-            R = fp.ranked(and_scores(qs))                    # addendum 3c
-            for name, top in (("split_and", R), ("text+split_and", fp.rrf(T, R))):
+            R, R2 = fp.ranked(and_scores(qs)), fp.ranked(and_scores(qs, admit=True))      # addenda 3c, 3d
+            for name, top in (("split_and", R), ("text+split_and", fp.rrf(T, R)), ("split_admit", R2), ("text+split_admit", fp.rrf(T, R2))):
                 k = np.array([next((j for j, x in enumerate(top[i]) if x == target[i]), 10 ** 6) for i in range(len(qs))])
                 rank[kind, case, name] = k
                 e["arms"][name] = {"r10": r4((k < 10).mean()), "mrr10": r4(np.where(k < 10, 1 / (k + 1), 0).mean())}
@@ -114,7 +123,9 @@ def main():
                                  (("lower", "text+both"), ("written", "text+tokens")),
                                  (("written", "text+split"), ("written", "text+tokens")), (("lower", "text+split"), ("lower", "text+tokens")),
                                  (("written", "split"), ("written", "tokens")),
-                                 (("written", "text+split_and"), ("written", "text+split")), (("written", "split_and"), ("written", "split"))]:
+                                 (("written", "text+split_and"), ("written", "text+split")), (("written", "split_and"), ("written", "split")),
+                                 (("written", "text+split_admit"), ("written", "text+split")), (("written", "split_admit"), ("written", "split")),
+                                 (("written", "text+split_admit"), ("written", "text+tokens"))]:
             d = (rank[kind, ca, a] < 10).astype(float) - (rank[kind, cb, b] < 10)
             res["pairs"][f"{kind}: {a} ({ca}) - {b} ({cb})"] = {k: r4(x) for k, x in paired_ci(d, bi).items()}
     # Addendum 3b: one-word queries for the words the tokenizer splits when typed lowercase.
@@ -159,6 +170,7 @@ def main():
     res["random_strings"] = {
         "strings": len(rand), "examples": rand[:10],
         "return_posts_sum": r4((n_sum > 0).mean()), "return_posts_together": r4((n_and > 0).mean()),
+        "return_posts_admit": r4(((and_scores(rand, admit=True) > 0).sum(1) > 0).mean()),
         "mean_posts_sum": r4(n_sum.mean()), "mean_posts_together": r4(n_and.mean())}
     print({k: v for k, v in res["unknown_split_words"].items() if k != "per_word"})
     print(res["random_strings"])
