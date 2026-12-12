@@ -120,9 +120,9 @@ def evaluate(model, tok, dids, dseqs, queries, qrel):
 
 
 def run(a):
-    name = a.name or f"{a.data}-{a.pairs}{'hard' if a.hard else ''}-{a.head}-r{a.rank}-s{a.seed}" + (f"-n{a.steps}" if a.steps != 300 else "") + (f"-lr{a.lr}" if a.lr != 5e-4 else "")
+    name = a.name or f"{a.data}-{a.pairs}{'hard' if a.hard else ''}-{a.head}-r{a.rank}-s{a.seed}" + (f"-n{a.steps}" if a.steps != 300 else "") + (f"-lr{a.lr}" if a.lr != 5e-4 else "") + (f"-dense_{a.dense_from}" if a.dense_from else "")
     out = HERE / "results" / f"{name}.json"
-    if out.exists() and not a.force:
+    if out.exists() and not a.force and str(a.steps) in json.loads(out.read_text())["evals"]:   # finished
         print("exists", out)
         return
     pkg = Package(PKG)
@@ -139,6 +139,10 @@ def run(a):
     torch.manual_seed(a.seed)
     rank = 0 if a.head == "only" else a.rank
     model = Embedder(pkg, rank=rank, train_dense=a.head in ("train", "only"), seed=a.seed)
+    if a.dense_from:   # a head another run trained, loaded and kept frozen
+        w = np.load(OUT / "weights" / f"{a.dense_from}.npy")
+        with torch.no_grad():
+            model.dense.copy_(torch.from_numpy(w[-model.dense.numel():]).reshape(model.dense.shape))
     params = [p for _, p in model.tensors()]
     res = {"args": vars(a), "trainable": sum(p.numel() for p in params), "adapter_bytes_f32": 4 * sum(p.numel() for p in params), "evals": {}, "loss": []}
     if a.pairs == "sup":
@@ -206,6 +210,9 @@ def run(a):
             out.parent.mkdir(exist_ok=True)
             out.write_text(json.dumps(res))
     res["train_secs"] = round(time.time() - t0, 1)
+    if a.save:
+        (OUT / "weights").mkdir(exist_ok=True)
+        np.save(OUT / "weights" / f"{name}.npy", model.flat())
     out.write_text(json.dumps(res))
 
 
@@ -227,6 +234,8 @@ if __name__ == "__main__":
     r.add_argument("--eval0", action="store_true")
     r.add_argument("--limit-docs", type=int, default=0)
     r.add_argument("--hard", action="store_true")
+    r.add_argument("--save", action="store_true", help="keep the trained weights in out/weights/<name>.npy")
+    r.add_argument("--dense-from", help="name of a --head train --save run whose head replaces the model's, frozen")
     r.add_argument("--name")
     r.add_argument("--force", action="store_true")
     a = ap.parse_args()

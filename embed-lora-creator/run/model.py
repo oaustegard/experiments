@@ -104,7 +104,7 @@ class Embedder(nn.Module):
     def tensors(self):
         """(name, parameter) in the flat layout order."""
         out = []
-        for i in range(self.L):
+        for i in range(self.L if self.rank else 0):
             for t in self.targets:
                 out += [(f"L{i}.{t}.A", self.lora[f"L{i}_{t}_A"]), (f"L{i}.{t}.B", self.lora[f"L{i}_{t}_B"])]
         if self.train_dense:

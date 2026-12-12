@@ -1,0 +1,71 @@
+{
+ "loss": 0.022477149963378906,
+ "lossRef": 0.022476952653591262,
+ "lossRelErr": 8.778315756799017e-06,
+ "gradNorm": 0.16457104682922363,
+ "gradNormRef": 0.16457062417852314,
+ "maxGradRelErr": 4.636309567115518e-06,
+ "allGradRelErr": 3.1560454919330363e-06,
+ "updateRelErr": 4.665232284597801e-05,
+ "updateSignFlips": 0,
+ "updateN": 44800,
+ "embedMinCos": 0.9999999943191268,
+ "initMs": 142.20000000298023,
+ "stepMs": 22.80000001192093,
+ "batch": {
+  "B": 8,
+  "S": 128,
+  "lens": [
+   34,
+   77,
+   32,
+   57,
+   128,
+   71,
+   108,
+   128
+  ]
+ },
+ "worst": [
+  {
+   "name": "L1.Wqkv.A",
+   "n": 512,
+   "gradRelErr": 4.636309567115518e-06
+  },
+  {
+   "name": "L5.Wo.A",
+   "n": 512,
+   "gradRelErr": 4.213410295972388e-06
+  },
+  {
+   "name": "L0.Wo.B",
+   "n": 512,
+   "gradRelErr": 3.965501005856913e-06
+  }
+ ],
+ "describe": {
+  "vendor": "apple",
+  "architecture": "metal-3",
+  "device": "",
+  "description": "",
+  "features": [
+   "core-features-and-limits",
+   "shader-f16",
+   "subgroups",
+   "timestamp-query"
+  ],
+  "limits": {
+   "maxBufferSize": 4294967292,
+   "maxStorageBufferBindingSize": 4294967292,
+   "maxComputeWorkgroupStorageSize": 32768,
+   "maxComputeInvocationsPerWorkgroup": 1024,
+   "maxComputeWorkgroupsPerDimension": 65535
+  }
+ },
+ "sha": "a4b84a5875882cd8c6c4155ef6ba596825fdbcdb",
+ "device": "Mac",
+ "adapter": "apple metal-3",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+ "job": "elc-gradcheck-1",
+ "runMs": 2753.2999999970198
+}

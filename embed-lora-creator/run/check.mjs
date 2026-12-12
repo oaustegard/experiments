@@ -95,6 +95,22 @@ ok("the engine without an adapter gives the base vectors", Math.min(...par.baseE
 ok("the adapter changes the vectors", Math.max(...par.adapterVsBase) < 0.999999, { cos: par.adapterVsBase.map((x) => Number(x.toFixed(6))) });
 ok("adapter file size", par.bytes > 44800 * 2 && par.bytes < 44800 * 2 + 8192, { bytes: par.bytes, rank: par.header.rank });
 ok("model and index zips are written", par.modelZip > 11e6 && par.indexZip.length > 1000, { modelZip: par.modelZip });
+// the calls of the page's "Using the files" snippet, on a device with default limits
+const use = await page.evaluate(async () => {
+  const { S, C } = window.ELC;
+  const { LoraEmbedEngine } = await import("./engine.js");
+  const { parseAdapter } = await import("./adapter.js");
+  const device = await (await navigator.gpu.requestAdapter()).requestDevice();
+  const errs = [];
+  device.addEventListener("uncapturederror", (e) => errs.push(e.error.message));
+  const engine = await LoraEmbedEngine.create(device, S.model.manifest, S.model.weights);
+  engine.setAdapter(parseAdapter(S.creator.adapterFile(S.run)));
+  const q = await engine.embed([S.model.encode(S.chunks[3].text)]);   // a passage as its own query must come back first
+  const hits = C.topK(q, S.vecs, 768, 3);
+  return { top: hits[0].doc, score: hits[0].score, errs, prompt: document.getElementById("promptText").textContent.length };
+});
+ok("the usage snippet's calls find a passage on a default device", use.top === 3 && use.score > 0.9999 && !use.errs.length, use);
+ok("the agent prompt is shown on the page", use.prompt > 500, { chars: use.prompt });
 ok("no page errors", errors.length === 0, { errors: errors.slice(0, 5) });
 fs.writeFileSync(path.join(OUT, "adapter.lora"), Buffer.from(par.file, "base64"));
 fs.writeFileSync(path.join(OUT, "index.zip"), Buffer.from(par.indexZip, "base64"));

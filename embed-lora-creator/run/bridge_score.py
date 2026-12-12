@@ -1,6 +1,6 @@
 """Score a web/bridge_scifact.js result fetched from the GPU Bridge.
 
-    python3 run/bridge_score.py out/bridge/<job id> [--data scifact] [--torch]
+    python3 run/bridge_score.py out/bridge/<job id> [--data scifact] [--torch [run ...]]
 
 The directory holds result.json (the stdout of `gpu_bridge.py fetch <id> --out <dir>`) and the arrays it saved.
 
@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE / "run"))
 ap = argparse.ArgumentParser()
 ap.add_argument("dir")
 ap.add_argument("--data", default="scifact")
-ap.add_argument("--torch", action="store_true")
+ap.add_argument("--torch", nargs="*", help="re-score these runs' adapters in PyTorch (no names: every run)")
 ap.add_argument("--out")
 a = ap.parse_args()
 D = Path(a.dir)
@@ -57,8 +57,8 @@ def boot(d, n=10000, seed=0):
 b_nd, b_hit = score(arr("top_base"))
 out = {"job": D.name, "data": a.data, "device": res.get("device"), "ua": res.get("ua"), "sha": val.get("sha"), "n_docs": val["n_docs"],
        "model": val["model"], "setup": val.get("setup"), "embedBaseMs": val.get("embedBaseMs"),
-       "base": {"ndcg@10": round(float(b_nd.mean()), 4), "hit@10": round(float(b_hit.mean()), 4), **val["before"]}, "runs": []}
-if a.torch:
+       "base": {"ndcg@10": round(float(b_nd.mean()), 4), "hit@10": round(float(b_hit.mean()), 4), "before": val["before"]}, "runs": []}
+if a.torch is not None:
     import torch
     from model import QUERY_PROMPT, Package, embed, encode, load_adapter
     pkg = Package(HERE / "out" / "e17c-t4-w8L63")
@@ -66,7 +66,7 @@ if a.torch:
     dseqs = [encode(tok, d["text"]) for d in docs]
     qseqs = [encode(tok, q["query"], QUERY_PROMPT) for q in Q]
 for r in val["runs"]:
-    o = {"name": r["name"], "run": r["run"], "msPerStep": r.get("msPerStep"), "trainMs": r.get("trainMs"), "embedMs": r.get("embedMs"), "after": r.get("after"), "error": r.get("error")}
+    o = {"name": r["name"], "seed": r.get("seed", val["cfg"].get("seed")), "run": r["run"], "msPerStep": r.get("msPerStep"), "trainMs": r.get("trainMs"), "embedMs": r.get("embedMs"), "after": r.get("after"), "error": r.get("error")}
     if "error" not in r or not r["error"]:
         nd, hit = score(arr(f"top_{r['name']}"))
         d = nd - b_nd
@@ -76,7 +76,7 @@ for r in val["runs"]:
         o["loss_first10"], o["loss_last10"] = round(float(losses[:10].mean()), 4), round(float(losses[-10:].mean()), 4)
         ad = arr(f"adapter_{r['name']}").astype(np.uint8).tobytes()
         o["adapter_bytes"] = len(ad)
-        if a.torch:
+        if a.torch is not None and (not a.torch or r["name"] in a.torch):
             p = HERE / "out" / "bridge" / f"{D.name}_{r['name']}.lora"
             p.write_bytes(ad)
             model, _ = load_adapter(p, pkg)

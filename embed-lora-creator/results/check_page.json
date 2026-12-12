@@ -23,7 +23,7 @@
     "mode": "cloze",
     "hard": true,
     "seed": 0,
-    "ms": 98043,
+    "ms": 80784,
     "before": {
      "cloze": {
       "n": 4,
@@ -47,7 +47,7 @@
     "build": "2026-12-12-1"
    },
    "table": 2,
-   "wallS": 279
+   "wallS": 230
   },
   "the adapter in the packed engine gives the trainer's vectors": {
    "pass": true,
@@ -75,6 +75,17 @@
   "model and index zips are written": {
    "pass": true,
    "modelZip": 13376993
+  },
+  "the usage snippet's calls find a passage on a default device": {
+   "pass": true,
+   "top": 3,
+   "score": 1,
+   "errs": [],
+   "prompt": 1379
+  },
+  "the agent prompt is shown on the page": {
+   "pass": true,
+   "chars": 1379
   },
   "no page errors": {
    "pass": true,

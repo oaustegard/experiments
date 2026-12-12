@@ -1,0 +1,247 @@
+{
+ "job": "elc-scifact-1",
+ "data": "scifact",
+ "device": "Mac",
+ "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+ "sha": "a4b84a5875882cd8c6c4155ef6ba596825fdbcdb",
+ "n_docs": 5183,
+ "model": {
+  "sha256": "c651ae63ce5da707d03ebc13c8c6cf7066438c39b5311d8aecdc5433a274f822",
+  "bytes": 11590733,
+  "loadMs": 231
+ },
+ "setup": {
+  "trainerInitMs": 62,
+  "tokenizeMs": 11800,
+  "truncated": 5032,
+  "probes": 200,
+  "qtrain": 735,
+  "qtest": 184
+ },
+ "embedBaseMs": 2010,
+ "base": {
+  "ndcg@10": 0.5101,
+  "hit@10": 0.68,
+  "before": {
+   "cloze": {
+    "n": 200,
+    "hit@1": 0.54,
+    "hit@10": 0.76,
+    "mrr@10": 0.615984126984127
+   },
+   "queries": {
+    "n": 184,
+    "hit@1": 0.3532608695652174,
+    "hit@10": 0.6358695652173914,
+    "mrr@10": 0.45533341959972395
+   }
+  }
+ },
+ "runs": [
+  {
+   "name": "cloze_hard",
+   "seed": 0,
+   "run": {
+    "name": "cloze_hard",
+    "mode": "cloze",
+    "hard": true
+   },
+   "msPerStep": 87.35699999998013,
+   "trainMs": 26207,
+   "embedMs": 1990,
+   "after": {
+    "cloze": {
+     "n": 200,
+     "hit@1": 0.56,
+     "hit@10": 0.795,
+     "mrr@10": 0.6419166666666666
+    },
+    "queries": {
+     "n": 184,
+     "hit@1": 0.4076086956521739,
+     "hit@10": 0.6902173913043478,
+     "mrr@10": 0.4967887336093857
+    }
+   },
+   "error": null,
+   "ndcg@10": 0.5484,
+   "hit@10": 0.72,
+   "delta": 0.0383,
+   "delta_ci95": [
+    0.0173,
+    0.0599
+   ],
+   "better": 68,
+   "worse": 33,
+   "loss_first10": 1.1014,
+   "loss_last10": 0.8352,
+   "adapter_bytes": 92948
+  },
+  {
+   "name": "cloze_rand",
+   "seed": 0,
+   "run": {
+    "name": "cloze_rand",
+    "mode": "cloze",
+    "hard": false
+   },
+   "msPerStep": 82.49866666669647,
+   "trainMs": 24750,
+   "embedMs": 2097,
+   "after": {
+    "cloze": {
+     "n": 200,
+     "hit@1": 0.555,
+     "hit@10": 0.8,
+     "mrr@10": 0.6362876984126982
+    },
+    "queries": {
+     "n": 184,
+     "hit@1": 0.3804347826086957,
+     "hit@10": 0.6739130434782609,
+     "mrr@10": 0.4811206004140788
+    }
+   },
+   "error": null,
+   "ndcg@10": 0.5487,
+   "hit@10": 0.7167,
+   "delta": 0.0386,
+   "delta_ci95": [
+    0.0177,
+    0.0596
+   ],
+   "better": 63,
+   "worse": 32,
+   "loss_first10": 0.4144,
+   "loss_last10": 0.2935,
+   "adapter_bytes": 92948,
+   "torch": {
+    "ndcg@10": 0.5487,
+    "same_top1": 300,
+    "mean_top10_overlap": 10.0
+   }
+  },
+  {
+   "name": "queries",
+   "seed": 0,
+   "run": {
+    "name": "queries",
+    "mode": "queries"
+   },
+   "msPerStep": 70.98133333330352,
+   "trainMs": 21294,
+   "embedMs": 2190,
+   "after": {
+    "cloze": {
+     "n": 200,
+     "hit@1": 0.505,
+     "hit@10": 0.77,
+     "mrr@10": 0.5920059523809523
+    },
+    "queries": {
+     "n": 184,
+     "hit@1": 0.3804347826086957,
+     "hit@10": 0.75,
+     "mrr@10": 0.5107035024154589
+    }
+   },
+   "error": null,
+   "ndcg@10": 0.5772,
+   "hit@10": 0.7667,
+   "delta": 0.0671,
+   "delta_ci95": [
+    0.0344,
+    0.0992
+   ],
+   "better": 89,
+   "worse": 48,
+   "loss_first10": 0.5785,
+   "loss_last10": 0.0971,
+   "adapter_bytes": 92948,
+   "torch": {
+    "ndcg@10": 0.5772,
+    "same_top1": 300,
+    "mean_top10_overlap": 10.0
+   }
+  },
+  {
+   "name": "both",
+   "seed": 0,
+   "run": {
+    "name": "both",
+    "mode": "both",
+    "hard": true
+   },
+   "msPerStep": 78.82900000000994,
+   "trainMs": 23649,
+   "embedMs": 2062,
+   "after": {
+    "cloze": {
+     "n": 200,
+     "hit@1": 0.56,
+     "hit@10": 0.79,
+     "mrr@10": 0.6375000000000002
+    },
+    "queries": {
+     "n": 184,
+     "hit@1": 0.375,
+     "hit@10": 0.75,
+     "mrr@10": 0.497226535541753
+    }
+   },
+   "error": null,
+   "ndcg@10": 0.559,
+   "hit@10": 0.7367,
+   "delta": 0.0489,
+   "delta_ci95": [
+    0.0248,
+    0.0726
+   ],
+   "better": 77,
+   "worse": 37,
+   "loss_first10": 0.8632,
+   "loss_last10": 0.6101,
+   "adapter_bytes": 92940
+  },
+  {
+   "name": "cloze_hard_r8",
+   "seed": 0,
+   "run": {
+    "name": "cloze_hard_r8",
+    "mode": "cloze",
+    "hard": true,
+    "rank": 8
+   },
+   "msPerStep": 87.65833333333333,
+   "trainMs": 26298,
+   "embedMs": 1982,
+   "after": {
+    "cloze": {
+     "n": 200,
+     "hit@1": 0.58,
+     "hit@10": 0.835,
+     "mrr@10": 0.6642658730158729
+    },
+    "queries": {
+     "n": 184,
+     "hit@1": 0.4076086956521739,
+     "hit@10": 0.6956521739130435,
+     "mrr@10": 0.5038539510006901
+    }
+   },
+   "error": null,
+   "ndcg@10": 0.5509,
+   "hit@10": 0.7167,
+   "delta": 0.0408,
+   "delta_ci95": [
+    0.017,
+    0.0647
+   ],
+   "better": 68,
+   "worse": 38,
+   "loss_first10": 1.0122,
+   "loss_last10": 0.8738,
+   "adapter_bytes": 361788
+  }
+ ]
+}
