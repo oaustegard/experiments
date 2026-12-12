@@ -2,8 +2,8 @@
 
 Two benchmarks that run the same kernels on the same GPU, one through native Metal and one through
 WebGPU in a browser, and write the same JSON. They measure the constants a cost model of a GPU
-needs: a model that predicts a kernel's time from its dispatches and the bytes it moves, so an idea
-can be rejected before anyone builds it.
+needs: a model that predicts a kernel's time from its dispatches and the bytes it moves, so a kernel
+design can be rejected before anyone builds it.
 [A post on modeling an M5 Max GPU this way](https://dj.kz/posts/four-refuted-kernels-self-calibrating-adaptive-k/)
 prompted the pair; no such model exists in this repository yet. The WebGPU half ran on an M5 Max on
 2026-12-11 (`results/webgpu.json`). The Metal half has not run.
@@ -34,22 +34,22 @@ as `check`, so two results can be confirmed to have computed the same thing.
 
 One job through the GPU Bridge on 2026-12-11, in Chrome 158 on an M5 Max with 128 GB of unified
 memory; the full output is [`results/webgpu.json`](results/webgpu.json). WebGPU reports the adapter
-only as `apple metal-3`, so the machine is named in the file's `device.machine` field by hand. The Metal half has not run, so these are WebGPU timings with nothing yet to
+only as `apple metal-3`, so the file's `device.machine` field was filled in from Oskar's statement of which machine ran it. The Metal half has not run, so these are WebGPU timings with nothing yet to
 divide them by.
 
 Chrome rounded timestamp queries to 65.536 µs in this job and `performance.now()`, the source of the
-wall times, to 100 µs. Most kernels finish in under 2 ms, so `job.js` dispatches a kernel several
+wall times, to 100 µs. Most kernels finish in under 2 ms, about 30 timestamp steps, so `job.js` dispatches a kernel several
 times in one pass, enough to fill 20 ms, and divides the time by that count (`dispatches_per_pass`
 in the output). Each figure below is the median of 9 such passes, on the GPU's timestamps unless it
 says wall.
 
 | test | result |
 |---|---|
-| tiny dispatch, 1,000 in one pass | 1.31 µs each with the pipeline bound once, 1.25 µs with it bound again before every dispatch (one timestamp step over 1,000 dispatches is 0.07 µs, so the two are a step apart); 2.0 to 2.1 µs wall |
-| one dispatch per command buffer | 0.2 ms wall; the GPU time is below one timestamp step |
+| tiny dispatch, 1,000 in one pass | 1.31 µs each with the pipeline bound once, 1.25 µs with it bound again before every dispatch (one timestamp step over 1,000 dispatches is 0.07 µs, so the two are one step apart and cannot be told apart); 2.0 to 2.1 µs wall |
+| one dispatch per command buffer, submitted and waited for | 0.2 ms wall, the median of 200; the GPU time is below one timestamp step |
 | copy, 64 and 256 MB per buffer | 391 and 393 GB/s |
 | triad, 64 and 256 MB per buffer | 429 and 424 GB/s |
-| arithmetic, 4M threads by 4,096 multiply-adds | 18.2 ms in f32 and in f16, 17.3 ms in u32 |
+| arithmetic, 4M threads by 4,096 multiply-adds, 64 threads per group | 18.2 ms in f32 and in f16, 17.3 ms in u32 |
 | arithmetic at 32, 64, 128, 256, 512 and 1,024 threads per group | 18.2, 18.1, 18.2, 18.2, 18.4 and 20.2 ms |
 | 64 MB copy at the same six group sizes | 0.62, 0.34, 0.31, 0.33, 0.31 and 0.30 ms |
 | matvec f32, W 8,192 by 4,096, at 1 and at 8 token columns | 0.62 and 0.64 ms |
@@ -71,12 +71,17 @@ What a cost model can take from it:
 - Threads per group change little between 64 and 512. A copy takes twice as long at 32, and
   arithmetic takes 10% longer at 1,024.
 
+The post that prompted this measured the same chip through native Metal and gives two figures to
+set beside these: about 1.75 µs per tiny dispatch, and 680 GB/s for one of its kernels. The first
+is close to the 1.3 µs here. The second is well above the 390 to 430 GB/s here, and this job cannot
+say whether the difference comes from WebGPU or from the kernels being different ones.
+
 The outputs of this job match a CPU reference. `test/ref.cpp` ran `kernels.metal` as C++ at the
 same sizes (see Checks; `results/cpu_reference.json`), and `test/compare_checks.py` found the Mac's
 `check` values equal for all 25 rows that have them (6 bandwidth, 3 arithmetic, 16 matvec):
 integers exactly, floats to a relative 1e-4. That includes the f16 kernels, which the check below
 cannot execute. The dispatch test checks itself: its counter read 22,420, the number of dispatches
-issued.
+issued across all its passes, warm-up included.
 
 ## Run the Metal half
 
