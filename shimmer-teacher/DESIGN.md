@@ -1,6 +1,12 @@
 # Shimmer from EmbeddingGemma-2: design memo
 
-2026-12-12, for Opus and Oskar. Scores are BEIR-4 macro nDCG@10 unless stated. "Diag" is a token's own code value; its square is the token's query weight. "Wider" is the shipped codebook (15 neighbours, cosine at least 0.2, hygiene; `winner` in the results file). EG2 is EmbeddingGemma-2. Times marked "est." are unmeasured.
+2026-12-12. Written by Fable, a Claude model consulted as architect, for the Opus session running the experiments and
+for Oskar, who asked whether a Shimmer-like sparse model could be generated from a stronger upstream model such as
+EmbeddingGemma-2 ("EG2"). `RESULTS.md` explains what Shimmer is and how it scores. In short, each vocabulary token has a
+"code": its own weight ("diag", whose square is the token's query weight) plus links to related tokens, all derived from
+blink-8M's static embedding table. Scores are BEIR-4 macro nDCG@10 unless stated. "Wider" is the codebook that
+austegard.com's site search uses (15 neighbours, cosine at least 0.2, hygiene; arm `winner` in `results/2x2.json`).
+"Rungs" are the steps of the pilot ladder in section 4. Times marked "est." are unmeasured.
 
 ## Bottom line
 
@@ -26,7 +32,7 @@ I ablated the stock codebook through the fixed formula (unpruned index, one CPU-
 
 The lineage explains why a stronger teacher reaches neither part. blink's bge-base teacher only initialised the table, at potion-base-8M's level (MTEB retrieval 31.2). Teacher-free contrastive training on 96M pairs plus hard negatives took it to 38.9, so retrieval pairs shaped the norms (our diag) and the cosines (our links). Tables trained with no teacher land in the same place (Lattice 38.0, bekko 37.6), and Minish's stronger ModernBERT teachers gave worse static models.
 
-Only the links could plausibly improve, and rung 1 tested that. With blink's diag, EG2 links score 0.4206 (pooled) and 0.4200 (word-mean) against stock's 0.4249, and 0.4296 and 0.4301 against wider's 0.4353. All four intervals exclude zero. EG2's top 15 already contain 82% of stock's links, so the loss sits in the other links and in the weights. I registered no number before this result, so it is not a scored prediction.
+Only the links could plausibly improve, and rung 1 tested that. With blink's diag, EG2 links score 0.4206 (pooled) and 0.4200 (word-mean) against stock's 0.4249, and 0.4296 and 0.4301 against wider's 0.4353. All four intervals exclude zero. EG2's top 15 already contain 82% of stock's links, so the loss sits in the other links and in the weights. I made no prediction before this result.
 
 ## 2. Getting a diag out of EG2
 
@@ -48,7 +54,7 @@ Keep the 30k vocabulary. A teacher's one new offer is a vector for any string, s
 
 | rung | what | where, cost | prediction | stop if |
 |---|---|---|---|---|
-| 1 | EG2 neighbours, blink diag | CPU, run | none registered | failed: 0.005 below blink at both widths |
+| 1 | EG2 neighbours, blink diag | CPU, run | none made before the run | (run: 0.005 below blink at both widths) |
 | 1b | blink rows and columns for `##` pieces, EG2 elsewhere; also both graphs' union, at wider's size | CPU, 5 min | 0.432 (0.428 to 0.437) | best arm under 0.438: EG2's token graph is closed |
 | 2 | recipe 1, both arms | CPU, 30 min (est.) | 0.438 (0.433 to 0.444) | under 0.440: the diag is closed for any teacher |
 | 3 | add `msmarco_en` (606k queries, 1.1 GB); fit link values on the union of blink's and EG2's top-40 links, L1 holding wider's size | CPU 2 h or Kaggle T4 20 min (est.) | 0.446 (0.438 to 0.456) | under 0.443: the static form is at its ceiling |

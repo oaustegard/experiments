@@ -2,6 +2,9 @@
 
 Retrieved 2026-12-12. Question: how blink-8M was built, how shimmer was derived from it, whether the recipe is portable to another base, and what the record says about stronger teachers. Decision it feeds: whether a Shimmer-like model can be rebuilt from Google EmbeddingGemma 2.
 
+**Summary for the decision is in "Short answers" below; the rest is the sourced detail behind it.**
+
+
 Method caveat: every page was read through a WebFetch summarizer, not as raw text. Quotes are short (under 15 words) and used at most once per source; everything else is paraphrased. Numbers that two independent fetches agreed on: shimmer tables (model card and blog) and the blink MTEB summary (two fetches). Re-check exact wording against the live pages before publishing anything.
 
 Tags: [retrieved] = stated on a fetched page. [inferred] = my reasoning, with the retrieved facts it rests on named. [secondary] = from a search excerpt or aggregator, not a fetched primary page.
