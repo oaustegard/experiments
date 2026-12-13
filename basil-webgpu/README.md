@@ -153,24 +153,33 @@ file slower on CPU.
 
 Basil's layers 2 to 6 form a core that runs S times in every pass. The model was trained with S drawn from 1 to 4 and
 runs S = 4 by default. The page runs any S from 1 to 11: add `?loops=N` to the URL or turn the page's "loops" knob, which
-loads the graph for that S and keeps the cached weights. S above 4 was never trained, so what it does to answers is
-untested beyond the GSM8K sweep in [`LOOPS.md`](LOOPS.md): on 300 items, S = 2 and 3 lose 4 to 5 points against
-S = 4, S = 1 loses 24, and S = 6, 8 and 11 stay within noise of S = 4.
+loads the graph for that S and keeps the cached weights (see "The browser page" for the weight shards).
+
+[`LOOPS.md`](LOOPS.md) measures accuracy against S on the first 300 GSM8K (grade-school maths word problems) test
+items, with the fp32 PyTorch reference and the stepwise sampler, not the page's int4 graph. S = 4 scores 73.7%. S = 2
+and 3 lose 4 to 5 points and S = 1 loses 24. S = 6, 8 and 11 score 75.0%, 71.3% and 77.7%; at 300 items a difference
+needs about 5 points to be significant, so none of them differs from S = 4. S = 5, 7, 9 and 10 were not run.
 
 A pass executes 2 + 5S + 7 blocks (2 before the core, 5 core layers S times, 7 after), and each executed block keeps
-its own KV slot. The weights are the same for every S, since a core layer's weights are stored once however often it
+its own KV slot (one entry of the KV cache, see `CONTRACT.md`). The weights are the same for every S, since a core layer's weights are stored once however often it
 runs, so each S needs only a small graph file, `basil1b_step_int4_L{S}.onnx` (0.3 to 0.9 MB; S = 4 is the default
 `basil1b_step_int4.onnx`), which reads its tensors from the same eight R2 weight shards. `loop_graphs.py` builds these
 graphs from the default graph's weights. Checked with `check_loop_graphs.py`: built this way, the S = 4 graph gives
 bit-identical outputs to the default graph, and at S = 1, 8 and 11 the int4 graph agrees with the fp32 PyTorch model
-at the same S on 0.80, 0.74 and 0.79 of top-1 tokens (192 positions), against 0.77 at S = 4.
+at the same S on 0.80, 0.74 and 0.79 of top-1 tokens (192 positions), against 0.77 at S = 4. These count every position, including
+the uncertain ones; the 0.949 in the quantization table counts only positions where fp32 gives p ≥ 0.5.
+
+```sh
+python3 loop_graphs.py --loops 1,2,3,5,6,7,8,9,10,11 --work $A --canon $A/canon --ckpt $A/hf
+python3 check_loop_graphs.py agree --loops 4,1,8,11 --canon $A/canon --ckpt $A/hf
+```
 
 | S | steps = KV slots | KV per cached 32-token block | pass cost vs S=4 |
 |---|---|---|---|
 | 1 | 14 | 7.3 MB | 0.48 |
 | 2 | 19 | 10.0 MB | 0.66 |
 | 3 | 24 | 12.6 MB | 0.83 |
-| 4 (trained) | 29 | 15.2 MB | 1.00 |
+| 4 (default) | 29 | 15.2 MB | 1.00 |
 | 5 | 34 | 17.8 MB | 1.17 |
 | 6 | 39 | 20.4 MB | 1.34 |
 | 7 | 44 | 23.1 MB | 1.52 |
@@ -179,7 +188,8 @@ at the same S on 0.80, 0.74 and 0.79 of top-1 tokens (192 positions), against 0.
 | 10 | 59 | 30.9 MB | 2.03 |
 | 11 | 64 | 33.6 MB | 2.21 |
 
-Pass cost counts block executions relative to S = 4, (2 + 5S + 7)/29; it is not a measured time, and the embedding and output head cost the same at every S.
+Pass cost counts block executions relative to S = 4, (2 + 5S + 7)/29, and the embedding and output head cost the same
+at every S. On a T4 in fp32 the measured time per pass was 64 ms at S = 4 and 135 ms at S = 11 (`LOOPS.md`).
 
 ## The browser page (`web/`)
 

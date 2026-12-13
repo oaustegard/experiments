@@ -98,7 +98,9 @@ if __name__ == "__main__":
     ap.add_argument("what", choices=("same4", "agree"))
     ap.add_argument("--loops", default="4,1,8,11")
     ap.add_argument("--ckpt", default="/home/user/basil-artifacts/hf")
+    ap.add_argument("--canon", default=str(CANON), help="dir holding the default and L{S} graphs and shards")
     a = ap.parse_args()
+    CANON = Path(a.canon)
     if a.what == "same4":
         same4()
     torch.set_num_threads(4)

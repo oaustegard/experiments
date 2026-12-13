@@ -81,8 +81,8 @@ progress { width:100%; } .note { font-size:13px; color:var(--muted); margin:0; }
       <div class="amp-knob" id="knob"></div>
       <div class="amp-side">
         <div class="amp-label">Loops</div>
-        <div class="amp-read"><b id="kval">4</b><span id="ktag">trained</span></div>
-        <p class="amp-note">How many times the core layers (2–6) run in each pass. Basil was trained on 1 to 4 and runs 4 by default. Above 4 it was never trained, but it still answers: on 300 GSM8K questions 11 loops scored 77.7% against 73.7% at 4, within noise, at twice the time per pass (<a href="https://github.com/oaustegard/experiments/blob/main/basil-webgpu/LOOPS.md">results</a>). Drag, scroll or use the arrow keys.</p>
+        <div class="amp-read"><b id="kval">4</b><span id="ktag">trained · default</span></div>
+        <p class="amp-note">How many times Basil repeats its middle stack of layers (2–6) in each pass. It was trained on 1 to 4 and runs 4 by default; above 4 it was never trained. On 300 GSM8K questions (grade-school maths word problems), 4 loops scored 73.7%. Turning it down costs accuracy: 1 to 3 loops scored 50% to 69%. Turning it up didn't help measurably: 11 scored 77.7%, within noise of 4, and each pass took twice as long (<a href="https://github.com/oaustegard/experiments/blob/main/basil-webgpu/LOOPS.md">results</a>). Changing it loads a different graph, so expect a short pause; it is locked while a run is going. Drag, scroll or use the arrow keys; <code>?loops=N</code> in the address sets it too.</p>
       </div>
       <select id="loops" hidden aria-hidden="true"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select>
     </div>
