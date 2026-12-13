@@ -177,6 +177,7 @@ def main():
     ap.add_argument("--hf-repo", default="Rhine-AI/basil-1b", help="downloaded into --ckpt if absent")
     ap.add_argument("--loops", default="1,2,3,4,5,6,8")
     ap.add_argument("--n", type=int, default=200)
+    ap.add_argument("--start", type=int, default=0, help="first item index; items start..n-1 run, so two machines can split one sweep")
     ap.add_argument("--max-new", type=int, default=256)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="results.jsonl")
@@ -200,7 +201,7 @@ def main():
                 if r.get("hf_repo") == a.hf_repo:
                     done.add((r["loops"], r["idx"]))
     items = load_gsm8k(a.n)
-    work = [(lp, i) for i in range(a.n) for lp in loops if (lp, i) not in done]
+    work = [(lp, i) for i in range(a.start, a.n) for lp in loops if (lp, i) not in done]
     print(f"{len(work)} to run, {len(done)} already in {a.out}", flush=True)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     if not work:
