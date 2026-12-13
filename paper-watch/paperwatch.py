@@ -117,7 +117,8 @@ def cmd_queue(seen_path, queue_path):
 
 
 def cmd_record(seen_path, results_path):
-    """RESULTS.json: list of {id, title, upvotes, rank, read, practical, review} for this run."""
+    """RESULTS.json: list of {id, title, upvotes, rank, read, practical, signal, review} for this run.
+    signal (optional): one sentence naming a finding that bears on his work regardless of the practical rating."""
     seen = load(seen_path, {"last_run": None, "papers": {}})
     results = load(results_path, [])
     today = datetime.now(timezone.utc).date().isoformat()
@@ -134,6 +135,8 @@ def cmd_record(seen_path, results_path):
             "attempts": prev.get("attempts", 0) + 1,
             "review": r["review"],
         }
+        if r.get("signal"):
+            seen["papers"][r["id"]]["signal"] = r["signal"]
     seen["last_run"] = datetime.now(timezone.utc).isoformat()
     with open(seen_path, "w") as f:
         json.dump(seen, f, indent=1, ensure_ascii=False, sort_keys=False)
