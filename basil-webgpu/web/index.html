@@ -72,28 +72,59 @@ details.own > * + * { margin-top:8px; } section a { color:var(--navy); }
   padding:12px 20px; border:3px solid #fff8e6; box-shadow:0 8px 20px rgba(0,0,0,.35); transition:transform .4s cubic-bezier(.2,1.4,.4,1); z-index:9; text-transform:uppercase; }
 #cleve.on { transform:translate(-50%,0); visibility:visible; }
 @media (prefers-reduced-motion: reduce) { #cleve, h1.logo { transition:none; } }
-.amp { display:flex; gap:18px; align-items:center; flex-wrap:wrap; padding:14px 16px; border-radius:10px; color:#efe4c2;
-  background:repeating-linear-gradient(45deg,#1a1a1a 0 2px,#141414 2px 4px); border:2px solid #b9a46a; box-shadow:inset 0 0 0 3px #0a0a0a, 0 2px 6px rgba(0,0,0,.35); }
-.amp-knob { width:150px; height:150px; flex:none; touch-action:none; }
+@font-face { font-family:'DSEG7'; src:url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Bold.woff2') format('woff2'); font-display:swap; }
+/* the amp: black tolex cabinet, gold piping, a brushed-gold control plate */
+.amp { display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:12px; color:#efe4c2;
+  background:repeating-linear-gradient(45deg,#1a1a1a 0 2px,#141414 2px 4px); border:2px solid #b9a46a; box-shadow:inset 0 0 0 3px #0a0a0a, 0 3px 10px rgba(0,0,0,.4); }
+.plate { position:relative; display:flex; flex-wrap:wrap; justify-content:space-around; align-items:flex-start; gap:10px 14px; padding:16px 18px 14px; border-radius:4px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,0) 1px 3px),
+             linear-gradient(180deg,#efdfa6 0%,#d4b866 45%,#bf9f4c 55%,#d9c07a 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(0,0,0,.25), 0 2px 0 #000; color:#1d1606; }
+.screw { position:absolute; width:9px; height:9px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#8d8a80 70%); box-shadow:0 1px 1px rgba(0,0,0,.5); }
+.screw::after { content:""; position:absolute; left:1px; right:1px; top:4px; height:1px; background:#3a372d; transform:rotate(35deg); }
+.screw.tl { left:6px; top:6px; } .screw.tr { right:6px; top:6px; } .screw.bl { left:6px; bottom:6px; } .screw.br { right:6px; bottom:6px; }
+.ch { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:96px; }
+.eng { font:600 11px/1 var(--cond); letter-spacing:.28em; text-transform:uppercase; color:#1d1606; text-shadow:0 1px 0 rgba(255,255,255,.55); white-space:nowrap; }
+.amp-knob { width:150px; height:150px; flex:none; touch-action:none; } .amp-knob.sm { width:118px; height:118px; }
 .knob { width:100%; height:100%; cursor:grab; outline:none; } .knob:active { cursor:grabbing; }
-.knob:focus-visible { filter:drop-shadow(0 0 4px #f4e7b8); }
-.knob .zone-trained { fill:none; stroke:#7fd35a; stroke-width:4; opacity:.75; }
-.knob .zone-loud { fill:none; stroke:#e0782b; stroke-width:4; opacity:.75; }
-.knob .tick { stroke:#efe4c2; stroke-width:2; } .knob .tick.eleven { stroke:#ff3b30; stroke-width:3; }
-.knob .num { fill:#efe4c2; font:600 13px system-ui,sans-serif; text-anchor:middle; cursor:pointer; user-select:none; }
-.knob .num.on { fill:#fff; font-size:15px; } .knob .num.eleven { fill:#ff5a4f; font-weight:800; }
+.knob:focus-visible, .toggle:focus-visible { filter:drop-shadow(0 0 4px #fff7d0); }
+.knob .zone-trained { fill:none; stroke:#2f7d10; stroke-width:4; opacity:.85; }
+.knob .zone-loud { fill:none; stroke:#c2561a; stroke-width:4; opacity:.9; }
+.knob .zone-plain { fill:none; stroke:#1d1606; stroke-width:2; opacity:.5; }
+.knob .tick { stroke:#1d1606; stroke-width:2; } .knob .tick.eleven { stroke:#c8102e; stroke-width:3; }
+.knob .num { fill:#1d1606; font:600 13px var(--cond); text-anchor:middle; cursor:pointer; user-select:none; }
+.knob .num.on { font-size:15px; font-weight:700; } .knob .num.eleven { fill:#c8102e; font-weight:700; }
 .knob .skirt { fill:#1d1d1d; stroke:#000; stroke-width:1; } .knob .knurl { stroke:#3a3a3a; stroke-width:2; }
 .knob .cap { stroke:#000; stroke-width:1; } .knob .insert { stroke:#8a7a4a; stroke-width:1; }
 .knob .pointer { stroke:#fff; stroke-width:5; stroke-linecap:round; }
 .knob .rot { transition:transform .12s ease-out; }
-.amp.busy .knob { opacity:.55; cursor:progress; }
-.amp.eleven .knob .cap { filter:drop-shadow(0 0 10px #ff3b30); } .amp.eleven .amp-read b { color:#ff5a4f; text-shadow:0 0 12px #ff3b30; }
-.amp-side { flex:1; min-width:220px; display:flex; flex-direction:column; gap:4px; }
-.amp-label { font:700 13px/1 system-ui,sans-serif; letter-spacing:.35em; text-transform:uppercase; color:#b9a46a; }
-.amp-read { display:flex; align-items:baseline; gap:10px; } .amp-read b { font:700 40px/1 var(--mono); color:#fff; }
-.amp-read span { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:#b9a46a; }
-.amp.loud .amp-read span { color:#e0782b; } .amp.eleven .amp-read span { color:#ff5a4f; }
-.amp-note { margin:0; font-size:13px; color:#cfc6a8; } .amp-note a { color:#f4e7b8; }
+.amp.busy .ch-loops .knob { opacity:.55; cursor:progress; }
+.amp.eleven .ch-loops .knob .cap { filter:drop-shadow(0 0 10px #ff3b30); }
+.amp.eleven .plate { box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(0,0,0,.25), 0 2px 0 #000, 0 0 22px rgba(255,59,48,.55); }
+/* seven-segment readouts behind smoked glass; the dim 8s are the unlit segments */
+.seg { display:inline-grid; font:700 22px/1 'DSEG7',var(--mono); color:#ff3b1f; background:#160404; padding:6px 8px 5px;
+  border-radius:3px; border:2px solid #0a0a0a; box-shadow:inset 0 2px 6px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.4); text-shadow:0 0 6px rgba(255,59,31,.8); text-align:right; }
+.seg::before { content:attr(data-ghost); grid-area:1/1; color:rgba(255,59,31,.10); text-shadow:none; }
+.seg b { grid-area:1/1; justify-self:end; font:inherit; color:inherit; }
+.amp-read { display:flex; flex-direction:column; align-items:center; gap:3px; }
+#ktag { font:600 10px var(--cond); letter-spacing:.16em; text-transform:uppercase; color:#1d1606; }
+.amp.loud #ktag { color:#a3400f; } .amp.eleven #ktag { color:#c8102e; }
+.amp.eleven .ch-loops .seg { color:#ff5a3c; text-shadow:0 0 10px #ff3b30, 0 0 2px #fff; }
+/* bat-handle toggles and jewel lamps */
+.sw { width:68px; height:92px; margin-top:12px; } .toggle { width:100%; height:100%; cursor:pointer; outline:none; }
+.toggle .tlab { font:600 11px var(--cond); letter-spacing:.14em; text-anchor:middle; fill:#1d1606; opacity:.55; } .toggle .tlab.on { opacity:1; }
+.toggle .nut { stroke:#55575c; stroke-width:1; } .toggle .bush { stroke:#55575c; stroke-width:1; }
+.toggle .bat { stroke:#3d3f44; stroke-width:.8; } .toggle .lever { transition:transform .12s ease-in; filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45)); }
+.jewel { width:18px; height:18px; border-radius:50%; flex:none; border:3px solid #c9ccd1; box-shadow:0 1px 2px rgba(0,0,0,.6), inset 0 0 0 1px #6b6e73;
+  background:radial-gradient(circle at 35% 30%,#ff9d8f 0 12%,#6e0b0b 45%,#2c0303 100%); }
+.jewel.lit { background:radial-gradient(circle at 35% 30%,#fff 0 12%,#ff4a2a 40%,#b00 100%); box-shadow:0 0 10px 3px rgba(255,60,30,.75), 0 1px 2px rgba(0,0,0,.6); }
+.badge { align-self:center; display:flex; flex-direction:column; align-items:center; gap:5px; min-width:96px; }
+.badge span:not(.jewel) { font:400 18px/1 var(--slab); color:#1d1606; letter-spacing:.04em; text-shadow:0 1px 0 rgba(255,255,255,.5); }
+.badge small { font:600 9px var(--cond); letter-spacing:.22em; text-transform:uppercase; }
+.amp-notes { display:flex; flex-direction:column; gap:6px; padding:0 4px; }
+.amp-note { margin:0; font-size:12.5px; color:#cfc6a8; } .amp-note b { color:#e8cf86; font-family:var(--cond); letter-spacing:.06em; text-transform:uppercase; font-weight:600; }
+.amp-note a { color:#f4e7b8; }
+@media (max-width:520px) { .amp-knob { width:132px; height:132px; } .amp-knob.sm { width:108px; height:108px; } .ch { min-width:40%; } }
 </style>
 </head>
 <body>
@@ -128,24 +159,48 @@ details.own > * + * { margin-top:8px; } section a { color:var(--navy); }
   <section>
     <h2>Prompt</h2>
     <textarea id="prompt">Sara has 4 bags with 6 marbles in each bag. She gives 5 marbles to her brother. How many marbles does Sara have left?</textarea>
-    <div class="row">
-      <label class="c"><input type="checkbox" id="think"> think mode <span class="note">(on: the model reasons inside &lt;think&gt;…&lt;/think&gt; before answering; off: it answers directly, shorter)</span></label>
-      <label class="c">max new tokens <input type="number" id="maxnew" value="256" min="32" step="32"></label>
-      <label class="c">decoding
-        <select id="mode"><option value="step">stepwise (1 token per pass, matches the model's reference decoder)</option><option value="thresh">multi-commit by probability (faster, may change the output)</option></select>
-      </label>
-      <label class="c" id="thwrap" hidden>threshold <input type="number" id="th" value="0.9" min="0.05" max="1" step="0.05"></label>
-    </div>
     <div class="amp" id="amp">
-      <div class="amp-knob" id="knob"></div>
-      <div class="amp-side">
-        <div class="amp-label">Loops</div>
-        <div class="amp-read"><b id="kval">4</b><span id="ktag">trained · default</span></div>
-        <p class="amp-note">How many times Basil repeats its middle stack of layers (2–6) in each pass. It was trained on 1 to 4 and runs 4 by default; above 4 it was never trained. On 300 GSM8K questions (grade-school maths word problems), 4 loops scored 73.7%. Turning it down costs accuracy: 1 to 3 loops scored 50% to 69%. Turning it up didn't help measurably: 11 scored 77.7%, within noise of 4, and each pass took twice as long (<a href="https://github.com/oaustegard/experiments/blob/main/basil-webgpu/LOOPS.md">results</a>). Changing it loads a different graph, so expect a short pause; it is locked while a run is going. Drag, scroll or use the arrow keys; <code>?loops=N</code> in the address sets it too.</p>
+      <div class="plate">
+        <span class="screw tl"></span><span class="screw tr"></span><span class="screw bl"></span><span class="screw br"></span>
+        <div class="ch ch-loops">
+          <div class="eng">Loops</div>
+          <div class="amp-knob" id="knob"></div>
+          <div class="amp-read"><span class="seg" data-ghost="88"><b id="kval">4</b></span><span id="ktag">trained · default</span></div>
+        </div>
+        <div class="ch">
+          <div class="eng">Max new tokens</div>
+          <div class="amp-knob sm" id="tknob"></div>
+          <span class="seg" data-ghost="8888"><b id="tval">256</b></span>
+        </div>
+        <div class="ch">
+          <div class="eng">Think</div>
+          <div class="sw" id="thinksw"></div>
+          <span class="jewel" id="thinklamp" title="lit while think mode is on"></span>
+        </div>
+        <div class="ch">
+          <div class="eng">Decoding</div>
+          <div class="sw" id="modesw"></div>
+        </div>
+        <div class="ch" id="thwrap" hidden>
+          <div class="eng">Threshold</div>
+          <div class="amp-knob sm" id="thknob"></div>
+          <span class="seg" data-ghost="8.88"><b id="thval">0.90</b></span>
+        </div>
+        <div class="badge"><span class="jewel" id="pilot" title="lit when the model is loaded"></span><span>Basil · 1B</span><small>model ready</small></div>
+      </div>
+      <div class="amp-notes">
+        <p class="amp-note"><b>Loops.</b> How many times Basil repeats its middle stack of layers (2–6) in each pass. It was trained on 1 to 4 and runs 4 by default; above 4 it was never trained. On 300 GSM8K questions (grade-school maths word problems), 4 loops scored 73.7%. Turning it down costs accuracy: 1 to 3 loops scored 50% to 69%. Turning it up didn't help measurably: 11 scored 77.7%, within noise of 4, and each pass took twice as long (<a href="https://github.com/oaustegard/experiments/blob/main/basil-webgpu/LOOPS.md">results</a>). Changing it loads a different graph, so expect a short pause; it is locked while a run is going. Drag, scroll or use the arrow keys; <code>?loops=N</code> in the address sets it too.</p>
+        <p class="amp-note"><b>Max new tokens.</b> The most tokens the model may write, 32 to 1,024. It stops earlier when it finishes its answer.</p>
+        <p class="amp-note"><b>Think.</b> On: the model reasons inside &lt;think&gt;…&lt;/think&gt; before answering. Off: it answers directly, which is shorter.</p>
+        <p class="amp-note"><b>Decoding.</b> Step commits one token per pass, as the model's reference decoder does. Multi commits several per pass by probability: faster, but the output may change.</p>
+        <p class="amp-note" id="thnote" hidden><b>Threshold.</b> Multi-commit fixes every position whose probability is at least the threshold in each pass, and always the single most likely one. It needs fewer passes, but the text may differ from stepwise decoding.</p>
       </div>
       <select id="loops" hidden aria-hidden="true"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select>
+      <input type="number" id="maxnew" value="256" min="32" step="32" hidden>
+      <input type="checkbox" id="think" hidden>
+      <select id="mode" hidden><option value="step">stepwise</option><option value="thresh">multi-commit by probability</option></select>
+      <input type="number" id="th" value="0.9" min="0.05" max="1" step="0.05" hidden>
     </div>
-    <p class="note" id="thnote" hidden>Multi-commit fixes every position whose probability is at least the threshold in each pass, and always the single most likely one. It needs fewer passes, but the text may differ from stepwise decoding.</p>
     <div class="row"><button class="primary" id="run" disabled>Run</button><button id="stop" disabled>Stop</button><span class="note" id="seedn"></span></div>
   </section>
 
@@ -173,17 +228,36 @@ details.own > * + * { margin-top:8px; } section a { color:var(--navy); }
 <script src="https://austegard.com/experiments/gpu-bridge/web/relay.js"></script>
 <script type="module" src="app.js"></script>
 <script type="module">
-import { mountKnob } from './knob.js';
+import { mountKnob, mountValueKnob, mountToggle } from './knob.js';
+const $ = (id) => document.getElementById(id);
 const tag = (v) => (v === 11 ? 'one louder' : v === 4 ? 'trained · default' : v < 4 ? 'trained' : 'untrained');
-mountKnob(document.getElementById('loops'), document.getElementById('knob'), (v) => {
-  document.getElementById('kval').textContent = v; document.getElementById('ktag').textContent = tag(v);
+mountKnob($('loops'), $('knob'), (v) => { $('kval').textContent = v; $('ktag').textContent = tag(v); });
+mountValueKnob($('maxnew'), $('tknob'), {
+  values: [32, 64, 96, 128, 160, 192, 224, 256, 320, 384, 448, 512, 640, 768, 896, 1024], labels: [32, 128, 256, 512, 1024],
+  label: (v) => (v === 1024 ? '1k' : String(v)), aria: 'Max new tokens', readout: (v) => { $('tval').textContent = v; },
+  zones: [{ from: 32, to: 1024, cls: 'zone-plain' }],
+});
+const ths = Array.from({ length: 20 }, (_, i) => Math.round((i + 1) * 5) / 100);
+mountValueKnob($('th'), $('thknob'), {
+  values: ths, labels: [0.05, 0.25, 0.5, 0.75, 1], label: (v) => (v === 1 ? '1' : String(v).replace(/^0/, '')),
+  aria: 'Multi-commit probability threshold', readout: (v) => { $('thval').textContent = v.toFixed(2); },
+  zones: [{ from: 0.05, to: 1, cls: 'zone-plain' }],
+});
+mountToggle($('thinksw'), {
+  up: { value: true, label: 'ON' }, down: { value: false, label: 'OFF' }, aria: 'Think mode',
+  get: () => $('think').checked, set: (v) => { $('think').checked = v; $('think').dispatchEvent(new Event('change')); },
+  onShow: (v) => $('thinklamp').classList.toggle('lit', v),
+});
+mountToggle($('modesw'), {
+  up: { value: 'step', label: 'STEP', on: false }, down: { value: 'thresh', label: 'MULTI' }, aria: 'Decoding: up is stepwise, down is multi-commit',
+  get: () => $('mode').value, set: (v) => { $('mode').value = v; $('mode').dispatchEvent(new Event('change')); },
 });
 // greet the crowd the first time the model comes up
 const mstat = document.getElementById('mstat'), cleve = document.getElementById('cleve');
 let greeted = false;
 new MutationObserver(() => {
   if (greeted || !mstat.textContent.startsWith('Ready')) return;
-  greeted = true; cleve.classList.add('on'); setTimeout(() => cleve.classList.remove('on'), 2600);
+  greeted = true; $('pilot').classList.add('lit'); cleve.classList.add('on'); setTimeout(() => cleve.classList.remove('on'), 2600);
 }).observe(mstat, { childList: true, characterData: true, subtree: true });
 </script>
 </body>
