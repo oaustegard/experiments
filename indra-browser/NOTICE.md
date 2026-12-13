@@ -12,7 +12,7 @@ JavaScript instead of OpenCV.
 
 ## Indra OCR model weights (AI Pubs Open RAIL-M License, Modified)
 
-The files under `web/models/` are Datalab's model weights (https://huggingface.co/datalab-to/indra-ocr), rounded to
+The files under `web/models/` (now served from R2 at `https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-browser/models/`, not from Pages; only `LICENSE.txt` stays in git) are Datalab's model weights (https://huggingface.co/datalab-to/indra-ocr), rounded to
 16-bit floats or 8-bit integers, and the word-model values to 2 bits; nothing else in them is changed. They are a
 Derivative of the Model under that licence, whose full text ships beside them as `web/models/LICENSE.txt`, and they
 remain under it. Use is bound by its Attachment A: no use that breaks the law or infringes rights; no use by a person or

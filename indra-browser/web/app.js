@@ -3,7 +3,9 @@
 import { Indra } from "./indra.js";
 
 const BUILD = "2026-11-19-math"; // keep equal to build.json
-const PACK = "models/mix8/";
+// Model weights live on R2 (austegard-media), not in the Pages bundle; its CORS allows austegard.com.
+const R2_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-browser/";
+const PACK = R2_BASE + "models/mix8/";
 // math lines as LaTeX: "auto" fetches the math reader only for a page with math (?math=on|off)
 const MATH = new URLSearchParams(location.search).get("math") || "auto";
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
