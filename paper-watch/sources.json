@@ -1,5 +1,5 @@
 {
- "_doc": "Extra candidate sources for paperwatch.py queue, beyond the @paper.bsky.social Top 30. Candidates are triaged by abstract in the session; see PROCEDURE.md step 2d. Daily Papers and arXiv look back lookback_days whatever the last run; the ledger drops what was already triaged. Edit the arXiv phrases as his threads change.",
+ "_doc": "Extra candidate sources for paperwatch.py queue, beyond the @paper.bsky.social Top 30. rxiv papers go straight to the queue for a full review; the other sources' candidates are triaged by abstract in the session; see PROCEDURE.md step 2d. Daily Papers and arXiv look back lookback_days whatever the last run; the ledger drops what was already triaged. Edit the arXiv phrases as his threads change.",
  "hf_daily": {
   "enabled": true,
   "max": 60
@@ -47,5 +47,8 @@
   "max": 20
  },
  "abstract_chars": 1000,
- "lookback_days": 4
+ "lookback_days": 4,
+ "rxiv": {
+  "enabled": true
+ }
 }

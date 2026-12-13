@@ -12,6 +12,8 @@ A paper is queued when it is not in the ledger, or when its read is not "full",
 practical is not NONE, and attempts < MAX_ATTEMPTS (one retry for a full-text read).
 A Top 30 paper that was only triaged (stage "triage") is queued for a full review.
 
+rxiv papers (AT Protocol records, rxiv.mino.mobi) join the queue directly, keyed by
+the latest version's at-uri, without triage.
 QUEUE.json also carries `candidates`: papers from Hugging Face Daily Papers, arXiv
 topic queries and Semantic Scholar recommendations seeded by the ledger's best papers,
 each with its abstract, that are in neither the queue nor the ledger. `sources`
@@ -158,7 +160,7 @@ def arxiv_topics(since, cfg):
 
 def s2_recommendations(seen, cfg):
     best = [(v.get("reviewed", ""), k) for k, v in seen["papers"].items()
-            if v.get("practical") in ("HIGH", "MEDIUM") or v.get("signal")]
+            if re.fullmatch(r"\d{4}\.\d{4,5}", k) and (v.get("practical") in ("HIGH", "MEDIUM") or v.get("signal"))]
     seeds = ["arXiv:" + k for _, k in sorted(best, reverse=True)[:cfg["seeds"]]]
     if not seeds:
         return []
@@ -173,6 +175,39 @@ def s2_recommendations(seen, cfg):
             out.append({"id": aid, "title": p.get("title", ""), "abstract": p.get("abstract") or "",
                         "published": p.get("publicationDate")})
     return out[:cfg["max"]]
+
+
+RELAY = "https://relay1.us-east.bsky.network/xrpc/"
+
+
+def rxiv_papers(cfg):
+    """Latest version of every rxiv paper on the network (papers as AT Protocol records,
+    https://rxiv.mino.mobi/spec/). Keyed by the version's at-uri, so a new version is new."""
+    out = {}
+    repos = json.loads(get(RELAY + "com.atproto.sync.listReposByCollection?collection="
+                           "com.minomobi.rxiv.paper&limit=1000"))["repos"]
+    for r in repos:
+        doc = json.loads(get("https://plc.directory/" + r["did"]))
+        pds = next(x["serviceEndpoint"] for x in doc["service"] if x["id"] == "#atproto_pds")
+        handle = next((a[5:] for a in doc.get("alsoKnownAs", []) if a.startswith("at://")), r["did"])
+        recs = json.loads(get(pds + "/xrpc/com.atproto.repo.listRecords?" + urllib.parse.urlencode(
+            {"repo": r["did"], "collection": "com.minomobi.rxiv.paper", "limit": 100})))["records"]
+        for rec in recs:
+            v, slug = rec["value"], rec["uri"].rsplit("/", 1)[-1]
+            uri = (v.get("latest") or {}).get("uri")
+            if not uri:
+                continue
+            n = uri.rsplit("-v", 1)[-1]
+            url = "https://rxiv.mino.mobi/%s/%s/v%s/" % (handle, slug, n)
+            record = pds + "/xrpc/com.atproto.repo.getRecord?" + urllib.parse.urlencode(
+                {"repo": r["did"], "collection": "com.minomobi.rxiv.version", "rkey": uri.rsplit("/", 1)[-1]})
+            out[uri] = {"id": uri, "title": v.get("title", ""), "rank": None, "upvotes": 0,
+                        "source": "rxiv", "url": url, "record": record, "pds": pds, "did": r["did"],
+                        "status": v.get("status"),
+                        "authors": ["%s (%s)" % (a.get("name"), a.get("kind", "?")) for a in v.get("authors", [])],
+                        "summary": clip(v.get("summary"), cfg.get("abstract_chars", 1000)),
+                        "posted": v.get("updatedAt") or v.get("createdAt")}
+    return out
 
 
 def gather_candidates(seen, since, exclude, cfg_path):
@@ -215,6 +250,15 @@ def cmd_queue(seen_path, queue_path):
     since = (datetime.fromisoformat(last) - timedelta(days=1)) if last else \
         datetime.now(timezone.utc) - timedelta(days=2)
     found = parse(fetch_since(since))
+    cfg = load(Path(seen_path).with_name("sources.json"), {})
+    rx = {"count": 0}
+    if cfg.get("rxiv", {}).get("enabled"):
+        try:  # rxiv papers skip triage: every new paper or version gets a full review
+            papers = rxiv_papers(cfg)
+            rx = {"count": len(papers)}
+            found.update(papers)
+        except Exception as e:
+            rx = {"count": None, "error": "%s: %s" % (type(e).__name__, e)}
     queue = []
     for aid, p in found.items():
         prev = seen["papers"].get(aid)
@@ -228,6 +272,8 @@ def cmd_queue(seen_path, queue_path):
     queue.sort(key=lambda p: (p["rank"] or 99, -p["upvotes"]))
     candidates, sources = gather_candidates(seen, since, set(found),
                                             Path(seen_path).with_name("sources.json"))
+    if cfg.get("rxiv", {}).get("enabled"):
+        sources["rxiv"] = rx
     with open(queue_path, "w") as f:
         json.dump({"generated": datetime.now(timezone.utc).isoformat(), "since": since.isoformat(),
                    "scanned": len(found), "queue": queue, "sources": sources,

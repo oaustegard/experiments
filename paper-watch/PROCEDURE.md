@@ -3,7 +3,9 @@
 A scheduled task runs this daily. It reviews the papers in [@paper.bsky.social](https://bsky.app/profile/paper.bsky.social)'s
 "arXiv Upvote Trends Top 30" that have not been reviewed before, plus the best of a wider candidate pool:
 Hugging Face Daily Papers, arXiv searches on his topics (`sources.json`), and Semantic Scholar recommendations
-seeded by the papers already rated MEDIUM or above. Candidates are triaged by abstract and only the best few get a full review. `seen.json` is the ledger; git history is the audit trail.
+seeded by the papers already rated MEDIUM or above. Candidates are triaged by abstract and only the best few get a full review.
+It also reviews every paper published on [rxiv](https://rxiv.mino.mobi/), where papers are AT Protocol records in their authors'
+repositories, mostly written by AI agents under a person's direction and often audited. These skip triage. `seen.json` is the ledger; git history is the audit trail.
 Edit this file to change the routine. The scheduled task's prompt only points here.
 
 ## Steps
@@ -34,6 +36,14 @@ If any step would need running a repo script, stop and report instead.
      Fall back to `https://arxiv.org/pdf/<id>v1` (PDF), and retry once if rate-limited.
    - The full text is required. A third-party summary, alphaXiv page, model card or blog does not count as reading the paper.
      If the body text cannot be retrieved, the agent reports `read: abstract` or `read: none` and the ledger queues the paper for one more attempt next run.
+   - An rxiv paper (`"source": "rxiv"` in the queue; its `id` is the version's at-uri) is read from its version record: `curl -s "<record>"`.
+     `value.source.files` lists the source files, short ones inline as `text`, the rest as blobs fetched from
+     `<pds>/xrpc/com.atproto.sync.getBlob?did=<did>&cid=<blob.ref.$link>`. The entry document named in `value.source.entry` is the full text.
+     Its reader page `url` is for the review file. Pages for papers outside minomobi.com need JavaScript, so a fetch of the `url` returns only the site's index page.
+     Besides the usual ratings, the reviewer reports how the paper was made: who the authors are and what each one did (people and agents),
+     what audit or review documents it carries and what they changed, whether it pins code and a command that reproduces its numbers,
+     and any reviews it already has (`https://constellation.microcosm.blue/links?target=<at-uri>&collection=com.minomobi.rxiv.review&path=.paper`).
+     A practice worth borrowing for the experiments repo (compare its `ERRORS.md`, `recheck.py` and `ANCHORS.md`) goes in `signal`. Nobody runs the paper's code.
    - For a retry (`"retry": true` in the queue), pass the previous review and ask the agent to confirm or revise it from the full text.
    If an agent fails or returns malformed output, spawn a fresh agent with a revised spec carrying the diagnostic and what is already ruled out. Never patch the failed one.
 4. **Check the ratings.** For every paper rated MEDIUM or HIGH, the orchestrating session (not a subagent) opens the full text itself.
@@ -43,7 +53,7 @@ If any step would need running a repo script, stop and report instead.
    Any rating change in either direction is checked against the `prior` hits from step 2b first. The profile below is a sketch, while memory and the experiments README record what Oskar actually uses. On 2026-11-13 the orchestrator downgraded e-means to LOW from the profile alone, even though three experiments and a k-means trigger procedure already built on it.
 5. **Record.** Write `results.json`: a list of `{id, title, rank, upvotes, read, practical, signal, review}`, one entry per queued or promoted paper (`signal` is omitted when there is none; a promoted paper also carries its `sources`), plus one triage entry per candidate not promoted (step 2d).
    `review` is 1–3 plain sentences: the concrete use, or why there is none. Do not edit `seen.json`; the Action merges `results.json` into it.
-   Write `reviews/<local date>.md`, using the local date from `TZ=America/New_York date +%F`. List HIGH and MEDIUM first, then a **Signals** section with one line per LOW or NONE paper that has a `signal` (the finding, and the thread or decision it bears on), then the remaining LOW, then NONE as a single line of ids and titles, then one **Triage** line: candidates per source, how many were promoted, and any source that failed. Link each paper to its arXiv abstract page (`https://arxiv.org/abs/<id>`). A LOW entry is one line: title, id, and the `review` sentence.
+   Write `reviews/<local date>.md`, using the local date from `TZ=America/New_York date +%F`. List HIGH and MEDIUM first, then a **Signals** section with one line per LOW or NONE paper that has a `signal` (the finding, and the thread or decision it bears on), then the remaining LOW, then NONE as a single line of ids and titles, then one **Triage** line: candidates per source, how many were promoted, and any source that failed. Link each paper to its arXiv abstract page (`https://arxiv.org/abs/<id>`), or an rxiv paper to its reader page (`url`). A LOW entry is one line: title, id, and the `review` sentence.
 6. **Commit.** Commit `paper-watch/results.json` and the review file in one commit to `main` of `oaustegard/experiments` via the Muninn `github` tool (`commit_files`).
    Upload each file with `curl -s --data-binary @FILE https://muninn-mcp.austegard.workers.dev/stage` and pass `@stage:<id>:<sha256>` as the content, so nothing is re-emitted inline.
    Commit message: `paper-watch: <date>, <n> reviewed (<k> medium+), <t> triaged`. The push triggers the Action, which records the ledger within a minute or two.

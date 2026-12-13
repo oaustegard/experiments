@@ -1,6 +1,6 @@
 # paper-watch
 
-Daily review of [@paper.bsky.social](https://bsky.app/profile/paper.bsky.social)'s arXiv Upvote Trends Top 30, plus papers from Hugging Face Daily Papers, arXiv topic searches and Semantic Scholar recommendations that pass an abstract triage. Deduplicated across runs.
+Daily review of [@paper.bsky.social](https://bsky.app/profile/paper.bsky.social)'s arXiv Upvote Trends Top 30, plus papers from Hugging Face Daily Papers, arXiv topic searches and Semantic Scholar recommendations that pass an abstract triage, and every paper on [rxiv](https://rxiv.mino.mobi/) (papers as AT Protocol records). Deduplicated across runs.
 
 - `PROCEDURE.md` is what the scheduled run follows.
 - `sources.json` configures the extra sources: the arXiv categories and phrases, per-source caps and the lookback.
