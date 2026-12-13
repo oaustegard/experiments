@@ -4944,6 +4944,10 @@ rubric traded corrected false positives for misses nobody sees. Meta 2's evolver
 the same drafts changed the rating on about 1 paper in 33 at 2.8x the tokens. Its edits policed how numbers were
 quoted, not the rating. (`meta2-paperwatch/README.md`)
 
+### Rainflow with Miner's rule cannot rank load orders; a cycle-by-cycle crack model can (circular-differences)
+
+To find the most damaging order of a fixed set of load levels, do not score orders with rainflow counting and Miner's rule. Rainflow re-pairs split swings into nested cycles, so 384 of the 40,320 orders of nine levels tie for maximum damage. Under Paris-law crack growth that counts each valley-to-next-peak excursion as a cycle, those tied orders range from 690 to 1,103 blocks to failure with no retardation, and from 865 to 2,448 with Wheeler exponent 3. The most damaging order rises from the minimum through a middle level to the maximum and then zig-zags inward, so its swings are the nested ranges themselves. Supnick's tour maximizes every finite difference, yet lasts 1.03 to 1.29 times as long as that order. (`circular-differences/crack.py`)
+
 ## Shared code — `_lib/`
 
 Deliberately small. An experiment is self-contained by default; code lands
