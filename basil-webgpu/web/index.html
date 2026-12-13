@@ -16,13 +16,36 @@ h2 { margin:0; font-size:12px; letter-spacing:.07em; text-transform:uppercase; c
 textarea, input, select, button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
 textarea { width:100%; min-height:90px; resize:vertical; }
 button { cursor:pointer; } button.primary { background:var(--accent); color:#fff; border-color:var(--accent); } button:disabled { opacity:.5; cursor:default; }
-.row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; } label.c { display:flex; gap:6px; align-items:center; }
+.row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; } label.c { display:flex; gap:6px; align-items:center; min-width:0; max-width:100%; }
+select { max-width:100%; min-width:0; text-overflow:ellipsis; }
 input[type=number] { width:90px; }
 progress { width:100%; } .note { font-size:13px; color:var(--muted); margin:0; } .err { color:var(--err); }
 .mono, pre { font-family:var(--mono); font-size:13px; } pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
 #out { min-height:4em; } #live { color:var(--muted); border-top:1px dashed var(--line); padding-top:8px; }
 .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; }
 .stats div { border:1px solid var(--line); border-radius:8px; padding:6px 10px; } .stats b { display:block; font:600 18px var(--mono); } .stats span { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+.amp { display:flex; gap:18px; align-items:center; flex-wrap:wrap; padding:14px 16px; border-radius:10px; color:#efe4c2;
+  background:repeating-linear-gradient(45deg,#1a1a1a 0 2px,#141414 2px 4px); border:2px solid #b9a46a; box-shadow:inset 0 0 0 3px #0a0a0a, 0 2px 6px rgba(0,0,0,.35); }
+.amp-knob { width:150px; height:150px; flex:none; touch-action:none; }
+.knob { width:100%; height:100%; cursor:grab; outline:none; } .knob:active { cursor:grabbing; }
+.knob:focus-visible { filter:drop-shadow(0 0 4px #f4e7b8); }
+.knob .zone-trained { fill:none; stroke:#7fd35a; stroke-width:4; opacity:.75; }
+.knob .zone-loud { fill:none; stroke:#e0782b; stroke-width:4; opacity:.75; }
+.knob .tick { stroke:#efe4c2; stroke-width:2; } .knob .tick.eleven { stroke:#ff3b30; stroke-width:3; }
+.knob .num { fill:#efe4c2; font:600 13px system-ui,sans-serif; text-anchor:middle; cursor:pointer; user-select:none; }
+.knob .num.on { fill:#fff; font-size:15px; } .knob .num.eleven { fill:#ff5a4f; font-weight:800; }
+.knob .skirt { fill:#1d1d1d; stroke:#000; stroke-width:1; } .knob .knurl { stroke:#3a3a3a; stroke-width:2; }
+.knob .cap { stroke:#000; stroke-width:1; } .knob .insert { stroke:#8a7a4a; stroke-width:1; }
+.knob .pointer { stroke:#fff; stroke-width:5; stroke-linecap:round; }
+.knob .rot { transition:transform .12s ease-out; }
+.amp.busy .knob { opacity:.55; cursor:progress; }
+.amp.eleven .knob .cap { filter:drop-shadow(0 0 10px #ff3b30); } .amp.eleven .amp-read b { color:#ff5a4f; text-shadow:0 0 12px #ff3b30; }
+.amp-side { flex:1; min-width:220px; display:flex; flex-direction:column; gap:4px; }
+.amp-label { font:700 13px/1 system-ui,sans-serif; letter-spacing:.35em; text-transform:uppercase; color:#b9a46a; }
+.amp-read { display:flex; align-items:baseline; gap:10px; } .amp-read b { font:700 40px/1 var(--mono); color:#fff; }
+.amp-read span { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:#b9a46a; }
+.amp.loud .amp-read span { color:#e0782b; } .amp.eleven .amp-read span { color:#ff5a4f; }
+.amp-note { margin:0; font-size:13px; color:#cfc6a8; } .amp-note a { color:#f4e7b8; }
 </style>
 </head>
 <body>
@@ -52,10 +75,16 @@ progress { width:100%; } .note { font-size:13px; color:var(--muted); margin:0; }
       <label class="c">decoding
         <select id="mode"><option value="step">stepwise (1 token per pass, matches the model's reference decoder)</option><option value="thresh">multi-commit by probability (faster, may change the output)</option></select>
       </label>
-      <label class="c">loops
-        <select id="loops"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select> <span class="note">this one goes to 11 · how many times the core layers run per pass; trained 1–4, default 4, above 4 untested</span>
-      </label>
       <label class="c" id="thwrap" hidden>threshold <input type="number" id="th" value="0.9" min="0.05" max="1" step="0.05"></label>
+    </div>
+    <div class="amp" id="amp">
+      <div class="amp-knob" id="knob"></div>
+      <div class="amp-side">
+        <div class="amp-label">Loops</div>
+        <div class="amp-read"><b id="kval">4</b><span id="ktag">trained</span></div>
+        <p class="amp-note">How many times the core layers (2–6) run in each pass. Basil was trained on 1 to 4 and runs 4 by default. Above 4 it was never trained, but it still answers: on 300 GSM8K questions 11 loops scored 77.7% against 73.7% at 4, within noise, at twice the time per pass (<a href="https://github.com/oaustegard/experiments/blob/main/basil-webgpu/LOOPS.md">results</a>). Drag, scroll or use the arrow keys.</p>
+      </div>
+      <select id="loops" hidden aria-hidden="true"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select>
     </div>
     <p class="note" id="thnote" hidden>Multi-commit fixes every position whose probability is at least the threshold in each pass, and always the single most likely one. It needs fewer passes, but the text may differ from stepwise decoding.</p>
     <div class="row"><button class="primary" id="run" disabled>Run</button><button id="stop" disabled>Stop</button><span class="note" id="seedn"></span></div>
@@ -74,5 +103,12 @@ progress { width:100%; } .note { font-size:13px; color:var(--muted); margin:0; }
 </div>
 <script src="https://austegard.com/experiments/gpu-bridge/web/relay.js"></script>
 <script type="module" src="app.js"></script>
+<script type="module">
+import { mountKnob } from './knob.js';
+const tag = (v) => (v === 11 ? 'one louder' : v === 4 ? 'trained · default' : v < 4 ? 'trained' : 'untrained');
+mountKnob(document.getElementById('loops'), document.getElementById('knob'), (v) => {
+  document.getElementById('kval').textContent = v; document.getElementById('ktag').textContent = tag(v);
+});
+</script>
 </body>
 </html>

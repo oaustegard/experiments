@@ -1,5 +1,5 @@
 // Page wiring. Build check first: if build.json says a newer build than this page's, reload once.
-const BUILD = '2026-12-12-a';
+const BUILD = '2026-12-13-a';
 const Q = new URLSearchParams(location.search);
 const R = (typeof Relay !== 'undefined') ? Relay : { start() {}, log() {}, warn() {}, error() {} };   // relay.js blocked: no-op
 R.start({ page: 'basil-webgpu', build: BUILD });
@@ -83,8 +83,14 @@ async function loadModel({ modelFile, data, tokJson, tokCfg, label, getGraph }) 
 
 // Switch the loop count: release the old session first (two copies of the weights do not fit on a phone), then
 // load the L{S} graph through the same OPFS cache and create the new session over the already-loaded shards.
+function noteLoops(n) {   // keep ?loops= in the address so a reload or a shared link keeps the setting
+  const u = new URL(location.href);
+  if (n === TRAINED_LOOPS) u.searchParams.delete('loops'); else u.searchParams.set('loops', n);
+  history.replaceState(null, '', u);
+}
 async function switchLoops(n) {
-  if (state.running || state.switching || !state.ctx) return;
+  if (state.running || state.switching) { $('loops').value = String(state.loops); return; }
+  if (!state.ctx) { state.loops = n; $('s-loops').textContent = n; noteLoops(n); R.log('loops set before load', { loops: n }); return; }
   if (n === state.loops && state.engine) return;
   const prev = state.loops;
   state.switching = true; setErr(null); $('run').disabled = true; $('loops').disabled = true; window.basilReady = false;
@@ -95,6 +101,7 @@ async function switchLoops(n) {
     state.loops = n;
     const m = await state.ctx.getGraph(n);
     await makeSession(m, m.cached ? 'from cache' : 'downloaded');
+    noteLoops(n);
   } catch (e) {
     setErr(e); window.basilError = String(e && e.stack || e);
     $('loops').value = String(prev); state.loops = prev;
