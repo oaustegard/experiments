@@ -54,6 +54,10 @@ progress { width:100%; accent-color:var(--red); } .note { font-size:13px; color:
 .stats div { border:2px solid var(--navy); padding:6px 10px; } .stats b { display:block; font:600 20px var(--cond); color:var(--navy); }
 .stats span { font:600 11px var(--cond); color:var(--red); text-transform:uppercase; letter-spacing:.14em; }
 
+details.own { border-top:1px dashed var(--line); padding-top:8px; display:flex; flex-direction:column; gap:8px; }
+details.own summary { cursor:pointer; font:600 13px var(--cond); letter-spacing:.06em; text-transform:uppercase; color:var(--navy); }
+details.own > * + * { margin-top:8px; } section a { color:var(--navy); }
+
 /* credits block */
 .credits { margin-top:6px; text-align:center; color:var(--navy); font:400 15px/1.35 var(--cond); text-transform:uppercase; letter-spacing:.03em; display:flex; flex-direction:column; gap:3px; }
 .credits small { font-size:9px; letter-spacing:.08em; vertical-align:middle; margin:0 .35em 0 .6em; opacity:.85; }
@@ -106,14 +110,18 @@ progress { width:100%; accent-color:var(--red); } .note { font-size:13px; color:
 
   <section>
     <h2>Model</h2>
-    <p class="note" id="msrc"><button id="loaddef">Load Basil-1B int4 (703 MB, kept by the browser after the first download)</button> Or add <code>?model=&lt;base URL&gt;</code> to the address (a CORS-enabled folder with the model files), or pick the files here.</p>
-    <div class="row">
-      <input type="file" id="pick" multiple accept=".onnx,.data,.bin,.json">
-      <button id="load">Load picked files</button>
-      <button id="clear" title="Delete the cached copy of the downloaded model">Clear cache</button>
-    </div>
+    <p class="note" id="msrc"><button id="loaddef">Load Basil-1B int4 (703 MB, kept by the browser after the first download)</button></p>
+    <details class="own">
+      <summary>Already have the model files? Load your own copy instead</summary>
+      <p class="note">Skips the download. Pick these files from your disk together: <code>basil1b_step_int4.onnx</code>, its eight <code>.bin</code> weight shards (or one <code>.onnx.data</code> file) and <code>tokenizer.json</code>. To use other loop counts, also pick the <code>basil1b_step_int4_L{N}.onnx</code> graphs. The <a href="https://github.com/oaustegard/experiments/tree/main/basil-webgpu#readme">README</a> says where to download these files and how to build them. To load from your own server instead, add <code>?model=&lt;folder URL&gt;</code> to the address; the folder must allow cross-origin requests.</p>
+      <div class="row">
+        <input type="file" id="pick" multiple accept=".onnx,.data,.bin,.json">
+        <button id="load">Load these files</button>
+      </div>
+    </details>
     <progress id="prog" value="0" max="1" hidden></progress>
     <p class="note" id="mstat">No model loaded.</p>
+    <p class="note"><button id="clear" title="Delete the cached copy of the downloaded model">Clear cache</button> frees the 703 MB the browser keeps after the first download.</p>
     <p class="note mono" id="adapter"></p>
   </section>
 

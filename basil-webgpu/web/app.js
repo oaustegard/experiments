@@ -1,5 +1,5 @@
 // Page wiring. Build check first: if build.json says a newer build than this page's, reload once.
-const BUILD = '2026-12-13-c';
+const BUILD = '2026-12-13-d';
 const Q = new URLSearchParams(location.search);
 const R = (typeof Relay !== 'undefined') ? Relay : { start() {}, log() {}, warn() {}, error() {} };   // relay.js blocked: no-op
 R.start({ page: 'basil-webgpu', build: BUILD });
