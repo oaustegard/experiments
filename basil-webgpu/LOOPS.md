@@ -47,3 +47,39 @@ the retrofit (per-S loop conditioning plus distilling S = 4 into S = 2, about 12
 base); a larger loss means stop. S = 2 loses 5.0 pp, so the rule calls for the retrofit. The confirming run the design
 planned (full GSM8K and MATH-500 on the finalists) has not been done, and at 300 items the 5-point gap has a 95%
 interval of roughly 0 to 10 points.
+
+## Retrofit: distilling S = 4 into S = 2
+
+The retrofit trains a `LoopRetrofit` (`basil_ref.py`) on a frozen base. It holds 12,173,568 parameters: copies of the
+core layers' adaLN projections and of the DiagonalWrite, plus a zero-initialised loop-index embedding (upstream's
+`loop_iter_conditioning`). A fresh retrofit reproduces the checkpoint exactly. `loop_retrofit.py` trains it on KL
+from the frozen S = 4 model to the S = 2 student, over the open positions of decode states from the model's own
+stepwise rollouts of GSM8K *train* questions. Progress is measured as the KL on 16 held-out train questions
+(2 generated blocks, fixed seeds, every pass), where the untrained retrofit scores 0.0626, with top-1 agreement 0.850.
+All runs were on one Colab L4 in fp32.
+
+**v1, streaming rollouts.** 400 steps of 64 passes, lr 5e-5 (loop embedding 5e-4), warmup 20, cosine decay. Held-out
+KL rose to 0.090 by step 50 and only returned to 0.064 by step 400, tracking the learning rate as it decayed;
+training KL stayed between 0.04 and 0.11 with no trend. The best checkpoint was step 0.
+
+**v2, fixed pool of 64 decode states,** 150 steps of 16 passes, cycling the pool with no new rollouts. This removes
+sampling noise, to tell "no descent direction" from "too noisy to follow":
+
+| step | 0 | 25 | 50 | 75 | 100 | 150 |
+|---|---|---|---|---|---|---|
+| A, all parameters, lr 1e-5: pool KL | 0.053 | 0.025 | 0.017 | 0.013 | 0.012 | 0.011 |
+| A: held-out KL | 0.0626 | 0.0636 | 0.0641 | 0.0645 | 0.0653 | 0.0657 |
+| B, loop embedding only, lr 5e-5: pool KL | 0.053 | 0.049 | 0.047 | 0.047 | 0.046 | 0.046 |
+| B: held-out KL | 0.0626 | 0.0692 | 0.0707 | 0.0715 | 0.0722 | 0.0725 |
+
+Arm A memorises the pool (KL down 80%), and every step of that makes held-out KL worse. Arm B, at 49k parameters,
+barely fits the pool and still moves held-out KL the wrong way. The stop rule required held-out KL at or below 0.058
+by step 150; neither arm got below 0.0626, the untrained value.
+
+**Conclusion.** For this parameter set, the checkpoint is already the best S = 2 configuration we could find. Basil
+was trained with S drawn from 1 to 4 using these same adaLN and DiagonalWrite weights, so they already serve S = 2
+as well as they serve S = 4, and only the loop-index embedding is new. The S = 2 deficit (5.0 pp at 300 items) is not
+recoverable by retuning per-visit conditioning; closing it would take changes to the core weights themselves. The
+retrofit is shelved. The cheap options are untrained S = 2 (32% cheaper per pass, about 5 points down) or the
+mixed-S schedules the design lists (S = 2 early in a block's passes, S = 4 late), which need no training. Logs are in
+`results/retrofit_*_train_log.jsonl`.
