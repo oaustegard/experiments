@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-12T19:21:15.786050+00:00",
+ "last_run": "2026-12-13T01:51:06.134780+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -1186,6 +1186,17 @@
    "practical": "LOW",
    "attempts": 1,
    "review": "Prefill/decode-disaggregated serving tuned for agent workloads on GB300 clusters, no code. The transferable finding is a trace: in one Claude Code run 98% of the prompt after a sub-agent call reused KV but only 14% after a compaction, so compaction is what breaks prefix caching; he could measure cache hits around compaction in his own loops."
+  },
+  "2612.06322": {
+   "title": "Agentic Geometric Perception",
+   "first_seen": "2026-12-13",
+   "best_rank": 29,
+   "upvotes": 167,
+   "reviewed": "2026-12-13",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "An off-the-shelf coding agent writes per-sample programs that call existing geometry tools, beating the best baseline in 15-16 of 16 settings, but at a median 43 min and ~8M input tokens per sample on frontier models; open-weight Kimi K3.1 wins only 5 of 16. No code or harness is released. The transferable idea is the authors' untested hybrid (fast model first, escalate to agent search when a cheap uncertainty gate fires), which matches the existing decide-gate pattern."
   }
  }
 }
