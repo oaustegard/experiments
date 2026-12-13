@@ -459,9 +459,9 @@ export function gaussian(n, seed) {
 }
 
 export class ImageDiffusion {
-  static async create(device, base, opts = {}) {
+  static async create(device, base, opts = {}, weightsBase = base) {
     const man = await (await fetch(`${base}/manifest.json`)).json();
-    const raw = new Uint16Array(await (await fetch(`${base}/weights.bin`)).arrayBuffer());
+    const raw = new Uint16Array(await (await fetch(`${weightsBase}/weights.bin`)).arrayBuffer());
     return new ImageDiffusion(device, man, f16ToF32(raw), opts);
   }
 

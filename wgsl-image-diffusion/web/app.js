@@ -19,6 +19,8 @@ const q0 = new URLSearchParams(location.search);
 const MK = MODELS[q0.get("m")] ? q0.get("m") : "animals";
 const M = MODELS[MK];
 
+// Weights are too big for the Pages bundle; they live on R2 (CORS allows austegard.com). Manifests stay next to the page.
+const WEIGHTS_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/wgsl-image-diffusion";
 let model, viewer, device, names, running = false, cancel = false, autoTimer = null;
 let cls = 0, seed = (Math.random() * 1e9) | 0, shown = false;
 // Picture mode: start from a picture (src) instead of pure noise. mask marks the pixels to regenerate.
@@ -255,7 +257,7 @@ async function main() {
     maxBufferSize: adapter.limits.maxBufferSize } });
   device.lost.then((i) => { status.textContent = `GPU device lost: ${i.message}`; });
   viewer = new Viewer(device, canvas, navigator.gpu.getPreferredCanvasFormat());
-  model = await ImageDiffusion.create(device, M.dir);
+  model = await ImageDiffusion.create(device, M.dir, {}, `${WEIGHTS_BASE}/${M.dir.replace('./', '')}`);
   names = model.man.names;
   const cap = (n) => n[0].toUpperCase() + n.slice(1);
   for (const [i, n] of names.entries()) {

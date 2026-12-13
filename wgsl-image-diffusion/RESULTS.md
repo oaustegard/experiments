@@ -11,7 +11,7 @@ Firefox 141+. Pick an animal (or a kind of face) and press Generate to watch the
 "Start from: A picture" lets you upload a photo, start a sketch, or reuse the result; Strength sets how far
 the result may move from that picture (low stays close, 1 keeps only the rough layout). The "Mark to redo"
 brush paints the part to regenerate while the rest stays fixed, and "Blend with" mixes two classes. The
-trained weights ship with the page (`web/model`, `web/model-faces`, 46.5 MB each).
+trained weights (`model/weights.bin`, `model-faces/weights.bin`, 46.5 MB each) live on R2 at `models/wgsl-image-diffusion/` in the austegard-media bucket, not in the Pages bundle; the manifests stay in `web/model*`.
 
 ![24 samples from the animal model at 60k steps: cats, dogs, wild animals](results/samples_afhq_060000.png)
 
