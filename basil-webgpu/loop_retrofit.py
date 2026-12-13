@@ -185,10 +185,15 @@ def train(rank, world, a):
         p.requires_grad_(False)
     parts = LoopRetrofit(bb, seed=a.seed).to(dev)  # same seed on every rank: identical start
     n_train = sum(p.numel() for p in parts.parameters())
-    opt = torch.optim.AdamW([
-        {"params": [p for n, p in parts.named_parameters() if not n.startswith("loop_map")], "lr": a.lr},
-        {"params": list(parts.loop_map.parameters()), "lr": a.lr * a.loop_map_lr_mult},
-    ], betas=(0.9, 0.95), weight_decay=0.0)
+    groups = [{"params": list(parts.loop_map.parameters()), "lr": a.lr * a.loop_map_lr_mult}]
+    if a.train_only == "all":
+        groups.insert(0, {"params": [p for n, p in parts.named_parameters() if not n.startswith("loop_map")],
+                          "lr": a.lr})
+    else:  # loop_map only: the copies stay at the checkpoint's values
+        for n, p in parts.named_parameters():
+            p.requires_grad_(n.startswith("loop_map"))
+    opt = torch.optim.AdamW(groups, betas=(0.9, 0.95), weight_decay=0.0)
+    train_params = [p for g in groups for p in g["params"]]
     base_lrs = [g["lr"] for g in opt.param_groups]
 
     if a.prompts_fn:
@@ -231,23 +236,47 @@ def train(rank, world, a):
     want = lambda: rng.random() < a.train_frac  # noqa: E731
     stream = (s for prompts in batches(train_groups, a.batch, rng)
               for s in ro.run(torch.tensor(prompts, device=dev), want))
-    step, acc, k_sum, n_sum, g_sum, t_step = 0, 0, 0.0, 0.0, 0.0, time.time()
+    pool = None
+    if a.pool:
+        # Fixed-pool test: the first --pool yielded states, cycled with no further rollouts.
+        # The student's prefix caches stay as built at step 0.
+        pool = []
+        for s in stream:
+            s["t_logits"] = s["t_logits"].half()
+            pool.append(s)
+            if len(pool) >= a.pool:
+                break
+        log(event="pool", states=len(pool), open=sum(int(s["open"].sum()) for s in pool))
+
+        def pool_eval(step):
+            with torch.no_grad():
+                tot = cnt = agr = 0.0
+                for s in pool:
+                    k, n, g = kl_loss(bb, parts, s, a.student_loops)
+                    tot, cnt, agr = tot + float(k), cnt + float(n), agr + float(g)
+            log(event="pool_eval", step=step, pool_kl=tot / max(cnt, 1), pool_top1=agr / max(cnt, 1))
+
+        pool_eval(0)
+        stream = (pool[i % len(pool)] for i in range(10 ** 12))
+    step, k_sum, n_sum, g_sum, t_step = 0, 0.0, 0.0, 0.0, time.time()
     opt.zero_grad(set_to_none=True)
-    for s in stream:
-        k, n, g = kl_loss(bb, parts, s, a.student_loops)
-        if float(n) > 0:
-            (k / (n * a.accum)).backward()
-        k_sum, n_sum, g_sum, acc = k_sum + float(k.detach()), n_sum + float(n), g_sum + float(g), acc + 1
-        del s
-        if acc < a.accum:
-            continue
+    while step < a.steps:
+        # one optimizer step: --accum passes, the loss normalised by their total open count
+        chunk = [next(stream) for _ in range(a.accum)]
+        n_tot = sum(float(c["open"].sum()) for c in chunk)
+        for c in chunk:
+            k, n, g = kl_loss(bb, parts, c, a.student_loops)
+            if n_tot > 0 and float(n) > 0:
+                (k / n_tot).backward()
+            k_sum, n_sum, g_sum = k_sum + float(k.detach()), n_sum + float(n), g_sum + float(g)
+        del chunk
         if world > 1:
-            for p in parts.parameters():
+            for p in train_params:
                 if p.grad is None:
                     p.grad = torch.zeros_like(p)
                 dist.all_reduce(p.grad)
                 p.grad /= world
-        gn = float(torch.nn.utils.clip_grad_norm_(parts.parameters(), a.clip))
+        gn = float(torch.nn.utils.clip_grad_norm_(train_params, a.clip))
         f = lr_at(step, a)
         for grp, lr0 in zip(opt.param_groups, base_lrs):
             grp["lr"] = lr0 * f
@@ -260,11 +289,10 @@ def train(rank, world, a):
                 loop_map_out=float(parts.loop_map.mlp[-1].weight.abs().max()))
             k_sum = n_sum = g_sum = 0.0
             t_step = time.time()
-        acc = 0
         if step % a.eval_every == 0 or step == a.steps:
             evaluate(step)
-        if step >= a.steps:
-            break
+            if pool is not None and rank == 0:
+                pool_eval(step)
     log(event="done", step=step, best_heldout_kl=best)
     if world > 1:
         dist.destroy_process_group()
@@ -292,6 +320,8 @@ def parse(argv=None):
     ap.add_argument("--eval-every", type=int, default=50)
     ap.add_argument("--log-every", type=int, default=10)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--pool", type=int, default=0, help="fixed-pool test: train on the first N states only")
+    ap.add_argument("--train-only", default="all", choices=["all", "loop_map"])
     ap.add_argument("--gpus", type=int, default=None, help="processes, one per GPU; 0 = CPU; default all visible")
     a = ap.parse_args(argv)
     a.model_fn = a.prompts_fn = a.stop_id = None  # test hooks
