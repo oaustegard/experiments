@@ -2,6 +2,8 @@ import { SplatDiffusion, paintToBytes } from "../../splat-diffusion/web/splatdif
 import { recolourSplats, labelMap, makeScene, storageShader, sceneBuffers, sceneUniforms, bakeCollage, chooseLabels, viewerHTML } from "./splatcollage.js";
 
 const MODEL = "../../splat-diffusion/web/model512";
+// The model512 weights (19 MB) are on R2 with the splat-diffusion experiment; its manifest stays in the repo.
+const WEIGHTS = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/splat-diffusion/model512";
 const NK = 512;
 const $ = (id) => document.getElementById(id);
 const gl = $("gl"), flat = $("flat"), statusEl = $("status"), bar = $("bar").firstElementChild;
@@ -227,7 +229,7 @@ function buildList() {
 // ------------------------------------------------------------ fresh textures
 async function ensureModel() {
   if (model) return model;
-  if (!modelLoading) modelLoading = SplatDiffusion.create(device, MODEL).then((m) => { model = m; $("go").disabled = false; return m; });
+  if (!modelLoading) modelLoading = SplatDiffusion.create(device, MODEL, WEIGHTS).then((m) => { model = m; $("go").disabled = false; return m; });
   return modelLoading;
 }
 
