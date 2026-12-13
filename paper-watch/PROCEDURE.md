@@ -21,25 +21,25 @@ If any step would need running a repo script, stop and report instead.
 2b. **Prior work.** The bot ranks papers by upvote trend, so a trending paper may be one Oskar has already acted on, sometimes days earlier. Before any review, the orchestrating session checks, for each queued paper:
    - Muninn `recall` with the arXiv id (e.g. `2611.09501`), and again with the paper's short name or 2–3 title keywords (e.g. `e-means k-means`).
    - `grep -il "<id>\|<short name>" README.md METHODS.md` at the repo root, which lists every experiment with its date and the request that started it.
-   Record each hit (memory id, or experiment directory with its README line) in the paper's queue entry as `prior`. If the boot did not run or the Muninn tools are absent, say so in the report; do not skip the grep.
-2c. **Active threads.** The profile below is a sketch and goes stale. Before the review, the orchestrator collects what he is working on now: the first 25 rows of the index table in the root `README.md` (newest first; one line each, name plus the outcome's first clause) and Muninn `recall` for `watch-topic`. Every reviewer gets this list alongside the profile, and a paper that bears on one of these threads says which one in `signal`.
+   Keep each hit (memory id, or experiment directory with its README line) as the paper's `prior` list in the session's working notes; it goes into the reviewer's prompt, not into any file. If the Muninn tools are absent, say so in the report; do not skip the grep.
    A paper with prior work is not reviewed cold. Its reviewer gets the `prior` summaries and is asked what the paper adds beyond them, and the rating reflects what that work measured. A paper already adopted or replicated rates at least MEDIUM. Its review names the experiments and says whether anything in the paper is still untested.
+2c. **Active threads.** Before the review, the orchestrating session builds the active-threads list: the first 25 rows of the index table in the root `README.md` (newest first; for each, the directory name and the first clause of its Status cell), plus the memories tagged `watch-topic` (Muninn `recall` with `tags: ["watch-topic"]`), which name research topics Oskar asked to have surfaced.
 3. **Review.** Send the queue to `haiku` subagents (Agent tool, `model: haiku`), at most 5 papers each, all launched in one message so they run in parallel.
-   Give each agent the profile and output format below. Fetching facts established in earlier runs:
+   Give each agent the profile and output format below, the active-threads list from step 2c, and the `prior` summaries for its papers. Fetching facts established in earlier runs:
    - `curl -sL https://arxiv.org/html/<id>v1` works from the shell. The unversioned `/html/<id>` URL is refused by WebFetch's allowlist.
      Fall back to `https://arxiv.org/pdf/<id>v1` (PDF), and retry once if rate-limited.
    - The full text is required. A third-party summary, alphaXiv page, model card or blog does not count as reading the paper.
      If the body text cannot be retrieved, the agent reports `read: abstract` or `read: none` and the ledger queues the paper for one more attempt next run.
    - For a retry (`"retry": true` in the queue), pass the previous review and ask the agent to confirm or revise it from the full text.
    If an agent fails or returns malformed output, spawn a fresh agent with a revised spec carrying the diagnostic and what is already ruled out. Never patch the failed one.
-4. **Check the top ratings.** For every paper rated MEDIUM or HIGH, the orchestrating session (not a subagent) opens the full text itself.
+4. **Check the ratings.** For every paper rated MEDIUM or HIGH, the orchestrating session (not a subagent) opens the full text itself.
    It verifies the one or two numbers or claims the rating rests on, plus any code or weights links, and corrects the rating if they don't hold.
    Haiku tends to inflate relevance and to trust model cards.
-   The check runs in both directions. The orchestrator also reads every LOW or NONE paper that carries a `signal` or touches an active thread from step 2c, and raises its rating when the signal holds. Through 2026-12-12 the ledger held 108 papers: 87 LOW or NONE, every orchestrator change a downgrade, and 25 of the 68 LOW reviews naming a transferable finding that the report then reduced to a count.
-   Any rating change in either direction is checked against the `prior` hits from step 2b first. The profile below is a sketch, while memory and the experiments README record what he actually uses. On 2026-11-13 the orchestrator downgraded e-means to LOW from the profile alone, even though three experiments and a k-means trigger procedure already built on it.
+   It also opens every LOW or NONE paper that carries a `signal`, and verifies the number or claim the signal rests on: it keeps the signal, corrects it, or drops it. `practical` changes only if the paper meets the `practical` definition in the profile; a true signal alone does not raise it.
+   Any rating change in either direction is checked against the `prior` hits from step 2b first. The profile below is a sketch, while memory and the experiments README record what Oskar actually uses. On 2026-11-13 the orchestrator downgraded e-means to LOW from the profile alone, even though three experiments and a k-means trigger procedure already built on it.
 5. **Record.** Write `results.json`: a list of `{id, title, rank, upvotes, read, practical, signal, review}`, one entry per queued paper (`signal` is omitted when there is none).
    `review` is 1–3 plain sentences: the concrete use, or why there is none. Do not edit `seen.json`; the Action merges `results.json` into it.
-   Write `reviews/<local date>.md`, using the local date from `TZ=America/New_York date +%F`. List HIGH and MEDIUM first, then a **Signals** section with one line per LOW or NONE paper that has a `signal` (the finding, and the thread or decision it bears on), then the remaining LOW, then NONE as a single line of ids and titles. Put the abs link on each paper.
+   Write `reviews/<local date>.md`, using the local date from `TZ=America/New_York date +%F`. List HIGH and MEDIUM first, then a **Signals** section with one line per LOW or NONE paper that has a `signal` (the finding, and the thread or decision it bears on), then the remaining LOW, then NONE as a single line of ids and titles. Link each paper to its arXiv abstract page (`https://arxiv.org/abs/<id>`). A LOW entry is one line: title, id, and the `review` sentence.
 6. **Commit.** Commit `paper-watch/results.json` and the review file in one commit to `main` of `oaustegard/experiments` via the Muninn `github` tool (`commit_files`).
    Upload each file with `curl -s --data-binary @FILE https://muninn-mcp.austegard.workers.dev/stage` and pass `@stage:<id>:<sha256>` as the content, so nothing is re-emitted inline.
    Commit message: `paper-watch: <date>, <n> reviewed (<k> medium+)`. The push triggers the Action, which records the ledger within a minute or two.
@@ -54,13 +54,13 @@ The reader is an engineer who builds and runs:
 - custom WebGPU kernels for in-browser inference of small models (EmbeddingGemma), where weight bytes and download size matter.
 - Claude Code tooling (hooks, skills, harness behaviour), client-side web apps, and Bluesky/ATProto tools.
 
-He also has compute for small training runs: Colab (TPU/GPU), Kaggle (T4 x2, TPU v5e-8) and a GPU laptop reachable from sessions. A recipe that can be tested at small scale in one such session (a LoRA, a sub-1B model, a probe on open weights) counts as replicable; one that needs a cluster or a pretraining run does not.
+He also has compute for small training runs: Colab (TPU/GPU), Kaggle (T4 x2, TPU v5e-8) and a GPU laptop his agent can run jobs on. A recipe that can be tested at small scale in one such session (a LoRA, a sub-1B model, a probe on open weights) counts as replicable; one that needs a cluster or a pretraining run does not.
 
 He follows the thesis that a small reasoning model plus a large external knowledge base can stand in for a large model, and he works with cycling and fitness data from Strava.
 
 Rate two things separately.
-- `practical` means he could adopt, replicate or test it within weeks: a technique, a prompt pattern, a released tool or model, or a benchmark finding that changes a design decision. Pure theory and recipes that need large training budgets rate LOW or NONE.
-- `signal` is one sentence naming a finding that bears on his work whatever the `practical` rating: a measured number that confirms or contradicts a design choice he has made, a result on a thread in the active list, or a failure mode his harness could hit. Name the thread or the decision. Leave it out when there is nothing specific; "relevant to agents" is not a signal.
+- `practical` means he could adopt, replicate or test it within weeks: a technique, a prompt pattern, or a released tool or model. HIGH: he should try it now, and it fits something he runs. MEDIUM: worth a test or a read in full. Pure theory and recipes that need large training budgets rate LOW or NONE.
+- `signal` is one sentence naming a finding that bears on his work whatever the `practical` rating: a measured number that confirms or contradicts a design choice he has made, a result on a thread in the active-threads list you were given with this profile, or a failure mode his harness could hit. Name the thread or the decision. Leave it out when there is nothing specific; "relevant to agents" is not a signal.
 
 ## Subagent output format
 
