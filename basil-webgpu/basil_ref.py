@@ -65,13 +65,14 @@ class Block(nn.Module):
         )
         self.adaLN_modulation = nn.Linear(cond_dim, 6 * dim)
 
-    def forward(self, x, cos, sin, c, past_k, past_v):
+    def forward(self, x, cos, sin, c, past_k, past_v, ada=None):
         """x [B,S,D]; cos/sin [B,1,S,hd/2]; c [B,cond]; past_k/v [B,H,P,hd] or None.
+        `ada` replaces this block's adaLN projection (a LoopRetrofit's trained copy).
         Returns x, full k, full v (past ++ own), each [B,H,P+S,hd]."""
         B, S, D = (int(d) for d in x.shape)  # static in the exported graph
         H = self.n_heads
         hd = D // H
-        mod = self.adaLN_modulation(c)[:, None]  # [B,1,6D]
+        mod = (self.adaLN_modulation if ada is None else ada)(c)[:, None]  # [B,1,6D]
         shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = (
             mod[:, :, i * D:(i + 1) * D] for i in range(6))  # constant slices, no Shape ops
         h = self.norm1(x) * (1 + scale_msa) + shift_msa
@@ -190,16 +191,25 @@ class Backbone(nn.Module):
         self.lw_delta.copy_(delta.float())
         self.lw_alpha.copy_(torch.exp(-delta * torch.exp(lw.log_rate.double())).float())
 
-    def hidden(self, input_ids, positions, sigma, latent, loop_noise, past=None, n_loops=None):
+    def hidden(self, input_ids, positions, sigma, latent, loop_noise, past=None, n_loops=None, parts=None):
         """Returns (final-normed out, latent_out, [(k_full, v_full)] per executed step).
         n_loops: core loop count for this call (default: config loop_inference_loops);
-        `past` must then hold one (k, v) per step of that schedule."""
+        `past` must then hold one (k, v) per step of that schedule.
+        parts: a LoopRetrofit, whose core adaLN projections, DiagonalWrite and per-visit
+        loop conditioning replace the checkpoint's; None runs the checkpoint as is."""
         schedule = self.schedule if n_loops is None else self.make_schedule(n_loops)
         h = self.tok_embeddings.embedding[input_ids]
         if latent is not None:
             ln = self.loophole_norm
             h = h + F.layer_norm(latent, [self.dim], ln.weight, ln.zero_bias, 1e-5)
-        c = F.silu(self.sigma_map(sigma))  # [B,cond]
+        c_pre = self.sigma_map(sigma)
+        c = F.silu(c_pre)  # [B,cond]
+        lw_alpha, lw_delta, lw_proj = self.lw_alpha, self.lw_delta, self.loop_write.proj
+        if parts is not None:
+            n_it = 1 + max(it for _, it in schedule if it is not None)
+            loop_c = parts.loop_conditioning(c_pre, n_it)
+            lw_alpha, lw_delta = parts.write_coeffs()
+            lw_proj = parts.loop_write.proj
         freqs = positions.to(torch.float32)[..., None] * self.rotary_emb.inv_freq  # [B,S,hd/2]
         cos, sin = freqs.cos()[:, None], freqs.sin()[:, None]  # [B,1,S,hd/2]
         write_src = None
@@ -210,18 +220,73 @@ class Backbone(nn.Module):
                     write_src = h
                 if it == 0:
                     h = loop_noise * (self.dim ** -0.5)
-                h = self.lw_alpha * h + self.lw_delta * self.loop_write.proj(write_src)
+                h = lw_alpha * h + lw_delta * lw_proj(write_src)
             pk, pv = (None, None) if past is None else past[step]
-            h, k, v = self.layers[str(index)](h, cos, sin, c, pk, pv)
+            if parts is None or it is None:
+                h, k, v = self.layers[str(index)](h, cos, sin, c, pk, pv)
+            else:
+                h, k, v = self.layers[str(index)](h, cos, sin, loop_c[it], pk, pv, parts.ada[str(index)])
             kvs.append((k, v))
         fm = self.norm.adaLN_modulation(c)[:, None]
         shift, scale = fm[:, :, :self.dim], fm[:, :, self.dim:]
         out = self.norm.norm_final(h) * (1 + scale) + shift
         return out, h, kvs
 
-    def logits(self, input_ids, positions, sigma, latent, loop_noise, past=None, n_loops=None):
-        out, lat, kvs = self.hidden(input_ids, positions, sigma, latent, loop_noise, past, n_loops)
+    def logits(self, input_ids, positions, sigma, latent, loop_noise, past=None, n_loops=None, parts=None):
+        out, lat, kvs = self.hidden(input_ids, positions, sigma, latent, loop_noise, past, n_loops, parts)
         return self.output(out), lat, kvs
+
+
+class LoopRetrofit(nn.Module):
+    """The trainable set of the loop-clock retrofit, applied over a frozen Backbone.
+
+    - `ada`: copies of the core layers' adaLN projections (layers 2..6), 5 x 1,585,152.
+    - `loop_write`: a copy of the DiagonalWrite (proj, log_rate, gate), 4,198,400; its
+      softplus/exp are taken live here, not folded into buffers as Backbone.finalize does.
+    - `loop_map`: upstream's `loop_iter_conditioning`, a sinusoid of the loop index through
+      an MLP (TimestepEmbedder(cond_dim): 49,408), added to the sigma embedding before the
+      SiLU at every core visit. Last layer zero-initialised, so a fresh LoopRetrofit
+      computes what the checkpoint computes.
+    """
+
+    def __init__(self, bb: Backbone, seed: int = 0):
+        super().__init__()
+        cd = bb.sigma_map.mlp[0].out_features
+        self.ada = nn.ModuleDict()
+        for i in range(bb.loop_lo, bb.loop_hi):
+            src = bb.layers[str(i)].adaLN_modulation
+            lin = nn.Linear(src.in_features, src.out_features)
+            with torch.no_grad():
+                lin.weight.copy_(src.weight)
+                lin.bias.copy_(src.bias)
+            self.ada[str(i)] = lin
+        self.loop_write = _LoopWrite(bb.dim)
+        with torch.no_grad():
+            for n in ("log_rate", "gate"):
+                getattr(self.loop_write, n).copy_(getattr(bb.loop_write, n))
+            self.loop_write.proj.weight.copy_(bb.loop_write.proj.weight)
+        self.loop_map = _SigmaMap(cd)
+        g = torch.Generator().manual_seed(seed)
+        with torch.no_grad():  # upstream init_weights: xavier-uniform weights, zero biases; last layer zero
+            for m in self.loop_map.mlp:
+                if isinstance(m, nn.Linear):
+                    bound = math.sqrt(6.0 / (m.in_features + m.out_features))
+                    m.weight.copy_(torch.rand(m.weight.shape, generator=g) * 2 * bound - bound)
+                    m.bias.zero_()
+            self.loop_map.mlp[-1].weight.zero_()
+
+    def loop_conditioning(self, c_pre, n_loops):
+        """[n_loops] list of SiLU(sigma embedding + loop-index embedding), each [B,cond]."""
+        idx = torch.arange(n_loops, device=c_pre.device, dtype=c_pre.dtype)
+        offs = self.loop_map(idx).to(c_pre.dtype)  # [n_loops, cond]
+        return [F.silu(c_pre + offs[i]) for i in range(n_loops)]
+
+    def write_coeffs(self):
+        """DiagonalWrite's alpha, delta, in double as Backbone.finalize computes them."""
+        lw = self.loop_write
+        delta = F.softplus(lw.gate.double())
+        alpha = torch.exp(-delta * torch.exp(lw.log_rate.double()))
+        return alpha.to(lw.gate.dtype), delta.to(lw.gate.dtype)
 
 
 def _load_safetensors(path):

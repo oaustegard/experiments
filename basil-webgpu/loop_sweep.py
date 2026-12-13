@@ -8,6 +8,7 @@ The core loop count is `n_loops` for both extend and denoise passes.
     python3 loop_sweep.py --ckpt /path/hf --loops 1,2,3,4,5,6,8 --n 200 --out results.jsonl
 
 --gpus N: N worker processes, one per GPU (default: all visible); 0 = CPU, in-process.
+--retrofit CKPT runs the model with a trained LoopRetrofit (loop_retrofit.py); rows carry --variant.
 Rows are appended to --out as each item finishes; (loops, idx) already there are skipped.
 Never imports the upstream Rhine-AI-Lab code.
 """
@@ -24,7 +25,7 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from basil_ref import BasilRef, top1_reduce  # noqa: E402
+from basil_ref import BasilRef, LoopRetrofit, top1_reduce  # noqa: E402
 from prompt import PromptBuilder  # noqa: E402
 from stepwise import alphas  # noqa: E402
 
@@ -43,41 +44,43 @@ def gold_of(answer):
     return float(answer.split("####")[-1].strip().replace(",", ""))
 
 
-def load_gsm8k(n):
-    """First n items of openai/gsm8k main/test, in order: [(question, gold)]."""
+def load_gsm8k(n, split="test"):
+    """First n items (all when n is None) of openai/gsm8k main/<split>, in order: [(question, gold)]."""
     rows = None
     try:
         from datasets import load_dataset
-        ds = load_dataset("openai/gsm8k", "main", split="test")
-        rows = [(r["question"], r["answer"]) for r in ds.select(range(n))]
+        ds = load_dataset("openai/gsm8k", "main", split=split)
+        rows = [(r["question"], r["answer"]) for r in (ds if n is None else ds.select(range(n)))]
     except ImportError:
         pass
     if rows is None:
         try:
             import pandas as pd
             from huggingface_hub import hf_hub_download
-            p = hf_hub_download("openai/gsm8k", "main/test-00000-of-00001.parquet", repo_type="dataset")
-            df = pd.read_parquet(p).head(n)
+            p = hf_hub_download("openai/gsm8k", f"main/{split}-00000-of-00001.parquet", repo_type="dataset")
+            df = pd.read_parquet(p)
+            df = df if n is None else df.head(n)
             rows = list(zip(df["question"], df["answer"]))
         except ImportError:
             pass
     if rows is None:  # no parquet reader: the Hub's datasets-server rows API (<=100 per call)
         import urllib.request
         rows = []
-        while len(rows) < n:
+        while n is None or len(rows) < n:
+            want = 100 if n is None else min(100, n - len(rows))
             u = ("https://datasets-server.huggingface.co/rows?dataset=openai/gsm8k&config=main"
-                 f"&split=test&offset={len(rows)}&length={min(100, n - len(rows))}")
+                 f"&split={split}&offset={len(rows)}&length={want}")
             with urllib.request.urlopen(u, timeout=60) as r:
                 got = json.load(r)["rows"]
             if not got:
                 break
             rows += [(g["row"]["question"], g["row"]["answer"]) for g in got]
-    assert len(rows) == n, f"got {len(rows)} GSM8K items, wanted {n}"
+    assert n is None or len(rows) == n, f"got {len(rows)} GSM8K items, wanted {n}"
     return [(q, gold_of(a)) for q, a in rows]
 
 
 @torch.no_grad()
-def generate(bb, dev, dtype, prompt, max_new, stop_id, pad_id, seed, n_loops):
+def generate(bb, dev, dtype, prompt, max_new, stop_id, pad_id, seed, n_loops, parts=None):
     """Returns (generated ids, n_passes). Mirrors stepwise.generate_stepwise."""
     gen = torch.Generator(device=dev).manual_seed(seed)
     gauss = lambda: torch.randn((1, BLOCK, DIM), generator=gen, device=dev, dtype=dtype)  # noqa: E731
@@ -94,7 +97,7 @@ def generate(bb, dev, dtype, prompt, max_new, stop_id, pad_id, seed, n_loops):
         pos = torch.arange(cache_len, cache_len + BLOCK, device=dev)[None]
         z = torch.zeros((1, BLOCK, DIM), device=dev, dtype=dtype)
         sig = torch.zeros(1, device=dev, dtype=dtype)
-        _, _, kvs = bb.hidden(ids[None], pos, sig, z, gauss(), past, n_loops)
+        _, _, kvs = bb.hidden(ids[None], pos, sig, z, gauss(), past, n_loops, parts)
         past, cache_len = kvs, cache_len + BLOCK
         n_passes += 1
 
@@ -112,7 +115,7 @@ def generate(bb, dev, dtype, prompt, max_new, stop_id, pad_id, seed, n_loops):
         pos = torch.arange(cache_len, cache_len + BLOCK, device=dev)[None]
         for step in range(n_valid):
             sig = torch.tensor([-math.log(max(float(al[step]), 1e-12))], device=dev, dtype=dtype)
-            logits, latent, _ = bb.logits(xt[None], pos, sig, latent, gauss(), past, n_loops)
+            logits, latent, _ = bb.logits(xt[None], pos, sig, latent, gauss(), past, n_loops, parts)
             token, prob, _ = top1_reduce(logits.float())
             score = torch.where(valid & ~frozen, prob[0], torch.full_like(prob[0], -math.inf))
             pick = int(score.argmax())
@@ -144,6 +147,11 @@ def worker(name, dev, work, a, items):
     dtype = {"fp32": torch.float32, "bf16": torch.bfloat16, "fp16": torch.float16}[a.dtype]
     model = BasilRef.load(a.ckpt).to(device=dev, dtype=dtype)
     bb = model.backbone
+    parts = None
+    if a.retrofit:
+        parts = LoopRetrofit(bb)
+        parts.load_state_dict(torch.load(a.retrofit, map_location="cpu")["state_dict"])
+        parts = parts.to(device=dev, dtype=dtype).eval()
     pb = PromptBuilder(Path(a.ckpt) / "tokenizer" / "tokenizer.json")
     log(f"model on {dev} {a.dtype}; {len(work)} items")
     for k, (loops, idx) in enumerate(work):
@@ -153,14 +161,14 @@ def worker(name, dev, work, a, items):
             torch.cuda.synchronize(dev)
         t = time.time()
         ids, n_passes = generate(bb, dev, dtype, prompt, a.max_new, pb.ids["im_end"], pb.ids["pad"],
-                                 a.seed * 1_000_003 + idx * 101 + loops, loops)
+                                 a.seed * 1_000_003 + idx * 101 + loops, loops, parts)
         if dev.startswith("cuda"):
             torch.cuda.synchronize(dev)
         dt = time.time() - t
         text = pb.decode(ids)
         pred = last_number(text)
         ok = pred is not None and abs(pred - gold) < 1e-6
-        append_row(a.out, dict(hf_repo=a.hf_repo, loops=loops, idx=idx, gold=gold, pred=pred, correct=bool(ok),
+        append_row(a.out, dict(hf_repo=a.hf_repo, variant=a.variant, loops=loops, idx=idx, gold=gold, pred=pred, correct=bool(ok),
                                n_passes=n_passes, seconds=dt, ms_per_pass=1000 * dt / max(n_passes, 1),
                                text=text))
         log(f"{k + 1}/{len(work)} loops={loops} idx={idx} gold={gold} pred={pred} "
@@ -184,7 +192,11 @@ def main():
     ap.add_argument("--out", default="results.jsonl")
     ap.add_argument("--gpus", type=int, default=None, help="worker count, one per GPU; 0 = CPU; default all visible")
     ap.add_argument("--dtype", default="fp32", choices=["fp32", "bf16", "fp16"])
+    ap.add_argument("--retrofit", default=None, help="LoopRetrofit checkpoint from loop_retrofit.py (best.pt / last.pt)")
+    ap.add_argument("--variant", default=None, help="label stored in each row; default: the retrofit file's stem, else none")
     a = ap.parse_args()
+    if a.variant is None and a.retrofit:
+        a.variant = Path(a.retrofit).stem
 
     ck = Path(a.ckpt)
     if not (ck / "config.json").exists() or not (ck / "model.safetensors").exists():
@@ -199,7 +211,7 @@ def main():
         for line in Path(a.out).read_text().splitlines():
             if line.strip():
                 r = json.loads(line)
-                if r.get("hf_repo") == a.hf_repo:
+                if r.get("hf_repo") == a.hf_repo and r.get("variant") == a.variant:
                     done.add((r["loops"], r["idx"]))
     items = load_gsm8k(a.n)
     order = range(a.n - 1, a.start - 1, -1) if a.descending else range(a.start, a.n)
