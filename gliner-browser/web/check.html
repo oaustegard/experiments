@@ -58,7 +58,7 @@ function entsMatch(got, exp, tol = 1e-3) {
 async function checkPack(pkg) {
   const base = `models/${pkg}/`;
   const fx = await fetch(base + "fixtures.json").then((r) => r.json());
-  const ner = await NER.load(base);
+  const ner = await NER.load(base, { weightsUrl: "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/gliner-browser/" + base + "weights.bin" });
   const r = { pkg, variant: ner.manifest.variant, head: ner.manifest.head_format, initMs: ner.info.initMs, gpuErrors: [] };
   ner.device.addEventListener("uncapturederror", (ev) => { r.gpuErrors.push(ev.error.message); log("GPU " + ev.error.message); });
   ner.device.pushErrorScope("validation");

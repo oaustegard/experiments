@@ -157,7 +157,7 @@
   <h2>How it works</h2>
   <p>The model is <a href="https://huggingface.co/knowledgator/gliner-bi-edge-v2.0">knowledgator/gliner-bi-edge-v2.0</a> (Apache-2.0), a GLiNER
   bi-encoder: one small encoder reads the text, another reads each entity type you type, and a span head scores every run of up to 12 words
-  against every type. Packed with 4-bit and 8-bit weights it downloads as 40 MB (49 MB uncompressed) and is cached by the browser. On the GPU,
+  against every type. Packed with 4-bit and 8-bit weights it downloads as 40 MB (49 MB uncompressed) from R2 and is cached by the browser. On the GPU,
   through WebGPU: the text encoder and the span head's per-word layers and span scores. In JavaScript: tokenising, encoding the entity types
   (once per type), and picking the non-overlapping spans above the threshold. Nothing leaves the browser except the requests that fetch
   Bluesky posts and, in firehose mode, the connection that receives them.</p>

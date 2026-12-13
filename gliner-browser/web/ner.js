@@ -33,7 +33,7 @@ export const HEAD_MODES = ["gpu", "js", "gpu-words"];
 
 export class NER {
   // modelUrl: directory with manifest.json, weights.bin, tokenizer.json, labels_tokenizer.json.
-  // opts: device (a GPUDevice), tokenizers (the imported tokenizer module), maxTokens, maxSeqs, maxPos
+  // opts: weightsUrl (absolute URL of weights.bin if not next to manifest.json), device (a GPUDevice), tokenizers (the imported tokenizer module), maxTokens, maxSeqs, maxPos
   // (word rows per batch, 2,048), head ("gpu" | "js": the default span head), maxLabels (GPU head, 128).
   static async load(modelUrl, opts = {}) {
     const base = new URL(modelUrl.endsWith("/") ? modelUrl : modelUrl + "/", globalThis.location?.href);
@@ -42,7 +42,7 @@ export class NER {
     const manifest = await get("manifest.json").then((r) => r.json());
     const g = manifest.gliner;
     const [tj, ltj, data] = await Promise.all([get(g.tokenizer).then((r) => r.json()),
-      get(g.label_tokenizer).then((r) => r.json()), get("weights.bin").then((r) => r.arrayBuffer())]);
+      get(g.label_tokenizer).then((r) => r.json()), (opts.weightsUrl ? fetch(opts.weightsUrl).then((r) => { if (!r.ok) throw new Error(`weights: HTTP ${r.status}`); return r; }) : get("weights.bin")).then((r) => r.arrayBuffer())]);
     const ner = await NER.from({ manifest, tj, ltj, data }, opts);
     ner.info.fetchMs = now() - t0 - ner.info.initMs;
     return ner;

@@ -6,6 +6,9 @@ import { resolveSource, fetchPosts, EntityGroups, normEntity } from "./bsky.js";
 import { Jetstream, makeFilter, makeSampler } from "./firehose.js";
 
 const MODEL = "models/gliner-bi-edge-v2.0-t4-w8L63-h8/";
+// weights.bin (47 MB) lives on the austegard-media R2 bucket, not in the Pages bundle (CORS allows austegard.com).
+const R2_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/gliner-browser/";
+const WEIGHTS_URL = R2_BASE + MODEL + "weights.bin";
 const DEFAULT_LABELS = ["person", "company", "location", "product", "date"];
 const DEFAULT_TEXT = "Satya Nadella flew to Lisbon on 4 November to open Microsoft's new AI hub, two weeks after Google " +
   "showed its Pixel 10 phones in New York. Portugal's prime minister, Luís Montenegro, called it the biggest tech investment " +
@@ -631,7 +634,7 @@ async function load() {
     const [tj, ltj, data] = await Promise.all([
       fetchProgress(new URL(g.tokenizer, base), (n) => { side += n; }),
       fetchProgress(new URL(g.label_tokenizer, base), (n) => { side += n; }),
-      fetchProgress(new URL("weights.bin", base), (n) => { got += n; show(); }),
+      fetchProgress(WEIGHTS_URL, (n) => { got += n; show(); }),
     ]);
     const dl = performance.now() - t0;
     status("Preparing the model on the GPU…", "", 1);
