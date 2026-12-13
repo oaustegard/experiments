@@ -5,12 +5,15 @@ Changes to the deployed build:
   1. the WebKit fix: drop the early return before workgroupBarrier() in buildMultiScatter;
   2. root-absolute /assets/ URLs rewritten under BASE, and BASE accepted wherever the app
      checks for the root path "/" (the app assumes it is served at /);
-  3. a diagnostics prelude in every JS file and a status badge, relay logging and a
+  3. models/ and surfaces/ base URLs point at R2 (upload assets/models and assets/surfaces to
+     austegard-media at models/arcward-webkit-fix/play/assets/ after a rebuild, then delete them from web/play);
+  4. a diagnostics prelude in every JS file and a status badge, relay logging and a
      cross-origin-isolation service worker in index.html.
 """
 import json, re, shutil, sys
 from pathlib import Path
 
+R2 = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/arcward-webkit-fix/play/assets/"
 BASE = "/experiments/arcward-webkit-fix/web/play/"
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 HERE = Path(__file__).parent
@@ -71,6 +74,8 @@ for p in sorted((OUT / "assets").rglob("*")):
         rboot += n
     if p.suffix == ".js":
         s = prelude + s
+    # Textures and models live on R2 (Pages would otherwise ship ~135 MB): point their base URLs there.
+    s = s.replace("`" + BASE + "assets/models/`", "`" + R2 + "models/`").replace("`" + BASE + "assets/surfaces/`", "`" + R2 + "surfaces/`")
     p.write_text(s)
 assert patched == 1, f"expected the shader once, patched {patched}"
 assert rooted == 2, f"expected two root-path checks, patched {rooted}"

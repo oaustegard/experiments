@@ -182,7 +182,9 @@ the game's code, not the copy's.
 
 - `web/index.html`: the landing page, with an in-browser test of the deployed and fixed shaders
   (`web/shaders.json`).
-- `web/play/`: the patched copy (about 150 MB, mostly terrain textures and models).
+- `web/play/`: the patched copy (about 19 MB). Its terrain textures and models (about 135 MB) are not in git:
+  they are on R2 at `models/arcward-webkit-fix/play/assets/{surfaces,models}/` in the `austegard-media` bucket,
+  and the game fetches them from there (CORS allows austegard.com only).
 - `build_mirror.py`, `prelude.js`, `play-head.html`, `coi-sw.js`: how `web/play/` is built.
 - `tools/`: the crawler, the recorder, the iPhone replay and bisect jobs, and the shader capture
   script.
