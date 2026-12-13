@@ -205,11 +205,11 @@ class Runner:
         mine = [x.lower() for x in (self.name, self.device, self.tab)]
         return any(str(x).strip().lower() in mine for x in (t if isinstance(t, list) else [t]))
 
-    def tab_file(self) -> dict:
+    def tab_file(self, error=None, stopped=None) -> dict:
         self.last_beat = time.time()
         info = {"tab": self.tab, "name": self.name, "device": self.device,
                 "ua": f"gpu-bridge-native/{PAGE_VERSION} ({self.host.get('os')})", "adapter": self.host.get("chip"),
-                "error": None, "mode": "native", "pageVersion": PAGE_VERSION, "openedAt": self.opened_at,
+                "error": error, "stopped": stopped, "mode": "native", "pageVersion": PAGE_VERSION, "openedAt": self.opened_at,
                 "lastSeen": now_ms(), "runtime": "native", "kinds": KINDS, "sandbox": "sandbox-exec" if self.use_sandbox else "none"}
         return {f"bridge/tabs/{self.tab}.json": {"text": json.dumps(info, indent=1) + "\n"}}
 
@@ -601,11 +601,27 @@ def main(argv=None) -> int:
         print("!!! --no-sandbox: python jobs run with this user's full file and network access !!!", file=sys.stderr, flush=True)
     elif not r.use_sandbox:
         print("WARNING: sandbox-exec is not available here; python jobs run WITHOUT a sandbox.", file=sys.stderr, flush=True)
+    # The runner's last word goes to its tab file, so a session sees why it went quiet
+    # (`gpu_bridge.py bridge` prints `error` and `stopped`) without asking what the Terminal showed.
     try:
         r.loop()
     except KeyboardInterrupt:
         log("stopped")
+        _last_word(r, None, "stopped by the user (Ctrl-C or SIGTERM)")
+    except BaseException as e:
+        import traceback
+        tb = traceback.format_exc()
+        log("crashed:\n" + tb)
+        _last_word(r, r.redact(tb)[-4000:], f"crashed: {type(e).__name__}: {r.redact(str(e))[:300]}")
+        return 1
     return 0
+
+
+def _last_word(r, error, stopped) -> None:
+    try:
+        r.commit_files(r.tab_file(error=error, stopped=stopped), f"gpu-bridge: tab {r.tab} {stopped.split(':')[0]}")
+    except Exception as e:
+        log(f"could not record the stop in the repo: {e}")
 
 
 if __name__ == "__main__":

@@ -198,7 +198,11 @@ try:
     t = tree()
     assert "results/long1/claim.json" not in t and "results/long1/result.json" not in t, t
     assert "gpu-bridge: release long1" in git("--git-dir", "bare.git", "log", "--format=%s", "main")
-    ok(7, "SIGINT killed the job and released its claim")
+    tabf = [p for p in t if p.startswith("bridge/tabs/native-")]
+    assert tabf, t
+    last = json.loads(git("--git-dir", "bare.git", "show", f"main:{tabf[0]}"))
+    assert (last.get("stopped") or "").startswith("stopped by the user"), last
+    ok(7, "SIGINT killed the job, released its claim, and the tab file says the runner stopped")
     print(f"SUMMARY: native e2e {len(passed)} of 8 scenarios passed")
 except Exception:
     print("FAIL after scenarios", passed, file=sys.stderr)
