@@ -152,7 +152,7 @@ file slower on CPU.
 ## Loop count (`?loops=N`, 1 to 11)
 
 Basil's layers 2 to 6 form a core that runs S times in every pass. The model was trained with S drawn from 1 to 4 and
-runs S = 4 by default. The page runs any S from 1 to 11: add `?loops=N` to the URL or use the "loops" menu, which
+runs S = 4 by default. The page runs any S from 1 to 11: add `?loops=N` to the URL or turn the page's "loops" knob, which
 loads the graph for that S and keeps the cached weights. S above 4 was never trained, so what it does to answers is
 untested beyond the GSM8K sweep in [`LOOPS.md`](LOOPS.md): on 300 items, S = 2 and 3 lose 4 to 5 points against
 S = 4, S = 1 loses 24, and S = 6, 8 and 11 stay within noise of S = 4.
