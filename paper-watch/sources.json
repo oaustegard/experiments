@@ -1,0 +1,51 @@
+{
+ "_doc": "Extra candidate sources for paperwatch.py queue, beyond the @paper.bsky.social Top 30. Candidates are triaged by abstract in the session; see PROCEDURE.md step 2d. Daily Papers and arXiv look back lookback_days whatever the last run; the ledger drops what was already triaged. Edit the arXiv phrases as his threads change.",
+ "hf_daily": {
+  "enabled": true,
+  "max": 60
+ },
+ "arxiv": {
+  "enabled": true,
+  "categories": [
+   "cs.LG",
+   "cs.CL",
+   "cs.IR",
+   "cs.AI",
+   "cs.DC",
+   "cs.PF"
+  ],
+  "phrases": [
+   "agent memory",
+   "memory-augmented agent",
+   "agent harness",
+   "coding agent",
+   "LLM routing",
+   "model routing",
+   "model cascade",
+   "learned sparse retrieval",
+   "binary embedding",
+   "embedding quantization",
+   "late interaction",
+   "WebGPU",
+   "on-device inference",
+   "Apple Silicon",
+   "looped transformer",
+   "recurrent depth",
+   "expert offloading",
+   "expert pruning",
+   "mixture-of-experts inference",
+   "KV cache reuse",
+   "context compaction",
+   "small language model"
+  ],
+  "max": 60
+ },
+ "s2_recommendations": {
+  "enabled": true,
+  "seeds": 30,
+  "max_age_days": 21,
+  "max": 20
+ },
+ "abstract_chars": 1000,
+ "lookback_days": 4
+}

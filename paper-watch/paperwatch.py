@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""paper-watch: dedup ledger for @paper.bsky.social's daily "arXiv Upvote Trends Top 30".
+"""paper-watch: dedup ledger for @paper.bsky.social's daily "arXiv Upvote Trends Top 30",
+plus extra candidates (sources.json) that the session triages by abstract.
 
   python3 paperwatch.py queue  SEEN.json QUEUE.json   # new + retry-eligible papers since last run
   python3 paperwatch.py record SEEN.json RESULTS.json # merge reviewed papers into the ledger
@@ -9,8 +10,16 @@ SEEN.json shape:
      reviewed, read: "full"|"abstract"|"none", practical, attempts, review}}}
 A paper is queued when it is not in the ledger, or when its read is not "full",
 practical is not NONE, and attempts < MAX_ATTEMPTS (one retry for a full-text read).
+A Top 30 paper that was only triaged (stage "triage") is queued for a full review.
+
+QUEUE.json also carries `candidates`: papers from Hugging Face Daily Papers, arXiv
+topic queries and Semantic Scholar recommendations seeded by the ledger's best papers,
+each with its abstract, that are in neither the queue nor the ledger. `sources`
+gives each source's count, or None with an error when it failed.
 """
-import json, re, sys, urllib.request, urllib.parse
+import json, re, sys, time, urllib.error, urllib.request, urllib.parse
+import xml.etree.ElementTree as ET
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 ACTOR = "paper.bsky.social"
@@ -92,6 +101,112 @@ def parse(posts):
     return papers
 
 
+def get(url, data=None, timeout=60, tries=3):
+    for i in range(tries):
+        req = urllib.request.Request(url, data=data, headers={
+            "User-Agent": "paper-watch", **({"Content-Type": "application/json"} if data else {})})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or i == tries - 1:
+                raise
+            time.sleep(10 * (i + 1))
+
+
+def clip(text, n):
+    text = " ".join((text or "").split())
+    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0] + " ..."
+
+
+def hf_daily(since, cfg):
+    out, day, today = [], since.date(), datetime.now(timezone.utc).date()
+    while day <= today:
+        for x in json.loads(get("https://huggingface.co/api/daily_papers?date=%s" % day)):
+            p = x.get("paper", {})
+            if re.fullmatch(r"\d{4}\.\d{4,5}", p.get("id", "")):
+                out.append({"id": p["id"], "title": p.get("title", ""), "abstract": p.get("summary", ""),
+                            "upvotes": p.get("upvotes", 0), "published": str(day)})
+        day += timedelta(days=1)
+    return sorted(out, key=lambda p: -p["upvotes"])[:cfg.get("max", 60)]
+
+
+ATOM = {"a": "http://www.w3.org/2005/Atom"}
+
+
+def arxiv_topics(since, cfg):
+    cats = " OR ".join("cat:%s" % c for c in cfg["categories"])
+    phrases = " OR ".join('abs:"%s"' % p for p in cfg["phrases"])
+    q = urllib.parse.urlencode({"search_query": "(%s) AND (%s)" % (cats, phrases),
+                                "sortBy": "submittedDate", "sortOrder": "descending", "max_results": 200})
+    root = ET.fromstring(get("https://export.arxiv.org/api/query?" + q))
+    out = []
+    for e in root.findall("a:entry", ATOM):
+        published = e.findtext("a:published", "", ATOM)
+        if published[:10] < since.date().isoformat():
+            break
+        m = ABS.search(e.findtext("a:id", "", ATOM))
+        if not m:
+            continue
+        text = (e.findtext("a:title", "", ATOM) + " " + e.findtext("a:summary", "", ATOM)).lower()
+        hits = [p for p in cfg["phrases"] if p.lower() in text]
+        out.append({"id": m[1], "title": " ".join(e.findtext("a:title", "", ATOM).split()),
+                    "abstract": e.findtext("a:summary", "", ATOM), "published": published[:10],
+                    "matched": hits})
+    return out[:cfg["max"]]
+
+
+def s2_recommendations(seen, cfg):
+    best = [(v.get("reviewed", ""), k) for k, v in seen["papers"].items()
+            if v.get("practical") in ("HIGH", "MEDIUM") or v.get("signal")]
+    seeds = ["arXiv:" + k for _, k in sorted(best, reverse=True)[:cfg["seeds"]]]
+    if not seeds:
+        return []
+    body = json.dumps({"positivePaperIds": seeds}).encode()
+    d = json.loads(get("https://api.semanticscholar.org/recommendations/v1/papers"
+                       "?fields=title,externalIds,publicationDate,abstract&limit=100", data=body))
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=cfg["max_age_days"])).date().isoformat()
+    out = []
+    for p in d.get("recommendedPapers", []):
+        aid = (p.get("externalIds") or {}).get("ArXiv")
+        if aid and (p.get("publicationDate") or "") >= cutoff:
+            out.append({"id": aid, "title": p.get("title", ""), "abstract": p.get("abstract") or "",
+                        "published": p.get("publicationDate")})
+    return out[:cfg["max"]]
+
+
+def gather_candidates(seen, since, exclude, cfg_path):
+    """Extra sources. A failing source is reported as None with its error, never as []."""
+    cfg = load(cfg_path, {})
+    # a fixed lookback, not the feed's since: arXiv lists papers a day or two after
+    # submission and Daily Papers is empty on weekends
+    since = min(since, datetime.now(timezone.utc) - timedelta(days=cfg.get("lookback_days", 4)))
+    calls = {"hf_daily": lambda c: hf_daily(since, c), "arxiv": lambda c: arxiv_topics(since, c),
+             "s2_recommendations": lambda c: s2_recommendations(seen, c)}
+    cands, sources = {}, {}
+    for name, fn in calls.items():
+        c = cfg.get(name, {})
+        if not c.get("enabled"):
+            continue
+        try:
+            got = fn(c)
+        except Exception as e:  # one source failing must not cost the others
+            sources[name] = {"count": None, "error": "%s: %s" % (type(e).__name__, e)}
+            continue
+        sources[name] = {"count": len(got)}
+        for p in got:
+            if p["id"] in exclude or p["id"] in seen["papers"]:
+                continue
+            q = cands.setdefault(p["id"], {"id": p["id"], "title": p["title"], "sources": [],
+                                           "published": p.get("published"),
+                                           "abstract": clip(p.get("abstract"), cfg.get("abstract_chars", 1000))})
+            q["sources"].append(name)
+            for k in ("upvotes", "matched"):
+                if p.get(k):
+                    q[k] = p[k]
+    return sorted(cands.values(), key=lambda p: (-len(p["sources"]), -p.get("upvotes", 0))), sources
+
+
 def cmd_queue(seen_path, queue_path):
     seen = load(seen_path, {"last_run": None, "papers": {}})
     last = seen.get("last_run")
@@ -105,15 +220,21 @@ def cmd_queue(seen_path, queue_path):
         prev = seen["papers"].get(aid)
         if prev is None:
             queue.append({**p, "retry": False})
+        elif prev.get("stage") == "triage":
+            queue.append({**p, "retry": False, "triaged": prev})
         elif (prev.get("read") != "full" and prev.get("practical") not in ("NONE",)
               and prev.get("attempts", 1) < MAX_ATTEMPTS):
             queue.append({**p, "retry": True, "previous": prev})
     queue.sort(key=lambda p: (p["rank"] or 99, -p["upvotes"]))
+    candidates, sources = gather_candidates(seen, since, set(found),
+                                            Path(seen_path).with_name("sources.json"))
     with open(queue_path, "w") as f:
         json.dump({"generated": datetime.now(timezone.utc).isoformat(), "since": since.isoformat(),
-                   "scanned": len(found), "queue": queue}, f, indent=1)
-    print("scanned %d papers since %s; queued %d (%d retries)"
-          % (len(found), since.isoformat(), len(queue), sum(q["retry"] for q in queue)))
+                   "scanned": len(found), "queue": queue, "sources": sources,
+                   "candidates": candidates}, f, indent=1, ensure_ascii=False)
+    print("scanned %d papers since %s; queued %d (%d retries); %d candidates %s"
+          % (len(found), since.isoformat(), len(queue), sum(q["retry"] for q in queue),
+             len(candidates), json.dumps(sources)))
 
 
 def cmd_record(seen_path, results_path):
@@ -124,6 +245,11 @@ def cmd_record(seen_path, results_path):
     today = datetime.now(timezone.utc).date().isoformat()
     for r in results:
         prev = seen["papers"].get(r["id"], {})
+        if r.get("stage") == "triage":  # abstract triage only: kept so the candidate is not offered again
+            seen["papers"][r["id"]] = {"title": r.get("title", ""), "first_seen": today,
+                                       "sources": r.get("sources", []), "stage": "triage",
+                                       "triage": r.get("triage"), "review": r.get("review", "")}
+            continue
         seen["papers"][r["id"]] = {
             "title": r.get("title") or prev.get("title", ""),
             "first_seen": prev.get("first_seen", today),
@@ -135,8 +261,9 @@ def cmd_record(seen_path, results_path):
             "attempts": prev.get("attempts", 0) + 1,
             "review": r["review"],
         }
-        if r.get("signal"):
-            seen["papers"][r["id"]]["signal"] = r["signal"]
+        for k in ("signal", "sources"):
+            if r.get(k):
+                seen["papers"][r["id"]][k] = r[k]
     seen["last_run"] = datetime.now(timezone.utc).isoformat()
     with open(seen_path, "w") as f:
         json.dump(seen, f, indent=1, ensure_ascii=False, sort_keys=False)

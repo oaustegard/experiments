@@ -1,7 +1,9 @@
 # paper-watch procedure
 
 A scheduled task runs this daily. It reviews the papers in [@paper.bsky.social](https://bsky.app/profile/paper.bsky.social)'s
-"arXiv Upvote Trends Top 30" that have not been reviewed before. `seen.json` is the ledger; git history is the audit trail.
+"arXiv Upvote Trends Top 30" that have not been reviewed before, plus the best of a wider candidate pool:
+Hugging Face Daily Papers, arXiv searches on his topics (`sources.json`), and Semantic Scholar recommendations
+seeded by the papers already rated MEDIUM or above. Candidates are triaged by abstract and only the best few get a full review. `seen.json` is the ledger; git history is the audit trail.
 Edit this file to change the routine. The scheduled task's prompt only points here.
 
 ## Steps
@@ -17,13 +19,15 @@ If any step would need running a repo script, stop and report instead.
    has not run yet; stop and report that too.
    The queue holds posts since `last_run` minus one day, ranked from the summary post, with titles/upvotes from the per-paper posts.
    A paper is queued when it is not in the ledger, or when its last read was not full text, it was rated above NONE, and it has had fewer than 2 attempts.
-   If the queue is empty, stop: no commit, and a one-line final message saying so.
+   `queue.json` also holds `candidates` (each with its abstract and the sources that found it) and `sources`, each source's count or its error.
+   A source with `count: null` failed; name it and its error in the report. If both `queue` and `candidates` are empty, stop: no commit, and a one-line final message saying so.
 2b. **Prior work.** The bot ranks papers by upvote trend, so a trending paper may be one Oskar has already acted on, sometimes days earlier. Before any review, the orchestrating session checks, for each queued paper:
    - Muninn `recall` with the arXiv id (e.g. `2611.09501`), and again with the paper's short name or 2–3 title keywords (e.g. `e-means k-means`).
    - `grep -il "<id>\|<short name>" README.md METHODS.md` at the repo root, which lists every experiment with its date and the request that started it.
    Keep each hit (memory id, or experiment directory with its README line) as the paper's `prior` list in the session's working notes; it goes into the reviewer's prompt, not into any file. If the Muninn tools are absent, say so in the report; do not skip the grep.
    A paper with prior work is not reviewed cold. Its reviewer gets the `prior` summaries and is asked what the paper adds beyond them, and the rating reflects what that work measured. A paper already adopted or replicated rates at least MEDIUM. Its review names the experiments and says whether anything in the paper is still untested.
 2c. **Active threads.** Before the review, the orchestrating session builds the active-threads list: the first 25 rows of the index table in the root `README.md` (newest first; for each, the directory name and the first clause of its Status cell), plus the memories tagged `watch-topic` (Muninn `recall` with `tags: ["watch-topic"]`), which name research topics Oskar asked to have surfaced.
+2d. **Triage.** Send the candidates to `haiku` subagents, at most 50 each, all launched in one message, with the profile, the active-threads list and this instruction: score each paper from its title and abstract alone, 0 (nothing for him) to 3 (he would want the full paper today), with one line naming the reason or the thread. Promote every candidate scored 3, then those scored 2 in order of score and number of sources, up to 12 in all. The promoted papers join the queue: run step 2b on them, and review them in steps 3 and 4 like the Top 30 papers. Each candidate not promoted goes into `results.json` in step 5 as `{id, title, sources, stage: "triage", triage: <score>, review: <the one line>}`, so it is not offered again. A Top 30 paper the ledger holds only as triaged comes back in `queue` with a `triaged` field and gets a full review.
 3. **Review.** Send the queue to `haiku` subagents (Agent tool, `model: haiku`), at most 5 papers each, all launched in one message so they run in parallel.
    Give each agent the profile and output format below, the active-threads list from step 2c, and the `prior` summaries for its papers. Fetching facts established in earlier runs:
    - `curl -sL https://arxiv.org/html/<id>v1` works from the shell. The unversioned `/html/<id>` URL is refused by WebFetch's allowlist.
@@ -37,13 +41,13 @@ If any step would need running a repo script, stop and report instead.
    Haiku tends to inflate relevance and to trust model cards.
    It also opens every LOW or NONE paper that carries a `signal`, and verifies the number or claim the signal rests on: it keeps the signal, corrects it, or drops it. `practical` changes only if the paper meets the `practical` definition in the profile; a true signal alone does not raise it.
    Any rating change in either direction is checked against the `prior` hits from step 2b first. The profile below is a sketch, while memory and the experiments README record what Oskar actually uses. On 2026-11-13 the orchestrator downgraded e-means to LOW from the profile alone, even though three experiments and a k-means trigger procedure already built on it.
-5. **Record.** Write `results.json`: a list of `{id, title, rank, upvotes, read, practical, signal, review}`, one entry per queued paper (`signal` is omitted when there is none).
+5. **Record.** Write `results.json`: a list of `{id, title, rank, upvotes, read, practical, signal, review}`, one entry per queued or promoted paper (`signal` is omitted when there is none; a promoted paper also carries its `sources`), plus one triage entry per candidate not promoted (step 2d).
    `review` is 1–3 plain sentences: the concrete use, or why there is none. Do not edit `seen.json`; the Action merges `results.json` into it.
-   Write `reviews/<local date>.md`, using the local date from `TZ=America/New_York date +%F`. List HIGH and MEDIUM first, then a **Signals** section with one line per LOW or NONE paper that has a `signal` (the finding, and the thread or decision it bears on), then the remaining LOW, then NONE as a single line of ids and titles. Link each paper to its arXiv abstract page (`https://arxiv.org/abs/<id>`). A LOW entry is one line: title, id, and the `review` sentence.
+   Write `reviews/<local date>.md`, using the local date from `TZ=America/New_York date +%F`. List HIGH and MEDIUM first, then a **Signals** section with one line per LOW or NONE paper that has a `signal` (the finding, and the thread or decision it bears on), then the remaining LOW, then NONE as a single line of ids and titles, then one **Triage** line: candidates per source, how many were promoted, and any source that failed. Link each paper to its arXiv abstract page (`https://arxiv.org/abs/<id>`). A LOW entry is one line: title, id, and the `review` sentence.
 6. **Commit.** Commit `paper-watch/results.json` and the review file in one commit to `main` of `oaustegard/experiments` via the Muninn `github` tool (`commit_files`).
    Upload each file with `curl -s --data-binary @FILE https://muninn-mcp.austegard.workers.dev/stage` and pass `@stage:<id>:<sha256>` as the content, so nothing is re-emitted inline.
-   Commit message: `paper-watch: <date>, <n> reviewed (<k> medium+)`. The push triggers the Action, which records the ledger within a minute or two.
-7. **Report.** The final message is short. List each HIGH and MEDIUM paper with its one-line use, then each signal in one line, give counts for the rest, and link the review file on GitHub.
+   Commit message: `paper-watch: <date>, <n> reviewed (<k> medium+), <t> triaged`. The push triggers the Action, which records the ledger within a minute or two.
+7. **Report.** The final message is short. List each HIGH and MEDIUM paper with its one-line use, then each signal in one line, give counts for the rest and for triage, and link the review file on GitHub.
    With nothing above LOW and no signals, one line is enough. Mark papers that already had prior work, with the experiment or memory id, so a known paper is not presented as news.
 
 ## Profile for the subagents
