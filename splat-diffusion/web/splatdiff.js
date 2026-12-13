@@ -263,10 +263,10 @@ export function gaussian(n, seed) {
 }
 
 export class SplatDiffusion {
-  static async create(device, base) {
+  static async create(device, base, weightsBase = base) {
     const man = await (await fetch(`${base}/manifest.json`)).json();
     if (man.repr !== "opaque") throw new Error(`${base} holds an older splat format`);
-    const raw = new Uint16Array(await (await fetch(`${base}/weights.bin`)).arrayBuffer());
+    const raw = new Uint16Array(await (await fetch(`${weightsBase}/weights.bin`)).arrayBuffer());
     return new SplatDiffusion(device, man, f16ToF32(raw));
   }
 

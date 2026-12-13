@@ -7,6 +7,8 @@ const PRETTY = ["marbled", "veined", "crystalline", "swirly", "paisley", "honeyc
 
 let model, painter, device, names, running = false, cancel = false, ready = false;
 // 1,024 splats by default; 512 on phones, where the model and the paint cost half as much
+// Weights (19 MB each) live on R2, not in the Pages bundle; manifests stay next to the page.
+const WEIGHTS_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/splat-diffusion";
 const MODELS = { 1024: "./model", 512: "./model512" };
 const PHONE = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 820);
 const cache = {};
@@ -113,7 +115,7 @@ function zoomAt(x, y, f) {
 async function loadModel(k) {
   if (!cache[k]) {
     try {
-      cache[k] = await SplatDiffusion.create(device, MODELS[k]);
+      cache[k] = await SplatDiffusion.create(device, MODELS[k], `${WEIGHTS_BASE}/${MODELS[k].replace('./', '')}`);
     } catch (e) {
       const other = k === 1024 ? 512 : 1024;
       const o = [...$("splats").options].find((x) => x.value === String(k));
