@@ -29,6 +29,7 @@ measured. The tables below are onnxruntime 1.29 on CPU (4 vCPUs), measured
 | `prompt.py`, `stepwise.py`, `validate.py` | prompt builder, stepwise sampler, word-problem check |
 | `loop_graphs.py`, `check_loop_graphs.py` | one graph per loop count S, all reading the default graph's weight shards, and their checks (see "Loop count") |
 | `loop_sweep.py`, `summarize_sweep.py` | GSM8K (grade-school maths word problems) accuracy against loop count with the PyTorch reference on CUDA (one worker per GPU), and its summary |
+| `LOOPS.md`, `results/` | the loop-count sweep's results and raw records |
 | `shard.py` | split the `.onnx.data` into ≤90 MiB shards + `shards.json` for hosting on R2 |
 | `web/` | the browser page: onnxruntime-web (WebGPU) + `@huggingface/tokenizers`, no build step. `test/` holds the headless check |
 
@@ -152,7 +153,8 @@ file slower on CPU.
 Basil's layers 2 to 6 form a core that runs S times in every pass. The model was trained with S drawn from 1 to 4 and
 runs S = 4 by default. The page runs any S from 1 to 11: add `?loops=N` to the URL or use the "loops" menu, which
 loads the graph for that S and keeps the cached weights. S above 4 was never trained, so what it does to answers is
-untested; the GSM8K sweep (`loop_sweep.py`) that measures accuracy against S has not produced results yet.
+untested beyond the GSM8K sweep in [`LOOPS.md`](LOOPS.md): on 300 items, S = 2 and 3 lose 4 to 5 points against
+S = 4, S = 1 loses 24, and S = 6, 8 and 11 stay within noise of S = 4.
 
 A pass executes 2 + 5S + 7 blocks (2 before the core, 5 core layers S times, 7 after), and each executed block keeps
 its own KV slot. The weights are the same for every S, since a core layer's weights are stored once however often it
