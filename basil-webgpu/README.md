@@ -29,7 +29,8 @@ measured. The tables below are onnxruntime 1.29 on CPU (4 vCPUs), measured
 | `prompt.py`, `stepwise.py`, `validate.py` | prompt builder, stepwise sampler, word-problem check |
 | `loop_graphs.py`, `check_loop_graphs.py` | one graph per loop count S, all reading the default graph's weight shards, and their checks (see "Loop count") |
 | `loop_sweep.py`, `summarize_sweep.py` | GSM8K (grade-school maths word problems) accuracy against loop count with the PyTorch reference on CUDA (one worker per GPU), and its summary |
-| `LOOPS.md`, `results/` | the loop-count sweep's results and raw records |
+| `loop_retrofit.py` | trains the loop retrofit (distils S = 4 into S = 2; shelved, see `LOOPS.md`) |
+| `LOOPS.md`, `results/` | the loop-count sweep's and the retrofit's results and raw records |
 | `shard.py` | split the `.onnx.data` into ≤90 MiB shards + `shards.json` for hosting on R2 |
 | `web/` | the browser page: onnxruntime-web (WebGPU) + `@huggingface/tokenizers`, no build step. `test/` holds the headless check |
 

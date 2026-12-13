@@ -1,4 +1,4 @@
-# Loop count and GSM8K accuracy, untrained
+# Loop count and GSM8K accuracy
 
 Basil-1B runs its core (layers 2 to 6) S times per pass. It was trained with S drawn from 1 to 4 and runs S = 4 by
 default. This sweep measures what changing S does to GSM8K accuracy with no training at all, to decide whether a
@@ -42,44 +42,64 @@ ms/pass.
 
 ## Decision
 
-The design's stop rule was: S = 2 within 2 pp of S = 4 means ship S = 2 untrained; a loss of 2 to 8 pp means train
-the retrofit (per-S loop conditioning plus distilling S = 4 into S = 2, about 12.2 M trainable parameters on a frozen
-base); a larger loss means stop. S = 2 loses 5.0 pp, so the rule calls for the retrofit. The confirming run the design
-planned (full GSM8K and MATH-500 on the finalists) has not been done, and at 300 items the 5-point gap has a 95%
-interval of roughly 0 to 10 points.
+The experiment plan set a stop rule for this sweep before it ran: if S = 2 came within 2 pp of S = 4 untrained,
+ship S = 2 as is; if it lost 2 to 8 pp, try a retrofit (train a small set of extra weights so the model runs better
+at S = 2); if it lost more, stop. S = 2 loses 5.0 pp, so the rule called for the retrofit. At 300 items the 95%
+interval of that gap is roughly 0 to 10 points; a confirming run on the full GSM8K test set (1,319 items) has not
+been done. The retrofit was tried and shelved; the next section has the details.
 
 ## Retrofit: distilling S = 4 into S = 2
 
-The retrofit trains a `LoopRetrofit` (`basil_ref.py`) on a frozen base. It holds 12,173,568 parameters: copies of the
-core layers' adaLN projections and of the DiagonalWrite, plus a zero-initialised loop-index embedding (upstream's
-`loop_iter_conditioning`). A fresh retrofit reproduces the checkpoint exactly. `loop_retrofit.py` trains it on KL
-from the frozen S = 4 model to the S = 2 student, over the open positions of decode states from the model's own
-stepwise rollouts of GSM8K *train* questions. Progress is measured as the KL on 16 held-out train questions
-(2 generated blocks, fixed seeds, every pass), where the untrained retrofit scores 0.0626, with top-1 agreement 0.850.
-All runs were on one Colab L4 in fp32.
+**What was trained.** Basil is a diffusion transformer, so every layer is conditioned on the noise level sigma through
+an adaLN projection: a linear map from the sigma embedding to per-channel shift, scale and gate vectors. The core
+layers also share a DiagonalWrite, the gated per-channel step that writes the prelude's output back into the loop
+state at every core visit (each of the S runs through layers 2 to 6). The retrofit (`LoopRetrofit` in
+`basil_ref.py`, 12,173,568 parameters) holds trainable copies of the five core layers' adaLN projections and of the
+DiagonalWrite, initialised to the checkpoint's values, plus a new loop-index embedding (49,408 parameters). The
+embedding is added to the sigma embedding at each core visit, so a core layer can tell its first visit from its
+second; the upstream Basil code has this as `loop_iter_conditioning`, switched off in the released checkpoint. Its
+last layer starts at zero, so a fresh retrofit computes exactly what `Rhine-AI/basil-1b` computes. The rest of the
+model stays frozen.
 
-**v1, streaming rollouts.** 400 steps of 64 passes, lr 5e-5 (loop embedding 5e-4), warmup 20, cosine decay. Held-out
-KL rose to 0.090 by step 50 and only returned to 0.064 by step 400, tracking the learning rate as it decayed;
-training KL stayed between 0.04 and 0.11 with no trend. The best checkpoint was step 0.
+**How it was trained.** `loop_retrofit.py` runs the frozen model at S = 4 (the teacher) through the stepwise sampler
+on GSM8K train-split questions, 8 or 16 questions in lock-step. On a random quarter of the denoise passes, the
+student (S = 2, with the retrofit) runs on the same inputs, and the loss is the KL divergence from the teacher's to
+the student's next-token distribution, averaged over the block's positions not yet committed. One optimizer step
+covers a fixed number of such passes. Progress is measured on 16 train-split questions kept out of training: the
+same KL over every denoise pass of their first 2 generated blocks, with fixed seeds. The untrained retrofit scores
+0.0626 there, and the student's top token matches the teacher's at 85.0% of positions. All runs used one Colab L4 in
+fp32.
 
-**v2, fixed pool of 64 decode states,** 150 steps of 16 passes, cycling the pool with no new rollouts. This removes
-sampling noise, to tell "no descent direction" from "too noisy to follow":
+**First run: fresh rollouts.** 400 optimizer steps of 64 passes each, new rollouts throughout, learning rate 5e-5
+(5e-4 for the loop embedding), 20 warmup steps, cosine decay:
+
+    python3 loop_retrofit.py --ckpt CKPT --batch 16 --accum 4 --steps 400 --lr 5e-5
+
+Held-out KL rose to 0.090 by step 50 and returned to 0.064 by step 400, tracking the learning rate as it decayed.
+Training KL stayed between 0.04 and 0.11 with no trend.
+
+**Second run: a fixed pool.** To tell "there is no direction that helps" from "the gradient is too noisy to follow",
+the trainer was given 64 decode states collected once and cycled for 150 steps of 16 passes. Two arms ran: A trains
+the whole retrofit, B only the loop embedding. Before it ran, success was set as held-out KL at or below 0.058 by
+step 150 (about 7% under the untrained 0.0626):
+
+    python3 loop_retrofit.py --ckpt CKPT --batch 8 --pool 64 --gen-blocks 2 --accum 16 --steps 150 --warmup 10 \
+        --lr 1e-5 --train-only all            # arm A; arm B: --lr 5e-5 --train-only loop_map
 
 | step | 0 | 25 | 50 | 75 | 100 | 150 |
 |---|---|---|---|---|---|---|
-| A, all parameters, lr 1e-5: pool KL | 0.053 | 0.025 | 0.017 | 0.013 | 0.012 | 0.011 |
+| A, whole retrofit, lr 1e-5: pool KL | 0.053 | 0.025 | 0.017 | 0.013 | 0.012 | 0.011 |
 | A: held-out KL | 0.0626 | 0.0636 | 0.0641 | 0.0645 | 0.0653 | 0.0657 |
 | B, loop embedding only, lr 5e-5: pool KL | 0.053 | 0.049 | 0.047 | 0.047 | 0.046 | 0.046 |
 | B: held-out KL | 0.0626 | 0.0692 | 0.0707 | 0.0715 | 0.0722 | 0.0725 |
 
-Arm A memorises the pool (KL down 80%), and every step of that makes held-out KL worse. Arm B, at 49k parameters,
-barely fits the pool and still moves held-out KL the wrong way. The stop rule required held-out KL at or below 0.058
-by step 150; neither arm got below 0.0626, the untrained value.
+Arm A memorises the pool (its KL falls 80%), and held-out KL gets worse with every step. Arm B barely fits the pool
+and still moves held-out KL the wrong way. Neither run ever scored below the untrained 0.0626.
 
-**Conclusion.** For this parameter set, the checkpoint is already the best S = 2 configuration we could find. Basil
-was trained with S drawn from 1 to 4 using these same adaLN and DiagonalWrite weights, so they already serve S = 2
-as well as they serve S = 4, and only the loop-index embedding is new. The S = 2 deficit (5.0 pp at 300 items) is not
-recoverable by retuning per-visit conditioning; closing it would take changes to the core weights themselves. The
-retrofit is shelved. The cheap options are untrained S = 2 (32% cheaper per pass, about 5 points down) or the
-mixed-S schedules the design lists (S = 2 early in a block's passes, S = 4 late), which need no training. Logs are in
-`results/retrofit_*_train_log.jsonl`.
+**Conclusion.** For these parameters the checkpoint is already the best S = 2 configuration found. Basil was trained
+with S drawn from 1 to 4 using these same adaLN and DiagonalWrite weights, so they already serve S = 2; only the
+loop embedding is new, and it did not help. Closing the 5-point gap would take changes to the core layers' own
+weights. Two options need no training. One is untrained S = 2, whose passes are 32% cheaper. The other is a mixed
+schedule: S = 2 for a block's early denoise passes and S = 4 for its late ones. The mixed schedule needs a KV cache
+holding a set of core slots for each S used, about 25% more cache memory than S = 4 alone. Mixed schedules are
+untested. Training logs are in `results/retrofit_*_train_log.jsonl`.
