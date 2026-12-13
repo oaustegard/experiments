@@ -144,7 +144,7 @@ details.own > * + * { margin-top:8px; } section a { color:var(--navy); }
     <p class="note" id="msrc"><button id="loaddef">Load Basil-1B int4 (703 MB, kept by the browser after the first download)</button></p>
     <details class="own">
       <summary>Already have the model files? Load your own copy instead</summary>
-      <p class="note">Skips the download. Pick these files from your disk together: <code>basil1b_step_int4.onnx</code>, its eight <code>.bin</code> weight shards (or one <code>.onnx.data</code> file) and <code>tokenizer.json</code>. To use other loop counts, also pick the <code>basil1b_step_int4_L{N}.onnx</code> graphs. The <a href="https://github.com/oaustegard/experiments/tree/main/basil-webgpu#readme">README</a> says where to download these files and how to build them. To load from your own server instead, add <code>?model=&lt;folder URL&gt;</code> to the address; the folder must allow cross-origin requests.</p>
+      <p class="note">Skips the download. Pick these files from your disk together: <code>basil1b_step_int4.onnx</code>, its eight <code>.bin</code> weight shards (or one <code>.onnx.data</code> file) and <code>tokenizer.json</code>. To use loop counts other than 4 (the Loops knob below), also pick the matching <code>basil1b_step_int4_L{N}.onnx</code> files, one per loop count. The <a href="https://github.com/oaustegard/experiments/tree/main/basil-webgpu#readme">README</a> says where to download these files and how to build them. To load from your own server instead, add <code>?model=&lt;folder URL&gt;</code> to the address; the folder must allow cross-origin requests.</p>
       <div class="row">
         <input type="file" id="pick" multiple accept=".onnx,.data,.bin,.json">
         <button id="load">Load these files</button>
@@ -186,14 +186,14 @@ details.own > * + * { margin-top:8px; } section a { color:var(--navy); }
           <div class="amp-knob sm" id="thknob"></div>
           <span class="seg" data-ghost="8.88"><b id="thval">0.90</b></span>
         </div>
-        <div class="badge"><span class="jewel" id="pilot" title="lit when the model is loaded"></span><span>Basil · 1B</span><small>model ready</small></div>
+        <div class="badge"><span class="jewel" id="pilot" title="lit when the model is loaded"></span><span>Basil · 1B</span><small id="pilottxt">standby</small></div>
       </div>
       <div class="amp-notes">
-        <p class="amp-note"><b>Loops.</b> How many times Basil repeats its middle stack of layers (2–6) in each pass. It was trained on 1 to 4 and runs 4 by default; above 4 it was never trained. On 300 GSM8K questions (grade-school maths word problems), 4 loops scored 73.7%. Turning it down costs accuracy: 1 to 3 loops scored 50% to 69%. Turning it up didn't help measurably: 11 scored 77.7%, within noise of 4, and each pass took twice as long (<a href="https://github.com/oaustegard/experiments/blob/main/basil-webgpu/LOOPS.md">results</a>). Changing it loads a different graph, so expect a short pause; it is locked while a run is going. Drag, scroll or use the arrow keys; <code>?loops=N</code> in the address sets it too.</p>
+        <p class="amp-note"><b>Loops.</b> How many times Basil repeats its middle stack of layers (2–6) in each pass. It was trained on 1 to 4 and runs 4 by default; above 4 it was never trained. On 300 GSM8K questions (grade-school maths word problems), 4 loops scored 73.7%. Turning it down costs accuracy: 1 to 3 loops scored 50% to 69%. Turning it up didn't help measurably: 11 scored 77.7%, within noise of 4, and each pass took twice as long (<a href="https://github.com/oaustegard/experiments/blob/main/basil-webgpu/LOOPS.md">results</a>). Changing it loads a different model file (the weights stay cached), so expect a short pause; it is locked while a run is going. Drag, scroll or use the arrow keys; <code>?loops=N</code> in the address sets it too.</p>
         <p class="amp-note"><b>Max new tokens.</b> The most tokens the model may write, 32 to 1,024. It stops earlier when it finishes its answer.</p>
         <p class="amp-note"><b>Think.</b> On: the model reasons inside &lt;think&gt;…&lt;/think&gt; before answering. Off: it answers directly, which is shorter.</p>
         <p class="amp-note"><b>Decoding.</b> Step commits one token per pass, as the model's reference decoder does. Multi commits several per pass by probability: faster, but the output may change.</p>
-        <p class="amp-note" id="thnote" hidden><b>Threshold.</b> Multi-commit fixes every position whose probability is at least the threshold in each pass, and always the single most likely one. It needs fewer passes, but the text may differ from stepwise decoding.</p>
+        <p class="amp-note" id="thnote" hidden><b>Threshold.</b> Multi-commit fixes every position whose probability is at least the threshold in each pass, and always the single most likely one. It needs fewer passes, but the text may differ from Step decoding.</p>
       </div>
       <select id="loops" hidden aria-hidden="true"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option></select>
       <input type="number" id="maxnew" value="256" min="32" step="32" hidden>
@@ -215,7 +215,7 @@ details.own > * + * { margin-top:8px; } section a { color:var(--navy); }
     <p class="note err" id="err" hidden></p>
   </section>
   <footer class="credits">
-    <div><small>starring</small>Prelude (layers 0–1) · the Core (layers 2–6, ×S) · Coda (layers 7–13)</div>
+    <div><small>starring</small>Prelude (layers 0–1) · the Core (layers 2–6, × loops) · Coda (layers 7–13)</div>
     <div>adaLN · the loophole latent <small>&amp;</small> 65,536 tokens <small>produced by</small> Rhine AI Lab</div>
     <div><small>written by</small>onnxruntime-web <small>&amp;</small> WebGPU <small>&amp;</small> int4 <small>directed by</small> the stepwise sampler</div>
     <div class="fine">
@@ -257,7 +257,7 @@ const mstat = document.getElementById('mstat'), cleve = document.getElementById(
 let greeted = false;
 new MutationObserver(() => {
   if (greeted || !mstat.textContent.startsWith('Ready')) return;
-  greeted = true; $('pilot').classList.add('lit'); cleve.classList.add('on'); setTimeout(() => cleve.classList.remove('on'), 2600);
+  greeted = true; $('pilot').classList.add('lit'); $('pilottxt').textContent = 'model ready'; cleve.classList.add('on'); setTimeout(() => cleve.classList.remove('on'), 2600);
 }).observe(mstat, { childList: true, characterData: true, subtree: true });
 </script>
 </body>
