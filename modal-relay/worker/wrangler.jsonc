@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "modal-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "containers": [
+    {
+      "class_name": "Relay",
+      "image": "../server/Dockerfile",
+      "image_build_context": "../server",
+      // The Modal CLI only uploads code and relays logs; the work runs on Modal. Half a vCPU keeps
+      // its ~2 s import tolerable.
+      "instance_type": "standard-1",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "RELAY", "class_name": "Relay" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Relay"] }],
+  // Per-IP, checked before the token test, so junk never reaches the container.
+  "ratelimits": [
+    { "name": "RELAY_RL", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+  ]
+}

@@ -719,6 +719,15 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 
 ## Environment gotchas (this container)
 
+- **No gRPC client works from a Claude Code on the Web session: the proxy carries no HTTP/2.** Through the
+  session proxy, a TLS handshake offering `h2` negotiates no ALPN protocol, so a gRPC client's calls die with
+  `Connection lost` (Modal: `StreamTerminatedError`), and gRPC-Web or gRPC-over-HTTP/1.1 from curl gets envoy's
+  `upstream connect error ... remote reset`. A network secret for the API host is never reached. Run the client
+  somewhere with ordinary egress and front it over HTTP/1.1: a Cloudflare Container behind a Worker works, with
+  the caller's credential passed per request (`modal-relay`). Two traps on the way there: `docker build` in a
+  session meets the proxy's certificate, so pass `/root/.ccr/ca-bundle.crt` as a build secret
+  (`--secret id=ca,...`, `RUN --mount=type=secret,id=ca`), which keeps it out of the image; and Cloudflare
+  answers Python-urllib's default User-Agent with error 1010, so set one. (`modal-relay`)
 - **A Chrome extension can read a connection's TLS key-exchange group through `chrome.debugger`, but only from a
   response, so deciding a request before it is sent needs a separate probe.** `Network.responseReceived` carries
   `securityDetails.keyExchangeGroup` (`X25519MLKEM768`, `X25519`); a response paused by `Fetch` interception emits it

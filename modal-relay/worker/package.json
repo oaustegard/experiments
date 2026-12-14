@@ -1,0 +1,16 @@
+{
+  "name": "modal-relay-worker",
+  "version": "1.0.0",
+  "description": "Worker front door for modal-relay",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/containers": "^0.3.7"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  },
+  "private": true,
+  "type": "module"
+}
