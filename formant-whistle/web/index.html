@@ -47,6 +47,9 @@
   details.bg summary { cursor: pointer; padding: 4px 0; }
   details.bg[open] summary { margin-bottom: 6px; }
   h3 { font-size: 1rem; margin: 20px 0 6px; }
+  .catalogue { display: flex; gap: 16px; align-items: flex-start; }
+  .catalogue img { display: block; width: 200px; height: auto; border-radius: 10px; flex: none; }
+  @media (max-width: 520px) { .catalogue { flex-direction: column; } .catalogue img { width: 100%; max-width: 300px; } }
   img.hero { width: 100%; height: auto; max-height: 190px; object-fit: cover; object-position: 50% 40%; border-radius: 12px; display: block; margin: 4px 0 6px; }
   img.wide { width: 100%; height: auto; max-height: 220px; object-fit: cover; border-radius: 10px; display: block; margin: 8px 0; }
   figure.lineup { margin: 6px 0 0; }
@@ -115,6 +118,19 @@ among them.</div>
   <div id="sumreplay"></div>
 </div>
 
+<h2>Course catalogue</h2>
+<div class="catalogue">
+  <a href="#setup" title="Start the course"><img src="img/droidlingo.jpg" width="600" height="800" loading="lazy" alt="Parody app poster: LEARN DROID, whistles, beeps and formants in 5 minutes a day. A green owl in gold droid plating says it is fluent in over six million forms of whistling; a badge says the course is a prerequisite for Binary Language of Moisture Vaporators (Advanced)."></a>
+  <div>
+    <p class="lesson">Beginner · open now</p>
+    <p><strong>Understanding droids</strong>: whistled English and Spanish, six lessons, the course above.</p>
+    <p class="lesson" style="margin-top:14px">Advanced · locked</p>
+    <p><strong>Binary Language of Moisture Vaporators</strong>. Prerequisite: Understanding droids.</p>
+    <div class="c3">I must warn you, the vaporators' binary is very similar to the language of a binary load lifter. Do finish
+    the beginner course first. The vaporator course opens once the droids have agreed on a syllabus.</div>
+  </div>
+</div>
+
 <details class="bg" id="background">
 <summary><strong>Curriculum background</strong> <span class="mute">· A long time ago in a galaxy far, far away…</span></summary>
 <img class="wide" src="img/shepherd.jpg" width="1280" height="720" loading="lazy" alt="A shepherd on a green volcanic ravine whistles a glowing line across to a figure on the far ridge, under a starfield with a spiral galaxy.">
@@ -176,7 +192,7 @@ Whisper, a speech-recognition model nobody told these are speech, transcribed co
 </footer>
 </main>
 <script>
-const BUILD = "2026-12-14-i";   // keep equal to build.json
+const BUILD = "2026-12-14-j";   // keep equal to build.json
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "formant-whistle", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
   if (!b || !b.build || b.build === BUILD) return;
