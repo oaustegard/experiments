@@ -88,7 +88,7 @@ thing being measured; asking for a canonical `a op b =` is a later step.
   analysis found 209 equations and no slip, and both wrong answers were setup errors. Two generations hit
   the 768-token cap (the model re-checks its work at length), one of them losing its answer, so the full
   run allows 2,048. Of the 209 equations none was in the strict `sah_proxy` form and 17 were once maths
-  delimiters are ignored: 91% sit inside LaTeX, 41% carry units, 22% a `$` prefix, 10% state the result
+  delimiters are ignored: 90% sit inside LaTeX, 39% carry units, 22% a `$` prefix, 10% state the result
   on a later line. 48 problems is a pipeline check, not a result.
 
 ## What the oracle leaves out
