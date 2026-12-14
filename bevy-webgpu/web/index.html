@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Glow Garden: a Bevy scene on WebGPU</title>
+<meta name="description" content="A small 3D scene written in Rust with the Bevy engine, compiled to WebAssembly and drawn with WebGPU.">
+<style>
+  html, body { margin: 0; height: 100%; background: #05060f; color: #dfe4ff; overflow: hidden;
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #stage { position: fixed; inset: 0; }
+  #bevy { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+  .panel { position: fixed; left: 16px; top: 14px; max-width: min(420px, calc(100vw - 32px));
+    pointer-events: none; text-shadow: 0 1px 3px #000; }
+  .panel h1 { margin: 0 0 2px; font-size: 18px; font-weight: 600; letter-spacing: .02em; }
+  .panel p { margin: 0 0 6px; opacity: .78; }
+  .panel a { pointer-events: auto; color: #8fd8ff; }
+  #status { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; }
+  #status .box { max-width: 460px; }
+  #bar { width: 240px; height: 4px; margin: 14px auto 0; background: #1b1f3a; border-radius: 2px; overflow: hidden; }
+  #bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff4fb8, #4fc8ff); }
+  .hidden { display: none !important; }
+</style>
+<script src="../../gpu-bridge/web/relay.js"></script>
+<script>
+"use strict";
+window.GG_BUILD = "2026-12-14-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
+  .start({ page: "bevy-webgpu", build: window.GG_BUILD }) || { log() {} };
+fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
+  if (!b || !b.build || b.build === window.GG_BUILD) return;
+  let tried = null;
+  try { tried = sessionStorage.getItem("gg:reloaded-for"); sessionStorage.setItem("gg:reloaded-for", b.build); } catch (e) {}
+  if (tried === b.build) return;
+  const url = new URL(location.href); url.searchParams.set("b", b.build); location.replace(url.href);
+}).catch(() => {});
+</script>
+</head>
+<body>
+<div id="stage"><canvas id="bevy"></canvas></div>
+<div class="panel">
+  <h1>Glow Garden</h1>
+  <p>A gold ring spins over a glowing core, ringed by spheres in a sweep of materials and by neon-banded pillars, with two coloured lights wandering through.
+     Written in Rust with the <a href="https://bevy.org" target="_blank" rel="noopener">Bevy 0.20</a> game engine and compiled to WebAssembly.</p>
+  <p>Drag to circle the camera around the garden, scroll or pinch to zoom. Click or tap the floor to launch a glowing orb that bounces and fades after a few seconds.</p>
+</div>
+<div id="status"><div class="box">
+  <div id="msg">Loading the engine…</div>
+  <div id="bar"><i></i></div>
+</div></div>
+
+<script type="module">
+const B = window.GG_BUILD;
+const log = (msg, attrs) => window.relay.log(msg, attrs);
+const status = document.getElementById("status");
+const msg = document.getElementById("msg");
+const bar = document.querySelector("#bar i");
+
+function fail(text, attrs) {
+  msg.innerHTML = text;
+  document.getElementById("bar").classList.add("hidden");
+  status.classList.remove("hidden");
+  log("failed: " + text.replace(/<[^>]+>/g, ""), attrs);
+}
+
+async function describeGpu() {
+  if (!("gpu" in navigator)) return null;
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+  if (!adapter) return null;
+  const i = adapter.info || {};
+  return { vendor: i.vendor, architecture: i.architecture, device: i.device, description: i.description };
+}
+
+async function fetchWithProgress(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  const total = Number(res.headers.get("content-length")) || 0;
+  if (!res.body || !total) return new Uint8Array(await res.arrayBuffer());
+  const reader = res.body.getReader();
+  const parts = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    bar.style.width = Math.min(100, (100 * got) / total).toFixed(1) + "%";
+  }
+  const out = new Uint8Array(got); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+const t0 = performance.now();
+const gpu = await describeGpu().catch((e) => { log("adapter probe threw", { error: String(e) }); return null; });
+if (!gpu) {
+  fail("This page needs WebGPU, and this browser did not offer it.<br>" +
+       "Recent Chrome, Edge and Safari (iOS 26 / macOS 26) have it on by default; Firefox has it on Windows and macOS.",
+       { hasGpu: "gpu" in navigator });
+} else {
+  log("webgpu adapter", gpu);
+  try {
+    const { default: init } = await import(`./pkg/glow_garden.js?b=${B}`);
+    const bytes = await fetchWithProgress(`./pkg/glow_garden_bg.wasm?b=${B}`);
+    log("wasm downloaded", { bytes: bytes.length, ms: Math.round(performance.now() - t0) });
+    msg.textContent = "Starting…";
+    try {
+      await init({ module_or_path: bytes });
+    } catch (e) {
+      // winit hands its event loop to the browser by throwing; that is the normal path.
+      if (!String(e && e.message || e).includes("Using exceptions for control flow")) throw e;
+    }
+    status.classList.add("hidden");
+    document.getElementById("bevy").focus();
+    log("engine running", { ms: Math.round(performance.now() - t0) });
+  } catch (e) {
+    console.error(e);
+    fail("The engine failed to start: " + String(e && e.message || e), { stack: e && e.stack });
+  }
+}
+</script>
+</body>
+</html>

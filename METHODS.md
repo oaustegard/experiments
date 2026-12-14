@@ -1041,6 +1041,15 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   `--use-vulkan=swiftshader` fixes it; `WebGPUService`, `--headless=new` and
   `--enable-unsafe-swiftshader` do not. Listen on `device.lost`, or a dead device reads as a page
   that renders nothing. (`navier-stokes-explainer/run/verify.mjs`)
+- **A Bevy (wgpu) page loses the device in headless Chromium even with `--use-vulkan=swiftshader`; run it
+  headful under Xvfb.** Bevy 0.20 on WebGPU logged "A valid external Instance reference no longer exists" and
+  quit on `DeviceLost` before its first frame in headless mode, with every flag above. The same Chromium and
+  flags with `headless: false` under `xvfb-run -a` drew every frame (about 1 fps on SwiftShader).
+  (`bevy-webgpu/test/smoke.mjs`)
+- **Ubuntu's `binaryen` package (wasm-opt v108) breaks wasm-bindgen output.** After `wasm-opt -Os` the page
+  threw `WebAssembly.Table.set(): Argument 1 is invalid for table` in `__wbindgen_init_externref_table`.
+  Binaryen v132 from npm (`npm i binaryen`, `node_modules/.bin/wasm-opt`) works and halves a Bevy module
+  (47.3 to 21.7 MB). (`bevy-webgpu/build.sh`)
 - **SwiftShader's GPU process dies on a very large WGSL shader.** A 540 kB shader of 10 functions over
   30 const arrays (512 vec4s each) lost the device about 12 s into compiling; 230 kB (4 functions) drew
   after 35 s. The same 800 kB shader compiled in 0.23 s on an Apple GPU. Test the code path on SwiftShader

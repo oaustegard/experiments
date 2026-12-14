@@ -1,0 +1,29 @@
+[package]
+name = "bevy_webgpu"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy = { version = "0.20.1", default-features = false, features = [
+  "std",
+  "default_app",
+  "bevy_winit",
+  "web",
+  "webgpu",
+  "3d_api",
+  "bevy_render",
+  "bevy_core_pipeline",
+  "bevy_anti_alias",
+  "bevy_pbr",
+  "bevy_post_process",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
+
+[profile.dev.package."*"]
+opt-level = 1
