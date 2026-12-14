@@ -831,6 +831,12 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   envelope follows it. (`tiny-voca-voices` Finding 3)
 - **faster-whisper next to a system PyAV of another version fails in `decode_audio`** (`open() got an unexpected
   keyword argument 'metadata_errors'`). Pass a float32 numpy array at 16 kHz instead of a path. (`tiny-voca-voices`)
+- **Sine-wave speech is a cheap intelligibility probe, and one formant tone is not enough.** On 20 tiny-voca TTS
+  utterances (160 words), track F1–F3 with Praat (parselmouth `to_formant_burg`, 5 ms), drive one continuous-phase
+  sine per formant with amplitude from the spectral peak within ±150 Hz of it, and Whisper small.en keeps 79% of words
+  from three tones, 53% from F1 + F2 and none from F2 alone (it writes "beep beep" or "Whistling"). That is the
+  pattern Remez et al. 1981 reported for untrained human listeners; no human was tested here, so treat Whisper as a
+  screen before a listening panel, not a replacement. (`formant-whistle` Findings 1–2)
 
 - **Slicing inside a loop over an `np.load(...npz)` handle re-reads the whole array each time.**
   `NpzFile.__getitem__` decompresses the member on every `z["T"]` (here the token-vector array), and a slice of each copy is a view that pins

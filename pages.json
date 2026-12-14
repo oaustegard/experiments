@@ -522,6 +522,12 @@
       "blurb": "Kokoro-82M text-to-speech on onnxruntime-web with every word timed: an 88 MB model (int8 vocoder, fp16 where durations and pitch are set) that matches PyTorch's word times exactly, highlighting each word as it is spoken"
     },
     {
+      "title": "Speech from whistles",
+      "experiment": "formant-whistle",
+      "path": "formant-whistle/web",
+      "blurb": "tiny-voca's speech rebuilt from one, two or three sine tones on its formants, the way Silbo Gomero whistles Spanish. Can you still understand it? Whisper got none of it from one tone and 79% from three"
+    },
+    {
       "title": "tiny-voca Voice Tuner",
       "experiment": "tiny-voca-voices",
       "path": "tiny-voca-voices/web",
