@@ -1,13 +1,18 @@
 # wsp-calc-gsm: does a perfect calculator help a 3–4B model on word problems?
 
 **Status (2026-12-14): done. Step 0, the first of the four stages below, stopped the experiment at its
-gate.** The gate: if a simulated perfect calculator (an *oracle*) raises the unmodified model's GSM8K
-accuracy by 3 points or less, nothing further runs.
-The model scored 93.25%. A second reader found 1 of its 89 wrong answers that a calculator would fix, and
-the extractor-based oracle measured -0.38 points, which is the extractor's noise floor.
-[RESULTS.md](RESULTS.md) has the numbers and caveats. This file holds the question, the prediction recorded before the run, and the
-method. `wsp` in the name is weight-space programming: writing a model's weights by hand instead of training
-them.
+gate.** The experiment asks whether a calculator compiled into a small language model's weights (as in Sah's
+preprint, arXiv 2611.26450) would raise its accuracy on GSM8K, a set of grade-school math word problems. Step 0
+bounds the answer from above with an *oracle*, a simulated perfect calculator that re-evaluates every equation
+the unmodified model wrote. The gate: if the oracle raises accuracy by 3 points or less (about 40 of the 1,319
+test problems), nothing further runs.
+
+The model scored 93.25%. The oracle's measured gain was -0.38 points, which is the noise of the *extractor*
+(the part of `analyze.py` that finds equations in the model's text and checks them). To avoid relying on the
+extractor, a second reader (Fable, an Anthropic model, run as a subagent) classified all 89 wrong answers
+from the full generations: 1 would be fixed by a calculator. [RESULTS.md](RESULTS.md) has the numbers and
+caveats. This file holds the question, the prediction recorded before the run, and the method. `wsp` in the
+name is weight-space programming: writing a model's weights by hand instead of training them.
 
 ## The question
 
