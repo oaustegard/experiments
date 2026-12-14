@@ -2,10 +2,10 @@
 
 **Status (2026-12-14): done. Step 0, the first of the four stages below, stopped the experiment at its
 gate.** The gate: if a simulated perfect calculator (an *oracle*) raises the unmodified model's GSM8K
-accuracy by 3 points or less, nothing further runs. The model scored 93.25%; the oracle's measured gain was
--1.67 points, which is an artifact of errors in `analyze.py`'s *extractor* (the part that finds equations in
-the model's text), and the upper bound is +0.76 points. [RESULTS.md](RESULTS.md) has the numbers, the caveats
-and what would settle it. This file holds the question, the prediction recorded before the run, and the
+accuracy by 3 points or less, nothing further runs.
+The model scored 93.25%. A second reader found 1 of its 89 wrong answers that a calculator would fix, and
+the extractor-based oracle measured -0.38 points, which is the extractor's noise floor.
+[RESULTS.md](RESULTS.md) has the numbers and caveats. This file holds the question, the prediction recorded before the run, and the
 method. `wsp` in the name is weight-space programming: writing a model's weights by hand instead of training
 them.
 

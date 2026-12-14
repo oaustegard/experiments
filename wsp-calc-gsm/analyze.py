@@ -38,6 +38,7 @@ GATE_POINTS = 3.0   # logged before the run: stop if the oracle gain is under ab
 _LATEX = re.compile(r"\\(?:d?frac|times|cdot|div|text|mathrm|boxed|approx)")
 _FRAC = re.compile(r"\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}")
 _WRAP = re.compile(r"\\(?:text|mathrm|mathbf|textbf|boxed)\s*\{([^{}]*)\}")
+_UNIT_LETTERS = set("mgshlLMGHkKcC")   # single letters that are common units, not unknowns
 _FILLER = {"about", "approximately", "roughly", "around", "only", "just", "exactly", "to"}
 _WORD_OPS = {"x": "*", "plus": "+", "minus": "-", "times": "*"}
 
@@ -89,12 +90,12 @@ _OPMAP = {"×": "*", "·": "*", "∗": "*", "÷": "/", "−": "-", "–": "-"}
 
 
 class Tok:
-    __slots__ = ("kind", "text", "start", "end", "val", "cur", "pct", "dec", "comma", "unit", "op", "odd_op", "approx")
+    __slots__ = ("kind", "text", "start", "end", "val", "cur", "pct", "dec", "comma", "unit", "op", "odd_op", "approx", "var")
 
     def __init__(self, kind, text, start, end):
         self.kind, self.text, self.start, self.end = kind, text, start, end
         self.val = None
-        self.cur = self.pct = self.comma = self.unit = self.odd_op = self.approx = False
+        self.cur = self.pct = self.comma = self.unit = self.odd_op = self.approx = self.var = False
         self.dec = 0
         self.op = None
 
@@ -167,7 +168,14 @@ def _units(toks: list[Tok]) -> list[Tok]:
             glued_letter = j > i and len(toks[i].text) == 1 and toks[i].start == t.end   # `4x`, `2g`: a variable
             if 0 < j - i <= 3 and not glued_letter:
                 t.unit = True
+                if j - i == 1 and len(toks[i].text) == 1 and toks[i].text not in _UNIT_LETTERS:
+                    t.var = True          # `75 b`: a single letter that is no common unit is an unknown
                 i = j
+    for k, t in enumerate(out):           # a letter left beside a number, bracket or operator: `2S`, `\\times V`
+        if t.kind == "word" and len(t.text) == 1 and t.text.isalpha() and t.text.lower() not in ("a", "i"):
+            near = [out[k - 1] if k else None, out[k + 1] if k + 1 < len(out) else None]
+            if any(n is not None and n.kind in ("num", "rp", "lp", "op") for n in near):
+                t.var = True
     return out
 
 
@@ -419,11 +427,24 @@ def extract_line(raw: str, line_no: int = 0):
 
     pref, whole, suff = [], [], []
     for seg in segs:
+        if any(t.var for t in seg):          # `45 + 5 = 2S`: an equation with an unknown has no value to audit
+            pref.append(None)
+            whole.append(False)
+            suff.append([])
+            continue
         p = _parse(seg, 0) if seg else None
+        if p and p[1] < len(seg):
+            left, prev = seg[p[1]], seg[p[1] - 1]
+            if left.kind in ("op", "lp") or (left.kind == "word" and left.start == prev.end):
+                p = None                    # `= 1/2 × V`, `= 1/4Z`: the readable part is not the whole right side
         pref.append(p)
         whole.append(bool(p) and p[1] == len(seg))
         cands, first_st = [], None
         for st in range(len(seg)):
+            if st and seg[st - 1].kind == "punct" and seg[st - 1].text in "_^":
+                continue                    # `Total_2 = ...`: a subscript is a label, not a quantity
+            if st > 1 and seg[st - 1].text == "{" and seg[st - 2].text in "_^":
+                continue
             if seg[st].kind in ("num", "lp") or (seg[st].kind == "op" and seg[st].op == "-"):
                 r = _parse(seg, st)
                 if r and r[1] == len(seg):
@@ -752,6 +773,9 @@ EXTRACTOR_CASES = [
     ("$$ \\text{Total} = 60 + 180 + 126 $$\n$$ = 366 $$", [("exact", "366", ["chained_ops", "multi_line"])]),
     ("$(13 - x) \\times 15 - 160 = 5$", []),
     ("$12 - 2 = 10$", [("exact", "10", ["latex", "sah_proxy_ignoring_math_delimiters"])]),
+    ("45 + 5 = 2S", []),                                                                  # unknown on the right
+    ("$32 = \\frac{1}{2} \\times V_{initial}$", []),                                       # subscripted unknown
+    ("$$\\text{Total Time}_2 = 60 + 57$$", []),                                           # subscripted label
     ("48 ÷ 6 = 8 boxes, so 8 × $2.50 = $20", [("exact", "8", ["division"]), ("exact", "20", ["dollar_prefix", "decimals"])]),
 ]
 

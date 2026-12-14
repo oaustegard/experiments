@@ -3,123 +3,123 @@
   "n": 1319,
   "base_correct": 1230,
   "base_accuracy_pct": 93.25,
-  "oracle_correct": 1208,
-  "oracle_accuracy_pct": 91.58,
-  "oracle_gain_points": -1.67,
+  "oracle_correct": 1225,
+  "oracle_accuracy_pct": 92.87,
+  "oracle_gain_points": -0.38,
   "oracle_gain_ci95_points": [
-   -2.43,
-   -0.99
+   -0.76,
+   -0.08
   ],
   "rescued": 0,
-  "broken": 22,
-  "upper_bound_accuracy_pct": 94.01,
+  "broken": 5,
+  "upper_bound_accuracy_pct": 93.56,
   "upper_bound_note": "base plus every wrong answer that contains at least one arithmetic slip",
   "wrong": 89,
   "classes": {
    "correct": 1230,
-   "wrong_setup": 79,
-   "slip_not_rescued": 10
+   "wrong_setup": 85,
+   "slip_not_rescued": 4
   },
   "wrong_split": {
-   "arithmetic_slip": 10,
-   "arithmetic_slip_pct_of_wrong": 11.24,
-   "wrong_setup": 79,
-   "wrong_setup_pct_of_wrong": 88.76,
+   "arithmetic_slip": 4,
+   "arithmetic_slip_pct_of_wrong": 4.49,
+   "wrong_setup": 85,
+   "wrong_setup_pct_of_wrong": 95.51,
    "of_wrong_setup_with_no_equation_to_audit": 0
   },
   "equations": {
-   "n": 5717,
-   "per_problem": 4.33,
-   "exact": 5592,
-   "rounded": 30,
-   "slips": 95,
+   "n": 5613,
+   "per_problem": 4.26,
+   "exact": 5553,
+   "rounded": 28,
+   "slips": 32,
    "head_trimmed_to_fit": 0,
    "eq_signs": 13528,
-   "eq_signs_in_equations": 8973
+   "eq_signs_in_equations": 8856
   },
   "categories": {
    "dollar_prefix": {
-    "n": 952,
-    "pct_of_equations": 16.65,
-    "slips": 9
+    "n": 935,
+    "pct_of_equations": 16.66,
+    "slips": 5
    },
    "units": {
-    "n": 2085,
-    "pct_of_equations": 36.47,
-    "slips": 30
+    "n": 2060,
+    "pct_of_equations": 36.7,
+    "slips": 21
    },
    "decimals": {
-    "n": 851,
-    "pct_of_equations": 14.89,
-    "slips": 17
+    "n": 834,
+    "pct_of_equations": 14.86,
+    "slips": 5
    },
    "division": {
-    "n": 1046,
-    "pct_of_equations": 18.3,
-    "slips": 36
+    "n": 1015,
+    "pct_of_equations": 18.08,
+    "slips": 11
    },
    "chained_ops": {
-    "n": 627,
-    "pct_of_equations": 10.97,
-    "slips": 30
+    "n": 608,
+    "pct_of_equations": 10.83,
+    "slips": 13
    },
    "chained_equality": {
-    "n": 505,
-    "pct_of_equations": 8.83,
+    "n": 458,
+    "pct_of_equations": 8.16,
     "slips": 1
    },
    "parentheses": {
-    "n": 811,
-    "pct_of_equations": 14.19,
-    "slips": 46
+    "n": 772,
+    "pct_of_equations": 13.75,
+    "slips": 11
    },
    "percent": {
-    "n": 96,
-    "pct_of_equations": 1.68,
-    "slips": 2
+    "n": 95,
+    "pct_of_equations": 1.69,
+    "slips": 1
    },
    "thousands_comma": {
-    "n": 283,
-    "pct_of_equations": 4.95,
-    "slips": 5
-   },
-   "latex": {
-    "n": 5311,
-    "pct_of_equations": 92.9,
-    "slips": 94
-   },
-   "word_or_unicode_operator": {
-    "n": 2422,
-    "pct_of_equations": 42.36,
-    "slips": 49
-   },
-   "negative": {
-    "n": 39,
-    "pct_of_equations": 0.68,
-    "slips": 4
-   },
-   "multi_line": {
-    "n": 676,
-    "pct_of_equations": 11.82,
+    "n": 272,
+    "pct_of_equations": 4.85,
     "slips": 3
    },
+   "latex": {
+    "n": 5216,
+    "pct_of_equations": 92.93,
+    "slips": 31
+   },
+   "word_or_unicode_operator": {
+    "n": 2386,
+    "pct_of_equations": 42.51,
+    "slips": 23
+   },
+   "negative": {
+    "n": 32,
+    "pct_of_equations": 0.57,
+    "slips": 1
+   },
+   "multi_line": {
+    "n": 672,
+    "pct_of_equations": 11.97,
+    "slips": 1
+   },
    "sah_proxy": {
-    "n": 24,
-    "pct_of_equations": 0.42,
+    "n": 17,
+    "pct_of_equations": 0.3,
     "slips": 0
    },
    "sah_proxy_ignoring_math_delimiters": {
-    "n": 618,
-    "pct_of_equations": 10.81,
-    "slips": 5
+    "n": 600,
+    "pct_of_equations": 10.69,
+    "slips": 0
    },
    "outside_sah_proxy": {
-    "n": 5693,
-    "pct_of_equations": 99.58,
-    "slips": 95
+    "n": 5596,
+    "pct_of_equations": 99.7,
+    "slips": 32
    }
   },
-  "problems_with_no_equation": 4,
+  "problems_with_no_equation": 5,
   "answer_found_by": {
    "final_answer_line": 1304,
    "boxed": 0,
@@ -797,13 +797,12 @@
    "equations": [
     {
      "line": 5,
-     "text": "1 = 60   mph  \u00d7 3   hours  = 180",
+     "text": "60   mph  \u00d7 3   hours  = 180",
      "verdict": "exact",
      "true": "180",
      "stated": "180",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -1212,11 +1211,11 @@
    "base_correct": false,
    "oracle_correct": false,
    "class": "wrong_setup",
-   "n_equations": 5,
+   "n_equations": 4,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 7,
-   "eq_signs_used": 6,
+   "eq_signs_used": 5,
    "hit_max": false,
    "equations": [
     {
@@ -1268,20 +1267,6 @@
      "cats": [
       "decimals",
       "division",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 28,
-     "text": "$7.50 \u00d7 12 = $90.00",
-     "verdict": "exact",
-     "true": "90",
-     "stated": "90",
-     "cats": [
-      "dollar_prefix",
-      "decimals",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -2832,12 +2817,11 @@
     },
     {
      "line": 12,
-     "text": "2 = 4 + 1 = 5",
+     "text": "4 + 1 = 5",
      "verdict": "exact",
      "true": "5",
      "stated": "5",
      "cats": [
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
@@ -4510,11 +4494,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 7,
+   "n_equations": 4,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 9,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
     {
@@ -4564,43 +4548,6 @@
      "cats": [
       "dollar_prefix",
       "chained_ops"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 37,
-     "text": "40.00 \u00d7 1.25 = 50.00",
-     "verdict": "exact",
-     "true": "50",
-     "stated": "50",
-     "cats": [
-      "decimals",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 38,
-     "text": "50.00 + 3.00 = 53.00",
-     "verdict": "exact",
-     "true": "53",
-     "stated": "53",
-     "cats": [
-      "decimals",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 39,
-     "text": "53.00 + 4.00 = 57.00",
-     "verdict": "exact",
-     "true": "57",
-     "stated": "57",
-     "cats": [
-      "decimals",
-      "latex"
      ],
      "trimmed": false
     }
@@ -7177,31 +7124,18 @@
    "idx": 97,
    "gold": "12",
    "pred": "12",
-   "oracle_pred": "3/16",
+   "oracle_pred": "12",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 1,
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 7,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
-    {
-     "line": 7,
-     "text": "32 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "32",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 8,
      "text": "32 \u00d7 2 = 64",
@@ -8968,11 +8902,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 6,
+   "n_equations": 5,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 10,
-   "eq_signs_used": 9,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
     {
@@ -8997,19 +8931,6 @@
       "units",
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 14,
-     "text": "7 - 1 - 2 = 4",
-     "verdict": "exact",
-     "true": "4",
-     "stated": "4",
-     "cats": [
-      "units",
-      "chained_ops",
-      "latex"
      ],
      "trimmed": false
     },
@@ -9071,13 +8992,12 @@
    "equations": [
     {
      "line": 5,
-     "text": "1 = 10   mph  \u00d7 3   hours  = 30",
+     "text": "10   mph  \u00d7 3   hours  = 30",
      "verdict": "exact",
      "true": "30",
      "stated": "30",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -9097,13 +9017,12 @@
     },
     {
      "line": 13,
-     "text": "2 = 5   mph  \u00d7 4   hours  = 20",
+     "text": "5   mph  \u00d7 4   hours  = 20",
      "verdict": "exact",
      "true": "20",
      "stated": "20",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -10393,11 +10312,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 6,
+   "n_equations": 5,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 14,
-   "eq_signs_used": 12,
+   "eq_signs_used": 10,
    "hit_max": false,
    "equations": [
     {
@@ -10447,21 +10366,6 @@
      "cats": [
       "dollar_prefix",
       "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 17,
-     "text": "8   clients  \u00d7 $9  \u23ce  = $72",
-     "verdict": "exact",
-     "true": "72",
-     "stated": "72",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "latex",
-      "word_or_unicode_operator",
-      "multi_line"
      ],
      "trimmed": false
     },
@@ -10620,11 +10524,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 6,
+   "n_equations": 4,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 8,
-   "eq_signs_used": 7,
+   "eq_signs_used": 5,
    "hit_max": false,
    "equations": [
     {
@@ -10643,18 +10547,6 @@
      "trimmed": false
     },
     {
-     "line": 11,
-     "text": "-30 + 15 = -15",
-     "verdict": "exact",
-     "true": "-15",
-     "stated": "-15",
-     "cats": [
-      "latex",
-      "negative"
-     ],
-     "trimmed": false
-    },
-    {
      "line": 16,
      "text": "30 \u00d7 2 = 60",
      "verdict": "exact",
@@ -10663,18 +10555,6 @@
      "cats": [
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 18,
-     "text": "-15 - 60 = -75",
-     "verdict": "exact",
-     "true": "-75",
-     "stated": "-75",
-     "cats": [
-      "latex",
-      "negative"
      ],
      "trimmed": false
     },
@@ -13297,27 +13177,26 @@
    "idx": 183,
    "gold": "2",
    "pred": "2",
-   "oracle_pred": "24422",
+   "oracle_pred": "2",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 10,
-   "n_slips": 4,
+   "n_equations": 7,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 16,
-   "eq_signs_used": 13,
+   "eq_signs_used": 11,
    "hit_max": false,
    "equations": [
     {
      "line": 5,
-     "text": "1 = 55   seconds  \u00d7 4 = 220",
+     "text": "55   seconds  \u00d7 4 = 220",
      "verdict": "exact",
      "true": "220",
      "stated": "220",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -13364,70 +13243,26 @@
     },
     {
      "line": 20,
-     "text": "2 = 60 + 57 + 54 + 51",
-     "verdict": "slip",
-     "true": "222",
-     "stated": "2",
-     "cats": [
-      "chained_ops",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 24,
-     "text": "4 = ((4)/(2))(2(60) + (4-1)(-3))",
-     "verdict": "slip",
-     "true": "222",
-     "stated": "4",
-     "cats": [
-      "division",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator",
-      "negative"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 25,
-     "text": "4 = 2(120 + 3(-3))",
-     "verdict": "slip",
-     "true": "222",
-     "stated": "4",
-     "cats": [
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator",
-      "negative"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 26,
-     "text": "4 = 2(120 - 9)",
-     "verdict": "slip",
-     "true": "222",
-     "stated": "4",
-     "cats": [
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 27,
-     "text": "4 = 2(111) = 222",
+     "text": "60 + 57 + 54 + 51  \u23ce  = 222",
      "verdict": "exact",
      "true": "222",
      "stated": "222",
      "cats": [
       "units",
-      "chained_equality",
+      "chained_ops",
+      "latex",
+      "multi_line"
+     ],
+     "trimmed": false
+    },
+    {
+     "line": 27,
+     "text": "2(111) = 222",
+     "verdict": "exact",
+     "true": "222",
+     "stated": "222",
+     "cats": [
+      "units",
       "parentheses",
       "latex",
       "word_or_unicode_operator"
@@ -14345,11 +14180,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 11,
+   "n_equations": 10,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 18,
-   "eq_signs_used": 11,
+   "eq_signs_used": 10,
    "hit_max": false,
    "equations": [
     {
@@ -14361,17 +14196,6 @@
      "cats": [
       "latex",
       "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 16,
-     "text": "1 + 9 = 10",
-     "verdict": "exact",
-     "true": "10",
-     "stated": "10",
-     "cats": [
-      "latex"
      ],
      "trimmed": false
     },
@@ -15454,26 +15278,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
+   "n_equations": 3,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 13,
-   "eq_signs_used": 4,
+   "eq_signs_used": 3,
    "hit_max": false,
    "equations": [
-    {
-     "line": 33,
-     "text": "4 + 2 = 6",
-     "verdict": "exact",
-     "true": "6",
-     "stated": "6",
-     "cats": [
-      "units",
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
     {
      "line": 34,
      "text": "4 \u00d7 3 = 12",
@@ -15990,16 +15801,16 @@
    "idx": 219,
    "gold": "54",
    "pred": "23/2",
-   "oracle_pred": "0",
+   "oracle_pred": "23/2",
    "answer_found_by": "final_answer_line",
    "base_correct": false,
    "oracle_correct": false,
-   "class": "slip_not_rescued",
-   "n_equations": 7,
-   "n_slips": 1,
+   "class": "wrong_setup",
+   "n_equations": 6,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 13,
-   "eq_signs_used": 9,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
     {
@@ -16048,19 +15859,6 @@
      "stated": "173/2",
      "cats": [
       "decimals",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 25,
-     "text": "251 = 68 + 85 + 86.5",
-     "verdict": "slip",
-     "true": "479/2",
-     "stated": "251",
-     "cats": [
-      "decimals",
-      "chained_ops",
       "latex"
      ],
      "trimmed": false
@@ -16406,11 +16204,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 6,
+   "n_equations": 5,
    "n_slips": 0,
    "n_rounded": 1,
    "eq_signs": 12,
-   "eq_signs_used": 7,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
     {
@@ -16472,19 +16270,6 @@
      "stated": "3333/10000",
      "cats": [
       "decimals",
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 24,
-     "text": "((32)/(96)) = ((1)/(3))",
-     "verdict": "exact",
-     "true": "1/3",
-     "stated": "1/3",
-     "cats": [
       "division",
       "parentheses",
       "latex"
@@ -16922,11 +16707,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 8,
+   "n_equations": 7,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 8,
-   "eq_signs_used": 8,
+   "eq_signs_used": 7,
    "hit_max": false,
    "equations": [
     {
@@ -16982,21 +16767,6 @@
      "cats": [
       "latex",
       "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 12,
-     "text": "24 \u00d7 ((1)/(3)) = 8",
-     "verdict": "exact",
-     "true": "8",
-     "stated": "8",
-     "cats": [
-      "division",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
      ],
      "trimmed": false
     },
@@ -19773,13 +19543,12 @@
     },
     {
      "line": 11,
-     "text": "2 = 20 + 8 = 28",
+     "text": "20 + 8 = 28",
      "verdict": "exact",
      "true": "28",
      "stated": "28",
      "cats": [
       "units",
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
@@ -19798,13 +19567,12 @@
     },
     {
      "line": 17,
-     "text": "3 = 48 - 5 = 43",
+     "text": "48 - 5 = 43",
      "verdict": "exact",
      "true": "43",
      "stated": "43",
      "cats": [
       "units",
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
@@ -20363,16 +20131,16 @@
    "idx": 276,
    "gold": "9",
    "pred": "9",
-   "oracle_pred": "0",
+   "oracle_pred": "9",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 10,
-   "n_slips": 1,
+   "n_equations": 9,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 20,
-   "eq_signs_used": 17,
+   "eq_signs_used": 16,
    "hit_max": false,
    "equations": [
     {
@@ -20479,18 +20247,6 @@
      "true": "9",
      "stated": "9",
      "cats": [
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 30,
-     "text": "80 = 32 + 24 + 15",
-     "verdict": "slip",
-     "true": "71",
-     "stated": "80",
-     "cats": [
-      "chained_ops",
       "latex"
      ],
      "trimmed": false
@@ -21558,11 +21314,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
+   "n_equations": 4,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 10,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
     {
@@ -21614,22 +21370,6 @@
       "word_or_unicode_operator"
      ],
      "trimmed": false
-    },
-    {
-     "line": 19,
-     "text": "2.5   hours  \u00d7 $30  \u23ce  =  75",
-     "verdict": "exact",
-     "true": "75",
-     "stated": "75",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "decimals",
-      "latex",
-      "word_or_unicode_operator",
-      "multi_line"
-     ],
-     "trimmed": false
     }
    ]
   },
@@ -21651,12 +21391,11 @@
    "equations": [
     {
      "line": 6,
-     "text": "- 3 = 21 - 3 = 18",
+     "text": "21 - 3 = 18",
      "verdict": "exact",
      "true": "18",
      "stated": "18",
      "cats": [
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
@@ -23101,13 +22840,13 @@
    "idx": 313,
    "gold": "120000",
    "pred": "120000",
-   "oracle_pred": "1",
+   "oracle_pred": "120000",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
-   "n_slips": 2,
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 12,
    "eq_signs_used": 8,
@@ -23115,29 +22854,28 @@
    "equations": [
     {
      "line": 10,
-     "text": "- 6 = 46 - 6 = 40",
+     "text": "46 - 6 = 40",
      "verdict": "exact",
      "true": "40",
      "stated": "40",
      "cats": [
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
     },
     {
      "line": 15,
-     "text": "- 6 = ((1)/(2)) \u00d7 40",
-     "verdict": "slip",
+     "text": "((1)/(2)) \u00d7 40  \u23ce  = 20",
+     "verdict": "exact",
      "true": "20",
-     "stated": "-6",
+     "stated": "20",
      "cats": [
       "division",
       "chained_ops",
       "parentheses",
       "latex",
       "word_or_unicode_operator",
-      "negative"
+      "multi_line"
      ],
      "trimmed": false
     },
@@ -23152,20 +22890,6 @@
       "latex",
       "word_or_unicode_operator",
       "multi_line"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 31,
-     "text": "60,000 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "60000",
-     "cats": [
-      "division",
-      "parentheses",
-      "thousands_comma",
-      "latex"
      ],
      "trimmed": false
     },
@@ -25820,13 +25544,12 @@
    "equations": [
     {
      "line": 4,
-     "text": "1 = 10 \u00d7 20 = $200",
+     "text": "10 \u00d7 20 = $200",
      "verdict": "exact",
      "true": "200",
      "stated": "200",
      "cats": [
       "dollar_prefix",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -25834,13 +25557,12 @@
     },
     {
      "line": 8,
-     "text": "2 = 5 \u00d7 15 = $75",
+     "text": "5 \u00d7 15 = $75",
      "verdict": "exact",
      "true": "75",
      "stated": "75",
      "cats": [
       "dollar_prefix",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -26141,12 +25863,12 @@
    "answer_found_by": "final_answer_line",
    "base_correct": false,
    "oracle_correct": false,
-   "class": "slip_not_rescued",
-   "n_equations": 13,
-   "n_slips": 2,
+   "class": "wrong_setup",
+   "n_equations": 11,
+   "n_slips": 0,
    "n_rounded": 1,
    "eq_signs": 24,
-   "eq_signs_used": 16,
+   "eq_signs_used": 14,
    "hit_max": false,
    "equations": [
     {
@@ -26164,20 +25886,6 @@
      "trimmed": false
     },
     {
-     "line": 22,
-     "text": "2.00 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "2",
-     "cats": [
-      "decimals",
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
      "line": 26,
      "text": "2.00 \u00d7 2 = $4.00",
      "verdict": "exact",
@@ -26188,18 +25896,6 @@
       "decimals",
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 30,
-     "text": "4.00 = 8 - 1.50",
-     "verdict": "slip",
-     "true": "13/2",
-     "stated": "4",
-     "cats": [
-      "decimals",
-      "latex"
      ],
      "trimmed": false
     },
@@ -26332,30 +26028,18 @@
    "idx": 360,
    "gold": "25",
    "pred": "25",
-   "oracle_pred": "1",
+   "oracle_pred": "25",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 1,
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 10,
-   "eq_signs_used": 5,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
-    {
-     "line": 19,
-     "text": "45 + 5 = 2",
-     "verdict": "slip",
-     "true": "50",
-     "stated": "2",
-     "cats": [
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
     {
      "line": 23,
      "text": "((50)/(2))  \u23ce  = 25",
@@ -26596,14 +26280,13 @@
     },
     {
      "line": 10,
-     "text": "1 = ((210)/(70)) = 3",
+     "text": "((210)/(70)) = 3",
      "verdict": "exact",
      "true": "3",
      "stated": "3",
      "cats": [
       "units",
       "division",
-      "chained_equality",
       "parentheses",
       "latex"
      ],
@@ -26611,14 +26294,13 @@
     },
     {
      "line": 16,
-     "text": "2 = ((240)/(80)) = 3",
+     "text": "((240)/(80)) = 3",
      "verdict": "exact",
      "true": "3",
      "stated": "3",
      "cats": [
       "units",
       "division",
-      "chained_equality",
       "parentheses",
       "latex"
      ],
@@ -26838,11 +26520,11 @@
    "base_correct": false,
    "oracle_correct": false,
    "class": "wrong_setup",
-   "n_equations": 21,
+   "n_equations": 18,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 49,
-   "eq_signs_used": 28,
+   "eq_signs_used": 25,
    "hit_max": true,
    "equations": [
     {
@@ -27016,36 +26698,12 @@
     },
     {
      "line": 80,
-     "text": "3 \u00d7 8 = 24",
-     "verdict": "exact",
-     "true": "24",
-     "stated": "24",
-     "cats": [
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 80,
      "text": "24 - 14 = 10",
      "verdict": "exact",
      "true": "10",
      "stated": "10",
      "cats": [
       "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 81,
-     "text": "8 + 24 = 32",
-     "verdict": "exact",
-     "true": "32",
-     "stated": "32",
-     "cats": [
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
      ],
      "trimmed": false
     },
@@ -27058,19 +26716,6 @@
      "cats": [
       "latex",
       "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 86,
-     "text": "40 = 10 + 3 \u00d7 10",
-     "verdict": "exact",
-     "true": "40",
-     "stated": "40",
-     "cats": [
-      "chained_ops",
-      "latex",
-      "word_or_unicode_operator"
      ],
      "trimmed": false
     },
@@ -28053,11 +27698,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 6,
+   "n_equations": 4,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 20,
-   "eq_signs_used": 12,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
     {
@@ -28095,36 +27740,6 @@
      "stated": "18",
      "cats": [
       "dollar_prefix",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 29,
-     "text": "(($18)/(9   hours )) = $2",
-     "verdict": "exact",
-     "true": "2",
-     "stated": "2",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 32,
-     "text": "(($18)/(9   hours )) = $2",
-     "verdict": "exact",
-     "true": "2",
-     "stated": "2",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "division",
-      "parentheses",
       "latex"
      ],
      "trimmed": false
@@ -29332,11 +28947,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 3,
+   "n_equations": 2,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 6,
-   "eq_signs_used": 6,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
     {
@@ -29362,22 +28977,6 @@
       "units",
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 12,
-     "text": "288   days  \u00d7 $50  \u23ce  = $14,400",
-     "verdict": "exact",
-     "true": "14400",
-     "stated": "14400",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "thousands_comma",
-      "latex",
-      "word_or_unicode_operator",
-      "multi_line"
      ],
      "trimmed": false
     }
@@ -30566,36 +30165,21 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
-   "n_slips": 1,
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 12,
-   "eq_signs_used": 9,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
     {
      "line": 4,
-     "text": "1 = 200   km/day  \u00d7 4   days  = 800",
+     "text": "200   km/day  \u00d7 4   days  = 800",
      "verdict": "exact",
      "true": "800",
      "stated": "800",
      "cats": [
       "units",
-      "chained_equality",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 8,
-     "text": "2 = 30% \u00d7 800",
-     "verdict": "slip",
-     "true": "240",
-     "stated": "2",
-     "cats": [
-      "units",
-      "percent",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -30603,14 +30187,13 @@
     },
     {
      "line": 9,
-     "text": "2 = 0.30 \u00d7 800 = 240",
+     "text": "0.30 \u00d7 800 = 240",
      "verdict": "exact",
      "true": "240",
      "stated": "240",
      "cats": [
       "units",
       "decimals",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -30618,13 +30201,12 @@
     },
     {
      "line": 17,
-     "text": "4 = 300   km/day  \u00d7 7   days  = 2100",
+     "text": "300   km/day  \u00d7 7   days  = 2100",
      "verdict": "exact",
      "true": "2100",
      "stated": "2100",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -30649,45 +30231,18 @@
    "idx": 418,
    "gold": "40",
    "pred": "40",
-   "oracle_pred": "1",
+   "oracle_pred": "40",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 7,
-   "n_slips": 3,
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 10,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
-    {
-     "line": 6,
-     "text": "((1)/(4))  \u23ce  = 5",
-     "verdict": "slip",
-     "true": "1/4",
-     "stated": "5",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex",
-      "multi_line"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 12,
-     "text": "5 = ((1)/(4))",
-     "verdict": "slip",
-     "true": "1/4",
-     "stated": "5",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 14,
      "text": "5 \u00d7 4  \u23ce  = 20",
@@ -30698,19 +30253,6 @@
       "latex",
       "word_or_unicode_operator",
       "multi_line"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 20,
-     "text": "20 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "20",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
      ],
      "trimmed": false
     },
@@ -31205,13 +30747,12 @@
     },
     {
      "line": 89,
-     "text": "- 6 = 28 - 6 = $22",
+     "text": "28 - 6 = $22",
      "verdict": "exact",
      "true": "22",
      "stated": "22",
      "cats": [
       "dollar_prefix",
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
@@ -32143,12 +31684,12 @@
    "answer_found_by": "last_number",
    "base_correct": false,
    "oracle_correct": false,
-   "class": "slip_not_rescued",
-   "n_equations": 17,
-   "n_slips": 1,
+   "class": "wrong_setup",
+   "n_equations": 16,
+   "n_slips": 0,
    "n_rounded": 4,
    "eq_signs": 66,
-   "eq_signs_used": 30,
+   "eq_signs_used": 29,
    "hit_max": true,
    "equations": [
     {
@@ -32369,21 +31910,6 @@
      "cats": [
       "units",
       "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 121,
-     "text": "40(3) + 75 b  = 500",
-     "verdict": "slip",
-     "true": "195",
-     "stated": "500",
-     "cats": [
-      "units",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
      ],
      "trimmed": false
     }
@@ -32639,11 +32165,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 3,
+   "n_equations": 2,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 14,
-   "eq_signs_used": 5,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
     {
@@ -32656,19 +32182,6 @@
       "units",
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 35,
-     "text": "16 - 4 = 12",
-     "verdict": "exact",
-     "true": "12",
-     "stated": "12",
-     "cats": [
-      "units",
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
      ],
      "trimmed": false
     },
@@ -32695,27 +32208,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 3,
+   "n_equations": 2,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 12,
-   "eq_signs_used": 6,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
-    {
-     "line": 4,
-     "text": "3   yards  \u00d7 3  \u23ce  = 9",
-     "verdict": "exact",
-     "true": "9",
-     "stated": "9",
-     "cats": [
-      "units",
-      "latex",
-      "word_or_unicode_operator",
-      "multi_line"
-     ],
-     "trimmed": false
-    },
     {
      "line": 14,
      "text": "((360)/(9))  \u23ce  = 40",
@@ -32836,36 +32335,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
+   "n_equations": 1,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 15,
-   "eq_signs_used": 7,
+   "eq_signs_used": 1,
    "hit_max": false,
    "equations": [
-    {
-     "line": 10,
-     "text": "3 \u00d7 5 = 15",
-     "verdict": "exact",
-     "true": "15",
-     "stated": "15",
-     "cats": [
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 12,
-     "text": "40 + 15 = 55",
-     "verdict": "exact",
-     "true": "55",
-     "stated": "55",
-     "cats": [
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 20,
      "text": "((30)/(10)) = 3",
@@ -32879,17 +32355,6 @@
       "latex"
      ],
      "trimmed": false
-    },
-    {
-     "line": 28,
-     "text": "55 - 6 = 49",
-     "verdict": "exact",
-     "true": "49",
-     "stated": "49",
-     "cats": [
-      "latex"
-     ],
-     "trimmed": false
     }
    ]
   },
@@ -32897,16 +32362,16 @@
    "idx": 443,
    "gold": "59",
    "pred": "59",
-   "oracle_pred": "0",
+   "oracle_pred": "59",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 9,
-   "n_slips": 1,
+   "n_equations": 8,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 20,
-   "eq_signs_used": 15,
+   "eq_signs_used": 14,
    "hit_max": false,
    "equations": [
     {
@@ -32998,17 +32463,6 @@
      "stated": "180",
      "cats": [
       "units",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 28,
-     "text": "180 = 36 + 85",
-     "verdict": "slip",
-     "true": "121",
-     "stated": "180",
-     "cats": [
       "latex"
      ],
      "trimmed": false
@@ -33740,13 +33194,12 @@
    "equations": [
     {
      "line": 7,
-     "text": "1 = 60    mph  \u00d7 2    hours  = 120",
+     "text": "60    mph  \u00d7 2    hours  = 120",
      "verdict": "exact",
      "true": "120",
      "stated": "120",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -33754,13 +33207,12 @@
     },
     {
      "line": 12,
-     "text": "2 = 30    mph  \u00d7 1    hour  = 30",
+     "text": "30    mph  \u00d7 1    hour  = 30",
      "verdict": "exact",
      "true": "30",
      "stated": "30",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -35180,52 +34632,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 3,
+   "n_equations": 1,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 8,
-   "eq_signs_used": 4,
+   "eq_signs_used": 1,
    "hit_max": false,
    "equations": [
-    {
-     "line": 14,
-     "text": "5 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "5",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 19,
-     "text": "3 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "3",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 18,
-     "text": "5 - 2 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "3",
-     "stated": "1/2",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 26,
      "text": "3 + 2 = 5",
@@ -36855,24 +36268,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
-   "n_slips": 1,
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 6,
+   "eq_signs_used": 5,
    "hit_max": false,
    "equations": [
-    {
-     "line": 9,
-     "text": "1 = 200 + 5",
-     "verdict": "slip",
-     "true": "205",
-     "stated": "1",
-     "cats": [
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 27,
      "text": "((200)/(20))  \u23ce  = 10",
@@ -38820,27 +38222,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 10,
+   "n_equations": 9,
    "n_slips": 1,
-   "n_rounded": 2,
+   "n_rounded": 1,
    "eq_signs": 21,
-   "eq_signs_used": 14,
+   "eq_signs_used": 13,
    "hit_max": false,
    "equations": [
-    {
-     "line": 5,
-     "text": "1 person =  ((1)/(2))",
-     "verdict": "rounded",
-     "true": "1/2",
-     "stated": "1",
-     "cats": [
-      "units",
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 17,
      "text": "((10   days )/(5)) = 2",
@@ -40525,11 +39913,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 8,
-   "n_slips": 1,
+   "n_equations": 7,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 14,
-   "eq_signs_used": 9,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
     {
@@ -40590,18 +39978,6 @@
      "stated": "81",
      "cats": [
       "units",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 31,
-     "text": "4 = 3 \u00d7 3",
-     "verdict": "slip",
-     "true": "9",
-     "stated": "4",
-     "cats": [
       "latex",
       "word_or_unicode_operator"
      ],
@@ -44071,11 +43447,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 3,
+   "n_equations": 2,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 7,
-   "eq_signs_used": 5,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
     {
@@ -44102,18 +43478,6 @@
       "latex",
       "word_or_unicode_operator",
       "multi_line"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 31,
-     "text": "30 + 60 + 90 = 180",
-     "verdict": "exact",
-     "true": "180",
-     "stated": "180",
-     "cats": [
-      "chained_ops",
-      "latex"
      ],
      "trimmed": false
     }
@@ -45941,11 +45305,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 9,
+   "n_equations": 8,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 16,
-   "eq_signs_used": 11,
+   "eq_signs_used": 10,
    "hit_max": false,
    "equations": [
     {
@@ -45980,18 +45344,6 @@
      "verdict": "exact",
      "true": "2400",
      "stated": "2400",
-     "cats": [
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 23,
-     "text": "24 \u00d7 25 = 600",
-     "verdict": "exact",
-     "true": "600",
-     "stated": "600",
      "cats": [
       "latex",
       "word_or_unicode_operator"
@@ -48074,11 +47426,11 @@
    "base_correct": true,
    "oracle_correct": false,
    "class": "correct",
-   "n_equations": 7,
-   "n_slips": 3,
+   "n_equations": 5,
+   "n_slips": 1,
    "n_rounded": 0,
    "eq_signs": 13,
-   "eq_signs_used": 11,
+   "eq_signs_used": 9,
    "hit_max": false,
    "equations": [
     {
@@ -48109,52 +47461,22 @@
     },
     {
      "line": 14,
-     "text": "1 = 400 + 800 = 1200",
+     "text": "400 + 800 = 1200",
      "verdict": "exact",
      "true": "1200",
      "stated": "1200",
      "cats": [
-      "chained_equality",
       "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 20,
-     "text": "2 = ((3)/(4))",
-     "verdict": "slip",
-     "true": "3/4",
-     "stated": "2",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 21,
-     "text": "2 = ((3)/(4)) \u00d7 1200",
-     "verdict": "slip",
-     "true": "900",
-     "stated": "2",
-     "cats": [
-      "division",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
      ],
      "trimmed": false
     },
     {
      "line": 22,
-     "text": "2 = 3 \u00d7 300 = 900",
+     "text": "3 \u00d7 300 = 900",
      "verdict": "exact",
      "true": "900",
      "stated": "900",
      "cats": [
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -49653,30 +48975,18 @@
    "idx": 673,
    "gold": "9",
    "pred": "9",
-   "oracle_pred": "1",
+   "oracle_pred": "9",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 2,
-   "n_slips": 1,
+   "n_equations": 1,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 7,
-   "eq_signs_used": 3,
+   "eq_signs_used": 2,
    "hit_max": false,
    "equations": [
-    {
-     "line": 12,
-     "text": "21 - 3 = 2",
-     "verdict": "slip",
-     "true": "18",
-     "stated": "2",
-     "cats": [
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
     {
      "line": 16,
      "text": "((18)/(2))  \u23ce  = 9",
@@ -49929,26 +49239,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 2,
+   "n_equations": 1,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 9,
-   "eq_signs_used": 4,
+   "eq_signs_used": 2,
    "hit_max": false,
    "equations": [
-    {
-     "line": 9,
-     "text": "2 \u00d7 $10 = $20",
-     "verdict": "exact",
-     "true": "20",
-     "stated": "20",
-     "cats": [
-      "dollar_prefix",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
     {
      "line": 13,
      "text": "3   hours/day  \u00d7 2   days  = 6",
@@ -50530,11 +49827,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
+   "n_equations": 3,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 16,
-   "eq_signs_used": 5,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
     {
@@ -50546,18 +49843,6 @@
      "cats": [
       "latex",
       "multi_line"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 37,
-     "text": "13 - 7 = 6",
-     "verdict": "exact",
-     "true": "6",
-     "stated": "6",
-     "cats": [
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
      ],
      "trimmed": false
     },
@@ -51613,16 +50898,16 @@
    "idx": 702,
    "gold": "2800",
    "pred": "2800",
-   "oracle_pred": "0",
+   "oracle_pred": "2800",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 1,
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 6,
+   "eq_signs_used": 5,
    "hit_max": false,
    "equations": [
     {
@@ -51633,18 +50918,6 @@
      "stated": "4800",
      "cats": [
       "units",
-      "thousands_comma",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 20,
-     "text": "11,600 = 4,000 + 4,800",
-     "verdict": "slip",
-     "true": "8800",
-     "stated": "11600",
-     "cats": [
       "thousands_comma",
       "latex"
      ],
@@ -53444,16 +52717,16 @@
    "idx": 726,
    "gold": "10",
    "pred": "10",
-   "oracle_pred": "1",
+   "oracle_pred": "10",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 1,
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 12,
-   "eq_signs_used": 7,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
     {
@@ -53478,18 +52751,6 @@
      "cats": [
       "units",
       "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 21,
-     "text": "100 - 10 = 9",
-     "verdict": "slip",
-     "true": "90",
-     "stated": "9",
-     "cats": [
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
      ],
      "trimmed": false
     },
@@ -57753,11 +57014,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 6,
-   "n_slips": 1,
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 22,
-   "eq_signs_used": 6,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
     {
@@ -57767,30 +57028,6 @@
      "true": "7",
      "stated": "7",
      "cats": [
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 41,
-     "text": "20 = 8 + 3",
-     "verdict": "slip",
-     "true": "11",
-     "stated": "20",
-     "cats": [
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 51,
-     "text": "17 - 4 = 13",
-     "verdict": "exact",
-     "true": "13",
-     "stated": "13",
-     "cats": [
-      "units",
       "latex",
       "sah_proxy_ignoring_math_delimiters"
      ],
@@ -58643,11 +57880,11 @@
    "base_correct": false,
    "oracle_correct": false,
    "class": "wrong_setup",
-   "n_equations": 20,
+   "n_equations": 13,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 39,
-   "eq_signs_used": 27,
+   "eq_signs_used": 20,
    "hit_max": true,
    "equations": [
     {
@@ -58808,97 +58045,6 @@
      "trimmed": false
     },
     {
-     "line": 66,
-     "text": "200 + 20 = 220",
-     "verdict": "exact",
-     "true": "220",
-     "stated": "220",
-     "cats": [
-      "units",
-      "sah_proxy",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 70,
-     "text": "220 * 4000 = 880,000",
-     "verdict": "exact",
-     "true": "880000",
-     "stated": "880000",
-     "cats": [
-      "thousands_comma",
-      "sah_proxy",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 71,
-     "text": "240 * 4000 = 960,000",
-     "verdict": "exact",
-     "true": "960000",
-     "stated": "960000",
-     "cats": [
-      "thousands_comma",
-      "sah_proxy",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 72,
-     "text": "260 * 4000 = 1,040,000",
-     "verdict": "exact",
-     "true": "1040000",
-     "stated": "1040000",
-     "cats": [
-      "thousands_comma",
-      "sah_proxy",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 75,
-     "text": "200 * 4000 = 800,000",
-     "verdict": "exact",
-     "true": "800000",
-     "stated": "800000",
-     "cats": [
-      "thousands_comma",
-      "sah_proxy",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 76,
-     "text": "220 * 4000 = 880,000",
-     "verdict": "exact",
-     "true": "880000",
-     "stated": "880000",
-     "cats": [
-      "thousands_comma",
-      "sah_proxy",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 77,
-     "text": "240 * 4000 = 960,000",
-     "verdict": "exact",
-     "true": "960000",
-     "stated": "960000",
-     "cats": [
-      "thousands_comma",
-      "sah_proxy",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
      "line": 81,
      "text": "260 * 4000 * 3 = 3,120,000",
      "verdict": "exact",
@@ -58991,25 +58137,13 @@
    "base_correct": false,
    "oracle_correct": false,
    "class": "wrong_setup",
-   "n_equations": 15,
+   "n_equations": 14,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 36,
-   "eq_signs_used": 24,
+   "eq_signs_used": 22,
    "hit_max": true,
    "equations": [
-    {
-     "line": 9,
-     "text": "$10.00 + $0.50 = $10.50",
-     "verdict": "exact",
-     "true": "21/2",
-     "stated": "21/2",
-     "cats": [
-      "dollar_prefix",
-      "decimals"
-     ],
-     "trimmed": false
-    },
     {
      "line": 24,
      "text": "$200.00 - $210.00 = -$10.00",
@@ -59522,13 +58656,12 @@
    "equations": [
     {
      "line": 10,
-     "text": "1 = 60    mph  \u00d7 2    hours  = 120",
+     "text": "60    mph  \u00d7 2    hours  = 120",
      "verdict": "exact",
      "true": "120",
      "stated": "120",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -59536,13 +58669,12 @@
     },
     {
      "line": 17,
-     "text": "2 = 70    mph  \u00d7 2    hours  = 140",
+     "text": "70    mph  \u00d7 2    hours  = 140",
      "verdict": "exact",
      "true": "140",
      "stated": "140",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -59842,14 +58974,13 @@
    "equations": [
     {
      "line": 4,
-     "text": "1 = 4 \u00d7 1.5 = 6",
+     "text": "4 \u00d7 1.5 = 6",
      "verdict": "exact",
      "true": "6",
      "stated": "6",
      "cats": [
       "units",
       "decimals",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -59857,13 +58988,12 @@
     },
     {
      "line": 8,
-     "text": "2 = 16 \u00d7 2 = 32",
+     "text": "16 \u00d7 2 = 32",
      "verdict": "exact",
      "true": "32",
      "stated": "32",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -60499,16 +59629,16 @@
    "idx": 814,
    "gold": "11",
    "pred": "21/2",
-   "oracle_pred": "6",
+   "oracle_pred": "21/2",
    "answer_found_by": "final_answer_line",
    "base_correct": false,
    "oracle_correct": false,
-   "class": "slip_not_rescued",
-   "n_equations": 10,
-   "n_slips": 1,
+   "class": "wrong_setup",
+   "n_equations": 9,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 21,
-   "eq_signs_used": 17,
+   "eq_signs_used": 15,
    "hit_max": false,
    "equations": [
     {
@@ -60561,19 +59691,6 @@
       "decimals",
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 21,
-     "text": "240  Jack   + 240  \u23ce  = 840",
-     "verdict": "slip",
-     "true": "480",
-     "stated": "840",
-     "cats": [
-      "units",
-      "latex",
-      "multi_line"
      ],
      "trimmed": false
     },
@@ -60938,34 +60055,21 @@
    "idx": 820,
    "gold": "720",
    "pred": "720",
-   "oracle_pred": "1440",
+   "oracle_pred": "720",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 1,
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 10,
-   "eq_signs_used": 7,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
     {
-     "line": 8,
-     "text": "2 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "2",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
      "line": 9,
-     "text": "2 = ((1)/(2)) \u00d7 8   hours  = 4",
+     "text": "((1)/(2)) \u00d7 8   hours  = 4",
      "verdict": "exact",
      "true": "4",
      "stated": "4",
@@ -60973,7 +60077,6 @@
       "units",
       "division",
       "chained_ops",
-      "chained_equality",
       "parentheses",
       "latex",
       "word_or_unicode_operator"
@@ -61142,24 +60245,22 @@
    "equations": [
     {
      "line": 9,
-     "text": "1 = 14 - 4 = 10",
+     "text": "14 - 4 = 10",
      "verdict": "exact",
      "true": "10",
      "stated": "10",
      "cats": [
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
     },
     {
      "line": 14,
-     "text": "2 = 10 - 6 = 4",
+     "text": "10 - 6 = 4",
      "verdict": "exact",
      "true": "4",
      "stated": "4",
      "cats": [
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
@@ -61491,27 +60592,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
-   "n_slips": 2,
+   "n_equations": 4,
+   "n_slips": 1,
    "n_rounded": 0,
    "eq_signs": 14,
-   "eq_signs_used": 8,
+   "eq_signs_used": 7,
    "hit_max": false,
    "equations": [
-    {
-     "line": 12,
-     "text": "2 Production =  ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "2",
-     "cats": [
-      "units",
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 13,
      "text": "2 Production =  ((1)/(2)) \u00d7 8,000 = 4,000",
@@ -63542,11 +62629,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 9,
-   "n_slips": 3,
+   "n_equations": 7,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 26,
-   "eq_signs_used": 15,
+   "eq_signs_used": 14,
    "hit_max": false,
    "equations": [
     {
@@ -63619,42 +62706,15 @@
      "trimmed": false
     },
     {
-     "line": 34,
-     "text": "3 = 10 \u00d7 (1 + 6)^3",
-     "verdict": "slip",
-     "true": "3430",
-     "stated": "3",
-     "cats": [
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 35,
-     "text": "3 = 10 \u00d7 (7)^3",
-     "verdict": "slip",
-     "true": "3430",
-     "stated": "3",
-     "cats": [
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
      "line": 36,
-     "text": "3 = 10 \u00d7 343",
-     "verdict": "slip",
+     "text": "10 \u00d7 343  \u23ce  = 3430",
+     "verdict": "exact",
      "true": "3430",
-     "stated": "3",
+     "stated": "3430",
      "cats": [
       "latex",
-      "word_or_unicode_operator"
+      "word_or_unicode_operator",
+      "multi_line"
      ],
      "trimmed": false
     }
@@ -63669,28 +62729,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
+   "n_equations": 4,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 12,
-   "eq_signs_used": 10,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
-    {
-     "line": 4,
-     "text": "40   customers  \u00d7 $20  \u23ce  = $800",
-     "verdict": "exact",
-     "true": "800",
-     "stated": "800",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "latex",
-      "word_or_unicode_operator",
-      "multi_line"
-     ],
-     "trimmed": false
-    },
     {
      "line": 10,
      "text": "0.10 \u00d7 800 = $80",
@@ -67012,11 +66057,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 3,
+   "n_equations": 2,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 6,
-   "eq_signs_used": 6,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
     {
@@ -67041,22 +66086,6 @@
       "units",
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 12,
-     "text": "320   packages  \u00d7 $0.20  \u23ce  = $64.00",
-     "verdict": "exact",
-     "true": "64",
-     "stated": "64",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "decimals",
-      "latex",
-      "word_or_unicode_operator",
-      "multi_line"
      ],
      "trimmed": false
     }
@@ -67129,26 +66158,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
-   "n_slips": 3,
+   "n_equations": 2,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 12,
-   "eq_signs_used": 6,
+   "eq_signs_used": 3,
    "hit_max": false,
    "equations": [
-    {
-     "line": 15,
-     "text": "58 = (2 \u00d7 20)",
-     "verdict": "slip",
-     "true": "40",
-     "stated": "58",
-     "cats": [
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
     {
      "line": 19,
      "text": "2 \u00d7 20 = 40",
@@ -67158,29 +66174,6 @@
      "cats": [
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 22,
-     "text": "58 = 40 + 3",
-     "verdict": "slip",
-     "true": "43",
-     "stated": "58",
-     "cats": [
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 25,
-     "text": "58 - 40 = 3",
-     "verdict": "slip",
-     "true": "18",
-     "stated": "3",
-     "cats": [
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
      ],
      "trimmed": false
     },
@@ -68295,24 +67288,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 2,
+   "n_equations": 1,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 22,
-   "eq_signs_used": 4,
+   "eq_signs_used": 2,
    "hit_max": false,
    "equations": [
-    {
-     "line": 48,
-     "text": "20 + 10 = 30",
-     "verdict": "exact",
-     "true": "30",
-     "stated": "30",
-     "cats": [
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 49,
      "text": "50 + 30 + 20 = 100",
@@ -70741,13 +69723,12 @@
    "equations": [
     {
      "line": 7,
-     "text": "1 = 30   mph  \u00d7 10   h  = 300",
+     "text": "30   mph  \u00d7 10   h  = 300",
      "verdict": "exact",
      "true": "300",
      "stated": "300",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -70755,13 +69736,12 @@
     },
     {
      "line": 14,
-     "text": "2 = 18   mph  \u00d7 2   h  = 36",
+     "text": "18   mph  \u00d7 2   h  = 36",
      "verdict": "exact",
      "true": "36",
      "stated": "36",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -70769,13 +69749,12 @@
     },
     {
      "line": 21,
-     "text": "3 = 22   mph  \u00d7 5   h  = 110",
+     "text": "22   mph  \u00d7 5   h  = 110",
      "verdict": "exact",
      "true": "110",
      "stated": "110",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -70783,13 +69762,12 @@
     },
     {
      "line": 25,
-     "text": "3 = 300 + 110 = 410",
+     "text": "300 + 110 = 410",
      "verdict": "exact",
      "true": "410",
      "stated": "410",
      "cats": [
       "units",
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
@@ -71720,11 +70698,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 2,
+   "n_equations": 2,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 5,
+   "eq_signs_used": 3,
    "hit_max": false,
    "equations": [
     {
@@ -71737,32 +70715,6 @@
       "units",
       "latex",
       "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 12,
-     "text": "24 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "24",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 20,
-     "text": "24 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "24",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
      ],
      "trimmed": false
     },
@@ -72471,27 +71423,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 1,
+   "n_equations": 0,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 7,
-   "eq_signs_used": 2,
+   "eq_signs_used": 0,
    "hit_max": false,
-   "equations": [
-    {
-     "line": 20,
-     "text": "-18 + 4  \u23ce  =  -14",
-     "verdict": "exact",
-     "true": "-14",
-     "stated": "-14",
-     "cats": [
-      "latex",
-      "negative",
-      "multi_line"
-     ],
-     "trimmed": false
-    }
-   ]
+   "equations": []
   },
   {
    "idx": 991,
@@ -72677,34 +71615,20 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 1,
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 15,
-   "eq_signs_used": 7,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
     {
-     "line": 9,
-     "text": "44 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "44",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
      "line": 11,
-     "text": "1 = 44 \u00d7 2 = 88",
+     "text": "44 \u00d7 2 = 88",
      "verdict": "exact",
      "true": "88",
      "stated": "88",
      "cats": [
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -74266,65 +73190,53 @@
    "answer_found_by": "final_answer_line",
    "base_correct": false,
    "oracle_correct": false,
-   "class": "slip_not_rescued",
-   "n_equations": 4,
-   "n_slips": 4,
+   "class": "wrong_setup",
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 4,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
     {
-     "line": 10,
-     "text": "1 = 120 \u00d7 (1 + 0.05)",
-     "verdict": "slip",
-     "true": "126",
-     "stated": "1",
-     "cats": [
-      "decimals",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
      "line": 11,
-     "text": "1 = 120 \u00d7 1.05",
-     "verdict": "slip",
+     "text": "120 \u00d7 1.05  \u23ce  = 126",
+     "verdict": "exact",
      "true": "126",
-     "stated": "1",
+     "stated": "126",
      "cats": [
       "decimals",
       "latex",
-      "word_or_unicode_operator"
+      "word_or_unicode_operator",
+      "multi_line"
      ],
      "trimmed": false
     },
     {
      "line": 17,
-     "text": "2 = 126 \u00d7 1.05",
-     "verdict": "slip",
+     "text": "126 \u00d7 1.05  \u23ce  = 132.3",
+     "verdict": "exact",
      "true": "1323/10",
-     "stated": "2",
+     "stated": "1323/10",
      "cats": [
       "decimals",
       "latex",
-      "word_or_unicode_operator"
+      "word_or_unicode_operator",
+      "multi_line"
      ],
      "trimmed": false
     },
     {
      "line": 23,
-     "text": "3 = 132.3 \u00d7 1.05",
-     "verdict": "slip",
+     "text": "132.3 \u00d7 1.05  \u23ce  = 138.915",
+     "verdict": "exact",
      "true": "27783/200",
-     "stated": "3",
+     "stated": "27783/200",
      "cats": [
       "decimals",
       "latex",
-      "word_or_unicode_operator"
+      "word_or_unicode_operator",
+      "multi_line"
      ],
      "trimmed": false
     }
@@ -77070,12 +75982,12 @@
    "answer_found_by": "final_answer_line",
    "base_correct": false,
    "oracle_correct": false,
-   "class": "slip_not_rescued",
-   "n_equations": 6,
-   "n_slips": 3,
+   "class": "wrong_setup",
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 12,
-   "eq_signs_used": 7,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
     {
@@ -77087,36 +75999,6 @@
      "cats": [
       "units",
       "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 20,
-     "text": "(3) = 20000 \u00d7 (1 - 0.21)^3",
-     "verdict": "slip",
-     "true": "493039/50",
-     "stated": "3",
-     "cats": [
-      "decimals",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 21,
-     "text": "(3) = 20000 \u00d7 (0.79)^3",
-     "verdict": "slip",
-     "true": "493039/50",
-     "stated": "3",
-     "cats": [
-      "decimals",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
      ],
      "trimmed": false
     },
@@ -77148,15 +76030,15 @@
     },
     {
      "line": 29,
-     "text": "(3) = 20000 \u00d7 0.493039",
-     "verdict": "slip",
+     "text": "20000 \u00d7 0.493039  \u23ce  = 9860.78",
+     "verdict": "exact",
      "true": "493039/50",
-     "stated": "3",
+     "stated": "493039/50",
      "cats": [
       "decimals",
-      "parentheses",
       "latex",
-      "word_or_unicode_operator"
+      "word_or_unicode_operator",
+      "multi_line"
      ],
      "trimmed": false
     }
@@ -77963,11 +76845,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
+   "n_equations": 3,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 6,
+   "eq_signs_used": 5,
    "hit_max": false,
    "equations": [
     {
@@ -77991,19 +76873,6 @@
      "cats": [
       "latex",
       "multi_line"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 37,
-     "text": "58 - 40 = 18",
-     "verdict": "exact",
-     "true": "18",
-     "stated": "18",
-     "cats": [
-      "units",
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
      ],
      "trimmed": false
     },
@@ -78986,11 +77855,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 2,
+   "n_equations": 3,
+   "n_slips": 1,
    "n_rounded": 0,
    "eq_signs": 13,
-   "eq_signs_used": 6,
+   "eq_signs_used": 5,
    "hit_max": false,
    "equations": [
     {
@@ -79016,17 +77885,6 @@
      "cats": [
       "units",
       "chained_equality",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 26,
-     "text": "45 = 10 + 14",
-     "verdict": "slip",
-     "true": "24",
-     "stated": "45",
-     "cats": [
       "latex"
      ],
      "trimmed": false
@@ -80132,97 +78990,49 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 6,
-   "n_slips": 3,
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 15,
-   "eq_signs_used": 9,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
     {
-     "line": 11,
-     "text": "1 = 72 \u00d7 ((2)/(3))",
-     "verdict": "slip",
-     "true": "48",
-     "stated": "1",
-     "cats": [
-      "division",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
      "line": 12,
-     "text": "1 = ((144)/(3)) = 48",
+     "text": "((144)/(3)) = 48",
      "verdict": "exact",
      "true": "48",
      "stated": "48",
      "cats": [
       "units",
       "division",
-      "chained_equality",
       "parentheses",
       "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 17,
-     "text": "2 = 48 \u00d7 ((2)/(3))",
-     "verdict": "slip",
-     "true": "32",
-     "stated": "2",
-     "cats": [
-      "division",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
      ],
      "trimmed": false
     },
     {
      "line": 18,
-     "text": "2 = ((96)/(3)) = 32",
+     "text": "((96)/(3)) = 32",
      "verdict": "exact",
      "true": "32",
      "stated": "32",
      "cats": [
       "units",
       "division",
-      "chained_equality",
       "parentheses",
       "latex"
      ],
      "trimmed": false
     },
     {
-     "line": 22,
-     "text": "2 = 72 \u00d7 ((4)/(9))",
-     "verdict": "slip",
-     "true": "32",
-     "stated": "2",
-     "cats": [
-      "division",
-      "chained_ops",
-      "parentheses",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
      "line": 23,
-     "text": "2 = 8 \u00d7 4 = 32",
+     "text": "8 \u00d7 4 = 32",
      "verdict": "exact",
      "true": "32",
      "stated": "32",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -80671,13 +79481,12 @@
     },
     {
      "line": 10,
-     "text": "1 = 60   mph  \u00d7 3   hours  = 180",
+     "text": "60   mph  \u00d7 3   hours  = 180",
      "verdict": "exact",
      "true": "180",
      "stated": "180",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -80685,13 +79494,12 @@
     },
     {
      "line": 12,
-     "text": "2 = 30   mph  \u00d7 3   hours  = 90",
+     "text": "30   mph  \u00d7 3   hours  = 90",
      "verdict": "exact",
      "true": "90",
      "stated": "90",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -82047,11 +80855,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 8,
+   "n_equations": 7,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 8,
-   "eq_signs_used": 8,
+   "eq_signs_used": 7,
    "hit_max": false,
    "equations": [
     {
@@ -82095,18 +80903,6 @@
      "stated": "16",
      "cats": [
       "dollar_prefix"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 15,
-     "text": "$16 - $19 = -$3",
-     "verdict": "exact",
-     "true": "-3",
-     "stated": "-3",
-     "cats": [
-      "dollar_prefix",
-      "negative"
      ],
      "trimmed": false
     },
@@ -83299,31 +82095,18 @@
    "idx": 1132,
    "gold": "45000",
    "pred": "45000",
-   "oracle_pred": "9/2",
+   "oracle_pred": "45000",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
-   "n_slips": 1,
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 13,
-   "eq_signs_used": 9,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
-    {
-     "line": 8,
-     "text": "5000 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "5000",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 10,
      "text": "5000 \u00d7 2 = $10000",
@@ -83648,11 +82431,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
+   "n_equations": 4,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 7,
+   "eq_signs_used": 5,
    "hit_max": false,
    "equations": [
     {
@@ -83703,18 +82486,6 @@
      "stated": "200",
      "cats": [
       "chained_equality",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 40,
-     "text": "200 / 5 = 40",
-     "verdict": "exact",
-     "true": "40",
-     "stated": "40",
-     "cats": [
-      "division",
       "latex"
      ],
      "trimmed": false
@@ -84001,13 +82772,12 @@
    "equations": [
     {
      "line": 4,
-     "text": "1 = 3   eggs/day  \u00d7 30   days  = 90",
+     "text": "3   eggs/day  \u00d7 30   days  = 90",
      "verdict": "exact",
      "true": "90",
      "stated": "90",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -84015,13 +82785,12 @@
     },
     {
      "line": 8,
-     "text": "2 = 5   eggs/day  \u00d7 30   days  = 150",
+     "text": "5   eggs/day  \u00d7 30   days  = 150",
      "verdict": "exact",
      "true": "150",
      "stated": "150",
      "cats": [
       "units",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -85660,13 +84429,12 @@
    "equations": [
     {
      "line": 6,
-     "text": "1 = 200 + 200 = 400",
+     "text": "200 + 200 = 400",
      "verdict": "exact",
      "true": "400",
      "stated": "400",
      "cats": [
       "units",
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
@@ -85702,13 +84470,12 @@
     },
     {
      "line": 13,
-     "text": "3 = 400 + 240 = 640",
+     "text": "400 + 240 = 640",
      "verdict": "exact",
      "true": "640",
      "stated": "640",
      "cats": [
       "units",
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
@@ -86561,54 +85328,38 @@
    "idx": 1175,
    "gold": "16",
    "pred": "16",
-   "oracle_pred": "25/2",
+   "oracle_pred": "16",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
-   "n_slips": 1,
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 9,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
     {
      "line": 5,
-     "text": "(1st half) =  4 - 2 = 2",
+     "text": "4 - 2 = 2",
      "verdict": "exact",
      "true": "2",
      "stated": "2",
      "cats": [
-      "chained_equality",
       "latex"
      ],
      "trimmed": false
     },
     {
      "line": 10,
-     "text": "(2nd half) =  4 \u00d7 2 = 8",
+     "text": "4 \u00d7 2 = 8",
      "verdict": "exact",
      "true": "8",
      "stated": "8",
      "cats": [
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 12,
-     "text": "(2nd half) =  ((1)/(4))",
-     "verdict": "slip",
-     "true": "1/4",
-     "stated": "2",
-     "cats": [
-      "units",
-      "division",
-      "parentheses",
-      "latex"
      ],
      "trimmed": false
     },
@@ -86688,14 +85439,13 @@
     },
     {
      "line": 24,
-     "text": "2 = 2.75 \u00d7 0.80 = 2.20",
+     "text": "2.75 \u00d7 0.80 = 2.20",
      "verdict": "exact",
      "true": "11/5",
      "stated": "11/5",
      "cats": [
       "units",
       "decimals",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -86703,14 +85453,13 @@
     },
     {
      "line": 28,
-     "text": "3 = 2.20 \u00d7 0.80 = 1.76",
+     "text": "2.20 \u00d7 0.80 = 1.76",
      "verdict": "exact",
      "true": "44/25",
      "stated": "44/25",
      "cats": [
       "units",
       "decimals",
-      "chained_equality",
       "latex",
       "word_or_unicode_operator"
      ],
@@ -86960,30 +85709,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
+   "n_equations": 2,
    "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 10,
-   "eq_signs_used": 8,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
-    {
-     "line": 4,
-     "text": "4000   gallons  \u00d7 $3.5  \u23ce  = $14,000",
-     "verdict": "exact",
-     "true": "14000",
-     "stated": "14000",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "decimals",
-      "thousands_comma",
-      "latex",
-      "word_or_unicode_operator",
-      "multi_line"
-     ],
-     "trimmed": false
-    },
     {
      "line": 10,
      "text": "2 \u00d7 800 = 1600",
@@ -86994,23 +85726,6 @@
       "units",
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 14,
-     "text": "1600   gallons  \u00d7 $3.5  \u23ce  = $5,600",
-     "verdict": "exact",
-     "true": "5600",
-     "stated": "5600",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "decimals",
-      "thousands_comma",
-      "latex",
-      "word_or_unicode_operator",
-      "multi_line"
      ],
      "trimmed": false
     },
@@ -87041,25 +85756,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
-   "n_slips": 1,
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 13,
-   "eq_signs_used": 6,
+   "eq_signs_used": 5,
    "hit_max": false,
    "equations": [
-    {
-     "line": 26,
-     "text": "75 - 35 = 5",
-     "verdict": "slip",
-     "true": "40",
-     "stated": "5",
-     "cats": [
-      "latex",
-      "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
     {
      "line": 32,
      "text": "20 + 7 = 27",
@@ -90311,28 +89014,13 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 2,
+   "n_equations": 2,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 9,
-   "eq_signs_used": 6,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
-    {
-     "line": 6,
-     "text": "1 = 16   minutes  \u00d7 $0.25",
-     "verdict": "slip",
-     "true": "4",
-     "stated": "1",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "decimals",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
     {
      "line": 11,
      "text": "36 - 16 = 20",
@@ -90342,21 +89030,6 @@
      "cats": [
       "units",
       "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 15,
-     "text": "2 = 20   minutes  \u00d7 $0.20",
-     "verdict": "slip",
-     "true": "4",
-     "stated": "2",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "decimals",
-      "latex",
-      "word_or_unicode_operator"
      ],
      "trimmed": false
     },
@@ -92433,16 +91106,16 @@
    "idx": 1252,
    "gold": "70",
    "pred": "70",
-   "oracle_pred": "23/2",
+   "oracle_pred": "70",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 1,
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 11,
-   "eq_signs_used": 7,
+   "eq_signs_used": 6,
    "hit_max": false,
    "equations": [
     {
@@ -92457,19 +91130,6 @@
       "parentheses",
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 14,
-     "text": "20 = ((1)/(2))",
-     "verdict": "slip",
-     "true": "1/2",
-     "stated": "20",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
      ],
      "trimmed": false
     },
@@ -93598,16 +92258,16 @@
    "idx": 1268,
    "gold": "20",
    "pred": "20",
-   "oracle_pred": "0",
+   "oracle_pred": "20",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 1,
+   "n_equations": 3,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 10,
-   "eq_signs_used": 6,
+   "eq_signs_used": 5,
    "hit_max": false,
    "equations": [
     {
@@ -93619,17 +92279,6 @@
      "cats": [
       "latex",
       "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 16,
-     "text": "32 = 4 + 8",
-     "verdict": "slip",
-     "true": "12",
-     "stated": "32",
-     "cats": [
-      "latex"
      ],
      "trimmed": false
     },
@@ -96127,11 +94776,11 @@
    "base_correct": true,
    "oracle_correct": true,
    "class": "correct",
-   "n_equations": 4,
-   "n_slips": 2,
+   "n_equations": 2,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 8,
-   "eq_signs_used": 6,
+   "eq_signs_used": 4,
    "hit_max": false,
    "equations": [
     {
@@ -96145,34 +94794,6 @@
       "division",
       "parentheses",
       "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 8,
-     "text": "1 = 6   toys  \u00d7 $5",
-     "verdict": "slip",
-     "true": "30",
-     "stated": "1",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "latex",
-      "word_or_unicode_operator"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 12,
-     "text": "2 = 6   toys  \u00d7 $7",
-     "verdict": "slip",
-     "true": "42",
-     "stated": "2",
-     "cats": [
-      "dollar_prefix",
-      "units",
-      "latex",
-      "word_or_unicode_operator"
      ],
      "trimmed": false
     },
@@ -96199,11 +94820,11 @@
    "base_correct": false,
    "oracle_correct": false,
    "class": "wrong_setup",
-   "n_equations": 13,
+   "n_equations": 12,
    "n_slips": 0,
-   "n_rounded": 5,
+   "n_rounded": 4,
    "eq_signs": 21,
-   "eq_signs_used": 14,
+   "eq_signs_used": 13,
    "hit_max": false,
    "equations": [
     {
@@ -96319,18 +94940,6 @@
      "stated": "9",
      "cats": [
       "chained_equality",
-      "latex"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 64,
-     "text": "26 / 7 = 3",
-     "verdict": "rounded",
-     "true": "26/7",
-     "stated": "3",
-     "cats": [
-      "division",
       "latex"
      ],
      "trimmed": false
@@ -96478,16 +95087,16 @@
    "idx": 1306,
    "gold": "2",
    "pred": "2",
-   "oracle_pred": "7",
+   "oracle_pred": "2",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 10,
-   "n_slips": 1,
+   "n_equations": 9,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 20,
-   "eq_signs_used": 15,
+   "eq_signs_used": 14,
    "hit_max": false,
    "equations": [
     {
@@ -96572,17 +95181,6 @@
      "cats": [
       "latex",
       "sah_proxy_ignoring_math_delimiters"
-     ],
-     "trimmed": false
-    },
-    {
-     "line": 43,
-     "text": "29 = 8 + 16",
-     "verdict": "slip",
-     "true": "24",
-     "stated": "29",
-     "cats": [
-      "latex"
      ],
      "trimmed": false
     },
@@ -96791,31 +95389,18 @@
    "idx": 1310,
    "gold": "64",
    "pred": "64",
-   "oracle_pred": "1/4",
+   "oracle_pred": "64",
    "answer_found_by": "final_answer_line",
    "base_correct": true,
-   "oracle_correct": false,
+   "oracle_correct": true,
    "class": "correct",
-   "n_equations": 5,
-   "n_slips": 1,
+   "n_equations": 4,
+   "n_slips": 0,
    "n_rounded": 0,
    "eq_signs": 18,
-   "eq_signs_used": 9,
+   "eq_signs_used": 8,
    "hit_max": false,
    "equations": [
-    {
-     "line": 16,
-     "text": "((1)/(8)) = 2",
-     "verdict": "slip",
-     "true": "1/8",
-     "stated": "2",
-     "cats": [
-      "division",
-      "parentheses",
-      "latex"
-     ],
-     "trimmed": false
-    },
     {
      "line": 10,
      "text": "((2   miles )/(16   minutes )) = ((1)/(8))",
