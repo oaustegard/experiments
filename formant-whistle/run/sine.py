@@ -25,12 +25,14 @@ import soundfile as sf
 from scipy.ndimage import median_filter
 from scipy.signal import stft
 
+import corpus
+
 HERE = Path(__file__).resolve().parents[1]
 SR = 24000
 STEP = 0.005
 GATE_DB = 35.0
 LOW_HZ = 1000.0
-MAX_FORMANT = {"F2": 5500.0, "M2": 5000.0}  # Praat's usual ceilings for a female and a male voice
+MAX_FORMANT = {True: 5500.0, False: 5000.0}  # Praat's usual ceilings for a female and a male voice
 # version -> (formant tones by index, F0 tone, low harmonics)
 CONDITIONS = {
     "T1": ((0,), False, False), "T2": ((1,), False, False), "T3": ((2,), False, False),
@@ -46,9 +48,9 @@ def peak_near(mag, f_axis, col, hz, half_width):
     return mag[band, col].max() if band.any() else 0.0
 
 
-def tracks(audio, voice):
+def tracks(audio, female):
     snd = parselmouth.Sound(audio, sampling_frequency=SR)
-    fm = snd.to_formant_burg(time_step=STEP, max_number_of_formants=5, maximum_formant=MAX_FORMANT[voice],
+    fm = snd.to_formant_burg(time_step=STEP, max_number_of_formants=5, maximum_formant=MAX_FORMANT[female],
                              window_length=0.025, pre_emphasis_from=50.0)
     times = np.array([fm.get_time_from_frame_number(i + 1) for i in range(fm.get_number_of_frames())])
     freqs = np.array([[fm.get_value_at_time(k, t) for k in (1, 2, 3)] for t in times])  # nan where undefined
@@ -122,8 +124,7 @@ def main():
     for wav in sorted(src.glob("*.wav")):
         audio, sr = sf.read(wav, dtype="float64")
         assert sr == SR
-        voice = wav.stem.split("-")[0]
-        tr = tracks(audio, voice)
+        tr = tracks(audio, corpus.female(wav.stem))
         times, freqs, _, on, f0, harm, voiced = tr
         rms_orig = np.sqrt((audio ** 2).mean())
         for cond, spec in CONDITIONS.items():

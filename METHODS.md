@@ -831,15 +831,6 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   envelope follows it. (`tiny-voca-voices` Finding 3)
 - **faster-whisper next to a system PyAV of another version fails in `decode_audio`** (`open() got an unexpected
   keyword argument 'metadata_errors'`). Pass a float32 numpy array at 16 kHz instead of a path. (`tiny-voca-voices`)
-- **Sine-wave speech is a cheap intelligibility probe, and the low band carries the most.** On 40 tiny-voca TTS
-  utterances (318 words), track F1–F3 with Praat (parselmouth `to_formant_burg`, 5 ms), drive one continuous-phase
-  sine per formant with amplitude from the spectral peak within ±150 Hz of it, and Whisper small.en keeps 77% of
-  words from three tones, 59% from F1 + F2, 20% from F2 + F3 and nearly none from any single tone. Replacing the F1
-  tone with the voice's own harmonics below 1 kHz (phase-locked multiples of F0) raises three tones to 89%. That is
-  the pattern Remez et al. 1981 reported for untrained human listeners; treat Whisper as a screen before a listening
-  panel, not a replacement. Spell out numbers before scoring: Whisper writes "50" for "fifty". (`formant-whistle`
-  Findings 1–2)
-
 - **Slicing inside a loop over an `np.load(...npz)` handle re-reads the whole array each time.**
   `NpzFile.__getitem__` decompresses the member on every `z["T"]` (here the token-vector array), and a slice of each copy is a view that pins
   it: merging 1,000 per-document slices from a 130 MB chunk took 13 GB and an OOM (exit 137). Read each member
@@ -4314,6 +4305,23 @@ Dev and test carry grades 1 and 2, train only 1. A pseudo-relevance feedback pas
   microsecond kernel that is the whole single-query latency; pass
   `arr.ctypes.data` as `c_void_p` and check dtype and contiguity once in
   Python. (`rht-operator-native/ERRORS.md` #4)
+- **Sine-wave speech measures which parts of a voice carry the words.** Track F1–F3 with Praat (parselmouth
+  `to_formant_burg`, 5 ms step) and drive one continuous-phase sine per formant, its amplitude the spectral peak
+  within ±150 Hz of the formant. On 40 tiny-voca TTS utterances (318 words), Whisper small.en got 99% of words from
+  the speech, 77% from the three tones, 59% from F1 + F2, 20% from F2 + F3 and nearly none from any single tone.
+  The band below 1 kHz carries the most: the voice's harmonics there (phase-locked multiples of F0) plus the F2 and
+  F3 tones gave 89%. Remez et al. 1981 found the same ranking in untrained human listeners, single tones near zero
+  and three tones mostly understood. Use Whisper as a screen that comes before a listening panel. Spell
+  out numbers before scoring: Whisper writes "50" for "fifty". (`formant-whistle` Findings 1–2)
+- **A parametric rendering of speech is compression only if its bit rate beats a real codec's at the same
+  intelligibility.** Quantize the rendering's frequency and amplitude tracks (frequencies in cents, hundredths of a
+  semitone; amplitudes in dB), code each as the change from the previous 5 ms frame, and take the entropy of those
+  changes over the corpus. Render the quantized tracks and rescore them, so the bit rate belongs to something that
+  still works. Three formant tones came to 3.6 kbit/s at 10 cents and 1 dB and 2.2 kbit/s at 50 cents and 3 dB,
+  at 77–80% of words either way. Codec2 1200 (ffmpeg `libcodec2 -mode 1200`, 8 kHz) used 1.2 kbit/s for 97.5% of
+  words, and Opus at a 6 kbit/s target (`libopus -b:a 6k -application voip`, 6.9 kbit/s measured with the Ogg
+  container) 99%. By that test the tones are not compression: Codec2 keeps more words in a third of the bits.
+  (`formant-whistle` Finding 7)
 
 ### Judging a worker's attempt: setup traps (jev-judge)
 

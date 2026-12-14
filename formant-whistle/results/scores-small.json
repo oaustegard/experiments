@@ -1,0 +1,4004 @@
+{
+ "model": "small",
+ "seconds": 644.8,
+ "summary": {
+  "en": {
+   "orig": {
+    "wer_mean": 0.015,
+    "words_correct_mean": 0.985,
+    "exact": 36,
+    "n": 40,
+    "words_correct_total": 314,
+    "words_total": 318
+   },
+   "T123": {
+    "wer_mean": 0.293,
+    "words_correct_mean": 0.726,
+    "exact": 14,
+    "n": 40,
+    "words_correct_total": 233,
+    "words_total": 318
+   },
+   "T12": {
+    "wer_mean": 0.547,
+    "words_correct_mean": 0.498,
+    "exact": 3,
+    "n": 40,
+    "words_correct_total": 162,
+    "words_total": 318
+   },
+   "LH": {
+    "wer_mean": 0.619,
+    "words_correct_mean": 0.442,
+    "exact": 1,
+    "n": 40,
+    "words_correct_total": 141,
+    "words_total": 318
+   },
+   "LH23": {
+    "wer_mean": 0.128,
+    "words_correct_mean": 0.881,
+    "exact": 21,
+    "n": 40,
+    "words_correct_total": 281,
+    "words_total": 318
+   }
+  },
+  "es": {
+   "orig": {
+    "wer_mean": 0.031,
+    "words_correct_mean": 0.969,
+    "exact": 17,
+    "n": 20,
+    "words_correct_total": 160,
+    "words_total": 164
+   },
+   "T123": {
+    "wer_mean": 0.444,
+    "words_correct_mean": 0.605,
+    "exact": 3,
+    "n": 20,
+    "words_correct_total": 102,
+    "words_total": 164
+   },
+   "T12": {
+    "wer_mean": 0.639,
+    "words_correct_mean": 0.405,
+    "exact": 0,
+    "n": 20,
+    "words_correct_total": 68,
+    "words_total": 164
+   },
+   "T13": {
+    "wer_mean": 1.0,
+    "words_correct_mean": 0.0,
+    "exact": 0,
+    "n": 20,
+    "words_correct_total": 0,
+    "words_total": 164
+   },
+   "T23": {
+    "wer_mean": 1.0,
+    "words_correct_mean": 0.0,
+    "exact": 0,
+    "n": 20,
+    "words_correct_total": 0,
+    "words_total": 164
+   },
+   "T2": {
+    "wer_mean": 1.0,
+    "words_correct_mean": 0.0,
+    "exact": 0,
+    "n": 20,
+    "words_correct_total": 0,
+    "words_total": 164
+   },
+   "T1": {
+    "wer_mean": 1.0,
+    "words_correct_mean": 0.0,
+    "exact": 0,
+    "n": 20,
+    "words_correct_total": 0,
+    "words_total": 164
+   },
+   "T3": {
+    "wer_mean": 1.0,
+    "words_correct_mean": 0.0,
+    "exact": 0,
+    "n": 20,
+    "words_correct_total": 0,
+    "words_total": 164
+   },
+   "T0": {
+    "wer_mean": 1.0,
+    "words_correct_mean": 0.0,
+    "exact": 0,
+    "n": 20,
+    "words_correct_total": 0,
+    "words_total": 164
+   },
+   "T01": {
+    "wer_mean": 1.012,
+    "words_correct_mean": 0.0,
+    "exact": 0,
+    "n": 20,
+    "words_correct_total": 0,
+    "words_total": 164
+   },
+   "LH": {
+    "wer_mean": 0.636,
+    "words_correct_mean": 0.393,
+    "exact": 0,
+    "n": 20,
+    "words_correct_total": 66,
+    "words_total": 164
+   },
+   "LH23": {
+    "wer_mean": 0.181,
+    "words_correct_mean": 0.844,
+    "exact": 8,
+    "n": 20,
+    "words_correct_total": 140,
+    "words_total": 164
+   },
+   "C2": {
+    "wer_mean": 0.131,
+    "words_correct_mean": 0.869,
+    "exact": 7,
+    "n": 20,
+    "words_correct_total": 144,
+    "words_total": 164
+   },
+   "OP6": {
+    "wer_mean": 0.079,
+    "words_correct_mean": 0.921,
+    "exact": 14,
+    "n": 20,
+    "words_correct_total": 153,
+    "words_total": 164
+   }
+  }
+ },
+ "rows": [
+  {
+   "cond": "orig",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Hay gemas de gran valor en la tienda.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "tienen un nuevo puerto para votar barcos.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "orig",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para hacer hielo, echamos agua.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "orig",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mand\u00f3 la postal en un sobre de papel grueso.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El casco viejo de la ciudad es muy amplio.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "No lleves jersey en un d\u00eda como este.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la plaza marc\u00f3 las 4 de la tarde.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Hay gemas de gran valor en la tienda.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Tienen un nuevo puerto para votar barcos.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para hacer hielo, echa m\u00e1s agua.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mand\u00f3 la postal en un sobre de papel grueso.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El casco viejo de la ciudad es muy amplio.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "No lleves jersey en un d\u00eda como este.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la plaza marc\u00f3 las 4 de la tarde.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Hay adem\u00e1s de gran bal\u00f3n en la tienda.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Tiene el lugo puerto para botar balcos.",
+   "wer": 0.5714285714285714,
+   "words_correct": 0.42857142857142855
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mando la postal en un sobre de papel grueso",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llevar el tren.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Lante a un \u00e1rbol en el bosque todos los a\u00f1os!",
+   "wer": 0.2222222222222222,
+   "words_correct": 0.8888888888888888
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El casco viejo de la ciudad es muy amplio.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Pues yo la coparro ya con mucha fuerza.",
+   "wer": 0.5714285714285714,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T123",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la pilota malco, el aspocio de la tarde.",
+   "wer": 0.36363636363636365,
+   "words_correct": 0.6363636363636364
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Ah\u00ed se va de gran valor en la tienda.",
+   "wer": 0.375,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Y ven un nuevo puerto para montar barcos.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para ser hilo, filta la chava.",
+   "wer": 0.8333333333333334,
+   "words_correct": 0.16666666666666666
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Mando la portada en un sobre de parte del bulgocho.",
+   "wer": 0.4444444444444444,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "\u00a1Se sinti\u00f3 feliz cuando yo llegu\u00e9 al tren!",
+   "wer": 0.375,
+   "words_correct": 0.625
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Lampe a los \u00e1rboles de los \u00e1rboles que toman los a\u00f1os!",
+   "wer": 1.0,
+   "words_correct": 0.2222222222222222
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El casco viejo de la ciudad es muy amplio.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Oci\u00f3 la capa rota con mucha fuerza.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Uy, oye, ves que s\u00ed, un d\u00eda como este.",
+   "wer": 0.625,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "T123",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El del hugo, la plaza, las colas, cuarto de la clave.",
+   "wer": 0.5454545454545454,
+   "words_correct": 0.45454545454545453
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "\u00a1Ay, hay m\u00e1s de gran bal\u00f3n en la tienda!",
+   "wer": 0.375,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Mando la postal en un sobredejo del grueso.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llevar el tren.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Lanto y largo en el bosque de los a\u00f1os!",
+   "wer": 0.4444444444444444,
+   "words_correct": 0.5555555555555556
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la placa, el barco, el actuaci\u00f3n de la tarde.",
+   "wer": 0.45454545454545453,
+   "words_correct": 0.6363636363636364
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Ah\u00ed se va a dar valor en la tienda.",
+   "wer": 0.625,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Y ven un nuevo puerto para montar barcos.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "\u00a1Para a ser guis\u00f3n y calacaua!",
+   "wer": 0.8333333333333334,
+   "words_correct": 0.16666666666666666
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mando la boca al in\u00fatil sobre el patrullo",
+   "wer": 0.6666666666666666,
+   "words_correct": 0.3333333333333333
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "\u00a1Se sinti\u00f3 feliz cuando yo llegaba el tren!",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Langan un \u00e1rbol en el bosque todo a los a\u00f1os!",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.7777777777777778
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "y las corriendo de la ciudad es muy amplio.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Y yo la llamo a Rota con mucha fuerza.",
+   "wer": 0.5714285714285714,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Pa\u00edse m\u00e1s de gran valor en la tienda.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "tienen un nuevo puerto para botar barcos.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para hacer hielo echamos agua.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mand\u00f3 la postal en un sobre de papel grueso.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "planten un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "wer": 0.1111111111111111,
+   "words_correct": 0.8888888888888888
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El plasco viejo de la ciudad es muy anterior.",
+   "wer": 0.2222222222222222,
+   "words_correct": 0.7777777777777778
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Posi\u00f3 la caparrota con mucha fuerza.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "No llevo el ser ser en un d\u00eda como este.",
+   "wer": 0.5,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la plaza marc\u00f3 las 4 de la tarde.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Hay que m\u00e1s de gran valor en la tienda.",
+   "wer": 0.25,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "T\u00edmenle un nuevo puerto para botar vascos.",
+   "wer": 0.2857142857142857,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para hacer hielo echar m\u00e1s agua.",
+   "wer": 0.16666666666666666,
+   "words_correct": 0.8333333333333334
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mand\u00f3 la postal en un sobre de papel grueso.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El casco viejo de la ciudad es muy amplio.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "coci\u00f3 la camparrota con mucha fuerza.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "y no lleves que hacer un d\u00eda como este.",
+   "wer": 0.375,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH23",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la planta marc\u00f3 el expuesto de la tarde.",
+   "wer": 0.2727272727272727,
+   "words_correct": 0.7272727272727273
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "\u00a1Ay, qu\u00e9 nervioso! \u00a1Me lo ero una firma!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Tiene un nuevo cuerpo para retargarlo.",
+   "wer": 0.5714285714285714,
+   "words_correct": 0.42857142857142855
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "para ser lleno y conozco.",
+   "wer": 0.8333333333333334,
+   "words_correct": 0.16666666666666666
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Mand\u00f3 la pesta\u00f1a en un cobre de papel fresco.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "que se uni\u00f3 conmigo con la v\u00eda de la avance.",
+   "wer": 1.125,
+   "words_correct": 0.125
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Lanto mi mierda, en el bosque puedo sonar!",
+   "wer": 0.6666666666666666,
+   "words_correct": 0.3333333333333333
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "y hasta luego, \u00a1hasta la pr\u00f3xima!",
+   "wer": 0.8888888888888888,
+   "words_correct": 0.1111111111111111
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "\u00a1Pues mira esta ruta con mucha fuerza!",
+   "wer": 0.5714285714285714,
+   "words_correct": 0.42857142857142855
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "\u00a1No dieres por eso yo no quiero comerlo!",
+   "wer": 0.875,
+   "words_correct": 0.125
+  },
+  {
+   "cond": "LH",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la placa, Martelo est\u00e1 en la tarde.",
+   "wer": 0.45454545454545453,
+   "words_correct": 0.5454545454545454
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "al fin de gran valor en la tienda.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "tienen un nuevo puerto para voltar abajo.",
+   "wer": 0.2857142857142857,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para hacer lleno, es una ca\u00edda.",
+   "wer": 0.6666666666666666,
+   "words_correct": 0.3333333333333333
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Mand\u00f3 la postal en un cerro de papel grueso.",
+   "wer": 0.1111111111111111,
+   "words_correct": 0.8888888888888888
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "\u00a1Suscr\u00edbete a m\u00ed, pandav\u00eda, ya h\u00e1belo fr\u00edo!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Lanta! \u00a1Nunca el volumen! \u00a1Nosotros nos vamos!",
+   "wer": 0.8888888888888888,
+   "words_correct": 0.1111111111111111
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El pastorio sobre la ciudad es muy amplio.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "por si la planta corta con mucha fuerza.",
+   "wer": 0.5714285714285714,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "\u00a1No devoraste a un indiano maestro!",
+   "wer": 0.75,
+   "words_correct": 0.25
+  },
+  {
+   "cond": "LH",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la plaza no fue lo que hubo en la tarde.",
+   "wer": 0.5454545454545454,
+   "words_correct": 0.6363636363636364
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T13",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "es un poco l\u00edmquen, pero no es un poco l\u00edmquen.",
+   "wer": 1.25,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T01",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T23",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T1",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T2",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T3",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "Subt\u00edtulos por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "\u00a1Suscr\u00edbete!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T0",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "Subt\u00edtulos realizados por la comunidad de Amara.org",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Hay gemas de gran valor en la tienda.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "tienen un nuevo puerto para agotar barcos.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para hacer hielo, echamos agua.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mand\u00f3 la postal en un sobre de papel grueso.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "Lentan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "wer": 0.1111111111111111,
+   "words_correct": 0.8888888888888888
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El casco viejo de la ciudad es mi antio.",
+   "wer": 0.2222222222222222,
+   "words_correct": 0.7777777777777778
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Cos\u00ed la caparrota con mucha fuerza.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "No llevas jaseis en un d\u00eda como este.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "C2",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la plaza marc\u00f3 las 4 de la tarde.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Hay gemas de gran valor de la tienda.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "tienen un nuevo puerto para botar vascos.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para hacer lleno, echa m\u00e1s agua.",
+   "wer": 0.16666666666666666,
+   "words_correct": 0.8333333333333334
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mand\u00f3 la postal en un sobra de papillo grueso.",
+   "wer": 0.2222222222222222,
+   "words_correct": 0.7777777777777778
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El casco viejo de la ciudad es muy amplio.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Coci\u00f3 la capa rota con mucha fuerza.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "No lleves jac\u00edn un d\u00eda como este.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "C2",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El feroz de la plaza marc\u00f3 las 4 de la tarde.",
+   "wer": 0.09090909090909091,
+   "words_correct": 0.9090909090909091
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Hay gemas de gran valor en la tienda.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "Tienen un nuevo puerto para votar barcos.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para hacer hielo echamos agua.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mand\u00f3 la postal en un sobre de papel grueso.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El casco viejo de la ciudad es muy amplio.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "Coci\u00f3 la caparrota con mucha fuerza.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "No lleves jersey en un d\u00eda como este.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESF-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la plaza marc\u00f3 las 4 de la tarde.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-01",
+   "ref": "Hay gemas de gran valor en la tienda.",
+   "hyp": "Hay gemas de gran valor en la tienda.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-02",
+   "ref": "Tienen un nuevo puerto para botar barcos.",
+   "hyp": "tienen un nuevo puerto para votar Marcos.",
+   "wer": 0.2857142857142857,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-03",
+   "ref": "Para hacer hielo, echa m\u00e1s agua.",
+   "hyp": "Para hacer hielo, echa m\u00e1s agua.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-04",
+   "ref": "Mand\u00f3 la postal en un sobre de papel grueso.",
+   "hyp": "mand\u00f3 la postal en un sobre de papel grueso.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-05",
+   "ref": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "hyp": "Se sinti\u00f3 feliz cuando vio llegar el tren.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-06",
+   "ref": "Plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "hyp": "plantan un \u00e1rbol en el bosque todos los a\u00f1os.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-07",
+   "ref": "El casco viejo de la ciudad es muy amplio.",
+   "hyp": "El casco viejo de la ciudad es muy amplio.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-08",
+   "ref": "Cosi\u00f3 la capa rota con mucha fuerza.",
+   "hyp": "coci\u00f3 la capa rota con mucha fuerza.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-09",
+   "ref": "No lleves jersey en un d\u00eda como \u00e9ste.",
+   "hyp": "No lleves jac\u00edn un d\u00eda como este.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "OP6",
+   "clip": "ESM-10",
+   "ref": "El reloj de la plaza marc\u00f3 las cuatro de la tarde.",
+   "hyp": "El reloj de la plaza marc\u00f3 las 4 de la tarde.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "The birch canoe slid on the smooth planks.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "Glue the sheet to the dark blue background.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to tell the depth of a well.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "These days a chicken leg is a rare dish.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Rice is often served in round bowls.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "The juice of lemons makes fine punch.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The box was thrown beside the park truck.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "The hogs were fed chopped corn and garbage.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "Four hours of steady work faced us.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "A large size in stockings is hard to sell.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "The boy was there when the sun rose.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "A rod is used to catch pink salmon.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "The source of the huge river is the clear spring.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Kick the ball straight and follow through.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "Help the woman get back to her feet.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "A pot of tea helps to pass the evening.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "Smokey fires lack flame and heat.",
+   "wer": 0.16666666666666666,
+   "words_correct": 0.8333333333333334
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "The soft cushion broke the man's fall.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "The salt breeze came across from the sea.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "F2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The girl at the booth sold 50 bonds.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "The birch canoe slid on the smooth planks.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "Glue the sheet to the dark blue background.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to tell the depth of a well.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "These days a chicken leg is a rare dish.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Rice is often served in round bowls.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "The juice of lemons makes fine punch.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The box was thrown beside the park truck.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "The hogs were fed chopped corn and garbage.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "Four hours of steady work faced us.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "A large size in stockings is hard to sell.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "The boy was there when the sun rose.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "A rod is used to catch pink salmon.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "The source of the huge river is the clear spring.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Kick the ball straight and follow through.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "Help the woman get back to her feet.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "A pot of tea helps to pass the evening.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "Smokey fires lack flame and heat.",
+   "wer": 0.16666666666666666,
+   "words_correct": 0.8333333333333334
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "The soft cushion broke the man's fall.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "The salt breeze came across from the sea.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "orig",
+   "clip": "M2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The girl at the booth sold 50 bonds.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "The birds can use it on a smooth throne.",
+   "wer": 0.75,
+   "words_correct": 0.375
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "Glue the sheet to the dirt through background.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to tell the depth of a well.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "These days, a chicken rug is a rare dish.",
+   "wer": 0.1111111111111111,
+   "words_correct": 0.8888888888888888
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Rice is often served in round bowls.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "The juice of lemons makes fine punch.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The box was thrown beside the parked truck.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "The frogs were fed to a corn and garbage.",
+   "wer": 0.375,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "Four hours of study work stay safe.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "A large size in stockings is hard to sell.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "The boy was there when the sun rose.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "A rod is used to catch things on them.",
+   "wer": 0.375,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "The source of the huge river is the Creeus Crane.",
+   "wer": 0.2,
+   "words_correct": 0.8
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Tick the ball straight and follow through.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "Help the woman get back to her feet.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "But sort of, he helps to pass the evening.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "Smoky Fire's last flame and heat.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "The soft cushion broke the man's fall.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "The cell-freeze came across the machine.",
+   "wer": 0.5,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "LH23",
+   "clip": "F2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The girl at the booth sold 50 bonds.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "The Birch canoes slid on the smooth planks.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "Glue the sheet to the dark blue background.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to tell the depth of a well.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "These days a chicken leg is a rare dish.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Rice is often served in round bowls.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "The juice of lemons makes fine punch.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The box was thrown beside the park truck.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "The logs were fed chopped corn and garbage.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "Four hours of steady work space.",
+   "wer": 0.2857142857142857,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "A large size in stockings is hard to sell.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "The boy was there when the sun rose.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "A rod is used to catch pink salmon.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "The source of the huge river is the clear spring.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Kick the ball straight and follow through.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "Help the woman get back to her feet.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "A lot of sea helps to pass the evening.",
+   "wer": 0.2222222222222222,
+   "words_correct": 0.7777777777777778
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "Smokey fires lack flame and heat.",
+   "wer": 0.16666666666666666,
+   "words_correct": 0.8333333333333334
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "The soft cushion broke the man's fault.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "The salt breeze came across from the sea.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH23",
+   "clip": "M2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The girl at the booth stole 50 bonds.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "The birds can be swayed on the smooth ground.",
+   "wer": 0.625,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "Glue the sheet to the juxtapot round.",
+   "wer": 0.375,
+   "words_correct": 0.625
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to tell the best of the world!",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "These days it's a lot of the weirdos.",
+   "wer": 0.7777777777777778,
+   "words_correct": 0.3333333333333333
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Rice is often served in round bowls.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "Thank you for watching, and I'll see you next time!",
+   "wer": 1.4285714285714286,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The box was thrown beside the park truck.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "God, we're fed up for it in garbage!",
+   "wer": 0.875,
+   "words_correct": 0.125
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "For hours it's gonna work for you.",
+   "wer": 0.7142857142857143,
+   "words_correct": 0.2857142857142857
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "A large size in stockings is hard to sell!",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "The boy was here with a fun rose!",
+   "wer": 0.5,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "A ride used to catch things from them.",
+   "wer": 0.625,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "The source of the huge river is the Cree's friend.",
+   "wer": 0.2,
+   "words_correct": 0.8
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Take the ball straight and follow through.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "Help a woman get back to her feet.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "Apart from you, it's a party evening.",
+   "wer": 0.8888888888888888,
+   "words_correct": 0.1111111111111111
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "Smoky Fire Slap! Welcome to...",
+   "wer": 0.8333333333333334,
+   "words_correct": 0.16666666666666666
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "The soft-clushing brook demand falls!",
+   "wer": 0.7142857142857143,
+   "words_correct": 0.2857142857142857
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "Let's all please come across the machine.",
+   "wer": 0.75,
+   "words_correct": 0.25
+  },
+  {
+   "cond": "T123",
+   "clip": "F2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The girl at the boot sold 50 bonds.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "The Birchie News split on the smooth slide.",
+   "wer": 0.5,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "Glue the sheet to the dark blue background.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to tell the depth of a well.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "These days a chicken leg is a rare dish.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Rice is often served in round bowls.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "The juice of lemons makes five punch.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The box was thrown beside the parked truck.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "The hogs were fed chopped corn and garbage.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "Four hours of steady work phase time.",
+   "wer": 0.2857142857142857,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "A large size in stockings is hard to sell.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "The boy was there when the sun rose.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "A rod is used to catch things salmon.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "The source of the huge river is the clear spring.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Kick the ball straight and follow through.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "Help the woman get back to her feet!",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "A lot of tea helps to pass the evening.",
+   "wer": 0.1111111111111111,
+   "words_correct": 0.8888888888888888
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "Smokey fires lack flame and heat.",
+   "wer": 0.16666666666666666,
+   "words_correct": 0.8333333333333334
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "The soft cushion broke the man's fall.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "The salt freeze came across from the sea.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T123",
+   "clip": "M2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The girl at the booth sold 50 bucks.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "The break can be played on a smooth one.",
+   "wer": 0.75,
+   "words_correct": 0.375
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "Do it if you can, and just move on round.",
+   "wer": 1.25,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to feel the breath of a well!",
+   "wer": 0.2222222222222222,
+   "words_correct": 0.7777777777777778
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "You should expect a lot of the reggae.",
+   "wer": 1.0,
+   "words_correct": 0.1111111111111111
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Let's get off and serve the round goals!",
+   "wer": 1.0,
+   "words_correct": 0.14285714285714285
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "Thank you for watching.",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The box was thrown beside the hot spot.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "God, what the hell's going on?",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "Well, I just want to",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "A lot of dogs and suckers are hard to sell!",
+   "wer": 0.6666666666666666,
+   "words_correct": 0.4444444444444444
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "Why would you pick up some fun?",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "The source of the huge river is the cleanest stream.",
+   "wer": 0.2,
+   "words_correct": 0.8
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Hit the bell so you can follow through.",
+   "wer": 0.7142857142857143,
+   "words_correct": 0.42857142857142855
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "Help the woman get back to her seat.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "You're not looking good enough, Paul!",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "This is all for you. See you in the next one.",
+   "wer": 1.25,
+   "words_correct": 0.125
+  },
+  {
+   "cond": "T12",
+   "clip": "F2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The girl at the boot sold 60 bucks.",
+   "wer": 0.375,
+   "words_correct": 0.625
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "The Boots can do sweat on a smooth flight.",
+   "wer": 0.75,
+   "words_correct": 0.375
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "Move the sheet to the dark blue background.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to tell the depth of a well.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "These days it's sticking like it's a weird disc.",
+   "wer": 0.6666666666666666,
+   "words_correct": 0.3333333333333333
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Life is often served in rally bowls.",
+   "wer": 0.2857142857142857,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "The juice of lemons makes five punch.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The box was thrown beside the park truck.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "The hogs would then stop squirming garbage.",
+   "wer": 0.625,
+   "words_correct": 0.375
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "Four hours of steady work safe time.",
+   "wer": 0.2857142857142857,
+   "words_correct": 0.7142857142857143
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "A large size in stockings is large to sell.",
+   "wer": 0.1111111111111111,
+   "words_correct": 0.8888888888888888
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "The boy was there when he was done rowing.",
+   "wer": 0.5,
+   "words_correct": 0.625
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "A lot is used to catch things damn it!",
+   "wer": 0.5,
+   "words_correct": 0.625
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "The source of the huge river is the clear spring.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Kick the ball straight and follow through.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "Help the woman get back to her seat.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "A lot of heat helps to pass the evening.",
+   "wer": 0.2222222222222222,
+   "words_correct": 0.7777777777777778
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "Loki fires black flame in the heat.",
+   "wer": 0.6666666666666666,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "The soft-switching broke the landfall.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "The salt please came across from the sea.",
+   "wer": 0.125,
+   "words_correct": 0.875
+  },
+  {
+   "cond": "T12",
+   "clip": "M2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The girl at the boot stole 50 bucks.",
+   "wer": 0.375,
+   "words_correct": 0.625
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "So best to meet you on this new phone.",
+   "wer": 1.0,
+   "words_correct": 0.125
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "We need to see for the best we got one.",
+   "wer": 1.125,
+   "words_correct": 0.125
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to tell the depth of the wall.",
+   "wer": 0.2222222222222222,
+   "words_correct": 0.7777777777777778
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "Please, please, it's just another railroad.",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Rice is open-served in one bowl.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "The Geese of Lennon's next fountain.",
+   "wer": 0.7142857142857143,
+   "words_correct": 0.2857142857142857
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The boat was drawn beside the hot spot.",
+   "wer": 0.5,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "The road was full of stone and garbage.",
+   "wer": 0.625,
+   "words_correct": 0.375
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "It was a funny work day for us.",
+   "wer": 0.8571428571428571,
+   "words_correct": 0.2857142857142857
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "I love science and science and science and science.",
+   "wer": 1.0,
+   "words_correct": 0.0
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "The bell is there in the phone now.",
+   "wer": 0.625,
+   "words_correct": 0.375
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "I want you to talk to me for a minute.",
+   "wer": 1.125,
+   "words_correct": 0.125
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "The source of the deep river is a sea of foam.",
+   "wer": 0.5,
+   "words_correct": 0.6
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Take the ball safe and follow the rules.",
+   "wer": 0.5714285714285714,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "What if a woman got lost in a suit?",
+   "wer": 1.0,
+   "words_correct": 0.125
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "I'll try to see health before this evening.",
+   "wer": 0.8888888888888888,
+   "words_correct": 0.1111111111111111
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "Looking for his lost home and peace.",
+   "wer": 1.0,
+   "words_correct": 0.16666666666666666
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "The salt isn't good for me, I'm full.",
+   "wer": 1.0,
+   "words_correct": 0.14285714285714285
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "The salt we used came as salt from the sea.",
+   "wer": 0.5,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH",
+   "clip": "F2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The drill is a beast called Hissy-Bone.",
+   "wer": 0.875,
+   "words_correct": 0.125
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-01",
+   "ref": "The birch canoe slid on the smooth planks.",
+   "hyp": "to break the new thread on the smooth file.",
+   "wer": 0.75,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-02",
+   "ref": "Glue the sheet to the dark blue background.",
+   "hyp": "Blue the seats of the desk, blue the bathroom.",
+   "wer": 0.75,
+   "words_correct": 0.375
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-03",
+   "ref": "It's easy to tell the depth of a well.",
+   "hyp": "It's easy to call the depth of a well.",
+   "wer": 0.1111111111111111,
+   "words_correct": 0.8888888888888888
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-04",
+   "ref": "These days a chicken leg is a rare dish.",
+   "hyp": "Please say the chicken leg is a real dish.",
+   "wer": 0.4444444444444444,
+   "words_correct": 0.5555555555555556
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-05",
+   "ref": "Rice is often served in round bowls.",
+   "hyp": "Rice is often served in round bowls.",
+   "wer": 0.0,
+   "words_correct": 1.0
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-06",
+   "ref": "The juice of lemons makes fine punch.",
+   "hyp": "The truth of London's most strong tongue.",
+   "wer": 0.7142857142857143,
+   "words_correct": 0.2857142857142857
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-07",
+   "ref": "The box was thrown beside the parked truck.",
+   "hyp": "The boss was thrown beside the post truck.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-08",
+   "ref": "The hogs were fed chopped corn and garbage.",
+   "hyp": "The hogs were fed soft form and garbage.",
+   "wer": 0.25,
+   "words_correct": 0.75
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-09",
+   "ref": "Four hours of steady work faced us.",
+   "hyp": "four hours of study work space.",
+   "wer": 0.42857142857142855,
+   "words_correct": 0.5714285714285714
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-10",
+   "ref": "A large size in stockings is hard to sell.",
+   "hyp": "A large size and size is as high as possible.",
+   "wer": 0.6666666666666666,
+   "words_correct": 0.4444444444444444
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-11",
+   "ref": "The boy was there when the sun rose.",
+   "hyp": "The boy was over in the sunroof.",
+   "wer": 0.5,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-12",
+   "ref": "A rod is used to catch pink salmon.",
+   "hyp": "A rod is used to cut things from it.",
+   "wer": 0.5,
+   "words_correct": 0.625
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-13",
+   "ref": "The source of the huge river is the clear spring.",
+   "hyp": "the force of the huge river is the first one.",
+   "wer": 0.3,
+   "words_correct": 0.7
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-14",
+   "ref": "Kick the ball straight and follow through.",
+   "hyp": "Get the ball straight and follow through.",
+   "wer": 0.14285714285714285,
+   "words_correct": 0.8571428571428571
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-15",
+   "ref": "Help the woman get back to her feet.",
+   "hyp": "What do women get back to their feet?",
+   "wer": 0.5,
+   "words_correct": 0.5
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-16",
+   "ref": "A pot of tea helps to pass the evening.",
+   "hyp": "Call if you have to pass the evening.",
+   "wer": 0.5555555555555556,
+   "words_correct": 0.4444444444444444
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-17",
+   "ref": "Smoky fires lack flame and heat.",
+   "hyp": "Smokey fires rock flame and heat.",
+   "wer": 0.3333333333333333,
+   "words_correct": 0.6666666666666666
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-18",
+   "ref": "The soft cushion broke the man's fall.",
+   "hyp": "The sauce couldn't break them all and stop.",
+   "wer": 1.0,
+   "words_correct": 0.14285714285714285
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-19",
+   "ref": "The salt breeze came across from the sea.",
+   "hyp": "the salt we've seen across from the food.",
+   "wer": 0.375,
+   "words_correct": 0.625
+  },
+  {
+   "cond": "LH",
+   "clip": "M2-20",
+   "ref": "The girl at the booth sold fifty bonds.",
+   "hyp": "The drill of the boot filled 50 bottles.",
+   "wer": 0.625,
+   "words_correct": 0.375
+  }
+ ]
+}
