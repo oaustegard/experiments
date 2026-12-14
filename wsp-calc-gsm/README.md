@@ -134,7 +134,7 @@ report's `gain` line is the oracle gain, with a 95% interval; compare it with th
 | file | what |
 |---|---|
 | `gen_job.py` | the Kaggle job: base-model generations, one JSON line per problem |
-| `analyze.py` | scoring, oracle router, slip/setup split, equation categories, `--self-test` |
+| `analyze.py` | scoring, oracle accuracy, slip/setup split, equation categories, `--self-test` |
 | `fixture/fixture.json` | 10 synthetic problems with expected scores |
 | `generations/` | the job's output, once pulled: `generations_w0.jsonl`, `generations_w1.jsonl`, `meta.json` |
 | `results/step0.json` | the analysis output |
