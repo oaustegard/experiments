@@ -1,10 +1,13 @@
 # wsp-calc-gsm: does a perfect calculator help a 3–4B model on word problems?
 
-**Status (2026-12-14): step 0, the first stage of this experiment, has run, and its gate stops the
-experiment.** The unmodified model scored 93.25% on GSM8K, and the perfect calculator measured no gain
-(the oracle gain came out at -1.67 points because the equation reader misparses LaTeX; the upper bound
-is +0.76). [RESULTS.md](RESULTS.md) has the numbers, the caveats and what would settle it. This file
-holds the question, the prediction recorded before the run, and the method.
+**Status (2026-12-14): done. Step 0, the first of the four stages below, stopped the experiment at its
+gate.** The gate: if a simulated perfect calculator (an *oracle*) raises the unmodified model's GSM8K
+accuracy by 3 points or less, nothing further runs. The model scored 93.25%; the oracle's measured gain was
+-1.67 points, which is an artifact of errors in `analyze.py`'s *extractor* (the part that finds equations in
+the model's text), and the upper bound is +0.76 points. [RESULTS.md](RESULTS.md) has the numbers, the caveats
+and what would settle it. This file holds the question, the prediction recorded before the run, and the
+method. `wsp` in the name is weight-space programming: writing a model's weights by hand instead of training
+them.
 
 ## The question
 
