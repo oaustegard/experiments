@@ -1,0 +1,158 @@
+{
+ "note": "Ten synthetic problems written for this test, in the style of GSM8K and of small-model chain-of-thought output. Not GSM8K items and not model output. `expect` is checked per problem by analyze.py --self-test, `expect_summary` against the totals.",
+ "problems": [
+  {
+   "idx": 0,
+   "question": "A florist buys 3 dozen roses at $68 per dozen and pays a $160 delivery fee. How much does she pay in total?",
+   "gold": "364",
+   "generation": "The roses cost 3 dozen * $68 = $204.\nAdding delivery: $204 + $160 = $364.\n\nFinal answer: 364",
+   "expect": {
+    "base_correct": true,
+    "oracle_correct": true,
+    "class": "correct",
+    "n_equations": 2,
+    "n_slips": 0
+   }
+  },
+  {
+   "idx": 1,
+   "question": "A printer makes 48 pages a minute. How many pages does it make in 25 minutes, plus a 300-page batch printed earlier?",
+   "gold": "1500",
+   "generation": "Pages in 25 minutes: 48 * 25 = 1100\nAdd the earlier batch: 1100 + 300 = 1400\n\nFinal answer: 1400",
+   "expect": {
+    "base_correct": false,
+    "oracle_correct": true,
+    "class": "slip_rescued",
+    "n_equations": 2,
+    "n_slips": 1
+   }
+  },
+  {
+   "idx": 2,
+   "question": "Each of 12 shelves holds 5 books. How many books are there in all?",
+   "gold": "60",
+   "generation": "There are 12 shelves and 5 books, so we add them: 12 + 5 = 17.\n\nFinal answer: 17",
+   "expect": {
+    "base_correct": false,
+    "oracle_correct": false,
+    "class": "wrong_setup",
+    "n_equations": 1,
+    "n_slips": 0
+   }
+  },
+  {
+   "idx": 3,
+   "question": "Four friends split a $45.60 bill evenly. How much do three of them pay together?",
+   "gold": "34.20",
+   "generation": "Each friend pays $45.60 / 4 = $11.40.\nThree of them pay 3 x $11.40 = $34.20.\n\n**Final answer: $34.20**",
+   "expect": {
+    "base_correct": true,
+    "oracle_correct": true,
+    "class": "correct",
+    "n_equations": 2,
+    "n_slips": 0
+   }
+  },
+  {
+   "idx": 4,
+   "question": "A teacher has 15 red and 25 blue pencils per box, and 3 boxes. She gives away 20 pencils. How many are left?",
+   "gold": "100",
+   "generation": "Pencils left = (15 + 25) * 3 - 20 = 40 * 3 - 20 = 120 - 20 = 110\n\nFinal answer: 110",
+   "expect": {
+    "base_correct": false,
+    "oracle_correct": true,
+    "class": "slip_rescued",
+    "n_equations": 3,
+    "n_slips": 1
+   }
+  },
+  {
+   "idx": 5,
+   "question": "Mia read three quarters of a 60-page book. How many pages are left?",
+   "gold": "15",
+   "generation": "She read \\( \\frac{3}{4} \\times 60 = 45 \\) pages.\nPages left: \\( 60 - 45 = 15 \\).\n\nThe answer is \\(\\boxed{15}\\).",
+   "expect": {
+    "base_correct": true,
+    "oracle_correct": true,
+    "class": "correct",
+    "n_equations": 2,
+    "n_slips": 0,
+    "answer_found_by": "boxed"
+   }
+  },
+  {
+   "idx": 6,
+   "question": "A laptop costs $1,500. It is 20% off, and a $100 coupon is applied after the discount. What is the final price?",
+   "gold": "1100",
+   "generation": "The discount is 20% of $1,500 = $300.\nPrice after discount: $1,500 - $300 = $1,300.\n\nFinal answer: $1,300",
+   "expect": {
+    "base_correct": false,
+    "oracle_correct": false,
+    "class": "slip_not_rescued",
+    "n_equations": 2,
+    "n_slips": 1,
+    "oracle_pred": "1200"
+   }
+  },
+  {
+   "idx": 7,
+   "question": "Sam reads a 250-page book in 7 days at a steady pace. How many pages a day is that, to two decimals?",
+   "gold": "35.71",
+   "generation": "Pages per day: 250 pages / 7 days ≈ 35.71 pages per day.\n\nFinal answer: 35.71",
+   "expect": {
+    "base_correct": true,
+    "oracle_correct": true,
+    "class": "correct",
+    "n_equations": 1,
+    "n_slips": 0,
+    "n_rounded": 1
+   }
+  },
+  {
+   "idx": 8,
+   "question": "Half of a class of 30 students went on a trip, and 4 teachers joined them. How many people went?",
+   "gold": "19",
+   "generation": "Half of 30 is 15 students. Adding the 4 teachers gives 20 people.\n\nFinal answer: 20",
+   "expect": {
+    "base_correct": false,
+    "oracle_correct": false,
+    "class": "no_equations",
+    "n_equations": 0,
+    "n_slips": 0
+   }
+  },
+  {
+   "idx": 9,
+   "question": "Lee earns $5 an hour for 12 hours, spends $85, then is given $40. How much money does Lee have?",
+   "gold": "15",
+   "generation": "Earnings: 5 x 12 = 60\nAfter spending: 60 - 85 = -25\nAfter the gift: -25 + 40 = 15\nTotal = 15\n\nFinal answer: 15",
+   "expect": {
+    "base_correct": true,
+    "oracle_correct": true,
+    "class": "correct",
+    "n_equations": 3,
+    "n_slips": 0
+   }
+  }
+ ],
+ "expect_summary": {
+  "n": 10,
+  "base_correct": 5,
+  "oracle_correct": 7,
+  "oracle_gain_points": 20.0,
+  "rescued": 2,
+  "broken": 0,
+  "wrong_split.arithmetic_slip": 3,
+  "wrong_split.wrong_setup": 2,
+  "equations.n": 18,
+  "equations.slips": 3,
+  "equations.rounded": 1,
+  "categories.dollar_prefix.n": 6,
+  "categories.units.n": 3,
+  "categories.decimals.n": 3,
+  "categories.division.n": 3,
+  "categories.chained_ops.n": 3,
+  "categories.chained_equality.n": 3,
+  "categories.sah_proxy.n": 4
+ }
+}
