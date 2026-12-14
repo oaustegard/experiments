@@ -1,9 +1,10 @@
 # wsp-calc-gsm: does a perfect calculator help a 3–4B model on word problems?
 
-**Status (2026-12-14): step 0, the first stage of this experiment, is running. No result yet.** The
-generation job is Kaggle notebook `austegard/wsp-calc-gsm-step0`. This file holds the question, the
-prediction recorded before the run, and the method. The result will go in `RESULTS.md`, which does not
-exist yet, when the job finishes.
+**Status (2026-12-14): step 0, the first stage of this experiment, has run, and its gate stops the
+experiment.** The unmodified model scored 93.25% on GSM8K, and the perfect calculator measured no gain
+(the oracle gain came out at -1.67 points because the equation reader misparses LaTeX; the upper bound
+is +0.76). [RESULTS.md](RESULTS.md) has the numbers, the caveats and what would settle it. This file
+holds the question, the prediction recorded before the run, and the method.
 
 ## The question
 
