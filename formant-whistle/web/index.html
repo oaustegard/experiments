@@ -43,39 +43,32 @@
   .lesson { font: 600 .8rem/1.2 ui-monospace, Menlo, monospace; letter-spacing: .06em; color: var(--mute); text-transform: uppercase; }
   .wrap { overflow-x: auto; }
   footer { margin-top: 40px; }
+  details.bg { border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; margin: 28px 0 0; }
+  details.bg summary { cursor: pointer; padding: 4px 0; }
+  details.bg[open] summary { margin-bottom: 6px; }
+  h3 { font-size: 1rem; margin: 20px 0 6px; }
+  img.hero { width: 100%; height: auto; max-height: 190px; object-fit: cover; object-position: 50% 40%; border-radius: 12px; display: block; margin: 4px 0 6px; }
+  img.wide { width: 100%; height: auto; max-height: 220px; object-fit: cover; border-radius: 10px; display: block; margin: 8px 0; }
+  figure.lineup { margin: 6px 0 0; }
+  figure.lineup img { width: 100%; height: auto; max-height: 120px; object-fit: contain; display: block; border-radius: 10px; }
+  figure.lineup figcaption { margin-top: 2px; }
 </style>
 </head>
 <body>
 <main>
 <h1>Understanding droids</h1>
 <p class="sub">A short course in whistled speech, with your instructor, C-3PO</p>
+<img class="hero" src="img/classroom.jpg" width="1280" height="720" alt="A brass protocol droid points at a blackboard of three glowing sine waves while three small droids whistle at their desks under two suns.">
 
-<div class="c3">Oh, welcome! I specialize in human–cyborg relations, and I must say relations have been strained. Humans
-keep asking what the little droids are saying. Usually, exactly what a human just said, only whistled.</div>
-<div class="c3">Most of these droids whistle the resonances of the speaker's mouth, called formants, with one pure tone
-for each; a few also hum the low harmonics of the voice. F1 (roughly 250–900 Hz) rises as your jaw opens; F2 (roughly
-800–2500 Hz) slides as your tongue moves forward; F3 sits above both. The shepherds of La Gomera do much the same when
-they whistle Spanish across their ravines, a language called Silbo Gomero, mostly with F2, though I am told it takes
-them years. My counterpart R2-D2 whistles F2 alone, and frankly I am the only one who understands him. Be warned: one
-whistle is nearly hopeless for the untrained, while three whistles, or a hum with two whistles on top, keep most of
-the words. I have prepared a course. We begin with the most talkative droid and end with R2.</div>
-
-<h2>Meet the droids</h2>
-<p class="mute">Each droid rebuilds a spoken sentence from sine waves. Its name says which: T for formant tones, followed
-by the formants it whistles (0 is a tone on the voice's pitch; R2-D2 would be T-2); LH for the hum of low harmonics, followed by any tones
-on top. C2-1200 and OP-6 are ordinary speech codecs, listed for comparison, and Original is the recording every droid
-starts from. "Bits per second" is what it takes to send a droid's tracks (the frequency and loudness of each tone,
-every 5 ms), against 384,000 for the original as plain digital audio. "Whisper understood" is the share of words that
-Whisper, a speech-recognition model nobody told these are speech, transcribed correctly.</p>
-<div class="row"><select id="rosterlang"><option value="en">English sentences</option><option value="es">Spanish sentences</option></select></div>
-<div class="wrap"><table id="roster"><thead><tr><th>Droid</th><th>Speaks with</th><th class="num">Bits per second</th>
-  <th class="num">Smaller than speech</th><th class="num">Whisper understood</th></tr></thead><tbody></tbody></table></div>
-<p class="mute" id="rosternote"></p>
-
+<div class="c3">Oh, welcome! Humans keep asking what the little droids are saying. Usually, exactly what a human just
+said, only whistled. You need no theory to begin; it is filed below the course.</div>
 <h2>Take the course</h2>
+<figure class="lineup"><img src="img/lineup.jpg" width="1280" height="549" loading="lazy" alt="Six small droids in a row, from one that glows and whistles two lines to a smug little dome that whistles a single line.">
+<figcaption class="mute">Your classmates, chattiest first: LH-23, T1-23, T1-2, LH, T-3 and R2-D2.</figcaption></figure>
 <div class="card" id="setup">
   <div class="c3">Six lessons, ten sentences. Listen to the droid, type what you think it said (a guess is fine, so is
-  nothing), and I shall translate. After each sentence you can hear it from every droid and in the original.</div>
+  nothing), and I shall translate. After each sentence you can hear it from every droid and in the original. We begin
+with the most talkative droid and end with my counterpart R2-D2, who whistles a single tone.</div>
   <div class="row">
     <select id="set">
       <option value="en1">English, sentences 1–10</option>
@@ -121,6 +114,39 @@ Whisper, a speech-recognition model nobody told these are speech, transcribed co
   <div id="sumreplay"></div>
 </div>
 
+<details class="bg" id="background">
+<summary><strong>Curriculum background</strong> <span class="mute">· A long time ago in a galaxy far, far away…</span></summary>
+<img class="wide" src="img/shepherd.jpg" width="1280" height="720" loading="lazy" alt="A shepherd on a green volcanic ravine whistles a glowing line across to a figure on the far ridge, under a starfield with a spiral galaxy.">
+<div class="c3">Most of these droids whistle the resonances of the speaker's mouth, called formants, with one pure tone
+for each; a few also hum the low harmonics of the voice. F1 (roughly 250–900 Hz) rises as your jaw opens; F2 (roughly
+800–2500 Hz) slides as your tongue moves forward; F3 sits above both. The shepherds of La Gomera do much the same when
+they whistle Spanish across their ravines, a language called Silbo Gomero, mostly with F2, though I am told it takes
+them years. My counterpart R2-D2 whistles F2 alone, and frankly I am the only one who understands him. Be warned: one
+whistle is nearly hopeless for the untrained, while three whistles, or a hum with two whistles on top, keep most of
+the words.</div>
+
+<h3>Meet the droids</h3>
+<p class="mute">Each droid rebuilds a spoken sentence from sine waves. Its name says which: T for formant tones, followed
+by the formants it whistles (0 is a tone on the voice's pitch; R2-D2 would be T-2); LH for the hum of low harmonics, followed by any tones
+on top. C2-1200 and OP-6 are ordinary speech codecs, listed for comparison, and Original is the recording every droid
+starts from. "Bits per second" is what it takes to send a droid's tracks (the frequency and loudness of each tone,
+every 5 ms), against 384,000 for the original as plain digital audio. "Whisper understood" is the share of words that
+Whisper, a speech-recognition model nobody told these are speech, transcribed correctly.</p>
+<div class="row"><select id="rosterlang"><option value="en">English sentences</option><option value="es">Spanish sentences</option></select></div>
+<div class="wrap"><table id="roster"><thead><tr><th>Droid</th><th>Speaks with</th><th class="num">Bits per second</th>
+  <th class="num">Smaller than speech</th><th class="num">Whisper understood</th></tr></thead><tbody></tbody></table></div>
+<p class="mute" id="rosternote"></p>
+  <h3>How the droids work</h3>
+  <p class="mute">Praat, the phonetics program, tracks the formants (F1–F3) and the voice's pitch (F0) every 5 ms. A formant tone is one
+  sine wave following one formant's frequency, at the loudness the speech has near it. LH droids hum the voice's
+  harmonics (multiples of its pitch) below 1 kHz, each at the strength the speech has there; they fall silent on s, f,
+  t and other unvoiced sounds. Bits per second: every frequency rounded to 10 cents (a tenth of a semitone) and every
+  loudness to 1 dB (about the smallest differences a listener notices), coded as the change from the previous 5 ms step at its measured
+  entropy. Whisper small.en heard the English clips and multilingual Whisper small the Spanish ones. C2-1200 and OP-6
+  are ordinary speech codecs, for comparison: Codec2 at 1,200 bits per second and Opus set to 6,000 (about 6,900
+  measured, with its file container).</p>
+</details>
+
 <h2>Droid diagnostics</h2>
 <div class="card">
   <p class="mute">Pick any sentence and any droid to hear it and see the tracks it plays.</p>
@@ -141,14 +167,7 @@ Whisper, a speech-recognition model nobody told these are speech, transcribed co
 </div>
 
 <footer class="mute">
-  <p>How the droids work. Praat, the phonetics program, tracks the formants (F1–F3) and the voice's pitch (F0) every 5 ms. A formant tone is one
-  sine wave following one formant's frequency, at the loudness the speech has near it. LH droids hum the voice's
-  harmonics (multiples of its pitch) below 1 kHz, each at the strength the speech has there; they fall silent on s, f,
-  t and other unvoiced sounds. Bits per second: every frequency rounded to 10 cents (a tenth of a semitone) and every
-  loudness to 1 dB (about the smallest differences a listener notices), coded as the change from the previous 5 ms step at its measured
-  entropy. Whisper small.en heard the English clips and multilingual Whisper small the Spanish ones. C2-1200 and OP-6
-  are ordinary speech codecs, for comparison: Codec2 at 1,200 bits per second and Opus set to 6,000 (about 6,900
-  measured, with its file container).</p>
+  <p>Illustrations drawn for this page by Google's Gemini image model (nano-banana-3).</p>
   <p>Method, numbers and code: <a href="https://github.com/oaustegard/experiments/tree/main/formant-whistle">formant-whistle</a>
   in oaustegard/experiments. English speech by <a href="https://huggingface.co/n4ze3m/tiny-voca">tiny-voca</a>, a
   4.5M-parameter text-to-speech model. Spanish speech from the <a href="https://datashare.ed.ac.uk/handle/10283/574">Sharvard
@@ -157,7 +176,7 @@ Whisper, a speech-recognition model nobody told these are speech, transcribed co
 </footer>
 </main>
 <script>
-const BUILD = "2026-12-14-f";   // keep equal to build.json
+const BUILD = "2026-12-14-h";   // keep equal to build.json
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "formant-whistle", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
   if (!b || !b.build || b.build === BUILD) return;
