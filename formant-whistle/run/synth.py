@@ -1,4 +1,4 @@
-"""Speak the Harvard sentences (IEEE 1969, list 1) in tiny-voca's stock F2 and M2 voices.
+"""Speak the Harvard sentences (IEEE 1969, lists 1 and 2) in tiny-voca's stock F2 and M2 voices.
 
 Runs inside the jail (dizione is third-party code): reads the model and voices from tiny-voca-voices/web,
 the phonemizer data from --phonemizer, writes 24 kHz WAVs to --out.
@@ -29,6 +29,8 @@ args.out.mkdir(parents=True, exist_ok=True)
 for voice_name in ("F2", "M2"):
     voice = json.loads((args.tv / "web" / "voices" / f"{voice_name}.voice.json").read_text())
     for i, text in enumerate(texts, 1):
+        if (args.out / f"{voice_name}-{i:02d}.wav").exists():
+            continue  # keep earlier renders: the noise source is random, so a re-render differs
         audio = tts.speak(text, voice).astype(np.float32)
         sf.write(args.out / f"{voice_name}-{i:02d}.wav", audio, SAMPLE_RATE, subtype="PCM_16")
         print(voice_name, i, f"{len(audio) / SAMPLE_RATE:.2f}s", flush=True)

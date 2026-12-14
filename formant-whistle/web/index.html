@@ -4,53 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Speech from whistles: how many tones does a sentence need?</title>
-<meta name="description" content="Hear tiny-voca's speech rebuilt from one, two or three sine tones that follow its formants, and test whether you can still understand it.">
+<meta name="description" content="Hear tiny-voca's speech rebuilt from sine tones that follow its formants and pitch, and test whether you can still understand it.">
 <!-- Logs go to the GPU bridge repo only in a browser holding the bridge token, after ?log=1 (see relay.js). -->
 <script src="../../gpu-bridge/web/relay.js"></script>
 <style>
-  :root { --bg:#fbfaf7; --fg:#1d1d1f; --mute:#6b6b70; --line:#e3e1db; --acc:#2f6f8f; --t1:#c2410c; --t2:#2f6f8f; --t3:#6d28d9; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#151517; --fg:#ececef; --mute:#9a9aa2; --line:#2c2c31; --acc:#6fb3d2; --t1:#fb923c; --t2:#6fb3d2; --t3:#a78bfa; } }
+  :root { --bg:#fbfaf7; --fg:#1d1d1f; --mute:#6b6b70; --line:#e3e1db; --acc:#2f6f8f; --t0:#78716c; --t1:#c2410c; --t2:#2f6f8f; --t3:#6d28d9; --lh:#c2410c33; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151517; --fg:#ececef; --mute:#9a9aa2; --line:#2c2c31; --acc:#6fb3d2; --t0:#a8a29e; --t1:#fb923c; --t2:#6fb3d2; --t3:#a78bfa; --lh:#fb923c33; } }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
   main { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; }
   h1 { font-size: 1.55rem; line-height:1.25; margin: 0 0 8px; }
   h2 { font-size: 1.15rem; margin: 34px 0 8px; }
   p { margin: 8px 0; }
+  ul { margin: 6px 0; padding-left: 20px; }
   .mute { color: var(--mute); font-size: .92rem; }
   button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; }
+  button.small { padding: 4px 9px; font-size: .86rem; }
   button.primary { background: var(--acc); border-color: var(--acc); color: #fff; }
   button:disabled { opacity: .45; cursor: default; }
   button.on { outline: 2px solid var(--acc); }
   input[type=text] { font: inherit; width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--fg); }
   .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 14px 0; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin: 10px 0; }
+  .btns { display:flex; gap:6px; flex-wrap:wrap; margin: 6px 0; }
   .stage { font-weight: 600; }
   canvas { width: 100%; height: 190px; display:block; border-radius: 8px; border:1px solid var(--line); }
   table { border-collapse: collapse; width: 100%; font-size: .94rem; }
   th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .legend span { display:inline-block; margin-right: 14px; font-size: .88rem; }
   .sw { display:inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 5px; }
   select { font: inherit; padding: 7px; border-radius: 8px; border:1px solid var(--line); background: transparent; color: var(--fg); }
+  .sent { margin: 14px 0 4px; }
   footer { margin-top: 40px; }
 </style>
 </head>
 <body>
 <main>
 <h1>Speech from whistles: how many tones does a sentence need?</h1>
-<p>Silbo Gomero, the whistled Spanish of La Gomera, keeps a sentence understandable with a single whistled pitch line.
-The whistle follows the mouth's resonances (the formants), mostly the second one, F2, rather than the pitch of the voice.
-This page asks whether an English sentence survives the same treatment. tiny-voca, a small text-to-speech model, spoke
-ten sentences in two voices; each was then rebuilt from pure tones that follow its formants: F2 alone, F1 and F2, or
-F1, F2 and F3 (the classic <em>sine-wave speech</em> of Remez and colleagues, 1981).</p>
-<p class="mute">Use headphones if you can. The tones are loudness-matched to the speech.</p>
+<p>Silbo Gomero, the whistled Spanish of La Gomera, keeps a sentence understandable with a single whistled melody line.
+That line follows the mouth's resonances (the formants), mostly the second one, F2, and not the pitch of the speaker's
+voice. This page asks how much of an English sentence survives that kind of treatment. Roughly, F1 (about 250–900 Hz)
+tracks how open the mouth is, F2 (about 800–2500 Hz) how far forward the tongue is, and F3 sits above both.
+tiny-voca, a small text-to-speech model, spoke twenty sentences in a female and a male voice, and each was rebuilt
+from pure tones:</p>
+<ul>
+  <li><strong>Formant tones</strong>: one sine wave per formant, following its frequency and loudness wherever the speech
+  is loud enough, hissy consonants included. One tone (F1, F2 or F3), two, or all three (F1 + F2 + F3, the classic
+  <em>sine-wave speech</em> of Remez and colleagues, 1981).</li>
+  <li><strong>Pitch tone</strong> (F0): one sine wave on the voice's pitch. It carries rhythm and intonation and nothing
+  about vowels, so it shows what the melody of a sentence gives you on its own. <strong>F0 + F1</strong> adds the F1 tone.</li>
+  <li><strong>Low harmonics</strong>: the voice's harmonics (multiples of its pitch) below 1 kHz, where F1 lies, each at
+  the strength the speech has there. This keeps the whole low band of the voice as a set of sine waves. Like the pitch
+  tone, it sounds only on voiced sounds and is silent on s, f, t and the like. <strong>Low harmonics + F2 + F3</strong>
+  adds the two higher formant tones.</li>
+</ul>
+<p class="mute">Use headphones if you can. Every version is loudness-matched to the speech.</p>
 
 <h2>Test yourself</h2>
 <div class="card" id="test">
-  <p>Each sentence plays as one tone first. Type what you hear (a guess is fine, blank is fine), then hear it with two
-  tones, then three, then the real speech. Your first guess is the clean test of one tone; later guesses have heard
-  the earlier versions.</p>
-  <div class="row"><button class="primary" id="start">Start (10 sentences)</button></div>
+  <p>Each sentence plays first as one tone, then two, then three, then as low harmonics with the F2 and F3 tones, then as
+  speech. Type what you hear after each (a guess is fine, blank is fine; numbers count as words or digits). Which single
+  tone and which pair you get is chosen at random, so over ten sentences you hear each about equally often; the voice
+  is female for five sentences and male for five. Your first guess on each sentence measures that single tone on
+  unheard words; later guesses have heard the earlier versions. Once the speech plays, buttons below the answer replay
+  every version of that sentence.</p>
+  <p class="mute">The sentences are Harvard sentences, standard test sentences from speech research, in two sets of
+  ten. Pick a set you have not heard here before.</p>
+  <div class="row">
+    <select id="set">
+      <option value="1">Sentences 1–10 (Harvard list 1)</option>
+      <option value="2">Sentences 11–20 (Harvard list 2)</option>
+    </select>
+    <button class="primary" id="start">Start (10 sentences)</button>
+  </div>
 </div>
 <div class="card" id="trial" hidden>
   <div class="row"><span class="mute" id="progress"></span></div>
@@ -61,49 +88,56 @@ F1, F2 and F3 (the classic <em>sine-wave speech</em> of Remez and colleagues, 19
   <div id="reveal" hidden>
     <p><strong id="truth"></strong></p>
     <table id="mine"><thead><tr><th>Version</th><th>You typed</th><th class="num">Words right</th></tr></thead><tbody></tbody></table>
+    <p class="mute" style="margin-top:12px">Replay any version of this sentence:</p>
+    <div class="btns" id="replay"></div>
+    <canvas id="cv2" width="1440" height="380"></canvas>
   </div>
 </div>
 <div class="card" id="summary" hidden>
   <p><strong>Your results</strong></p>
-  <table><thead><tr><th>Version</th><th class="num">You</th><th class="num">Whisper (all 20 clips)</th></tr></thead><tbody id="sumbody"></tbody></table>
-  <p class="mute">"Words right" counts the sentence's words that appear in your typing in order. Whisper small.en
-  is a speech-recognition model; it was not told the tones are speech, and it heard all 20 clips (each sentence in
-  both voices) of every version once.</p>
+  <table><thead><tr><th>Version</th><th class="num">You</th><th class="num">Whisper, same clips</th></tr></thead><tbody id="sumbody"></tbody></table>
+  <p class="mute">"Words right" counts the sentence's words that appear in your typing in order. The Whisper column
+  scores Whisper's transcripts of exactly the clips you heard; the table at the bottom of the page covers all 40.</p>
   <p class="mute">Your results stay in this browser. To share them, copy them and paste them wherever you like.</p>
   <div class="row"><button id="again">Run it again</button><button id="copy">Copy my results</button><span class="mute" id="copied"></span></div>
+  <p style="margin-top:16px"><strong>Replay the sentences you heard</strong></p>
+  <div id="sumreplay"></div>
 </div>
 
 <h2>Explore every clip</h2>
 <div class="card">
-  <div class="row">
-    <select id="clip"></select>
-  </div>
-  <div class="row" id="condbtns"></div>
+  <div class="row"><select id="clip"></select></div>
+  <div class="btns" id="condbtns"></div>
+  <p class="mute">Frequency (0–4 kHz, up) against time (across): one line per tracked frequency, with a playhead.</p>
   <canvas id="cv" width="1440" height="380"></canvas>
   <div class="row legend">
+    <span><i class="sw" style="background:var(--t0)"></i>F0 (pitch)</span>
     <span><i class="sw" style="background:var(--t1)"></i>F1</span>
     <span><i class="sw" style="background:var(--t2)"></i>F2</span>
     <span><i class="sw" style="background:var(--t3)"></i>F3</span>
-    <span class="mute">bright lines are the tones you hear</span>
+    <span><i class="sw" style="background:var(--t1);opacity:.35;height:9px"></i>low harmonics (shaded)</span>
+    <span class="mute">bright lines are what a version plays; Speech plays the real voice</span>
   </div>
-  <p class="mute">The single F1 and F3 tones are controls: they show what one tone on another formant carries.</p>
   <p class="mute" id="whisper"></p>
   <p class="mute" id="cliptext"></p>
 </div>
 
 <h2>What Whisper heard</h2>
-<p class="mute">Whisper small.en, a speech-recognition model, transcribed every version of all 20 clips.</p>
+<p class="mute">Whisper small.en, a speech-recognition model that was not told the tones are speech, transcribed every
+version of all 40 clips (20 sentences, two voices). Take the test first if you want to listen without knowing these
+numbers. "Exact" ignores case and punctuation.</p>
 <table><thead><tr><th>Version</th><th class="num">Words right</th><th class="num">Exact sentences</th></tr></thead><tbody id="wbody"></tbody></table>
 
 <footer class="mute">
   <p>Method and numbers: <a href="https://github.com/oaustegard/experiments/tree/main/formant-whistle">formant-whistle</a>
-  in oaustegard/experiments. Formants tracked with Praat (Burg, 5 ms); each tone's loudness follows the energy near its
-  formant. Speech by <a href="https://huggingface.co/n4ze3m/tiny-voca">tiny-voca</a>, a 4.5M-parameter text-to-speech model (its stock female and male voices). Sentences are
-  the Harvard sentences, list 1. Build <span id="build"></span>.</p>
+  in oaustegard/experiments. Formants and pitch tracked with Praat (5 ms steps); each tone's loudness follows the energy
+  near its frequency in the speech. Speech by <a href="https://huggingface.co/n4ze3m/tiny-voca">tiny-voca</a>, a
+  4.5M-parameter text-to-speech model (its stock female and male voices). Sentences are the Harvard sentences, lists 1
+  and 2. Build <span id="build"></span>.</p>
 </footer>
 </main>
 <script>
-const BUILD = "2026-12-14-b";   // keep equal to build.json
+const BUILD = "2026-12-14-c";   // keep equal to build.json
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "formant-whistle", build: BUILD });
 fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
   if (!b || !b.build || b.build === BUILD) return;
@@ -116,28 +150,42 @@ fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).t
 
 const $ = (id) => document.getElementById(id);
 $("build").textContent = BUILD;
-const NAMES = { T2: "One tone (F2)", T12: "Two tones (F1 + F2)", T123: "Three tones (F1 + F2 + F3)", orig: "Speech", T1: "One tone (F1)", T3: "One tone (F3)" };
-const TONES = { T2: [1], T12: [0, 1], T123: [0, 1, 2], orig: [], T1: [0], T3: [2] };
-const STAGES = ["T2", "T12", "T123", "orig"];
+const NAMES = {
+  orig: "Speech", T1: "F1", T2: "F2", T3: "F3", T12: "F1 + F2", T13: "F1 + F3", T23: "F2 + F3", T123: "F1 + F2 + F3",
+  T0: "Pitch (F0)", T01: "F0 + F1", LH: "Low harmonics", LH23: "Low harmonics + F2 + F3",
+};
+const LONG = { T1: "One tone", T2: "One tone", T3: "One tone", T12: "Two tones", T13: "Two tones", T23: "Two tones",
+  T123: "Three tones", LH23: "Low harmonics with two tones", orig: "Speech" };
+const ORDER = ["orig", "T1", "T2", "T3", "T12", "T13", "T23", "T123", "T0", "T01", "LH", "LH23"];
+// What each version sounds: formant tones by index, the F0 tone, the low harmonics.
+const SPEC = { orig: [[0, 1, 2], true, true], T1: [[0]], T2: [[1]], T3: [[2]], T12: [[0, 1]], T13: [[0, 2]], T23: [[1, 2]],
+  T123: [[0, 1, 2]], T0: [[], true], T01: [[0], true], LH: [[], false, true], LH23: [[1, 2], false, true] };
+// The test: per sentence, one version from each pool in turn; pools of three are balanced over the ten sentences.
+const STAGES = [["T1", "T2", "T3"], ["T12", "T13", "T23"], ["T123"], ["LH23"], ["orig"]];
 let DATA = null;
 
 // One audio element for the whole page, so a new play always stops the last one.
 const audio = new Audio();
 audio.preload = "auto";
 let onTick = null;
-function play(cond, clipId) {
+function play(cond, clipId, canvas) {
   audio.pause();
   audio.src = `audio/${cond}/${clipId}.mp3?b=${BUILD}`;
   audio.currentTime = 0;
   const p = audio.play();
   if (p) p.catch((e) => relay.error("play failed", { cond, clipId, err: String(e) }));
   relay.log("play", { cond, clipId });
+  const clip = DATA.clips.find((c) => c.id === clipId);
+  onTick = canvas ? (t, on) => draw(canvas, clip, cond, t, on) : null;
 }
 audio.addEventListener("error", () => relay.error("audio error", { src: audio.src, code: audio.error && audio.error.code }));
 function tick() { if (onTick) onTick(audio.currentTime, !audio.paused); requestAnimationFrame(tick); }
 requestAnimationFrame(tick);
 
-const norm = (s) => s.toLowerCase().replace(/[’]/g, "'").replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
+const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+const TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+const spell = (d) => { const n = +d; return n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : "") : d; };
+const norm = (s) => s.toLowerCase().replace(/[’]/g, "'").replace(/\b\d+\b/g, spell).replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean);
 function wordsRight(ref, hyp) {          // longest common subsequence of words
   const a = norm(ref), b = norm(hyp);
   const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
@@ -145,32 +193,46 @@ function wordsRight(ref, hyp) {          // longest common subsequence of words
     dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
   return [dp[a.length][b.length], a.length];
 }
+function shuffle(xs) { for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; } return xs; }
+function balanced(pool, n) { const out = []; while (out.length < n) out.push(...shuffle([...pool])); return shuffle(out.slice(0, n)); }
+
+function replayButtons(box, clipId, canvas) {
+  box.innerHTML = "";
+  for (const cond of ORDER) {
+    const b = document.createElement("button");
+    b.className = "small"; b.textContent = NAMES[cond];
+    b.onclick = () => { [...box.children].forEach((x) => x.classList.toggle("on", x === b)); play(cond, clipId, canvas); };
+    box.appendChild(b);
+  }
+}
 
 // ---------- test ----------
-let lastText = "";
-let order = [], trial = 0, stage = 0, plays = 0, results = [], current = null;
-function shuffle(xs) { for (let i = xs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [xs[i], xs[j]] = [xs[j], xs[i]]; } return xs; }
+let plan = [], trial = 0, stage = 0, plays = 0, results = [], current = null, lastText = "";
 function startTest() {
-  const sentences = shuffle([...Array(10).keys()]);
+  const base = $("set").value === "1" ? 1 : 11;
+  const sentences = shuffle([...Array(10).keys()].map((i) => i + base));
   const voices = shuffle(["F2", "F2", "F2", "F2", "F2", "M2", "M2", "M2", "M2", "M2"]);
-  order = sentences.map((s, i) => `${voices[i]}-${String(s + 1).padStart(2, "0")}`);
+  const picks = STAGES.map((pool) => balanced(pool, 10));
+  plan = sentences.map((s, i) => ({ clip: `${voices[i]}-${String(s).padStart(2, "0")}`, conds: picks.map((p) => p[i]) }));
   trial = 0; results = [];
-  relay.log("test start", { order });
+  relay.log("test start", { set: $("set").value, plan });
   $("summary").hidden = true; $("test").hidden = true; $("trial").hidden = false;
   showStage(0);
 }
 function showStage(s) {
   stage = s; plays = 0;
-  current = DATA.clips.find((c) => c.id === order[trial]);
-  $("progress").textContent = `Sentence ${trial + 1} of ${order.length}`;
-  const cond = STAGES[s];
-  $("stage").textContent = `${s + 1}. ${NAMES[cond]}`;
+  const step = plan[trial];
+  current = DATA.clips.find((c) => c.id === step.clip);
+  const cond = step.conds[s];
+  $("progress").textContent = `Sentence ${trial + 1} of ${plan.length}`;
+  $("stage").textContent = `${s + 1}. ${LONG[cond]}${cond === "orig" || cond === "T123" || cond === "LH23" ? "" : ` (${NAMES[cond]})`}`;
   $("plays").textContent = "";
   $("guess").value = "";
   $("guessbox").hidden = cond === "orig";
   $("reveal").hidden = cond !== "orig";
-  $("next").textContent = cond === "orig" ? (trial + 1 < order.length ? "Next sentence" : "See results") : "Next";
+  $("next").textContent = cond === "orig" ? (trial + 1 < plan.length ? "Next sentence" : "See results") : "Next";
   if (cond === "orig") reveal();
+  else setTimeout(() => $("guess").focus(), 0);
 }
 function reveal() {
   $("truth").textContent = current.text;
@@ -181,105 +243,130 @@ function reveal() {
     tr.children[1].textContent = r.typed || "—";
     tb.appendChild(tr);
   }
+  replayButtons($("replay"), current.id, $("cv2"));
+  draw($("cv2"), current, "orig", 0, false);
 }
 $("start").onclick = startTest;
 $("again").onclick = startTest;
-$("play").onclick = () => { play(STAGES[stage], current.id); plays++; $("plays").textContent = `played ${plays}×`; };
+$("play").onclick = () => {
+  const cond = plan[trial].conds[stage];
+  play(cond, current.id, cond === "orig" ? $("cv2") : null);
+  plays++; $("plays").textContent = `played ${plays}×`;
+};
 $("guess").addEventListener("keydown", (e) => { if (e.key === "Enter") $("next").click(); });
 $("next").onclick = () => {
-  const cond = STAGES[stage];
+  const cond = plan[trial].conds[stage];
   if (cond !== "orig") {
     const typed = $("guess").value.trim();
     const [right, n] = wordsRight(current.text, typed);
-    const r = { clip: current.id, cond, typed, right, n, plays };
+    const r = { clip: current.id, cond, stage: stage + 1, typed, right, n, plays };
     results.push(r);
     relay.log("guess", r);
     showStage(stage + 1);
     return;
   }
-  audio.pause();
+  audio.pause(); onTick = null;
   trial++;
-  if (trial < order.length) showStage(0); else finish();
+  if (trial < plan.length) showStage(0); else finish();
 };
-$("copy").onclick = async () => {
-  try { await navigator.clipboard.writeText(lastText); $("copied").textContent = "Copied."; }
-  catch (e) { $("copied").textContent = "Copy failed; select the table instead."; }
-};
-$("finish").onclick = () => { audio.pause(); finish(); };
+$("finish").onclick = () => { audio.pause(); onTick = null; finish(); };
 function finish() {
   $("trial").hidden = true; $("summary").hidden = false; $("test").hidden = false;
   const tb = $("sumbody"); tb.innerHTML = "";
   const sum = {};
-  for (const cond of ["T2", "T12", "T123"]) {
+  for (const cond of ORDER.filter((c) => c !== "orig")) {
     const rs = results.filter((r) => r.cond === cond);
     const right = rs.reduce((a, r) => a + r.right, 0), n = rs.reduce((a, r) => a + r.n, 0);
-    sum[cond] = { right, n, sentences: rs.length };
-    const w = DATA.whisper_summary[cond];
+    const first = rs.filter((r) => r.stage === 1);
+    if (rs.length) sum[cond] = { right, n, sentences: rs.length, first_right: first.reduce((a, r) => a + r.right, 0), first_n: first.reduce((a, r) => a + r.n, 0) };
+    if (!rs.length) continue;
+    let wr = 0;   // Whisper on the same clips, scored the same way
+    for (const r of rs) wr += wordsRight(DATA.clips.find((c) => c.id === r.clip).text, DATA.clips.find((c) => c.id === r.clip).whisper[r.cond] || "")[0];
+    sum[cond].whisper_right = wr;
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td>${NAMES[cond]}</td><td class="num">${n ? `${right} / ${n} (${Math.round(100 * right / n)}%)` : "—"}</td>` +
-      `<td class="num">${w.words_correct_total} / ${w.words_total} (${Math.round(100 * w.words_correct_total / w.words_total)}%)</td>`;
+    tr.innerHTML = `<td>${NAMES[cond]}</td><td class="num">${right} / ${n} (${Math.round(100 * right / n)}%)</td>` +
+      `<td class="num">${wr} / ${n} (${Math.round(100 * wr / n)}%)</td>`;
     tb.appendChild(tr);
   }
   relay.log("test done", { sum, results });
   lastText = ["Speech from whistles: my results", ...Object.entries(sum).map(([c, v]) => `${NAMES[c]}: ${v.right}/${v.n} words`),
-    "", ...results.map((r) => `${r.clip} ${r.cond}: "${r.typed}" (${r.right}/${r.n})`)].join("\n");
+    "", ...results.map((r) => `${r.clip} stage ${r.stage} ${NAMES[r.cond]}: "${r.typed}" (${r.right}/${r.n})`)].join("\n");
   try { localStorage.setItem("fw:last-results", JSON.stringify({ when: new Date().toISOString(), sum, results })); } catch (e) {}
+  const box = $("sumreplay"); box.innerHTML = "";
+  for (const id of [...new Set(results.map((r) => r.clip))]) {
+    const clip = DATA.clips.find((c) => c.id === id);
+    const p = document.createElement("p"); p.className = "sent"; p.textContent = clip.text;
+    const btns = document.createElement("div"); btns.className = "btns";
+    box.append(p, btns);
+    replayButtons(btns, id, null);
+  }
 }
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText(lastText); $("copied").textContent = "Copied."; }
+  catch (e) { $("copied").textContent = "Copy failed; select the table instead."; }
+};
 
-// ---------- explore ----------
-let exploreCond = "T2";
+// ---------- drawing ----------
 function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
-function draw(clip, cond, t, playing) {
-  const cv = $("cv"), g = cv.getContext("2d"), W = cv.width, H = cv.height, FMAX = 4000;
+function draw(cv, clip, cond, t, playing) {
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, FMAX = 4000;
+  const [tones, f0on, low] = SPEC[cond];
   g.clearRect(0, 0, W, H);
   const n = clip.f.length, dur = clip.t0 + n * clip.step;
   const x = (sec) => (sec / dur) * W, y = (hz) => H - (hz / FMAX) * H;
+  if (low) {   // shade the voiced frames below 1 kHz
+    g.fillStyle = css("--lh");
+    for (let i = 0; i < n; i++) if (clip.f0[i]) g.fillRect(x(clip.t0 + i * clip.step), y(1000), Math.ceil(W / n) + 1, H - y(1000));
+  }
   g.strokeStyle = css("--line"); g.lineWidth = 1; g.fillStyle = css("--mute"); g.font = "20px system-ui";
   for (const hz of [1000, 2000, 3000]) { g.beginPath(); g.moveTo(0, y(hz)); g.lineTo(W, y(hz)); g.stroke(); g.fillText(`${hz / 1000} kHz`, 8, y(hz) - 6); }
-  const colors = [css("--t1"), css("--t2"), css("--t3")];
-  for (let k = 0; k < 3; k++) {
-    const live = TONES[cond].includes(k) || cond === "orig";
-    g.strokeStyle = colors[k]; g.globalAlpha = live ? 1 : 0.18; g.lineWidth = live ? 4 : 2;
+  const line = (vals, color, live) => {
+    g.strokeStyle = color; g.globalAlpha = live ? 1 : 0.18; g.lineWidth = live ? 4 : 2;
     g.beginPath(); let pen = false;
     for (let i = 0; i < n; i++) {
-      const hz = clip.f[i][k];
+      const hz = vals(i);
       if (!hz) { pen = false; continue; }
       const px = x(clip.t0 + i * clip.step), py = y(hz);
       if (pen) g.lineTo(px, py); else { g.moveTo(px, py); pen = true; }
     }
-    g.stroke();
-  }
-  g.globalAlpha = 1;
+    g.stroke(); g.globalAlpha = 1;
+  };
+  line((i) => clip.f0[i], css("--t0"), !!f0on || !!low);
+  const colors = [css("--t1"), css("--t2"), css("--t3")];
+  for (let k = 0; k < 3; k++) line((i) => clip.f[i][k], colors[k], tones.includes(k));
   if (playing || t > 0) { g.strokeStyle = css("--fg"); g.lineWidth = 2; g.beginPath(); g.moveTo(x(t), 0); g.lineTo(x(t), H); g.stroke(); }
 }
+
+// ---------- explore ----------
+let exploreCond = "T2";
 function exploreClip() { return DATA.clips.find((c) => c.id === $("clip").value); }
 function refreshExplore() {
   const clip = exploreClip();
   [...$("condbtns").children].forEach((b) => b.classList.toggle("on", b.dataset.cond === exploreCond));
   const w = clip.whisper[exploreCond];
-  $("whisper").textContent = exploreCond === "orig" ? `Whisper: "${w}"` : `Whisper heard: "${w || "(nothing)"}"`;
+  $("whisper").textContent = `Whisper heard: "${w || "(nothing)"}"`;
   $("cliptext").textContent = `Sentence: ${clip.text}`;
-  draw(clip, exploreCond, 0, false);
+  draw($("cv"), clip, exploreCond, 0, false);
 }
 
 fetch(`data.json?b=${BUILD}`).then((r) => r.json()).then((d) => {
   DATA = d;
   for (const c of d.clips) {
     const o = document.createElement("option");
-    o.value = c.id; o.textContent = `${c.voice === "F2" ? "Female" : "Male"} voice — sentence ${Number(c.id.slice(-2))}`;
+    o.value = c.id; o.textContent = `Sentence ${Number(c.id.slice(-2))}, ${c.voice === "F2" ? "female" : "male"} voice: ${c.text}`;
     $("clip").appendChild(o);
   }
-  for (const cond of ["T2", "T12", "T123", "orig", "T1", "T3"]) {
+  for (const cond of ORDER) {
     const b = document.createElement("button");
-    b.dataset.cond = cond; b.textContent = NAMES[cond];
-    b.onclick = () => { exploreCond = cond; refreshExplore(); const clip = exploreClip(); play(cond, clip.id);
-      onTick = (t, p) => draw(clip, cond, t, p); };
+    b.className = "small"; b.dataset.cond = cond; b.textContent = NAMES[cond];
+    b.onclick = () => { exploreCond = cond; refreshExplore(); play(cond, exploreClip().id, $("cv")); };
     $("condbtns").appendChild(b);
   }
   $("clip").onchange = () => { audio.pause(); onTick = null; refreshExplore(); };
   refreshExplore();
   const wb = $("wbody");
-  for (const cond of ["orig", "T123", "T12", "T2", "T1", "T3"]) {
+  const rows = ORDER.filter((c) => d.whisper_summary[c]).sort((a, b) => d.whisper_summary[b].words_correct_total - d.whisper_summary[a].words_correct_total);
+  for (const cond of rows) {
     const s = d.whisper_summary[cond];
     const tr = document.createElement("tr");
     tr.innerHTML = `<td>${NAMES[cond]}</td><td class="num">${s.words_correct_total} / ${s.words_total} (${Math.round(100 * s.words_correct_total / s.words_total)}%)</td><td class="num">${s.exact} / ${s.n}</td>`;
