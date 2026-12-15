@@ -272,6 +272,14 @@ def test_every_web_dir_is_listed():
     assert unlisted_web_dirs(manifest) == []
 
 
+def test_every_page_has_an_added_date():
+    """`added` orders the Experiments page (and austegard.com's district card) newest first."""
+    import re as _re
+    manifest = json.loads((EXPERIMENTS_ROOT / "pages.json").read_text(encoding="utf-8"))
+    bad = [e["title"] for e in manifest["pages"] if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", e.get("added") or "")]
+    assert bad == []
+
+
 def test_pages_sitemap_lists_served_pages():
     """The build writes sitemap.xml and pages.json, which the austegard.com search crawler reads."""
     from _lib.pages_site import build, SITE

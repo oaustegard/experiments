@@ -123,13 +123,14 @@ def sitemap_and_index(rows):
     urls, pages = [SITE], []
     for e, links, ext in rows:
         for i, link in enumerate(links):
-            if not ext and not (link.endswith("/") or link.endswith((".html", ".htm"))):
-                continue
+            page = ext or link.endswith(("/", ".html", ".htm"))
+            if i and not page:
+                continue  # a script or data file listed after the page
             u = link if ext else SITE + link
             if not ext:
                 urls.append(u)
             pages.append({"url": u, "title": e["title"], "blurb": e.get("blurb", ""), "experiment": e.get("experiment", ""),
-                          "external": ext, "primary": i == 0})
+                          "added": e.get("added"), "image": SITE + og_rel(e), "external": ext, "primary": i == 0})
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     xml += [f"  <url><loc>{xml_escape(u)}</loc></url>" for u in dict.fromkeys(urls)]
     xml.append("</urlset>")
@@ -185,57 +186,91 @@ def build(out):
 
 
 def index_html(rows):
+    """The Experiments page, in austegard.com's own style (its CSS, fonts and scripts load from the same origin):
+    every listed page newest first, with the order control of the site's district pages, then the experiments'
+    directories on GitHub. This page is also the Experiments district of austegard.com; the site has no other."""
     esc = html.escape
+    rows = sorted(rows, key=lambda r: r[0].get("title", "").lower())
+    rows = sorted(rows, key=lambda r: r[0].get("added") or "9999-99-99", reverse=True)
+
     def item(e, links, ext):
-        more = ""
-        if len(links) > 1:
-            more = '<p class="more">' + " · ".join(f'<a href="{esc(l)}">{esc(Path(l).stem)}</a>' for l in links) + "</p>"
-        exp = esc(e.get("experiment", ""))
-        return (f'<li><a class="thumb" href="{esc(links[0])}"><img src="{esc(og_rel(e))}" width="1200" height="630" loading="lazy" alt="{esc(e["title"])}"></a>'
-                f'<a href="{esc(links[0])}">{esc(e["title"])}</a>{" <span class=ext>↗</span>" if ext else ""}'
-                f'<p>{esc(e.get("blurb", ""))}</p>{more}'
-                f'<small><a href="https://github.com/oaustegard/experiments/tree/main/{exp}">{exp}</a></small></li>')
+        href = links[0]
+        mark = ' <span class="ext-mark" title="Hosted elsewhere on the site">&#8599;</span>' if ext else ""
+        return (f'      <li data-added="{esc(e.get("added") or "")}"><a href="{esc(href)}">'
+                f'<img class="thumb" src="{esc(og_rel(e))}" alt="" width="1200" height="630" loading="lazy" decoding="async">'
+                f'<span class="nm">{esc(e["title"])}{mark}</span><span class="sub">{esc(e.get("blurb", ""))}</span></a></li>')
+
     items = "\n".join(item(*r) for r in rows)
+    dirs = sorted({r[0].get("experiment", "") for r in rows} - {""})
+    writeups = "\n".join(f'      <li><a class="ext" rel="noopener" href="https://github.com/oaustegard/experiments/tree/main/{esc(d)}/">{esc(d)}</a></li>' for d in dirs)
+    n = len(rows)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Experiments: full index</title>
-<meta name="description" content="Every interactive page in oaustegard/experiments, generated from the repository.">
-<meta property="og:title" content="Experiments: full index">
-<meta property="og:description" content="Every interactive page in oaustegard/experiments.">
+<meta name="ai-disclosure" content="ai-assisted">
+<title>Experiments | Oskar Austegard</title>
+<meta name="description" content="Every interactive page from the oaustegard/experiments repository, newest first: in-browser models on hand-written WebGPU kernels, WebGPU toys, audio, SVG animation and math notes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Experiments">
+<meta property="og:description" content="Every interactive page from the oaustegard/experiments repository, newest first.">
 <meta property="og:image" content="{SITE}og/index.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<style>
-:root {{ --bg: #fbfaf7; --fg: #1d1f24; --dim: #5d6370; --accent: #2f5d8a; --rule: #e3e0d8; color-scheme: light; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --bg: #14161b; --fg: #e6e4df; --dim: #9aa0ab; --accent: #8db4dc; --rule: #2a2d35; color-scheme: dark; }} }}
-body {{ background: var(--bg); color: var(--fg); font: 17px/1.55 Georgia, "Iowan Old Style", serif; margin: 0; padding-block: 48px; padding-inline: 16px; }}
-main {{ max-width: 1120px; margin: 0 auto; }}
-h1 {{ font-weight: 400; font-size: 34px; margin: 0; }}
-.lede {{ color: var(--dim); margin: 8px 0 32px; max-width: 680px; }}
-ul {{ list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 28px 22px; }}
-li {{ border-top: 1px solid var(--rule); padding-top: 14px; min-width: 0; }}
-a.thumb {{ display: block; margin-bottom: 10px; }}
-a.thumb img {{ display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; border: 1px solid var(--rule); border-radius: 6px; background: var(--rule); }}
-li > a {{ font-size: 21px; color: var(--accent); text-decoration: none; }}
-li > a:hover {{ text-decoration: underline; }}
-li p {{ margin: 4px 0 2px; }}
-small, .ext {{ color: var(--dim); font: 13px ui-monospace, Menlo, monospace; }}
-small a {{ color: var(--dim); }}
-.more a {{ color: var(--accent); }}
-</style>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f0f1eb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12140f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/fraunces-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles/style.css">
+<style>.ext-mark{{color:var(--dim,#6b7069);font-weight:400}}</style>
+<script src="/scripts/weather.js" defer></script>
 </head>
-<body>
-<main>
-<h1>Experiments: full index</h1>
-<p class="lede">Every interactive page in <a href="https://github.com/oaustegard/experiments" style="color:var(--accent)">oaustegard/experiments</a>, generated from the repository on each push. For a short hand-picked selection, see the <a href="https://austegard.com/lab/" style="color:var(--accent)">Lab</a> on austegard.com. Each entry links its experiment's directory, where the writeup and code live. ↗ marks a page hosted elsewhere.</p>
-<ul>
+<body data-sheet="band" style="--band-h:200px">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="sheet-bar">
+  <div class="in">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/"><b lang="nb">Kartblad</b> Flat&oslash;y</a><span class="sep" aria-hidden="true">/</span><a href="/tools.html">Tools</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Experiments</span></nav>
+    <p class="coords">60.537&deg; N 5.269&deg; E</p>
+  </div>
+</header>
+
+<main id="main">
+  <div class="in sec-end">
+    <header class="page-head">
+      <p class="kicker"><b lang="nb">Distrikt</b> &middot; District</p>
+      <h1>Experiments</h1>
+      <p class="lede">Every interactive page from the experiments repo, newest first: {n} of them</p>
+    </header>
+    <p class="measure">Pages from the <a class="ext" rel="noopener" href="https://github.com/oaustegard/experiments">oaustegard/experiments</a> repository: models running in the browser on hand-written WebGPU kernels, WebGPU toys, audio, SVG animation and math notes. This list is generated from the repository on each push. &#8599; marks a page that lives elsewhere on the site; each experiment&rsquo;s writeup, code and data are in its directory, listed under Writeups.</p>
+    <div class="sort-ctl" role="group" aria-label="Order of the experiments" hidden><span class="kicker">Order</span><button type="button" data-sort="new" aria-controls="tools-list" aria-pressed="true">Newest</button><button type="button" data-sort="az" aria-controls="tools-list" aria-pressed="false">A&ndash;Z</button></div>
+    <ul class="place-list" id="tools-list">
 {items}
-</ul>
+    </ul>
+    <script src="/scripts/sort-list.js" defer></script>
+
+    <h2 id="h-readmes">Writeups</h2>
+    <p class="measure">Each experiment&rsquo;s directory on GitHub, with its writeup, code and data.</p>
+    <ul class="t-list t-cols">
+{writeups}
+    </ul>
+  </div>
 </main>
+<footer class="site-foot">
+  <svg class="oscar" viewBox="0 0 64 40" role="img" aria-label="Scram!"><svg x="0" y="0" width="64" height="64" viewBox="0 0 16 16"><use href="#oscar"/></svg></svg>
+  <div class="in">
+    <div class="foot-row">
+      <p><a href="/">austegard.com</a> &middot; <a href="/tools.html">Tools</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="/feed.xml">Feed</a></p>
+      <p class="attrib">Kartdata &copy; Kartverket (CC BY 4.0)</p>
+    </div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="oscar" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="var(--fur)" d="M4 0h8v1H4zM2 1h12v1H2zM1 2h14v1H1zM0 3h16v6H0zM1 9h14v5H1zM2 14h12v1H2zM4 15h8v1H4z"/><path fill="var(--fur-d)" d="M9 2h1v1H9zM0 5h1v1H0zM15 6h1v1h-1zM2 8h1v1H2zM5 8h6v1H5zM13 8h1v1h-1zM5 14h1v1H5zM10 14h1v1h-1zM12 14h1v1h-1z"/><path fill="var(--fur-l)" d="M4 1h1v1H4zM10 1h1v1h-1zM2 2h1v1H2zM12 2h1v1h-1zM14 13h1v1h-1zM3 14h1v1H3z"/><path fill="var(--brow)" d="M3 3h2v1H3zM11 3h2v1h-2zM4 4h3v1H4zM9 4h3v1H9z"/><path fill="var(--eye)" d="M3 5h4v1H3zM9 5h4v1H9zM3 6h1v2H3zM6 6h1v2H6zM9 6h1v2H9zM12 6h1v2h-1z"/><path fill="var(--dark)" d="M4 6h2v2H4zM10 6h2v2h-2zM2 9h12v1H2zM2 10h3v1H2zM11 10h3v1h-3zM2 11h2v2H2zM12 11h2v2h-2zM3 13h2v1H3zM11 13h2v1h-2zM6 14h4v1H6z"/><path fill="var(--o-tongue)" d="M5 10h6v1H5zM4 11h8v2H4zM5 13h6v1H5z"/></symbol></svg>
+</footer>
 </body>
 </html>
 """

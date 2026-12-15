@@ -1,33 +1,38 @@
 {
-  "_doc": "Pages published to https://austegard.com/experiments/ by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails.",
+  "_doc": "Pages published to https://austegard.com/experiments/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
       "title": "Glow Garden: a Bevy scene on WebGPU",
       "experiment": "bevy-webgpu",
+      "added": "2026-12-14",
       "path": "bevy-webgpu/web",
       "blurb": "A small 3D scene written in Rust with the Bevy 0.20 game engine and compiled to WebAssembly: a gold ring around a glowing core, spheres in a sweep of metals and plastics, neon-banded pillars, two wandering coloured lights, cascaded shadows, bloom and fog. Drag to orbit, pinch or scroll to zoom, tap the floor to launch bouncing orbs. Needs WebGPU; 5.9 MB gzipped"
     },
     {
       "title": "Glow Garden on Three.js",
       "experiment": "glow-garden-three",
+      "added": "2026-12-15",
       "path": "glow-garden-three/web",
       "blurb": "The Bevy Glow Garden scene ported to Three.js r187 and its WebGPU renderer: the same gold ring, sweep of material spheres, neon pillars, wandering lights, cascaded shadows, bloom, fog, orbit camera and tap-to-launch orbs, for comparing engines on download size and frame rate. 266 KB gzipped against Bevy's 5.9 MB. Needs WebGPU"
     },
     {
       "title": "Glow Garden on Babylon.js",
       "experiment": "glow-garden-babylon",
+      "added": "2026-12-15",
       "path": "glow-garden-babylon/web",
       "blurb": "The Bevy Glow Garden scene ported to Babylon.js 9.40 on its WebGPU engine: the same gold ring, sweep of material spheres, neon pillars, wandering lights, cascaded shadows, bloom, fog, orbit camera and tap-to-launch orbs, for comparing engines on download size and frame rate. 647 KB gzipped against Bevy's 5.9 MB. Needs WebGPU"
     },
     {
       "title": "What are the odds? Enterprise IT risk",
       "experiment": "micro-incidents",
+      "added": "2026-12-02",
       "path": "micro-incidents/web",
       "blurb": "Enterprise IT risks as plain 1-in-N odds on one log scale: a phishing email clicked, a hard drive dying today, a git commit leaking a password, set against an ordinary company's daily risk. 58 rows, each from a published count with its source, a likely range and a calculator, plus a comparer that turns any two risks into how many times likelier and how often each goes wrong"
     },
     {
       "title": "Unlimited-SVG, packed",
       "experiment": "unlimited-svg-pack",
+      "added": "2026-12-08",
       "path": [
         "unlimited-svg-pack/web",
         "_lib/wgsl/runtime.js",
@@ -38,18 +43,21 @@
     {
       "title": "PaddleOCR-VL, packed",
       "experiment": "paddleocr-vl-pack",
+      "added": "2026-12-03",
       "path": "paddleocr-vl-pack/web",
       "blurb": "PaddlePaddle's PaddleOCR-VL-1.8 (0.9B) reading text, tables, formulas and charts in the tab on hand-written WebGPU kernels, from 8-bit or 4-bit weight packs or the original bf16 weights, with the PP-DocLayoutV4 layout model in front: find the regions of a page, then read each with the VLM or with the much smaller PP-OCRv6, sending only regions with inline math to the VLM"
     },
     {
       "title": "Granite Docling, packed",
       "experiment": "docling-v2-pack",
+      "added": "2026-12-01",
       "path": "docling-v2-pack/web",
       "blurb": "IBM's Granite Docling V2 500M turning a page image or PDF into DocLang (headings, text, tables, formulas, pictures, each with its box and reading order) in the tab on hand-written WebGPU kernels: an int8 pack (488 MB) by default, IBM's exact bf16 weights (857 MB) as an option, with boxes over the page, a rendered preview and Markdown export"
     },
     {
       "title": "Cohere Transcribe 2 Nano, packed",
       "experiment": "cohere-transcribe-pack",
+      "added": "2026-12-08",
       "path": [
         "cohere-transcribe-pack/web",
         "_lib/wgsl/runtime.js",
@@ -60,48 +68,56 @@
     {
       "title": "Whisper, packed",
       "experiment": "whisper-pack",
+      "added": "2026-11-21",
       "path": "whisper-pack/web",
       "blurb": "Speech to text in the tab on your GPU: OpenAI's Whisper from quantized weight packs on hand-written WebGPU kernels, with an English-optimized build and an all-languages build of each size (28 MB for tiny to 412 MB for large-v3-turbo)"
     },
     {
       "title": "Haiku delegation skills",
       "experiment": "haiku-delegation-skills",
+      "added": "2026-11-18",
       "path": "haiku-delegation-skills",
       "blurb": "21 skills from oaustegard/claude-skills for handing work to Claude Haiku 5.5, grouped by job: routing and prompting, launching, per-item workers, swarms, fan-out from chat, and domain skills with a Haiku option, each with when to use it"
     },
     {
       "title": "Page to Markdown",
       "experiment": "indra-browser",
+      "added": "2026-11-18",
       "path": "indra-browser/web",
       "blurb": "A scanned page, photo or PDF turned into markdown on your GPU: Datalab's Indra OCR (12M parameters) ported to WebGPU, reproducing the Python package line for line, with 4 MB of fp16 models and per-script recognizers and word models fetched on first need"
     },
     {
       "title": "Packed OCR",
       "experiment": "ppocr-pack",
+      "added": "2026-11-24",
       "path": "ppocr-pack/web",
       "blurb": "PaddlePaddle's PP-OCRv6 text detection and recognition in the tab, with the weights packed to 8-bit integers (1.6 MB for tiny, 6.3 MB for small, gzipped) and run on hand-written WebGPU kernels with no onnxruntime: boxes over your image, the text in reading order, and the time each stage took"
     },
     {
       "title": "Tesseract on the GPU",
       "experiment": "tesseract-gpu",
+      "added": "2026-11-19",
       "path": "tesseract-gpu/web",
       "blurb": "A scanned page read on your GPU by Tesseract's LSTM recognizer, ported to WebGPU and checked against Tesseract 5.3.4 output for output. Each line is flat-fielded and cropped to its ink first, which reads better than stock Tesseract, and any of the 320 tessdata models loads straight from GitHub"
     },
     {
       "title": "Doom by Rollouts",
       "experiment": "doom-planner",
+      "added": "2026-11-12",
       "path": "doom-planner/web",
       "blurb": "A Doom player that decides by trying each move in copies of the game: four times a second it copies the running game 90 times, plays each of 30 options under three different random-number seeds for a second and a half, and plays the option that worked out best. Videos of three five-minute runs of E1M1"
     },
     {
       "title": "Soap Film",
       "experiment": "soap-film",
+      "added": "2026-11-10",
       "blurb": "A soap film simulated on the GPU: tilt to pour it, drag to blow on it, tap to pop it. Thickness plays the part of density, and every colour is computed from the film's thickness by thin-film interference",
       "url": "https://austegard.com/fun-and-games/soap-film.html"
     },
     {
       "title": "Splat Diffusion",
       "experiment": "splat-diffusion",
+      "added": "2026-11-07",
       "path": "splat-diffusion/web",
       "blurb": "A diffusion model written by hand in WGSL generates a texture as 512 or 1,024 opaque, layered splats with their own edge sharpness, in about a tenth of a second on a Mac: one shader paints them, so the tile repeats seamlessly, stays sharp at any zoom, and exports as a WGSL function",
       "image": "splat-diffusion/web/og.jpg"
@@ -109,6 +125,7 @@
     {
       "title": "Animal Diffusion",
       "experiment": "wgsl-image-diffusion",
+      "added": "2026-11-07",
       "path": "wgsl-image-diffusion/web",
       "image": "wgsl-image-diffusion/web/og.jpg",
       "blurb": "Pick cat, dog or wild animal and a 23M-parameter diffusion model with self-attention, written by hand in WGSL, draws a 64×64 face on your GPU, showing each denoising step: 0.4 s for 24 steps on a Mac. Trained on AFHQv2; a face model trained on CelebA follows"
@@ -116,12 +133,14 @@
     {
       "title": "Texture Diffusion",
       "experiment": "wgsl-diffusion",
+      "added": "2026-11-07",
       "path": "wgsl-diffusion/web",
       "blurb": "Pick a texture class and an 8.4M-parameter diffusion model, written by hand in WGSL, dreams a seamless tile of it on your GPU and repeats it across the screen: 0.4 s at 128×128 and 3.7 s at 512×512 on a Mac, 47 classes from the Describable Textures Dataset"
     },
     {
       "title": "Texture Collage",
       "experiment": "texture-collage",
+      "added": "2026-11-07",
       "path": [
         "texture-collage/web",
         "wgsl-diffusion/web/diffusion.js",
@@ -133,6 +152,7 @@
     {
       "title": "Splat Collage",
       "experiment": "texture-collage",
+      "added": "2026-11-07",
       "slug": "texture-collage-splat",
       "path": [
         "texture-collage/splat/index.html",
@@ -154,6 +174,7 @@
     {
       "title": "Decision Spike Creator",
       "experiment": "decider-lora-creator",
+      "added": "2026-11-05",
       "path": [
         "decider-lora-creator/web",
         "ettin-wgsl-train/web/train.js",
@@ -166,6 +187,7 @@
     {
       "title": "Embedding Adapter Creator",
       "experiment": "embed-lora-creator",
+      "added": "2026-12-12",
       "path": [
         "embed-lora-creator/web",
         "kb-packer-web/vendor/lexkb-web.mjs",
@@ -181,18 +203,21 @@
     {
       "title": "Sky Labeler starters",
       "experiment": "sky-labeler-starters",
+      "added": "2026-12-04",
       "path": "sky-labeler-starters/out",
       "blurb": "Starter labels for Sky Labeler: Claude Sonnet's answers on about 1,100 Bluesky posts for Topic, Sentiment, Shitpost, Sarcasm and Rage bait, each with a 90 KB spike trained on them through one shared decision head. The extension downloads them on install; each file also imports by hand."
     },
     {
       "title": "Bluesky Account Decider",
       "experiment": "bsky-account-decider",
+      "added": "2026-11-05",
       "path": "bsky-account-decider/web",
       "blurb": "Type a Bluesky handle: a 10 MB model on your GPU reads its latest posts and says human, bot, organization or feed, how much it posts about AI, in what role and with what attitude. Taught by Claude Sonnet"
     },
     {
       "title": "Spiky Ball Decider",
       "experiment": "adapter-library",
+      "added": "2026-11-05",
       "path": [
         "adapter-library/web",
         "_lib/wgsl/runtime.js",
@@ -203,6 +228,7 @@
     {
       "title": "Browser Decider",
       "experiment": "browser-decider",
+      "added": "2026-11-05",
       "path": [
         "browser-decider/web",
         "_lib/wgsl/runtime.js",
@@ -213,126 +239,147 @@
     {
       "title": "Edgewalk: is it a sandwich?",
       "experiment": "edgewalk",
+      "added": "2026-11-25",
       "path": "edgewalk/web",
       "blurb": "Start from a food the model can't decide on, change it one piece at a time (bun, filling, sauce, what the menu calls it) and keep the model stuck between 35% and 65% while you turn it into something else entirely"
     },
     {
       "title": "Strudel FM with taste",
       "experiment": "strudel-taste",
+      "added": "2026-11-25",
       "path": "strudel-taste/web",
       "blurb": "A generative radio station that learns what you like: each four-bar phrase is picked from eight candidates by a model trained in the tab from your likes and skips. A 10 MB decision model on your GPU is the opt-in alternative, and lost in simulation"
     },
     {
       "title": "WGSL Forge Gallery",
       "experiment": "wgsl-forge",
+      "added": "2026-11-01",
       "path": "wgsl-forge/web",
       "blurb": "Shaders compiled from SVG files and Python scenes, minified and running live: each one computes every shape's distance at each pixel, so it stays sharp at any zoom"
     },
     {
       "title": "Images as Shaders",
       "experiment": "image-to-wgsl",
+      "added": "2026-11-02",
       "path": "image-to-wgsl/web",
       "blurb": "Six photographs, each stored as one WGSL shader of 1,024 soft ellipses that paints itself in, coarse to fine, beside AVIF and WebP files of the same size. As compression it loses: AVIF scores 3.9 to 6.8 dB higher. You can fit your own image on your GPU, up to 8,192 ellipses, and zoom in: the shader stays smooth while the image files show their pixels"
     },
     {
       "title": "Force Touch Probe",
       "experiment": "force-touch",
+      "added": "2026-11-01",
       "path": "force-touch/web",
       "blurb": "What a phone browser reports about how hard a thumb presses: pressure, contact size and the phone's own motion, sent live to an observing Claude session"
     },
     {
       "title": "Tilt Rally (moved)",
       "experiment": "tilt-racer",
+      "added": "2026-10-31",
       "path": "tilt-racer/web",
       "blurb": "Moved to austegard.com/games/tilt-rally/; this address redirects there"
     },
     {
       "title": "Pulse From Video",
       "experiment": "pulse-video",
+      "added": "2026-10-29",
       "path": "pulse-video/web",
       "blurb": "Eulerian video magnification on the GPU: the camera's colour changes at heart-rate frequencies, amplified 60 times so the flush of blood in your face shows, with a heart-rate estimate and how much auto-exposure is faking it. A curiosity, not a medical device"
     },
     {
       "title": "Camera Resonator",
       "experiment": "camera-resonator",
+      "added": "2026-10-29",
       "path": "camera-resonator/web",
       "blurb": "Move in front of the camera to strike a virtual steel plate or a row of bells where the motion is; thousands of modes summed on the GPU per 10 ms block, with dropouts and latency on screen"
     },
     {
       "title": "Paper Drum",
       "experiment": "paper-drum",
+      "added": "2026-10-29",
       "path": "paper-drum/web",
       "blurb": "Draw a drum on paper and tap it: the camera finds your fingertip, the microphone hears the tap, and the GPU rings a drum skin with the shape you drew"
     },
     {
       "title": "Room Drum",
       "experiment": "room-drum",
+      "added": "2026-10-29",
       "path": "room-drum/web",
       "blurb": "Edges in the camera image become the walls of a drum skin that the GPU steps once per audio sample; tap or move inside a shape to hear how a drum of that outline rings"
     },
     {
       "title": "Like Poll",
       "experiment": "bsky-like-poll",
+      "added": "2026-10-27",
       "blurb": "Bluesky poll builder: sign in, type a question and options, and it posts a thread people vote on with likes; the counter drops anyone who liked more than one option",
       "url": "https://austegard.com/bsky/like-poll.html"
     },
     {
       "title": "Lantern Eel",
       "experiment": "lantern-eel",
+      "added": "2026-10-27",
       "blurb": "Snake in the deep sea, steered by tilt: the light fades with depth until only the eel's lure shows the way; lanternfish flee, jellyfish rise, pearls let you phase. Installable PWA",
       "url": "https://austegard.com/fun-and-games/lantern-eel/"
     },
     {
       "title": "Scoop",
       "experiment": "scoop",
+      "added": "2026-10-27",
       "blurb": "Minesweeper with dog poop: sweep the long grass, bag the heaps, and step in one to set off the whole lawn. A WebGPU reskin of Sounding. Installable PWA",
       "url": "https://austegard.com/fun-and-games/scoop/"
     },
     {
       "title": "Sounding",
       "experiment": "sounding",
+      "added": "2026-10-27",
       "blurb": "Minesweeper drawn by one WebGPU fragment shader: sonar pings, rippling flood openings, glowing beacons, and a chain detonation with a shockwave and GPU particles. Installable PWA",
       "url": "https://austegard.com/fun-and-games/sounding/"
     },
     {
       "title": "Plumb",
       "experiment": "plumb",
+      "added": "2026-10-26",
       "blurb": "Falling blocks for the phone: tilt to steer, tip to drop faster, jab to hard-drop, shake to hold; SVG well over a WebGPU dust field that pools under real gravity. Installable PWA",
       "url": "https://austegard.com/fun-and-games/plumb/"
     },
     {
       "title": "Raking Light",
       "experiment": "raking-light",
+      "added": "2026-10-26",
       "blurb": "Relights flat SVG on the GPU: paint order becomes a heightfield, compute passes add bevels and ambient occlusion, and Kelvin lights cast soft ray-marched shadows",
       "url": "https://austegard.com/fun-and-games/raking-light.html"
     },
     {
       "title": "Refractometer",
       "experiment": "refractometer",
+      "added": "2026-10-24",
       "path": "refractometer/web",
       "blurb": "Sweeps WebGPU kernel configurations on your GPU, checks each against a JS reference, and saves the fastest per adapter with the performance cliffs around it"
     },
     {
       "title": "Two Prisms",
       "experiment": "prism-audio",
+      "added": "2026-10-24",
       "path": "prism-audio/web",
       "blurb": "Five-band spectral audio processor in one WGSL dispatch: FFT, per-band compressor, gate, freeze and mute, inverse FFT, with a live waterfall and the GPU round trip measured against the block length"
     },
     {
       "title": "Bit-Plane Dispersion Scan",
       "experiment": "bitplane-scan",
+      "added": "2026-10-24",
       "path": "bitplane-scan/web",
       "blurb": "Exact int8 top-K search in WebGPU that reads the corpus one bit plane at a time and prunes candidates with provable bounds; compares results, survivor counts and bytes read against brute force"
     },
     {
       "title": "Self-painting SVG",
       "experiment": "svg-timeline",
+      "added": "2026-10-23",
       "path": "svg-timeline/web/index.html",
       "blurb": "Any picture becomes one SVG that sketches itself in charcoal, paints itself in and falls apart; built in the page, no JavaScript in the output"
     },
     {
       "title": "Starry Night, painting itself",
       "experiment": "svg-timeline",
+      "added": "2026-10-23",
       "path": "svg-timeline/starry-timeline.svg",
       "blurb": "A traced Starry Night sketched, painted, taken to night and dawn, then dismantled on a 48 s loop: one SVG, CSS keyframes from a small timeline compiler, no JavaScript",
       "slug": "svg-timeline-starry"
@@ -340,42 +387,49 @@
     {
       "title": "Live camera tagger",
       "experiment": "live-tagger",
+      "added": "2026-10-23",
       "path": "live-tagger/web",
       "blurb": "Point your phone camera at something: MobileCLIP-S0 on WebGPU tags each frame against 4,585 tags embedded ahead of time, with no text model in the page"
     },
     {
       "title": "Image to SVG in the browser",
       "experiment": "svg-in-browser",
+      "added": "2026-10-23",
       "path": "svg-in-browser/web",
       "blurb": "image-to-svg ported to the page: k-means in WGSL (JavaScript fallback), pixel-edge tracing and image-to-svg 1.9.0's compact output, all client-side"
     },
     {
       "title": "Warhol palette cycle",
       "experiment": "svg-palette-cycle",
+      "added": "2026-10-23",
       "path": "svg-palette-cycle/cat-cycle.svg",
       "blurb": "One traced cat drawn four times, cycling four palettes with @property colors and offset keyframes; 72 KB, no JavaScript"
     },
     {
       "title": "Navier–Stokes term by term",
       "experiment": "navier-stokes-explainer",
+      "added": "2026-10-19",
       "path": "navier-stokes-explainer/web",
       "blurb": "Interactive WebGPU explainer: the four terms, Reynolds number, vortex stretching, the Beale–Kato–Majda criterion and the 2026 forced blowup results"
     },
     {
       "title": "Bluesky Image Search",
       "experiment": "bsky-image-search",
+      "added": "2026-10-21",
       "url": "https://austegard.com/bsky/image-search/",
       "blurb": "Search 16,878 popular Bluesky images by what is in them: EmbeddingGemma 2 embedded the images, the index is 2-bit codes the GPU scans in a few milliseconds, and a 4-layer cut of EG2 embeds your query in the page, with no server"
     },
     {
       "title": "Three Query Embedders",
       "experiment": "ettin-native",
+      "added": "2026-10-21",
       "url": "https://austegard.com/bsky/embedders/",
       "blurb": "One search box, three small query embedders side by side on 61,686 Bluesky posts: Ettin-17m, leaf-ir and a 4-layer cut of EmbeddingGemma 2, each on hand-written WebGPU kernels with a 2-bit index, timing cold starts and showing where their top 10s overlap. Works offline once cached"
     },
     {
       "title": "EmbeddingGemma 2 search on WebGPU",
       "experiment": "embeddinggemma2-webgpu-tail",
+      "added": "2026-10-18",
       "path": [
         "embeddinggemma2-webgpu-tail/web",
         "_lib/wgsl/retrieval.js"
@@ -385,6 +439,7 @@
     {
       "title": "EG2 query encoder in hand-written WGSL",
       "experiment": "eg2-wgsl-engine",
+      "added": "2026-10-21",
       "path": [
         "eg2-wgsl-engine/web",
         "_lib/wgsl/runtime.js",
@@ -395,30 +450,35 @@
     {
       "title": "EG2 training targets on WebGPU",
       "experiment": "eg2-query-student",
+      "added": "2026-10-20",
       "path": "eg2-query-student/web",
       "blurb": "Embeds 110,605 query-shaped texts with EmbeddingGemma 2 on the browser's GPU and saves int8 shards, the training targets for a small query encoder distilled into EG2's space"
     },
     {
       "title": "Delegation skill map",
       "experiment": "delegation-skill-map",
+      "added": "2026-10-14",
       "path": "delegation-skill-map",
       "blurb": "14 agent and delegation skills compared: frontmatter, boundaries, a decision path and cut candidates"
     },
     {
       "title": "The Second Sky",
       "experiment": "second-sky",
+      "added": "2026-10-11",
       "url": "https://muninn.austegard.com/scratch/second-sky/",
       "blurb": "140 constellations of an invented people, drawn on the real stars by 1,843 Haiku calls"
     },
     {
       "title": "Latent Calculator",
       "experiment": "latent-calculator",
+      "added": "2026-09-07",
       "path": "latent-calculator/web",
       "blurb": "A frozen SmolLM2-135M doing arithmetic through a calculator wired between its layers, in the browser"
     },
     {
       "title": "Latent Calculator demo",
       "experiment": "latent-calculator",
+      "added": "2026-09-06",
       "path": "latent-calculator/demo.html",
       "blurb": "Explainer page: how the operands are read from layer 16 and the result written back",
       "slug": "latent-calculator-demo"
@@ -426,30 +486,35 @@
     {
       "title": "In-browser taxonomy classifier",
       "experiment": "hypothetical-classification",
+      "added": "2026-08-31",
       "path": "hypothetical-classification/demo",
       "blurb": "gte-small snaps free text onto Wayfair's 860 WANDS product classes, with no server"
     },
     {
       "title": "Snooker Break Simulator",
       "experiment": "snooker-break",
+      "added": "2026-07-28",
       "path": "snooker-break/snooker-break.html",
       "blurb": "Break simulator: the traditional apex strike against Murphy's third-red break"
     },
     {
       "title": "Procedural Lion",
       "experiment": "threejs-lion",
+      "added": "2026-09-10",
       "path": "threejs-lion/index.html",
       "blurb": "A cartoon lion rebuilt procedurally in three.js, with about 3,000 swept-tube hair strands"
     },
     {
       "title": "Geezer Goon",
       "experiment": "geezer-goon-video",
+      "added": "2026-09-24",
       "path": "geezer-goon-video/v2/web",
       "blurb": "Animated music video for the Wednesday-ride song, driven by the ride's real Strava data"
     },
     {
       "title": "Strudel FM, before and after",
       "experiment": "strudel-fm-melody",
+      "added": "2026-09-27",
       "path": [
         "strudel-fm-melody/before.html",
         "strudel-fm-melody/after.html",
@@ -461,36 +526,42 @@
     {
       "title": "A Growth Race for Erdős–Gyárfás",
       "experiment": "erdos-gyarfas",
+      "added": "2026-07-28",
       "path": "erdos-gyarfas/note.html",
       "blurb": "Research note with partial results on an open problem in graph theory"
     },
     {
       "title": "KB Packer",
       "experiment": "kb-packer-web",
+      "added": "2026-10-11",
       "url": "https://austegard.com/ai-tools/kb-packer.html",
       "blurb": "Build a portable knowledgebase skill in the browser"
     },
     {
       "title": "X-ray glasses",
       "experiment": "xray-glasses",
+      "added": "2026-10-24",
       "url": "https://austegard.com/fun-and-games/xray-glasses/",
       "blurb": "Point the camera at a person, cat or dog: MediaPipe Pose or RTMPose (AP-10K) finds the joints and a WebGPU shader draws a fitted skeleton over a radiograph view of the feed, all on the device"
     },
     {
       "title": "GPU Bridge",
       "experiment": "gpu-bridge",
+      "added": "2026-10-25",
       "path": "gpu-bridge/web",
       "blurb": "Runs WebGPU jobs that Claude Code sessions push to a private GitHub repo on this machine's GPU, commits the results back and wakes the session"
     },
     {
       "title": "Port Pair",
       "experiment": "port-pair",
+      "added": "2026-12-06",
       "path": "port-pair/web",
       "blurb": "A bookmarklet that joins a claude.ai tab and a gemini.google.com tab with one MessagePort: each tab opens a switchboard popup, the popups meet in a SharedWorker that hands each a port, and the tabs keep talking after the popups close. Either tab can pass its latest reply into the other's input box, or both can relay back and forth for a set number of hops"
     },
     {
       "title": "Voice Loop",
       "experiment": "voice-loop",
+      "added": "2026-10-30",
       "path": [
         "voice-loop/web",
         "lfm-wgsl/web/lfm.js",
@@ -505,6 +576,7 @@
     {
       "title": "Olmicro 275M",
       "experiment": "olmicro-wgsl",
+      "added": "2026-11-30",
       "path": [
         "olmicro-wgsl/web",
         "gpu-bridge/web/relay.js",
@@ -515,6 +587,7 @@
     {
       "title": "SPECTER3-late search",
       "experiment": "specter3-late-wgsl",
+      "added": "2026-12-09",
       "path": [
         "specter3-late-wgsl/web",
         "gpu-bridge/web/relay.js",
@@ -525,12 +598,14 @@
     {
       "title": "DOOM Arena",
       "experiment": "trm-doom",
+      "added": "2026-10-30",
       "path": "trm-doom/web",
       "blurb": "The TRM bot plays gPu(doom) on this device's GPU, level after level, restarting a level that stops making progress, and ships a log of every attempt back to the Claude session through the GPU-bridge repo"
     },
     {
       "title": "Experiments Atlas",
       "experiment": "experiments-atlas",
+      "added": "2026-11-07",
       "path": "experiments-atlas/web",
       "blurb": "A clustered mind map of every experiment in this repo: 217 experiments in 12 themed clusters, with search, fold and unfold per cluster, and a link to each directory",
       "image": "experiments-atlas/web/og.png"
@@ -538,6 +613,7 @@
     {
       "title": "Browser NER",
       "experiment": "gliner-browser",
+      "added": "2026-11-11",
       "path": [
         "gliner-browser/web",
         "_lib/wgsl/runtime.js",
@@ -548,30 +624,35 @@
     {
       "title": "Kokoro in the browser",
       "experiment": "kokoro-web",
+      "added": "2026-11-13",
       "path": "kokoro-web/web",
       "blurb": "Kokoro-82M text-to-speech on onnxruntime-web with every word timed: an 88 MB model (int8 vocoder, fp16 where durations and pitch are set) that matches PyTorch's word times exactly, highlighting each word as it is spoken"
     },
     {
       "title": "Understanding droids",
       "experiment": "formant-whistle",
+      "added": "2026-12-14",
       "path": "formant-whistle/web",
       "blurb": "A C-3PO course in understanding droids that whistle speech as sine tones on its formants, as Silbo Gomero whistles Spanish. In English and Spanish, with each droid's bit rate"
     },
     {
       "title": "tiny-voca Voice Tuner",
       "experiment": "tiny-voca-voices",
+      "added": "2026-11-17",
       "path": "tiny-voca-voices/web",
       "blurb": "Design your own voice for tiny-voca, a 4.5M-parameter text-to-speech model, hear it in your browser, make it sing lyrics to notes you write, and save it as a 4 KB voice file that plays in your own pages (tinyvoca.js) or Python scripts"
     },
     {
       "title": "ui-sdk on Preact",
       "experiment": "ui-sdk-preact",
+      "added": "2026-11-18",
       "path": "ui-sdk-preact/web",
       "blurb": "Vercel's ui-sdk components (menus, dialogs, tabs and 60 more, with keyboard, focus and ARIA built in) running on Preact 11 with no build step, from an import map"
     },
     {
       "title": "SparseUp in the browser",
       "experiment": "sparseup-v2",
+      "added": "2026-11-25",
       "path": [
         "sparseup-v2/pack/web",
         "_lib/wgsl/runtime.js",
@@ -582,24 +663,28 @@
     {
       "title": "OCRia-nano in the browser",
       "experiment": "ocria-pack",
+      "added": "2026-11-26",
       "path": "ocria-pack/web",
       "blurb": "LlamaIndex's OCRia-nano-1 (8M parameters) reading a page image into Markdown with tables, headings and lists, on the CPU in LiteParse's WebAssembly build from weights packed to 8-bit integers: no WebGPU, nothing uploaded"
     },
     {
       "title": "Nemotron Parse in the browser",
       "experiment": "nemotron-parse-pack",
+      "added": "2026-11-26",
       "path": "nemotron-parse-pack/web",
       "blurb": "NVIDIA's Nemotron 3.5 Parse (631M parameters) reading a page or a PDF into Markdown with a box, a class and a reading order for every block, tables included, on your GPU through hand-written WebGPU kernels. Weights packed to 8 bits (561 MB, kept by the browser, within a point of full precision on Omni Parse Bench); about 9 s to read a full page on a laptop GPU, then the text at about 55 tokens a second. The older Nemotron Parse 2.0 loads with ?pack=v1"
     },
     {
       "title": "Basil-1B diffusion LM in the browser",
       "experiment": "basil-webgpu",
+      "added": "2026-12-09",
       "path": "basil-webgpu/web",
       "blurb": "Rhine AI Lab's Basil-1B, a looped block-diffusion language model for math and code, writing in the tab through onnxruntime-web on WebGPU from an int4 ONNX export (703 MB, kept by the browser). Each 32-token block starts as random tokens and is refined in place, one or more tokens committed per pass, and the page shows the block as it settles. The int4 graph answers the same as full precision on our checks; one token per pass or several above a confidence threshold"
     },
     {
       "title": "Arcward on iPhone: a WebKit shader fix",
       "experiment": "arcward-webkit-fix",
+      "added": "2026-12-10",
       "path": "arcward-webkit-fix/web",
       "blurb": "An unofficial copy of Paul Kinlan's Arcward (arcward.app) with one WGSL shader fixed. WebKit, the engine under Safari and every iOS browser, treats a storage texture's size as varying between threads, so it rejects the workgroupBarrier() after an early return on it, and Arcward drops its multiple-scattering sky pass there. WebKit also runs each of the game's worker scripts twice, which put two renderers on one canvas; the copy starts each worker once and now draws on an iPhone, though some controls and sound do not work yet. A button tests your own browser; taken down on request"
     }

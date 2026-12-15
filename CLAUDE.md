@@ -177,7 +177,10 @@ other 86 predate the rule and fail the lint until retrofitted.
    produced it? Would someone find it without knowing this experiment exists?
 4. **An interactive page goes in `pages.json`** at the root, and
    `.github/workflows/pages.yml` publishes it to
-   `https://austegard.com/experiments/<path>`. Listing is opt-in: a file, a list
+   `https://austegard.com/experiments/<path>`. The generated `https://austegard.com/experiments/` is the site's one
+   Experiments page (the old hand-picked Lab district redirects there), and the Experiments card on austegard.com's
+   home page and `/tools.html` is synced from it daily. Give every entry `added` (YYYY-MM-DD, the day the page first
+   shipped): both lists are newest first, and `test_every_page_has_an_added_date` fails without it. Listing is opt-in: a file, a list
    of files, or a directory (its web files ship), or `url` for a page hosted
    elsewhere. `python3 _lib/pages_site.py` builds `_site/` locally and exits 1
    on a dead entry, and so does `test_pages_manifest_builds`.
