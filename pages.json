@@ -1,5 +1,5 @@
 {
-  "_doc": "Pages published to https://austegard.com/experiments/ by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path.",
+  "_doc": "Pages published to https://austegard.com/experiments/ by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails.",
   "pages": [
     {
       "title": "Glow Garden: a Bevy scene on WebGPU",
@@ -362,6 +362,18 @@
       "blurb": "Interactive WebGPU explainer: the four terms, Reynolds number, vortex stretching, the Beale–Kato–Majda criterion and the 2026 forced blowup results"
     },
     {
+      "title": "Bluesky Image Search",
+      "experiment": "bsky-image-search",
+      "url": "https://austegard.com/bsky/image-search/",
+      "blurb": "Search 16,878 popular Bluesky images by what is in them: EmbeddingGemma 2 embedded the images, the index is 2-bit codes the GPU scans in a few milliseconds, and a 4-layer cut of EG2 embeds your query in the page, with no server"
+    },
+    {
+      "title": "Three Query Embedders",
+      "experiment": "ettin-native",
+      "url": "https://austegard.com/bsky/embedders/",
+      "blurb": "One search box, three small query embedders side by side on 61,686 Bluesky posts: Ettin-17m, leaf-ir and a 4-layer cut of EmbeddingGemma 2, each on hand-written WebGPU kernels with a 2-bit index, timing cold starts and showing where their top 10s overlap. Works offline once cached"
+    },
+    {
       "title": "EmbeddingGemma 2 search on WebGPU",
       "experiment": "embeddinggemma2-webgpu-tail",
       "path": [
@@ -591,5 +603,11 @@
       "path": "arcward-webkit-fix/web",
       "blurb": "An unofficial copy of Paul Kinlan's Arcward (arcward.app) with one WGSL shader fixed. WebKit, the engine under Safari and every iOS browser, treats a storage texture's size as varying between threads, so it rejects the workgroupBarrier() after an early return on it, and Arcward drops its multiple-scattering sky pass there. WebKit also runs each of the game's worker scripts twice, which put two renderers on one canvas; the copy starts each worker once and now draws on an iPhone, though some controls and sound do not work yet. A button tests your own browser; taken down on request"
     }
-  ]
+  ],
+  "unlisted": {
+    "eg2-layer-student/web": "smoke.html: run by run/smoke_web.py to check the shipped ONNX student in onnxruntime-web against CPU, not a page for readers",
+    "eg2-vocab-codebook/web": "check.html: parity of the WGSL engine's rhq token table against the NumPy reference; the engine ships in eg2-wgsl-engine's page",
+    "leaf-wasm/web": "benchmark and parity harness for leaf-ir on WASM and WebGPU; the engine ships in Three Query Embedders (ettin-native)",
+    "moederncolbert-bench/web": "check.html: parity of the WGSL engine against PyTorch on local fixtures (run/check.py), not a page for readers"
+  }
 }

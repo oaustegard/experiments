@@ -4,11 +4,19 @@
 
 Copies each listed file, or each listed directory's web files, to the same
 relative path under OUT, so a page keeps working with its relative links. Writes
-OUT/index.html (the listing) and OUT/.nojekyll. Exits 1 when a listed path does
-not exist or an entry has neither `path` nor `url`, so a stale manifest fails CI
-instead of shipping a dead link.
+OUT/index.html (the listing), OUT/sitemap.xml and OUT/pages.json (every listed
+page with its title and blurb, read by the austegard.com search crawler) and
+OUT/.nojekyll. Exits 1 when a listed path does not exist or an entry has neither
+`path` nor `url`, so a stale manifest fails CI instead of shipping a dead link.
+
+Coverage: every experiment directory named `web` that holds an HTML file must be
+listed (a `path` inside it or containing it, or a `url` entry with the same
+`experiment`) or named under pages.json's `unlisted` with the reason it is not
+a page for readers. The build warns about the rest (a ::warning:: annotation in
+CI) and `test_every_web_dir_is_listed` fails on them.
 """
-import html, json, re, shutil, sys
+import html, json, os, re, shutil, sys
+from xml.sax.saxutils import escape as xml_escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,6 +84,58 @@ def copy_dir(src, dst, entry=None):
     return n
 
 
+SKIP_DIRS = {"node_modules", ".venv", "venv", "__pycache__", "results", "out"}
+
+
+def web_dirs():
+    """Outermost directories named `web` under an experiment that hold at least one .html file, as repo-relative paths."""
+    found = []
+    for top in sorted(ROOT.iterdir()):
+        if not top.is_dir() or top.name.startswith((".", "_")):
+            continue
+        for dirpath, dirnames, filenames in os.walk(top):
+            dirnames[:] = sorted(d for d in dirnames if not d.startswith((".", "_")) and d not in SKIP_DIRS)
+            if Path(dirpath).name == "web":
+                dirnames[:] = []  # outermost only: web/demo belongs to web
+                if any(Path(dirpath).rglob("*.htm*")):
+                    found.append(Path(dirpath).relative_to(ROOT).as_posix())
+    return found
+
+
+def unlisted_web_dirs(manifest=None):
+    """Web directories with an HTML file that pages.json neither lists nor names under `unlisted`."""
+    manifest = manifest or json.loads((ROOT / "pages.json").read_text(encoding="utf-8"))
+    paths, url_exps = [], set()
+    for e in manifest["pages"]:
+        if "url" in e:
+            url_exps.add(e.get("experiment", ""))
+        p = e.get("path") or []
+        paths += [x.rstrip("/") for x in ([p] if isinstance(p, str) else p)]
+    skip = set(manifest.get("unlisted", {}))
+    def covered(w):
+        return (w in skip or w.split("/")[0] in url_exps
+                or any(p == w or p.startswith(w + "/") or w.startswith(p + "/") for p in paths))
+    return [w for w in web_dirs() if not covered(w)]
+
+
+def sitemap_and_index(rows):
+    """sitemap.xml of the HTML pages served here, and pages.json of every listed page with its title and blurb."""
+    urls, pages = [SITE], []
+    for e, links, ext in rows:
+        for i, link in enumerate(links):
+            if not ext and not (link.endswith("/") or link.endswith((".html", ".htm"))):
+                continue
+            u = link if ext else SITE + link
+            if not ext:
+                urls.append(u)
+            pages.append({"url": u, "title": e["title"], "blurb": e.get("blurb", ""), "experiment": e.get("experiment", ""),
+                          "external": ext, "primary": i == 0})
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    xml += [f"  <url><loc>{xml_escape(u)}</loc></url>" for u in dict.fromkeys(urls)]
+    xml.append("</urlset>")
+    return "\n".join(xml) + "\n", json.dumps({"pages": pages}, ensure_ascii=False, indent=1) + "\n"
+
+
 def build(out):
     manifest = json.loads((ROOT / "pages.json").read_text(encoding="utf-8"))
     if out.exists():
@@ -113,6 +173,12 @@ def build(out):
         raise SystemExit(1)
     (out / ".nojekyll").write_text("")
     (out / "index.html").write_text(index_html(rows), encoding="utf-8")
+    sitemap, index = sitemap_and_index(rows)
+    (out / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+    (out / "pages.json").write_text(index, encoding="utf-8")
+    for w in unlisted_web_dirs(manifest):
+        msg = f"{w} has an HTML page but no pages.json entry: list it, or name it under `unlisted` with a reason"
+        print(f"::warning::{msg}" if os.environ.get("GITHUB_ACTIONS") else f"pages: warning: {msg}", file=sys.stderr)
     files = sum(1 for _ in out.rglob("*") if _.is_file())
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"pages: {len(rows)} entries, {files} files, {size / 1e6:.1f} MB -> {out}")

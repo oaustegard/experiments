@@ -263,6 +263,29 @@ def test_pages_manifest_builds():
                     assert (target / "index.html").is_file(), rel
 
 
+def test_every_web_dir_is_listed():
+    """Every experiment `web` directory with an HTML page is in pages.json, or under `unlisted` with a reason.
+    formant-whistle and basil-webgpu's pages were found missing from the listing by hand; this is the check."""
+    from _lib.pages_site import unlisted_web_dirs
+    manifest = json.loads((EXPERIMENTS_ROOT / "pages.json").read_text(encoding="utf-8"))
+    assert all(isinstance(v, str) and v.strip() for v in manifest.get("unlisted", {}).values())
+    assert unlisted_web_dirs(manifest) == []
+
+
+def test_pages_sitemap_lists_served_pages():
+    """The build writes sitemap.xml and pages.json, which the austegard.com search crawler reads."""
+    from _lib.pages_site import build, SITE
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d) / "site"
+        build(out)
+        sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
+        index = json.loads((out / "pages.json").read_text(encoding="utf-8"))["pages"]
+        local = [p for p in index if not p["external"]]
+        assert local and all(p["url"].startswith(SITE) for p in local)
+        assert all(f"<loc>{p['url']}</loc>" in sitemap.replace("&amp;", "&") for p in local)
+        assert f"<loc>{SITE}</loc>" in sitemap
+
+
 def test_gpulease_exclusive_waits_and_drains_shared():
     """An exclusive lease waits for a shared holder, and a shared request queues behind it."""
     import subprocess, tempfile, time

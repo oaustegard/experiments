@@ -181,6 +181,15 @@ other 86 predate the rule and fail the lint until retrofitted.
    of files, or a directory (its web files ship), or `url` for a page hosted
    elsewhere. `python3 _lib/pages_site.py` builds `_site/` locally and exits 1
    on a dead entry, and so does `test_pages_manifest_builds`.
+   **Every `web/` directory with an HTML file gets an entry**, including a page that ships on the main site
+   (a `url` entry, as for `/bsky/image-search/`), or a line under `unlisted` in pages.json saying why it is not
+   a page for readers (a parity check, a bench harness). The build warns about any other, and
+   `test_every_web_dir_is_listed` fails on it: run `python3 -m pytest -q _lib/tests/test_lib.py -k pages` before
+   pushing. After the push, curl the page and `https://austegard.com/experiments/` for its link.
+   **Search:** the build also writes `sitemap.xml` and `pages.json` at austegard.com/experiments/, and the
+   austegard.com search index (oaustegard.github.io `scripts/site-search/`, nightly at 04:41 UTC) crawls every
+   page in them as kind `experiment` with the entry's title and blurb. Nothing to do per page; to see a new page
+   in search before the next nightly run, dispatch `build-site-search.yml` in oaustegard.github.io.
    **Every entry needs a link-preview image** (Oskar: "we always need an og:image"): `og/<slug>.jpg`, 1200x630,
    made by `NODE_PATH=$(npm root -g) node _lib/og_cards.mjs` (screenshots the page into a card; `--only slug` for
    one entry; `og/overrides.json` forces a text-only card for a page that renders blank headless). The build fails
