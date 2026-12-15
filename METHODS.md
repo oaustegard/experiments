@@ -4953,6 +4953,17 @@ shader that passes SwiftShader (Chrome's software GPU), Chrome and naga can stil
 calling it portable. Replaying a recorded trace of every `create*` call on the phone through the GPU bridge (`gpu-bridge/`) finds such failures
 in about a minute (`arcward-webkit-fix/tools/`).
 
+### WebKit rejects a texture or sampler bound to a `let`; Bevy 0.20's PBR shader does it (bevy-webgpu)
+
+`let texture = pbr_bindings::base_color_texture;` is valid to Chromium's Tint and fails in WebKit (Safari and
+every iOS browser, checked in Chrome on iOS 27.2.1) with "'texture_2d<f32>' cannot be used as the type of a
+'let'". Bevy 0.20's `pbr_fragment.wesl` does this 8 times in the composed StandardMaterial fragment shader
+(60 `let texture`/`let sampler_` lines across Bevy 0.20's shader sources), so a Bevy 3D scene using
+StandardMaterial stops on iOS with only "Fragment module is invalid". `bevy-webgpu/web/wgsl-compat.js` rewrites the source in `createShaderModule`:
+it deletes the `let` and puts the global's name in its place for the rest of the block. Any WGSL meant for
+WebKit should pass texture and sampler globals directly or as function parameters. To see a WebKit compile
+error at all, ask the module for `getCompilationInfo()` (`bevy-webgpu/web/gpu-diag.js`).
+
 ### Profile WGSL engines per kernel before fusing: a Mac dispatch is ~1.5 µs (ettin-kernel-profile)
 
 On the Mac's Apple GPU (Chrome 156, timestamp queries) an empty dispatch costs 0.9 µs and one with a read-write

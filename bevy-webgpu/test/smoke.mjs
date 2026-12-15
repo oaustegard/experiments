@@ -38,6 +38,10 @@ const browser = await chromium.launch({
          "--use-angle=swiftshader", "--use-webgpu-adapter=swiftshader", "--no-sandbox"],
 });
 const page = await browser.newPage({ viewport: { width: Number(process.env.W || 1100), height: Number(process.env.H || 700) }, deviceScaleFactor: 1 });
+if (process.env.DUMP_WGSL) await page.addInitScript(() => {
+  const o = GPUDevice.prototype.createShaderModule; window.__wgslDump = [];
+  GPUDevice.prototype.createShaderModule = function (d) { window.__wgslDump.push(d.code); return o.call(this, d); };
+});
 const lines = [];
 page.on("console", (m) => lines.push(`[${m.type()}] ${m.text()}`));
 page.on("pageerror", (e) => lines.push(`[pageerror] ${e.message}`));
@@ -70,6 +74,17 @@ if (started) {
   await page.mouse.up();
   await page.waitForTimeout(4000);
   await page.screenshot({ path: join(out, "3-orbit.png") });
+}
+if (started) {
+  // A shader the browser rejects shows the status box again.
+  const failed = await page.evaluate(() => !document.getElementById("status").classList.contains("hidden")
+    && document.getElementById("msg").textContent);
+  if (failed) { lines.push(`[pageerror] page shows: ${failed}`); }
+  if (process.env.DUMP_WGSL) {
+    const mods = await page.evaluate(() => window.__wgslDump || []);
+    await writeFile(join(out, "wgsl.json"), JSON.stringify(mods));
+    console.log(`dumped ${mods.length} shader modules`);
+  }
 }
 await writeFile(join(out, "console.txt"), lines.join("\n") + "\n");
 const errors = lines.filter((l) => /^\[(error|pageerror)\]/.test(l) && !l.includes("Using exceptions for control flow"));

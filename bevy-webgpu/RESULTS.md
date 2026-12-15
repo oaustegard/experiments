@@ -40,6 +40,13 @@ rasteriser. No real GPU has run the scene yet; a frame rate from a phone or lapt
    external Instance reference no longer exists" and Bevy quit on `DeviceLost`. The same browser and flags, run with
    a window on an Xvfb virtual display, drew every frame (`test/smoke.mjs`).
 
+6. **WebKit rejects Bevy 0.20's PBR shader; a source rewrite in the page fixes it.** On an iPhone (Chrome on
+   iOS 27.2.1, which runs WebKit's WebGPU) the scene stopped with "Fragment module is invalid". The browser's own
+   compile message was "'texture_2d<f32>' cannot be used as the type of a 'let'", at
+   `let texture = …base_color_texture;` in the 1,330-line StandardMaterial fragment shader. `web/wgsl-compat.js`
+   removes the 8 such `let`s in that shader, the only one of the scene's 27 that has them, and the scene renders
+   the same in Chromium. Whether the iPhone then renders it is not yet confirmed.
+
 ## Method
 
 The scene (`src/main.rs`) uses Bevy's physically based renderer: a metallic torus around a glowing sphere that
@@ -91,3 +98,12 @@ storage textures per shader stage; the scene does not turn that effect on, so no
 The first camera position sat outside the ring of pillars with one pillar in front, so the pillars moved out to
 radius 18 and the camera starts at distance 15 between two of them. The rebuild after that edit took 3 min 15 s,
 with binaryen v132: 21.7 MB, 5.89 MB gzipped.
+
+### 2026-12-15: the iPhone failure
+
+Oskar: "Bevy worked great on a laptop but fails on Chrome in iOS". The relay log from the iPhone showed the scene
+starting and Bevy quitting 10 s later on "Fragment module is invalid", with no shader named. `web/gpu-diag.js` now
+wraps `createShaderModule` and logs each module's compile errors with the browser's message and the source lines
+around it; the page shows the message instead of a frozen frame. The next iPhone load named the cause (Finding 6).
+Dumping the 27 shader modules from Chromium (`DUMP_WGSL=1`, `?nocompat`) found the pattern in one of them, and
+`web/wgsl-compat.js` rewrites it before compilation.
