@@ -49,7 +49,8 @@ HEARTBEAT = 15.0
 # First CLI word allowed. Leaves out token/setup/profile/config, which write
 # credentials to disk, and shell, which needs a TTY.
 ALLOWED = {"run", "deploy", "serve", "app", "volume", "secret", "dict", "queue",
-           "nfs", "container", "environment", "--version", "--help"}
+           "nfs", "container", "environment", "function", "image", "billing",
+           "--version", "--help"}
 REQUIREMENTS = "relay-requirements.txt"
 OUT_DIR = "relay-out"  # files a job leaves here come back as GET /jobs/<id>/artifact
 MAX_ARTIFACT = 512 * 1024 * 1024  # compressed

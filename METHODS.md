@@ -722,12 +722,16 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 - **No gRPC client works from a Claude Code on the Web session: the proxy carries no HTTP/2.** Through the
   session proxy, a TLS handshake offering `h2` negotiates no ALPN protocol, so a gRPC client's calls die with
   `Connection lost` (Modal: `StreamTerminatedError`), and gRPC-Web or gRPC-over-HTTP/1.1 from curl gets envoy's
-  `upstream connect error ... remote reset`. A network secret for the API host is never reached. Run the client
-  somewhere with ordinary egress and front it over HTTP/1.1: a Cloudflare Container behind a Worker works, with
-  the caller's credential passed per request (`modal-relay`). Two traps on the way there: `docker build` in a
-  session meets the proxy's certificate, so pass `/root/.ccr/ca-bundle.crt` as a build secret
-  (`--secret id=ca,...`, `RUN --mount=type=secret,id=ca`), which keeps it out of the image; and Cloudflare
-  answers Python-urllib's default User-Agent with error 1010, so set one. (`modal-relay`)
+  `upstream connect error ... remote reset`. A credential the proxy would inject for the API host never gets used.
+  Run the client somewhere with ordinary egress and front it over HTTP/1.1: a Cloudflare Container behind a Worker
+  works, with the caller's credential passed per request. (`modal-relay`)
+- **`docker build` in a Claude Code on the Web session meets the proxy's TLS certificate**, so `pip` or `npm`
+  inside the build fails verification. Pass `/root/.ccr/ca-bundle.crt` as a build secret
+  (`docker build --network host --secret id=ca,src=/root/.ccr/ca-bundle.crt`, read with
+  `RUN --mount=type=secret,id=ca`), which keeps it out of the image. `dockerd` is installed but not running;
+  start it as a background task. (`modal-relay`)
+- **Cloudflare answers Python-urllib's default User-Agent with error 1010** on a `workers.dev` host; send your
+  own. (`modal-relay`)
 - **Redeploying a Cloudflare Container behind a Durable Object does not cleanly switch the running container.**
   The rollout reports 100% updated within seconds, yet the next requests can still reach the old image until the
   container's `sleepAfter` idle timeout, and a request in flight at the switch can get SIGTERM. Deploy when idle and

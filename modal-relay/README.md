@@ -12,12 +12,9 @@ intercepted, and exposes it through a Cloudflare Worker over plain HTTP/1.1 at
 **https://modal-relay.austegard.workers.dev**. A session sends the CLI arguments and a tarball of
 its job directory, and gets the CLI's output back as a stream.
 
-**Status: deployed and working, 2026-12-15.** From a CCotw session, with the token added by the
-session's network secret, `modal app list` returned the account's apps, and `modal run` of a small
-function ran it on Modal (one `.remote()` call and a three-item `.map()`) in 15 s end to end,
-including the relay container's start. A T4 job (a torch matmul; the function reported `Tesla T4`,
-CUDA 12.4) took 70 s end to end, most of it building the torch image the first time. Files a job
-wrote under `relay-out/` came back with `--out`. Detached jobs and log polling work too.
+**Status: deployed and working, 2026-12-15.** From a CCotw session it has run CPU functions
+(`.remote()` and `.map()`, 15 s for a small job including the relay's start) and a T4 GPU job
+(torch on a Tesla T4, CUDA 12.4), and returned their result files.
 
 ## Use
 
@@ -27,9 +24,9 @@ its exit status is the job's.
 
 ```bash
 python3 scripts/modal_relay.py -- app list
-python3 scripts/modal_relay.py --dir path/to/job -- run job.py::main
 python3 scripts/modal_relay.py --dir path/to/job --out results/ -- run job.py   # fetches relay-out/
-python3 scripts/modal_relay.py --dir path/to/job --detach -- deploy app.py   # prints a job id
+python3 scripts/modal_relay.py --dir path/to/job -- run job.py::other_entrypoint
+python3 scripts/modal_relay.py --detach --dir path/to/job -- run --detach job.py   # see below
 python3 scripts/modal_relay.py --logs JOB --follow
 python3 scripts/modal_relay.py --fetch JOB --out results/
 python3 scripts/modal_relay.py --cancel JOB
@@ -44,11 +41,14 @@ The relay runs `modal <args>` in the unpacked directory, as the CLI would locall
 - The relay's Python is 3.12, and `modal.Image.debian_slim()` defaults to the local Python version,
   so remote images get 3.12 unless the job names another.
 - Files come back through `relay-out/`: whatever the job (typically its `local_entrypoint`) writes
-  under `relay-out/` in its directory is packed when the CLI exits, kept for 6 hours (512 MB
-  compressed at most), and downloaded by `--out DIR` or `--fetch JOB --out DIR`.
+  under `relay-out/` in its directory is packed when the CLI exits, kept for 6 hours on the container's disk (512 MB
+  compressed at most; uploads are capped lower, at 64 MB, because the server holds them in memory), and downloaded by `--out DIR` or `--fetch JOB --out DIR`.
 
-For anything long, use `modal run --detach` or `modal deploy`. A job's log lives in the relay
-container's memory; if the container restarts, the log is gone. A detached Modal app keeps
+Arguments after `--` go to the `modal` CLI unchanged, so `job.py::name` picks one entrypoint as it
+would locally. The client prints the relay's job id on stderr; `--logs`, `--fetch` and `--cancel`
+take it. For anything long, use both detach flags as above: the client's `--detach` returns the job
+id at once, and Modal's `run --detach` keeps the app running after the CLI exits. A job's log and
+`relay-out/` files live in the relay container; if the container restarts, both are gone. A detached Modal app keeps
 running and keeps its logs on Modal (`modal app logs <app-id>` through the relay).
 
 ## Auth
@@ -79,12 +79,13 @@ session ──HTTP/1.1──▶ Worker (worker/src/index.js) ──▶ Container
 - `GET /jobs/<id>?since=N`: the output from byte offset N, with the status, exit code and the
   offset to ask for next. Offsets fall on UTF-8 character boundaries. The client uses this to
   resume when a stream drops.
-- `GET /jobs/<id>/artifact`: the job's `relay-out/` as a tar.gz; the status and the stream's exit
+- `GET /jobs/<id>/artifact`: the job's `relay-out/` as a tar.gz; `GET /jobs/<id>` and the stream's exit
   event give its size as `artifact`, or `null` when the job wrote none.
 - `POST /jobs/<id>/cancel`: SIGINT, which makes Modal stop the app cleanly, then SIGKILL after 20 s.
 
 The CLI's first word must be one of `run`, `deploy`, `serve`, `app`, `volume`, `secret`, `dict`,
-`queue`, `nfs`, `container`, `environment`, `--version` or `--help`. `token`, `setup`, `profile`
+`queue`, `nfs`, `container`, `environment`, `function`, `image`, `billing`, `--version` or
+`--help`. `token`, `setup`, `profile`
 and `config` are refused because they write credentials to disk, and `shell` because it needs a
 terminal. Each job runs with its own `HOME`, deleted when it ends, and gets the token only through
 its environment. Finished jobs' logs are kept for 6 hours, and each job keeps the last 8 MB of output.
@@ -126,9 +127,9 @@ Docker Hub rate-limits the base image (it answered 429 once here), add
 - **Cloudflare answers Python's default `User-Agent` with error 1010** on this `workers.dev` host.
   The client sends `modal-relay-client/1`.
 - **A deploy does not cleanly switch the container a Durable Object is running.** Each rollout
-  reported 100% of instances updated within seconds. After v2, requests kept reaching the v1
-  container. After v4, one job that was running got SIGTERM (exit -15), and the next job still ran
-  on v3; v4 answered once the container had been idle for its 15-minute `sleepAfter`. So deploy only
-  when no job is running, and expect the old image for up to 15 minutes after.
+  reported 100% of instances updated within seconds, yet requests kept reaching the previous image
+  until the container had been idle for its 15-minute `sleepAfter`, and once a job running at the
+  switch got SIGTERM. Deploy only when no job is running, and expect the old image for up to 15
+  minutes after.
 - Cost: the container bills only while awake, about $0.01 per 10 minutes at this size by Cloudflare's
   list rates (not measured), plus Workers requests. The Modal compute is billed by Modal to the token's workspace.
