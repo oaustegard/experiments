@@ -27,8 +27,9 @@ rasteriser. No real GPU has run the scene yet; a frame rate from a phone or lapt
    routes found come from third parties: Wonder Interactive's Strata, a cloud build service with no published pricing, and a
    community 5.8.3 fork with no stated license ([`unreal-notes.md`](unreal-notes.md), sources dated, 2026-12-14).
 2. **Bevy 0.20 builds for WebGPU with two feature flags and no browser-specific scene code.** The flags are `web` and
-   `webgpu`, with `default-features = false` so `webgl2` stays off. The only page-specific code is the window's
-   `canvas` and `fit_canvas_to_parent` settings (`Cargo.toml`, `src/main.rs`).
+   `webgpu`, with `default-features = false` so `webgl2` stays off. In the Rust code, only the window's
+   `canvas` and `fit_canvas_to_parent` settings tie it to a page (`Cargo.toml`, `src/main.rs`); iOS also needs the
+   shader rewrite in Finding 6, which lives in the page's JavaScript.
 3. **The module is 21.7 MB, 5.89 MB gzipped, after `wasm-opt -Os`.** Without wasm-opt it is 47.3 MB, 8.07 MB
    gzipped (`results/build.json`).
 4. **Ubuntu's binaryen package (v108) breaks the build.** Binaryen is the toolkit that ships `wasm-opt`. Version 108
@@ -44,9 +45,13 @@ rasteriser. No real GPU has run the scene yet; a frame rate from a phone or lapt
    iOS 27.2.1, which runs WebKit's WebGPU) the scene stopped with "Fragment module is invalid". The browser's own
    compile message was "'texture_2d<f32>' cannot be used as the type of a 'let'", at
    `let texture = …base_color_texture;` in the 1,330-line StandardMaterial fragment shader. `web/wgsl-compat.js`
-   removes the 8 such `let`s in that shader, the only one of the scene's 27 that has them, and the scene renders
-   the same in Chromium. On the iPhone the rewritten build renders at 50 to 67 fps across three loads (2026-12-15),
-   against a steady 60 for the Three.js and Babylon.js ports on the same phone.
+   rewrites each shader's source as the page hands it to the browser, removing the 8 such `let`s in that shader, the
+   only one of the scene's 27 that has them; Chromium renders identically with and without it. The browser's message
+   and line came from `web/gpu-diag.js`, which logs each shader's compile errors. With the rewrite the iPhone renders
+   the scene at 50 to 67 fps across three loads (2026-12-15). The same scene ported to Three.js
+   ([`glow-garden-three/`](../glow-garden-three/README.md)) and Babylon.js
+   ([`glow-garden-babylon/`](../glow-garden-babylon/README.md)) holds 60 fps on the same phone, which looks like the
+   screen's 60 Hz cap, so these numbers do not rank the engines.
 
 ## Method
 
