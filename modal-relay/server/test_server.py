@@ -94,6 +94,7 @@ def main():
         ok &= check("stream: job, output with next, exit 0",
                     s == 200 and "job" in events[0] and "modal client version" in events[1]["out"]
                     and events[1]["next"] > 0 and events[-1]["exit"] == 0)
+        ok &= check("empty relay-out/ (made for every job) is not kept", not events[-1].get("artifact"))
 
         s, body = request(port, "POST", "/jobs", {**A, "x-relay-args": '["--version"]'},
                           tgz({"../evil.txt": b"x"}))

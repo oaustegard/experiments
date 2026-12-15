@@ -43,6 +43,9 @@ The relay runs `modal <args>` in the unpacked directory, as the CLI would locall
 - Files come back through `relay-out/`: whatever the job (typically its `local_entrypoint`) writes
   under `relay-out/` in its directory is packed when the CLI exits, kept for 6 hours on the container's disk (512 MB
   compressed at most; uploads are capped lower, at 64 MB, because the server holds them in memory), and downloaded by `--out DIR` or `--fetch JOB --out DIR`.
+  The server creates `relay-out/` empty before each job and keeps it only if the job filled it. Without that,
+  `modal volume get V /f relay-out/` writes a file named `relay-out`: the CLI parses the destination with `Path()`,
+  which drops the trailing slash.
 
 Arguments after `--` go to the `modal` CLI unchanged, so `job.py::name` picks one entrypoint as it
 would locally. The client prints the relay's job id on stderr; `--logs`, `--fetch` and `--cancel`

@@ -135,7 +135,7 @@ def reap():
 def pack_artifact(job, workdir):
     """Tar relay-out/ next to the work directory before that is removed."""
     out = os.path.join(workdir, OUT_DIR)
-    if not os.path.isdir(out):
+    if not os.path.isdir(out) or not os.listdir(out):
         return
     path = artifact_path(job.id)
     with tarfile.open(path, "w:gz") as tar:
@@ -330,6 +330,9 @@ class Handler(BaseHTTPRequestHandler):
             except (tarfile.TarError, OSError) as e:  # FilterError is a TarError
                 shutil.rmtree(workdir, ignore_errors=True)
                 return self.reply(400, {"error": f"bundle is not a readable tar archive: {e}"})
+        out = os.path.join(workdir, OUT_DIR)
+        if not os.path.lexists(out):
+            os.makedirs(out)  # exists up front, so `modal volume get V /x relay-out/` lands inside it
         env = {"PATH": os.environ["PATH"], "HOME": workdir, "LANG": "C.UTF-8",
                "PYTHONUNBUFFERED": "1", "TERM": "dumb", "COLUMNS": "160", "NO_COLOR": "1",
                "MODAL_TOKEN_ID": who[0], "MODAL_TOKEN_SECRET": who[1]}
