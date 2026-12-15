@@ -40,7 +40,7 @@ rasteriser. No real GPU has run the scene yet; a frame rate from a phone or lapt
    external Instance reference no longer exists" and Bevy quit on `DeviceLost`. The same browser and flags, run with
    a window on an Xvfb virtual display, drew every frame (`test/smoke.mjs`).
 
-6. **WebKit rejects Bevy 0.20's PBR shader; a source rewrite in the page fixes it.** On an iPhone (Chrome on
+6. **WebKit rejects Bevy 0.20's PBR shader; a source rewrite in the page makes it compile in Chromium, untested on iOS.** On an iPhone (Chrome on
    iOS 27.2.1, which runs WebKit's WebGPU) the scene stopped with "Fragment module is invalid". The browser's own
    compile message was "'texture_2d<f32>' cannot be used as the type of a 'let'", at
    `let texture = …base_color_texture;` in the 1,330-line StandardMaterial fragment shader. `web/wgsl-compat.js`
