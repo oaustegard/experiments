@@ -12,12 +12,14 @@ over plain HTTP/1.1. The Worker in ../worker authenticates and forwards to it.
                              silence, then {"exit"}. Without it, 202 {"job"}.
   GET  /jobs/<id>?since=N    {status, exit, out, next, dropped, elapsed}; `out` is the
                              output from byte offset N, `next` the offset to ask for next.
+  GET  /jobs/<id>/artifact   the job's relay-out/ directory as a tar.gz, when it wrote one;
+                             `artifact` in the status and exit event gives its size.
   POST /jobs/<id>/cancel     SIGINT (Modal stops the app cleanly), SIGKILL after 20 s.
   GET  /status               {running} for the Worker's idle check; carries no job data.
 
 Credentials arrive per request in x-modal-token-id / x-modal-token-secret and reach
-the CLI only through its environment. Nothing is written to disk: each job gets its
-own HOME, removed when the job ends. A job is visible only to callers presenting the
+the CLI only through its environment. Each job gets its own HOME, removed when the
+job ends; only its relay-out/ tarball stays on disk, until the job is reaped. A job is visible only to callers presenting the
 same token id (compared as a SHA-256 digest).
 """
 
@@ -49,6 +51,8 @@ HEARTBEAT = 15.0
 ALLOWED = {"run", "deploy", "serve", "app", "volume", "secret", "dict", "queue",
            "nfs", "container", "environment", "--version", "--help"}
 REQUIREMENTS = "relay-requirements.txt"
+OUT_DIR = "relay-out"  # files a job leaves here come back as GET /jobs/<id>/artifact
+MAX_ARTIFACT = 512 * 1024 * 1024  # compressed
 TOKEN_ID = re.compile(r"^ak-[A-Za-z0-9_-]{8,64}$")
 TOKEN_SECRET = re.compile(r"^as-[A-Za-z0-9_-]{8,64}$")
 
@@ -64,6 +68,7 @@ class Job:
         self.started = time.time()
         self.ended = None
         self.proc = None
+        self.artifact = None  # bytes in the relay-out tarball, once packed
         self.cond = threading.Condition()
 
     def append(self, data):
@@ -101,7 +106,7 @@ class Job:
         text, nxt = self.read(since)
         return {"job": self.id, "status": "running" if self.exit is None else "done",
                 "exit": self.exit, "out": text, "next": nxt,
-                "dropped": self.dropped,
+                "dropped": self.dropped, "artifact": self.artifact,
                 "elapsed": round((self.ended or time.time()) - self.started, 1)}
 
 
@@ -113,11 +118,34 @@ def digest(token_id):
     return hashlib.sha256(token_id.encode()).hexdigest()
 
 
+def artifact_path(job_id):
+    return os.path.join(WORK, f"{job_id}.out.tar.gz")
+
+
 def reap():
     now = time.time()
     with JOBS_LOCK:
         for jid in [j.id for j in JOBS.values() if j.ended and now - j.ended > KEEP_FINISHED]:
             del JOBS[jid]
+            if os.path.exists(artifact_path(jid)):
+                os.remove(artifact_path(jid))
+
+
+def pack_artifact(job, workdir):
+    """Tar relay-out/ next to the work directory before that is removed."""
+    out = os.path.join(workdir, OUT_DIR)
+    if not os.path.isdir(out):
+        return
+    path = artifact_path(job.id)
+    with tarfile.open(path, "w:gz") as tar:
+        tar.add(out, arcname=".")
+    size = os.path.getsize(path)
+    if size > MAX_ARTIFACT:
+        os.remove(path)
+        job.append(f"[relay] {OUT_DIR}/ packs to {size} bytes, over {MAX_ARTIFACT}; not kept\n".encode())
+        return
+    job.artifact = size
+    job.append(f"[relay] {OUT_DIR}/ kept: {size} bytes, GET /jobs/{job.id}/artifact\n".encode())
 
 
 def extract(bundle, dest):
@@ -126,32 +154,41 @@ def extract(bundle, dest):
 
 
 def run_job(job, workdir, env):
+    code = -1
     try:
-        if os.path.exists(os.path.join(workdir, REQUIREMENTS)):
-            deps = os.path.join(workdir, ".relay-deps")
-            job.append(f"[relay] pip install -r {REQUIREMENTS}\n".encode())
-            pip = subprocess.run(
-                [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
-                 "--target", deps, "-r", REQUIREMENTS],
-                cwd=workdir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
-            job.append(pip.stdout)
-            if pip.returncode != 0:
-                job.append(b"[relay] pip install failed\n")
-                job.finish(pip.returncode)
-                return
-            env["PYTHONPATH"] = deps
-        job.proc = subprocess.Popen(
-            ["modal", *job.args], cwd=workdir, env=env, stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
-        assert job.proc.stdout is not None
-        while chunk := job.proc.stdout.read1(65536):
-            job.append(chunk)
-        job.finish(job.proc.wait())
+        code = run_cli(job, workdir, env)
     except Exception as e:  # noqa: BLE001 - any failure must still end the job with an exit
         job.append(f"[relay] {type(e).__name__}: {e}\n".encode())
-        job.finish(-1)
+    try:
+        pack_artifact(job, workdir)
+    except (OSError, tarfile.TarError) as e:
+        job.append(f"[relay] could not pack {OUT_DIR}/: {e}\n".encode())
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
+        job.finish(code)  # last, so a caller who sees the exit can fetch the artifact
+
+
+def run_cli(job, workdir, env):
+    """Run pip (when asked) and the CLI; return the exit status."""
+    if os.path.exists(os.path.join(workdir, REQUIREMENTS)):
+        deps = os.path.join(workdir, ".relay-deps")
+        job.append(f"[relay] pip install -r {REQUIREMENTS}\n".encode())
+        pip = subprocess.run(
+            [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
+             "--target", deps, "-r", REQUIREMENTS],
+            cwd=workdir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+        job.append(pip.stdout)
+        if pip.returncode != 0:
+            job.append(b"[relay] pip install failed\n")
+            return pip.returncode
+        env["PYTHONPATH"] = deps
+    job.proc = subprocess.Popen(
+        ["modal", *job.args], cwd=workdir, env=env, stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+    assert job.proc.stdout is not None
+    while chunk := job.proc.stdout.read1(65536):
+        job.append(chunk)
+    return job.proc.wait()
 
 
 def cancel(job):
@@ -225,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
             with JOBS_LOCK:
                 running = sum(1 for j in JOBS.values() if j.exit is None)
             return self.reply(200, {"running": running})
-        m = re.fullmatch(r"/jobs/([0-9a-f]{32})", url.path)
+        m = re.fullmatch(r"/jobs/([0-9a-f]{32})(/artifact)?", url.path)
         if not m:
             return self.reply(404, {"error": "not found"})
         who = self.caller()
@@ -234,8 +271,22 @@ class Handler(BaseHTTPRequestHandler):
         job = self.owned_job(m.group(1), who[0])
         if job is None:
             return self.reply(404, {"error": "no such job"})
+        if m.group(2):
+            return self.send_artifact(job)
         since = int(parse_qs(url.query).get("since", ["0"])[0] or 0)
         self.reply(200, job.snapshot(since))
+
+    def send_artifact(self, job):
+        path = artifact_path(job.id)
+        if job.artifact is None or not os.path.exists(path):
+            return self.reply(404, {"error": f"job left no {OUT_DIR}/", "status":
+                                    "running" if job.exit is None else "done"})
+        self.send_response(200)
+        self.send_header("content-type", "application/gzip")
+        self.send_header("content-length", str(os.path.getsize(path)))
+        self.end_headers()
+        with open(path, "rb") as f:
+            shutil.copyfileobj(f, self.wfile)
 
     def do_POST(self):
         url = urlparse(self.path)
@@ -316,7 +367,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif job.exit is None and job.total() == seen:
                     send({"hb": round(time.time() - job.started)})
                 if job.exit is not None and offset == job.total():
-                    send({"exit": job.exit, "elapsed": round(job.ended - job.started, 1)})
+                    send({"exit": job.exit, "elapsed": round(job.ended - job.started, 1),
+                          "artifact": job.artifact})
                     break
             self.wfile.write(b"0\r\n\r\n")
         except (BrokenPipeError, ConnectionResetError):

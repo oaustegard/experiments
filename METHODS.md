@@ -728,6 +728,10 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   session meets the proxy's certificate, so pass `/root/.ccr/ca-bundle.crt` as a build secret
   (`--secret id=ca,...`, `RUN --mount=type=secret,id=ca`), which keeps it out of the image; and Cloudflare
   answers Python-urllib's default User-Agent with error 1010, so set one. (`modal-relay`)
+- **Redeploying a Cloudflare Container behind a Durable Object does not cleanly switch the running container.**
+  The rollout reports 100% updated within seconds, yet the next requests can still reach the old image until the
+  container's `sleepAfter` idle timeout, and a request in flight at the switch can get SIGTERM. Deploy when idle and
+  check the new version answers (a field only it returns) before testing it. (`modal-relay`)
 - **A Chrome extension can read a connection's TLS key-exchange group through `chrome.debugger`, but only from a
   response, so deciding a request before it is sent needs a separate probe.** `Network.responseReceived` carries
   `securityDetails.keyExchangeGroup` (`X25519MLKEM768`, `X25519`); a response paused by `Fetch` interception emits it

@@ -40,6 +40,13 @@ def request(port, method, path, headers=None, body=b""):
     return r.status, r.read().decode()
 
 
+def request_bytes(port, path, headers):
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=120)
+    c.request("GET", path, headers=headers)
+    r = c.getresponse()
+    return r.status, r.read()
+
+
 def tgz(files):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w:gz") as t:
@@ -91,6 +98,17 @@ def main():
         s, body = request(port, "POST", "/jobs", {**A, "x-relay-args": '["--version"]'},
                           tgz({"../evil.txt": b"x"}))
         ok &= check("path traversal in bundle refused", s == 400 and "outside the destination" in body)
+
+        s, body = request(port, "POST", "/jobs", {**A, "x-relay-args": '["--version"]', "x-relay-stream": "1"},
+                          tgz({"relay-out/result.txt": b"42\n"}))
+        end = json.loads(body.splitlines()[-1])
+        jid0 = json.loads(body.splitlines()[0])["job"]
+        ok &= check("relay-out/ reported in the exit event", end.get("artifact", 0) > 0)
+        s, art = request_bytes(port, f"/jobs/{jid0}/artifact", A)
+        with tarfile.open(fileobj=io.BytesIO(art)) as t:
+            got = t.extractfile("./result.txt").read() if s == 200 else None
+        ok &= check("artifact download has the file", got == b"42\n")
+        ok &= check("artifact refused to another token", request(port, "GET", f"/jobs/{jid0}/artifact", OTHER)[0] == 404)
 
         job_py = b"import modal\napp = modal.App('relay-test')\n@app.local_entrypoint()\ndef main():\n    pass\n"
         s, body = request(port, "POST", "/jobs", {**A, "x-relay-args": '["run","job.py"]'}, tgz({"job.py": job_py}))

@@ -37,6 +37,7 @@ POST /jobs              x-relay-args: JSON array of modal CLI args, e.g. ["run",
                         body: optional tar.gz of the working directory
                         x-relay-stream: 1 for NDJSON output, else 202 {"job"}
 GET  /jobs/<id>?since=N output from byte N, status and exit code
+GET  /jobs/<id>/artifact the files the job left in relay-out/, as a tar.gz
 POST /jobs/<id>/cancel  SIGINT, then SIGKILL after 20 s
 Auth: x-modal-token-id + x-modal-token-secret, or Authorization: Bearer <id>:<secret>.
 Client: oaustegard/claude-workspace scripts/modal_relay.py
@@ -62,7 +63,7 @@ export default {
     if (url.pathname === '/' && request.method === 'GET') {
       return new Response(USAGE, { headers: { 'content-type': 'text/plain; charset=utf-8' } });
     }
-    const jobs = url.pathname === '/jobs' || /^\/jobs\/[0-9a-f]{32}(\/cancel)?$/.test(url.pathname);
+    const jobs = url.pathname === '/jobs' || /^\/jobs\/[0-9a-f]{32}(\/cancel|\/artifact)?$/.test(url.pathname);
     if (!jobs) return json(404, { error: 'not found' });
 
     const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
