@@ -12,10 +12,10 @@ intercepted, and exposes it through a Cloudflare Worker over plain HTTP/1.1 at
 **https://modal-relay.austegard.workers.dev**. A session sends the CLI arguments and a tarball of
 its job directory, and gets the CLI's output back as a stream.
 
-**Status: deployed 2026-12-14.** Verified: Modal's API answers through the relay (a fake token gets
-Modal's own `Token not found`), and so does the whole path from a CCotw session through the Worker.
-Not yet run with a real token, which needs a network secret for the relay's host, described under
-Auth.
+**Status: deployed and working, 2026-12-15.** From a CCotw session, with the token added by the
+session's network secret, `modal app list` returned the account's apps, and `modal run` of a small
+function ran it on Modal (one `.remote()` call and a three-item `.map()`) in 15 s end to end,
+including the relay container's start. Detached jobs and log polling work too.
 
 ## Use
 
