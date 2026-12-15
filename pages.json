@@ -8,6 +8,18 @@
       "blurb": "A small 3D scene written in Rust with the Bevy 0.20 game engine and compiled to WebAssembly: a gold ring around a glowing core, spheres in a sweep of metals and plastics, neon-banded pillars, two wandering coloured lights, cascaded shadows, bloom and fog. Drag to orbit, pinch or scroll to zoom, tap the floor to launch bouncing orbs. Needs WebGPU; 5.9 MB gzipped"
     },
     {
+      "title": "Glow Garden on Three.js",
+      "experiment": "glow-garden-three",
+      "path": "glow-garden-three/web",
+      "blurb": "The Bevy Glow Garden scene ported to Three.js r187 and its WebGPU renderer: the same gold ring, sweep of material spheres, neon pillars, wandering lights, cascaded shadows, bloom, fog, orbit camera and tap-to-launch orbs, for comparing engines on download size and frame rate. 266 KB gzipped against Bevy's 5.9 MB. Needs WebGPU"
+    },
+    {
+      "title": "Glow Garden on Babylon.js",
+      "experiment": "glow-garden-babylon",
+      "path": "glow-garden-babylon/web",
+      "blurb": "The Bevy Glow Garden scene ported to Babylon.js 9.40 on its WebGPU engine: the same gold ring, sweep of material spheres, neon pillars, wandering lights, cascaded shadows, bloom, fog, orbit camera and tap-to-launch orbs, for comparing engines on download size and frame rate. 647 KB gzipped against Bevy's 5.9 MB. Needs WebGPU"
+    },
+    {
       "title": "What are the odds? Enterprise IT risk",
       "experiment": "micro-incidents",
       "path": "micro-incidents/web",
