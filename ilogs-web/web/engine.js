@@ -2,7 +2,7 @@
 // with the same integers. One command encoder and one submit per step; x stays on the GPU. Sized for ilogs-lm
 // (hidden 1024, 16 q heads, 8 KV heads, head dim 128, MLP 3072, 128-wide down blocks), checked against the manifest.
 //
-//   const eng = await Engine.create(gpu, { wgsl: URL of web/wgsl/, pack: URL of the pack dir, maxRows });
+//   const eng = await Engine.create(gpu, { wgsl: URL of web/wgsl/, source (web/source.js) or pack: URL of the pack, maxRows });
 //   const cache = eng.newRCache(slots, S, E);   eng.resetSlots(cache, [slot, ...]);
 //   const taps = await eng.stepRows(tok, rslot, rpos, cache, { taps: [[layer, "x_out"], ...] });
 // Tap names: x_mid, x_out (i32 [R, 1024]), K8, V8 (i8 [R, 8, 128]), cslot (i32 [R]); layer -1 with "x" is the final x.
@@ -12,15 +12,17 @@ const STO = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.CO
 const UNI = GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST;
 
 export class Engine {
-  static async create(gpu, { wgsl, pack, maxRows = 64, log = () => {} }) {
+  // source: a tensor source from web/source.js (or pack: a pack URL, read with packSource)
+  static async create(gpu, { wgsl, source, pack, maxRows = 64, log = () => {} }) {
     const e = new Engine();
     e.gpu = gpu; e.dev = gpu.device; e.maxRows = maxRows; e.log = log;
     const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`fetch ${u}: ${r.status}`); return r; };
     const src = async (f) => (await get(new URL(f, wgsl))).text();
-    const man = e.man = await (await get(new URL("manifest.json", pack))).json();
-    const md = man.model;
+    source ??= await (await import("./source.js")).packSource(pack);
+    const md = source.model;
+    e.model = md;
     if (md.hidden !== D || md.q_heads !== H || md.head_dim !== HD || md.mlp !== MLP || md.d_block !== 128 || md.kv_heads.some((k) => k !== HK))
-      throw new Error("engine is sized for ilogs-lm; manifest model differs");
+      throw new Error("engine is sized for ilogs-lm; the source's model differs");
     e.L = md.layers;
 
     // pipelines
@@ -40,14 +42,8 @@ export class Engine {
       silu: await P(lib + (await src("mlp.wgsl")), "silu_block"),
     };
 
-    // weights: one buffer per tensor, shard by shard
-    const shardBytes = {};
-    const shard = async (s) => (shardBytes[s] ??= new Uint8Array(await (await get(new URL(s, pack))).arrayBuffer()));
-    const T = async (name, Ctor = Int32Array) => {
-      const t = man.tensors[name];
-      if (!t) throw new Error(`tensor ${name} not in manifest`);
-      return new Ctor((await shard(t.src)).slice(t.offset, t.offset + t.bytes).buffer);
-    };
+    // weights: one buffer per tensor
+    const T = (name, Ctor = Int32Array) => source.tensor(name, Ctor);
     const B = (ta, usage = STO, label) => {
       const b = e.dev.createBuffer({ size: Math.max(16, (ta.byteLength + 3) & ~3), usage, label });
       e.dev.queue.writeBuffer(b, 0, ta.buffer, ta.byteOffset, ta.byteLength);
@@ -58,14 +54,10 @@ export class Engine {
     e.rope = B(await T("rope", Uint32Array), STO, "rope");
     e.sig = B(await T("tab.sig"), STO, "sig");
     e.emb = [];
-    for (const k of Object.keys(man.tensors)) {
-      const m = /^head\.w\.(\d+)$/.exec(k);
-      if (m) e.emb.push({ key: k, row0: man.tensors[k].row0, rows: man.tensors[k].shape[0], w: B(await T(k, Uint32Array), STO, k), m: "head" });
-      delete shardBytes[man.tensors[k].src];
-    }
+    for (const h of source.headShards) { e.emb.push({ key: h.name, row0: h.row0, rows: h.rows, w: B(await T(h.name, Uint32Array), STO, h.name), m: "head" }); source.drop(); }
     e.emb.push({ key: "pair.in.w", row0: md.pairs.base, rows: md.pairs.n, w: B(await T("pair.in.w", Uint32Array), STO, "pair.in.w"), m: "pair" });
     e.embM = { head: B(await T("head.m")), pair: B(await T("pair.in.m")) };
-    for (const k in shardBytes) delete shardBytes[k];
+    source.drop();
 
     const uMax = (a) => new Uint32Array(a);
     e.prm = {
@@ -76,7 +68,7 @@ export class Engine {
     };
     e.layers = [];
     for (let l = 0; l < e.L; l++) {
-      const lp = man.layers[l], w = (k, C) => T(`L${l}.${k}`, C);
+      const lp = source.layers[l], w = (k, C) => T(`L${l}.${k}`, C);
       if (lp.static[0] !== 1 || lp.static[1] !== 1 || lp.static[2] !== 1) throw new Error(`layer ${l}: dynamic norm or a site not supported`);
       const Gqk = new Int32Array(256); Gqk.set(await w("Gq")); Gqk.set(await w("Gk"), 128);
       const hw = new Map(md.head_windows.filter(([hl]) => hl === l).map(([, j, W]) => [j, W]));
@@ -90,7 +82,7 @@ export class Engine {
         n1: B(uMax([maxRows, lp.n1[0], lp.n1[1], 0])), n2: B(uMax([maxRows, lp.n2[0], lp.n2[1], 0])),
         qkp: B(new Int32Array([maxRows, H, HK, lp.mq, lp.shq, lp.mk, lp.shk, lp.SH]), UNI),
       });
-      for (const k in shardBytes) delete shardBytes[k];
+      source.drop();
       log(`layer ${l} uploaded`);
     }
 
@@ -109,7 +101,7 @@ export class Engine {
 
   // cache for `slots` sequences of up to S positions, E rows per slot and step (DESIGN.md 4.3)
   newRCache(slots, S, E = 1) {
-    const sinks = this.man.model.sinks;
+    const sinks = this.model.sinks;
     const c = { slots, S, E, layers: [] };
     let nmax = 0;
     for (let l = 0; l < this.L; l++) {
