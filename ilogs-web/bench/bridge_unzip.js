@@ -9,6 +9,17 @@
 const { cfg } = ctx.inputs;
 const root = cfg.root ?? `https://cdn.jsdelivr.net/gh/oaustegard/experiments@${cfg.sha}/ilogs-web/`;   // root: a local test
 const base = root + "web/";
+// jsDelivr answers 403 now and then on a file it has not cached yet (seen from Oskar's Mac, 2026-12-16, while the same
+// URL loaded in a tab): data files fall back to raw.githubusercontent.com, which sends CORS headers. Modules can't (text/plain).
+const rawRoot = cfg.root ? null : `https://raw.githubusercontent.com/oaustegard/experiments/${cfg.sha}/ilogs-web/`;
+const fetchData = async (u) => {
+  try { return await ctx.fetchBytes(u); }
+  catch (e) {
+    if (!rawRoot || !u.startsWith(root) || /HTTP 404/.test(String(e))) throw e;
+    ctx.log(`jsDelivr failed (${e.message}); raw: ${u.slice(root.length)}`);
+    return await ctx.fetchBytes(rawRoot + u.slice(root.length));
+  }
+};
 const { Engine } = await ctx.importModule(base + "engine.js");
 const { safetensorsSource, HF } = await ctx.importModule(base + "source.js");
 const { initGpu } = await ctx.importModule(base + "gpu.js");
@@ -57,10 +68,10 @@ out.device = { adapter: ai ? { vendor: ai.vendor, arch: ai.architecture, desc: a
 const total = cfg.arch.length * cfg.plans.length * (cfg.reps ?? 1);
 for (const arch of cfg.arch) {
   const dir = `${root}test/${arch.includes("/") ? arch : `golden-arch/${arch}`}/`;
-  const file = await ctx.fetchBytes(`${dir}file.ilog`);
+  const file = await fetchData(`${dir}file.ilog`);
   let want;
-  try { want = await ctx.fetchBytes(`${dir}input.bin`); }
-  catch { want = await ctx.fetchBytes(`${dir}text.txt`); }
+  try { want = await fetchData(`${dir}input.bin`); }
+  catch { want = await fetchData(`${dir}text.txt`); }
   out.files.push({ arch, ilog: file.length, bytes: want.length });
   for (const plan of cfg.plans) {
     for (let rep = 0; rep < (cfg.reps ?? 1); rep++) {
