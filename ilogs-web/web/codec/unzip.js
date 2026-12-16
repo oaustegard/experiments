@@ -2,7 +2,8 @@
 // gb._decompress_archive (gb.py:652-741) with the model decode of web/codec/decode.js. Plain ES module: the engine is
 // passed in (web/engine.js on a GPU, or test/codec/oracle.js), so the whole path also runs under Node.
 //
-//   const bytes = await unzip(fileBytes, { engine, detok, pairs, decode: { D, G, slots }, log });
+//   const bytes = await unzip(fileBytes, { engine, detok, pairs, decode: { D, G, slots }, log, onProgress });
+//   onProgress({ frame, events, total }) after each decode step of a model frame
 //   engine: setVocab(present) -> { P, cols, inv, ok }, plus what decode.js asks (newRCache, step, query, ...)
 //   detok:  buildDetokTable(tokenizer.json, tokenizer_config.json) (web/codec/detok.js)
 //   pairs:  the model's pair dictionary, flat Int32Array [4096 * 2] (pairs/p4096_a1bg/pairs.npy); needed by archives
@@ -118,7 +119,8 @@ export async function decodeModelPayload(payload, ctx) {
   const st = {};
   const t0 = performance.now();
   log(`decode: ${jobs.length} segment(s), ${nev} events, ${mk0?.length ?? 0} markers, P = ${vocab.P}${nm ? ", n-gram mixture" : ""}, segment ${segment}`);
-  const parts = await decodeSegments(engine, jobs, { vocab, nm, marker: C.marker ?? undefined, ...ctx.decode, stats: st, onDone: ctx.onSegment });
+  const parts = await decodeSegments(engine, jobs, { vocab, nm, marker: C.marker ?? undefined, ...ctx.decode, stats: st, onDone: ctx.onSegment,
+    onStep: ctx.onProgress && ((x) => ctx.onProgress({ frame: ctx.frame ?? 0, events: x.events, total: nev })) });
   log(`decode: ${st.steps} steps, ${st.rows} rows, ${st.accepted} drafts accepted, ${st.readbacks} readbacks, ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 
   // events -> tokens -> text (gb.py:723-741)
@@ -145,7 +147,7 @@ export async function unzip(fileBytes, ctx) {
     else if (fr.mode === MODE.LZMA2) {
       try { data = lzma2Decode(fr.payload, { outSize: fr.rawLen + 1 }); } catch (e) { throw new FormatError(`corrupted ilogs archive (xz frame: ${e.message})`); }
     } else {
-      const text = await decodeModelPayload(fr.payload, ctx);
+      const text = await decodeModelPayload(fr.payload, { ...ctx, frame: i });
       data = fr.mode === MODE.MODEL_PUA ? unpua(text) : enc.encode(text);
     }
     checkFrame(fr, data);

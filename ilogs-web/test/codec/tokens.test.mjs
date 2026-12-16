@@ -34,9 +34,11 @@ const varint = (v) => { const o = []; while (v >= 128) { o.push((v & 127) | 128)
 const gaps = (ids) => ids.flatMap((id, k) => varint(id - (k ? ids[k - 1] : -1) - 1));
 const ids = (present, want) => { const o = []; present.forEach((p, i) => { if (!!p === want) o.push(i); }); return o; };
 
-// The archive's segment length from its bytes: version 6 holds it after the flags byte, version 5 uses the coder's 16384.
+// The archive's segment length from its bytes: version 6 holds it after the flags byte, version 5 uses the coder's 16384,
+// and version 7 wraps either (magic, 7, varint table id 1, then the inner archive from its version byte).
 function archiveSegment(gb) {
   assert.equal(Buffer.from(gb.subarray(0, 4)).toString("latin1"), "ILGB");
+  if (gb[4] === 7) { assert.equal(gb[5], 1); return archiveSegment(Buffer.concat([gb.subarray(0, 4), gb.subarray(6)])); }
   if (gb[4] === 5) return 16384;
   assert.equal(gb[4], 6);
   let v = 0, mul = 1, p = 14;

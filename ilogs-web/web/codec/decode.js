@@ -6,7 +6,8 @@
 //   segs[i] = { n: events, data: Uint8Array payload, padding, mk: event indices before which the marker is fed }
 //   vocab   = engine.setVocab(present)'s { inv, ok } (the tracker's packed columns)
 //   nm      = { table, segment } with the version-7 wrapper (nmix.js TABLES[id], the coder's segment), else null
-// Returns Int32Array of the n events per segment.
+// Returns Int32Array of the n events per segment. onDone(i, toks) fires as each segment finishes, onStep(stats) after
+// each step (stats.events is the running count of decoded events).
 //
 // Per step and stream (decode.py:112-131): rows [last event (or the start token), marker if one is due, drafts ...];
 // the last ne rows predict. One engine.step runs the rows, keeps the predicting rows' head input, and asks mode 1 for
@@ -28,7 +29,7 @@ const NONE = new Int32Array(0);
 export class DecodeError extends Error {}
 
 export async function decodeSegments(e, segs, { start = START, marker = MARKER, vocab = null, nm = null, D = 3, G = 2, slots = 64,
-  adapt = true, onDone = null, stats = null } = {}) {
+  adapt = true, onDone = null, onStep = null, stats = null } = {}) {
   segs.forEach((s, i) => {                                   // one marker per event at most: decode.py feeds one per step
     const mk = s.mk ?? [];
     for (let j = 0; j < mk.length; j++) if (!(mk[j] >= 0 && mk[j] < s.n && (j === 0 || mk[j] > mk[j - 1])))
@@ -56,8 +57,11 @@ export async function decodeSegments(e, segs, { start = START, marker = MARKER, 
   const maxN = Math.max(...segs.map((s) => s.n));
   let q = 0;
 
+  let abort = false;                    // a failed group stops the others at their next step
+  const heads = [];
   const runGroup = async (slot0, ns) => {
     const h = e.newHeadState(ns * E);
+    heads.push(h);
     const free = [];
     for (let s = slot0 + ns - 1; s >= slot0; s--) free.push(s);
     const perSlot = new Map();          // slot -> { dr, trk }, reused across the segments the slot takes
@@ -79,7 +83,7 @@ export async function decodeSegments(e, segs, { start = START, marker = MARKER, 
         e.assign?.(c, sl, i);
       }
       if (fresh.length) e.resetSlots(c, fresh);
-      if (!act.length) return;
+      if (!act.length || abort) return;
 
       // rows (decode.py:112-131), the mixture's (d, L) per predicting row (:133-141)
       const tok = [], slot = [], pos = [], keep = [];
@@ -164,10 +168,19 @@ export async function decodeSegments(e, segs, { start = START, marker = MARKER, 
           onDone?.(s.i, out[s.i]);
         }
       }
+      onStep?.(st);
     }
   };
 
   let s0 = 0;
-  await Promise.all(per.map((ns) => { const p = runGroup(s0, ns); s0 += ns; return p; }));
+  const res = await Promise.allSettled(per.map((ns) => {
+    const p = runGroup(s0, ns).catch((err) => { abort = true; throw err; });
+    s0 += ns;
+    return p;
+  }));
+  for (const h of heads) e.freeHeadState?.(h);
+  e.freeRCache?.(c);
+  const bad = res.find((r) => r.status === "rejected");
+  if (bad) throw bad.reason;
   return out;
 }

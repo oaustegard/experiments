@@ -63,8 +63,12 @@ for (const name of goldens) {
       const e = new OracleEngine({ segs: osegs, vocab });
       const st = {};
       const done = [];
-      const out = await decodeSegments(e, segs, { vocab, nm, ...cfg, stats: st, onDone: (i) => done.push(i) });
+      const seen = [];
+      const out = await decodeSegments(e, segs, { vocab, nm, ...cfg, stats: st, onDone: (i) => done.push(i), onStep: (x) => seen.push(x.events) });
       out.forEach((t, k) => assert.deepEqual(Array.from(t), osegs[k].events, `segment ${k}`));
+      assert.equal(e.live, 0, "the cache and head states are freed");
+      assert.ok(seen.every((v, j) => j === 0 || v >= seen[j - 1]), "onStep's event count only grows");
+      assert.equal(seen.at(-1), nev, "the last onStep has every event");
       assert.deepEqual(done.slice().sort((a, b) => a - b), segs.map((_, k) => k), "onDone once per segment");
       assert.equal(st.events, nev);
       if (cfg.D === 0 && nmk === 0) assert.equal(st.accepted, 0);
@@ -83,6 +87,18 @@ for (const name of goldens) {
     });
     const e = new OracleEngine({ segs: osegs, vocab });
     await assert.rejects(decodeSegments(e, bad, { vocab, nm, G: 2, D: 3 }), (err) => err instanceof OracleError || err instanceof DecodeError);
+    assert.equal(e.live, 0, "a failed decode frees the cache and head states too");
+  });
+
+  if (segs.length >= 2) test(`${name}: a group that fails stops the other group`, async () => {
+    const clean = new OracleEngine({ segs: osegs, vocab });
+    await decodeSegments(clean, segs, { vocab, nm, G: 2, slots: 1, D: 3 });
+    const k = segs.reduce((b, x, i) => (x.n > segs[b].n ? i : b), 0);     // the longest goes first, to group 0
+    const bad = segs.map((x, i) => (i === k ? { ...x, data: Uint8Array.from(x.data, (v, j) => (j === 1 ? v ^ 0x80 : v)) } : x));
+    const e = new OracleEngine({ segs: osegs, vocab });
+    await assert.rejects(decodeSegments(e, bad, { vocab, nm, G: 2, slots: 1, D: 3 }));
+    assert.ok(e.calls.step < clean.calls.step / 2, `${e.calls.step} steps after the failure, ${clean.calls.step} in a clean run`);
+    assert.equal(e.live, 0);
   });
 }
 

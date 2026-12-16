@@ -265,19 +265,21 @@ for (const g of gDirs) {
       rejects(() => parseGB(gb, { segCounts: (k) => nseg[k] - 1 }), /trailing data/);
     });
     test("the version-7 wrapper and the plain version-5 form unwrap to the same compact", () => {
-      const [seg, p] = readVarint(gb, 14);
+      const v6 = gb[4] === 7 ? cat(gb.subarray(0, 4), gb.subarray(readVarint(gb, 5)[1])) : gb;   // a mixture golden: peel it
+      assert.equal(v6[4], 6);
+      const [seg, p] = readVarint(v6, 14);
       assert.equal(seg, P.segment);
-      const w7 = cat(gb.subarray(0, 4), Uint8Array.of(7), encodeVarint(1), gb.subarray(4));
+      const w7 = cat(v6.subarray(0, 4), Uint8Array.of(7), encodeVarint(1), v6.subarray(4));
       const a = parseGB(w7);
       assert.equal(a.nmixTable, 1);
       assert.equal(a.segment, P.segment);
       assert.deepEqual(summary(a.compact), summary(C));
-      const v5 = cat(gb.subarray(0, 4), Uint8Array.of(5), gb.subarray(5, 14), gb.subarray(p));
+      const v5 = cat(v6.subarray(0, 4), Uint8Array.of(5), v6.subarray(5, 14), v6.subarray(p));
       const b = parseGB(v5);
       assert.equal(b.segment, null);
       assert.equal(b.nmixTable, null);
       assert.deepEqual(summary(b.compact), summary(C));
-      assert.deepEqual(summary(parseGB(cat(gb.subarray(0, 4), Uint8Array.of(7), encodeVarint(1), v5.subarray(4))).compact), summary(C));
+      assert.deepEqual(summary(parseGB(cat(v6.subarray(0, 4), Uint8Array.of(7), encodeVarint(1), v5.subarray(4))).compact), summary(C));
     });
     test("every truncation of the GB archive throws FormatError", () => {
       const step = Math.max(1, Math.floor(gb.length / 400));

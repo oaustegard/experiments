@@ -290,10 +290,11 @@ def dump(G, text, opts, args, api, name, coder, raw=None, mode=0):
         arrays["dec_present"] = rec.dec["present"]
     for k, a in arrays.items():
         np.save(os.path.join(d, k + ".npy"), a)
+    inner = blob[:4] + blob[6:] if blob[4] == 7 else blob   # under the version-7 wrapper (varint table id 1)
     meta = {"id": G, "coder": name, "mode": mode, "chars": len(text), "bytes": len(data), "archive_bytes": len(blob),
             "ilog_bytes": len(api._header(name)) + len(head) + len(pl), "sha256": sha, "pin": PIN.get(G),
             "options": to_json(opts), "zip_s": round(tz, 1), "unzip_s": round(tu, 1), "version_bytes": list(blob[4:6]),
-            "fingerprint": blob[5:13].hex(), "weights_sha8": w.hex(), "tokenizer_sha8": t.hex(), "n_zip_calls": n_zip,
+            "fingerprint": inner[5:13].hex(), "weights_sha8": w.hex(), "tokenizer_sha8": t.hex(), "n_zip_calls": n_zip,
             "n_mixed_calls": len(rec.mixed), "nmix_kept": bool(rec.mixed) and blob[4] == 7,
             "compact": rec.dec.get("compact"), "bodies": rec.dec.get("bodies"), "mk": rec.dec.get("mk"),
             "stages": dict(rec.stages.items()), "arrays": {k: [list(a.shape), str(a.dtype)] for k, a in arrays.items()}}

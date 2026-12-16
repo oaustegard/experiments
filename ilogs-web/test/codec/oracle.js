@@ -21,13 +21,16 @@ export class OracleEngine {
   constructor({ segs, vocab = null, start = 151643, marker = 151669, maxRows = 4096 }) {
     Object.assign(this, { segs, vocab, start, marker, maxRows });
     this.calls = { step: 0, query: 0 };
+    this.live = 0;                       // caches and head states not yet freed
   }
 
   setVocab(present) { this.vocab = packVocab(present); return this.vocab; }
-  newRCache(slots, S, E) { return { slots, S, E, seg: new Int32Array(slots).fill(-1), next: new Int32Array(slots) }; }
+  newRCache(slots, S, E) { this.live++; return { slots, S, E, seg: new Int32Array(slots).fill(-1), next: new Int32Array(slots) }; }
+  freeRCache(c) { if (c.freed) throw new OracleError("cache freed twice"); c.freed = true; this.live--; }
   assign(c, slot, k) { c.seg[slot] = k; }
   resetSlots(c, slots) { for (const s of slots) c.next[s] = 0; }
-  newHeadState(rows) { return { rows, info: [] }; }
+  newHeadState(rows) { this.live++; return { rows, info: [] }; }
+  freeHeadState(h) { if (h.freed) throw new OracleError("head state freed twice"); h.freed = true; this.live--; }
 
   step(c, { tok, slot, pos }, { h, keep = [], q = null } = {}) {
     this.calls.step++;
