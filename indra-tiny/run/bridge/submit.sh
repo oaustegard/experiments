@@ -8,7 +8,7 @@ HERE=$(cd "$(dirname "$0")/../.." && pwd); M=$HERE/web/models; T=$(mktemp -d)
 python3 - "$HERE/web" "$REF" "$T" <<'PY'
 import json, sys, pathlib
 web, ref, out = map(pathlib.Path, sys.argv[1:])
-json.dump({p.name: p.read_text() for p in web.glob("*.js") if p.name != "app.js"}, open(out / "src.json", "w"))
+json.dump({p.relative_to(web).as_posix(): p.read_text() for p in web.rglob("*.js") if p.name != "app.js"}, open(out / "src.json", "w"))
 json.dump({p.stem: {k: json.load(open(p))[k] for k in ("w", "h")} for p in sorted(ref.glob("*.json")) if not p.name.endswith(".js.json")}, open(out / "pages.json", "w"))
 PY
 args=""; for f in "$REF"/*.u8; do n=$(basename "$f" .u8); args="$args --input p_$n=$f:u8"; done

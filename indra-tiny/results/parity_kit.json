@@ -1,0 +1,305 @@
+{
+ "device_js": {
+  "tab": "Mac",
+  "adapter": "apple metal-3",
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+ },
+ "device_python": "indra-ocr 1.3.1, OrtOCR(threads=1), onnxruntime CPU, in a 4-vCPU Linux container",
+ "job": "indra-tiny-2",
+ "model_load_ms": 156,
+ "rec_batch_16x400_ms": 164,
+ "pages_same_markdown": 10,
+ "pages": 10,
+ "per_page": {
+  "chinese_essay": {
+   "size": [
+    900,
+    1273
+   ],
+   "same_markdown": true,
+   "lines_python": 60,
+   "lines_js": 60,
+   "same_line_texts": true,
+   "markdown_chars": 719,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    0.0,
+    0
+   ],
+   "python_ms": 484,
+   "js_gpu_ms": 1861,
+   "js_stage_ms": {
+    "orient_ms": 1057,
+    "det_ms": 237,
+    "rec_ms": 539,
+    "order_ms": 27,
+    "table_ms": 1,
+    "total_ms": 804
+   }
+  },
+  "equations": {
+   "size": [
+    1654,
+    2339
+   ],
+   "same_markdown": true,
+   "lines_python": 39,
+   "lines_js": 39,
+   "same_line_texts": true,
+   "markdown_chars": 2108,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    0.0,
+    0
+   ],
+   "python_ms": 502,
+   "js_gpu_ms": 3212,
+   "js_stage_ms": {
+    "orient_ms": 1431,
+    "det_ms": 359,
+    "rec_ms": 1393,
+    "order_ms": 27,
+    "table_ms": 1,
+    "total_ms": 1780
+   }
+  },
+  "handwriting_letter": {
+   "size": [
+    900,
+    1273
+   ],
+   "same_markdown": true,
+   "lines_python": 25,
+   "lines_js": 25,
+   "same_line_texts": true,
+   "markdown_chars": 599,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    0.0,
+    0
+   ],
+   "python_ms": 236,
+   "js_gpu_ms": 1980,
+   "js_stage_ms": {
+    "orient_ms": 1185,
+    "det_ms": 230,
+    "rec_ms": 539,
+    "order_ms": 26,
+    "table_ms": 1,
+    "total_ms": 795
+   }
+  },
+  "korean_letter": {
+   "size": [
+    900,
+    1272
+   ],
+   "same_markdown": true,
+   "lines_python": 86,
+   "lines_js": 86,
+   "same_line_texts": true,
+   "markdown_chars": 2472,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    0.0,
+    0
+   ],
+   "python_ms": 675,
+   "js_gpu_ms": 3020,
+   "js_stage_ms": {
+    "orient_ms": 1168,
+    "det_ms": 207,
+    "rec_ms": 771,
+    "order_ms": 40,
+    "table_ms": 834,
+    "total_ms": 1852
+   }
+  },
+  "multi_column": {
+   "size": [
+    900,
+    1200
+   ],
+   "same_markdown": true,
+   "lines_python": 139,
+   "lines_js": 139,
+   "same_line_texts": true,
+   "markdown_chars": 8058,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    0.0,
+    0
+   ],
+   "python_ms": 1641,
+   "js_gpu_ms": 3867,
+   "js_stage_ms": {
+    "orient_ms": 1281,
+    "det_ms": 245,
+    "rec_ms": 2287,
+    "order_ms": 51,
+    "table_ms": 4,
+    "total_ms": 2586
+   }
+  },
+  "rotated_letter": {
+   "size": [
+    900,
+    1173
+   ],
+   "same_markdown": true,
+   "lines_python": 98,
+   "lines_js": 98,
+   "same_line_texts": true,
+   "markdown_chars": 4203,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    0.0,
+    0
+   ],
+   "python_ms": 772,
+   "js_gpu_ms": 2793,
+   "js_stage_ms": {
+    "orient_ms": 1222,
+    "det_ms": 220,
+    "rec_ms": 1306,
+    "order_ms": 41,
+    "table_ms": 4,
+    "total_ms": 1570
+   }
+  },
+  "scan": {
+   "size": [
+    1653,
+    2337
+   ],
+   "same_markdown": true,
+   "lines_python": 79,
+   "lines_js": 79,
+   "same_line_texts": true,
+   "markdown_chars": 2708,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    0.0,
+    0
+   ],
+   "python_ms": 659,
+   "js_gpu_ms": 3785,
+   "js_stage_ms": {
+    "orient_ms": 1496,
+    "det_ms": 364,
+    "rec_ms": 1075,
+    "order_ms": 32,
+    "table_ms": 818,
+    "total_ms": 2289
+   }
+  },
+  "table_pmc": {
+   "size": [
+    900,
+    1168
+   ],
+   "same_markdown": true,
+   "lines_python": 189,
+   "lines_js": 189,
+   "same_line_texts": true,
+   "markdown_chars": 5221,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    0.0,
+    0
+   ],
+   "python_ms": 1046,
+   "js_gpu_ms": 4574,
+   "js_stage_ms": {
+    "orient_ms": 1239,
+    "det_ms": 442,
+    "rec_ms": 1403,
+    "order_ms": 74,
+    "table_ms": 1416,
+    "total_ms": 3335
+   }
+  },
+  "thai_calendar": {
+   "size": [
+    900,
+    1273
+   ],
+   "same_markdown": true,
+   "lines_python": 152,
+   "lines_js": 152,
+   "same_line_texts": true,
+   "markdown_chars": 4323,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    0.0,
+    0
+   ],
+   "python_ms": 807,
+   "js_gpu_ms": 5225,
+   "js_stage_ms": {
+    "orient_ms": 1153,
+    "det_ms": 232,
+    "rec_ms": 995,
+    "order_ms": 56,
+    "table_ms": 2789,
+    "total_ms": 4072
+   }
+  },
+  "tilted_memo": {
+   "size": [
+    900,
+    963
+   ],
+   "same_markdown": true,
+   "lines_python": 25,
+   "lines_js": 25,
+   "same_line_texts": true,
+   "markdown_chars": 1401,
+   "rotation": [
+    0,
+    0
+   ],
+   "skew": [
+    -30.0,
+    -30
+   ],
+   "python_ms": 517,
+   "js_gpu_ms": 2702,
+   "js_stage_ms": {
+    "orient_ms": 1874,
+    "det_ms": 130,
+    "rec_ms": 676,
+    "order_ms": 22,
+    "table_ms": 0,
+    "total_ms": 897
+   }
+  }
+ }
+}

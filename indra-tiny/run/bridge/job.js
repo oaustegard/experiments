@@ -1,13 +1,16 @@
-// GPU bridge job: the Indra Tiny pipeline (web/*.js, shipped as the "src" input and loaded as blob
-// modules) on the reference pages, on the device's GPU. Returns per page the timings, markdown and lines.
+// GPU bridge job: the Indra Tiny pipeline (web/**/*.js, the vendored webgpu-kit included, shipped as the
+// "src" input keyed by path under web/ and loaded as blob modules) on the reference pages, on the device's
+// GPU. Returns per page the timings, markdown and lines.
 const src = JSON.parse(new TextDecoder().decode(ctx.inputs.src));
 const pages = ctx.inputs.pages;
 const urls = {};
-const resolve = (name) => {
-  if (urls[name]) return urls[name];
-  const code = src[name].replace(/from "\.\/([\w-]+\.js)"/g, (_, dep) => `from "${resolve(dep)}"`);
-  urls[name] = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
-  return urls[name];
+// path: a key of src, e.g. "webgpu-kit/onnx/gpu.js"; relative imports resolve against it
+const resolve = (path) => {
+  if (urls[path]) return urls[path];
+  if (!(path in src)) throw new Error(`job: ${path} not shipped in src`);
+  const code = src[path].replace(/from "(\.{1,2}\/[^"]+)"/g, (_, spec) => `from "${resolve(new URL(spec, "https://x/" + path).pathname.slice(1))}"`);
+  urls[path] = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+  return urls[path];
 };
 const { IndraTiny } = await ctx.importModule(resolve("tiny.js"));
 const device = await ctx.gpu();
