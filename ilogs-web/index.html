@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-build="2026-12-16-p1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ilogs-web: lossless text compression with a language model, in the browser</title>
+<script src="../gpu-bridge/web/relay.js"></script>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; margin-bottom: .25rem; }
+  .row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: 1rem 0; }
+  progress { flex: 1; min-width: 12rem; }
+  pre { background: color-mix(in srgb, currentColor 6%, transparent); padding: .75rem; border-radius: .4rem;
+        white-space: pre-wrap; font-size: .85rem; max-height: 24rem; overflow: auto; }
+  .ok { color: light-dark(#176a2c, #6fd38a); } .bad { color: light-dark(#a3191b, #ff8a80); }
+</style>
+<h1>ilogs-web</h1>
+<p>A WebGPU port of <a href="https://github.com/voyage-ai/ilogs">ilogs</a>, which compresses text losslessly by
+coding each token with the probabilities of a small language model
+(<a href="https://huggingface.co/imodels/ilogs-lm">imodels/ilogs-lm</a>). Everything runs on this device.
+The model is a 405 MB download the first time; after that it loads from the browser's cache.</p>
+<div class="row">
+  <button id="load">Load the model</button>
+  <button id="test" disabled>Run the self-test</button>
+</div>
+<div class="row"><progress id="bar" value="0" max="1"></progress><span id="stage">idle</span></div>
+<pre id="out" aria-live="polite"></pre>
+<script type="module" src="web/app.js"></script>
+</html>
