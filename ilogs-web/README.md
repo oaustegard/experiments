@@ -10,22 +10,43 @@ a browser needs to decompress archives that the `ilogs` command-line tool writes
 can read.
 
 The page is at [austegard.com/experiments/ilogs-web/](https://austegard.com/experiments/ilogs-web/). It downloads the
-model, keeps it in the browser's cache, and runs a self-test. Decompression and compression are not built yet.
+model, keeps it in the browser's cache, runs a self-test, and decompresses `.ilog` files that the `ilogs` tool wrote
+with its default coder, `ilogs-gpu-v21.1` (the model and coding settings the tool uses unless told otherwise; its
+name says nothing about the machine that wrote the file). Compression is not built yet.
 
 ## Status
 
 | step | what | state |
 |---|---|---|
-| 1 | the model in WGSL, checked integer for integer against the ilogs CPU engine | done: every kernel, the 13-layer engine and the output head match on the three golden scenarios |
-| 2 | decompress an archive made by the `ilogs` tool | designing: range coder, tokenizer with ilogs's 4,096 merged token pairs, decode loop |
-| 3 | compress in the browser | after step 2 |
+| 1 | the model in WGSL, checked integer for integer against the ilogs CPU engine | done: every kernel, the 13-layer engine and the output head match on the three golden scenarios (below) |
+| 2 | decompress an archive made by the `ilogs` tool | done for inputs under 32 MiB: every golden archive (below) decodes byte-identical; the version-2 layout, which the tool writes only for larger inputs, is not read yet |
+| 3 | compress in the browser | next |
+
+Decompression lives in `web/codec/`, plain ES modules that also run under Node. An ilogs archive splits the token
+stream into segments of up to 16,384 tokens, each range-coded on its own, so the page decodes many segments at once:
+each step runs one batch on the GPU that holds the next positions of every segment in progress. The range decoder
+runs on the CPU, and so do a cheap guesser that proposes up to three next tokens (the model then checks all of them in
+the same step, so a good guess saves steps) and the n-gram statistics some archives mix into the model's
+probabilities. Two halves of the segments take turns, so the CPU work of one half overlaps the GPU work of the other.
+Before the model runs, ilogs rewrites the text in ways the decoder undoes afterwards: it moves typed values such as
+timestamps and long JSON strings into side streams, replaces repeated runs with copies of earlier ones, and merges
+frequent token pairs into single ids. The page reverses each of these and checks the result against the length and
+CRC32 the file records.
+
+`test/golden-arch/` holds golden archives that `ref/dump_archive.py` wrote with the ilogs source itself, each with
+every intermediate stage of the reference's compression and decompression: G1 (log lines), G2 (the short segments
+ilogs uses for small inputs, and marker tokens between repeated blocks), G4 (bytes that are not valid UTF-8), G6
+(JSON lines) and G7 (n-gram statistics mixed in). The script also writes G3, self-test variants kept out of the
+repository, and G5, the version-2 layout. The Node tests decode each archive byte-identical on a stand-in engine that
+answers from the recorded intervals, and `test/units/unzip.js` decodes G1 on the WebGPU engine: byte-identical, in
+614 s on SwiftShader, Chromium's CPU emulation of WebGPU.
 
 The golden scenarios are token streams that `ref/dump_golden.py` runs through the ilogs CPU engine, recording every
 intermediate tensor: A interleaves three streams of single tokens and resets one of them, B feeds one stream four
-tokens per step, and C runs one stream for 600 tokens. All checks so far ran on SwiftShader, Chromium's CPU
-emulation of WebGPU, where the self-test takes about 0.5 s per token; real-GPU speed is not measured yet.
-`bench/bridge_job.js` is the same check plus a benchmark for a real GPU, sent through the GPU bridge (a page on
-Oskar's laptop that runs WebGPU jobs posted to a private GitHub repository).
+tokens per step, and C runs one stream for 600 tokens. All checks so far ran on SwiftShader; real-GPU speed is not
+measured yet. `bench/bridge_job.js` (the engine check against the scenarios, plus a benchmark) and
+`bench/bridge_unzip.js` (the golden archives) are jobs for the GPU bridge, a page on the author's laptop that runs
+WebGPU jobs posted to a private GitHub repository.
 
 ## The model
 
@@ -45,16 +66,17 @@ Chromium so far.
 | path | contents |
 |---|---|
 | `index.html`, `web/app.js` | the page |
-| `web/worker.js` | the module worker that owns the GPU: loads the model, runs the self-test |
-| `web/engine.js` | the engine: `stepRows` runs a batch of tokens through the layers, `headCdf` gives coding bounds |
+| `web/worker.js` | the module worker that owns the GPU: loads the model, runs the self-test, decompresses |
+| `web/engine.js` | the engine: `step` runs a batch of rows through the layers and queries the head, `query` asks the head again |
+| `web/codec/` | the decoder: `unzip.js` (a file to its bytes), `decode.js` (the segment scheduler), the range coder, drafter, n-gram mixture, tokenizer and ilogs's text stages |
 | `web/wgsl/` | the kernels: int8 GEMMs, norms, q/k norm and RoPE, integer softmax attention, MLP, head and CDF; `i64.wgsl` emulates 64-bit integers |
 | `web/model.js`, `web/source.js` | download, hash check and cache of the weights; tensor layout |
 | `web/selftest.json` | the first 64 tokens of golden scenario C and their reference bounds |
 | `test/` | unit and page tests (below) |
 | `tools/make_pack.py` | writes the same tensor layout to disk as a pack of shards, which the unit tests load |
 | `ref/` | the scripts that record golden data from the ilogs CPU engine |
-| `bench/` | the real-GPU check and benchmark job for the GPU bridge |
-| `DESIGN.md` | the step-1 design: the op table, the integer recipes and the work units |
+| `bench/` | jobs for the GPU bridge: `bridge_job.js` checks the engine and times it, `bridge_unzip.js` decompresses the goldens |
+| `DESIGN.md`, `DESIGN-2.md` | the designs of step 1 (the op table, the integer recipes) and step 2 (the decoder) |
 
 The debug log of the page and the unit tests comes from `../gpu-bridge/web/relay.js` in this repository.
 
@@ -65,11 +87,15 @@ installed:
 
     node test/run.mjs --unit gemm --unit attn --unit head        # one or more units from test/units/
     node test/run.mjs --unit engine --param scen=A,B,C           # all 13 layers and the head, step by step
-    node test/page.mjs                                           # the page: load, self-test, reload from the cache
+    node test/run.mjs --unit unzip --param arch=G1               # decompress a golden archive on the WebGPU engine
+    node test/page.mjs                                           # the page: load, decompress G1, self-test, reload from the cache
+    node --test test/codec/*.test.mjs                            # the decoder under Node, on a stand-in engine
 
-Both runners start headless Chromium on SwiftShader. They need three things that are not committed:
+The first four start headless Chromium on SwiftShader and need the three things below, none of them committed; the
+codec tests need only Node and `model/`.
 
-- `model/`: `model.safetensors`, `config.json` and `ilogs.json` from the Hugging Face revision above.
+- `model/`: `model.safetensors`, `config.json`, `ilogs.json`, `tokenizer.json`, `tokenizer_config.json` and
+  `pairs/p4096_a1bg/pairs.npy` from the Hugging Face revision above.
 - `pack/`: the output of `python3 tools/make_pack.py model pack`.
 - `golden/`: the output of `python3 ref/dump_golden.py --out golden --model model/model.safetensors`, then
   `python3 ref/dump_head.py`. Both scripts import the ilogs source (`voyage-ai/ilogs` at commit `3a5538ef`, on

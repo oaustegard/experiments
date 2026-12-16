@@ -9,16 +9,17 @@
 //   pairs:  the model's pair dictionary, flat Int32Array [4096 * 2] (pairs/p4096_a1bg/pairs.npy); needed by archives
 //           with a pair record
 // Stages per model frame: identity checks; the packed vocabulary; splice markers; segments (cuts derived from the
-// event counts and markers, or an explicit version-2 body); model decode; pair ids to tokens; copies spliced in;
+// event counts and markers, or an explicit version-2 body: every input of a version-2 archive, the layout of frames of
+// 32 MiB or more, gb.py:569-621); model decode; pair ids to tokens; copies spliced in;
 // detokenize (strict UTF-8); typed fields restored; unhoist; UTF-8 or PUA bytes; length and CRC32.
-import { parseFile, parseModelPayload, parseGB, checkFrame, readVarint, FormatError, MODE, WEIGHTS_SHA8, TOKENIZER_SHA8,
+import { parseFile, parseModelPayload, parseGB, parseBody, checkFrame, FormatError, MODE, WEIGHTS_SHA8, TOKENIZER_SHA8,
   SEGMENT_MAX, hex } from "./container.js";
 import { lzma2Decode } from "./lzma2.js";
 import { vocabFromRaw, eventMarkers, deriveSegments, expandPairs, expandCopies, offsets, PAIR_BASE } from "./tokens.js";
 import { decodeSegments } from "./decode.js";
 import { TABLES } from "./nmix.js";
 import { detokenize } from "./detok.js";
-import { restoreFields } from "./fields.js";
+import { restoreFields, parseSide } from "./fields.js";
 import { unhoist } from "./hoist.js";
 import { unpua } from "./pua.js";
 
@@ -44,29 +45,6 @@ function concat(parts) {
   return out;
 }
 
-// a version-2 body stored whole (compact mode 1): vllm_coder.decompress_tokens_many for the default coder (hoist byte,
-// frame2, no per-input copies) -> { nev, hoist, segs: [{ n, data, padding }] }
-function parseBody(body, segment) {
-  let p = 0;
-  const v = () => { const [x, q] = readVarint(body, p, "coder body"); p = q; return x; };
-  const nev = v();
-  if (p >= body.length) throw new FormatError("truncated coder body");
-  const hoist = body[p++];
-  const r = v();
-  const ns = r ? [] : null;
-  if (r) for (let s = 0; s < r - 1; s += segment) ns.push(Math.min(segment, r - 1 - s));
-  const segs = [];
-  while (p < body.length) {
-    if (ns && segs.length >= ns.length) throw new FormatError("trailing data");
-    const n = ns ? ns[segs.length] : v();
-    const bits = v(), nb = Math.floor(bits / 8);
-    if (nb > body.length - p) throw new FormatError("truncated coder body");
-    segs.push({ n, data: body.subarray(p, p + nb), padding: bits % 8 });
-    p += nb;
-  }
-  return { nev, hoist, segs };
-}
-
 // one model frame's payload -> the frame's text (api._decode for MODEL and MODEL_PUA)
 export async function decodeModelPayload(payload, ctx) {
   const { engine, log = () => {} } = ctx;
@@ -76,7 +54,10 @@ export async function decodeModelPayload(payload, ctx) {
       `this page has ilogs-gpu-v21.1's ${WEIGHTS_SHA8} / ${TOKENIZER_SHA8}`);
   const arch = parseGB(mp.gb);                      // one model-coded input: its segment count is what the block leaves
   const segment = arch.segment ?? SEGMENT_MAX;
-  const C = arch.compact;
+  const C = arch.v2 ?? arch.compact;                // gb.py:654-670: either layout gives the same header; a version-2 input is a body
+  if (C.fside) {   // walk the typed-field blob now, so a bad one fails before the model decode rather than after it
+    try { parseSide(C.fside); } catch (e) { throw new FormatError(`bad typed-field blob (${e.message})`); }
+  }
   if (C.inputs.length !== 1) throw new FormatError(`a model frame holds one input, this one ${C.inputs.length}`);
 
   // pairs (MacEng.set_pairs: the int file's own dictionary, rule "file") and the vocabulary (gb._set_mask, MacEng.engine)

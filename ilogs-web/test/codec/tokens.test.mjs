@@ -11,6 +11,7 @@ import {
   MARKER, PAIR_BASE, V_DEFAULT, vocabFromRaw, checkCopies, keepFrom, offsets, markers, unzipMk, eventMarkers,
   mkCuts, deriveSegments, expandPairs, expandCopies,
 } from "../../web/codec/tokens.js";
+import { headerOf } from "./golden.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const GOLD = path.join(here, "..", "golden-arch");
@@ -18,7 +19,6 @@ const PAIRS = path.join(here, "..", "..", "model", "pairs", "p4096_a1bg", "pairs
 const goldens = fs.existsSync(GOLD)
   ? fs.readdirSync(GOLD).filter((d) => fs.existsSync(path.join(GOLD, d, "meta.json"))).sort() : [];
 
-const hex = (s) => Uint8Array.from(Buffer.from(s, "hex"));
 const i32 = (a) => Int32Array.from(a, Number); // npy int64 arrives as BigInt64Array
 const load = (G) => {
   const dir = path.join(GOLD, G);
@@ -34,20 +34,20 @@ const varint = (v) => { const o = []; while (v >= 128) { o.push((v & 127) | 128)
 const gaps = (ids) => ids.flatMap((id, k) => varint(id - (k ? ids[k - 1] : -1) - 1));
 const ids = (present, want) => { const o = []; present.forEach((p, i) => { if (!!p === want) o.push(i); }); return o; };
 
-// The archive's segment length from its bytes: version 6 holds it after the flags byte, version 5 uses the coder's 16384,
-// and version 7 wraps either (magic, 7, varint table id 1, then the inner archive from its version byte).
+// The archive's segment length from its bytes: version 6 holds it after the flags byte, versions 5 and 2 use the coder's
+// 16384, and version 7 wraps any of them (magic, 7, varint table id 1, then the inner archive from its version byte).
 function archiveSegment(gb) {
   assert.equal(Buffer.from(gb.subarray(0, 4)).toString("latin1"), "ILGB");
   if (gb[4] === 7) { assert.equal(gb[5], 1); return archiveSegment(Buffer.concat([gb.subarray(0, 4), gb.subarray(6)])); }
-  if (gb[4] === 5) return 16384;
+  if (gb[4] === 5 || gb[4] === 2) return 16384;
   assert.equal(gb[4], 6);
   let v = 0, mul = 1, p = 14;
   for (;;) { const b = gb[p++]; v += (b & 127) * mul; mul *= 128; if (!(b & 128)) break; }
   return v;
 }
 // _tier_pick: the first tier (sorted by max bytes) that holds the input bytes
-const tierSegment = (meta) => {
-  const t = [...meta.options.size_tiers].sort((a, b) => a[0] - b[0]).find(([mx]) => meta.bytes <= mx);
+const tierSegment = (meta) => {   // size_tiers is null for an archive written without tiers
+  const t = [...(meta.options.size_tiers ?? [])].sort((a, b) => a[0] - b[0]).find(([mx]) => meta.bytes <= mx);
   return t ? t[1].segment : null;
 };
 
@@ -86,10 +86,10 @@ test("golden archives are present", () => assert.ok(goldens.length >= 1, "no tes
 
 for (const G of goldens) {
   test(`${G}: vocabulary record equals dec_present, and every coding of it decodes alike`, () => {
-    const { meta, npy } = load(G);
+    const { meta, gb, npy } = load(G);
     const want = npy("dec_present");
-    const { fl, vraw } = meta.compact;
-    const got = vocabFromRaw(hex(vraw.hex), fl);
+    const { fl, vraw } = headerOf(meta, gb);
+    const got = vocabFromRaw(vraw, fl);
     assert.equal(got.length, 156032);
     assert.deepEqual(got, want);
     console.log(`${G}: flags ${fl} (${fl & 16 ? (fl & 32 ? "removed ids" : "kept ids") : "bitmap"}), ${got.reduce((a, b) => a + b, 0)} present`);
@@ -102,8 +102,8 @@ for (const G of goldens) {
   });
 
   test(`${G}: keep, markers and unzip_mk equal meta.mk`, () => {
-    const { meta } = load(G);
-    const { copies, counts, mkp, marker } = meta.compact;
+    const { meta, gb } = load(G);
+    const { copies, counts, mkp, marker } = headerOf(meta, gb);
     const total = counts.reduce((a, b) => a + b, 0);
     const offs = offsets(counts);
     const keep = keepFrom(copies, total);
@@ -126,8 +126,8 @@ for (const G of goldens) {
     const fromOptions = tierSegment(meta);
     if (fromOptions !== null) assert.equal(segment, fromOptions, "archive bytes vs size tier");
     const nev = diffs(npy("dec_off"));
-    const mk = unzipMk(markers(keepFrom(meta.compact.copies, meta.compact.counts.reduce((a, b) => a + b, 0)),
-      offsets(meta.compact.counts)), meta.compact.mkp);
+    const { copies, counts, mkp } = headerOf(meta, gb);
+    const mk = unzipMk(markers(keepFrom(copies, counts.reduce((a, b) => a + b, 0)), offsets(counts)), mkp);
     const segs = deriveSegments(nev, mk, segment);
     const zipOff = Array.from(npy("zip_off"), Number);
     const zipEv = i32(npy("zip_ev")), decEv = i32(npy("dec_ev")), decOff = Array.from(npy("dec_off"), Number);
@@ -156,13 +156,13 @@ for (const G of goldens) {
   });
 
   test(`${G}: expandPairs(dec_ev) then expandCopies equals dec_tokens`, { skip: !fs.existsSync(PAIRS) && `no ${PAIRS}` }, () => {
-    const { meta, npy } = load(G);
+    const { meta, gb, npy } = load(G);
     const pairs = parseNpy(new Uint8Array(fs.readFileSync(PAIRS))).data;
     const ev = i32(npy("dec_ev")), off = Array.from(npy("dec_off"), Number);
     const parts = [];
     for (let k = 0; k + 1 < off.length; k++) parts.push(expandPairs(ev.subarray(off[k], off[k + 1]), pairs));
     const R = Int32Array.from(parts.flatMap((p) => Array.from(p)));
-    const { copies, counts } = meta.compact;
+    const { copies, counts } = headerOf(meta, gb);
     const total = counts.reduce((a, b) => a + b, 0);
     const need = total - copies.reduce((a, c) => a + c[2], 0);
     assert.equal(R.length, need, "residual length");
@@ -174,8 +174,8 @@ for (const G of goldens) {
   });
 
   test(`${G}: checkCopies accepts the archive's copies and refuses damaged ones`, () => {
-    const { meta } = load(G);
-    const { copies, counts } = meta.compact;
+    const { meta, gb } = load(G);
+    const { copies, counts } = headerOf(meta, gb);
     const total = counts.reduce((a, b) => a + b, 0);
     checkCopies(copies, total);
     checkCopies(copies.flat(), total); // flat form

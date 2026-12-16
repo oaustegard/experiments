@@ -1,6 +1,6 @@
 // Field restorers (kinds ts, hex with dec10, id) and the dispatcher. Oracle: vectors made by the reference `extract`
 // (ref/gen_fields.py, run in the jail; test/codec/vectors/fields_*.json), each checked there against the reference
-// `restore`, plus the golden archives G1 and G2 (test/golden-arch/*/meta.json).
+// `restore`, plus the golden archives that carry a typed-field blob (test/golden-arch/*/meta.json; either GB layout).
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   CODE0, KINDS, XFORM_KINDS, kindName, civilFromDays, formatTs, parseSide, restoreFields, unxz,
 } from "../../web/codec/fields.js";
+import { headerOf } from "./golden.js";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const vectors = (name) => JSON.parse(fs.readFileSync(here(`./vectors/fields_${name}.json`), "utf8"));
@@ -163,10 +164,15 @@ test("refusals: truncated blobs, unknown kind bytes, bad payloads", () => {
 });
 
 // ---- the golden archives ----------------------------------------------------------------------------------------------
-for (const g of ["G1", "G2"]) {
+// The blob is the dump's (compact layout: payloads behind a 0x00 byte) or the parser's (version 2: the xz streams the reference
+// wrote, so `unxz` unwraps them here).
+const goldenDir = here("../golden-arch/");
+const goldens = fs.existsSync(goldenDir) ? fs.readdirSync(goldenDir).filter((d) => fs.existsSync(`${goldenDir}${d}/meta.json`)).sort() : [];
+for (const g of goldens) {
+  const meta = JSON.parse(fs.readFileSync(`${goldenDir}${g}/meta.json`, "utf8"));
+  const side = meta.stages?.fields_restored && headerOf(meta, fs.readFileSync(`${goldenDir}${g}/archive.gb`)).fside;
+  if (!side) continue;                                // no typed fields in this archive (flag 128 clear)
   test(`${g}: restoreFields(detok, fside) equals the dump's fields_restored`, (t) => {
-    const meta = JSON.parse(fs.readFileSync(here(`../golden-arch/${g}/meta.json`), "utf8"));
-    const side = unhex(meta.compact.fside.hex);
     let p = 1; // list the kind bytes: n < 128 and every length here is a Number varint
     const rv = () => { let x = 0, m = 1, c; do { c = side[p++]; x += (c & 127) * m; m *= 128; } while (c >= 128); return x; };
     const kinds = [];

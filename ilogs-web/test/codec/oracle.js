@@ -12,6 +12,7 @@
 //   - the (d, L) handed with a query equals the archive's for that row (dl present: mixed bounds, else plain).
 // decode.js tells it which segment a slot takes through the optional assign(cache, slot, segment).
 import { packVocab } from "../../web/codec/vocab.js";
+import { parseBody, SEGMENT_MAX } from "../../web/codec/container.js";
 
 export class OracleError extends Error {}
 
@@ -88,6 +89,16 @@ export class OracleEngine {
     });
     return Promise.resolve(res);
   }
+}
+
+// The range-coded segments [{ payload, padding }] of a parsed archive's one model-coded input, whichever layout wrote it: the
+// compact layout keeps them as parsed (mode 0); a version-2 archive stores the coder body whole (mode 1), as a compact input
+// may, and parseBody reads it.
+export function codedSegments(arch) {
+  const C = arch.v2 ?? arch.compact;
+  if (C.inputs.length !== 1) throw new OracleError(`one model-coded input expected, ${C.inputs.length} found`);
+  const x = C.inputs[0];
+  return x.segments ?? parseBody(x.body, arch.segment ?? SEGMENT_MAX).segs.map((s) => ({ payload: s.data, padding: s.padding }));
 }
 
 // segments of a golden dump for decode.js and the oracle: from zip_ev / zip_off (rows with markers) and the parsed archive

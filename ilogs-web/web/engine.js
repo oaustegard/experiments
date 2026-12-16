@@ -3,7 +3,7 @@
 // (hidden 1024, 16 q heads, 8 KV heads, head dim 128, MLP 3072, 128-wide down blocks), checked against the manifest.
 //
 //   const eng = await Engine.create(gpu, { wgsl: URL of web/wgsl/, source (web/source.js) or pack: URL of the pack, maxRows });
-//   const cache = eng.newRCache(slots, S, E);   eng.resetSlots(cache, [slot, ...]);
+//   const cache = eng.newRCache(slots, S, E);   eng.resetSlots(cache, [slot, ...]);   eng.freeRCache(cache);
 //   eng.setVocab(present);                      const h = eng.newHeadState(rows);
 //   const [r1, r0] = await eng.step(cache, { tok, slot, pos }, { h, keep, q: [{ mode: 1, key, sel, dl }, { mode: 0, key, sel }] });
 //   const [r] = await eng.query(h, [{ mode: 0, key, sel }]);
@@ -154,6 +154,13 @@ export class Engine {
     return c;
   }
 
+  // Free a cache's GPU memory (a decode's cache is hundreds of MB). The cache must not be used after this.
+  freeRCache(c) {
+    for (const L of c.layers) for (const b of [L.K, L.V, L.kpos, L.kvp, L.ap, L.pvp]) b.destroy();
+    c.S8.destroy(); c.P.destroy();
+    c.layers = [];
+  }
+
   // The archive's vocabulary (cpu.py:109-125 set_vpack): present Uint8Array [Vid] (ids < pbase + npairs), or null for every
   // real token and every pair (set_full_pack). The head then codes over P = #present packed columns in id order, with
   // Bq = 2^30 - 2P. Returns { P, cols, inv, ok }: cols[j] = id of column j; inv[id] = j and ok[id] = 1 for present ids
@@ -180,6 +187,8 @@ export class Engine {
     const S = (b, label) => this.dev.createBuffer({ size: Math.max(16, b), usage: STO, label });
     return { rows, X8: S(rows * D, "h.X8"), hrow: S(rows * 16, "h.hrow"), n: 0, bgn: null, bgg: [], epoch: -1 };
   }
+
+  freeHeadState(h) { h.X8.destroy(); h.hrow.destroy(); }
 
   // One forward step of the rows { tok, slot, pos } (Int32Array-like, R <= maxRows) in cache c, then the head norm of the
   // rows listed in keep (into h rows 0 .. keep.length - 1), then the queries q. One command buffer, submitted before

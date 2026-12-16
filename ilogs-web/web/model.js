@@ -2,6 +2,7 @@
 // sha256, and kept in the Cache API so a later visit starts without the 405 MB download. Works in a worker.
 //
 //   const { bytes, config, fromCache } = await loadModel({ onProgress: (got, total, fromCache) => ..., log });
+//   const files = await loadCodecFiles({ log });   the tokenizer and the pair dictionary, for decoding archives
 import { HF } from "./source.js";
 
 const CACHE = "ilogs-web-model";
@@ -60,6 +61,38 @@ export async function loadModel({ onProgress = () => {}, log = () => {} } = {}) 
     } catch (e) { log(`could not cache the model: ${e.message}`); }
   }
   return { bytes, config, fromCache };
+}
+
+// The decoder's other files, from the same revision: the tokenizer (ids to text) and the model's pair dictionary. Small
+// (7 MB together), so each is checked against its sha256 on every load, cached or not.
+export const CODEC_FILES = {
+  tokenizer: { f: "tokenizer.json", sha256: "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539" },
+  tokenizerConfig: { f: "tokenizer_config.json", sha256: "3c04ed3ca964ea2f6b2b5faf0dc4d31aec1cb1e8b4bcf63f402d295046b422b5" },
+  pairs: { f: "pairs/p4096_a1bg/pairs.npy", sha256: "93a4d9cbc8bc3b96845f4a2e94b4210806894f6e89a71db269cbca85d9ffbcb9" },
+};
+
+//   const { tokenizer, tokenizerConfig, pairs } = await loadCodecFiles({ log });   each a Uint8Array
+export async function loadCodecFiles({ log = () => {} } = {}) {
+  let cache = null;
+  try { cache = await caches.open(CACHE); } catch { /* reported by loadModel */ }
+  const out = {};
+  for (const [k, { f, sha256 }] of Object.entries(CODEC_FILES)) {
+    const url = HF.url(f);
+    let res = cache && await cache.match(url);
+    const fresh = !res;
+    if (!res) res = await fetchOk(url);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const h = hex(await crypto.subtle.digest("SHA-256", bytes));
+    if (h !== sha256) {
+      if (!fresh) await cache.delete(url);
+      throw new Error(`${f}: sha256 ${h} does not match ${sha256}${fresh ? "" : " (dropped from the cache; load again)"}`);
+    }
+    if (cache && fresh) {
+      try { await cache.put(url, new Response(bytes)); } catch (e) { log(`could not cache ${f}: ${e.message}`); }
+    }
+    out[k] = bytes;
+  }
+  return out;
 }
 
 export async function forgetModel() {

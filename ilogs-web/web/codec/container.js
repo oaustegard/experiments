@@ -2,13 +2,14 @@
 //
 //   parseFile(bytes)          ILGZ file (api.py:11-24, 833-873)      -> { format, coderId, frames: [{ mode, rawLen, crc, payload }] }
 //   parseModelPayload(p)      model frame payload (api.py:729-733)   -> { weightsSha8, tokenizerSha8, env, gb }
-//   parseGB(gb, opts)         GB archive: version 7 / 6 / 5 (gb.py:624-649, compact.py `read`)
+//   parseGB(gb, opts)         GB archive: version 7 / 6 / 5 (gb.py:624-649, compact.py `read`) or 2 (gb.py:569-621)
+//   parseBody(body, segment)  one input's coder body (vllm_coder.py:1216-1249): version 2 inputs and compact mode 1
 //   checkFrame(frame, bytes)  length and CRC32 of a decoded frame (api.py:919-921)
 //
 // Everything is parsed into plain Numbers, arrays and views of the input; nothing is decoded beyond the one LZMA2 block
-// of a compact archive. Values reach 2^34 (`bits`), so varints are built by multiplication, never `<<`. Every length,
-// flag and count is checked: a reader that runs past the end, leaves bytes over, or meets a version or mode it does
-// not know throws FormatError.
+// of a compact archive and the LZMA2 records of a version-2 one (its xz field payloads are left to fields.js). Values reach
+// 2^34 (`bits`), so varints are built by multiplication, never `<<`. Every length, flag and count is checked: a reader that
+// runs past the end, leaves bytes over, or meets a version or mode it does not know throws FormatError.
 import { lzma2Decode } from "./lzma2.js";
 import { crc32 } from "./crc32.js";
 
@@ -204,13 +205,15 @@ function lzma2End(b) {
   }
 }
 
-function unlz(z) {
+// dedup._unlz (dedup.py:129-139): one raw LZMA2 stream that ends exactly where its bytes end. The error names the stream
+// (`what`) and the layout it came from.
+function unlz(z, what = "LZMA2 block", archive = "compact archive") {
   if (z.length === 0) return new Uint8Array(0);
   try {
     if (lzma2End(z) !== z.length) throw new Error("bytes after the end marker");
     return lzma2Decode(z);
   } catch (e) {
-    throw new FormatError(`bad compact archive (LZMA2 block: ${e.message})`);
+    throw new FormatError(`bad ${archive} (${what}: ${e.message})`);
   }
 }
 
@@ -236,6 +239,38 @@ function readPairRecord(r, fl) {
   return pr;
 }
 
+// a mode-2 record's dictionary: the varints of `raw` as n rows of two ids (compact.py:340, pairs.py:491)
+function readPairList(raw, pr) {
+  const list = varintList(raw, "pair list");
+  if (list.length !== 2 * pr.n) throw new FormatError("bad pair record (pair list length)");
+  pr.pairs = new Int32Array(list.length);
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] > 0x7fffffff) throw new FormatError("bad pair record (id)");
+    pr.pairs[i] = list[i];
+  }
+}
+
+// the three varint columns of the copy list (gap since the previous copy's end, distance, length), as byte strings ->
+// rows [i, i - distance, length] (compact.py:355-360; dedup.py:191-194 gives the same rows)
+function readCopies(cols) {
+  const [g, d, L] = cols.map((c) => varintList(c, "copy columns"));
+  if (!(g.length === d.length && d.length === L.length)) throw new FormatError("bad copy columns");
+  const copies = [];
+  let i = 0;
+  for (let k = 0; k < g.length; k++) {
+    i += g[k] + (k ? L[k - 1] : 0);
+    if (i > MAX_SAFE) throw new FormatError("bad copy columns");
+    copies.push([i, i - d[k], L[k]]);
+  }
+  return copies;
+}
+
+function readMarker(r) {
+  const marker = r.varint();
+  if (marker !== MARKER) throw new FormatError(`splice marker id ${marker} is not ${MARKER}`);
+  return marker;
+}
+
 // compact.read for a version-5 archive `blob` ("ILGB", 5, fp[8], flags, ...). opts.segCounts(k, compact) -> the number of
 // range-coded segments of input k, needed only when two or more inputs are coded by the model (the count comes from the
 // coder's cuts, which depend on the markers; the caller derives them from the compact fields read so far).
@@ -244,10 +279,7 @@ function readCompact(blob, opts) {
   const r = new Reader(blob, 14, "GB archive");
   const R = { fl, marker: null, pr: null, pseg: null, prule: null, mkp: null, fside: null, vraw: null };
   if (fl & 4) throw new FormatError("GB archive with per-archive gains (flag 4) is not supported");
-  if (fl & 2) {
-    R.marker = r.varint();
-    if (R.marker !== MARKER) throw new FormatError(`splice marker id ${R.marker} is not ${MARKER}`);
-  }
+  if (fl & 2) R.marker = readMarker(r);
   const pr = readPairRecord(r, fl);
   if (pr) { R.pr = pr; R.pseg = pr.seg; R.prule = pr.rule; }
   R.m_far = r.varint();
@@ -258,15 +290,7 @@ function readCompact(blob, opts) {
   const q = new Reader(blk, 0, "compact block");
   if (fl & 1) R.vraw = q.vbytes();
   if (fl & 64) {
-    if (pr.mode === 2) {
-      const list = varintList(q.vbytes(), "pair list");
-      if (list.length !== 2 * pr.n) throw new FormatError("bad pair record (pair list length)");
-      pr.pairs = new Int32Array(list.length);
-      for (let i = 0; i < list.length; i++) {
-        if (list[i] > 0x7fffffff) throw new FormatError("bad pair record (id)");
-        pr.pairs[i] = list[i];
-      }
-    }
+    if (pr.mode === 2) readPairList(q.vbytes(), pr);
     R.mkp = varintList(q.vbytes(), "marker pair counts");
   }
   if (fl & 128) { // the side blob as gb_fields reads it: every payload behind a 0x00 byte (compact.py:343-351)
@@ -280,18 +304,7 @@ function readCompact(blob, opts) {
     }
     R.fside = concat(...parts);
   }
-  const cols = [q.vbytes(), q.vbytes(), q.vbytes()];
-  R.copies = [];
-  if (cols[0].length || cols[1].length || cols[2].length) {
-    const g = varintList(cols[0], "copy columns"), d = varintList(cols[1], "copy columns"), L = varintList(cols[2], "copy columns");
-    if (!(g.length === d.length && d.length === L.length)) throw new FormatError("bad copy columns");
-    let i = 0;
-    for (let k = 0; k < g.length; k++) {
-      i += g[k] + (k ? L[k - 1] : 0);
-      if (i > MAX_SAFE) throw new FormatError("bad copy columns");
-      R.copies.push([i, i - d[k], L[k]]);
-    }
-  }
+  R.copies = readCopies([q.vbytes(), q.vbytes(), q.vbytes()]);
   const inputs = [];
   R.counts = [];
   for (let k = 0; k < n; k++) {
@@ -343,14 +356,84 @@ function readCompact(blob, opts) {
   return R;
 }
 
-// parseGB(gb, { fingerprint = FINGERPRINT, segCounts }) -> { nmixTable, segment, fingerprint, version: 5, compact }
+// One input's coder body (vllm_coder.decompress_tokens_many, vllm_coder.py:1216-1249, for the default coder: a hoist byte, frame2,
+// no per-input copies), as a version-2 archive carries it and compact mode 1 stores it whole: varint nev, hoist byte, varint r,
+// then per segment [varint n] varint bits + payload. r != 0: the segments are uniform cuts of the r - 1 residual events, their
+// lengths implied; r = 0: each carries its own n. -> { nev, hoist, segs: [{ n, data, padding }] }
+export function parseBody(body, segment = SEGMENT_MAX) {
+  const r = new Reader(asU8(body), 0, "coder body");
+  const nev = r.varint(), hoist = r.u8();
+  const total = r.varint();
+  const nseg = total ? Math.ceil((total - 1) / segment) : null; // segments the implied lengths account for
+  const segs = [];
+  while (r.left > 0) {
+    if (nseg !== null && segs.length >= nseg) throw new FormatError("trailing data in coder body");
+    const n = nseg !== null ? Math.min(segment, total - 1 - segs.length * segment) : r.varint();
+    const bits = r.varint();
+    segs.push({ n, data: r.bytes(Math.floor(bits / 8)), padding: bits % 8 });
+  }
+  return { nev, hoist, segs };
+}
+
+// gb._read_v2 (gb.py:569-621) for a version-2 archive `blob` ("ILGB", 2, fp[8], flags, ...), the layout the compact one transcodes
+// (compact.py:150-178). Every side stream is a length-prefixed record of its own: the vocabulary, the pair lists and each of the
+// three copy columns are raw LZMA2 streams (dedup._lz), the typed-field blob keeps its xz payloads (fields.js unwraps them), and
+// each input's coder body comes whole, so every input is a compact "mode 1" input: { count, nev, hoist, mode: 1, body }.
+function readV2(blob) {
+  const fl = blob[13];
+  const r = new Reader(blob, 14, "GB archive");
+  const R = { fl, marker: null, pr: null, pseg: null, prule: null, mkp: null, fside: null, vraw: null };
+  if (fl & 4) throw new FormatError("GB archive with per-archive gains (flag 4) is not supported");
+  if (fl & 1) R.vraw = unlz(r.vbytes(), "LZMA2 vocabulary record", "GB archive"); // gb.py:580-583
+  if (fl & 2) R.marker = readMarker(r);                                     // gb.py:584-585
+  if (fl & 64) {                                                            // gb.py:599-603; pairs.py:480-499 reads the record
+    const q = new Reader(r.vbytes(), 0, "pair record");
+    const pr = readPairRecord(q, fl);
+    if (pr.mode === 2) readPairList(unlz(q.vbytes(), "LZMA2 pair list", "GB archive"), pr);
+    R.mkp = varintList(unlz(q.vbytes(), "LZMA2 marker pair counts", "GB archive"), "marker pair counts");
+    if (q.left) throw new FormatError("bad pair record");
+    R.pr = pr; R.pseg = pr.seg; R.prule = pr.rule;
+  }
+  if (fl & 128) R.fside = r.vbytes();                                       // gb.py:605-607
+  R.m_far = r.varint();
+  R.m_near = r.varint();
+  const n = r.varint();
+  const cb = r.vbytes();                                                    // gb.py:610-613; dedup.py:174-194: no bytes, no copies
+  let cols = [new Uint8Array(0), new Uint8Array(0), new Uint8Array(0)];
+  if (cb.length) {
+    const c = new Reader(cb, 0, "copy columns");
+    cols = [0, 1, 2].map(() => unlz(c.vbytes(), "LZMA2 copy column", "GB archive"));
+    if (c.left) throw new FormatError("bad dedup copy stream (trailing data)");
+  }
+  R.copies = readCopies(cols);
+  R.counts = [];
+  R.inputs = [];
+  for (let k = 0; k < n; k++) {                                             // gb.py:614-618
+    const count = r.varint(), body = r.vbytes();
+    const q = new Reader(body, 0, "coder body");                            // the body opens with its event count and the hoist byte
+    const nev = q.varint(), hoist = q.u8();                                 // (vllm_coder.py:1222-1225)
+    R.counts.push(count);
+    R.inputs.push({ count, nev, hoist, mode: 1, segments: null, body });
+  }
+  if (r.left) throw new FormatError("trailing data in GB archive");         // gb.py:619-620
+  if (fl & 8 && !(fl & 1)) throw new FormatError("packed vocabulary without a bitmap");
+  checkCopies(R.copies, R.counts.reduce((a, c) => a + c, 0));
+  return R;
+}
+
+// parseGB(gb, { fingerprint = FINGERPRINT, segCounts }) -> { nmixTable, segment, fingerprint, version, layout, compact, v2 }
 //   nmixTable: 1 when the archive is wrapped in version 7, else null
 //   segment:   the tier's segment length (version 6), else null (the coder's 16384)
-//   compact:   { fl, marker, pr, pseg, prule, mkp, fside, vraw, m_far, m_near, copies, counts, inputs }
+//   version:   5 for the compact layout (version 6 is a 5 with a segment), 2 for the layout of frames of 32 MiB or more;
+//   layout:    "compact" or "v2", the name tests and callers use; exactly one of `compact` and `v2` is set, the other is null
+//   compact, v2: { fl, marker, pr, pseg, prule, mkp, fside, vraw, m_far, m_near, copies, counts, inputs }, the same record from
+//              either layout (what gb._decompress_archive reads, gb.py:654-670); only the inputs differ:
 //     pr:      null or { mode, seg, rule, segId, ruleId, sha8 (hex, mode 1), n, pairs (Int32Array, mode 2) }
 //     mkp:     null (no pair record) or the marker pair counts; copies: rows [i, i - distance, length]
+//     vraw:    the vocabulary record after LZMA2; fside: the typed-field blob, payloads behind 0x00 (compact) or xz (v2)
 //     inputs:  per input { count (tokens), nev (events), hoist (byte), mode, segments, body }; mode 0: segments
-//              [{ bits, padding, payload }]; mode 1: body, an explicit version-2 body of the coder container
+//              [{ bits, padding, payload }]; mode 1: body, an explicit version-2 body of the coder container, for
+//              parseBody. Version 2 has only mode 1; a compact archive may have either
 // gb.py:624-649 peels the wrappers by rebuilding the bytes of the archive underneath; so does this.
 export function parseGB(gb, opts = {}) {
   const want = opts.fingerprint === undefined ? FINGERPRINT : opts.fingerprint;
@@ -372,15 +455,16 @@ export function parseGB(gb, opts = {}) {
   }
   if (blob.length < 5 || !isMagic(blob, "ILGB")) throw new FormatError("not a GB archive");
   const v = blob[4];
-  if (v === 2) throw new FormatError("GB archive version 2 not supported yet (U14)");
   if (v === 3 || v === 4) throw new FormatError(`GB archive version ${v} (research) is not supported`);
-  if (v !== 5) throw new FormatError(`not a GB archive of this coder (version ${v})`);
+  if (v !== 5 && v !== 2) throw new FormatError(`not a GB archive of this coder (version ${v})`);
   if (blob.length <= 13) throw new FormatError("truncated GB archive");
   const fingerprint = hex(blob.subarray(5, 13));
   if (want !== null && fingerprint !== want) {
     throw new FormatError(`not a GB archive of this coder (fingerprint ${fingerprint}, expected ${want})`);
   }
-  return { nmixTable, segment, fingerprint, version: 5, compact: readCompact(blob, opts) };
+  return v === 5
+    ? { nmixTable, segment, fingerprint, version: 5, layout: "compact", compact: readCompact(blob, opts), v2: null }
+    : { nmixTable, segment, fingerprint, version: 2, layout: "v2", compact: null, v2: readV2(blob) };
 }
 
 // The coder container of input `input` as compact.read puts it in "bodies": "LPV1" + fingerprint + version-2 body. For mode 0

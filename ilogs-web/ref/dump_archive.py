@@ -5,7 +5,10 @@
 
 G1 the CPU self-test archive (pinned); G2 a feature text on the API path; G3 the six self-test variants of the 20 KB text;
 G4 G1's text with invalid UTF-8 (mode-4 frame); G5 G2's text in the version-2 layout (fmt 0, no size tier: segment 16384); G6 JSON lines (hoist);
-G7 G2's text with the n-gram mixture forced on (version-7 wrapper).
+G7 G2's text with the n-gram mixture forced on (version-7 wrapper);
+G8 about 128 KB of server log lines through api.compress, the CLI's own path, for timing decoders on a real GPU: only
+file.ilog, input.bin and a short meta.json, written to --bench-out (the reference does not decode it here: ours checks
+the bytes against the input).
 
 For each archive it builds the coder the way api._mac_coder does on device "cpu" (without the load-time self-test),
 compresses the text with gb_archive.compress_archive, decompresses it again, and records what both sides computed:
@@ -87,6 +90,69 @@ def jsonl_text():
                                "id": f"toolu_{rnd():08x}{rnd():08x}", "msg": msg + ".", "detail": detail, "n": rnd() % 1000},
                               ensure_ascii=False) + "\n")
     return "".join(out)
+
+
+def server_log_text(n=131072):
+    """About n bytes of web-server and worker log lines: timestamps, levels, client addresses, request ids, paths, status
+    codes, latencies, user agents, and now and then a multi-line stack trace."""
+    x = 271828
+
+    def rnd():
+        nonlocal x
+        x = (x * 6364136223846793005 + 1442695040888963407) % 2**64
+        return x >> 33
+    paths = ["/api/v1/users", "/api/v1/orders", "/api/v1/orders/{id}", "/static/app.js", "/static/app.css", "/health",
+             "/api/v1/search?q={q}", "/login", "/logout", "/api/v2/items/{id}/reviews", "/metrics"]
+    agents = ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15",
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+              "curl/8.5.0", "python-requests/2.32.3", "Go-http-client/2.0"]
+    words = ["cache", "miss", "hit", "user", "order", "payment", "retry", "queue", "worker", "shard", "replica", "lease", "token"]
+    st = ['Traceback (most recent call last):', '  File "/srv/app/handlers/orders.py", line 214, in post',
+          '    order = self.repo.create(user, items)', '  File "/srv/app/repo.py", line 88, in create',
+          '    raise ConflictError(f"order {oid} exists")', 'repo.ConflictError: order {oid} exists']
+    out, size, t = [], 0, 1765843200
+    while size < n:
+        t += rnd() % 4
+        ts = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t)) + f".{rnd() % 1000:03d}Z"
+        r = rnd() % 100
+        if r < 70:
+            pth = paths[rnd() % len(paths)].replace("{id}", str(rnd() % 50000)).replace("{q}", words[rnd() % len(words)])
+            code = [200, 200, 200, 200, 201, 204, 301, 304, 400, 401, 404, 409, 500, 503][rnd() % 14]
+            line = (f'{ts} INFO http {rnd() % 223 + 1}.{rnd() % 256}.{rnd() % 256}.{rnd() % 256} "{["GET", "GET", "POST", "PUT", "DELETE"][rnd() % 5]} '
+                    f'{pth} HTTP/1.1" {code} {rnd() % 40000} {rnd() % 900 + 1}ms req={rnd():08x}{rnd() & 0xFFFF:04x} "{agents[rnd() % len(agents)]}"')
+        elif r < 92:
+            lvl = ["DEBUG", "INFO", "WARN"][rnd() % 3]
+            line = (f"{ts} {lvl} worker-{rnd() % 16} job={rnd() % 1000000} " + " ".join(words[rnd() % len(words)] for _ in range(3 + rnd() % 6))
+                    + f" took={rnd() % 5000 / 1000:.3f}s queue_depth={rnd() % 200}")
+        elif r < 98:
+            line = f"{ts} ERROR db pool exhausted: {rnd() % 64}/64 connections busy, waited {rnd() % 30000}ms (shard {rnd() % 8})"
+        else:
+            oid = f"{rnd():08x}"
+            line = f"{ts} ERROR unhandled exception in POST /api/v1/orders\n" + "\n".join(s.replace("{oid}", oid) for s in st)
+        out.append(line + "\n")
+        size += len(out[-1])
+    return "".join(out)
+
+
+def bench_dump(G, text, args, api, name, coder, opts):
+    """file.ilog through api.compress (the CLI's path), input.bin and meta.json. The API gets the coder already built here
+    (api._coder would build a second one and run the self-test, which does not fit in this container's memory)."""
+    api._cur = (name, coder, opts, os.getpid())
+    d = os.path.join(args.bench_out, G)
+    os.makedirs(d, exist_ok=True)
+    data = text.encode("utf-8")
+    t0 = time.time()
+    blob = api.compress(data)
+    tz = time.time() - t0
+    with open(os.path.join(d, "file.ilog"), "wb") as f:
+        f.write(blob)
+    with open(os.path.join(d, "input.bin"), "wb") as f:
+        f.write(data)
+    meta = {"id": G, "bytes": len(data), "ilog_bytes": len(blob), "lines": text.count("\n"), "zip_s": round(tz, 1),
+            "sha256": hashlib.sha256(blob).hexdigest()}
+    with open(os.path.join(d, "meta.json"), "w") as f:
+        json.dump(meta, f, indent=1)
+    log(f"{G}: {len(data)} B -> {len(blob)} B file, sha256 {meta['sha256'][:16]}; zip {tz:.0f} s")
 
 
 def to_json(v):
@@ -308,6 +374,7 @@ def main():
     ap.add_argument("--out", default="golden_arch")
     ap.add_argument("--only", default="G1,G2")
     ap.add_argument("--threads", type=int, default=0)
+    ap.add_argument("--bench-out", default="golden_bench")
     args = ap.parse_args()
     if args.threads:
         import torch
@@ -334,6 +401,8 @@ def main():
         dump("G6", jsonl_text(), api_path(api, opts), args, api, name, coder)
     if "G7" in want:
         dump("G7", feature_text(), dict(api_path(api, opts), nmix_probe=False), args, api, name, coder)
+    if "G8" in want:
+        bench_dump("G8", server_log_text(), args, api, name, coder, opts)
     if "G3" in want:
         for i, o in enumerate(api_variants(api, opts)):
             dump(f"G3_{i}", st, o, args, api, name, coder)

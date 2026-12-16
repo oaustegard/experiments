@@ -1,5 +1,7 @@
-// U3: container parsing (web/codec/container.js, crc32.js) against the golden archives in test/golden-arch/<G>/ and against
-// mutated and synthetic bytes. Run: node --test test/codec/container.test.mjs
+// U3, U14: container parsing (web/codec/container.js, crc32.js) against the golden archives in test/golden-arch/<G>/ and against
+// mutated and synthetic bytes, in both GB layouts: the compact one (versions 5-7; compared with the reference's own dump of
+// compact.read in meta.json) and version 2 (gb.py:569-621; no such dump, so compared with the dumped arrays and with the compact
+// golden of the same input). Run: node --test test/codec/container.test.mjs
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,11 +10,13 @@ import zlib from "node:zlib";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
-  parseFile, parseModelPayload, parseGB, checkFrame, checkCopies, bodyBytes, encodeVarint, readVarint, hex, crc32,
-  FormatError, FINGERPRINT, WEIGHTS_SHA8, TOKENIZER_SHA8, MARKER,
+  parseFile, parseModelPayload, parseGB, parseBody, checkFrame, checkCopies, bodyBytes, encodeVarint, readVarint, hex, crc32,
+  FormatError, FINGERPRINT, WEIGHTS_SHA8, TOKENIZER_SHA8, MARKER, SEGMENT_MAX,
 } from "../../web/codec/container.js";
 import { crc32 as crc32Direct } from "../../web/codec/crc32.js";
+import { xzDecode } from "../../web/codec/lzma2.js";
 import { parseNpy } from "../../web/codec/npy.js";
+import { layoutOf } from "./golden.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, "..", "..");
@@ -129,6 +133,17 @@ const gDirs = fs.existsSync(goldenDir)
 
 test("golden archives are present", () => assert.ok(gDirs.length >= 1, "no test/golden-arch/<G>/meta.json"));
 
+// per golden: its layout (from the bytes), and a hash of its input, so that a version-2 golden can be compared with a compact one
+// of the same input
+const inputFile = (g) => path.join(goldenDir, g, fs.existsSync(path.join(goldenDir, g, "input.bin")) ? "input.bin" : "text.txt");
+const gInfo = gDirs.map((g) => ({
+  g, layout: layoutOf(fs.readFileSync(path.join(goldenDir, g, "archive.gb"))),
+  input: crypto.createHash("sha256").update(fs.readFileSync(inputFile(g))).digest("hex"),
+}));
+test("a golden archive of each GB layout is present: compact (versions 5-7) and version 2", () => {
+  for (const layout of ["compact", "v2"]) assert.ok(gInfo.some((o) => o.layout === layout), `no ${layout} golden in test/golden-arch`);
+});
+
 function expectedSegment(meta) { // the tier the writer applied to this input, null on the untiered path
   const tiers = meta.options.size_tiers;
   if (!tiers || !tiers.length) return null;
@@ -152,6 +167,23 @@ function refBody(h) {
   }
   assert.equal(p, b.length);
   return { nev, hoist, segs };
+}
+
+// the typed-field blob as [{ kind byte, placeholder, payload after unwrapping, xz }]: a payload is b"\x00" + raw (compact) or an xz
+// stream (version 2, first byte 0xFD), fields.py:31-33
+function sidePieces(side) {
+  let [n, p] = rv(side, 0);
+  const out = [];
+  for (; n > 0; n--) {
+    const kind = side[p++];
+    let L; [L, p] = rv(side, p);
+    const ph = hex(side.subarray(p, p + L)); p += L;
+    [L, p] = rv(side, p);
+    const pay = side.subarray(p, p + L); p += L;
+    out.push({ kind, ph, xz: pay[0] !== 0, raw: hex(pay[0] === 0 ? pay.subarray(1) : xzDecode(pay)) });
+  }
+  assert.equal(p, side.length, "the blob is consumed exactly");
+  return out;
 }
 
 const summary = (c) => ({ // a compact reduced to JSON for whole-object comparison
@@ -200,16 +232,20 @@ for (const g of gDirs) {
     });
 
     const P = parseGB(gb);
-    const C = P.compact;
-    test("the GB header: version, tier, mixture, fingerprint", () => {
-      assert.equal(P.version, 5);
+    const layout = layoutOf(gb);                                            // from the bytes, not from the parser under test
+    const C = P.compact ?? P.v2;                                            // the header, whichever layout wrote it
+    const compactOnly = layout === "compact" ? false : "compact layout only: meta.compact is the dump of compact.read";
+    test("the GB header: version, layout, tier, mixture, fingerprint", () => {
+      assert.equal(P.layout, layout);
+      assert.equal(P.version, layout === "v2" ? 2 : 5);
+      assert.equal(P[layout === "v2" ? "compact" : "v2"], null);
       assert.equal(P.fingerprint, meta.fingerprint);
       assert.equal(P.fingerprint, FINGERPRINT);
       assert.equal(P.nmixTable, meta.nmix_kept ? 1 : null);
       assert.equal(P.segment, expectedSegment(meta));
       assert.deepEqual([gb[4], gb[5]], meta.version_bytes);
     });
-    test("compact fields equal meta.compact one by one", () => {
+    test("compact fields equal meta.compact one by one", { skip: compactOnly }, () => {
       const m = meta.compact;
       assert.equal(C.fl, m.fl);
       assert.equal(C.marker, m.marker);
@@ -225,12 +261,19 @@ for (const g of gDirs) {
       assert.equal(C.vraw && hex(C.vraw), m.vraw && m.vraw.hex);
     });
     test("the pair dictionary record is the shared one of the right size and hash", () => {
-      const stub = meta.compact.pr;
-      assert.deepEqual(stub.ndarray[1], 2);
-      assert.equal(C.pr.mode, 1);
-      assert.equal(C.pr.n, stub.ndarray[0]);
-      assert.equal(C.pr.seg, meta.compact.pseg);
-      assert.equal(C.pr.rule, meta.compact.prule);
+      if (layout === "compact") {                                            // the dump of compact.read
+        const stub = meta.compact.pr;
+        assert.deepEqual(stub.ndarray[1], 2);
+        assert.equal(C.pr.n, stub.ndarray[0]);
+        assert.equal(C.pr.seg, meta.compact.pseg);
+        assert.equal(C.pr.rule, meta.compact.prule);
+      }
+      assert.equal(C.pr.mode, 1);                                            // the writer's options, both layouts
+      assert.equal(C.pr.n, meta.options.pairs.n);
+      assert.equal(C.pr.seg, meta.options.pairs.seg);
+      assert.equal(C.pr.rule, meta.options.pairs.rule);
+      assert.equal(C.pseg, C.pr.seg);
+      assert.equal(C.prule, C.pr.rule);
       assert.match(C.pr.sha8, /^[0-9a-f]{16}$/);
       assert.equal(C.pr.pairs, null);
       if (!fs.existsSync(pairsPath)) return; // model files are not in the repo: checked where they are
@@ -238,7 +281,7 @@ for (const g of gDirs) {
       const rows = Buffer.from(data.buffer, data.byteOffset, C.pr.n * 8);
       assert.equal(crypto.createHash("sha256").update(rows).digest("hex").slice(0, 16), C.pr.sha8);
     });
-    test("inputs: counts, events, hoist flag and mode; bodies equal meta.bodies", () => {
+    test("inputs: counts, events, hoist flag and mode; bodies equal meta.bodies", { skip: compactOnly }, () => {
       assert.equal(C.inputs.length, meta.bodies.length);
       assert.equal(C.inputs.length, C.counts.length);
       C.inputs.forEach((x, k) => {
@@ -258,13 +301,13 @@ for (const g of gDirs) {
         assert.equal(hex(bodyBytes(x, want.segs.map((s) => s.L))), meta.bodies[k].hex);
       });
     });
-    test("a caller-supplied segment count gives the same parse; one too many or too few is refused", () => {
+    test("a caller-supplied segment count gives the same parse; one too many or too few is refused", { skip: compactOnly }, () => {
       const nseg = C.inputs.map((x) => x.segments.length);
       assert.deepEqual(summary(parseGB(gb, { segCounts: (k) => nseg[k] }).compact), summary(C));
       rejects(() => parseGB(gb, { segCounts: (k) => nseg[k] + 1 }), /truncated|trailing/);
       rejects(() => parseGB(gb, { segCounts: (k) => nseg[k] - 1 }), /trailing data/);
     });
-    test("the version-7 wrapper and the plain version-5 form unwrap to the same compact", () => {
+    test("the version-7 wrapper and the plain version-5 form unwrap to the same compact", { skip: compactOnly }, () => {
       const v6 = gb[4] === 7 ? cat(gb.subarray(0, 4), gb.subarray(readVarint(gb, 5)[1])) : gb;   // a mixture golden: peel it
       assert.equal(v6[4], 6);
       const [seg, p] = readVarint(v6, 14);
@@ -281,6 +324,68 @@ for (const g of gDirs) {
       assert.deepEqual(summary(b.compact), summary(C));
       assert.deepEqual(summary(parseGB(cat(v6.subarray(0, 4), Uint8Array.of(7), encodeVarint(1), v5.subarray(4))).compact), summary(C));
     });
+    // Version 2 (gb.py:569-621) has no meta.compact / meta.bodies: its tests compare with the dumped arrays and with the compact
+    // golden of the same input. Registered for the version-2 goldens only.
+    if (layout === "v2") {
+      const input = gInfo.find((x) => x.g === g).input;
+      const sib = gInfo.find((o) => o.g !== g && o.layout === "compact" && o.input === input);
+      test("version 2 equals the compact layout of the same input in what neither the layout nor the size tier decides", { skip: !sib && "no compact-layout golden of the same input" }, () => {
+        const sm = JSON.parse(fs.readFileSync(path.join(goldenDir, sib.g, "meta.json"), "utf8")), sc = sm.compact;
+        const sp = parseGB(u8(fs.readFileSync(path.join(goldenDir, sib.g, "archive.gb")))).compact;
+        const KEEP = 1 | 2 | 8 | 64 | 128;             // vocabulary, marker, packed, pairs, fields; 16 and 32 are the record's coding
+        assert.equal(C.fl & KEEP, sc.fl & KEEP);
+        assert.equal(C.fl & 4, 0);
+        for (const f of ["marker", "m_far", "m_near", "counts", "copies", "mkp", "pseg", "prule"]) assert.deepEqual(C[f], sc[f], f);
+        assert.deepEqual({ ...C.pr }, { ...sp.pr });
+        const want = refBody(sm.bodies[0].hex);
+        assert.deepEqual(C.inputs.map((x) => [x.count, x.nev, x.hoist]), [[sc.counts[0], want.nev, want.hoist]]);
+        const a = sidePieces(C.fside), b = sidePieces(sp.fside);
+        assert.ok(a.length > 0 && a.every((x) => x.xz), "every payload of a version-2 blob is an xz stream");
+        assert.ok(b.every((x) => !x.xz), "every payload of a compact blob is behind a 0x00 byte");
+        assert.deepEqual(a.map(({ kind, ph, raw }) => ({ kind, ph, raw })), b.map(({ kind, ph, raw }) => ({ kind, ph, raw })));
+      });
+      test("version 2: every input is a coder body whole; its counts, events, hoist flag and segment lengths equal the dump's", () => {
+        const npy = (n) => Array.from(parseNpy(u8(fs.readFileSync(path.join(d, n + ".npy")))).data, Number);
+        const decOff = npy("dec_off"), zipOff = npy("zip_off"), zipEv = npy("zip_ev");
+        assert.equal(C.inputs.length, 1);
+        assert.equal(C.counts.length, 1);
+        assert.equal(C.counts[0], npy("dec_tokens").length);
+        const x = C.inputs[0];
+        assert.deepEqual([x.count, x.nev, x.mode, x.segments], [C.counts[0], decOff[1] - decOff[0], 1, null]);
+        assert.equal(x.hoist, meta.stages.unhoisted ? 1 : 0);   // the dump keeps the unhoisted text only of a hoisted input
+        const b = parseBody(x.body);
+        assert.deepEqual([b.nev, b.hoist], [x.nev, x.hoist]);
+        const rows = []; // events per segment: the rows of zip_ev between two cuts of zip_off, the markers not counted
+        for (let s = 0; s + 1 < zipOff.length; s++) rows.push(zipEv.slice(zipOff[s], zipOff[s + 1]).filter((t) => t !== MARKER).length);
+        assert.deepEqual(b.segs.map((s) => s.n), rows);
+        assert.equal(rows.reduce((p, q) => p + q, 0), x.nev);
+        assert.equal(hex(bodyBytes(x)), "4c505631" + FINGERPRINT + hex(x.body));
+        // a prefix of the body is refused, or holds fewer events than the header says (unzip refuses that)
+        for (let n = 0; n < x.body.length; n++) {
+          let got;
+          try { got = parseBody(x.body.subarray(0, n)); } catch (e) { assert.ok(e instanceof FormatError, `cut ${n}: ${e}`); continue; }
+          assert.ok(got.segs.reduce((p, s) => p + s.n, 0) < x.nev, `cut ${n} parsed whole`);
+        }
+        rejects(() => parseBody(cat(x.body, Uint8Array.of(0))), /trailing data|truncated/);
+      });
+      test("version 2: the version-7 wrapper unwraps over it", () => {
+        const plain = gb[4] === 7 ? cat(gb.subarray(0, 4), gb.subarray(readVarint(gb, 5)[1])) : gb;
+        assert.equal(plain[4], 2);
+        const w7 = parseGB(cat(plain.subarray(0, 4), Uint8Array.of(7), encodeVarint(1), plain.subarray(4)));
+        assert.deepEqual([w7.nmixTable, w7.segment, w7.version, w7.layout, w7.compact], [1, null, 2, "v2", null]);
+        assert.deepEqual(summary(w7.v2), summary(C));
+        assert.deepEqual(summary(parseGB(plain).v2), summary(C));
+        rejects(() => parseGB(cat(plain.subarray(0, 4), Uint8Array.of(7), encodeVarint(2), plain.subarray(4))), /table id 2/);
+      });
+      test("version 2: every truncation, byte by byte, throws FormatError", () => {
+        for (let n = 0; n < gb.length; n++) rejects(() => parseGB(gb.subarray(0, n)), undefined);
+      });
+      test("version 2: a flipped bit in any byte throws FormatError or parses (never another error)", () => {
+        for (let i = 0; i < gb.length; i++) {
+          try { parseGB(withByte(gb, i, gb[i] ^ (1 << (i % 8)))); } catch (e) { assert.ok(e instanceof FormatError, `byte ${i}: ${e}`); }
+        }
+      });
+    }
     test("every truncation of the GB archive throws FormatError", () => {
       const step = Math.max(1, Math.floor(gb.length / 400));
       for (let n = 0; n < gb.length; n += n < 40 ? 1 : step) rejects(() => parseGB(gb.subarray(0, n)), undefined);
@@ -524,7 +629,7 @@ describe("GB archives, synthetic", () => {
   });
 
   test("version dispatch: 2, 3, 4, others, bad magic", { skip }, () => {
-    rejects(() => parseGB(withByte(gb, 4, 2)), /version 2 not supported yet \(U14\)/);
+    rejects(() => parseGB(withByte(gb, 4, 2))); // version 2 is read (U14): the bytes of a compact archive under a 2 are not one
     rejects(() => parseGB(withByte(gb, 4, 3)), /version 3 \(research\)/);
     rejects(() => parseGB(withByte(gb, 4, 4)), /version 4 \(research\)/);
     for (const v of [0, 1, 8, 9, 255]) rejects(() => parseGB(withByte(gb, 4, v)), new RegExp(`not a GB archive of this coder \\(version ${v}\\)`));
@@ -568,5 +673,167 @@ describe("GB archives, synthetic", () => {
       try { parseGB(withByte(gb, 13, fl)); } catch (e) { assert.ok(e instanceof FormatError, `flags ${fl}: ${e}`); continue; }
       assert.fail(`flags ${fl} parsed`);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------- version 2, synthetic
+// A version-2 GB archive from its records (gb.py:569-621; the order of the fields is gb._read_v2's). Each record is given as
+// the bytes written: `lz(raw)` makes a raw LZMA2 stream of stored chunks, so a record can also be given broken.
+const lz = (raw) => lzma2Stored(Uint8Array.from(raw));
+const V2_BODY = [1, 0, 2, 24, 7, 8, 9]; // a coder body: nev 1, hoist 0, r = 2 (one event, uniform cuts), one segment of 24 bits
+function synth2({ fl = 0, vocab = [], marker, pair = [], fside = [], mfar = 48, mnear = 128, cols = [], inputs = [[2, V2_BODY]], n = inputs.length,
+  version = 2, fp = FINGERPRINT, tail = [] } = {}) {
+  return Uint8Array.from([
+    ...ascii("ILGB"), version, ...fromHex(fp), fl,
+    ...(fl & 1 ? vb(vocab) : []), ...(fl & 2 ? encodeVarint(marker) : []), ...(fl & 64 ? vb(pair) : []), ...(fl & 128 ? vb(fside) : []),
+    ...encodeVarint(mfar), ...encodeVarint(mnear), ...encodeVarint(n), ...vb(cols),
+    ...inputs.flatMap(([count, body]) => [...encodeVarint(count), ...vb(body)]), ...tail]);
+}
+
+describe("GB archives, synthetic, version 2", () => {
+  test("the minimal archive parses: one input, its coder body kept whole", () => {
+    const P = parseGB(synth2());
+    assert.deepEqual([P.nmixTable, P.segment, P.fingerprint, P.version, P.layout, P.compact], [null, null, FINGERPRINT, 2, "v2", null]);
+    const C = P.v2;
+    assert.deepEqual([C.fl, C.marker, C.pr, C.mkp, C.fside, C.vraw, C.pseg, C.prule], [0, null, null, null, null, null, null, null]);
+    assert.deepEqual([C.m_far, C.m_near, C.copies, C.counts], [48, 128, [], [2]]);
+    assert.equal(C.inputs.length, 1);
+    const x = C.inputs[0];
+    assert.deepEqual([x.count, x.nev, x.hoist, x.mode, x.segments, [...x.body]], [2, 1, 0, 1, null, V2_BODY]);
+    assert.deepEqual(parseBody(x.body).segs.map((s) => [s.n, s.padding, [...s.data]]), [[1, 0, [7, 8, 9]]]);
+    assert.equal(hex(bodyBytes(x)), "4c505631" + FINGERPRINT + "01000218070809");
+  });
+  test("flags: gains refused, packed vocabulary needs its record, the vocabulary record is LZMA2, marker must be 151669", () => {
+    rejects(() => parseGB(synth2({ fl: 4 })), /gains/);
+    rejects(() => parseGB(synth2({ fl: 8 })), /packed vocabulary without a bitmap/);
+    assert.deepEqual([...parseGB(synth2({ fl: 1 | 8 | 16, vocab: lz([9, 8, 7]) })).v2.vraw], [9, 8, 7]);
+    assert.equal(parseGB(synth2({ fl: 1, vocab: [] })).v2.vraw.length, 0);
+    assert.equal(parseGB(synth2({ fl: 2, marker: MARKER })).v2.marker, MARKER);
+    rejects(() => parseGB(synth2({ fl: 2, marker: MARKER + 1 })), /splice marker/);
+    rejects(() => parseGB(synth2({ fl: 2, marker: 0 })), /splice marker/);
+  });
+  test("an LZMA2 record must end exactly at its length and is named in the error", () => {
+    const z = lz([9, 8, 7]);
+    const v = (vocab) => synth2({ fl: 1 | 8 | 16, vocab });
+    parseGB(v(z));
+    rejects(() => parseGB(v([...z, 0])), /GB archive \(LZMA2 vocabulary record: bytes after the end marker/);
+    rejects(() => parseGB(v(z.subarray(0, z.length - 1))), /LZMA2 vocabulary record/);   // no end marker
+    rejects(() => parseGB(v([0x55])), /LZMA2 vocabulary record/);                          // bad control byte
+    rejects(() => parseGB(v([0xe0, 0, 5])), /LZMA2 vocabulary record/);                    // truncated header
+  });
+  test("pair record: mode 1 carries sha8, mode 2 its list; both end in the marker pair counts; bad ones are refused", () => {
+    const sha = [1, 2, 3, 4, 5, 6, 7, 8];
+    const rec1 = (mkp = []) => [1, 1, 0, ...sha, ...encodeVarint(4096), ...vb(mkp.length ? lz(mkp) : [])];
+    const m1 = parseGB(synth2({ fl: 64, pair: rec1() })).v2;
+    assert.deepEqual({ ...m1.pr }, { mode: 1, seg: "events", rule: "file", segId: 1, ruleId: 0, sha8: "0102030405060708", n: 4096, pairs: null });
+    assert.deepEqual([m1.pseg, m1.prule, m1.mkp], ["events", "file", []]);
+    assert.deepEqual(parseGB(synth2({ fl: 64, pair: rec1([3, 0, 5]) })).v2.mkp, [3, 0, 5]);
+    const rec2 = [2, 0, 3, 2, ...vb(lz([10, 20, 30, 0x80 | 1, 1])), ...vb(lz([3, 0, 5]))];
+    const m2 = parseGB(synth2({ fl: 64, pair: rec2 })).v2;
+    assert.deepEqual([m2.pr.mode, m2.pr.seg, m2.pr.rule, m2.pr.n, [...m2.pr.pairs], m2.mkp], [2, "tokens", "c1", 2, [10, 20, 30, 129], [3, 0, 5]]);
+    const rec = (mode, seg, rule, n, list) => [mode, seg, rule, n, ...vb(lz(list)), 0];
+    const bad = (pair, re) => rejects(() => parseGB(synth2({ fl: 64, pair })), re);
+    bad(rec(2, 0, 0, 2, [1, 2, 3]), /pair list length/);
+    bad(rec(2, 0, 0, 1, [1, 2, 3]), /pair list length/);
+    bad(rec(3, 0, 0, 1, [1, 2]), /pair dictionary mode 3/);
+    bad(rec(2, 2, 0, 1, [1, 2]), /segment unit 2/);
+    bad(rec(2, 0, 4, 1, [1, 2]), /rule 4/);
+    bad(rec(2, 0, 0, 1, [1, 0x80]), /truncated varint/);
+    bad([1, 0, 0, 1, 2], /truncated/);                                   // sha8 cut
+    bad([], /truncated/);                                               // no record at all
+    bad(rec1().slice(0, -1), /truncated/);                              // the marker pair counts missing
+    bad([...rec1(), 0], /bad pair record/);                             // bytes left in the record
+    bad([1, 1, 0, ...sha, 4096 & 127 | 128, 32, ...vb([0x55])], /LZMA2 marker pair counts/);
+  });
+  test("the typed-field blob is kept as written, xz payloads and all", () => {
+    const fside = [2, 3, 1, 0x1d, 4, 0xfd, 1, 2, 3, 9, 0, 1, 0xfd];
+    const C = parseGB(synth2({ fl: 128, fside })).v2;
+    assert.deepEqual([...C.fside], fside);
+    rejects(() => parseGB(synth2({ fl: 128, fside }).subarray(0, 14 + 5)), /truncated/);
+  });
+  test("copy columns: three LZMA2 records; rows [i, i - distance, length]; validated", () => {
+    const col = (vals) => vb(lz(vals.flatMap((v) => [...encodeVarint(v)])));
+    const cols = (g, d, L) => [...col(g), ...col(d), ...col(L)];
+    const mk = (g, d, L, count = 16, extra = []) => synth2({ cols: [...cols(g, d, L), ...extra], inputs: [[count, V2_BODY]] });
+    assert.deepEqual(parseGB(mk([5, 1], [3, 10], [4, 6])).v2.copies, [[5, 2, 4], [10, 0, 6]]);
+    assert.deepEqual(parseGB(mk([5, 0], [3, 9], [4, 6])).v2.copies, [[5, 2, 4], [9, 0, 6]]);          // adjacent copies
+    assert.deepEqual(parseGB(mk([300, 0], [1, 2], [128, 200], 700)).v2.copies, [[300, 299, 128], [428, 426, 200]]);
+    assert.deepEqual(parseGB(synth2({ cols: [] })).v2.copies, []);                                    // no bytes, no copies
+    assert.deepEqual(parseGB(mk([], [], [])).v2.copies, []);                                          // three empty columns
+    rejects(() => parseGB(mk([5, 1], [3, 10], [4, 6], 15)), /bad dedup copies/);                      // i + L > total
+    rejects(() => parseGB(mk([5], [0], [4])), /bad dedup copies/);                                    // distance 0
+    rejects(() => parseGB(mk([5], [6], [4])), /bad dedup copies/);                                    // j < 0
+    rejects(() => parseGB(mk([5], [3], [0])), /bad dedup copies/);                                    // length 0
+    rejects(() => parseGB(mk([5, 1], [3], [4, 6])), /bad copy columns/);
+    rejects(() => parseGB(mk([5], [3, 4], [4])), /bad copy columns/);
+    rejects(() => parseGB(mk([5], [3], [])), /bad copy columns/);
+    rejects(() => parseGB(synth2({ cols: [...vb(lz([5, 0x80])), ...col([3]), ...col([4])] })), /truncated varint/);
+    rejects(() => parseGB(synth2({ cols: [...vb([0x55]), ...col([3]), ...col([4])] })), /LZMA2 copy column/);
+    rejects(() => parseGB(synth2({ cols: [...col([5]), ...col([3])] })), /truncated copy columns/);   // two columns of three
+    rejects(() => parseGB(mk([5], [3], [4], 16, [0])), /bad dedup copy stream/);                      // a byte left in the blob
+  });
+  test("inputs: several, none, a short body, trailing data", () => {
+    const B2 = [4, 1, 0, 3, 16, 1, 2, 1, 8, 9];                        // nev 4, hoist 1, r = 0: explicit lengths 3 and 1
+    const C = parseGB(synth2({ inputs: [[2, V2_BODY], [3, B2]] })).v2;
+    assert.deepEqual(C.counts, [2, 3]);
+    assert.deepEqual(C.inputs.map((x) => [x.count, x.nev, x.hoist, x.mode]), [[2, 1, 0, 1], [3, 4, 1, 1]]);
+    assert.deepEqual(parseBody(C.inputs[1].body).segs.map((s) => [s.n, [...s.data]]), [[3, [1, 2]], [1, [9]]]);
+    const none = parseGB(synth2({ inputs: [] })).v2;
+    assert.deepEqual([none.inputs, none.counts], [[], []]);
+    rejects(() => parseGB(synth2({ n: 2 })), /truncated/);
+    rejects(() => parseGB(synth2({ tail: [0] })), /trailing data in GB archive/);
+    rejects(() => parseGB(synth2({ inputs: [[2, []]] })), /truncated coder body/);
+    rejects(() => parseGB(synth2({ inputs: [[2, [5]]] })), /truncated coder body/);                  // no hoist byte
+    rejects(() => parseGB(synth2({ inputs: [[2, [0x80]]] })), /truncated coder body/);               // nev cut
+  });
+  test("dispatch: the fingerprint, versions 3, 4 and the others, the version-7 wrapper", () => {
+    const a = synth2();
+    rejects(() => parseGB(synth2({ fp: "0123456789abcdef" })), /fingerprint/);
+    assert.equal(parseGB(synth2({ fp: "0123456789abcdef" }), { fingerprint: null }).fingerprint, "0123456789abcdef");
+    rejects(() => parseGB(withByte(a, 4, 3)), /version 3 \(research\)/);
+    rejects(() => parseGB(withByte(a, 4, 4)), /version 4 \(research\)/);
+    for (const v of [0, 1, 8, 255]) rejects(() => parseGB(withByte(a, 4, v)), new RegExp(`not a GB archive of this coder \\(version ${v}\\)`));
+    rejects(() => parseGB(withByte(a, 4, 5)));                                                     // the bytes of version 2 under a 5 are no archive
+    rejects(() => parseGB(withByte(a, 4, 6)));                                                     // nor under a 6
+    const w7 = parseGB(cat(a.subarray(0, 4), Uint8Array.of(7, 1), a.subarray(4)));
+    assert.deepEqual([w7.nmixTable, w7.segment, w7.version], [1, null, 2]);
+    assert.deepEqual(summary(w7.v2), summary(parseGB(a).v2));
+    rejects(() => parseGB(cat(a.subarray(0, 4), Uint8Array.of(7, 1), a.subarray(0, 4), Uint8Array.of(7, 1), a.subarray(4))), /version 7/);
+    for (let n = 0; n < a.length; n++) rejects(() => parseGB(a.subarray(0, n)));                  // every cut, with the fixed fields
+  });
+});
+
+describe("parseBody (vllm_coder.py:1216-1249)", () => {
+  const segs = (b, seg) => parseBody(Uint8Array.from(b), seg).segs.map((s) => [s.n, s.padding, [...s.data]]);
+  test("uniform cuts of the r - 1 events, lengths implied; padding is bits mod 8", () => {
+    const p = parseBody(Uint8Array.from([10, 0, 11, 8, 1, 19, 2, 3, 8, 4]), 4);
+    assert.deepEqual([p.nev, p.hoist], [10, 0]);
+    assert.deepEqual(p.segs.map((s) => [s.n, s.padding, [...s.data]]), [[4, 0, [1]], [4, 3, [2, 3]], [2, 0, [4]]]);
+    assert.deepEqual(segs([8, 1, 9, 8, 5], 8), [[8, 0, [5]]]);                       // r - 1 = 8 events: one cut of the default-sized kind
+    assert.deepEqual(segs([0, 0, 1], 4), []);                                         // r = 1: no event, no segment
+    assert.equal(parseBody(Uint8Array.from([1, 0, 2, 8, 5])).segs[0].n, 1);          // the default segment is the coder's 16384
+    assert.equal(SEGMENT_MAX, 16384);
+  });
+  test("r = 0: every segment carries its own length", () => {
+    const p = parseBody(Uint8Array.from([5, 1, 0, 3, 8, 7, 2, 16, 8, 9]));
+    assert.equal(p.hoist, 1);
+    assert.deepEqual(p.segs.map((s) => [s.n, s.padding, [...s.data]]), [[3, 0, [7]], [2, 0, [8, 9]]]);
+    assert.deepEqual(segs([0, 0, 0], 4), []);
+  });
+  test("refusals: more segments than the lengths account for, a cut payload, a head cut short", () => {
+    rejects(() => parseBody(Uint8Array.from([10, 0, 11, 8, 1, 8, 2, 8, 3, 8, 4]), 4), /trailing data in coder body/);
+    rejects(() => parseBody(Uint8Array.from([0, 0, 1, 8, 1])), /trailing data in coder body/);
+    rejects(() => parseBody(Uint8Array.from([1, 0, 2, 24, 1, 2])), /truncated coder body/);
+    rejects(() => parseBody(Uint8Array.from([1, 0, 0, 1, ...encodeVarint(2 ** 34 + 3)])), /truncated coder body/); // bits / 8, not a 32-bit shift
+    rejects(() => parseBody(new Uint8Array(0)), /truncated coder body/);
+    rejects(() => parseBody(Uint8Array.of(1)), /truncated coder body/);
+    rejects(() => parseBody(Uint8Array.of(1, 0)), /truncated coder body/);
+    rejects(() => parseBody(Uint8Array.of(1, 0, 0x80)), /truncated coder body/);
+  });
+  test("a huge r costs nothing: the lengths are computed as the segments are read", () => {
+    const p = parseBody(Uint8Array.from([1, 0, ...encodeVarint(2 ** 52), 8, 5]));
+    assert.deepEqual(p.segs.map((s) => [s.n, [...s.data]]), [[16384, [5]]]);
+    const q = parseBody(Uint8Array.from([1, 0, ...encodeVarint(16384 * 3 + 1 + 5), 8, 5, 8, 6, 8, 7, 8, 9]));
+    assert.deepEqual(q.segs.map((s) => s.n), [16384, 16384, 16384, 5]);
   });
 });

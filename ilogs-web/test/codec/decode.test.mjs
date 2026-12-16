@@ -1,5 +1,5 @@
-// U10: web/codec/decode.js on the oracle engine (test/codec/oracle.js). For every golden archive the container parser can
-// read, the decoder must give each segment's events for any slot grouping G, drafts D and slots per group (the bytes
+// U10: web/codec/decode.js on the oracle engine (test/codec/oracle.js). For every golden archive (either layout), the decoder
+// must give each segment's events for any slot grouping G, drafts D and slots per group (the bytes
 // depend on none of them, decode.py:46), slot recycling included; and it must stop on a damaged payload.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ import { TABLES } from "../../web/codec/nmix.js";
 import { packVocab } from "../../web/codec/vocab.js";
 import { decodeSegments, DecodeError, MARKER } from "../../web/codec/decode.js";
 import { RangeEncoder } from "../../web/codec/range.js";
-import { OracleEngine, OracleError, goldenSegments } from "./oracle.js";
+import { OracleEngine, OracleError, goldenSegments, codedSegments } from "./oracle.js";
 
 const GOLD = new URL("../golden-arch/", import.meta.url);
 const NPY = ["zip_ev", "zip_off", "zip_plo", "zip_phi", "zip_mlo", "zip_mhi", "zip_d", "zip_L", "dec_ev", "dec_off", "dec_present"];
@@ -29,9 +29,7 @@ function load(name) {
 function setup(name) {
   const g = load(name);
   const arch = parseGB(g.gb);
-  const coded = arch.compact.inputs.filter((x) => x.segments);
-  assert.equal(coded.length, 1, "one model-coded input");
-  const { segs, osegs } = goldenSegments(g, coded[0].segments);
+  const { segs, osegs } = goldenSegments(g, codedSegments(arch));        // one model-coded input, in either layout
   const vocab = packVocab(Uint8Array.from(g.dec_present));
   const nm = arch.nmixTable != null ? { table: TABLES[arch.nmixTable], segment: arch.segment } : null;
   return { g, arch, segs, osegs, vocab, nm };
@@ -47,7 +45,7 @@ const CONFIGS = [
 for (const name of goldens) {
   let s;
   try { s = setup(name); } catch (e) {
-    test(`${name}: decode`, { skip: `container: ${e.message}` }, () => {});
+    test(`${name}: the archive parses and holds one model-coded input`, () => { throw e; });   // no layout is left unsupported
     continue;
   }
   const { g, segs, osegs, vocab, nm } = s;

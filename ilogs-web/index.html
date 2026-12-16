@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" data-build="2026-12-16-p2">
+<html lang="en" data-build="2026-12-16-p3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ilogs-web: lossless text compression with a language model, in the browser</title>
+<title>ilogs-web: decompress ilogs files with a language model, in the browser</title>
 <script src="../gpu-bridge/web/relay.js"></script>
 <style>
   :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
@@ -13,22 +13,34 @@
   pre { background: color-mix(in srgb, currentColor 6%, transparent); padding: .75rem; border-radius: .4rem;
         white-space: pre-wrap; font-size: .85rem; max-height: 24rem; overflow: auto; }
   .ok { color: light-dark(#176a2c, #6fd38a); } .bad { color: light-dark(#a3191b, #ff8a80); }
+  h2 { font-size: 1.1rem; margin: 1.5rem 0 0; }
+  body.drag { outline: 3px dashed color-mix(in srgb, currentColor 40%, transparent); outline-offset: -.5rem; }
+  #result:empty, #preview:empty { display: none; }
 </style>
 <h1>ilogs-web</h1>
 <p>An unofficial WebGPU port of the language model inside <a href="https://github.com/voyage-ai/ilogs">ilogs</a>,
 Voyage AI's lossless text compressor, which codes each token with the probabilities of a small model
-(<a href="https://huggingface.co/imodels/ilogs-lm">imodels/ilogs-lm</a>). Compression and decompression are not built
-yet: this page loads the model and checks that this device's GPU computes exactly the same integers as the ilogs
-reference, which coding depends on. Everything runs on this device.</p>
+(<a href="https://huggingface.co/imodels/ilogs-lm">imodels/ilogs-lm</a>). This page decompresses <code>.ilog</code> files
+that the ilogs command-line tool wrote with its default coder, <code>ilogs-gpu-v21.1</code>, back to their exact bytes,
+for inputs under 32 MiB. Compression is not built yet. Everything runs on this device: the file never leaves it.</p>
 <p>It needs a browser with WebGPU and int8 dot products (WGSL <code>packed_4x8_integer_dot_product</code>). The model
-is a 405 MB download the first time; after that it loads from the browser's cache. The self-test runs 64 tokens through
-the model and compares each token's coding bounds with the reference. Source and status:
-<a href="https://github.com/oaustegard/experiments/tree/main/ilogs-web">oaustegard/experiments/ilogs-web</a>.</p>
+is a 405 MB download the first time; after that it loads from the browser's cache. Load the model first; then pick a file. Every token
+goes through the model, so decompressing takes far longer than unzipping. The self-test runs 64 tokens through the
+model and checks that this GPU computes exactly the same integers as the ilogs tool, which decoding depends on.
+Source and status: <a href="https://github.com/oaustegard/experiments/tree/main/ilogs-web">oaustegard/experiments/ilogs-web</a>.</p>
 <div class="row">
-  <button id="load">Load the model</button>
+  <button id="load" disabled>Load the model</button>
   <button id="test" disabled>Run the self-test</button>
 </div>
-<div class="row"><progress id="bar" value="0" max="1"></progress><span id="stage">idle</span></div>
+<div class="row"><progress id="bar" value="0" max="1" aria-labelledby="stage"></progress><span id="stage">idle</span></div>
+<h2>Decompress</h2>
+<div class="row">
+  <label for="file">An <code>.ilog</code> file (or drop one on the page):</label>
+  <input type="file" id="file" accept=".ilog,.ilogs" disabled>
+</div>
+<div id="result" role="status"></div>
+<pre id="preview"></pre>
+<h2>Log</h2>
 <pre id="out" aria-live="polite"></pre>
 <script type="module" src="web/app.js"></script>
 </html>

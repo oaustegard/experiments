@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseNpy } from "../../web/codec/npy.js";
 import { Tracker, zipRows, mixedBounds, qm, limbs, tbits, ORDERS, TABLES } from "../../web/codec/nmix.js";
+import { headerOf } from "./golden.js";
 
 const GOLD = fileURLToPath(new URL("../golden-arch/", import.meta.url));
 
@@ -104,7 +105,8 @@ function loadGolden() {
     if (!/^G\d+$/.test(name) || !fs.existsSync(path.join(dir, "zip_ev.npy"))) continue;
     const meta = JSON.parse(fs.readFileSync(path.join(dir, "meta.json"), "utf8"));
     if (meta.options?.nmix == null) continue;
-    const g = { name, meta, segment: archiveSegment(meta), table: TABLES[meta.options.nmix], marker: meta.compact?.marker ?? null };
+    const gb = new Uint8Array(fs.readFileSync(path.join(dir, "archive.gb")));
+    const g = { name, meta, segment: archiveSegment(meta), table: TABLES[meta.options.nmix], marker: headerOf(meta, gb).marker ?? null };
     g.ev = nums(npy(dir, "zip_ev")); g.off = Array.from(npy(dir, "zip_off"), Number);
     g.d = nums(npy(dir, "zip_d")); g.L = nums(npy(dir, "zip_L"));
     g.plo = nums64(npy(dir, "zip_plo")); g.phi = nums64(npy(dir, "zip_phi"));
