@@ -1,5 +1,5 @@
 // gpu-bridge job (body of `async function (ctx)`): decompress golden .ilog files on a real GPU with the page's own code.
-//   1. imports web/ from jsDelivr at the commit in cfg.sha; downloads model.safetensors, the tokenizer files and the pair
+//   1. imports web/ from austegard.com/experiments/ilogs-web/ (golden data from raw GitHub at cfg.sha); downloads model.safetensors, the tokenizer files and the pair
 //      dictionary from Hugging Face and checks their sha256 (the weights are kept in ctx.cache across jobs)
 //   2. per golden (test/golden-arch/<arch>/file.ilog at the same commit, or test/<dir>/<id>/ for an arch given as
 //      "<dir>/<id>", such as "golden-bench/G8") and per decode plan { D, G, slots }: unzip, check the bytes against the
@@ -7,19 +7,12 @@
 // Input: cfg (JSON: sha, arch: ["G1", "golden-bench/G8", ...], plans: [{ D, G, slots }, ...], maxRows, reps).
 // Submit: gpu_bridge.py submit bench/bridge_unzip.js --id ilogs-web-N --input cfg=@'{"sha": "<40 hex>", ...}'
 const { cfg } = ctx.inputs;
-const root = cfg.root ?? `https://cdn.jsdelivr.net/gh/oaustegard/experiments@${cfg.sha}/ilogs-web/`;   // root: a local test
+// Code from the published page (austegard.com, the bridge's own origin: jsDelivr answered 403 to the bridge tab on
+// uncached files, 2026-12-16); golden data from raw GitHub at cfg.sha (.ilog files are not on the Pages site).
+const root = cfg.root ?? "https://austegard.com/experiments/ilogs-web/";
+const dataRoot = cfg.root ?? `https://raw.githubusercontent.com/oaustegard/experiments/${cfg.sha}/ilogs-web/`;
 const base = root + "web/";
-// jsDelivr answers 403 now and then on a file it has not cached yet (seen from Oskar's Mac, 2026-12-16, while the same
-// URL loaded in a tab): data files fall back to raw.githubusercontent.com, which sends CORS headers. Modules can't (text/plain).
-const rawRoot = cfg.root ? null : `https://raw.githubusercontent.com/oaustegard/experiments/${cfg.sha}/ilogs-web/`;
-const fetchData = async (u) => {
-  try { return await ctx.fetchBytes(u); }
-  catch (e) {
-    if (!rawRoot || !u.startsWith(root) || /HTTP 404/.test(String(e))) throw e;
-    ctx.log(`jsDelivr failed (${e.message}); raw: ${u.slice(root.length)}`);
-    return await ctx.fetchBytes(rawRoot + u.slice(root.length));
-  }
-};
+const fetchData = (u) => ctx.fetchBytes(u);
 const { Engine } = await ctx.importModule(base + "engine.js");
 const { safetensorsSource, HF } = await ctx.importModule(base + "source.js");
 const { initGpu } = await ctx.importModule(base + "gpu.js");
@@ -67,7 +60,7 @@ out.device = { adapter: ai ? { vendor: ai.vendor, arch: ai.architecture, desc: a
 
 const total = cfg.arch.length * cfg.plans.length * (cfg.reps ?? 1);
 for (const arch of cfg.arch) {
-  const dir = `${root}test/${arch.includes("/") ? arch : `golden-arch/${arch}`}/`;
+  const dir = `${dataRoot}test/${arch.includes("/") ? arch : `golden-arch/${arch}`}/`;
   const file = await fetchData(`${dir}file.ilog`);
   let want;
   try { want = await fetchData(`${dir}input.bin`); }

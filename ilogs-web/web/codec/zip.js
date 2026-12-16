@@ -12,11 +12,11 @@
 //             the frame's mode 3 is raw LZMA2; xz() is the b64 probe's, F4's). raw must be synchronous (writeGB is).
 //             With stored chunks the compact block is valid but larger than the reference's, and the frame-level `_xz`
 //             never wins (stored chunks are longer than the data), so such a frame is STORED where the reference may give
-//             LZMA2: valid, not identical. TODO(L1): pass the real encoder; every such place below is marked.
+//             LZMA2: valid, not identical.
 //   hooks     { lnum2, ncol, b64 }: texts -> null | { texts, pay } (fieldsenc.js). lnum2 defaults to xformsenc's lnum2Hook.
 //             A kind with no hook is skipped only when it provably extracts nothing (ncol: fewer than 256 candidate
 //             decimals; b64: fewer than 4096 bytes in base64 runs, both bounds from numcol.py / b64.py); otherwise it
-//             throws, so no silently different archive is written. TODO(F3) ncol, TODO(F4) b64.
+//             throws, so no silently different archive is written.With a real `lzma` the ncol and b64 hooks default to ncolHook and b64Hook.
 //   env       the writer's environment text, ASCII (api.py:339-349); default "ilogs-web"
 //   verify    true (default): the self-decode of 3.5 (milliseconds); false: none; async (file) => bytes: after the
 //             self-decode, the caller's full decode (unzip.js on the engine), compared with the input
@@ -27,6 +27,8 @@
 //   empty -> _xz (STORED); valid UTF-8 -> MODEL (0); else PUA text -> MODEL_PUA (4), or _xz when more than 5% of the bytes
 //   are invalid; tokenizer survive check fails -> _xz; payload = weights sha8, tokenizer sha8, varint(len env), env, 0, GB;
 //   self-decode; below 64 KiB keep _xz when its payload is shorter; from 64 KiB the xz pick (sample veto, whole run).
+import { ncolHook } from "./ncol.js";
+import { b64Hook } from "./b64.js";
 import { MODE, WEIGHTS_SHA8, TOKENIZER_SHA8, SEGMENT_MAX, FORMAT, encodeVarint, parseFile, parseModelPayload, parseGB,
   checkFrame, crc32 } from "./container.js";
 import { puaWithCount, unpua } from "./pua.js";
@@ -85,19 +87,26 @@ function screenNcol(texts) { // numcol.py:100-110: n_take <= the number of FRAC_
   let n = 0;
   for (const t of texts) n += (t.match(/\.[0-9]{6,}/g) ?? []).length;
   if (n < 256) return null;
-  throw new Error(`zip: ncol would look at ${n} decimal numbers here and no hooks.ncol was supplied (TODO unit F3); ` +
+  throw new Error(`zip: ncol would look at ${n} decimal numbers here and no hooks.ncol was supplied (pass a real lzma encoder or hooks.ncol); ` +
     "refusing to write an archive that differs from the reference's");
 }
 function screenB64(texts) { // b64.py:75-100: runs of >= 64 base64 characters, at least 4096 decoded bytes in all
   let chars = 0;
   for (const t of texts) for (const m of t.matchAll(/[A-Za-z0-9+/]{64,}/g)) chars += m[0].length;
   if (Math.floor((chars * 3) / 4) < 4096) return null;
-  throw new Error(`zip: b64 would look at ${chars} base64 characters here and no hooks.b64 was supplied (TODO unit F4); ` +
+  throw new Error(`zip: b64 would look at ${chars} base64 characters here and no hooks.b64 was supplied (pass a real lzma encoder or hooks.b64); ` +
     "refusing to write an archive that differs from the reference's");
 }
 
 function normLzma(l) {
-  if (!l) return { raw: (d) => storedLzma2(d), xz() { throw new Error("zip: xz() needs the LZMA encoder (TODO unit L1)"); }, stub: true };
+  if (l && typeof l !== "function" && typeof l.raw === "function" && typeof l.xz === "function" && !l.stub) {
+    // the real encoder (L1, lzmaenc.js): props arrive as [lc, lp, pb] from the writer and the frame level, or as an object
+    // from the hooks; smallDict everywhere gives the same bytes as the 64 MiB dictionary at 15 MB (DESIGN-3 1.3)
+    return { real: true,
+      raw: (d, p = {}) => l.raw(d, Array.isArray(p) ? { lc: p[0], lp: p[1], pb: p[2], smallDict: true } : { smallDict: true, ...p }),
+      xz: (d, preset, o = {}) => l.xz(d, preset, { smallDict: true, ...o }) };
+  }
+  if (!l) return { raw: (d) => storedLzma2(d), xz() { throw new Error("zip: xz() needs the LZMA encoder (pass the real encoder from lzmaenc.js)"); }, stub: true };
   if (typeof l === "function") return { raw: l, xz() { throw new Error("zip: xz() was not supplied"); } };
   if (typeof l.raw !== "function") throw new TypeError("zip: lzma must be a function or { raw, xz }");
   return l;
@@ -122,8 +131,8 @@ function xzSample(data) {
   return out;
 }
 
-// api._xz_pick. TODO(L1, A2): the reference starts both runs before the model (api.py:669-695) and they overlap the GPU;
-// here they run after it, which gives the same answer. A2 can start lz.raw in the LZMA worker earlier.
+// api._xz_pick. The reference starts both runs before the model (api.py:669-695) and they overlap the GPU;
+// here they run after it, which gives the same answer. (A later unit could start lz.raw in the LZMA worker earlier.)
 async function xzPick(data, payload, lz) {
   const s = xzSample(data);
   if (s !== null) {
@@ -142,7 +151,8 @@ async function buildArchive(text, ctx) {
   const segment = tierSegment(utf8.encode(text).length);       // gb.py:282-288, 337-359 (the tier also zeroes compact_max_bytes)
   onProgress?.({ stage: "prep" });
   const [hoisted, hflag] = hoistFlag(text, HOIST_T);
-  const fx = extractFields([hoisted], { kinds: REFERENCE_KINDS, hooks: { lnum2: lnum2Hook, ncol: screenNcol, b64: screenB64, ...hooks } });
+  const fx = extractFields([hoisted], { kinds: REFERENCE_KINDS, hooks: { lnum2: lnum2Hook, ncol: lz.real ? (t) => ncolHook(t, lz) : screenNcol,
+    b64: lz.real ? (t) => b64Hook(t, lz) : screenB64, ...hooks } });
   const G0 = tok.encodeChecked(fx.text[0]);                    // throws "does not survive tokenization"
   const G = G0 instanceof Int32Array ? G0 : Int32Array.from(G0);
   const copies = dedupParse(G, { segment, mFar: M_FAR, mNear: M_NEAR });
@@ -266,10 +276,10 @@ async function encodeFrame(data, ctx) {
     }
   }
   if (data.length < SMALL) {
-    const x = await xzFrame(data, lz);                         // TODO(L1): with stored chunks this is always STORED
+    const x = await xzFrame(data, lz);                      
     if (x.payload.length < payload.length) return x;
   } else {
-    const x = await xzPick(data, payload, lz);                 // TODO(L1)
+    const x = await xzPick(data, payload, lz);
     if (x) return x;
   }
   return { mode, payload };

@@ -2,6 +2,13 @@
   "_doc": "Pages published to https://austegard.com/experiments/ (the site's Experiments page; austegard.com has no other list of them) by .github/workflows/pages.yml. Opt-in: an experiment's HTML is served only when listed here. `path` is a file or a directory (a directory ships its web files: html, js, css, json, images, fonts, wasm, bin). `url` instead links a page hosted elsewhere. Built by _lib/pages_site.py, which fails on a missing path. Every experiment `web` directory with an HTML file is either listed here or named under `unlisted` with the reason it is not a page for readers; the build warns about the rest and test_every_web_dir_is_listed fails. `added` (YYYY-MM-DD, the day the page first shipped) orders the page newest first.",
   "pages": [
     {
+      "title": "ilogs-web: compress text with a language model on your GPU",
+      "experiment": "ilogs-web",
+      "added": "2026-12-16",
+      "path": "ilogs-web",
+      "blurb": "An unofficial browser port of Voyage AI's ilogs, a lossless text compressor that codes each token with the probabilities that a small language model gives it. The page compresses a file of up to 4 MiB to an .ilog archive and decompresses archives that the ilogs command-line tool wrote, on hand-written WebGPU kernels that compute the same integers as the ilogs CPU engine. A 3,021-byte test log compresses to 602 bytes, the same archive that the tool writes apart from the line naming the writer. The 405 MB model (Qwen3-0.6B pruned to 13 layers, in int8) downloads from Hugging Face once and stays in the browser's cache. Every token goes through the model, so it runs far slower than zip or xz. Needs WebGPU with packed int8 dot products; tested only in Chromium"
+    },
+    {
       "title": "Indra Tiny: page to markdown with a 1 MB OCR model",
       "experiment": "indra-tiny",
       "added": "2026-12-16",
