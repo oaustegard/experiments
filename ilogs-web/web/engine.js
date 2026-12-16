@@ -60,22 +60,25 @@ export class Engine {
     for (const h of source.headShards) { e.emb.push({ key: h.name, row0: h.row0, rows: h.rows, w: B(await T(h.name, Uint32Array), STO, h.name), m: "head" }); source.drop(); }
     e.emb.push({ key: "pair.in.w", row0: md.pairs.base, rows: md.pairs.n, w: B(await T("pair.in.w", Uint32Array), STO, "pair.in.w"), m: "pair" });
     e.embM = { head: B(await T("head.m")), pair: B(await T("pair.in.m")) };
-    // head (cpu.py set_full_pack): packed columns = the V real tokens (head.w rows), then the pairs (pair.out.w)
+    // head (cpu.py set_vpack): the columns are a sorted set of ids (setVocab), whose weights come from id-indexed segments:
+    // head.w rows for ids < V, zero rows with m = 1 for V .. pbase - 1, pair.out.w for the pairs (iv3.py:105-119 hid_w8)
     {
-      const V = md.vocab, Vc = V + md.pairs.n, mv = new Int32Array(Vc);
-      mv.set((await T("head.m")).subarray(0, V)); mv.set(await T("pair.out.m"), V);
+      const V = md.vocab, pbase = md.pairs.base, Vid = pbase + md.pairs.n;
+      const mvId = new Int32Array(Vid).fill(1);
+      mvId.set((await T("head.m")).subarray(0, V)); mvId.set(await T("pair.out.m"), pbase);
       const [mh, shh] = await T("head.q");
       const HR = Math.min(maxRows, 128), MQ = 1024;
       e.head = {
-        V, Vc, pbase: md.pairs.base, HR, MQ,
-        Gf: B(await T("Gf")), tab: B(await T("tab.exp_cdf")), mv: B(mv),
+        V, Vid, pbase, HR, MQ, mvId,
+        Gf: B(await T("Gf")), tab: B(await T("tab.exp_cdf")), mv: S(Vid * 4, "head.mv"), cols: S(Vid * 4, "head.cols"),
         hp: B(new Int32Array([mh, shh, 0, 0]), UNI),
-        shards: [...e.emb.filter((g) => g.m === "head" && g.row0 < V).map((g) => ({ w: g.w, col0: g.row0, ncols: Math.min(g.rows, V - g.row0) })),
-          { w: B(await T("pair.out.w", Uint32Array)), col0: V, ncols: md.pairs.n }],
-        lg: S(HR * Vc * 4, "logits"), X8: S(HR * D), hrow: S(HR * 16),
+        segs: [...e.emb.filter((g) => g.m === "head" && g.row0 < V).map((g) => ({ w: g.w, id0: g.row0, n: Math.min(g.rows, V - g.row0) })),
+          { w: S((pbase - V) * D, "head.zero"), id0: V, n: pbase - V },
+          { w: B(await T("pair.out.w", Uint32Array)), id0: pbase, n: md.pairs.n }],
+        lg: S(HR * Vid * 4, "logits"), X8: S(HR * D), hrow: S(HR * 16),
         key: S(MQ * 4), sel: S(MQ * 4), dl: S(MQ * 8), out: S(MQ * 16), cp: B(new Uint32Array(4), UNI), rows: 0,
       };
-      e.head.gp = e.head.shards.map((sh) => B(new Uint32Array([sh.col0, sh.ncols, Vc, 0]), UNI));
+      e.setVocab(null);
       source.drop();
     }
     source.drop();
@@ -143,6 +146,27 @@ export class Engine {
     return c;
   }
 
+  // The archive's vocabulary (cpu.py:109-125 set_vpack): present Uint8Array [Vid] (ids < pbase + npairs), or null for every
+  // real token and every pair (set_full_pack). The head then codes over P = #present packed columns in id order, with
+  // Bq = 2^30 - 2P. Returns { P, cols, inv, ok }: cols[j] = id of column j; inv[id] = j and ok[id] = 1 for present ids
+  // (index Vid is a sentinel with ok = 0).
+  setVocab(present) {
+    const h = this.head, q = this.dev.queue;
+    const cols = [];
+    for (let i = 0; i < h.Vid; i++) if (present ? present[i] : i < h.V || i >= h.pbase) cols.push(i);
+    const P = cols.length, c32 = Int32Array.from(cols);
+    const inv = new Int32Array(h.Vid + 1), ok = new Uint8Array(h.Vid + 1);
+    c32.forEach((id, j) => { inv[id] = j; ok[id] = 1; });
+    q.writeBuffer(h.cols, 0, c32);
+    q.writeBuffer(h.mv, 0, Int32Array.from(c32, (id) => h.mvId[id]));
+    const lb = (x) => { let a = 0, b = P; while (a < b) { const m = (a + b) >> 1; if (c32[m] < x) a = m + 1; else b = m; } return a; };
+    for (const g of h.gpass ?? []) g.gp.destroy();
+    h.gpass = h.segs.map((sg) => { const j0 = lb(sg.id0), j1 = lb(sg.id0 + sg.n); return { sg, j0, nj: j1 - j0 }; }).filter((g) => g.nj > 0);
+    for (const g of h.gpass) g.gp = this.gpu.buffer(new Uint32Array([g.j0, g.nj, P, g.sg.id0]), { usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    Object.assign(h, { P, colsCpu: c32, inv, ok, rows: 0, bgg: null });
+    return { P, cols: c32, inv, ok };
+  }
+
   // The head over the rows of the last step (cpu.py head_cdf_np): fresh = true computes the logits of rows 0 .. R - 1 of
   // the current x (R <= head.HR), else the previous logits are reused. key Int32Array [n]: b* (mode 0) or token ids
   // (mode 1); rows [n]: logits row per query (default 0 .. n - 1); dl [n, 2]: n-gram draft (packed column or -1, weight).
@@ -150,12 +174,12 @@ export class Engine {
   async headCdf(key, mode, { fresh = false, R = 0, rows = null, dl = null } = {}) {
     const h = this.head, q = this.dev.queue, n = key.length;
     if (n > h.MQ) throw new Error(`${n} head queries > ${h.MQ}`);
-    const col = (id) => (id < h.V ? id : id >= h.pbase && id < h.pbase + h.Vc - h.V ? h.V + id - h.pbase : -1);
+    const col = (id) => { const i = Math.min(Math.max(id, 0), h.Vid); return h.ok[i] ? h.inv[i] : -1; };
     const keys = Int32Array.from(key, (k) => (mode === 1 ? Math.max(col(k), 0) : k));
     q.writeBuffer(h.key, 0, keys);
     if (rows) q.writeBuffer(h.sel, 0, Uint32Array.from(rows));
     if (dl) q.writeBuffer(h.dl, 0, Int32Array.from(dl));
-    q.writeBuffer(h.cp, 0, new Uint32Array([h.Vc, mode, rows ? 1 : 0, dl ? 1 : 0]));
+    q.writeBuffer(h.cp, 0, new Uint32Array([h.P, mode, rows ? 1 : 0, dl ? 1 : 0]));
     const bg = (p, bufs) => this.dev.createBindGroup({ layout: p.getBindGroupLayout(0), entries: bufs.map((b, i) => ({ binding: i, resource: { buffer: b } })) });
     const pl = this.pl, s = this.s;
     return this.gpu.scoped("headCdf", async () => {
@@ -163,10 +187,10 @@ export class Engine {
       if (fresh) {
         if (R < 1 || R > h.HR) throw new Error(`head rows ${R} outside 1 .. ${h.HR}`);
         h.bgn ??= bg(pl.hnorm, [s.x, h.Gf, h.X8, h.hrow, h.hp]);
-        h.bgg ??= h.shards.map((sh, i) => bg(pl.hgemm, [h.X8, sh.w, h.mv, h.hrow, h.lg, h.gp[i]]));
+        h.bgg ??= h.gpass.map((g) => bg(pl.hgemm, [h.X8, g.sg.w, h.mv, h.hrow, h.lg, g.gp, h.cols]));
         pass.setPipeline(pl.hnorm); pass.setBindGroup(0, h.bgn); pass.dispatchWorkgroups(R);
         pass.setPipeline(pl.hgemm);
-        h.shards.forEach((sh, i) => { pass.setBindGroup(0, h.bgg[i]); pass.dispatchWorkgroups(Math.ceil(sh.ncols / 64), R); });
+        h.gpass.forEach((g, i) => { pass.setBindGroup(0, h.bgg[i]); pass.dispatchWorkgroups(Math.ceil(g.nj / 64), R); });
         h.rows = R;
       }
       if (!h.rows) throw new Error("headCdf: no logits yet (call with fresh: true)");
@@ -182,7 +206,7 @@ export class Engine {
       const r = new Int32Array(n * 3);
       for (let i = 0; i < n; i++) {
         const c = o[i * 4];
-        r[i * 3] = mode === 1 ? key[i] : c < h.V ? c : c - h.V + h.pbase;
+        r[i * 3] = mode === 1 ? key[i] : h.colsCpu[Math.min(c, h.P - 1)];
         r[i * 3 + 1] = o[i * 4 + 1];
         r[i * 3 + 2] = mode === 1 && col(key[i]) < 0 ? o[i * 4 + 1] : o[i * 4 + 2];
       }
