@@ -1,39 +1,39 @@
-# `_lib/wgsl/`: the shared WebGPU kernel library (superseded)
+# `_lib/wgsl/`: the shared WebGPU kernel library (frozen)
 
-> **Superseded by [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit) (2026-12-16).** The library
-> moved there with its history; v0.1.0's modules are byte-identical to this directory at 4625759a. Change kernels
-> there, not here. A page or engine depends on a pinned release by vendoring it into its own `web/webgpu-kit/`
-> (`python3 vendor.py <exp>/web/webgpu-kit --version vX.Y.Z` from that repo, which writes a sha256 lock) and
-> importing `./webgpu-kit/runtime.js`. Switched so far, each with `tests/engine_ab.mjs` at max |diff| 0:
-> eg2-wgsl-engine, ettin-native, browser-decider, adapter-library, moederncolbert-bench and lfm-wgsl (lfm.js and
-> lfm3.js). Everything else that imports `../../_lib/wgsl/` (cohere-transcribe-pack, embed-lora-creator,
-> embeddinggemma2-webgpu-tail, ettin-wgsl-train, gliner-browser, lifesci-ettin, olmicro-wgsl, sparseup-v2/pack,
-> specter3-late-wgsl, unlimited-svg-pack, and the gpu-bridge jobs knn, knngraph, scan, sort and wgsl-ops) still
-> uses this copy, which stays in place and keeps working, frozen at that state, so no live page breaks.
+> **Frozen. The library now lives in [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit), with its
+> history; change kernels there, never here.** This copy stays in place, unchanged, so the pages that import it
+> keep working: cohere-transcribe-pack, embed-lora-creator, embeddinggemma2-webgpu-tail, ettin-wgsl-train,
+> gliner-browser, lifesci-ettin, olmicro-wgsl, sparseup-v2/pack, specter3-late-wgsl, unlimited-svg-pack, and the
+> gpu-bridge jobs knn, knngraph, scan, sort and wgsl-ops. Six engines use a webgpu-kit release instead:
+> eg2-wgsl-engine, ettin-native, browser-decider, adapter-library, moederncolbert-bench and lfm-wgsl.
+>
+> To move an engine onto webgpu-kit, run *webgpu-kit's* `vendor.py` (not the `vendor.py` in this directory):
+> `python3 vendor.py <exp>/web/webgpu-kit --version vX.Y.Z` from a checkout of that repo. It copies a pinned
+> release into the engine's `web/webgpu-kit/` with a sha256 lock file. Point the engine's imports at
+> `./webgpu-kit/runtime.js` and so on, then compare it with its previous commit using webgpu-kit's
+> `tests/engine_ab.mjs --repo <this checkout> --ref HEAD <case>`, which should report max |diff| 0.
 
-The hand-written WGSL models in this repo (text encoders, decision models, a decoder, LoRA and
-full-weight trainers) began as copies of each other. This directory is where the copies are merged:
-one shape-specialized generator per op, each with a parity case, and a small runtime the engines
-build on. Engines importing it today: `eg2-wgsl-engine` (EmbeddingGemma 2), `ettin-native`
-(Ettin-17m, leaf-ir), `browser-decider`, `adapter-library`, `moederncolbert-bench` and `lfm-wgsl`.
-The migration plan for the rest is under "Kernel library" below.
+This directory is a WebGPU library for the hand-written WGSL models in this repo (text encoders,
+decision models, a decoder, LoRA and full-weight trainers): one shape-specialized WGSL generator per
+op, each with a parity case, and a small runtime the engines build on. "Plan" below records how it
+was built from the engines' copies of each other.
 
 | File | What |
 |---|---|
 | `runtime.js` | `SeqEngine` base class: uniform layout (`HEADER`), weight readers (`BYTE`), shader compilation, one static uniform and bind group per dispatch, packed variable-length batches, whole-file upload with binding windows, aligned per-tensor upload, `embed` / `embedTo` / `probe` / `destroy` |
 | `kernels.js` | block templates and their recording helpers: `matmul` (weight formats q4 MatMulNBits, int8 per column, f32, each a WGSL snippet for one k-block inside a common loop and epilogue: alpha, column scale, bias, GELU, accumulate), `norm` (RMS or LayerNorm, residual before or after, layer scalar), `attention` (grouped-query, sliding window, separate or fused qkv, head dim up to 512), `pool`, `l2`, `attentionLong` and `gather` (sequences to 1,024 tokens), `embed` (t4 / t3 token tables), `ropeTable` and `rope`, `gated` (gelu, gelu_tanh, silu); the MoE ops `route` (top-2 of up to 8 experts into per-expert row lists), `expertMatmul` (grouped f32 matmul over the routed rows, 64 x 64 tiled or 8-row), `matmulTiled` (the same tiled kernel over all tokens), `combine` (gate-weighted sum into the residual) and `l2tok` |
-| `tests/ops.js`, `tests/train_ops.js`, `tests/check_ops.mjs` | per-op parity cases against float64 references (finite differences for the backward kernels), and their headless runner; the same cases time each op on a real GPU through `gpu-bridge/jobs/wgsl-ops` |
-| `tests/engine_ab.mjs` | an engine at a git ref against the working tree, same weights and inputs, max \|diff\| (0 expected when a move changes no shader); cases for browser-decider, adapter-library, ettin-native, eg2-cut, moedern-1.5M, lora-trainer and distill-trainer (weights not in git are downloaded once to a cache), add one per migrated engine |
+| `tests/ops.js`, `tests/check_ops.mjs` | per-op parity cases against float64 references (finite differences for the backward kernels), and their headless runner; the same cases time each op on a real GPU through `gpu-bridge/jobs/wgsl-ops` |
+| `tests/engine_ab.mjs` | an engine at a git ref against the working tree, same weights and inputs, max \|diff\| (0 expected when a move changes no shader); each case is a named function that loads one engine (eg2-cut is EmbeddingGemma 2 with its layers cut, moedern-1.5M the moederncolbert-bench model, lora-trainer and distill-trainer the two trainers); weights not in git are downloaded once to a cache |
 | `train/spec.js`, `train/kernels.js`, `train/nce.js` | training kernels in the trainers' spec format (named uniforms and bindings, dynamic uniform offsets) and `SpecRunner`, the dispatch runner both trainers extend: LoRA and full-weight forward and backward passes, AdamW, the cosine and InfoNCE losses |
 | `retrieval.js` | device-level retrieval ops with dispatch planners: `knnWGSL` (fused dot + top-K over a doc matrix, f32 or f16 docs, or a self-excluding kNN graph), `TOPK` + `planTopk` (multi-pass top-k over score rows), `SCAN` + `planScan` (exclusive prefix sum), `radixWGSL` + `planSort` (LSD radix sort, needs 17 KB of workgroup memory) |
 | `tests/train_ops.js`, `tests/retrieval_ops.js` | the training kernels' and retrieval ops' parity cases, run by `check_ops.mjs` and the `wgsl-ops` bridge job after `ops.js` |
-| `vendor.py` | copies an engine plus `runtime.js`, `kernels.js` and `retrieval.js` (as `wgsl-*.js`) into a site directory, rewriting the imports |
+| `vendor.py` | this directory's older copier, for engines still on `_lib/wgsl`: copies an engine plus `runtime.js`, `kernels.js` and `retrieval.js` (as `wgsl-*.js`) into a site directory, rewriting the imports |
 
 An engine subclasses `SeqEngine`, sets `this.shaders = { ...KERNELS, ...ownShaders }`, and records
 its forward pass in `_build(bytes)` with the `kernels.js` helpers and `this.step(kind, params, bufs,
-grid)` for its own shaders. Only the shaders its steps use get compiled. Engines import `../../_lib/wgsl/runtime.js` and `kernels.js`, so a page that uses one must also
-publish both: `pages.json` lists them next to `eg2-wgsl-engine/web`, and `vendor.py` handles copies
-made for the site repo.
+grid)` for its own shaders. Only the shaders its steps use get compiled. Engines on this copy import `../../_lib/wgsl/runtime.js` and `kernels.js`, so a page that uses one
+must also publish both: `pages.json` lists them next to the page's `web/` directory, and `vendor.py`
+handles copies made for the site repo.
 
 ## Checks
 

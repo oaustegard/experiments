@@ -97,9 +97,9 @@ Absent that mount, `METHODS.md` is the whole index.
 |---|---|
 | `_lib/paths.py` | `experiment(name)` for siblings here, `spoke(name)` for checkouts outside |
 | `_lib/pipeline.py` | `retry` (jittered backoff), `chunked`, `save_json`/`load_json` (atomic checkpoints) |
-| `_lib/textnorm.py` | `ascii_fold` — the NFKD stroke-letter fix |
+| `_lib/textnorm.py` | `ascii_fold`: folds text to ASCII, including stroke letters such as ø and ł that NFKD decomposition alone leaves in place |
 | `_lib/pages_site.py` | builds the GitHub Pages site from `pages.json` |
-| `_lib/wgsl/` | **Superseded by [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit)** (2026-12-16): change kernels there. A new or switched engine vendors a pinned release into `<exp>/web/webgpu-kit/` with that repo's `vendor.py` and imports `./webgpu-kit/runtime.js`. This copy stays, frozen, for the engines not yet switched; its README lists which |
+| `_lib/wgsl/` | WebGPU kernel library and runtime for the WGSL engines, frozen: it now lives in [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit), and a new engine vendors a release from there. Its README lists the pages still on this copy and how to move one |
 
 Experiment scripts run directly and are not a package, so the repo root has
 to go on `sys.path` first:
