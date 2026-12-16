@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { unhoist, dumps, MARK, SEP, END } from "../../web/codec/hoist.js";
+import { unhoist, hoist, hoistFlag, dumps, MARK, SEP, END } from "../../web/codec/hoist.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const load = (f) => JSON.parse(fs.readFileSync(path.join(here, "vectors", f), "utf8"));
@@ -117,4 +117,97 @@ test("unhoist: by hand", () => {
   }
   assert.throws(() => unhoist("q" + SEP + "a" + END), { message: "hoisted strings do not match the markers" });
   assert.throws(() => unhoist("q"), { message: "not a hoisted text" });
+});
+
+// ---- hoist (the zip side) ----------------------------------------------------------------------------------------------
+
+test("hoist: every vector with a text gives the reference's output and flag", () => {
+  let n = 0, zip = 0;
+  for (const c of hv.cases) {
+    if (!("text" in c)) continue;
+    const [out, flag] = hoistFlag(c.text, c.t ?? 64);
+    assert.equal(flag, c.flag, c.name);
+    assert.equal(out, c.hoisted, c.name);
+    if (c.t === undefined) assert.equal(hoist(c.text), c.hoisted, c.name);
+    if (c.name.startsWith("zip: ")) zip++;
+    n++;
+  }
+  assert.ok(n >= 150 && zip >= 60, `${n} cases, ${zip} zip-side`);
+});
+
+test("hoist: Python-vs-JS traps are in the vectors", () => {
+  const byName = new Map(hv.cases.map((c) => [c.name, c]));
+  const flag = (n) => { const c = byName.get("zip: " + n); assert.ok(c, n); return c.flag; };
+  assert.equal(flag("NaN number"), true);
+  assert.equal(flag("-NaN is invalid"), false);
+  assert.equal(flag("4300-digit integer"), true);
+  assert.equal(flag("4301-digit integer"), false);
+  assert.equal(flag("blank line: U+0085"), true);
+  assert.equal(flag("blank line: BOM is not blank"), false);
+  assert.equal(flag("63 astral code points"), false);
+  assert.equal(flag("just 64 astral code points"), true);
+});
+
+function stagesOf(g) {
+  const dir = path.join(here, "..", "golden-arch", g);
+  const f = path.join(dir, "meta.json");
+  if (!fs.existsSync(f)) return null;
+  return JSON.parse(fs.readFileSync(f, "utf8")).stages ?? null;
+}
+// a stage is a list of recorded calls: strings, or a list of strings (fields.restore takes and gives lists of texts)
+const texts = (v) => v.flat(Infinity).filter((x) => typeof x === "string");
+const goldens = fs.readdirSync(path.join(here, "..", "golden-arch")).filter((g) => stagesOf(g));
+
+test("hoist: G6 hoists unhoisted to fields_restored", () => {
+  const st = stagesOf("G6");
+  assert.ok(st && st.unhoisted.length >= 1);
+  const hoisted = texts(st.fields_restored);
+  assert.equal(hoisted.length, 1);
+  for (const u of st.unhoisted) {
+    assert.equal(hoistFlag(u)[1], true);
+    assert.equal(hoist(u), hoisted[0]);
+    assert.equal(unhoist(hoisted[0]), u);
+  }
+});
+
+test("hoist: every other golden's text is left unchanged", () => {
+  let n = 0;
+  for (const g of goldens) {
+    if (g === "G6") continue;
+    const st = stagesOf(g);
+    for (const key of ["unhoisted", "fields_restored", "detok"]) {
+      for (const x of texts(st[key] ?? [])) {
+        assert.equal(hoistFlag(x)[1], false, `${g}.${key}`);
+        assert.equal(hoist(x), x, `${g}.${key}`);
+        n++;
+      }
+    }
+  }
+  assert.ok(n >= 1);
+});
+
+test("hoist: unhoist(hoist(x)) === x on the vectors and on fuzzed JSON-ish lines", () => {
+  for (const c of hv.cases) {
+    if (!("text" in c)) continue;
+    const [out, flag] = hoistFlag(c.text, c.t ?? 64);
+    assert.equal(flag ? unhoist(out) : out, c.text, c.name);
+  }
+  let x = 987654321;
+  const rnd = (n) => (x = (Math.imul(x, 1103515245) + 12345) >>> 0) % n;
+  const pool = ['"', "\\", "\n", "\r", "\t", "a", "b", " ", "é", "\u{1f680}", "\x1f", "\x1e", "\ud800", " ", "\x85", "{", "}", ":", ","];
+  const piece = (lo, hi) => { let s = ""; for (let i = lo + rnd(hi - lo + 1); i > 0; i--) s += pool[rnd(pool.length)]; return s; };
+  let hoisted = 0;
+  for (let k = 0; k < 3000; k++) {
+    const lines = [];
+    for (let l = 1 + rnd(3); l > 0; l--) {
+      const v = [piece(0, 10), piece(60, 80), "x".repeat(60 + rnd(10)) + piece(0, 4)];
+      const o = { [piece(1, 5)]: v[rnd(3)], k: v[rnd(3)], n: rnd(3) };
+      lines.push(JSON.stringify(o) + ["", "\r", " "][rnd(3)]);
+    }
+    let text = lines.join(["\n", "\r\n", "\n\n"][rnd(3)]);
+    if (rnd(10) === 0) text = text.slice(0, rnd(text.length)); // truncated: usually not JSON
+    const [out, flag] = hoistFlag(text);
+    if (flag) { hoisted++; assert.equal(unhoist(out), text); } else assert.equal(out, text);
+  }
+  assert.ok(hoisted > 500, "hoisted " + hoisted);
 });
