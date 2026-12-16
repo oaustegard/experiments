@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en" data-build="2026-12-16-p3">
+<html lang="en" data-build="2026-12-16-p4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ilogs-web: decompress ilogs files with a language model, in the browser</title>
+<title>ilogs-web: compress and decompress ilogs files with a language model, in the browser</title>
 <script src="../gpu-bridge/web/relay.js"></script>
 <style>
   :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
@@ -15,17 +15,19 @@
   .ok { color: light-dark(#176a2c, #6fd38a); } .bad { color: light-dark(#a3191b, #ff8a80); }
   h2 { font-size: 1.1rem; margin: 1.5rem 0 0; }
   body.drag { outline: 3px dashed color-mix(in srgb, currentColor 40%, transparent); outline-offset: -.5rem; }
-  #result:empty, #preview:empty { display: none; }
+  #result:empty, #preview:empty, #zresult:empty, #zstats:empty { display: none; }
+  #zdrop { border: 2px dashed color-mix(in srgb, currentColor 35%, transparent); border-radius: .5rem; padding: .75rem 1rem; margin: 1rem 0; }
+  #zdrop.over { background: color-mix(in srgb, currentColor 8%, transparent); }
 </style>
 <h1>ilogs-web</h1>
 <p>An unofficial WebGPU port of the language model inside <a href="https://github.com/voyage-ai/ilogs">ilogs</a>,
 Voyage AI's lossless text compressor, which codes each token with the probabilities of a small model
 (<a href="https://huggingface.co/imodels/ilogs-lm">imodels/ilogs-lm</a>). This page decompresses <code>.ilog</code> files
 that the ilogs command-line tool wrote with its default coder, <code>ilogs-gpu-v21.1</code>, back to their exact bytes,
-for inputs under 32 MiB. Compression is not built yet. Everything runs on this device: the file never leaves it.</p>
+for inputs under 32 MiB. It also compresses a file of up to 4 MiB to an archive the same tool reads. Everything runs on this device: the file never leaves it.</p>
 <p>It needs a browser with WebGPU and int8 dot products (WGSL <code>packed_4x8_integer_dot_product</code>). The model
 is a 405 MB download the first time; after that it loads from the browser's cache. Load the model first; then pick a file. Every token
-goes through the model, so decompressing takes far longer than unzipping. The self-test runs 64 tokens through the
+goes through the model, so compressing or decompressing takes far longer than zip or xz does (compressing with the check on takes about two and a half times as long as without). The self-test runs 64 tokens through the
 model and checks that this GPU computes exactly the same integers as the ilogs tool, which decoding depends on.
 Source and status: <a href="https://github.com/oaustegard/experiments/tree/main/ilogs-web">oaustegard/experiments/ilogs-web</a>.</p>
 <div class="row">
@@ -40,6 +42,16 @@ Source and status: <a href="https://github.com/oaustegard/experiments/tree/main/
 </div>
 <div id="result" role="status"></div>
 <pre id="preview"></pre>
+<h2>Compress</h2>
+<div id="zdrop">
+  <div class="row">
+    <label for="zfile">Any file up to 4 MiB (or drop one here):</label>
+    <input type="file" id="zfile" disabled>
+  </div>
+  <label><input type="checkbox" id="zverify" checked> verify by full decode (decodes the archive on this GPU and compares it with the input; about 2.5 times longer)</label>
+</div>
+<div id="zresult" role="status"></div>
+<pre id="zstats"></pre>
 <h2>Log</h2>
 <pre id="out" aria-live="polite"></pre>
 <script type="module" src="web/app.js"></script>

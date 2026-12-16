@@ -1,18 +1,24 @@
-// node test/page.mjs [--timeout ms] [--arch G1 | --arch none]
+// node test/page.mjs [--timeout ms] [--arch G1 | --arch none] [--lzma stored|wasm] [--noverify]
 // Drives index.html headless on SwiftShader the way a person would: Load the model (download, sha256 check,
 // cache), decompress a golden .ilog file and save the result, which must equal the golden input, Run the self-test,
-// then reload and load again, which must come from the Cache API. The Hugging Face URLs are redirected to the local
+// compress the golden input (page flag ?lzma=stored outside scripts/jail.sh: the LZMA wasm is built from third-party source
+// and runs only inside the jail; there only the round trip is checked, with the wasm also the archive must equal the
+// golden's file.ilog with the env text masked) and decompress the downloaded file on the page, then reload and load again, which must come from the Cache API. The Hugging Face URLs are redirected to the local
 // copy in ilogs-web/model/ (a symlink, see .gitignore) so no network is needed.
 import { createRequire } from "module";
 import http from "http";
 import fs from "fs";
+import os from "os";
+import { parseFile, parseModelPayload, encodeVarint, MODE } from "../web/codec/container.js";
 import path from "path";
 import { fileURLToPath } from "url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
 const argv = process.argv.slice(2);
-const timeout = Number(argv[argv.indexOf("--timeout") + 1] || 0) || 900000;
+const timeout = Number(argv[argv.indexOf("--timeout") + 1] || 0) || 1800000;
 const arch = argv.includes("--arch") ? argv[argv.indexOf("--arch") + 1] : "G1";
+const lzma = argv.includes("--lzma") ? argv[argv.indexOf("--lzma") + 1] : os.userInfo().username === "nobody" ? "wasm" : "stored";
+const verify = !argv.includes("--noverify");
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");           // the experiments checkout: relay.js lives at ../gpu-bridge
 const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json",
@@ -53,9 +59,24 @@ const waitFor = async (re, what) => {
   throw new Error(`${what}: timed out; page says ${await text()}`);
 };
 
-const result = { pass: false };
+// the file with its env text replaced by "X": two files that differ in the env text only compare equal
+function maskEnv(file) {
+  const F = parseFile(file), parts = [file.subarray(0, 6)];
+  const cat = (...a) => Buffer.concat(a.map((x) => Buffer.from(x)));
+  for (const f of F.frames) {
+    let payload = f.payload;
+    if (f.mode === MODE.MODEL || f.mode === MODE.MODEL_PUA) {
+      const mp = parseModelPayload(f.payload);
+      payload = cat(f.payload.subarray(0, 16), encodeVarint(1), "X", [0], mp.gb);
+    }
+    parts.push(cat([f.mode], encodeVarint(f.rawLen), [f.crc & 255, (f.crc >>> 8) & 255, (f.crc >>> 16) & 255, f.crc >>> 24], encodeVarint(payload.length), payload));
+  }
+  return cat(...parts);
+}
+
+const result = { pass: false, lzma };
 try {
-  await p.goto(`${origin}/ilogs-web/index.html`);
+  await p.goto(`${origin}/ilogs-web/index.html${lzma === "stored" ? "?lzma=stored" : ""}`);
   let t = Date.now();
   await p.click("#load");     // waits until the page enables the button
   await waitFor(/Model ready/, "first load");
@@ -77,6 +98,36 @@ try {
     result.unzip_preview = (await p.locator("#preview").innerText()).slice(0, 80);
     unzipOk = result.unzip_identical && result.unzip_saved_as === "file";
   }
+  let zipOk = true;
+  if (arch !== "none") {
+    const dir = path.join(here, "golden-arch", arch);
+    const inFile = fs.existsSync(path.join(dir, "input.bin")) ? path.join(dir, "input.bin") : path.join(dir, "text.txt");
+    const want = fs.readFileSync(inFile);
+    if (!verify) await p.uncheck("#zverify");
+    t = Date.now();
+    await p.setInputFiles("#zfile", inFile);
+    const s4 = await waitFor(/Compressed \S+: /, "compress");
+    result.zip_ms = Date.now() - t;
+    result.zip = s4.split("\n").find((l) => l.startsWith("Compressed"));
+    result.zip_stats = (await p.locator("#zstats").innerText()).split("\n");
+    const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#zresult a")]);
+    const made = fs.readFileSync(await dl.path());
+    result.zip_saved_as = dl.suggestedFilename();
+    result.zip_bytes = made.length;
+    const golden = fs.readFileSync(path.join(dir, "file.ilog"));
+    result.zip_identical_to_golden = lzma === "wasm" ? Buffer.compare(maskEnv(made), maskEnv(golden)) === 0 : null;
+    // the downloaded file decompresses on the page back to the input
+    const saved = path.join(profile, dl.suggestedFilename());
+    fs.writeFileSync(saved, made);
+    t = Date.now();
+    await p.setInputFiles("#file", saved);
+    await waitFor(new RegExp(`Decompressed ${dl.suggestedFilename().replace(/\./g, "\\.")}`), "decompress of our archive");
+    result.zip_roundtrip_ms = Date.now() - t;
+    const [dl2] = await Promise.all([p.waitForEvent("download"), p.click("#result a")]);
+    result.zip_roundtrip_identical = Buffer.compare(fs.readFileSync(await dl2.path()), want) === 0;
+    zipOk = result.zip_roundtrip_identical && result.zip_saved_as === path.basename(inFile) + ".ilog"
+      && (lzma !== "wasm" || result.zip_identical_to_golden === true);
+  }
   // after a decompression, which leaves its archive's vocabulary in the engine
   t = Date.now();
   await p.click("#test");
@@ -91,7 +142,7 @@ try {
   result.second_load_ms = Date.now() - t;
   result.second_from_cache = /from cache/.test(s2);
   result.hf_requests_second = hf - hf1;
-  result.pass = /Self-test passed/.test(s) && unzipOk && result.second_from_cache && result.hf_requests_second === 0;
+  result.pass = /Self-test passed/.test(s) && unzipOk && zipOk && result.second_from_cache && result.hf_requests_second === 0;
 } catch (e) {
   result.error = e.message;
 }

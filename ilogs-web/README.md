@@ -12,7 +12,7 @@ can read.
 The page is at [austegard.com/experiments/ilogs-web/](https://austegard.com/experiments/ilogs-web/). It downloads the
 model, keeps it in the browser's cache, runs a self-test, and decompresses `.ilog` files that the `ilogs` tool wrote
 with its default coder, `ilogs-gpu-v21.1` (the model and coding settings the tool uses unless told otherwise; its
-name says nothing about the machine that wrote the file). Compression is not built yet.
+name says nothing about the machine that wrote the file). It also compresses inputs up to 4 MiB into `.ilog` files; on the test archives these equal what the tool writes, apart from the line that names the writer.
 
 ## Status
 
@@ -20,7 +20,7 @@ name says nothing about the machine that wrote the file). Compression is not bui
 |---|---|---|
 | 1 | the model in WGSL, checked integer for integer against the ilogs CPU engine | done: every kernel, the 13-layer engine and the output head match on the three golden scenarios (below) |
 | 2 | decompress an archive made by the `ilogs` tool | done for inputs under 32 MiB: every golden archive (below) decodes byte-identical; the version-2 layout, which the tool writes only for larger inputs, is not read yet |
-| 3 | compress in the browser | next |
+| 3 | compress in the browser | page and worker done (inputs up to 4 MiB, optional full-decode check): archives equal the CLI's apart from the writer's env text on the goldens; the checks on a real GPU (`bench/bridge_zip.js`) and a `ilogs -d` of a page-made file are still open |
 
 Decompression lives in `web/codec/`, plain ES modules that also run under Node. An ilogs archive splits the token
 stream into segments of up to 16,384 tokens, each range-coded on its own, so the page decodes many segments at once:
@@ -75,7 +75,7 @@ Chromium so far.
 | `test/` | unit and page tests (below) |
 | `tools/make_pack.py` | writes the same tensor layout to disk as a pack of shards, which the unit tests load |
 | `ref/` | the scripts that record golden data from the ilogs CPU engine |
-| `bench/` | jobs for the GPU bridge: `bridge_job.js` checks the engine and times it, `bridge_unzip.js` decompresses the goldens |
+| `bench/` | jobs for the GPU bridge: `bridge_job.js` checks the engine and times it, `bridge_unzip.js` decompresses the goldens, `bridge_zip.js` compresses them |
 | `DESIGN.md`, `DESIGN-2.md` | the designs of step 1 (the op table, the integer recipes) and step 2 (the decoder) |
 
 The debug log of the page and the unit tests comes from `../gpu-bridge/web/relay.js` in this repository.

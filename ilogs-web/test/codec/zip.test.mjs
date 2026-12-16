@@ -327,9 +327,9 @@ test("ncol and b64 without a hook: skipped when they provably extract nothing, o
   const e = new FlatEngine();
   const fl = (i) => (i * 0.123456789012345 + 100.123456789012).toFixed(13);
   const floats = lines(300, (i) => `v=${fl(i)}\n`);
-  await assert.rejects(zip(floats, { engine: e, tok, pairs, lzma: lzFor(floats, 1e6) }), /ncol.*TODO unit F3/);
+  await assert.rejects(zip(floats, { engine: e, tok, pairs, lzma: lzFor(floats, 1e6) }), /ncol would look at/);
   const b64 = ascii(("A1b2".repeat(1500) + "\n").repeat(2));            // 12,000 base64 characters in two runs
-  await assert.rejects(zip(b64, { engine: e, tok, pairs, lzma: lzFor(b64, 1e6) }), /b64.*TODO unit F4/);
+  await assert.rejects(zip(b64, { engine: e, tok, pairs, lzma: lzFor(b64, 1e6) }), /b64 would look at/);
   // fewer than 256 candidates and fewer than 4096 base64 bytes: nothing to extract, no hook needed
   const few = lines(100, (i) => `v=${fl(i)}${i < 30 ? " " + "Zz9+".repeat(20) : ""} the rest of the line\n`);
   const f = await zip(few, { engine: e, tok, pairs, lzma: lzFor(few, 1e6) });
@@ -347,4 +347,16 @@ test("the default lzma is stored chunks: a compact block that parses; _xz can no
   const gb = parseModelPayload(frameOf(f).frame.payload).gb;
   assert.equal(parseGB(gb).layout, "compact");
   assert.ok(lzma2Decode(blockOf(gb)).length > 0);
+});
+
+test("a real-shaped lzma ({ raw, xz }) defaults the ncol and b64 hooks and always asks for smallDict", { skip: why }, async () => {
+  const e = new FlatEngine();
+  const calls = [];
+  const lzma = { raw: (d, p) => { calls.push(["raw", p]); return storedLzma2(d); },
+    xz: (d, preset, o) => { calls.push(["xz", o]); return storedLzma2(d); } };
+  const b64 = ascii(("A1b2".repeat(1500) + "\n").repeat(2));
+  const f = await zip(b64, { engine: e, tok, pairs, lzma, verify: false });   // no "would look at" error: b64Hook ran
+  assert.equal(frameOf(f).frame.mode, MODE.MODEL);
+  assert.ok(calls.length > 0);
+  for (const [, p] of calls) assert.equal(p.smallDict, true);
 });

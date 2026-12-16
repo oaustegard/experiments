@@ -21,6 +21,8 @@ const say = (msg, cls) => {
   out.scrollTop = out.scrollHeight;
 };
 const MB = (n) => (n / 1e6).toFixed(0);
+const ZSTAGE = { prep: "preparing the text (fields, tokens, copies)", code: "range coding", write: "writing the archive", verify: "checking the archive (self-decode)" };
+let zipping = false, lastStage = null, zipT0 = 0;
 let modelReady = false, busy = false;   // busy: a self-test or a decompression is running
 
 if (!("gpu" in navigator)) {
@@ -49,7 +51,11 @@ worker.onmessage = ({ data: m }) => {
     stage.textContent = m.stage === "download" ? `downloading ${MB(m.got)} / ${MB(m.total)} MB`
       : m.stage === "cache" ? `reading from cache ${MB(m.got)} / ${MB(m.total)} MB`
       : m.stage === "upload" ? "uploading weights to the GPU"
-      : m.stage === "decode" ? `decoding: ${m.got} / ${m.total} tokens` : `${m.stage} ${m.got} / ${m.total}`;
+      : m.stage === "decode" && zipping ? `verifying by full decode: ${m.got} / ${m.total} tokens`
+      : m.stage === "decode" ? `decoding: ${m.got} / ${m.total} tokens`
+      : m.stage === "model" ? `compressing: ${m.got} / ${m.total} rows through the model`
+      : ZSTAGE[m.stage] ? ZSTAGE[m.stage] : `${m.stage} ${m.got} / ${m.total}`;
+    if (zipping && m.stage !== lastStage) { lastStage = m.stage; Relay.log("zip stage", { stage: m.stage, at_ms: Math.round(performance.now() - zipT0) }); }
     return;
   }
   const op = m.ev === "ready" ? "load" : m.ev === "error" ? m.op : m.ev;
@@ -77,6 +83,7 @@ $("load").onclick = async () => {
     Relay.log("model ready", r);
     $("test").disabled = false;
     $("file").disabled = false;
+    $("zfile").disabled = false;
     modelReady = true;
   } catch (e) {
     say(`Loading failed: ${e.message}`, "bad");
@@ -90,6 +97,7 @@ $("test").onclick = async () => {
   busy = true;
   $("test").disabled = true;
   $("file").disabled = true;
+  $("zfile").disabled = true;
   try {
     const r = await call("selftest");
     stage.textContent = "self-test done";
@@ -102,6 +110,7 @@ $("test").onclick = async () => {
   }
   $("test").disabled = false;
   $("file").disabled = false;
+  $("zfile").disabled = false;
   busy = false;
 };
 
@@ -121,6 +130,7 @@ async function decompress(file) {
   if (busy) { say("Wait for the current job to finish.", "bad"); return; }
   busy = true;
   $("file").disabled = true;
+  $("zfile").disabled = true;
   $("test").disabled = true;
   if (url) URL.revokeObjectURL(url);
   result.replaceChildren(); preview.textContent = "";
@@ -152,10 +162,73 @@ async function decompress(file) {
     stage.textContent = "failed";
   }
   $("file").disabled = false;
+  $("zfile").disabled = false;
   $("test").disabled = false;
   $("file").value = "";
   busy = false;
 }
+
+// Compress: a file (up to 4 MiB) to an ilogs archive. The bytes go to the worker (transferred) and the archive comes back.
+const ZMAX = 4 * 1024 * 1024;
+const zresult = $("zresult"), zstats = $("zstats");
+let zurl = null;
+const browserName = () => (/(Edg|Chrome|Firefox|Safari)\/(\d+)/.exec(navigator.userAgent) ?? [])[0]?.replace("/", "-") ?? "browser";
+
+async function compress(file) {
+  if (!modelReady) { say("Load the model first.", "bad"); return; }
+  if (busy) { say("Wait for the current job to finish.", "bad"); return; }
+  if (file.size > ZMAX) {
+    say(`${file.name} is ${KB(file.size)}: this page compresses inputs up to 4 MiB (${KB(ZMAX)}); larger inputs are not supported yet.`, "bad");
+    Relay.log("zip refused: too large", { name: file.name, size: file.size });
+    return;
+  }
+  busy = true; zipping = true; lastStage = null; zipT0 = performance.now();
+  for (const id of ["file", "test", "zfile"]) $(id).disabled = true;
+  if (zurl) URL.revokeObjectURL(zurl);
+  zresult.replaceChildren(); zstats.textContent = "";
+  const verify = $("zverify").checked;
+  Relay.log("zip start", { name: file.name, size: file.size, verify });
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const q = new URLSearchParams(location.search);
+    const args = { bytes, verify, env: `ilogs-web ${BUILD} ${browserName()}` };
+    if (q.get("lzma") === "stored") args.lzma = "stored";
+    const r = await call("zip", args, [bytes.buffer]);
+    const st = r.stats, n = r.out.length;
+    const ms = Object.entries(st.stages).map(([k, v]) => `${k} ${v} ms`).join(", ");
+    const lines = [`input ${r.bytesIn} B, output ${n} B, ratio ${(r.bytesIn / n).toFixed(2)}:1 (${(100 * n / r.bytesIn).toFixed(1)}% of the input)`,
+      `${(r.ms / 1000).toFixed(1)} s in all: ${ms}`, `${st.rows} rows through the model${st.rows_per_s ? `, ${st.rows_per_s} rows/s` : ""}`,
+      `${r.verified ? "verified by a full decode on this GPU" : "full decode skipped (self-decode only)"}; LZMA: ${st.lzma}; writer: ${r.env}`];
+    zstats.textContent = lines.join("\n");
+    say(`Compressed ${file.name}: ${KB(r.bytesIn)} to ${KB(n)} in ${(r.ms / 1000).toFixed(1)} s.`, "ok");
+    stage.textContent = "compressed";
+    zurl = URL.createObjectURL(new Blob([r.out], { type: "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = zurl; a.download = `${file.name}.ilog`; a.textContent = `Save ${file.name}.ilog (${KB(n)})`;
+    zresult.append(a);
+    Relay.log("zip done", { name: file.name, bytesIn: r.bytesIn, bytesOut: n, ms: r.ms, stages: st.stages, rows: st.rows, rows_per_s: st.rows_per_s,
+      verified: r.verified, env: r.env, lzma: st.lzma });
+  } catch (e) {
+    say(`Compressing ${file.name} failed: ${e.message}`, "bad");
+    stage.textContent = "failed";
+    Relay.error(`zip failed: ${e.message}`);
+  }
+  zipping = false;
+  for (const id of ["file", "test", "zfile"]) $(id).disabled = false;
+  $("zfile").value = "";
+  busy = false;
+}
+
+$("zfile").onchange = () => { const f = $("zfile").files[0]; if (f) compress(f); };
+const zdrop = $("zdrop");
+zdrop.addEventListener("dragover", (e) => { e.preventDefault(); e.stopPropagation(); zdrop.classList.add("over"); });
+zdrop.addEventListener("dragleave", () => zdrop.classList.remove("over"));
+zdrop.addEventListener("drop", (e) => {
+  e.preventDefault(); e.stopPropagation();
+  zdrop.classList.remove("over"); document.body.classList.remove("drag");
+  const f = e.dataTransfer?.files?.[0];
+  if (f) compress(f);
+});
 
 $("file").onchange = () => { const f = $("file").files[0]; if (f) decompress(f); };
 document.addEventListener("dragover", (e) => { e.preventDefault(); document.body.classList.add("drag"); });
