@@ -57,6 +57,10 @@ section h2 { margin: 0; font-size: 12px; letter-spacing: .07em; text-transform: 
 .job .nums { grid-column: 1 / -1; font: 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
 .job .st { font-size: 12px; justify-self: end; }
 .st.done { color: var(--ok); } .st.error { color: var(--err); } .st.running, .st.queued { color: var(--accent); }
+.st.cancelled, .st.cancelling { color: var(--warn); }
+.job .side { display: flex; gap: 8px; align-items: center; justify-self: end; }
+.btn.cancel { padding: 1px 9px; font-size: 12px; }
+.btn.cancel.armed { border-color: var(--err); color: var(--err); font-weight: 600; }
 .job details { grid-column: 1 / -1; }
 .job .prog { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .job progress { width: 100%; height: 8px; accent-color: var(--accent); }
@@ -77,7 +81,7 @@ code { font: 13px var(--mono); background: var(--code); border: 1px solid var(--
     <h1>GPU Bridge</h1>
     <span class="pill idle" id="pill">Starting</span>
   </header>
-  <p class="lede">Keep this tab open on your laptop. Claude Code sessions push GPU jobs to a private GitHub repo; this tab picks them up, runs them on your graphics card through WebGPU, commits the results back, and comments on the wake PR so the session resumes.</p>
+  <p class="lede">Keep this tab open on your laptop. Claude Code sessions push GPU jobs to a private GitHub repo; this tab picks them up, runs them on your graphics card through WebGPU, commits the results back, and comments on the day's wake PR so the session resumes. Cancel stops a running job or drops a queued one.</p>
 
   <section aria-labelledby="connH">
     <h2 id="connH">Connection</h2>
@@ -114,12 +118,17 @@ code { font: 13px var(--mono); background: var(--code); border: 1px solid var(--
   </section>
 </div>
 
+<script src="relay.js"></script>
 <script>
 (() => {
 "use strict";
+// build.json names the newest build; an idle tab that is behind reloads itself (at most once per build).
+const BUILD = "2026-12-16-a";
+const rlog = (msg, attrs) => { try { window.Relay?.log(msg, attrs); } catch {} };
+try { window.Relay?.start({ page: "gpu-bridge", build: BUILD }); } catch {}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const PAGE_VERSION = 10;
+const PAGE_VERSION = 11;
 // WebGPU reports only "apple" on every Apple device, so results also carry the user agent and a
 // coarse device class read from it: Apple GPUs on an iPhone and on a Mac differ several-fold.
 function deviceLabel() {
@@ -141,7 +150,7 @@ const TAB = Math.random().toString(36).slice(2, 10);
 const RUN_KEY = "gpubridge:running:";
 const bc = (() => { try { return new BroadcastChannel("gpubridge"); } catch { return null; } })();
 if (bc) bc.onmessage = (e) => { const m = e.data; if (m && m.t === "ping" && m.tab === TAB) bc.postMessage({ t: "pong", tab: TAB, nonce: m.nonce }); };
-function markRunning(id) { try { localStorage.setItem(RUN_KEY + TAB, JSON.stringify({ tab: TAB, id, name: tabName(), at: Date.now() })); } catch {} }
+function markRunning(job) { try { localStorage.setItem(RUN_KEY + TAB, JSON.stringify({ tab: TAB, id: job.id, wake: job.wake || null, name: tabName(), at: Date.now() })); } catch {} }
 function clearRunning() { try { localStorage.removeItem(RUN_KEY + TAB); } catch {} }
 function tabAlive(tab, ms = 800) {
   if (!bc) return Promise.resolve(false);
@@ -227,7 +236,7 @@ async function runJob(id, code, inputs, timeoutMs) {
   let r;
   if (mode === "persistent") {
     r = await ask(worker, id, { t: "run", id, src: jobScript(id, code), inputs }, timeoutMs);
-    if (r.t === "timeout") await startWorker();
+    if (r.t === "timeout" || r.t === "cancelled") await startWorker();
   } else {
     const w = spawn(jobScript(id, code));
     r = await ask(w, id, { t: "run", id, inputs }, timeoutMs);
@@ -291,7 +300,14 @@ async function commitFiles(files, message, guard) {
   }
   throw new Error("The branch kept moving; gave up after 6 tries");
 }
-async function findWakePR() {
+// Wake PRs, one per UTC day a job was submitted: branch wake-YYYY-MM-DD, named from the job's `wake.partition`
+// (job.json, written by gpu_bridge.py), so the page, the CLI and a waiting session agree without a lookup table.
+// The single PR that every job used to comment on reached 1,091 comments by 2026-12-16. A job with no `wake`
+// field comes from a session that predates the partitions and wakes the legacy PR from wake/sessions.
+const WAKE_PREFIX = "wake-";
+const partitionOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+const partPR = new Map();   // partition -> Promise<PR number | null>
+async function findWakePR() {   // the legacy channel
   if (wakePR !== undefined) return wakePR;
   try {
     const r = await gh(`${R()}/pulls?state=open&per_page=50`);
@@ -299,11 +315,76 @@ async function findWakePR() {
   } catch { wakePR = null; }
   return wakePR;
 }
-async function wakeSessions(text) {
-  if (!$("#wake").checked) return;
-  const n = await findWakePR(); if (!n) return;
-  try { await gh(`${R()}/issues/${n}/comments`, { method: "POST", body: { body: text }, retry: false }); } catch (e) { console.warn("wake comment failed", e); }
+function wakePRFor(job) {
+  const w = job && job.wake;
+  if (w && Number(w.pr) > 0) return Promise.resolve(Number(w.pr));
+  if (w && /^\d{4}-\d{2}-\d{2}$/.test(w.partition || "")) return ensurePartition(w.partition);
+  return findWakePR();
 }
+function ensurePartition(p) {
+  if (!partPR.has(p)) partPR.set(p, ensurePartition1(p).catch((e) => { partPR.delete(p); console.warn("wake PR for " + p, e); return null; }));
+  return partPR.get(p);
+}
+async function lookupPartition(p) {
+  const ref = WAKE_PREFIX + p, owner = cfg.repo.split("/")[0];
+  const r = await gh(`${R()}/pulls?state=all&per_page=10&head=${encodeURIComponent(owner + ":" + ref)}`);
+  return (r.data || []).filter((x) => x.head?.ref === ref).sort((a, b) => a.number - b.number)[0] || null;
+}
+const wakeText = (p) => `Wake channel for GPU Bridge jobs submitted on ${p} (UTC). The bridge page and the native runner comment here when such a job ends; sessions subscribe to this PR. Never merge. The page closes it once the day is over and none of its jobs is still queued or running.\n`;
+// Find the day's PR, reopen it if it was closed, or make it: a one-file commit on main's head (GitHub diffs a PR
+// against the merge base, so it shows only WAKE.md however far main moves), a branch, a PR. A 422 means a session
+// or another tab got there first.
+async function ensurePartition1(p) {
+  let pr = await lookupPartition(p);
+  if (pr) {
+    if (pr.state === "closed") await gh(`${R()}/pulls/${pr.number}`, { method: "PATCH", body: { state: "open" } }).catch((e) => console.warn("reopen", e));
+    return pr.number;
+  }
+  const ref = WAKE_PREFIX + p, text = wakeText(p);
+  try {
+    const head = (await gh(`${R()}/git/ref/heads/${BRANCH}`)).data.object.sha;
+    const baseTree = (await gh(`${R()}/git/commits/${head}`)).data.tree.sha;
+    const blob = (await gh(`${R()}/git/blobs`, { method: "POST", body: { content: text, encoding: "utf-8" } })).data.sha;
+    const tree = (await gh(`${R()}/git/trees`, { method: "POST", body: { base_tree: baseTree, tree: [{ path: "WAKE.md", mode: "100644", type: "blob", sha: blob }] } })).data.sha;
+    const commit = (await gh(`${R()}/git/commits`, { method: "POST", body: { message: `wake channel for jobs submitted ${p} (UTC)`, tree, parents: [head] } })).data.sha;
+    await gh(`${R()}/git/refs`, { method: "POST", body: { ref: "refs/heads/" + ref, sha: commit } });
+  } catch (e) { if (e.status !== 422) throw e; }
+  try {
+    const n = (await gh(`${R()}/pulls`, { method: "POST", body: { title: `GPU Bridge wake channel ${p} (never merge)`, head: ref, base: BRANCH, body: text } })).data.number;
+    rlog("wake PR opened", { partition: p, pr: n });
+    return n;
+  } catch (e) {
+    if (e.status !== 422) throw e;
+    pr = await lookupPartition(p); if (!pr) throw e;
+    return pr.number;
+  }
+}
+async function postWake(job, text) {
+  if (!$("#wake").checked) return;
+  const n = await wakePRFor(job).catch(() => null); if (!n) return;
+  try { await gh(`${R()}/issues/${n}/comments`, { method: "POST", body: { body: text }, retry: false }); rlog("wake comment", { id: job.id, pr: n }); }
+  catch (e) { console.warn("wake comment failed", e); }
+}
+// Close day PRs older than yesterday once none of their jobs is still queued or running. Yesterday stays open,
+// so a job submitted just before midnight that is ending now never comments on a closed PR.
+const HOUSEKEEP_MS = Number(params.get("housekeepMs")) || 30 * 60000;
+let lastHousekeep = 0;
+async function housekeep() {
+  if (Date.now() - lastHousekeep < HOUSEKEEP_MS) return;
+  lastHousekeep = Date.now();
+  const r = await gh(`${R()}/pulls?state=open&per_page=100`);
+  const cutoff = partitionOf(Date.now() - 86400000);
+  const old = (r.data || []).map((pr) => [pr, /^wake-(\d{4}-\d{2}-\d{2})$/.exec(pr.head?.ref || "")?.[1]]).filter(([, d]) => d && d < cutoff);
+  if (!old.length) return;
+  const busyParts = new Set();
+  for (const id of pendingIds()) { const w = (await readJob(id)).wake; if (w && w.partition) busyParts.add(w.partition); }
+  for (const [pr, d] of old) {
+    if (busyParts.has(d)) continue;
+    await gh(`${R()}/pulls/${pr.number}`, { method: "PATCH", body: { state: "closed" } });
+    partPR.delete(d); rlog("wake PR closed", { partition: d, pr: pr.number });
+  }
+}
+const pendingIds = () => [...tree.keys()].map((p) => /^jobs\/([^/]+)\/job\.json$/.exec(p)?.[1]).filter((id) => id && !tree.has(`results/${id}/result.json`));
 
 // ---------------------------------------------------------------- jobs
 const CTORS = { f32: Float32Array, u32: Uint32Array, i32: Int32Array, u8: Uint8Array, i8: Int8Array, u16: Uint16Array, i16: Int16Array, f16: Uint16Array, f64: Float64Array };
@@ -352,7 +433,7 @@ async function loadHistory() {
   try {
     const r = await gh(`${R()}/commits?sha=${BRANCH}&per_page=100`);
     for (const c of r.data || []) {
-      const m = /^gpu-bridge: (\S+) (done|error)$/.exec((c.commit?.message || "").split("\n")[0]);
+      const m = /^gpu-bridge: (\S+) (done|error|cancelled)$/.exec((c.commit?.message || "").split("\n")[0]);
       if (m && !hist.has(m[1])) hist.set(m[1], { status: m[2], at: Date.parse(c.commit.committer?.date) || 0 });
     }
   } catch (e) { console.warn("history", e); }
@@ -378,7 +459,9 @@ async function poll(gen) {
       tree = new Map(t.data.tree.filter((e) => e.type === "blob").map((e) => [e.path, e.sha]));
       await scan();
     }
+    await checkCancel();   // also on an unchanged head: the request may have landed while this job was being claimed
     lastErr = "";
+    if (!busy) housekeep().catch((e) => console.warn("wake PR housekeeping failed", e));
   } catch (e) {
     lastErr = e.status === 401 ? "The token was refused (401). Check it and connect again." : e.status === 404 ? "Repository not found, or the token can't see it (404)." : "GitHub: " + e.message;
     if (e.status === 401 || e.status === 404) connected = false;
@@ -395,13 +478,16 @@ async function scan() {
     const done = tree.has(`results/${id}/result.json`);
     const s = seen.get(id);
     if (!s) seen.set(id, { status: done ? "done" : "queued" });
-    else if (done && !inflight.has(id) && s.status !== "done" && s.status !== "error") s.status = "done";   // finished here or in another tab
+    else if (done && !inflight.has(id) && !["done", "error", "cancelled"].includes(s.status)) s.status = "done";   // finished here or in another tab
     if (done && !hist.has(id) && !inflight.has(id) && !seen.get(id).startedAt) newResults = true;
+    if (done) cancelling.delete(id);
   }
   if (newResults) loadHistory();
   if (busy) return;
   const now = Date.now();
-  const queued = jobIds.filter((id) => !tree.has(`results/${id}/result.json`) && !inflight.has(id) && !((failedHere.get(id) || 0) > now));
+  // A cancel request (results/<id>/cancel.json) whose job nobody holds any more: write its cancelled result.
+  for (const id of jobIds) if (tree.has(`results/${id}/cancel.json`) && !tree.has(`results/${id}/result.json`) && !inflight.has(id)) settleCancel(id).catch((e) => console.warn("settle cancel " + id, e));
+  const queued = jobIds.filter((id) => !tree.has(`results/${id}/result.json`) && !tree.has(`results/${id}/cancel.json`) && !inflight.has(id) && !((failedHere.get(id) || 0) > now));
   if (!queued.length) return;
   busy = true;   // held from here until process() has committed, so a job never starts while another runs
   const jobs = [];
@@ -456,9 +542,11 @@ async function process(job) {
     if (!info.error) delete info.startedAt;   // not run here: its row shows the other tab's result from history
     inflight.delete(id); busy = false; etag = null; setPill(); render(); return;
   }
-  markRunning(id);
+  markRunning(job);
+  current = { id, info, job };
   try { await runAndCommit(job, info, timeoutMs); }
-  catch (e) { await giveUp(id, info, e, ttlMs); }   // the claim must not outlive this tab's attempt without a result
+  catch (e) { await giveUp(job, info, e, ttlMs); }   // the claim must not outlive this tab's attempt without a result
+  current = null;
   clearRunning();
   inflight.delete(id); busy = false; etag = null;   // the next poll refetches the tree and sees the new result
   setPill(); render();
@@ -473,35 +561,46 @@ async function runAndCommit(job, info, timeoutMs) {
       if (typeof code !== "string" || !code.trim()) throw new Error("No code: add jobs/" + id + "/job.js or a code field");
       info.phase = "downloading inputs"; tick();
       const inputs = await loadInputs(id, job.inputs, snapshot);
+      if (info.cancel) { r = { t: "cancelled", logs: [] }; break; }
       info.phase = "running"; info.runStartedAt = Date.now(); info.progress = null; tick();
       r = await runJob(id, code, inputs, timeoutMs);
     } catch (e) { r = { t: "error", s: String(e.message || e), logs: [] }; }
+    if (info.cancel && r.t !== "done") { r = { ...r, t: "cancelled" }; break; }
     // Rerun only on network, CDN and lost-device failures; a job's own bug or a timeout is final.
     const head = r.t === "error" ? String(r.s).split("\n")[0] : "";
     if (r.t !== "error" || n >= RETRY_WAITS.length || !TRANSIENT.test(head)) break;
     attempts.push({ at: Date.now(), error: head.slice(0, 500), logs: (r.logs || []).slice(-20) });
     info.attempts = attempts.length;
     info.phase = `retry ${n + 1} of ${RETRY_WAITS.length} in ${RETRY_WAITS[n] / 1000} s after: ${head.slice(0, 140)}`; info.runStartedAt = Date.now(); tick();
-    await delay(RETRY_WAITS[n]);
+    await Promise.race([delay(RETRY_WAITS[n]), new Promise((res) => { info.wakeWait = res; })]);
+    if (info.cancel) { r = { t: "cancelled", logs: [] }; break; }
   }
   info.finishedAt = Date.now(); info.runMs = r.runMs ?? null; info.logs = r.logs || []; info.phase = "committing the result"; info.progress = null; tick();
   info.attemptList = attempts;
   const files = {};
-  const result = { ...resultBase(id, info), status: r.t === "done" ? "done" : "error", logs: info.logs.slice(-200) };
+  const status = r.t === "done" ? "done" : r.t === "cancelled" ? "cancelled" : "error";
+  const result = { ...resultBase(id, info), status, logs: info.logs.slice(-200) };
   if (attempts.length) result.attempts = attempts;   // earlier tries that hit a transient failure, oldest first
   if (r.t === "timeout") result.error = `Timed out after ${job.timeoutMs || 120000} ms; the worker was restarted and its cache cleared.`;
   if (r.t === "error") result.error = String(r.s).slice(0, 8000);
+  if (r.t === "cancelled") {
+    const c = info.cancel, secs = Math.round((c.at - info.startedAt) / 1000);
+    Object.assign(result, { cancelledAt: c.at, cancelledBy: c.by, cancelledWhile: "running",
+      error: `Cancelled by ${who(c.by)} after ${secs} s${c.reason ? ": " + c.reason : ""}. The worker was stopped${mode === "persistent" ? " and restarted, so ctx.cache was cleared" : ""}.` });
+  }
   if (r.t === "done") result.outputs = splitOutputs(r.result, id, files);
   files[`results/${id}/result.json`] = { text: JSON.stringify(result, null, 1) + "\n" };
   const sha = await commitFiles({ ...files, ...tabFile() }, `gpu-bridge: ${id} ${result.status}`);
   info.status = result.status; info.error = result.error;
   hist.set(id, { status: result.status, at: info.finishedAt, result });
-  await wakeSessions(`gpu-bridge: \`${id}\` ${result.status}${info.runMs != null ? ` in ${Math.round(info.runMs)} ms` : ""} — \`results/${id}/\` at ${sha.slice(0, 7)}`);
+  if (status === "cancelled") rlog("job cancelled while running", { id, by: info.cancel.by });
+  await postWake(job, `gpu-bridge: \`${id}\` ${result.status}${status === "cancelled" ? ` by ${who(info.cancel.by)}` : ""}${info.runMs != null ? ` in ${Math.round(info.runMs)} ms` : ""} — \`results/${id}/\` at ${sha.slice(0, 7)}`);
 }
 // The job ran (or the page broke) but its result could not be committed. Commit a small error result
 // in its place, so the session sees why; failing that, delete this tab's claim so another tab can take
 // the job. Either way this tab leaves the job alone until the claim's TTL has passed.
-async function giveUp(id, info, err, ttlMs) {
+async function giveUp(job, info, err, ttlMs) {
+  const id = job.id;
   failedHere.set(id, Date.now() + ttlMs);
   info.status = "error"; info.finishedAt = info.finishedAt || Date.now();
   info.error = "Could not commit the result: " + String(err?.message || err);
@@ -512,7 +611,7 @@ async function giveUp(id, info, err, ttlMs) {
       async (paths) => !paths.has(`results/${id}/result.json`));
     if (sha) {
       hist.set(id, { status: "error", at: info.finishedAt, result });
-      await wakeSessions(`gpu-bridge: \`${id}\` error (the result could not be committed) — \`results/${id}/\` at ${sha.slice(0, 7)}`);
+      await postWake(job, `gpu-bridge: \`${id}\` error (the result could not be committed) — \`results/${id}/\` at ${sha.slice(0, 7)}`);
     }
     return;
   } catch (e) { info.error += "\nCould not commit an error result either: " + e.message; }
@@ -523,6 +622,85 @@ async function giveUp(id, info, err, ttlMs) {
     });
     if (sha) info.error += "\nReleased the claim, so another open tab can run the job.";
   } catch (e) { info.error += "\nCould not release the claim: " + e.message; }
+}
+
+// ---------------------------------------------------------------- cancel
+// Cancel from the page or `gpu_bridge.py cancel`. A job nobody holds gets its "cancelled" result at once, with
+// results/<id>/cancel.json recording who asked; no tab claims a job that has a result. A job a tab is running
+// gets only cancel.json; that tab sees it at its next poll, stops the worker (the only way to interrupt a job's
+// code) and commits the cancelled result itself. A request whose holder has gone is settled by any tab once the
+// claim has expired.
+let current = null;            // {id, info, job} while this tab runs a job
+const cancelling = new Set();  // ids this tab asked another tab to stop, shown as "cancelling" until a result lands
+const cancelArmed = new Map(); // id -> when the first tap armed its Cancel button
+const who = (by) => !by ? "someone" : by.via === "cli" ? `a session${by.session ? " (" + String(by.session).slice(-8) + ")" : ""}` : `tab ${by.tab}${by.name ? " (" + by.name + ")" : ""}`;
+const meAsCanceller = () => ({ via: "page", tab: TAB, name: tabName(), device: deviceLabel() });
+const ttlOf = (job) => Math.min(Math.max(Number(job.timeoutMs) || 120000, 1000), 1800000) + 300000;
+function abortRun(req) {
+  const c = current; if (!c || c.info.cancel) return;
+  c.info.cancel = req; c.info.phase = "cancelling"; tick();
+  const p = pending.get(c.id);
+  if (p) { pending.delete(c.id); try { p.worker.terminate(); } catch {} p.resolve({ t: "cancelled" }); }
+  c.info.wakeWait?.();
+}
+// A cancel.json for the job this tab is running: stop it.
+async function checkCancel() {
+  const c = current; if (!c || c.info.cancel) return;
+  const sha = tree.get(`results/${c.id}/cancel.json`); if (!sha) return;
+  let req = {}; try { req = JSON.parse(await blobText(sha)); } catch {}
+  rlog("cancel request seen for the running job", { id: c.id, by: req.by });
+  abortRun({ at: Number(req.at) || Date.now(), by: req.by || null, reason: req.reason });
+}
+// Where a job stands on a given head: finished, held by a live claim, or free.
+async function standing(id, job, paths) {
+  if (paths.has(`results/${id}/result.json`)) return "finished";
+  const c = paths.get(`results/${id}/claim.json`); if (!c) return "free";
+  try { const h = JSON.parse(await blobText(c)); return Date.now() - h.at > ttlOf(job) ? "free" : "held"; } catch { return "free"; }
+}
+const cancelledResult = (id, req, wasRunning) => ({ id, status: "cancelled", cancelledAt: req.at, cancelledBy: req.by, cancelledWhile: wasRunning ? "running" : "queued",
+  error: wasRunning ? `Cancelled by ${who(req.by)}; the tab that held it had stopped answering, so its claim expired first.` : `Cancelled by ${who(req.by)} before it ran${req.reason ? ": " + req.reason : ""}.`,
+  logs: [], settledBy: TAB, pageVersion: PAGE_VERSION, ...(req.reason ? { reason: req.reason } : {}) });
+async function cancelJob(id) {
+  const req = { at: Date.now(), by: meAsCanceller() };
+  rlog("cancel requested", { id, running: current?.id === id });
+  if (current && current.id === id) { abortRun(req); render(); return; }
+  const job = await readJob(id).catch(() => ({ id }));
+  let want = await standing(id, job, tree);
+  for (let attempt = 0; attempt < 4 && want !== "finished"; attempt++) {
+    const files = { [`results/${id}/cancel.json`]: { text: JSON.stringify(req) + "\n" } }, res = want === "free" ? cancelledResult(id, req, false) : null;
+    if (res) files[`results/${id}/result.json`] = { text: JSON.stringify(res, null, 1) + "\n" };
+    let seenNow = want;
+    const sha = await commitFiles(files, res ? `gpu-bridge: ${id} cancelled` : `gpu-bridge: cancel ${id}`,
+      async (paths) => { seenNow = await standing(id, job, paths); return seenNow === want; });
+    if (sha) {
+      etag = null;
+      if (res) { hist.set(id, { status: "cancelled", at: req.at, result: res }); const s = seen.get(id); if (s) s.status = "cancelled"; await postWake(job, `gpu-bridge: \`${id}\` cancelled before it ran, by ${who(req.by)} — \`results/${id}/\` at ${sha.slice(0, 7)}`); }
+      else cancelling.add(id);
+      rlog(res ? "queued job cancelled" : "cancel request committed", { id });
+      render(); return;
+    }
+    want = seenNow;
+  }
+  render();
+}
+// A cancel.json with no result and no live claim: the holder is gone (or never existed). Settle it, once per minute at most.
+const settleTried = new Map();
+async function settleCancel(id) {
+  if ((settleTried.get(id) || 0) > Date.now() - 60000) return;
+  settleTried.set(id, Date.now());
+  const job = await readJob(id);
+  if ((await standing(id, job, tree)) !== "free") return;
+  let req = {}; try { req = JSON.parse(await blobText(tree.get(`results/${id}/cancel.json`))); } catch {}
+  req = { at: Number(req.at) || Date.now(), by: req.by || null, reason: req.reason };
+  const wasClaimed = tree.has(`results/${id}/claim.json`), res = cancelledResult(id, req, wasClaimed);
+  const sha = await commitFiles({ [`results/${id}/result.json`]: { text: JSON.stringify(res, null, 1) + "\n" } }, `gpu-bridge: ${id} cancelled`,
+    async (paths) => (await standing(id, job, paths)) === "free");
+  if (sha) { etag = null; hist.set(id, { status: "cancelled", at: Date.now(), result: res }); await postWake(job, `gpu-bridge: \`${id}\` cancelled, by ${who(req.by)} — \`results/${id}/\` at ${sha.slice(0, 7)}`); }
+}
+function cancelBtn(id, status) {
+  if (!["queued", "running", "taken"].includes(status) || (current?.id === id && current.info.cancel)) return "";
+  const armed = Date.now() - (cancelArmed.get(id) || 0) < 4000;
+  return `<button class="btn cancel${armed ? " armed" : ""}" type="button" data-cancel="${esc(id)}" aria-label="${armed ? "Confirm: cancel" : "Cancel"} job ${esc(id)}">${armed ? "Confirm cancel" : "Cancel"}</button>`;
 }
 
 // Jobs whose page died mid-run (see RUN_KEY): commit an error result for each, once, unless a result exists.
@@ -542,7 +720,7 @@ async function recoverCrashed() {
     try {
       const sha = await commitFiles({ [`results/${id}/result.json`]: { text: JSON.stringify(result, null, 1) + "\n" }, ...tabFile() },
         `gpu-bridge: ${id} error`, async (paths) => !paths.has(`results/${id}/result.json`));
-      if (sha) { hist.set(id, { status: "error", at: now, result }); await wakeSessions(`gpu-bridge: \`${id}\` error (the page reloaded mid-run) — \`results/${id}/\` at ${sha.slice(0, 7)}`); }
+      if (sha) { hist.set(id, { status: "error", at: now, result }); await postWake({ id, wake: m.wake }, `gpu-bridge: \`${id}\` error (the page reloaded mid-run) — \`results/${id}/\` at ${sha.slice(0, 7)}`); }
     } catch (e) { console.warn("could not record the crashed job " + id, e); }
   }
 }
@@ -583,7 +761,8 @@ function render() {
   copyText.clear();
   const html = items.map(([id, s]) => {
     const h = !s.startedAt ? hist.get(id) : null, res = h?.result;
-    const status = h ? h.status : s.status;
+    const pendingCancel = !h && !tree.has(`results/${id}/result.json`) && (cancelling.has(id) || tree.has(`results/${id}/cancel.json`));
+    const status = h ? h.status : pendingCancel && s.status !== "running" ? "cancelling" : s.status;
     const error = h ? res?.error : s.error, logs = h ? res?.logs || [] : s.logs || [];
     const attempts = h ? res?.attempts || [] : null;
     const device = h ? res?.device : s.startedAt ? deviceLabel() : null;
@@ -597,7 +776,7 @@ function render() {
     const label = h && !res ? (h.loading ? "Loading result…" : status === "error" ? "Error" : "Result") : error ? "Error" : "Log";
     const panel = body ? `<div class="out"><button class="btn copy" type="button" data-copy="${esc(id)}">Copy</button><pre>${esc(body)}</pre></div>` : h && res ? `<p class="note">No error or log lines.</p>` : "";
     return `<li class="job">
-      <span class="id">${esc(id)}</span><span class="st ${esc(status)}">${esc(status)}</span>
+      <span class="id">${esc(id)}</span><span class="side"><span class="st ${esc(status)}">${esc(status)}</span>${cancelBtn(id, status)}</span>
       ${s.note ? `<span class="what">${esc(s.note)}</span>` : ""}
       ${s.status === "running" ? `<div class="prog" data-prog="${esc(id)}"><progress max="1"></progress><span></span></div>` : ""}
       ${nums ? `<span class="nums">${esc(nums)}</span>` : ""}
@@ -657,7 +836,8 @@ async function connect(e) {
   $("#token").value = ""; $("#token").placeholder = "saved"; $("#forget").hidden = false;
   const n = await findWakePR();
   $("#connNote").className = "note";
-  $("#connNote").textContent = `Connected to ${repo}. ` + (n ? `Finished jobs comment on wake PR #${n}.` : "No open PR from a branch named wake or wake/…, so sessions won't be woken; they can still poll.");
+  $("#connNote").textContent = `Connected to ${repo}. A finished job comments on the wake PR for the UTC day it was submitted (branch wake-YYYY-MM-DD), opened here if a session hasn't yet` +
+    (n ? `; jobs from sessions older than that still comment on #${n}.` : ".");
   connected = true; lastErr = "";
   if (pollTimer) clearTimeout(pollTimer);
   const gen = ++pollGen;
@@ -688,8 +868,8 @@ return { ok, medianMs: r.medianMs, gbps: (3 * 4 * n) / (r.medianMs / 1000) / 1e9
 let lock = null;
 async function toggleLock(btn) {
   try {
-    if (lock) { await lock.release(); lock = null; }
-    else { lock = await navigator.wakeLock.request("screen"); lock.addEventListener("release", () => { lock = null; btn.textContent = "Keep screen awake"; }); }
+    if (lock) { await lock.release(); lock = null; store.del("wakeLock"); }
+    else { lock = await navigator.wakeLock.request("screen"); store.set("wakeLock", "1"); lock.addEventListener("release", () => { lock = null; btn.textContent = "Keep screen awake"; }); }
     btn.textContent = lock ? "Screen stays awake" : "Keep screen awake";
   } catch { btn.textContent = "Screen lock not available"; btn.disabled = true; }
 }
@@ -706,10 +886,36 @@ $("#nameForm").addEventListener("submit", (e) => {
 $("#forget").addEventListener("click", () => { store.del("token"); connected = false; cfg.token = ""; $("#forget").hidden = true; $("#token").placeholder = "github_pat_…"; $("#connNote").textContent = "Token removed from this browser."; setPill(); render(); });
 $("#selfTest").addEventListener("click", async (e) => { e.target.disabled = true; try { await selfTest(); } finally { e.target.disabled = false; } });
 $("#wakeLock").addEventListener("click", (e) => toggleLock(e.target));
-$("#jobs").addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copy(copyText.get(b.dataset.copy) || "", b); });
+$("#jobs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-copy]"); if (b) { copy(copyText.get(b.dataset.copy) || "", b); return; }
+  const c = e.target.closest("[data-cancel]"); if (!c) return;
+  const id = c.dataset.cancel;
+  // Two taps: the first arms the button for 4 s, the second cancels.
+  if (Date.now() - (cancelArmed.get(id) || 0) < 4000) {
+    cancelArmed.delete(id); c.disabled = true;
+    cancelJob(id).catch((err) => { console.error("cancel " + id + " failed", err); lastErr = "Could not cancel " + id + ": " + err.message; render(); });
+  } else { cancelArmed.set(id, Date.now()); render(); setTimeout(() => { render(); $(`[data-cancel="${CSS.escape(id)}"]`)?.focus(); }, 4100); }
+  render();
+  $(`[data-cancel="${CSS.escape(id)}"]`)?.focus();
+});
 $("#jobs").addEventListener("toggle", (e) => { const d = e.target; if (d.open && d.dataset.load) loadResult(d.dataset.load); }, true);
 
+// A tab left open for days keeps running old code. When build.json names a newer build, an idle tab reloads
+// itself, once per build; it never reloads while a job runs. The token, name and screen lock survive a reload.
+async function buildCheck() {
+  if (busy || inflight.size) return;
+  try {
+    const j = await (await fetch("build.json", { cache: "no-store" })).json();
+    if (j.build && j.build !== BUILD && !sessionStorage.getItem("gpubridge:reloaded-for-" + j.build)) {
+      sessionStorage.setItem("gpubridge:reloaded-for-" + j.build, "1");
+      rlog("stale build, reloading", { have: BUILD, want: j.build });
+      location.reload();
+    }
+  } catch (e) { console.warn("build.json check failed", e); }
+}
+setInterval(buildCheck, 10 * 60000);
 (async () => {
+  await buildCheck();
   setPill(); render();
   $("#repo").value = store.get("repo") || $("#repo").value;
   $("#wake").checked = store.get("wake") !== "0";
@@ -722,6 +928,7 @@ $("#jobs").addEventListener("toggle", (e) => { const d = e.target; if (d.open &&
   } catch (e) { gpuErr = "Couldn't start the job worker: " + e.message; }
   renderDevice(); setPill();
   if (store.get("token")) { $("#forget").hidden = false; $("#token").placeholder = "saved"; connect(); }
+  if (store.get("wakeLock") === "1" && navigator.wakeLock) toggleLock($("#wakeLock"));
 })();
 })();
 </script>

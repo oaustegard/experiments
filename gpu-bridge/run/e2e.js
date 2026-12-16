@@ -9,11 +9,16 @@ const sh = (cmd, args, env) => execFileSync(cmd, args, { encoding: 'utf8', env: 
   // bare repo seeded with a README
   fs.rmSync('bare.git', { recursive: true, force: true }); fs.rmSync('seed', { recursive: true, force: true }); fs.rmSync('clone', { recursive: true, force: true });
   sh('git', ['init', '-q', '--bare', '-b', 'main', 'bare.git']); sh('git', ['clone', '-q', 'bare.git', 'seed']);
-  fs.writeFileSync('seed/README.md', 'comms\n'); sh('git', ['-C', 'seed', 'add', '.']); sh('git', ['-C', 'seed', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'init']); sh('git', ['-C', 'seed', 'push', '-q', 'origin', 'HEAD:main']);
-  const api = spawn('node', [MOCK, path.join(S, 'bare.git'), process.env.MOCK_LATENCY_MS || '250'], { stdio: 'inherit' });
+  fs.writeFileSync('seed/README.md', 'comms\n');
+  // a job from an old day, still queued (for a tab that isn't open): its day PR (#21) must stay open; #20's day is drained
+  fs.mkdirSync('seed/jobs/pend-old', { recursive: true }); fs.writeFileSync('seed/jobs/pend-old/job.js', 'return 1;');
+  fs.writeFileSync('seed/jobs/pend-old/job.json', JSON.stringify({ id: 'pend-old', created: Date.UTC(2020, 0, 2), target: 'nosuchtab', wake: { partition: '2020-01-02', pr: 21 }, inputs: {} }));
+  sh('git', ['-C', 'seed', 'add', '.']); sh('git', ['-C', 'seed', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'init']); sh('git', ['-C', 'seed', 'push', '-q', 'origin', 'HEAD:main']);
+  const MOCK_PRS = [{ number: 20, state: 'open', head: { ref: 'wake-2020-01-01' } }, { number: 21, state: 'open', head: { ref: 'wake-2020-01-02' } }];
+  const api = spawn('node', [MOCK, path.join(S, 'bare.git'), process.env.MOCK_LATENCY_MS || '250'], { stdio: 'inherit', env: { ...process.env, MOCK_PRS: JSON.stringify(MOCK_PRS) } });
   const hits = {};   // /flaky/<name>/<n>: answers 403 to the first n requests per name, like jsDelivr right after a push
   const web = http.createServer((q, r) => { const fl = /^\/flaky\/([\w-]+)\/(\d+)/.exec(q.url); if (fl) { hits[fl[1]] = (hits[fl[1]] || 0) + 1; r.writeHead(hits[fl[1]] <= +fl[2] ? 403 : 200, { 'access-control-allow-origin': '*' }); return r.end('ok'); } const f = path.join(WEB, new URL(q.url, 'http://x').pathname.replace(/\/$/, '/index.html')); let buf; try { buf = fs.readFileSync(f); } catch { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(buf); }).listen(8765);
-  const env = { GPU_BRIDGE_REMOTE: path.join(S, 'bare.git'), GPU_BRIDGE_REPO: path.join(S, 'clone') };
+  const env = { GPU_BRIDGE_REMOTE: path.join(S, 'bare.git'), GPU_BRIDGE_REPO: path.join(S, 'clone'), GPU_BRIDGE_API: 'http://localhost:8766' };
   // session side: submit a real WGSL job with an .npy input
   sh('python3', ['-c', 'import numpy as np; np.save("a.npy", np.arange(1,1025,dtype=np.float32))']);
   fs.writeFileSync('job.js', `const { a } = ctx.inputs;
@@ -34,7 +39,14 @@ return { sq: r.out[0], ms: r.medianMs, meta: { k: ctx.inputs.k } };`);
   await p2.fill('#token', 'test-token'); await p2.click('#connect');
   await p.evaluate(() => { const f = document.querySelector('#connForm'); f.requestSubmit(); f.requestSubmit(); });   // two connects 4 ms apart in one tab, as on the phone 2026-10-25
   await p.waitForTimeout(1500);   // both tabs listening before any job exists
-  console.log('submit:', sh('python3', [CLI, 'submit', 'job.js', '--id', 'sq-1', '--note', 'square 1024', '--input', 'a=a.npy', '--input', 'k=@{"n":3}'], env).trim());
+  const sub1 = sh('python3', [CLI, 'submit', 'job.js', '--id', 'sq-1', '--note', 'square 1024', '--input', 'a=a.npy', '--input', 'k=@{"n":3}'], env).trim();
+  console.log('submit:', sub1);
+  const todayPR = JSON.parse(sub1).wakePR;
+  // a job from a session that predates wake partitions (no `wake` field): it must wake the legacy PR #1
+  fs.mkdirSync('clone/jobs/legacy-1', { recursive: true }); fs.writeFileSync('clone/jobs/legacy-1/job.js', 'return { ok: 1 };');
+  fs.writeFileSync('clone/jobs/legacy-1/job.json', JSON.stringify({ id: 'legacy-1', created: Date.now(), note: 'legacy', timeoutMs: 60000, inputs: {} }));
+  sh('git', ['-C', 'clone', 'add', 'jobs/legacy-1']); sh('git', ['-C', 'clone', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'job legacy-1 (old CLI)']);
+  sh('git', ['-C', 'clone', 'pull', '-q', '--rebase', 'origin', 'main']); sh('git', ['-C', 'clone', 'push', '-q', 'origin', 'HEAD:main']);
   fs.writeFileSync('bad.js', 'throw new Error("boom")');
   sh('python3', [CLI, 'submit', 'bad.js', '--id', 'bad-1'], env);
   for (const k of [2, 3, 4]) sh('python3', [CLI, 'submit', 'job.js', '--id', `sq-${k}`, '--input', 'a=a.npy', '--input', 'k=@{"n":3}'], env);   // enough jobs that each tab gets several
@@ -140,6 +152,88 @@ return { sq: r.out[0], ms: r.medianMs, meta: { k: ctx.inputs.k } };`);
   const wk = await (await fetch('http://localhost:8766/__comments')).json();
   check(JSON.stringify(wk).includes('crash-a') && JSON.stringify(wk).includes('page reloaded mid-run'), 'crash-a: a wake comment says the page reloaded mid-run');
   console.log(`crash recovery: ${fails.length ? 'FAIL (' + fails.length + ' total)' : 'PASS'}`);
+  // ---- wake partitions: one PR per UTC day a job was submitted, the legacy PR for jobs without `wake`
+  const prsNow = async () => (await fetch('http://localhost:8766/__prs')).json();
+  const wakes = async () => (await fetch('http://localhost:8766/__wakes')).json();
+  const today = new Date().toISOString().slice(0, 10);
+  let prl = await prsNow();
+  check(todayPR && prl.some((x) => x.number === todayPR && x.head.ref === 'wake-' + today), `submit printed wakePR #${todayPR}, the PR from wake-${today}`);
+  check(JSON.parse(sh('python3', [CLI, 'wake'], env)).pr === todayPR, 'gpu_bridge.py wake prints the same PR for today');
+  let wk2 = await wakes();
+  check(wk2.some((w) => w.pr === 1 && w.body.includes('`legacy-1` done')), 'legacy-1 (no wake field) woke the legacy PR #1');
+  check(wk2.filter((w) => /`(sq-\d|bad-1|tgt-\w+)`/.test(w.body)).every((w) => w.pr === todayPR) && wk2.some((w) => w.pr === todayPR && w.body.includes('`sq-1` done')),
+    `new jobs woke only today's PR #${todayPR}: ${JSON.stringify(wk2.filter((w) => w.pr !== todayPR).map((w) => w.pr + ' ' + w.body.slice(0, 40)))}`);
+  check(prl.find((x) => x.number === 20).state === 'closed' && prl.find((x) => x.number === 21).state === 'open',
+    `housekeeping closed drained day PR #20 and kept #21, whose job pend-old is still queued (${JSON.stringify(prl.map((x) => [x.number, x.head.ref, x.state]))})`);
+  // a job whose job.json names a day but no PR: the page opens that day's PR itself (branch + WAKE.md + PR)
+  sh('git', ['-C', 'clone', 'pull', '-q', 'origin', 'main']);
+  fs.mkdirSync('clone/jobs/part-only', { recursive: true }); fs.writeFileSync('clone/jobs/part-only/job.js', 'return { ok: 1 };');
+  fs.writeFileSync('clone/jobs/part-only/job.json', JSON.stringify({ id: 'part-only', created: Date.UTC(2026, 0, 5), target: 'beta', wake: { partition: '2026-01-05' }, inputs: {} }));
+  sh('git', ['-C', 'clone', 'add', 'jobs/part-only']); sh('git', ['-C', 'clone', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'job part-only']); sh('git', ['-C', 'clone', 'push', '-q', 'origin', 'HEAD:main']);
+  for (const t1 = Date.now(); Date.now() - t1 < 60000; await new Promise((r) => setTimeout(r, 1000))) { if ((await wakes()).some((w) => w.body.includes('`part-only`'))) break; }
+  prl = await prsNow(); const pr05 = prl.find((x) => x.head.ref === 'wake-2026-01-05');
+  const wake05 = sh('git', ['--git-dir', 'bare.git', 'ls-tree', '--name-only', 'wake-2026-01-05']);
+  check(pr05 && (await wakes()).some((w) => w.pr === pr05.number && w.body.includes('`part-only` done')) && wake05.includes('WAKE.md') && wake05.includes('README.md'),
+    `part-only: the page opened wake-2026-01-05 (#${pr05?.number}, main's tree + WAKE.md) and commented there`);
+  console.log(`wake partitions: ${fails.length ? 'FAIL (' + fails.length + ' total)' : 'PASS'}`);
+
+  // ---- cancel
+  const twice = async (pg_, id) => { await pg_.click(`[data-cancel="${id}"]`); await pg_.waitForTimeout(300); await pg_.click(`[data-cancel="${id}"]`); };
+  const waitSubj = async (x, ms = 60000) => { for (const t1 = Date.now(); Date.now() - t1 < ms; await new Promise((r) => setTimeout(r, 500))) if (subj().includes(x)) return true; return false; };
+  const stx = (id) => { try { sh('python3', [CLI, 'status', id], env); return 0; } catch (e) { return e.status; } };
+  await p2.waitForTimeout(3000);
+  // 1. a queued job (for a tab that isn't open), from beta's row: cancelled outright, never claimed
+  const rowTxt = async (pg_, id) => (await pg_.$$eval('.job', (e, id) => e.filter((x) => x.querySelector('.id')?.textContent === id).map((x) => x.textContent.replace(/\s+/g, ' ').trim()), id))[0] || '';
+  const cnt = (x) => subj().filter((y) => y === x).length;   // fresh, unlike count(), which reads an earlier log
+  check(/Cancel/.test(await rowTxt(p2, 'tgt-none')), `beta shows a Cancel button on queued tgt-none: ${JSON.stringify(await rowTxt(p2, 'tgt-none'))}`);
+  await p2.click('[data-cancel="tgt-none"]');
+  check(/Confirm cancel/.test(await rowTxt(p2, 'tgt-none')) && !subj().includes('gpu-bridge: tgt-none cancelled'), 'first tap only arms the button');
+  await p2.click('[data-cancel="tgt-none"]');
+  const okQ = await waitSubj('gpu-bridge: tgt-none cancelled', 30000), rq = res('tgt-none');
+  check(okQ && rq.status === 'cancelled' && rq.cancelledWhile === 'queued' && rq.cancelledBy?.tab === tabIds.beta && cnt('gpu-bridge: claim tgt-none') === 0 && stx('tgt-none') === 4,
+    `tgt-none cancelled from beta's page while queued, never claimed, status exit 4 (${rq.status}, ${JSON.stringify(rq.cancelledBy)})`);
+  // 2. the job beta itself is running: the worker is stopped at once and the result says who cancelled
+  sh('python3', [CLI, 'submit', 'hang.js', '--id', 'cx-run', '--target', 'beta', '--timeout', '60000'], env);
+  await waitSubj('gpu-bridge: claim cx-run'); await p2.waitForTimeout(2500);
+  const tClick = Date.now(); await twice(p2, 'cx-run');
+  const okR = await waitSubj('gpu-bridge: cx-run cancelled', 20000), rr = res('cx-run');
+  check(okR && Date.now() - tClick < 15000 && rr.status === 'cancelled' && rr.cancelledWhile === 'running' && rr.cancelledBy?.tab === tabIds.beta && /Cancelled by tab/.test(rr.error || ''),
+    `cx-run (25 s job) cancelled in beta ${((Date.now() - tClick) / 1000).toFixed(1)} s after the tap: ${JSON.stringify((rr.error || '').slice(0, 90))}`);
+  check((await wakes()).some((w) => w.pr === todayPR && /`cx-run` cancelled by tab/.test(w.body)), 'cx-run: the wake comment says who cancelled it');
+  sh('python3', [CLI, 'submit', 'job.js', '--id', 'sq-after', '--target', 'beta', '--input', 'a=a.npy', '--input', 'k=@{"n":3}'], env);
+  await waitSubj('gpu-bridge: sq-after done', 60000);
+  check(res('sq-after').status === 'done', 'beta runs the next job after a cancel (worker restarted)');
+  // 3. from a session, while beta runs it: cancel.json only; beta stops it at its next poll
+  sh('python3', [CLI, 'submit', 'hang.js', '--id', 'cx-cli', '--target', 'beta', '--timeout', '60000'], env);
+  await waitSubj('gpu-bridge: claim cx-cli'); await p2.waitForTimeout(1500);
+  let cc; try { cc = { code: 0, out: sh('python3', [CLI, 'cancel', 'cx-cli', '--reason', 'e2e'], env) }; } catch (e) { cc = { code: e.status, out: e.stdout }; }
+  const okC = await waitSubj('gpu-bridge: cx-cli cancelled', 30000), rc = res('cx-cli');
+  check(cc.code === 3 && /cancelling/.test(cc.out) && okC && rc.cancelledBy?.via === 'cli' && rc.cancelledWhile === 'running' && stx('cx-cli') === 4,
+    `cx-cli: CLI cancel of a running job (exit ${cc.code}), beta stopped it: ${JSON.stringify((rc.error || '').slice(0, 80))}`);
+  // 4. from a session, queued: cancelled outright
+  sh('python3', [CLI, 'submit', 'who.js', '--id', 'cx-q', '--target', 'nosuchtab'], env);
+  let cq; try { cq = sh('python3', [CLI, 'cancel', 'cx-q'], env); } catch (e) { cq = 'exit ' + e.status + ' ' + e.stdout; }
+  check(/"cancelled"/.test(cq) && stx('cx-q') === 4 && (await wakes()).some((w) => w.body.includes('`cx-q` cancelled before it ran')), `cx-q: CLI cancel of a queued job: ${cq.trim()}`);
+  // 5. beta cancels a job alpha is running: a request; alpha stops it
+  sh('python3', [CLI, 'submit', 'hang.js', '--id', 'cx-other', '--target', 'alpha', '--timeout', '60000'], env);
+  await waitSubj('gpu-bridge: claim cx-other'); await p2.waitForTimeout(6000);
+  await twice(p2, 'cx-other');
+  const okReq = await waitSubj('gpu-bridge: cancel cx-other', 20000);
+  const midTxt = await rowTxt(p2, 'cx-other');
+  const okO = await waitSubj('gpu-bridge: cx-other cancelled', 30000), ro = res('cx-other');
+  check(okReq && okO && ro.tabName === 'alpha' && ro.cancelledBy?.tab === tabIds.beta && ro.cancelledWhile === 'running',
+    `cx-other: beta asked, alpha stopped its job (${ro.status} in ${ro.tabName}, by ${JSON.stringify(ro.cancelledBy)}); beta's row meanwhile: ${JSON.stringify(midTxt.slice(0, 60))}`);
+  // 6. a cancel request whose holder is gone (claim expired): any tab settles it
+  sh('git', ['-C', 'clone', 'pull', '-q', 'origin', 'main']);
+  fs.mkdirSync('clone/jobs/cx-orphan', { recursive: true }); fs.mkdirSync('clone/results/cx-orphan', { recursive: true });
+  fs.writeFileSync('clone/jobs/cx-orphan/job.js', 'return 1;');
+  fs.writeFileSync('clone/jobs/cx-orphan/job.json', JSON.stringify({ id: 'cx-orphan', created: Date.now(), target: 'nosuchtab', timeoutMs: 1000, inputs: {} }));
+  fs.writeFileSync('clone/results/cx-orphan/claim.json', JSON.stringify({ tab: 'deadtab', at: Date.now() - 3600000 }));
+  fs.writeFileSync('clone/results/cx-orphan/cancel.json', JSON.stringify({ at: Date.now(), by: { via: 'cli', session: 'x' } }));
+  sh('git', ['-C', 'clone', 'add', 'jobs/cx-orphan', 'results/cx-orphan']); sh('git', ['-C', 'clone', '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'orphan cancel']); sh('git', ['-C', 'clone', 'push', '-q', 'origin', 'HEAD:main']);
+  const okS = await waitSubj('gpu-bridge: cx-orphan cancelled', 30000);
+  check(okS && res('cx-orphan').status === 'cancelled' && cnt('gpu-bridge: cx-orphan cancelled') === 1, 'cx-orphan: a cancel request with an expired claim was settled once');
+  console.log(`cancel: ${fails.length ? 'FAIL (' + fails.length + ' total)' : 'PASS'}`);
   // a fresh tab lists earlier results from the commit log and loads one on demand
   const p3 = await b.newPage(); await p3.goto('http://localhost:8765/?api=http://localhost:8766'); await p3.waitForTimeout(1500);
   await p3.fill('#token', 'test-token'); await p3.click('#connect'); await p3.waitForTimeout(10000);
@@ -165,7 +259,7 @@ return { sq: r.out[0], ms: r.medianMs, meta: { k: ctx.inputs.k } };`);
   for (const [sha, subj] of commits) {
     let m = /^gpu-bridge: claim (\S+)$/.exec(subj);
     if (m) { const tab = JSON.parse(sh('git', ['--git-dir', 'bare.git', 'show', `${sha}:results/${m[1]}/claim.json`])).tab; tabOf[m[1]] = tab; if (open[tab]) overlaps++; open[tab] = m[1]; continue; }
-    m = /^gpu-bridge: (?:release (\S+)|(\S+) (?:done|error))$/.exec(subj); if (m) m[1] = m[1] || m[2];
+    m = /^gpu-bridge: (?:release (\S+)|(\S+) (?:done|error|cancelled))$/.exec(subj); if (m) m[1] = m[1] || m[2];
     if (m && tabOf[m[1]] && open[tabOf[m[1]]] === m[1]) open[tabOf[m[1]]] = null;
   }
   console.log('overlapping jobs within a tab (want 0):', overlaps);

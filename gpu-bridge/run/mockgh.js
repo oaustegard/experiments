@@ -1,6 +1,9 @@
 // Minimal GitHub REST mock over a real bare repo: just the calls the bridge page makes.
 const http = require('http'), { execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), os = require('os');
 const BARE = process.argv[2], LATENCY = Number(process.argv[3] || 0); const comments = [];   // LATENCY ms per request, like a slow uplink
+// Pull requests: the legacy wake PR (#1, wake/sessions), an unrelated one, and any in $MOCK_PRS (JSON list).
+const prs = [{ number: 7, state: 'open', head: { ref: 'feature' } }, { number: 1, state: 'open', head: { ref: 'wake/sessions' } }, ...JSON.parse(process.env.MOCK_PRS || '[]')];
+const wakes = [];   // {pr, body} per comment
 const git = (args, opts = {}) => execFileSync('git', ['--git-dir', BARE, ...args], { encoding: opts.buf ? null : 'utf8', input: opts.input, env: { ...process.env, ...(opts.env || {}) } });
 const send = (res, code, body, headers = {}) => { res.writeHead(code, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'ETag', 'Content-Type': Buffer.isBuffer(body) ? 'application/octet-stream' : 'application/json', ...headers }); res.end(Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
 http.createServer((req, res) => {
@@ -9,6 +12,8 @@ http.createServer((req, res) => {
     try {
       const u = new URL(req.url, 'http://x'), p = u.pathname.replace(/^\/repos\/[^/]+\/[^/]+/, ''), j = body ? JSON.parse(body) : null;
       if (req.url === '/__comments') return send(res, 200, comments);
+      if (req.url === '/__wakes') return send(res, 200, wakes);
+      if (req.url === '/__prs') return send(res, 200, prs);
       if (p === '' ) return send(res, 200, { full_name: 'o/r', permissions: { push: true } });
       if (p === '/commits/main') { const sha = git(['rev-parse', 'main']).trim(); if (req.headers['if-none-match'] === `"${sha}"`) { res.writeHead(304, { 'Access-Control-Allow-Origin': '*' }); return res.end(); } return send(res, 200, { sha, commit: { tree: { sha: git(['rev-parse', 'main^{tree}']).trim() } } }, { ETag: `"${sha}"` }); }
       if (p === '/commits') return send(res, 200, git(['log', '--format=%H%x09%cI%x09%s', '-n', u.searchParams.get('per_page') || '30', 'main']).trim().split('\n').map((l) => { const [sha, date, message] = l.split('\t'); return { sha, commit: { message, committer: { date } } }; }));
@@ -22,8 +27,22 @@ http.createServer((req, res) => {
       if (p === '/git/trees') { const idx = path.join(os.tmpdir(), 'idx-' + Date.now() + Math.random()); const env = { GIT_INDEX_FILE: idx }; git(['read-tree', j.base_tree], { env }); for (const e of j.tree) { if (e.sha === null) git(['update-index', '--index-info'], { env, input: `0 ${'0'.repeat(40)}\t${e.path}\n` }); else git(['update-index', '--add', '--cacheinfo', `${e.mode},${e.sha},${e.path}`], { env }); } const t = git(['write-tree'], { env }).trim(); fs.rmSync(idx, { force: true }); return send(res, 201, { sha: t }); }
       if (p === '/git/commits') return send(res, 201, { sha: git(['-c', 'user.name=page', '-c', 'user.email=p@p', 'commit-tree', j.tree, ...j.parents.flatMap((x) => ['-p', x]), '-m', j.message]).trim() });
       if (p === '/git/refs/heads/main' && req.method === 'PATCH') { const old = git(['rev-parse', 'main']).trim(); try { git(['merge-base', '--is-ancestor', old, j.sha]); } catch { return send(res, 422, { message: 'Update is not a fast forward' }); } git(['update-ref', 'refs/heads/main', j.sha, old]); return send(res, 200, { object: { sha: j.sha } }); }
-      if (p === '/pulls') return send(res, 200, [{ number: 7, head: { ref: 'feature' } }, { number: 1, head: { ref: 'wake/sessions' } }]);
-      if (p === '/issues/1/comments') { comments.push(j.body); return send(res, 201, { id: comments.length }); }
+      if (p === '/pulls' && req.method === 'GET') {
+        const st = u.searchParams.get('state') || 'open', head = u.searchParams.get('head');
+        return send(res, 200, prs.filter((x) => (st === 'all' || x.state === st) && (!head || x.head.ref === head.split(':')[1])).sort((a, b) => b.number - a.number));
+      }
+      if (p === '/pulls' && req.method === 'POST') {
+        if (prs.some((x) => x.head.ref === j.head)) return send(res, 422, { message: 'A pull request already exists for ' + j.head });
+        try { git(['rev-parse', '--verify', 'refs/heads/' + j.head]); } catch { return send(res, 422, { message: 'head invalid' }); }
+        const pr = { number: Math.max(...prs.map((x) => x.number)) + 1, state: 'open', head: { ref: j.head }, base: { ref: j.base }, title: j.title };
+        prs.push(pr); return send(res, 201, pr);
+      }
+      if ((m = /^\/pulls\/(\d+)$/.exec(p))) { const pr = prs.find((x) => x.number === +m[1]); if (!pr) return send(res, 404, { message: 'no PR' }); if (req.method === 'PATCH') Object.assign(pr, j); return send(res, 200, pr); }
+      if (p === '/git/refs' && req.method === 'POST') { try { git(['rev-parse', '--verify', j.ref]); return send(res, 422, { message: 'Reference already exists' }); } catch {} git(['update-ref', j.ref, j.sha]); return send(res, 201, { ref: j.ref, object: { sha: j.sha } }); }
+      if ((m = /^\/issues\/(\d+)\/comments$/.exec(p)) && req.method === 'POST') {
+        if (!prs.some((x) => x.number === +m[1])) return send(res, 404, { message: 'no PR' });
+        comments.push(j.body); wakes.push({ pr: +m[1], body: j.body }); return send(res, 201, { id: comments.length });
+      }
       send(res, 404, { message: 'mock: ' + req.method + ' ' + p });
     } catch (e) { send(res, 500, { message: String(e) }); }
   }, LATENCY));
