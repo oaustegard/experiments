@@ -8,7 +8,6 @@ and S_x.npy (x_final, i32 [rows * 1024]). Submit with
   gpu_bridge.py submit bench/bridge_job.js --input cfg=@"$(cat OUT/cfg.json)" --input A_tok=OUT/A_tok.npy ...
 """
 import json
-import struct
 import sys
 from pathlib import Path
 
@@ -21,9 +20,8 @@ PROFILE_ROWS = [1, 16, 64, 256]
 
 def read_tensor(golden, idx, name):
     t = idx["tensors"][name]
-    with open(golden / t["file"], "rb") as f:
-        (n,) = struct.unpack("<Q", f.read(8))
-        f.seek(8 + n + t["offset"])
+    with open(golden / t["file"], "rb") as f:   # offsets in index.json are absolute file positions
+        f.seek(t["offset"])
         return np.frombuffer(f.read(t["nbytes"]), DT[t["dtype"]]).reshape(t["shape"])
 
 
