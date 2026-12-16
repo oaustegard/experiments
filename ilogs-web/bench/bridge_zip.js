@@ -1,5 +1,5 @@
 // gpu-bridge job (body of `async function (ctx)`): compress files on a real GPU with the page's own code (web/codec/zip.js).
-//   1. as bridge_unzip.js: imports web/ from jsDelivr at cfg.sha (or cfg.root for a local run), the model and codec files
+//   1. as bridge_unzip.js: imports web/ from austegard.com (golden data from raw GitHub at cfg.sha; cfg.root for a local run), the model and codec files
 //      from Hugging Face with their sha256 checks, liblzma-in-wasm from web/codec/lzma.wasm
 //   2. per input: the goldens in cfg.arch (test/golden-arch/<id>/, input.bin or text.txt) and a synthetic server log of about
 //      cfg.synth bytes (default 1,000,000): zip with env "ilogs-web bridge", per-stage ms, rows/s, output size; for the goldens
@@ -8,7 +8,10 @@
 // Input: cfg (JSON: sha, arch: ["G1", "G2"], synth, verify, maxRows). Submit (not done by the job's author):
 //   gpu_bridge.py submit bench/bridge_zip.js --id ilogs-web-N --input cfg=@'{"sha": "<40 hex>", "arch": ["G1","G2"]}'
 const { cfg } = ctx.inputs;
-const root = cfg.root ?? `https://cdn.jsdelivr.net/gh/oaustegard/experiments@${cfg.sha}/ilogs-web/`;   // root: a local test
+// Code from the published page (austegard.com, the bridge's own origin: jsDelivr answered 403 to the bridge tab on
+// uncached files, 2026-12-16); golden data from raw GitHub at cfg.sha (.ilog files are not on the Pages site).
+const root = cfg.root ?? "https://austegard.com/experiments/ilogs-web/";
+const dataRoot = cfg.root ?? `https://raw.githubusercontent.com/oaustegard/experiments/${cfg.sha}/ilogs-web/`;
 const base = root + "web/";
 const { Engine } = await ctx.importModule(base + "engine.js");
 const { safetensorsSource, HF } = await ctx.importModule(base + "source.js");
@@ -91,7 +94,7 @@ function synthLog(n) {   // deterministic server log text of about n bytes
 
 const inputs = [];
 for (const arch of cfg.arch ?? ["G1", "G2"]) {
-  const dir = `${root}test/golden-arch/${arch}/`;
+  const dir = `${dataRoot}test/golden-arch/${arch}/`;
   let data;
   try { data = await ctx.fetchBytes(`${dir}input.bin`); } catch { data = await ctx.fetchBytes(`${dir}text.txt`); }
   inputs.push({ name: arch, data, golden: await ctx.fetchBytes(`${dir}file.ilog`) });
