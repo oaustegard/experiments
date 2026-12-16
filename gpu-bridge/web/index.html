@@ -35,6 +35,7 @@ header h1 { margin: 0; font-size: 20px; font-weight: 600; flex: 1; min-width: 0;
 .pill.busy { color: var(--accent); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--err); } .pill.idle { color: var(--muted); }
 @keyframes pulse { 50% { opacity: .25 } }
 @media (prefers-reduced-motion: reduce) { .pill.live::before { animation: none; } }
+.ver { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
 .lede { margin: 0; color: var(--muted); max-width: 64ch; }
 section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 section h2 { margin: 0; font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
@@ -79,6 +80,7 @@ code { font: 13px var(--mono); background: var(--code); border: 1px solid var(--
 <div class="wrap">
   <header>
     <h1>GPU Bridge</h1>
+    <span class="ver" id="ver" title="Page version and build"></span>
     <span class="pill idle" id="pill">Starting</span>
   </header>
   <p class="lede">Keep this tab open on your laptop. Claude Code sessions push GPU jobs to a private GitHub repo; this tab picks them up, runs them on your graphics card through WebGPU, commits the results back, and comments on the wake PR for the UTC day the job was submitted, so the session resumes. Cancel stops a running job or drops a queued one.</p>
@@ -123,7 +125,7 @@ code { font: 13px var(--mono); background: var(--code); border: 1px solid var(--
 (() => {
 "use strict";
 // build.json names the newest build; an idle tab that is behind reloads itself (at most once per build).
-const BUILD = "2026-12-16-b";
+const BUILD = "2026-12-16-c";
 const rlog = (msg, attrs) => { try { window.Relay?.log(msg, attrs); } catch {} };
 try { window.Relay?.start({ page: "gpu-bridge", build: BUILD }); } catch {}
 const $ = (s) => document.querySelector(s);
@@ -915,6 +917,7 @@ async function buildCheck() {
 }
 setInterval(buildCheck, 10 * 60000);
 (async () => {
+  $("#ver").textContent = `v${PAGE_VERSION} · ${BUILD}`;
   await buildCheck();
   setPill(); render();
   $("#repo").value = store.get("repo") || $("#repo").value;

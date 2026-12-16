@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="2026-12-16-p4">
+<html lang="en" data-build="2026-12-16-p6">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ilogs-web: compress and decompress ilogs files with a language model, in the browser</title>
@@ -20,16 +20,22 @@
   #zdrop.over { background: color-mix(in srgb, currentColor 8%, transparent); }
 </style>
 <h1>ilogs-web</h1>
-<p>An unofficial WebGPU port of the language model inside <a href="https://github.com/voyage-ai/ilogs">ilogs</a>,
-Voyage AI's lossless text compressor, which codes each token with the probabilities of a small model
-(<a href="https://huggingface.co/imodels/ilogs-lm">imodels/ilogs-lm</a>). This page decompresses <code>.ilog</code> files
-that the ilogs command-line tool wrote with its default coder, <code>ilogs-gpu-v21.1</code>, back to their exact bytes,
-for inputs under 32 MiB. It also compresses a file of up to 4 MiB to an archive in the tool's format. Everything runs on this device: the file never leaves it.</p>
-<p>It needs a browser with WebGPU and int8 dot products (WGSL <code>packed_4x8_integer_dot_product</code>). The model
-is a 405 MB download the first time; after that it loads from the browser's cache. Load the model first; then pick a file. Every token
-goes through the model, so compressing or decompressing takes far longer than zip or xz does. The self-test runs 64 tokens through the
-model and checks that this GPU computes exactly the same integers as the ilogs tool, which decoding depends on.
-Source and status: <a href="https://github.com/oaustegard/experiments/tree/main/ilogs-web">oaustegard/experiments/ilogs-web</a>.</p>
+<p>An unofficial browser version of <a href="https://github.com/voyage-ai/ilogs">ilogs</a>, Voyage AI's lossless
+compressor for text and logs, which uses a small language model to predict each next token. It compresses files
+into <code>.ilog</code> archives and decompresses them back to their exact bytes, typically smaller than xz: a 3,021-byte
+test log becomes 565 bytes, where <code>xz -9</code> gives 996. Everything runs on your GPU; your file never leaves this
+device.</p>
+<p>Load the model first: a 405 MB download the first time, read from the browser's cache after that. Then pick or drop
+a file in Compress or Decompress below, and download the result. Compress takes any file up to 4 MiB, and text
+compresses best. Decompress takes archives made here or by the ilogs command-line tool with its default settings, if
+the original was under 32 MiB. Both are slow: on a Mac's GPU a 1 MB log took about two minutes to compress and a
+little under three to decompress.</p>
+<p>It needs WebGPU with int8 dot products (WGSL <code>packed_4x8_integer_dot_product</code>); if your browser lacks
+them, loading the model fails with a message that says so. It has been tested only in desktop Chrome. The self-test
+is optional: it runs 64 tokens and checks that your GPU computes exactly the integers that ilogs does, which both
+directions depend on. The page runs the ilogs model
+(<a href="https://huggingface.co/imodels/ilogs-lm">imodels/ilogs-lm</a>) bit for bit on hand-written WebGPU kernels.
+<a href="https://github.com/oaustegard/experiments/blob/main/ilogs-web/README.md">How it works and what is tested</a>.</p>
 <div class="row">
   <button id="load" disabled>Load the model</button>
   <button id="test" disabled>Run the self-test</button>
@@ -48,7 +54,7 @@ Source and status: <a href="https://github.com/oaustegard/experiments/tree/main/
     <label for="zfile">Any file up to 4 MiB (or drop one here):</label>
     <input type="file" id="zfile" disabled>
   </div>
-  <label><input type="checkbox" id="zverify" checked> verify by full decode (decodes the archive on this GPU and compares it with the input; about 2.5 times longer)</label>
+  <label><input type="checkbox" id="zverify" checked> check the archive: decompress it on this GPU and compare with your file before offering the download (more than doubles the time)</label>
 </div>
 <div id="zresult" role="status"></div>
 <pre id="zstats"></pre>
