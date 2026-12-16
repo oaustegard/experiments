@@ -19,12 +19,13 @@
 // and one KV head on their own RoPE table, and per-norm eps. Its 174 MB weight file is one buffer,
 // and each dispatch binds the window of it that holds its tensors.
 //
-// The matmul, norm, attention, pool and l2 kernels are the shared templates in _lib/wgsl/kernels.js;
+// The matmul, norm, attention, pool and l2 kernels are the shared templates in webgpu-kit/kernels.js;
 // the token-table gathers, the q/k norm + RoPE prep and the PLE gate are this file's. Batching,
-// dispatch recording, weight upload and embed / embedTo / probe come from _lib/wgsl/runtime.js.
+// dispatch recording, weight upload and embed / embedTo / probe come from webgpu-kit/runtime.js.
 
-import { BYTE, HEADER, MAX_SEQ, SeqEngine } from "../../_lib/wgsl/runtime.js";
-import { KERNELS, attention, embed, gated, l2, matmul, norm, pool } from "../../_lib/wgsl/kernels.js";
+// Shared kernels: oaustegard/webgpu-kit v0.1.0, vendored with a lock in ./webgpu-kit/ (upgrade with its vendor.py).
+import { BYTE, HEADER, MAX_SEQ, SeqEngine } from "./webgpu-kit/runtime.js";
+import { KERNELS, attention, embed, gated, l2, matmul, norm, pool } from "./webgpu-kit/kernels.js";
 
 const SHADERS = {
   // 4-bit token table (onnxruntime GatherBlockQuantized: 2 values per byte, low nibble first, f32
@@ -157,7 +158,7 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
 export class Eg2Engine extends SeqEngine {
   // manifest: web/manifest.json; data: the model_t3w.onnx_data bytes (ArrayBuffer or typed array).
   // opts.maxTokens bounds one batch (all sequences together); each sequence is at most 128 tokens.
-  // embed, embedTo, probe and destroy come from SeqEngine (_lib/wgsl/runtime.js).
+  // embed, embedTo, probe and destroy come from SeqEngine (webgpu-kit/runtime.js).
   async _build(bytes) {
     const dev = this.device, m = this.m, T = this.maxTokens, B = this.maxSeqs;
     // RoPE inverse frequencies per attention kind (the cut has one table, the full model two).

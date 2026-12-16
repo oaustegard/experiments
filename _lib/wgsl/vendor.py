@@ -1,5 +1,9 @@
 """Copy a WGSL engine and the shared modules it imports into one directory of a site repo.
 
+Superseded (2026-12-16): engines moved to oaustegard/webgpu-kit vendor a pinned copy into web/webgpu-kit/ with
+that repo's vendor.py, and a site copies engine.js with its webgpu-kit/ directory unchanged (see
+ettin-native/run/publish_site.py). This flat wgsl-*.js layout is for engines still importing ../../_lib/wgsl/.
+
 Engines here import `../../_lib/wgsl/runtime.js`, `kernels.js` and (tail.js) `retrieval.js`. A page published
 outside this repo gets the engine next to `wgsl-runtime.js` and `wgsl-kernels.js`, with the imports
 rewritten, so the set works from any directory.

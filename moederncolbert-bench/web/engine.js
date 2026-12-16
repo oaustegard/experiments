@@ -11,12 +11,13 @@
 // [CLS] [Q] ... [SEP] padded with [MASK] to 32 and keep all 32. A sequence is at most 512 tokens.
 // Matmuls run on a 64 x 64 tiled f32 kernel (opts.kernel "template" switches to the shared 8-row
 // kernels.js matmul). The MoE runs sparsely: a router kernel appends each (token, slot) to its
-// expert's list, and grouped matmuls walk only those rows. Those MoE ops live in _lib/wgsl/kernels.js
+// expert's list, and grouped matmuls walk only those rows. Those MoE ops live in webgpu-kit/kernels.js
 // (kernel library step 4); the hash embedding, RMSNorm and 512-token attention are still this file's.
 // The 115M size's gated-conv layers are not implemented.
 
-import { BYTE, HEADER, SeqEngine } from "../../_lib/wgsl/runtime.js";
-import { KERNELS, combine, expertMatmul, gated, l2tok, matmul, matmulTiled, rope, ropeTable, route } from "../../_lib/wgsl/kernels.js";
+// Shared kernels: oaustegard/webgpu-kit v0.1.0, vendored with a lock in ./webgpu-kit/ (upgrade with its vendor.py).
+import { BYTE, HEADER, SeqEngine } from "./webgpu-kit/runtime.js";
+import { KERNELS, combine, expertMatmul, gated, l2tok, matmul, matmulTiled, rope, ropeTable, route } from "./webgpu-kit/kernels.js";
 
 export const MAX_LEN = 512;
 

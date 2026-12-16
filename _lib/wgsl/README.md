@@ -1,4 +1,15 @@
-# `_lib/wgsl/`: the shared WebGPU kernel library
+# `_lib/wgsl/`: the shared WebGPU kernel library (superseded)
+
+> **Superseded by [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit) (2026-12-16).** The library
+> moved there with its history; v0.1.0's modules are byte-identical to this directory at 4625759a. Change kernels
+> there, not here. A page or engine depends on a pinned release by vendoring it into its own `web/webgpu-kit/`
+> (`python3 vendor.py <exp>/web/webgpu-kit --version vX.Y.Z` from that repo, which writes a sha256 lock) and
+> importing `./webgpu-kit/runtime.js`. Switched so far, each with `tests/engine_ab.mjs` at max |diff| 0:
+> eg2-wgsl-engine, ettin-native, browser-decider, adapter-library, moederncolbert-bench and lfm-wgsl (lfm.js and
+> lfm3.js). Everything else that imports `../../_lib/wgsl/` (cohere-transcribe-pack, embed-lora-creator,
+> embeddinggemma2-webgpu-tail, ettin-wgsl-train, gliner-browser, lifesci-ettin, olmicro-wgsl, sparseup-v2/pack,
+> specter3-late-wgsl, unlimited-svg-pack, and the gpu-bridge jobs knn, knngraph, scan, sort and wgsl-ops) still
+> uses this copy, which stays in place and keeps working, frozen at that state, so no live page breaks.
 
 The hand-written WGSL models in this repo (text encoders, decision models, a decoder, LoRA and
 full-weight trainers) began as copies of each other. This directory is where the copies are merged:

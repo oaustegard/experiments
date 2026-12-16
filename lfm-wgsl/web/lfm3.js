@@ -18,7 +18,8 @@
 //   output times sigmoid(gate); o_proj
 //   mlp: fused w1 | w3, silu(w1 x) * w3 x, w2
 
-import { HEADER, BYTE, NONE, compile, split } from "../../_lib/wgsl/runtime.js";
+// Shared kernels: oaustegard/webgpu-kit v0.1.0, vendored with a lock in ./webgpu-kit/ (upgrade with its vendor.py).
+import { HEADER, BYTE, NONE, compile, split } from "./webgpu-kit/runtime.js";
 import { EMBED, GEMV, LAST } from "./lfm.js";
 
 const U = GPUBufferUsage;

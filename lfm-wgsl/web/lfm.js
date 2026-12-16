@@ -1,7 +1,7 @@
 // LFM2 decoder (LFM2.5-350M) on hand-written WGSL. Reads onnx-community's model_q4.onnx_data as
 // a stream and writes each chunk straight into per-operator GPU buffers (web/manifest.json maps
 // file ranges to buffers), so the page never holds the weights in JS memory: the peak is the GPU
-// copy plus one network chunk. The q4 matmul is the shared MatMulNBits kernel in _lib/wgsl.
+// copy plus one network chunk. The q4 matmul is the shared MatMulNBits kernel in webgpu-kit.
 //
 //   const eng = await LfmEngine.create(device, manifest, url, { onProgress });
 //   eng.reset();
@@ -12,8 +12,9 @@
 // "full_attention" (q/k/v, per-head RMS norm on q and k, RoPE, grouped-query attention over a KV
 // cache, o_proj). Every layer ends in a SwiGLU feed-forward block. Activations are f32.
 
-import { HEADER, BYTE, NONE, compile, split } from "../../_lib/wgsl/runtime.js";
-import { KERNELS, matmul } from "../../_lib/wgsl/kernels.js";
+// Shared kernels: oaustegard/webgpu-kit v0.1.0, vendored with a lock in ./webgpu-kit/ (upgrade with its vendor.py).
+import { HEADER, BYTE, NONE, compile, split } from "./webgpu-kit/runtime.js";
+import { KERNELS, matmul } from "./webgpu-kit/kernels.js";
 
 const U = GPUBufferUsage;
 export const MAX_T = 128;     // tokens per forward pass; longer prompts go in chunks

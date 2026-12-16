@@ -218,22 +218,14 @@
       "title": "Spiky Ball Decider",
       "experiment": "adapter-library",
       "added": "2026-11-05",
-      "path": [
-        "adapter-library/web",
-        "_lib/wgsl/runtime.js",
-        "_lib/wgsl/kernels.js"
-      ],
+      "path": "adapter-library/web",
       "blurb": "Paste a bank transaction, an email or a review: a router picks one of three 0.5 MB specialists on a shared 11 MB model on your GPU, or says none fits, and a memory of your corrections learns how you file things (mark five Amazon charges as household and the sixth follows)"
     },
     {
       "title": "Browser Decider",
       "experiment": "browser-decider",
       "added": "2026-11-05",
-      "path": [
-        "browser-decider/web",
-        "_lib/wgsl/runtime.js",
-        "_lib/wgsl/kernels.js"
-      ],
+      "path": "browser-decider/web",
       "blurb": "A 10 MB decision model on your GPU: give it a support thread, an invoice, an alert or an agent log and typed questions, and it returns a probability for every option in about 20 ms. Trained on four workflows, weak on anything else"
     },
     {
@@ -440,11 +432,7 @@
       "title": "EG2 query encoder in hand-written WGSL",
       "experiment": "eg2-wgsl-engine",
       "added": "2026-10-21",
-      "path": [
-        "eg2-wgsl-engine/web",
-        "_lib/wgsl/runtime.js",
-        "_lib/wgsl/kernels.js"
-      ],
+      "path": "eg2-wgsl-engine/web",
       "blurb": "Bench: the 4-layer EmbeddingGemma 2 query encoder run by a custom WebGPU engine against onnxruntime-web (WebGPU and wasm) on the same 25 MB model file"
     },
     {
@@ -568,8 +556,8 @@
         "lfm-wgsl/web/manifest.json",
         "lfm-wgsl/web/manifest3.json",
         "lfm-wgsl/web/lfm3.js",
-        "_lib/wgsl/runtime.js",
-        "_lib/wgsl/kernels.js"
+        "lfm-wgsl/web/webgpu-kit/runtime.js",
+        "lfm-wgsl/web/webgpu-kit/kernels.js"
       ],
       "blurb": "Talk to a small language model running in the page on hand-written WebGPU engines: LFM2.5 350M (phones) or LFM3 1.7B at 4 bits (laptops), the device's dictation in and its voices out, with prefill time and tokens per second on screen"
     },

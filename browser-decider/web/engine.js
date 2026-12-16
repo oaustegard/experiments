@@ -5,13 +5,14 @@
 //
 // This is ettin-native's SmallEngine (web/engine.js there) with three changes: sequences up to 1024
 // tokens (SeqEngine's maxSeq option), attention that loops over keys beyond one workgroup
-// (attentionLong in _lib/wgsl/kernels.js), and, in place of mean pooling + dense + l2, a gather of the
+// (attentionLong in webgpu-kit/kernels.js), and, in place of mean pooling + dense + l2, a gather of the
 // final hidden state at each option's [MASK] position. The decision head (256 -> 256 GELU, LayerNorm,
 // -> 1) runs in JS on those few rows. run/pack.py writes the weights and its `Ref` class is the
 // NumPy spec this follows.
 
-import { SeqEngine } from "../../_lib/wgsl/runtime.js";
-import { KERNELS, attentionLong, embed, gated, matmul, norm, rope, ropeTable } from "../../_lib/wgsl/kernels.js";
+// Shared kernels: oaustegard/webgpu-kit v0.1.0, vendored with a lock in ./webgpu-kit/ (upgrade with its vendor.py).
+import { SeqEngine } from "./webgpu-kit/runtime.js";
+import { KERNELS, attentionLong, embed, gated, matmul, norm, rope, ropeTable } from "./webgpu-kit/kernels.js";
 
 const MAX_SEQ = 1024;   // decisions run to ~700 tokens; attentionLong holds 1024 keys
 

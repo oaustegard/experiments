@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "..");   // the engine imports ../../_lib/wgsl
+const repo = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "..");   // the engine imports its pinned ./webgpu-kit/ copy
 const root = path.join(repo, "adapter-library", "web");
 const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".bin": "application/octet-stream" };
 const server = http.createServer((req, res) => {

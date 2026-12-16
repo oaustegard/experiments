@@ -4,7 +4,7 @@ EG2 4-layer cut, which it shares with bsky/image-search/ (same model, engine and
 Usage: .venv/bin/python -I run/publish_site.py [SITE_REPO]     (default ~/Projects/oaustegard.github.io)
 
 Layout written under SITE_REPO/bsky/embedders/:
-  index.html, demo.js (paths block rewritten), sw.js, engine.js (ettin-native) + wgsl-runtime.js + wgsl-kernels.js, tail.js
+  index.html, demo.js (paths block rewritten), sw.js, engine.js (ettin-native) + webgpu-kit/ (its pinned copy), tail.js
   (embeddinggemma2-webgpu-tail, the tested version), README.md
   models/{ettin,leaf}/  model.onnx, tokenizer.json, meta.json, manifest.json
   models/ettin/fold256.{f32,json}  the 256 -> 256 head that replaces Ettin's 256 -> 768 one (engine.js foldHead),
@@ -28,7 +28,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXP = ROOT.parent
 sys.path.insert(0, str(EXP))
-from _lib.wgsl.vendor import vendor_engine, vendored_engine, vendored_modules  # noqa: E402
 _s = importlib.util.spec_from_file_location("site_fold", EXP / "ettin-span256-remex" / "run" / "site_fold.py")
 site_fold = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(site_fold)
@@ -77,13 +76,20 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def engine_files(web):
+    """engine.js and its pinned oaustegard/webgpu-kit copy (web/webgpu-kit/), as a site directory holds them.
+    The engine imports ./webgpu-kit/*.js, so the pair is copied unchanged, no import rewriting."""
+    kit = web / "webgpu-kit"
+    return {"engine.js": (web / "engine.js").read_text(),
+            **{f"webgpu-kit/{f.relative_to(kit).as_posix()}": f.read_text() for f in sorted(kit.rglob("*")) if f.is_file()}}
+
+
 def main():
     site = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / "Projects" / "oaustegard.github.io"
     img = site / "bsky" / "image-search"
-    # the engines import the shared modules; a site directory holds engine.js + wgsl-runtime.js + wgsl-kernels.js
-    expect = {"engine.js": vendored_engine(EXP / "eg2-wgsl-engine" / "web" / "engine.js"), **vendored_modules()}
-    for f, src in expect.items():
-        assert (img / f).read_text() == src, f"{img / f} differs from the tested eg2-wgsl-engine: refusing to publish against it"
+    # a site directory holds an engine next to its webgpu-kit/ copy (until 2026-12-16: flat wgsl-*.js copies)
+    for f, src in engine_files(EXP / "eg2-wgsl-engine" / "web").items():
+        assert (img / f).is_file() and (img / f).read_text() == src, f"{img / f} differs from the tested eg2-wgsl-engine: refusing to publish against it"
     # model/ort/ carries a later fine-tune of the same graph (image-search's run C weights), so the graph
     # and tokenizer are checked, not the weights; the engine manifest depends only on the graph.
     for a, b in ((img / "params.json", TAILW / "assets" / "params.json"),
@@ -99,7 +105,9 @@ def main():
     (out / "demo.js").write_text(js)
     for f in ("index.html", "sw.js"):
         shutil.copy(DEMO / f, out / f)
-    vendor_engine(ROOT / "web" / "engine.js", out)  # engine.js + wgsl-runtime.js + wgsl-kernels.js
+    for f, src in engine_files(ROOT / "web").items():  # engine.js + webgpu-kit/
+        (out / f).parent.mkdir(parents=True, exist_ok=True)
+        (out / f).write_text(src)
     shutil.copy(TAILW / "tail.js", out / "tail.js")
     (out / "README.md").write_text(README)
     for key, pkg in (("ettin", "e17c-t4-w8L63"), ("leaf", "leafirc-t4-w8L63")):

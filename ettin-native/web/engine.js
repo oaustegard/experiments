@@ -11,12 +11,13 @@
 // (transposed once at init from the file's [K, N] to [N, K]), a 4-bit (packed nibbles, fp16 scale per 32), 3-bit (eg2-layer-student layout)
 // or int8 (f32 scale per row, leaf-wasm's file through leaf-wasm/web/leaf-engine.js) token table, f32 norms and biases. Activations are f32 throughout. Several sequences run in one
 // pass, packed back to back; attention stays inside each sequence.
-// Every kernel is a shared template in _lib/wgsl/kernels.js (matmul, norm, attention, pool, l2);
+// Every kernel is a shared template in webgpu-kit/kernels.js (matmul, norm, attention, pool, l2);
 // so are the token-table gather, RoPE and the GLU. Batching, dispatch recording, weight
-// upload and embed / embedTo / probe come from _lib/wgsl/runtime.js.
+// upload and embed / embedTo / probe come from webgpu-kit/runtime.js.
 
-import { MAX_SEQ, NONE, SeqEngine } from "../../_lib/wgsl/runtime.js";
-import { KERNELS, attention, embed, gated, l2, matmul, norm, pool, rope, ropeTable } from "../../_lib/wgsl/kernels.js";
+// Shared kernels: oaustegard/webgpu-kit v0.1.0, vendored with a lock in ./webgpu-kit/ (upgrade with its vendor.py).
+import { MAX_SEQ, NONE, SeqEngine } from "./webgpu-kit/runtime.js";
+import { KERNELS, attention, embed, gated, l2, matmul, norm, pool, rope, ropeTable } from "./webgpu-kit/kernels.js";
 
 // Ettin-17m pools 256 numbers and widens them to 768, so its 768 outputs carry 256 numbers' worth of
 // vector. foldHead returns a manifest and weight bytes for the same model with that last matrix swapped
@@ -46,7 +47,7 @@ export function foldHead(manifest, data, head) {
 export class SmallEngine extends SeqEngine {
   // manifest: web/models/<pkg>/manifest.json (copied; offsets are rewritten); data: model.onnx bytes.
   // opts.maxTokens bounds one batch (all sequences together); each sequence is at most 128 tokens.
-  // embed, embedTo, probe and destroy come from SeqEngine (_lib/wgsl/runtime.js).
+  // embed, embedTo, probe and destroy come from SeqEngine (webgpu-kit/runtime.js).
   static create(device, manifest, data, opts = {}) {
     return super.create(device, structuredClone(manifest), data, opts);
   }

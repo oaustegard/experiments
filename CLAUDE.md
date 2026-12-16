@@ -99,7 +99,7 @@ Absent that mount, `METHODS.md` is the whole index.
 | `_lib/pipeline.py` | `retry` (jittered backoff), `chunked`, `save_json`/`load_json` (atomic checkpoints) |
 | `_lib/textnorm.py` | `ascii_fold` — the NFKD stroke-letter fix |
 | `_lib/pages_site.py` | builds the GitHub Pages site from `pages.json` |
-| `_lib/wgsl/` | `runtime.js`: shared WebGPU runtime (`SeqEngine`) for the hand-written WGSL encoders; `vendor.py` copies an engine + runtime into a site repo. See its README for the checks to run |
+| `_lib/wgsl/` | **Superseded by [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit)** (2026-12-16): change kernels there. A new or switched engine vendors a pinned release into `<exp>/web/webgpu-kit/` with that repo's `vendor.py` and imports `./webgpu-kit/runtime.js`. This copy stays, frozen, for the engines not yet switched; its README lists which |
 
 Experiment scripts run directly and are not a package, so the repo root has
 to go on `sys.path` first:
