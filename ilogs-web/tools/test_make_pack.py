@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import make_pack as mp  # noqa: E402
+import make_pack as mp
 
 SP = "/tmp/claude-0/s/594450070967/scratchpad"
 MODEL = os.environ.get("ILOGS_MODEL_DIR", f"{SP}/model")

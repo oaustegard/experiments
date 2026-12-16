@@ -1,5 +1,10 @@
 # Writes fixtures/small.safetensors (hand-written format, int8/int32/int64) and small.expect.json (values as decimal strings).
-import json, struct, numpy as np, os
+import json
+import os
+import struct
+
+import numpy as np
+
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures"); os.makedirs(d, exist_ok=True)
 t = {"w8": np.array([[-127, -1, 0, 1], [2, 127, -128, 5], [9, 8, 7, 6]], dtype="<i1"),
      "p32": np.array([-2**31, -1, 0, 2**31 - 1, 1000003], dtype="<i4"),

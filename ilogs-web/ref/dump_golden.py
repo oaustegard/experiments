@@ -409,7 +409,8 @@ def main():
     model = args.model or os.path.join(home, "ilogs-lm", "ilogs-lm", "model.safetensors")
     import ilogs.archive.pairs as P
     P.PAIRS_DIR = os.path.join(home, "ilogs-lm", "pairs")
-    from ilogs.mac import cpu, intops as O, iv2
+    from ilogs.mac import cpu, iv2
+    from ilogs.mac import intops as O
     t0 = time.time()
     m = iv2.load_model(model, "cpu")
     e = cpu.IV2CPU(m)
