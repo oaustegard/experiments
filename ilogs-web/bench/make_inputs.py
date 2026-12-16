@@ -4,7 +4,7 @@
 usage: python3 bench/make_inputs.py GOLDEN_DIR OUT_DIR SHA [--scen A,B,C]
 
 OUT_DIR gets cfg.json (sha, scenario metadata, bench shapes) and, per scenario S, S_tok.npy, S_rslot.npy, S_rpos.npy
-and S_x.npy (x_final, i32 [rows * 1024]). Submit with
+and S_x.npy (x_final, i32 [rows * 1024]); with ref/dump_head.py's output also S_key.npy and S_m1.npy. Submit with
   gpu_bridge.py submit bench/bridge_job.js --input cfg=@"$(cat OUT/cfg.json)" --input A_tok=OUT/A_tok.npy ...
 """
 import json
@@ -42,6 +42,9 @@ def main(argv):
         x = read_tensor(golden, idx, f"{sc}/rows/x_final")
         assert x.dtype == np.int32 or (np.abs(x) < 2**31).all()
         np.save(out / f"{sc}_x.npy", x.astype(np.int32).reshape(-1))
+        if f"{sc}/head/m1" in idx["tensors"]:
+            np.save(out / f"{sc}_key.npy", read_tensor(golden, idx, f"{sc}/head/m1_key").astype(np.int32))
+            np.save(out / f"{sc}_m1.npy", read_tensor(golden, idx, f"{sc}/head/m1")[:, 1:].astype(np.int32).reshape(-1))
     (out / "cfg.json").write_text(json.dumps(cfg))
     print(f"wrote {out}: scenarios {scen}")
     return 0

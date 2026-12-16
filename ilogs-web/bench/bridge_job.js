@@ -1,10 +1,11 @@
 // gpu-bridge job (body of `async function (ctx)`): the ilogs-web engine on a real GPU.
 //   1. imports web/engine.js, source.js, gpu.js from jsDelivr at the commit in cfg.sha
 //   2. downloads imodels/ilogs-lm model.safetensors from Hugging Face (kept in ctx.cache) and checks its sha256
-//   3. runs the golden scenarios step by step and compares x_final of every row, bit for bit
+//   3. runs the golden scenarios step by step and compares x_final of every row and the head's bounds, bit for bit
 //   4. times whole steps for several (slots, E) shapes, and each pass of one layer on its own
 // Inputs: cfg (JSON: sha, scen {name: meta}, bench [[slots, E, positions], ...], profileRows [R, ...]);
-// per scenario <S>_tok, <S>_rslot, <S>_rpos, <S>_x (i32).
+// per scenario <S>_tok, <S>_rslot, <S>_rpos, <S>_x (i32), and optionally <S>_key (next token ids) and <S>_m1 (their
+// golden cdf(s), cdf(s + 1), i32 [rows, 2]) to check the head after every step.
 const { cfg } = ctx.inputs;
 const base = `https://cdn.jsdelivr.net/gh/oaustegard/experiments@${cfg.sha}/ilogs-web/web/`;
 const { Engine } = await ctx.importModule(base + "engine.js");
@@ -43,16 +44,25 @@ for (const [sc, meta] of Object.entries(cfg.scen)) {
   const tok = ctx.inputs[`${sc}_tok`], rslot = ctx.inputs[`${sc}_rslot`], rpos = ctx.inputs[`${sc}_rpos`], want = ctx.inputs[`${sc}_x`];
   const cache = eng.newRCache(meta.slots, meta.S, meta.E);
   const resets = new Map(meta.resets.map(([t, s]) => [t, s]));
-  let bad = 0, first = null;
+  let bad = 0, first = null, hbad = 0, hfirst = null;
+  const hkey = ctx.inputs[`${sc}_key`], hm1 = ctx.inputs[`${sc}_m1`];
   const t1 = performance.now();
   for (let t = 0; t < meta.steps; t++) {
     if (resets.has(t)) eng.resetSlots(cache, [resets.get(t)]);
     const a = meta.step_offsets[t], e = meta.step_offsets[t + 1];
     const x = (await eng.stepRows(tok.slice(a, e), rslot.slice(a, e), rpos.slice(a, e), cache, { taps: [[-1, "x"]] }))["-1/x"];
     for (let i = 0; i < x.length; i++) if (x[i] !== want[a * 1024 + i]) { bad++; first ??= { row: a + Math.floor(i / 1024), col: i % 1024, got: x[i], want: want[a * 1024 + i] }; }
+    if (hkey) {
+      const b = await eng.headCdf(Array.from(hkey.subarray(a, e)), 1, { fresh: true, R: e - a });
+      for (let i = 0; i < e - a; i++) for (let q = 1; q < 3; q++) {
+        const w = hm1[(a + i) * 2 + q - 1];
+        if (b[i * 3 + q] !== w) { hbad++; hfirst ??= { row: a + i, q, got: b[i * 3 + q], want: w }; }
+      }
+    }
     ctx.progress(t / meta.steps, `golden ${sc}`);
   }
-  out.golden[sc] = { rows: tok.length, steps: meta.steps, mismatches: bad, first, ms: Math.round(performance.now() - t1) };
+  out.golden[sc] = { rows: tok.length, steps: meta.steps, mismatches: bad, first, head_checked: !!hkey, head_mismatches: hbad, head_first: hfirst,
+    ms: Math.round(performance.now() - t1) };
   ctx.log(`golden ${sc}: ${bad} mismatches over ${tok.length} rows`);
   freeCache(cache);
 }

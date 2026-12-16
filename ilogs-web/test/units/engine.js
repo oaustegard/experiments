@@ -30,6 +30,8 @@ export async function run({ gpu, log = () => {} }) {
       got[`${l}/V8`] = new Int8Array(NR * 1024); got[`${l}/cslot`] = new Int32Array(NR);
     }
     const resets = new Map(meta.resets.map(([t, s]) => [t, s]));
+    const hk = gold[`${sc}/head/m1_key`]?.data, hm1 = gold[`${sc}/head/m1`]?.data;
+    const head = hk ? new Int32Array(NR * 2) : null;
     const t1 = performance.now();
     for (let t = 0; t < meta.steps; t++) {
       if (resets.has(t)) eng.resetSlots(cache, [resets.get(t)]);
@@ -40,10 +42,16 @@ export async function run({ gpu, log = () => {} }) {
         got[`${l}/x_out`].set(res[`${l}/x_out`], a * 1024); got[`${l}/K8`].set(res[`${l}/K8`], a * 1024);
         got[`${l}/V8`].set(res[`${l}/V8`], a * 1024); got[`${l}/cslot`].set(res[`${l}/cslot`], a);
       }
+      if (head) {
+        const b = await eng.headCdf(Array.from(hk.subarray(a, e), Number), 1, { fresh: true, R: e - a });
+        for (let i = 0; i < e - a; i++) { head[(a + i) * 2] = b[i * 3 + 1]; head[(a + i) * 2 + 1] = b[i * 3 + 2]; }
+      }
       if (t % 50 === 49) log(`${sc}: step ${t + 1}/${meta.steps}`);
     }
     const secs = (performance.now() - t1) / 1000;
     cases.push({ name: `${sc}: x_final of all ${NR} rows, 13 layers, ${meta.steps} steps (${secs.toFixed(1)} s)`, got: got.x, want: rows("x_final"), shape: [NR, 1024] });
+    if (head) cases.push({ name: `${sc}: headCdf mode 1 bounds of the next token after every step`, got: head,
+      want: Int32Array.from({ length: NR * 2 }, (_, i) => Number(hm1[Math.floor(i / 2) * 3 + 1 + (i % 2)])), shape: [NR, 2] });
     for (const l of meta.layers) {
       const g = (k) => gold[`${sc}/L${l}/${k}`].data;
       cases.push({ name: `${sc} L${l}: x_out, every row`, got: got[`${l}/x_out`], want: g("x_out"), shape: [NR, 1024] });
