@@ -54,3 +54,20 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Ask oaustegard.github.io to rebuild the austegard.com search index now that the new pages are live.
+  # GITHUB_TOKEN cannot dispatch to another repo: this needs SITE_SEARCH_DISPATCH_TOKEN, a fine-grained
+  # PAT on oaustegard.github.io with Contents: read and write. Without it the hourly rebuild covers it.
+  reindex-search:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch experiments-pages-deployed
+        env:
+          GH_TOKEN: ${{ secrets.SITE_SEARCH_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::SITE_SEARCH_DISPATCH_TOKEN is not set; the hourly site-search rebuild will index this deploy"
+            exit 0
+          fi
+          gh api -X POST repos/oaustegard/oaustegard.github.io/dispatches -f event_type=experiments-pages-deployed
