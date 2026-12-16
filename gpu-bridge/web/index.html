@@ -81,7 +81,7 @@ code { font: 13px var(--mono); background: var(--code); border: 1px solid var(--
     <h1>GPU Bridge</h1>
     <span class="pill idle" id="pill">Starting</span>
   </header>
-  <p class="lede">Keep this tab open on your laptop. Claude Code sessions push GPU jobs to a private GitHub repo; this tab picks them up, runs them on your graphics card through WebGPU, commits the results back, and comments on the day's wake PR so the session resumes. Cancel stops a running job or drops a queued one.</p>
+  <p class="lede">Keep this tab open on your laptop. Claude Code sessions push GPU jobs to a private GitHub repo; this tab picks them up, runs them on your graphics card through WebGPU, commits the results back, and comments on the wake PR for the UTC day the job was submitted, so the session resumes. Cancel stops a running job or drops a queued one.</p>
 
   <section aria-labelledby="connH">
     <h2 id="connH">Connection</h2>
@@ -123,7 +123,7 @@ code { font: 13px var(--mono); background: var(--code); border: 1px solid var(--
 (() => {
 "use strict";
 // build.json names the newest build; an idle tab that is behind reloads itself (at most once per build).
-const BUILD = "2026-12-16-a";
+const BUILD = "2026-12-16-b";
 const rlog = (msg, attrs) => { try { window.Relay?.log(msg, attrs); } catch {} };
 try { window.Relay?.start({ page: "gpu-bridge", build: BUILD }); } catch {}
 const $ = (s) => document.querySelector(s);
@@ -837,7 +837,7 @@ async function connect(e) {
   const n = await findWakePR();
   $("#connNote").className = "note";
   $("#connNote").textContent = `Connected to ${repo}. A finished job comments on the wake PR for the UTC day it was submitted (branch wake-YYYY-MM-DD), opened here if a session hasn't yet` +
-    (n ? `; jobs from sessions older than that still comment on #${n}.` : ".");
+    (n ? `; jobs from sessions whose gpu_bridge.py predates day PRs comment on #${n}.` : ".");
   connected = true; lastErr = "";
   if (pollTimer) clearTimeout(pollTimer);
   const gen = ++pollGen;
