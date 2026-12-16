@@ -31,7 +31,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-PAGE_VERSION = "native-1"
+PAGE_VERSION = "native-2"
 KINDS = ["metal", "python"]
 BRANCH = "main"
 HEARTBEAT_S = 15 * 60
@@ -102,6 +102,9 @@ class Runner:
         self.jobcache: dict = {}
         self.wake_pr = None
         self.wake_looked = False
+        self.part_pr: dict = {}       # wake partition (YYYY-MM-DD) -> PR number
+        self.current = None           # id of the job being run
+        self.cancel_req = None        # its cancel.json, once seen
         self.opened_at = now_ms()
         self.last_beat = 0.0
         self.proc = None
@@ -178,9 +181,40 @@ class Runner:
                 time.sleep(0.4 * (attempt + 1))
         raise GhError("The branch kept moving; gave up after 6 tries")
 
-    def wake(self, text: str) -> None:
+    def wake_pr_for(self, job: dict):
+        """The page's wakePRFor(): the job's day PR (wake-YYYY-MM-DD) when job.json names one, else the legacy PR.
+        The day PR is looked up, and reopened if closed; the CLI or the page opens it, so the runner never makes one."""
+        w = job.get("wake") if isinstance(job, dict) else None
+        if isinstance(w, dict) and w.get("pr"):
+            return int(w["pr"])
+        part = w.get("partition") if isinstance(w, dict) else None
+        if not part:
+            return self.legacy_wake_pr()
+        if part not in self.part_pr:
+            owner, ref = self.repo.split("/")[0], "wake-" + part
+            prs = [x for x in (self.gh(f"{self.R}/pulls?state=all&per_page=10&head={owner}:{ref}")[2] or []) if (x.get("head") or {}).get("ref") == ref]
+            pr = min(prs, key=lambda x: x["number"]) if prs else None
+            if pr and pr.get("state") == "closed":
+                self.gh(f"{self.R}/pulls/{pr['number']}", method="PATCH", body={"state": "open"})
+            self.part_pr[part] = pr["number"] if pr else None
+        return self.part_pr[part]
+
+    def wake(self, job: dict, text: str) -> None:
         if self.a.no_wake:
             return
+        try:
+            n = self.wake_pr_for(job)
+        except GhError as e:
+            log("wake PR lookup failed:", e)
+            n = None
+        if not n:
+            return
+        try:
+            self.gh(f"{self.R}/issues/{n}/comments", method="POST", body={"body": text}, retry=False)
+        except GhError as e:
+            log("wake comment failed:", e)
+
+    def legacy_wake_pr(self):
         if not self.wake_looked:
             self.wake_looked = True
             try:
@@ -189,12 +223,7 @@ class Runner:
                 self.wake_pr = next((p["number"] for p in prs if re.match(r"^wake(/|$)", (p.get("head") or {}).get("ref", ""))), None)
             except GhError:
                 self.wake_pr = None
-        if not self.wake_pr:
-            return
-        try:
-            self.gh(f"{self.R}/issues/{self.wake_pr}/comments", method="POST", body={"body": text}, retry=False)
-        except GhError as e:
-            log("wake comment failed:", e)
+        return self.wake_pr
 
     # ------------------------------------------------------------ identity
     def matches(self, job: dict) -> bool:
@@ -252,7 +281,7 @@ class Runner:
         mine = []
         now = time.time()
         for jid in ids:
-            if f"results/{jid}/result.json" in self.tree or self.skip.get(jid, 0) > now:
+            if f"results/{jid}/result.json" in self.tree or f"results/{jid}/cancel.json" in self.tree or self.skip.get(jid, 0) > now:
                 continue
             try:
                 job = self.read_job(jid)
@@ -300,10 +329,19 @@ class Runner:
         th = threading.Thread(target=pump, daemon=True)
         th.start()
         try:
-            try:
-                rc = p.wait(timeout=timeout_s)
-            except subprocess.TimeoutExpired:
-                rc = None
+            # Wait in slices, polling the branch between them: a results/<id>/cancel.json from the page or
+            # `gpu_bridge.py cancel` stops the job (rc None, self.cancel_req set).
+            deadline = time.monotonic() + timeout_s
+            rc = None
+            while True:
+                try:
+                    rc = p.wait(timeout=max(0.0, min(self.a.poll * 2, deadline - time.monotonic())))
+                    break
+                except subprocess.TimeoutExpired:
+                    if time.monotonic() >= deadline:
+                        break
+                    if self.cancel_seen():
+                        break
             self.kill_group(p)
             p.wait()
             th.join(5)
@@ -311,6 +349,21 @@ class Runner:
         finally:
             self.kill_group(p)
             self.proc = None
+
+    def cancel_seen(self) -> bool:
+        if not self.current:
+            return False
+        self.poll()
+        sha = self.tree.get(f"results/{self.current}/cancel.json")
+        if not sha:
+            return False
+        try:
+            req = json.loads(self.blob(sha).decode())
+        except (GhError, ValueError):
+            req = {}
+        self.cancel_req = {"at": req.get("at") or now_ms(), "by": req.get("by"), "reason": req.get("reason")}
+        log(f"{self.current}: cancel requested by {req.get('by')}; stopping")
+        return True
 
     @staticmethod
     def kill_group(p) -> None:
@@ -443,11 +496,20 @@ class Runner:
         started = now_ms()
         res = {"status": "done", "logs": []}
         files: dict = {}
+        self.current, self.cancel_req = jid, None
         try:
             self.download(jid, in_dir)
             (self.run_metal if kind == "metal" else self.run_python)(job, wd, in_dir, out_dir, timeout_ms, res, files)
         except (ValueError, OSError, json.JSONDecodeError) as e:
             res["status"], res["error"] = "error", str(e)
+        finally:
+            self.current = None
+        cancel = self.cancel_req
+        if cancel:
+            by = cancel.get("by") or {}
+            who = f"a session ({str(by.get('session') or '')[-8:]})" if by.get("via") == "cli" else f"tab {by.get('tab')} ({by.get('name')})"
+            res.update(status="cancelled", outputs=None,
+                       error=f"Cancelled by {who} after {round((cancel['at'] - started) / 1000)} s; the process group was killed.")
         finished = now_ms()
         result = {"id": jid, "startedAt": started, "finishedAt": finished, "runMs": finished - started,
                   "adapter": self.host.get("chip"), "device": self.device, "tab": self.tab, "tabName": self.name,
@@ -456,6 +518,9 @@ class Runner:
                   "status": res["status"], "logs": res.get("logs", [])[-200:]}
         if res.get("error"):
             result["error"] = self.redact(str(res["error"]))[:8000]
+        if cancel:
+            result.update(cancelledAt=cancel["at"], cancelledBy=cancel.get("by"), cancelledWhile="running",
+                          **({"reason": cancel["reason"]} if cancel.get("reason") else {}))
         # A failed python job uploads nothing; a metal run that exited nonzero keeps its complete results.json.
         keep = res.get("outputs") is not None and (res["status"] == "done" or kind == "metal")
         if keep:
@@ -465,7 +530,7 @@ class Runner:
         files[f"results/{jid}/result.json"] = {"text": json.dumps(result, indent=1) + "\n"}
         sha = self.commit_files({**files, **self.tab_file()}, f"gpu-bridge: {jid} {result['status']}")
         log(f"{jid}: {result['status']} in {result['runMs']} ms" + (f" ({result['error'].splitlines()[0]})" if result.get("error") else ""))
-        self.wake(f"gpu-bridge: `{jid}` {result['status']} in {result['runMs']} ms — `results/{jid}/` at {sha[:7]}")
+        self.wake(job, f"gpu-bridge: `{jid}` {result['status']} in {result['runMs']} ms — `results/{jid}/` at {sha[:7]}")
         if not self.a.keep_work:
             shutil.rmtree(wd, ignore_errors=True)
 
@@ -490,7 +555,7 @@ class Runner:
             sha = self.commit_files({f"results/{jid}/result.json": {"text": json.dumps(result, indent=1) + "\n"}},
                                     f"gpu-bridge: {jid} error", lambda paths: f"results/{jid}/result.json" not in paths)
             if sha:
-                self.wake(f"gpu-bridge: `{jid}` error (the result could not be committed) — `results/{jid}/` at {sha[:7]}")
+                self.wake(self.jobcache.get(jid, (0, {}))[1], f"gpu-bridge: `{jid}` error (the result could not be committed) — `results/{jid}/` at {sha[:7]}")
                 return
         except GhError:
             pass

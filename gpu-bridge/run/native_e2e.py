@@ -14,7 +14,7 @@ RUNNER = HERE.parent / "native" / "runner.py"
 TOKEN = "dummy-token-SECRET-1234"
 S = Path(tempfile.mkdtemp(prefix="native-e2e-"))
 os.chdir(S)
-ENV = {**os.environ, "GPU_BRIDGE_REMOTE": str(S / "bare.git"), "GPU_BRIDGE_REPO": str(S / "clone"),
+ENV = {**os.environ, "GPU_BRIDGE_REMOTE": str(S / "bare.git"), "GPU_BRIDGE_REPO": str(S / "clone"), "GPU_BRIDGE_API": "http://127.0.0.1:8766",
        "METAL_EMULATOR": EMU, "PYTHONPATH": EMU}
 passed = []
 
@@ -184,6 +184,29 @@ try:
     assert TOKEN not in "".join(git("--git-dir", "bare.git", "log", "-p", "main").splitlines())
     ok(6, "job env: " + ", ".join(l.split(" =")[0] for l in logs.splitlines()))
 
+    # 6b. cancel a running python job from a session: the runner sees cancel.json, kills the process group,
+    # commits a cancelled result and wakes the PR of the day the job was submitted
+    import urllib.request
+    (S / "slow2.py").write_text(f"import subprocess, time, os\nc = subprocess.Popen(['sleep', '300'])\n"
+        f"open({str(S / 'pids2')!r}, 'w').write(f'{{os.getpid()}} {{c.pid}}')\ntime.sleep(300)\n")
+    sub = json.loads(cli("submit-py", "slow2.py", "--id", "cx1", "--timeout", "120000").stdout)
+    for _ in range(60):
+        time.sleep(0.5)
+        if (S / "pids2").exists() and "results/cx1/claim.json" in tree():
+            break
+    c = cli("cancel", "cx1", check=False)
+    assert c.returncode == 3 and json.loads(c.stdout)["status"] == "cancelling", (c.returncode, c.stdout, c.stderr)
+    r = wait("cx1", 30)
+    assert r.returncode == 4, (r.returncode, r.stdout)
+    res = fetch("cx1")
+    assert res["status"] == "cancelled" and res["cancelledWhile"] == "running" and res["cancelledBy"]["via"] == "cli", res
+    pids = [int(x) for x in (S / "pids2").read_text().split()]
+    time.sleep(0.5)
+    assert not any(alive(p) for p in pids), pids
+    wakes = json.load(urllib.request.build_opener(urllib.request.ProxyHandler({})).open("http://127.0.0.1:8766/__wakes"))
+    assert sub["wakePR"] and any(w["pr"] == sub["wakePR"] and "`cx1` cancelled" in w["body"] for w in wakes), (sub, wakes[-3:])
+    ok("6b", f"python job cancelled while running: process group killed, result cancelled, wake on day PR #{sub['wakePR']}")
+
     # 7. Ctrl-C releases a running job's claim
     (S / "long.py").write_text("import time; time.sleep(300)\n")
     cli("submit-py", "long.py", "--id", "long1", "--timeout", "60000")
@@ -203,7 +226,7 @@ try:
     last = json.loads(git("--git-dir", "bare.git", "show", f"main:{tabf[0]}"))
     assert (last.get("stopped") or "").startswith("stopped by the user"), last
     ok(7, "SIGINT killed the job, released its claim, and the tab file says the runner stopped")
-    print(f"SUMMARY: native e2e {len(passed)} of 8 scenarios passed")
+    print(f"SUMMARY: native e2e {len(passed)} of 9 scenarios passed")
 except Exception:
     print("FAIL after scenarios", passed, file=sys.stderr)
     print("--- runner log ---", file=sys.stderr)
