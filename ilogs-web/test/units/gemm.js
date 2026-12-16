@@ -95,10 +95,36 @@ export async function run({ gpu }) {
     cases.push({ name: "planted wrong weight byte is detected", ok: bad > 0, note: `${bad} mismatching outputs (expected > 0)` });
   }
 
-  // golden cases: pick up when golden/index.json appears
-  try {
-    const r = await fetch(new URL("../../golden/index.json", import.meta.url));
-    cases.push({ name: "golden present", ok: true, note: r.ok ? "golden/index.json found; golden GEMM cases not yet wired" : "golden/index.json absent: golden cases skipped" });
-  } catch { /* none */ }
+  // golden cases: the CPU reference's own activations and accumulators, with the real layer weights from the pack.
+  // Uses golden/ (full dump, gitignored) when present, else test/golden-smoke/ (committed); the pack must be at ../../pack.
+  const { parseSafetensors } = await import("../../web/sft.js");
+  const fetchOk = async (p) => { const r = await fetch(new URL(p, import.meta.url)); return r.ok ? new Uint8Array(await r.arrayBuffer()) : null; };
+  const manBytes = await fetchOk("../../pack/manifest.json");
+  if (!manBytes) {
+    cases.push({ name: "golden GEMM cases", ok: false, note: "pack/manifest.json not found: link ilogs-web/pack to a pack from tools/make_pack.py" });
+    return cases;
+  }
+  const man = JSON.parse(new TextDecoder().decode(manBytes));
+  const shard = await fetchOk(`../../pack/${man.tensors["L0.qkv.w"].src}`);
+  const wOf = (name) => { const t = man.tensors[name]; return new Int8Array(shard.buffer, shard.byteOffset + t.offset, t.bytes); };
+  const sets = [];
+  for (const [dir, file, sc] of [["../../golden/", "A_L0.safetensors", "A"], ["../../golden/", "B_L0.safetensors", "B"], ["../golden-smoke/", "A_smoke.safetensors", "A"]]) {
+    const b = await fetchOk(dir + file);
+    if (b) sets.push([`${dir.includes("smoke") ? "smoke " : ""}${sc}`, sc, parseSafetensors(b).tensors]);
+    if (b && dir.includes("smoke") === false && sc === "B") break;  // full dump found: skip the smoke copy
+  }
+  for (const [label, sc, T] of sets) {
+    const g = (k) => T[`${sc}/L0/${k}`];
+    const R = g("X8_1").shape[0];
+    for (const [xin, wname, acc, N, K] of [["X8_1", "L0.qkv.w", "acc_qkv", 4096, 1024], ["A8", "L0.o.w", "acc_o", 1024, 2048], ["X8_2", "L0.gu.w", "acc_gu", 6144, 1024]]) {
+      const got = new Int32Array((await exec("gemm", g(xin).data, wOf(wname), R, N, K, 1, R * N)).buffer);
+      cases.push({ name: `golden ${label} L0 ${xin} x ${wname} -> ${acc}`, got, want: g(acc).data, shape: [R, N] });
+    }
+    // block-scaled down GEMM: D8 [R, 3072] in 24 blocks of 128 with exponents De [R, 24] -> p (I64) [R, 1024]
+    const got = await exec("gemm_blk_sum", g("D8").data, wOf("L0.down.w"), R, 1024, 3072, 24, R * 1024 * 2, g("De").data);
+    const pw = g("p").data;
+    cases.push({ name: `golden ${label} L0 D8 x L0.down.w (blocks << De) -> p`, got, want: new Uint32Array(pw.buffer, pw.byteOffset, pw.length * 2), shape: [R, 1024, 2] });
+  }
+  if (!sets.length) cases.push({ name: "golden GEMM cases", ok: false, note: "no golden data found (golden/ or test/golden-smoke/)" });
   return cases;
 }
