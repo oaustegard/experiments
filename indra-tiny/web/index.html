@@ -68,7 +68,7 @@
   and column separators, and one decides which words share a cell, a row or a column. A logistic check then turns blocks
   that only look like tables back into text. The pipeline is a JavaScript port of Datalab's
   <a href="https://pypi.org/project/indra-ocr/">indra-ocr</a> 1.3.1. It reads the ONNX files as published and runs
-  them on hand-written WGSL kernels. On the ten test pages it writes the same markdown as the Python package.
+  them on hand-written WGSL kernels. Given the same gray pixels, it wrote the same markdown as the Python package on all ten test pages.
   Write-up: <a href="https://github.com/oaustegard/experiments/blob/main/indra-tiny/RESULTS.md">indra-tiny/RESULTS.md</a>.</p>
   <p>The models are Datalab's <a href="https://huggingface.co/datalab-to/indra-tiny">indra-tiny</a> v1, served
   unchanged under the Apache License 2.0 (<a href="models/LICENSE.txt">license text</a>). Build <code id="build"></code>.</p>

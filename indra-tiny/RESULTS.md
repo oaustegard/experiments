@@ -14,7 +14,7 @@ Indra Tiny is also an OCR choice in [anything-to-text](https://austegard.com/web
 
 ## Findings
 
-1. The JavaScript port reproduces the Python package on the same pixels. All 10 pages match on markdown, line count, every line's text, rotation and skew. (`results/parity.json`, `per_page.*.same_markdown`, `same_line_texts`) <!-- @evidence[[results/parity.json#pages]] -->
+1. The JavaScript port reproduces the Python package on the same pixels. All 10 pages match on markdown, line count, every line's text, rotation and skew. (`results/parity.json`, `per_page.*.same_markdown`, `same_line_texts`) <!-- @evidence[[results/parity.json#pages]] --> The match holds for the same 8-bit gray pixels. A color PNG dropped on the page is converted with OpenCV's RGB-to-gray weights, while `cv2.imread(path, IMREAD_GRAYSCALE)`, which `run/ref.py` uses, goes through libpng's conversion. On `handwriting_letter.png` the two differ by one gray level on 44% of pixels, and the page then reads 24 lines where Python reads 25.
 2. Each network matches its reference on seeded random inputs (`run/check_cpu.mjs`, `run/check_gpu.mjs`), and the recognizer's character ids match exactly.
    - The WGSL executor stays within 1.84e-5 of the JavaScript CPU executor. It was checked on SwiftShader in headless Chromium (`results/check_gpu_swiftshader.txt`).
    - The CPU executor stays within 1.53e-5 of onnxruntime-node (`results/check_cpu.txt`).
