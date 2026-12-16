@@ -13,7 +13,11 @@ Usage: /usr/bin/python3.12 test/codec/gen_lzma_enc.py   (standard library only).
 python3.12 links /usr/lib/x86_64-linux-gnu/liblzma.so.5.4.5 (recorded in meta.liblzma_so); /usr/local/bin/python3.13 has
 liblzma 5.8.4 built in and is not the oracle.
 """
-import hashlib, json, lzma, os, sys
+import hashlib
+import json
+import lzma
+import os
+import sys
 
 M = 0xFFFFFFFF
 EXT = lzma.PRESET_EXTREME
