@@ -11,6 +11,16 @@
 //   - mode 0 requires lo <= b* < hi for the true event and returns it: a decoder in the wrong state throws here;
 //   - the (d, L) handed with a query equals the archive's for that row (dl present: mixed bounds, else plain).
 // decode.js tells it which segment a slot takes through the optional assign(cache, slot, segment).
+//
+// Teacher-forced zip side (DESIGN-3.md 3.2, 5.1): new OracleEngine({ segs, teacher: true }) is the engine encode.js drives. The
+// same step / query interface (a superset of decode's: assign, resetSlots, newRCache, newHeadState, free*), with mode-1
+// queries whose key is the row's target (no dl); the golden plain bounds come back. In this mode it throws OracleError when
+//   - a row is fed out of order (position above the slot's next one) or twice (below it),
+//   - a row's token is not the true input at its position (the start token at 0, else the event before),
+//   - a row goes to a slot that does not exist or holds no segment, or a slot takes a new segment before its old one is fed,
+//   - a segment is assigned twice, or a query asks for a row that was not kept, or a kept row predicts the marker.
+// assertAllFed() then checks that every row of every segment was fed exactly once. Mode-1 queries return [key, lo, hi] with
+// hi = lo for a key that is not the target (decode's rule), so a wrong key shows as an empty interval too.
 import { packVocab } from "../../web/codec/vocab.js";
 import { parseBody, SEGMENT_MAX } from "../../web/codec/container.js";
 
@@ -19,8 +29,10 @@ export class OracleError extends Error {}
 export class OracleEngine {
   // segs[k] = { ev, plo, phi, mlo, mhi, d, L }: Number arrays over segment k's zip rows; vocab: packVocab's { inv, ok }
   // (or set later by setVocab, as unzip.js does)
-  constructor({ segs, vocab = null, start = 151643, marker = 151669, maxRows = 4096 }) {
-    Object.assign(this, { segs, vocab, start, marker, maxRows });
+  constructor({ segs, vocab = null, start = 151643, marker = 151669, maxRows = 4096, teacher = false }) {
+    Object.assign(this, { segs, vocab, start, marker, maxRows, teacher });
+    this.assigned = new Set();
+    this.failAt = null;                  // test hook: step number (1-based) that throws
     this.calls = { step: 0, query: 0 };
     this.live = 0;                       // caches and head states not yet freed
   }
@@ -28,8 +40,25 @@ export class OracleEngine {
   setVocab(present) { this.vocab = packVocab(present); return this.vocab; }
   newRCache(slots, S, E) { this.live++; return { slots, S, E, seg: new Int32Array(slots).fill(-1), next: new Int32Array(slots) }; }
   freeRCache(c) { if (c.freed) throw new OracleError("cache freed twice"); c.freed = true; this.live--; }
-  assign(c, slot, k) { c.seg[slot] = k; }
+  assign(c, slot, k) {
+    if (this.teacher) {
+      if (!(slot >= 0 && slot < c.slots)) throw new OracleError(`assign: slot ${slot} does not exist`);
+      if (this.assigned.has(k)) throw new OracleError(`segment ${k} assigned twice`);
+      const old = c.seg[slot];
+      if (old >= 0 && c.next[slot] < this.segs[old].ev.length) throw new OracleError(`slot ${slot} reassigned before segment ${old} was fed (${c.next[slot]} of ${this.segs[old].ev.length})`);
+      this.assigned.add(k);
+      c.next[slot] = 0;
+    }
+    c.seg[slot] = k;
+  }
   resetSlots(c, slots) { for (const s of slots) c.next[s] = 0; }
+  assertAllFed() {
+    for (let k = 0; k < this.segs.length; k++) {
+      if (!this.segs[k].ev.length) continue;
+      if (!this.assigned.has(k)) throw new OracleError(`segment ${k} was never assigned`);
+      if ((this.fed?.[k] ?? 0) !== this.segs[k].ev.length) throw new OracleError(`segment ${k}: ${this.fed?.[k] ?? 0} of ${this.segs[k].ev.length} rows fed`);
+    }
+  }
   newHeadState(rows) { this.live++; return { rows, info: [] }; }
   freeHeadState(h) { if (h.freed) throw new OracleError("head state freed twice"); h.freed = true; this.live--; }
 
@@ -38,9 +67,23 @@ export class OracleEngine {
     const R = tok.length;
     if (R > this.maxRows) throw new OracleError(`${R} rows > maxRows ${this.maxRows}`);
     if (keep.length > h.rows) throw new OracleError(`keep ${keep.length} > head rows ${h.rows}`);
+    if (this.failAt === this.calls.step) throw new OracleError(`injected failure at step ${this.calls.step}`);
     const good = new Uint8Array(R), bad = new Set();
+    this.fed ??= new Int32Array(this.segs.length);
     for (let r = 0; r < R; r++) {
-      const s = slot[r], k = c.seg[s], p = pos[r];
+      const s = slot[r], k = this.teacher && !(s >= 0 && s < c.slots) ? -2 : c.seg[s], p = pos[r];
+      if (k === -2) throw new OracleError(`row ${r}: slot ${s} does not exist`);
+      if (this.teacher) {
+        if (k < 0) throw new OracleError(`slot ${s} holds no segment`);
+        const ev = this.segs[k].ev;
+        if (p < c.next[s]) throw new OracleError(`slot ${s} (segment ${k}): position ${p} fed twice`);
+        if (p > c.next[s]) throw new OracleError(`slot ${s} (segment ${k}): position ${p} fed before ${c.next[s]}`);
+        if (p >= ev.length) throw new OracleError(`segment ${k}: position ${p} is past its ${ev.length} rows`);
+        const want = p === 0 ? this.start : ev[p - 1];
+        if (tok[r] !== want) throw new OracleError(`segment ${k} row ${p}: token ${tok[r]}, the true input is ${want}`);
+        c.next[s] = p + 1; this.fed[k]++; good[r] = 1;
+        continue;
+      }
       if (k < 0) throw new OracleError(`slot ${s} holds no segment`);
       if (bad.has(s)) continue;                              // after a wrong draft: never consulted
       if (p > c.next[s]) throw new OracleError(`slot ${s}: a row at position ${p} before positions ${c.next[s]} .. ${p - 1} were fed`);
@@ -58,7 +101,7 @@ export class OracleEngine {
 
   query(h, q) {
     this.calls.query++;
-    const { inv, ok } = this.vocab;
+    const { inv, ok } = this.vocab ?? {};
     const res = q.map((part) => {
       const n = part.key.length, r = new Int32Array(n * 3);
       for (let i = 0; i < n; i++) {
