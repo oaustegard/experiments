@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Golden archives for ilogs-web step 2 (DESIGN-2.md 6.1, unit U0). Runs INSIDE the jail only (it imports the ilogs source):
 
-    python3 ref/dump_archive.py --out golden_arch [--only G1,G2] [--threads 4]
+    python3 ref/dump_archive.py --out golden_arch [--only G1,G2,G3,G4,G5,G6,G7] [--threads 4]
+
+G1 the CPU self-test archive (pinned); G2 a feature text on the API path; G3 the six self-test variants of the 20 KB text;
+G4 G1's text with invalid UTF-8 (mode-4 frame); G5 G2's text in the version-2 layout (fmt 0, no size tier: segment 16384); G6 JSON lines (hoist);
+G7 G2's text with the n-gram mixture forced on (version-7 wrapper).
 
 For each archive it builds the coder the way api._mac_coder does on device "cpu" (without the load-time self-test),
 compresses the text with gb_archive.compress_archive, decompresses it again, and records what both sides computed:
@@ -63,6 +67,25 @@ def feature_text():
     out.append(block)
     out.append("日志压缩测试 café 🚀🧪 naïve résumé ありがとう 한국어 ✓\n" * 3)
     out.append(block)
+    return "".join(out)
+
+
+def jsonl_text():
+    """About 20 KB of JSON lines whose long string values (with escapes, tabs, quotes, CJK and emoji) hoist moves out."""
+    x = 424242
+
+    def rnd():
+        nonlocal x
+        x = (x * 6364136223846793005 + 1442695040888963407) % 2**64
+        return x >> 33
+    words = ["error", "warn", "info", "request", "user", "session", "token", "retry", "timeout", "cache", "disk", "agent", "tool", "call", "result"]
+    out = []
+    for i in range(60):
+        msg = " ".join(words[rnd() % len(words)] for _ in range(12 + rnd() % 20))
+        detail = f'step {i}\nline "two" with a tab\tand a backslash \\ and ü ñ 中文 🚀 then {msg}'
+        out.append(json.dumps({"ts": f"2026-12-15T{i % 24:02d}:{rnd() % 60:02d}:{rnd() % 60:02d}Z", "level": words[rnd() % 3],
+                               "id": f"toolu_{rnd():08x}{rnd():08x}", "msg": msg + ".", "detail": detail, "n": rnd() % 1000},
+                              ensure_ascii=False) + "\n")
     return "".join(out)
 
 
@@ -304,7 +327,12 @@ def main():
         log(f"G4: {nbad} non-UTF-8 bytes")
         dump("G4", text, variant0(api, opts), args, api, name, coder, raw=bytes(raw), mode=api.MODEL_PUA)
     if "G5" in want:
-        dump("G5", feature_text(), dict(api_path(api, opts), fmt=0), args, api, name, coder)
+        # without size tiers: a tier whose segment differs from the coder's forces fmt=1 (gb.py:347-352)
+        dump("G5", feature_text(), dict(api_path(api, opts), fmt=0, size_tiers=None), args, api, name, coder)
+    if "G6" in want:
+        dump("G6", jsonl_text(), api_path(api, opts), args, api, name, coder)
+    if "G7" in want:
+        dump("G7", feature_text(), dict(api_path(api, opts), nmix_probe=False), args, api, name, coder)
     if "G3" in want:
         for i, o in enumerate(api_variants(api, opts)):
             dump(f"G3_{i}", st, o, args, api, name, coder)
