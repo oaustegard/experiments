@@ -577,6 +577,34 @@ possible.
 
 ### 6.2 Risks, ranked
 
+**Sizing from our earlier WGSL engines.** These are float engines, timed
+through the GPU Bridge, so treat them as an upper bound for this port's kernels:
+
+| engine (experiments dir) | device | batched pass | effective rate |
+|---|---|---|---|
+| LFM3-1.7B, 4-bit weights (`lfm-wgsl`) | Mac M5 Max, Chrome on Metal | prefill, 41 tokens: 28 ms | about 2.3e12 MAC/s (about 1.57e9 MAC per token) |
+| same | iPhone 16 Pro, Safari | prefill, 41 tokens: 337-342 ms | about 0.19e12 MAC/s |
+| Olmicro 275M (`olmicro-wgsl`) | Mac, Chrome on Metal | prefill, 192 tokens: 36 ms | about 0.8e12 MAC/s (small layers, dispatch-bound) |
+
+`metal-calib` (METHODS.md) measured Chrome's WebGPU at 1.3-1.6x the time of
+native Metal on the same M5 Max. A token here costs about 2.2e8 MAC: 2.05e8 in
+the layers plus the head after `set_vpack` narrows the vocabulary. At the LFM3
+rate that is about 10k tokens/s, or about 40 KB/s at 4 bytes per token, for
+compression on the Mac. Decompression runs one token per segment per step, so
+its batch is the number of segments times the draft width, and it lands lower.
+For comparison, ilogs' native Metal engine does 1 GB in 1.5-2 h to compress and
+2.2-2.7 h to decompress on the same Mac (about 150 and 115 KB/s). The iPhone is
+about 12x slower than the Mac in the LFM3 numbers. So the Mac page can plausibly
+reach 20-70 KB/s, and a phone single-digit KB/s.
+
+The open question for the matmuls is whether `dot4I8Packed` keeps that float
+rate on Apple GPUs, which have no int8 dot instruction. The reference's own
+Metal engine runs its GEMMs as fp32 matmuls over 1024-wide inner chunks
+(`metal.py:3-5`). int8 products and their sums below 2^24 are exact in f32 in
+any order, so an f32 GEMM is an exact alternative. The "no floats" rule of
+section 2 applies to the non-GEMM integer ops. U11 times both forms.
+
+
 1. **Real-GPU throughput is unmeasured and the target looks optimistic.** A
    token costs about 204.5e6 multiply-adds in the 13 layers (15.73e6 per
    layer), about 9e6 in attention at full windows, plus the head (155e6 for a

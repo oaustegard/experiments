@@ -43,7 +43,7 @@ def to_np(t, dt):
     return t.numpy().astype({"i8": "<i1", "i32": "<i4", "i64": "<i8"}[dt])
 
 
-ST_DT = {"<i1": "I8", "<i4": "I32", "<i8": "I64"}
+ST_DT = {"<i1": "I8", "|i1": "I8", "<i4": "I32", "<i8": "I64"}
 
 
 def write_safetensors(path, tensors):
@@ -335,10 +335,12 @@ def run_scenario(e, O, iv2, name, args, out_tensors, out_meta):
                 segs[s].append([])
         rows = st["rows"]
         tok = [r[2] for r in rows]; rslot = [r[0] for r in rows]; rpos = [r[1] for r in rows]
+        seen = defaultdict(int)
         for s_, p_, k_ in rows:
             if not segs[s_]:
                 segs[s_].append([])
-            assert p_ == len(segs[s_][-1]), "positions of a slot must be consecutive from 0"
+            assert p_ == len(segs[s_][-1]) + seen[s_], "positions of a slot must be consecutive from 0"
+            seen[s_] += 1
         base = run.n_light
         # light rows taps (scenario level)
         tt = torch.tensor(tok, dtype=I64)
