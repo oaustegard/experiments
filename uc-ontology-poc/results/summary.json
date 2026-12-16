@@ -1,0 +1,745 @@
+{
+ "corpus": {
+  "privacy_screen": {
+   "input": 4799,
+   "flagged": 408,
+   "failed_batches": 0,
+   "kept": 4391
+  },
+  "ontology": {
+   "conventions": 8,
+   "codex_published": 124,
+   "codex_draft": 5,
+   "rules": 8,
+   "classes": 7,
+   "properties": 18,
+   "relationships": 9,
+   "snippet_files": {
+    "memories": 3904,
+    "blog": 160,
+    "experiment-readmes": 104,
+    "experiments-index": 315,
+    "repo-readmes": 45,
+    "hub-docs": 20,
+    "joins": 9,
+    "skills": 119
+   }
+  }
+ },
+ "agent_eval": {
+  "questions_scored": 31,
+  "runs_per_question_per_arm": 5,
+  "haiku": {
+   "overall": {
+    "A0": 0.065,
+    "A1": 0.839,
+    "A2": 0.796,
+    "A3": 0.968,
+    "A4": 0.968
+   },
+   "by_category": {
+    "conventions": {
+     "A0": 0,
+     "A1": 0.5,
+     "A2": 0.667,
+     "A3": 0.917,
+     "A4": 1
+    },
+    "aggregates": {
+     "A0": 0,
+     "A1": 0.722,
+     "A2": 1,
+     "A3": 1,
+     "A4": 1
+    },
+    "jargon": {
+     "A0": 0,
+     "A1": 0.833,
+     "A2": 0.967,
+     "A3": 0.9,
+     "A4": 0.867
+    },
+    "operations": {
+     "A0": 0,
+     "A1": 0.917,
+     "A2": 0.625,
+     "A3": 1,
+     "A4": 0.917
+    },
+    "controls": {
+     "A0": 0.5,
+     "A1": 0.958,
+     "A2": 0.958,
+     "A3": 1,
+     "A4": 1
+    },
+    "independent": {
+     "A0": 0,
+     "A1": 1,
+     "A2": 0.604,
+     "A3": 0.979,
+     "A4": 1
+    }
+   },
+   "per_run": {
+    "A0": {
+     "calls": 0,
+     "tokens_in": 1350.4839,
+     "tokens_out": 294.7312,
+     "cost": 0.0003,
+     "tokens_per_correct": 25500.8333
+    },
+    "A1": {
+     "calls": 9.9032,
+     "tokens_in": 106637.3226,
+     "tokens_out": 3555.7742,
+     "cost": 0.0068,
+     "tokens_per_correct": 131384.0769
+    },
+    "A2": {
+     "calls": 9.2366,
+     "tokens_in": 58500.0968,
+     "tokens_out": 2179.2366,
+     "cost": 0.0045,
+     "tokens_per_correct": 76259.1622
+    },
+    "A3": {
+     "calls": 5.6559,
+     "tokens_in": 50974.2366,
+     "tokens_out": 1455.1398,
+     "cost": 0.0043,
+     "tokens_per_correct": 54177.0222
+    },
+    "A4": {
+     "calls": 5.1505,
+     "tokens_in": 22944.6667,
+     "tokens_out": 1207.043,
+     "cost": 0.0023,
+     "tokens_per_correct": 24956.7667
+    }
+   }
+  },
+  "sonnet": {
+   "overall": {
+    "A0": 0.097,
+    "A1": 0.863,
+    "A2": 0.79,
+    "A3": 0.976,
+    "A4": 0.992
+   },
+   "by_category": {
+    "conventions": {
+     "A0": 0,
+     "A1": 0.625,
+     "A2": 0.75,
+     "A3": 1,
+     "A4": 1
+    },
+    "aggregates": {
+     "A0": 0,
+     "A1": 0.75,
+     "A2": 1,
+     "A3": 1,
+     "A4": 1
+    },
+    "jargon": {
+     "A0": 0.2,
+     "A1": 0.85,
+     "A2": 0.75,
+     "A3": 0.85,
+     "A4": 0.95
+    },
+    "operations": {
+     "A0": 0,
+     "A1": 0.938,
+     "A2": 0.625,
+     "A3": 1,
+     "A4": 1
+    },
+    "controls": {
+     "A0": 0.5,
+     "A1": 1,
+     "A2": 0.875,
+     "A3": 1,
+     "A4": 1
+    },
+    "independent": {
+     "A0": 0,
+     "A1": 0.969,
+     "A2": 0.719,
+     "A3": 1,
+     "A4": 1
+    }
+   },
+   "per_run": {
+    "A0": {
+     "calls": 0,
+     "tokens_in": 1330.6613,
+     "tokens_out": 269.5,
+     "cost": 0.0066,
+     "tokens_per_correct": 16535.0
+    },
+    "A1": {
+     "calls": 7.6774,
+     "tokens_in": 39738.7903,
+     "tokens_out": 1725.9194,
+     "cost": 0.0496,
+     "tokens_per_correct": 48052.5607
+    },
+    "A2": {
+     "calls": 6.8387,
+     "tokens_in": 34263.0645,
+     "tokens_out": 1341,
+     "cost": 0.0511,
+     "tokens_per_correct": 45050.0408
+    },
+    "A3": {
+     "calls": 3.8548,
+     "tokens_in": 34151.8226,
+     "tokens_out": 688.3387,
+     "cost": 0.0593,
+     "tokens_per_correct": 35703.9669
+    },
+    "A4": {
+     "calls": 3.1452,
+     "tokens_in": 15275.4194,
+     "tokens_out": 588.5806,
+     "cost": 0.0293,
+     "tokens_per_correct": 15992.9756
+    }
+   }
+  }
+ },
+ "search": {
+  "baseline_uc_3_queries_per_target": {
+   "page": {
+    "targets": 140,
+    "queries": 420,
+    "recall@5": 0.424,
+    "recall@10": 0.479,
+    "empty_result": 0.098,
+    "target_found_by_any_query@5": 0.743
+   },
+   "snippet": {
+    "targets": 60,
+    "queries": 180,
+    "recall@5": 0.344,
+    "recall@10": 0.417,
+    "empty_result": 0.239,
+    "target_found_by_any_query@5": 0.65
+   }
+  },
+  "compare": {
+   "tuned_params": {
+    "alpha": 0.7,
+    "head": 1.0,
+    "page_boost": 2.0,
+    "fusion": "z"
+   },
+   "dev_r@5": 0.823,
+   "sets": {
+    "haiku test, pages": {
+     "n": 207,
+     "uc keyword": {
+      "r@5": 0.42,
+      "r@10": 0.488
+     },
+     "bm25 (stemmed, OR)": {
+      "r@5": 0.483,
+      "r@10": 0.643
+     },
+     "dense (leaf-ir)": {
+      "r@5": 0.609,
+      "r@10": 0.72
+     },
+     "hybrid, no page prior": {
+      "r@5": 0.565,
+      "r@10": 0.729
+     },
+     "hybrid, tuned on dev": {
+      "r@5": 0.908,
+      "r@10": 0.942,
+      "diff_vs_uc_r@5_ci95": [
+       0.411,
+       0.565
+      ]
+     }
+    },
+    "haiku test, snippets": {
+     "n": 93,
+     "uc keyword": {
+      "r@5": 0.366,
+      "r@10": 0.473
+     },
+     "bm25 (stemmed, OR)": {
+      "r@5": 0.419,
+      "r@10": 0.527
+     },
+     "dense (leaf-ir)": {
+      "r@5": 0.559,
+      "r@10": 0.71
+     },
+     "hybrid, no page prior": {
+      "r@5": 0.462,
+      "r@10": 0.624
+     },
+     "hybrid, tuned on dev": {
+      "r@5": 0.548,
+      "r@10": 0.677,
+      "diff_vs_uc_r@5_ci95": [
+       0.086,
+       0.29
+      ]
+     }
+    },
+    "sonnet keyword, pages": {
+     "n": 140,
+     "uc keyword": {
+      "r@5": 0.379,
+      "r@10": 0.479
+     },
+     "bm25 (stemmed, OR)": {
+      "r@5": 0.464,
+      "r@10": 0.621
+     },
+     "dense (leaf-ir)": {
+      "r@5": 0.7,
+      "r@10": 0.85
+     },
+     "hybrid, no page prior": {
+      "r@5": 0.579,
+      "r@10": 0.764
+     },
+     "hybrid, tuned on dev": {
+      "r@5": 0.957,
+      "r@10": 0.986,
+      "diff_vs_uc_r@5_ci95": [
+       0.5,
+       0.664
+      ]
+     }
+    },
+    "sonnet keyword, snippets": {
+     "n": 100,
+     "uc keyword": {
+      "r@5": 0.52,
+      "r@10": 0.56
+     },
+     "bm25 (stemmed, OR)": {
+      "r@5": 0.75,
+      "r@10": 0.83
+     },
+     "dense (leaf-ir)": {
+      "r@5": 0.8,
+      "r@10": 0.9
+     },
+     "hybrid, no page prior": {
+      "r@5": 0.78,
+      "r@10": 0.86
+     },
+     "hybrid, tuned on dev": {
+      "r@5": 0.79,
+      "r@10": 0.89,
+      "diff_vs_uc_r@5_ci95": [
+       0.18,
+       0.36
+      ]
+     }
+    },
+    "sonnet question, pages": {
+     "n": 140,
+     "uc keyword": {
+      "r@5": 0.0,
+      "r@10": 0.0
+     },
+     "bm25 (stemmed, OR)": {
+      "r@5": 0.886,
+      "r@10": 0.95
+     },
+     "dense (leaf-ir)": {
+      "r@5": 0.964,
+      "r@10": 0.986
+     },
+     "hybrid, no page prior": {
+      "r@5": 0.957,
+      "r@10": 0.979
+     },
+     "hybrid, tuned on dev": {
+      "r@5": 0.993,
+      "r@10": 0.993,
+      "diff_vs_uc_r@5_ci95": [
+       0.979,
+       1.0
+      ]
+     }
+    },
+    "sonnet question, snippets": {
+     "n": 100,
+     "uc keyword": {
+      "r@5": 0.0,
+      "r@10": 0.0
+     },
+     "bm25 (stemmed, OR)": {
+      "r@5": 0.92,
+      "r@10": 0.94
+     },
+     "dense (leaf-ir)": {
+      "r@5": 0.95,
+      "r@10": 0.98
+     },
+     "hybrid, no page prior": {
+      "r@5": 0.94,
+      "r@10": 0.97
+     },
+     "hybrid, tuned on dev": {
+      "r@5": 0.95,
+      "r@10": 0.97,
+      "diff_vs_uc_r@5_ci95": [
+       0.9,
+       0.99
+      ]
+     }
+    }
+   }
+  },
+  "synonym_2x2_r@5": {
+   "haiku test": {
+    "n": 207,
+    "uc_original": 0.42,
+    "uc_enriched": 0.652,
+    "hybrid_original": 0.908,
+    "hybrid_enriched": 0.918,
+    "uc enriched - original, ci95": [
+     0.174,
+     0.29
+    ]
+   },
+   "sonnet keyword": {
+    "n": 140,
+    "uc_original": 0.379,
+    "uc_enriched": 0.65,
+    "hybrid_original": 0.957,
+    "hybrid_enriched": 0.971,
+    "uc enriched - original, ci95": [
+     0.2,
+     0.35
+    ]
+   },
+   "sonnet question": {
+    "n": 140,
+    "uc_original": 0.0,
+    "uc_enriched": 0.0,
+    "hybrid_original": 0.993,
+    "hybrid_enriched": 0.993,
+    "uc enriched - original, ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "response_size_replay": {
+   "queries": 40,
+   "median_chars_uc": 10600,
+   "median_chars_hybrid": 2900,
+   "searches_per_run_haiku_A3": 2.2,
+   "searches_per_run_haiku_A4": 1.3,
+   "note": "replayed by hand from A3 ontology_search calls; no saved script"
+  }
+ },
+ "entity_linking": {
+  "annotation": {
+   "model": "sonnet",
+   "calls": 26,
+   "n_gold_links": 277,
+   "dropped_not_in_catalogue": {}
+  },
+  "tuned_params": {
+   "accept": 1.0,
+   "variant_base": 0.8,
+   "span_ctx_min": 0.5,
+   "span_link_min": 0.7,
+   "fuzzy_min": 0.95
+  },
+  "test_half": {
+   "old": {
+    "n_texts": 80,
+    "n_gold": 147,
+    "tp": 95,
+    "fp": 5,
+    "fn": 52,
+    "precision": 0.95,
+    "recall": 0.646,
+    "f1": 0.769
+   },
+   "new": {
+    "n_texts": 80,
+    "n_gold": 147,
+    "tp": 129,
+    "fp": 7,
+    "fn": 18,
+    "precision": 0.949,
+    "recall": 0.878,
+    "f1": 0.912
+   }
+  },
+  "test_half_bootstrap_f1_95ci": {
+   "old": [
+    0.687,
+    0.846
+   ],
+   "new": [
+    0.869,
+    0.947
+   ]
+  },
+  "test_half_per_entity_type": {
+   "old": {
+    "repository": {
+     "tp": 45,
+     "fp": 4,
+     "fn": 31,
+     "precision": 0.918,
+     "recall": 0.592,
+     "f1": 0.72
+    },
+    "skill": {
+     "tp": 14,
+     "fp": 1,
+     "fn": 3,
+     "precision": 0.933,
+     "recall": 0.824,
+     "f1": 0.875
+    },
+    "experiment": {
+     "tp": 25,
+     "fp": 0,
+     "fn": 18,
+     "precision": 1.0,
+     "recall": 0.581,
+     "f1": 0.735
+    },
+    "paper": {
+     "tp": 11,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   },
+   "new": {
+    "repository": {
+     "tp": 72,
+     "fp": 4,
+     "fn": 4,
+     "precision": 0.947,
+     "recall": 0.947,
+     "f1": 0.947
+    },
+    "skill": {
+     "tp": 15,
+     "fp": 2,
+     "fn": 2,
+     "precision": 0.882,
+     "recall": 0.882,
+     "f1": 0.882
+    },
+    "experiment": {
+     "tp": 31,
+     "fp": 1,
+     "fn": 12,
+     "precision": 0.969,
+     "recall": 0.721,
+     "f1": 0.827
+    },
+    "paper": {
+     "tp": 11,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    }
+   }
+  },
+  "test_half_blog_recall": {
+   "old": 0.24,
+   "new": 0.6
+  },
+  "tune_grid_size": 384,
+  "ablation_test_half": {
+   "gazetteer + context cues only": {
+    "tp": 126,
+    "fp": 6,
+    "fn": 21,
+    "precision": 0.955,
+    "recall": 0.857,
+    "f1": 0.903
+   },
+   "+ GLiNER spans as context evidence": {
+    "tp": 129,
+    "fp": 7,
+    "fn": 18,
+    "precision": 0.949,
+    "recall": 0.878,
+    "f1": 0.912
+   },
+   "+ GLiNER spans linked by exact string": {
+    "tp": 129,
+    "fp": 7,
+    "fn": 18,
+    "precision": 0.949,
+    "recall": 0.878,
+    "f1": 0.912
+   },
+   "+ fuzzy linking at 0.90 (not selected)": {
+    "tp": 129,
+    "fp": 7,
+    "fn": 18,
+    "precision": 0.949,
+    "recall": 0.878,
+    "f1": 0.912
+   },
+   "tuned configuration": {
+    "tp": 129,
+    "fp": 7,
+    "fn": 18,
+    "precision": 0.949,
+    "recall": 0.878,
+    "f1": 0.912
+   }
+  },
+  "annotator_agreement": {
+   "texts": 50,
+   "calls": 9,
+   "pass2_vs_pass1": {
+    "tp": 78,
+    "fp": 13,
+    "fn": 14,
+    "precision": 0.857,
+    "recall": 0.848,
+    "f1": 0.852
+   },
+   "new_vs_pass1": {
+    "tp": 75,
+    "fp": 4,
+    "fn": 17,
+    "precision": 0.949,
+    "recall": 0.815,
+    "f1": 0.877
+   },
+   "new_vs_pass2": {
+    "tp": 74,
+    "fp": 5,
+    "fn": 17,
+    "precision": 0.937,
+    "recall": 0.813,
+    "f1": 0.871
+   },
+   "old_vs_pass1": {
+    "tp": 49,
+    "fp": 3,
+    "fn": 43,
+    "precision": 0.942,
+    "recall": 0.533,
+    "f1": 0.681
+   },
+   "old_vs_pass2": {
+    "tp": 51,
+    "fp": 1,
+    "fn": 40,
+    "precision": 0.981,
+    "recall": 0.56,
+    "f1": 0.713
+   }
+  },
+  "full_corpus": {
+   "links": 6948,
+   "texts_with_a_link": 3151,
+   "links_by_method": {
+    "alias+context": 282,
+    "tag": 3091,
+    "arxiv": 531,
+    "alias": 2984,
+    "alias-variant": 42,
+    "title": 16,
+    "gliner-exact": 2
+   },
+   "unlinked_terms_total": 1731,
+   "unlinked_terms_note": "total printed by link_entities.py link; the file keeps the top 500"
+  }
+ },
+ "cluster_classifier": {
+  "n_labelled": 217,
+  "n_unlabelled": 98,
+  "chance_majority_class": 0.1382,
+  "llm_calls": 96,
+  "accuracy_all_answered": {
+   "emb_centroid_basic": 0.6406,
+   "emb_centroid_rich": 0.7327,
+   "emb_knn_basic": 0.576,
+   "emb_knn_rich": 0.7327,
+   "emb_lr_basic": 0.6452,
+   "emb_lr_rich": 0.6959,
+   "haiku3": 0.765,
+   "sonnet1": 0.7373,
+   "haiku3_top3": 0.7742,
+   "consensus": 0.7742
+  },
+  "haiku3_at_0.85": {
+   "in_sample": {
+    "threshold": 32.3333,
+    "coverage": 0.6682,
+    "precision": 0.8828,
+    "precision_ci95": [
+     0.8203,
+     0.9255
+    ]
+   },
+   "held_out_cv": {
+    "select_target": 0.85,
+    "precision": 0.8505,
+    "coverage": 0.7447
+   },
+   "recent_subset": {
+    "n": 76,
+    "coverage": 0.5921,
+    "precision": 0.9111
+   }
+  },
+  "applied": {
+   "arm": "haiku3",
+   "confidence_threshold": 32.3333,
+   "selection_target": "0.85",
+   "labelled_set_precision_in_sample": 0.8828,
+   "held_out_precision_cv": 0.8505,
+   "held_out_coverage_cv": 0.7447,
+   "n_unlabelled": 98,
+   "n_labelled_by_this_file": 52,
+   "coverage_unlabelled": 0.5306,
+   "confidence_scale": "10 x votes for the winning cluster (of 3) + mean certainty of those votes (1-3)"
+  },
+  "forward_split_embedding_accuracy": {
+   "emb_centroid_basic": 0.3684,
+   "emb_centroid_rich": 0.4605,
+   "emb_knn_basic": 0.3289,
+   "emb_knn_rich": 0.3947,
+   "emb_lr_basic": 0.3684,
+   "emb_lr_rich": 0.4079
+  }
+ },
+ "usage": {
+  "subagents": 6,
+  "headless children": 2533,
+  "tool calls (coordinator + subagents)": 617,
+  "tool calls (eval children)": 4331,
+  "API requests (coordinator + subagents)": 546,
+  "tokens, coordinator + subagents (measured)": 111704595,
+  "  of which cache reads": 109300871,
+  "  of which output": 621832,
+  "tokens, eval children (measured)": 32985272,
+  "tokens, batch children (estimated)": 9651900,
+  "tokens, total": 154341767,
+  "output tokens, total": 2194779
+ }
+}

@@ -6707,3 +6707,27 @@ a static model, check what shaped the table you want to beat: blink-8M's was sha
 pairs, not by its bge-base teacher. A token-at-a-time distill also gives a word fragment (`##ing`) the same vector as
 the whole word (`ing`). See
 [`shimmer-teacher/RESULTS.md`](shimmer-teacher/RESULTS.md).
+
+### A curated-page lift beats the choice of fusion when few targets sit among many snippets (uc-ontology-poc)
+
+Unity Catalog's ontology branch searched 174 curated pages and 6,108 synced snippets with one ranker. On 207
+held-out queries, the right page reached the top five 42% of the time with the branch's ranker, 61% with the
+leaf-ir embedder alone and 57% with a z-score hybrid of two-field BM25 and leaf-ir. Adding a fixed 2.0 to every
+page's fused score took the hybrid to 91% and left snippet recall where it was (0.55 against 0.56). A snippet that
+quotes a term often outscores the page that defines it, so the type of document needs its own term in the score.
+Ranking the short pages first also halved an agent's input tokens per question (Haiku 51k to 23k) at the same
+accuracy. Four smaller lessons from the same run:
+
+- **An all-terms keyword search returns nothing for a full sentence.** The branch's ranker scored 0.0 on 140
+  question-form queries; any OR-ed lexical or dense ranker scored above 0.88.
+- **Check a gazetteer linker before adding a span model.** Against a closed catalog of repos, skills,
+  experiments and papers, a gazetteer with an ambiguity test (one piece in the Ettin vocabulary, three
+  characters or fewer, ALLCAPS of a lowercase id) and a context score reached F1 0.90; GLiNER spans added 0.01
+  and produced 2 of 6,948 links alone. Their value was the list of frequent names with no entity yet.
+- **Score a one-pass LLM gold against a second pass first.** Sonnet agreed with itself at F1 0.85, which caps
+  what any linker can show against that gold; the linker's 0.91 on the test half already exceeds it, so its
+  remaining errors are within the gold's own noise.
+- **A search wrapper that returns None on a transport failure must not count it as a miss.** A server that
+  died mid-run read as recall 0.114 instead of 0.379 until the wrapper raised on None.
+
+See [`uc-ontology-poc/README.md`](uc-ontology-poc/README.md).

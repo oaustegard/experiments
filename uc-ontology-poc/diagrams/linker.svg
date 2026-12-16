@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 520" width="1040" height="520" role="img" aria-label="The entity linker: an alias list matched on token boundaries, a context score for ambiguous names, and GLiNER spans used as evidence and as a source of unlinked terms.">
+<title>The entity linker: an alias list matched on token boundaries, a context score for ambiguous names, and GLiNER spans used as evidence and as a source of unlinked terms.</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#66604f"/></marker><marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a8452f"/></marker></defs>
+<rect width="1040" height="520" fill="#f5f0e8"/>
+<text x="20" y="30" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1e2a4a" font-weight="bold" text-anchor="start">Entity linking into the catalog's mention tables</text>
+<rect x="600" y="18" width="22" height="14" rx="3" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="630" y="30" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">the branch or a standard tool</text>
+<rect x="830" y="18" width="22" height="14" rx="3" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="860" y="30" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">added in this experiment</text>
+<rect x="20" y="70" width="200" height="86" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="30" y="90" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">gazetteer</text>
+<text x="30" y="108" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">aliases per entity: slug,</text>
+<text x="30" y="124" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">README title, separator</text>
+<text x="30" y="140" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">variants (kokoro demo)</text>
+<rect x="20" y="176" width="200" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="30" y="196" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1e2a4a" font-weight="bold" text-anchor="start">text</text>
+<text x="30" y="214" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">memory, post or</text>
+<text x="30" y="230" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">experiment README</text>
+<rect x="20" y="266" width="200" height="86" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="30" y="286" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">GLiNER bi-base-v2.0</text>
+<text x="30" y="304" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">9 labels, threshold 0.3,</text>
+<text x="30" y="320" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">1,600-character chunks,</text>
+<text x="30" y="336" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">cached for 4,655 texts</text>
+<rect x="260" y="120" width="220" height="86" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="270" y="140" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">longest alias match</text>
+<text x="270" y="158" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">on token boundaries; a name</text>
+<text x="270" y="174" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">inside a longer identifier</text>
+<text x="270" y="190" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">does not count</text>
+<rect x="520" y="70" width="230" height="102" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="530" y="90" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">ambiguous?</text>
+<text x="530" y="108" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">one common word (one piece</text>
+<text x="530" y="124" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">in the Ettin vocabulary),</text>
+<text x="530" y="140" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">3 characters or fewer,</text>
+<text x="530" y="156" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">ALLCAPS of a lowercase id</text>
+<rect x="520" y="196" width="230" height="70" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="530" y="216" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">distinctive name</text>
+<text x="530" y="234" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">score 1.0: accept</text>
+<text x="530" y="250" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">spaced variant: 0.8</text>
+<rect x="790" y="70" width="236" height="196" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="800" y="90" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">context score</text>
+<text x="800" y="108" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">start at 0, add:</text>
+<text x="800" y="124" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">backticks  +0.7</text>
+<text x="800" y="140" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">path or file name  +0.6</text>
+<text x="800" y="156" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">sha, #n or '('  +0.6</text>
+<text x="800" y="172" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">cue word nearby  +0.5</text>
+<text x="800" y="188" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">GLiNER software span  +0.5</text>
+<text x="800" y="204" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">Capitalised, quoted  +0.3</text>
+<text x="800" y="220" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">accept at 1.0 (tuned)</text>
+<rect x="260" y="300" width="220" height="86" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="270" y="320" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">span string match</text>
+<text x="270" y="338" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">normalised span text</text>
+<text x="270" y="354" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">= an alias: link</text>
+<text x="270" y="370" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">(span score ≥ 0.7)</text>
+<rect x="520" y="300" width="230" height="86" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="530" y="320" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">unlinked terms</text>
+<text x="530" y="338" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">spans that match nothing,</text>
+<text x="530" y="354" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">ranked by texts: 1,731</text>
+<text x="530" y="370" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">candidate pages</text>
+<rect x="790" y="300" width="236" height="86" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="800" y="320" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">mention tables</text>
+<text x="800" y="338" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">(text, entity kind, entity id,</text>
+<text x="800" y="354" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">method): 6,948 links</text>
+<text x="800" y="370" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">in 3,151 of 4,655 texts</text>
+<rect x="20" y="410" width="200" height="70" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="30" y="430" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">arXiv ids, tags</text>
+<text x="30" y="448" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">pattern match; a memory</text>
+<text x="30" y="464" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">tag equal to an alias</text>
+<path d="M220,113 L258,150" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M220,211 L258,175" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M480,150 L518,121" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M480,175 L518,225" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M750,121 L788,121" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="769" y="113" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#66604f" font-weight="normal" text-anchor="middle" font-style="italic">yes</text>
+<path d="M750,231 L766,231 L766,343 L788,343" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M908,266 L908,298" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M220,309 L258,330" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M220,330 L240,330 L240,440 L640,440 L640,388" fill="none" stroke="#66604f" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<path d="M220,290 L245,290 L245,282 L778,282 L778,254 L788,254" fill="none" stroke="#66604f" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<text x="500" y="277" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#66604f" font-weight="normal" text-anchor="middle" font-style="italic">evidence</text>
+<path d="M480,343 L518,343" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M370,386 L370,470 L908,470 L908,388" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M220,445 L230,445 L230,492 L930,492 L930,388" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+</svg>

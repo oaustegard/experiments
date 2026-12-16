@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 600" width="1040" height="600" role="img" aria-label="The parts of the experiment and how they connect: four sources, a build step, the Unity Catalog server, two kinds of MCP server, the answering agent and the judge.">
+<title>The parts of the experiment and how they connect: four sources, a build step, the Unity Catalog server, two kinds of MCP server, the answering agent and the judge.</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#66604f"/></marker><marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a8452f"/></marker></defs>
+<rect width="1040" height="600" fill="#f5f0e8"/>
+<text x="20" y="30" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#1e2a4a" font-weight="bold" text-anchor="start">Ecosystem: sources, build, server, agents</text>
+<rect x="600" y="18" width="22" height="14" rx="3" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="630" y="30" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">the branch or a standard tool</text>
+<rect x="830" y="18" width="22" height="14" rx="3" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="860" y="30" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">added in this experiment</text>
+<rect x="14" y="50" width="196" height="470" rx="10" fill="none" stroke="#d5cfc3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="26" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#66604f" font-weight="bold" text-anchor="start">Sources</text>
+<rect x="26" y="80" width="172" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="36" y="100" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">Muninn memory store</text>
+<text x="36" y="118" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">4,799 memories after</text>
+<text x="36" y="134" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">tag and secret filters</text>
+<rect x="26" y="166" width="172" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="36" y="186" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">GitHub</text>
+<text x="36" y="204" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">93 repositories</text>
+<text x="36" y="220" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">119 Claude skills</text>
+<rect x="26" y="252" width="172" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="36" y="272" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">experiments repo</text>
+<text x="36" y="290" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">315-entry index</text>
+<text x="36" y="306" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">104 READMEs</text>
+<rect x="26" y="338" width="172" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="36" y="358" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">muninn.austegard.com</text>
+<text x="36" y="376" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">160 blog posts</text>
+<rect x="26" y="424" width="172" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="36" y="444" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">hub docs</text>
+<text x="36" y="462" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">20 operating docs</text>
+<rect x="236" y="50" width="232" height="470" rx="10" fill="none" stroke="#d5cfc3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="248" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#66604f" font-weight="bold" text-anchor="start">Build</text>
+<text x="248" y="86" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#66604f" font-weight="normal" text-anchor="start" font-style="italic">Python in the cloud session</text>
+<rect x="248" y="92" width="208" height="70" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="258" y="112" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">privacy screen</text>
+<text x="258" y="130" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">Haiku flags personal data,</text>
+<text x="258" y="146" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">fails closed: 4,391 kept</text>
+<rect x="248" y="172" width="208" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="258" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">tables</text>
+<text x="258" y="210" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">11 Parquet tables: parsing,</text>
+<text x="258" y="226" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">regex, Haiku columns</text>
+<rect x="248" y="252" width="208" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="258" y="272" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">ontology files</text>
+<text x="258" y="290" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">Turtle: model + 140 pages;</text>
+<text x="258" y="306" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">markdown snippet folders</text>
+<rect x="248" y="332" width="208" height="86" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="258" y="352" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">model-built labels</text>
+<text x="258" y="370" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">entity links (gazetteer,</text>
+<text x="258" y="386" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">GLiNER) · cluster votes ·</text>
+<text x="258" y="402" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">page synonyms</text>
+<rect x="248" y="428" width="208" height="70" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="258" y="448" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">eval harness</text>
+<text x="258" y="466" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">32 questions, 5 setups,</text>
+<text x="258" y="482" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">blind Sonnet judge</text>
+<path d="M198,120 L246,120" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M198,201 L224,201" fill="none" stroke="#66604f" stroke-width="1.5"/>
+<path d="M198,287 L224,287" fill="none" stroke="#66604f" stroke-width="1.5"/>
+<path d="M198,373 L224,373" fill="none" stroke="#66604f" stroke-width="1.5"/>
+<path d="M198,459 L224,459" fill="none" stroke="#66604f" stroke-width="1.5"/>
+<path d="M224,201 L224,459" fill="none" stroke="#66604f" stroke-width="1.5"/>
+<path d="M224,215 L246,215" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M224,295 L246,295" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M352,162 L352,170" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="494" y="50" width="250" height="470" rx="10" fill="none" stroke="#d5cfc3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="506" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#66604f" font-weight="bold" text-anchor="start">Unity Catalog, ontology branch</text>
+<text x="506" y="86" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#66604f" font-weight="normal" text-anchor="start" font-style="italic">built in GitHub Actions; run jailed, no network</text>
+<rect x="506" y="92" width="226" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="516" y="112" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">catalog muninn</text>
+<text x="516" y="130" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">11 external tables</text>
+<text x="516" y="146" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">7 domains keyed by tags</text>
+<rect x="506" y="172" width="226" height="86" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="516" y="192" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">knowledge store</text>
+<text x="516" y="210" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">179 pages: classes, properties,</text>
+<text x="516" y="226" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">relationships, definitions</text>
+<text x="516" y="242" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">6,108 snippets in 8 sources</text>
+<rect x="506" y="268" width="226" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="516" y="288" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">connectors</text>
+<text x="516" y="306" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">markdown_folder, csv_glossary</text>
+<text x="516" y="322" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">sync snippets, link tables</text>
+<rect x="506" y="348" width="226" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="516" y="368" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">KeywordRanker</text>
+<text x="516" y="386" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">every term must match,</text>
+<text x="516" y="402" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">no stemming, no page boost</text>
+<rect x="506" y="428" width="226" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="516" y="448" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">MCP endpoint</text>
+<text x="516" y="466" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">ontology_search,</text>
+<text x="516" y="482" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">ontology_get_asset_info</text>
+<path d="M456,207 L504,207" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="480" y="200" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#66604f" font-weight="normal" text-anchor="middle" font-style="italic">REST</text>
+<path d="M456,287 L504,220" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="478" y="268" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#66604f" font-weight="normal" text-anchor="middle" font-style="italic">import, sync</text>
+<rect x="770" y="50" width="256" height="470" rx="10" fill="none" stroke="#d5cfc3" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="782" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#66604f" font-weight="bold" text-anchor="start">Agent tools and agents</text>
+<rect x="782" y="92" width="232" height="70" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="792" y="112" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">SQL MCP</text>
+<text x="792" y="130" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">DuckDB over the build's</text>
+<text x="792" y="146" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">Parquet tables, read-only</text>
+<rect x="782" y="182" width="232" height="86" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="792" y="202" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">hybrid search MCP</text>
+<text x="792" y="220" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">BM25 + leaf-ir + page lift;</text>
+<text x="792" y="236" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">same tools and result shape;</text>
+<text x="792" y="252" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">reads proxied to the server</text>
+<rect x="782" y="292" width="232" height="86" rx="6" fill="#fbf8f2" stroke="#1e2a4a" stroke-width="1.4"/>
+<text x="792" y="312" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#1e2a4a" font-weight="bold" text-anchor="start">answering agent</text>
+<text x="792" y="330" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">Haiku or Sonnet, claude -p,</text>
+<text x="792" y="346" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">fresh per question, one of</text>
+<text x="792" y="362" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">five tool setups</text>
+<rect x="782" y="410" width="232" height="70" rx="6" fill="#fbf8f2" stroke="#a8452f" stroke-width="2.2"/>
+<text x="792" y="430" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#a8452f" font-weight="bold" text-anchor="start">judge</text>
+<text x="792" y="448" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">Sonnet, not told the setup:</text>
+<text x="792" y="464" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">right, half right or wrong</text>
+<path d="M732,463 L760,463 L760,350 L780,350" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="746" y="480" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#66604f" font-weight="normal" text-anchor="middle" font-style="italic">A3</text>
+<path d="M732,450 L756,450 L756,240 L780,240" fill="none" stroke="#a8452f" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrC)"/>
+<path d="M898,268 L898,290" fill="none" stroke="#a8452f" stroke-width="1.5" marker-end="url(#arrC)"/>
+<text x="918" y="284" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#a8452f" font-weight="normal" text-anchor="middle" font-style="italic">A4</text>
+<path d="M1014,127 L1022,127 L1022,335 L1016,335" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<path d="M898,378 L898,408" fill="none" stroke="#66604f" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="20" y="560" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">A0: no tools.  A1: read and grep the raw files.  A2: SQL only.  A3: the branch's MCP + SQL.  A4: the hybrid search MCP + SQL.</text>
+<text x="20" y="582" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#66604f" font-weight="normal" text-anchor="start">Dashed coral line: the hybrid MCP forwards ontology_get_asset_info and ontology_list_domains to the branch's server.</text>
+</svg>
