@@ -2,82 +2,94 @@
 
 ## Answer
 
-Datalab's Indra Tiny OCR runs in a browser tab at <https://austegard.com/experiments/indra-tiny/web/>. Its six networks, 952 KB in all, run on hand-written WGSL kernels with no onnxruntime. On all 10 test pages the page writes the same markdown as indra-ocr 1.3.1's Python package. <!-- @evidence[[results/parity.json#pages_same_markdown]] -->
+Datalab's Indra Tiny OCR turns a scan, photo or PDF into markdown in a browser tab at <https://austegard.com/experiments/indra-tiny/web/>. Its six networks, 952 KB in all, run on WGSL kernels written for it, with no onnxruntime. Given the same gray pixels, the browser writes the same markdown as Datalab's Python package, indra-ocr 1.3.1, on all 10 test pages. <!-- @evidence[[results/parity.json#pages_same_markdown]] --> Those pages test that match; reading accuracy is unscored.
 
-On a Mac in Chrome 158 (Apple metal-3 adapter), a page takes 352 to 1,170 ms once the models are loaded, and loading them takes 60 ms. <!-- @evidence[[results/parity.json#model_load_ms]] --> Without WebGPU the networks run in JavaScript on the CPU, which took 30.5 s for one page in a 4-vCPU container.
+On Oskar's Mac in Chrome 158 (WebGPU adapter "apple metal-3"), reading one document page takes 352 to 1,170 ms. Setting up the models takes 60 ms once their files are downloaded. <!-- @evidence[[results/parity.json#model_load_ms]] --> Without WebGPU the networks run in JavaScript on the CPU. That took 30.5 s for one page in a 4-vCPU cloud container.
 
 Indra Tiny's recognizer knows 1,697 characters, mostly Latin, Cyrillic, Devanagari, Greek and Bengali. It has no Chinese, Japanese, Korean, Thai, Arabic or Hebrew characters, and on those scripts it writes Latin look-alikes. <!-- @evidence[[results/vocab_scripts.json#chars]] -->
 
-[`indra-browser/`](../indra-browser/RESULTS.md), the full Indra model in the browser, reported 54 to 97 ms a page on a Mac on its own test pages. Indra Tiny's page runs two stages mostly in JavaScript on the CPU. The orientation stage, which includes a skew search, takes 191 to 272 ms on every page. The table reader takes up to 644 ms on pages that have tables.
+On the Mac, recognition takes 107 to 551 ms a page, turning the page upright and straightening it 191 to 272 ms, and the table reader up to 644 ms on pages with tables.
 
-Indra Tiny is also an OCR choice in [anything-to-text](https://austegard.com/web-utilities/anything-to-text.html).
+Indra Tiny is also an OCR choice in [Anything to Text](https://austegard.com/web-utilities/anything-to-text.html), austegard.com's in-browser file-to-text tool.
 
 ## Findings
 
-1. The JavaScript port reproduces the Python package on the same pixels. All 10 pages match on markdown, line count, every line's text, rotation and skew. (`results/parity.json`, `per_page.*.same_markdown`, `same_line_texts`) <!-- @evidence[[results/parity.json#pages]] --> The match holds for the same 8-bit gray pixels. A color PNG dropped on the page is converted with OpenCV's RGB-to-gray weights, while `cv2.imread(path, IMREAD_GRAYSCALE)`, which `run/ref.py` uses, goes through libpng's conversion. On `handwriting_letter.png` the two differ by one gray level on 44% of pixels, and the page then reads 24 lines where Python reads 25.
+1. Given the same pixels, the JavaScript port reproduces the Python package. All 10 pages match on markdown, line count, every line's text, rotation and skew. (`results/parity.json`, `per_page.*.same_markdown`, `same_line_texts`) <!-- @evidence[[results/parity.json#pages]] --> For this check the browser was fed the 8-bit gray pixels that `run/ref.py` saved, which skips the page's own color-to-gray step. That step uses OpenCV's RGB-to-gray weights. `run/ref.py` reads the file with `cv2.imread(path, IMREAD_GRAYSCALE)`, which uses libpng's conversion. On `handwriting_letter.png` the two conversions differ by one gray level on 44% of pixels. Dropped on the page as a PNG, that letter reads as 24 lines where Python reads 25.
 2. Each network matches its reference on seeded random inputs (`run/check_cpu.mjs`, `run/check_gpu.mjs`), and the recognizer's character ids match exactly.
-   - The WGSL executor stays within 1.84e-5 of the JavaScript CPU executor. It was checked on SwiftShader in headless Chromium (`results/check_gpu_swiftshader.txt`).
-   - The CPU executor stays within 1.53e-5 of onnxruntime-node (`results/check_cpu.txt`).
-3. On the Mac, the page times split by stage as follows (`results/parity.json`, `per_page.*.js_stage_ms`):
-   - Orientation and deskew take 191 to 272 ms on every page.
-   - Recognition takes 107 to 551 ms. It scales with the number of lines: 25 lines on `handwriting_letter`, 139 on `multi_column`.
-   - Line detection takes 37 to 96 ms.
-   - The table reader takes 170 to 644 ms on the four pages where it finds a table.
-   - A batch of 16 line crops, 400 pixels wide, goes through the recognizer in 37 ms. <!-- @evidence[[results/parity.json#rec_batch_16x400_ms]] -->
-4. The orientation stage runs the orientation network on the GPU and a skew search on the CPU. The search rotates a 150-pixel thumbnail 46 times, then an 800-pixel thumbnail about 24 to 37 times, and scores the row profile of each rotation. In a 4-vCPU Linux container the search alone takes 529 to 935 ms a page (`results/skew_cpu.json`). <!-- @evidence[[results/skew_cpu.json#skew_ms_max]] --> indra-browser runs the same kind of sweep on the GPU; that port has not been tried here.
-5. With the CPU backend (`?backend=cpu`), `tilted_memo` took 30.5 s in headless Chromium in the same container: 4.6 s for orientation, 8.5 s for detection and 17.3 s for recognition (`results/page_smoke_cpu.txt`).
-6. Eight of the ten test pages are the example images in the datalab-to/indra repository, and Datalab drew its layout boxes and labels onto most of them. Indra Tiny reads those labels as text, for example "Section-Header". Four pages are mostly Chinese, Korean or Thai, which come out as Latin look-alikes because those scripts are not in Indra Tiny's vocabulary (`results/vocab_scripts.json`). The Python package writes the same output, so these pages test parity only. (`results/parity.json`)
+   - The WebGPU executor's largest absolute difference from the JavaScript CPU executor is 1.84e-5. This was checked in headless Chromium on SwiftShader, Chromium's software implementation of WebGPU (`results/check_gpu_swiftshader.txt`).
+   - The CPU executor's largest absolute difference from onnxruntime-node is 1.53e-5 (`results/check_cpu.txt`).
+3. On the Mac, each stage's time per page is in `results/parity.json`, `per_page.*.js_stage_ms`:
+   - Orientation and deskew: 191 to 272 ms on every page.
+   - Recognition: 107 to 551 ms. It grows with the number of lines, from 107 ms for the 25 lines of `handwriting_letter` to 551 ms for the 139 lines of `multi_column`.
+   - Line detection: 37 to 96 ms.
+   - Reading order: 5 to 13 ms.
+   - The table reader: 170 to 644 ms on the four pages where it finds a table.
+   - The recognizer takes 37 ms for a batch of 16 line crops 400 pixels wide, which sets the cost of one recognition step. <!-- @evidence[[results/parity.json#rec_batch_16x400_ms]] -->
+4. The orientation stage runs the orientation network on the GPU and a skew search on the CPU. The search rotates a 150-pixel thumbnail 46 times, then an 800-pixel thumbnail about 24 to 37 times, and scores the row profile of each rotation. In the 4-vCPU container the search alone takes 529 to 935 ms a page (`results/skew_cpu.json`). <!-- @evidence[[results/skew_cpu.json#skew_ms_max]] --> Its share of the Mac's 191 to 272 ms was not measured. Running the search on the GPU has not been tried.
+5. With the CPU backend (`?backend=cpu`), `tilted_memo` took 30.5 s in headless Chromium in the container: 4.6 s for orientation, 8.5 s for detection and 17.3 s for recognition (`results/page_smoke_cpu.txt`).
+6. The ten test pages are listed below. Datalab drew its layout boxes and labels onto most of its example images, and Indra Tiny reads those labels as text, for example "Section-Header". `chinese_essay`, `korean_letter`, `scan` and `thai_calendar` are mostly in scripts outside Indra Tiny's vocabulary (`results/vocab_scripts.json`). They come out as Latin look-alikes, in Python and in the browser alike.
+
+| page | size (px) | content | from datalab-to/indra |
+|---|---|---|---|
+| `chinese_essay` | 900 x 1273 | Chinese essay, layout labels drawn on | `assets/examples/` |
+| `handwriting_letter` | 900 x 1273 | English handwritten letter, labels drawn on | `assets/examples/` |
+| `korean_letter` | 900 x 1272 | Korean letter with English letterhead, labels drawn on | `assets/examples/` |
+| `multi_column` | 900 x 1200 | English multi-column article, labels drawn on | `assets/examples/` |
+| `rotated_letter` | 900 x 1173 | English report page, labels drawn on | `assets/examples/` |
+| `table_pmc` | 900 x 1168 | English medical table, labels drawn on | `assets/examples/` |
+| `thai_calendar` | 900 x 1273 | Thai academic calendar table, labels drawn on | `assets/examples/` |
+| `tilted_memo` | 900 x 963 | English government memo photographed at 30° | `assets/examples/` |
+| `equations` | 1654 x 2339 | English math paper page | `examples/samples/` |
+| `scan` | 1653 x 2337 | Korean letter scan | `examples/samples/` |
 
 ## Method
 
-**Reference.** `run/ref.py` runs indra-ocr 1.3.1 (`pip install indra-ocr==1.3.1`) with `OrtOCR(models, threads=1)` and its defaults:
+**Reference.** `run/ref.py` runs indra-ocr 1.3.1 (`pip install indra-ocr==1.3.1`) with `OrtOCR(models, threads=1)` and its default settings. Those drop running headers and footers (`furniture=False`), which is also the browser page's default ("keep page headers and footers" unchecked). Indra Tiny has no word models, math reader or picture detector, so none of those run. `run/ref.py` reads the ten pages listed above from Datalab's [datalab-to/indra](https://github.com/datalab-to/indra) repository and saves each one's 8-bit gray pixels and the Python result. Every CPU-only run, the Python reference included, ran in a 4-vCPU Linux cloud container. The Python timings in `results/parity.json` come from that container, not the Mac, so they are not a speed comparison.
 
-- no running headers and footers (`furniture=False`);
-- no word models, no math and no picture channel.
-
-It runs on 8 example images from the [datalab-to/indra](https://github.com/datalab-to/indra) repository (`assets/examples/*.png`) and the 2 in `examples/samples/`. For each page it saves the 8-bit gray input and the Python result. All CPU-only runs, the Python reference included, ran in a 4-vCPU Linux container used for this work. The Python timings in `results/parity.json` come from that container, not the Mac, so they are not a speed comparison.
-
-**Models.** The six ONNX files in `web/models/` are Datalab's [`datalab-to/indra-tiny`](https://huggingface.co/datalab-to/indra-tiny), unchanged:
+**Models.** The page reads Datalab's [`datalab-to/indra-tiny`](https://huggingface.co/datalab-to/indra-tiny) files, unchanged, from Cloudflare R2 storage. `run/fetch_models.sh` puts a local copy in `web/models/` for the checks.
 
 | file | role |
 |---|---|
 | `det.onnx` (111 KiB) | line detector |
-| `rec.onnx` (291 KiB) | CTC recognizer, 1,697 characters |
-| `orient.onnx` (59 KiB) | page orientation, 5 classes |
-| `order.onnx` (273 KiB) | reading-order and layout transformer; it also sees line thumbnails |
+| `rec.onnx` (291 KiB) | CTC recognizer: 1,697 characters plus the CTC blank, so 1,698 outputs a frame |
+| `orient.onnx` (59 KiB) | page orientation: upright, turned 90°, 180° or 270°, or vertical text |
+| `order.onnx` (273 KiB) | reading-order and layout transformer; it also sees a thumbnail of each line |
 | `tsr_split.onnx` (77 KiB) | table row and column separators |
-| `tsr_rel.onnx` (140 KiB) | table cell relations |
+| `tsr_rel.onnx` (140 KiB) | which words share a table cell, row or column |
 
-Together they are 952 KiB, which Datalab and this write-up call 952 KB.
+`meta.json` holds the vocabulary and settings. `table_verify.json` holds the weights of a logistic classifier that turns blocks which only look like tables back into text.
 
-`meta.json` holds the vocabulary and settings. `table_verify.json` holds the table verifier's logistic weights.
-
-**Engine.** The engine is written fresh for this experiment:
+**Engine.** Three modules run the networks:
 
 - `web/onnx.js` reads the ONNX protobuf.
 - `web/graph.js` folds constants and runs the graph on the CPU. It is both the reference executor and the fallback.
-- `web/wgsl.js` runs the remaining graph on WebGPU, one WGSL kernel per op family. 1x1 convolutions run as matrix multiplies, and reductions over short rows use one thread per output.
-- The recognizer gets two extra nodes, Softmax and ReduceMax, so the browser reads back the peak probability of each frame instead of the 1,698-way logits.
+- `web/wgsl.js` runs the rest of the graph on WebGPU, with one WGSL kernel per op family. It runs 1x1 convolutions as matrix multiplies and gives reductions over short rows one thread per output.
 
-**Pipeline.** `web/tiny.js` ports the tiny path of `indra_ocr/pipeline.py`:
+When the recognizer loads, the page appends two nodes to its graph in memory, Softmax and ReduceMax. The browser then reads back one peak probability per frame instead of 1,698 logits.
 
-- skew search and orientation, including the 1.3.1 rule that sends sideways pages to a read-and-compare;
-- tiled detection for pages whose long side exceeds 4,096 pixels;
-- recognition with a line confidence floor of 0.5;
-- reading order with line thumbnails;
+**Pipeline.** `web/tiny.js` ports the code path that indra-ocr 1.3.1 runs for the tiny models:
+
+- skew search, then orientation. When the orientation network is unsure and leans sideways, the page is read turned each way and the most confident reading wins.
+- line detection, in tiles for pages whose long side exceeds 4,096 pixels;
+- recognition. A line whose mean peak probability is below 0.5 is kept with empty text.
+- reading order and layout labels;
 - tables.
 
-`web/tables.js` ports `table_rel.py` and `table_verify.py`. `web/layout.js`, `web/text.js`, `web/imgproc.js` and `web/uprops.js` come from `indra-browser/`. Two patches were needed:
+`web/tables.js` ports indra-ocr's `table_rel.py` and `table_verify.py`. Four modules are shared with [`indra-browser/`](../indra-browser/RESULTS.md), the full Indra model in the browser:
 
-- `uprops.js` gained the Unicode punctuation, symbol and Latin-name bits that the table word ids use. Exceptions to its regex approximations are taken from Python's `unicodedata` in `web/models/uexc.json`, by `run/unicode_props.py` and `run/unicode_exceptions.mjs`.
-- `layout.js` gained the table blocks.
+- `web/layout.js` turns the reading-order output into markdown;
+- `web/text.js` decodes the recognizer's output, flips right-to-left runs and joins lines;
+- `web/imgproc.js` resizes, rotates and crops images as OpenCV does;
+- `web/uprops.js` answers Unicode property questions.
+
+`web/models/uexc.json` lists the characters where `uprops.js`'s regex approximations disagree with Python's `unicodedata`. `run/unicode_props.py` and `run/unicode_exceptions.mjs` regenerate it.
 
 **Checks.**
 
 - `run/check_cpu.mjs`: the CPU executor against onnxruntime-node.
-- `run/check_gpu.mjs`: the WGSL executor against the CPU executor, in headless Chromium.
+- `run/check_gpu.mjs`: the WebGPU executor against the CPU executor, in headless Chromium.
 - `run/check_pages.mjs`: whole pages against the reference, in headless Chromium.
-- `run/bridge/job.js`, sent by `run/bridge/submit.sh` over the GPU bridge to Oskar's Mac. It runs every page twice and times the second pass. `run/summarize.py` turns its result into `results/parity.json`.
+- `run/bridge/job.js` measures real GPU timings. `run/bridge/submit.sh` sends it through the GPU bridge, a job queue that runs browser code on Oskar's Mac. The job runs every page twice and times the second pass. `run/summarize.py` turns its result into `results/parity.json`.
 - `run/skew_time.mjs`: times the skew search.
 - `run/page_smoke.mjs`: drives `web/index.html` itself.
 
@@ -85,10 +97,11 @@ Together they are 952 KiB, which Datalab and this write-up call 952 KB.
 
 ### 2026-12-16
 
-Datalab released Indra Tiny under Apache-2.0 with indra-ocr 1.3.1, tagged 2026-12-15. Oskar asked for a dedicated page and an anything-to-text option, and then for a WGSL port rather than onnxruntime-web. The port and the checks were done in one Claude Code on the web session.
+Datalab released Indra Tiny under Apache-2.0 with indra-ocr 1.3.1, tagged 2026-12-15. Oskar asked for a dedicated page and an Anything to Text option, with the networks on WGSL kernels. The port and the checks were done in one Claude Code on the web session.
 
 - Two bugs had to be fixed before the page matched Python.
   - A Resize kernel read its scales from the wrong word of the parameter buffer, which broke the detector and the table splitter.
   - The table reader's morphological run test did not match OpenCV's opening.
 - The headless SwiftShader run matched Python on the first 5 pages before it was stopped to save time.
 - The Mac run through the GPU bridge (job `indra-tiny-1`) then matched on all 10 pages.
+- The model files moved from the repository to R2 the same day, as they have for the other experiments' weights.

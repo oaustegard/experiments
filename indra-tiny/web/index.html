@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Indra Tiny: page to markdown in under a megabyte</title>
+<title>Indra Tiny: page to markdown with a 1 MB OCR model</title>
 <meta name="description" content="Datalab's Indra Tiny OCR (six models, under 1 MB, Apache-2.0) in your browser tab: a scanned page or PDF turned into markdown on your GPU.">
-<meta property="og:title" content="Indra Tiny: page to markdown in under a megabyte">
+<meta property="og:title" content="Indra Tiny: page to markdown with a 1 MB OCR model">
 <meta property="og:description" content="Datalab's Apache-2.0 OCR model set, 952 KB of ONNX, running on hand-written WebGPU kernels in the tab.">
 <meta property="og:image" content="https://austegard.com/experiments/og/indra-tiny.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,7 +21,7 @@
   smallest OCR model set, finds the text lines, reads them, puts them in reading order and writes markdown with headings,
   lists and tables, all inside this tab: the page is not uploaded anywhere. Its six models weigh 952 KB together and are
   Apache-2.0, weights included. They run here on WebGPU kernels written for this page. A browser without WebGPU runs the same
-  models on the CPU, which is much slower. It reads Latin, Cyrillic, Greek, Devanagari and Bengali script; Chinese,
+  models on the CPU, at tens of seconds a page. It reads Latin, Cyrillic, Greek, Devanagari and Bengali script; Chinese,
   Japanese, Korean, Arabic, Hebrew and Thai need the full <a href="../../indra-browser/web/">Indra</a>.</p>
 </header>
 
@@ -68,10 +71,10 @@
   and column separators, and one decides which words share a cell, a row or a column. A logistic check then turns blocks
   that only look like tables back into text. The pipeline is a JavaScript port of Datalab's
   <a href="https://pypi.org/project/indra-ocr/">indra-ocr</a> 1.3.1. It reads the ONNX files as published and runs
-  them on hand-written WGSL kernels. Given the same gray pixels, it wrote the same markdown as the Python package on all ten test pages.
+  them on hand-written WGSL kernels. It wrote the same markdown as the Python package on all ten test pages when both read the same gray pixels.
   Write-up: <a href="https://github.com/oaustegard/experiments/blob/main/indra-tiny/RESULTS.md">indra-tiny/RESULTS.md</a>.</p>
   <p>The models are Datalab's <a href="https://huggingface.co/datalab-to/indra-tiny">indra-tiny</a> v1, served
-  unchanged under the Apache License 2.0 (<a href="models/LICENSE.txt">license text</a>). Build <code id="build"></code>.</p>
+  unchanged under the Apache License 2.0 (<a href="https://huggingface.co/datalab-to/indra-tiny/blob/main/LICENSE">license text</a>). Build <code id="build"></code>.</p>
 </footer>
 </main>
 <script src="../../gpu-bridge/web/relay.js"></script>

@@ -101,6 +101,12 @@ Absent that mount, `METHODS.md` is the whole index.
 | `_lib/pages_site.py` | builds the GitHub Pages site from `pages.json` |
 | `_lib/wgsl/` | WebGPU kernel library and runtime for the WGSL engines, frozen: it now lives in [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit), and a new engine vendors a release from there. Its README lists the pages still on this copy and how to move one |
 
+**WebGPU kernels come from [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit).** Oskar, 2026-12-16:
+start using it. A page that runs WGSL vendors a pinned release into its own directory (`python3 vendor.py
+<page>/webgpu-kit --version vX.Y.Z` from a webgpu-kit checkout; `--check` verifies the copy). An op or kernel the
+kit lacks is added to webgpu-kit with a parity case, released, and vendored back: it is not written as page-local
+WGSL, and a vendored copy is never edited. Read the kit's README before designing an engine.
+
 Experiment scripts run directly and are not a package, so the repo root has
 to go on `sys.path` first:
 
@@ -193,12 +199,29 @@ other 86 predate the rule and fail the lint until retrofitted.
    austegard.com search index (oaustegard.github.io `scripts/site-search/`, nightly at 04:41 UTC) crawls every
    page in them as kind `experiment` with the entry's title and blurb. Nothing to do per page; to see a new page
    in search before the next nightly run, dispatch `build-site-search.yml` in oaustegard.github.io.
-   **Every entry needs a link-preview image** (Oskar: "we always need an og:image"): `og/<slug>.jpg`, 1200x630,
-   made by `NODE_PATH=$(npm root -g) node _lib/og_cards.mjs` (screenshots the page into a card; `--only slug` for
-   one entry; `og/overrides.json` forces a text-only card for a page that renders blank headless). The build fails
-   without it, adds the Open Graph tags to any listed page that lacks them, and shows the image on the index.
+   **Every entry needs a link-preview image** (Oskar: "we always need an og:image"), `og/<slug>.jpg`, 1200x630,
+   and it is designed for that page. Oskar, 2026-12-16, on the cards here being all "the same 2-column format, a
+   black headline on white background, and then a page preview": be less formulaic. Follow Fun and Games on
+   austegard.com: a full-bleed frame of the thing itself (the rendered scene, the tool mid-task, the output it
+   produced), or a card with its own palette, typeface and a picture of what the page does, as the Bluesky tool
+   previews were redesigned on 2026-12-06. Use real output, not invented content, and keep the page's name legible.
+   Write the card as HTML in `og/src/<slug>/card.html` with its assets beside it and render it with
+   `NODE_PATH=$(npm root -g) node og/src/render.mjs $PWD/og/src/<slug>/card.html og/<slug>.jpg`; `og/src/indra-tiny/`
+   is an example. `_lib/og_cards.mjs` (the two-column template: page screenshot beside title and blurb) is the
+   fallback for a page there is no time to design; it skips any entry that already has an image. The build fails
+   without an image, adds the Open Graph tags to any listed page that lacks them, and shows the image on the index.
    A page may ship its own and name it in `image`. Entries sharing an `experiment` need distinct `slug`s.
-5. Regenerable artifacts (logs, checkpoints, large caches, downloaded models)
+5. **Model weights live on R2, never in git or the Pages bundle.** Oskar, 2026-12-16: weights are "always now on
+   R2". Upload to bucket `austegard-media` under `models/<experiment>/<path the page reads>` (claude-workspace
+   `scripts/embstore.py` `_put(key, Path, ctype)`), and have the page read them from
+   `https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/<experiment>/...`. This holds for every size,
+   ONNX files, packs and JSON tables that belong to a model included; a licence file may stay in git beside the code.
+   The bucket's CORS allows only `https://austegard.com`, so a local or headless test adds the header with a
+   Playwright route, or reads a local copy through a `?models=` style parameter. Keep that local copy out of git
+   with the experiment's `.gitignore` and give the experiment a fetch script (`indra-tiny/run/fetch_models.sh`).
+   `_lib/pages_site.py` does not ship `.onnx` at all. Before moving files out of git, search `pages.json` and other
+   pages (Anything to Text in oaustegard.github.io loads several experiments' models) for every reader of the old path.
+6. Regenerable artifacts (logs, checkpoints, large caches, downloaded models)
    into a `.gitignore` **inside that experiment's directory** — the
    convention here is per-experiment, there is no root `.gitignore`.
 

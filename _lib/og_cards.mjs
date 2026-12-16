@@ -3,6 +3,7 @@
 //   NODE_PATH=$(npm root -g) node _lib/og_cards.mjs [--only slug,slug] [--force]
 // Without --force an entry that already has an image is skipped. og/overrides.json sets, per slug,
 //   {"mode":"text"} to skip the screenshot, {"wait":ms} for a slow page, {"viewport":[w,h]} for the screenshot size.
+//   This two-column template is the FALLBACK. The default is a card designed for the page: og/src/<slug>/card.html, rendered by og/src/render.mjs (see CLAUDE.md, pages).
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
 import {readFileSync, writeFileSync, existsSync, mkdirSync, statSync} from 'node:fs';

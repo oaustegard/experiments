@@ -18,7 +18,7 @@ const PDF_DOC_OPTS = {
 };
 
 
-const BUILD = "2026-12-16-indra-tiny"; /* keep equal to anything-to-text_build.json */
+const BUILD = "2026-12-16-indra-tiny-r2"; /* keep equal to anything-to-text_build.json */
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "anything-to-text", build: BUILD });
 window.a2tRelay = relay; /* the transcriber module below logs through the same relay */
 /* a cached copy of an older build reloads itself once */
@@ -205,6 +205,7 @@ let indraError = null;
    Devanagari and Bengali; layout, reading order and tables (tsr_split + tsr_rel) as Markdown.
    The same page object as Indra's, so recognizeIndra reads it. */
 const TINY_BASE = "https://austegard.com/experiments/indra-tiny/web/";
+const TINY_MODELS = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-tiny/models/";   /* R2, like INDRA_MODELS */
 let tinyReader = null, tinyLoading = null;
 async function ensureIndraTiny() {
   if (tinyReader) return tinyReader;
@@ -213,10 +214,10 @@ async function ensureIndraTiny() {
       setStatus("Loading Indra Tiny (952 KB on first run)...");
       const mod = await import(window.TINY_URL || TINY_BASE + "tiny.js");
       let r;
-      try { r = await mod.IndraTiny.load(TINY_BASE + "models/", { log: m => console.log("[indra-tiny]", m), furniture: true }); }
+      try { r = await mod.IndraTiny.load(TINY_MODELS, { log: m => console.log("[indra-tiny]", m), furniture: true }); }
       catch (e) {
         relay.warn("indra tiny: WebGPU failed, using the CPU", { e: (e && e.message) || String(e) });
-        r = await mod.IndraTiny.load(TINY_BASE + "models/", { log: m => console.log("[indra-tiny]", m), furniture: true, backend: "cpu" });
+        r = await mod.IndraTiny.load(TINY_MODELS, { log: m => console.log("[indra-tiny]", m), furniture: true, backend: "cpu" });
       }
       relay.log("indra tiny ready", { backend: r.backend, gpu: r.gpuLabel || null, ms: Math.round(r.loadMs) });
       return r;

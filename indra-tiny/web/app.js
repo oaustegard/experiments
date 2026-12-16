@@ -2,7 +2,10 @@
 // its lines boxed and the markdown out. Logs go through relay.js (?log=1 on Oskar's devices).
 import { IndraTiny } from "./tiny.js";
 
-const BUILD = "2026-12-16-a"; // keep equal to build.json
+const BUILD = "2026-12-16-b"; // keep equal to build.json
+// Datalab's model files live on R2 (austegard-media), not in the Pages bundle; the bucket's CORS allows
+// austegard.com. ?models=models/ reads a local copy instead (run/fetch_models.sh puts one in web/models/).
+const MODELS = new URLSearchParams(location.search).get("models") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-tiny/models/";
 // ?backend=cpu runs the models on the CPU executor even with WebGPU
 const BACKEND = new URLSearchParams(location.search).get("backend") || null;
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
@@ -51,12 +54,12 @@ async function boot() {
     status("Loading the models…", "", null);
     const t0 = performance.now();
     try {
-      ocr = await IndraTiny.load("models/", { fetchBytes, log: (m) => relay.log(m), backend: BACKEND });
+      ocr = await IndraTiny.load(MODELS, { fetchBytes, log: (m) => relay.log(m), backend: BACKEND });
     } catch (e) {
       if (BACKEND === "cpu") throw e;
       relay.warn("WebGPU failed, using the CPU", { e: String(e) });
       fetched = 0;
-      ocr = await IndraTiny.load("models/", { fetchBytes, log: (m) => relay.log(m), backend: "cpu" });
+      ocr = await IndraTiny.load(MODELS, { fetchBytes, log: (m) => relay.log(m), backend: "cpu" });
     }
     const ms = performance.now() - t0;
     const where = ocr.backend === "gpu" ? `on WebGPU${ocr.gpuLabel ? ` (${ocr.gpuLabel})` : ""}` : "on the CPU (no WebGPU here, so pages take a while)";
