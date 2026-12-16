@@ -1,0 +1,18 @@
+det: warm 856 ms, {"cpuOps":24,"reads":0,"dispatches":236}
+  out [1,3,96,128] vs [1,3,96,128] maxdiff 9.54e-6 (|ref| 31.34) exact 5762/36864
+rec: warm 911 ms, {"cpuOps":98,"reads":0,"dispatches":826}
+  ids [3,36] vs [3,36] maxdiff 0.00e+0 (|ref| 0.00) exact 108/108
+  lengths [3] vs [3] maxdiff 0.00e+0 (|ref| 36.00) exact 3/3
+  logits [3,36,1698] vs [3,36,1698] maxdiff 1.84e-5 (|ref| 10000.00) exact 118366/183384
+orient: warm 4858 ms, {"cpuOps":0,"reads":0,"dispatches":969}
+  p [1,5] vs [1,5] maxdiff 5.96e-8 (|ref| 0.84) exact 0/5
+order: warm 220 ms, {"cpuOps":122,"reads":0,"dispatches":1272}
+  a [1,23,23] vs [1,23,23] maxdiff 6.20e-6 (|ref| 11.08) exact 51/529
+  cls [1,23,10] vs [1,23,10] maxdiff 5.96e-6 (|ref| 10.02) exact 13/230
+  same [1,23,23] vs [1,23,23] maxdiff 6.20e-6 (|ref| 8.47) exact 44/529
+  tab [1,3,23,23] vs [1,3,23,23] maxdiff 5.01e-6 (|ref| 7.41) exact 144/1587
+tsr_split: warm 266 ms, {"cpuOps":24,"reads":0,"dispatches":1556}
+  logits [1,3,48,80] vs [1,3,48,80] maxdiff 3.81e-6 (|ref| 9.24) exact 773/11520
+tsr_rel: warm 140 ms, {"cpuOps":97,"reads":0,"dispatches":1756}
+  pair [1,3,31,31] vs [1,3,31,31] maxdiff 5.72e-6 (|ref| 56.83) exact 538/2883
+  tag [1,31,2] vs [1,31,2] maxdiff 5.25e-6 (|ref| 7.44) exact 10/62

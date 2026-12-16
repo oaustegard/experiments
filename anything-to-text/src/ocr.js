@@ -18,7 +18,7 @@ const PDF_DOC_OPTS = {
 };
 
 
-const BUILD = "2026-11-29-coltext-stretch"; /* keep equal to anything-to-text_build.json */
+const BUILD = "2026-12-16-indra-tiny"; /* keep equal to anything-to-text_build.json */
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "anything-to-text", build: BUILD });
 window.a2tRelay = relay; /* the transcriber module below logs through the same relay */
 /* a cached copy of an older build reloads itself once */
@@ -45,6 +45,9 @@ const SECONDS_PER_PAGE = 10;   /* skill estimate: ~10s/page on CPU */
 const LOAD_SECONDS = 6;        /* one-time model load */
 const INDRA_SECONDS_PER_PAGE = 1;  /* Indra on WebGPU: 0.1-0.5 s per page warm, plus rendering */
 const INDRA_LOAD_SECONDS = 4;
+const TINY_SECONDS_PER_PAGE = 2;   /* Indra Tiny on WebGPU; without WebGPU it runs on the CPU, about a minute a page */
+const TINY_CPU_SECONDS_PER_PAGE = 60;
+const TINY_LOAD_SECONDS = 1;
 const OCRIA_SECONDS_PER_PAGE = 4;  /* OCRia-nano in single-threaded WebAssembly: 1-8 s per scanned page; about 1 s on WebGPU */
 const OCRIA_LOAD_SECONDS = 10;
 const NEMOTRON_SECONDS_PER_PAGE = 40; /* Nemotron Parse on WebGPU: encoder plus about 1-3k decoder tokens per dense page */
@@ -129,12 +132,15 @@ async function loadV6Dict(url) {
    and flagged lines it reads confidently come back as LaTeX ($...$, display equations as
    $$...$$). On fetches both at once; Off fetches neither. */
 const INDRA_BASE = "https://austegard.com/experiments/indra-browser/web/";
+/* indra-browser keeps its weights on R2 (austegard-media), not in the Pages bundle; the bucket's CORS allows
+   austegard.com. The old models/mix8/ path under INDRA_BASE now returns 404. */
+const INDRA_MODELS = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-browser/models/mix8/";
 let indra = null;              /* lazy Indra reader */
 let indraLoading = null;
 /* The page reads with two models when Compare is on: the primary ("tier") and the compare
    model ("ocr-vs"). Engine functions take the model name rather than reading a select. */
 const tierSel = document.getElementById("tier"), vsSel = document.getElementById("ocr-vs");
-const OCR_LABEL = { indra: "Indra", ocria: "OCRia-nano-1", tiny: "PP-OCRv6 tiny", small: "PP-OCRv6 small", tesseract: "Tesseract", nemotron: "Nemotron 3.5 Parse" };
+const OCR_LABEL = { indra: "Indra", indratiny: "Indra Tiny", ocria: "OCRia-nano-1", tiny: "PP-OCRv6 tiny", small: "PP-OCRv6 small", tesseract: "Tesseract", nemotron: "Nemotron 3.5 Parse" };
 function primaryModel() { return tierSel.value; }
 function compareModel() { const v = vsSel.value; return v && v !== tierSel.value ? v : null; }
 /* Tesseract on WebGPU: the tesseract-gpu experiment's reader, loaded from the experiments site on first use. */
@@ -165,7 +171,7 @@ async function ensureIndra() {
     indraLoading = (async () => {
       setStatus("Loading Indra OCR (about 2.3 MB on first run)...");
       const mod = await import(INDRA_BASE + "indra.js");
-      const r = await mod.Indra.load(INDRA_BASE + "models/mix8/", {
+      const r = await mod.Indra.load(INDRA_MODELS, {
         math: mathMode(),
         log: m => {
           console.log("[indra]", m);
@@ -191,6 +197,35 @@ async function ensureIndra() {
   }
 }
 let indraError = null;
+
+/* ---------- Indra Tiny engine ----------
+   Datalab's Indra Tiny (datalab-to/indra-tiny, Apache-2.0): six ONNX models, 952 KB, read by
+   oaustegard/experiments indra-tiny, a JS port of indra-ocr 1.3.1's pipeline that runs the
+   graphs on its own WGSL kernels (or a CPU executor without WebGPU). Latin, Cyrillic, Greek,
+   Devanagari and Bengali; layout, reading order and tables (tsr_split + tsr_rel) as Markdown.
+   The same page object as Indra's, so recognizeIndra reads it. */
+const TINY_BASE = "https://austegard.com/experiments/indra-tiny/web/";
+let tinyReader = null, tinyLoading = null;
+async function ensureIndraTiny() {
+  if (tinyReader) return tinyReader;
+  if (!tinyLoading) {
+    tinyLoading = (async () => {
+      setStatus("Loading Indra Tiny (952 KB on first run)...");
+      const mod = await import(window.TINY_URL || TINY_BASE + "tiny.js");
+      let r;
+      try { r = await mod.IndraTiny.load(TINY_BASE + "models/", { log: m => console.log("[indra-tiny]", m), furniture: true }); }
+      catch (e) {
+        relay.warn("indra tiny: WebGPU failed, using the CPU", { e: (e && e.message) || String(e) });
+        r = await mod.IndraTiny.load(TINY_BASE + "models/", { log: m => console.log("[indra-tiny]", m), furniture: true, backend: "cpu" });
+      }
+      relay.log("indra tiny ready", { backend: r.backend, gpu: r.gpuLabel || null, ms: Math.round(r.loadMs) });
+      return r;
+    })();
+    tinyLoading.catch(() => { tinyLoading = null; });
+  }
+  tinyReader = await tinyLoading;
+  return tinyReader;
+}
 /* RGBA canvas -> 8-bit gray with OpenCV's RGB->GRAY weights in 14-bit fixed point, the
    conversion Indra was scored with. */
 function canvasToGray(canvas) {
@@ -200,8 +235,8 @@ function canvasToGray(canvas) {
   for (let i = 0; i < w * h; i++) g[i] = (rgba[4 * i] * 4899 + rgba[4 * i + 1] * 9617 + rgba[4 * i + 2] * 1868 + 8192) >> 14;
   return { w, h, data: g };
 }
-async function recognizeIndra(pg, canvas) {
-  const page = await indra.read(canvasToGray(canvas));
+async function recognizeIndra(pg, canvas, reader = indra, engine = "indra") {
+  const page = await reader.read(canvasToGray(canvas));
   /* boxes are [x0, y0, x1, y1] in the upright page Indra read; a page it turned by 90 or
      270 degrees has its width and height swapped */
   const [sw, sh] = page.vertical ? [page.size[1], page.size[0]] : page.size;
@@ -219,10 +254,10 @@ async function recognizeIndra(pg, canvas) {
   pg.turned = !!(page.rotation || page.vertical);
   pg.markdown = page.markdown;
   pg.text = page.markdown || pg.lines.join("\n");
-  pg.engine = "indra";
-  console.log("[indra]", pg.image, page.lines.length + " lines", page.rotation ? "turned " + page.rotation : "", page.skew ? "skew " + page.skew : "", page.timings);
+  pg.engine = engine;
+  console.log("[" + engine + "]", pg.image, page.lines.length + " lines", page.rotation ? "turned " + page.rotation : "", page.skew ? "skew " + page.skew : "", page.timings);
   const t = page.timings || {};
-  relay.log("indra page", { image: pg.image, lines: page.lines.length, math: indra.mathMode, math_lines: t.math_lines ?? null,
+  relay.log(engine + " page", { image: pg.image, lines: page.lines.length, math: reader.mathMode ?? null, backend: reader.backend ?? "gpu", total_ms: t.total_ms != null ? Math.round(t.total_ms) : null, math_lines: t.math_lines ?? null,
                             math_used: t.math_used ?? null, math_ms: t.math_ms != null ? Math.round(t.math_ms) : null,
                             rec_ms: t.rec_ms != null ? Math.round(t.rec_ms) : null });
 }
@@ -611,6 +646,7 @@ function estimate() {
   const remaining = pages.length - nextIndex;
   if (!pages.length) { etaEl.textContent = ""; return; }
   const cost = m => m === "indra" ? remaining * INDRA_SECONDS_PER_PAGE + (indra ? 0 : INDRA_LOAD_SECONDS)
+    : m === "indratiny" ? remaining * ((tinyReader ? tinyReader.backend === "gpu" : !!navigator.gpu) ? TINY_SECONDS_PER_PAGE : TINY_CPU_SECONDS_PER_PAGE) + (tinyReader ? 0 : TINY_LOAD_SECONDS)
     : m === "ocria" ? remaining * ((ocria ? ocria.kind === "gpu" : ocriaWantsGpu()) ? 1 : OCRIA_SECONDS_PER_PAGE) + (ocria ? 0 : OCRIA_LOAD_SECONDS)
     : m === "nemotron" ? remaining * NEMOTRON_SECONDS_PER_PAGE + (nemo ? 0 : NEMOTRON_LOAD_SECONDS)
     : m === "tesseract" ? remaining * PACKED_SECONDS_PER_PAGE + (tess ? 0 : PACKED_LOAD_SECONDS)
@@ -1081,6 +1117,12 @@ function indraFallback(role) {
 async function readOcr(model, out, canvas, role) {
   const t0 = performance.now();
   out.markdown = null; out.engine = null; out.model = model; out.turned = false;
+  if (model === "indratiny") {
+    const r = await ensureIndraTiny();
+    setStatus("OCR " + out.image + (r.backend === "gpu" ? " (Indra Tiny on WebGPU)..." : " (Indra Tiny on the CPU: no WebGPU here, about a minute a page)..."));
+    await recognizeIndra(out, canvas, r, "indratiny");
+    return;
+  }
   if (model === "indra") {
     if (await ensureIndra()) { await recognizeIndra(out, canvas); return; }
     model = out.model = indraFallback(role);
@@ -1314,7 +1356,7 @@ function escapeHtml(s) {
 function pageInner(pg) {
   const done = pg.status === "done";
   const srcBadge = done
-    ? '<span class="src ' + (pg.source || "") + '">' + (pg.source === "text" ? "text layer" : (pg.engine === "indra" ? "OCR (Indra)" : pg.engine === "ocria" ? "OCR (OCRia-nano-1)" : pg.engine === "nemotron" ? "OCR (Nemotron Parse)" : pg.engine === "tesseract" ? "OCR (Tesseract)" : "OCR")) + '</span>'
+    ? '<span class="src ' + (pg.source || "") + '">' + (pg.source === "text" ? "text layer" : (pg.engine === "indra" ? "OCR (Indra)" : pg.engine === "indratiny" ? "OCR (Indra Tiny)" : pg.engine === "ocria" ? "OCR (OCRia-nano-1)" : pg.engine === "nemotron" ? "OCR (Nemotron Parse)" : pg.engine === "tesseract" ? "OCR (Tesseract)" : "OCR")) + '</span>'
     : "";
   const meta = done
     ? '<span class="meta">' + (pg.source === "text"

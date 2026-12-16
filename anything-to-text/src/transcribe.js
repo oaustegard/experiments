@@ -60,8 +60,21 @@ function packFor(entry, build, language, task) {
   const wantsAll = build === "all" || task === "translate" || (language !== "en" && language !== "auto")
     || (language === "auto" && !entry.en.multilingual);
   const b = wantsAll ? entry.all : entry.en;
-  return { url: PACK_BASE + b.dir, size: b.size, english: !wantsAll };
+  return { url: (entry.cohere ? COHERE_BASE : PACK_BASE) + b.dir, size: b.size, english: !wantsAll };
 }
+
+/* ---- Cohere Transcribe 2 Nano (oaustegard/experiments cohere-transcribe-pack): a second packed
+   WebGPU engine behind its own module worker, same messages. 14 languages, word timestamps,
+   no translation. ?cohereworker= and ?coherebase= point both at local copies, for tests. ---- */
+const COHERE_BASE = PACK_QS.get("coherebase") || "https://model-packs.austegard.workers.dev/models/cohere-transcribe-pack/";
+const COHERE_WORKER = PACK_QS.get("cohereworker") || "https://austegard.com/experiments/cohere-transcribe-pack/web/worker.js";
+const COHERE_LANGS = ["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"];
+const COHERE = { id: "pack:cohere", name: "Cohere Transcribe 2 Nano", note: "14 languages, word timestamps", size: "~216 MB", cohere: true,
+  fallback: "onnx-community/whisper-base",
+  en: { dir: "nano-g128/", size: "~216 MB" }, all: { dir: "nano-g128/", size: "~216 MB" } };   /* one 4-bit pack: as accurate as fp32 on all 14 languages */
+/* the language the model is given: unsupported ones fall back to auto-detect */
+const cohereLang = (l) => COHERE_LANGS.includes(l) ? l : "auto";
+const asrName = (m) => m.cohere ? m.name : "Whisper " + m.name;
 
 /* ---- transformers.js models (all multilingual so language/translate work) ---- */
 const TJS_MODELS = [
@@ -71,7 +84,7 @@ const TJS_MODELS = [
   { id: "onnx-community/whisper-large-v3-turbo", name: "large-v3-turbo", note: "best quality",            size: "~800 MB" }
 ];
 const MODELS = HAS_WEBGPU
-  ? PACKED.map((m) => Object.assign({ packed: true }, m)).concat(TJS_MODELS.map((m) => Object.assign({}, m, { note: m.note + ", original ONNX" })))
+  ? PACKED.concat([COHERE]).map((m) => Object.assign({ packed: true }, m)).concat(TJS_MODELS.map((m) => Object.assign({}, m, { note: m.note + ", original ONNX" })))
   : TJS_MODELS;
 /* turbo is great on GPU but heavy on CPU; pick a sane default per device */
 const DEFAULT_MODEL = HAS_WEBGPU ? "pack:turbo" : "onnx-community/whisper-base";
@@ -143,18 +156,24 @@ function updateTechNote() {
   if (!dom.techNote) return;
   const m = MODELS.find((x) => x.id === dom.model.value) || MODELS[0];
   const backend = HAS_WEBGPU ? "your GPU (WebGPU)" : "your CPU";
-  if (dom.buildWrap) dom.buildWrap.style.display = m.packed ? "" : "none";
+  if (dom.buildWrap) dom.buildWrap.style.display = m.packed && !m.cohere ? "" : "none";
+  /* Cohere cannot translate: the option is disabled and a chosen translate drops back to transcribe */
+  const tr = dom.task.querySelector('input[value="translate"]');
+  if (tr) tr.disabled = !!m.cohere;
+  if (m.cohere && state.task === "translate") { state.task = "transcribe"; dom.task.querySelector('input[value="transcribe"]').checked = true; }
+  const langNote = m.cohere && dom.lang.value !== "auto" && !COHERE_LANGS.includes(dom.lang.value)
+    ? " " + m.name + " does not support " + dom.lang.options[dom.lang.selectedIndex].textContent + "; it will auto-detect the language instead." : "";
   let size = m.size, kind = "";
   if (m.packed) {
     const pk = packFor(m, dom.build.value, dom.lang.value, state.task);
     size = pk.size;
-    kind = pk.english ? ", English-optimized build" : ", all-languages build";
+    kind = m.cohere ? "" : pk.english ? ", English-optimized build" : ", all-languages build";
   }
   const vs = compareEntry();
   dom.techNote.textContent =
-    "Whisper " + m.name + kind + " (" + size + " download) runs entirely in this page on " + backend +
-    (vs ? ", followed by Whisper " + vs.name + " for the comparison" : "") +
-    ". Your audio is transcribed on your device and is never uploaded.";
+    asrName(m) + kind + " (" + size + " download) runs entirely in this page on " + backend +
+    (vs ? ", followed by " + asrName(vs) + " for the comparison" : "") +
+    ". Your audio is transcribed on your device and is never uploaded." + langNote;
 }
 
 /* ---- second model: Compare with ---- */
@@ -271,8 +290,8 @@ const download = { files: {}, };
 function ensureWorker(kind) {
   if (!kind) return worker || ensureWorker("tjs");
   if (workers[kind]) return (worker = workers[kind]);
-  if (kind === "pack") {
-    worker = new Worker(PACK_WORKER, { type: "module" });
+  if (kind === "pack" || kind === "cohere") {
+    worker = new Worker(kind === "cohere" ? COHERE_WORKER : PACK_WORKER, { type: "module" });
   } else {
     const blob = new Blob([WORKER_SOURCE], { type: "text/javascript" });
     worker = new Worker(URL.createObjectURL(blob), { type: "module" });
@@ -341,6 +360,11 @@ function loadModel(model) {
   return new Promise((resolve, reject) => {
     pending.load = { resolve, reject };
     download.files = {};
+    if (model.startsWith(COHERE_BASE)) {
+      console.log("[load] cohere pack=%s", model);
+      ensureWorker("cohere").postMessage({ type: "load", model });
+      return;
+    }
     if (model.startsWith(PACK_BASE)) {
       console.log("[load] pack=%s", model);
       ensureWorker("pack").postMessage({ type: "load", model });
@@ -358,7 +382,9 @@ function transcribe(audio, language, task, chunkLengthS) {
     /* NOTE: intentionally NOT transferring audio.buffer \u2014 we keep the decoded
        samples on the main thread for per-segment playback. The worker receives a
        structured-clone copy. The clone (~4 bytes/sample) is negligible vs inference. */
-    ensureWorker().postMessage({ type: "transcribe", audio, language, task, chunkLengthS: chunkLengthS || 0 });
+    const w = ensureWorker();
+    if (w === workers.cohere) w.postMessage({ type: "transcribe", audio, language: cohereLang(language), mode: "verbatim" });
+    else w.postMessage({ type: "transcribe", audio, language, task, chunkLengthS: chunkLengthS || 0 });
   });
 }
 
@@ -676,7 +702,7 @@ async function run() {
   const entry = MODELS.find((x) => x.id === dom.model.value) || MODELS[0];
   const pack = entry.packed ? packFor(entry, dom.build.value, language, task) : null;
   const model = pack ? pack.url : entry.id;
-  relay.log("transcribe", { model: entry.name, pack: pack ? pack.url.slice(PACK_BASE.length) : null, language, task });
+  relay.log("transcribe", { model: entry.name, pack: pack ? pack.url.replace(entry.cohere ? COHERE_BASE : PACK_BASE, "") : null, language, task });
 
   try {
     /* stages 1 + 2 overlap: decode audio while the model downloads */
@@ -809,16 +835,16 @@ async function compareBundles() {
   const model = pack ? pack.url : entry.id;
   const primary = MODELS.find((x) => x.id === dom.model.value) || MODELS[0];
   const n = state.bundles.length;
-  relay.log("compare", { a: primary.name, b: entry.name, pack: pack ? pack.url.slice(PACK_BASE.length) : null, bundles: n });
+  relay.log("compare", { a: primary.name, b: entry.name, pack: pack ? pack.url.replace(entry.cohere ? COHERE_BASE : PACK_BASE, "") : null, bundles: n });
 
   state.phase = "compare";
   dom.cmpWrap.hidden = false;
-  dom.cmpRows.innerHTML = '<div class="cmp-row head"><span></span><span class="cmp-lbl"><span class="sw a"></span>Whisper ' + primary.name + '</span><span class="cmp-lbl"><span class="sw b"></span>Whisper ' + entry.name + '</span></div>';
+  dom.cmpRows.innerHTML = '<div class="cmp-row head"><span></span><span class="cmp-lbl"><span class="sw a"></span>' + asrName(primary) + '</span><span class="cmp-lbl"><span class="sw b"></span>' + asrName(entry) + '</span></div>';
   dom.cmpStat.textContent = "";
   dom.cmpPartial.textContent = "";
   let differ = 0, hunks = 0, words = 0, agreeing = 0, elapsed = 0;
   try {
-    setStatus("Loading Whisper " + entry.name + " for the comparison…");
+    setStatus("Loading " + asrName(entry) + " for the comparison…");
     if (state.loadedModel !== model) {
       await loadModel(model).then(() => { state.loadedModel = model; }, (err) => {
         if (!pack) throw err;
@@ -849,7 +875,7 @@ async function compareBundles() {
     dom.cmpStat.textContent = differ
       ? differ + " of " + n + " bundles differ · " + hunks + (hunks > 1 ? " differences" : " difference") + " · " + (words ? (agreeing / words * 100).toFixed(1) : "100") + "% of words agree"
       : "The two models agree everywhere";
-    setStatus("Compared with Whisper " + entry.name + " in " + elapsed.toFixed(1) + "s.");
+    setStatus("Compared with " + asrName(entry) + " in " + elapsed.toFixed(1) + "s.");
   } catch (err) {
     console.error("[compare] failed:", err);
     dom.cmpStat.className = "cmp-stat";
