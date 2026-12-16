@@ -27,6 +27,7 @@ const ALLOWED = [
   "models/cohere-transcribe-pack/nano-g128/",               // anything-to-text, cohere-transcribe-pack page
   "kokoro-web/kokoro-v1.0-web-20261113.onnx",              // Kokoro Voice, kokoro-web page
   "models/pandoc/pandoc-3.10-b47c9de52b5b.wasm",            // anything-to-text
+  "ettin-native/leafirc-t4-w8L63/",                       // GitHub Nav extension (browser-extensions github-nav)
 ];
 
 const allowed = (key) => !key.includes("..") &&
