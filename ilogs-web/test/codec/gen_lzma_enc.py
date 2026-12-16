@@ -51,7 +51,7 @@ def gen_log(seed, n):
         day, hh, mm, ss = 1 + r.below(28), r.below(24), r.below(60), r.below(60)
         lvl, pid, nw = lv[r.below(4)], r.below(100000), 3 + r.below(8)
         ws = " ".join(words[min(r.below(300), r.below(300))] for _ in range(nw))
-        line = "2026-12-%02dT%02d:%02d:%02dZ [%s] pid=%d %s\n" % (day, hh, mm, ss, lvl, pid, ws)
+        line = f"2026-12-{day:02d}T{hh:02d}:{mm:02d}:{ss:02d}Z [{lvl}] pid={pid} {ws}\n"
         out.append(line)
         tot += len(line)
     return "".join(out).encode("ascii")[:n]
@@ -134,7 +134,7 @@ def configs(data):
     raw = lambda fl: lzma.compress(data, format=lzma.FORMAT_RAW, filters=fl)
     out = {"raw9e": raw(f()), "raw9e_sd": raw(f(dict_size=sd(n)))}
     for lc, lp, pb in ((1, 0, 0), (0, 0, 0), (1, 0, 2)):
-        out["lzp_%d_%d_%d" % (lc, lp, pb)] = raw(f(dict_size=min(1 << 26, sd(n)), lc=lc, lp=lp, pb=pb))
+        out[f"lzp_{lc}_{lp}_{pb}"] = raw(f(dict_size=min(1 << 26, sd(n)), lc=lc, lp=lp, pb=pb))
     out["xz9e"] = lzma.compress(data, preset=e9)
     out["xz6"] = lzma.compress(data, preset=6)
     return out
@@ -144,7 +144,8 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     d = os.path.join(here, "lzma-enc-vectors")
     os.makedirs(d, exist_ok=True)
-    so = sorted({l.split()[-1] for l in open("/proc/self/maps") if "liblzma" in l})  # empty: liblzma is linked statically
+    with open("/proc/self/maps") as fh:
+        so = sorted({ln.split()[-1] for ln in fh if "liblzma" in ln})  # empty: liblzma is linked statically
     items = []
     for i, (kind, seed, n) in enumerate(specs()):
         data = gen(kind, seed, n)
@@ -153,7 +154,8 @@ def main():
         items.append({"kind": kind, "seed": seed, "size": n, "out": res})
         print(i, kind, n, file=sys.stderr, flush=True)
     meta = {"python": sys.version.split()[0], "liblzma_so": so}
-    json.dump({"meta": meta, "items": items}, open(os.path.join(d, "vectors.json"), "w"), separators=(",", ":"))
+    with open(os.path.join(d, "vectors.json"), "w") as fh:
+        json.dump({"meta": meta, "items": items}, fh, separators=(",", ":"))
 
 
 if __name__ == "__main__":
