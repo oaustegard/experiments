@@ -23,6 +23,6 @@ export function parseNpy(bytes) {
   const n = shape.reduce((a, b) => a * b, 1);
   const start = off + hlen;
   if (u8.length - start !== n * dt[1]) throw new Error(`npy: data length ${u8.length - start} != ${n * dt[1]}`);
-  const copy = u8.slice(start); // aligned copy
+  const copy = Uint8Array.prototype.slice.call(u8, start); // an aligned copy of its own (a Node Buffer's slice is a view)
   return { data: new dt[0](copy.buffer, 0, n), shape, dtype: descr };
 }
