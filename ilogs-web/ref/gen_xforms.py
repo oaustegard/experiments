@@ -102,6 +102,66 @@ def lnum2_cases():
     return cases
 
 
+def lnum2_edge_cases():
+    """zip-side edge cases for web/codec/xformsenc.js: {name, texts, coded, pay}; pay is None when the transform finds nothing
+    (the kind is then omitted from the side blob, xforms.py:558-563). Changed cases are checked against the reference restore."""
+    A = ARROW
+    docs = {
+        "two_lines_arrow": ["1" + A + "a\n2" + A + "b"],
+        "three_lines_arrow": ["1" + A + "a\n2" + A + "b\n3" + A + "c"],
+        "two_then_text": ["x\n5\ta\n6\tb\ny"],
+        "three_tab": ["5\ta\n6\tb\n7\tc"],
+        "three_colon": ["5:a\n6:b\n7:c"],
+        "three_dash": ["5-a\n6-b\n7-c"],
+        "colon_dash_mixed": ["5:a\n6-b\n7-c\n8:d\n9:e"],
+        "arrow_then_tab_breaks": ["1" + A + "a\n2" + A + "b\n3\tc\n4\td\n5\te"],
+        "tab_then_colon_breaks": ["1\ta\n2\tb\n3\tc\n4:d\n5:e\n6:f"],
+        "arrow_then_colon_breaks": ["1" + A + "a\n2" + A + "b\n3:c\n4:d"],
+        "run_at_start_and_end": ["1:a\n2:b\n3:c\nmid\n7\ta\n8\tb\n9\tc"],
+        "trailing_newline": ["1" + A + "a\n2" + A + "b\n3" + A + "c\n"],
+        "leading_newline": ["\n1" + A + "a\n2" + A + "b\n3" + A + "c"],
+        "crlf": ["1" + A + "a\r\n2" + A + "b\r\n3" + A + "c\r\n"],
+        "crlf_colon": ["1:a\r\n2:b\r\n3:c\r\n4:d"],
+        "cr_only": ["1:a\r2:b\r3:c"],
+        "arabic_digits": ["\u0661" + A + "a\n\u0662" + A + "b\n\u0663" + A + "c"],
+        "fullwidth_digits": ["\uff11:a\n\uff12:b\n\uff13:c"],
+        "ascii_then_arabic": ["1" + A + "a\n2" + A + "b\n\u0663" + A + "c\n4" + A + "d"],
+        "ascii_run_arabic_text": ["1:\u0661\n2:\u0662\n3:\u0663"],
+        "nd_after_number": ["1\u0661:a\n2\u0662:b\n3\u0663:c"],
+        "leading_zero_two_digits": ["01:a\n02:b\n03:c"],
+        "double_zero": ["00:a\n01:b\n02:c"],
+        "zero_start": ["0:a\n1:b\n2:c\n3:d"],
+        "ten_digits": ["1234567890:a\n1234567891:b\n1234567892:c"],
+        "nine_digits_cross_1e9": ["999999998:a\n999999999:b\n1000000000:c\n1000000001:d"],
+        "padded_width3": ["  9" + A + "a\n 10" + A + "b\n 11" + A + "c\n 12" + A + "d"],
+        "padded_overflow": [" 98:a\n 99:b\n100:c\n101:d"],
+        "padded_not_canonical": ["  1:a\n 2:b\n  3:c"],
+        "next_number_longer_prefix": ["1:a\n2:b\n22:c\n3:d"],
+        "line_is_only_number_and_sep": ["1:\n2:\n3:\n4:"],
+        "number_without_sep_ends": ["1:a\n2:b\n3"],
+        "number_then_digit": ["1:a\n2:b\n33:c"],
+        "empty_lines": ["", "\n", "\n\n\n"],
+        "formats_shared_across_texts": [
+            "1:a\n2:b\n3:c", "  1" + A + "a\n  2" + A + "b\n  3" + A + "c", "x", "10:q\n11-r\n12:s\n13:t", "7\ta\n8\tb\n9\tc"],
+        "two_runs_same_format_gap": ["1:a\n2:b\n3:c\nz\nz\n1:a\n2:b\n3:c"],
+        "adjacent_runs": ["1:a\n2:b\n3:c\n1:a\n2:b\n3:c"],
+        "astral_body": ["1:\U0001f600\n2:\U0001f600x\n3:\U0001f600"],
+        "run_inside_json_like": ["{\n1:a\n2:b\n3:c\n}"],
+        "tab_in_body_only": ["a\n1\tb\n2 c\n3\td"],
+    }
+    cases = []
+    for name, texts in docs.items():
+        out, raw = X._X["lnum2"][0](list(texts))
+        if out == list(texts):
+            cases.append({"name": name, "texts": texts, "coded": out, "pay": None})
+            continue
+        pay = b"\x00" + raw
+        assert X.restore("lnum2", out, pay) == list(texts), f"lnum2/{name}: reference does not invert"
+        cases.append({"name": name, "texts": texts, "coded": out, "pay": pay.hex()})
+    assert any(c["pay"] is None for c in cases) and any(c["pay"] for c in cases)
+    return cases
+
+
 # ------------------------------------------------------------------------------------------------------------------ ncol
 
 
@@ -387,6 +447,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     meta = {"python": sys.version.split()[0], "unidata": unicodedata.unidata_version}
     dump(os.path.join(out, "xforms_lnum2.json"), {"kind": "lnum2", **meta, "cases": lnum2_cases()})
+    dump(os.path.join(out, "xforms_lnum2_edge.json"), {"kind": "lnum2", **meta, "cases": lnum2_edge_cases()})
     cases, tot = ncol_cases()
     print("ncol op counts (0 repeat, 1 literal, 2 new shape, 3 delta, 4 recent):", tot)
     dump(os.path.join(out, "xforms_ncol.json"), {"kind": "ncol", **meta, "nd": nd_ranges(), "cases": cases})
