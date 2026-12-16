@@ -1,4 +1,4 @@
-// node test/run.mjs --unit <name> [--unit b ...] [--list] [--port N] [--timeout ms]
+// node test/run.mjs --unit <name> [--unit b ...] [--list] [--port N] [--timeout ms] [--param k=v ...]
 // Serves the experiments root, runs test/unit.html?unit=<name> in headless Chromium on SwiftShader WebGPU, prints
 // the per-case table (first mismatch decoded, GPU errors, compiler messages), exits 0 only if every unit passes.
 import { createRequire } from "module";
@@ -24,7 +24,7 @@ try {
     const p = await b.newPage();
     p.on("console", (m) => process.stdout.write("  | " + m.text() + "\n"));
     p.on("pageerror", (e) => process.stdout.write("  | pageerror: " + e.message + "\n"));
-    await p.goto(`http://127.0.0.1:${port}/ilogs-web/test/unit.html?unit=${encodeURIComponent(u)}`);
+    await p.goto(`http://127.0.0.1:${port}/ilogs-web/test/unit.html?unit=${encodeURIComponent(u)}${args("param").map((kv) => "&" + kv.split("=").map(encodeURIComponent).join("=")).join("")}`);
     let r;
     try { await p.waitForFunction(() => window.result, null, { timeout }); r = await p.evaluate(() => window.result); }
     catch (e) { r = { pass: false, gpuErrors: [], cases: [], error: "timeout: " + e.message }; }
