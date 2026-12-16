@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-build="2026-12-16-p1">
+<html lang="en" data-build="2026-12-16-p2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ilogs-web: lossless text compression with a language model, in the browser</title>
@@ -15,10 +15,15 @@
   .ok { color: light-dark(#176a2c, #6fd38a); } .bad { color: light-dark(#a3191b, #ff8a80); }
 </style>
 <h1>ilogs-web</h1>
-<p>A WebGPU port of <a href="https://github.com/voyage-ai/ilogs">ilogs</a>, which compresses text losslessly by
-coding each token with the probabilities of a small language model
-(<a href="https://huggingface.co/imodels/ilogs-lm">imodels/ilogs-lm</a>). Everything runs on this device.
-The model is a 405 MB download the first time; after that it loads from the browser's cache.</p>
+<p>An unofficial WebGPU port of the language model inside <a href="https://github.com/voyage-ai/ilogs">ilogs</a>,
+Voyage AI's lossless text compressor, which codes each token with the probabilities of a small model
+(<a href="https://huggingface.co/imodels/ilogs-lm">imodels/ilogs-lm</a>). Compression and decompression are not built
+yet: this page loads the model and checks that this device's GPU computes exactly the same integers as the ilogs
+reference, which coding depends on. Everything runs on this device.</p>
+<p>It needs a browser with WebGPU and int8 dot products (WGSL <code>packed_4x8_integer_dot_product</code>). The model
+is a 405 MB download the first time; after that it loads from the browser's cache. The self-test runs 64 tokens through
+the model and compares each token's coding bounds with the reference. Source and status:
+<a href="https://github.com/oaustegard/experiments/tree/main/ilogs-web">oaustegard/experiments/ilogs-web</a>.</p>
 <div class="row">
   <button id="load">Load the model</button>
   <button id="test" disabled>Run the self-test</button>

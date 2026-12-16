@@ -15,9 +15,9 @@ let eng = null, gpu = null;
 async function load() {
   if (eng) return { cached: true };
   const t0 = performance.now();
+  gpu ??= await initGpu({ log });   // first, so a GPU without int8 dot products fails before the 405 MB download
   const { bytes, config, fromCache } = await loadModel({ onProgress: (got, total, cached) => post({ ev: "progress", stage: cached ? "cache" : "download", got, total }), log });
   const tDownload = performance.now() - t0;
-  gpu = await initGpu({ log });
   post({ ev: "progress", stage: "upload", got: 0, total: 1 });
   eng = await Engine.create(gpu, { wgsl: new URL("wgsl/", import.meta.url).href, source: safetensorsSource(bytes, config), maxRows: 256, log: quiet });
   if (gpu.errors.length) throw new Error(`GPU errors while creating the engine: ${gpu.errors.map((e) => e.msg).join("; ")}`);
