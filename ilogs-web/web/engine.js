@@ -1,11 +1,16 @@
 // ilogs-int-v3 forward step on WebGPU (DESIGN.md 4.3 and 4.4): the reference's step_rows(tok, rslot, rpos, cache)
-// with the same integers. One command encoder and one submit per step; x stays on the GPU. Sized for ilogs-lm
+// with the same integers, and the head the codec queries (DESIGN-2.md 5.3). x stays on the GPU. Sized for ilogs-lm
 // (hidden 1024, 16 q heads, 8 KV heads, head dim 128, MLP 3072, 128-wide down blocks), checked against the manifest.
 //
 //   const eng = await Engine.create(gpu, { wgsl: URL of web/wgsl/, source (web/source.js) or pack: URL of the pack, maxRows });
 //   const cache = eng.newRCache(slots, S, E);   eng.resetSlots(cache, [slot, ...]);
-//   const taps = await eng.stepRows(tok, rslot, rpos, cache, { taps: [[layer, "x_out"], ...] });
+//   eng.setVocab(present);                      const h = eng.newHeadState(rows);
+//   const [r1, r0] = await eng.step(cache, { tok, slot, pos }, { h, keep, q: [{ mode: 1, key, sel, dl }, { mode: 0, key, sel }] });
+//   const [r] = await eng.query(h, [{ mode: 0, key, sel }]);
+//   const taps = await eng.stepRows(tok, rslot, rpos, cache, { taps: [[layer, "x_out"], ...] });   (tests)
 // Tap names: x_mid, x_out (i32 [R, 1024]), K8, V8 (i8 [R, 8, 128]), cslot (i32 [R]); layer -1 with "x" is the final x.
+
+import { packVocab } from "./codec/vocab.js";
 
 const D = 1024, H = 16, HK = 8, HD = 128, MLP = 3072, NB = MLP / 128;
 const STO = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST;
@@ -67,7 +72,8 @@ export class Engine {
       const mvId = new Int32Array(Vid).fill(1);
       mvId.set((await T("head.m")).subarray(0, V)); mvId.set(await T("pair.out.m"), pbase);
       const [mh, shh] = await T("head.q");
-      const HR = Math.min(maxRows, 128), MQ = 1024;
+      // HR logits rows per gemm + cdf round; a multiple of 64 so that rounds bind the query scratch at 256-byte offsets
+      const HR = maxRows <= 64 ? 64 : 128, MQ = 1024;
       e.head = {
         V, Vid, pbase, HR, MQ, mvId,
         Gf: B(await T("Gf")), tab: B(await T("tab.exp_cdf")), mv: S(Vid * 4, "head.mv"), cols: S(Vid * 4, "head.cols"),
@@ -75,8 +81,10 @@ export class Engine {
         segs: [...e.emb.filter((g) => g.m === "head" && g.row0 < V).map((g) => ({ w: g.w, id0: g.row0, n: Math.min(g.rows, V - g.row0) })),
           { w: S((pbase - V) * D, "head.zero"), id0: V, n: pbase - V },
           { w: B(await T("pair.out.w", Uint32Array)), id0: pbase, n: md.pairs.n }],
-        lg: S(HR * Vid * 4, "logits"), X8: S(HR * D), hrow: S(HR * 16),
-        key: S(MQ * 4), sel: S(MQ * 4), dl: S(MQ * 8), out: S(MQ * 16), cp: B(new Uint32Array(4), UNI), rows: 0,
+        lg: S(HR * Vid * 4, "logits"), ksel: S(maxRows * 4, "head.keep"), gsel: S(MQ * 4, "head.gsel"),
+        key: S(MQ * 4), dl: S(MQ * 8), out: S(MQ * 16), epoch: 0, bgc: new Map(), ring: [],
+        // head_cdf uniforms per (mode, mixture): [P, mode, 0, mix], rewritten by setVocab
+        cp: [0, 1, 2, 3].map(() => B(new Uint32Array(4), UNI)),
       };
       e.setVocab(null);
       source.drop();
@@ -152,66 +160,163 @@ export class Engine {
   // (index Vid is a sentinel with ok = 0).
   setVocab(present) {
     const h = this.head, q = this.dev.queue;
-    const cols = [];
-    for (let i = 0; i < h.Vid; i++) if (present ? present[i] : i < h.V || i >= h.pbase) cols.push(i);
-    const P = cols.length, c32 = Int32Array.from(cols);
-    const inv = new Int32Array(h.Vid + 1), ok = new Uint8Array(h.Vid + 1);
-    c32.forEach((id, j) => { inv[id] = j; ok[id] = 1; });
+    const { P, cols: c32, inv, ok } = packVocab(present, h);
     q.writeBuffer(h.cols, 0, c32);
     q.writeBuffer(h.mv, 0, Int32Array.from(c32, (id) => h.mvId[id]));
     const lb = (x) => { let a = 0, b = P; while (a < b) { const m = (a + b) >> 1; if (c32[m] < x) a = m + 1; else b = m; } return a; };
     for (const g of h.gpass ?? []) g.gp.destroy();
     h.gpass = h.segs.map((sg) => { const j0 = lb(sg.id0), j1 = lb(sg.id0 + sg.n); return { sg, j0, nj: j1 - j0 }; }).filter((g) => g.nj > 0);
     for (const g of h.gpass) g.gp = this.gpu.buffer(new Uint32Array([g.j0, g.nj, P, g.sg.id0]), { usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    Object.assign(h, { P, colsCpu: c32, inv, ok, rows: 0, bgg: null });
+    for (let m = 0; m < 4; m++) q.writeBuffer(h.cp[m], 0, new Uint32Array([P, m & 1, 0, m >> 1]));
+    Object.assign(h, { P, colsCpu: c32, inv, ok });
+    h.epoch++;
     return { P, cols: c32, inv, ok };
   }
 
-  // The head over the rows of the last step (cpu.py head_cdf_np): fresh = true computes the logits of rows 0 .. R - 1 of
-  // the current x (R <= head.HR), else the previous logits are reused. key Int32Array [n]: b* (mode 0) or token ids
-  // (mode 1); rows [n]: logits row per query (default 0 .. n - 1); dl [n, 2]: n-gram draft (packed column or -1, weight).
-  // Returns Int32Array [n, 3]: (symbol id, cdf(s), cdf(s + 1)); mode 1 keys outside the coded set get cdf(s + 1) = cdf(s).
-  async headCdf(key, mode, { fresh = false, R = 0, rows = null, dl = null } = {}) {
-    const h = this.head, q = this.dev.queue, n = key.length;
-    if (n > h.MQ) throw new Error(`${n} head queries > ${h.MQ}`);
-    const col = (id) => { const i = Math.min(Math.max(id, 0), h.Vid); return h.ok[i] ? h.inv[i] : -1; };
-    const keys = Int32Array.from(key, (k) => (mode === 1 ? Math.max(col(k), 0) : k));
-    q.writeBuffer(h.key, 0, keys);
-    if (rows) q.writeBuffer(h.sel, 0, Uint32Array.from(rows));
-    if (dl) q.writeBuffer(h.dl, 0, Int32Array.from(dl));
-    q.writeBuffer(h.cp, 0, new Uint32Array([h.P, mode, rows ? 1 : 0, dl ? 1 : 0]));
-    const bg = (p, bufs) => this.dev.createBindGroup({ layout: p.getBindGroupLayout(0), entries: bufs.map((b, i) => ({ binding: i, resource: { buffer: b } })) });
-    const pl = this.pl, s = this.s;
-    return this.gpu.scoped("headCdf", async () => {
-      const enc = this.dev.createCommandEncoder(), pass = enc.beginComputePass();
-      if (fresh) {
-        if (R < 1 || R > h.HR) throw new Error(`head rows ${R} outside 1 .. ${h.HR}`);
-        h.bgn ??= bg(pl.hnorm, [s.x, h.Gf, h.X8, h.hrow, h.hp]);
-        h.bgg ??= h.gpass.map((g) => bg(pl.hgemm, [h.X8, g.sg.w, h.mv, h.hrow, h.lg, g.gp, h.cols]));
-        pass.setPipeline(pl.hnorm); pass.setBindGroup(0, h.bgn); pass.dispatchWorkgroups(R);
-        pass.setPipeline(pl.hgemm);
-        h.gpass.forEach((g, i) => { pass.setBindGroup(0, h.bgg[i]); pass.dispatchWorkgroups(Math.ceil(g.nj / 64), R); });
-        h.rows = R;
-      }
-      if (!h.rows) throw new Error("headCdf: no logits yet (call with fresh: true)");
-      h.bgc ??= bg(pl.hcdf, [h.lg, h.tab, h.key, h.sel, h.dl, h.out, h.cp]);
-      pass.setPipeline(pl.hcdf); pass.setBindGroup(0, h.bgc); pass.dispatchWorkgroups(n);
-      pass.end();
-      const st = this.dev.createBuffer({ size: n * 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-      enc.copyBufferToBuffer(h.out, 0, st, 0, n * 16);
-      q.submit([enc.finish()]);
-      await st.mapAsync(GPUMapMode.READ);
-      const o = new Int32Array(st.getMappedRange().slice(0));
-      st.unmap(); st.destroy();
-      const r = new Int32Array(n * 3);
-      for (let i = 0; i < n; i++) {
-        const c = o[i * 4];
-        r[i * 3] = mode === 1 ? key[i] : h.colsCpu[Math.min(c, h.P - 1)];
-        r[i * 3 + 1] = o[i * 4 + 1];
-        r[i * 3 + 2] = mode === 1 && col(key[i]) < 0 ? o[i * 4 + 1] : o[i * 4 + 2];
-      }
-      return r;
+  // Head input of up to `rows` rows (X8 i8 [rows, 1024], row scales i32 [rows, 4]): what one slot group keeps between
+  // the submit of a step and its query (DESIGN-2.md 5.2). rows <= maxRows.
+  newHeadState(rows) {
+    if (rows < 1 || rows > this.maxRows) throw new Error(`head state rows ${rows} outside 1 .. ${this.maxRows}`);
+    const S = (b, label) => this.dev.createBuffer({ size: Math.max(16, b), usage: STO, label });
+    return { rows, X8: S(rows * D, "h.X8"), hrow: S(rows * 16, "h.hrow"), n: 0, bgn: null, bgg: [], epoch: -1 };
+  }
+
+  // One forward step of the rows { tok, slot, pos } (Int32Array-like, R <= maxRows) in cache c, then the head norm of the
+  // rows listed in keep (into h rows 0 .. keep.length - 1), then the queries q. One command buffer, submitted before
+  // this returns. Returns null without q, else a promise of one Int32Array [n, 3] per part of q (see query).
+  step(c, { tok, slot, pos }, { h, keep = [], q = null } = {}) {
+    const R = tok.length;
+    if (R > this.maxRows) throw new Error(`R = ${R} > maxRows ${this.maxRows}`);
+    if (keep.length > h.rows) throw new Error(`keep ${keep.length} > head state rows ${h.rows}`);
+    return this.#sync("step", () => {
+      const enc = this.dev.createCommandEncoder();
+      this.#encodeRows(enc, tok, slot, pos, c);
+      if (keep.length) this.#encodeNorm(enc, h, keep, R);
+      const fin = q?.length ? this.#encodeHead(enc, h, q) : null;
+      this.dev.queue.submit([enc.finish()]);
+      return fin && fin();
     });
+  }
+
+  // Head queries on the rows of h (cpu.py head_cdf_np). Each part { mode, key, sel, dl }:
+  //   key Int32Array [n]: token ids (mode 1) or b* (mode 0); sel [n]: row of h per query (default 0 .. n - 1);
+  //   dl [n, 2]: n-gram draft (packed column or -1, weight L), or absent for the plain CDF.
+  // Resolves to one Int32Array [n, 3] per part: (symbol id, cdf(s), cdf(s + 1)); a mode-1 key outside the archive's
+  // vocabulary gets cdf(s + 1) = cdf(s) (cpu.py:333).
+  query(h, q) {
+    return this.#sync("query", () => {
+      const enc = this.dev.createCommandEncoder();
+      const fin = this.#encodeHead(enc, h, q);
+      this.dev.queue.submit([enc.finish()]);
+      return fin();
+    });
+  }
+
+  // The old interface, for the unit tests and the self-test: fresh = true runs the head norm of rows 0 .. R - 1 of the
+  // current x (R <= head.HR); then one query part over those rows (rows: the row of each query, default 0 .. n - 1).
+  async headCdf(key, mode, { fresh = false, R = 0, rows = null, dl = null } = {}) {
+    const H = this.head;
+    H.h0 ??= this.newHeadState(Math.min(H.HR, this.maxRows));
+    if (fresh && (R < 1 || R > H.h0.rows)) throw new Error(`head rows ${R} outside 1 .. ${H.h0.rows}`);
+    if (!fresh && !H.h0.n) throw new Error("headCdf: no head rows yet (call with fresh: true)");
+    const [r] = await this.#sync("headCdf", () => {
+      const enc = this.dev.createCommandEncoder();
+      if (fresh) this.#encodeNorm(enc, H.h0, Array.from({ length: R }, (_, i) => i), R);
+      const fin = this.#encodeHead(enc, H.h0, [{ mode, key, sel: rows, dl }]);
+      this.dev.queue.submit([enc.finish()]);
+      return fin();
+    });
+    return r;
+  }
+
+  // Encode and submit without awaiting in between, inside error scopes, so that steps of different slot groups can
+  // interleave: errors land in gpu.errors when the scopes resolve.
+  #sync(label, fn) {
+    const d = this.dev;
+    for (const f of ["validation", "out-of-memory", "internal"]) d.pushErrorScope(f);
+    let r, thrown = null;
+    try { r = fn(); } catch (e) { thrown = e; }
+    for (let i = 0; i < 3; i++) d.popErrorScope().then((e) => { if (e) this.gpu.fail(label, e.message); });
+    if (thrown) throw thrown;
+    return r;
+  }
+
+  #bg(p, bufs) {
+    return this.dev.createBindGroup({ layout: p.getBindGroupLayout(0),
+      entries: bufs.map((b, i) => ({ binding: i, resource: b.buffer ? b : { buffer: b } })) });
+  }
+
+  // head_norm of rows keep of x (the last R rows written) into h
+  #encodeNorm(enc, h, keep, R) {
+    const H = this.head;
+    if (keep.some((r) => r < 0 || r >= R)) throw new Error(`keep rows must lie in 0 .. ${R - 1}`);
+    this.dev.queue.writeBuffer(H.ksel, 0, Uint32Array.from(keep));
+    h.bgn ??= this.#bg(this.pl.hnorm, [this.s.x, H.Gf, h.X8, h.hrow, H.hp, H.ksel]);
+    const pass = enc.beginComputePass();
+    pass.setPipeline(this.pl.hnorm); pass.setBindGroup(0, h.bgn); pass.dispatchWorkgroups(keep.length);
+    pass.end();
+    h.n = keep.length;
+  }
+
+  // Query parts as rounds of head_gemm + head_cdf over at most HR logits rows each, every part starting at a round
+  // boundary of the query scratch; then a copy of the results to a staging buffer. Returns the function that maps it.
+  #encodeHead(enc, h, parts) {
+    const H = this.head, q = this.dev.queue, RQ = H.HR, pl = this.pl;
+    const { P, colsCpu, inv, ok } = H;
+    const col = (id) => { const i = Math.min(Math.max(id, 0), H.Vid); return ok[i] ? inv[i] : -1; };
+    if (h.epoch !== H.epoch) { h.bgg = []; h.epoch = H.epoch; }
+    const segs = [];
+    let base = 0, total = 0;
+    for (const p of parts) {
+      const n = p.key.length;
+      if (base + n > H.MQ) throw new Error(`head queries exceed ${H.MQ}`);
+      const sel = p.sel ? Uint32Array.from(p.sel) : Uint32Array.from({ length: n }, (_, i) => i);
+      if (sel.length !== n || sel.some((r) => r >= h.n)) throw new Error(`query rows must lie in 0 .. ${h.n - 1}`);
+      if (n) {
+        q.writeBuffer(H.key, base * 4, Int32Array.from(p.key, (k) => (p.mode === 1 ? Math.max(col(k), 0) : k)));
+        q.writeBuffer(H.gsel, base * 4, sel);
+        if (p.dl) q.writeBuffer(H.dl, base * 8, Int32Array.from(p.dl));
+      }
+      segs.push({ p, n, base, at: total });
+      base += Math.ceil(n / RQ) * RQ; total += n;
+    }
+    const pass = enc.beginComputePass();
+    for (const sg of segs) {
+      const m = (sg.p.mode === 1 ? 1 : 0) | (sg.p.dl ? 2 : 0);
+      for (let a = 0; a < sg.n; a += RQ) {
+        const k = (sg.base + a) / RQ, rr = Math.min(RQ, sg.n - a);
+        h.bgg[k] ??= H.gpass.map((g) => this.#bg(pl.hgemm, [h.X8, g.sg.w, H.mv, h.hrow, H.lg, g.gp, H.cols,
+          { buffer: H.gsel, offset: k * RQ * 4, size: RQ * 4 }]));
+        pass.setPipeline(pl.hgemm);
+        H.gpass.forEach((g, i) => { pass.setBindGroup(0, h.bgg[k][i]); pass.dispatchWorkgroups(Math.ceil(g.nj / 64), rr); });
+        const kc = `${k}/${m}`;
+        if (!H.bgc.has(kc)) H.bgc.set(kc, this.#bg(pl.hcdf, [H.lg, H.tab, { buffer: H.key, offset: k * RQ * 4, size: RQ * 4 }, H.gsel,
+          { buffer: H.dl, offset: k * RQ * 8, size: RQ * 8 }, { buffer: H.out, offset: k * RQ * 16, size: RQ * 16 }, H.cp[m]]));
+        pass.setPipeline(pl.hcdf); pass.setBindGroup(0, H.bgc.get(kc)); pass.dispatchWorkgroups(rr);
+      }
+    }
+    pass.end();
+    const st = H.ring.pop() ?? this.dev.createBuffer({ size: H.MQ * 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST, label: "head.stage" });
+    for (const sg of segs) if (sg.n) enc.copyBufferToBuffer(H.out, sg.base * 16, st, sg.at * 16, sg.n * 16);
+    return async () => {
+      let o;
+      try {
+        await st.mapAsync(GPUMapMode.READ, 0, Math.max(16, total * 16));
+        o = new Int32Array(st.getMappedRange(0, Math.max(16, total * 16)).slice(0));
+        st.unmap();
+        H.ring.push(st);
+      } catch (e) { st.destroy(); throw e; }
+      return segs.map((sg) => {
+        const r = new Int32Array(sg.n * 3);
+        for (let i = 0; i < sg.n; i++) {
+          const w = (sg.at + i) * 4, k = sg.p.key[i];
+          r[i * 3] = sg.p.mode === 1 ? k : colsCpu[Math.min(o[w], P - 1)];
+          r[i * 3 + 1] = o[w + 1];
+          r[i * 3 + 2] = sg.p.mode === 1 && col(k) < 0 ? o[w + 1] : o[w + 2];
+        }
+        return r;
+      });
+    };
   }
 
   resetSlots(c, slots) {
@@ -247,10 +352,10 @@ export class Engine {
     });
   }
 
-  // tok, rslot, rpos: Int32Array [R]. Returns { tapName: TypedArray } for the requested taps.
-  async stepRows(tok, rslot, rpos, c, { taps = [] } = {}) {
+  // The embedding and the 13 layers of rows (tok, rslot, rpos) into x; tap(l, name) is called where a tap may be copied
+  // out, with the pass ended (it returns true when it encoded something, and a new pass begins).
+  #encodeRows(enc, tok, rslot, rpos, c, tap = null) {
     const R = tok.length, s = this.s, q = this.dev.queue;
-    if (R > this.maxRows) throw new Error(`R = ${R} > maxRows ${this.maxRows}`);
     q.writeBuffer(s.rslot, 0, Int32Array.from(rslot));
     q.writeBuffer(s.rpos, 0, Int32Array.from(rpos));
     q.writeBuffer(s.rows, 0, Int32Array.from({ length: 2 * R }, (_, i) => (i & 1 ? rpos[i >> 1] : rslot[i >> 1])));
@@ -261,54 +366,61 @@ export class Engine {
       const g = this.emb[gi];
       groups[gi].push(t - g.row0, g.m === "pair" ? t - g.row0 : t, r, 0);
     }
-    const want = new Map();
-    for (const [l, name] of taps) want.set(`${l}/${name}`, [l, name]);
+    let pass = enc.beginComputePass();
+    const cut = (l, ...names) => {
+      if (!tap || !names.some((n) => tap.want(l, n))) return;
+      pass.end(); for (const n of names) tap.copy(l, n); pass = enc.beginComputePass();
+    };
+    groups.forEach((sel, gi) => {
+      if (!sel.length) return;
+      const g = this.emb[gi];
+      q.writeBuffer(s.sel[gi], 0, new Uint32Array(sel));
+      pass.setPipeline(this.pl.embed);
+      pass.setBindGroup(0, (g.bg ??= this.#bg(this.pl.embed, [g.w, this.embM[g.m], s.sel[gi], s.x])));
+      pass.dispatchWorkgroups(sel.length / 4);
+    });
+    for (let l = 0; l < this.L; l++) {
+      for (const [name, p, b, dims] of c.plan[l]) {
+        if (name === "x_mid") { cut(l, "x_mid"); continue; }
+        pass.setPipeline(p); pass.setBindGroup(0, b); pass.dispatchWorkgroups(...dims(R));
+        if (name === "kv") cut(l, "K8", "V8", "cslot");
+      }
+      cut(l, "x_out");
+    }
+    pass.end();
+  }
+
+  // tok, rslot, rpos: Int32Array [R]. Returns { tapName: TypedArray } for the requested taps; without taps it resolves
+  // at submit (later queue work is ordered after it).
+  async stepRows(tok, rslot, rpos, c, { taps = [] } = {}) {
+    const R = tok.length, s = this.s;
+    if (R > this.maxRows) throw new Error(`R = ${R} > maxRows ${this.maxRows}`);
+    const want = new Set(taps.map(([l, name]) => `${l}/${name}`));
     const tapSrc = { x_mid: [s.x, R * D * 4, Int32Array], x_out: [s.x, R * D * 4, Int32Array], x: [s.x, R * D * 4, Int32Array],
       K8: [s.K8, R * HK * HD, Int8Array], V8: [s.V8, R * HK * HD, Int8Array], cslot: [s.cslot, R * 4, Int32Array] };
     const outs = [];
     const enc = this.dev.createCommandEncoder();
-    const tap = (l, name) => {
-      if (!want.has(`${l}/${name}`)) return;
-      const [buf, bytes, Ctor] = tapSrc[name];
-      const st = this.dev.createBuffer({ size: bytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-      enc.copyBufferToBuffer(buf, 0, st, 0, bytes);
-      outs.push([`${l}/${name}`, st, Ctor]);
+    const tap = {
+      want: (l, name) => want.has(`${l}/${name}`),
+      copy: (l, name) => {
+        if (!want.has(`${l}/${name}`)) return;
+        const [buf, bytes, Ctor] = tapSrc[name];
+        const st = this.dev.createBuffer({ size: bytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+        enc.copyBufferToBuffer(buf, 0, st, 0, bytes);
+        outs.push([`${l}/${name}`, st, Ctor]);
+      },
     };
-    return this.gpu.scoped("stepRows", async () => {
-      let pass = enc.beginComputePass();
-      groups.forEach((sel, gi) => {
-        if (!sel.length) return;
-        const g = this.emb[gi];
-        q.writeBuffer(s.sel[gi], 0, new Uint32Array(sel));
-        pass.setPipeline(this.pl.embed);
-        pass.setBindGroup(0, (g.bg ??= this.dev.createBindGroup({ layout: this.pl.embed.getBindGroupLayout(0),
-          entries: [g.w, this.embM[g.m], s.sel[gi], s.x].map((b, i) => ({ binding: i, resource: { buffer: b } })) })));
-        pass.dispatchWorkgroups(sel.length / 4);
-      });
-      for (let l = 0; l < this.L; l++) {
-        for (const [name, p, b, dims] of c.plan[l]) {
-          if (name === "x_mid") {
-            if (want.has(`${l}/x_mid`)) { pass.end(); tap(l, "x_mid"); pass = enc.beginComputePass(); }
-            continue;
-          }
-          pass.setPipeline(p); pass.setBindGroup(0, b); pass.dispatchWorkgroups(...dims(R));
-          if (name === "kv" && (want.has(`${l}/K8`) || want.has(`${l}/V8`) || want.has(`${l}/cslot`))) {
-            pass.end(); tap(l, "K8"); tap(l, "V8"); tap(l, "cslot"); pass = enc.beginComputePass();
-          }
-        }
-        if (want.has(`${l}/x_out`)) { pass.end(); tap(l, "x_out"); pass = enc.beginComputePass(); }
-      }
-      pass.end();
-      tap(-1, "x");
-      q.submit([enc.finish()]);
-      const res = {};
-      await Promise.all(outs.map(async ([k, st, Ctor]) => {
-        await st.mapAsync(GPUMapMode.READ);
-        res[k] = new Ctor(st.getMappedRange().slice(0));
-        st.unmap(); st.destroy();
-      }));
-      if (!outs.length) await q.onSubmittedWorkDone();
-      return res;
+    this.#sync("stepRows", () => {
+      this.#encodeRows(enc, tok, rslot, rpos, c, tap);
+      tap.copy(-1, "x");
+      this.dev.queue.submit([enc.finish()]);
     });
+    const res = {};
+    await Promise.all(outs.map(async ([k, st, Ctor]) => {
+      await st.mapAsync(GPUMapMode.READ);
+      res[k] = new Ctor(st.getMappedRange().slice(0));
+      st.unmap(); st.destroy();
+    }));
+    return res;
   }
 }

@@ -4,6 +4,7 @@
 //   u = xs * Gf (|u| < 2^32, I64); M = max(1, max|u|); X8 = sign(u) * ((254 |u| + M) // (2 M))   (quotient <= 127)
 //   v = (M << 16) // n; rs0 = max(bitlen(v) - 16, 0); rs = v >> rs0                                (iv2 rowscale)
 //   hs = rs * mh; hb = max(bitlen(hs) - 15, 0); hr = hs >> hb; hsh = shh - rs0 - hb                 (the head's row scale)
+// Row r of the output is row hsel[r] of x (the rows a step keeps for the head).
 // Out: X8 packed [R, 256]; hrow [R, 4] = (hr, hsh, rs, rs0).
 
 struct HeadP { mh: u32, shh: i32, _a: u32, _b: u32 }
@@ -13,6 +14,7 @@ struct HeadP { mh: u32, shh: i32, _a: u32, _b: u32 }
 @group(0) @binding(2) var<storage, read_write> hX8: array<u32>;   // [R, 256]
 @group(0) @binding(3) var<storage, read_write> hrow: array<i32>;  // [R, 4]
 @group(0) @binding(4) var<uniform> hp: HeadP;
+@group(0) @binding(5) var<storage, read> hsel: array<u32>;        // [R]: row of x for each output row
 
 var<workgroup> wmax: array<u32, 256>;
 var<workgroup> wlo: array<u32, 256>;
@@ -35,7 +37,7 @@ fn wg_max(t: u32, v: u32) -> u32 {
 @compute @workgroup_size(256)
 fn head_norm(@builtin(local_invocation_index) t: u32, @builtin(workgroup_id) wg: vec3u) {
   let r = wg.x;
-  let base = r * 1024u + t * 4u;
+  let base = hsel[r] * 1024u + t * 4u;
   var v: array<i32, 4>;
   var m = 0u;
   for (var i = 0u; i < 4u; i = i + 1u) { v[i] = hx[base + i]; m = max(m, mag32(v[i])); }

@@ -41,6 +41,7 @@ export async function run({ gpu, log = () => {} }) {
   const lg = gpu.buffer(CH * Vc * 4), X8 = gpu.buffer(CH * 1024), hrow = gpu.buffer(CH * 16);
   const col = (id) => (id >= pbase ? V + id - pbase : id), idOf = (c) => (c >= V ? c - V + pbase : c);
   const colsB = gpu.buffer(Int32Array.from({ length: Vc }, (_, c) => idOf(c)));   // the full pack: id of each packed column
+  const ident = gpu.buffer(Uint32Array.from({ length: CH }, (_, i) => i));          // row selects of head_norm and head_gemm
   const cases = [];
   const scen = (new URLSearchParams(globalThis.location?.search ?? "").get("scen") ?? "A,B").split(",");
 
@@ -60,12 +61,12 @@ export async function run({ gpu, log = () => {} }) {
     };
     for (let a = 0; a < R; a += CH) {
       const n = Math.min(CH, R - a);
-      await gpu.dispatch(pl.norm, [gpu.buffer(xf.data.subarray(a * 1024, (a + n) * 1024)), Gf, X8, hrow, hp], [n], "head_norm");
+      await gpu.dispatch(pl.norm, [gpu.buffer(xf.data.subarray(a * 1024, (a + n) * 1024)), Gf, X8, hrow, hp, ident], [n], "head_norm");
       got.X8.set(new Int8Array(await gpu.readback(X8, n * 1024)), a * 1024);
       const hr = new Int32Array(await gpu.readback(hrow, n * 16));
       for (let i = 0; i < n; i++) { got.rs[a + i] = hr[i * 4 + 2]; got.rs0[a + i] = hr[i * 4 + 3]; }
       for (const s of shards) {
-        await gpu.dispatch(pl.gemm, [X8, s.w, mvB, hrow, lg, gpu.buffer(new Uint32Array([s.col0, s.ncols, Vc, idOf(s.col0)]), UNI), colsB], [Math.ceil(s.ncols / 64), n], "head_gemm");
+        await gpu.dispatch(pl.gemm, [X8, s.w, mvB, hrow, lg, gpu.buffer(new Uint32Array([s.col0, s.ncols, Vc, idOf(s.col0)]), UNI), colsB, ident], [Math.ceil(s.ncols / 64), n], "head_gemm");
       }
       if (a === 0) got.lg = new Int32Array(await gpu.readback(lg, 8 * Vc * 4));
       const sl = (arr, w) => arr.subarray(a * w, (a + n) * w);
