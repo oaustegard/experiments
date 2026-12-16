@@ -11,15 +11,19 @@
 //   - mode 0 requires lo <= b* < hi for the true event and returns it: a decoder in the wrong state throws here;
 //   - the (d, L) handed with a query equals the archive's for that row (dl present: mixed bounds, else plain).
 // decode.js tells it which segment a slot takes through the optional assign(cache, slot, segment).
+import { packVocab } from "../../web/codec/vocab.js";
+
 export class OracleError extends Error {}
 
 export class OracleEngine {
   // segs[k] = { ev, plo, phi, mlo, mhi, d, L }: Number arrays over segment k's zip rows; vocab: packVocab's { inv, ok }
-  constructor({ segs, vocab, start = 151643, marker = 151669, maxRows = 4096 }) {
+  // (or set later by setVocab, as unzip.js does)
+  constructor({ segs, vocab = null, start = 151643, marker = 151669, maxRows = 4096 }) {
     Object.assign(this, { segs, vocab, start, marker, maxRows });
     this.calls = { step: 0, query: 0 };
   }
 
+  setVocab(present) { this.vocab = packVocab(present); return this.vocab; }
   newRCache(slots, S, E) { return { slots, S, E, seg: new Int32Array(slots).fill(-1), next: new Int32Array(slots) }; }
   assign(c, slot, k) { c.seg[slot] = k; }
   resetSlots(c, slots) { for (const s of slots) c.next[s] = 0; }
