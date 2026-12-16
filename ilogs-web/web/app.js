@@ -87,7 +87,8 @@ $("load").onclick = async () => {
     modelReady = true;
   } catch (e) {
     say(`Loading failed: ${e.message}`, "bad");
-    stage.textContent = "failed";
+    stage.textContent = `loading failed: ${e.message} (press Load again to retry)`;
+    Relay.error(`load failed: ${e.message}`);
     $("load").disabled = false;
   }
 };
@@ -159,7 +160,7 @@ async function decompress(file) {
   } catch (e) {
     const why = WHY[e.kind] ? ` ${WHY[e.kind]}` : "";
     say(`Decompressing ${file.name} failed: ${e.message}.${why}`, "bad");
-    stage.textContent = "failed";
+    stage.textContent = `decompressing failed: ${e.message}`;
   }
   $("file").disabled = false;
   $("zfile").disabled = false;
@@ -210,7 +211,7 @@ async function compress(file) {
       verified: r.verified, env: r.env, lzma: st.lzma });
   } catch (e) {
     say(`Compressing ${file.name} failed: ${e.message}`, "bad");
-    stage.textContent = "failed";
+    stage.textContent = `compressing failed: ${e.message}`;
     Relay.error(`zip failed: ${e.message}`);
   }
   zipping = false;

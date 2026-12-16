@@ -28,11 +28,27 @@ async function readAll(res, total, onProgress) {
   return out;
 }
 
-async function fetchOk(url) {
+async function fetchOnce(url) {
   const r = await fetch(url);
-  if (!r.ok) throw new Error(`fetch ${url}: HTTP ${r.status}`);
+  if (!r.ok) throw Object.assign(new Error(`fetch ${url}: HTTP ${r.status}`), { status: r.status });
   return r;
 }
+
+// Hugging Face downloads fail now and then (a reset connection, a 429 or 5xx on the CDN redirect). Retry those, three
+// times with backoff; a 4xx other than 429 means the URL is wrong, and retrying would not help.
+const RETRY_MS = [1000, 3000, 8000];
+async function withRetry(what, fn, log) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); }
+    catch (e) {
+      const permanent = e.status && e.status !== 429 && e.status < 500;
+      if (permanent || i === RETRY_MS.length) throw e;
+      log(`${what}: ${e.message}; retrying in ${RETRY_MS[i] / 1000} s`);
+      await new Promise((r) => setTimeout(r, RETRY_MS[i]));
+    }
+  }
+}
+const fetchOk = (url, log = () => {}) => withRetry(url.split("/").pop(), () => fetchOnce(url), log);
 
 export async function loadModel({ onProgress = () => {}, log = () => {} } = {}) {
   const url = HF.url("model.safetensors"), cfgUrl = HF.url("config.json");
@@ -40,16 +56,21 @@ export async function loadModel({ onProgress = () => {}, log = () => {} } = {}) 
   try { cache = await caches.open(CACHE); } catch (e) { log(`Cache API unavailable (${e.message}); the model will not be kept`); }
   let res = cache && await cache.match(url);
   const fromCache = !!res;
-  if (!res) res = await fetchOk(url);
-  const total = Number(res.headers.get("content-length")) || SIZE;
-  const bytes = await readAll(res, total, (got, n) => onProgress(got, n, fromCache));
+  const progress = (got, n) => onProgress(got, n, fromCache);
+  let bytes;
+  if (res) bytes = await readAll(res, Number(res.headers.get("content-length")) || SIZE, progress);
+  else bytes = await withRetry("model download", async () => {   // a broken stream restarts the download
+    const r = await fetchOnce(url);
+    return readAll(r, Number(r.headers.get("content-length")) || SIZE, progress);
+  }, log);
+  const total = bytes.length;
   if (!fromCache) {
     const h = hex(await crypto.subtle.digest("SHA-256", bytes));
     if (h !== HF.sha256) throw new Error(`model sha256 ${h} does not match ${HF.sha256}`);
   }
   let cfgRes = cache && await cache.match(cfgUrl);
   const cfgFresh = !cfgRes;
-  if (!cfgRes) cfgRes = await fetchOk(cfgUrl);
+  if (!cfgRes) cfgRes = await fetchOk(cfgUrl, log);
   const cfgText = await cfgRes.text();
   const config = JSON.parse(cfgText);
   if (cache && !fromCache) {
@@ -80,8 +101,8 @@ export async function loadCodecFiles({ log = () => {} } = {}) {
     const url = HF.url(f);
     let res = cache && await cache.match(url);
     const fresh = !res;
-    if (!res) res = await fetchOk(url);
-    const bytes = new Uint8Array(await res.arrayBuffer());
+    const bytes = res ? new Uint8Array(await res.arrayBuffer())
+      : await withRetry(f, async () => new Uint8Array(await (await fetchOnce(url)).arrayBuffer()), log);
     const h = hex(await crypto.subtle.digest("SHA-256", bytes));
     if (h !== sha256) {
       if (!fresh) await cache.delete(url);
