@@ -2,7 +2,7 @@
 // its lines boxed and the markdown out. Logs go through relay.js (?log=1 on Oskar's devices).
 import { IndraTiny } from "./tiny.js";
 
-const BUILD = "2026-12-16-b"; // keep equal to build.json
+const BUILD = "2026-12-16-c"; // keep equal to build.json
 // Datalab's model files live on R2 (austegard-media), not in the Pages bundle; the bucket's CORS allows
 // austegard.com. ?models=models/ reads a local copy instead (run/fetch_models.sh puts one in web/models/).
 const MODELS = new URLSearchParams(location.search).get("models") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/indra-tiny/models/";

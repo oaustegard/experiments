@@ -1,6 +1,7 @@
 // Indra Tiny in the browser: indra-ocr 1.3.1's OCR path (pipeline.py with OrtOCR's defaults, which is all
 // the tiny model set runs: no language model, no script groups, no math) around six ONNX models that run on
-// hand-written WGSL kernels (wgsl.js), or on the CPU reference executor (graph.js) without WebGPU.
+// webgpu-kit's ONNX executor (webgpu-kit/onnx/gpu.js, WGSL kernels written for these models), or on its CPU
+// executor (webgpu-kit/onnx/graph.js) without WebGPU.
 //
 //   const ocr = await IndraTiny.load("models/");
 //   const page = await ocr.read({ w, h, data });   // 8-bit grayscale page
@@ -11,8 +12,8 @@
 // orientations, tiled detection of large pages, a 32 px minimum batch width, line thumbnails for
 // the order model, and tables from tsr_split + tsr_rel with the false-table verifier.
 
-import { Graph } from "./graph.js";
-import { Gpu, GpuGraph } from "./wgsl.js";
+import { Graph } from "./webgpu-kit/onnx/graph.js";
+import { Gpu, GpuGraph } from "./webgpu-kit/onnx/gpu.js";
 import { components, img, pyRound, resize, rot90, rotationMatrix, warpAffine } from "./imgproc.js";
 import { BLOCK_CLASSES, GRID_LABELS, TABLE, clsArgmax, decodeBlocksOrder, lineFeatures, median, orderXycut, pageBlocks, pageMarkdown, splitBlocks, xycutBlocks } from "./layout.js";
 import { Vocab, flip, hasRtl, pySplit, pyStrip } from "./text.js";
@@ -261,7 +262,8 @@ const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
 // ------------------------------------------------------------------ the networks
 
 class Net {
-  constructor(graph, gpu) { this.g = graph; this.gg = gpu ? new GpuGraph(gpu, graph) : null; }
+  // uploadFeeds: false keeps the executor's placement as it was when the parity results were taken
+  constructor(graph, gpu) { this.g = graph; this.gg = gpu ? new GpuGraph(gpu, graph, { uploadFeeds: false }) : null; }
   run(feeds, want) { return this.gg ? this.gg.run(feeds, want) : Promise.resolve(this.g.run(feeds, want)); }
 }
 const F = (dims, data) => ({ dtype: "f32", dims, data });
@@ -269,7 +271,7 @@ const F = (dims, data) => ({ dtype: "f32", dims, data });
 // ------------------------------------------------------------------ the reader
 
 export class IndraTiny {
-  // backend: "gpu" (WebGPU, the default when the browser has it) or "cpu" (graph.js, slow but anywhere)
+  // backend: "gpu" (WebGPU, the default when the browser has it) or "cpu" (onnx/graph.js, slow but anywhere)
   static async load(base, { fetchBytes, log = () => {}, backend = null, device = null, furniture = false } = {}) {
     const url = new URL(base, typeof location !== "undefined" ? location.href : undefined);
     const fb = fetchBytes ?? (async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.arrayBuffer(); });

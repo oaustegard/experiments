@@ -59,11 +59,11 @@ Indra Tiny is also an OCR choice in [Anything to Text](https://austegard.com/web
 
 `meta.json` holds the vocabulary and settings. `table_verify.json` holds the weights of a logistic classifier that turns blocks which only look like tables back into text.
 
-**Engine.** Three modules run the networks:
+**Engine.** The networks run on the ONNX executor of [webgpu-kit](https://github.com/oaustegard/webgpu-kit) v0.2.0, vendored in `web/webgpu-kit/`. Its three modules, under `web/webgpu-kit/onnx/`:
 
-- `web/onnx.js` reads the ONNX protobuf.
-- `web/graph.js` folds constants and runs the graph on the CPU. It is both the reference executor and the fallback.
-- `web/wgsl.js` runs the rest of the graph on WebGPU, with one WGSL kernel per op family. It runs 1x1 convolutions as matrix multiplies and gives reductions over short rows one thread per output.
+- `onnx.js` reads the ONNX protobuf.
+- `graph.js` folds constants and runs a whole network on the CPU. It is the reference for the GPU executor and the backend for browsers without WebGPU.
+- `gpu.js` runs a network on WebGPU, with one WGSL kernel per op family and integer shape arithmetic on the CPU. It runs 1x1 convolutions as matrix multiplies and gives reductions over short rows one thread per output. The page passes `{ uploadFeeds: false }`, so a network's inputs stay on the CPU until an op uploads them; the parity results in this file were measured that way. The kit's default uploads them when a run starts.
 
 When the recognizer loads, the page appends two nodes to its graph in memory, Softmax and ReduceMax. The browser then reads back one peak probability per frame instead of 1,698 logits.
 
@@ -88,6 +88,7 @@ When the recognizer loads, the page appends two nodes to its graph in memory, So
 
 - `run/check_cpu.mjs`: the CPU executor against onnxruntime-node.
 - `run/check_gpu.mjs`: the WebGPU executor against the CPU executor, in headless Chromium.
+- `run/kit_ab.mjs`: the vendored executor against the copy of it this experiment ran from at git ref `c772330`, CPU and GPU, on every model output (`results/kit_ab.txt`).
 - `run/check_pages.mjs`: whole pages against the reference, in headless Chromium.
 - `run/bridge/job.js` measures real GPU timings. `run/bridge/submit.sh` sends it through the GPU bridge, a job queue that runs browser code on Oskar's Mac. The job runs every page twice and times the second pass. `run/summarize.py` turns its result into `results/parity.json`.
 - `run/skew_time.mjs`: times the skew search.
@@ -105,3 +106,4 @@ Datalab released Indra Tiny under Apache-2.0 with indra-ocr 1.3.1, tagged 2026-1
 - The headless SwiftShader run matched Python on the first 5 pages before it was stopped to save time.
 - The Mac run through the GPU bridge (job `indra-tiny-1`) then matched on all 10 pages.
 - The model files moved from the repository to R2 the same day, as they have for the other experiments' weights.
+- The ONNX executor (`web/onnx.js`, `graph.js`, `wgsl.js`) then moved into webgpu-kit as its `onnx/` module, released as v0.2.0 and vendored back into `web/webgpu-kit/`. On every output of the six models, the vendored executor gives the same bits as the page's own executor did, on the CPU and on SwiftShader's WebGPU, with the same 0 to 122 ops left on the CPU per model (`results/kit_ab.txt`). <!-- @evidence[[results/kit_ab.txt]] -->

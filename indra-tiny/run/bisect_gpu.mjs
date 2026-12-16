@@ -3,8 +3,8 @@ import { open } from "./serve.mjs";
 const m = process.argv[2];
 const { page, close } = await open();
 console.log(await page.evaluate(async (m) => {
-  const { Graph } = await import("/web/graph.js");
-  const { GpuGraph, Gpu } = await import("/web/wgsl.js");
+  const { Graph } = await import("/web/webgpu-kit/onnx/graph.js");
+  const { GpuGraph, Gpu } = await import("/web/webgpu-kit/onnx/gpu.js");
   const device = await (await navigator.gpu.requestAdapter()).requestDevice();
   let seed = 1;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
@@ -12,7 +12,7 @@ console.log(await page.evaluate(async (m) => {
   const g = Graph.fromBytes(new Uint8Array(await (await fetch(`/web/models/${m}.onnx`)).arrayBuffer()));
   const names = g.nodes.flatMap((n) => n.outputs);
   const ref = g.run({ x }, names);
-  const mine = await new GpuGraph(new Gpu(device), g).run({ x }, names);
+  const mine = await new GpuGraph(new Gpu(device), g, { uploadFeeds: false }).run({ x }, names);
   for (const n of g.nodes) for (const o of n.outputs) {
     const a = mine[o], b = ref[o];
     if (!a || !b) continue;

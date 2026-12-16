@@ -1,14 +1,21 @@
-// The WebGPU backend of graph.js: every float op of Indra Tiny's six models as a WGSL kernel, with
-// integer and shape arithmetic left on the CPU (it is a few numbers per op). A float tensor lives on
-// the GPU from the op that makes it until its last reader; constants (weights) are uploaded once.
+// The WebGPU executor for graph.js's Graph: the float ops as WGSL kernels, with integer and shape
+// arithmetic left on the CPU (it is a few numbers per op). A float tensor lives on the GPU from the
+// op that makes it until its last reader; constants (weights) are uploaded once, on first use. An op
+// or a form of one with no kernel here (integer inputs, Gemm with alpha, beta or transA, Slice with a
+// negative step, non-contiguous reduction axes, ArgMax select_last_index) runs on the CPU in graph.js,
+// its GPU inputs read back first; `stats.cpuOps` and `stats.reads` after a run count those.
 //
-//   const r = new GpuGraph(device, graph);
+//   const r = new GpuGraph(device, Graph.fromBytes(bytes));
 //   const out = await r.run(feeds);        // same feeds and outputs as Graph.run, read back to the CPU
 //
+// Float and bool feeds are uploaded when the run starts. { uploadFeeds: false } leaves them on the
+// CPU until an op that uploads its input (Conv) or reads a GPU tensor, which is how Indra Tiny ran
+// before this module moved into webgpu-kit.
+//
 // Each kernel is specialized only by its op (the WGSL source); shapes, strides and offsets go in a
-// small storage buffer of u32 words, so a page of any size compiles nothing new after the first one.
+// small storage buffer of u32 words, so an input of any size compiles nothing new after the first one.
 
-import { OPS, bstrides, broadcastDims, size, sliceParams, stridesOf } from "./graph.js";
+import { OPS, bstrides, broadcastDims, convUnsupported, size, sliceParams, softmaxAxis, stridesOf } from "./graph.js";
 
 const WG = 64;
 const MAXR = 6; // tensor rank the index kernels handle
@@ -452,8 +459,9 @@ const isG = (t) => t && t.gpu;
 function pad6(a, fill = 0) { const o = a.slice(); while (o.length < MAXR) o.push(fill); return o; }
 
 export class GpuGraph {
-  constructor(device, graph, { log = null } = {}) {
+  constructor(device, graph, { log = null, uploadFeeds = true } = {}) {
     this.g = graph;
+    this.uploadFeeds = uploadFeeds;
     this.gpu = device instanceof Gpu ? device : new Gpu(device);
     this.wcache = new Map(); // constant name -> gpu tensor
     this.log = log;
@@ -516,6 +524,7 @@ export class GpuGraph {
   gpuOp(n, ins) {
     const op = n.op, A = n.attrs;
     const f = ins[0];
+    if (op === "Identity" && isG(f)) return [f];
     if (op in UNARY && op !== "Clip" && op !== "Identity" && isG(f)) {
       return [this.ewOp(UNARY[op], [f], this.mk(BOOL_OUT.has(op) ? "bool" : "f32", f.dims))];
     }
@@ -617,6 +626,7 @@ export class GpuGraph {
       return [out];
     }
     if (op === "Conv") {
+      if (convUnsupported(A, f.dims.length)) return null; // the CPU op raises the error
       const x = this.up(f), w = this.up(ins[1], n.inputs[1]), b = ins[2] ? this.up(ins[2], n.inputs[2]) : null;
       const nd = x.dims.length - 2;
       const [N, C] = x.dims, H = nd === 2 ? x.dims[2] : 1, W = x.dims[nd + 1];
@@ -664,6 +674,8 @@ export class GpuGraph {
     if ((op === "ReduceMean" || op === "ReduceSum" || op === "ReduceMax") && isG(f)) {
       const axesT = ins[1];
       let axes = axesT ? ints(axesT) : A.axes ? [...A.axes] : f.dims.map((_, i) => i);
+      // no axes: all of them, or none with noop_with_empty_axes; both forms run on the CPU
+      if (!axes.length || (A.noop_with_empty_axes && !(axesT && size(axesT.dims)) && !A.axes)) return null;
       axes = axes.map((a) => axisOf(a, f.dims.length)).sort((p, q) => p - q);
       const r = f.dims.length;
       const contiguous = axes.every((a, i) => i === 0 || a === axes[i - 1] + 1);
@@ -674,7 +686,7 @@ export class GpuGraph {
       const od = keep ? f.dims.map((d, i) => (axes.includes(i) ? 1 : d)) : f.dims.filter((_, i) => !axes.includes(i));
       return [this.rowOp(f, D, inner, op === "ReduceMean" ? 1 : op === "ReduceSum" ? 0 : 5, this.mk("f32", od))];
     }
-    if (op === "ArgMax" && isG(f)) {
+    if (op === "ArgMax" && isG(f) && !A.select_last_index) {
       const r = f.dims.length, a = axisOf(A.axis ?? 0, r);
       const D = f.dims[a], inner = size(f.dims.slice(a + 1));
       const od = (A.keepdims ?? 1) ? f.dims.map((v, i) => (i === a ? 1 : v)) : f.dims.filter((_, i) => i !== a);
@@ -683,8 +695,8 @@ export class GpuGraph {
       return [out];
     }
     if (op === "Softmax" && isG(f)) {
-      const r = f.dims.length, a = axisOf(A.axis ?? -1, r);
-      return [this.rowOp(f, f.dims[a], size(f.dims.slice(a + 1)), 2, this.mk("f32", f.dims))];
+      const { D, inner } = softmaxAxis(n, f.dims);
+      return [this.rowOp(f, D, inner, 2, this.mk("f32", f.dims))];
     }
     if (op === "LayerNormalization" && isG(f)) {
       const a = axisOf(A.axis ?? -1, f.dims.length);
@@ -706,7 +718,7 @@ export class GpuGraph {
       }
       return [this.ewOp("a * b + c", [f, this.wcache.get(key), this.wcache.get(key + "o")], this.mk("f32", f.dims))];
     }
-    if ((op === "MaxPool" || op === "AveragePool") && isG(f)) {
+    if ((op === "MaxPool" || op === "AveragePool") && isG(f) && !convUnsupported(A, f.dims.length, true)) {
       const [N, C, H, W] = f.dims, [kh, kw] = A.kernel_shape, [sh, sw] = A.strides ?? [1, 1];
       const [pt, pl, pb, pr] = A.pads ?? [0, 0, 0, 0];
       const rnd = A.ceil_mode ? Math.ceil : Math.floor;
@@ -759,11 +771,17 @@ export class GpuGraph {
   async run(feeds, want = this.g.outputs) {
     const g = this.g, gpu = this.gpu;
     const v = new Map(g.consts);
-    for (const [k, t] of Object.entries(feeds)) v.set(k, t);
     // reference counts of GPU buffers: how many live values point at each owner
-    const live = new Map(); // value name -> tensor (gpu)
     const ownerUses = new Map();
     const keep = new Set(want);
+    for (const [k, t] of Object.entries(feeds)) {
+      // a feed no node reads and no caller wants is not uploaded (nothing would release it)
+      if (this.uploadFeeds && !isG(t) && (t.dtype === "f32" || t.dtype === "bool") && (g.lastUse.has(k) || keep.has(k))) {
+        const u = this.up(t);
+        ownerUses.set(u.owner, 1);
+        v.set(k, u);
+      } else v.set(k, t);
+    }
     const release = (name) => {
       const t = v.get(name);
       if (!isG(t) || t.owner.refs === Infinity) return;

@@ -1,6 +1,9 @@
-// An ONNX graph runner: the model's nodes in file order, every op in plain JS (the CPU backend,
-// which is also the reference the WGSL kernels are checked against). Constant subgraphs (weights
-// behind DequantizeLinear and Cast, constant shape arithmetic) are folded once at load.
+// An ONNX graph runner: the model's nodes in file order, every op in plain JS. It is the CPU executor,
+// the fallback for ops gpu.js leaves on the CPU, and the reference the WGSL kernels are checked
+// against. Constant subgraphs (weights behind DequantizeLinear and Cast, constant shape arithmetic)
+// are folded once at load. Models from opset 11 up load. An op outside OPS fails at load; an attribute
+// an op does not implement (auto_pad SAME_UPPER or SAME_LOWER, pooling dilations, Resize modes other
+// than nearest-asymmetric-floor) fails when it runs.
 //
 //   const g = Graph.fromBytes(bytes);
 //   const out = g.run({ x: { dtype: "f32", dims: [1, 1, H, W], data } });   // {name: tensor}
@@ -212,7 +215,17 @@ export function sliceParams(x, starts, ends, axes, steps) {
   return { od, base, st: ost };
 }
 
+// the attributes conv and pool do not implement: fail rather than compute something else
+export function convUnsupported(at, rank, pool = false) {
+  if (rank !== 4 && (pool || rank !== 3)) return `${rank - 2}-D ${pool ? "pooling" : "convolution"}`;
+  if (at.auto_pad && at.auto_pad !== "NOTSET" && at.auto_pad !== "VALID") return `auto_pad ${at.auto_pad}`; // VALID: no padding
+  if (pool && at.dilations && at.dilations.some((d) => d !== 1)) return `pooling dilations ${at.dilations}`;
+  return null;
+}
+
 function conv(x, w, b, at) {
+  const bad = convUnsupported(at, x.dims.length);
+  if (bad) throw new Error(`Conv: ${bad} not supported`);
   const nd = x.dims.length - 2; // 1 or 2 spatial dims
   const [N, C] = x.dims;
   const H = nd === 2 ? x.dims[2] : 1, W = x.dims[nd + 1];
@@ -254,6 +267,8 @@ function conv(x, w, b, at) {
 }
 
 function pool(x, at, max) {
+  const bad = convUnsupported(at, x.dims.length, true);
+  if (bad) throw new Error(`${max ? "MaxPool" : "AveragePool"}: ${bad} not supported`);
   const [N, C, H, W] = x.dims;
   const [kh, kw] = at.kernel_shape, [sh, sw] = at.strides ?? [1, 1];
   const [pt, pl, pb, pr] = at.pads ?? [0, 0, 0, 0];
@@ -299,6 +314,15 @@ function matmul(a, b) {
   if (a.dims.length === 1) dims.splice(-2, 1);
   if (b.dims.length === 1) dims.splice(-1, 1);
   return T("f32", dims, out);
+}
+
+// Softmax from opset 13 normalizes along one axis; before 13 it flattens the input to 2-D at `axis`
+// (default 1) and normalizes each row. Graph marks the older form with attrs._coerce2d.
+export function softmaxAxis(n, dims) {
+  const r = dims.length;
+  if (n.attrs._coerce2d) { const a = axisOf(n.attrs.axis ?? 1, r); return { a, D: size(dims.slice(a)), inner: 1 }; }
+  const a = axisOf(n.attrs.axis ?? -1, r);
+  return { a, D: dims[a], inner: size(dims.slice(a + 1)) };
 }
 
 const CAST = { [DT.FLOAT]: "f32", [DT.INT64]: "i64", [DT.INT32]: "i64", [DT.BOOL]: "bool", [DT.FLOAT16]: "f16" };
@@ -365,7 +389,8 @@ export const OPS = {
     return [T(x.dtype, dims, x.data)];
   },
   Squeeze: (n, [x, axesT]) => {
-    const axes = axesT ? ints(axesT).map((a) => axisOf(a, x.dims.length)) : x.dims.map((d, i) => (d === 1 ? i : -1)).filter((i) => i >= 0);
+    const given = axesT ? ints(axesT) : n.attrs.axes; // an input from opset 13, an attribute before
+    const axes = given ? given.map((a) => axisOf(a, x.dims.length)) : x.dims.map((d, i) => (d === 1 ? i : -1)).filter((i) => i >= 0);
     return [T(x.dtype, x.dims.filter((_, i) => !axes.includes(i)), x.data)];
   },
   Transpose: (n, [x]) => [transpose(x, n.attrs.perm)],
@@ -503,8 +528,8 @@ export const OPS = {
     return [T("i64", dims, d)];
   },
   Softmax: (n, [x]) => {
-    const r = x.dims.length, a = axisOf(n.attrs.axis ?? -1, r);
-    const outer = size(x.dims.slice(0, a)), D = x.dims[a], inner = size(x.dims.slice(a + 1));
+    const { a, D, inner } = softmaxAxis(n, x.dims);
+    const outer = size(x.dims.slice(0, a));
     const d = new Float32Array(x.data.length);
     const e = new Float64Array(D);
     for (let o = 0; o < outer; o++)
@@ -563,7 +588,8 @@ export const OPS = {
   Resize: (n, [x, roi, scales, sizes]) => {
     const mode = n.attrs.mode ?? "nearest", ct = n.attrs.coordinate_transformation_mode ?? "half_pixel";
     if (mode !== "nearest" || ct !== "asymmetric" || (n.attrs.nearest_mode ?? "round_prefer_floor") !== "floor")
-      throw new Error(`Resize ${mode} ${ct} ${n.attrs.nearest_mode}`);
+      throw new Error(`Resize ${mode} ${ct} ${n.attrs.nearest_mode}: only nearest, asymmetric, floor is supported`);
+    if (n.attrs.axes) throw new Error("Resize: the axes attribute is not supported");
     const r = x.dims.length;
     let od, sc;
     if (sizes && size(sizes.dims)) { od = ints(sizes); sc = od.map((v, i) => v / x.dims[i]); }
@@ -587,7 +613,11 @@ export class Graph {
   // model: parseModel's output
   constructor(model) {
     this.meta = model.meta;
+    this.opset = model.opset;
+    // opset 10 and earlier give Resize, Slice and Upsample their inputs in another order
+    if (model.opset && model.opset < 11) throw new Error(`opset ${model.opset}: models from opset 11 up are supported`);
     const g = model.graph;
+    for (const n of g.nodes) if (n.op === "Softmax" && model.opset && model.opset < 13) n.attrs._coerce2d = 1;
     this.inputs = g.inputs.filter((i) => !g.inits.some((t) => t.name === i.name));
     this.outputs = g.outputs.map((o) => o.name);
     const consts = new Map();

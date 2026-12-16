@@ -1,8 +1,8 @@
-// The CPU graph runner (web/graph.js) against onnxruntime-node on each model, random inputs.
+// The CPU graph runner (web/webgpu-kit/onnx/graph.js) against onnxruntime-node on each model, random inputs.
 //   NODE_PATH=<dir with onnxruntime-node> node run/check_cpu.mjs [model ...]
 import fs from "node:fs";
 import { createRequire } from "node:module";
-import { Graph } from "../web/graph.js";
+import { Graph } from "../web/webgpu-kit/onnx/graph.js";
 const require = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH + "/" : import.meta.url);
 const ort = require("onnxruntime-node");
 const dir = new URL("../web/models/", import.meta.url).pathname;

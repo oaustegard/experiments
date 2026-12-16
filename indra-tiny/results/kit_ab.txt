@@ -1,0 +1,19 @@
+det: gpu stats old {"cpuOps":24,"reads":0,"dispatches":118} kit {"cpuOps":24,"reads":0,"dispatches":118}
+  out: cpu 36864/36864 identical (max diff 0), gpu 36864/36864 identical (max diff 0)
+rec: gpu stats old {"cpuOps":98,"reads":0,"dispatches":295} kit {"cpuOps":98,"reads":0,"dispatches":295}
+  ids: cpu 108/108 identical (max diff 0), gpu 108/108 identical (max diff 0)
+  lengths: cpu 3/3 identical (max diff 0), gpu 3/3 identical (max diff 0)
+  logits: cpu 183384/183384 identical (max diff 0), gpu 183384/183384 identical (max diff 0)
+orient: gpu stats old {"cpuOps":0,"reads":0,"dispatches":72} kit {"cpuOps":0,"reads":0,"dispatches":72}
+  p: cpu 5/5 identical (max diff 0), gpu 5/5 identical (max diff 0)
+order: gpu stats old {"cpuOps":122,"reads":0,"dispatches":152} kit {"cpuOps":122,"reads":0,"dispatches":152}
+  a: cpu 529/529 identical (max diff 0), gpu 529/529 identical (max diff 0)
+  cls: cpu 230/230 identical (max diff 0), gpu 230/230 identical (max diff 0)
+  same: cpu 529/529 identical (max diff 0), gpu 529/529 identical (max diff 0)
+  tab: cpu 1587/1587 identical (max diff 0), gpu 1587/1587 identical (max diff 0)
+tsr_split: gpu stats old {"cpuOps":24,"reads":0,"dispatches":142} kit {"cpuOps":24,"reads":0,"dispatches":142}
+  logits: cpu 11520/11520 identical (max diff 0), gpu 11520/11520 identical (max diff 0)
+tsr_rel: gpu stats old {"cpuOps":97,"reads":0,"dispatches":100} kit {"cpuOps":97,"reads":0,"dispatches":100}
+  pair: cpu 2883/2883 identical (max diff 0), gpu 2883/2883 identical (max diff 0)
+  tag: cpu 62/62 identical (max diff 0), gpu 62/62 identical (max diff 0)
+kit executor = page executor, bit for bit, on every output

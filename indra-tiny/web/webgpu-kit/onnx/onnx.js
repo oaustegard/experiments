@@ -1,6 +1,9 @@
 // A minimal reader for ONNX model files (protobuf ModelProto): the graph's nodes, attributes,
-// initializers, inputs and outputs, and the model's metadata. Only the fields Indra Tiny's models
-// use are decoded; everything else is skipped.
+// initializers, inputs and outputs, the default-domain opset and the model's metadata. Fields the
+// executors in graph.js and gpu.js do not use (doc strings, subgraphs, sparse tensors) are skipped.
+// A tensor stored as external data raises an error when it is read.
+//
+//   const { graph, meta, opset } = parseModel(bytes);   // bytes: Uint8Array of a .onnx file
 
 class Reader {
   constructor(buf, pos = 0, end = buf.length) { this.b = buf; this.p = pos; this.end = end; }
@@ -54,7 +57,7 @@ function repeatedFloat(r, wire, out) {
 export const DT = { FLOAT: 1, UINT8: 2, INT8: 3, INT32: 6, INT64: 7, BOOL: 9, FLOAT16: 10, DOUBLE: 11, INT4: 22, UINT4: 21 };
 
 function tensor(r) {
-  const t = { name: "", dims: [], dtype: 0, raw: null, floats: [], ints: [] };
+  const t = { name: "", dims: [], dtype: 0, raw: null, floats: [], ints: [], external: false };
   for (const [f, w] of r.fields()) {
     if (f === 1) repeatedVarint(r, w, t.dims);
     else if (f === 2) t.dtype = r.varint();
@@ -62,6 +65,7 @@ function tensor(r) {
     else if (f === 5 || f === 7) repeatedVarint(r, w, t.ints); // int32_data, int64_data
     else if (f === 8) t.name = str(r);
     else if (f === 9) t.raw = r.bytes();
+    else if (f === 14) t.external = r.varint() === 1; // data_location EXTERNAL
     else r.skip(w);
   }
   return t;
@@ -203,6 +207,7 @@ export function f16Round(x) {
 // A TensorProto -> {dtype: "f32" | "f16" | "i64" | "bool" | "i8" | "i4" ..., dims, data}
 // Integer tensors become Float64Array (exact up to 2^53), float16 becomes Float32Array of its values.
 export function tensorData(t) {
+  if (t.external) throw new Error(`tensor ${t.name}: stored as external data, which this reader does not load`);
   const n = t.dims.reduce((a, b) => a * b, 1);
   const raw = t.raw;
   const dv = raw ? new DataView(raw.buffer, raw.byteOffset, raw.byteLength) : null;

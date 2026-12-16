@@ -105,7 +105,10 @@ Absent that mount, `METHODS.md` is the whole index.
 start using it. A page that runs WGSL vendors a pinned release into its own directory (`python3 vendor.py
 <page>/webgpu-kit --version vX.Y.Z` from a webgpu-kit checkout; `--check` verifies the copy). An op or kernel the
 kit lacks is added to webgpu-kit with a parity case, released, and vendored back: it is not written as page-local
-WGSL, and a vendored copy is never edited. Read the kit's README before designing an engine.
+WGSL, and a vendored copy is never edited. Read the kit's README before designing an engine. A model
+exported to ONNX can run on the kit's `onnx/` executor (in releases from v0.2.0; `--only onnx/gpu.js` vendors just
+its three files, as `indra-tiny/` does) with no engine code. Write an engine by hand, with kernels compiled for the
+model's shapes, when that executor is too slow for the page.
 
 Experiment scripts run directly and are not a package, so the repo root has
 to go on `sys.path` first:

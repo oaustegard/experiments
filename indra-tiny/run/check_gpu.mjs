@@ -1,11 +1,11 @@
-// web/wgsl.js (WebGPU) against web/graph.js (CPU) on each model, random inputs, in headless Chromium.
+// webgpu-kit's GPU executor (web/webgpu-kit/onnx/gpu.js) against its CPU executor (onnx/graph.js) on each model, random inputs, in headless Chromium.
 //   node run/check_gpu.mjs [model ...]
 import { open } from "./serve.mjs";
 const models = process.argv.slice(2).length ? process.argv.slice(2) : ["det", "rec", "orient", "order", "tsr_split", "tsr_rel"];
 const { page, close } = await open();
 const out = await page.evaluate(async (models) => {
-  const { Graph } = await import("/web/graph.js");
-  const { GpuGraph, Gpu } = await import("/web/wgsl.js");
+  const { Graph } = await import("/web/webgpu-kit/onnx/graph.js");
+  const { GpuGraph, Gpu } = await import("/web/webgpu-kit/onnx/gpu.js");
   const adapter = await navigator.gpu.requestAdapter();
   const device = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
   device.addEventListener("uncapturederror", (e) => console.log("GPU error: " + e.error.message));
@@ -28,7 +28,7 @@ const out = await page.evaluate(async (models) => {
     const bytes = new Uint8Array(await (await fetch(`/web/models/${m}.onnx`)).arrayBuffer());
     const g = Graph.fromBytes(bytes);
     const ref = g.run(cases[m]);
-    const r = new GpuGraph(gpu, g);
+    const r = new GpuGraph(gpu, g, { uploadFeeds: false }); // as the page runs it
     let mine;
     try { mine = await r.run(cases[m]); } catch (e) { rep.push(`${m}: ERROR ${e.message}\n${e.stack}`); continue; }
     const t0 = performance.now();
