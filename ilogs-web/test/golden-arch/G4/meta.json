@@ -1,0 +1,180 @@
+{
+ "id": "G4",
+ "coder": "ilogs-gpu-v21.1",
+ "mode": 4,
+ "chars": 3000,
+ "bytes": 3021,
+ "archive_bytes": 832,
+ "ilog_bytes": 960,
+ "sha256": "3b2db2ea1f2af57a77ccdfb17a9d78f1df7988c5e1d7c861768bc5a7b0d095ad",
+ "pin": null,
+ "options": {
+  "pairs": {
+   "dict": "model",
+   "n": 4096,
+   "seg": "events",
+   "rule": "file"
+  },
+  "m_far": 48,
+  "m_near": 128,
+  "fields": [
+   "auto",
+   "lnum2",
+   "ncol",
+   "dec10",
+   "b64"
+  ],
+  "vmask": true,
+  "marker": 151669,
+  "vmask_min_tokens": 1750000,
+  "vmask_max_frac": 0.75,
+  "vpack": true,
+  "copy_dp_on": false,
+  "fmt": 1,
+  "compact_max_bytes": 33554432,
+  "nmix": 1,
+  "nmix_probe": 2,
+  "nmix_skip_seg": 1024,
+  "size_tiers": [
+   [
+    4611686018427387904,
+    {
+     "segment": 2048,
+     "vfull_max_tokens": 1099511627776
+    }
+   ]
+  ]
+ },
+ "zip_s": 23.4,
+ "unzip_s": 236.3,
+ "version_bytes": [
+  6,
+  197
+ ],
+ "fingerprint": "c58980362f1a75c3",
+ "weights_sha8": "034f5cc8c83be1b2",
+ "tokenizer_sha8": "c0382117ea329cdf",
+ "n_zip_calls": 1,
+ "n_mixed_calls": 1,
+ "nmix_kept": false,
+ "compact": {
+  "fl": 251,
+  "marker": 151669,
+  "pr": {
+   "ndarray": [
+    4096,
+    2
+   ],
+   "dtype": "int32"
+  },
+  "mkp": [],
+  "fside": {
+   "hex": "0300011d4f00010354305a0f0f000000000000000000000000000000000000000000000000000000000000c88af5aadc038e66b2a801a2269048f29c0198c201e6a401f05dc89901bbec08ece4019c7d9e2ed03101011c02000002011f020000"
+  },
+  "vraw": {
+   "hex": "dba00900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "pseg": "events",
+  "prule": "file",
+  "m_far": 48,
+  "m_near": 128,
+  "copies": [],
+  "counts": [
+   1473
+  ]
+ },
+ "bodies": [
+  {
+   "hex": "4c505631c58980362f1a75c3ea080000ea08e22b03a4a535b1806006c0d2136a00ecd31f0438816c6d0fe4402415de2f4944259083fd6a961f1dde4bd969db0c57204aa5e641ec16ac577f3544a0ee6082dcb76a8e8d73e0ddb8908d1565f15a96748682ab73c11d5d2437606983b3f6918a26089cf336f7759c7ef9101e88dd211a1e26d10d83d87492bc5b6c884952fe1b9a06e303adc480f22a1a919c52ae66556bdfb1ec77c4e61a1957717131aee03e0eb18444221d70b007ec017c87dbbdb595ed9d3c507e6f3ba15bf7b07c203875ad4069a0604913dbf8d2eddefec9aaf62e8e140308858871d58f351e5092be0dc1af9d3eed9009215975fe1c84ef25bc886f6100511b8266fb1d07af092f3cad743732e63a8de31a52008bb1f146bf14038e954b59d307b284523798410e0d06d3c79017cee864b192f158f9ef14e11f4fb440e0e1d8127bf765904a945ef53c6c2d3244cb581999e2dd5c8f036cc571372488b8f6a7e59a7a2fdeb13c7d8dcd611d59aee2f0ed829ea40080bbdaa43bf3d8cf02d1a01009b9c50caaa922fa95bb08c653a6922c9241c4bdeecad0103017c23352caed59ea1a84257b13549dd13e049fa59097d3136854bb69d216464b08231404bda2105728c0ecd3925aa59d6d15751db8a52cdc2b73fff8af93e866b09a5b07f9909bcd2db460afc85519ea3ffa93d7e2d2dc59c999a282cad9a9ae82a7a2de4064f58ed34547c590a70f9aea6d7c1af99d743fc54c27c455f788d64fe90adf50da02b7b9b3eb3928a269555a4f62e040ca420efbb3569b4fe962f908daa57afcecb04bf4a8aebf6b2da04a13235521deb47741f8addcf537f9755b4307680d04100e152c652988b17c3adc15aca30a7ec1ff98cfa83cda839384bb819a1ef2c8cf4692b5e74bde52f4b32ba5760e149bf8b56c3b09313352c450ceaef219c43bc34efadff16bcd795e2c4b5198117d872fa516d831791e5491ef3f817cc8b86337deab273c67aba50f"
+  }
+ ],
+ "mk": [
+  []
+ ],
+ "stages": {
+  "detok": [
+   [
+    "026-12-12T00:46:41Z [INFO] pid=104 call token session warn agenttool\n{\"step\": 0, \"tool\": \"call\",\"args\": {\"path\": \"/tmp/53dc167e\" \"n\": 606}}\n日志压缩测试 cfé 🚀🧪‍ tab\there\r\n2026-1-12T01:35:31Z [DEBUG] pid=5920 rsult tool token info request errr\n\u001d [ERROR] pd=1077 agent info agent warn use session\n\u001d [WRN] pid=4303 user result sessiontimeout cache cache\n2026-12-12T0:38:22Z [INFO] pid=8469 cache rery agent warn result warn\n2026-1-12T05:59:15Z [DEBUG] pid=7312 dsk result info session tool cach\n\u001d [ERROR] pi=1902 retry warn result agent tol warn\n\u001d [WAR] pid=2667 warn token tool cachecache user\n\u001d INFO] pid=546 session user tokentoken cache tool\n2026-12-12T09:4:51Z [DEBUG] pid=5611 token tooldebug debug user call\n2026-12-1210:24:35Z [ERROR] pid=115 reques agent request agent agent cache{\"step\": 10, \"tool\": \"request\", args\": {\"path\": \"/tmp/69acc4c4\",\"n\": 244}}\n\u001d WARN] pid=7354 tool cache resultcache disk warn\n2026-12-12T12:2227Z [INFO] pid=7511 info call ino disk call warn\n2026-12-12T13:3:25Z [DEBUG] pid=2988 debug toke session debug result user\n2026-2-12T14:48:00Z [ERROR] pid=1900 rror debug timeout session debugwarn\n\u001d [WARN]pid=1620 timeout cache timeout tmeout error token\n2026-12-12T16:6:40Z [INFO] pid=7268 call info isk warn timeout token\n2026-12-1T17:47:23Z [DEBUG] pid=3663 resut agent session agent agent sesson\n\u001d [ERROR] id=4454 agent user retry call tol result\n\u001d [WRN] pid=2490 user session token nfo error warn\n2026-12-12T20:22:6Z [INFO] pid=6972 cache debug aent disk result result\n{\"step\": 0, \"tool\": \"cache\", \"args\": {\"pah\": \"/tmp/1fffbc3a\", \"n\": 562}}\n026-12-12T21:35:43Z [DEBUG] pid=11 disk call error error timeoutwarn\n\u001d [ERROR pid=1703 retry request call inf result cache\n2026-12-12T23:13:5Z [WARN] pid=2766 warn call requst tool error session\n2026-12-1200:10:16Z [INFO] pid=1606 sessio error info session tool warn\n206-12-12T01:47:55Z [DEBUG] pid=267 token agent error agent reques error\n\u001d [ERRR] pid=9309 request result sessin call agent cache\n2026-12-12T0345:04Z [WARN] pid=3312 tool warncall tool request disk\n2026-12-1T04:34:34Z [INFO] pid=2862 info imeout retry timeout tool warn\n226-12-12T05:55:05Z [DEBUG] pid=862 debug session info cache infoerror\n\u001d [ERRO] pid=1824 error session call toen disk info\n{\"step\": 30, \"tool\" \"error\", \"args\": {\"path\": \"/tmp642b7e60\", \"n\": 0}}\n2026-12-12T0:13:12Z [WARN] pid=9297 timeout arn result debug session request\u001d [INFO] pid=49 call tool disk cache retry toen\n\u001d [DEBUG] id=9218 result disk warn error dbug token\n\u001d [RROR] pid=6950 agent retry errorinfo cache debug\n2026-12-12T11:0:27Z [WARN] pid=223 user tool deug disk info result\n2026-12-12T1:14:23Z [INFO] pi"
+   ]
+  ],
+  "fields_restored": [
+   [
+    "026-12-12T00:46:41Z [INFO] pid=104 call token session warn agenttool\n{\"step\": 0, \"tool\": \"call\",\"args\": {\"path\": \"/tmp/53dc167e\" \"n\": 606}}\n日志压缩测试 cfé 🚀🧪‍ tab\there\r\n2026-1-12T01:35:31Z [DEBUG] pid=5920 rsult tool token info request errr\n2026-12-12T02:04:20Z [ERROR] pd=1077 agent info agent warn use session\n2026-12-12T03:53:15Z [WRN] pid=4303 user result sessiontimeout cache cache\n2026-12-12T0:38:22Z [INFO] pid=8469 cache rery agent warn result warn\n2026-1-12T05:59:15Z [DEBUG] pid=7312 dsk result info session tool cach\n2026-12-12T06:52:52Z [ERROR] pi=1902 retry warn result agent tol warn\n2026-12-12T07:33:41Z [WAR] pid=2667 warn token tool cachecache user\n2026-12-12T08:50:37Z INFO] pid=546 session user tokentoken cache tool\n2026-12-12T09:4:51Z [DEBUG] pid=5611 token tooldebug debug user call\n2026-12-1210:24:35Z [ERROR] pid=115 reques agent request agent agent cache{\"step\": 10, \"tool\": \"request\", args\": {\"path\": \"/tmp/69acc4c4\",\"n\": 244}}\n2026-12-12T11:37:58Z WARN] pid=7354 tool cache resultcache disk warn\n2026-12-12T12:2227Z [INFO] pid=7511 info call ino disk call warn\n2026-12-12T13:3:25Z [DEBUG] pid=2988 debug toke session debug result user\n2026-2-12T14:48:00Z [ERROR] pid=1900 rror debug timeout session debugwarn\n2026-12-12T15:05:06Z [WARN]pid=1620 timeout cache timeout tmeout error token\n2026-12-12T16:6:40Z [INFO] pid=7268 call info isk warn timeout token\n2026-12-1T17:47:23Z [DEBUG] pid=3663 resut agent session agent agent sesson\n2026-12-12T18:00:53Z [ERROR] id=4454 agent user retry call tol result\n2026-12-12T19:41:01Z [WRN] pid=2490 user session token nfo error warn\n2026-12-12T20:22:6Z [INFO] pid=6972 cache debug aent disk result result\n{\"step\": 0, \"tool\": \"cache\", \"args\": {\"pah\": \"/tmp/1fffbc3a\", \"n\": 562}}\n026-12-12T21:35:43Z [DEBUG] pid=11 disk call error error timeoutwarn\n2026-12-12T22:24:49Z [ERROR pid=1703 retry request call inf result cache\n2026-12-12T23:13:5Z [WARN] pid=2766 warn call requst tool error session\n2026-12-1200:10:16Z [INFO] pid=1606 sessio error info session tool warn\n206-12-12T01:47:55Z [DEBUG] pid=267 token agent error agent reques error\n2026-12-12T02:16:51Z [ERRR] pid=9309 request result sessin call agent cache\n2026-12-12T0345:04Z [WARN] pid=3312 tool warncall tool request disk\n2026-12-1T04:34:34Z [INFO] pid=2862 info imeout retry timeout tool warn\n226-12-12T05:55:05Z [DEBUG] pid=862 debug session info cache infoerror\n2026-12-12T06:20:57Z [ERRO] pid=1824 error session call toen disk info\n{\"step\": 30, \"tool\" \"error\", \"args\": {\"path\": \"/tmp642b7e60\", \"n\": 0}}\n2026-12-12T0:13:12Z [WARN] pid=9297 timeout arn result debug session request2026-12-12T08:34:31Z [INFO] pid=49 call tool disk cache retry toen\n2026-12-12T09:23:50Z [DEBUG] id=9218 result disk warn error dbug token\n2026-12-12T10:16:46Z [RROR] pid=6950 agent retry errorinfo cache debug\n2026-12-12T11:0:27Z [WARN] pid=223 user tool deug disk info result\n2026-12-12T1:14:23Z [INFO] pi"
+   ]
+  ]
+ },
+ "arrays": {
+  "zip_mlo": [
+   [
+    1130
+   ],
+   "int64"
+  ],
+  "zip_mhi": [
+   [
+    1130
+   ],
+   "int64"
+  ],
+  "zip_d": [
+   [
+    1130
+   ],
+   "int64"
+  ],
+  "zip_L": [
+   [
+    1130
+   ],
+   "int64"
+  ],
+  "zip_ev": [
+   [
+    1130
+   ],
+   "int64"
+  ],
+  "zip_off": [
+   [
+    2
+   ],
+   "int64"
+  ],
+  "zip_plo": [
+   [
+    1130
+   ],
+   "int64"
+  ],
+  "zip_phi": [
+   [
+    1130
+   ],
+   "int64"
+  ],
+  "dec_ev": [
+   [
+    1130
+   ],
+   "int64"
+  ],
+  "dec_off": [
+   [
+    2
+   ],
+   "int64"
+  ],
+  "dec_tokens": [
+   [
+    1473
+   ],
+   "int64"
+  ],
+  "dec_present": [
+   [
+    156032
+   ],
+   "uint8"
+  ]
+ }
+}
