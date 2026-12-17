@@ -206,6 +206,65 @@ then Run, read the remaining pages in order. These numbers come from Chromium,
 which collects canvases sooner than WebKit does. The iPhone itself has not
 been tested on this build.
 
+## Iteration 6 — GPU memory held flat by every engine (2026-12-17)
+
+Build 2026-12-17-stream still crashed the iPhone, about 8 pages in, with
+Indra Tiny on WebGPU. That run's logs stop after its startup records:
+the relay uploads info logs 15 s after they are written, and the tab died first.
+
+Each OCR engine keeps GPU buffers between pages, and five of the six let them
+accumulate. GPU buffers live outside the JavaScript heap, so the garbage
+collector does not see the pressure until WebKit kills the tab.
+
+- **Indra Tiny** runs on webgpu-kit's ONNX executor. Its pool kept every freed
+  buffer, keyed by exact size, and a scan page meets new tensor sizes on every
+  run. Inputs uploaded without a name (attention masks, for example) were never
+  destroyed. Fixed in webgpu-kit v0.2.1: a 32 MB pool limit, uploads destroyed
+  after the run's submit, and cleanup when a run throws.
+- **PP-OCRv6** (`ppocr-pack/web`): the detector and recognizer pools never shrank,
+  and wide crops took the recognizer past 1 GB. Each pool is now capped at 64 MiB,
+  buffers over 16 MiB are sized exactly and destroyed after use, crop width is
+  capped at 3,200 px, and a failed call leaves no open pass.
+- **Indra** (`indra-browser/web`): the pool is trimmed to 64 MiB between
+  pages, and a page that throws no longer leaves its pass open.
+- **Tesseract** (`tesseract-gpu/web`): about 1,300 small kernel buffers were left
+  to the garbage collector on every read. A read is now scoped and frees them
+  when it ends.
+- **OCRia** (`ocria-pack/web`): the engine had a pool trim that nothing called.
+  It now runs after every read.
+- **Nemotron Parse**: a long page grew the key-value cache, and the bigger
+  cache stayed allocated for every page after it (up to +519 MB). It is now
+  freed when the page ends. The page also asks for the smaller 1024 x 832 input
+  on phones and caps the output at 4,096 tokens.
+
+Live GPU memory at the start of each page and at the end, from headless Chromium
+with SwiftShader WebGPU, 100 DPI, on the first four pages of the report. The
+Indra Tiny "before" row is from a separate six-page run:
+
+| engine | before (live site) | after |
+|---|---|---|
+| Indra Tiny | 232, 442, 622, 810, 1,100 MB | 22, 16, 23, 14 MB |
+| PP-OCRv6 small | 800 MB after page 1 (then timed out) | 146, 147, 146, 148 MB |
+| PP-OCRv6 tiny | 403, 411, 411, 411 MB | 113, 120, 124, 124 MB |
+| Indra | 209, 209, 210, 210 MB | 87, 88, 88, 88 MB |
+| OCRia | 208, 210, 211, 211 MB | 15, 15, 15, 15 MB |
+| Tesseract | 11 MB, live buffers 1,022 → 4,172 | 11 MB, 18 buffers |
+
+Characters per page are the same before and after for Indra, OCRia, Tesseract,
+PP-OCRv6 tiny and page 1 of PP-OCRv6 small. The engines' own tests:
+
+- webgpu-kit replayed 12 pages through Indra Tiny: 0 buffers destroyed before
+  their submit, and at most 31 MB pooled between runs.
+- PP-OCRv6 ran 100 simulated pages per tier: peak 308–378 MB tiny, 486–923 MB
+  small, with 0 errors.
+- Nemotron's mock-device check passes 127 assertions, and its output is equal
+  on 36 of 36 pages.
+
+Nemotron was not run on this page here: SwiftShader takes over 20 minutes on a
+page. OCRia's WASM path keeps a heap that cannot shrink, and that is not fixed.
+With `log=1` the page now writes a log record after every page, with the live
+GPU totals, and sends it at once.
+
 ## Reusable
 
 - Long in-browser jobs over canvases: empty each canvas (`width = 0`) when done with it, call pdf.js `page.cleanup()` per page, keep previews as Blobs and decode only those near the viewport. Then no batching is needed.

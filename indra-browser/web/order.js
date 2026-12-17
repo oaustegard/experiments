@@ -154,21 +154,26 @@ export class GpuOrderNet {
     const gpu = this.gpu;
     gpu.scope = "order";
     const inBuf = gpu.upload(orderInput(feats, N));
-    gpu.begin();
-    let x = this.mm(this.mm(inBuf, N, this.inp0, 4), N, this.inp2);
-    for (const L of this.layers) {
-      const qkv = this.mm(this.ln(x, N, L.n1), N, L.qkv);
-      const o = gpu.buffer(4 * N * 128);
-      gpu.dispatch(ATTN, [qkv, o], [N, 0, 0, 0], [Math.ceil((N * 4) / 64)]);
-      x = this.mm(o, N, L.proj, 0, x);
-      x = this.mm(this.mm(this.ln(x, N, L.n2), N, L.ff0, 4), N, L.ff2, 0, x);
+    let ra, rs, rh;
+    try {
+      gpu.begin();
+      let x = this.mm(this.mm(inBuf, N, this.inp0, 4), N, this.inp2);
+      for (const L of this.layers) {
+        const qkv = this.mm(this.ln(x, N, L.n1), N, L.qkv);
+        const o = gpu.buffer(4 * N * 128);
+        gpu.dispatch(ATTN, [qkv, o], [N, 0, 0, 0], [Math.ceil((N * 4) / 64)]);
+        x = this.mm(o, N, L.proj, 0, x);
+        x = this.mm(this.mm(this.ln(x, N, L.n2), N, L.ff0, 4), N, L.ff2, 0, x);
+      }
+      const hd = this.mm(this.ln(x, N, this.norm), N, this.heads);
+      const a = gpu.buffer(4 * N * N), same = gpu.buffer(4 * N * N);
+      const grid = gpu.grid(N * N);
+      gpu.dispatch(PAIR, [hd, a, same], [N, grid[0], 0, 0], grid);
+      [ra, rs, rh] = await gpu.end([[a, 4 * N * N], [same, 4 * N * N], [hd, 4 * N * 522]]);
+    } finally {
+      gpu.abort(); // a throw drops the pass unsubmitted; a no-op after end()
+      inBuf.destroy();
     }
-    const hd = this.mm(this.ln(x, N, this.norm), N, this.heads);
-    const a = gpu.buffer(4 * N * N), same = gpu.buffer(4 * N * N);
-    const grid = gpu.grid(N * N);
-    gpu.dispatch(PAIR, [hd, a, same], [N, grid[0], 0, 0], grid);
-    const [ra, rs, rh] = await gpu.end([[a, 4 * N * N], [same, 4 * N * N], [hd, 4 * N * 522]]);
-    inBuf.destroy();
     const h = new Float32Array(rh, 0, N * 522);
     const cls = new Float32Array(N * 10);
     for (let n = 0; n < N; n++) cls.set(h.subarray(n * 522 + 512, n * 522 + 522), n * 10);

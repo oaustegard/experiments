@@ -6,6 +6,9 @@
 //   const out = await rec.run(x, B, W);   // x: Float32Array [B, 3, 48, W], preprocessed (see below)
 //   out.probs                             // Float32Array [B, T, V], softmax over V per step
 //   rec.decode(out)                       // greedy CTC text per line: string[B]
+//   const b = await rec.run(x, B, W, { best: true });   // { B, T, V, best, bestp }: Int32Array and Float32Array [B, T],
+//   rec.decode(b)                                       // the best class and its probability per step; same text, but
+//                                                       // reads back 8 bytes a step, not 4 V (28 / 75 KB: tiny / small)
 //
 // Input, as PaddleOCR's RecResizeImg: resize the line to height 48 keeping its aspect ratio, BGR,
 // x / 255, (x - 0.5) / 0.5; lines of a batch are zero-padded on the right to the widest (PaddleOCR pads
@@ -13,13 +16,34 @@
 //
 // Weights are dequantised once at load (f32, f16, int8 with a scale per output channel, 4-bit groups)
 // into one f32 buffer, so every kernel reads f32. Every dispatch of one forward goes into one command
-// encoder; activation buffers come from a size-class pool and are reused in order within the pass.
+// encoder; activation buffers come from a size-class pool and are reused in order within the pass. When a
+// run ends the pool is trimmed to POOL_LIMIT (least recently used sizes first), and buffers over POOL_BUF_MAX
+// (the [B, T, V] logits and probabilities) are destroyed as soon as the pass is submitted. A run that
+// throws drops its pass unsubmitted and destroys everything it held. fits(B, W) says whether a batch's
+// buffers fit the device's storage binding limit, so the caller can split it before run() throws.
 
 import * as K from "./kernels.js";
 
 export const FORMAT = "ppocr-pack/rec-program v1";
 const ACT = { none: 0, relu: 1, hsig: 2, gelu: 3, sigmoid: 4, hswish: 5, swish: 6 };
 const TILE = 8;
+
+// What the pool keeps between runs. The final linear and the softmax each make a [B, T, V] buffer of
+// 0.5 * B * W * V bytes (V 6906 tiny, 18710 small): 2 x 75 MiB for six lines of W 1440 on small, 2 x 514 MiB at
+// W 9600. Each pair was pooled in its own power-of-two class and never freed: 575 MiB held with ordinary
+// crops, 2.3 GiB once a thin crop widened a batch (2026-12-17).
+export const POOL_LIMIT = 64 * 1024 * 1024;
+// A buffer over this is reused within the run that made it and destroyed once the pass is submitted. Nothing
+// keeps it, so it is sized to the request (256-byte multiple) rather than rounded up to a power of two: the
+// 77 MiB logits of six lines at W 1440 (small) took 128 MiB, and a batch peaked at 554 MiB of buffers with the
+// rounding and 387 MiB without it (2026-12-17).
+export const POOL_BUF_MAX = 16 * 1024 * 1024;
+// Widest line batch the recognizer is given, as PaddleOCR's own resize_norm_img would clip it: a crop that
+// would be wider is squeezed to this width (lineInput's maxWidth; pipeline.js applies it to its batches).
+export const MAX_WIDTH = 3200;
+
+// Output size of a conv or pool along one axis.
+const span = (n, k, s, d, a, b) => Math.floor((n + a + b - d * (k - 1) - 1) / s) + 1;
 
 // Uniform block from ints (u32) and {f} entries (f32), padded to 16 bytes.
 function uniformBytes(vals) {
@@ -120,7 +144,7 @@ function pilBilinear(inSize, outSize) {
 // after each pass as PIL does), BGR, x / 255, (x - 0.5) / 0.5, zero-padded on the right to
 // W = max(minWidth, widest). crops: [{ data: RGBA bytes, width, height }].
 // Returns { x, B, W, widths } for run(x, B, W).
-export function lineInput(crops, { minWidth = 320, maxWidth = 3200, H = 48 } = {}) {
+export function lineInput(crops, { minWidth = 320, maxWidth = MAX_WIDTH, H = 48 } = {}) {
   const widths = crops.map((c) => Math.max(1, Math.min(maxWidth, Math.ceil(H * c.width / c.height))));
   const W = Math.max(minWidth, ...widths);
   const x = new Float32Array(crops.length * 3 * H * W);
@@ -193,7 +217,12 @@ export class RecNet {
     this.w = device.createBuffer({ size: Math.ceil(params.byteLength / 16) * 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(this.w, 0, params);
     this.pipelines = new Map();
-    this.free = new Map();   // size class (power of 2 bytes) -> GPUBuffer[]
+    this.free = new Map();   // size class (power of 2 bytes) -> GPUBuffer[]; least recently used class first
+    this.poolBytes = 0;      // bytes in this.free
+    this.poolLimit = POOL_LIMIT;
+    this.out = new Set();    // buffers handed out by get() and not yet put() back: what a failed run destroys
+    this.uniforms = [];
+    this.pass = null;
     for (const op of man.ops) if (op.op === "attn" && op.hd > 32) throw new Error(`attention head dim ${op.hd} > 32`);
   }
 
@@ -208,16 +237,107 @@ export class RecNet {
 
   get(bytes) {
     let s = 256;
-    while (s < bytes) s *= 2;
+    if (bytes > POOL_BUF_MAX) s = Math.ceil(bytes / 256) * 256;
+    else while (s < bytes) s *= 2;
     if (s > this.device.limits.maxStorageBufferBindingSize) s = Math.ceil(bytes / 256) * 256;   // exact size near the limit
     const list = this.free.get(s);
-    if (list && list.length) return list.pop();
-    return this.device.createBuffer({ size: s, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+    let b;
+    if (list && list.length) {
+      this.free.delete(s);   // re-inserted last: Map order is least recently used first
+      this.free.set(s, list);
+      this.poolBytes -= s;
+      b = list.pop();
+    } else {
+      b = this.device.createBuffer({ size: s, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+    }
+    this.out.add(b);
+    return b;
   }
 
   put(b) {
-    const list = this.free.get(b.size);
-    if (list) list.push(b); else this.free.set(b.size, [b]);
+    this.out.delete(b);
+    const list = this.free.get(b.size) || [];
+    this.free.delete(b.size);
+    this.free.set(b.size, list);
+    list.push(b);
+    this.poolBytes += b.size;
+  }
+
+  // Destroys pooled buffers, least recently used size class first, until the pool holds at most `limit`
+  // bytes; buffers over POOL_BUF_MAX go whatever the limit. Call it only when no pass that recorded a pooled
+  // buffer is waiting to be submitted: destroying a buffer under an unsubmitted encoder invalidates the submit.
+  // run() calls it after its readback has resolved.
+  trim(limit = this.poolLimit) {
+    for (const [size, list] of this.free) {
+      if (size > POOL_BUF_MAX) { for (const b of list) b.destroy(); this.poolBytes -= size * list.length; list.length = 0; }
+      if (!list.length) this.free.delete(size);
+    }
+    for (const [size, list] of this.free) {
+      if (this.poolBytes <= limit) break;
+      while (list.length && this.poolBytes > limit) { list.pop().destroy(); this.poolBytes -= size; }
+      if (!list.length) this.free.delete(size);
+    }
+  }
+
+  // The pass is submitted: buffers over POOL_BUF_MAX, pooled or still handed out (the output), are destroyed
+  // now, before the readback wait, so the GPU copies of the logits and probabilities are not still held
+  // while the [B, T, V] copy is mapped and sliced.
+  dropBig() {
+    for (const b of this.out) if (b.size > POOL_BUF_MAX) { b.destroy(); this.out.delete(b); }
+    this.trim(Infinity);
+  }
+
+  // Frees what a run that threw still holds. Its pass is ended and its encoder dropped without finish() or
+  // submit(), so nothing it recorded runs and the buffers it recorded against can go; in trace mode the passes
+  // that did run were submitted, and a buffer destroyed after its submit is fine. Before this the live
+  // activations, the open pass and the per-dispatch uniforms were left to the garbage collector, which does
+  // not see GPU memory (2026-12-17: 140 throws and 18 GiB left behind over 100 simulated pages, small tier,
+  // 128 MiB binding limit).
+  abort() {
+    const { pass } = this;
+    this.pass = null;
+    if (pass) { try { pass.end(); } catch { /* already ended or invalid: the encoder is dropped either way */ } }
+    for (const b of this.out) b.destroy();
+    this.out.clear();
+    for (const u of this.uniforms) u.destroy();
+    this.uniforms = [];
+    this.trim();
+  }
+
+  // Bytes of the largest activation of one line at width W, from the op program's shapes alone (the same
+  // arithmetic as run()); a batch of B lines needs B times this in one storage binding. The [T, V] output
+  // of the final linear and the softmax is the largest by far.
+  lineBytes(W) {
+    const bufs = this.man.buffers, dims = [[this.H, W]];
+    let max = bufs[0].c * this.H * W * 4;
+    for (const op of this.man.ops) {
+      let hw;
+      if (op.op === "conv" || op.op === "maxpool" || op.op === "avgpool") {
+        const [ih, iw] = dims[op.in];
+        const [pt, pl, pb, pr] = op.pads;
+        const d = op.d || [1, 1];
+        hw = [span(ih, op.k[0], op.s[0], d[0], pt, pb), span(iw, op.k[1], op.s[1], d[1], pl, pr)];
+      } else if (op.op === "se") {
+        hw = dims[op.in];
+      } else if (op.op === "add" || op.op === "concat") {
+        hw = dims[op.ins[0]];
+      } else if (op.op === "img2seq" || op.op === "seq2img") {
+        hw = [1, dims[op.in][0] * dims[op.in][1]];
+      } else if (op.op === "linear" || op.op === "ln" || op.op === "attn" || op.op === "softmax") {
+        hw = [1, dims[op.in][1]];
+      } else {
+        throw new Error(`unknown op ${op.op}`);
+      }
+      dims[op.out] = hw;
+      max = Math.max(max, bufs[op.out].c * hw[0] * hw[1] * 4);
+    }
+    return max;
+  }
+
+  // Whether a batch of B lines padded to width W fits the device's storage binding limit. Batches that do not
+  // are what run() throws "split the batch" for; TextPipeline cuts them (pipeline.js recBatches).
+  fits(B, W) {
+    return B * this.lineBytes(W) <= this.device.limits.maxStorageBufferBindingSize;
   }
 
   // Records one dispatch into the open pass. vals: the uniform block; bufs: bindings 1.. in order.
@@ -246,7 +366,24 @@ export class RecNet {
 
   // Forward pass. x: Float32Array [B, 3, 48, W]. Returns { B, T, V, probs: Float32Array [B, T, V] }.
   // trace(i, op, data, dims), if given, receives every op's output (read back; for debugging only).
-  async run(x, B, W, { trace = null } = {}) {
+  // best: true returns { B, T, V, best, bestp } instead of probs: per step the best class (first on ties) and its
+  // probability, found on the GPU, so the [B, T, V] map is never copied to the CPU (a staging buffer and an
+  // ArrayBuffer of 0.5 * B * W * V bytes each; 3 x 75 MiB for a typical batch on the small tier, 2026-12-17).
+  // A throw ends the pass without submitting it, destroys the buffers the run held and rethrows.
+  async run(x, B, W, opts = {}) {
+    try {
+      const out = await this.record(x, B, W, opts);
+      for (const u of this.uniforms) u.destroy();
+      this.uniforms = [];
+      this.trim();   // the readback has resolved, so no pass still uses a pooled buffer
+      return out;
+    } catch (e) {
+      this.abort();
+      throw e;
+    }
+  }
+
+  async record(x, B, W, { trace = null, best = false } = {}) {
     const { device, man } = this;
     const H = this.H, bufs = man.buffers, ops = man.ops, T_ = man.tensors;
     if (x.length !== B * 3 * H * W) throw new Error(`x has ${x.length} values; [${B}, 3, ${H}, ${W}] needs ${B * 3 * H * W}`);
@@ -277,7 +414,6 @@ export class RecNet {
       if (op.op === "conv" || op.op === "maxpool" || op.op === "avgpool") {
         const [ih, iw] = dims[op.in];
         const [pt, pl, pb, pr] = op.pads;
-        const span = (n, k, s, d, a, b) => Math.floor((n + a + b - d * (k - 1) - 1) / s) + 1;
         const d = op.d || [1, 1];
         const oh = span(ih, op.k[0], op.s[0], d[0], pt, pb), ow = span(iw, op.k[1], op.s[1], d[1], pl, pr);
         if (oh < 1 || ow < 1) throw new Error(`line too narrow: op ${i} (${op.op}) gets ${ih}x${iw}`);
@@ -357,37 +493,68 @@ export class RecNet {
     }
     const T = dims[man.output.buf][1];
     const outB = live.get(man.output.buf);
-    this.pass.end();
-    const n = B * T * this.V;
-    const staging = device.createBuffer({ size: n * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-    enc.copyBufferToBuffer(outB, 0, staging, 0, n * 4);
-    device.queue.submit([enc.finish()]);
+    const M = B * T;
+    let pairs = null;   // best: [M][2] u32, the index and the bits of the value
+    if (best) {
+      pairs = this.get(M * 8);
+      this.dispatch(K.BEST, [M, this.V, 0, 0], [outB, pairs], [Math.min(M, 65535), Math.ceil(M / 65535), 1]);
+    }
+    const pass = this.pass;
     this.pass = null;
-    await staging.mapAsync(GPUMapMode.READ);
-    const probs = new Float32Array(staging.getMappedRange().slice(0));
-    staging.unmap();
-    staging.destroy();
-    this.put(outB);
-    for (const u of this.uniforms) u.destroy();
-    this.uniforms = [];
-    return { B, T, V: this.V, probs };
+    pass.end();
+    const bytes = best ? M * 8 : M * this.V * 4;
+    const staging = device.createBuffer({ size: bytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    try {
+      enc.copyBufferToBuffer(best ? pairs : outB, 0, staging, 0, bytes);
+      device.queue.submit([enc.finish()]);
+      this.dropBig();   // submitted, so the big buffers can go; never before the submit
+      await staging.mapAsync(GPUMapMode.READ);
+      const raw = staging.getMappedRange().slice(0);
+      staging.unmap();
+      if (this.out.has(outB)) this.put(outB);
+      if (pairs) this.put(pairs);
+      if (!best) return { B, T, V: this.V, probs: new Float32Array(raw) };
+      const u = new Uint32Array(raw), f = new Float32Array(raw);
+      const idx = new Int32Array(M), val = new Float32Array(M);
+      for (let i = 0; i < M; i++) { idx[i] = u[2 * i]; val[i] = f[2 * i + 1]; }
+      return { B, T, V: this.V, best: idx, bestp: val };
+    } finally {
+      staging.destroy();   // a rejected mapAsync would otherwise leave it for the garbage collector
+    }
   }
 
   async read(buf, n) {
     const staging = this.device.createBuffer({ size: n * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-    const enc = this.device.createCommandEncoder();
-    enc.copyBufferToBuffer(buf, 0, staging, 0, n * 4);
-    this.device.queue.submit([enc.finish()]);
-    await staging.mapAsync(GPUMapMode.READ);
-    const out = new Float32Array(staging.getMappedRange().slice(0));
-    staging.unmap();
-    staging.destroy();
-    return out;
+    try {
+      const enc = this.device.createCommandEncoder();
+      enc.copyBufferToBuffer(buf, 0, staging, 0, n * 4);
+      this.device.queue.submit([enc.finish()]);
+      await staging.mapAsync(GPUMapMode.READ);
+      const out = new Float32Array(staging.getMappedRange().slice(0));
+      staging.unmap();
+      return out;
+    } finally {
+      staging.destroy();
+    }
   }
 
   // Greedy CTC as PaddleOCR's CTCLabelDecode: argmax per step (first index on ties), merge repeats,
-  // drop the blank (class 0). out: run()'s result, or probs with T given. Returns one string per line.
+  // drop the blank (class 0). out: run()'s result (also the { best } form), or probs with T given. Returns one
+  // string per line.
   decode(out, T = out.T) {
+    if (out.best) {
+      const B = out.best.length / T, texts = [];
+      for (let b = 0; b < B; b++) {
+        let s = "", prev = -1;
+        for (let t = 0; t < T; t++) {
+          const k = out.best[b * T + t];
+          if (k !== prev && k !== 0) s += this.chars[k];
+          prev = k;
+        }
+        texts.push(s);
+      }
+      return texts;
+    }
     const probs = out.probs || out, V = this.V;
     const B = probs.length / (T * V);
     const texts = [];
@@ -407,7 +574,6 @@ export class RecNet {
 
   destroy() {
     this.w.destroy();
-    for (const list of this.free.values()) for (const b of list) b.destroy();
-    this.free.clear();
+    this.trim(0);
   }
 }

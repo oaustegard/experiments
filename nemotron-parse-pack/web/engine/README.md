@@ -58,6 +58,13 @@ const r = await m.parse(imageBitmapOrCanvasOrImageData, { onToken, signal });
 `<class_..>` tokens in it. Lower-level calls: `preprocess(image)`, `encode(patches)`,
 `decode(promptIds, opts)`, `probe(name, floats)`.
 
+GPU memory between pages: a page of a new size frees the old plan and decoder before it allocates the new plan, and a
+page that grew the self-attention cache past its base size (`Te + cacheRows` rows on 3.5) frees the decoder when it
+finishes, so one long page does not hold the larger cache for the rest of the run (+173 MB for a 3k-token page, +519 MB
+for a runaway one, at full size; `test/memory.mjs` counts it on a mock device). `destroy()` frees all of it, the
+weights included (about 0.55 GB at full size), and the device when `load()` requested it; call it with no `parse()`
+running. `destroy({ weights: false })` keeps the weights and the device.
+
 Preprocessing follows the model's processor: shrink only (never enlarge) to fit the canvas keeping
 aspect, PIL-style bilinear, centre on a white canvas, scale to [0, 1], CLIP mean and std.
 

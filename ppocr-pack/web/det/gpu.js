@@ -95,23 +95,38 @@ export class Gpu {
 
   submit() {
     if (!this.pass) return;
-    this.pass.end();
-    this.device.queue.submit([this.encoder.finish()]);
+    // the fields are cleared first: a throw below must not leave a finished pass for the next dispatch to append to
+    const { pass, encoder } = this;
     this.pass = null;
     this.encoder = null;
+    pass.end();
+    this.device.queue.submit([encoder.finish()]);
+  }
+
+  // Drops the open pass and its encoder without submitting them. For a call that failed part way: what it
+  // recorded must not run, and the buffers it recorded against may now be destroyed (a submit that uses a
+  // destroyed buffer is invalid as a whole). Without this the next dispatch appends to the failed call's pass.
+  discard() {
+    const { pass } = this;
+    this.pass = null;
+    this.encoder = null;
+    if (pass) { try { pass.end(); } catch { /* already ended or invalid: the encoder is dropped either way */ } }
   }
 
   async read(buf, Type = Float32Array, bytes = buf.size) {
     this.submit();
     const staging = this.device.createBuffer({ size: bytes, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-    const enc = this.device.createCommandEncoder();
-    enc.copyBufferToBuffer(buf, 0, staging, 0, bytes);
-    this.device.queue.submit([enc.finish()]);
-    await staging.mapAsync(GPUMapMode.READ);
-    const out = new Type(staging.getMappedRange().slice(0));
-    staging.unmap();
-    staging.destroy();
-    return out;
+    try {
+      const enc = this.device.createCommandEncoder();
+      enc.copyBufferToBuffer(buf, 0, staging, 0, bytes);
+      this.device.queue.submit([enc.finish()]);
+      await staging.mapAsync(GPUMapMode.READ);
+      const out = new Type(staging.getMappedRange().slice(0));
+      staging.unmap();
+      return out;
+    } finally {
+      staging.destroy();   // a rejected mapAsync would otherwise leave it for the garbage collector
+    }
   }
 
   // Splits a flat workgroup count into a 2-D grid within the 65535 per-dimension limit.

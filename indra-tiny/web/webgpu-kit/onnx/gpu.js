@@ -367,11 +367,22 @@ const BOOL_OUT = new Set(["Less", "Greater", "Equal", "And", "Or", "Xor", "Not",
 
 // ------------------------------------------------------------------ runtime
 
+// The pool of freed intermediate buffers holds at most this many bytes. A buffer is reused only for a tensor of
+// the same size (to 256 bytes), and a model fed inputs of varying shape (page crops, line batches) meets new
+// sizes on every run, so an unbounded pool grew with every input: Indra Tiny's live GPU memory reached 1.1 GB
+// after six pages of a scan, and an iPhone tab died after eight (2026-12-17). When release() takes the pool past
+// the limit, the pass is submitted and the pool emptied; a run ends by trimming it back to the limit. Replaying
+// 12 pages of that scan through this code, a run peaked at 62-198 MB live and left at most 31 MB pooled, where
+// the unbounded pool held 1.04 GB after five pages.
+export const POOL_LIMIT = 32 * 1024 * 1024;
+
 export class Gpu {
-  constructor(device) {
+  constructor(device, { poolLimit = POOL_LIMIT } = {}) {
     this.device = device;
     this.pipes = new Map();
-    this.pool = new Map(); // byte size -> [GPUBuffer]
+    this.pool = new Map(); // byte size -> [GPUBuffer], least recently used size first
+    this.poolBytes = 0;    // bytes held in this.pool
+    this.poolLimit = poolLimit;
     this.enc = null;
     this.pass = null;
     this.dispatches = 0;
@@ -388,12 +399,35 @@ export class Gpu {
   buffer(bytes) {
     bytes = Math.max(16, Math.ceil(bytes / 256) * 256);
     const list = this.pool.get(bytes);
-    if (list && list.length) return list.pop();
+    if (list && list.length) {
+      // move the size to the recently used end, so trim() evicts sizes that stopped coming up first
+      this.pool.delete(bytes);
+      this.pool.set(bytes, list);
+      this.poolBytes -= bytes;
+      return list.pop();
+    }
     return this.device.createBuffer({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
   }
   release(buf) {
-    if (!this.pool.has(buf.size)) this.pool.set(buf.size, []);
-    this.pool.get(buf.size).push(buf);
+    const list = this.pool.get(buf.size) ?? [];
+    this.pool.delete(buf.size);   // re-inserted at the recently used end
+    this.pool.set(buf.size, list);
+    list.push(buf);
+    this.poolBytes += buf.size;
+    // a released buffer's last reader is already recorded, so submitting before destroying it is safe
+    if (this.poolBytes > this.poolLimit) this.trim(0);
+  }
+  // Destroy pooled buffers, least recently used sizes first, until the pool holds at most `limit` bytes.
+  // Recorded commands may still read a pooled buffer until they are submitted, so the open pass is
+  // submitted first; a buffer destroyed after its last submit is freed once the queue is done with it.
+  trim(limit = this.poolLimit) {
+    if (this.poolBytes <= limit) return;
+    this.submit();
+    for (const [bytes, list] of this.pool) {
+      while (list.length && this.poolBytes > limit) { list.pop().destroy(); this.poolBytes -= bytes; }
+      if (!list.length) this.pool.delete(bytes);
+      if (this.poolBytes <= limit) break;
+    }
   }
   upload(f32data) {
     // a fresh buffer: writeBuffer runs before commands still being recorded, so a pooled buffer that
@@ -464,6 +498,7 @@ export class GpuGraph {
     this.uploadFeeds = uploadFeeds;
     this.gpu = device instanceof Gpu ? device : new Gpu(device);
     this.wcache = new Map(); // constant name -> gpu tensor
+    this.pending = [];       // uploads destroyed once the run that reads them is submitted
     this.log = log;
     // the constants a GPU op may read are uploaded on first use
     this.constNames = new Set(graph.consts.keys());
@@ -484,7 +519,13 @@ export class GpuGraph {
     const buf = this.gpu.upload(data.length ? data : new Float32Array(1));
     const g = { gpu: true, dtype: t.dtype === "bool" ? "bool" : "f32", dims: t.dims, buf, owner: { buf, refs: Infinity } };
     if (name) this.wcache.set(name, g);
-    else { g.owner.refs = 0; g.owner.temp = true; }
+    else {
+      // An unnamed upload (a feed, or a CPU-computed input such as an attention mask) is destroyed when the run
+      // ends. Ops upload CPU inputs without registering them as values, so nothing would ever drop them: Indra
+      // Tiny's per-batch masks left about 20 MB a page to the garbage collector (2026-12-17).
+      g.owner.refs = 0; g.owner.temp = true;
+      this.pending.push(buf);
+    }
     return g;
   }
   async down(t) {
@@ -762,15 +803,29 @@ export class GpuGraph {
     if (!isG(t) || t.owner.refs === Infinity) return;
     if (t.owner.dead) return;
     t.owner.dead = true;
-    // a computed buffer can be reused at once (dispatches in a pass run in order); an uploaded one is
-    // destroyed after the commands that read it are submitted
-    if (t.owner.temp) (this.pending ??= []).push(t.owner.buf);
-    else this.gpu.release(t.owner.buf);
+    // a computed buffer can be reused at once (dispatches in a pass run in order); an uploaded one is already
+    // in this.pending, destroyed after the commands that read it are submitted
+    if (!t.owner.temp) this.gpu.release(t.owner.buf);
   }
 
   async run(feeds, want = this.g.outputs) {
     const g = this.g, gpu = this.gpu;
     const v = new Map(g.consts);
+    try {
+      return await this.#run(g, gpu, v, feeds, want);
+    } catch (e) {
+      // a failed run hands its live intermediates back to the pool, so the finally below frees them
+      for (const t of v.values()) if (isG(t)) this.drop(t);
+      throw e;
+    } finally {
+      gpu.submit();
+      for (const b of this.pending) b.destroy();
+      this.pending = [];
+      gpu.trim();
+    }
+  }
+
+  async #run(g, gpu, v, feeds, want) {
     // reference counts of GPU buffers: how many live values point at each owner
     const ownerUses = new Map();
     const keep = new Set(want);
@@ -789,7 +844,6 @@ export class GpuGraph {
       ownerUses.set(t.owner, c);
       if (c <= 0) this.drop(t);
     };
-    this.pending = [];
     let cpuOps = 0, reads = 0;
     for (let i = 0; i < g.nodes.length; i++) {
       const n = g.nodes[i];
@@ -829,9 +883,6 @@ export class GpuGraph {
         release(k);
       } else res[k] = t;
     }
-    gpu.submit();
-    for (const b of this.pending) b.destroy();
-    this.pending = [];
     this.stats = { cpuOps, reads, dispatches: gpu.dispatches };
     return res;
   }

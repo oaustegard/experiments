@@ -10,7 +10,9 @@
 // (x / scale, y / scale). validH and validW give the part of the map that is image (the rest is pad).
 // Preprocessing is on the CPU: bilinear resize (half-pixel centres), BGR, /255, per-channel
 // mean/std, zero pad to multiples of 32. Every dispatch of one forward goes into one command
-// encoder; buffers come from a size-class pool and are reused in order within that pass.
+// encoder; buffers come from a size-class pool and are reused in order within that pass. When the forward
+// ends, the pool is trimmed to POOL_LIMIT (least recently used sizes first) and buffers over POOL_BUF_MAX
+// are destroyed; a forward that throws drops its pass unsubmitted and destroys what it held.
 
 import { Gpu } from "./gpu.js";
 import * as K from "./kernels.js";
@@ -18,6 +20,15 @@ import * as K from "./kernels.js";
 export const FORMAT = "ppocr-pack/det-program v1";
 const ACT = { none: 0, relu: 1, hsig: 2, gelu: 3, sigmoid: 4 };
 const TILE = 8;
+
+// What the pool keeps between forwards. One 1280 x 1280 forward creates 254 MiB (tiny) or 520 MiB (small) of
+// buffers, because a freed buffer serves only a request of its own power-of-two class; with no limit all of
+// it stayed pooled for good, 0.4 GiB (tiny) and 1.1 GiB (small) with the recognizer's pool (2026-12-17).
+export const POOL_LIMIT = 64 * 1024 * 1024;
+// A buffer over this is reused within the forward that made it and destroyed when the forward ends. Nothing
+// keeps it, so it is sized to the request (16-byte multiple) rather than rounded up to a power of two: the 1280 x
+// 1280 forward on the small tier peaked at 527 MiB of buffers with the rounding and 355 MiB without it (2026-12-17).
+export const POOL_BUF_MAX = 16 * 1024 * 1024;
 
 // Uniform block from ints (u32) and {f} entries (f32), padded to 16 bytes.
 function uniform(vals) {
@@ -151,20 +162,73 @@ export class DetNet {
     this.man = man;
     this.post = man.postprocess;   // DB postprocess settings (inference.yml)
     this.w = wbuf;   // f32 weights and biases
-    this.free = new Map();   // size class (power of 2 bytes) -> GPUBuffer[]
+    this.free = new Map();   // size class (power of 2 bytes) -> GPUBuffer[]; least recently used class first
+    this.poolBytes = 0;      // bytes in this.free
+    this.poolLimit = POOL_LIMIT;
+    this.out = new Set();    // buffers handed out by get() and not yet put() back: what a failed forward destroys
     this.uniforms = [];      // destroyed once the forward's submission has been read back
   }
 
   get(bytes) {
     let s = 16;
-    while (s < bytes) s *= 2;
+    if (bytes > POOL_BUF_MAX) s = Math.ceil(bytes / 16) * 16;
+    else while (s < bytes) s *= 2;
     const list = this.free.get(s);
-    return list && list.length ? list.pop() : this.gpu.buffer(s);
+    let b;
+    if (list && list.length) {
+      this.free.delete(s);   // re-inserted last: Map order is least recently used first
+      this.free.set(s, list);
+      this.poolBytes -= s;
+      b = list.pop();
+    } else {
+      b = this.gpu.buffer(s);
+    }
+    this.out.add(b);
+    return b;
   }
 
   put(b) {
-    const list = this.free.get(b.size);
-    if (list) list.push(b); else this.free.set(b.size, [b]);
+    this.out.delete(b);
+    const list = this.free.get(b.size) || [];
+    this.free.delete(b.size);
+    this.free.set(b.size, list);
+    list.push(b);
+    this.poolBytes += b.size;
+  }
+
+  // Destroys pooled buffers, least recently used size class first, until the pool holds at most `limit`
+  // bytes; buffers over POOL_BUF_MAX go whatever the limit. Call it only when no pass that recorded a pooled
+  // buffer is waiting to be submitted: destroying a buffer under an unsubmitted encoder invalidates the submit.
+  // forward() calls it after its readback has resolved.
+  trim(limit = this.poolLimit) {
+    for (const [size, list] of this.free) {
+      if (size > POOL_BUF_MAX) { for (const b of list) b.destroy(); this.poolBytes -= size * list.length; list.length = 0; }
+      if (!list.length) this.free.delete(size);
+    }
+    for (const [size, list] of this.free) {
+      if (this.poolBytes <= limit) break;
+      while (list.length && this.poolBytes > limit) { list.pop().destroy(); this.poolBytes -= size; }
+      if (!list.length) this.free.delete(size);
+    }
+  }
+
+  // Frees what a forward that threw still holds. Its pass is dropped without being submitted, so nothing
+  // recorded runs and the buffers it recorded against can go; in trace mode the passes that did run were
+  // submitted, and a buffer destroyed after its submit is fine. Without this the shared Gpu kept the open pass
+  // and the next forward on it (either tier's DetNet) appended to the stale dispatches.
+  abort() {
+    this.gpu.discard();
+    for (const b of this.out) b.destroy();
+    this.out.clear();
+    for (const u of this.uniforms) u.destroy();
+    this.uniforms = [];
+    this.trim();
+  }
+
+  // Destroys the pooled buffers and the weights, so a tier can be unloaded; the net cannot run afterwards.
+  destroy() {
+    this.trim(0);
+    this.w.destroy();
   }
 
   uni(vals) {
@@ -188,7 +252,21 @@ export class DetNet {
 
   // Forward pass on a CHW BGR normalised input (3, H, W). Returns the probability map, H * W.
   // trace(i, op, out, h, w, c), if given, receives every op's output (read back; debugging only).
+  // A throw ends the pass without submitting it, destroys the buffers the call held and rethrows.
   async forward(x, H, W, trace = null) {
+    try {
+      const prob = await this.record(x, H, W, trace);
+      for (const u of this.uniforms) u.destroy();
+      this.uniforms = [];
+      this.trim();   // the readback has resolved, so no pass still uses a pooled buffer
+      return prob;
+    } catch (e) {
+      this.abort();
+      throw e;
+    }
+  }
+
+  async record(x, H, W, trace) {
     const { gpu, man } = this;
     const bufs = man.buffers, ops = man.ops;
     const dims = [[H, W]];
@@ -279,8 +357,6 @@ export class DetNet {
     const outB = live.get(man.output.buf);
     const prob = await gpu.read(outB, Float32Array, H * W * 4);
     this.put(outB);
-    for (const u of this.uniforms) u.destroy();
-    this.uniforms = [];
     return prob;
   }
 

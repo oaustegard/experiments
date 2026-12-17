@@ -2,8 +2,11 @@
 // dispatches into one command buffer. Every kernel takes a uniform block of u32/f32 words at
 // binding 0 and its storage buffers at bindings 1.., in order.
 
+// Bytes of pooled temporaries that Gpu.trim() leaves between pages (a Gpu's poolLimit, 64 MiB by default).
+export const POOL_LIMIT = 64 * 1024 * 1024;
+
 export class Gpu {
-  static async create() {
+  static async create(opts = {}) {
     if (!navigator.gpu) throw new Error("WebGPU is not available in this browser");
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
     if (!adapter) throw new Error("no WebGPU adapter");
@@ -17,17 +20,22 @@ export class Gpu {
       },
     });
     const info = adapter.info ?? {};
-    return new Gpu(device, `${info.vendor ?? ""} ${info.architecture ?? ""} ${info.description ?? ""}`.trim());
+    return new Gpu(device, `${info.vendor ?? ""} ${info.architecture ?? ""} ${info.description ?? ""}`.trim(), opts);
   }
 
-  constructor(device, label = "") {
+  // poolLimit: bytes of pooled temporaries trim() keeps between pages (see trim)
+  constructor(device, label = "", { poolLimit = POOL_LIMIT } = {}) {
     this.device = device;
     this.label = label;
     this.pipes = new Map();
     this.dummy = this.buffer(16);
     this.enc = null;
+    this.pass = null;
+    this.out = new Set();
     this.uniforms = [];
-    this.pool = new Map();
+    this.pool = new Map(); // size class -> [pooled buffers]; the least recently used class comes first
+    this.poolBytes = 0;    // bytes held in this.pool (buffers handed out are not counted)
+    this.poolLimit = poolLimit;
     this.uchunks = []; // uniform buffers of 256 slots x 256 bytes, reused across passes
     this.lost = null;
     device.lost?.then((i) => { this.lost = i; });
@@ -35,15 +43,24 @@ export class Gpu {
 
   // A temporary (no data) asked for while a pass is open comes from a pool of power-of-two sizes;
   // free() hands it back for later dispatches of the same pass (WebGPU orders a pass's dispatches,
-  // so a buffer can be rewritten once its readers are recorded). Pooled buffers ignore destroy().
+  // so a buffer can be rewritten once its readers are recorded). Pooled buffers ignore destroy();
+  // trim() frees them through destroyPooled.
   buffer(bytes, data) {
     if (!data && this.enc) {
       const size = 2 ** Math.max(8, Math.ceil(Math.log2(Math.max(bytes, 4))));
       const pool = this.pool.get(size);
-      let b = pool && pool.length ? pool.pop() : null;
+      let b = null;
+      if (pool && pool.length) {
+        b = pool.pop();
+        this.poolBytes -= size;
+        this.touch(size);
+      }
       if (!b) {
         b = this.device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
         b.pooled = size;
+        // the device's own destroy (GPUBuffer.prototype.destroy), kept for trim() before destroy() is blanked
+        const real = b.destroy;
+        b.destroyPooled = () => real.call(b);
         b.destroy = () => {};
       }
       this.out.add(b);
@@ -57,10 +74,57 @@ export class Gpu {
 
   upload(typed) { return this.buffer(typed.byteLength, typed); }
 
+  // mark a size class as the most recently used (Map order is the eviction order of trim) and give back its list
+  touch(size) {
+    const list = this.pool.get(size) ?? [];
+    this.pool.delete(size);
+    this.pool.set(size, list);
+    return list;
+  }
+
+  // put a pooled buffer back; its size class counts as just used
+  shelve(b) {
+    this.touch(b.pooled).push(b);
+    this.poolBytes += b.pooled;
+  }
+
   free(b) {
     if (!b || !b.pooled || !this.out.delete(b)) return;
-    if (!this.pool.has(b.pooled)) this.pool.set(b.pooled, []);
-    this.pool.get(b.pooled).push(b);
+    this.shelve(b);
+  }
+
+  // Destroy pooled buffers, least recently used size class first, until the pool holds at most `limit`
+  // bytes. The pool otherwise only grows: every size class keeps the most buffers any pass ever held
+  // at once, and a page's detector and recognizer batches meet new shapes each time. The mock-device
+  // simulation of 2026-12-17 measured 305 MB after one ordinary page, 521 MB after a 200-line page and
+  // about 870 MB once the detector reran at 2048 px; an iPhone tab does not survive that. Does nothing
+  // while a pass is open: dispatches already recorded in it may be bound to buffers sitting in the pool
+  // (free() puts them back mid-pass), and destroying one would invalidate the whole submit.
+  trim(limit = this.poolLimit) {
+    if (this.enc || this.poolBytes <= limit) return;
+    for (const [size, list] of this.pool) {
+      while (list.length && this.poolBytes > limit) {
+        list.pop().destroyPooled();
+        this.poolBytes -= size;
+      }
+      if (!list.length) this.pool.delete(size);
+      if (this.poolBytes <= limit) break;
+    }
+  }
+
+  // End the open pass without submitting it, after an error: nothing recorded in it ever runs, so the
+  // temporaries it held (this.out) go back to the pool and the encoder is dropped. Without this a
+  // throw inside a pass left this.enc set, every later begin() threw "pass already open", and each page
+  // after it leaked its uploads (+3.6 MB per page at 200 dpi, measured 2026-12-17). A no-op once end()
+  // has submitted, so it is safe in a finally.
+  abort() {
+    if (!this.enc) return;
+    try { this.pass?.end(); } catch { /* ended already, or the device is lost */ }
+    this.pass = null;
+    this.enc = null;
+    for (const b of this.out) this.shelve(b);
+    this.out = new Set();
+    if (this.pq) { this.pq.set.destroy(); this.pq = null; }
   }
 
   pipeline(code) {
@@ -127,47 +191,58 @@ export class Gpu {
     return [65535, Math.ceil(g / 65535)];
   }
 
+  // Submit the open pass and read back `reads` ([buffer, bytes] pairs). Every readback and profiling buffer
+  // made here is destroyed in the finally, so a rejected map (device lost, an out-of-memory staging
+  // buffer) leaves none of the others behind. A throw before the submit leaves the pass open: the
+  // caller's finally runs abort().
   async end(reads = []) {
-    let pbuf = null, pn = 0;
-    if (this.prof) {
-      pn = this.pq.labels.length;
-      if (pn) {
-        const rb = this.device.createBuffer({ size: 16 * pn, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
-        this.enc.resolveQuerySet(this.pq.set, 0, 2 * pn, rb, 0);
-        pbuf = this.device.createBuffer({ size: 16 * pn, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-        this.enc.copyBufferToBuffer(rb, 0, pbuf, 0, 16 * pn);
-      }
-    } else this.pass.end();
-    const stage = reads.map(([b, bytes]) => {
-      const s = this.device.createBuffer({ size: Math.ceil(bytes / 4) * 4, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-      this.enc.copyBufferToBuffer(b, 0, s, 0, Math.ceil(bytes / 4) * 4);
-      return s;
-    });
-    for (let c = 0; c * 256 < this.uslot; c++) this.device.queue.writeBuffer(this.uchunks[c].buf, 0, this.uchunks[c].data, 0, Math.min(256, this.uslot - c * 256) * 256);
-    this.device.queue.submit([this.enc.finish()]);
-    // every temporary of this pass goes back to the pool for later passes
-    for (const b of this.out) { if (!this.pool.has(b.pooled)) this.pool.set(b.pooled, []); this.pool.get(b.pooled).push(b); }
-    this.out = new Set();
-    this.enc = null;
-    const out = [];
-    for (const s of stage) {
-      await s.mapAsync(GPUMapMode.READ);
-      out.push(s.getMappedRange().slice(0));
-      s.destroy();
-    }
-    if (!reads.length) await this.device.queue.onSubmittedWorkDone();
-    if (pbuf) {
-      await pbuf.mapAsync(GPUMapMode.READ);
-      const t = new BigUint64Array(pbuf.getMappedRange());
-      this.pq.labels.forEach((l, i) => {
-        this.prof.ms[l] = (this.prof.ms[l] ?? 0) + Number(t[2 * i + 1] - t[2 * i]) / 1e6;
-        this.prof.calls[l] = (this.prof.calls[l] ?? 0) + 1;
+    const made = [];
+    const make = (size, usage) => { const b = this.device.createBuffer({ size, usage }); made.push(b); return b; };
+    try {
+      let pbuf = null, pn = 0;
+      if (this.prof) {
+        pn = this.pq.labels.length;
+        if (pn) {
+          const rb = make(16 * pn, GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC);
+          this.enc.resolveQuerySet(this.pq.set, 0, 2 * pn, rb, 0);
+          pbuf = make(16 * pn, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
+          this.enc.copyBufferToBuffer(rb, 0, pbuf, 0, 16 * pn);
+        }
+      } else this.pass.end();
+      this.pass = null;
+      const stage = reads.map(([b, bytes]) => {
+        const s = make(Math.ceil(bytes / 4) * 4, GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST);
+        this.enc.copyBufferToBuffer(b, 0, s, 0, Math.ceil(bytes / 4) * 4);
+        return s;
       });
-      pbuf.destroy();
-      this.pq.set.destroy();
+      for (let c = 0; c * 256 < this.uslot; c++) this.device.queue.writeBuffer(this.uchunks[c].buf, 0, this.uchunks[c].data, 0, Math.min(256, this.uslot - c * 256) * 256);
+      this.device.queue.submit([this.enc.finish()]);
+      // every temporary of this pass goes back to the pool for later passes
+      for (const b of this.out) this.shelve(b);
+      this.out = new Set();
+      this.enc = null;
+      const out = [];
+      for (const s of stage) {
+        await s.mapAsync(GPUMapMode.READ);
+        out.push(s.getMappedRange().slice(0));
+        s.destroy();
+      }
+      if (!reads.length) await this.device.queue.onSubmittedWorkDone();
+      if (pbuf) {
+        await pbuf.mapAsync(GPUMapMode.READ);
+        const t = new BigUint64Array(pbuf.getMappedRange());
+        this.pq.labels.forEach((l, i) => {
+          this.prof.ms[l] = (this.prof.ms[l] ?? 0) + Number(t[2 * i + 1] - t[2 * i]) / 1e6;
+          this.prof.calls[l] = (this.prof.calls[l] ?? 0) + 1;
+        });
+      }
+      if (this.lost) throw new Error(`GPU device lost: ${this.lost.message}`);
+      return out;
+    } finally {
+      for (const b of made) b.destroy();
+      // the pass's timestamp query set, whether or not it recorded a dispatch
+      if (this.pq) { this.pq.set.destroy(); this.pq = null; }
     }
-    if (this.lost) throw new Error(`GPU device lost: ${this.lost.message}`);
-    return out;
   }
 }
 

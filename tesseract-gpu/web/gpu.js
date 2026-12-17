@@ -40,6 +40,22 @@ export class Gpu {
     this.encoder = null;
     this.pass = null;
     this.dispatches = 0;
+    this.scoped = null;   // while a scope is open, every buffer created is listed here (see scope())
+  }
+
+  // Every buffer created between scope() and endScope() is destroyed by endScope(): a recognize() call makes
+  // ~1,300 small parameter and table buffers (about three per timestep of its longest line), and left to the
+  // garbage collector they piled up on an iPhone, where WebKit charges each a 16 KB page (2026-12-17).
+  // endScope() first submits the open pass, or on an error drops it unsubmitted, so nothing still recorded
+  // reads a destroyed buffer.
+  scope() { this.scoped = []; }
+  endScope({ failed = false } = {}) {
+    if (this.pass) {
+      if (failed) { try { this.pass.end(); } catch {} this.pass = null; this.encoder = null; }
+      else this.submit();
+    }
+    for (const b of this.scoped ?? []) b.destroy();
+    this.scoped = null;
   }
 
   get info() {
@@ -48,7 +64,9 @@ export class Gpu {
   }
 
   buffer(bytes, usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST) {
-    return this.device.createBuffer({ size: Math.max(16, Math.ceil(bytes / 16) * 16), usage });
+    const b = this.device.createBuffer({ size: Math.max(16, Math.ceil(bytes / 16) * 16), usage });
+    if (this.scoped) this.scoped.push(b);
+    return b;
   }
 
   upload(arr, usage) {
@@ -107,11 +125,12 @@ export class Gpu {
     const enc = this.device.createCommandEncoder();
     enc.copyBufferToBuffer(buf, 0, staging, 0, bytes);
     this.device.queue.submit([enc.finish()]);
-    await staging.mapAsync(GPUMapMode.READ);
-    const out = new Type(staging.getMappedRange().slice(0));
-    staging.unmap();
-    staging.destroy();
-    return out;
+    try {
+      await staging.mapAsync(GPUMapMode.READ);
+      return new Type(staging.getMappedRange().slice(0));
+    } finally {
+      staging.destroy();   // also unmaps
+    }
   }
 
   // Splits a flat workgroup count into a 2-D grid within the 65535 per-dimension limit.

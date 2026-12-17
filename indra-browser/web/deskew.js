@@ -79,10 +79,15 @@ export class Deskew {
     angles.forEach((a, i) => mats.set(inverse(rotationMatrix(ink.w / 2, ink.h / 2, a, 1)), i * 6));
     const mb = gpu.upload(mats);
     const out = gpu.buffer(4 * angles.length * ink.h);
-    gpu.begin();
-    gpu.dispatch(ROWSUM, [src, mb, out], [ink.w, ink.h, angles.length, 0, 0, 0, 0, 0], [ink.h, angles.length]);
-    const [res] = await gpu.end([[out, 4 * angles.length * ink.h]]);
-    src.destroy(); mb.destroy(); out.destroy();
+    let res;
+    try {
+      gpu.begin();
+      gpu.dispatch(ROWSUM, [src, mb, out], [ink.w, ink.h, angles.length, 0, 0, 0, 0, 0], [ink.h, angles.length]);
+      [res] = await gpu.end([[out, 4 * angles.length * ink.h]]);
+    } finally {
+      gpu.abort(); // a throw drops the pass unsubmitted; a no-op after end()
+      src.destroy(); mb.destroy(); out.destroy();
+    }
     const rows = new Uint32Array(res);
     return angles.map((_, a) => {
       let s = 0;
@@ -102,10 +107,15 @@ export class Deskew {
     const mb = gpu.upload(new Float32Array(inverse(rotationMatrix(W / 2, H / 2, deg, 1))));
     const out = gpu.buffer(4 * n4);
     const grid = gpu.grid(n4);
-    gpu.begin();
-    gpu.dispatch(WARP2, [src, mb, out], [W, H, n4, 1, 0, grid[0], 0, 0], grid);
-    const [res] = await gpu.end([[out, 4 * n4]]);
-    src.destroy(); mb.destroy(); out.destroy();
+    let res;
+    try {
+      gpu.begin();
+      gpu.dispatch(WARP2, [src, mb, out], [W, H, n4, 1, 0, grid[0], 0, 0], grid);
+      [res] = await gpu.end([[out, 4 * n4]]);
+    } finally {
+      gpu.abort();
+      src.destroy(); mb.destroy(); out.destroy();
+    }
     return img(W, H, new Uint8Array(res, 0, W * H).slice());
   }
 }
@@ -187,10 +197,15 @@ Deskew.prototype.area = async function (src, dw, dh) {
   const n4 = Math.ceil((dw * dh) / 4);
   const out = gpu.buffer(4 * n4);
   const grid = gpu.grid(n4);
-  gpu.begin();
-  gpu.dispatch(AREA, [...bufs, out], [src.w, src.h, dw, dh, n4, grid[0], 0, 0], grid);
-  const [res] = await gpu.end([[out, 4 * n4]]);
-  for (const b of [...bufs, out]) b.destroy();
+  let res;
+  try {
+    gpu.begin();
+    gpu.dispatch(AREA, [...bufs, out], [src.w, src.h, dw, dh, n4, grid[0], 0, 0], grid);
+    [res] = await gpu.end([[out, 4 * n4]]);
+  } finally {
+    gpu.abort();
+    for (const b of [...bufs, out]) b.destroy();
+  }
   return img(dw, dh, new Uint8Array(res, 0, dw * dh).slice());
 };
 

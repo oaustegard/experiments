@@ -9,7 +9,7 @@ const { NemotronParse } = await ctx.importModule(url);
 const out = { commit: cfg.commit, runs: [] };
 let old = ctx.cache.get("np-v35"), m;
 if (old) {
-  old.destroy?.();
+  old.destroy?.({ weights: false });   // frees the plan and decoder only: the new engine below reuses old's weights and device
   m = new NemotronParse(old.dev, old.m, {});
   m.w = old.w; m.cpu = old.cpu; m.tok = old.tok; m.size = { ...old.size };
 } else {

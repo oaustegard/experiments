@@ -81,59 +81,81 @@ export class ConvNet {
     this.w = new Weights(gpu, model.tensors, shapes);
     this.t = model.tensors;
     this.zero = gpu.upload(new Float32Array(256));
+    // the ops the GPU runs, and for each tensor the index of the op that reads it last
+    this.gops = this.e.ops.filter((o) => o.op !== "gemm" && o.op !== "gmean" && o.op !== "hmean");
+    this.lastRead = new Map();
+    this.gops.forEach((o, i) => { for (const n of [o.in, o.res, ...(o.ins ?? [])]) if (n) this.lastRead.set(n, i); });
   }
 
   // x: Float32Array [N, H, W, C]. Returns {name: Float32Array} for `want` tensors (default:
-  // the last GPU op's output) with their shapes.
+  // the last GPU op's output) with their shapes. A throw drops the open pass (gpu.abort) and
+  // destroys the uploaded input, so the next call starts clean.
   async run(x, N, H, W, C, want = null) {
     const gpu = this.gpu;
     gpu.scope = this.e.post ? "det" : "cls";
     const onGpu = typeof x === "function";
     const inBuf = onGpu ? null : gpu.upload(x);
-    gpu.begin();
-    const T = { [this.e.input]: { buf: onGpu ? x(gpu) : inBuf, N, H, W, C } };
-    const ops = this.e.ops.filter((o) => o.op !== "gemm" && o.op !== "gmean" && o.op !== "hmean");
-    for (const op of ops) {
-      if (op.op === "conv") {
-        const w = this.w.conv(op.w);
-        const b = op.b ? this.w.vec(op.b) : this.zero;
-        T[op.out] = conv(gpu, T[op.in], w, b, {
-          s: op.s, p: op.p, g: op.g, act: ACT[op.act],
-          res: op.res ? T[op.res] : null, resAt: op.res_at === "post" ? 2 : 1,
-        });
-      } else if (op.op === "up2") {
-        const a = T[op.in];
-        T[op.out] = move(gpu, 0, a, [a.N, a.H * 2, a.W * 2, a.C]);
-      } else if (op.op === "s2d") {
-        const a = T[op.in];
-        T[op.out] = move(gpu, 1, a, [a.N, a.H / 2, a.W / 2, a.C * 4]);
-      } else if (op.op === "d2s") {
-        const a = T[op.in];
-        T[op.out] = move(gpu, 2, a, [a.N, a.H * 2, a.W * 2, a.C / 4]);
-      } else if (op.op === "concat") {
-        const ins = op.ins.map((n) => T[n]);
-        const Cc = ins.reduce((s, a) => s + a.C, 0);
-        const a0 = ins[0];
-        const y = { buf: gpu.buffer(4 * a0.N * a0.H * a0.W * Cc), N: a0.N, H: a0.H, W: a0.W, C: Cc };
-        let co = 0;
-        for (const a of ins) {
-          move(gpu, 3, a, [a.N, a.H, a.W, a.C], { ...y, cs: Cc, co });
-          co += a.C;
+    const T = {};
+    try {
+      gpu.begin();
+      T[this.e.input] = { buf: onGpu ? x(gpu) : inBuf, N, H, W, C };
+      const ops = this.gops;
+      const names = want ?? [ops[ops.length - 1].out];
+      // Each tensor goes back to the pass's pool once its last reader is recorded, as the recognizer's
+      // do: later ops of the same pass reuse the buffer (WebGPU runs a pass's dispatches in order). Held
+      // to the end of the pass, the detector's activations peaked at 116 MB exact / 176 MB pooled at
+      // 800x1024 and 466 / 703 MB at 1600x2048; freed at last use they peak at 36 / 56 MB and 144 / 224 MB
+      // (mock-device simulation, 2026-12-17). The tensors read back (`names`) stay.
+      const keep = new Set(names);
+      const release = (i, op) => {
+        for (const n of new Set([op.in, op.res, ...(op.ins ?? [])])) if (n && this.lastRead.get(n) === i && !keep.has(n)) gpu.free(T[n].buf);
+        if (!this.lastRead.has(op.out) && !keep.has(op.out)) gpu.free(T[op.out].buf);
+      };
+      for (const [i, op] of ops.entries()) {
+        if (op.op === "conv") {
+          const w = this.w.conv(op.w);
+          const b = op.b ? this.w.vec(op.b) : this.zero;
+          T[op.out] = conv(gpu, T[op.in], w, b, {
+            s: op.s, p: op.p, g: op.g, act: ACT[op.act],
+            res: op.res ? T[op.res] : null, resAt: op.res_at === "post" ? 2 : 1,
+          });
+        } else if (op.op === "up2") {
+          const a = T[op.in];
+          T[op.out] = move(gpu, 0, a, [a.N, a.H * 2, a.W * 2, a.C]);
+        } else if (op.op === "s2d") {
+          const a = T[op.in];
+          T[op.out] = move(gpu, 1, a, [a.N, a.H / 2, a.W / 2, a.C * 4]);
+        } else if (op.op === "d2s") {
+          const a = T[op.in];
+          T[op.out] = move(gpu, 2, a, [a.N, a.H * 2, a.W * 2, a.C / 4]);
+        } else if (op.op === "concat") {
+          const ins = op.ins.map((n) => T[n]);
+          const Cc = ins.reduce((s, a) => s + a.C, 0);
+          const a0 = ins[0];
+          const y = { buf: gpu.buffer(4 * a0.N * a0.H * a0.W * Cc), N: a0.N, H: a0.H, W: a0.W, C: Cc };
+          let co = 0;
+          for (const a of ins) {
+            move(gpu, 3, a, [a.N, a.H, a.W, a.C], { ...y, cs: Cc, co });
+            co += a.C;
+          }
+          T[op.out] = y;
+        } else if (op.op === "pool") {
+          const a = T[op.in];
+          T[op.out] = move(gpu, op.kind === "avg" ? 4 : 5, a, [a.N, Math.floor(a.H / 2), Math.floor(a.W / 2), a.C]);
+        } else if (op.op === "act") {
+          throw new Error("unfused activation");
         }
-        T[op.out] = y;
-      } else if (op.op === "pool") {
-        const a = T[op.in];
-        T[op.out] = move(gpu, op.kind === "avg" ? 4 : 5, a, [a.N, Math.floor(a.H / 2), Math.floor(a.W / 2), a.C]);
-      } else if (op.op === "act") {
-        throw new Error("unfused activation");
+        release(i, op);
       }
+      const outs = await gpu.end(names.map((n) => [T[n].buf, 4 * T[n].N * T[n].H * T[n].W * T[n].C]));
+      const res = {};
+      names.forEach((n, i) => { res[n] = { data: new Float32Array(outs[i]), shape: [T[n].N, T[n].H, T[n].W, T[n].C] }; });
+      return res;
+    } finally {
+      gpu.abort();
+      inBuf?.destroy();
+      for (const t of Object.values(T)) t.buf.destroy?.();
     }
-    const names = want ?? [ops[ops.length - 1].out];
-    const outs = await gpu.end(names.map((n) => [T[n].buf, 4 * T[n].N * T[n].H * T[n].W * T[n].C]));
-    const res = {};
-    names.forEach((n, i) => { res[n] = { data: new Float32Array(outs[i]), shape: [T[n].N, T[n].H, T[n].W, T[n].C] }; });
-    for (const t of Object.values(T)) t.buf.destroy?.();
-    return res;
   }
 
   // det: ink map [H, W] -> [H/2, W/2, 3] (core logit, top, bottom distances in input pixels)
@@ -226,18 +248,27 @@ export class Recognizer {
 
   // Several batches in one submit and one readback; each batch's temporaries go back to the
   // pool as soon as their last reader is recorded.
+  // The batches' uploads (the masks, and each CPU-path input) are collected as they are made, and
+  // destroyed in the finally with the pass dropped by gpu.abort() if a throw cut it short.
   async runMany(batches) {
     const gpu = this.gpu;
-    gpu.begin();
-    const recs = batches.map((b) => this.record(b.data, b.B, b.H, b.W, b.widths, b.rows));
-    const res = await gpu.end(recs.map((r) => [r.out, 4 * r.B * r.T * 19]));
-    for (const r of recs) for (const b of r.inputs) b.destroy();
-    return recs.map((r, i) => ({ T: r.T, lengths: r.lengths, out: new Float32Array(res[i]) }));
+    const inputs = [];
+    try {
+      gpu.begin();
+      const recs = batches.map((b) => this.record(b.data, b.B, b.H, b.W, b.widths, b.rows, inputs));
+      const res = await gpu.end(recs.map((r) => [r.out, 4 * r.B * r.T * 19]));
+      return recs.map((r, i) => ({ T: r.T, lengths: r.lengths, out: new Float32Array(res[i]) }));
+    } finally {
+      gpu.abort();
+      for (const b of inputs) b.destroy();
+    }
   }
 
   // x: Float32Array [B, H, Wd], or a function recording the batch into the open pass and
   // returning its buffer (crops.js); rows(buf, B, Hx, h, W, r0) slices rows on the GPU.
-  record(x, B, H, Wd, widths, rows = null) {
+  // `inputs` receives the batch's non-pooled uploads as they are made, so the caller can destroy them
+  // after the pass even when a throw cuts the recording short; the record returns the same array.
+  record(x, B, H, Wd, widths, rows = null, inputs = []) {
     const gpu = this.gpu, w = this.w;
     gpu.scope = "rec";
     const free = (...ts) => { for (const t of ts) gpu.free(t.buf ?? t); };
@@ -246,9 +277,11 @@ export class Recognizer {
     const mask = new Float32Array(B * T);
     for (let b = 0; b < B; b++) for (let t = 0; t < lengths[b]; t++) mask[b * T + t] = 1;
     const mbuf = gpu.upload(mask);
+    inputs.push(mbuf);
     const onGpu = typeof x === "function";
-    const xin = { buf: onGpu ? x(gpu) : gpu.upload(x), N: B, H, W: Wd, C: 1 };
-    const inputs = onGpu ? [mbuf] : [mbuf, xin.buf];
+    const xin = { buf: null, N: B, H, W: Wd, C: 1 };
+    if (onGpu) xin.buf = x(gpu);
+    else { xin.buf = gpu.upload(x); inputs.push(xin.buf); }
     // the line band: rows 32..63 of the window, as its own tensor
     let band = xin;
     if (this.window) {
@@ -261,8 +294,14 @@ export class Recognizer {
       }
     }
     let h = conv(gpu, band, w.conv("rec.stem.weight"), w.vec("rec.stem.bias"), { s: [32, 4] }); // [B, 1, T, 128]
+    // the crop and its band go back to the pool once their last reader is recorded: runMany records every
+    // batch of a page into one pass, and these two (16 MB and 8 MB classes at full batch size) stayed out
+    // until its end, about 24 MB more per batch (review of 2026-12-17). free() skips the CPU path's
+    // uploads, which are not pooled.
+    free(band); // without the window the band is the crop itself, read by nothing else
     if (this.window) {
       const c0 = conv(gpu, xin, w.conv("rec.context.patch.Conv.weight"), w.vec("rec.context.patch.Conv.bias"), { s: [4, 4], act: 1 });
+      free(xin);
       const c1 = conv(gpu, c0, w.conv("rec.context.dw.weight"), this.zeroVec(32), { p: [1, 1, 1, 1], g: 32 });
       free(c0);
       const c = conv(gpu, c1, w.conv("rec.context.pw.Conv.weight"), w.vec("rec.context.pw.Conv.bias"), { act: 1 }); // [B, 24, T, 64]

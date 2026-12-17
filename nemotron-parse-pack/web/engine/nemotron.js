@@ -702,6 +702,7 @@ export class NemotronParse {
   static async load(opts = {}) {
     const base = opts.base.endsWith("/") ? opts.base : opts.base + "/";
     let device = opts.device;
+    const madeDevice = !device;
     if (!device) {
       if (!navigator.gpu) throw new Error("WebGPU is not available");
       const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
@@ -712,6 +713,7 @@ export class NemotronParse {
     const manifest = await (await fetch(base + "manifest.json", { cache: "no-cache" })).json();
     if (manifest.format !== "nemotron-pack/1") throw new Error("not a nemotron-pack/1 manifest");
     const m = new NemotronParse(device, manifest, opts);
+    m.ownsDevice = madeDevice;   // destroy() takes down a device it requested itself, never one it was handed
     m.tok = new Tokenizer(await (await fetch(base + "tokenizer.json")).json());
     await m._loadWeights(base);
     const size = opts.size || manifest.image;
@@ -739,6 +741,7 @@ export class NemotronParse {
     this.w = {};
     this.cpu = {};
     this.plan = null;
+    this.ownsDevice = false;
     this.dyn = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   }
 
@@ -976,8 +979,25 @@ export class NemotronParse {
     if (height % P || width % P || width < 4 * P || height > dm.pos_grid * P || width > dm.pos_grid * P) {
       throw new Error(`canvas ${height}x${width}: both sides must be multiples of ${P}, at most ${dm.pos_grid * P}, width at least ${4 * P}`);
     }
+    // 2026-12-17: the old plan and the old decoder go before the new plan is allocated, so they never coexist with it.
+    // The decoder binds the plan's cross buffers and holds 279 MB (up to 799 MB after a long page) at full size, and
+    // the new plan is 646 MB. Nothing is recorded or in flight here: the last page's decode awaited its final readback
+    // and encode() has not recorded anything yet. `this.plan` goes with the buffers, so a throw below leaves no plan
+    // on destroyed buffers for a later page of the old size to take from the cache.
     if (this.plan) for (const b of this.plan.own) b.destroy();
+    this.plan = null;
+    this._dropDec();
     const own = [];
+    try { return this._buildPlan(height, width, own); }
+    catch (e) {   // a failed allocation: nothing built so far was submitted, so destroy the lot (up to 645 MB at full size)
+      for (const b of own) b.destroy();
+      this.plan = null;
+      throw e;
+    }
+  }
+
+  _buildPlan(height, width, own) {
+    const dm = this.dims, P = dm.patch;
     const Hp = height / P, Wp = width / P, Tp = Hp * Wp, PRE = dm.enc_prefix, T = Tp + PRE, Wn = Math.floor(Wp / 4), Tn = Hp * Wn, Te = Tn + 1;
     const E = dm.enc_width, EH = dm.enc_heads, F = dm.enc_mlp, D = dm.d_model, PK = 3 * P * P;
     const W = (n) => { const w = this.w[n]; if (!w) throw new Error("pack has no tensor " + n); return w; };
@@ -1079,11 +1099,24 @@ export class NemotronParse {
     this._tag = "";
     this.plan = { height, width, Hp, Wp, Tp, T, Te, b, stages, cross, own, PK, x0, posKey: "" };
     this.b = b;
-    if (this.dec) {   // decoder steps bind the cross buffers: rebuild
-      for (const x of [...this.dec.own, ...this.dec.read, this.dec.b.logits, this.dec.b.seen, this.dec.b.pick]) x.destroy();
-      this.dec = null;
-    }
     return this.plan;
+  }
+
+  // Free the decoder: its buffers, the readback pair and the logits / seen / pick it carries across grows. The next
+  // _decoder() builds a fresh one at the base size. Call it only with no encoder recorded and unsubmitted, which holds
+  // at the start of _plan (the decoder's steps bind the plan's cross buffers) and once decode() has returned or thrown
+  // (every token awaited its readback).
+  _dropDec() {
+    const d = this.dec;
+    if (!d) return;
+    for (const x of [...d.own, ...d.read, d.b.logits, d.b.seen, d.b.pick]) x.destroy();
+    if (this.b) for (const k of Object.keys(d.b)) delete this.b[k];   // _buildDec merged these into plan.b: probe() must not find destroyed buffers
+    this.dec = null;
+  }
+
+  // The self-attention cache rows a decoder starts with (the 3.5 visual prefix, then opts.cacheRows or 1024 text rows).
+  _baseCap() {
+    return (this.arch === "np35" ? this.plan.Te : 0) + (this.opts.cacheRows || 1024);
   }
 
   // 3.5's positions for one page (hf_prefix_geometry._normalized_2d_position_pages, content-normalized): the
@@ -1147,20 +1180,29 @@ export class NemotronParse {
   // ---------------------------------------------------------------- decoder steps
 
   // Record the per-token steps with a self-attention cache of `cap` rows (grown by doubling).
+  // 2026-12-17: a throw part-way (the binding-limit check, a failed allocation) destroys what this call built: nothing
+  // of it has been submitted. The old decoder is left whole, since it is destroyed only after the copy is submitted.
   _buildDec(cap) {
+    const own = [], fresh = [];
+    try { this._makeDec(cap, own, fresh); }
+    catch (e) { for (const x of [...own, ...fresh]) x.destroy(); throw e; }
+  }
+
+  // own: this decoder's buffers. fresh: the logits / seen / pick and readback pair a first build creates and a grow carries over.
+  _makeDec(cap, own, fresh) {
     const dm = this.dims, D = dm.d_model, H = dm.dec_heads, F = dm.dec_ffn, Te = this.plan.Te;
     const V = this.w["decoder.embed_tokens.weight"].N;   // table rows (a few more than the tokenizer has tokens)
     if (D / H !== 64) throw new Error("decoder head dim must be 64");
     const W = (n) => this.w[n];
-    const old = this.dec, own = [];
+    const old = this.dec;
     const b = {};
     for (const k of ["de", "dx", "dn", "dq", "da"]) b[k] = this._buf(D, k, own);
     b.dh = this._buf(F, "dh", own);
     b.sc = this._buf(H * Math.max(cap, Te), "sc", own);
-    b.logits = old ? old.b.logits : this._buf(V, "logits");
-    b.seen = old ? old.b.seen : this._buf(V, "seen");
+    b.logits = old ? old.b.logits : this._buf(V, "logits", fresh);
+    b.seen = old ? old.b.seen : this._buf(V, "seen", fresh);
     const CH = 512, chunks = Math.ceil(V / CH);
-    b.pick = old ? old.b.pick : this._buf(chunks * 2, "pick");
+    b.pick = old ? old.b.pick : this._buf(chunks * 2, "pick", fresh);
     const table = W("decoder.embed_tokens.weight");
     this.vocab = V;
     const embed = table.parts.map((part) => {
@@ -1202,13 +1244,13 @@ export class NemotronParse {
     const head = [];
     this._linear(head, table, b.dn, b.logits, 1, {}, own);
     this._step(head, "pick", { a: [V, CH, 0, 0], f: [this.gen.repetition_penalty] }, [b.logits, b.seen, b.pick], chunks, null, own);
+    const read = old ? old.read : [0, 1].map(() => { const r = this.dev.createBuffer({ size: chunks * 8, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }); fresh.push(r); return r; });
     if (copies.length) {
       const enc = this.dev.createCommandEncoder();
       for (const [src, dst, n] of copies) enc.copyBufferToBuffer(src, 0, dst, 0, n);
       this.dev.queue.submit([enc.finish()]);
     }
     if (old) for (const x of old.own) x.destroy();
-    const read = old ? old.read : [0, 1].map(() => this.dev.createBuffer({ size: chunks * 8, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }));
     this.dec = { cap, b, steps: s, head, embed, kv, own, read, chunks };
     Object.assign(this.b, b);
   }
@@ -1217,23 +1259,35 @@ export class NemotronParse {
   // layer holds the Te visual rows and then the text rows. `prefill` runs the Te rows through all layers at once
   // (batched linears, causal tiled attention) and leaves their keys and values in the cache; the per-token steps
   // then attend over rows 0..Te + pos. Grouped-query attention: 16 query heads over 8 key heads.
+  // 2026-12-17: a throw part-way destroys what this call built (up to 799 MB at full size), as _buildDec does.
   _buildDec35(cap) {
+    const own = [], fresh = [];
+    try { this._makeDec35(cap, own, fresh); }
+    catch (e) { for (const x of [...own, ...fresh]) x.destroy(); throw e; }
+  }
+
+  _makeDec35(cap, own, fresh) {
     const dm = this.dims, D = dm.d_model, H = dm.dec_heads, F = dm.dec_ffn, Te = this.plan.Te, tn = this.tune;
     const KH = dm.dec_kv_heads, DK = KH * 64, rep = H / KH;
     const V = this.w["decoder.embed_tokens.weight"].N;
     if (D / H !== 64) throw new Error("decoder head dim must be 64");
     const W = (n) => { const w = this.w[n]; if (!w) throw new Error("pack has no tensor " + n); return w; };
-    const old = this.dec, own = [];
+    const old = this.dec;
     const b = {};
     for (const k of ["de", "dx", "dn", "dq", "da"]) b[k] = this._buf(D, k, own);
     b.dh = this._buf(F, "dh", own);
     b.sc = this._buf(H * cap, "sc", own);
-    for (const k of ["hp", "np", "qp", "ap"]) b[k] = this._buf(Te * D, k, own);
-    b.fp = this._buf(Te * F, "fp", own);
-    b.logits = old ? old.b.logits : this._buf(V, "logits");
-    b.seen = old ? old.b.seen : this._buf(V, "seen");
+    // 2026-12-17: the prefill scratch (four Te x D buffers and one Te x F: 105 MB at full size, 27 MB at half) is used
+    // only by the prefill in encode(), yet sat in the decoder through every decode and was allocated twice on each grow.
+    // It takes the encoder's x, xn, q, k and h instead (each at least as large, idle once the encoder stages have run;
+    // the next page's encode rewrites them), five distinct buffers as before. A page too small for that gets its own.
+    const pb = this.plan.b, scratch = (k, from, floats) => { b[k] = from.size >= floats * 4 ? from : this._buf(floats, k, own); };
+    scratch("hp", pb.x, Te * D); scratch("np", pb.xn, Te * D); scratch("qp", pb.q, Te * D); scratch("ap", pb.k, Te * D);
+    scratch("fp", pb.h, Te * F);
+    b.logits = old ? old.b.logits : this._buf(V, "logits", fresh);
+    b.seen = old ? old.b.seen : this._buf(V, "seen", fresh);
     const CH = 512, chunks = Math.ceil(V / CH);
-    b.pick = old ? old.b.pick : this._buf(chunks * 2, "pick");
+    b.pick = old ? old.b.pick : this._buf(chunks * 2, "pick", fresh);
     const table = W("decoder.embed_tokens.weight");
     this.vocab = V;
     const embed = table.parts.map((part) => {
@@ -1289,24 +1343,23 @@ export class NemotronParse {
     const head = [];
     this._linear(head, table, b.dn, b.logits, 1, {}, own);
     this._step(head, "pick", { a: [V, CH, 0, 0], f: [this.gen.repetition_penalty] }, [b.logits, b.seen, b.pick], chunks, null, own);
+    const read = old ? old.read : [0, 1].map(() => { const r = this.dev.createBuffer({ size: chunks * 8, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }); fresh.push(r); return r; });
     if (copies.length) {
       const enc = this.dev.createCommandEncoder();
       for (const [src, dst, n] of copies) enc.copyBufferToBuffer(src, 0, dst, 0, n);
       this.dev.queue.submit([enc.finish()]);
     }
     if (old) for (const x of old.own) x.destroy();
-    const read = old ? old.read : [0, 1].map(() => this.dev.createBuffer({ size: chunks * 8, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }));
     this.dec = { cap, b, steps: s, head, embed, kv, own, read, chunks, prefill: pf, row0: Te };
     Object.assign(this.b, b);
   }
 
   // The decoder steps, built on first use; `rows` more cache rows than now when it has to grow.
   _decoder(grow) {
-    const first = this.opts.cacheRows || 1024;
     if (this.arch === "np35") {
-      if (!this.dec) this._buildDec35(this.plan.Te + first);
+      if (!this.dec) this._buildDec35(this._baseCap());
       else if (grow) this._buildDec35(this.dec.cap * 2);
-    } else if (!this.dec) this._buildDec(first);
+    } else if (!this.dec) this._buildDec(this._baseCap());
     else if (grow) this._buildDec(this.dec.cap * 2);
     return this.dec;
   }
@@ -1344,6 +1397,8 @@ export class NemotronParse {
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(image, 0, 0);
       rgba = ctx.getImageData(0, 0, w, h).data;
+      // 2026-12-17: the copy is read; the canvas (15 MB for a 1700 x 2200 page) would otherwise wait for GC
+      cv.width = cv.height = 0;
     }
     const [nw, nh] = resizedSize(w, h, TW, TH);
     let rgb, step = 3;
@@ -1377,13 +1432,19 @@ export class NemotronParse {
 
   // Run the encoder and neck on patch rows from preprocess(); fills the cross-attention caches.
   // 3.5 needs the whole preprocess() result (the page's padded and content sizes); it also prefills the decoder.
+  // opts.freePatches (parse() sets it): drop pre.patches once it is uploaded, for a caller that reads no more of it.
   async encode(pre, opts = {}) {
-    const patches = pre.patches || pre, np35 = this.arch === "np35";
+    let patches = pre.patches || pre;
+    const np35 = this.arch === "np35";
     if (np35 && !pre.H) throw new Error("encode() needs the preprocess() result for this model");
     const plan = np35 ? this._plan(pre.H, pre.W) : this._plan(this.size.height, this.size.width);
     if (patches.length !== plan.Tp * plan.PK) throw new Error("patches do not match the canvas size");
     if (np35) this._positions35(plan, pre.ch, pre.cw);
     this.dev.queue.writeBuffer(plan.b.patches, 0, patches);
+    // 2026-12-17: writeBuffer copied the rows at once; the Float32Array is 39 MB at full size, and parse() would
+    // otherwise keep it through the whole decode (about 40 s)
+    patches = null;
+    if (opts.freePatches && pre.patches) pre.patches = null;
     this.dev.queue.writeBuffer(this.dyn, 0, new Uint32Array([0, 0, 0, 0]));
     const prof = opts.profile ? {} : null, last = plan.stages.length - 1;
     for (let i = 0; i < plan.stages.length; i++) {
@@ -1467,11 +1528,21 @@ export class NemotronParse {
     if (!np35) this._plan(size.height, size.width);
     let t = performance.now();
     const pre = this.preprocess(image, size);
-    await this.encode(pre, opts);
+    await this.encode(pre, { ...opts, freePatches: true });
     const encode = performance.now() - t;
     t = performance.now();
-    const tokens = await this.decode(this.tok.encodePrompt(opts.prompt || this.gen.prompt), opts);
-    const decode = performance.now() - t;
+    let tokens, decode;
+    try {
+      tokens = await this.decode(this.tok.encodePrompt(opts.prompt || this.gen.prompt), opts);
+      decode = performance.now() - t;
+    } finally {
+      // 2026-12-17: the self-attention cache doubles when a page runs past it and nothing shrinks it, so one long page
+      // would keep +173 MB (a 3k-token page) to +519 MB (a runaway one) at full size for the rest of the run. Past its
+      // base size, free the decoder; the next encode() builds one at the base size. Not shrunk through _buildDec35:
+      // its copy would overrun the smaller buffers. Every token has awaited its readback, so nothing is in flight; this
+      // also runs when decode() throws (an abort), at the same quiet point.
+      if (this.dec && this.dec.cap > this._baseCap()) this._dropDec();
+    }
     const raw = this.tok.decode(tokens);
     // 3.5's boxes are fractions of the page itself; 2.0's are fractions of the padded canvas
     const blocks = np35 ? toBlocks(raw, pre.width, pre.height, 0, 0, { ...opts, frame: "content" }) : toBlocks(raw, pre.width, pre.height, size.width, size.height, opts);
@@ -1491,8 +1562,25 @@ export class NemotronParse {
     return out;
   }
 
-  destroy() {
+  // Free everything the engine holds on the GPU: the plan, the decoder, and (2026-12-17) the weights (about 0.55 GB at
+  // full size), the zero-bias and uniform buffers, and the device when load() requested it. Call it with no parse()
+  // running; the engine is unusable afterwards. { weights: false } frees only what a run allocates and keeps the weights
+  // and the device, for code that builds a new engine on them (run/bridge/np_perf.js).
+  destroy({ weights = true } = {}) {
     if (this.plan) for (const b of this.plan.own) b.destroy();
-    if (this.dec) for (const b of this.dec.own) b.destroy();
+    this.plan = null;
+    this._dropDec();
+    for (const b of Object.values(this.zero)) b.destroy();
+    this.zero = {};
+    this.dyn.destroy();
+    if (!weights) return;
+    for (const w of Object.values(this.w)) {
+      if (w.B) w.B.destroy();
+      if (w.S) w.S.destroy();
+      for (const part of w.parts || []) part.buf.destroy();
+    }
+    this.w = {};
+    this.cpu = {};
+    if (this.ownsDevice) this.dev.destroy();
   }
 }

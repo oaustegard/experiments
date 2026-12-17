@@ -33,7 +33,15 @@ export async function loadOcriaGpu(opts = {}) {
       } else if (src.width && src.data && !src.w) {
         img = { data: src.data, w: src.width, h: src.height, ch: 4 };
       }
-      return ocrPage(img, infer, charsets, { detMeta });
+      // The pool keeps every activation size it met, about 390 MB on a dense page (2026-12-17 review), and the
+      // next page rarely needs the same sizes: drop it once the page's inferences are done. Queued behind them,
+      // so no recorded work still reads a pooled buffer.
+      try {
+        return await ocrPage(img, infer, charsets, { detMeta });
+      } finally {
+        eng.queue = eng.queue.then(() => eng.trim()).catch(() => {});   // a failed trim must not stall later inferences
+        await eng.queue;
+      }
     },
   };
 }

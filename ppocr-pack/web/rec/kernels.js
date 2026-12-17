@@ -386,3 +386,46 @@ fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) 
   for (var j = l; j < p.n; j = j + 256u) { y[base + j] = exp(x[base + j] - mx) / tot; }
 }
 `;
+
+// Index and value of the largest entry of each row of n values, one workgroup of 256 per row (row = wid.x +
+// wid.y * 65535): y[2 * row] = the index, y[2 * row + 1] = the value's bits. The first index wins a tie, as in
+// RecNet.decode's scan (each thread keeps the first of its strided entries, the reduction prefers the lower index
+// on equal values), so over the softmax output it gives the same class and the same best probability as that scan
+// over the read-back probabilities.
+export const BEST = /* wgsl */ `
+struct P { m: u32, n: u32, z0: u32, z1: u32 };
+@group(0) @binding(0) var<uniform> p: P;
+@group(0) @binding(1) var<storage, read> x: array<f32>;
+@group(0) @binding(2) var<storage, read_write> y: array<u32>;
+var<workgroup> rv: array<f32, 256>;
+var<workgroup> ri: array<u32, 256>;
+@compute @workgroup_size(256)
+fn main(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_index) l: u32) {
+  let row = wid.x + wid.y * 65535u;
+  if (row >= p.m) { return; }
+  let base = row * p.n;
+  var bv = 0.0;
+  var bi = 0xffffffffu;
+  for (var j = l; j < p.n; j = j + 256u) {
+    let v = x[base + j];
+    if (bi == 0xffffffffu || v > bv) { bv = v; bi = j; }
+  }
+  rv[l] = bv;
+  ri[l] = bi;
+  workgroupBarrier();
+  for (var s = 128u; s > 0u; s = s >> 1u) {
+    if (l < s) {
+      let o = l + s;
+      if (ri[o] != 0xffffffffu && (ri[l] == 0xffffffffu || rv[o] > rv[l] || (rv[o] == rv[l] && ri[o] < ri[l]))) {
+        rv[l] = rv[o];
+        ri[l] = ri[o];
+      }
+    }
+    workgroupBarrier();
+  }
+  if (l == 0u) {
+    y[2u * row] = ri[0];
+    y[2u * row + 1u] = bitcast<u32>(rv[0]);
+  }
+}
+`;

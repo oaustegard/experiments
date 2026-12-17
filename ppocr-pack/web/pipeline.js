@@ -16,8 +16,12 @@
 //   rec.run / rec.decode
 //
 // The recognizer interface (web/rec/engine.js RecNet has it):
-//   await rec.run(x, B, W)    x: Float32Array [B, 3, 48, W]  ->  { B, T, V, probs }   probs: Float32Array [B, T, V]
-//   rec.decode(probs, T, V, B)   -> B entries, each a string or { text, score }
+//   await rec.run(x, B, W, { best: true })
+//                             x: Float32Array [B, 3, 48, W]  ->  { B, T, V, probs }   probs: Float32Array [B, T, V]
+//                             or, from a recognizer that finds the best class on the GPU (RecNet does),
+//                                { B, T, V, best, bestp }   Int32Array and Float32Array [B, T]: no probs, 8 bytes a step
+//   rec.decode(probs, T, V, B)   -> B entries, each a string or { text, score }; given the { best } result in place of probs
+//   rec.fits(B, W)            optional: whether a batch's buffers fit the device; a batch that does not is split
 // score is the line's recognizer confidence. When decode gives plain strings the pipeline computes it from
 // probs as PaddleOCR does (mean of the best probability over the steps that emit a character).
 //
@@ -26,6 +30,10 @@
 // inference.yml, copied into the manifest by run/export_det.py) and can be overridden in options.post.
 
 const REC_H = 48, REC_MIN_W = 320;
+// Widest recognizer batch (RecNet's MAX_WIDTH, the maxWidth of its lineInput): a crop wider than this is squeezed to it.
+// PaddleOCR has no cap. The [B, T, V] output is 0.5 * B * W * V bytes, so one thin crop (a rule or a page-edge
+// shadow turned sideways, aspect 40 to 200) made a 6-line batch 2 x 514 MiB on the small tier at W 9600 (2026-12-17).
+const REC_MAX_W = 3200;
 
 // ------------------------------------------------------------------ image input
 
@@ -41,6 +49,7 @@ export function toRGBA(image) {
   const ctx = cv.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(image, 0, 0);
   const d = ctx.getImageData(0, 0, w, h);
+  cv.width = cv.height = 0;   // the copy's backing store (4 MiB for a 1024 px tile) goes now, not at the next collection
   return { data: d.data, width: w, height: h };
 }
 
@@ -620,6 +629,28 @@ export function recBatchWidth(crops) {
   return Math.trunc(REC_H * r);
 }
 
+// The batches the recognizer runs, as lists of crop indices. order: crop indices by aspect ratio; they are cut
+// into chunks of `size`, as PaddleOCR does. A chunk stays one batch, padded to its widest line (at most maxWidth),
+// when fits(B, W) says its buffers fit the device. A chunk that does not is cut instead, narrowest lines first,
+// into batches that each fit, so every other chunk is padded and read exactly as before. fits is RecNet.fits;
+// without it every chunk is kept whole.
+export function recBatches(crops, order, size, fits = null, maxWidth = REC_MAX_W) {
+  const widthOf = (ids) => Math.min(maxWidth, recBatchWidth(ids.map((i) => crops[i])));
+  const out = [];
+  for (let s = 0; s < order.length; s += size) {
+    const chunk = order.slice(s, s + size);
+    if (!fits || fits(chunk.length, widthOf(chunk))) { out.push(chunk); continue; }
+    let cur = [];
+    for (const id of chunk) {
+      // ascending in aspect: the line that does not fit is the widest of the batch it would join, and starts the next one
+      if (cur.length && !fits(cur.length + 1, widthOf([...cur, id]))) { out.push(cur); cur = []; }
+      cur.push(id);
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
 // resize_norm_img for a batch: Float32Array [B, 3, 48, W], channels BGR, (x / 255 - 0.5) / 0.5, each crop
 // resized to 48 high keeping its aspect ratio (bilinear, rounded to a byte as cv2.resize does) and
 // zero-padded on the right. Returns { x, B, W, widths } (widths: the resized width of each crop).
@@ -664,6 +695,18 @@ export function ctcConfidence(probs, T, V, b) {
   return n ? sum / n : 0;
 }
 
+// ctcConfidence from the per-step best class and probability of run(x, B, W, { best: true }): the same mean, over
+// the same steps, as ctcConfidence over the full probabilities.
+export function ctcConfidenceBest(best, bestp, T, b) {
+  let sum = 0, n = 0, prev = -1;
+  for (let t = 0; t < T; t++) {
+    const k = best[b * T + t];
+    if (k !== 0 && k !== prev) { sum += bestp[b * T + t]; n++; }
+    prev = k;
+  }
+  return n ? sum / n : 0;
+}
+
 // ------------------------------------------------------------------ pipeline
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
@@ -671,10 +714,10 @@ const now = () => (typeof performance !== "undefined" ? performance.now() : Date
 export class TextPipeline {
   // det: object with run(rgba, w, h, longSide) -> { prob, H, W, validH, validW } and post (DetNet)
   // rec: see the top of this file
-  // options: longSide (1280), recBatch (6), post (overrides of det.post), minScore (drop lines whose
-  //   recognizer score is lower; default 0, keep all)
-  constructor({ det, rec, longSide = 1280, recBatch = 6, post = {}, minScore = 0 }) {
-    Object.assign(this, { det, rec, longSide, recBatch, post, minScore });
+  // options: longSide (1280), recBatch (6), recMaxWidth (3200: the widest padded batch; a wider crop is squeezed
+  //   to it), post (overrides of det.post), minScore (drop lines whose recognizer score is lower; default 0, keep all)
+  constructor({ det, rec, longSide = 1280, recBatch = 6, recMaxWidth = REC_MAX_W, post = {}, minScore = 0 }) {
+    Object.assign(this, { det, rec, longSide, recBatch, recMaxWidth, post, minScore });
   }
 
   // Boxes only: [{ box, score }] in reading order, plus the page's RGBA for cropping.
@@ -700,15 +743,17 @@ export class TextPipeline {
     // narrow lines first, so a batch pads little: PaddleOCR sorts by width / height too
     const order = crops.map((_, i) => i).sort((a, b) => crops[a].w / crops[a].h - crops[b].w / crops[b].h);
     const text = new Array(crops.length), conf = new Array(crops.length);
-    for (let s = 0; s < order.length; s += this.recBatch) {
-      const ids = order.slice(s, s + this.recBatch);
-      const { x, B, W } = recInput(ids.map((i) => crops[i]));
-      const { T, V, probs } = await this.rec.run(x, B, W);
-      const dec = this.rec.decode(probs, T, V, B);
+    const fits = typeof this.rec.fits === "function" ? (B, W) => this.rec.fits(B, W) : null;
+    for (const ids of recBatches(crops, order, this.recBatch, fits, this.recMaxWidth)) {
+      const batch = ids.map((i) => crops[i]);
+      const { x, B, W } = recInput(batch, Math.min(this.recMaxWidth, recBatchWidth(batch)));
+      const res = await this.rec.run(x, B, W, { best: true });
+      const { T, V, probs, best, bestp } = res;
+      const dec = this.rec.decode(best ? res : probs, T, V, B);
       ids.forEach((id, k) => {
         const e = dec[k];
         text[id] = typeof e === "string" ? e : e.text;
-        conf[id] = typeof e !== "string" && e.score != null ? e.score : ctcConfidence(probs, T, V, k);
+        conf[id] = typeof e !== "string" && e.score != null ? e.score : best ? ctcConfidenceBest(best, bestp, T, k) : ctcConfidence(probs, T, V, k);
       });
     }
     timing.rec_ms = now() - t1;

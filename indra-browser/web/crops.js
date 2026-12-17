@@ -110,13 +110,21 @@ export class GpuCrops {
   constructor(gpu) { this.gpu = gpu; this.lut = gpu.upload(LUT); }
 
   setPage(gray) {
-    this.page?.destroy();
+    this.dropPage();
     const n = Math.ceil(gray.data.length / 4) * 4;
     const u8 = new Uint8Array(n);
     u8.set(gray.data);
     this.page = this.gpu.upload(new Uint32Array(u8.buffer));
     this.W = gray.w;
     this.PH = gray.h;
+  }
+
+  // The page's packed image (W x H bytes: 3.7 MB at 200 dpi letter, 8.4 MB at 300 dpi, review of 2026-12-17)
+  // is destroyed as soon as the page is read, not when the next page's recognize() sets another. Call it
+  // after the passes that bound the buffer have been submitted.
+  dropPage() {
+    this.page?.destroy();
+    this.page = null;
   }
 
   // Record into the open pass: the batch [B, H, Wm] of `items` [{plan, dark}]; returns the buffer.
@@ -164,10 +172,11 @@ export class GpuCrops {
       }
     });
     const bl = gpu.upload(lines), bti = gpu.upload(Uint32Array.from(ti.length ? ti : [0])), btf = gpu.upload(Float32Array.from(tf.length ? tf : [0]));
+    // listed before anything else can throw, so release() frees them even for a pass that never completes
+    this.tmp = (this.tmp ?? []).concat([bl, bti, btf]);
     const out = gpu.buffer(4 * items.length * H * Wm);
     const total = items.length * H * Wm, grid = gpu.grid(total);
     gpu.dispatch(CROP, [this.page, bl, bti, btf, this.lut, out], [items.length, H, Wm, this.W, this.PH, grid[0], 0, 0], grid);
-    this.tmp = (this.tmp ?? []).concat([bl, bti, btf]);
     return out;
   }
 

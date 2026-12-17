@@ -6,6 +6,12 @@
 
 const LOG = Math.log;
 
+// Entries the logp memo holds before it is emptied. It used to fill to 1,000,000 string-keyed entries per
+// table and keep them for the session: about 1.2-1.4k new entries per gated line (real lm.bin, synthetic
+// CTC output) and 135 MB in V8 at the cap (review of 2026-12-17). The hits come from the beam of one
+// line, so a small memo that restarts when full loses little.
+const LOGP_CACHE_MAX = 65536;
+
 function decodeKeys(buf, off, len, n) {
   const bytes = new Uint8Array(buf, off, len);
   const hi = new Uint32Array(n), lo = new Uint32Array(n);
@@ -186,7 +192,8 @@ export class NgramLM {
       for (let n = 0; n <= m; n++) acc += hb[n];
       v = acc - LOG(this.vocabSize);
     }
-    if (this.cache.size < 1_000_000) this.cache.set(key, v);
+    if (this.cache.size >= LOGP_CACHE_MAX) this.cache.clear();
+    this.cache.set(key, v);
     return v;
   }
 }

@@ -802,8 +802,9 @@ export function decode(probs, T, C, model, dict = null) {
     s.decodeStep(t);
   }
   const best = s.bestNode();
-  if (best < 0) return [];
-  return s.pathIds(best);
+  const ids = best < 0 ? [] : s.pathIds(best);
+  s.probs = null;   // the search object is reused across calls: do not keep this page's whole probability readback alive
+  return ids;
 }
 
 
@@ -843,6 +844,7 @@ export function decodeWithX(probs, T, C, model, dict = null) {
     s.decodeStep(t);
   }
   const best = s.bestNode();
-  if (best < 0) return { ids: [], xcoords: [] };
-  return pathIdsWithX(s, best);
+  const r = best < 0 ? { ids: [], xcoords: [] } : pathIdsWithX(s, best);
+  s.probs = null;
+  return r;
 }

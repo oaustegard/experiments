@@ -299,7 +299,22 @@ export class Indra {
 
   // ---------------------------------------------------------------- one page
 
-  async read(gray, { turn = true } = {}) {
+  // One page. However the page ends, the finally leaves the GPU in a state the next page can start from:
+  // a pass left open by a throw is dropped (abort), the page's crop tables and image buffer are destroyed,
+  // and the temporaries pool is trimmed to the Gpu's poolLimit. Every pass is submitted by the time
+  // the finally runs, or aborted, so none of these destroys a buffer a submitted command still needs.
+  async read(gray, opts = {}) {
+    try {
+      return await this.readPage(gray, opts);
+    } finally {
+      this.gpu.abort();
+      this.crops.release();
+      this.crops.dropPage();
+      this.gpu.trim();
+    }
+  }
+
+  async readPage(gray, { turn = true } = {}) {
     const t = {};
     let t0 = now();
     const small = await preview(gray, PREVIEW_SIDE, this.rs);
@@ -316,6 +331,9 @@ export class Indra {
     t.orient_ms += now() - t0;
     t0 = now();
     const boxes = await this.detect(g2);
+    // the detector's temporaries (up to 176 MB pooled at 1024 px, 703 MB at 2048) are not what the
+    // recognizer asks for: give them back before it allocates its own
+    this.gpu.trim();
     t.det_ms = now() - t0;
     t0 = now();
     const vertical = k2 === VERTICAL;
@@ -494,6 +512,8 @@ export class Indra {
       }
     }
     if (this.mathMode !== "off" && crops.length) await this.readMath(gray, boxes, crops, darkOf, out);
+    // every pass that bound the page's image has been submitted: free it now, not when the next page's setPage runs
+    this.crops.dropPage();
     return out;
   }
 

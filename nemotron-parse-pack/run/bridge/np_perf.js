@@ -11,7 +11,7 @@ const { NemotronParse } = await ctx.importModule(url);
 const out = { device: ctx.describe ? (await ctx.describe()).adapter : null, commit: cfg.commit, variants: [] };
 let old = ctx.cache.get("np-v1"), m;
 if (old) {   // same weights, this commit's code
-  old.destroy?.();
+  old.destroy?.({ weights: false });   // frees the plan and decoder only: the new engine below reuses old's weights and device
   m = new NemotronParse(old.dev, old.m, {});
   m.w = old.w; m.cpu = old.cpu; m.tok = old.tok; m.size = { ...old.size };
 } else {
@@ -62,7 +62,7 @@ for (const [i, v] of vs.entries()) {
 if (cfg.parse) {   // one whole page with the engine's default kernels: encode and decode time, tokens and text
   const fresh = new NemotronParse(m.dev, m.m, {});
   fresh.w = m.w; fresh.cpu = m.cpu; fresh.tok = m.tok; fresh.size = { ...m.size };
-  m.destroy();
+  m.destroy({ weights: false });   // `fresh` takes over m's weights and device
   ctx.cache.set("np-v1", fresh);
   let n = 0;
   const r = await fresh.parse(bmp, { maxTokens: cfg.parse.maxTokens || 4096,

@@ -21,6 +21,9 @@ const BOS = 1, EOS = 2, N_SPECIAL = 4;
 const D = 192, HEADS = 8, HD = 24;
 const SCALE = Math.fround(24 ** -0.5);
 const CHUNK = 16; // decoder steps per pass (one readback each)
+// encoder positions the shared position code covers: crops are at most 4096 px wide (crops.js) and the encoder
+// takes 8 px per position
+const PE_MAX_T = 512;
 
 const GELU = /* wgsl */ `
 fn gelu(x: f32) -> f32 {
@@ -337,7 +340,10 @@ export class MathNet {
     this.out = lin("dec.out.weight", "dec.out.bias", D, this.V);
     this.emb = up(W["dec.emb.weight"]);
     this.pos = up(W["dec.pos.weight"]);
-    this.pe = new Map();
+    // one position code for every batch: ADDPE reads rows t < T of it, and a row depends on t alone, so the
+    // table for the longest crop serves every shorter one with the same values. A table per distinct T
+    // grew with each new batch width: up to 96 MB over T = 1..512 (review of 2026-12-17).
+    this.peTable = up(positionCode(PE_MAX_T));
   }
 
   mm(x, R, l, { act = 0, res = null, mask = null, out = null } = {}) {
@@ -354,19 +360,27 @@ export class MathNet {
     return y;
   }
 
-  posCode(T) {
-    if (!this.pe.has(T)) this.pe.set(T, this.gpu.upload(positionCode(T)));
-    return this.pe.get(T);
+  // the position code for T encoder positions: the shared table, or for a T past it (no crop is that wide)
+  // a one-off table that goes into `held`
+  posCode(T, held) {
+    if (T <= PE_MAX_T) return this.peTable;
+    const b = this.gpu.upload(positionCode(T));
+    held.push(b);
+    return b;
   }
 
   // Record the encoder for one batch into the open pass. x: Float32Array [B, 64, W] or a
   // recorder (crops.js). Returns {T, mask (Float32Array), mbuf, kv: [3 buffers [B, T, 384]],
-  // input}; mbuf, kv and input (an uploaded x) are not pooled: the caller destroys them.
-  encode(x, B, H, Wd, widths) {
+  // input}; mbuf, kv and input (an uploaded x) are not pooled: the caller destroys them. `held`
+  // receives each of them as it is made, so a throw partway through the pass still leaves the caller
+  // the list to destroy.
+  encode(x, B, H, Wd, widths, held = []) {
     const gpu = this.gpu, w = this.w;
     const free = (...ts) => { for (const t of ts) gpu.free(t.buf ?? t); };
     const onGpu = typeof x === "function";
-    const xin = { buf: onGpu ? x(gpu) : gpu.upload(x), N: B, H, W: Wd, C: 1 };
+    const input = onGpu ? null : gpu.upload(x);
+    if (input) held.push(input);
+    const xin = { buf: onGpu ? x(gpu) : input, N: B, H, W: Wd, C: 1 };
     const c1 = conv(gpu, xin, w.conv("enc.front.front.0.Conv.weight"), w.vec("enc.front.front.0.Conv.bias"), { s: [2, 2], p: [1, 1, 1, 1], act: 4 });
     const c2 = conv(gpu, c1, w.conv("enc.front.front.3.Conv.weight"), w.vec("enc.front.front.3.Conv.bias"), { s: [2, 2], p: [1, 1, 1, 1], act: 4 });
     free(c1);
@@ -381,6 +395,7 @@ export class MathNet {
       for (let t = 0; t < n; t++) mask[b * T + t] = 1;
     }
     const mbuf = keep(gpu, B * T); // the decoder reads it in later passes
+    held.push(mbuf);
     gpu.device.queue.writeBuffer(mbuf, 0, mask);
     let h = this.seq(0, f, this.bnS, this.bnT, mbuf, B, T, D, 4);
     free(f);
@@ -422,11 +437,15 @@ export class MathNet {
     }
     const mem = gpu.buffer(4 * R * D);
     const grid = gpu.grid(R * D);
-    gpu.dispatch(ADDPE, [x0, this.posCode(T), mem], [R * D, T, grid[0], 0], grid);
+    gpu.dispatch(ADDPE, [x0, this.posCode(T, held), mem], [R * D, T, grid[0], 0], grid);
     gpu.free(x0);
-    const kv = this.dec.map((L) => this.mm(mem, R, L.kv, { out: keep(gpu, R * 2 * D) }));
+    const kv = this.dec.map((L) => {
+      const k = keep(gpu, R * 2 * D);
+      held.push(k);
+      return this.mm(mem, R, L.kv, { out: k });
+    });
     gpu.free(mem);
-    return { T, mask, mbuf, kv, input: onGpu ? null : xin.buf };
+    return { T, mask, mbuf, kv, input };
   }
 
   seq(kind, x, s, t, m, B, T, C, act, total = B * T * C) {
@@ -438,53 +457,60 @@ export class MathNet {
   }
 
   // One batch: {data, B, H, W, widths} -> [[text, mean token probability], ...] per line, as
-  // MathReader.read reads it.
+  // MathReader.read reads it. Every non-pooled buffer of the batch (the decoder's key / value caches
+  // alone reach 94 MB for 64 lines) is collected in `held` and destroyed in the finally, and a pass cut
+  // short by a throw is dropped with gpu.abort(): nothing is left allocated, and the next begin() works.
   async readBatch(batch, rt = null) {
     const gpu = this.gpu;
     const { B, W: Wd, widths } = batch;
-    let t0 = performance.now();
-    gpu.scope = "math";
-    gpu.begin();
-    const enc = this.encode(batch.data, B, batch.H, Wd, widths);
-    await gpu.end([]);
-    if (rt) rt.math_enc_ms = (rt.math_enc_ms ?? 0) + performance.now() - t0;
-    t0 = performance.now();
-    const T = enc.T, maxT = this.maxTokens;
-    const mk = (n) => keep(gpu, n);
-    const kc = this.dec.map(() => mk(B * maxT * D)), vc = this.dec.map(() => mk(B * maxT * D));
-    const tok = mk(B), toks = mk(CHUNK * B), tops = mk(CHUNK * B);
-    gpu.device.queue.writeBuffer(tok, 0, new Float32Array(B).fill(BOS));
-    const xa = mk(B * D), xb = mk(B * D), hb = mk(B * D), qkv = mk(B * 3 * D), ob = mk(B * D), qb = mk(B * D), fb = mk(B * 4 * D), lg = mk(B * this.V);
-    const seqs = Array.from({ length: B }, () => []), probs = Array.from({ length: B }, () => []);
-    const done = new Array(B).fill(false);
-    let steps = 0;
-    for (let t0s = 0; t0s < maxT - 1; t0s += CHUNK) {
-      const n = Math.min(CHUNK, maxT - 1 - t0s);
+    const held = [];
+    try {
+      let t0 = performance.now();
+      gpu.scope = "math";
       gpu.begin();
-      for (let s = 0; s < n; s++) this.step(t0s + s, s, B, T, enc, { kc, vc, tok, toks, tops, xa, xb, hb, qkv, ob, qb, fb, lg });
-      const [rt1, rt2] = await gpu.end([[toks, 4 * n * B], [tops, 4 * n * B]]);
-      const tk = new Float32Array(rt1), tp = new Float32Array(rt2);
-      let all = false;
-      for (let s = 0; s < n && !all; s++) {
-        steps++;
-        for (let b = 0; b < B; b++) {
-          if (done[b]) continue;
-          const id = tk[s * B + b];
-          probs[b].push(tp[s * B + b]);
-          if (id === EOS) done[b] = true;
-          else if (probs[b].length >= 8 && mean(probs[b]) < MATH_MIN_CONF - EARLY_STOP_MARGIN) done[b] = true;
-          else if (id >= N_SPECIAL) seqs[b].push(id);
+      const enc = this.encode(batch.data, B, batch.H, Wd, widths, held);
+      await gpu.end([]);
+      if (rt) rt.math_enc_ms = (rt.math_enc_ms ?? 0) + performance.now() - t0;
+      t0 = performance.now();
+      const T = enc.T, maxT = this.maxTokens;
+      const mk = (n) => { const b = keep(gpu, n); held.push(b); return b; };
+      const kc = this.dec.map(() => mk(B * maxT * D)), vc = this.dec.map(() => mk(B * maxT * D));
+      const tok = mk(B), toks = mk(CHUNK * B), tops = mk(CHUNK * B);
+      gpu.device.queue.writeBuffer(tok, 0, new Float32Array(B).fill(BOS));
+      const xa = mk(B * D), xb = mk(B * D), hb = mk(B * D), qkv = mk(B * 3 * D), ob = mk(B * D), qb = mk(B * D), fb = mk(B * 4 * D), lg = mk(B * this.V);
+      const seqs = Array.from({ length: B }, () => []), probs = Array.from({ length: B }, () => []);
+      const done = new Array(B).fill(false);
+      let steps = 0;
+      for (let t0s = 0; t0s < maxT - 1; t0s += CHUNK) {
+        const n = Math.min(CHUNK, maxT - 1 - t0s);
+        gpu.begin();
+        for (let s = 0; s < n; s++) this.step(t0s + s, s, B, T, enc, { kc, vc, tok, toks, tops, xa, xb, hb, qkv, ob, qb, fb, lg });
+        const [rt1, rt2] = await gpu.end([[toks, 4 * n * B], [tops, 4 * n * B]]);
+        const tk = new Float32Array(rt1), tp = new Float32Array(rt2);
+        let all = false;
+        for (let s = 0; s < n && !all; s++) {
+          steps++;
+          for (let b = 0; b < B; b++) {
+            if (done[b]) continue;
+            const id = tk[s * B + b];
+            probs[b].push(tp[s * B + b]);
+            if (id === EOS) done[b] = true;
+            else if (probs[b].length >= 8 && mean(probs[b]) < MATH_MIN_CONF - EARLY_STOP_MARGIN) done[b] = true;
+            else if (id >= N_SPECIAL) seqs[b].push(id);
+          }
+          all = done.every(Boolean);
         }
-        all = done.every(Boolean);
+        if (all) break;
       }
-      if (all) break;
+      if (rt) {
+        rt.math_dec_ms = (rt.math_dec_ms ?? 0) + performance.now() - t0;
+        rt.math_steps = (rt.math_steps ?? 0) + steps;
+      }
+      return seqs.map((sq, b) => [detokenize(sq.map((i) => this.itos[i])), probs[b].length ? mean(probs[b]) : 0.0]);
+    } finally {
+      gpu.abort();
+      for (const b of held) b.destroy();
     }
-    for (const b of [...kc, ...vc, tok, toks, tops, xa, xb, hb, qkv, ob, qb, fb, lg, ...enc.kv, enc.mbuf, enc.input]) b?.destroy();
-    if (rt) {
-      rt.math_dec_ms = (rt.math_dec_ms ?? 0) + performance.now() - t0;
-      rt.math_steps = (rt.math_steps ?? 0) + steps;
-    }
-    return seqs.map((sq, b) => [detokenize(sq.map((i) => this.itos[i])), probs[b].length ? mean(probs[b]) : 0.0]);
   }
 
   // For web/test/check_math.mjs: the decoder's cross keys | values per layer [B, T, 384], and
@@ -492,26 +518,31 @@ export class MathNet {
   async probe(batch, nSteps, at) {
     const gpu = this.gpu;
     const { B, W: Wd, widths } = batch;
-    gpu.begin();
-    const enc = this.encode(batch.data, B, batch.H, Wd, widths);
-    const T = enc.T;
-    const kvs = (await gpu.end(enc.kv.map((b) => [b, 4 * B * T * 2 * D]))).map((a) => new Float32Array(a));
-    const mk = (n) => keep(gpu, n);
-    const kc = this.dec.map(() => mk(B * this.maxTokens * D)), vc = this.dec.map(() => mk(B * this.maxTokens * D));
-    const buf = { kc, vc, tok: mk(B), toks: mk(B), tops: mk(B), xa: mk(B * D), xb: mk(B * D), hb: mk(B * D), qkv: mk(B * 3 * D),
-      ob: mk(B * D), qb: mk(B * D), fb: mk(B * 4 * D), lg: mk(B * this.V) };
-    gpu.device.queue.writeBuffer(buf.tok, 0, new Float32Array(B).fill(BOS));
-    const toks = [], tops = [], logits = {};
-    for (let t = 0; t < nSteps; t++) {
+    const held = [];
+    try {
       gpu.begin();
-      this.step(t, 0, B, T, enc, buf);
-      const r = await gpu.end([[buf.toks, 4 * B], [buf.tops, 4 * B], [buf.lg, 4 * B * this.V]]);
-      toks.push(Array.from(new Float32Array(r[0])));
-      tops.push(Array.from(new Float32Array(r[1])));
-      if (at.includes(t)) logits[t] = new Float32Array(r[2]);
+      const enc = this.encode(batch.data, B, batch.H, Wd, widths, held);
+      const T = enc.T;
+      const kvs = (await gpu.end(enc.kv.map((b) => [b, 4 * B * T * 2 * D]))).map((a) => new Float32Array(a));
+      const mk = (n) => { const b = keep(gpu, n); held.push(b); return b; };
+      const kc = this.dec.map(() => mk(B * this.maxTokens * D)), vc = this.dec.map(() => mk(B * this.maxTokens * D));
+      const buf = { kc, vc, tok: mk(B), toks: mk(B), tops: mk(B), xa: mk(B * D), xb: mk(B * D), hb: mk(B * D), qkv: mk(B * 3 * D),
+        ob: mk(B * D), qb: mk(B * D), fb: mk(B * 4 * D), lg: mk(B * this.V) };
+      gpu.device.queue.writeBuffer(buf.tok, 0, new Float32Array(B).fill(BOS));
+      const toks = [], tops = [], logits = {};
+      for (let t = 0; t < nSteps; t++) {
+        gpu.begin();
+        this.step(t, 0, B, T, enc, buf);
+        const r = await gpu.end([[buf.toks, 4 * B], [buf.tops, 4 * B], [buf.lg, 4 * B * this.V]]);
+        toks.push(Array.from(new Float32Array(r[0])));
+        tops.push(Array.from(new Float32Array(r[1])));
+        if (at.includes(t)) logits[t] = new Float32Array(r[2]);
+      }
+      return { T, mask: enc.mask, kv: kvs, toks, tops, logits };
+    } finally {
+      gpu.abort();
+      for (const b of held) b.destroy();
     }
-    for (const b of [...Object.values(buf).flat(), ...enc.kv, enc.mbuf, enc.input]) b?.destroy();
-    return { T, mask: enc.mask, kv: kvs, toks, tops, logits };
   }
 
   // record one greedy step at position t (slot s of the chunk)

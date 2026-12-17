@@ -137,7 +137,8 @@ export async function tessLayout(pixels, width, height, { psm = 3 } = {}) {
     api.Clear(); // drops this page's image and layout; the model stays loaded for the next call
     return { lines, ms: performance.now() - t0 };
   } finally {
-    if (it && typeof it.delete === "function") it.delete();
+    // the tesseract.js-core 5.1.1 glue gives the iterator no delete(): M.destroy frees it, or it leaks a few hundred bytes of wasm heap per page
+    if (it) { if (typeof it.delete === "function") it.delete(); else if (typeof M.destroy === "function") M.destroy(it); }
     M._free(ptr);
   }
 }

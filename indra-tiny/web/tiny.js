@@ -415,6 +415,12 @@ export class IndraTiny {
   }
 
   async detect(gray) {
+    // this.prob is the last detector map (one float per output cell, several MB on a scan page); detectTiled
+    // reads it, and nothing after detect() does, so it is dropped here rather than held until the next page
+    try { return await this.detectOnce(gray); } finally { this.prob = null; }
+  }
+
+  async detectOnce(gray) {
     let [boxes, s] = await this.detectAt(gray, this.longSide);
     if (boxes.length >= 8) {
       const medH = median(boxes.map((b) => b[3] - b[1]));

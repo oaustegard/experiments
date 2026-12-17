@@ -29,6 +29,7 @@ function grayOf(source) {
   ctx.fillRect(0, 0, w, h);
   ctx.drawImage(source, 0, 0);
   const rgba = ctx.getImageData(0, 0, w, h).data;
+  c.width = c.height = 0;   // release the canvas's pixels now, not at the next collection
   const g = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) g[i] = (rgba[4 * i] * 4899 + rgba[4 * i + 1] * 9617 + rgba[4 * i + 2] * 1868 + 8192) >> 14;
   return { w, h, data: g };
