@@ -58,7 +58,16 @@ def check(mu: dict, para: str) -> str | None:
     return None
 
 
+FROZEN = {(e["copied"], e["kind"]): e for split in json.loads((HERE / "plants_reworded.json").read_text()).values()
+          for e in split} if (HERE / "plants_reworded.json").exists() else {}
+
+
 def reword(mu: dict) -> dict:
+    """The rewrite of one planted sentence. Rewrites used in Round 10 are frozen in plants_reworded.json, so a rerun
+    with another extractor sees the same sentences; anything not frozen is rewritten by Haiku and checked."""
+    e = FROZEN.get((mu["planted"], mu["kind"]))
+    if e:
+        return {"text": e["reworded"], "attempts": e["attempts"], "meta": {"frozen": True}, "why_rejected": None}
     why = None
     for attempt in range(3):
         retry = "" if attempt == 0 else f"An earlier rewrite was rejected ({why}); this is attempt {attempt + 1}.\n"
