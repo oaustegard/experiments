@@ -108,8 +108,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
     ap.add_argument("--json")
+    ap.add_argument("--reeval", action="store_true")
     a = ap.parse_args()
-    s = score([json.loads(l) for l in open(a.run)])
+    rows = [json.loads(l) for l in open(a.run)]
+    if a.reeval:   # recompute verdicts from the stored facts with the current playbook (no new model calls)
+        from playbook import evaluate
+        for r in rows:
+            r["verdicts"], r["gold_verdicts"] = evaluate(r["facts"]), evaluate(r["gold_facts"])
+    s = score(rows)
     print(json.dumps(s, indent=1))
     if a.json:
         Path(a.json).write_text(json.dumps(s, indent=1) + "\n")

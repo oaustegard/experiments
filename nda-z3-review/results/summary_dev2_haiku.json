@@ -1,0 +1,116 @@
+{
+ "docs": 15,
+ "atoms": {
+  "accuracy_post": 86.7,
+  "accuracy_raw": 86.7,
+  "accuracy_majority": 73.7,
+  "macro_f1_post": 82.2,
+  "macro_f1_majority": 68.3,
+  "unknown_pct": 0.0,
+  "per_atom": {
+   "copies_permitted": 60.0,
+   "return_or_destroy": 66.7,
+   "express_identification": 73.3,
+   "survival": 73.3,
+   "retention_permitted": 73.3,
+   "share_third_parties": 80.0,
+   "technical_only": 86.7,
+   "no_rights_granted": 86.7,
+   "purpose_limited_use": 93.3,
+   "share_employees": 93.3,
+   "compelled_notice": 93.3,
+   "agreement_confidential": 93.3,
+   "oral_included": 100.0,
+   "no_reverse_engineering": 100.0,
+   "independent_development": 100.0,
+   "third_party_acquisition": 100.0,
+   "non_solicitation": 100.0
+  }
+ },
+ "verdicts": {
+  "decided": 105,
+  "gold_fail": 28,
+  "agree_pct": 84.8,
+  "breach_caught_pct": 89.3,
+  "breach_missed_pct": 10.7,
+  "false_fail_pct": 7.8,
+  "review_pct": 6.7,
+  "counts": {
+   "gold_PASS_pred_PASS": 66,
+   "gold_FAIL_pred_FAIL": 23,
+   "gold_PASS_pred_FAIL": 6,
+   "gold_PASS_pred_REVIEW": 5,
+   "gold_FAIL_pred_REVIEW": 2,
+   "gold_FAIL_pred_PASS": 3
+  },
+  "per_rule": {
+   "R1": {
+    "gold_PASS_pred_PASS": 10,
+    "gold_FAIL_pred_FAIL": 4,
+    "gold_PASS_pred_REVIEW": 1
+   },
+   "R2": {
+    "gold_PASS_pred_PASS": 11,
+    "gold_FAIL_pred_FAIL": 3,
+    "gold_PASS_pred_REVIEW": 1
+   },
+   "R3": {
+    "gold_PASS_pred_PASS": 13,
+    "gold_PASS_pred_REVIEW": 1,
+    "gold_FAIL_pred_FAIL": 1
+   },
+   "R4": {
+    "gold_PASS_pred_PASS": 8,
+    "gold_FAIL_pred_FAIL": 3,
+    "gold_PASS_pred_REVIEW": 1,
+    "gold_FAIL_pred_PASS": 3
+   },
+   "R5": {
+    "gold_PASS_pred_PASS": 14,
+    "gold_FAIL_pred_REVIEW": 1
+   },
+   "R6": {
+    "gold_FAIL_pred_FAIL": 5,
+    "gold_PASS_pred_FAIL": 3,
+    "gold_PASS_pred_PASS": 6,
+    "gold_PASS_pred_REVIEW": 1
+   },
+   "R7": {
+    "gold_FAIL_pred_FAIL": 7,
+    "gold_PASS_pred_PASS": 4,
+    "gold_PASS_pred_FAIL": 3,
+    "gold_FAIL_pred_REVIEW": 1
+   }
+  }
+ },
+ "typed": {
+  "term_months": {
+   "value": 4,
+   "value_with_number_in_quote": 4,
+   "null": 11
+  },
+  "survival_months": {
+   "value": 3,
+   "value_with_number_in_quote": 3,
+   "null": 12
+  },
+  "return_days": {
+   "null": 12,
+   "value": 3,
+   "value_with_number_in_quote": 3
+  },
+  "survival_perpetual": {
+   "null": 9,
+   "value": 6
+  },
+  "governing_law": {
+   "value": 14,
+   "null": 1
+  }
+ },
+ "contradiction_docs": [
+  35
+ ],
+ "cost_usd": 0.071,
+ "mean_seconds": 19.6
+}

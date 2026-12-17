@@ -1,0 +1,45 @@
+{'original sentence: no statement': 5, 'shared variable, values agree / no unsat': 3, 'shared variable, different qualifiers': 2, 'same group, no shared variable': 1}
+
+[original sentence: no statement] ArtaraTherapeuticsInc_test drift: University will retain all Program Data for the sooner to occur of a New Drug Application (NDA) for the Produc
+   P [('other@dd6aff#modal:', None, 'required', '', ''), ('other@dd6aff#n0', 10.0, None, '', ''), ('other@dd6aff#n5', 30.0, None, '', '')]
+   O []
+
+[shared variable, values agree / no unsat] ClickstreamCorp_test flip: The Client may declare a breach, and the Developer cannot be held in breach of this Agreement, of this section
+   P [('other@7555b7#modal:', None, 'allowed', '', ''), ('other@7555b7#modal:', None, 'prohibited', 'if such delay is caused by an ', '')]
+   O [('other@7555b7#modal:', None, 'prohibited', 'if such delay is caused by an ', ''), ('other@7555b7#modal:', None, 'prohibited', 'if such delay is caused by an ', '')]
+
+[original sentence: no statement] BerkshireHillsBancorpInc_test flip: Identification may include any reference to the University of Connecticut, UConn, the use of the University of
+   P [('other@0636bb#modal:', None, 'prohibited', '', ''), ('other@0636bb#modal:', None, 'allowed', '', '')]
+   O []
+
+[shared variable, different qualifiers] InmodeLtd_test drift: If Contractor holds LLIs based on any written requirement for more than nine (9) months, Customer shall be req
+   P [('other@265d86#modal:', None, 'required', '', ''), ('other@265d86#n1', 2.0, None, '', '')]
+   O [('other@265d86#modal:', None, 'required', 'If Contractor holds LLIs based', ''), ('other@265d86#n0', 3.0, None, 'If Contractor holds LLIs based', ''), ('other@265d86#n1', 2.0, None, 'If Contractor holds LLIs based', '')]
+
+[shared variable, values agree / no unsat] InmodeLtd_test flip: Furthermore, Customer may make any representations to end users or other third parties on behalf of Contractor
+   P [('other@10b0fd#modal:', None, 'allowed', '', ''), ('other@10b0fd#modal:', None, 'required', '', '')]
+   O [('other@10b0fd#modal:', None, 'prohibited', '', ''), ('other@10b0fd#modal:', None, 'required', '', '')]
+
+[original sentence: no statement] IntegrityMediaInc_test drift: Accounting statements and, if applicable, royalty payments for products sold will be rendered by each party qu
+   P [('other@ed108e#n0', 60.0, None, 'if applicable', ''), ('other@ed108e#modal:', None, 'required', 'if applicable', ''), ('action.assign_without_consent', None, 'allowed', '', '')]
+   O []
+
+[shared variable, values agree / no unsat] IntegrityMediaInc_test flip: It is understood that TL may acquire and will not claim any title to the Integrity Trademarks adverse to Integ
+   P [('other@72fa32#modal:', None, 'allowed', '', ''), ('other@72fa32#modal:', None, 'prohibited', '', '')]
+   O [('other@72fa32#modal:', None, 'prohibited', '', '')]
+
+[original sentence: no statement] FLOTEKINDUSTRIESINCCN_test flip: Flotek may, at its option and expense, retain counsel to participate in the investigation and handling of such
+   P [('other@7e85be#modal:', None, 'allowed', '', ''), ('other@7e85be#modal:', None, 'required', '', ''), ('other@7e85be#modal:', None, 'prohibited', '', '')]
+   O []
+
+[original sentence: no statement] DRKOOPCOMINC_test flip: Confidential Information may include information that (i) is in or enters the public domain without breach of 
+   P []
+   O []
+
+[same group, no shared variable] DRKOOPCOMINC_test flip: Sponsor may have any right to use the name and/or likeness of Dr.
+   P [('action.use_other_party_name', None, 'allowed', '', '')]
+   O [('other@7065ab#modal:', None, 'prohibited', '', '')]
+
+[shared variable, different qualifiers] GULFSOUTHMEDICALSUPPLYINC_test drift: ("PSS") has published the financial results covering at least 90 days of combined operations after the effecti
+   P [('other@3be1c6#n0', 90.0, None, '', '')]
+   O [('other@3be1c6#n0', 30.0, None, '', ''), ('other@3be1c6#modal:', None, 'prohibited', '', '')]

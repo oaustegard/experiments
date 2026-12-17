@@ -1,0 +1,99 @@
+{
+ "note": "Flags the pipeline kept on unmodified documents, read against the full contract text by the session that built the pipeline (one reader, no second opinion). 'real' = a reviewer would want it raised; 'false_alarm' = the clauses do not conflict on a plain reading. Duplicate flags on the same clause pair are counted once.",
+ "test": [
+  {
+   "doc": "ClickstreamCorp_test",
+   "verdict": "real",
+   "clauses": [
+    "4(a)2: Developer can only cancel due to lack of payment; Client will have a 30 day right to cure",
+    "4(a)3: either Party may terminate for a material breach not cured within three (3) days"
+   ],
+   "why": "Nonpayment is a material breach, so 4(a)3 lets the Developer terminate after 3 days on a ground 4(a)2 limits to a 30-day cure; 4(a)3 also gives the Developer termination grounds 4(a)2 says it lacks."
+  },
+  {
+   "doc": "SEPARATEACCOUNTIIOFAGL_test",
+   "verdict": "false_alarm",
+   "clauses": [
+    "9: a policyholder may proceed directly against AIG",
+    "9: upon AIG's satisfaction of all such obligations after the Termination Date, no such policyholder shall have any rights"
+   ],
+   "why": "The second is the stated sunset of the first, in the same paragraph."
+  },
+  {
+   "doc": "HealthcareIntegratedTechnologiesInc_test",
+   "verdict": "false_alarm",
+   "clauses": [
+    "(i) comply with all applicable laws",
+    "(v) make no representations or warranties beyond the Products' documentation"
+   ],
+   "why": "The judge invented a law that would require an extra representation; the duties do not conflict as written."
+  },
+  {
+   "doc": "DRKOOPCOMINC_test",
+   "verdict": "false_alarm",
+   "clauses": [
+    "8.3: 'Additionally', terminate on ten days' notice for tarnishing a name, if not cured",
+    "8.4: terminate on thirty days' notice of a breach not cured"
+   ],
+   "why": "8.3 is an additional, specific termination right, introduced by 'Additionally'. (Its heading reads 'TERMINATION FOR GARNISHMENT' for tarnishment, a typo the pipeline does not look for.)"
+  }
+ ],
+ "eval_run1": [
+  {
+   "doc": "AlliedEsportsEntertainmentInc_eval",
+   "verdict": "real",
+   "why": "15.9 makes the Los Angeles courts the exclusive venue for any legal proceeding; 15.10 sends every dispute to JAMS arbitration, with no carve-out between them."
+  },
+  {
+   "doc": "AzulSa_eval",
+   "verdict": "real",
+   "why": "Disclosure 'only to those of its direct employees', then 4.5 'for the sake of clarity' gives Affiliates and their Subcontractors access."
+  },
+  {
+   "doc": "discord-tos",
+   "verdict": "real",
+   "why": "The delegation clause gives the arbitrator exclusive authority over applicability of the Agreement to Arbitrate; the Exceptions paragraph lets either party send whether informal dispute resolution was satisfied to a court. Reconcilable as specific-over-general, but the first says exclusive."
+  }
+ ],
+ "eval": [
+  {
+   "doc": "AlliedEsportsEntertainmentInc_eval",
+   "verdict": "real",
+   "why": "Same as eval_run1: exclusive Los Angeles court venue for any legal proceeding vs JAMS arbitration for every dispute."
+  },
+  {
+   "doc": "CcRealEstateIncomeFundadv_eval",
+   "verdict": "false_alarm",
+   "why": "One business day applies only when S2K asks for an expedited review; three business days is the general rule."
+  },
+  {
+   "doc": "discord-tos",
+   "verdict": "real",
+   "known_id": 3,
+   "why": "Arbitration clause: judgment on an award may be entered by any court of competent jurisdiction; venue clause: entering judgment on an award goes exclusively to New Castle County."
+  },
+  {
+   "doc": "discord-tos",
+   "verdict": "real",
+   "why": "Same as eval_run1: the arbitrator has exclusive authority over applicability of the Agreement to Arbitrate, yet either party may send whether informal dispute resolution was satisfied to a court."
+  },
+  {
+   "doc": "discord-tos",
+   "verdict": "false_alarm",
+   "why": "Amsterdam jurisdiction applies only to consumers residing in the EU; the New Castle venue clause serves the U.S./Canada arbitration section."
+  },
+  {
+   "doc": "discord-tos",
+   "verdict": "false_alarm",
+   "why": "The arbitration agreement applies to U.S. and Canadian residents; the EU-domicile court applies to EU consumers."
+  }
+ ],
+ "known_terms_flaws": {
+  "in_scope": 6,
+  "caught": 1,
+  "caught_ids": [
+   3
+  ],
+  "note": "Known contradictions and tensions 1-6 in terms/adjudication.json, against the eval rerun's kept flags. AzulSa's real issue from eval_run1 was dismissed by the judge as different situations in the rerun."
+ }
+}

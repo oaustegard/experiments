@@ -1,0 +1,129 @@
+{
+ "docs": 123,
+ "atoms": {
+  "accuracy_post": 83.2,
+  "accuracy_raw": 83.4,
+  "accuracy_majority": 65.9,
+  "macro_f1_post": 78.0,
+  "macro_f1_majority": 61.7,
+  "unknown_pct": 0.1,
+  "per_atom": {
+   "return_or_destroy": 61.8,
+   "share_third_parties": 65.9,
+   "copies_permitted": 69.1,
+   "technical_only": 72.4,
+   "retention_permitted": 78.0,
+   "express_identification": 80.5,
+   "oral_included": 81.3,
+   "survival": 82.9,
+   "share_employees": 83.7,
+   "no_rights_granted": 85.4,
+   "third_party_acquisition": 86.2,
+   "purpose_limited_use": 87.0,
+   "agreement_confidential": 89.4,
+   "compelled_notice": 96.7,
+   "independent_development": 97.6,
+   "non_solicitation": 97.6,
+   "no_reverse_engineering": 99.2
+  }
+ },
+ "verdicts": {
+  "decided": 861,
+  "gold_fail": 262,
+  "agree_pct": 84.3,
+  "breach_caught_pct": 80.5,
+  "breach_missed_pct": 19.5,
+  "false_fail_pct": 13.0,
+  "review_pct": 0.7,
+  "counts": {
+   "gold_PASS_pred_PASS": 516,
+   "gold_FAIL_pred_PASS": 51,
+   "gold_FAIL_pred_FAIL": 210,
+   "gold_PASS_pred_FAIL": 78,
+   "gold_PASS_pred_REVIEW": 5,
+   "gold_FAIL_pred_REVIEW": 1
+  },
+  "per_rule": {
+   "R1": {
+    "gold_PASS_pred_PASS": 70,
+    "gold_FAIL_pred_FAIL": 50,
+    "gold_PASS_pred_FAIL": 3
+   },
+   "R2": {
+    "gold_PASS_pred_PASS": 79,
+    "gold_FAIL_pred_FAIL": 27,
+    "gold_PASS_pred_FAIL": 16,
+    "gold_PASS_pred_REVIEW": 1
+   },
+   "R3": {
+    "gold_PASS_pred_PASS": 91,
+    "gold_PASS_pred_FAIL": 2,
+    "gold_FAIL_pred_FAIL": 21,
+    "gold_FAIL_pred_PASS": 9
+   },
+   "R4": {
+    "gold_FAIL_pred_PASS": 36,
+    "gold_PASS_pred_PASS": 76,
+    "gold_FAIL_pred_FAIL": 10,
+    "gold_PASS_pred_REVIEW": 1
+   },
+   "R5": {
+    "gold_PASS_pred_PASS": 93,
+    "gold_PASS_pred_FAIL": 2,
+    "gold_FAIL_pred_FAIL": 27,
+    "gold_FAIL_pred_PASS": 1
+   },
+   "R6": {
+    "gold_PASS_pred_PASS": 67,
+    "gold_FAIL_pred_FAIL": 22,
+    "gold_PASS_pred_FAIL": 26,
+    "gold_PASS_pred_REVIEW": 3,
+    "gold_FAIL_pred_PASS": 4,
+    "gold_FAIL_pred_REVIEW": 1
+   },
+   "R7": {
+    "gold_FAIL_pred_FAIL": 53,
+    "gold_PASS_pred_FAIL": 29,
+    "gold_PASS_pred_PASS": 40,
+    "gold_FAIL_pred_PASS": 1
+   }
+  }
+ },
+ "typed": {
+  "term_months": {
+   "null": 71,
+   "value": 51,
+   "value_with_number_in_quote": 49,
+   "unknown": 1
+  },
+  "survival_months": {
+   "null": 83,
+   "value": 39,
+   "value_with_number_in_quote": 38,
+   "unknown": 1
+  },
+  "return_days": {
+   "value": 22,
+   "value_with_number_in_quote": 22,
+   "null": 101
+  },
+  "survival_perpetual": {
+   "value": 49,
+   "null": 73,
+   "unknown": 1
+  },
+  "governing_law": {
+   "value": 105,
+   "null": 18
+  }
+ },
+ "contradiction_docs": [
+  22,
+  43,
+  65,
+  296,
+  552
+ ],
+ "cost_usd": 0.6,
+ "mean_seconds": 20.6
+}

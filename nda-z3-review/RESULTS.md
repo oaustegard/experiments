@@ -1,0 +1,343 @@
+# nda-z3-review: results
+
+This experiment asks whether a small language model working with the Z3 solver can help a legal or purchasing team
+review contracts. Z3 is Microsoft's open-source SMT solver: given a set of logical and arithmetic constraints, it
+decides whether they can all hold and, if they cannot, names a set of them that clash. The model only reads. It turns
+contract sentences into typed statements, each with a verbatim quote, and Z3 does the reasoning.
+
+The question came from Oskar Austegard, who runs this repository. Haiku (a small Claude model) at low effort stands in for Inkling 2 Mini, a small model that runs on a laptop;
+Artificial Analysis's intelligence index puts the two at about the same level. Inkling itself is not tested here.
+
+There are two tasks:
+
+1. **Checking NDAs against a playbook.** A playbook is a legal team's written list of the terms it accepts. 123 NDAs
+   from ContractNLI, a public dataset labelled by experts, are checked against an 11-rule example playbook.
+2. **Finding contradictions that no rule anticipates:** two clauses of one contract that cannot both be followed. This
+   is tested on commercial contracts from CUAD, a public dataset, with contradictions planted in them, and on 11 public
+   terms of service and licences whose flaws were collected in an earlier round.
+
+## Answer
+
+**For a fixed playbook, yes. For open-ended contradictions, it catches most planted ones, but half or more of what it
+raises on real contracts is a false alarm, and a plain read of each whole document finds more real flaws.**
+
+*Playbook.* On 123 test NDAs the model matched the experts on 83.1% of facts,
+<!-- @evidence[[results/summary_test_haiku_low.json#atoms.accuracy_post]] -->
+against 65.9% for always giving the most common answer.
+<!-- @evidence[[results/summary_test_haiku_low.json#atoms.accuracy_majority]] -->
+On the 7 rules the expert labels can score, it missed 19.8% of breaches; all 123 cost $0.27.
+<!-- @evidence[[results/summary_test_haiku_low.json#verdicts.breach_missed_pct]] -->
+<!-- @evidence[[results/summary_test_haiku_low.json#cost_usd]] -->
+Good enough to sort contracts for review, not to approve them.
+
+*Contradictions.* On 13 held-out CUAD contracts, run once after the pipeline was frozen, it caught 27 of 38 planted
+contradictions. <!-- @evidence[[results/contracts_summary.json#test.caught_total]] -->
+It raised nothing on 9 of the 13 unmodified contracts.
+<!-- @evidence[[results/contracts_summary.json#test.originals.documents_cleared]] -->
+On the other 4 it raised 4 issues, and 1 was real.
+<!-- @evidence[[results/contracts_summary.json#adjudicated.test.real]] -->
+On 11 public terms it raised 1 of 6 known contradictions,
+<!-- @evidence[[results/contracts_summary.json#known_terms_flaws.caught]] -->
+where Haiku reading each document whole had reported 11 of the 14 known flaws.
+
+Two things would change this answer: a lawyer judging the flags (here one reader, Claude, did), and a run of Inkling 2
+Mini itself.
+
+## Findings
+
+1. **Changed numbers are caught more reliably than changed permissions.** On the held-out contracts, 18 of 22
+   planted number changes were caught,
+   <!-- @evidence[[results/contracts_summary.json#test.drift.kept_by_judge]] -->
+   and 9 of 16 planted permission flips.
+   <!-- @evidence[[results/contracts_summary.json#test.flip.kept_by_judge]] -->
+   Of the 11 misses, 5 came from the model recording nothing for the original sentence, so the planted copy had
+   nothing to clash with.
+   <!-- @evidence[[results/contracts_summary.json#test.miss_causes.original sentence: no statement]] -->
+   In 3 more the two copies shared a variable but Z3 found no clash, among them a flipped sentence that the model read
+   as both allowed and forbidden. In the last 3 the copies landed on different variables or carried different
+   conditions. (Round 8, `results/contracts_diagnose_test.txt`)
+2. **The judge kept every planted contradiction Z3 found and dismissed most candidates on unmodified contracts.** On
+   the 13 unmodified test contracts Z3 proposed 20 conflicts,
+   <!-- @evidence[[results/contracts_summary.json#test.originals.z3_conflicts]] -->
+   and the judge kept 6: it ruled 10 to be clauses for different situations and 4 to be misreadings.
+   <!-- @evidence[[results/contracts_summary.json#test.originals.kept_flags]] -->
+   <!-- @evidence[[results/contracts_summary.json#test.originals.verdicts.different_situations]] -->
+   A dismissal has to quote the words that separate the two clauses; an unquoted one is overruled. Of the 4 distinct
+   issues kept, 3 were false alarms: a clause and its own sunset in the same paragraph, a duty the judge said some
+   law might impose, and a termination right introduced with "Additionally" read against the general one. The real
+   one: Clickstream's developer may terminate for nonpayment only after a 30-day cure, while any material breach
+   allows termination after 3 days. (Round 8, `contracts/adjudication.json`)
+3. **Z3 needs statements on shared variables, and letting the model name them failed.** The first terms pipeline let
+   Haiku name each claim. An attempt to have Haiku assign shared names gave 646 names to 657 claims, so almost nothing
+   could be compared; pairing claims by word similarity instead let Z3 flag 26 pairs, none real. The rebuilt pipeline maps statements onto a fixed catalog of 51
+   variables, and names any other statement after its sentence and the position of its number in that sentence. On
+   dev, catches went from 0 of 8 planted to 8 of 8 over four rounds; after a fix to the judge, every fix was about
+   recognising the same sentence in two extractions. (Rounds 4 and 5)
+4. **On the second set of 24 documents, including the public terms, the search raised 1 of 6 known contradictions and one new one.** Eval was rerun after its
+   first run's misses were fixed, so it is not held out. It caught 41 of 53 planted contradictions,
+   <!-- @evidence[[results/contracts_summary.json#eval.caught_total]] -->
+   and raised nothing on 21 of 24 unmodified documents.
+   <!-- @evidence[[results/contracts_summary.json#eval.originals.documents_cleared]] -->
+   Of 6 issues raised, 3 were real: Allied Esports' exclusive court venue against its arbitration clause, Discord's
+   two rules for which court enters judgment on an award (flaw 3 in `terms/adjudication.json`), and Discord giving the arbitrator exclusive
+   authority over its arbitration agreement while letting a court decide whether the informal dispute step was
+   followed, which no earlier read had found. The 3 false alarms were rules for different situations: an expedited
+   review, and EU against U.S. users. (Round 9, `contracts/adjudication.json`)
+5. **Reading each document whole found more of the known flaws in public terms, at low precision.** The known
+   flaws were themselves confirmed from these reads and the first pipeline, so this comparison favours the reads. Haiku at low effort reported 48 issues in the 11 documents, and 11 were confirmed, a precision of
+   22.9%, for $0.07.
+   <!-- @evidence[[results/terms_summary.json#haiku_low.precision_pct]] -->
+   <!-- @evidence[[results/terms_summary.json#haiku_low.cost_usd]] -->
+   Sonnet reported 22, and 7 were confirmed (31.8%), for $0.73.
+   <!-- @evidence[[results/terms_summary.json#sonnet.precision_pct]] -->
+   <!-- @evidence[[results/terms_summary.json#sonnet.cost_usd]] -->
+   Neither list is usable without a reviewer. (Round 4, `terms/adjudication.json`)
+6. **Haiku often reads one sentence two ways.** On the 13 test contracts it produced 36 pairs of statements from the
+   same sentence that contradict each other, such as a party both allowed and forbidden to act.
+   <!-- @evidence[[results/contracts_summary.json#test.originals.self_conflicts]] -->
+   These are dropped rather than reported, since they are two readings of one sentence rather than two clauses; they
+   outnumber the 20 candidates Z3 proposed on the same contracts. (Rounds 5 and 8)
+7. **A Claude Code mod changed the effort of the `claude -p` calls.** Oskar's effort-escalator mod (a plugin that sets each Claude Code turn's reasoning effort) loads in every
+   Claude Code session, the headless children included, and moved their effort: in the hour after its floor was
+   raised to medium, 347 of 390 extraction calls ran at medium instead of low. Each call's transcript is now read
+   back, and the run stops if the effort that ran differs from the one requested. All 515 test calls ran at low.
+   <!-- @evidence[[results/contracts_summary.json#test.model_calls_by_effort_ran.low]] -->
+   (Round 7)
+8. **Z3's contradiction check caught a bug in this experiment's own NDA rules.** On the first test run, 26 of 123
+   NDAs came out self-contradictory. 21 of those came from two built-in consistency rules that tied the survival
+   period to the "survival" fact, while the prompt, following ContractNLI's convention, calls a period counted from
+   disclosure "silent" on survival. With those rules removed and a contradiction confined to the rules that read its
+   fields, the default-effort run's share of verdicts sent to review fell from 21.5% to 0.7%.
+   <!-- @evidence[[results/summary_test_haiku_prefix.json#verdicts.review_pct]] -->
+   <!-- @evidence[[results/summary_test_haiku.json#verdicts.review_pct]] -->
+   Missed breaches rose from 14.5% to 19.5% on the same facts.
+   <!-- @evidence[[results/summary_test_haiku_prefix.json#verdicts.breach_missed_pct]] -->
+   The false contradictions had been sending some real breaches to review by accident. The fix was made after the test
+   run, so the NDA test verdicts are not fully held out. (Round 2)
+9. **Many apparent NDA extraction errors are disagreements with ContractNLI's labelling conventions.** For example, a
+   plain duty to return everything is labelled "silent" on whether copies may be kept. Writing four such conventions
+   into the prompt raised fact accuracy on 15 fresh dev NDAs to 86.7%, from 79.4% on the 10 used to write them.
+   <!-- @evidence[[results/summary_dev2_haiku.json#atoms.accuracy_post]] -->
+   A real playbook would need the same calibration against the legal team's own reading. (Round 1)
+10. **Reasoning effort did not change NDA extraction.** At low and default effort, Haiku scored 83.1% and 83.2% on
+    facts.
+    <!-- @evidence[[results/summary_test_haiku.json#atoms.accuracy_post]] -->
+    Low effort cost $0.27 against $0.60. (Round 2)
+    <!-- @evidence[[results/summary_test_haiku.json#cost_usd]] -->
+
+## Method
+
+**Model calls.** Every model call in the contradiction search and the NDA low-effort run goes through `claude -p` with no tools, Haiku, `--effort low`, and the Claude Code
+mods turned off (`extract.py`). The call's transcript is read back, and a call that ran at any other effort stops the
+run. Results are cached by prompt and text.
+
+**The NDA playbook check.** The facts are the 17 ContractNLI hypotheses, word for word, each answered yes, no or
+silent (the contract does not address it), so the dataset's expert labels are their gold answers. Five more typed
+fields have no gold: agreement term, survival months, perpetual survival, days allowed to return information, and
+governing law. Every answer carries a quote, and a quote not found in the contract turns the field into an unknown
+(`schema.py`). The prompt states four ContractNLI conventions:
+
+- keeping archival copies is "yes" only if the contract allows it; a plain duty to return or destroy, or a residuals
+  clause, is "silent";
+- a confidentiality period counted from the effective date or from disclosure is "silent" on survival after
+  termination;
+- sharing with third parties covers anyone outside the receiving party's employees, and sharing allowed only with
+  consent is still "yes";
+- "technical information only" is "no" when the definition also covers business information.
+
+The playbook (`playbook.py`) has 11 rules:
+
+| | rule | reads |
+|---|---|---|
+| R1 | we keep the right to develop similar information independently | fact |
+| R2 | information received from a third party is not restricted | fact |
+| R3 | we may share with employees who need to know | fact |
+| R4 | we may share with advisors, consultants and agents | fact |
+| R5 | no non-solicitation clause | fact |
+| R6 | if we must return or destroy information, we may keep archival copies | facts |
+| R7 | orally disclosed information is covered only if identified as confidential | facts |
+| R8 | confidentiality lasts at most 60 months, none of it perpetual, and surviving obligations have a stated end | typed fields |
+| R9 | the agreement runs at most 36 months | typed field |
+| R10 | at least 10 days to return or destroy information | typed field |
+| R11 | governing law is New York, Delaware, California, or England and Wales | typed field |
+
+R1–R7 read only the yes/no facts, so they can be scored against the expert labels; R8–R11 cannot. For each rule Z3
+returns PASS (its negation cannot hold given the facts), FAIL (the rule cannot hold, and Z3's unsat core names the
+clauses that break it) or REVIEW (it depends on an unknown field). A **missed breach** is a rule that fails on the
+expert labels and passes on the model's facts. The prompt was written on dev (10 NDAs, then a fresh 15) and frozen
+before the 123 test NDAs were run; the playbook's consistency rules were changed after (Finding 8).
+
+**The contradiction search** (`contracts/`). The contracts come from CUAD v1, 510 commercial contracts from SEC
+filings. For each of 14 contract types, taking contracts of 15,000 to 45,000 characters in title order, the first
+goes to eval, the second to dev (for licence, distributor and sponsorship agreements only) and the third to test
+(`corpus.py`). One type had no contract in range, which gives 3 dev, 13 eval and 13 test contracts; the 11 public terms join eval.
+
+Contradictions are planted by copying a sentence, changing it, and inserting the copy at a paragraph break far from
+the original (`mutate.py`). A **drift** triples the sentence's first period, with its spelled-out twin ("thirty (30)
+days" becomes "ninety (90) days"). A **flip** turns a party's "shall not", "will not" or "may not" before a verb into
+"may". Each contract gets up to two of each, one per copy of the contract, with a different random seed for test.
+
+The pipeline (`pipeline.py`) runs in four steps:
+
+1. **Extract.** Haiku names the two parties, then reads the contract in 6,000-character pieces and records each
+   sentence's commitments: a duration, a number, a permission (required, allowed or prohibited) or a forum for
+   disputes, with the party, the sentence's own condition and exception words, and a verbatim quote. A catalog of 51
+   variables (`catalog.py`: 20 durations such as the cure period, 9 numbers such as the liability cap, 16 actions such
+   as assigning without consent, 6 classes of dispute) names what is compared. A statement outside the catalog is
+   named after its sentence and the position of its number in that sentence, so the same sentence elsewhere lands on
+   the same variable. A statement whose quote is not in the text is dropped.
+2. **Group.** Each statement is tied to the full sentence it came from. Two sentences that are the same once numbers,
+   number words, negations and modal verbs are removed are treated as one situation.
+3. **Solve.** Durations are converted to days (a month is 30.4375 days, a year 365.25). Z3 looks for statements that
+   cannot all hold in five passes: across all unconditional statements, within each sentence group, within each
+   shared condition or exception, between conditioned and unconditional statements on one variable, and over
+   percentages of another number for every value that number can take. Two readings of one sentence that clash are
+   dropped.
+4. **Judge.** Haiku reads the clauses Z3 named in context and rules conflict, different situations or misreading. A
+   "different situations" ruling must quote the words that separate the clauses, and is overruled if a quote is not in
+   the contract.
+
+A planted contradiction is **caught** when a kept conflict includes the planted sentence. An unmodified contract is
+**cleared** when nothing is kept on it. Every kept flag on an unmodified contract was read against the full contract
+by Claude and marked real or a false alarm (`contracts/adjudication.json`); duplicate flags on one pair of clauses
+count once. The pipeline was tuned on dev, run once on eval, changed to fix eval's misses, and then run once on test.
+Eval is therefore not held out after its first run; test is.
+
+**The first terms pipeline** (`terms/`, superseded by the contradiction search above). Haiku extracted quantity and
+rule claims with quotes, TF-IDF similarity on claim descriptors (threshold 0.3) proposed pairs, Z3 tested each pair as
+one variable, and a judge ruled on each clash (`terms/pipeline.py`, `terms/align.py`). It was compared with reading
+each document whole, by Haiku at low effort and by Sonnet (`terms/direct.py`), and with a check for broken section
+references and terms defined but used once. Every reported issue was read in context and confirmed or rejected by
+Claude, not a lawyer (`terms/adjudication.json`).
+
+**Reproduce.** `./fetch_data.sh` downloads ContractNLI and CUAD.
+
+- NDA check: `python3 run.py --backend claude --split test --out results/test_haiku_low.jsonl`, then
+  `python3 score.py results/test_haiku_low.jsonl --reeval`. `--backend openai` uses any local OpenAI-compatible
+  server (Ollama by default). `python3 review.py contract.txt` checks one contract, prints each FAIL with its clauses,
+  and exits 1 if anything needs a person.
+- Contradiction search, from `contracts/`: `python3 corpus.py`, then for each split `python3 run_dev.py <split>`,
+  `python3 score.py <split>` and `python3 diagnose.py <split>`, then `python3 summarize.py`. `python3 -m pytest
+  test_model.py` runs the solver's 15 tests.
+- First terms pipeline: `terms/fetch.py`, `terms/pipeline.py extract`, `terms/align.py`, `terms/direct.py <model>`.
+
+**Prior art.** PolicyGuard (Fujitsu, arXiv 2606.32004, June 2026) does the NDA-playbook part with GPT-4.1, with yes/no
+facts only, and reports 93.4% accuracy on 5 private NDAs; its code is not released. Here Z3 receives the numbers
+themselves, one shared fact record lets Z3 check facts against each other, the data is public, and the reader is a
+small model. For open-ended contradictions, PolicyLint found contradictions in privacy policies, and 79 of its 86
+flags were false on manual review (PoliGraph, arXiv 2210.06746).
+
+## Log
+
+### Round 1: build and NDA dev (2026-12-16)
+
+The first build was a schema, a playbook, and Z3 tests (13 tests, `test_playbook.py`). The first test failures were
+fixture errors that the contradiction check caught: the compliant fixture had a 30-day return deadline but no return
+clause.
+
+Dev round 1 used Haiku at default effort on 10 dev NDAs. It scored 79.4% on facts and missed 35% of breaches; the
+misses were mostly label-convention disagreements (Finding 9). Four conventions were added to the prompt. Dev round 2,
+on 15 fresh NDAs, scored 86.7% and missed 10.7% of breaches, for $0.07.
+<!-- @evidence[[results/summary_dev2_haiku.json#verdicts.breach_missed_pct]] -->
+
+### Round 2: NDA test split (2026-12-16)
+
+The default-effort run covered all 123 NDAs. Before the fix to the consistency rules, its verdicts agreed with gold
+66.6% of the time, with 21.5% sent to review and 14.5% of breaches missed.
+<!-- @evidence[[results/summary_test_haiku_prefix.json#verdicts.agree_pct]] -->
+After the fix (Finding 8), re-evaluated from the stored facts without new model calls, agreement was 84.3%,
+<!-- @evidence[[results/summary_test_haiku.json#verdicts.agree_pct]] -->
+with review at 0.7% and missed breaches at 19.5%. The low-effort run agreed 83.9% of the time.
+<!-- @evidence[[results/summary_test_haiku_low.json#verdicts.agree_pct]] -->
+
+The low-effort run crashed with a segfault (exit 139) at document 47. Z3 is not thread-safe, and `run.py` had been
+solving inside worker threads; solving moved to the main thread and the run resumed from its checkpoint.
+
+Of the 112 durations extracted on the test set, none contradicted its quote, and 10 cited a quote with no duration in
+it (dates, or a truncated quote). That check catches unit and arithmetic slips; it cannot tell whether the right
+clause was quoted (`results/typed_check_test_haiku.json`).
+
+### Round 3: Inkling 2 Mini on Kaggle (2026-12-16, stopped)
+
+A run of Inkling 2 Mini under Ollama on Kaggle's free T4 GPUs was started without being asked for. The first document
+took 413 s and the second returned no JSON. Oskar stopped it: the stand-in is Haiku at low effort, and Inkling is not
+part of this experiment.
+
+### Round 4: first flaw search in public terms (2026-12-16)
+
+Eleven documents in 8 families: Llama 3.1, Gemma, Elastic License 2.0, SSPL, BSL 1.1 (the MariaDB text, because the
+HashiCorp page blocked the reader), Bluesky, Midjourney and Discord. They were fetched through the r.jina.ai reader
+with navigation lines removed; `terms/sources.json` records each URL and a hash. A fetch of the raw HTML for the
+Midjourney and Bluesky pages was refused in this session, so the Midjourney "Section 12" finding rests on the
+converted text.
+
+14 flaws were confirmed, 5 of them outright contradictions.
+<!-- @evidence[[results/terms_summary.json#confirmed]] -->
+<!-- @evidence[[results/terms_summary.json#contradictions_confirmed]] -->
+The claims pipeline extracted 657 claims, and Z3 flagged 26 pairs; all 26 were exceptions or different subjects.
+<!-- @evidence[[results/terms_summary.json#pipeline.claims]] -->
+<!-- @evidence[[results/terms_summary.json#pipeline.z3_pairs]] -->
+It confirmed 0 of the 14. <!-- @evidence[[results/terms_summary.json#pipeline.confirmed]] -->
+Two mechanisms were visible. The extractor wrote a reconciling scope into a claim: Discord's "only one batch ... at a
+time" was recorded with the scope "except the simultaneous share allowed", which the text does not contain. And the
+same fact landed in different units or descriptors, so the pair was never formed. The first alignment stage, which
+asked Haiku for shared keys, gave 646 keys to 657 claims and none to SSPL. Extraction cost $0.14 and the judge $0.05.
+<!-- @evidence[[results/terms_summary.json#pipeline.extract_cost_usd]] -->
+<!-- @evidence[[results/terms_summary.json#pipeline.judge_cost_usd]] -->
+
+Oskar asked for the solver pipeline to be fixed and run again rather than replaced, which led to the rebuild in round 5.
+The conclusion at the time, that a solver cannot discover what to compare, is narrowed by Findings 1–4.
+
+### Round 5: contradiction search rebuilt, tuned on dev (2026-12-16)
+
+The rebuild added the fixed catalog, verbatim condition and exception words, sentence grouping, and planted
+contradictions as a measurable target (Method). On 3 dev contracts with 8 planted contradictions:
+
+| run | caught | what the misses showed, and the fix |
+|---|---|---|
+| 1 | 0 of 8 | the judge saw 60 characters of context and an ambiguous prompt: whole quotes located in context, three plain verdicts, a list of separating quotes; two readings of one sentence set aside; planted sentences repaired |
+| 2 | 3 of 8 | Haiku copied a sentence's condition text inconsistently: compare statements in the same sentence directly; number words such as "one hundred and eighty" were not removed when grouping |
+| 3 | 5 of 8 | quotes of different lengths from one sentence: tie each statement to its full sentence; variables outside the catalog keyed by sentence and number position |
+| 4 | 8 of 8 | none |
+
+### Round 6: eval, first run (2026-12-16)
+
+The first run on eval's 24 documents caught 32 of 53 planted contradictions and cleared 21 of the 24 unmodified ones.
+<!-- @evidence[[results/contracts_summary.json#eval_run1_mixed_effort.caught_total]] -->
+<!-- @evidence[[results/contracts_summary.json#eval_run1_mixed_effort.originals.documents_cleared]] -->
+All 3 flags on unmodified documents were real: Allied Esports names the Los Angeles courts as the exclusive venue and
+also sends every dispute to arbitration; Azul limits disclosure to direct employees and then gives affiliates and their
+subcontractors access; Discord gives the arbitrator exclusive authority over whether the arbitration agreement applies
+and lets a court decide whether the informal dispute process was followed. None of the 6 known contradictions and
+tensions in the public terms was caught. Some of these calls later turned out to have run at the wrong effort (round
+7), so this run's numbers are kept only here.
+
+Its misses led to six fixes: picking the copy of a repeated sentence that states the extracted value (the first copy
+was often the planted one); grouping a sentence with a longer one that contains it; letting two numbers in one
+sentence conflict when they sit on catalog variables at different positions (Discord's batching rule); comparing
+conditioned statements with unconditional ones and showing the conditions to the judge; running the percentage search
+within each condition group, preferring a whole-number witness; and treating durations and counts as one kind of
+quantity.
+
+### Round 7: effort contamination and rerun (2026-12-16)
+
+Checking the child transcripts showed that the effort-escalator mod had moved `claude -p` calls (Finding 7): 17 calls
+in the terms round ran at high, and after the mod's floor change 347 of 390 calls in one hour ran at medium. The NDA
+low-effort run was not affected: its calls all ran at low. The mod now leaves headless sessions alone,
+`extract.py` turns the mods off for its children and checks each call's effort, the pipeline defaults to low, and the
+affected cache was moved to `contracts/superseded/`. Dev was rerun at verified low and again caught 8 of 8, with all 3
+unmodified contracts cleared. <!-- @evidence[[results/contracts_summary.json#dev.caught_total]] -->
+
+### Round 8: test, held out (2026-12-16)
+
+13 contracts, run once with the frozen pipeline, 515 calls, all at low, for $2.23. Results are in the Answer and
+Findings 1, 2 and 6. Two duplicate flags were merged in adjudication: one pair of clauses was kept by two passes, and
+one contract stated the same period twice, once as "=" and once as "at most".
+
+### Round 9: eval rerun (2026-12-16)
+
+24 documents, 648 calls, all at low, for $3.06. Caught 41 of 53 planted contradictions (22 of 29 drifts, 19 of 24
+flips); 7 of the 12 misses came from the model recording nothing for the original sentence
+(`results/contracts_diagnose_eval.txt`). Five of the 6 known contradictions and tensions in the public terms were not raised,
+Discord's batching rule (flaw 1 there) among them. Azul's disclosure flag from
+round 6 was dismissed by the judge this time as different situations, with a verbatim quote, so it was not kept.

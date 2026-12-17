@@ -39,9 +39,9 @@ class V:
 A = V.atom
 
 # Facts about NDAs in general, true of any contract: a stated survival period means obligations survive, and so on.
+# (Two axioms tying the survival period to the "survival" atom were removed after the test run: the prompt counts a
+# period measured from disclosure as "silent" on survival, so the axioms contradicted the prompt in 21 of 123 documents.)
 DOMAIN = {
-    "domain:survival-period-implies-survival": z3.Implies(V.has_surv, A["survival"] == YES),
-    "domain:perpetual-implies-survival": z3.Implies(V.perpetual, A["survival"] == YES),
     "domain:return-days-implies-return": z3.Implies(V.has_ret, A["return_or_destroy"] == YES),
     "domain:positive-durations": z3.And(z3.Implies(V.has_term, V.term > 0), z3.Implies(V.has_surv, V.surv > 0),
                                         z3.Implies(V.has_ret, V.ret > 0)),
@@ -77,8 +77,9 @@ RULES = [
     Rule("R7", "Orally disclosed information is covered only if it is identified as confidential.",
          z3.Implies(A["oral_included"] == YES, A["express_identification"] == YES),
          ("oral_included", "express_identification")),
-    Rule("R8", "Obligations that survive the agreement are capped at 60 months; none are perpetual.",
-         z3.Implies(A["survival"] == YES, z3.And(z3.Not(V.perpetual), V.has_surv, V.surv <= 60)),
+    Rule("R8", "Confidentiality lasts at most 60 months, none of it perpetual, and obligations that survive the agreement have a stated end.",
+         z3.And(z3.Not(V.perpetual), z3.Implies(V.has_surv, V.surv <= 60),
+                z3.Implies(A["survival"] == YES, z3.Or(V.has_surv, V.perpetual))),
          ("survival", "survival_perpetual", "survival_months")),
     Rule("R9", "The agreement runs at most 36 months.",
          z3.Implies(V.has_term, V.term <= 36), ("term_months",)),
@@ -136,10 +137,13 @@ def check_playbook_consistent() -> bool:
 def evaluate(facts: dict, rules: list[Rule] = RULES) -> dict:
     tracked = {**DOMAIN, **fact_constraints(facts)}
     base = _solver(tracked)
+    contradiction = None
     if base.check() == z3.unsat:
-        core = sorted(str(c) for c in base.unsat_core())
-        return {"contradiction": core,
-                "verdicts": [{"rule": r.id, "verdict": "REVIEW", "because": core, "depends_on": []} for r in rules]}
+        # The extracted facts contradict each other. Report the core, then treat its fields as unknown: rules that
+        # read them come out REVIEW (or PASS where they hold either way), and the other rules are still decided.
+        contradiction = sorted(str(c) for c in base.unsat_core())
+        facts = {**facts, **{c[5:]: UNKNOWN for c in contradiction if c.startswith("fact:")}}
+        tracked = {**DOMAIN, **fact_constraints(facts)}
     verdicts = []
     for r in rules:
         unknown = [f for f in r.fields if facts.get(f, UNKNOWN) == UNKNOWN]
@@ -153,7 +157,7 @@ def evaluate(facts: dict, rules: list[Rule] = RULES) -> dict:
             verdicts.append({"rule": r.id, "verdict": "FAIL", "because": core, "depends_on": []})
         else:
             verdicts.append({"rule": r.id, "verdict": "REVIEW", "because": [], "depends_on": unknown})
-    return {"contradiction": None, "verdicts": verdicts}
+    return {"contradiction": contradiction, "verdicts": verdicts}
 
 
 def report(facts: dict, quotes: dict, result: dict) -> str:

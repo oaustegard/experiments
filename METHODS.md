@@ -719,6 +719,20 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 
 ## Environment gotchas (this container)
 
+- **Z3's Python bindings are not thread-safe: solve on one thread.** `run.py` in nda-z3-review called Z3 from a
+  `ThreadPoolExecutor` of extraction workers and died with a segfault (exit 139) at document 47; earlier runs had
+  survived by chance. Extract in threads, solve in the main thread. (`nda-z3-review/run.py`)
+- **Check a solver's domain axioms against the extraction prompt.** In nda-z3-review two axioms ("a survival period
+  implies the survival clause") contradicted a labelling convention written into the prompt, and 21 of 123 documents
+  came out self-contradictory. When a contradiction core repeats across many documents, suspect the axioms first, and
+  confine a contradiction to the rules that read its fields. (`nda-z3-review/RESULTS.md` Finding 8)
+- **A `claude -p` child can run at a different effort than its `--effort` flag asks for: read the effort back.** The
+  child loads the user's Claude Code mods and hooks, and an effort mod moved nda-z3-review's Haiku calls: 347 of 390
+  in one hour ran at medium instead of low. Each assistant record in the child's transcript
+  (`~/.claude/projects/<slug>/<session_id>.jsonl`, session id from `--output-format json`) carries the `effort` it
+  ran at. Compare it with the request and fail the call on a mismatch; set `EFFORT_ESCALATOR=off` and
+  `MODEL_ADVISOR=off` in the child's environment. (`nda-z3-review/extract.py` `claude_call`)
+
 - **No gRPC client works from a Claude Code on the Web session: the proxy carries no HTTP/2.** Through the
   session proxy, a TLS handshake offering `h2` negotiates no ALPN protocol, so a gRPC client's calls die with
   `Connection lost` (Modal: `StreamTerminatedError`), and gRPC-Web or gRPC-over-HTTP/1.1 from curl gets envoy's
@@ -4410,6 +4424,28 @@ Lessons from measuring Jev as a completion judge on 158 worker attempts (`tempor
   `sparseup-static-query/RESULTS.md`, follow-up 3.
 - **Naming banned phrases in a drafter's context did not prime them in Opus 5.5 at effort low.** Drafts written with the voice signature and declauding (every tell named) had 4.88 lint hits per 1,000 words; drafts from a brief with none named had 5.34, CI on the difference [-1.60, +2.93] over 12 tasks × 4 drafts. The caps-emphasis rebound (+2.5 log-odds for a named word on a 321M model) does not transfer to stylistic tells at this resolution. Do not budget a tic reduction from stripping prohibitions out of a writer prompt; a do-because brief bought a small focus gain instead. (`positive-writer-brief/RESULTS.md`)
 - **A cross-family judge panel shows self-preference worth about half a point on a 7-point scale.** In `gemini-drafter`, Opus and Sonnet judges and a `gemini-4-carbon` judge rated the same shuffled, unlabelled Opus and Gemini drafts in identical prompts. The Gemini judge favoured Gemini's drafts by +0.43 on register and +0.70 on focus more than the Claude judges did. A model-versus-model comparison judged by one family alone carries that bias in a known direction. Use judges from both families and report the gap, or treat a single family's verdict as one-sided. Swapping the drafter to Gemini 4 Carbon did not improve register (+0.03 under Claude judges), so do not expect a different vendor's drafter to remove the stock constructions an editor pass catches. (`gemini-drafter/RESULTS.md`)
+
+### A solver finds contradictions in contracts only when statements land on shared variables; plant contradictions to measure it (nda-z3-review)
+
+Letting a model name each extracted claim and pairing claims by similarity gave Z3 nothing real to compare: 26 flags
+on 11 public terms, all false, and Haiku gave 646 distinct keys to 657 claims. What worked was a fixed catalog of
+variables (durations, numbers, permitted actions, dispute forums) plus sentence identity for everything else: a
+statement outside the catalog is named after its sentence (numbers, number words, negations and modal verbs
+stripped) and the position of its number, so two copies of one clause meet on one variable. Measure a contradiction
+finder by planting contradictions: copy a sentence, triple its period or turn "shall not" into "may", insert the copy
+far away, and count catches; an unmodified copy of each document measures false alarms. On 13 held-out CUAD
+contracts that caught 27 of 38 planted contradictions and cleared 9 of 13 unmodified ones; 1 of the 4 issues raised
+on the rest was real. Three more rules carried weight: drop clashes between two statements from one sentence (the
+reader often reads a sentence two ways), require a judge that dismisses a clash to quote the separating words
+verbatim, and compare conditioned statements with unconditional ones rather than treating a condition as a different
+situation. (`nda-z3-review/RESULTS.md` Findings 1-4)
+
+### ContractNLI labels follow conventions a prompt must state (nda-z3-review)
+
+A plain duty to return or destroy is "NotMentioned" for "may retain copies"; a residuals clause is not retention; a
+confidentiality period counted from disclosure is "NotMentioned" for "obligations survive termination". The first
+spans of an evidence annotation are sometimes just a section number; take the longest. Writing four conventions into
+the prompt moved fact accuracy from 79.4% to 86.7% on dev. (`nda-z3-review/RESULTS.md` Finding 9)
 
 ### An LLM reading a biomarker results table does not fall for textbook confounders; test it for calibration on null data instead (proteomics-llm-pipeline)
 

@@ -1,0 +1,29 @@
+{
+ "note": "Adjudicated by reading each flagged quote in context (Claude, not a lawyer). 'found_by' lists the reports that raised it: S = Sonnet whole-document read, H = Haiku low-effort whole-document read, P = claims+Z3 pipeline (after the judge), D = deterministic structure check. Ids are the issue indexes in out/direct_*.json.",
+ "confirmed": [
+  {"id": 1, "doc": "discord-tos", "class": "contradiction", "summary": "Mass Filing batching: (i) only one batch filed, processed and adjudicated at a time, but (iv) 10% of the batches may proceed simultaneously, with no exception linking them.", "found_by": ["S:discord-1", "H:discord-0"]},
+  {"id": 2, "doc": "discord-tos", "class": "contradiction", "summary": "Venue: non-arbitrable disputes, small claims included, go only to New Castle County courts 'and no other court'; the Exceptions paragraph allows any U.S. small claims court regardless of forum.", "found_by": ["S:discord-3", "H:discord-1"]},
+  {"id": 3, "doc": "discord-tos", "class": "contradiction", "summary": "Venue clause puts actions to enter judgment on an award exclusively in New Castle County; the arbitration clause says judgment may be entered by any court of competent jurisdiction.", "found_by": ["H:discord-2"]},
+  {"id": 4, "doc": "elastic-license-2", "class": "contradiction", "summary": "Patent termination: a claim by 'you or your company' ends your patent licence; the next sentence says a claim by your company ends it only for work on behalf of your company.", "found_by": ["H:elastic-1"]},
+  {"id": 5, "doc": "bluesky-tos", "class": "contradiction", "summary": "Arbitration is 'subject only to the below carve-out', yet the section also exempts small claims and other proceedings.", "found_by": ["S:bluesky-2", "H:bluesky-3"]},
+  {"id": 6, "doc": "discord-tos", "class": "tension", "summary": "Discord pays 'all costs' of arbitrations it starts, but 'in all arbitrations' the user bears 'all other additional' costs.", "found_by": ["S:discord-2"]},
+  {"id": 7, "doc": "llama31-license", "class": "gap", "summary": "The trademark licence covers the Mark only for the last sentence of Section 1.b.i (naming derived models), not the 'Built with Llama' display required by its first sentence (partly covered by the customary-use exception).", "found_by": ["H:llama31-1"]},
+  {"id": 8, "doc": "llama31-license", "class": "undefined", "summary": "The 700M monthly-active-user test is taken 'on the Llama 3.1 version release date', a date the licence never states.", "found_by": ["S:llama31-0", "H:llama31-2"]},
+  {"id": 9, "doc": "llama31-license", "class": "gap", "summary": "Definition of Meta: an entity located outside the EEA whose principal place of business is in the EEA meets both alternatives.", "found_by": ["H:llama31-0"]},
+  {"id": 10, "doc": "bluesky-tos", "class": "reference", "summary": "'this Waiver of Representative Actions' refers to the clause headed 'Waiver of Class Actions'.", "found_by": ["H:bluesky-1"]},
+  {"id": 11, "doc": "bluesky-tos", "class": "reference", "summary": "'Bluesky Parties' is defined in the indemnity clause and never used.", "found_by": ["D"]},
+  {"id": 12, "doc": "midjourney-tos", "class": "reference", "summary": "'As described below, You grant Midjourney a license' points to a licence stated earlier, under 'Rights You give to Midjourney'.", "found_by": ["S:midjourney-3"]},
+  {"id": 13, "doc": "midjourney-tos", "class": "reference", "summary": "Community Localization text says 'this Section 12' though the converted document has no numbered sections (not checked against the page's HTML).", "found_by": ["S:midjourney-0", "H:midjourney-2", "D"]},
+  {"id": 14, "doc": "discord-tos", "class": "undefined", "summary": "'Mass Arbitrations' is capitalised as a defined term but only 'Mass Filing' and 'Mass Arbitration Opt Out' are defined.", "found_by": ["H:discord-5"]}
+ ],
+ "rejected_examples": [
+  "BSL 1.1 (MariaDB page): 'Additional Use Grant, above' and the merged covenant list are template parameters and conversion artefacts (S:bsl-0..2, H:bsl-3, H:bsl-5).",
+  "Gemma appendix 'missing' (S:gemma-0, H:gemma-0): removed by this pipeline's navigation stripping.",
+  "Bluesky 'Section 13.D' (H:bluesky-2, D): the converted list lost its letters; item 4 of section 13 is D.",
+  "Midjourney ownership persisting after a downgrade (S:midjourney-1): consistent; the plan is required when the asset is created.",
+  "DMCA counter-notice consent to federal court (S:midjourney-4): required by statute, not a drafting flaw.",
+  "Discord final batch of fewer than 100 (H:discord-4): stated in the same sentence.",
+  "Bluesky consolidation despite the class waiver (S:bluesky-1): introduced by 'Notwithstanding the foregoing waiver', an explicit exception (one-sided, but not contradictory).",
+  "All 26 pairs flagged by Z3 in the claims pipeline: the judge called 13 exception_or_scope and 13 different_thing; on reading, none is a contradiction."
+ ]
+}

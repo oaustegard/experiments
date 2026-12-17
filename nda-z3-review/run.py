@@ -40,8 +40,7 @@ def one(doc: dict, args) -> dict:
     gold_raw, _ = extract_gold(doc)
     gold_facts, _ = verify_quotes(gold_raw, doc["text"])
     return {"id": doc["id"], "file_name": doc["file_name"], "chars": len(doc["text"]), "error": err, "meta": meta,
-            "raw": raw, "facts": facts, "stats": stats, "verdicts": evaluate(facts),
-            "gold_facts": gold_facts, "gold_verdicts": evaluate(gold_facts)}
+            "raw": raw, "facts": facts, "stats": stats, "gold_facts": gold_facts}
 
 
 def main():
@@ -67,6 +66,8 @@ def main():
         futs = {pool.submit(one, d, args): d["id"] for d in todo}
         for i, fut in enumerate(as_completed(futs), 1):
             rec = fut.result()
+            # Z3 is not thread-safe (a threaded run segfaulted, exit 139): solve on the main thread only.
+            rec["verdicts"], rec["gold_verdicts"] = evaluate(rec["facts"]), evaluate(rec["gold_facts"])
             f.write(json.dumps(rec) + "\n")
             f.flush()
             print(f"[{i}/{len(todo)}] doc {rec['id']} {rec['meta'].get('seconds', '')}s "

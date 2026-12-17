@@ -48,17 +48,51 @@ def extract_openai(contract: str, model: str, base_url: str, timeout: int = 900)
                                       "reasoning_chars": len(reasoning), "finish": resp["choices"][0].get("finish_reason")}
 
 
-def extract_claude(contract: str, model: str = "haiku", timeout: int = 600) -> tuple[dict, dict]:
+def _effort_ran(session_id: str | None) -> str | None:
+    """The effort the child's first request actually went out at, from its transcript; None when it cannot be read."""
+    if not session_id:
+        return None
+    import glob
+    for f in glob.glob(os.path.expanduser(f"~/.claude/projects/*/{session_id}.jsonl")):
+        for line in open(f):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("type") == "assistant":
+                return r.get("effort")
+    return None
+
+
+def claude_call(text: str, model: str = "haiku", system: str = SYSTEM, timeout: int = 600) -> tuple[str, dict]:
+    """One headless `claude -p` call with no tools. NDA_CLAUDE_EFFORT=low stands in for a small local model
+    (Haiku at low effort sits near Inkling 2 Mini on the Artificial Analysis index).
+
+    The child runs with the workspace's effort-escalator and model-advisor mods switched off, because the escalator
+    moved children's effort (2026-12-16), and the effort its request went out at is read back from its transcript:
+    a call that ran at any other effort than the one asked for raises."""
     t0 = time.time()
-    p = subprocess.run(["claude", "-p", "--model", model, "--output-format", "json", "--system-prompt", SYSTEM,
-                        "--tools", ""], input=prompt(contract), capture_output=True, text=True, timeout=timeout)
+    cmd = ["claude", "-p", "--model", model, "--output-format", "json", "--system-prompt", system, "--tools", ""]
+    want = os.environ.get("NDA_CLAUDE_EFFORT")
+    if want:
+        cmd += ["--effort", want]
+    env = {**os.environ, "EFFORT_ESCALATOR": "off", "MODEL_ADVISOR": "off"}
+    p = subprocess.run(cmd, input=text, capture_output=True, text=True, timeout=timeout, env=env)
     if p.returncode != 0:
         raise RuntimeError(f"claude -p exited {p.returncode}: {p.stderr[-400:]}")
     out = json.loads(p.stdout)
+    ran = _effort_ran(out.get("session_id"))
+    if want and ran is not None and ran != want:
+        raise RuntimeError(f"asked for effort {want}, the request ran at {ran} (session {out.get('session_id')})")
     u = out.get("usage", {})
-    meta = {"seconds": round(time.time() - t0, 1), "cost_usd": out.get("total_cost_usd"),
-            "usage": {k: u.get(k) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens")}}
-    return _first_json_object(out["result"]), meta
+    return out["result"], {"seconds": round(time.time() - t0, 1), "cost_usd": out.get("total_cost_usd"),
+                           "effort": want, "effort_ran": ran, "session_id": out.get("session_id"),
+                           "usage": {k: u.get(k) for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens")}}
+
+
+def extract_claude(contract: str, model: str = "haiku", timeout: int = 600) -> tuple[dict, dict]:
+    text, meta = claude_call(prompt(contract), model, SYSTEM, timeout)
+    return _first_json_object(text), meta
 
 
 def extract_gold(doc: dict) -> tuple[dict, dict]:

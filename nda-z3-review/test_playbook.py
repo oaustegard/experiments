@@ -62,10 +62,18 @@ def test_implication_rule_core_names_both_clauses():
     assert set(v["because"]) == {"fact:return_or_destroy", "fact:retention_permitted"}
 
 
-def test_contradictory_facts_are_reported():
-    r = evaluate({**COMPLIANT, "survival": "no"})   # a 36-month survival period, yet "nothing survives"
-    assert r["contradiction"] and "fact:survival" in r["contradiction"]
-    assert {v["verdict"] for v in r["verdicts"]} == {"REVIEW"}
+def test_contradictory_facts_are_reported_and_contained():
+    r = evaluate({**COMPLIANT, "return_or_destroy": "no"})   # a 30-day return deadline, yet "no return duty"
+    assert "fact:return_or_destroy" in r["contradiction"] and "fact:return_days" in r["contradiction"]
+    v = {x["rule"]: x["verdict"] for x in r["verdicts"]}
+    assert v["R10"] == "REVIEW"                    # reads the conflicting return deadline
+    assert v["R6"] == "PASS"                       # retention is permitted, so R6 holds whichever way return reads
+    assert v["R1"] == "PASS" and v["R8"] == "PASS"            # the rest are still decided
+
+
+def test_period_from_disclosure_is_capped():
+    # ContractNLI reads a period counted from disclosure as silent on "survival"; the cap must still apply.
+    assert verdicts({**COMPLIANT, "survival": "silent", "survival_months": 120})["R8"]["verdict"] == "FAIL"
 
 
 def test_law_outside_list_fails():

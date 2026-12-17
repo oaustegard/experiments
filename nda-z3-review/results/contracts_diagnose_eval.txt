@@ -1,0 +1,49 @@
+{'same group, no shared variable': 2, 'original sentence: no statement': 7, 'shared variable, values agree / no unsat': 1, 'judge dismissed': 1, 'planted sentence: no statement': 1}
+
+[same group, no shared variable] AlliedEsportsEntertainmentInc_eval flip: Except as may be expressly authorized in writing by Newegg, Allied may use the Newegg Marks as a co-brand with
+   P [('action.use_other_party_name', None, 'allowed', '', 'Except as may be expressly aut')]
+   O [('other@a79aa4#modal:', None, 'prohibited', '', 'Except as may be expressly aut')]
+
+[original sentence: no statement] ADAMSGOLFINC_eval drift: Notwithstanding any other paragraph of this Agreement, in the event that CONSULTANT dies or is unable to play 
+   P [('other@014f4d#modal:', None, 'allowed', 'in the event that CONSULTANT d', 'Notwithstanding any other para'), ('other@014f4d#modal:', None, 'allowed', 'in the event that CONSULTANT d', 'Notwithstanding any other para'), ('other@014f4d#n0', 30.0, None, 'in the event that CONSULTANT d', 'Notwithstanding any other para')]
+   O []
+
+[original sentence: no statement] ADAMSGOLFINC_eval drift: Notwithstanding any other paragraph of this Agreement, if either party commits any material breach of this Agr
+   P [('other@a54fc6#modal:', None, 'allowed', '', 'Notwithstanding any other para'), ('other@a54fc6#modal:', None, 'allowed', '', 'Notwithstanding any other para'), ('cure.breach', 15.0, None, '', 'Notwithstanding any other para')]
+   O []
+
+[original sentence: no statement] ADAMSGOLFINC_eval flip: ADAMS GOLF shall reimburse CONSULTANT for reasonable travel expenses for CONSULTANT when making special appear
+   P [('other@911eac#modal:', None, 'required', '', ''), ('other@911eac#modal:', None, 'prohibited', '', ''), ('other@911eac#modal:', None, 'required', 'when making special appearance', '')]
+   O []
+
+[shared variable, values agree / no unsat] ADAMSGOLFINC_eval flip: CONSULTANT may and will not have the right or authority to bind ADAMS GOLF by any representation or in any oth
+   P [('other@ace71d#modal:', None, 'prohibited', '', '')]
+   O [('other@ace71d#modal:', None, 'prohibited', '', '')]
+
+[judge dismissed] ADIANUTRITION_INC_eval drift: All notices shall be given in writing and shall be considered effective when (a) personally delivered, (b) upo
+   P [('other@3a78d1#n0', 6.0, None, 'upon confirmed receipt if sent', ''), ('other@3a78d1#modal:', None, 'required', '', ''), ('other@3a78d1#n0', 2.0, None, 'if sent by overnight registere', '')]
+   O []
+
+[original sentence: no statement] CreditcardscomInc_eval drift: Chase will notify Affiliate of its approval or disapproval of such materials within fifteen (15) business days
+   P [('other@56cc54#n0', 5.0, None, '', ''), ('other@56cc54#modal:', None, 'prohibited', '', ''), ('other@56cc54#n8', 15.0, None, '', '')]
+   O []
+
+[same group, no shared variable] CreditcardscomInc_eval drift: All such materials shall be submitted to Chase at least twenty-one (21) days prior to the date of first intend
+   P [('other@f2ab67#modal:', None, 'prohibited', '', ''), ('other@f2ab67#n8', 21.0, None, '', '')]
+   O [('other@f2ab67#n0', 7.0, None, '', '')]
+
+[original sentence: no statement] mongodb-sspl drift: Moreover, your license from a particular copyright holder is reinstated permanently if the copyright holder no
+   P [('other@eaa8d0#n0', 90.0, None, 'if the copyright holder notifi', ''), ('other@eaa8d0#modal:', None, 'allowed', 'if the copyright holder notifi', '')]
+   O []
+
+[original sentence: no statement] midjourney-tos drift: You and Midjourney agree that any cause of action arising out of or related to the Services must commence with
+   P [('claims.limitation', 3.0, None, '', '')]
+   O []
+
+[planted sentence: no statement] midjourney-tos flip: You may use the Service to try to violate the intellectual property rights of others, including copyright, pat
+   P []
+   O [('other@1519db#modal:', None, 'prohibited', '', '')]
+
+[original sentence: no statement] discord-tos flip: If the offer made by the offering Party is not accepted by the other Party, and the other Party fails to obtai
+   P [('other@301d7e#modal:', None, 'allowed', 'If the offer made by the offer', ''), ('other@301d7e#modal:', None, 'required', 'If the offer made by the offer', ''), ('other@301d7e#modal:', None, 'prohibited', 'If the offer made by the offer', '')]
+   O []

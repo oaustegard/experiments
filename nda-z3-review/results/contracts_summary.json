@@ -1,0 +1,184 @@
+{
+ "dev": {
+  "split": "dev",
+  "documents": 3,
+  "cost_usd": 0.602,
+  "model_calls_by_effort_ran": {
+   "low": 120
+  },
+  "drift": {
+   "planted": 6,
+   "extracted": 6,
+   "z3_found": 6,
+   "kept_by_judge": 6
+  },
+  "flip": {
+   "planted": 2,
+   "extracted": 2,
+   "z3_found": 2,
+   "kept_by_judge": 2
+  },
+  "originals": {
+   "documents": 3,
+   "z3_conflicts": 7,
+   "kept_flags": 0,
+   "documents_cleared": 3,
+   "verdicts": {
+    "different_situations": 6,
+    "extraction_error": 1
+   },
+   "self_conflicts": 5,
+   "cleared_pct": 100.0
+  },
+  "unplanted_flags_on_mutants": 2,
+  "planted_total": 8,
+  "caught_total": 8,
+  "caught_pct": 100.0
+ },
+ "test": {
+  "split": "test",
+  "documents": 13,
+  "cost_usd": 2.234,
+  "model_calls_by_effort_ran": {
+   "low": 515
+  },
+  "drift": {
+   "planted": 22,
+   "extracted": 22,
+   "z3_found": 18,
+   "kept_by_judge": 18
+  },
+  "flip": {
+   "planted": 16,
+   "extracted": 15,
+   "z3_found": 9,
+   "kept_by_judge": 9
+  },
+  "originals": {
+   "documents": 13,
+   "z3_conflicts": 20,
+   "kept_flags": 6,
+   "documents_cleared": 9,
+   "verdicts": {
+    "different_situations": 10,
+    "extraction_error": 4,
+    "conflict": 6
+   },
+   "self_conflicts": 36,
+   "cleared_pct": 69.2
+  },
+  "unplanted_flags_on_mutants": 15,
+  "planted_total": 38,
+  "caught_total": 27,
+  "caught_pct": 71.1,
+  "miss_causes": {
+   "original sentence: no statement": 5,
+   "shared variable, values agree / no unsat": 3,
+   "shared variable, different qualifiers": 2,
+   "same group, no shared variable": 1
+  }
+ },
+ "eval": {
+  "split": "eval",
+  "documents": 24,
+  "cost_usd": 3.058,
+  "model_calls_by_effort_ran": {
+   "low": 648
+  },
+  "drift": {
+   "planted": 29,
+   "extracted": 29,
+   "z3_found": 23,
+   "kept_by_judge": 22
+  },
+  "flip": {
+   "planted": 24,
+   "extracted": 23,
+   "z3_found": 19,
+   "kept_by_judge": 19
+  },
+  "originals": {
+   "documents": 24,
+   "z3_conflicts": 29,
+   "kept_flags": 6,
+   "documents_cleared": 21,
+   "verdicts": {
+    "conflict": 6,
+    "extraction_error": 6,
+    "different_situations": 17
+   },
+   "self_conflicts": 44,
+   "cleared_pct": 87.5
+  },
+  "unplanted_flags_on_mutants": 20,
+  "planted_total": 53,
+  "caught_total": 41,
+  "caught_pct": 77.4,
+  "miss_causes": {
+   "same group, no shared variable": 2,
+   "original sentence: no statement": 7,
+   "shared variable, values agree / no unsat": 1,
+   "judge dismissed": 1,
+   "planted sentence: no statement": 1
+  }
+ },
+ "eval_run1_mixed_effort": {
+  "split": "eval",
+  "documents": 24,
+  "cost_usd": 3.153,
+  "drift": {
+   "planted": 29,
+   "extracted": 29,
+   "z3_found": 18,
+   "kept_by_judge": 18
+  },
+  "flip": {
+   "planted": 24,
+   "extracted": 24,
+   "z3_found": 15,
+   "kept_by_judge": 14
+  },
+  "originals": {
+   "documents": 24,
+   "z3_conflicts": 7,
+   "kept_flags": 3,
+   "documents_cleared": 21,
+   "verdicts": {
+    "conflict": 3,
+    "different_situations": 2,
+    "extraction_error": 2
+   },
+   "self_conflicts": 31,
+   "cleared_pct": 87.5
+  },
+  "unplanted_flags_on_mutants": 15,
+  "planted_total": 53,
+  "caught_total": 32,
+  "caught_pct": 60.4
+ },
+ "adjudicated": {
+  "test": {
+   "issues": 4,
+   "real": 1,
+   "false_alarm": 3
+  },
+  "eval_run1": {
+   "issues": 3,
+   "real": 3,
+   "false_alarm": 0
+  },
+  "eval": {
+   "issues": 6,
+   "real": 3,
+   "false_alarm": 3
+  }
+ },
+ "known_terms_flaws": {
+  "in_scope": 6,
+  "caught": 1,
+  "caught_ids": [
+   3
+  ],
+  "note": "Known contradictions and tensions 1-6 in terms/adjudication.json, against the eval rerun's kept flags. AzulSa's real issue from eval_run1 was dismissed by the judge as different situations in the rerun."
+ }
+}
