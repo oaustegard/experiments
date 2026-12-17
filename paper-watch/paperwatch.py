@@ -269,7 +269,7 @@ def cmd_queue(seen_path, queue_path):
         elif (prev.get("read") != "full" and prev.get("practical") not in ("NONE",)
               and prev.get("attempts", 1) < MAX_ATTEMPTS):
             queue.append({**p, "retry": True, "previous": prev})
-    queue.sort(key=lambda p: (p["rank"] or 99, -p["upvotes"]))
+    queue.sort(key=lambda p: (p["rank"] or 99, -(p.get("upvotes") or 0)))
     candidates, sources = gather_candidates(seen, since, set(found),
                                             Path(seen_path).with_name("sources.json"))
     if cfg.get("rxiv", {}).get("enabled"):
@@ -300,7 +300,7 @@ def cmd_record(seen_path, results_path):
             "title": r.get("title") or prev.get("title", ""),
             "first_seen": prev.get("first_seen", today),
             "best_rank": min(x for x in (r.get("rank"), prev.get("best_rank")) if x) if (r.get("rank") or prev.get("best_rank")) else None,
-            "upvotes": max(r.get("upvotes", 0), prev.get("upvotes", 0)),
+            "upvotes": max(r.get("upvotes") or 0, prev.get("upvotes") or 0),  # key may be present but null
             "reviewed": today,
             "read": r["read"],
             "practical": r["practical"],
