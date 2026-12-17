@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-17T01:52:28.092516+00:00",
+ "last_run": "2026-12-17T04:35:36.367614+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -1688,6 +1688,872 @@
    "stage": "triage",
    "triage": 2,
    "review": "Diagnoses what test-time learning changes in deep-research agents and finds lessons do not repair failures, which is a failure mode his Muninn experience-lesson memory could hit."
+  },
+  "2612.17333": {
+   "title": "Mini-Frontier-Lab: Can Agents Automate AI Research and Train Language Models from Scratch?",
+   "first_seen": "2026-12-17",
+   "best_rank": 8,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full (pdf)",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Benchmark of 29 long-horizon LLM R&D tasks on an 8-GPU node; best agent reaches the expert frontier bar in 2 of 58 trials (3.4%). Needs H100-class nodes for hours, so there is nothing to run; a reference point for agent research ability only."
+  },
+  "2612.22573": {
+   "title": "360°-JEPA: Latent Prediction Is All You Need",
+   "first_seen": "2026-12-17",
+   "best_rank": 16,
+   "upvotes": 238,
+   "reviewed": "2026-12-17",
+   "read": "full (pdf)",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Adapts a frozen-architecture ViT to 360° panoramas by predicting teacher features along matched rays (1.5 GPU-hours; DINOv3-L polar mIoU 19.7 to 46.8). Cheap, but he has no panoramic workload."
+  },
+  "2612.13385": {
+   "title": "Scaling Looped Language Models: Regularization and Efficiency in Depth",
+   "first_seen": "2026-12-17",
+   "best_rank": 20,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full (pdf)",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Adds a looped second pass to a 700B MoE for +0.74% parameters and matches depth upcycling (+38%). Single runs, no code or weights, and no sub-1B pretrained MoE to replicate on, so it is a direction for monad-looped rather than something to test this month.",
+   "signal": "An ungated second pass over a block, sharing only the experts, gained after SFT on a pretrained 700B MoE (DeepSWE 44.0% vs 23.0% unlooped, 37.2% for the all-shared loop), so monad-looped's negative result (gate held at 0.01) may reflect the gate or budget rather than looping; the paper says the expert-tied advantage reverses from scratch, and it does not test LoopCD (inkling-loopcd)."
+  },
+  "2612.06021": {
+   "title": "Fast-RUA: Post-Training a Real-Time Robot-Use Agent",
+   "first_seen": "2026-12-17",
+   "best_rank": 30,
+   "upvotes": 171,
+   "reviewed": "2026-12-17",
+   "read": "full (pdf)",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "A 27B robot-use agent with 3D perception tools, concise-reasoning SFT and LIBERO RL (RoboLab-120 5.4% to 50.8%). Needs robot simulators and a Franka arm; the transferable pattern (move spatial arithmetic into tool calls, keep turns short) is generic."
+  },
+  "2612.21021": {
+   "title": "State Tracking and Decision Reliability in Small Language Models: Evidence from Multi-Turn Graph Tasks",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "On 96,000 BFS/DFS episodes with four 2-4B models, a harness-owned state record (queue/stack in the reminder) raises completion from 24.5% to 87.8% (BFS); model-written memory does not. Code and all episodes released (excellencior/slm-state-tracking); a cheap rerun on one local Qwen3, and a concrete rule for small-model subagents: the harness keeps the frontier of unfinished work.",
+   "signal": "Model-written JSON memory drifts once it replaces the dialogue: 43.0% of accepted fixed-memory objects omit a node already confirmed visited and DFS correctness falls from 60.9% to 18.7% (RAW 16.4%), a failure mode for Muninn's model-written `remember` path whenever memory stands in for the transcript.",
+   "sources": [
+    "arxiv",
+    "s2_recommendations"
+   ]
+  },
+  "2612.25039": {
+   "title": "Lossless Is Not a Benchmark Score: An Occurrence Contract and Storage Audit for Agent Memory",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "An audit method for an agent-memory plugin inside a host harness (LCM-X on Hermes Agent): every one of 932 prompts per version had a distinct stored match, and the paper argues the plugin's leaderboard rows test raw retrieval, not the memory. Author audits own system; copy the replay/duplicate tests, not the plugin (MIT, electricsheephq/lcm-x).",
+   "signal": "The occurrence contract (each host message stored once, a replay stores nothing) and its two found failure classes (retries and undos leave visible second copies in 7 of 9 such chats) are the write-path tests Muninn's `remember`/supersede path lacks.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.23342": {
+   "title": "Count Bytes, Not Vectors: At Equal Storage, Many Low-Bit Vectors Beat Few Full-Precision Ones",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Equal-storage comparison of multi-vector compressors for late-interaction page retrieval: many 1-2 bit centroids beat fewer full-precision vectors at every budget up to 4 KB. A few lines (k-means then sign bits) to try against remex codes on his late-interaction indexes; one retriever family, and shared codebooks are not counted per page.",
+   "signal": "At equal bytes per page, 64 one-bit k-means centroids beat 4 bf16 centroids (ViDoRe v1 ColPali nDCG@5 78.9 vs 66.3, uncompressed 83.9), which supports spending bytes on more low-bit token vectors in specter3-late-wgsl's MaxSim index; its 1-bit codes are plain sign bits with no rotation, so remax's rotated 1-bit is untested.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.22896": {
+   "title": "Where Zero Coverage Stops Binding: Single-Shot Routing from 0.27B to 4.3B",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Diagnostics for routing among small models (zero coverage, rescue mass, a difficulty-stratified null for chance-inflated oracles), computed from a correctness matrix. Code and matrices released (tarun-ks/zero-coverage-slm); cheap to apply to his own routing matrix. Single-turn QA, greedy decoding.",
+   "signal": "Over 22 models of 0.27-4.3B, a logistic router beats the best single model in 9 of 93 pools and the most any selector could add is 6-11%, while five samples from the best model cut MATH-500 zero coverage from 62.8% to 46.6%; bears on model-router (where a logistic layer over Jev did beat always-Opus, 0.604 vs 0.52, in a different setting) and on retry-before-escalate cascades.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.22175": {
+   "title": "Who Guards the Guard? Measuring and Enforcing Execution Integrity of AI Coding-Agent Security Controls",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Same failure mode as When the Gate Fails (2612.16477, paper-watch 2026-12-13, MEDIUM); this adds a scan of 2,639 public hooks and a concrete injection pattern (`eval` of a repr'd command). Audit to run: feed each of his hooks malformed stdin and a command with a quote plus `$(...)`, and check it denies rather than exits 0 or executes. The paper's SafeHook v2 wrapper is not released (coordinated disclosure in progress), and the live result is 24/27 vs 0/27 over five paired repeats, so it shows the mechanism, not a rate.",
+   "signal": "Bare PreToolUse guards fed malformed JSON failed open in 94 of 100 sampled Bash hooks, and 16.0% of 2,639 public hook scripts match static fail-open patterns; his own Claude Code hooks (PreToolUse, Stop, fresh_eyes) are exactly this code.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.21580": {
+   "title": "Build on Recall: Query-reusable Just-in-Time Construction for On-Device Agent Memory",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Stores raw regions with no LLM call and builds memory for a region only when a query first touches it, sharing the prompt prefix with the answer call so the KV cache is reused. Code released (N-E-E/Build-On-Recall), Qwen3-4B backbone; testable locally. Its wins are F1/BLEU; Mem0 still leads judge accuracy.",
+   "signal": "Deferring memory construction to first recall costs 1.7 (LoCoMo) to 3.3 (LifeBench) judge points against Mem0 for 10-14x fewer build tokens (0.75M vs 10.15M on LoCoMo), which prices Muninn's store-eagerly design.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2611.41417": {
+   "title": "No Reset: Evaluating and Training Persistent Agents on Task Sequences",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Runs GAIA2 and SWE-Bench Pro as sessions of up to 40 tasks and trains a 30B model with RL inside them. No code or weights, and a 100K-token prefill alone recovers nearly all of the RL gain; the evaluation protocol is the transferable part.",
+   "signal": "In persistent sessions, a script reused from an earlier task carries its unchecked assumption: fixed-bound pagination scripts succeed 77.2% vs 86.7% for ones that check completeness, across 1,574 runs; a failure mode for long Claude Code sessions and Muninn's reused helpers.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.23866": {
+   "title": "jina-decision-v1: Efficient Decisions from a Token the Language Model Never Generates",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full (v1 html, titled \"Causal Decision Models with Marker Heads\")",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "A Gemma 4 26B-A4B MoE (3.8B active) that scores caller-supplied answer markers with a 267-row head, no generation, from three nested LoRAs averaged. Weights are on Hugging Face (jinaai/jina-decision-v1, CC-BY-NC-4.0, about 48 GB bf16), so it can be run on the M5 Max against Jev on his own Typed Decisions set; the marker-head trick is also small enough to try on dEttin.",
+   "signal": "On Jina's own uncontrolled comparison, Jev 1.14 (his `decide` model) scores 60.69 on Decision Index 0.3 and 70.1 on the security set, against 69.81/82.3 for jina-decision-v1 and 69.70/74.4 for open pplx-decider-v1.3; bears on how far to trust Jev for routing and on the dettin-decision-model thread.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.22773": {
+   "title": "Weight-Space Programming Needs a Standard Library",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Packages nine closed-form weight-editing primitives (wsp_toolkit) as CLI/MCP/SDK and measures agents with and without them on WeightBench (Sonnet loop repair 0.110 to 0.542). Most cells n=3 and no repository URL in the text; nothing to adopt beyond his own weight-space experiments.",
+   "signal": "Of 28 task-model pairs, a written guide alone suffices in 10, executable weight-editing tools are needed in 4 and neither helps in 14 (where the hard part is deciding what to edit), consistent with wsp-calc-gsm's finding that errors sit in reading the problem, not in computation.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.22689": {
+   "title": "Evaluating Recursive Self-Improvement for Agent Token Efficiency",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full (pdf)",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Compares five harness self-improvement methods on whole-task token cost at fixed model; AFlow cut HotpotQA tokens 79.7% at equal quality, but only 3 of 15 method-benchmark pairs win. Code released (junle-li/RSI-Efficiency); the reusable part is the whole-task accounting.",
+   "signal": "A brevity instruction (Caveman) cut output per call by 11.7% on 274 ALFWorld tasks but more than doubled whole-task tokens through extra calls; concision prompts for Haiku subagents must be judged on cost per completed task (agent-routing's concision lever).",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.23239": {
+   "title": "SoloSpec: Turning Any LLM into Its Own Diffusion Drafter",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "A frozen LLM plus one attention LoRA drafts blocks bidirectionally and verifies causally with the same weights (1.31-3.07x over AR on RTX PRO 6000; 2.11x vs Uno's 1.59x on Qwen3-8B in its own harness), trained on 71M-4.4B tokens vs Uno's 14.7B. Adapters are linked as a Hugging Face collection; testing needs an SGLang GPU box, training does not fit a session.",
+   "signal": "A 32-token verify on Gemma-4-26B touches 43 of 128 experts per layer against 8 for one AR token, the mechanism behind DSpark being slower on CPU for Inkling 2 Mini (memory 7adc80d6); SoloSpec beats DSpark on Inkling-2-Mini on GPU (2.25x vs 1.80x AR) but every number is GPU, so the CPU case stays open.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.25069": {
+   "title": "AnchorOpt: Structured Runtime Optimization in Agent Harnesses",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Learns small runtime controllers at tool-call and error-recovery boundaries of an agent harness; loses to GEPA on BFCL Agent Memory with MiniMax (46.7 vs 58.7), small test splits, controllers add 18-43% input tokens, and no code.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.21970": {
+   "title": "ArtRL: Adaptively Rewriting Tasks Online for Agentic RL",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv",
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Agentic RL task rewriting; training-side, no direct fit to his builds."
+  },
+  "2612.24958": {
+   "title": "BoRSI: Brain-Oriented Recursive Self-Improvement for Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Episodic/long-term memory consolidation for agents; agent memory, but a broad cognitive architecture with no small-scale recipe."
+  },
+  "2612.24815": {
+   "title": "Don't Restart the Loop: Carrying State in Looped Diffusion Language Models",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Looped diffusion LMs; no thread match."
+  },
+  "2612.24625": {
+   "title": "CertMem: Towards Reliable Long-Term Memory for LLM Agents via Certain Answers",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Conflict-aware long-term memory for LLM agents; agent memory fit, method only."
+  },
+  "2612.24497": {
+   "title": "HelixLoop: Scaling Looped Transformers with Loop Transition Blocks",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Looped transformer architecture; no thread match."
+  },
+  "2612.24410": {
+   "title": "Orthogonal Looped Transformer",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Orthogonal looped transformer at 81M-330M; small-scale but no thread match."
+  },
+  "2612.24264": {
+   "title": "An LLM agent harness for plan-execution question answering in STEP-NC-based CNC machining",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Typed-tool agent harness that checks its own numbers; harness design pattern, different domain (CNC)."
+  },
+  "2612.24182": {
+   "title": "Harness Matters: Code Execution versus Analytical Tools for Agentic Root Cause Analysis",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Code execution versus structured analysis tools in an agent harness; a harness-design question similar to his tool-versus-sandbox choices."
+  },
+  "2612.24101": {
+   "title": "Reverse-Verify-then-Forward: Building Optimal Synthetic Data for Training Small Language Models on Incremental Clinical Note Generation",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Synthetic data pipeline validated by fine-tuning a 0.6B model; a small replicable training recipe."
+  },
+  "2612.23966": {
+   "title": "Where Does More Computation Help? Investigating Spatial Heterogeneity in Geospatial Forecasting with Looped Transformers",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Geospatial looped transformers; nothing for him."
+  },
+  "2612.23943": {
+   "title": "An AI scientist for verifiable wireless communications research",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Wireless AI scientist; nothing for him."
+  },
+  "2612.23942": {
+   "title": "AnalogTriage: Repair-Routing Orchestration for Analog Circuit Generation with LLM Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Analog circuit repair routing; routing idea but a distant domain."
+  },
+  "2612.23876": {
+   "title": "Graph-Looped Transformer",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Graph-looped transformer pretraining; compute-scale work, not replicable for him."
+  },
+  "2612.23859": {
+   "title": "Hinge: Learning Efficient Long-Horizon Software Agents from Compaction Boundaries",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Credit assignment at compaction boundaries for long-horizon agents; touches context compaction but needs RL training."
+  },
+  "2612.23840": {
+   "title": "SWE-sweep-GUI: Long-Horizon GUI Software Testing for Coding Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "GUI testing benchmark for coding agents; no thread match."
+  },
+  "2612.23724": {
+   "title": "VeriTile: Machine-Checked Verification of Triton Kernels with LLM Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Formal verification of Triton kernels; nothing for him."
+  },
+  "2612.23532": {
+   "title": "CoKV: Accelerating Multi-Agent Serving with KV Page Ownership",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Multi-agent KV cache serving at datacenter scale; not his stack."
+  },
+  "2612.23323": {
+   "title": "Fewer Flags, More Silent Failures: Verifier-Guided Repair Shifts Risk onto the Human Reviewer of SLM-Written Clinical Workflows",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Small on-prem models with a KG verifier; verifier-gated small-model routing, but clinical and about review burden."
+  },
+  "2612.23300": {
+   "title": "How Programmers Express Emotions About Coding Agents: An Exploratory Analysis of Comments on Critical YouTube Videos",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "YouTube comment emotion analysis; nothing for him."
+  },
+  "2612.22951": {
+   "title": "Just-in-Time Worlds: An Agentic World Model That Grows Where You Go",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Agentic video world model; nothing for him."
+  },
+  "2612.22932": {
+   "title": "FiGen: Fine-Grained Generation for Interaction-Enhanced Pre-Ranking in Short-Video Search",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Short-video pre-ranking; nothing for him."
+  },
+  "2612.22671": {
+   "title": "DeltaLoop: Controlling Residual Writes in Looped Transformers",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Residual-write control in looped transformers; no thread match."
+  },
+  "2612.22670": {
+   "title": "RSI-Audit: Measuring Frontier Agents on Auditing RL Environments for Recursive Self-Improvement",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Auditing RL environments for unfair tests; not his build."
+  },
+  "2612.22663": {
+   "title": "Do We Need Specialized Prompt Optimizers Anymore? A Prompt Harness for Turning Coding Agents into Prompt Scientists",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Coding agent as prompt optimizer under bounded budget with length and validation caps; relevant to the evolving-swarms and down-skilling work."
+  },
+  "2612.22614": {
+   "title": "AgentTax: Understanding AI Coding Agents as an Emerged Systems Workload",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Agent load on a shared HPC cluster; interesting but no thread match."
+  },
+  "2612.22564": {
+   "title": "4DCodeArena: Benchmarking Coding Agents for Executable 4D World Modeling",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "4D scene coding benchmark; nothing for him."
+  },
+  "2612.22551": {
+   "title": "Testing Context Compression for Long AI Agent Runs: An Evidence-Retention Benchmark",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Evidence retention under context compression for long agent runs; agent memory and compaction fit, benchmark rather than tool."
+  },
+  "2612.22550": {
+   "title": "Agentic Controller Design from Quantitative and Natural-Language Feedback",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Controller tuning by coding agent from language feedback; no thread match."
+  },
+  "2612.22462": {
+   "title": "EarthArena: Benchmarking Agents on Real-world, Long-Horizon Scientific Tasks in Earth Observation",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Earth observation agent benchmark; nothing for him."
+  },
+  "2612.22166": {
+   "title": "A Specification-Driven Framework for AI-Assisted Legacy Software Modernization: Understand, Modernize, Validate",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Enterprise SDLC spec framework with harness talk but no concrete technique for his Claude Code harness."
+  },
+  "2612.22083": {
+   "title": "Can an Optimizer Agent Replace a Learning-Rate Sweep? A Diagnostic Study of Agent-in-the-Loop Optimization for VLA Post-Training",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Agent-written optimizer loses to one LR sweep in VLA LoRA; a caution for agent-driven search, off his stack."
+  },
+  "2612.22025": {
+   "title": "Nanbeige4.3-3B: Effective On-Policy Distillation for Strong Compact Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Compact 3B on-policy distillation from a 33B teacher; bears on the small-reasoner thesis, but no KB or retrieval part and release status unclear."
+  },
+  "2612.21946": {
+   "title": "SWE-Quant: Benchmarking Coding Agents on Real-World Quantitative Finance Tasks",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Quant-finance coding benchmark; no hook in his work."
+  },
+  "2612.21875": {
+   "title": "IterSim: Rethinking Training Simulation in the Agent Era",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Training simulator for agent-driven kernel tuning; needs large GPU fleets, not replicable for him."
+  },
+  "2612.21667": {
+   "title": "The Dynamics of Channel Dominance in Looped Transformers",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Channel dynamics in looped transformers; interpretability only, looped models are not an active thread."
+  },
+  "2612.21644": {
+   "title": "Looped Transformers: From Parameter Efficiency to Inference-Time Scaling",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Survey of looped transformers and inference-time depth; theory-level, no release."
+  },
+  "2612.21630": {
+   "title": "SWE-KERNEL-BENCH: A Live Benchmark for GPU Kernel Generation",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Live GPU kernel benchmark for agents; tangential to his WebGPU kernel work."
+  },
+  "2612.21564": {
+   "title": "LoopDelta: Internal Bit Allocation for Cross-Loop Residual KV Codecs",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "KV-cache bit allocation across looped-model loops; quantization idea but for a model class he does not run."
+  },
+  "2612.21445": {
+   "title": "Beyond Coding Agents: Deploying LLM Agents for Production Operations at WhatsApp",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Production ops agent at WhatsApp; domain-specific with no transferable method."
+  },
+  "2612.21331": {
+   "title": "Swarms as Hot Molecules: A Thermodynamics of Agentic Communication",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Token-cost accounting for multi-agent messages; bears on subagent cost routing, though framed as theory."
+  },
+  "2612.21288": {
+   "title": "Looped Transformers Share One Feature Space and Repair Removed Features",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Shared SAE across looped iterations; interpretability, tangential."
+  },
+  "2612.21229": {
+   "title": "Does Better Rationale Generation Improve Classification? Context-Aware Fusion and Dual-Head Reasoning Distillation for Small Language Models",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Small-LM classifier with discriminative head plus rationale distillation; relevant to decide-style classification in a small model, though the task is ESCI relevance."
+  },
+  "2612.21219": {
+   "title": "Think Outside the Blocks: Generating Custom End-to-End Transceiver Links",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Wireless link synthesis with GNU Radio; no hook."
+  },
+  "2612.21047": {
+   "title": "Automating Combinatorial Optimization Knowledge Transfer with LLMs",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "LLM knowledge transfer for combinatorial solvers; off his stack."
+  },
+  "2612.21036": {
+   "title": "Dragstrip: Measuring GPU Optimization by Coding Agents as Pass Rates Approach Saturation",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "GPU porting benchmark showing pass rate hides speed; mildly relevant to kernel evaluation."
+  },
+  "2612.21016": {
+   "title": "El Agente Creativo: The Many Ways an Idea Begins",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Fresh-context Writer calls beat self-generation; a direct data point for his delegating-with-context design."
+  },
+  "2612.20965": {
+   "title": "Curriculum-Aligned Formal Program Specification Using a Locally Fine-Tuned Small Language Model: Benchmark Evaluation and Student Perceptions",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "LoRA on Gemma 2 2B on a 16 GB laptop with 3,000 examples; a replicable small recipe, but in an education domain."
+  },
+  "2612.20951": {
+   "title": "AGenCode: Agents Synthesize Generalizable Low-Level Code Policies for Dexterous Manipulation and Humanoid Control",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Coding agents write robot control policies; off his stack."
+  },
+  "2612.23081": {
+   "title": "Decoupling Sequence Reading from Target-Selective Latent Recurrence via Asymmetric Two-Sweep Modelin",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Asymmetric two-sweep architecture proposal; theory with no release."
+  },
+  "2612.20562": {
+   "title": "Continuous Formal Verification of Control Planes in Reinforcement Learning Systems",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Formal verification of RL control planes; no hook."
+  },
+  "2612.03336": {
+   "title": "ProgramGen: Scalable Environment Construction for Long-Horizon Coding Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Environment construction for long-horizon coding training; not replicable at his scale."
+  },
+  "2612.07186": {
+   "title": "NovaHarness: Recursive Self-Improvement of Financial Agent Harnesses",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Harness self-improvement for finance with high run-to-run variance; the 9x token spread is mildly relevant to cost."
+  },
+  "2612.06726": {
+   "title": "AWE-bench: Evaluating How Reliably LLM Agents Edit Language Model Weights",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Agents editing a 0.8B model's weights; off his stack."
+  },
+  "2612.12838": {
+   "title": "RSI-Exam 1.0: Benchmarking Recursive Self-Improvement through Executable Research",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Benchmark for agents improving research methods; off his stack."
+  },
+  "2612.02014": {
+   "title": "Beyond Reweighting: Architectural Post-Training for Reasoning LLMs",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Decision head on a reasoning model in place of chain-of-thought; bears on decide-style committed probabilities and the small-reasoner thesis."
+  },
+  "2612.09903": {
+   "title": "HER-Bench: Can Agents Build and Evolve a Research Agent Harness?",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Benchmark of agents building research harnesses; tangential to his Claude Code harness work."
+  },
+  "2612.04403": {
+   "title": "Harness or Fine-Tuning? Execution-Verified Agents for Qiskit-to-CUDA-Q Porting",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Execution-verified harness versus fine-tuning on the same task; a 7B fine-tune matches the harness at a fifth of the compute, relevant to his routing cost tradeoffs."
+  },
+  "2612.19633": {
+   "title": "Beyond Loop Escape: Recurrent Horizon Truncation and the Limits of Feature Hijacking in LLM Weight-Space Editing",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Weight-editing that ends repetition loops; off his stack."
+  },
+  "2612.15395": {
+   "title": "Coding Agents Can Hide and Restore Facts in Model Weights",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Agents hiding and restoring facts in weights; off his stack."
+  },
+  "2612.15230": {
+   "title": "Rethinking Search Agents Beyond Weights: Harness Evolution via Recursive Self-Improvement",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Search-agent harness evolution; tangential to his harness work."
+  },
+  "2612.15697": {
+   "title": "Harness/Model Co-Design at the Architectural Level via Programmable Latent Context",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Latent activation contexts written into the model by the harness; interesting for context compaction but architectural."
+  },
+  "2612.00577": {
+   "title": "Zero-Data On-Policy Self-Evolution of Large Language Models",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Zero-data self-distillation on math; no hook."
+  },
+  "2612.12582": {
+   "title": "HarnessNet: From Engineered Harnesses to Unified Neural Feedback Control",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Learned harness controller over a frozen LLM that references earlier replies instead of regenerating them; bears on Claude Code harness design and token cost."
+  },
+  "2612.10445": {
+   "title": "Anydev-Auto: A Self-Improving System for AI Inference, from Human-in-the-Loop to Fully Automatic",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Self-improving inference infrastructure on Jetson; tangential to his edge and WebGPU work."
   }
  }
 }
