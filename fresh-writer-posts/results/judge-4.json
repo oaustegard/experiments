@@ -1,0 +1,38 @@
+{
+"pair-1": {
+"findings_not_log": {"choice":"B","strength":3,"why":"B states a thesis and lessons (twins, grouped folds) while A is a dense chronological tour of what each session did and measured."},
+"newcomer_follows": {"choice":"B","strength":3,"why":"B defines datasets, nDCG, twins and labels before using them, whereas A buries a newcomer in numbers and jargon."},
+"read_to_end": {"choice":"B","strength":2,"why":"B builds an argument with a payoff; A is a wall of figures."},
+"overall": {"choice":"B","strength":3,"why":"B delivers a clear, caveated takeaway with actionable advice; A reads like a lab notebook."},
+"thesis_A": "Two Claude sessions' hand-written rankers land near Astra and CDE, but label-trained gains mostly sit on near-duplicate training queries.",
+"thesis_B": "Hand-written non-neural rankers match neural CDE, and label-trained gains come mostly from test claims that repeat training claims, so check twin-free scores.",
+"missing": {"A": "A plain-language thesis and takeaway advice up front.", "B": "The concrete results table so the headline numbers can be seen side by side."}
+},
+"pair-2": {
+"findings_not_log": {"choice":"A","strength":1,"why":"A opens with the result and organizes by finding, while B walks through the build step by step, though both are largely findings."},
+"newcomer_follows": {"choice":"B","strength":1,"why":"B motivates the problem with Tesseract's weak benchmark score and explains each step in more narrative detail."},
+"read_to_end": {"choice":"B","strength":1,"why":"B has a hook, a flowing story and a clear when-to-use ending."},
+"overall": {"choice":"A","strength":1,"why":"A is tighter, states its caveats on the throughput comparison and ends with actionable usage guidance, though B is richer."},
+"thesis_A": "Tesseract's line recognizer runs on a GPU with identical text at over a thousand lines a second, and six minutes of fine-tuning cuts real-scan errors about 30%.",
+"thesis_B": "Tesseract's LSTM line reader can be ported exactly to GPU, and cropping, word lists and fine-tuning make it read noticeably better.",
+"missing": {"A": "Motivation for why anyone should care about Tesseract and a plain explanation of the pipeline's limits.", "B": "A summary of the headline claims up front and the fast-versus-exact mode tradeoff."}
+},
+"pair-3": {
+"findings_not_log": {"choice":"B","strength":1,"why":"B opens with a single italic thesis and organizes sections as claims, while A is closer to a tour of runs though it also has findings."},
+"newcomer_follows": {"choice":"B","strength":2,"why":"B explains what an embedding is, and defines its two metrics before using them."},
+"read_to_end": {"choice":"A","strength":1,"why":"A has a summary table and varied findings such as the centring explanation that keep it interesting."},
+"overall": {"choice":"B","strength":1,"why":"B is clearer and well scoped with limits stated, but A's table and richer detail nearly offset that."},
+"thesis_A": "SPECTER3-base compresses to 128 to 260 bytes per paper with almost no recall loss, and a float query matters more than rotating the binary code.",
+"thesis_B": "Quantizing all 1,024 dimensions to 2 bits (260 bytes) stays within 0.002 of float32 and beats truncating dimensions.",
+"missing": {"A": "A simple explanation of what embeddings and recall mean for a newcomer.", "B": "A summary table of formats against size and quality."}
+},
+"pair-4": {
+"findings_not_log": {"choice":"A","strength":1,"why":"A leads with a thesis and takeaways about leakage, while B mixes narrative of what the models did with findings."},
+"newcomer_follows": {"choice":"B","strength":2,"why":"B explains why embeddings struggle on ArguAna and what PubMed vectors do in plain terms."},
+"read_to_end": {"choice":"B","strength":2,"why":"B tells a story about models reading data and noticing structure, with an honest closing on tradeoffs."},
+"overall": {"choice":"B","strength":1,"why":"B is more engaging and explanatory with a clear central idea, while A is more rigorous but drier."},
+"thesis_A": "Hand-written rankers rival neural CDE, but gains from training labels mostly come from repeated test claims, so validate on twin-free queries.",
+"thesis_B": "A language model reads a collection, notices its quirks, and encodes them as code, matching or beating neural CDE on specific datasets.",
+"missing": {"A": "Why the structural tricks work on ArguAna and a clearer picture of the PubMed technique.", "B": "Concrete scores for the label-based and twin-split results and advice for the reader."}
+}
+}

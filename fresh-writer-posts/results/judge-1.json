@@ -1,0 +1,36 @@
+{"pair-1": {
+  "findings_not_log": {"choice": "A", "strength": 3, "why": "A is organised around claims (text-only systems tie CDE, label gains sit on twin queries, random folds hide the leak), while B walks through what Opus did and what Fable did section by section."},
+  "newcomer_follows": {"choice": "A", "strength": 2, "why": "A defines the datasets, the metric and the twin idea before using them, and B assumes I can keep two sessions' baselines, seeds and side experiments straight."},
+  "read_to_end": {"choice": "A", "strength": 2, "why": "A is shorter and builds to an actionable lesson, and B turns into a ledger of decimals comparing two runs."},
+  "overall": {"choice": "A", "strength": 2, "why": "A gives a clear thesis and a practical rule (report scores on non-twin queries, use grouped folds); B has the useful table and more rigour but reads like a lab notebook."},
+  "thesis_A": "Hand-written, non-neural rankers can match a neural retriever on small BEIR datasets, and the gains that beat the best published scores come mostly from test queries that copy training queries.",
+  "thesis_B": "Two Claude models each built non-neural retrievers that beat CDE on ArguAna and tie it elsewhere, trailing Astra by a few points, with many caveats about tuning and twin claims.",
+  "missing": {"A": "A single results table putting BM25, CDE, both Claude systems and Astra side by side.", "B": "A plain statement of what a reader should take away or do differently; it never rises above the per-run comparison."}
+},
+"pair-2": {
+  "findings_not_log": {"choice": "B", "strength": 1, "why": "B's sections lead with results and caveats, while A has a little more first-person build narrative (\"I built Tesseract 5.3.4 from source...\"), though both are mostly findings."},
+  "newcomer_follows": {"choice": "A", "strength": 2, "why": "A explains why Tesseract is worth bothering with, how the network works, and why a tighter crop helps, so each result makes sense on its own."},
+  "read_to_end": {"choice": "A", "strength": 2, "why": "A has a voice and a story arc (it's a turd, but here's how to polish it) and ends with an honest when-to-use section."},
+  "overall": {"choice": "A", "strength": 2, "why": "A is clearer about the real speedup (three times per page, not fifty) and about where Tesseract still makes sense; B is accurate but terse and jumps between topics."},
+  "thesis_A": "Tesseract's line recognizer can run exactly on a GPU and read much better with a tighter crop and six minutes of fine-tuning, though PP-OCRv6 is still better for English.",
+  "thesis_B": "Tesseract's LSTM now runs on GPU with identical output, and a quickly fine-tuned model cuts real-scan errors by 25 to 30% even in stock Tesseract.",
+  "missing": {"A": "A compact table of error rates across stock, cleaned, word-list and fine-tuned variants.", "B": "An honest end-to-end per-page speed comparison; it admits the GPU numbers aren't like-for-like but never gives the real figure."}
+},
+"pair-3": {
+  "findings_not_log": {"choice": "A", "strength": 1, "why": "Both lead with results, but A's every heading is a claim and it drops B's exploratory aside about centring and cone geometry."},
+  "newcomer_follows": {"choice": "A", "strength": 2, "why": "A explains embeddings, Matryoshka truncation and both metrics from scratch, while B leans on prior blog posts and coordinate-variance asides."},
+  "read_to_end": {"choice": "B", "strength": 1, "why": "B's closing table, with index sizes at 100M papers, is the most satisfying payoff in either post."},
+  "overall": {"choice": "A", "strength": 1, "why": "A delivers one sharp thesis (quantize all dimensions to 2 bits rather than truncate) with clear limits; B is richer but more diffuse, though its table nearly evens it out."},
+  "thesis_A": "Quantizing every SPECTER3 dimension to 2 bits gives 260-byte vectors within 0.002 of full precision, which beats truncating dimensions at every budget.",
+  "thesis_B": "Every SPECTER3 storage size from 32 bytes to 4 KB keeps most recall, with 2-bit remex codes or a binary index reranked by 4-bit codes matching float.",
+  "missing": {"A": "A summary table of formats, bytes and scores like B's.", "B": "A one-line explanation of why quantizing beats truncating, plus fewer dependencies on earlier posts."}
+},
+"pair-4": {
+  "findings_not_log": {"choice": "B", "strength": 1, "why": "B is strictly organised around measured claims, while A frames things through the narrator's sessions, though A also reports findings rather than steps."},
+  "newcomer_follows": {"choice": "A", "strength": 2, "why": "A explains why embeddings struggle on ArguAna, what the vocabulary gap is (heart attack vs myocardial infarction) and what Sinkhorn does in plain terms."},
+  "read_to_end": {"choice": "A", "strength": 2, "why": "A has a memorable idea (the model reads the collection like a person and writes its observations as code) that pulls you through."},
+  "overall": {"choice": "A", "strength": 2, "why": "A gives an insight and a fair accounting of the trade-offs against CDE; B is rigorous and has a sharper methodological lesson but is denser and drier."},
+  "thesis_A": "An LLM can beat or match a neural retriever by reading a specific collection, spotting its structure and writing that down as code, at the cost of generality.",
+  "thesis_B": "Non-neural hand-written rankers tie the neural baseline on small BEIR sets, and the label-trained gains above Astra mostly come from test queries that copy training ones.",
+  "missing": {"A": "The practical methodological lesson about grouped validation folds and reporting non-twin scores.", "B": "An intuition for why reading the corpus works, and a results table."}
+}}

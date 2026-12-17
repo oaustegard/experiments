@@ -1,0 +1,38 @@
+{
+  "pair-1": {
+    "findings_not_log": {"choice": "B", "strength": 3, "why": "B opens with a claim and organizes sections around results, while A walks through who did what in which session, including how Fable's brief was written."},
+    "newcomer_follows": {"choice": "B", "strength": 2, "why": "B defines the datasets, the task and label-free vs label-based before using them; A packs Opus-vs-Fable numbers into dense paragraphs that are hard to hold."},
+    "read_to_end": {"choice": "B", "strength": 2, "why": "B moves toward a lesson about leaky validation; A reads as a long side-by-side scorecard."},
+    "overall": {"choice": "B", "strength": 2, "why": "B gives a usable thesis and actionable advice, while A is a thorough but log-shaped comparison of two runs."},
+    "thesis_A": "Two Claude sessions wrote non-neural retrievers that beat CDE on ArguAna and tie it elsewhere, but much of the label-based gain comes from test claims that duplicate training claims.",
+    "thesis_B": "Hand-written term-count rankers can match a neural retriever on small BEIR sets, and gains from training labels mostly come from test queries that nearly repeat training queries, which grouped validation folds expose.",
+    "missing": {"A": "A clear upfront statement of why a reader should care, and a takeaway about what to do differently.", "B": "A compact results table so the 'about 74/73/38' numbers can be compared at a glance."}
+  },
+  "pair-2": {
+    "findings_not_log": {"choice": "A", "strength": 1, "why": "A is tightly organized as claims with evidence; B also uses finding headings but slips into first-person build narration ('I built Tesseract 5.3.4 from source')."},
+    "newcomer_follows": {"choice": "B", "strength": 2, "why": "B explains why things work (why a tighter crop helps, why the page is only 3x faster, what the word lists fix), which a newcomer needs."},
+    "read_to_end": {"choice": "B", "strength": 2, "why": "B has a voice, a hook and concrete details like 'Itwas' and dot-matrix damage that keep it moving."},
+    "overall": {"choice": "B", "strength": 2, "why": "B is more informative and more honest about end-to-end page speed, and gives a clear when-to-use section, though it runs longer."},
+    "thesis_A": "Tesseract's line recognizer now runs on a GPU with identical output, and a six-minute fine-tune cuts real-scan errors by about 30% even in stock Tesseract.",
+    "thesis_B": "Tesseract can be ported to the GPU with bit-exact output and made noticeably more accurate through cropping, word lists and a quick fine-tune, though PP-OCRv6 is still better for English.",
+    "missing": {"A": "Whole-page end-to-end speed against stock Tesseract, since it says the numbers are not like-for-like but never gives a comparable one.", "B": "A summary table of the CER numbers across stock, cropped, word-list and fine-tuned variants."}
+  },
+  "pair-3": {
+    "findings_not_log": {"choice": "B", "strength": 1, "why": "B is framed around a single result and a gap it fills; A opens with 'I ran...' and covers more of what was tried, though it is also mostly findings."},
+    "newcomer_follows": {"choice": "B", "strength": 2, "why": "B explains what an embedding is, the storage options and the two metrics before the numbers; A assumes more background."},
+    "read_to_end": {"choice": "A", "strength": 1, "why": "A's explanation of why centring stopped mattering and its summary table of sizes at 100M papers are more interesting to chew on."},
+    "overall": {"choice": "B", "strength": 1, "why": "B states one clear takeaway and its limits, though A's table is the single most useful artifact in either post."},
+    "thesis_A": "SPECTER3 binary codes work best with a float query, rotation helps only slightly, and 2-bit remex or a 4-bit rerank recovers essentially full float recall at a fraction of the size.",
+    "thesis_B": "Quantizing all 1,024 SPECTER3 dimensions to 2 bits (260 bytes) loses almost nothing and beats truncating to fewer float dimensions.",
+    "missing": {"A": "A plain explanation for non-specialists of what an embedding index is and why bytes per paper matter.", "B": "A single table of formats, sizes and scores, like A's, to see the whole trade-off at once."}
+  },
+  "pair-4": {
+    "findings_not_log": {"choice": "A", "strength": 1, "why": "A is organized strictly as findings with caveats; B is also findings-driven but is narrated in first person around the two sessions."},
+    "newcomer_follows": {"choice": "B", "strength": 2, "why": "B explains why each trick works, e.g. embeddings find the debate but not the reply, and heart attack vs myocardial infarction, so a newcomer understands the mechanism."},
+    "read_to_end": {"choice": "B", "strength": 2, "why": "B has a story arc and a clear idea (models read the collection and encode its structure as code) that pulls you through."},
+    "overall": {"choice": "B", "strength": 1, "why": "B is more readable and gives a memorable explanation of why this works, while A gives sharper methodological advice; B wins narrowly."},
+    "thesis_A": "Hand-written term-count rankers can match a neural retriever on small BEIR sets, and gains from training labels mostly come from test queries that nearly repeat training queries.",
+    "thesis_B": "A language model can beat or match a neural retriever with plain code because it reads a collection, notices how it is built, and writes those observations down as rules.",
+    "missing": {"A": "An intuitive explanation of why hand-written rules can beat an embedding model, beyond the ArguAna case.", "B": "The actionable lesson about validating label-based gains, e.g. grouped folds and reporting non-twin scores, plus a results table."}
+  }
+}

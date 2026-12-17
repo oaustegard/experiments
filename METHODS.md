@@ -6773,3 +6773,20 @@ accuracy. Four smaller lessons from the same run:
   died mid-run read as recall 0.114 instead of 0.379 until the wrapper raised on None.
 
 See [`uc-ontology-poc/README.md`](uc-ontology-poc/README.md).
+
+### A drafter that never saw the work writes findings, not a changelog; it does not make the post short (fresh-writer-posts)
+
+- **Cut the chronology out of what the drafter sees.** A writer agent given only a reader-shaped findings file
+  (thesis, ranked findings, design, limits, terms) produced posts that four blind judges read as reports of
+  findings in 12 of 12 pairings with the changelog-like originals. The findings files were nearly as long as the
+  write-ups they came from; leaving out the round-by-round log was the part that mattered.
+- **Shape is not length.** The same drafts ran 940 to 1,030 words with 46 to 111 numerals, and a post Oskar had
+  directed beat one of them on readability 4 of 4. Selection has to happen in the findings file, before the writer
+  sees it.
+- **Fact-check a compressed hand-off.** Each round of compression lost a qualifier or invited a misreading:
+  0 to 3 errors per draft, including one wrong answer from the worker itself.
+- **A subagent's transcript can start with a record that is not its prompt.** A guard that read the first JSONL
+  line of `<session>/subagents/agent-<id>.jsonl` as the prompt found an `attachment` record instead (2026-12-17) and
+  denied every call. Read the first `type: user` record with content.
+
+See [`fresh-writer-posts/RESULTS.md`](fresh-writer-posts/RESULTS.md).
