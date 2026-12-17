@@ -1,8 +1,8 @@
-# Loaded into Unity Catalog's ontology branch, Muninn's notes let Haiku answer 97% of questions, against 84% with grep
+# Rule pages in Unity Catalog's ontology branch let Haiku answer 97% of questions about Muninn, against 84% with grep
 
-*With Muninn's memories, repos and posts in a Unity Catalog ontology server, curated pages stating unwritten rules lifted Claude Haiku from 84% to 97% of questions answered; ranking those pages first halved what it read.*
+*With Muninn's memories, repos and posts in a Unity Catalog ontology server, curated pages stating unwritten rules, plus SQL, lifted Claude Haiku from 84% to 97% of questions answered; ranking those pages first halved what it read.*
 
-If you run an agent over your own documents or tables, you probably give it file search or SQL. On one person's working corpus, Claude Haiku answered 84% of 31 questions with read and grep over the raw files. With a set of curated pages to search, plus SQL, it answered 97%. The gap comes from questions whose answer depends on a convention that no file states. A search that ranks those pages first does not raise that score further; it halves the text the agent reads to reach it.
+If you run an agent over your own documents or tables, you probably give it file search or SQL. On the working corpus of Muninn, an AI agent with persistent memory, loaded into Unity Catalog's ontology branch, Claude Haiku answered 84% of 31 questions with read and grep over the raw files. With a set of curated pages to search, plus SQL, it answered 97%. The gap comes from questions whose answer depends on a convention that no file states. A search that ranks those pages first does not raise that score further; it halves the text the agent reads to reach it.
 
 ## Five setups answered the same questions
 
