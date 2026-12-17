@@ -24,4 +24,4 @@
    The draft leaves out that the 150 claims without a twin (by the cosine-0.5 definition) still gain, from 70.57 to 75.18. A reader could infer that every claim without a twin loses. The 104 claims are a stricter split, and making it needs the test qrels.
    Source: source-RESULTS-fable.md, Findings 5.
 
-Count: 3 errors, 2 misleading omissions.
+Count: 3 errors, 2 misleading omissions. Error 1 (the dates) did not stand: the session ran both attempts on 2026-12-06 (see the brief's Answers addendum), so 2 errors held.

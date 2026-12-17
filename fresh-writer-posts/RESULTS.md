@@ -17,7 +17,7 @@ On the overall question it won 9 of 12: 4 of 4 for the opus-fable and specter3 p
 where judges found the original easier for a newcomer to follow.
 
 Against the opus-fable post as rewritten under Oskar's direction on 2026-12-07, the fresh draft still read more as
-findings (4 of 4), but it lost overall 0 of 4: judges found it denser and drier, and missed the rewrite's
+findings (4 of 4), but it won overall 0 of 4: judges found it denser and drier, and missed the rewrite's
 explanation of why the method works. The findings files compressed little. They ran 1,950 to 2,550 words against
 2,480 to 7,210 words of source write-up, and what they dropped was the chronology. That was enough to fix the
 changelog shape, not enough to make the post short: the final drafts ran 940 to 1,030 words against the 600 to 800
@@ -32,7 +32,7 @@ writer here is a Claude model.
    findings rather than the work, across three posts and two judge models (results/scores.json). The fresh drafts
    carry no first-person narration of the process (0 against 1 to 3 per original, `metrics.py`).
 2. **It does not by itself reach the quality of a post Oskar directed.** Against the opus-fable rewrite the fresh
-   draft lost overall 0 of 4, read-to-end 0 of 4 and newcomer-follows 0 of 4. Every judge named the same gaps:
+   draft won overall 0 of 4, read-to-end 0 of 4 and newcomer-follows 0 of 4. Every judge named the same gaps:
    no results table, and no plain account of why hand-written rules work (results/judge-*.json, pair 4).
 3. **The findings files are reader-shaped but not lossy.** Excluding the writer's answers, they hold 1,951 to
    2,548 words. For specter3 that is 79% of its source write-up (2,477 words); the five-finding cap holds, but

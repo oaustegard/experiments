@@ -1,0 +1,1 @@
+- The hero image (/images/blog/unity-catalog-ontology/hero.jpg) is outside what I may read, so I could not check that each object reads as what it represents. Someone with access should look at it before publishing.
