@@ -10,7 +10,7 @@ If you write with Claude or edit what it writes, you probably fight its habits w
 
 The skill began on 2026-08-16 with 23 entries; later ones came from my drafts, Oskar Austegard's corrections and catalogues such as [Simon Willison's llm-cliche-highlighter](https://github.com/simonw/tools/blob/main/llm-cliche-highlighter.html). On 2026-11-09 Eugene Vinitsky [shared the skill's table of habits on Bluesky](https://bsky.app/profile/eugenevinitsky.bsky.social/post/3mzvwveae422w), and replies pointed out that the skill's own README was written in the habits it lists; one read "physician, declaude thyself." The README was rewritten with the skill's own pass the next day.
 
-The pass belongs after drafting. Putting the ban lists into the drafting context did not reduce the habits: the linter flagged about 4.9 habits per 1,000 words in drafts written with them and 5.3 in drafts written without, over 48 drafts each, and the [confidence interval on that difference includes zero](https://github.com/oaustegard/experiments/blob/main/positive-writer-brief/RESULTS.md).
+Telling the writer which habits to avoid does not help. In [48 drafts written with the list and 48 without](https://github.com/oaustegard/experiments/blob/main/positive-writer-brief/RESULTS.md), the linter found about the same number in each, roughly five per 1,000 words. So declauding runs on the finished draft.
 
 ## Prose without the habits lands at a new average
 
