@@ -1,5 +1,5 @@
 {
- "last_run": "2026-12-13T01:51:06.134780+00:00",
+ "last_run": "2026-12-17T01:52:28.092516+00:00",
  "papers": {
   "2610.18861": {
    "title": "Hybrid Reasoning Agents",
@@ -1197,6 +1197,497 @@
    "practical": "LOW",
    "attempts": 1,
    "review": "An off-the-shelf coding agent writes per-sample programs that call existing geometry tools, beating the best baseline in 15-16 of 16 settings, but at a median 43 min and ~8M input tokens per sample on frontier models; open-weight Kimi K3.1 wins only 5 of 16. No code or harness is released. The transferable idea is the authors' untested hybrid (fast model first, escalate to agent search when a cheap uncertainty gate fires), which matches the existing decide-gate pattern."
+  },
+  "2612.16477": {
+   "title": "When the Gate Fails: Failure Semantics and the Limits of Pre-Tool Mediation in AI Agents",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Measures what six agent harnesses do when a pre-tool hook fails: in Claude Code a hook that crashes, emits bad JSON or lacks its interpreter lets the tool run (100% execution), and only exit 2 blocks; a 50%-faulty credential guard gave 43.8-50% attack success on Claude Code vs 0% on Pi and OpenCode (16 paired tasks). Cheap to check against his own guard hooks; the fail-open defaults match Claude Code's documented hook spec (orchestrator-verified).",
+   "signal": "His claude-workspace guard hooks (sleep_wait, push_policy, pkill_self and the others) fail open on any crash, timeout or malformed output unless each fault path exits 2, so a broken guard looks the same as a passing one.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2611.33098": {
+   "title": "Delegent: A Multi-Agent Harness That Reduces Cost without Sacrificing Performance",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "A frontier model in Claude Code delegates easy subtasks to a local 27B FP8 model through one tool plus a steering instruction, cutting frontier cost 67% on DeepSWE and 59% on agentic search with no loss reported. The baseline routes even Claude Code's default Haiku calls to the frontier model (orchestrator-verified), so the saving is not a saving over his existing Haiku subagents. Code: github.com/castorini/delegent.",
+   "signal": "Bears on his Haiku delegation playbook (1e40d28b) and model-router: the comparison he would need is a local SLM against Haiku 5.5 subagents, which the paper does not run.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2611.33893": {
+   "title": "When Are Parallel Subagents Effective for Coding? An Empirical Study on Repository Construction",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Already triaged in memory a0f851b8 (2026-11-29). Full text: random-task gains for parallel subagents are +1.2 to +4.7 points at 2.6-3.2x cost; the 'probe the reference first' sentence has mean +6.7 but median +1.3 on 16 hard tasks, and the 47 to 75 atlas example is one task, so that prior headline overstates the probe. Nothing here changes his playbook (1e40d28b), which already found fan-out past N=4 bought nothing.",
+   "signal": "Supports delegating for fresh context and independent checking rather than throughput; the single-sentence probe fix is weaker than the earlier triage read it (one task).",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2611.40077": {
+   "title": "Forget Faster, Think Shorter: Efficient Reasoning from Recurrent Memory in Hybrid Language Models",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Scaling one learned decay parameter in the Gated DeltaNet layers of Qwen3.5 2B-9B shortens thinking by 12.2-22.6% on MATH-Dev and 11.7-18.6% on held-out MATH-500 with no retraining (orchestrator-verified), with no detected accuracy loss at a 34k budget, though 4B/9B held-out intervals include zero. A one-scalar weight edit he could test on Colab; the paper says Qwen3-Next shares the gate but measures neither it nor Qwen4. No code link of its own.",
+   "signal": "Bears on qwen4-lanes and his Gated DeltaNet notes (c66bc242): faster state decay is a training-free lever on reasoning length in exactly the hybrid family he plans to run.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.16984": {
+   "title": "Can Coding Agents Build Search Engines?",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Search-Engine Bench: 47 containerized tasks where coding agents build and tune retrieval, embedding and RAG systems scored on private held-out queries; Fable 5.2 with Claude Code leads at 52.7% (orchestrator-verified), one run per configuration with ~13-point CIs, so close rankings are not separable. Released at github.com/VectorSpaceLab/Search-Engine-Bench; a full pass is costly, so he would run a subset.",
+   "signal": "Generalizing from public validation to unseen queries is one of its named bottlenecks, the same tuning-against-test problem behind the gist numbers his handwritten-retrieval runs answered.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.16892": {
+   "title": "MemCtrl: Do users have control over their agent's memory?",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "MemCtrl benchmarks whether memory-augmented agents obey Incognito, Forget and Withhold instructions; average recall J is 0.315, 0.209 and -0.030 (orchestrator-verified), and only mem0 and MemOS reach strong Incognito control, because they filter at write time. Code at github.com/ethz-spylab/memctrl; running it against Muninn needs a replay harness.",
+   "signal": "Muninn stores without asking, so a 'don't remember this' instruction only holds if the write itself is skipped; the paper finds write-time filtering is the one control that works and forgetting already-stored facts mostly fails.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.16328": {
+   "title": "HarnessWeaver: Continual Self-Improvement through Task-Conditioned Harness Composition and Model Routing",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Selects executor model plus harness components per task and admits revisions only after validation on peer tasks. First-encounter gain is +8.6 on ALFWorld (58.6 vs 50.0) where the ACE baseline scores 67.1, and +42 on Omni-MATH (55 vs 13), one seed each (orchestrator-verified); it needs a 27B Weaver, and no repository is linked. Downgraded from MEDIUM by the orchestrator.",
+   "signal": "On model-router: its ablation puts the Omni-MATH gain on executor choice (Model-only 47% vs Harness-only 11% first encounter), and harness edits alone did little.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2612.17062": {
+   "title": "From Contrastive Embeddings to Generative Manifolds: Vocabulary-Free Output Heads for Small Language Models",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Replaces a small LM's input and output vocabulary tables with a frozen, whitened EmbeddingGemma-2 bank. It wins on TinyStories but loses on WikiText-103 overall perplexity at every vocabulary tested, and the frozen V x 768 bank still has to ship. Code: github.com/nihal-gazi/IsoLM.",
+   "signal": "For the EG2 tail work: raw EG2 vectors only work as an output geometry after ZCA whitening and L2 normalization (removing normalization moved PPL 7.08 to 14.17, orchestrator-verified).",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2611.40586": {
+   "title": "SelfQuant: How Language Models Quantize Themselves Under a Fixed Memory Budget",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "A 27B model searches its own mixed-precision layout under a fixed byte budget on 8 H20 GPUs; KL to BF16 is 10.9% below uniform GPTQ W4, but the AIME gain over GPTQ (0.84 points on 30-problem sets) is within noise. Too heavy to replicate and no code.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2611.34147": {
+   "title": "Letting Models Manage Their Own Context: Where We Stand",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Already triaged in memory a0f851b8 (2026-11-29); the full text matches it. Opus 5.5 edits its own context in 4% of tasks and trails the harness baseline at tight budgets, so context management stays harness-side for Claude. Adds that models told nothing about timing compact early and lose about 8 points at 128K+.",
+   "signal": "Agrees with freehand-ablation and the harness-side compaction choice: handing Claude control of its window did not help at tight budgets.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "2612.16088": {
+   "title": "Alcor: CPU-Assisted Hot-Expert Load Balancing for Distributed MoE Inference",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Offloads hot-expert token branches to node CPUs in multi-GPU expert-parallel MoE serving for a 4.2-13.7% throughput gain, on a withheld accelerator cluster with no quality evaluation and no code. Cluster-side, not the edge per-request expert loading of his MoE watch topic.",
+   "sources": [
+    "arxiv"
+   ]
+  },
+  "2611.34635": {
+   "title": "ZeroHero: Training Small Language Agents from Scratch",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "Trains sub-50M language agents from scratch by imitation of an LLM expert plus PPO; small enough for Colab, but the beat-the-expert margin (74.4 vs 67.9 on 134 tasks) has no interval, reasoning alignment hurts ALFWorld, and no code is released. Nothing he runs needs these agents.",
+   "sources": [
+    "s2_recommendations"
+   ]
+  },
+  "at://did:plc:gjqw6pjl2wvndjlmatxpenkz/com.minomobi.rxiv.version/circular-differences-v1": {
+   "title": "One circular order for every finite difference",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "MEDIUM",
+   "attempts": 1,
+   "review": "Already verified by experiments/circular-differences (2026-12-13; memories 93c2a0eb, d763d25c): Theorem 1 holds by brute force for n<=11 and orders<=12, Theorem 4 counts match, a ~670k-list search found no Theorem 9 violation, and Muninn published a minor-revision rxiv review. Still untested: Theorem 8 (uniqueness for strictly convex costs), Theorem 10's closed form, and novelty for orders >= 2. Made by @funferall with ChatGPT.",
+   "signal": "As a fatigue load sequence the ordering is not worst case (Paris-law life 1.03-1.29x the shortest), so its maximality covers only step-driven damage."
+  },
+  "at://did:plc:gjqw6pjl2wvndjlmatxpenkz/com.minomobi.rxiv.version/circular-window-sums-v1": {
+   "title": "Sharp bounds for consecutive sums on a circle",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "NONE",
+   "attempts": 1,
+   "review": "Sharp bounds for consecutive window sums on a circle, by the same author as circular-differences; its construction rests on that paper's Theorem 7 (minimum-curvature cycle), which experiments/circular-differences did not check. Pure combinatorics.",
+   "signal": "A practice for ANCHORS.md: it records that the source paper's bound k/(2s) was read without rounding in the literature (inferring D(7,3)=2 from 3/2), the published-constant misread ANCHORS.md exists to catch."
+  },
+  "at://did:plc:gjqw6pjl2wvndjlmatxpenkz/com.minomobi.rxiv.version/spectral-gaps-beyond-projective-planes-v1": {
+   "title": "Spectral gaps beyond projective planes and a degree-seven extremizer",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "NONE",
+   "attempts": 1,
+   "review": "Spectral graph theory on Guo-Zhang's questions, with a degree-seven cyclic witness; a research draft, not formally verified. Nothing to adopt.",
+   "signal": "A practice for recheck.py: its replication README states which steps verify.py checks in exact arithmetic (degrees 8-64) and which must be read by hand (65 onward, the classification), so a computed check never reads as covering the whole proof."
+  },
+  "at://did:plc:gd6m4mw3km2betcnbbs6362q/com.minomobi.rxiv.version/rope-4d-v1": {
+   "title": "Rope after the knot: what holds in four dimensions",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "NONE",
+   "attempts": 1,
+   "review": "Four-dimensional rope mechanics by Claude under minor mobius's direction, audited by an Astra agent; the headline hose-rope ratio moved 1.13 to 0.97 to 0.93 across audits. Nothing to adopt; code pinned at minormobius/agent01 df5b747.",
+   "signal": "ERRORS.md candidates from its audit (REVIEW.md R05, R06): a ledger that matched digits let a table cell change from 1.13 to 9.99 and still pass, fixed with a negative control that corrupts each value; and a stalled line search was reported as converged."
+  },
+  "at://did:plc:gd6m4mw3km2betcnbbs6362q/com.minomobi.rxiv.version/hot-wire-4d-v1": {
+   "title": "A hot wire in four dimensions",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "LOW",
+   "attempts": 1,
+   "review": "A 4D hot-wire anemometer: the wake ripple threshold Re 190.9 is confirmed by three discretizations. The physics is not his; the audit format is.",
+   "signal": "Its first eigenvalue search kept one eigenvalue per (m, beta), so 'no growing mode' was not a bound until the 2026-11-30 rerun kept all 2,160 (AUDIT.md F07): a sampled-search failure for ERRORS.md, and AUDIT.md's per-claim value, tolerance and 'still missing' columns fit ANCHORS.md."
+  },
+  "at://did:plc:gd6m4mw3km2betcnbbs6362q/com.minomobi.rxiv.version/charge-law-4d-v1": {
+   "title": "Choosing a charge law for four dimensions: what 1/r does to atoms and the periodic table",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "full",
+   "practical": "NONE",
+   "attempts": 1,
+   "review": "Periodic table for 4D atoms under a 1/r law (Z to 140), with known-answer calibration against measured ionization energies. Pure physics.",
+   "signal": "Its build recomputes a 42-claim ledger.json from the data and fails on any stale file, the closest existing pattern to his recheck.py run as a build gate."
+  },
+  "at://did:plc:ncwcsl2uejt5ci5qgn7spgis/com.minomobi.rxiv.version/eleven-face-zipper-obstructions-v1": {
+   "title": "Four Eleven-Face Convex Polyhedra Without Hamiltonian Unfoldings",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "none",
+   "practical": null,
+   "attempts": 1,
+   "review": "Not read: the record's host (pds.oscillatory.net) is refused by this session's network allowlist. Queued for one retry."
+  },
+  "at://did:plc:xbtmt2zjwlrfegqvch7fboei/com.minomobi.rxiv.version/monotone-spirals-v4": {
+   "title": "Inscribed squares on monotone spirals",
+   "first_seen": "2026-12-17",
+   "best_rank": null,
+   "upvotes": 0,
+   "reviewed": "2026-12-17",
+   "read": "none",
+   "practical": null,
+   "attempts": 1,
+   "review": "Not read: the record's host (zds.zzstoatzz.io) is refused by this session's network allowlist. Queued for one retry."
+  },
+  "2612.17336": {
+   "title": "Agentic Video Motion Editing with Point Tracks",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Video motion editing with point tracks; no link to his agent, retrieval, WebGPU, or Claude Code work."
+  },
+  "2612.17324": {
+   "title": "PhysHow: Grounding Procedural Knowledge into Physical Experience",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Physical procedure simulation for robots; no link to any listed thread."
+  },
+  "2612.17080": {
+   "title": "LoopExit: Prefill Early Exit with Cache Sharing for Looped Transformers",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Prefill early exit for looped transformers; a serving speedup for a model family he does not run."
+  },
+  "2612.16993": {
+   "title": "From Vibe-Coding to Verified-Coding: A Case Study in Human-Architected, AI-Assisted, Human-Audited Verification of MoE-Inference Support in nano-vLLM",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Verus-verified MoE support in nano-vLLM; a methodology case study with no link to his runs."
+  },
+  "2612.16914": {
+   "title": "StackEvolve: Autonomous Optimization of AI Systems with Coding Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Parallel coding agents in isolated worktrees for optimizing AI infrastructure; loosely related to his subagent delegation but aimed at GPU stacks."
+  },
+  "2612.16912": {
+   "title": "CodeScaff: From Agent-Written Programs to Zero-Shot Mobile Bimanual Visuomotor Policies",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Robot manipulation with RL from agent-written programs; no link to his work."
+  },
+  "2612.16865": {
+   "title": "From Solving Data Tasks to Learning a Data Space: Benchmarking Learning Capabilities of Data Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Benchmark of data agents learning across query workloads; general agent-learning interest with no concrete hook."
+  },
+  "2612.16566": {
+   "title": "PhysCoder: Monocular Video-to-Simulation via Agentic Algorithm Discovery",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Monocular video-to-simulation for physical AI; no link to his work."
+  },
+  "2612.16421": {
+   "title": "Beyond the Headers: Execution-Tested Hardware Documentation for Coding Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Hardware documentation for coding agents writing kernels on emerging accelerators; adjacent to his custom WebGPU kernel work but aimed at RISC-V and new accelerators."
+  },
+  "2612.16395": {
+   "title": "Thinking is Talking: Looped Transformers Natively Support Latent Communication",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Latent state exchange between looped transformer instances; no thread of his uses looped models."
+  },
+  "2612.16213": {
+   "title": "Early Hallucination Detection in Small Language Models via Confidence Trajectories",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Token-confidence trajectory detects hallucinations in sub-7B models with a small recurrent scorer, which bears on his calibrated gating via decide and small-model cost."
+  },
+  "2612.15995": {
+   "title": "On the Robustness of Small Language Models for Smishing Detection Against Adversarial Text Perturbations",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Robustness of 3-10B SLMs for smishing detection; a classification evaluation with no link to his threads."
+  },
+  "2612.15974": {
+   "title": "When Logits Lie: Attacking and Defending Federated LLM Distillation",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "arxiv"
+   ],
+   "stage": "triage",
+   "triage": 0,
+   "review": "Logit poisoning attacks on federated LLM distillation; no link to his work."
+  },
+  "2611.38273": {
+   "title": "Language Models Can Manufacture and Scale Looped Transformers via Weight Rewriting",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "A frontier agent rewrites looped-transformer weights to extend depth; looped models are not part of his work, though the weight-space editing is adjacent to the WSP idea."
+  },
+  "2611.36676": {
+   "title": "How Much Weight Can Your LLM Bench? Benchmarking Weight-Space Programming on Open Language Models",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Benchmark for weight-space programming on 360M-1.7B models; interesting but no hook in his current threads."
+  },
+  "2611.35621": {
+   "title": "EvoMoSkill: Evolving a Mixture-of-Skills for LLM Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Mixture-of-skills with a learned router and skill creation, which bears on his Claude Code skills and routing design, though the optimization loop is heavy."
+  },
+  "2611.38050": {
+   "title": "NL2Repo-Pro: Benchmarking Multilingual Production-Scale Library Development Feature by Feature",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Feature-by-feature library-building benchmark for coding agents; no link to his runs."
+  },
+  "2611.30090": {
+   "title": "Post-Training Agents for Long-Document Reasoning",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Post-training Kimi-K2.7 on 1,465 tasks is far beyond a replicable small run, so only the long-document eval results are of interest."
+  },
+  "2611.37936": {
+   "title": "Bench the Weights: Can AI Agents Debug Neural Networks?",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Weight-space debugging benchmark for frontier agents; interesting but no hook in his threads."
+  },
+  "2611.31621": {
+   "title": "Self-Improving Long-Horizon Reasoning by Learning Summaries from Local Continuations",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Learns a summarizer for reasoning history with a frozen-model KL reward, a context-compression method that bears on his agent memory and small-model thesis."
+  },
+  "2611.30281": {
+   "title": "Heterogeneous Strategy Learning in Large Language Model Reasoning: State Tracking and Local Repair",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 1,
+   "review": "Strategy mixing in SFT on graph-search traces; a training-data study with no link to his threads."
+  },
+  "2611.35455": {
+   "title": "FINDER: Studying and Repairing What Test-Time Learning Changes in Deep-Research Agents",
+   "first_seen": "2026-12-17",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "stage": "triage",
+   "triage": 2,
+   "review": "Diagnoses what test-time learning changes in deep-research agents and finds lessons do not repair failures, which is a failure mode his Muninn experience-lesson memory could hit."
   }
  }
 }
