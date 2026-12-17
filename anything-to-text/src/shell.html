@@ -105,6 +105,8 @@ button.ghost:disabled { color: var(--a2t-faint); border-color: var(--a2t-line); 
 .page .hdr-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 .src { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--a2t-line); color: var(--a2t-dim); }
 .src.ocr { color: var(--a2t-accent); border-color: color-mix(in srgb, var(--a2t-accent) 45%, transparent); }
+/* a long document is a long list of cards: the browser skips layout and paint of the ones far off screen */
+#pages > .page { content-visibility: auto; contain-intrinsic-size: auto none auto 480px; }
 .page .cols { display: flex; gap: 16px; margin-top: 8px; align-items: flex-start; --pw: clamp(260px, 32%, 640px); }
 /* two readings side by side need the room: a narrower preview (click still zooms it) */
 .page .cols.has-cmp { --pw: clamp(240px, 24%, 460px); }
@@ -309,7 +311,6 @@ mark.d { background: color-mix(in srgb, var(--a2t-cmp-a) 24%, transparent); colo
           </div>
         </div>
         <div><label class="field" for="dpi">PDF DPI</label><input id="dpi" type="number" value="200" step="50" min="72" max="400"></div>
-        <div><label class="field" for="batch">Batch size</label><input id="batch" type="number" value="10" step="1" min="1" max="50"></div>
         <div>
           <label class="field" for="columns">Columns</label>
           <select id="columns">
@@ -345,8 +346,8 @@ mark.d { background: color-mix(in srgb, var(--a2t-cmp-a) 24%, transparent); colo
         </div>
       </div>
       <div class="runbar">
-        <button id="run" class="primary" disabled>Run batch</button>
-        <button id="continue" class="ghost" disabled>Continue</button>
+        <button id="run" class="primary" disabled title="Read every page that is not read yet; new files start on their own">Run</button>
+        <button id="stop" class="ghost" disabled title="Stop after the page being read; Run goes on from there">Stop</button>
         <button id="estimate" class="ghost" disabled>Estimate</button>
         <button id="reset" class="ghost" disabled title="Clear the results and keep the files, to read them again">Clear results</button>
         <button id="clear" class="ghost" disabled title="Remove the files and their results">Clear</button>

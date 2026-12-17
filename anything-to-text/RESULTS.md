@@ -148,8 +148,67 @@ and built cleanly; edits on both sides refused both until `--force`. The page
 now opens with a comment naming this directory and the `--pull` step, so a
 session editing it in the site repo sees where the sources are.
 
+## Iteration 5 — one continuous run in flat memory (2026-12-17)
+
+A 113-page scanned report (CIA-RDP78T03194A000300010011-0, *Studies in
+Intelligence*: one CCITT 1-bit image of 2544 x 2637 per page, no text layer)
+crashed Safari on an iPhone partway through. Three things grew with every page
+read and none was released before the end of the run:
+
+- **pdf.js page objects.** Rendering a page decodes its scan into an image that
+  the page proxy keeps in `page.objs` until `page.cleanup()` is called, and the
+  page never called it: about 27 MB per page of this scan, held outside the
+  JavaScript heap where the collector does not count it.
+- **Canvases.** Each page made a 200 DPI render (about 15 MB), six 1024 px
+  tiles, orientation copies and a preview canvas. WebKit charges every canvas
+  that has not been collected against one budget for the page, and nothing
+  forced a collection between pages.
+- **Previews.** Each card held a 1600 px JPEG as a data URL string and every
+  `<img>` kept its decoded pixels, about 13 MB per page however far off screen.
+
+The ten-page batches with a Continue button were the workaround: a short wait
+between batches gave the collector a chance. They did not bound the pdf.js
+images or the previews, so a long document still ran out of memory.
+
+Changes, all in `src/ocr.js`:
+
+- `freeCanvas()` sets a canvas to 0 x 0 as soon as its reading is done, which
+  releases the backing store at once. It applies to the page render, the
+  unturned render after a rotation, the tiles, the orientation copies, the
+  bare render in the "annotations" layer and the preview canvas.
+- `releasePdfPage()` calls `page.cleanup()` and `doc.cleanup(true)` after each
+  page, so pdf.js drops the decoded scan and the worker's caches.
+- Previews are 1400 px JPEG Blobs behind object URLs, revoked when replaced or
+  cleared. An IntersectionObserver gives an `<img>` its source only within
+  1.5 screens of the viewport and removes it beyond that. Each `<img>` keeps
+  its size from `width`, `height` and `aspect-ratio`, so the layout does not
+  move. Cards have `content-visibility: auto`.
+- Batches are gone. `runAll()` reads every pending page from the moment files
+  are added. **Stop** ends the run after the current page and **Run** resumes
+  from there. Pages added during a run are read in the same run. The `batch`
+  URL key and the Batch size control are removed.
+
+Measured in headless Chromium on this machine, with PP-OCRv6 small (onnxruntime-web
+on the CPU) and auto-rotate on, on the first 16 pages of the report. Both builds
+read all 16 pages; the old one was opened with `batch=16` so that it would run
+them without stopping.
+
+| | old page | new page |
+|---|---|---|
+| browser RSS, after page 2 | 911 MB | 819 MB |
+| browser RSS, peak | 1,281 MB (rising about 25 MB a page) | 882 MB (flat, 729-882 MB) |
+| canvas pixels not yet collected, peak | 78 MB | 27 MB |
+| previews with a decoded source at the end | 16 of 16 | 3 of 16 |
+| characters per page | identical on all 16 pages | |
+
+At the old rate, 113 pages would have added about 2.5 GB. Stop after page 3,
+then Run, read the remaining pages in order. These numbers come from Chromium,
+which collects canvases sooner than WebKit does. The iPhone itself has not
+been tested on this build.
+
 ## Reusable
 
+- Long in-browser jobs over canvases: empty each canvas (`width = 0`) when done with it, call pdf.js `page.cleanup()` per page, keep previews as Blobs and decode only those near the viewport. Then no batching is needed.
 - `build.py` syncs both ways: `build.py` writes the page from `src/`, `--pull` writes `src/` from the page, `--check` exits 1 when they differ.
 - Pattern worth keeping: **two heavy single-file apps merged by giving each its
   own ES module + a CustomEvent router**, instead of namespacing/renaming every
