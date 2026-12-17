@@ -537,6 +537,80 @@ def conflicts(stmts: list[dict]) -> list[dict]:
     return out
 
 
+# ------------------------------------------------------------------ pairing by meaning
+# The sentence-skeleton key in align() files a statement outside the catalog with near-copies of its sentence only.
+# A clause restated in other words lands on another variable, and Z3 never compares the two. near_conflicts() pairs
+# each such statement with its nearest statements by sentence embedding and tests each pair as one variable.
+EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+_EMB, _EMB_CACHE = None, {}
+
+
+def embed(texts: list[str]):
+    """Unit-length sentence embeddings, cached on disk by text."""
+    global _EMB
+    import pickle
+    import numpy as np
+    f = CACHE / "emb_bge_small.pkl"
+    if not _EMB_CACHE and f.exists():
+        _EMB_CACHE.update(pickle.loads(f.read_bytes()))
+    todo = [t for t in dict.fromkeys(texts) if t not in _EMB_CACHE]
+    if todo:
+        if _EMB is None:
+            from sentence_transformers import SentenceTransformer
+            _EMB = SentenceTransformer(EMBED_MODEL, device="cpu")
+        for t, v in zip(todo, _EMB.encode(todo, normalize_embeddings=True, batch_size=32)):
+            _EMB_CACHE[t] = v
+        CACHE.mkdir(exist_ok=True)
+        f.write_bytes(pickle.dumps(_EMB_CACHE))
+    return np.array([_EMB_CACHE[t] for t in texts])
+
+
+def _dimension(s: dict) -> str | None:
+    """What a statement's value measures, so only comparable statements are paired: a period, a count or amount in
+    one unit, or a permission."""
+    if s["kind"] == "modal":
+        return "modal"
+    if s["kind"] in ("duration", "number") and not s.get("of") and isinstance(s.get("value"), (int, float)):
+        u = str(s.get("unit") or "").lower().strip()
+        if s["kind"] == "duration" or u in DAYS:
+            return "days" if _days(s) is not None else None
+        return "number:" + u.rstrip("s")
+    return None
+
+
+def near_conflicts(stmts: list[dict], k: int = 3, tau: float = 0.8) -> list[dict]:
+    """Pairs of statements from different sentences, at least one outside the catalog, that are among each other's k
+    nearest by sentence meaning (cosine >= tau), measure the same thing, bind an overlapping party and carry no
+    exception: tested in Z3 as if they set one variable. Returns conflicts of kind "near"."""
+    cand = [s for s in stmts if _dimension(s) and not s.get("exception")]
+    if len(cand) < 2:
+        return []
+    E = embed([_sent(s) for s in cand])
+    sim = E @ E.T
+    pairs = set()
+    for i, a in enumerate(cand):
+        for j in sim[i].argsort()[::-1]:
+            j = int(j)
+            if len([p for p in pairs if i in p]) >= k or sim[i, j] < tau:
+                break
+            b = cand[j]
+            if j == i or a.get("group") == b.get("group") or _dimension(a) != _dimension(b):
+                continue
+            if not (a["var"].startswith("other") or b["var"].startswith("other")) or a["var"] == b["var"]:
+                continue
+            if a["party"] != "both" and b["party"] != "both" and a["party"] != b["party"]:
+                continue
+            pairs.add(frozenset((i, j)))
+    out = []
+    for p in sorted(pairs, key=sorted):
+        i, j = sorted(p)
+        a, b = dict(cand[i]), dict(cand[j])
+        a["var"] = b["var"] = f"near@{a['id']}~{b['id']}"
+        if Model([a, b]).cores([a["id"], b["id"]], limit=1):
+            out.append({"ids": [a["id"], b["id"]], "kind": "near", "similarity": round(float(sim[i, j]), 3)})
+    return out
+
+
 # ------------------------------------------------------------------ judge
 
 def _ctx(text: str, quote: str, width: int = 350) -> str:

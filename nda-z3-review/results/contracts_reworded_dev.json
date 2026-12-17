@@ -1,0 +1,54 @@
+{
+ "split": "dev",
+ "k": 3,
+ "tau": 0.8,
+ "embed_model": "BAAI/bge-small-en-v1.5",
+ "cost_usd": 1.622,
+ "model_calls_by_effort_ran": {
+  "low": 483
+ },
+ "reword_failed": 0,
+ "copy_drift": {
+  "planted": 6,
+  "extracted": 6,
+  "caught_base": 6,
+  "caught_with_near": 6
+ },
+ "copy_flip": {
+  "planted": 2,
+  "extracted": 2,
+  "caught_base": 2,
+  "caught_with_near": 2
+ },
+ "reworded_drift": {
+  "planted": 6,
+  "extracted": 6,
+  "caught_base": 4,
+  "caught_with_near": 6
+ },
+ "reworded_flip": {
+  "planted": 2,
+  "extracted": 2,
+  "caught_base": 0,
+  "caught_with_near": 0
+ },
+ "originals_base": {
+  "documents": 3,
+  "z3_conflicts": 6,
+  "kept_flags": 0,
+  "documents_cleared": 3
+ },
+ "unplanted_flags_on_mutants_base": 3,
+ "originals_with_near": {
+  "documents": 3,
+  "z3_conflicts": 46,
+  "kept_flags": 0,
+  "documents_cleared": 3
+ },
+ "unplanted_flags_on_mutants_with_near": 6,
+ "reworded_total": {
+  "planted": 8,
+  "caught_base": 4,
+  "caught_with_near": 6
+ }
+}

@@ -91,3 +91,25 @@ def test_sentence_of_picks_the_copy_that_states_the_value():
     st = {"kind": "duration", "value": 12.0}
     i, sent = sentence_of(flat, "The Club may use the amount within", st)
     assert "(12)" in sent
+
+def test_near_pairs_a_restated_clause():
+    from pipeline import near_conflicts
+    a = S("a", var="other@aaa#n0", group="aaa", kind="duration", op="<=", value=30, unit="days",
+          sentence="The Distributor shall pay each invoice within thirty (30) days of receipt.")
+    b = S("b", var="other@bbb#n0", group="bbb", kind="duration", op="<=", value=90, unit="days",
+          sentence="Payment of every invoice by the Distributor is due no later than 90 days after it is received.")
+    c = S("c", var="other@ccc#n0", group="ccc", kind="duration", op="<=", value=10, unit="days",
+          sentence="The Company may audit the Distributor's records on 10 days' notice.")
+    found = near_conflicts([a, b, c], k=3, tau=0.75)
+    assert [set(x["ids"]) for x in found] == [{"a", "b"}]
+
+def test_near_skips_different_measures_and_parties():
+    from pipeline import near_conflicts
+    a = S("a", var="other@aaa#n0", group="aaa", kind="duration", op="<=", value=30, unit="days", party="A",
+          sentence="The Distributor shall pay each invoice within thirty (30) days of receipt.")
+    b = S("b", var="other@bbb#n0", group="bbb", kind="duration", op="<=", value=90, unit="days", party="B",
+          sentence="Payment of every invoice by the Distributor is due no later than 90 days after it is received.")
+    d = S("d", var="other@ddd#n0", group="ddd", kind="number", op="=", value=90, unit="percent",
+          sentence="The Distributor shall pay 90 percent of each invoice within thirty days of receipt.")
+    assert near_conflicts([a, b], k=3, tau=0.5) == []
+    assert near_conflicts([dict(a, party="both"), d], k=3, tau=0.5) == []

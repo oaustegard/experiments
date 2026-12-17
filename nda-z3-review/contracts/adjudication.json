@@ -95,5 +95,29 @@
    3
   ],
   "note": "Known contradictions and tensions 1-6 in terms/adjudication.json, against the eval rerun's kept flags. AzulSa's real issue from eval_run1 was dismissed by the judge as different situations in the rerun."
- }
+ },
+ "reworded_test_near_only": [
+  {
+   "doc": "ETELOS_INC_test",
+   "verdict": "false_alarm",
+   "why": "Tripath buying back inventory on termination does not require the Distributor to keep marketing; the two duties can both be met."
+  },
+  {
+   "doc": "ETELOS_INC_test",
+   "verdict": "real",
+   "why": "A tension a reviewer would want raised: 19.2 makes the Distributor indemnify Tripath for infringement claims, and 20.1 excludes either party's liability for consequential damages arising out of the Agreement, with no carve-out for the indemnity."
+  },
+  {
+   "doc": "HealthcareIntegratedTechnologiesInc_test",
+   "verdict": "false_alarm",
+   "why": "A duty to comply with law and a duty not to impair the Supplier's IP do not conflict as written; the judge supposed a law that compels disclosure."
+  }
+ ],
+ "reworded_test_base_new": [
+  {
+   "doc": "ClickstreamCorp_test",
+   "verdict": "false_alarm",
+   "why": "Delivering IP within a day of termination and a project schedule's Week 1 milestone are unrelated; not flagged in the round 8 run, whose Z3 pass found 20 rather than 24 candidates on the same cached extractions."
+  }
+ ]
 }

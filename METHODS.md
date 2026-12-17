@@ -4440,6 +4440,12 @@ reader often reads a sentence two ways), require a judge that dismisses a clash 
 verbatim, and compare conditioned statements with unconditional ones rather than treating a condition as a different
 situation. (`nda-z3-review/RESULTS.md` Findings 1-4)
 
+Copied plants flatter that pairing by sentence: they share wording by construction. Have a model reword each plant
+(rejecting rewrites that keep the original's skeleton or most of its words) and measure again. Reworded, the same 38
+held-out plants were caught 8 times. Pairing each off-catalog statement with its 3 nearest neighbours by sentence
+embedding (cosine 0.8 or more, same unit, overlapping party, set on dev and frozen) raised that to 20, for 3 more
+issues on the unmodified contracts, 1 of them real. (`nda-z3-review/RESULTS.md` Finding 11)
+
 ### ContractNLI labels follow conventions a prompt must state (nda-z3-review)
 
 A plain duty to return or destroy is "NotMentioned" for "may retain copies"; a residuals clause is not retention; a

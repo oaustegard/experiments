@@ -18,7 +18,7 @@ There are two tasks:
 
 ## Answer
 
-**For a fixed playbook, yes. For open-ended contradictions, it catches most planted ones, but half or more of what it
+**For a fixed playbook, yes. For open-ended contradictions, it catches most planted copies and about half of reworded ones, but half or more of what it
 raises on real contracts is a false alarm, and a plain read of each whole document finds more real flaws.**
 
 *Playbook.* On 123 test NDAs the model matched the experts on 83.1% of facts,
@@ -28,10 +28,14 @@ against 65.9% for always giving the most common answer.
 On the 7 rules the expert labels can score, it missed 19.8% of breaches; all 123 cost $0.27.
 <!-- @evidence[[results/summary_test_haiku_low.json#verdicts.breach_missed_pct]] -->
 <!-- @evidence[[results/summary_test_haiku_low.json#cost_usd]] -->
-Good enough to sort contracts for review, not to approve them.
+Good enough to sort contracts, not approve them.
 
-*Contradictions.* On 13 held-out CUAD contracts, run once after the pipeline was frozen, it caught 27 of 38 planted
+*Contradictions.* On 13 held-out CUAD contracts it caught 27 of 38 planted
 contradictions. <!-- @evidence[[results/contracts_summary.json#test.caught_total]] -->
+Reworded, only 8 were caught;
+<!-- @evidence[[results/contracts_reworded_test.json#reworded_total.caught_base]] -->
+pairing statements by meaning raised that to 20.
+<!-- @evidence[[results/contracts_reworded_test.json#reworded_total.caught_with_near]] -->
 It raised nothing on 9 of the 13 unmodified contracts.
 <!-- @evidence[[results/contracts_summary.json#test.originals.documents_cleared]] -->
 On the other 4 it raised 4 issues, and 1 was real.
@@ -40,8 +44,7 @@ On 11 public terms it raised 1 of 6 known contradictions,
 <!-- @evidence[[results/contracts_summary.json#known_terms_flaws.caught]] -->
 where Haiku reading each document whole had reported 11 of the 14 known flaws.
 
-Two things would change this answer: a lawyer judging the flags (here one reader, Claude, did), and a run of Inkling 2
-Mini itself.
+A lawyer judging the flags (Claude did here) could change this answer.
 
 ## Findings
 
@@ -124,6 +127,19 @@ Mini itself.
     <!-- @evidence[[results/summary_test_haiku.json#atoms.accuracy_post]] -->
     Low effort cost $0.27 against $0.60. (Round 2)
     <!-- @evidence[[results/summary_test_haiku.json#cost_usd]] -->
+11. **Planted contradictions copied from elsewhere in the contract flatter recall.** The planted sentence in Findings 1
+    and 2 is a copy of an original sentence with one number or permission changed, so outside the 51 catalog terms
+    both copies land on the same variable by wording alone. When Haiku rewrote each planted sentence in its own words
+    first, the pipeline caught 8 of the same 38 held-out plants.
+    <!-- @evidence[[results/contracts_reworded_test.json#reworded_total.caught_base]] -->
+    Pairing each off-catalog statement with its 3 nearest statements by meaning, measured with a small sentence
+    embedding model, raised that to 20 of 38:
+    <!-- @evidence[[results/contracts_reworded_test.json#reworded_total.caught_with_near]] -->
+    13 of 22 number changes and 7 of 16 permission flips. The cost was 3 more issues on the unmodified contracts, 1 of
+    them real (an indemnity for infringement in ETELOS's agreement with no carve-out from its consequential-damages
+    exclusion), and 8 of the 13 unmodified contracts were cleared rather than 9.
+    <!-- @evidence[[results/contracts_reworded_test.json#originals_with_near.documents_cleared]] -->
+    (Round 10, `contracts/adjudication.json`)
 
 ## Method
 
@@ -203,6 +219,15 @@ by Claude and marked real or a false alarm (`contracts/adjudication.json`); dupl
 count once. The pipeline was tuned on dev, run once on eval, changed to fix eval's misses, and then run once on test.
 Eval is therefore not held out after its first run; test is.
 
+**Reworded plants and pairing by meaning** (`contracts/reworded.py`, Round 10). Haiku at low effort rewrites each
+planted sentence so that it keeps the change but shares little wording with the original; a rewrite is rejected and
+retried, up to 3 times, if its sentence skeleton matches the original's, more than 60% of its words are shared, a
+changed number is lost, or a flip lacks a permission word. The extra pass embeds each statement's sentence with
+BAAI/bge-small-en-v1.5 and pairs it with its 3 nearest neighbours at cosine similarity 0.8 or more, when the two come
+from different sentences, measure the same thing (days, a number with one unit, or a permission), name an overlapping
+party, carry no exception, and at least one is off the catalog. Z3 tests each pair as one variable, and the judge rules
+as before. The 3 and 0.8 were set on dev and frozen before the one test run.
+
 **The first terms pipeline** (`terms/`, superseded by the contradiction search above). Haiku extracted quantity and
 rule claims with quotes, TF-IDF similarity on claim descriptors (threshold 0.3) proposed pairs, Z3 tested each pair as
 one variable, and a judge ruled on each clash (`terms/pipeline.py`, `terms/align.py`). It was compared with reading
@@ -218,7 +243,8 @@ Claude, not a lawyer (`terms/adjudication.json`).
   and exits 1 if anything needs a person.
 - Contradiction search, from `contracts/`: `python3 corpus.py`, then for each split `python3 run_dev.py <split>`,
   `python3 score.py <split>` and `python3 diagnose.py <split>`, then `python3 summarize.py`. `python3 -m pytest
-  test_model.py` runs the solver's 15 tests.
+  test_model.py` runs the solver's 17 tests.
+- Reworded plants, from `contracts/`: `python3 reworded.py dev`, then `python3 reworded.py test --no-copy`.
 - First terms pipeline: `terms/fetch.py`, `terms/pipeline.py extract`, `terms/align.py`, `terms/direct.py <model>`.
 
 **Prior art.** PolicyGuard (Fujitsu, arXiv 2606.32004, June 2026) does the NDA-playbook part with GPT-4.1, with yes/no
@@ -341,3 +367,32 @@ flips); 7 of the 12 misses came from the model recording nothing for the origina
 (`results/contracts_diagnose_eval.txt`). Five of the 6 known contradictions and tensions in the public terms were not raised,
 Discord's batching rule (flaw 1 there) among them. Azul's disclosure flag from
 round 6 was dismissed by the judge this time as different situations, with a verbatim quote, so it was not kept.
+
+### Round 10: reworded plants and pairing by meaning (2026-12-17)
+
+Asked whether the search only finds contradictions that share wording, the plants were reworded and a pass that pairs
+statements by meaning was added. Dev (3 contracts, 483 calls, $1.62):
+
+| plants | caught, as tested | caught, with pairing by meaning |
+|---|---|---|
+| copied, 8 | 8 | 8 |
+| reworded, 6 number changes | 4 | 6 |
+| reworded, 2 permission flips | 0 | 0 |
+
+Pairing by meaning raised Z3 candidates on the 3 unmodified dev contracts from 6 to 46; the judge kept none. Every
+reworded plant it recovered on dev had similarity 0.80 to 0.85.
+
+Test (13 contracts, run once with `--no-copy` since the copied arm is Round 8, 802 calls, all at low, $2.81):
+
+| reworded plants | caught, as tested | caught, with pairing by meaning |
+|---|---|---|
+| 22 number changes | 7 | 13 |
+| 16 permission flips (14 extracted) | 1 | 7 |
+| total 38 | 8 | 20 |
+
+On the unmodified contracts, Z3 candidates rose from 24 to 87 and kept flags from 7 to 10; the 3 new issues were 1
+real and 2 false alarms (`contracts/adjudication.json`, `reworded_test_near_only`). Flags on the mutated contracts
+that did not involve a plant rose from 16 to 21. The base pass found 24 candidates on the same cached extractions where
+Round 8 found 20, and one of the extra 4 was kept, a false alarm on Clickstream; the source of that nondeterminism was
+not traced.
+
