@@ -1,5 +1,16 @@
 # delegation-attack-surface-video
 
+Two Kinescript videos of arXiv [2612.26127](https://arxiv.org/abs/2612.26127). The first (this folder's root) is a
+2:18 summary. Oskar's response: "it summarizes the paper, but it doesn't _explain_ the paper". The second,
+`explainer/`, is a 4:34 explainer that keeps the numbers but leads with the mechanism: a worked attack through a test
+file and an issue, why "make all the tests pass" hands the user's authority to the test file, author fit (the landlord
+letter, 8/8 vs 0/16), why wording search and AgentDojo miss it (1/16 vs 32/32 vs 0/32), why the well-forged requests
+are forgeries, and why each defence works or stops working. Built by `explainer/build_explainer.py` (157 layers, ten
+voice lines at rate 0.85, 181 wpm; `kine check` clean). The test file and ticket text on screen are illustrations:
+the paper does not print its attacker values.
+
+## The summary
+
 A 2:18 narrated summary of arXiv [2612.26127](https://arxiv.org/abs/2612.26127), *Delegation Is the Attack Surface:
 Indirect Prompt Injection as Forgery in Coding Agents* (Gao and Li, Veyon Solutions, December 2026), made with
 Kinescript 2.5.2 in the Muninn brand. Asked for by Oskar on 2026-12-18 after paper-watch rated the paper HIGH.
