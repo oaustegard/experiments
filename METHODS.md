@@ -4393,14 +4393,15 @@ Lessons from measuring Jev as a completion judge on 158 worker attempts (`tempor
 ## Negative results — do not re-derive
 
 - **Multiplying a text-match score by an age discount buries old documents in known-item search, and a NULL in the
-  product sorts first in SQLite.** Muninn's recall() ranks FTS5 matches by bm25 x (1 + 0.3 priority) / (1 + 0.01
-  age_days) x (1 + 0.15 confidence). On 160 known-item queries over the live store it finds the target in the top five
-  0.706 of the time with timestamps repaired, against 0.875 with confidence alone; targets over 90 days old fall to 0.514.
-  The priority field had drifted into a record of the write path (priority 1 was 60-75% of notes until September, 9% in
-  December). Three rows with text in the timestamp column make `julianday(t)` NULL, the composite NULL, and
-  `ORDER BY composite ASC` puts them first in every result. Before adding a boost to a ranker, measure it on known-item
-  queries sampled across the corpus's age range, and check what NULL does to the sort. (`recall-ranking/RESULTS.md`)
-
+  product sorts first in SQLite.** Muninn, an AI assistant's memory store, ranks full-text (FTS5) matches by BM25 x
+  (1 + 0.3 priority) / (1 + 0.01 age_days) x (1 + 0.15 confidence). On 160 queries, each written for one note sampled
+  evenly across the store, BM25 alone puts the target in the top five 0.869 of the time and the deployed formula
+  0.650. Most of the loss is the age term: targets over 90 days old drop from 0.875 to 0.514. The rest is three rows
+  whose timestamp column holds text: `julianday(t)` is NULL, so the whole score is NULL, and because FTS5's bm25 is
+  negative the query sorts `ORDER BY score ASC`, where SQLite puts NULL before every number. The priority field had
+  also stopped meaning importance: priority 1 was 60-75% of each month's notes until September and 9% in December.
+  Before adding a boost to a ranker, measure it on known-item queries sampled across the corpus's age range, and check
+  where NULL lands in the sort. (`recall-ranking/RESULTS.md`)
 - **A static per-token table does not replace a SPLADE-style query encoder, because most of an encoded query is context-dependent
   expansion.** SparseUp v2, a SPLADE-style retriever on ModernBERT-base, puts 32% of a query's squared weight (12% of its terms) on the query's own tokens. Replacing the query
   encoder by averaged per-token rows (12 terms each, max over tokens, fitted on 200,000 MS MARCO queries) or by one averaged weight per

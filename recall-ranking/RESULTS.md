@@ -1,63 +1,86 @@
 # recall-ranking: how Muninn's memory search should order its matches
 
-Muninn is an AI assistant's long-term memory: about 5,300 short notes in a SQLite (Turso) table. Its search tool,
-`recall()`, finds the notes that contain any of the query's words (SQLite's FTS5 full-text index) and orders them
-by a score: BM25 (a standard word-frequency match score), multiplied by three boosts. A note gains up to 1.6x for a high `priority` field
-(0, 1 or 2), loses value with age (`1 / (1 + 0.01 x age in days)`, so half at 100 days), and gains up to 1.15x for
-a high `confidence`. The same formula runs in the Python library (`remembering/scripts/turso.py`) and in the hosted
-MCP server (`muninn-mcp/src/turso.ts`). The question came from comparing Muninn with another memory library: do the
-boosts help, and would Shimmer, a sparse retrieval model that also matches related words a note does not contain, find more?
+Muninn is an AI assistant's long-term memory: about 5,300 short notes in a SQLite (Turso) table, written and searched
+by the assistant itself. Its search function, `recall()`, finds the notes that contain any of the query's words
+(SQLite's FTS5 full-text index), scores each by BM25 (a standard word-match score), and multiplies that score by three
+boosts. A note's `priority` (-1 to 2, set by whoever writes the note) multiplies it by up to 1.6, its age divides it by
+`1 + 0.01 x age in days` (so a 100-day-old note keeps half), and its `confidence` (0 to 1) multiplies it by up to 1.15.
+The same formula runs in Muninn's Python library (`remembering/scripts/turso.py`) and its hosted MCP server
+(`muninn-mcp/src/turso.ts`). Comparing Muninn with another memory library, MnemoCore, raised two questions: do these
+boosts help, and would Shimmer, a sparse retrieval model whose word lookups also cover related words, find more?
+
+Names used below: **FTS5 BM25** is recall()'s own match and score with no boosts; **deployed** is the formula as it
+runs today; **formula** is the same formula with three broken timestamps repaired (Finding 4).
 
 ## Answer
 
-The boosts make search worse, and Shimmer does not make it better.
+The boosts make search worse, and Shimmer does not make it better. recall() should rank by FTS5 BM25, optionally
+times the harmless confidence boost.
 
-On 160 queries for notes sampled across Muninn's memory store, plain text-match score puts the wanted note in the top five 86.9% of the time. <!-- @evidence[[results/results.json#/corpora/live/sets/free/arms/fts5/hit@5]] -->
-The deployed formula manages 65.0%. <!-- @evidence[[results/results.json#/corpora/live/sets/free/arms/deployed/hit@5]] -->
-The age term does most of the damage: for notes older than 90 days the formula finds 51.4% in the top five. <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/90-maxd/deployed formula, t repaired/hit@5]] -->
-Without any boost the same notes reach 87.5%. <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/90-maxd/raw bm25/hit@5]] -->
-On notes under 30 days old the formula gains nothing reliable: 96.7% against 93.3%, over 30 queries. <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/0-30d/deployed formula, t repaired/hit@5]] -->
-Three notes hold text in their timestamp column, which makes the formula NULL; SQLite sorts NULL first, so they lead every search they match.
-Shimmer alone finds 85.6%, below the text index, and fused with it adds no top-five hits. <!-- @evidence[[results/results.json#/corpora/live/sets/free/arms/shimmer/hit@5]] -->
+On 160 queries for notes sampled evenly across the store ("free" queries, which may share words with the note), FTS5 BM25 puts the wanted note in the top five 86.9% of the time. <!-- @evidence[[results/results.json#/corpora/live/sets/free/arms/fts5/hit@5]] -->
+Deployed manages 65.0%. <!-- @evidence[[results/results.json#/corpora/live/sets/free/arms/deployed/hit@5]] -->
+Most of the loss is the age term: on notes older than 90 days the formula finds 51.4%. <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/90-maxd/deployed formula, t repaired/hit@5]] -->
+FTS5 BM25 finds 87.5% of those notes. <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/90-maxd/raw bm25/hit@5]] -->
+On notes under 30 days old it gains nothing reliable: 96.7% against 93.3% (30 queries). <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/0-30d/deployed formula, t repaired/hit@5]] -->
+The rest is three notes whose broken timestamp puts them first in every search they match.
+Shimmer alone finds 85.6%, no better than FTS5 BM25, and fused with it adds no top-five hits. <!-- @evidence[[results/results.json#/corpora/live/sets/free/arms/shimmer/hit@5]] -->
 
-Evidence that real searches mostly want notes from the last few weeks would change this; these queries ask for any note equally.
+Evidence that real searches mostly want recent notes would change this; these queries ask for every note equally.
 
 ## Findings
 
-1. Dropping the priority and age boosts (keeping confidence) raises live top-five hits by 0.169, 95% CI 0.113 to 0.231, with the bad timestamps repaired in both arms (Round 1, `results.json` `ablation_deltas_vs_repaired`). <!-- @evidence[[results/results.json#/corpora/live/sets/free/ablation_deltas_vs_repaired/confidence only-deployed formula, t repaired/hit@5/d]] -->
-   On the second, older corpus (the fixture; see Method), removing all three boosts gains 0.1125 (CI 0.0625 to 0.1625; Round 1). <!-- @evidence[[results/results.json#/corpora/fixture/sets/free/ablation_deltas_vs_repaired/raw bm25-deployed formula, t repaired/hit@5/d]] -->
-2. The age term costs most on old notes: 0.514 top-five for the 72 live targets older than 90 days, against 0.875 without boosts (Round 1, `hit@5_by_target_age`). <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/90-maxd/deployed formula, t repaired/hit@5]] -->
-   It is about level on the 58 targets aged 30 to 90 days: 0.810 under the formula, 0.828 without (Round 1). <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/30-90d/deployed formula, t repaired/hit@5]] -->
-3. The priority boost tracks when a note was written more than how much it matters: priority 1 was the norm until September (60-75% of each month's notes) and is 9% of December's, as both write paths default to 0 (Round 1, store query by `created_at` month).
-   On the fixture, priority-0 targets fall to 0.685 top-five under the formula, from 0.944 without it (Round 1, `hit@5_by_target_priority`). <!-- @evidence[[results/results.json#/corpora/fixture/sets/free/hit@5_by_target_priority/0.0/deployed formula, t repaired]] -->
-4. Three live notes written on 2026-08-03 hold note text in the timestamp column `t`; `julianday(t)` is NULL, the composite is NULL, and `ORDER BY composite ASC` puts them first (Round 1, checked against the live table).
-   Repairing those three alone recovers 0.056 top-five hits on the live set (Round 1). <!-- @evidence[[results/results.json#/corpora/live/sets/free/ablation_deltas_vs_deployed/deployed formula, t repaired-deployed/hit@5/d]] -->
-5. Shimmer does not help recall: alone it scores no better than the text index on either corpus (lower point estimates, CIs touching zero), and merging its ranking with the text index's (reciprocal-rank fusion) adds no top-five hits on either (Round 1, `deltas_vs_fts5`).
-   The same merge with a wider variant of Shimmer (its codebook, the table of word vectors it looks up) raises live MRR@10 by 0.039 (CI 0.014 to 0.068) but fixture MRR@10 by only 0.002 (CI −0.025 to 0.027; Round 1). <!-- @evidence[[results/results.json#/corpora/live/sets/free/deltas_vs_fts5/rrf(fts5,shimmer_w)-fts5/mrr@10/d]] -->
-6. When a query shares no word with its note, no word-matching method finds it. Of the live reworded queries, 76.9% share no content word with their note (Round 1). <!-- @evidence[[results/results.json#/corpora/live/sets/reworded/query_content_overlap/share_zero]] -->
-   Every arm, Shimmer included, puts at most 1 of those 160 notes in the top five; a model that encodes the query (an embedding) might find them; this experiment did not test one.
+1. Ranking by FTS5 BM25 times the confidence boost alone finds 0.169 more targets in the top five than the formula on the live corpus, 95% CI 0.113 to 0.231 (Round 1, `ablation_deltas_vs_repaired`). <!-- @evidence[[results/results.json#/corpora/live/sets/free/ablation_deltas_vs_repaired/confidence only-deployed formula, t repaired/hit@5/d]] -->
+   The same comparison on the fixture corpus gives 0.106 (CI 0.0625 to 0.156; Round 1). <!-- @evidence[[results/results.json#/corpora/fixture/sets/free/ablation_deltas_vs_repaired/confidence only-deployed formula, t repaired/hit@5/d]] -->
+2. The age term costs most on old notes: the formula puts 0.514 of the 72 live targets older than 90 days in the top five, FTS5 BM25 0.875 (Round 1, `hit@5_by_target_age`). <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/90-maxd/deployed formula, t repaired/hit@5]] -->
+   On the 58 targets aged 30 to 90 days the two are about level, 0.810 against 0.828 (Round 1). <!-- @evidence[[results/results.json#/corpora/live/sets/free/hit@5_by_target_age/30-90d/deployed formula, t repaired/hit@5]] -->
+   Gentler settings recover most but not all of the loss: an age rate of 0.001 in place of 0.01 reaches 0.825, and priority 0.1 with age 0.001 reaches 0.844, against 0.875 for confidence alone (Round 1, `ablation`). <!-- @evidence[[results/results.json#/corpora/live/sets/free/ablation/priority 0.1, recency 0.001/hit@5]] -->
+3. The priority boost mostly records when a note was written. Among active notes, 60-75% of each month's notes from January to September have priority 1, against 9% of December's; both of today's write paths (the Python library and the MCP server) default to 0, and notes are rarely given a priority by hand (Round 1, store query grouped by `created_at` month).
+   On the fixture, the formula puts 0.685 of priority-0 targets in the top five, against 0.944 for FTS5 BM25 (Round 1, `hit@5_by_target_priority`). <!-- @evidence[[results/results.json#/corpora/fixture/sets/free/hit@5_by_target_priority/0.0/deployed formula, t repaired]] -->
+4. Three live notes hold note text in the timestamp column `t`. SQLite's FTS5 bm25 is negative (lower is better), so recall() sorts `ORDER BY composite ASC`; `julianday(t)` of text is NULL, the whole composite is NULL, and SQLite sorts NULL before every number in ascending order. Those three notes come first in every search they match (Round 1, checked against the live table).
+   Repairing those three alone recovers 0.056 top-five hits on the live set (Round 1, `ablation_deltas_vs_deployed`). <!-- @evidence[[results/results.json#/corpora/live/sets/free/ablation_deltas_vs_deployed/deployed formula, t repaired-deployed/hit@5/d]] -->
+5. Shimmer finds no more notes than FTS5 BM25: alone its top-five rate is lower on both corpora with intervals that include zero, and merged with FTS5 BM25 by reciprocal-rank fusion it adds no top-five hits on either (Round 1, `deltas_vs_fts5`).
+   With a wider Shimmer codebook (more related words per word) the merge raises live MRR@10 by 0.039 (CI 0.014 to 0.068) but fixture MRR@10 by only 0.002 (CI −0.025 to 0.027; Round 1). <!-- @evidence[[results/results.json#/corpora/live/sets/free/deltas_vs_fts5/rrf(fts5,shimmer_w)-fts5/mrr@10/d]] -->
+6. A query that shares no word with its note is found by none of the word-matching rankings tested. In the live "reworded" set, 76.9% of the queries share no word other than stopwords with their note (Round 1). <!-- @evidence[[results/results.json#/corpora/live/sets/reworded/query_content_overlap/share_zero]] -->
+   Every ranking, Shimmer included, puts at most 1 of the set's 160 targets in the top five. A model that encodes the query (an embedding) might; none was tested.
 
 ## Method
 
-Known-item search: each query targets one note, and the score is where that note ranks among all notes.
-Claude Haiku wrote two queries per target from the note's first 1,500 characters: "free" (3 to 8 words, may share
-words with the note) and "reworded" (no content word of the note). Two corpora, each with its own 160 targets:
+Known-item search: each query targets one note, and the score is where that note ranks among all notes. Claude Haiku
+wrote two queries per target from the note's first 1,500 characters, with the prompt in `query_prompt.md`: "free" (3
+to 8 words, may share words with the note) and "reworded" (no word of the note other than stopwords). Targets were
+sampled among notes of 150 to 5,000 characters. Two corpora, each with its own 160 targets:
 
-- **fixture**: the 3,457 notes of `sparseup-tag-probe/fixture.json` (texts verified by hash), targets sampled
-  with seed 0. All are 103 to 276 days old on 2026-12-18, so this set cannot show what the age term does for new notes.
-  Its reworded queries leak (21% of their stemmed content words occur in the note).
-- **live**: every active note on 2026-12-18 (5,336), targets sampled uniformly with seed 1 (ages 17 / 70 / 274 days at
-  the 10th / 50th / 90th percentile).
+- **live**: every note on 2026-12-18 that is neither deleted nor replaced by a newer version (5,336), targets sampled
+  with seed 1, uniform over the store (ages 17 / 70 / 274 days at the 10th / 50th / 90th percentile). The Answer uses this.
+- **fixture**: 3,457 notes pinned on an earlier date for other experiments here (`sparseup-tag-probe/fixture.json`,
+  each text checked against its recorded sha256), targets sampled with seed 0. All are 103 to 276 days old, so it
+  cannot show what the age term does for new notes, and its reworded queries share some words with their notes
+  (21% of their words on average), so its reworded results are not reported above.
 
-Arms: `fts5` reproduces recall()'s match and BM25 in a local SQLite with the production table definition
-(`porter unicode61`, summary + tags, column weights 0/1/1) and query builder (OR of quoted prefix terms). `deployed`
-multiplies in the boosts as the SQL does, with ages from SQLite's own `julianday()` and NULL rows sorted first.
-Ablation variants change the three coefficients; every variant except `deployed` takes the three bad timestamps from
-`created_at`. Also: BM25 (bm25s), unmodified Shimmer, the wider Shimmer codebook (`shimmer/codebook/model-winner`), a
-word + character TF-IDF, and reciprocal-rank and z-score fusions of each with `fts5`. Metrics: hit@k (the target is in the top k) for k = 1, 5, 10, and MRR@10 (mean reciprocal rank of the target, 0 past rank 10);
-paired bootstrap 95% CIs over queries (1,000 resamples, seed 0). Not modelled: recall()'s tag-expansion stage, which
-fires only below three matches. Run: `python3 -I recall-ranking/run.py` (needs `shimmer/eval/fetch_memories.py`
-first and the remembering skill's Turso credentials). Note text and queries stay in `data/`, which is gitignored.
+Rankings: **FTS5 BM25** rebuilds recall()'s index in a local SQLite with the production table definition (tokenizer
+`porter unicode61`; columns id, summary and tags with BM25 weights 0, 1 and 1) and its query builder (the query's
+words joined by OR, each as a prefix match). **Deployed** multiplies in the three boosts as the SQL does, with ages
+from SQLite's `julianday()` and NULL scores sorted first. The variants below change the coefficients (priority, age
+rate, confidence) and take the three broken timestamps from each note's `created_at`:
+
+| variant | coefficients | live top five |
+|---|---|---|
+| formula | 0.3, 0.01, 0.15 | 0.706 |
+| no priority boost | 0, 0.01, 0.15 | 0.713 |
+| no age term | 0.3, 0, 0.15 | 0.819 |
+| age rate 0.001 | 0.3, 0.001, 0.15 | 0.825 |
+| priority 0.1, age rate 0.001 | 0.1, 0.001, 0.15 | 0.844 |
+| confidence only | 0, 0, 0.15 | 0.875 |
+| FTS5 BM25 | 0, 0, 0 | 0.869 |
+
+Also run, each on its own and merged with FTS5 BM25 by reciprocal-rank and z-score fusion: a second BM25
+implementation (bm25s, stemmed, live top five 0.844), Shimmer (`minishlab/shimmer`, 0.856), the wider Shimmer codebook
+(`shimmer/codebook/model-winner`, 0.863) and a word plus character n-gram TF-IDF (0.856). Metrics: hit@k (the target is
+in the top k) for k = 1, 5, 10, and MRR@10 (mean reciprocal rank of the target, 0 past rank 10); paired bootstrap 95%
+CIs over queries (1,000 resamples, seed 0). Not modelled: recall()'s fallback that searches by the tags of the first
+matches when fewer than three notes match, which these queries never trigger. Run: `python3 -I recall-ranking/run.py`.
+It reads the memory store, so it needs Muninn's Turso credentials, and the fixture texts from
+`shimmer/eval/fetch_memories.py`. Note texts and queries are private and stay in `data/`, which is gitignored.
 
 ## Log
 
