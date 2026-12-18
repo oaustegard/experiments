@@ -1,0 +1,3377 @@
+{
+ "config": {
+  "doc": "How should Muninn's recall() rank its FTS5 matches, and would shimmer help? Known-item search on memory notes.\n\n    python3 -I recall-ranking/run.py          (writes recall-ranking/results/results.json)\n\nrecall() (remembering/scripts/turso.py `_fts5_search`, ported verbatim to muninn-mcp src/turso.ts `compositeExpr`)\nranks FTS5 matches by bm25 x (1 + priority*0.3) x 1/(1 + age_days*0.01) x (1 + confidence*0.15). Each query here\ntargets one memory, written by Claude Haiku from that memory's first 1,500 characters: a \"free\" query (3-8 words, may\nshare words) and a \"reworded\" one (no content word of the memory). Metrics: hit@1/5/10 and MRR@10 (0 below rank 10)\nover the whole corpus; ties go to the target, the same for every arm. Paired bootstrap 95% CIs, 1,000 resamples.\n\nTwo query sets, each against its own corpus:\n  fixture  the 3,457 pinned memories of sparseup-tag-probe/fixture.json (texts from shimmer/eval/fetch_memories.py,\n           sha256 drift 0); 160 targets sampled with seed 0 among those of 150-5,000 characters\n  live     every active memory (deleted_at NULL, is_superseded 0) on 2026-12-18; 160 targets sampled with seed 1,\n           same length window, uniform over the store, so the target ages are the store's (p10/50/90 17/70/274 days)\n\nArms:\n  fts5        recall()'s match and bm25: SQLite FTS5 porter unicode61 over summary + tags, query = OR of quoted prefix\n              terms (turso._escape_fts5_server), bm25(0, 1, 1); unmatched memories rank last\n  deployed    fts5 times recall()'s multipliers, as deployed. Age = julianday(NOW) - julianday(t) by SQLite itself.\n              Where julianday(t) is NULL (three memories hold text in t) the SQL composite is NULL and ORDER BY ...\n              ASC puts the row FIRST in every result that matches it; it does here too\n  bm25        bm25s lucene k1 0.9 b 0.4, stemmed, stopwords removed, summary only\n  shimmer     minishlab/shimmer, stock;  shimmer_w: the wider codebook (shimmer/codebook/model-winner), unpruned\n  tfidf       word 1-2 + char_wb 3-5 TF-IDF, cosine (sparseup-tag-probe's recipe)\n  rrf(a,b)    RRF k 60 over each arm's top 100;  z(a,b): z-scores summed over the union of each arm's top 100.\n              Fusions take raw fts5 as the lexical leg.\nAblation: the fts5 matches re-ranked under each VARIANTS coefficient set. Every variant but \"deployed\" takes a\njunk t's age from created_at, so it measures the formula rather than the three bad rows.\nMemory text and queries are private: they stay in data/ (gitignored); results hold metrics only.",
+  "variants": {
+   "deployed": [
+    0.3,
+    0.01,
+    0.15,
+    false
+   ],
+   "deployed formula, t repaired": [
+    0.3,
+    0.01,
+    0.15,
+    true
+   ],
+   "no priority": [
+    0.0,
+    0.01,
+    0.15,
+    true
+   ],
+   "no recency": [
+    0.3,
+    0.0,
+    0.15,
+    true
+   ],
+   "no confidence": [
+    0.3,
+    0.01,
+    0.0,
+    true
+   ],
+   "recency 0.001": [
+    0.3,
+    0.001,
+    0.15,
+    true
+   ],
+   "priority 0.1, recency 0.001": [
+    0.1,
+    0.001,
+    0.15,
+    true
+   ],
+   "confidence only": [
+    0.0,
+    0.0,
+    0.15,
+    true
+   ],
+   "raw bm25": [
+    0.0,
+    0.0,
+    0.0,
+    true
+   ]
+  },
+  "now": "2026-12-18",
+  "seed": 0,
+  "n_boot": 1000
+ },
+ "corpora": {
+  "fixture": {
+   "n_memories": 3457,
+   "n_queries": 160,
+   "null_julianday_t": 5,
+   "target_age_days_p10_p50_p90": [
+    103.1944,
+    179.5077,
+    276.4126
+   ],
+   "target_priority_counts": {
+    "0.0": 54,
+    "1.0": 89,
+    "2.0": 17
+   },
+   "sets": {
+    "free": {
+     "arms": {
+      "fts5": {
+       "hit@1": 0.8063,
+       "hit@5": 0.9563,
+       "hit@10": 0.975,
+       "mrr@10": 0.8712
+      },
+      "deployed": {
+       "hit@1": 0.4688,
+       "hit@5": 0.7438,
+       "hit@10": 0.8938,
+       "mrr@10": 0.5891
+      },
+      "bm25": {
+       "hit@1": 0.7438,
+       "hit@5": 0.925,
+       "hit@10": 0.9688,
+       "mrr@10": 0.833
+      },
+      "shimmer": {
+       "hit@1": 0.7438,
+       "hit@5": 0.925,
+       "hit@10": 0.95,
+       "mrr@10": 0.8287
+      },
+      "tfidf": {
+       "hit@1": 0.7,
+       "hit@5": 0.9125,
+       "hit@10": 0.95,
+       "mrr@10": 0.7958
+      },
+      "shimmer_w": {
+       "hit@1": 0.7375,
+       "hit@5": 0.925,
+       "hit@10": 0.9375,
+       "mrr@10": 0.8213
+      },
+      "rrf(fts5,shimmer)": {
+       "hit@1": 0.825,
+       "hit@5": 0.95,
+       "hit@10": 0.9688,
+       "mrr@10": 0.8781
+      },
+      "z(fts5,shimmer)": {
+       "hit@1": 0.7937,
+       "hit@5": 0.9563,
+       "hit@10": 0.975,
+       "mrr@10": 0.8697
+      },
+      "rrf(fts5,shimmer_w)": {
+       "hit@1": 0.8187,
+       "hit@5": 0.95,
+       "hit@10": 0.9688,
+       "mrr@10": 0.873
+      },
+      "z(fts5,shimmer_w)": {
+       "hit@1": 0.7875,
+       "hit@5": 0.9563,
+       "hit@10": 0.975,
+       "mrr@10": 0.8664
+      },
+      "rrf(fts5,tfidf)": {
+       "hit@1": 0.8438,
+       "hit@5": 0.9437,
+       "hit@10": 0.975,
+       "mrr@10": 0.8861
+      },
+      "z(fts5,tfidf)": {
+       "hit@1": 0.7937,
+       "hit@5": 0.9625,
+       "hit@10": 0.975,
+       "mrr@10": 0.8655
+      }
+     },
+     "deltas_vs_fts5": {
+      "deployed-fts5": {
+       "hit@1": {
+        "d": -0.3375,
+        "lo": -0.425,
+        "hi": -0.2562
+       },
+       "hit@5": {
+        "d": -0.2125,
+        "lo": -0.275,
+        "hi": -0.15
+       },
+       "hit@10": {
+        "d": -0.0813,
+        "lo": -0.125,
+        "hi": -0.0437
+       },
+       "mrr@10": {
+        "d": -0.2821,
+        "lo": -0.34,
+        "hi": -0.2238
+       }
+      },
+      "bm25-fts5": {
+       "hit@1": {
+        "d": -0.0625,
+        "lo": -0.1187,
+        "hi": -0.0063
+       },
+       "hit@5": {
+        "d": -0.0312,
+        "lo": -0.0688,
+        "hi": 0.0063
+       },
+       "hit@10": {
+        "d": -0.0063,
+        "lo": -0.0187,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": -0.0382,
+        "lo": -0.0721,
+        "hi": -0.0042
+       }
+      },
+      "shimmer-fts5": {
+       "hit@1": {
+        "d": -0.0625,
+        "lo": -0.1189,
+        "hi": -0.0063
+       },
+       "hit@5": {
+        "d": -0.0312,
+        "lo": -0.0625,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": -0.025,
+        "lo": -0.05,
+        "hi": -0.0063
+       },
+       "mrr@10": {
+        "d": -0.0425,
+        "lo": -0.0783,
+        "hi": -0.0063
+       }
+      },
+      "tfidf-fts5": {
+       "hit@1": {
+        "d": -0.1062,
+        "lo": -0.175,
+        "hi": -0.0375
+       },
+       "hit@5": {
+        "d": -0.0437,
+        "lo": -0.0813,
+        "hi": -0.0125
+       },
+       "hit@10": {
+        "d": -0.025,
+        "lo": -0.0563,
+        "hi": -0.0063
+       },
+       "mrr@10": {
+        "d": -0.0753,
+        "lo": -0.1163,
+        "hi": -0.0378
+       }
+      },
+      "shimmer_w-fts5": {
+       "hit@1": {
+        "d": -0.0688,
+        "lo": -0.1313,
+        "hi": -0.0063
+       },
+       "hit@5": {
+        "d": -0.0312,
+        "lo": -0.0625,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": -0.0375,
+        "lo": -0.0688,
+        "hi": -0.0125
+       },
+       "mrr@10": {
+        "d": -0.0499,
+        "lo": -0.0891,
+        "hi": -0.0106
+       }
+      },
+      "rrf(fts5,shimmer)-fts5": {
+       "hit@1": {
+        "d": 0.0187,
+        "lo": -0.0187,
+        "hi": 0.0564
+       },
+       "hit@5": {
+        "d": -0.0063,
+        "lo": -0.0312,
+        "hi": 0.0125
+       },
+       "hit@10": {
+        "d": -0.0063,
+        "lo": -0.025,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0069,
+        "lo": -0.0177,
+        "hi": 0.0296
+       }
+      },
+      "z(fts5,shimmer)-fts5": {
+       "hit@1": {
+        "d": -0.0125,
+        "lo": -0.0563,
+        "hi": 0.0312
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": -0.0187,
+        "hi": 0.0125
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": -0.0015,
+        "lo": -0.0253,
+        "hi": 0.0227
+       }
+      },
+      "rrf(fts5,shimmer_w)-fts5": {
+       "hit@1": {
+        "d": 0.0125,
+        "lo": -0.0312,
+        "hi": 0.0563
+       },
+       "hit@5": {
+        "d": -0.0063,
+        "lo": -0.0312,
+        "hi": 0.0125
+       },
+       "hit@10": {
+        "d": -0.0063,
+        "lo": -0.025,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0018,
+        "lo": -0.0254,
+        "hi": 0.0272
+       }
+      },
+      "z(fts5,shimmer_w)-fts5": {
+       "hit@1": {
+        "d": -0.0187,
+        "lo": -0.0625,
+        "hi": 0.025
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": -0.0187,
+        "hi": 0.0125
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": -0.0048,
+        "lo": -0.0287,
+        "hi": 0.0195
+       }
+      },
+      "rrf(fts5,tfidf)-fts5": {
+       "hit@1": {
+        "d": 0.0375,
+        "lo": -0.0063,
+        "hi": 0.0814
+       },
+       "hit@5": {
+        "d": -0.0125,
+        "lo": -0.0437,
+        "hi": 0.0125
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0149,
+        "lo": -0.0091,
+        "hi": 0.0404
+       }
+      },
+      "z(fts5,tfidf)-fts5": {
+       "hit@1": {
+        "d": -0.0125,
+        "lo": -0.0688,
+        "hi": 0.0437
+       },
+       "hit@5": {
+        "d": 0.0063,
+        "lo": -0.0125,
+        "hi": 0.025
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": -0.0057,
+        "lo": -0.0374,
+        "hi": 0.0255
+       }
+      }
+     },
+     "ablation": {
+      "deployed": {
+       "hit@1": 0.4688,
+       "hit@5": 0.7438,
+       "hit@10": 0.8938,
+       "mrr@10": 0.5891
+      },
+      "deployed formula, t repaired": {
+       "hit@1": 0.6937,
+       "hit@5": 0.8438,
+       "hit@10": 0.9125,
+       "mrr@10": 0.7612
+      },
+      "no priority": {
+       "hit@1": 0.7375,
+       "hit@5": 0.9,
+       "hit@10": 0.9313,
+       "mrr@10": 0.8105
+      },
+      "no recency": {
+       "hit@1": 0.7375,
+       "hit@5": 0.8875,
+       "hit@10": 0.9313,
+       "mrr@10": 0.8071
+      },
+      "no confidence": {
+       "hit@1": 0.7,
+       "hit@5": 0.8562,
+       "hit@10": 0.9187,
+       "mrr@10": 0.7673
+      },
+      "recency 0.001": {
+       "hit@1": 0.725,
+       "hit@5": 0.8938,
+       "hit@10": 0.9437,
+       "mrr@10": 0.801
+      },
+      "priority 0.1, recency 0.001": {
+       "hit@1": 0.7562,
+       "hit@5": 0.95,
+       "hit@10": 0.9625,
+       "mrr@10": 0.8437
+      },
+      "confidence only": {
+       "hit@1": 0.7625,
+       "hit@5": 0.95,
+       "hit@10": 0.9688,
+       "mrr@10": 0.8481
+      },
+      "raw bm25": {
+       "hit@1": 0.8063,
+       "hit@5": 0.9563,
+       "hit@10": 0.975,
+       "mrr@10": 0.8712
+      }
+     },
+     "ablation_deltas_vs_deployed": {
+      "deployed formula, t repaired-deployed": {
+       "hit@1": {
+        "d": 0.225,
+        "lo": 0.1686,
+        "hi": 0.3
+       },
+       "hit@5": {
+        "d": 0.1,
+        "lo": 0.0563,
+        "hi": 0.15
+       },
+       "hit@10": {
+        "d": 0.0187,
+        "lo": 0.0,
+        "hi": 0.0437
+       },
+       "mrr@10": {
+        "d": 0.1722,
+        "lo": 0.13,
+        "hi": 0.2197
+       }
+      },
+      "no priority-deployed": {
+       "hit@1": {
+        "d": 0.2687,
+        "lo": 0.1938,
+        "hi": 0.35
+       },
+       "hit@5": {
+        "d": 0.1562,
+        "lo": 0.1,
+        "hi": 0.2188
+       },
+       "hit@10": {
+        "d": 0.0375,
+        "lo": 0.0,
+        "hi": 0.0813
+       },
+       "mrr@10": {
+        "d": 0.2215,
+        "lo": 0.1671,
+        "hi": 0.2745
+       }
+      },
+      "no recency-deployed": {
+       "hit@1": {
+        "d": 0.2687,
+        "lo": 0.2,
+        "hi": 0.35
+       },
+       "hit@5": {
+        "d": 0.1437,
+        "lo": 0.0938,
+        "hi": 0.2
+       },
+       "hit@10": {
+        "d": 0.0375,
+        "lo": 0.0063,
+        "hi": 0.075
+       },
+       "mrr@10": {
+        "d": 0.2181,
+        "lo": 0.1724,
+        "hi": 0.2724
+       }
+      },
+      "no confidence-deployed": {
+       "hit@1": {
+        "d": 0.2313,
+        "lo": 0.1688,
+        "hi": 0.3
+       },
+       "hit@5": {
+        "d": 0.1125,
+        "lo": 0.0625,
+        "hi": 0.1625
+       },
+       "hit@10": {
+        "d": 0.025,
+        "lo": 0.0063,
+        "hi": 0.0563
+       },
+       "mrr@10": {
+        "d": 0.1783,
+        "lo": 0.1366,
+        "hi": 0.2264
+       }
+      },
+      "recency 0.001-deployed": {
+       "hit@1": {
+        "d": 0.2562,
+        "lo": 0.1875,
+        "hi": 0.3312
+       },
+       "hit@5": {
+        "d": 0.15,
+        "lo": 0.1,
+        "hi": 0.2125
+       },
+       "hit@10": {
+        "d": 0.05,
+        "lo": 0.0187,
+        "hi": 0.0875
+       },
+       "mrr@10": {
+        "d": 0.212,
+        "lo": 0.1673,
+        "hi": 0.2646
+       }
+      },
+      "priority 0.1, recency 0.001-deployed": {
+       "hit@1": {
+        "d": 0.2875,
+        "lo": 0.2125,
+        "hi": 0.375
+       },
+       "hit@5": {
+        "d": 0.2062,
+        "lo": 0.1437,
+        "hi": 0.275
+       },
+       "hit@10": {
+        "d": 0.0688,
+        "lo": 0.0312,
+        "hi": 0.1125
+       },
+       "mrr@10": {
+        "d": 0.2546,
+        "lo": 0.2028,
+        "hi": 0.3128
+       }
+      },
+      "confidence only-deployed": {
+       "hit@1": {
+        "d": 0.2938,
+        "lo": 0.2125,
+        "hi": 0.3812
+       },
+       "hit@5": {
+        "d": 0.2062,
+        "lo": 0.1437,
+        "hi": 0.2687
+       },
+       "hit@10": {
+        "d": 0.075,
+        "lo": 0.0375,
+        "hi": 0.1187
+       },
+       "mrr@10": {
+        "d": 0.2591,
+        "lo": 0.2024,
+        "hi": 0.3188
+       }
+      },
+      "raw bm25-deployed": {
+       "hit@1": {
+        "d": 0.3375,
+        "lo": 0.2562,
+        "hi": 0.425
+       },
+       "hit@5": {
+        "d": 0.2125,
+        "lo": 0.15,
+        "hi": 0.275
+       },
+       "hit@10": {
+        "d": 0.0813,
+        "lo": 0.0437,
+        "hi": 0.125
+       },
+       "mrr@10": {
+        "d": 0.2821,
+        "lo": 0.2238,
+        "hi": 0.34
+       }
+      }
+     },
+     "ablation_deltas_vs_repaired": {
+      "deployed-deployed formula, t repaired": {
+       "hit@1": {
+        "d": -0.225,
+        "lo": -0.3,
+        "hi": -0.1686
+       },
+       "hit@5": {
+        "d": -0.1,
+        "lo": -0.15,
+        "hi": -0.0563
+       },
+       "hit@10": {
+        "d": -0.0187,
+        "lo": -0.0437,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": -0.1722,
+        "lo": -0.2197,
+        "hi": -0.13
+       }
+      },
+      "no priority-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0437,
+        "lo": -0.0063,
+        "hi": 0.0938
+       },
+       "hit@5": {
+        "d": 0.0563,
+        "lo": 0.0125,
+        "hi": 0.1
+       },
+       "hit@10": {
+        "d": 0.0187,
+        "lo": -0.0125,
+        "hi": 0.05
+       },
+       "mrr@10": {
+        "d": 0.0493,
+        "lo": 0.0158,
+        "hi": 0.0837
+       }
+      },
+      "no recency-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0437,
+        "lo": 0.0061,
+        "hi": 0.0875
+       },
+       "hit@5": {
+        "d": 0.0437,
+        "lo": 0.0061,
+        "hi": 0.0813
+       },
+       "hit@10": {
+        "d": 0.0187,
+        "lo": -0.0187,
+        "hi": 0.0563
+       },
+       "mrr@10": {
+        "d": 0.0459,
+        "lo": 0.0182,
+        "hi": 0.0784
+       }
+      },
+      "no confidence-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.025
+       },
+       "hit@5": {
+        "d": 0.0125,
+        "lo": 0.0,
+        "hi": 0.0312
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.0061,
+        "lo": 0.0004,
+        "hi": 0.0148
+       }
+      },
+      "recency 0.001-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0312,
+        "lo": -0.0063,
+        "hi": 0.075
+       },
+       "hit@5": {
+        "d": 0.05,
+        "lo": 0.0125,
+        "hi": 0.0938
+       },
+       "hit@10": {
+        "d": 0.0312,
+        "lo": 0.0063,
+        "hi": 0.0625
+       },
+       "mrr@10": {
+        "d": 0.0398,
+        "lo": 0.0143,
+        "hi": 0.0696
+       }
+      },
+      "priority 0.1, recency 0.001-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0625,
+        "lo": 0.0186,
+        "hi": 0.1125
+       },
+       "hit@5": {
+        "d": 0.1062,
+        "lo": 0.0625,
+        "hi": 0.1562
+       },
+       "hit@10": {
+        "d": 0.05,
+        "lo": 0.0187,
+        "hi": 0.0875
+       },
+       "mrr@10": {
+        "d": 0.0824,
+        "lo": 0.0479,
+        "hi": 0.1172
+       }
+      },
+      "confidence only-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0688,
+        "lo": 0.0063,
+        "hi": 0.125
+       },
+       "hit@5": {
+        "d": 0.1062,
+        "lo": 0.0625,
+        "hi": 0.1562
+       },
+       "hit@10": {
+        "d": 0.0563,
+        "lo": 0.025,
+        "hi": 0.0938
+       },
+       "mrr@10": {
+        "d": 0.0869,
+        "lo": 0.0437,
+        "hi": 0.129
+       }
+      },
+      "raw bm25-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.1125,
+        "lo": 0.0437,
+        "hi": 0.175
+       },
+       "hit@5": {
+        "d": 0.1125,
+        "lo": 0.0625,
+        "hi": 0.1625
+       },
+       "hit@10": {
+        "d": 0.0625,
+        "lo": 0.025,
+        "hi": 0.1
+       },
+       "mrr@10": {
+        "d": 0.11,
+        "lo": 0.0646,
+        "hi": 0.1568
+       }
+      }
+     },
+     "hit@5_by_target_age": {
+      "30-90d": {
+       "n": 4,
+       "deployed formula, t repaired": {
+        "hit@5": 1.0,
+        "mrr@10": 1.0
+       },
+       "recency 0.001": {
+        "hit@5": 1.0,
+        "mrr@10": 1.0
+       },
+       "no recency": {
+        "hit@5": 1.0,
+        "mrr@10": 1.0
+       },
+       "raw bm25": {
+        "hit@5": 1.0,
+        "mrr@10": 0.875
+       }
+      },
+      "90-maxd": {
+       "n": 156,
+       "deployed formula, t repaired": {
+        "hit@5": 0.8397,
+        "mrr@10": 0.7551
+       },
+       "recency 0.001": {
+        "hit@5": 0.891,
+        "mrr@10": 0.7959
+       },
+       "no recency": {
+        "hit@5": 0.8846,
+        "mrr@10": 0.8022
+       },
+       "raw bm25": {
+        "hit@5": 0.9551,
+        "mrr@10": 0.8711
+       }
+      }
+     },
+     "hit@5_by_target_priority": {
+      "0.0": {
+       "n": 54,
+       "deployed formula, t repaired": 0.6852,
+       "raw bm25": 0.9444
+      },
+      "1.0": {
+       "n": 89,
+       "deployed formula, t repaired": 0.9326,
+       "raw bm25": 0.9775
+      },
+      "2.0": {
+       "n": 17,
+       "deployed formula, t repaired": 0.8824,
+       "raw bm25": 0.8824
+      }
+     },
+     "target_unmatched": {
+      "fts5": 0,
+      "deployed": 0,
+      "bm25": 0,
+      "shimmer": 0,
+      "tfidf": 0,
+      "shimmer_w": 0,
+      "rrf(fts5,shimmer)": 0,
+      "z(fts5,shimmer)": 0,
+      "rrf(fts5,shimmer_w)": 0,
+      "z(fts5,shimmer_w)": 0,
+      "rrf(fts5,tfidf)": 0,
+      "z(fts5,tfidf)": 0
+     },
+     "query_content_overlap": {
+      "mean": 0.9359,
+      "share_zero": 0.0
+     }
+    },
+    "reworded": {
+     "arms": {
+      "fts5": {
+       "hit@1": 0.0312,
+       "hit@5": 0.1187,
+       "hit@10": 0.1562,
+       "mrr@10": 0.0665
+      },
+      "deployed": {
+       "hit@1": 0.0187,
+       "hit@5": 0.025,
+       "hit@10": 0.0625,
+       "mrr@10": 0.026
+      },
+      "bm25": {
+       "hit@1": 0.0187,
+       "hit@5": 0.0563,
+       "hit@10": 0.0875,
+       "mrr@10": 0.0347
+      },
+      "shimmer": {
+       "hit@1": 0.0187,
+       "hit@5": 0.0688,
+       "hit@10": 0.1187,
+       "mrr@10": 0.042
+      },
+      "tfidf": {
+       "hit@1": 0.0187,
+       "hit@5": 0.0875,
+       "hit@10": 0.1187,
+       "mrr@10": 0.0466
+      },
+      "shimmer_w": {
+       "hit@1": 0.0375,
+       "hit@5": 0.1062,
+       "hit@10": 0.1625,
+       "mrr@10": 0.0662
+      },
+      "rrf(fts5,shimmer)": {
+       "hit@1": 0.0375,
+       "hit@5": 0.0938,
+       "hit@10": 0.1375,
+       "mrr@10": 0.0603
+      },
+      "z(fts5,shimmer)": {
+       "hit@1": 0.0312,
+       "hit@5": 0.0813,
+       "hit@10": 0.1375,
+       "mrr@10": 0.0596
+      },
+      "rrf(fts5,shimmer_w)": {
+       "hit@1": 0.0437,
+       "hit@5": 0.1062,
+       "hit@10": 0.1688,
+       "mrr@10": 0.0702
+      },
+      "z(fts5,shimmer_w)": {
+       "hit@1": 0.05,
+       "hit@5": 0.1062,
+       "hit@10": 0.1688,
+       "mrr@10": 0.0772
+      },
+      "rrf(fts5,tfidf)": {
+       "hit@1": 0.0375,
+       "hit@5": 0.1,
+       "hit@10": 0.1313,
+       "mrr@10": 0.0618
+      },
+      "z(fts5,tfidf)": {
+       "hit@1": 0.025,
+       "hit@5": 0.1062,
+       "hit@10": 0.1375,
+       "mrr@10": 0.0589
+      }
+     },
+     "deltas_vs_fts5": {
+      "deployed-fts5": {
+       "hit@1": {
+        "d": -0.0125,
+        "lo": -0.0437,
+        "hi": 0.0187
+       },
+       "hit@5": {
+        "d": -0.0938,
+        "lo": -0.1437,
+        "hi": -0.05
+       },
+       "hit@10": {
+        "d": -0.0938,
+        "lo": -0.1437,
+        "hi": -0.05
+       },
+       "mrr@10": {
+        "d": -0.0405,
+        "lo": -0.0721,
+        "hi": -0.0124
+       }
+      },
+      "bm25-fts5": {
+       "hit@1": {
+        "d": -0.0125,
+        "lo": -0.0437,
+        "hi": 0.0187
+       },
+       "hit@5": {
+        "d": -0.0625,
+        "lo": -0.1062,
+        "hi": -0.025
+       },
+       "hit@10": {
+        "d": -0.0688,
+        "lo": -0.1125,
+        "hi": -0.0312
+       },
+       "mrr@10": {
+        "d": -0.0319,
+        "lo": -0.0604,
+        "hi": -0.0056
+       }
+      },
+      "shimmer-fts5": {
+       "hit@1": {
+        "d": -0.0125,
+        "lo": -0.0375,
+        "hi": 0.0125
+       },
+       "hit@5": {
+        "d": -0.05,
+        "lo": -0.1,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": -0.0375,
+        "lo": -0.0875,
+        "hi": 0.0063
+       },
+       "mrr@10": {
+        "d": -0.0245,
+        "lo": -0.0514,
+        "hi": -0.0003
+       }
+      },
+      "tfidf-fts5": {
+       "hit@1": {
+        "d": -0.0125,
+        "lo": -0.0437,
+        "hi": 0.0187
+       },
+       "hit@5": {
+        "d": -0.0312,
+        "lo": -0.075,
+        "hi": 0.0125
+       },
+       "hit@10": {
+        "d": -0.0375,
+        "lo": -0.0875,
+        "hi": 0.0125
+       },
+       "mrr@10": {
+        "d": -0.0199,
+        "lo": -0.0503,
+        "hi": 0.0126
+       }
+      },
+      "shimmer_w-fts5": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": -0.025,
+        "hi": 0.0375
+       },
+       "hit@5": {
+        "d": -0.0125,
+        "lo": -0.0688,
+        "hi": 0.0375
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": -0.0563,
+        "hi": 0.0625
+       },
+       "mrr@10": {
+        "d": -0.0004,
+        "lo": -0.0333,
+        "hi": 0.03
+       }
+      },
+      "rrf(fts5,shimmer)-fts5": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": -0.0187,
+        "hi": 0.0312
+       },
+       "hit@5": {
+        "d": -0.025,
+        "lo": -0.0625,
+        "hi": 0.0063
+       },
+       "hit@10": {
+        "d": -0.0187,
+        "lo": -0.0563,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": -0.0063,
+        "lo": -0.0276,
+        "hi": 0.0168
+       }
+      },
+      "z(fts5,shimmer)-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": -0.025,
+        "hi": 0.025
+       },
+       "hit@5": {
+        "d": -0.0375,
+        "lo": -0.075,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": -0.0187,
+        "lo": -0.05,
+        "hi": 0.0125
+       },
+       "mrr@10": {
+        "d": -0.007,
+        "lo": -0.0257,
+        "hi": 0.0104
+       }
+      },
+      "rrf(fts5,shimmer_w)-fts5": {
+       "hit@1": {
+        "d": 0.0125,
+        "lo": -0.0187,
+        "hi": 0.0437
+       },
+       "hit@5": {
+        "d": -0.0125,
+        "lo": -0.05,
+        "hi": 0.025
+       },
+       "hit@10": {
+        "d": 0.0125,
+        "lo": -0.0312,
+        "hi": 0.0625
+       },
+       "mrr@10": {
+        "d": 0.0037,
+        "lo": -0.0205,
+        "hi": 0.0276
+       }
+      },
+      "z(fts5,shimmer_w)-fts5": {
+       "hit@1": {
+        "d": 0.0187,
+        "lo": -0.0063,
+        "hi": 0.05
+       },
+       "hit@5": {
+        "d": -0.0125,
+        "lo": -0.0563,
+        "hi": 0.025
+       },
+       "hit@10": {
+        "d": 0.0125,
+        "lo": -0.025,
+        "hi": 0.05
+       },
+       "mrr@10": {
+        "d": 0.0107,
+        "lo": -0.0102,
+        "hi": 0.032
+       }
+      },
+      "rrf(fts5,tfidf)-fts5": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": -0.025,
+        "hi": 0.0375
+       },
+       "hit@5": {
+        "d": -0.0187,
+        "lo": -0.05,
+        "hi": 0.0125
+       },
+       "hit@10": {
+        "d": -0.025,
+        "lo": -0.0563,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": -0.0048,
+        "lo": -0.0302,
+        "hi": 0.018
+       }
+      },
+      "z(fts5,tfidf)-fts5": {
+       "hit@1": {
+        "d": -0.0063,
+        "lo": -0.0312,
+        "hi": 0.0127
+       },
+       "hit@5": {
+        "d": -0.0125,
+        "lo": -0.0437,
+        "hi": 0.0187
+       },
+       "hit@10": {
+        "d": -0.0187,
+        "lo": -0.0437,
+        "hi": 0.0063
+       },
+       "mrr@10": {
+        "d": -0.0076,
+        "lo": -0.0302,
+        "hi": 0.013
+       }
+      }
+     },
+     "ablation": {
+      "deployed": {
+       "hit@1": 0.0187,
+       "hit@5": 0.025,
+       "hit@10": 0.0625,
+       "mrr@10": 0.026
+      },
+      "deployed formula, t repaired": {
+       "hit@1": 0.025,
+       "hit@5": 0.05,
+       "hit@10": 0.0938,
+       "mrr@10": 0.0402
+      },
+      "no priority": {
+       "hit@1": 0.0125,
+       "hit@5": 0.0938,
+       "hit@10": 0.125,
+       "mrr@10": 0.0396
+      },
+      "no recency": {
+       "hit@1": 0.0312,
+       "hit@5": 0.075,
+       "hit@10": 0.1313,
+       "mrr@10": 0.0576
+      },
+      "no confidence": {
+       "hit@1": 0.025,
+       "hit@5": 0.05,
+       "hit@10": 0.1125,
+       "mrr@10": 0.0447
+      },
+      "recency 0.001": {
+       "hit@1": 0.0312,
+       "hit@5": 0.075,
+       "hit@10": 0.125,
+       "mrr@10": 0.0529
+      },
+      "priority 0.1, recency 0.001": {
+       "hit@1": 0.0375,
+       "hit@5": 0.1,
+       "hit@10": 0.1562,
+       "mrr@10": 0.0654
+      },
+      "confidence only": {
+       "hit@1": 0.0312,
+       "hit@5": 0.1062,
+       "hit@10": 0.1562,
+       "mrr@10": 0.0657
+      },
+      "raw bm25": {
+       "hit@1": 0.0312,
+       "hit@5": 0.1187,
+       "hit@10": 0.1562,
+       "mrr@10": 0.0665
+      }
+     },
+     "ablation_deltas_vs_deployed": {
+      "deployed formula, t repaired-deployed": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "hit@5": {
+        "d": 0.025,
+        "lo": 0.0063,
+        "hi": 0.05
+       },
+       "hit@10": {
+        "d": 0.0312,
+        "lo": 0.0063,
+        "hi": 0.0625
+       },
+       "mrr@10": {
+        "d": 0.0142,
+        "lo": 0.0046,
+        "hi": 0.0258
+       }
+      },
+      "no priority-deployed": {
+       "hit@1": {
+        "d": -0.0063,
+        "lo": -0.0312,
+        "hi": 0.0125
+       },
+       "hit@5": {
+        "d": 0.0688,
+        "lo": 0.0373,
+        "hi": 0.1125
+       },
+       "hit@10": {
+        "d": 0.0625,
+        "lo": 0.0312,
+        "hi": 0.1
+       },
+       "mrr@10": {
+        "d": 0.0136,
+        "lo": -0.0038,
+        "hi": 0.0319
+       }
+      },
+      "no recency-deployed": {
+       "hit@1": {
+        "d": 0.0125,
+        "lo": 0.0,
+        "hi": 0.0312
+       },
+       "hit@5": {
+        "d": 0.05,
+        "lo": 0.0187,
+        "hi": 0.0875
+       },
+       "hit@10": {
+        "d": 0.0688,
+        "lo": 0.0312,
+        "hi": 0.1062
+       },
+       "mrr@10": {
+        "d": 0.0316,
+        "lo": 0.0155,
+        "hi": 0.0522
+       }
+      },
+      "no confidence-deployed": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "hit@5": {
+        "d": 0.025,
+        "lo": 0.0063,
+        "hi": 0.05
+       },
+       "hit@10": {
+        "d": 0.05,
+        "lo": 0.0187,
+        "hi": 0.0875
+       },
+       "mrr@10": {
+        "d": 0.0187,
+        "lo": 0.0079,
+        "hi": 0.0321
+       }
+      },
+      "recency 0.001-deployed": {
+       "hit@1": {
+        "d": 0.0125,
+        "lo": 0.0,
+        "hi": 0.0312
+       },
+       "hit@5": {
+        "d": 0.05,
+        "lo": 0.0187,
+        "hi": 0.0875
+       },
+       "hit@10": {
+        "d": 0.0625,
+        "lo": 0.0312,
+        "hi": 0.1
+       },
+       "mrr@10": {
+        "d": 0.0269,
+        "lo": 0.0128,
+        "hi": 0.0453
+       }
+      },
+      "priority 0.1, recency 0.001-deployed": {
+       "hit@1": {
+        "d": 0.0187,
+        "lo": -0.0063,
+        "hi": 0.05
+       },
+       "hit@5": {
+        "d": 0.075,
+        "lo": 0.0375,
+        "hi": 0.1187
+       },
+       "hit@10": {
+        "d": 0.0938,
+        "lo": 0.0563,
+        "hi": 0.1437
+       },
+       "mrr@10": {
+        "d": 0.0394,
+        "lo": 0.0184,
+        "hi": 0.0662
+       }
+      },
+      "confidence only-deployed": {
+       "hit@1": {
+        "d": 0.0125,
+        "lo": -0.0187,
+        "hi": 0.0437
+       },
+       "hit@5": {
+        "d": 0.0813,
+        "lo": 0.0437,
+        "hi": 0.125
+       },
+       "hit@10": {
+        "d": 0.0938,
+        "lo": 0.05,
+        "hi": 0.1437
+       },
+       "mrr@10": {
+        "d": 0.0397,
+        "lo": 0.0114,
+        "hi": 0.0712
+       }
+      },
+      "raw bm25-deployed": {
+       "hit@1": {
+        "d": 0.0125,
+        "lo": -0.0187,
+        "hi": 0.0437
+       },
+       "hit@5": {
+        "d": 0.0938,
+        "lo": 0.05,
+        "hi": 0.1437
+       },
+       "hit@10": {
+        "d": 0.0938,
+        "lo": 0.05,
+        "hi": 0.1437
+       },
+       "mrr@10": {
+        "d": 0.0405,
+        "lo": 0.0124,
+        "hi": 0.0721
+       }
+      }
+     },
+     "ablation_deltas_vs_repaired": {
+      "deployed-deployed formula, t repaired": {
+       "hit@1": {
+        "d": -0.0063,
+        "lo": -0.0187,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": -0.025,
+        "lo": -0.05,
+        "hi": -0.0063
+       },
+       "hit@10": {
+        "d": -0.0312,
+        "lo": -0.0625,
+        "hi": -0.0063
+       },
+       "mrr@10": {
+        "d": -0.0142,
+        "lo": -0.0258,
+        "hi": -0.0046
+       }
+      },
+      "no priority-deployed formula, t repaired": {
+       "hit@1": {
+        "d": -0.0125,
+        "lo": -0.0375,
+        "hi": 0.0125
+       },
+       "hit@5": {
+        "d": 0.0437,
+        "lo": 0.0125,
+        "hi": 0.075
+       },
+       "hit@10": {
+        "d": 0.0312,
+        "lo": 0.0063,
+        "hi": 0.0625
+       },
+       "mrr@10": {
+        "d": -0.0006,
+        "lo": -0.0178,
+        "hi": 0.0153
+       }
+      },
+      "no recency-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.025
+       },
+       "hit@5": {
+        "d": 0.025,
+        "lo": 0.0,
+        "hi": 0.0563
+       },
+       "hit@10": {
+        "d": 0.0375,
+        "lo": 0.0,
+        "hi": 0.075
+       },
+       "mrr@10": {
+        "d": 0.0174,
+        "lo": 0.0042,
+        "hi": 0.0348
+       }
+      },
+      "no confidence-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0187,
+        "lo": -0.0063,
+        "hi": 0.05
+       },
+       "mrr@10": {
+        "d": 0.0045,
+        "lo": 0.0006,
+        "hi": 0.0097
+       }
+      },
+      "recency 0.001-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.025
+       },
+       "hit@5": {
+        "d": 0.025,
+        "lo": 0.0,
+        "hi": 0.0563
+       },
+       "hit@10": {
+        "d": 0.0312,
+        "lo": 0.0,
+        "hi": 0.0688
+       },
+       "mrr@10": {
+        "d": 0.0127,
+        "lo": 0.0016,
+        "hi": 0.0271
+       }
+      },
+      "priority 0.1, recency 0.001-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0125,
+        "lo": -0.0125,
+        "hi": 0.0375
+       },
+       "hit@5": {
+        "d": 0.05,
+        "lo": 0.0187,
+        "hi": 0.0875
+       },
+       "hit@10": {
+        "d": 0.0625,
+        "lo": 0.0187,
+        "hi": 0.1064
+       },
+       "mrr@10": {
+        "d": 0.0252,
+        "lo": 0.007,
+        "hi": 0.0483
+       }
+      },
+      "confidence only-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": -0.025,
+        "hi": 0.0375
+       },
+       "hit@5": {
+        "d": 0.0563,
+        "lo": 0.0187,
+        "hi": 0.0938
+       },
+       "hit@10": {
+        "d": 0.0625,
+        "lo": 0.0187,
+        "hi": 0.1062
+       },
+       "mrr@10": {
+        "d": 0.0254,
+        "lo": -0.0042,
+        "hi": 0.0563
+       }
+      },
+      "raw bm25-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": -0.025,
+        "hi": 0.0375
+       },
+       "hit@5": {
+        "d": 0.0688,
+        "lo": 0.0312,
+        "hi": 0.1125
+       },
+       "hit@10": {
+        "d": 0.0625,
+        "lo": 0.0187,
+        "hi": 0.1062
+       },
+       "mrr@10": {
+        "d": 0.0263,
+        "lo": -0.0025,
+        "hi": 0.0568
+       }
+      }
+     },
+     "hit@5_by_target_age": {
+      "30-90d": {
+       "n": 4,
+       "deployed formula, t repaired": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "recency 0.001": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "no recency": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "raw bm25": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       }
+      },
+      "90-maxd": {
+       "n": 156,
+       "deployed formula, t repaired": {
+        "hit@5": 0.0513,
+        "mrr@10": 0.0413
+       },
+       "recency 0.001": {
+        "hit@5": 0.0769,
+        "mrr@10": 0.0543
+       },
+       "no recency": {
+        "hit@5": 0.0769,
+        "mrr@10": 0.0591
+       },
+       "raw bm25": {
+        "hit@5": 0.1218,
+        "mrr@10": 0.0683
+       }
+      }
+     },
+     "hit@5_by_target_priority": {
+      "0.0": {
+       "n": 54,
+       "deployed formula, t repaired": 0.0185,
+       "raw bm25": 0.1481
+      },
+      "1.0": {
+       "n": 89,
+       "deployed formula, t repaired": 0.0562,
+       "raw bm25": 0.0899
+      },
+      "2.0": {
+       "n": 17,
+       "deployed formula, t repaired": 0.1176,
+       "raw bm25": 0.1765
+      }
+     },
+     "target_unmatched": {
+      "fts5": 12,
+      "deployed": 12,
+      "bm25": 39,
+      "shimmer": 6,
+      "tfidf": 0,
+      "shimmer_w": 9,
+      "rrf(fts5,shimmer)": 88,
+      "z(fts5,shimmer)": 88,
+      "rrf(fts5,shimmer_w)": 75,
+      "z(fts5,shimmer_w)": 75,
+      "rrf(fts5,tfidf)": 95,
+      "z(fts5,tfidf)": 95
+     },
+     "query_content_overlap": {
+      "mean": 0.2107,
+      "share_zero": 0.2437
+     }
+    }
+   }
+  },
+  "live": {
+   "n_memories": 5336,
+   "n_queries": 160,
+   "null_julianday_t": 3,
+   "target_age_days_p10_p50_p90": [
+    16.8741,
+    69.9597,
+    272.5764
+   ],
+   "target_priority_counts": {
+    "-1.0": 1,
+    "0.0": 90,
+    "1.0": 61,
+    "2.0": 8
+   },
+   "sets": {
+    "free": {
+     "arms": {
+      "fts5": {
+       "hit@1": 0.6312,
+       "hit@5": 0.8688,
+       "hit@10": 0.9125,
+       "mrr@10": 0.7373
+      },
+      "deployed": {
+       "hit@1": 0.2437,
+       "hit@5": 0.65,
+       "hit@10": 0.7562,
+       "mrr@10": 0.4083
+      },
+      "bm25": {
+       "hit@1": 0.6,
+       "hit@5": 0.8438,
+       "hit@10": 0.8938,
+       "mrr@10": 0.7148
+      },
+      "shimmer": {
+       "hit@1": 0.6312,
+       "hit@5": 0.8562,
+       "hit@10": 0.925,
+       "mrr@10": 0.7366
+      },
+      "tfidf": {
+       "hit@1": 0.5938,
+       "hit@5": 0.8562,
+       "hit@10": 0.9062,
+       "mrr@10": 0.7041
+      },
+      "shimmer_w": {
+       "hit@1": 0.6375,
+       "hit@5": 0.8625,
+       "hit@10": 0.925,
+       "mrr@10": 0.7386
+      },
+      "rrf(fts5,shimmer)": {
+       "hit@1": 0.675,
+       "hit@5": 0.875,
+       "hit@10": 0.9187,
+       "mrr@10": 0.7655
+      },
+      "z(fts5,shimmer)": {
+       "hit@1": 0.6687,
+       "hit@5": 0.875,
+       "hit@10": 0.9187,
+       "mrr@10": 0.7631
+      },
+      "rrf(fts5,shimmer_w)": {
+       "hit@1": 0.6937,
+       "hit@5": 0.8688,
+       "hit@10": 0.9125,
+       "mrr@10": 0.7764
+      },
+      "z(fts5,shimmer_w)": {
+       "hit@1": 0.6625,
+       "hit@5": 0.8688,
+       "hit@10": 0.9187,
+       "mrr@10": 0.7577
+      },
+      "rrf(fts5,tfidf)": {
+       "hit@1": 0.6813,
+       "hit@5": 0.8688,
+       "hit@10": 0.9125,
+       "mrr@10": 0.7625
+      },
+      "z(fts5,tfidf)": {
+       "hit@1": 0.6625,
+       "hit@5": 0.8812,
+       "hit@10": 0.925,
+       "mrr@10": 0.7569
+      }
+     },
+     "deltas_vs_fts5": {
+      "deployed-fts5": {
+       "hit@1": {
+        "d": -0.3875,
+        "lo": -0.4688,
+        "hi": -0.3
+       },
+       "hit@5": {
+        "d": -0.2188,
+        "lo": -0.2877,
+        "hi": -0.1562
+       },
+       "hit@10": {
+        "d": -0.1562,
+        "lo": -0.2125,
+        "hi": -0.1061
+       },
+       "mrr@10": {
+        "d": -0.3289,
+        "lo": -0.3835,
+        "hi": -0.271
+       }
+      },
+      "bm25-fts5": {
+       "hit@1": {
+        "d": -0.0312,
+        "lo": -0.0938,
+        "hi": 0.0312
+       },
+       "hit@5": {
+        "d": -0.025,
+        "lo": -0.0625,
+        "hi": 0.0063
+       },
+       "hit@10": {
+        "d": -0.0187,
+        "lo": -0.0437,
+        "hi": 0.0063
+       },
+       "mrr@10": {
+        "d": -0.0225,
+        "lo": -0.0578,
+        "hi": 0.0165
+       }
+      },
+      "shimmer-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": -0.0563,
+        "hi": 0.0502
+       },
+       "hit@5": {
+        "d": -0.0125,
+        "lo": -0.05,
+        "hi": 0.025
+       },
+       "hit@10": {
+        "d": 0.0125,
+        "lo": -0.0125,
+        "hi": 0.0375
+       },
+       "mrr@10": {
+        "d": -0.0006,
+        "lo": -0.0347,
+        "hi": 0.0335
+       }
+      },
+      "tfidf-fts5": {
+       "hit@1": {
+        "d": -0.0375,
+        "lo": -0.1062,
+        "hi": 0.0312
+       },
+       "hit@5": {
+        "d": -0.0125,
+        "lo": -0.0563,
+        "hi": 0.0375
+       },
+       "hit@10": {
+        "d": -0.0063,
+        "lo": -0.0437,
+        "hi": 0.0312
+       },
+       "mrr@10": {
+        "d": -0.0331,
+        "lo": -0.0774,
+        "hi": 0.0104
+       }
+      },
+      "shimmer_w-fts5": {
+       "hit@1": {
+        "d": 0.0063,
+        "lo": -0.0502,
+        "hi": 0.0625
+       },
+       "hit@5": {
+        "d": -0.0063,
+        "lo": -0.0375,
+        "hi": 0.025
+       },
+       "hit@10": {
+        "d": 0.0125,
+        "lo": 0.0,
+        "hi": 0.0312
+       },
+       "mrr@10": {
+        "d": 0.0014,
+        "lo": -0.0323,
+        "hi": 0.0355
+       }
+      },
+      "rrf(fts5,shimmer)-fts5": {
+       "hit@1": {
+        "d": 0.0437,
+        "lo": 0.0,
+        "hi": 0.0938
+       },
+       "hit@5": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.0283,
+        "lo": 0.0034,
+        "hi": 0.0558
+       }
+      },
+      "z(fts5,shimmer)-fts5": {
+       "hit@1": {
+        "d": 0.0375,
+        "lo": -0.0063,
+        "hi": 0.0875
+       },
+       "hit@5": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.0258,
+        "lo": 0.0019,
+        "hi": 0.0503
+       }
+      },
+      "rrf(fts5,shimmer_w)-fts5": {
+       "hit@1": {
+        "d": 0.0625,
+        "lo": 0.0187,
+        "hi": 0.1125
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": -0.0187,
+        "hi": 0.0187
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0392,
+        "lo": 0.0143,
+        "hi": 0.0676
+       }
+      },
+      "z(fts5,shimmer_w)-fts5": {
+       "hit@1": {
+        "d": 0.0312,
+        "lo": -0.0125,
+        "hi": 0.075
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": -0.0187,
+        "hi": 0.0187
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.0205,
+        "lo": -0.0028,
+        "hi": 0.0437
+       }
+      },
+      "rrf(fts5,tfidf)-fts5": {
+       "hit@1": {
+        "d": 0.05,
+        "lo": 0.0,
+        "hi": 0.1
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": -0.0375,
+        "hi": 0.0375
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": -0.0252,
+        "hi": 0.0312
+       },
+       "mrr@10": {
+        "d": 0.0253,
+        "lo": -0.0017,
+        "hi": 0.0552
+       }
+      },
+      "z(fts5,tfidf)-fts5": {
+       "hit@1": {
+        "d": 0.0312,
+        "lo": -0.0312,
+        "hi": 0.0938
+       },
+       "hit@5": {
+        "d": 0.0125,
+        "lo": -0.0187,
+        "hi": 0.0439
+       },
+       "hit@10": {
+        "d": 0.0125,
+        "lo": -0.0064,
+        "hi": 0.0375
+       },
+       "mrr@10": {
+        "d": 0.0197,
+        "lo": -0.0136,
+        "hi": 0.0553
+       }
+      }
+     },
+     "ablation": {
+      "deployed": {
+       "hit@1": 0.2437,
+       "hit@5": 0.65,
+       "hit@10": 0.7562,
+       "mrr@10": 0.4083
+      },
+      "deployed formula, t repaired": {
+       "hit@1": 0.4562,
+       "hit@5": 0.7063,
+       "hit@10": 0.7875,
+       "mrr@10": 0.5562
+      },
+      "no priority": {
+       "hit@1": 0.4813,
+       "hit@5": 0.7125,
+       "hit@10": 0.75,
+       "mrr@10": 0.5706
+      },
+      "no recency": {
+       "hit@1": 0.5625,
+       "hit@5": 0.8187,
+       "hit@10": 0.8812,
+       "mrr@10": 0.681
+      },
+      "no confidence": {
+       "hit@1": 0.4375,
+       "hit@5": 0.7,
+       "hit@10": 0.7688,
+       "mrr@10": 0.5468
+      },
+      "recency 0.001": {
+       "hit@1": 0.55,
+       "hit@5": 0.825,
+       "hit@10": 0.8562,
+       "mrr@10": 0.6697
+      },
+      "priority 0.1, recency 0.001": {
+       "hit@1": 0.6062,
+       "hit@5": 0.8438,
+       "hit@10": 0.9,
+       "mrr@10": 0.7114
+      },
+      "confidence only": {
+       "hit@1": 0.6438,
+       "hit@5": 0.875,
+       "hit@10": 0.9125,
+       "mrr@10": 0.7432
+      },
+      "raw bm25": {
+       "hit@1": 0.6312,
+       "hit@5": 0.8688,
+       "hit@10": 0.9125,
+       "mrr@10": 0.7373
+      }
+     },
+     "ablation_deltas_vs_deployed": {
+      "deployed formula, t repaired-deployed": {
+       "hit@1": {
+        "d": 0.2125,
+        "lo": 0.15,
+        "hi": 0.2752
+       },
+       "hit@5": {
+        "d": 0.0563,
+        "lo": 0.025,
+        "hi": 0.0938
+       },
+       "hit@10": {
+        "d": 0.0312,
+        "lo": 0.0063,
+        "hi": 0.0625
+       },
+       "mrr@10": {
+        "d": 0.1479,
+        "lo": 0.1136,
+        "hi": 0.1853
+       }
+      },
+      "no priority-deployed": {
+       "hit@1": {
+        "d": 0.2375,
+        "lo": 0.1688,
+        "hi": 0.3063
+       },
+       "hit@5": {
+        "d": 0.0625,
+        "lo": 0.025,
+        "hi": 0.1125
+       },
+       "hit@10": {
+        "d": -0.0063,
+        "lo": -0.05,
+        "hi": 0.0375
+       },
+       "mrr@10": {
+        "d": 0.1623,
+        "lo": 0.1213,
+        "hi": 0.2043
+       }
+      },
+      "no recency-deployed": {
+       "hit@1": {
+        "d": 0.3187,
+        "lo": 0.2375,
+        "hi": 0.3937
+       },
+       "hit@5": {
+        "d": 0.1688,
+        "lo": 0.1125,
+        "hi": 0.2313
+       },
+       "hit@10": {
+        "d": 0.125,
+        "lo": 0.075,
+        "hi": 0.1812
+       },
+       "mrr@10": {
+        "d": 0.2726,
+        "lo": 0.2169,
+        "hi": 0.3206
+       }
+      },
+      "no confidence-deployed": {
+       "hit@1": {
+        "d": 0.1938,
+        "lo": 0.1313,
+        "hi": 0.2625
+       },
+       "hit@5": {
+        "d": 0.05,
+        "lo": 0.0187,
+        "hi": 0.0875
+       },
+       "hit@10": {
+        "d": 0.0125,
+        "lo": -0.0125,
+        "hi": 0.0375
+       },
+       "mrr@10": {
+        "d": 0.1385,
+        "lo": 0.1036,
+        "hi": 0.177
+       }
+      },
+      "recency 0.001-deployed": {
+       "hit@1": {
+        "d": 0.3063,
+        "lo": 0.2313,
+        "hi": 0.3812
+       },
+       "hit@5": {
+        "d": 0.175,
+        "lo": 0.1187,
+        "hi": 0.2375
+       },
+       "hit@10": {
+        "d": 0.1,
+        "lo": 0.0563,
+        "hi": 0.1437
+       },
+       "mrr@10": {
+        "d": 0.2614,
+        "lo": 0.2113,
+        "hi": 0.3065
+       }
+      },
+      "priority 0.1, recency 0.001-deployed": {
+       "hit@1": {
+        "d": 0.3625,
+        "lo": 0.2875,
+        "hi": 0.4437
+       },
+       "hit@5": {
+        "d": 0.1938,
+        "lo": 0.1375,
+        "hi": 0.2562
+       },
+       "hit@10": {
+        "d": 0.1437,
+        "lo": 0.0938,
+        "hi": 0.2
+       },
+       "mrr@10": {
+        "d": 0.303,
+        "lo": 0.252,
+        "hi": 0.351
+       }
+      },
+      "confidence only-deployed": {
+       "hit@1": {
+        "d": 0.4,
+        "lo": 0.3187,
+        "hi": 0.4813
+       },
+       "hit@5": {
+        "d": 0.225,
+        "lo": 0.1625,
+        "hi": 0.3
+       },
+       "hit@10": {
+        "d": 0.1562,
+        "lo": 0.1061,
+        "hi": 0.2125
+       },
+       "mrr@10": {
+        "d": 0.3349,
+        "lo": 0.2783,
+        "hi": 0.3868
+       }
+      },
+      "raw bm25-deployed": {
+       "hit@1": {
+        "d": 0.3875,
+        "lo": 0.3,
+        "hi": 0.4688
+       },
+       "hit@5": {
+        "d": 0.2188,
+        "lo": 0.1562,
+        "hi": 0.2877
+       },
+       "hit@10": {
+        "d": 0.1562,
+        "lo": 0.1061,
+        "hi": 0.2125
+       },
+       "mrr@10": {
+        "d": 0.3289,
+        "lo": 0.271,
+        "hi": 0.3835
+       }
+      }
+     },
+     "ablation_deltas_vs_repaired": {
+      "deployed-deployed formula, t repaired": {
+       "hit@1": {
+        "d": -0.2125,
+        "lo": -0.2752,
+        "hi": -0.15
+       },
+       "hit@5": {
+        "d": -0.0563,
+        "lo": -0.0938,
+        "hi": -0.025
+       },
+       "hit@10": {
+        "d": -0.0312,
+        "lo": -0.0625,
+        "hi": -0.0063
+       },
+       "mrr@10": {
+        "d": -0.1479,
+        "lo": -0.1853,
+        "hi": -0.1136
+       }
+      },
+      "no priority-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.025,
+        "lo": -0.0189,
+        "hi": 0.0688
+       },
+       "hit@5": {
+        "d": 0.0063,
+        "lo": -0.025,
+        "hi": 0.0375
+       },
+       "hit@10": {
+        "d": -0.0375,
+        "lo": -0.075,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0144,
+        "lo": -0.0151,
+        "hi": 0.0434
+       }
+      },
+      "no recency-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.1062,
+        "lo": 0.0375,
+        "hi": 0.175
+       },
+       "hit@5": {
+        "d": 0.1125,
+        "lo": 0.0563,
+        "hi": 0.175
+       },
+       "hit@10": {
+        "d": 0.0938,
+        "lo": 0.0437,
+        "hi": 0.15
+       },
+       "mrr@10": {
+        "d": 0.1248,
+        "lo": 0.0734,
+        "hi": 0.1758
+       }
+      },
+      "no confidence-deployed formula, t repaired": {
+       "hit@1": {
+        "d": -0.0187,
+        "lo": -0.0437,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": -0.0063,
+        "lo": -0.025,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": -0.0187,
+        "lo": -0.0377,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": -0.0094,
+        "lo": -0.0223,
+        "hi": 0.0005
+       }
+      },
+      "recency 0.001-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0938,
+        "lo": 0.0375,
+        "hi": 0.1562
+       },
+       "hit@5": {
+        "d": 0.1187,
+        "lo": 0.0688,
+        "hi": 0.175
+       },
+       "hit@10": {
+        "d": 0.0688,
+        "lo": 0.025,
+        "hi": 0.1125
+       },
+       "mrr@10": {
+        "d": 0.1135,
+        "lo": 0.069,
+        "hi": 0.1576
+       }
+      },
+      "priority 0.1, recency 0.001-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.15,
+        "lo": 0.0938,
+        "hi": 0.2064
+       },
+       "hit@5": {
+        "d": 0.1375,
+        "lo": 0.0875,
+        "hi": 0.1938
+       },
+       "hit@10": {
+        "d": 0.1125,
+        "lo": 0.0625,
+        "hi": 0.1625
+       },
+       "mrr@10": {
+        "d": 0.1552,
+        "lo": 0.1108,
+        "hi": 0.2021
+       }
+      },
+      "confidence only-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.1875,
+        "lo": 0.1187,
+        "hi": 0.2562
+       },
+       "hit@5": {
+        "d": 0.1688,
+        "lo": 0.1125,
+        "hi": 0.2314
+       },
+       "hit@10": {
+        "d": 0.125,
+        "lo": 0.075,
+        "hi": 0.175
+       },
+       "mrr@10": {
+        "d": 0.187,
+        "lo": 0.1373,
+        "hi": 0.2375
+       }
+      },
+      "raw bm25-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.175,
+        "lo": 0.1062,
+        "hi": 0.2437
+       },
+       "hit@5": {
+        "d": 0.1625,
+        "lo": 0.1062,
+        "hi": 0.2252
+       },
+       "hit@10": {
+        "d": 0.125,
+        "lo": 0.075,
+        "hi": 0.175
+       },
+       "mrr@10": {
+        "d": 0.1811,
+        "lo": 0.1303,
+        "hi": 0.2313
+       }
+      }
+     },
+     "hit@5_by_target_age": {
+      "0-30d": {
+       "n": 30,
+       "deployed formula, t repaired": {
+        "hit@5": 0.9667,
+        "mrr@10": 0.7972
+       },
+       "recency 0.001": {
+        "hit@5": 0.9667,
+        "mrr@10": 0.7703
+       },
+       "no recency": {
+        "hit@5": 0.9,
+        "mrr@10": 0.7656
+       },
+       "raw bm25": {
+        "hit@5": 0.9333,
+        "mrr@10": 0.8256
+       }
+      },
+      "30-90d": {
+       "n": 58,
+       "deployed formula, t repaired": {
+        "hit@5": 0.8103,
+        "mrr@10": 0.7123
+       },
+       "recency 0.001": {
+        "hit@5": 0.7931,
+        "mrr@10": 0.7057
+       },
+       "no recency": {
+        "hit@5": 0.7931,
+        "mrr@10": 0.6686
+       },
+       "raw bm25": {
+        "hit@5": 0.8276,
+        "mrr@10": 0.7387
+       }
+      },
+      "90-maxd": {
+       "n": 72,
+       "deployed formula, t repaired": {
+        "hit@5": 0.5139,
+        "mrr@10": 0.33
+       },
+       "recency 0.001": {
+        "hit@5": 0.7917,
+        "mrr@10": 0.5987
+       },
+       "no recency": {
+        "hit@5": 0.8056,
+        "mrr@10": 0.6557
+       },
+       "raw bm25": {
+        "hit@5": 0.875,
+        "mrr@10": 0.6993
+       }
+      }
+     },
+     "hit@5_by_target_priority": {
+      "-1.0": {
+       "n": 1,
+       "deployed formula, t repaired": 1.0,
+       "raw bm25": 1.0
+      },
+      "0.0": {
+       "n": 90,
+       "deployed formula, t repaired": 0.7444,
+       "raw bm25": 0.8444
+      },
+      "1.0": {
+       "n": 61,
+       "deployed formula, t repaired": 0.6557,
+       "raw bm25": 0.8852
+      },
+      "2.0": {
+       "n": 8,
+       "deployed formula, t repaired": 0.625,
+       "raw bm25": 1.0
+      }
+     },
+     "target_unmatched": {
+      "fts5": 0,
+      "deployed": 0,
+      "bm25": 0,
+      "shimmer": 0,
+      "tfidf": 0,
+      "shimmer_w": 0,
+      "rrf(fts5,shimmer)": 1,
+      "z(fts5,shimmer)": 1,
+      "rrf(fts5,shimmer_w)": 1,
+      "z(fts5,shimmer_w)": 1,
+      "rrf(fts5,tfidf)": 2,
+      "z(fts5,tfidf)": 2
+     },
+     "query_content_overlap": {
+      "mean": 0.8065,
+      "share_zero": 0.0
+     }
+    },
+    "reworded": {
+     "arms": {
+      "fts5": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "deployed": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "bm25": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0063,
+       "mrr@10": 0.001
+      },
+      "shimmer": {
+       "hit@1": 0.0,
+       "hit@5": 0.0063,
+       "hit@10": 0.0063,
+       "mrr@10": 0.0031
+      },
+      "tfidf": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "shimmer_w": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0125,
+       "mrr@10": 0.0019
+      },
+      "rrf(fts5,shimmer)": {
+       "hit@1": 0.0,
+       "hit@5": 0.0063,
+       "hit@10": 0.0063,
+       "mrr@10": 0.0016
+      },
+      "z(fts5,shimmer)": {
+       "hit@1": 0.0,
+       "hit@5": 0.0063,
+       "hit@10": 0.0063,
+       "mrr@10": 0.0016
+      },
+      "rrf(fts5,shimmer_w)": {
+       "hit@1": 0.0,
+       "hit@5": 0.0063,
+       "hit@10": 0.0063,
+       "mrr@10": 0.0013
+      },
+      "z(fts5,shimmer_w)": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0063,
+       "mrr@10": 0.001
+      },
+      "rrf(fts5,tfidf)": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "z(fts5,tfidf)": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      }
+     },
+     "deltas_vs_fts5": {
+      "deployed-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "bm25-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.001,
+        "lo": 0.0,
+        "hi": 0.0031
+       }
+      },
+      "shimmer-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.0031,
+        "lo": 0.0,
+        "hi": 0.0094
+       }
+      },
+      "tfidf-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "shimmer_w-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0125,
+        "lo": 0.0,
+        "hi": 0.0312
+       },
+       "mrr@10": {
+        "d": 0.0019,
+        "lo": 0.0,
+        "hi": 0.0049
+       }
+      },
+      "rrf(fts5,shimmer)-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.0016,
+        "lo": 0.0,
+        "hi": 0.0047
+       }
+      },
+      "z(fts5,shimmer)-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.0016,
+        "lo": 0.0,
+        "hi": 0.0047
+       }
+      },
+      "rrf(fts5,shimmer_w)-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.0013,
+        "lo": 0.0,
+        "hi": 0.0038
+       }
+      },
+      "z(fts5,shimmer_w)-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.001,
+        "lo": 0.0,
+        "hi": 0.0031
+       }
+      },
+      "rrf(fts5,tfidf)-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "z(fts5,tfidf)-fts5": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      }
+     },
+     "ablation": {
+      "deployed": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "deployed formula, t repaired": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "no priority": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0063,
+       "mrr@10": 0.001
+      },
+      "no recency": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "no confidence": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "recency 0.001": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "priority 0.1, recency 0.001": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "confidence only": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      },
+      "raw bm25": {
+       "hit@1": 0.0,
+       "hit@5": 0.0,
+       "hit@10": 0.0,
+       "mrr@10": 0.0
+      }
+     },
+     "ablation_deltas_vs_deployed": {
+      "deployed formula, t repaired-deployed": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "no priority-deployed": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.001,
+        "lo": 0.0,
+        "hi": 0.0031
+       }
+      },
+      "no recency-deployed": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "no confidence-deployed": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "recency 0.001-deployed": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "priority 0.1, recency 0.001-deployed": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "confidence only-deployed": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "raw bm25-deployed": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      }
+     },
+     "ablation_deltas_vs_repaired": {
+      "deployed-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "no priority-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0063,
+        "lo": 0.0,
+        "hi": 0.0187
+       },
+       "mrr@10": {
+        "d": 0.001,
+        "lo": 0.0,
+        "hi": 0.0031
+       }
+      },
+      "no recency-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "no confidence-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "recency 0.001-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "priority 0.1, recency 0.001-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "confidence only-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      },
+      "raw bm25-deployed formula, t repaired": {
+       "hit@1": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@5": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "hit@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "mrr@10": {
+        "d": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       }
+      }
+     },
+     "hit@5_by_target_age": {
+      "0-30d": {
+       "n": 30,
+       "deployed formula, t repaired": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "recency 0.001": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "no recency": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "raw bm25": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       }
+      },
+      "30-90d": {
+       "n": 58,
+       "deployed formula, t repaired": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "recency 0.001": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "no recency": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "raw bm25": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       }
+      },
+      "90-maxd": {
+       "n": 72,
+       "deployed formula, t repaired": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "recency 0.001": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "no recency": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       },
+       "raw bm25": {
+        "hit@5": 0.0,
+        "mrr@10": 0.0
+       }
+      }
+     },
+     "hit@5_by_target_priority": {
+      "-1.0": {
+       "n": 1,
+       "deployed formula, t repaired": 0.0,
+       "raw bm25": 0.0
+      },
+      "0.0": {
+       "n": 90,
+       "deployed formula, t repaired": 0.0,
+       "raw bm25": 0.0
+      },
+      "1.0": {
+       "n": 61,
+       "deployed formula, t repaired": 0.0,
+       "raw bm25": 0.0
+      },
+      "2.0": {
+       "n": 8,
+       "deployed formula, t repaired": 0.0,
+       "raw bm25": 0.0
+      }
+     },
+     "target_unmatched": {
+      "fts5": 43,
+      "deployed": 43,
+      "bm25": 122,
+      "shimmer": 10,
+      "tfidf": 0,
+      "shimmer_w": 16,
+      "rrf(fts5,shimmer)": 152,
+      "z(fts5,shimmer)": 152,
+      "rrf(fts5,shimmer_w)": 143,
+      "z(fts5,shimmer_w)": 143,
+      "rrf(fts5,tfidf)": 155,
+      "z(fts5,tfidf)": 155
+     },
+     "query_content_overlap": {
+      "mean": 0.0467,
+      "share_zero": 0.7688
+     }
+    }
+   }
+  }
+ }
+}
