@@ -4,7 +4,9 @@
 //   Relay.start({ page: "tiny-voca-tuner", build: "2026-11-17-x" });   // as early as possible
 //   Relay.log("model ready", { ms: 812 });                               // anything else worth knowing
 //
-// Logging is switched on per page: ?log=1 turns it on and remembers that per page path, ?log=0 turns it off.
+// Logging is on only while the address carries ?log=1. Nothing is remembered: the same page opened without it
+// does not log. (Until 2026-12-18 ?log=1 was remembered per page path, so a page kept logging on every later
+// visit until ?log=0 or Stop, which read as logging that could not be switched off.)
 // Once on, a badge in the corner shows it, with a Stop link; tapping the badge opens the agent log, a panel that
 // lists every record as it happens, with a Copy button. Where the records go depends on the browser:
 //   - with the GPU Bridge page's token (localStorage gpubridge:token on this origin, saved when the bridge page was
@@ -27,15 +29,12 @@
   const write = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const token = read("gpubridge:token");
   const repo = read("gpubridge:repo") || "oaustegard/gpu-bridge-comms";
-  const optKey = "relay:on:" + location.pathname;
-  const asked = new URLSearchParams(location.search).get("log");
-  if (asked === "1") write(optKey, "1");
-  if (asked === "0") write(optKey, null);
-  const wanted = read(optKey) === "1";
+  write("relay:on:" + location.pathname, null);   // the flag older versions remembered
+  const wanted = new URLSearchParams(location.search).get("log") === "1";
   const t0 = performance.now();
   const session = Math.random().toString(36).slice(2, 8);
   const records = [];
-  let page = "page", build = "", path = null, sha = null, sent = 0, timer = 0, busy = false, again = false, badge = null, panel = null;
+  let page = "page", build = "", path = null, sha = null, sent = 0, timer = 0, busy = false, again = false, badge = null, panel = null, stopped = false;
   const active = !!(token && wanted);
   const reason = !wanted ? "not switched on (add ?log=1)" : !token ? "on this page only (no GPU Bridge token in this browser)" : "on";
 
@@ -54,6 +53,7 @@
     try { return JSON.stringify(v); } catch (e) { return String(v); }
   };
   function add(level, message, attrs) {
+    if (stopped) return;   // Stop ends this page load's log too, after one last upload
     const r = { t: new Date().toISOString(), ms: Math.round(performance.now() - t0), level, msg: String(message).slice(0, 4000),
                    ...(attrs && Object.keys(attrs).length ? { attrs } : {}) };
     records.push(r);
@@ -136,7 +136,9 @@
       (token ? "logging on" : "agent log") + '</span><a href="#" style="color:#6a3fb5">stop</a>';
     badge.querySelector("span").addEventListener("click", togglePanel);
     badge.querySelector("a").addEventListener("click", (e) => {
-      e.preventDefault(); write(optKey, null); flush(); badge.remove(); badge = null;
+      e.preventDefault(); flush(); badge.remove(); badge = null; stopped = true;
+      const url = new URL(location.href); url.searchParams.delete("log");
+      history.replaceState(history.state, "", url);
       if (panel) { panel.remove(); panel = null; }
     });
     document.body.appendChild(badge);

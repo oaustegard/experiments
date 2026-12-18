@@ -18,7 +18,7 @@ const PDF_DOC_OPTS = {
 };
 
 
-const BUILD = "2026-12-17-gpumem"; /* keep equal to anything-to-text_build.json */
+const BUILD = "2026-12-18-switch"; /* keep equal to anything-to-text_build.json */
 const relay = (window.Relay || { start() { return this; }, log() {}, warn() {}, error() {} }).start({ page: "anything-to-text", build: BUILD });
 window.a2tRelay = relay; /* the transcriber module below logs through the same relay */
 /* With logging on (?log=1), count the GPU buffers every engine creates and destroys, so the log shows live

@@ -244,7 +244,27 @@
     const s = sections[pinned];
     pinned = null; allModes = true;
     if (s && !s.hasContent()) s.el.hidden = true;
-    showPin(); sync();
+    showPin(); showTabs(); sync();
+  }
+  /* A drop switches the page to the engines it feeds: the other sections hide and keep their
+     work, and a button per engine with work brings it back. Before 2026-12-18 a drop only
+     revealed its engine, so an m4a dropped after a 131-page PDF opened Transcription below
+     the OCR models and their pages, off screen on a phone. */
+  const tabs = document.getElementById("engine-tabs");
+  function showOnly(names) {
+    for (const [n, s] of Object.entries(sections)) s.el.hidden = !names.includes(n);
+    showTabs();
+  }
+  function showTabs() {
+    const names = Object.keys(sections).filter(n => !sections[n].el.hidden || sections[n].hasContent());
+    tabs.hidden = !names.some(n => sections[n].el.hidden);
+    tabs.replaceChildren(...names.map(n => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ghost"; b.textContent = MODE_NAMES[n];
+      b.setAttribute("aria-pressed", String(!sections[n].el.hidden));
+      b.addEventListener("click", () => { showOnly([n]); sync(); });
+      return b;
+    }));
   }
   document.getElementById("mode-exit").addEventListener("click", release);
   showPin();
@@ -261,6 +281,8 @@
     /* a file of another kind takes the page out of a one-engine link */
     const kinds = { ocr: ocr.length, transcribe: av.length, doc: doc.length };
     if (pinned && Object.keys(kinds).some(k => k !== pinned && kinds[k])) release();
+    const targets = Object.keys(kinds).filter(k => kinds[k]);
+    if (targets.length) showOnly(targets);
     if (ocr.length) window.dispatchEvent(new CustomEvent("intake:ocr", { detail: ocr }));
     if (av.length)  window.dispatchEvent(new CustomEvent("intake:transcribe", { detail: av }));
     if (doc.length) window.dispatchEvent(new CustomEvent("intake:doc", { detail: doc }));
