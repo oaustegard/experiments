@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=block" rel="stylesheet">
+<style>
+html,body{margin:0}
+.c{width:1200px;height:630px;position:relative;overflow:hidden;background:#0d1117;color:#e6edf3;font-family:'JetBrains Mono',monospace}
+.lanes{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(118,185,0,.05) 0 2px,transparent 2px 22px)}
+h1{position:absolute;left:56px;top:44px;margin:0;font:700 60px/1 'Space Grotesk',sans-serif;letter-spacing:-1.5px}
+h1 span{color:#76b900}
+.sub{position:absolute;left:58px;top:118px;font-size:20px;color:#8b949e}
+svg{position:absolute;left:40px;top:160px}
+.big{position:absolute;right:56px;top:40px;text-align:right}
+.big b{display:block;font:700 76px/1 'Space Grotesk',sans-serif;color:#2bb58c;letter-spacing:-2px}
+.big i{font-style:normal;font-size:18px;color:#8b949e}
+</style></head><body><div class="c"><div class="lanes"></div>
+<h1>Nemotron <span>Cascade-3</span></h1>
+<div class="sub">multi-lane decode throughput · M5 Max · 4-bit MLX</div>
+<div class="big"><b>2,038</b><i>tok/s at 768 lanes</i></div>
+<svg id="g" width="1120" height="450"></svg>
+</div><script>
+const D={"server": {"1": 143.7, "2": 203.7, "4": 306.1, "8": 377.3, "16": 491.3, "24": 508.6, "32": 551.9, "48": 583.5, "64": 607.5, "96": 837.3, "128": 900.7, "192": 1077.2, "256": 1133.1, "384": 1217.4}, "engine": {"1": 178.5, "2": 259.7, "4": 368.8, "8": 459.5, "16": 610.0, "24": 651.0, "32": 717.6, "48": 766.2, "64": 799.6, "96": 1159.3, "128": 1330.7, "192": 1547.5, "256": 1707.3, "384": 1902.3, "512": 1990.8, "768": 2037.6}, "glimmer": {"1": 29.3, "2": 53.4, "4": 87.7, "8": 157.7, "16": 278.7, "32": 415.3, "48": 535.5, "64": 634.2, "128": 726.6}};
+const W=1120,H=450,ml=78,mr=210,mt=20,mb=48,pw=W-ml-mr,ph=H-mt-mb,MAX=2200;
+const X=l=>ml+Math.log2(l)/10*pw,Y=v=>mt+ph-v/MAX*ph;
+const g=document.getElementById('g');let h='';
+for(const t of [0,500,1000,1500,2000])h+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(t)}" y2="${Y(t)}" stroke="${t?'#21262d':'#30363d'}"/><text x="${ml-12}" y="${Y(t)+6}" fill="#6e7681" font-size="17" text-anchor="end">${t?t.toLocaleString():0}</text>`;
+for(const l of [1,4,16,64,256,1024])h+=`<text x="${X(l)}" y="${H-14}" fill="#6e7681" font-size="17" text-anchor="middle">${l}</text>`;
+h+=`<text x="${ml+pw}" y="${H-14}" fill="#6e7681" font-size="15" text-anchor="end" dx="80">lanes</text>`;
+h+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y(200)}" y2="${Y(200)}" stroke="#d29922" stroke-dasharray="6 6" opacity=".7"/><text x="${ml+pw}" y="${Y(200)+24}" fill="#d29922" font-size="15" text-anchor="end">200 tok/s target · met at 2 lanes</text>`;
+const S=[['engine','#2bb58c','engine only'],['server','#338ced','mlx_lm.server'],['glimmer','#e76624','Glimmer 1.5']];
+for(const [k,c,n] of S){const p=Object.entries(D[k]).map(([l,v])=>[+l,v]).sort((a,b)=>a[0]-b[0]);
+ h+=`<polyline fill="none" stroke="${c}" stroke-width="${k=='glimmer'?3:5}" stroke-linejoin="round" points="${p.map(([l,v])=>X(l)+','+Y(v)).join(' ')}"/>`;
+ for(const [l,v] of p)h+=`<circle cx="${X(l)}" cy="${Y(v)}" r="${k=='glimmer'?3.5:5}" fill="${c}"/>`;
+ const [l,v]=p[p.length-1];h+=`<text x="${X(l)+14}" y="${Y(v)+6}" fill="${c}" font-size="18" font-weight="700">${n}</text><text x="${X(l)+14}" y="${Y(v)+28}" fill="#8b949e" font-size="16">${Math.round(v).toLocaleString()} tok/s</text>`;}
+g.innerHTML=h;
+</script></body></html>
