@@ -713,6 +713,8 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 | Deep zoom for a splat image: a pyramid of 256-px tiles (2^L times the fit, last level the source), each a small splat list trained over a per-pixel background (the render of the coarser levels), on its crop widened by 16 px, drawn clipped to its core so the screen shows exactly what was trained. On six DIV2K photos it beat tiles fitted alone with the same splats by 0.3 to 1.8 dB; training every prefix cost 0.3 dB; seams cost about 0.3 dB on the boundary pixels only; 0.3-0.65 s a tile on an M5 Max. Drawn as a second instanced pass from a storage buffer with a clip rectangle per tile | `image-to-wgsl/web/deepzoom.js` (`DeepZoom`, `pyramid`, `cropCam`), `web/instanced.js` (`setDetail`, `readback`); measured by `bridge/deepzoom_job.js` | small |
 | Conv U-Net inference in WGSL compute: a 3×3 conv where each of 64 threads keeps 4 adjacent pixels × 8 output channels in vec4 accumulators (an 8×8 × 32-channel tile per workgroup), weights re-laid out to [Cin][K·K][Cout] at load, K and stride as pipeline-overridable constants, the previous GroupNorm affine + FiLM + SiLU applied as each input is loaded, and split-K (up to 16 ways, with a second pass for partials, bias and residual) for layers with under 256 workgroups. 2.2x faster than one pixel × 16 channels per thread at 256² on an Apple GPU (2260 → 1044 ms for 20 guided steps of an 8.4M-parameter U-Net); matches PyTorch to 1e-6 relative | `wgsl-diffusion/web/diffusion.js` (`WGSL_CONV2`, `WGSL_SPLITSUM`, `plan`; check: `run/test_gpu.mjs`, `bridge/kernel_job.js`) | small |
 
+| Conv-net training in WGSL compute on webgpu-kit v0.3.0: `ConvTrainer` builds forward and backward from an op list (3×3/1×1 conv with GroupNorm + SiLU fused on load and nearest 2× fused into the conv, split-K weight gradient, GroupNorm backward, L1, Adam, EMA); time-boxed bridge jobs hand parameters, Adam state and EMA to the next | `wgsl-conv-train/web/convnet.js`, `web/train_run.js`, `bridge/train_job.js` | moderate |
+| DMD2 distillation of a rectified-flow U-Net with a magnitude-preserving GAN head (arXiv 2612.25388) and adaptive ADA, multi-GPU by one gradient all_reduce per step instead of DDP (the three nets share modules across passes); the student keeps the teacher's sampler, so the runtime needs no change | `wgsl-image-diffusion/train/distill.py` | moderate |
 | Self-attention for a diffusion U-Net in WGSL compute: one thread per query keeps q and its output accumulator (head dim 64) in registers, streams K and V through workgroup memory 16 keys at a time with a one-pass softmax (running max and sum), and writes f32 because packed-f16 pairs written by two threads would race. Plus every block's FiLM vector for every sampling step in one kernel: in JS they cost ~12 ms per step and were more than half of a 64² guided step (937 → 402 ms for 24 steps on a Mac). Matches PyTorch to 3e-6 (f32), 77–84 dB on trained models | `wgsl-image-diffusion/web/diffusion.js` (`WGSL_ATTN`, `WGSL_FILM`; check: `run/test_gpu.mjs`, `bridge/bench_job.js`) | small |
 | Steering a trained diffusion model with no retraining, in the sampler alone: start at t = strength from a picture noised to that time (SDEdit), reset unmasked pixels after each step to the picture noised to the new time with the starting noise (inpainting by replacement; the last step lands on the picture), and condition on a weighted sum of class embeddings. Done inside the WGSL Euler step | `wgsl-image-diffusion/web/diffusion.js` (`WGSL_STEP`, `sample`), `train/model.py` (`sample`, the PyTorch reference) | trivial |
 ---
@@ -745,7 +747,16 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   `RUN --mount=type=secret,id=ca`), which keeps it out of the image. `dockerd` is installed but not running;
   start it as a background task. (`modal-relay`)
 - **Cloudflare answers Python-urllib's default User-Agent with error 1010** on a `workers.dev` host; send your
-  own. (`modal-relay`)
+  own. (`modal-relay`) The public R2 bucket (`pub-….r2.dev`) answers it with 403 too; curl and a browser get
+  200. (`wgsl-conv-train/run/data_export.py`)
+- **GPU-bridge jobs run in a dedicated Worker: no `document`, no iframe**, so a job cannot drive a page's
+  UI. Import the page's modules from the live site (`ctx.importModule`) and run their code instead.
+  `ctx.cache` keeps entries across jobs by key, so after replacing an R2 object at the same URL, change the
+  key (a `?v=` query) or the tab serves the old bytes. (`wgsl-image-diffusion/bridge/demo_job.js`)
+- **Headless Chromium's SwiftShader WebGPU loses the device on the 23M-parameter diffusion page** ("A valid
+  external Instance reference no longer exists", then "Device was destroyed"), the version from before the
+  distillation work included; its kernel tests at small sizes pass. Check a page that size on real hardware
+  through the bridge. (`wgsl-image-diffusion/RESULTS.md`, Round 8)
 - **Redeploying a Cloudflare Container behind a Durable Object does not cleanly switch the running container.**
   The rollout reports 100% updated within seconds, yet the next requests can still reach the old image until the
   container's `sleepAfter` idle timeout, and a request in flight at the switch can get SIGTERM. Deploy when idle and
@@ -2038,6 +2049,13 @@ the result.
 
 ## Numerical / ML gotchas
 
+- **A DMD2 student can beat its teacher at 1–2 steps on a small dataset.** Distilling a 24-step, guidance-1.5
+  rectified-flow model of AFHQ 64×64 with a GAN term on the fake score's bottleneck gave FID-2k 11.20 at 1 step
+  and 9.22 at 2 against the teacher's 11.32, in about 7.5 hours on Kaggle's 2×T4; a GAN weight of 1e-2 with
+  learning rates 2e-5 beat 3e-3 with 1e-5 at every step count. (`wgsl-image-diffusion/RESULTS.md`, Findings 9–10)
+- **Blending two class embeddings in a distilled student snaps between the classes.** Easing the weights
+  from cat to wild animal while the noise moves smoothly gives one species or the other, switching within a
+  frame or two near the midpoint, not a hybrid. (`wgsl-image-diffusion/results/live_morph_strip.jpg`)
 - **Dynamic int8 breaks a fine-tuned ModernBERT/Ettin encoder at one layer type, the MLP output projection; check accuracy before
   treating an int8 ONNX export as the deployment path.** On the Ettin-17M decision model, onnxruntime dynamic quantization of every
   linear layer took Typed Decisions accuracy from 0.758 to 0.564 (PyTorch dynamic int8: 0.532). Quantizing one class at a time, Wqkv,

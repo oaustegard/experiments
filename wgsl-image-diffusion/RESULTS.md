@@ -21,19 +21,22 @@ page downloads the trained weights, 46.5 MB per model, from Cloudflare R2:
 
 ![24 samples from the animal model at 60k steps: cats, dogs, wild animals](results/samples_afhq_060000.png)
 
+![On the Mac, enlarged to 256×256: rows cat, dog, wild; columns the student at 1, 2 and 4 steps, then the 24-step model](results/demo_mac_final_grid256.jpg)
+
+![Eight Live frames from a cat to a cheetah: the pose drifts smoothly, the species switches near the middle](results/live_morph_strip.jpg)
+
 ## Answer
 
-Oskar Austegard, who runs this repo, asked whether the earlier `wgsl-diffusion` experiment, which makes
-seamless textures in the browser, could make images, and later whether the result could be distilled to
-1–4 steps and enlarged. Both work; faces needed self-attention, and the runtime little beyond an attention kernel.
+Oskar Austegard, who runs this repo, asked whether a model that makes seamless textures in the browser
+could make images, and later whether it could draw in 1 to 4 steps instead of 24, and larger. Both work.
 
-A 23.2M-parameter U-Net draws a 64×64 animal face in 401 ms for 24 guided steps on a Mac, matching PyTorch at 77.5 dB PSNR. <!-- @evidence[[results/mac_afhq.json#outputs.runs.1.total_ms]] --> <!-- @evidence[[results/mac_vs_torch_afhq.json#psnr_db]] -->
-FID-5k (lower is better) is 7.66 for animals and 8.85 for faces, against floors of 1.45 and 2.55, with no copied training photos. <!-- @evidence[[results/afhq_eval.jsonl#5.fid]] --> <!-- @evidence[[results/celeba_eval.jsonl#4.fid]] -->
+A 23.2M-parameter diffusion model with self-attention draws a 64×64 animal face in 401 ms on an M5 Max Mac, matching PyTorch at 77.5 dB PSNR. <!-- @evidence[[results/mac_afhq.json#outputs.runs.1.total_ms]] --> <!-- @evidence[[results/mac_vs_torch_afhq.json#psnr_db]] -->
+FID-5k (distance from the training photos; lower is better) is 7.66 for animals and 8.85 for faces. <!-- @evidence[[results/afhq_eval.jsonl#5.fid]] --> <!-- @evidence[[results/celeba_eval.jsonl#4.fid]] -->
 
-A distilled student draws in 1, 2 or 4 steps at FID-2k 11.20, 9.22 and 10.84, against 11.32 for the 24-step teacher; <!-- @evidence[[results/distill/fid_b2.jsonl#1.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#3.fid]] -->
-on the Mac that is 14 to 43 ms instead of 404. <!-- @evidence[[results/demo_mac_final.json#runs.3.median_ms]] -->
-A 0.64M-parameter upsampler enlarges to 256×256 at LPIPS 0.094 (bicubic: 0.414), <!-- @evidence[[results/upsampler/eval_up1.json#upsampler.lpips]] -->
-and the page animates one animal morphing into the next at 53 frames a second. <!-- @evidence[[results/live_mac.json#1.fps]] -->
+A student network, trained to imitate the animal model in fewer steps, scores FID-2k 11.20, 9.22 and 10.84 at 1, 2 and 4 steps, against 11.32 for the 24-step original in the same test: <!-- @evidence[[results/distill/fid_b2.jsonl#1.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#3.fid]] -->
+as good at one step, better at two (FID-2k reads higher than FID-5k). It takes 14 to 43 ms instead of 404. <!-- @evidence[[results/demo_mac_final.json#runs.3.median_ms]] -->
+A small upsampler enlarges to 256×256 at LPIPS 0.094 (perceptual distance; bicubic: 0.414). <!-- @evidence[[results/upsampler/eval_up1.json#upsampler.lpips]] -->
+At one step the GPU work allows 53 animation frames a second, but blended classes snap between species. <!-- @evidence[[results/live_mac.json#1.fps]] -->
 
 ## Findings
 
@@ -46,12 +49,12 @@ and the page animates one animal morphing into the next at 53 frames a second. <
 7. **Face quality, FID-5k against all 162,770 training images:** 8.85 at guidance 2 with 48 steps, against 13.36 with 24 steps (no 12-step run); 13.19 at guidance 1.5 and 14.47 at 3 with 24 steps (Round 4, `results/celeba_eval.jsonl`). The floor is 2.55. Doubling the steps helps the faces far more than the animals (13.36 to 8.85 against 8.50 to 7.66), so the page's default went from 24 to 40 steps (about 0.67 s on the Mac, by the measured 16.7 ms per step). No copying either: median nearest-training distance 8.55 against 8.32 for real pairs, and no sample nearer than the closest 1% of real pairs (`results/celeba_copy_check.json`). <!-- @evidence[[results/celeba_eval.jsonl#4.fid]] --> <!-- @evidence[[results/celeba_eval.jsonl#2.fid]] --> <!-- @evidence[[results/celeba_floor.json#fid]] --> <!-- @evidence[[results/celeba_copy_check.json#gen_nn_median]] -->
 8. **Steering needs no retraining.** Three changes to the sampler alone: start part-way through denoising from your picture with noise added (how far is the strength); after every step, put the unmarked pixels back to your picture with the matching amount of noise, so only the marked part is generated; and average two classes' embeddings. The network is untouched; a case with all three matches PyTorch at 2e-6 relative error in f32 (Round 5, `web/_test.html`, `run/test_gpu.mjs`).
 
-9. **The distilled student beats its 24-step teacher at every step count.** FID-2k, 2,000 class-balanced samples from each against all 15,803 training images, in the same Kaggle run: student 11.20 at 1 step, 9.22 at 2 and 10.84 at 4; teacher 11.32 at 24 steps with guidance 1.5 (Round 6, `results/distill/fid_b2.jsonl`). Two steps is the best setting; four are no better. <!-- @evidence[[results/distill/fid_b2.jsonl#0.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#1.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#2.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#3.fid]] -->
+9. **The distilled student matches its 24-step teacher at one step and beats it at two.** FID-2k, 2,000 class-balanced samples from each against all 15,803 training images, in the same Kaggle run: student 11.20 at 1 step, 9.22 at 2 and 10.84 at 4; teacher 11.32 at 24 steps with guidance 1.5 (Round 6, `results/distill/fid_b2.jsonl`). The 1-step gap (0.12) is within what a different set of 2,000 samples would move; the 2-step gap (2.1) is not. Two steps is the best setting; four are no better. FID-2k reads higher than the FID-5k of Findings 5 and 7, so compare only within one sample count. <!-- @evidence[[results/distill/fid_b2.jsonl#0.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#1.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#2.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#3.fid]] -->
 10. **A stronger GAN term and faster learning rates won at equal training.** After about 3,100 generator steps each, the default settings (GAN weight 3e-3, learning rates 1e-5) gave 13.58, 10.79 and 11.64 at 1, 2 and 4 steps; GAN weight 1e-2 with learning rates 2e-5 gave 12.46, 9.85 and 10.32 (Round 6, `results/distill/fid_a1.jsonl`, `fid_b1.jsonl`). The final student is the second run continued to 6,060 steps. <!-- @evidence[[results/distill/fid_a1.jsonl#0.fid]] --> <!-- @evidence[[results/distill/fid_b1.jsonl#0.fid]] --> <!-- @evidence[[results/distill/fid_b1.jsonl#2.fid]] -->
 11. **On the Mac the student takes 13.8, 23.4 and 43.4 ms at 1, 2 and 4 steps, against 403.6 ms for the teacher's 24 guided steps,** running the page's own `diffusion.js` (Round 8, `bridge/demo_job.js`, `results/demo_mac_final.json`). From the same noise its 2-step sample matches PyTorch at 66.1 dB PSNR. <!-- @evidence[[results/demo_mac_final.json#runs.0.median_ms]] --> <!-- @evidence[[results/demo_mac_final.json#runs.3.median_ms]] --> <!-- @evidence[[results/demo_mac_final.json#student2_psnr_db]] -->
 12. **The upsampler trades a little PSNR for far lower LPIPS.** On 500 held-out AFHQ photos (64×64 in, the real 256×256 as target), L1 + LPIPS + GAN training gives PSNR 26.92 and LPIPS 0.094; bicubic gives 26.94 and 0.414 (Round 7, `results/upsampler/eval_up1.json`). Trained on L1 alone, the same network reaches 28.37 dB but LPIPS 0.299, sharper numbers on a blurrier picture (`../wgsl-conv-train/results/eval_mac_long_ema_30000.json`). <!-- @evidence[[results/upsampler/eval_up1.json#upsampler.psnr]] --> <!-- @evidence[[results/upsampler/eval_up1.json#bicubic.psnr]] --> <!-- @evidence[[../wgsl-conv-train/results/eval_mac_long_ema_30000.json#upsampler.psnr]] --> <!-- @evidence[[../wgsl-conv-train/results/eval_mac_long_ema_30000.json#upsampler.lpips]] -->
 13. **The upscale costs 6.6 ms on the Mac and matches PyTorch to 9.1e-7** (largest absolute pixel difference, values in [-1, 1]) on the student's own 64×64 output (Round 8, `results/demo_mac_final.json`). <!-- @evidence[[results/demo_mac_final.json#runs.1.upscale_median_ms]] --> <!-- @evidence[[results/demo_mac_final.json#upscale_max_abs]] -->
-14. **Live mode's frame loop runs at 82 frames/s at one step and 64×64, 53 with the upscale to 256, 33 at two steps and 20 at four** (Round 8, `bridge/live_job.js`, `results/live_mac.json`; the GPU work of a frame, without drawing to the screen). The background and pose move smoothly between keyframes, but the species changes within a frame or two near the midpoint: a blend of two class embeddings gives one animal or the other, rarely a hybrid (`results/live_morph_strip.jpg`). <!-- @evidence[[results/live_mac.json#0.fps]] --> <!-- @evidence[[results/live_mac.json#1.fps]] --> <!-- @evidence[[results/live_mac.json#3.fps]] --> <!-- @evidence[[results/live_mac.json#5.fps]] -->
+14. **Live mode's frame loop (the GPU work only) runs at 82 frames/s at one step and 64×64, 53 with the upscale to 256, 33 at two steps and 20 at four** (Round 8, `bridge/live_job.js`, `results/live_mac.json`; the GPU work of a frame, without drawing to the screen). The background and pose move smoothly between keyframes, but the species changes within a frame or two near the midpoint: a blend of two class embeddings gives one animal or the other, rarely a hybrid (`results/live_morph_strip.jpg`). <!-- @evidence[[results/live_mac.json#0.fps]] --> <!-- @evidence[[results/live_mac.json#1.fps]] --> <!-- @evidence[[results/live_mac.json#3.fps]] --> <!-- @evidence[[results/live_mac.json#5.fps]] -->
 
 ## Method
 
@@ -97,7 +100,7 @@ packed-f16 activations, liveness-based buffer reuse) plus:
   positions, not a multiple of the 64-query workgroup or 16-key tile) and 32×32, a 3-step guided sample,
   and a 5-step sample with a picture, a mask and a class blend, for f32 and f16 storage with and without
   split-K.
-- **Apple GPU:** `bridge/bench_job.js` runs on Oskar's Mac (Chrome 156; WebGPU names the GPU only "apple metal-3") through the GPU bridge, a page there that runs WebGPU jobs pushed to a repo, and returns the same
+- **Apple GPU:** `bridge/bench_job.js` runs on Oskar's Mac (an M5 Max, Chrome 156; WebGPU names the GPU only "apple metal-3") through the GPU bridge, a page there that runs WebGPU jobs pushed to a repo, and returns the same
   checks, timings and a sample from fixed noise; `run/compare_mac.py` builds the PyTorch reference from
   the exported `weights.bin` itself.
 - **Quality:** `train/eval.py` draws 5,000 class-balanced samples per setting and computes FID with
