@@ -1,0 +1,228 @@
+{
+ "runs": {
+  "simd": 2,
+  "plain": 2,
+  "chromium": "158.0.8127.88"
+ },
+ "book": {
+  "rows": 91054,
+  "json_mb": 5.36,
+  "gzip_mb": 1.46,
+  "load_ms": 93,
+  "first_paint_ms": 338
+ },
+ "wasm_kb": {
+  "simd": 224.9,
+  "plain": 223.4,
+  "simd_gzip": 89.3,
+  "preact_vendor": 28.3
+ },
+ "per_query_ms": {
+  "simd_scan": {
+   "a": 1.97,
+   "an": 1.35,
+   "ann": 0.64,
+   "anna": 0.58,
+   "oslo": 0.62,
+   "berg": 0.86,
+   "graniteworks": 0.51,
+   "ada berg": 0.94,
+   "zzz": 0.34,
+   "": 1.22
+  },
+  "simd_finder": {
+   "a": 3.59,
+   "an": 4.71,
+   "ann": 3.19,
+   "anna": 3.32,
+   "oslo": 3.46,
+   "berg": 3.4,
+   "graniteworks": 3.74,
+   "ada berg": 2.71,
+   "zzz": 3.11,
+   "": 1.26
+  },
+  "simd_contains": {
+   "a": 9.09,
+   "an": 14.94,
+   "ann": 9.5,
+   "anna": 8.54,
+   "oslo": 8.91,
+   "berg": 9.99,
+   "graniteworks": 10.96,
+   "ada berg": 8.61,
+   "zzz": 7.29,
+   "": 1.02
+  },
+  "plain_finder": {
+   "a": 6.1,
+   "an": 8.71,
+   "ann": 8.76,
+   "anna": 9.74,
+   "oslo": 9.33,
+   "berg": 7.73,
+   "graniteworks": 6.62,
+   "ada berg": 7.59,
+   "zzz": 5.78,
+   "": 1.32
+  },
+  "plain_scan": {
+   "a": 3.08,
+   "an": 3.91,
+   "ann": 4.11,
+   "anna": 3.75,
+   "oslo": 3.5,
+   "berg": 2.07,
+   "graniteworks": 1.74,
+   "ada berg": 3.56,
+   "zzz": 0.9,
+   "": 1.35
+  },
+  "plain_contains": {
+   "a": 7.53,
+   "an": 11.02,
+   "ann": 7.94,
+   "anna": 9.62,
+   "oslo": 9.25,
+   "berg": 9.86,
+   "graniteworks": 10.01,
+   "ada berg": 8.67,
+   "zzz": 6.81,
+   "": 1.02
+  },
+  "js_includes": {
+   "a": 7.69,
+   "an": 7.52,
+   "ann": 6.59,
+   "anna": 7.72,
+   "oslo": 6.96,
+   "berg": 5.4,
+   "graniteworks": 5.78,
+   "ada berg": 7.14,
+   "zzz": 4.05,
+   "": 2.79
+  },
+  "js_scan": {
+   "a": 3.85,
+   "an": 3.36,
+   "ann": 2.15,
+   "anna": 2.27,
+   "oslo": 2.41,
+   "berg": 1.72,
+   "graniteworks": 1.82,
+   "ada berg": 3.21,
+   "zzz": 0.41,
+   "": 1.72
+  }
+ },
+ "selective_range_ms": {
+  "simd_scan": [
+   0.34,
+   1.35
+  ],
+  "simd_finder": [
+   2.71,
+   4.71
+  ],
+  "simd_contains": [
+   7.29,
+   14.94
+  ],
+  "plain_finder": [
+   5.78,
+   9.74
+  ],
+  "plain_scan": [
+   0.9,
+   4.11
+  ],
+  "plain_contains": [
+   6.81,
+   11.02
+  ],
+  "js_includes": [
+   4.05,
+   7.72
+  ],
+  "js_scan": [
+   0.41,
+   3.36
+  ]
+ },
+ "selective_median_ms": {
+  "simd_scan": 0.63,
+  "simd_finder": 3.36,
+  "simd_contains": 9.2,
+  "plain_finder": 8.22,
+  "plain_scan": 3.53,
+  "plain_contains": 9.44,
+  "js_includes": 6.78,
+  "js_scan": 2.21
+ },
+ "speedup_selective": {
+  "js_includes_over_simd_scan": 10.8,
+  "js_scan_over_simd_scan": 3.5,
+  "js_includes_over_js_scan": 3.1,
+  "plain_scan_over_js_scan": 1.6,
+  "js_includes_over_simd_finder": 2.0,
+  "plain_contains_over_js_includes": 1.4,
+  "simd_contains_over_js_includes": 1.4,
+  "selective_queries": [
+   "an",
+   "ann",
+   "anna",
+   "oslo",
+   "berg",
+   "graniteworks",
+   "ada berg",
+   "zzz"
+  ],
+  "selective_max_match_share": 0.205
+ },
+ "empty_query_ms": {
+  "simd_scan": 1.22,
+  "js_includes": 2.79
+ },
+ "snapshot": {
+  "max_ms": 0.04,
+  "kb": 4.5,
+  "rows": 26
+ },
+ "typing_ms": {
+  "simd_median_total": 2.8,
+  "plain_median_total": 4.7,
+  "median_render": 0.9,
+  "simd_median_query": 1.5,
+  "keys": 17
+ },
+ "scroll_ms": {
+  "median_total": 1.1
+ },
+ "command_round_trip_ms": 12.6,
+ "delta_ms": {
+  "median_total": 5.3,
+  "median_query": 4.7
+ },
+ "race": {
+  "id": 2000,
+  "clicked": "Reopen",
+  "buttonsDisabledWhileSending": true,
+  "outcome": "Reopen refused: Changed since you looked (v1 is now v2)",
+  "modelMatchesServer": "v2"
+ },
+ "memory_mb": {
+  "rust_live": 18.0,
+  "rust_peak": 23.1,
+  "wasm_memory": 27.5,
+  "rust_rows": 9.5,
+  "rust_hay": 3.9,
+  "rust_hay_all": 3.3,
+  "rust_perms": 1.3,
+  "rust_comparable": 13.8,
+  "js_rows_hay_perm": 7.8,
+  "js_with_buffer": 11.1,
+  "account_struct_bytes": 52,
+  "rust_over_js": 1.8
+ },
+ "errors": []
+}

@@ -6800,3 +6800,38 @@ See [`uc-ontology-poc/README.md`](uc-ontology-poc/README.md).
   denied every call. Read the first `type: user` record with content.
 
 See [`fresh-writer-posts/RESULTS.md`](fresh-writer-posts/RESULTS.md).
+
+### A WebAssembly ViewModel behind a JavaScript view, and when Rust beats V8 at in-memory search (wasm-viewmodel-preact)
+
+Measured on 91,054 synthetic CRM accounts (search text of about 36 bytes per row) in headless Chromium 158 on a
+4-CPU cloud machine.
+
+- **Cross the WASM-to-JS boundary once per update, as a JSON snapshot of what the screen shows.** A snapshot of 26
+  visible rows, the stage counts and the selected item's buttons was 4.5 KB, and serializing, decoding and parsing it
+  took at most 0.04 ms, against 0.9 ms for Preact's render. A view that calls into WASM per field or per row was not
+  measured.
+- **WebAssembly beats V8 at substring search only with SIMD; the best case also needs a one-buffer scan.** Lay every
+  row's search text end to end in one buffer, run `memchr::memmem::Finder` over it once per term and mark matching
+  rows in a bitset. Built with `-C target-feature=+simd128`, that took a median 0.63 ms over eight selective queries.
+  Without SIMD it took 3.53 ms, slower than the same algorithm in JavaScript (`indexOf` over one joined string,
+  2.21 ms). Per row, `str::contains` (9.4 ms without SIMD) was slower than `includes` (6.8 ms). Before crediting
+  WASM for a speedup, write the JavaScript version with the same algorithm: here the algorithm alone made
+  JavaScript 3.1 times faster.
+- **Ship a SIMD build and a plain build, and choose at load with `WebAssembly.validate`.** The probe module
+  `AGFzbQEAAAABBQFgAAF7AwIBAAoKAQgAQQD9D/1iCw==` (base64, from the wasm-feature-detect library) validates only where
+  SIMD is supported. Probe bytes assembled by hand can fail to validate even where SIMD works, so reuse this one.
+- **Rust structs with a heap `String` per text field are not smaller than V8 objects.** The rows (a 52-byte
+  struct with name, company and city strings), per-row search strings and one sort order took 13.8 MB in Rust and
+  7.8 MB on the V8 heap. V8's `JSON.parse` shares repeated short string values: in Node 22, 182,108 values drawn from
+  1,600 strings took 5.84 MB less than unique ones. Test memory claims on data with realistic cardinality, or pack
+  the Rust text into one buffer.
+- **To weigh a JavaScript copy of parsed data, release the JSON text before the second heap reading.** Read
+  `performance.memory.usedJSHeapSize` after `gc()` before parsing, set the text to null once the copy is built, then
+  `gc()` and read again. Otherwise the text may or may not be collected between the readings, and the difference
+  moved between 5.7 and 13.2 MB from run to run.
+- **Measure a Rust heap inside WebAssembly with a counting `GlobalAlloc` that wraps `System`.** It reports live and
+  peak requested bytes (`vm/src/lib.rs`, `Counting`). `memory.buffer.byteLength` cannot do that: linear memory grows
+  in 64 KiB pages and never shrinks, so it stayed at 27.5 MB while the heap in use was 18.0 MB, as
+  [`kokoro-web`](kokoro-web/RESULTS.md) found for onnxruntime-web.
+
+See [`wasm-viewmodel-preact/RESULTS.md`](wasm-viewmodel-preact/RESULTS.md).

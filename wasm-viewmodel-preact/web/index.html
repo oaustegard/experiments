@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WASM ViewModel, Preact View</title>
+<meta name="description" content="91,054 CRM accounts held by a Rust ViewModel compiled to WebAssembly, drawn by Preact. The buttons and the stand-in server's commit check run the same Rust function.">
+<link rel="stylesheet" href="style.css">
+<script src="../../gpu-bridge/web/relay.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "preact": "./vendor/preact.mjs",
+    "preact/hooks": "./vendor/hooks.mjs",
+    "@preact/signals-core": "./vendor/signals-core.mjs",
+    "@preact/signals": "./vendor/signals.mjs",
+    "htm": "./vendor/htm.mjs"
+  }
+}
+</script>
+<script>
+"use strict";
+window.VM_BUILD = "2026-12-19-b";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
+  .start({ page: "wasm-viewmodel-preact", build: window.VM_BUILD }) || { log() {} };
+fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
+  if (!b || !b.build || b.build === window.VM_BUILD) return;
+  let tried = null;
+  try { tried = sessionStorage.getItem("vmp:reloaded-for"); sessionStorage.setItem("vmp:reloaded-for", b.build); } catch (e) {}
+  if (tried === b.build) return;
+  const url = new URL(location.href); url.searchParams.set("b", b.build); location.replace(url.href);
+}).catch(() => {});
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <h1>WASM ViewModel, Preact View</h1>
+  <p>A CRM of 91,054 made-up accounts. A Rust ViewModel compiled to WebAssembly holds them and answers every
+  search, filter and scroll; Preact only draws the snapshot it hands over. A Web Worker loads the same
+  <code>.wasm</code> and plays the server: it checks each command with the same Rust rule that drew the buttons,
+  and the page changes only when the server confirms.
+  <a href="https://github.com/oaustegard/experiments/blob/main/wasm-viewmodel-preact/RESULTS.md">How it works and what it costs</a></p>
+</header>
+<div id="app"><div class="boot"><p>Loading…</p></div></div>
+</body>
+</html>

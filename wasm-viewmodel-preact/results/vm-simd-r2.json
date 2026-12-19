@@ -1,0 +1,234 @@
+{
+ "label": "vm-simd-r2",
+ "url": "http://127.0.0.1:8765/wasm-viewmodel-preact/web/?wasm=vm-simd.wasm",
+ "chromium": "158.0.8127.88",
+ "date": "2026-12-19T17:51:31.967Z",
+ "boot": {
+  "ready": true,
+  "n": 91054,
+  "wasmMs": 5.6,
+  "serverMs": 54,
+  "bookBytes": 5357748,
+  "bookGzip": 1459309,
+  "loadMs": 96.5,
+  "firstPaintMs": 334.7,
+  "wasmMemory": 27525120,
+  "heap": {
+   "live": 17959452,
+   "peak": 23148936
+  },
+  "wasm": "vm-simd.wasm"
+ },
+ "queries": {
+  "rows": [
+   {
+    "q": "a",
+    "matched": 86705,
+    "jsMatched": 86705,
+    "jsScanMatched": 86705,
+    "wasmMs": {
+     "contains": 6.936,
+     "finder": 2.54,
+     "scan": 1.696
+    },
+    "jsMs": 4.82,
+    "jsScanMs": 3.016,
+    "snapshotMs": 0.024,
+    "snapBytes": 4453
+   },
+   {
+    "q": "an",
+    "matched": 18680,
+    "jsMatched": 18680,
+    "jsScanMatched": 18680,
+    "wasmMs": {
+     "contains": 14.932,
+     "finder": 4.224,
+     "scan": 1.276
+    },
+    "jsMs": 7.52,
+    "jsScanMs": 3.524,
+    "snapshotMs": 0.024,
+    "snapBytes": 4450
+   },
+   {
+    "q": "ann",
+    "matched": 0,
+    "jsMatched": 0,
+    "jsScanMatched": 0,
+    "wasmMs": {
+     "contains": 7.648,
+     "finder": 2.664,
+     "scan": 0.604
+    },
+    "jsMs": 6.732,
+    "jsScanMs": 2.148,
+    "snapshotMs": 0.004,
+    "snapBytes": 175
+   },
+   {
+    "q": "anna",
+    "matched": 0,
+    "jsMatched": 0,
+    "jsScanMatched": 0,
+    "wasmMs": {
+     "contains": 7.616,
+     "finder": 2.94,
+     "scan": 0.568
+    },
+    "jsMs": 6.092,
+    "jsScanMs": 2.136,
+    "snapshotMs": 0.008,
+    "snapBytes": 175
+   },
+   {
+    "q": "oslo",
+    "matched": 2937,
+    "jsMatched": 2937,
+    "jsScanMatched": 2937,
+    "wasmMs": {
+     "contains": 7.664,
+     "finder": 2.58,
+     "scan": 0.54
+    },
+    "jsMs": 5.46,
+    "jsScanMs": 2.372,
+    "snapshotMs": 0.02,
+    "snapBytes": 4405
+   },
+   {
+    "q": "berg",
+    "matched": 5104,
+    "jsMatched": 5104,
+    "jsScanMatched": 5104,
+    "wasmMs": {
+     "contains": 8.228,
+     "finder": 2.588,
+     "scan": 0.792
+    },
+    "jsMs": 4.348,
+    "jsScanMs": 1.624,
+    "snapshotMs": 0.024,
+    "snapBytes": 4435
+   },
+   {
+    "q": "graniteworks",
+    "matched": 238,
+    "jsMatched": 238,
+    "jsScanMatched": 238,
+    "wasmMs": {
+     "contains": 10.396,
+     "finder": 4.068,
+     "scan": 0.528
+    },
+    "jsMs": 5.016,
+    "jsScanMs": 1.864,
+    "snapshotMs": 0.016,
+    "snapBytes": 4497
+   },
+   {
+    "q": "ada berg",
+    "matched": 104,
+    "jsMatched": 104,
+    "jsScanMatched": 104,
+    "wasmMs": {
+     "contains": 7.892,
+     "finder": 2.296,
+     "scan": 0.864
+    },
+    "jsMs": 8.1,
+    "jsScanMs": 3.256,
+    "snapshotMs": 0.024,
+    "snapBytes": 4396
+   },
+   {
+    "q": "zzz",
+    "matched": 0,
+    "jsMatched": 0,
+    "jsScanMatched": 0,
+    "wasmMs": {
+     "contains": 5.204,
+     "finder": 2.18,
+     "scan": 0.296
+    },
+    "jsMs": 2.916,
+    "jsScanMs": 0.392,
+    "snapshotMs": 0.004,
+    "snapBytes": 175
+   },
+   {
+    "q": "",
+    "matched": 91054,
+    "jsMatched": 91054,
+    "jsScanMatched": 91054,
+    "wasmMs": {
+     "contains": 0.728,
+     "finder": 0.868,
+     "scan": 0.832
+    },
+    "jsMs": 2.1,
+    "jsScanMs": 1.332,
+    "snapshotMs": 0.016,
+    "snapBytes": 4456
+   }
+  ],
+  "jsHeapBytes": 7789996,
+  "jsHeapWithBufferBytes": 11103492,
+  "wasmMemoryBytes": 27525120,
+  "rustHeap": {
+   "live": 17959452,
+   "peak": 23148936
+  },
+  "rustParts": {
+   "rows": 9472630,
+   "account_struct": 52,
+   "hay": 3931642,
+   "hay_all": 3294268,
+   "perms": 1252720
+  }
+ },
+ "typing": {
+  "keys": 17,
+  "medianTotalMs": 2.8,
+  "maxTotalMs": 5.9,
+  "medianRenderMs": 0.8,
+  "medianQueryMs": 1.5
+ },
+ "scroll": {
+  "updates": 59,
+  "medianTotalMs": 1.1,
+  "maxTotalMs": 3.1,
+  "medianSnapshotBytes": 4460
+ },
+ "commands": {
+  "n": 12,
+  "kinds": [
+   "delta",
+   "delta",
+   "delta",
+   "delta",
+   "delta",
+   "delta",
+   "delta",
+   "delta",
+   "delta",
+   "delta",
+   "delta",
+   "delta"
+  ],
+  "medianRoundTripMs": 12.4
+ },
+ "race": {
+  "id": 2000,
+  "clicked": "Reopen",
+  "buttonsDisabledWhileSending": true,
+  "outcome": "Reopen refused: Changed since you looked (v1 is now v2)",
+  "modelMatchesServer": "v2"
+ },
+ "deltas": {
+  "n": 6,
+  "medianTotalMs": 4.2,
+  "medianQueryMs": 3.5
+ },
+ "errors": []
+}
