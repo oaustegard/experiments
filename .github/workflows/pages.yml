@@ -1,38 +1,29 @@
 name: pages
 
-# Publishes the pages listed in pages.json to https://austegard.com/experiments/
-# (oaustegard.github.io/experiments, which follows the user site's custom domain).
-# Opt-in: only listed files and directories ship, never the whole 450 MB tree.
-# Requires Settings -> Pages -> Source: GitHub Actions.
+# Publishes the pages listed in pages.json to https://experiments.austegard.com/ (Cloudflare Pages project
+# austegard-experiments). `wrangler pages deploy` hashes every file and uploads only the ones Cloudflare does not
+# already hold, so a one-page change uploads that page and goes live in seconds, with no CDN delay. Opt-in: only
+# listed files and directories ship, never the whole tree.
+# Until 2026-12-19 this deployed GitHub Pages at austegard.com/experiments/; that location now holds frozen redirect
+# stubs (pages-legacy.yml) and is not redeployed.
+# Secrets: CLOUDFLARE_API_TOKEN (Pages edit) and CLOUDFLARE_ACCOUNT_ID.
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'pages.json'
-      - '_lib/pages_site.py'
-      # link-preview cards: a card added after its page must redeploy too
-      - 'og/**'
-      - '.github/workflows/pages.yml'
-      - '**.html'
-      - '**.js'
-      - '**.mjs'
-      - '**.css'
-      # data files a page fetches (.json, .txt) ship only when listed here
-      - 'embeddinggemma2-webgpu-tail/web/**'
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,20 +31,17 @@ jobs:
           fetch-depth: 1
       - name: Build site from pages.json
         run: python3 _lib/pages_site.py _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/setup-node@v4
         with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          node-version: 22
+      - name: Deploy changed files to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: >-
+          npx -y wrangler@4 pages deploy _site --project-name=austegard-experiments --branch=main
+          --commit-hash="$GITHUB_SHA" --commit-message="$(git log -1 --format=%s | head -c 300)"
 
   # Ask oaustegard.github.io to rebuild the austegard.com search index now that the new pages are live.
   # GITHUB_TOKEN cannot dispatch to another repo: this needs SITE_SEARCH_DISPATCH_TOKEN, a fine-grained

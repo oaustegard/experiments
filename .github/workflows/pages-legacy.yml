@@ -1,0 +1,41 @@
+name: pages-legacy
+
+# One-time deploy that freezes the old GitHub Pages address, austegard.com/experiments/, as redirect stubs to
+# https://experiments.austegard.com/ (see _lib/pages_legacy.py). Run by hand once after the move; pages.yml
+# deploys the live site to Cloudflare Pages and never touches GitHub Pages.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-legacy
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Build redirect stubs
+        run: python3 _lib/pages_legacy.py _legacy
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _legacy
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,4 +1,4 @@
-"""Build the GitHub Pages site for this repo from pages.json.
+"""Build the experiments site (https://experiments.austegard.com/, Cloudflare Pages) from pages.json.
 
   python3 _lib/pages_site.py [OUT]     (default OUT: _site)
 
@@ -6,7 +6,7 @@ Copies each listed file, or each listed directory's web files, to the same
 relative path under OUT, so a page keeps working with its relative links. Writes
 OUT/index.html (the listing), OUT/sitemap.xml and OUT/pages.json (every listed
 page with its title and blurb, read by the austegard.com search crawler) and
-OUT/.nojekyll. Exits 1 when a listed path does not exist or an entry has neither
+OUT/404.html. Exits 1 when a listed path does not exist or an entry has neither
 `path` nor `url`, so a stale manifest fails CI instead of shipping a dead link.
 
 Coverage: every experiment directory named `web` that holds an HTML file must be
@@ -23,10 +23,23 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = {".html", ".htm", ".js", ".mjs", ".css", ".json", ".png", ".jpg", ".jpeg", ".gif", ".svg",
        ".webp", ".avif", ".ico", ".woff", ".woff2", ".ttf", ".otf", ".wasm", ".mp3", ".mp4", ".webm", ".txt", ".bin",
        ".traineddata", ".pdf", ".gz", ".ktx2", ".glb", ".webmanifest", ".wgsl"}
-MAX_FILE = 50 * 1024 * 1024  # GitHub Pages rejects files over 100 MB; stay well under
+MAX_FILE = 25 * 1024 * 1024  # Cloudflare Pages rejects files over 25 MiB
 
 
-SITE = "https://austegard.com/experiments/"
+SITE = "https://experiments.austegard.com/"
+HOME = "https://austegard.com"  # the main site, whose CSS, fonts and scripts the index page borrows
+# The site was served at austegard.com/experiments/ until 2026-12-19. Pages still name that origin (og:image,
+# relay.js) or its root-relative path (the arcward player's Vite base), so the build points them at SITE.
+OLD_ABS = re.compile(r"https?://(?:www\.)?austegard\.com/experiments/")
+OLD_REL = re.compile(r"""(?<=["'`(])/experiments/""")
+TEXT = {".html", ".htm", ".js", ".mjs", ".css", ".json", ".webmanifest", ".svg", ".txt"}
+
+
+def rehost(text):
+    """Point references to the old austegard.com/experiments/ location at SITE."""
+    if "/experiments/" not in text:
+        return text
+    return OLD_REL.sub("/", OLD_ABS.sub(SITE, text))
 
 
 def slug_of(e):
@@ -69,7 +82,13 @@ def copy_file(src, out, entry=None):
             text = add_og(text, entry)
         if "charset" not in text[:2048].lower():
             text = '<meta charset="utf-8">\n' + text
-        out.write_text(text, encoding="utf-8")
+        out.write_text(rehost(text), encoding="utf-8")
+    elif src.suffix.lower() in TEXT and src.stat().st_size < 4 << 20:
+        try:
+            text = src.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            shutil.copy2(src, out); return
+        out.write_text(rehost(text), encoding="utf-8")
     else:
         shutil.copy2(src, out)
 
@@ -172,7 +191,8 @@ def build(out):
     if errors:
         print("pages: manifest errors\n  " + "\n  ".join(errors), file=sys.stderr)
         raise SystemExit(1)
-    (out / ".nojekyll").write_text("")
+    # Without a top-level 404.html, Cloudflare Pages serves index.html with status 200 for every missing path.
+    (out / "404.html").write_text(NOT_FOUND, encoding="utf-8")
     (out / "index.html").write_text(index_html(rows), encoding="utf-8")
     sitemap, index = sitemap_and_index(rows)
     (out / "sitemap.xml").write_text(sitemap, encoding="utf-8")
@@ -222,20 +242,19 @@ def index_html(rows):
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f0f1eb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12140f" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/fonts/fraunces-roman.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles/style.css">
+<link rel="icon" href="{HOME}/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="{HOME}/images/apple-touch-icon.png">
+<link rel="preload" href="{HOME}/fonts/fraunces-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{HOME}/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{HOME}/styles/style.css">
 <style>.ext-mark{{color:var(--dim,#6b7069);font-weight:400}}</style>
-<script src="/scripts/weather.js" defer></script>
+<script src="{HOME}/scripts/weather.js" defer></script>
 </head>
 <body data-sheet="band" style="--band-h:200px">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="sheet-bar">
   <div class="in">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/"><b lang="nb">Kartblad</b> Flat&oslash;y</a><span class="sep" aria-hidden="true">/</span><a href="/tools.html">Tools</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Experiments</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="{HOME}/"><b lang="nb">Kartblad</b> Flat&oslash;y</a><span class="sep" aria-hidden="true">/</span><a href="{HOME}/tools.html">Tools</a><span class="sep" aria-hidden="true">/</span><span aria-current="page">Experiments</span></nav>
     <p class="coords">60.537&deg; N 5.269&deg; E</p>
   </div>
 </header>
@@ -252,7 +271,7 @@ def index_html(rows):
     <ul class="place-list" id="tools-list">
 {items}
     </ul>
-    <script src="/scripts/sort-list.js" defer></script>
+    <script src="{HOME}/scripts/sort-list.js" defer></script>
 
     <h2 id="h-readmes">Writeups</h2>
     <p class="measure">Each experiment&rsquo;s directory on GitHub, with its writeup, code and data.</p>
@@ -265,12 +284,28 @@ def index_html(rows):
   <svg class="oscar" viewBox="0 0 64 40" role="img" aria-label="Scram!"><svg x="0" y="0" width="64" height="64" viewBox="0 0 16 16"><use href="#oscar"/></svg></svg>
   <div class="in">
     <div class="foot-row">
-      <p><a href="/">austegard.com</a> &middot; <a href="/tools.html">Tools</a> &middot; <a href="/blog/">Blog</a> &middot; <a href="/feed.xml">Feed</a></p>
+      <p><a href="{HOME}/">austegard.com</a> &middot; <a href="{HOME}/tools.html">Tools</a> &middot; <a href="{HOME}/blog/">Blog</a> &middot; <a href="{HOME}/feed.xml">Feed</a></p>
       <p class="attrib">Kartdata &copy; Kartverket (CC BY 4.0)</p>
     </div>
   </div>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="oscar" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="var(--fur)" d="M4 0h8v1H4zM2 1h12v1H2zM1 2h14v1H1zM0 3h16v6H0zM1 9h14v5H1zM2 14h12v1H2zM4 15h8v1H4z"/><path fill="var(--fur-d)" d="M9 2h1v1H9zM0 5h1v1H0zM15 6h1v1h-1zM2 8h1v1H2zM5 8h6v1H5zM13 8h1v1h-1zM5 14h1v1H5zM10 14h1v1h-1zM12 14h1v1h-1z"/><path fill="var(--fur-l)" d="M4 1h1v1H4zM10 1h1v1h-1zM2 2h1v1H2zM12 2h1v1h-1zM14 13h1v1h-1zM3 14h1v1H3z"/><path fill="var(--brow)" d="M3 3h2v1H3zM11 3h2v1h-2zM4 4h3v1H4zM9 4h3v1H9z"/><path fill="var(--eye)" d="M3 5h4v1H3zM9 5h4v1H9zM3 6h1v2H3zM6 6h1v2H6zM9 6h1v2H9zM12 6h1v2h-1z"/><path fill="var(--dark)" d="M4 6h2v2H4zM10 6h2v2h-2zM2 9h12v1H2zM2 10h3v1H2zM11 10h3v1h-3zM2 11h2v2H2zM12 11h2v2h-2zM3 13h2v1H3zM11 13h2v1h-2zM6 14h4v1H6z"/><path fill="var(--o-tongue)" d="M5 10h6v1H5zM4 11h8v2H4zM5 13h6v1H5z"/></symbol></svg>
 </footer>
+</body>
+</html>
+"""
+
+
+NOT_FOUND = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not found | Experiments</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem}</style>
+</head>
+<body>
+<h1>Not found</h1>
+<p>There is no page at this address. The <a href="/">Experiments index</a> lists every page.</p>
 </body>
 </html>
 """

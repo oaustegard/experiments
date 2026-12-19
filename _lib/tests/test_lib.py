@@ -246,13 +246,23 @@ def test_spoke_does_not_require_existence():
     assert spoke("definitely-not-checked-out").name == "definitely-not-checked-out"
 
 
+def test_pages_rehost_points_old_location_at_site():
+    """References to austegard.com/experiments/ (absolute, or root-relative in a quoted URL) move to SITE."""
+    from _lib.pages_site import rehost, SITE
+    src = ('<meta content="https://austegard.com/experiments/og/a.jpg"><script src="/experiments/gpu-bridge/web/relay.js">'
+           "import('/experiments/x/y.js'); url(/experiments/z.png) /experiments/ in prose")
+    out = rehost(src)
+    assert f'content="{SITE}og/a.jpg"' in out and 'src="/gpu-bridge/web/relay.js"' in out
+    assert "import('/x/y.js')" in out and "url(/z.png)" in out and " /experiments/ in prose" in out
+
+
 def test_pages_manifest_builds():
     """Every page pages.json lists exists and copies; a dead entry fails here before CI deploys."""
     from _lib.pages_site import build
     with tempfile.TemporaryDirectory() as d:
         out = Path(d) / "site"
         build(out)
-        assert (out / "index.html").is_file() and (out / ".nojekyll").is_file()
+        assert (out / "index.html").is_file() and (out / "404.html").is_file()
         manifest = json.loads((EXPERIMENTS_ROOT / "pages.json").read_text(encoding="utf-8"))
         for e in manifest["pages"]:
             paths = e.get("path") or []

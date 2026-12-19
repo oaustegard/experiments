@@ -98,7 +98,7 @@ Absent that mount, `METHODS.md` is the whole index.
 | `_lib/paths.py` | `experiment(name)` for siblings here, `spoke(name)` for checkouts outside |
 | `_lib/pipeline.py` | `retry` (jittered backoff), `chunked`, `save_json`/`load_json` (atomic checkpoints) |
 | `_lib/textnorm.py` | `ascii_fold`: folds text to ASCII, including stroke letters such as ø and ł that NFKD decomposition alone leaves in place |
-| `_lib/pages_site.py` | builds the GitHub Pages site from `pages.json` |
+| `_lib/pages_site.py` | builds the experiments site (experiments.austegard.com, Cloudflare Pages) from `pages.json` |
 | `_lib/wgsl/` | WebGPU kernel library and runtime for the WGSL engines, frozen: it now lives in [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit), and a new engine vendors a release from there. Its README lists the pages still on this copy and how to move one |
 
 **WebGPU kernels come from [oaustegard/webgpu-kit](https://github.com/oaustegard/webgpu-kit).** Oskar, 2026-12-16:
@@ -186,7 +186,15 @@ other 86 predate the rule and fail the lint until retrofitted.
    produced it? Would someone find it without knowing this experiment exists?
 4. **An interactive page goes in `pages.json`** at the root, and
    `.github/workflows/pages.yml` publishes it to
-   `https://austegard.com/experiments/<path>`. The generated `https://austegard.com/experiments/` is the site's one
+   `https://experiments.austegard.com/<path>` on Cloudflare Pages, uploading only the files whose hash changed, so
+   a push is live in about a minute with no CDN delay. Every push to `main` deploys except one that touches only
+   `.md` files; `gh api -X POST repos/oaustegard/experiments/actions/workflows/pages.yml/dispatches -f ref=main`
+   redeploys by hand. Write a page's links relative to itself: the build rewrites the old origin
+   (`https://austegard.com/experiments/…`, and `/experiments/…` in a quoted URL) to the new one, but nothing else.
+   Until 2026-12-19 the site was GitHub Pages at austegard.com/experiments/; that address now holds frozen redirect
+   stubs (`_lib/pages_legacy.py`, `pages-legacy.yml`, run once) and is never redeployed. A file over 25 MiB fails
+   the build (Cloudflare's limit): weights go to R2. A page fetching from R2 works because the `austegard-media`
+   CORS rule lists `https://experiments.austegard.com`. The generated `https://experiments.austegard.com/` is the site's one
    Experiments page (the old hand-picked Lab district redirects there), and the Experiments card on austegard.com's
    home page and `/tools.html` is synced from it daily. Give every entry `added` (YYYY-MM-DD, the day the page first
    shipped): both lists are newest first, and `test_every_page_has_an_added_date` fails without it. Listing is opt-in: a file, a list
@@ -197,8 +205,8 @@ other 86 predate the rule and fail the lint until retrofitted.
    (a `url` entry, as for `/bsky/image-search/`), or a line under `unlisted` in pages.json saying why it is not
    a page for readers (a parity check, a bench harness). The build warns about any other, and
    `test_every_web_dir_is_listed` fails on it: run `python3 -m pytest -q _lib/tests/test_lib.py -k pages` before
-   pushing. After the push, curl the page and `https://austegard.com/experiments/` for its link.
-   **Search:** the build also writes `sitemap.xml` and `pages.json` at austegard.com/experiments/, and the
+   pushing. After the push, curl the page and `https://experiments.austegard.com/` for its link.
+   **Search:** the build also writes `sitemap.xml` and `pages.json` at experiments.austegard.com/, and the
    austegard.com search index (oaustegard.github.io `scripts/site-search/`, nightly at 04:41 UTC) crawls every
    page in them as kind `experiment` with the entry's title and blurb. Nothing to do per page; to see a new page
    in search before the next nightly run, dispatch `build-site-search.yml` in oaustegard.github.io.
