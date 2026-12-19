@@ -256,13 +256,21 @@ function slerpInto(out, a, b, t) {
   for (let i = 0; i < a.length; i++) out[i] = wa * a[i] + wb * b[i];
 }
 
+// Keep the address shareable: ?auto=1 and ?live=1 follow the Auto-generate box and the Live button.
+function setQ(k, v) {
+  const u = new URL(location.href);
+  if (v === null) u.searchParams.delete(k); else u.searchParams.set(k, v);
+  history.replaceState(null, "", u);
+}
+
 async function toggleLive() {
   if (live) { live = false; return; }
   if (running || !studentOk) return;
-  clearTimeout(autoTimer); $("auto").checked = false;
+  clearTimeout(autoTimer); $("auto").checked = false; setQ("auto", null);
   if (net !== "student") await setNet("student");
   setMode("noise");
   live = true; running = true; liveNext = null;
+  setQ("live", "1");
   $("live").textContent = "Stop live"; $("live").setAttribute("aria-pressed", true); $("go").disabled = true;
   const n = 3 * S * S, noise = new Float32Array(n);
   const pick = (c) => {
@@ -302,6 +310,7 @@ async function toggleLive() {
     if (window.Relay) Relay.error(`live: ${err.message}`, { steps: kSteps, size });
   }
   live = false; running = false;
+  setQ("live", null);
   $("live").textContent = "Live"; $("live").setAttribute("aria-pressed", false); $("go").disabled = false;
 }
 
@@ -490,11 +499,15 @@ async function main() {
   $("go").addEventListener("click", () => generate());
   $("live").addEventListener("click", toggleLive);
   $("save").addEventListener("click", save);
-  $("auto").addEventListener("change", () => { if ($("auto").checked && !running) generate(); });
+  $("auto").addEventListener("change", () => {
+    setQ("auto", $("auto").checked ? "1" : null);
+    if ($("auto").checked && !running) generate();
+  });
   setMode("noise");
   status.textContent = "Ready";
-  // ?live=1 opens in live mode (student only)
-  if (q.get("live") === "1" && studentOk) toggleLive(); else generate();
+  // ?live=1 opens in live mode (student only); ?auto=1 with Auto-generate on
+  if (q.get("live") === "1" && studentOk) toggleLive();
+  else { if (q.get("auto") === "1") $("auto").checked = true; generate(); }
 }
 
 main().catch((e) => { status.textContent = `Error: ${e.message}`; console.error(e); });

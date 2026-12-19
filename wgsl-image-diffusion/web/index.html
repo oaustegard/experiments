@@ -108,7 +108,7 @@
 <script src="../../gpu-bridge/web/relay.js"></script>
 <script>
   // Bump with build.json when the page changes: an open tab reloads itself when they differ.
-  window.BUILD = "2026-12-19-live2";
+  window.BUILD = "2026-12-19-qs";
   if (window.Relay) Relay.start({ page: "wgsl-image-diffusion", build: window.BUILD });
   // a cached copy of an older build reloads itself once
   fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {

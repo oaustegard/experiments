@@ -13,7 +13,7 @@ the result may move from that picture (low stays close, 1 keeps only the rough l
 brush paints the part to regenerate while the rest stays fixed, and "Blend with" mixes two classes. The
 Speed "Fast" switches the animal model to a distilled student that draws in 1, 2 or 4 steps
 (`?net=student&steps=2`), Size 256×256 enlarges every picture with a small upsampler, and Live animates
-one animal morphing into the next (`?net=student&steps=1&live=1`). The
+one animal morphing into the next (`?live=1`; `?auto=1` turns Auto-generate on). Both follow the controls, so the address bar always holds a shareable link. The
 page downloads the trained weights, 46.5 MB per model, from Cloudflare R2:
 `https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/wgsl-image-diffusion/model/weights.bin` (animals) and
 `.../model-faces/weights.bin` (faces). Each model's tensor names, offsets and shapes are in `web/model/manifest.json` and
