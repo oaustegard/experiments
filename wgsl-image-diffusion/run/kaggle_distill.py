@@ -71,20 +71,32 @@ def _shrink(b):
     return np.asarray(im.resize((64, 64), Image.LANCZOS))
 
 
-def build_data(dest):
+def _shrink2(b):
+    from PIL import Image
+    im = Image.open(io.BytesIO(b)).convert("RGB")
+    import numpy as np
+    return np.asarray(im.resize((64, 64), Image.LANCZOS)), np.asarray(im.resize((256, 256), Image.LANCZOS))
+
+
+def build_data(dest, with256=False):
     import numpy as np
     import pyarrow.parquet as pq
     from concurrent.futures import ProcessPoolExecutor
-    xs, ys = [], []
+    xs, x256, ys = [], [], []
     with ProcessPoolExecutor(os.cpu_count()) as ex:
         for k in range(13):
             req = urllib.request.Request(AFHQ.format(k), headers={"User-Agent": "wid-distill/1.0"})
             raw = urllib.request.urlopen(req, timeout=900).read()
             tab = pq.read_table(io.BytesIO(raw)).to_pydict()
-            xs += list(ex.map(_shrink, [d["bytes"] for d in tab["image"]], chunksize=32))
+            if with256:
+                for a, b in ex.map(_shrink2, [d["bytes"] for d in tab["image"]], chunksize=32):
+                    xs.append(a); x256.append(b)
+            else:
+                xs += list(ex.map(_shrink, [d["bytes"] for d in tab["image"]], chunksize=32))
             ys += tab["label"]
             say(f"shard {k}: {len(ys)} images")
-    np.savez(dest, s64=np.stack(xs), y=np.array(ys, np.int64))
+    extra = {"s256": np.stack(x256)} if with256 else {}
+    np.savez(dest, s64=np.stack(xs), y=np.array(ys, np.int64), **extra)
 
 
 def main():
@@ -97,7 +109,7 @@ def main():
     run([sys.executable, "-m", "pip", "install", "-q", "clean-fid"])
 
     CODE.mkdir(parents=True, exist_ok=True)
-    for f in ("model.py", "train.py", "eval.py", "export.py", "distill.py", "fid_distill.py"):
+    for f in ("model.py", "train.py", "eval.py", "export.py", "distill.py", "fid_distill.py", "upsample.py"):
         fetch(RAW.format(sha=C["sha"], path=f"train/{f}"), CODE / f)
     tdir = Path("/tmp/teacher")
     tdir.mkdir(exist_ok=True)
@@ -115,6 +127,8 @@ def main():
                 return Path(hits[0])
         return None
 
+    if C.get("task") == "upsample":
+        return upsample(C, find, ngpu)
     data = W / "afhq64.npz"
     src = find("afhq64.npz")
     if src:
@@ -178,6 +192,42 @@ def main():
     say("SUMMARY", json.dumps(summary))
 
 
+def upsample(C, find, ngpu):
+    """The 64->256 upsampler leg: data with 256x256 targets, then upsample.py on every GPU."""
+    run([sys.executable, "-m", "pip", "install", "-q", "lpips"])
+    data = W / "afhq256.npz"
+    src = find("afhq256.npz")
+    if src:
+        shutil.copy(src, data)
+    else:
+        build_data(data, with256=True)
+    say("data ready", data.stat().st_size)
+    out = W / "uprun"
+    out.mkdir(exist_ok=True)
+    ck = find("ckpt.pt") if find("up_ema.pt") else None
+    oldlog = find("log.jsonl")
+    if ck and oldlog:
+        shutil.copy(oldlog, out / "log.jsonl")
+    args = ["--data", data, "--out", out, "--steps", C["steps"], "--time-budget", C["budget"], *C.get("args", [])]
+    stu = find("student_ema.pt")
+    if stu:
+        args += ["--student", stu]
+    if ck:
+        args += ["--resume", ck]
+    if ngpu > 1:
+        rc = run(["torchrun", "--standalone", f"--nproc_per_node={ngpu}", CODE / "upsample.py", *args])
+    else:
+        rc = run([sys.executable, CODE / "upsample.py", *args])
+    summary = {"config": C, "resumed_from": str(ck) if ck else None, "student": str(stu) if stu else None,
+               "rc": rc, "total_s": time.time() - T0}
+    if (out / "eval.json").exists():
+        summary["eval"] = json.loads((out / "eval.json").read_text())
+    (W / "summary.json").write_text(json.dumps(summary, indent=1))
+    say("SUMMARY", json.dumps(summary))
+    if rc != 0:
+        raise SystemExit(rc)
+
+
 def make(argv):
     import argparse
     ap = argparse.ArgumentParser()
@@ -190,11 +240,12 @@ def make(argv):
     ap.add_argument("--no-train", action="store_true")
     ap.add_argument("--no-student-fid", action="store_true")
     ap.add_argument("--label", default="")
-    ap.add_argument("--args", default="", help="extra distill.py args, one string")
+    ap.add_argument("--args", default="", help="extra distill.py / upsample.py args, one string")
+    ap.add_argument("--task", default="distill", choices=["distill", "upsample"])
     a = ap.parse_args(argv)
     cfg = {"sha": a.sha, "steps": a.steps, "budget": a.budget, "fid_n": a.fid_n, "teacher_fid": a.teacher_fid,
            "train": not a.no_train, "student_fid": not a.no_student_fid, "label": a.label,
-           "args": a.args.split()}
+           "args": a.args.split(), "task": a.task}
     src = Path(__file__).read_text()
     src = src.replace("CONFIG = {}  # filled in by `make`", f"CONFIG = {cfg!r}", 1)
     Path(a.out).write_text(src)
