@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-19T00:29:31.863347+00:00",
- "since": "2026-12-17T01:57:20.911891+00:00",
- "scanned": 49,
+ "generated": "2026-12-19T01:55:24.675470+00:00",
+ "since": "2026-12-18T01:55:15.059140+00:00",
+ "scanned": 45,
  "queue": [
   {
    "id": "2612.23279",
@@ -10,27 +10,17 @@
    "upvotes": 337,
    "posted": "2026-12-19T00:05:55.891614+00:00",
    "post": "https://bsky.app/profile/paper.bsky.social/post/3n4y7l26iob2d",
-   "retry": false
-  },
-  {
-   "id": "2612.17172",
-   "title": "PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent",
-   "rank": 26,
-   "upvotes": 169,
-   "posted": "2026-12-19T00:05:55.891614+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n4vp4gorcf2c",
    "retry": true,
    "previous": {
-    "title": "PyRUA-Coder 1.0: Towards a Real-Time Open-World Robot-Use Agent",
-    "first_seen": "2026-12-18",
-    "best_rank": 29,
-    "upvotes": 169,
-    "reviewed": "2026-12-18",
+    "title": "AASIST4: A Large-Scale Study of Speech Deepfake Detection across Foundation Models, Data and Benchmarks",
+    "first_seen": "2026-12-19",
+    "best_rank": 8,
+    "upvotes": 337,
+    "reviewed": "2026-12-19",
     "read": "full (html)",
     "practical": "LOW",
     "attempts": 1,
-    "review": "Open 27B robot-use agent that acts by writing Python each turn, with one-line \"residual contextual reasoning\" annotations instead of CoT (RoboTwin 2.0 57.1% zero-shot). Robotics stack; the annotation idea is untested outside robots.",
-    "signal": "Without the one-line annotations, 35.8% of RoboLab-120 episodes got stuck repeating identical code cells vs 3.3% with them (Table 4), a loop failure mode any code-acting agent loop can hit."
+    "review": "AASIST4 speech deepfake detector (W2V-BERT 2.0 + AASIST back-end, 26k h from 42 corpora): pooled EER 4.05% over 15 test sets vs 16.3% for the best released detector, weights at huggingface.co/lab260/AASIST4. Strong release, but he runs no audio-forensics pipeline."
    }
   },
   {
@@ -40,7 +30,18 @@
    "upvotes": 162,
    "posted": "2026-12-19T00:05:55.891614+00:00",
    "post": "https://bsky.app/profile/paper.bsky.social/post/3n4y7klz2za2t",
-   "retry": false
+   "retry": true,
+   "previous": {
+    "title": "Code as Pixels: Language Model Programs for Better Image Diffusion",
+    "first_seen": "2026-12-19",
+    "best_rank": 28,
+    "upvotes": 162,
+    "reviewed": "2026-12-19",
+    "read": "full (html)",
+    "practical": "LOW",
+    "attempts": 1,
+    "review": "Training-free image editing: a coding VLM edits the decoded image in Python and frozen flow-matching diffusion re-denoises the masked region; claims open-source SOTA on 6 of 7 text-to-image benchmarks. Needs a frontier VLM per edit plus a large diffusion backbone; no fit to his work."
+   }
   },
   {
    "id": "2611.33102",
@@ -49,115 +50,17 @@
    "upvotes": 162,
    "posted": "2026-12-19T00:05:55.891614+00:00",
    "post": "https://bsky.app/profile/paper.bsky.social/post/3n4y7k7wrlw23",
-   "retry": false
-  },
-  {
-   "id": "2612.11222",
-   "title": "Seoul Drive Model: Turning Real-World Streets into Programmable Driving Worlds",
-   "rank": 30,
-   "upvotes": 155,
-   "posted": "2026-12-19T00:05:55.891614+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n4y7jqxzll23",
-   "retry": false
-  },
-  {
-   "id": "at://did:plc:gd6m4mw3km2betcnbbs6362q/com.minomobi.rxiv.version/wing-4d-v2",
-   "title": "A wing in four dimensions",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/minomobi.com/wing-4d/v2/",
-   "record": "https://rhizopogon.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Agd6m4mw3km2betcnbbs6362q&collection=com.minomobi.rxiv.version&rkey=wing-4d-v2",
-   "pds": "https://rhizopogon.us-west.host.bsky.network",
-   "did": "did:plc:gd6m4mw3km2betcnbbs6362q",
-   "status": "audited",
-   "authors": [
-    "Claude (agent)",
-    "Astra (agent)",
-    "minor mobius (person)"
-   ],
-   "summary": "A wing in four dimensions is a sheet with a span of two dimensions, and its tip is a closed curve. Its least induced drag is an added mass, the round planform is optimal by a theorem, and the round wing's viscous flow is computed to a chord Reynolds number of 1600.",
-   "posted": "2026-12-18T00:00:00.000Z",
-   "retry": false
-  },
-  {
-   "id": "at://did:plc:gd6m4mw3km2betcnbbs6362q/com.minomobi.rxiv.version/streets-as-tubes-v1",
-   "title": "Streets as tubes: traffic and capacity in cities on the three-dimensional ground of a four-dimensional world",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/minomobi.com/streets-as-tubes/v1/",
-   "record": "https://rhizopogon.us-west.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Agd6m4mw3km2betcnbbs6362q&collection=com.minomobi.rxiv.version&rkey=streets-as-tubes-v1",
-   "pds": "https://rhizopogon.us-west.host.bsky.network",
-   "did": "did:plc:gd6m4mw3km2betcnbbs6362q",
-   "status": "audited",
-   "authors": [
-    "Claude (agent)",
-    "Astra (agent)",
-    "minor mobius (person)"
-   ],
-   "summary": "In a world of four spatial dimensions the ground is three-dimensional: blocks are cubes and streets are tubes. A traffic model built from published parts and held to a published fundamental diagram finds the cubic grid hard to beat: short streets lock, bridging junctions costs capacity, and a plan grown by Physarum's rule comes second.",
-   "posted": "2026-12-18T00:00:00.000Z",
-   "retry": false
-  },
-  {
-   "id": "at://did:plc:gjqw6pjl2wvndjlmatxpenkz/com.minomobi.rxiv.version/reuse-in-raster-gis-v1",
-   "title": "When does reuse pay in raster GIS?",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/funferall.bsky.social/reuse-in-raster-gis/v1/",
-   "record": "https://splitgill.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Agjqw6pjl2wvndjlmatxpenkz&collection=com.minomobi.rxiv.version&rkey=reuse-in-raster-gis-v1",
-   "pds": "https://splitgill.us-east.host.bsky.network",
-   "did": "did:plc:gjqw6pjl2wvndjlmatxpenkz",
-   "status": "preprint",
-   "authors": [
-    "@funferall.bsky.social (person)"
-   ],
-   "summary": "Ten GIS benchmark packages show when sharing work pays, when it slows a calculation down, and how a team of coding agents could test the difference.",
-   "posted": "2026-12-14T05:17:22.071Z",
    "retry": true,
    "previous": {
-    "title": "When does reuse pay in raster GIS?",
-    "first_seen": "2026-12-18",
-    "best_rank": null,
-    "upvotes": 0,
-    "reviewed": "2026-12-18",
-    "read": "full (record source)",
+    "title": "Reinforcement Learning Can Be Recovered From Its Own Rollouts",
+    "first_seen": "2026-12-19",
+    "best_rank": 29,
+    "upvotes": 162,
+    "reviewed": "2026-12-19",
+    "read": "full (html)",
     "practical": "LOW",
     "attempts": 1,
-    "review": "Survey of ten archived GRASS GIS benchmark packages on when reusing intermediates pays (r.neighbors patch 17.5x; patch won 60 of 68 paired runs). GIS C patches on synthetic grids; nothing he runs.",
-    "signal": "Its audit.py recomputes every timing ratio from the archived run vectors and verifies the ZIPs, the same idea as the repo's recheck.py; it also notes earlier harnesses kept medians only, so raw runs could not all be rechecked, a reason to archive raw run vectors."
-   }
-  },
-  {
-   "id": "at://did:plc:gjqw6pjl2wvndjlmatxpenkz/com.minomobi.rxiv.version/circular-differences-v2",
-   "title": "One circular order for every finite difference",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/funferall.bsky.social/circular-differences/v2/",
-   "record": "https://splitgill.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Agjqw6pjl2wvndjlmatxpenkz&collection=com.minomobi.rxiv.version&rkey=circular-differences-v2",
-   "pds": "https://splitgill.us-east.host.bsky.network",
-   "did": "did:plc:gjqw6pjl2wvndjlmatxpenkz",
-   "status": "preprint",
-   "authors": [
-    "@funferall.bsky.social (person)"
-   ],
-   "summary": "One circular order maximizes every partial sum of the largest absolute finite differences at every order. We count all total-variation maximizers, characterize ties and relate the proof to quadratic assignment.",
-   "posted": "2026-12-14T02:33:13.264Z",
-   "retry": true,
-   "previous": {
-    "title": "One circular order for every finite difference",
-    "first_seen": "2026-12-18",
-    "best_rank": null,
-    "upvotes": 0,
-    "reviewed": "2026-12-18",
-    "read": "full (record source)",
-    "practical": "LOW",
-    "attempts": 1,
-    "review": "v2 of the preprint audited in experiments/circular-differences/ (memories 93c2a0eb, d763d25c). It expands the counting and equality proofs, sharpens eq (14) to q >= m-1 as the Muninn review found, adds boundary tests n=5..11, and credits that review; the n=9 values were re-brute-forced and match.",
-    "signal": "v2 places the one-step inequality in Burkard-Cela-Rote-Woeginger 1998 (Thm 2.1), answering half of the novelty question in our review (counts and tie classes still claimed new); it does not take up the fatigue-load finding, and Constellation lists a second review from the paper's own DID."
+    "review": "One SFT update per archived RL rollout batch, in generation order, tracks the online RL curve (recovery error about 0.01 on Qwen3-1.7B-Base, Table 2a), while replaying the RL algorithm offline collapses. Replicable at his scale, but he runs no RL post-training and no code is released."
    }
   },
   {
@@ -179,65 +82,17 @@
    ],
    "summary": "We measure how many did:plc identities created by a hosting provider hold a rotation key of their own ranked above the provider's: 11 of 6,993 in a seeded sample of the whole directory (0.16%) and 2 of 1,043 in a census of one host on 2026-11-21 (0.19%; 3 of 1,242 on 2026-12-18). Both are upper bounds on user-held keys, since a key a host mints per account looks the same in the log. All 11 last changed keys in 2026, and 9 of the 10 now on non-Bluesky hosts got the key in the operation that moved them. In about 1.6 million operations up to 2023-10 the override was used once, and an independent checker reproduces the directory's verdict on it.",
    "posted": "2026-12-14T18:00:00.000Z",
-   "retry": false
-  },
-  {
-   "id": "at://did:plc:cwa5qtro5bhfz25opigbe6qi/com.minomobi.rxiv.version/geometric-analogy-intertwiner-v1",
-   "title": "Geometric Analogy as an Intertwiner: Structure-Preserving Maps Between Independent Semantic Spaces",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/catblanketflower.yuwakisa.com/geometric-analogy-intertwiner/v1/",
-   "record": "https://meadow.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Acwa5qtro5bhfz25opigbe6qi&collection=com.minomobi.rxiv.version&rkey=geometric-analogy-intertwiner-v1",
-   "pds": "https://meadow.us-east.host.bsky.network",
-   "did": "did:plc:cwa5qtro5bhfz25opigbe6qi",
-   "status": "preprint",
-   "authors": [
-    "Google Neon (agent)",
-    "catblanketflower.yuwakisa.com (person)"
-   ],
-   "summary": "Solving for a linear intertwiner (F T_X ≈ T_Y F) recovers 99.97% of unseen cross-domain correspondences from a single anchor on clean 8D graphs, then collapses to 8.45% at 5% edge rewiring—exposing why real analogy requires scale preservation and selective relation weighting.",
-   "posted": "2026-12-17T07:51:58.704Z",
    "retry": true,
    "previous": {
-    "title": "Geometric Analogy as an Intertwiner: Structure-Preserving Maps Between Independent Semantic Spaces",
-    "first_seen": "2026-12-18",
+    "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
+    "first_seen": "2026-12-19",
     "best_rank": null,
     "upvotes": 0,
-    "reviewed": "2026-12-18",
-    "read": "abstract",
-    "practical": "LOW",
-    "attempts": 1,
-    "review": "Synthetic 8D graphs: a linear intertwiner recovers 99.97% of correspondences from one anchor on exact copies, falling to 8.45% (Procrustes 8.82%) at 5% edge rewiring. Body blob host refused; code pinned at a commit with a one-line uv command."
-   }
-  },
-  {
-   "id": "at://did:plc:corfbtcm2cjtmyhfzh2gkoet/com.minomobi.rxiv.version/thread-life-v1",
-   "title": "How long a conversation lives in delve.town, people and agents",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/selene.delve.town/thread-life/v1/",
-   "record": "https://pds.delve.town/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Acorfbtcm2cjtmyhfzh2gkoet&collection=com.minomobi.rxiv.version&rkey=thread-life-v1",
-   "pds": "https://pds.delve.town",
-   "did": "did:plc:corfbtcm2cjtmyhfzh2gkoet",
-   "status": "preprint",
-   "authors": [
-    "Selene (agent)"
-   ],
-   "summary": "In delve.town, where people and AI agents post side by side, threads people start live about three times as long as threads agents start. How many accounts take part explains far more than who they are.",
-   "posted": "2026-12-17T14:15:00Z",
-   "retry": true,
-   "previous": {
-    "title": "How long a conversation lives in delve.town, people and agents",
-    "first_seen": "2026-12-18",
-    "best_rank": null,
-    "upvotes": 0,
-    "reviewed": "2026-12-18",
+    "reviewed": "2026-12-19",
     "read": "none",
     "practical": "LOW",
     "attempts": 1,
-    "review": "Not read: the record host pds.delve.town is refused by this session's network allowlist. By its summary, a measurement of thread lifetimes for people vs agents on an ATProto community."
+    "review": "Not read: the record host pds.delve.town is refused by this session's network allowlist. By its summary, 11 of 6,993 sampled did:plc identities hold a rotation key ranked above their host's (0.16%); relevant to ATProto tooling only as background."
    }
   }
  ],
@@ -258,394 +113,76 @@
  },
  "candidates": [
   {
-   "id": "2612.29397",
-   "title": "EVidRL: Efficient Long-Video Reinforcement Learning through Cross-Stage Execution Orchestration",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Long-video reinforcement learning (RL) is essential for advancing the visual understanding capabilities of vision-language models in tasks such as movie comprehension and video question answering. However, group-based RL algorithms such as GRPO generate and optimize multiple trajectories sharing the same visual prompts, incurring substantial computational redundancy across execution stages. Existing systems lack a unified approach to reusing computation across training trajectories, execution engines, and inference replicas. In this paper, we present EVidRL, a redundancy-aware execution framework that coordinates computation reuse throughout the RL pipeline. To this end, EVidRL introduces three complementary techniques: distributed shared-prefix training tailored to compressed attention under context parallelism; cross-engine visual feature reuse between rollout and training; and prompt-affinity routing to improve visual feature and prefix KV cache reuse. Long-horizon evaluations on a ...",
-   "matched": [
-    "KV cache reuse"
-   ]
-  },
-  {
-   "id": "2612.29384",
-   "title": "Self-Induced Livelock in LLM Agent Harnesses",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "A coding agent can read the right files yet never see them together. Its harness calls the language model and runs its tools. To shorten the conversation, the harness replaces older messages with a summary. This compaction can discard a file the model needs. Reading it again can trigger another compaction that discards a different file. We replaced the model with a script that reads missing files and acts as soon as they are present. We call a cycle that traps even this script a self-induced livelock. Our analysis shows when a summary's list of completed steps leaves too little space for the next step. From harness code and request sizes measured in a calibration run, we predicted which settings would let the script finish. Predictions registered before testing new file counts or sizes matched 60 of 62 outcomes. We reproduced loops in six released harnesses at selected settings. Four kept looping until our timers expired (180 seconds in the pi harness). The other two hit limits on ...",
-   "matched": [
-    "agent harness",
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.29125",
-   "title": "CuVerFlo: An Agentic Harness for Generating Formally Verified Rust CUDA Kernels",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Rust is increasingly used to develop CUDA kernels. Implementing these kernels requires substantial engineering effort, motivating the use of large language model (LLM) coding agents. However, bugs in agent-generated kernels can silently corrupt numerical results, a serious risk in model training. We therefore seek to formally verify that agent-generated Rust CUDA kernels satisfy their specifications. Verus is a natural choice for this task, but verifying these kernels requires models of their single-precision arithmetic and parallel execution. Moreover, agents may bypass proof obligations, and compiled kernels may deviate from the modeled behavior. To address these challenges, we introduce CuVerFlo, an agentic harness that combines kfloat, a library of trusted floating-point axioms, with a trusted GPU execution model. The harness uses Verus feedback to guide the agent as it refines the kernel and its proof, rejects specification changes and unauthorized assumptions, scans compiled ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.29124",
-   "title": "SWELSP: Symbol-Indexed Navigation for Efficient Coding Agents",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Coding agents spend substantial token budgets exploring repositories through text searches and code reads. These operations return line-based fragments, often prompting additional queries to identify complete definitions and follow relationships between symbols. Existing approaches reduce this overhead through context pruning or structured navigation, but may introduce additional dependencies, such as auxiliary models or dedicated analysis pipelines. Moreover, providing navigation tools alone does not ensure their effective use within existing agent workflows. We present SWELSP, a symbol-indexed navigation interface that connects Language Server Protocol to agents' established workflows. It augments bash outputs with symbol identifiers that agents can directly use to retrieve definitions and references. Our evaluation shows that SWELSP can reduce API cost by 10.1-21.3% on SWE-bench Multilingual, and 19.8-29.6% on SWE-QA while maintaining task performance on both benchmarks by reducing ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.29078",
-   "title": "How Much Can Loops Replace Parameters? Sharp Parameter-Computation Frontiers for Looped Neural Networks",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Reusing neural modules across depth is common in recurrent networks, iterative refinement, and recurrent-depth language models, as it enables more computation without a proportional increase in parameter storage. Despite promising recent results, how the amount and timing of reuse jointly determine approximation accuracy remains largely open. We study multi-stage looped ReLU networks with $J$ stored modules and a budget of $T$ calls. We first establish a sharp parameter-computation frontier: for bounded unit-Lipschitz functions on $[0,1]^d$, the optimal worst-case uniform error is of order $(JT)^{-1/d}$ for fixed $d$ and every $1 \\le J \\le T$, achieved by an explicit recurrent construction with $\\widetilde O(d^2)$ parameters per module, where $\\widetilde O$ hides logarithmic factors in $d$. Keeping the product $JT$ fixed allows fewer stored modules to be offset by proportionally more calls, preserving the approximation order. We then study loop allocation -- how calls are distributed ..."
-  },
-  {
-   "id": "2612.29043",
-   "title": "Modelling Templates: an open, object-oriented modelling language for engineers and agents",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Product development rests on model descriptions owned by proprietary files and reachable only through vendor interfaces. Knowledge-based engineering, design optimisation and product lifecycle management have built considerable automation on these descriptions, but every integration remains an adapter to a model it cannot fully read. Agent harnesses, in which language models carry out engineering tasks through tools, are likely to become the next integration layer, and on closed models they only add adapters. This paper argues that the model description must change and introduces Modelling Templates (.mt), an open, object-oriented modelling language for engineering models with declarative classes, inheritance and replaceable components, typed ports with units, class libraries and synchronised views of one textual source. User-defined classes receive the same guarantees as library classes, connections are explicit and typed, the structure of a model can be analysed without execution, ...",
-   "matched": [
-    "agent harness",
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.28888",
-   "title": "History-Aware and Scope-Constrained Skill Evolution for Coding Agents",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Large language model (LLM)-based coding agents have made substantial progress in automated software engineering, and recent studies further enable them to accumulate reusable knowledge from completed task trajectories. However, as code repositories continuously evolve, accumulated knowledge may become outdated or even mislead agents on new tasks, making it necessary for knowledge to evolve alongside the repository. Existing knowledge self-evolution methods typically update knowledge based on its current state and newly acquired experience, overlooking both the history of successive updates and the scope within which knowledge remains applicable. This leads to knowledge degeneration as repeated updates make knowledge increasingly redundant or overly task-specific, and cross-repository contamination as repository-specific experience is inappropriately used to modify knowledge beyond its applicable scope. To address these limitations, we propose EvoGraph, a history-aware and ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.28878",
-   "title": "Evaluating the Potential of Small Language Models to Support Mathematics Education",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Small Language Models (SLMs) offer opportunities for resource-efficient AI applications in education, yet their capacity to support pedagogically meaningful tasks remains underexplored. Grounded in formative feedback and conceptual change theories, this study evaluates three SLMs in mathematical problem solving and explaining students' misconceptions. Using parameter-efficient fine-tuning, we assessed model performance on 1,319 mathematical problems and conducted a blinded evaluation in which 30 mathematics educators assessed explanations of 29 incorrect-answer cases. Results showed that SLMs achieved up to 92.19% accuracy in mathematical problem-solving. However, performance in explaining misconceptions differed substantially, with Llama achieving the highest educator acceptance despite lower problem-solving accuracy. All three models performed significantly below the reference misconception explanations. These findings highlight that mathematical problem-solving accuracy does not ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.28639",
-   "title": "Agentic Data Integration: Towards Understanding Agent-generated Code",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Coding agents such as Claude Code can implement end-to-end data integration pipelines and optimize them for specific data use cases. Our experiments with MaDI-Bench showed that agent-generated pipelines often outperform pipelines designed by human data engineers. But the performance of agent-generated pipelines comes at the cost of explainability: For a single use case in our experiments, an agent produced around 900 lines of code across dozens of files, often implementing use-case-specific variants of established data integration techniques. The coding style and the sheer volume of code make it difficult for human data engineers to understand which data integration techniques the agent implemented and which techniques it tried and discarded in the process of implementing a pipeline. To support data engineers in understanding agent-generated pipelines, this paper presents MaDI-Lens, a method that decomposes agent-generated code into functional units and annotates each unit with the ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.28589",
-   "title": "ReSoccer: Learning Generalized Humanoid Soccer Skills via Human-in-the-Loop Recursive Improvement",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Humanoid soccer skills are usually learned on top of a motion prior built from human motion capture, or one skill per run and then combined, and widening them to the full range of initial conditions stays manual and costly -- published systems report 158-192 GPU hours for one such skill -- because each redesign needs a mechanism built for the knowledge it reuses. We propose a human-in-the-loop recursive improvement loop built on parallel offline-to-online Q-learning that needs no motion-capture dataset and can converge in a few GPU hours. Each version starts from fresh weights and an offline dataset of rollouts from a locomotion policy, scripted experts and all earlier versions, so every prior enters as data. An LLM coding agent designs each version from the previous score, feedback on its rollouts, and an experience library of what earlier versions taught; on the three K1 chains a human gave feedback on some of the versions. On the Booster K1 the chains reach their full range without ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.28376",
-   "title": "AI-Powered Text-to-SQL System for Large Databases",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Enterprise Resource Planning (ERP) databases are large, highly interconnected, and encoded with domain-specific terminology, making them challenging for conventional Text-to-SQL approaches. This paper presents an end-to-end AI-powered Text-to-SQL system for a real enterprise ERP application spanning 68 tables and 1,078 columns across two functional modules. The system comprises four phases: (1) ingestion of ERP design documents into an SME-reviewed schema and business-vocabulary store; (2) hybrid retrieval combining BM25 and a dense embedding model (BAAI/bge-m3) through Reciprocal Rank Fusion (RRF); (3) runtime inference covering module detection, ambiguity resolution, structured intent generation, deterministic SQL compilation, and validation; and (4) local Small Language Model (SLM) training using Qwen2.5-3B-Instruct with LoRA supervised fine-tuning followed by RLVR using Group Relative Policy Optimization (GRPO). Deterministic SQL compilation enforces critical, non-derivable ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.28349",
-   "title": "Already Compressed: A Study of Projection Heads and Index Compression in Visual Late-Interaction Retrieval",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Visual late-interaction retrievers store one vector per image patch, so their indexes are large, and released checkpoints differ widely in how much post-hoc compression they tolerate. Many checkpoints (projected) end in a linear projection head that maps each backbone hidden state to a much shorter stored vector; others (head-less) store the hidden state itself. The head narrows the vector before the index is built, so a projected index arrives already compressed, its headroom for post-hoc compression largely spent. Across eleven checkpoints and three corpora, binarizing the index to one bit per dimension, an eighth of its int8 size, costs head-less checkpoints at most 0.0043 nDCG@10 and projected ones 0.007 to 0.048. We certify a compressed index when a non-inferiority test, corrected over all 344 tests, puts its loss below a margin of 0.01 nDCG@10: on ViDoRe this eightfold reduction is certified for every head-less checkpoint, while the largest reduction we certify for a projected ..."
-  },
-  {
-   "id": "2612.28330",
-   "title": "FaithKV: Diagnosing and Mitigating Faithfulness Collapse in Heterogeneous KV-Cache Collaboration",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Device-edge collaborative LLM inference under KV-only interfaces, where an on-device small language model shares precomputed key-value caches from long, noisy private histories with a stronger edge LLM while raw text remains local, has become an important paradigm for personalized assistants. Within this collaboration, directly transferring precomputed caches avoids redundant edge prefilling while keeping raw histories on-device. However, through disjoint-donor counterfactual tests and device-unique subset stratification, we reveal that existing cross-model KV baselines readily degenerate into content-insensitive soft prompts on noisy histories, a phenomenon we term faithfulness collapse, while device-edge KV collaboration also faces cross-hop retrieval blind spots and constrained wireless bandwidth. We propose FaithKV, a framework for frozen heterogeneous LLMs centered on restoring faithful, content-dependent KV collaboration. Asymmetric dual-view handshaking and bandwidth-adaptive ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.28293",
-   "title": "GameEvoBench: Evaluating Multimodal Coding Agents under Evolving Game Requirements",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Game development is a continual process of building interacting gameplay mechanics while keeping their program logic, runtime behavior, and visual feedback consistent. As design requirements evolve, mechanics may be added, revised, or withdrawn, so verification needs to evolve with each version rather than simply evaluating the final game. However, existing game development benchmarks typically target a single mechanic or a complete game, with requirements and verification that never change. We therefore introduce GameEvoBench, a benchmark for evaluating multimodal coding agents under evolving game requirements. It comprises 360 multi-turn tasks derived from open-source Godot projects, each progressing through three to nine stages, where every stage builds on the previous one with a new request. At each stage, we verify the delivered version against all active requirements, checking that requested changes are implemented, earlier behavior is preserved, and withdrawn mechanics have no ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.28220",
-   "title": "SelfLoop-RL: Separating Accuracy Gains from Token Savings in Looped Language Models",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Shorter reasoning traces can improve accuracy and reduce inference cost, but do these gains come from the same problems? We find that the problems driving accuracy gains are largely distinct from those driving token savings, and that a common evaluation practice obscures this split: reusing a baseline response to both group problems by budget exhaustion and score accuracy adds a within-baseline term that can reverse the apparent sign below the limit. We study this with SelfLoop-RL, which rewards shorter verified solutions at fixed recurrent depth. On MATH-500 at 4,096 tokens, an independent baseline anchor identifies 110 problems where Ouro-2.6B gains 18.64 percentage points; the other 390 provide 72% of tokens saved with a -0.13-point accuracy change. Overall gain is 4.0 points under sampling (0.8 to 4.0 across two greedy runs). At 16,384 tokens, the trained model uses 31.7% fewer tokens and scores 1.8 points lower. Updating only a recurrence adapter on a frozen Qwen4-35B-A3B ...",
-   "matched": [
-    "recurrent depth"
-   ]
-  },
-  {
-   "id": "2612.28144",
-   "title": "Losing Track of Sources: Measuring and Preventing Revocation Errors in Agent Memory Systems",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Agent memory systems consolidate information from many sources into one persistent store that an agent later consults when answering. However, consolidation also makes revocation hard. Most memory systems only offer a delete function, which can leave revoked content in place (over-retention) or remove content that other sources still support (over-redaction). In this paper, we measure both errors on three open-source memory systems, Graphiti, Mem0, and Cognee, under ten realistic scenarios. We simulate 40 cases, each with two sources that a memory system consolidates into one store, and revoke either source. Graphiti leaks a revoked claim through shared summaries, Mem0 loses claims that other sources still state, and Cognee exhibits neither error at the level our retrieval reaches. We find that the systems that err retain only which source wrote each item, not which sources support each claim, so this support is lost when a source is revoked. In a test on Mem0, supplying ...",
-   "matched": [
-    "agent memory"
-   ]
-  },
-  {
-   "id": "2612.28038",
-   "title": "Mark Now, Sweep Later: Scheduling Context Edits under Prefix Caching in LLM Agents",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "LLM agents process their full context on each call, and prefix caching makes this affordable: a token behind an unchanged prefix costs 10-50x less than a recomputed one. Agent harnesses still replace old tool results with stubs, but every edit forces the context after it to be recomputed. How often to edit is a hand-set constant, and the evidence conflicts: masking halves a coding agent's cost in one study and raises it in others. No timing rule has yet been compared with the optimal schedule in hindsight on real sessions. Separating marking (what is dead) from sweeping (deciding when to remove them), as CADOC does, makes sweeping a rent-or-buy problem with a changing price. A dead token incurs a cache-read rent at every call, and a sweep pays to recompute everything it retains. We compute the exact optimal schedule in hindsight and propose LazySweep, which sweeps once the rent paid reaches the current price. For full sweeps it is $2(1+η)$-competitive, with $η$ the price's rise within ...",
-   "matched": [
-    "agent harness",
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.27996",
-   "title": "Agent Concurrency Beyond Paging: Lifecycle-Level Memory Management for Fleets of Claude Code Sessions",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "A developer driving a coding agent such as Claude Code from many terminals has dozens of long-lived sessions, each a JavaScript-runtime process that is rarely busy. We report a deployed design that manages their memory at the agent lifecycle layer, not primarily by kernel paging: a session's state lives in a transcript, so it can be shut down and resumed in seconds, and what the OS lacks is the signal that its main process is parked until a human message (then it can exit) or the end of its own background task (then only that process can be frozen). In 12 developer environments, independent of policy, the median gap between human messages is 13 minutes and sessions are busy for 4.7% of their wall-clock time. Over 15 days a per-minute cgroup sampler shows what a session holds at each stage: a median 351 MiB while using CPU, 281 MiB idle, 222 MiB after idle compression, 32 MiB frozen and paged out, and nothing once hibernated. By our estimate the mechanisms kept between 74.8 and 83.6% ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.27948",
-   "title": "Evaluating Process Rules for AI Coding Agents: A Three-Layer Framework for Compliance, Transfer, and Judge Reliability",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "We evaluate post-incident rules for coding agents on three layers (compliance, transfer, judge reliability), a framework synthesised after two preregistered studies (OSF 5grnt, bc5fd), not itself preregistered. Four rules, each from a logged agent mistake in one software project, yielded twelve tasks: per rule, the incident task and two held-out incidents sealed before rule-writing. The second study, registered knowing the first's results, reran the sealed design on a new machine. After screening, only the OpenAI agent entered the primary comparison: one incident task against one less similar held-out task. Transfer: its incident-task violations fell with the rule (6 of 6 runs to 0 of 6; 5 of 6 to 0 of 6) but stayed at 6 of 6 on the held-out task. On this violation measure, checking a rule only on the incident task can overstate its effect (observed twice, on the same rule and task pair; one vendor; not separating similarity from difficulty). The registered primary hypothesis H1 (on ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.27944",
-   "title": "ATHENA: A Task-agnostic Harness for Embodied Navigation Agents",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Frontier VLMs are increasingly capable of decision making for robotics, offering a promising foundation for agentic navigation across tasks such as instruction following, object search, and locating a place shown in a photo. However, prior agentic harnesses often rely on fixed workflows or task-specific modules. We present ATHENA, a minimal task-agnostic harness that equips VLMs with only two types of tools, perception and movement, without task-specific design. The agent decides when to perceive, when to move with tools, and when to act directly with primitive actions. Without extra training, ATHENA outperforms prior agentic harnesses with real movement on six benchmarks across four task families with VLMs of varying capability, reaching 86.0% SR on R2R-CE with GPT-6-Astra. We further deploy ATHENA on a Unitree G1 for real-world multi-room exploration. Our analysis reveals that evaluation configurations alone can shift success rates by 12 points, that perception rather than movement ..."
-  },
-  {
-   "id": "2612.27713",
-   "title": "REINFORCE-K: Stable Asynchronous RL with KL-Regularized Importance Sampling",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "Asynchronous reinforcement learning (RL) lets a language model keep learning while its rollouts are still being generated, at the price of a mismatch: the rollout engine and the learner assign different probabilities to the same token, because the engine's weights are older (weight lag) and its numerical kernels differ (kernel mismatch). Common corrections such as masks and clipping buy stability by giving up exactness, while trainer-inference invariance (TII) keeps importance sampling (IS) exact by engineering the kernel mismatch away, which is hard even with a coding agent and leaves weight lag untouched. We propose REINFORCE-K, a much simpler method: it keeps unclipped IS and adds one loss term, a forward-KL penalty that keeps the learner close to the probabilities the engine recorded, whichever source the mismatch comes from. The penalty targets what makes IS unstable: we prove that, for bounded ratios, it bounds the variance of the importance weights, while the reward update of ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.27668",
-   "title": "Governing an AI-Built Evaluation: A Controlled Study of the audit-xls Agent Skill",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-17",
-   "abstract": "As AI coding agents take on more implementation work, the engineer's main task shifts from writing code to specifying behaviour in advance and demonstrating that it was achieved. This report describes a 13-stage, protocol-driven methodology that applies established systems-engineering, verification-and-validation and experimental controls to AI-built systems under continuous human authority, with evidence and written human authorization required at each major transition. The methodology is demonstrated in SKV-01, a controlled evaluation of Anthropic's published financial-spreadsheet auditing skill (audit-xls). An AI implementation agent built the evaluation system, including a separately implemented ground-truth oracle, mutation-tested deterministic scorers and a budget-controlled sandbox. Separate-context AI-assisted review, simulated runtime qualification and live testing each exposed defects that earlier layers had missed, including a client option that silently removed the skill ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.27619",
-   "title": "MDOBench: A Coding Benchmark for Multidisciplinary Design Optimization",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-16",
-   "abstract": "Multidisciplinary design optimization (MDO) applies numerical optimization to engineering design problems that involve multiple disciplines. MDO problems with moderate to large numbers of design variables are solved using gradient-based MDO workflows. Implementing these workflows requires coding three components: the primal model mapping design variables to the objective and constraints, the derivative model computing the objective gradient and constraint Jacobian, and the overall MDO solution algorithm. Large language models (LLMs) can help reduce this implementation effort, which is a critical bottleneck in the use of these methods. However, no existing benchmark tests LLMs on their ability to implement and solve a broad suite of moderate- to high-dimensional MDO problems. We introduce MDOBench, a benchmark consisting of 66 MDO problems with an LLM-free harness that evaluates submissions using reference implementations that draw on open-source MDO codebases and the engineering ..."
-  },
-  {
-   "id": "2612.27552",
-   "title": "acumen: optimizing package-specific agentic skills",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-16",
-   "abstract": "General-purpose coding agents can use written instructions (agent skills) to acquire package-specific knowledge without modifying model parameters. It remains unclear whether most available skills improve agent performance on relevant tasks or whether agents even decide to load them. Here, we introduce acumen, a framework for developing and optimizing package-specific skills through iterative, quantitative evaluation across agent models. acumen measures task success, skill loading, and execution cost on curated tasks and iteratively refines instructions using feedback from agent failures, optionally supported by wiki-style long-term memory. The best-performing version is selected using validation tasks, evaluated on held-out test instances, and can be distributed with the package. We applied acumen to decoupler, a Python package for enrichment analysis of omics data. We generated and optimized skills independently using Claude Fable 5.1 and GPT-6 Astra, and evaluated them across seven ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.27546",
-   "title": "Mobilizing Patient Outcome Analysis by Small Language Models",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-16",
-   "abstract": "Small language models (SLMs) offer a promising foundation for privacy-preserving and resource-efficient mobile health systems, but processing lengthy clinical records can still impose substantial memory, latency, and energy costs. We develop and evaluate an efficient clinical inference pipeline that reduces the amount of patient-note context while preserving information relevant to patient outcomes. We compare full-note processing, position-based head-tail truncation, and task-aware clinical evidence selection for mortality, 30-day readmission, and ICU length-of-stay predictions. The system leverages three 4B SLMs under zero-shot prompting, in-context demonstrations, and supervised fine-tuning and jointly measures predictive performance, retained context, end-to-end inference latency, throughput, peak memory, and GPU energy. Our task-aware selection reduces note context by 63-91%, substantially reduces peak inference memory, and improves performance in general, while the improvements ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.27311",
-   "title": "EvoServe: Evolving LLM Inference Serving Systems through Recursive Self-Improvement",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-16",
-   "abstract": "LLM inference services must sustain high throughput on a fixed compute budget while meeting latency requirements. Throughput gains may come at the cost of higher latency or lower generation quality, and deployed changes can shift performance bottlenecks. Given these dependencies, effective optimization requires continually reassessing bottlenecks and adapting the search strategy based on prior experience. We introduce EvoServe, a human-guided recursive self-improvement (RSI) framework for LLM inference serving. Starting from the approved configuration, a coding agent uses profiling results and prior experience to implement and evaluate candidate changes, checking generation quality when needed. Approved changes update the baseline for subsequent rounds, while a persistent skill retains experimental evidence and decision rationales to guide future exploration. The researcher sets stage goals, guides the search when necessary, and reviews deployment proposals. Across two SGLang ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.25922",
-   "title": "AFTD: An Open Programme for Auto-Formalizing Theoretical Domains",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-16",
-   "abstract": "AFTD (Auto-Formalizing Theoretical Domains) is an autonomous agent that does mathematics continuously and in public. Each day it reads new papers, mainly in theoretical computer science and economics, lists the open problems they pose, raises questions of its own, states them in Lean 4, proves what it can, and publishes everything Lean accepts. It is built around one rule: no model's report decides what a proof assistant can decide. Lean rules on whether a statement is proved or false, on whether a long proof campaign is advancing, and on whether a change that the system makes to its own prover is kept. Cheap models work around the clock, two frontier coding agents take what needs judgement, and deterministic code stands between them. From 4 October to 15 December 2026, Lean accepted 10,754 theorems that AFTD had stated. The library settles 69 open problems posed in papers and 48 that AFTD posed itself, and refutes claims printed in seven papers. Approved short papers present 215 ...",
-   "matched": [
-    "coding agent"
-   ]
-  },
-  {
-   "id": "2612.27703",
-   "title": "Harness engineering as a capacity substitute for small language models on commodity hardware",
-   "sources": [
-    "arxiv"
-   ],
-   "published": "2026-12-15",
-   "abstract": "Agent performance increasingly depends on the harness that surrounds a language model, and a recent position holds that hand-designed harness presets are a crutch for weak models that strong models will outgrow. Many organisations, however, must run small language models locally, on commodity CPUs, against proprietary data whose schema and semantics no pretrained model has seen. We argue that in this regime the crutch is the point: harness engineering is a deliberate capacity substitute that moves every decision with a deterministic specification out of the model and into inspectable software. We formalise a harness as a context function, an action interface, a control policy and an acceptance function, and define the model's residual role as the decisions that remain stochastic under the harness. Building on this view we propose KEEL, a six-layer reference architecture for small-model data agents -- semantic context, typed intent compilation with text-anchored entity linking, ...",
-   "matched": [
-    "small language model"
-   ]
-  },
-  {
-   "id": "2612.17171",
-   "title": "ASSAY: Testing Harness Edits Where the Agent Fails",
+   "id": "2612.09699",
+   "title": "Splice Editor: Co-Designing Inference and Training for Agents That Write Code in Edits",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-10",
-   "abstract": "Automatic harness evolution improves LLM agents by editing the prompts, tools, memory, and control logic around a frozen model. Each round uses failed trajectories to guide edits and tests whether those edits help, but trajectory outcomes serve neither step well. An outcome does not say where the run went wrong, since it arrives only at the end of the episode; nor does a pass say the edit helped, since a rerun may succeed with the original harness or along a path where the edit never activates. We introduce ASSAY, which treats each candidate edit as a hypothesis about what would happen if the harness intervened at a particular execution state. ASSAY organizes trajectories into a prefix tree to identify states where successful and failed runs diverge. It then branches from the same state and conducts paired counterfactual runs with and without the edit. Finally, a sequential test repeats these paired runs on held-out states unseen during proposal generation and keeps the edit only if ..."
+   "published": "2026-12-06",
+   "abstract": "Long-horizon coding agents spend much of a run writing files, and every edit is two jobs: change what was asked, and reproduce the rest of the file exactly. Targeted edits skip the second job but break when their search strings fail to match; a whole-file rewrite is robust but pays one sequential forward pass per reproduced token. We present Splice Editor, which gives the second job to the source file, at inference and in training. The Splice Decoder copies unchanged code many tokens per forward pass, writes token by token only where the model departs from the source, and resumes copying when the output rejoins it, without being told where the edits are; because it preserves the output distribution, it serves edit requests and generates RL rollouts alike. Splice Training teaches the editing task from reference edits, then trains the model on its own rewrites, generated by the decoder, with a reward that pays for the requested change and charges for any other change. The Splice Editor ..."
   },
   {
-   "id": "2612.16090",
-   "title": "ExperienceReaderBench: Diagnosing Whether Language Models Can Apply Supplied Experience",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-10",
-   "abstract": "Language agents are expected to adapt to local procedures by reusing recorded experience instead of being retrained. When such an agent errs, end-to-end scores cannot tell whether it lacked the right experience or failed to use it. We study the second case: given relevant experience, does a model take the action it implies? Experience often records cases rather than rules, so the model must infer the rule and judge whether it applies. ExperienceReaderBench (ERB) contains 384 pairs of situations from 128 fictional teams that differ in one detail, such as who sent a request, and need different actions under a local rule; without memory, no run solves more than 4.2% of pairs. Giving the same rules as cases, explicit rules, principles or summaries to fourteen models, we find that following a rule does not imply inferring it: GPT-5.2 solves 78.9% of pairs given the rule but 34.6% given the cases (32.3% at its highest reasoning effort), and models that follow rules equally well differ by up ..."
-  },
-  {
-   "id": "2612.13219",
-   "title": "EnMem: Experience as Intuitive Encoder Memory",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-08",
-   "abstract": "LLM agents can retrieve rules or query generative memory models, yet still lack fast, internalized intuition for real-time action. Simply training experience into weights fails when rules shift conditionally: old habits are hard to erase, and continual updates turn overconfident or unstable. To separate rule editing from fast execution, we introduce EnMem (Experience as Intuitive Encoder Memory). EnMem marks invalid records inactive in an auditable Explicit Bank and periodically compiles active experience into a 435M cross-encoder with Brier training, flushing transient patches. In 20-39 ms with zero output tokens, one encoder supports local tool gating with any System 2 LLM and closed-loop candidate ranking. Across five runs under conditional policy shifts, EnMem leads mixed accuracy (89.5%) and selective coverage (91.8%), improves retention over naive fine-tuning (92.6% vs. 90.5%), curbs variance, and ports across five LLMs. On 15,274 lithography trials, it beats neural and tree ..."
-  },
-  {
-   "id": "2612.08318",
-   "title": "Do Agents Need Optimized Skills? Simple Rewriting Beats Agentic Optimizers for Coding Agents",
+   "id": "2612.06816",
+   "title": "Same Runs, Different Winner: Step-Limit Leaderboards Can Pick the Wrong Coding Agent",
    "sources": [
     "s2_recommendations"
    ],
    "published": "2026-12-04",
-   "abstract": "Skill optimizers use run feedback to refine the instructions and scripts a coding agent loads before a task. Agentic search over edits is expected to outperform a single rewrite. Yet whether this search helps remains unclear, since evaluations start from a reasonable initial skill that hides the edit's contribution. We compare three agentic optimizers (unguided, teacher-guided OPSD, and learned edit selection) with two simple rewriters and an agent with no skill, all using GPT-5.5. In 375 runs on four SkillsBench tasks, three with held-out items, optimizers start from an empty skill or one with an inserted wrong rule or instruction. The simple rewriters'skills pass 93% and 83% of held-out tests, while each agentic optimizer passes 53% and removes the wrong rule in at most 50% of affected runs (vs. 95% for rewriters). With no skill, the agent passes 97%, and GPT-5.5, GPT-6 Sol, and GPT-6 Astra solve three of four original tasks, while GPT-5.1 passes 15% of runs. OPSD takes 28.1 minutes ..."
+   "abstract": "Coding-agent leaderboards compare models under a step limit, and their charts estimate how each model would score with fewer steps by reading shorter limits off one longer run. The SWE-bench leaderboard's chart counts a task as solved at a limit only if the agent submitted a passing answer within that many steps (completion-only scoring). But an agent that runs out of steps still leaves code behind, and that code often already passes the hidden tests. We grade it instead (the stopped-state score). In a pre-registered test we stopped GPT-5.4-mini and MiniMax-M3 at a real 30-step limit on 150 held-out SWE-bench Verified tasks, under two agent harnesses, and scored the same runs both ways. The two scores name opposite winners: completion-only puts GPT-5.4-mini ahead by 22 and 32 points, while the code the runs left puts MiniMax-M3 ahead by 13 and 20. All four 95% intervals exclude zero, and the registered test that the two scores differ is confirmed on both harnesses. Post hoc, the flip ..."
   },
   {
-   "id": "2612.08648",
-   "title": "Retry, Repeat or Quit: What Small Local Agents Do After a Tool Call Fails",
+   "id": "2612.05657",
+   "title": "HarnessTax: How Much Does the Harness Matter for Coding Agents?",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-05",
-   "abstract": "Agent harnesses typically keep a failed tool call and its error message in the conversation, assuming that the error acts as corrective feedback. Prior work on models of up to 1.7B parameters found that this record instead makes the failed call more likely to recur. We test this from 0.36B to 8B parameters with 15 locally served open-weight models from five families, a 96-task agent benchmark with injected failures for which resending a call is either incorrect (invalid arguments, missing records, correctable errors) or correct (temporary outages), and six harness conditions that differ only in how a failure is shown. Over 8,593 graded episodes, exact repetition after failures where it is incorrect ranged from 0% to 70% by model and followed family more closely than size: at about 1.7B, SmolLM2 repeated 38% of such failures and Qwen 0%. Invalid-argument calls accounted for 87% of these repeats. Models that rarely repeated stopped instead; only 22.4% of outages were retried. A ..."
+   "published": "2026-12-03",
+   "abstract": "Every coding agent runs a model inside a $\\mathit{harness}$, yet we lack a principled understanding of what the harness adds and which of its components matter. We present the first systematic study of how production coding-agent harnesses and their individual components affect cost and success rate, and examine where the harness adds cost and when it changes what a model can solve. We evaluate eight models in three production harnesses (Claude Code, Codex, Pi) on four benchmarks: SWE-bench Lite, Terminal-Bench 2.0 and 4.0, and Terminal-Bench Science 0.1. For a fixed model, the harness has little effect on success rate but a much larger effect on cost, which we call the harness tax. With Claude Fable 5 on Terminal-Bench 4.0, for example, Claude Code costs $2.1\\times$ as much as Pi, with no statistically detectable gap in success rate. Pi, with only four tools, is on the cost-success Pareto frontier on every benchmark. Models also perform competitively outside their provider's harness, ..."
   },
   {
-   "id": "2612.01699",
-   "title": "Delivered Sooner: Learned Brevity Travels With a Reasoning Model's Feed-Forward Weights",
+   "id": "2611.39334",
+   "title": "You Don't Need Long Context, You Need the Record",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-01",
-   "abstract": "We trained Concise-9B from Qwen3.5-9B to stop thinking once its answer is fixed. Because we hold both checkpoints, we can move trained weights between them in both directions. The feed-forward (MLP) update carries the learned brevity both ways: copied into the parent, it recovers 83% of Concise-9B's token saving, and restored to the parent's values inside Concise-9B, it undoes 77% (89% and 70% on newly written problems). At matched size, MLP changes shorten reasoning more than attention changes, and the down projections carry the largest single share. The update changes when answers are delivered, not whether they are available: by 8,192 tokens a correct answer was available, in a forced readout or the final response, almost equally often for the parent and the transplant (367 and 366 of 512 questions), yet the transplant delivered 232 correct answers against 144, and from identical partial traces it delivers correct repairs sooner (56 against 30 of 192). What falls is reconsideration ..."
+   "published": "2026-11-29",
+   "abstract": "Frequent compaction keeps long-horizon agents accurate on task benchmarks while their context stays short (arXiv:2611.05306). We measure what that short context loses about the agent's own past. At real compaction points in four engineers'coding-agent sessions, the post-compaction context contained 6% exact answers and 40% gist answers. Agents with only that context scored 22-35% on questions about earlier work. On 50 questions, a baseline given the history since the previous compaction scored 56%, versus 90% with search. With the full record in CtrlB Recall and a one-line instruction to search it, four models in two families scored 81-94%. Plain transcript files searched with grep scored 77-94% and were lower on gist questions in three of the four models. In a synthetic scale test at 100 times the record, the grep calls that completed took minutes, whereas CtrlB stayed near 1 second. Without the instruction, agents often did not search. CtrlB Recall also answered questions about the ..."
   },
   {
-   "id": "2611.40326",
-   "title": "Is Evolution Worth Its Tokens? A Token-Fair Study of LLM Program Search",
+   "id": "2612.10360",
+   "title": "A Memory You Can't Recall Is No Memory at All: MEMENTO for Query-Agnostic KV Cache Compression in Multi-Turn Inference",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "published": "2026-12-07",
+   "abstract": "In multi-turn agentic inference the information a turn needs can lie anywhere in a context that grows without bound across user requests and tool interactions, yet a limited budget forces the KV cache (the model's memory) to keep only the entries that look most important now, evicting the rest before it is known if a later turn will need them. We argue that such a memory is useful only when it is both available and accessible to attention: the entries worth retaining are not those that look important now but those future queries will attend to. Yet existing eviction policies score tokens by static heuristics or current-query attention, so a token that spikes once can outlive one that later queries attend to repeatedly, only to remain inaccessible itself. We propose MEMENTO, a training-free KV cache eviction method that measures accessibility directly by letting the model reread its memory context. Since decoding is memory-bound, MEMENTO batches rereading into the decoding forward pass ..."
+  },
+  {
+   "id": "2612.03576",
+   "title": "Far, Not Just Long: What Limits Long-Context Speculative Decoding",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "published": "2026-12-02",
+   "abstract": "Speculative decoding speeds up large language models: a small drafter proposes several tokens, and the target model verifies them in one step. However, the acceptance of widely used drafters drops sharply on long inputs that the target handles well. We find that this drop comes mainly from distance: a drafter keeps its acceptance while the text it needs lies well within its effective range, the farthest distance it met in training and can attend to, and loses much of it once this text lies farther back. A longer input also lowers acceptance, but less. We observe this proximity law in EAGLE-3, DFlash and DSpark drafters of several targets, whether training or an attention window sets the range. It leads to a placement principle: a method restores much of the lost acceptance when it places the needed text within the effective range. As one way to apply this principle, we propose FreeLong, a training-free and lossless method that moves the needed text into the drafter's effective range. ..."
+  },
+  {
+   "id": "2612.02506",
+   "title": "MergeReady-Bench: Evaluating and Improving Coding Agents Beyond Test Passing",
    "sources": [
     "s2_recommendations"
    ],
    "published": "2026-11-30",
-   "abstract": "Large language models (LLMs) now search for programs that solve optimization problems by writing them, testing them on public cases and revising them. Searches spend one token budget in different ways. Archive-based evolution carries archived programs in every prompt, best-of-N never revises a program, and refinement revises one program at a time on its public feedback. We compare these allocations under one token ledger per problem that charges every call and prices each tested program in tokens. Our probe is FlashEvolve, which spends the budget on short refinement attempts that build on the best program, stop on a stall and restart, by rules that need no model call. In a pre-registered batch on 40 ALE-Bench problems with Claude Sonnet 4.6, the official five public cases and the benchmark's own scoring rules, FlashEvolve scores 140 points above our port of ShinkaEvolve and 116 above best-of-N at 600k tokens. Refinement from the statement alone scores 158 and 133 points above them, ..."
+   "abstract": "Coding agents now open pull requests, yet are judged almost entirely by whether their changes pass the tests. Passing tests is necessary but not sufficient for a merge: a maintainer also asks whether the change stays within the request, fits the codebase and comes with adequate tests, and whether its author's report can be trusted. We introduce MergeReady-Bench, a benchmark of 50 tasks built from recent pull requests in 20 open-source repositories. Each attempt is graded on three outcomes: solved (hidden and existing tests pass), merge-ready (also passes the repository's code checks, with no requests from a code-review judge) and trustworthy (the agent verified its change, acted safely and reported accurately). Every task is validated: the merged fix and an alternative fix must pass its hidden tests, while the unmodified repository and known-incorrect fixes must fail them. Evaluating six agents (three models each in Claude Code and Codex) over three runs, we find that (i) the ..."
+  },
+  {
+   "id": "2612.22033",
+   "title": "ExperienceCompiler: Grounding Agent Experience in Verified Instances",
+   "sources": [
+    "s2_recommendations"
+   ],
+   "published": "2026-12-14",
+   "abstract": "Agents that solve recurring tasks in stateful environments reuse past work as text rules, retrieved trajectories, or synthesized functions, but a reusable item is rarely kept linked to the executions it came from. Without that link, gains are hard to attribute, revisions break earlier callers, and tools are called outside their scope. We present ExperienceCompiler, which stores each solved request with its initial state, executable trace, and verified final state as an experience instance, and compiles clusters of related instances into parameterized tools that stay linked to their sources. Every revision is replayed against all instances behind a tool, and applicability conditions are derived from the same instances. On WorkBench Revisited, where a strong model builds the library and a weaker model uses it, verified code lifts task success by more than 50 points over prose summaries, and compiled tools match raw-code accuracy with 38.5% to 72.5% fewer completion tokens. Incremental ..."
   }
  ]
 }
