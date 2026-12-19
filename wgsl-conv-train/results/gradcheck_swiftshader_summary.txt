@@ -1,0 +1,23 @@
+net16to64  (batch 2, 16 -> 64, 644227 params, step 24832 ms)
+  ok   net16to64 forward output     1.73e-06   torch f32 2.57e-08
+  ok   net16to64 loss               2.56e-08   torch f32 2.56e-08
+  gradient tensors (rel L2 vs f64; torch f32 beside):
+  ok   88 tensors: worst 2.60e-06 (conv_in.w), median 7.57e-07; torch f32 worst 1.38e-06, median 5.94e-07; whole vector 1.17e-06 (torch f32 7.22e-07)
+  grad norm 1.4565965 vs f64 1.4565967
+  ok   net16to64 Adam update        1.07e-04
+       sign flips 0 of 644227 (0 with |g| >= 1e-6 max|g|)
+net64to256  (batch 2, 64 -> 256, 644227 params, step 252757 ms)
+  ok   net64to256 forward output    1.70e-06   torch f32 2.53e-08
+  ok   net64to256 loss              2.80e-08   torch f32 2.80e-08
+  gradient tensors (rel L2 vs f64; torch f32 beside):
+  ok   88 tensors: worst 1.38e-06 (conv_in.w), median 2.64e-07; torch f32 worst 3.15e-05, median 5.31e-07; whole vector 3.65e-07 (torch f32 3.34e-06)
+  grad norm 0.99760896 vs f64 0.99760896
+  ok   net64to256 Adam update       6.97e-05
+       sign flips 0 of 644227 (0 with |g| >= 1e-6 max|g|)
+worst five (rel, tolerance):
+  1.07e-04  net16to64 Adam update  (tol 1e-03)
+  6.97e-05  net64to256 Adam update  (tol 1e-03)
+  2.60e-06  net16to64 conv_in.w  (tol 1e-04)
+  2.04e-06  net16to64 r1.n1.g  (tol 1e-04)
+  2.01e-06  net16to64 r0.c1.w  (tol 1e-04)
+PASS (network): all within tolerance
