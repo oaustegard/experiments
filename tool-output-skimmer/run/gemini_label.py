@@ -24,7 +24,9 @@ def call(model, text, thinking):
     body = {"systemInstruction": {"parts": [{"text": SYS}]},
             "contents": [{"role": "user", "parts": [{"text": text}]}],
             "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA_G,
-                                 "thinkingConfig": {"thinkingLevel": thinking}, "temperature": 0}}
+                                 "temperature": 0}}
+    if thinking != "none":
+        body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": thinking}
     for k in range(4):
         r = requests.post(f"{GATE}/{model}:generateContent", headers=HDR, json=body, timeout=180)
         if r.status_code in (429, 500, 502, 503, 504):

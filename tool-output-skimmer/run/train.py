@@ -12,9 +12,10 @@ from pathlib import Path
 import numpy as np, torch
 from transformers import AutoModel, AutoTokenizer
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load, split_of, attach, evaluate
+from common import load, evaluate
 
 Q_MAX, LINE_MAX = 128, 48
+AMP = False
 
 
 def windows(s, tok, max_len):
@@ -70,7 +71,7 @@ def score(model, S, tok, max_len, dev, bs=16):
     for i in range(0, len(W), bs):
         chunk = W[i:i + bs]; items = [w for w, _ in chunk]
         ids, mask = batchify(items, tok.pad_token_id, dev)
-        with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
+        with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=AMP):
             tl = model(ids, mask).float()
         for (w, k), ll in zip(chunk, line_logits(tl, items)):
             res[k][w[2]] = ll.cpu().numpy()
@@ -80,7 +81,10 @@ def score(model, S, tok, max_len, dev, bs=16):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", required=True); ap.add_argument("--labels")
+    ap.add_argument("--data", required=True)
+    ap.add_argument("--train-labels", required=True, help="comma-separated label files (or 'silver:IDS.txt')")
+    ap.add_argument("--val-labels", required=True); ap.add_argument("--test-labels", required=True)
+    ap.add_argument("--val-n", type=int, default=200)
     ap.add_argument("--model", default="jhu-clsp/ettin-encoder-17m")
     ap.add_argument("--max-len", type=int, default=1024); ap.add_argument("--bs", type=int, default=8)
     ap.add_argument("--steps", type=int, default=1000); ap.add_argument("--lr", type=float, default=1e-4)
@@ -90,15 +94,31 @@ def main():
     a = ap.parse_args()
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    global AMP
+    AMP = dev.type == "cuda" and torch.cuda.get_device_capability()[0] >= 8      # bf16 autocast only where it is native (not a T4)
     if dev.type == "cpu":
         torch.set_num_threads(4)
-    S = load(a.data)
-    S = attach(S, a.labels) if a.labels else [{**s, "y": s["silver"]} for s in S]
-    tr = [s for s in S if split_of(s["repo"]) == "train"]
-    va = [s for s in S if split_of(s["repo"]) == "val"][:a.max_eval]
-    te = [s for s in S if split_of(s["repo"]) == "test"]
+    S = {s["id"]: s for s in load(a.data)}
+
+    def labelled(spec):
+        out = {}
+        for part in spec.split(","):
+            if part.startswith("silver:"):
+                for i in Path(part[7:]).read_text().split():
+                    if i in S and i not in out:
+                        out[i] = S[i]["silver"]
+            else:
+                for r in load(part):
+                    out[r["id"]] = r["needed"]
+        return [{**S[i], "y": y} for i, y in out.items() if i in S and len(y) == len(S[i]["lines"])]
+    tr = labelled(a.train_labels)
+    va = labelled(a.val_labels)[:a.val_n]
+    te = labelled(a.test_labels)
+    held = {s["id"] for s in va} | {s["id"] for s in te}
+    tr = [s for s in tr if s["id"] not in held]
+    assert not ({s["repo"] for s in tr} & {s["repo"] for s in te}), "train and test share a repository"
     if a.max_train:
-        random.shuffle(tr); tr = tr[:a.max_train]
+        random.Random(a.seed).shuffle(tr); tr = tr[:a.max_train]
     tok = AutoTokenizer.from_pretrained(a.model)
     model = Skimmer(a.model).to(dev)
     items = [(*w, [s["y"][i] for i in w[2]]) for s in tr for w in windows(s, tok, a.max_len)]
@@ -114,7 +134,7 @@ def main():
         for i in range(0, len(items) - a.bs + 1, a.bs):
             b = items[i:i + a.bs]
             ids, mask = batchify(b, tok.pad_token_id, dev)
-            with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=dev.type == "cuda"):
+            with torch.autocast(dev.type, dtype=torch.bfloat16, enabled=AMP):
                 tl = model(ids, mask).float()
             ll = torch.cat(line_logits(tl, b)); y = torch.tensor([v for x in b for v in x[3]], dtype=torch.float, device=dev)
             loss = torch.nn.functional.binary_cross_entropy_with_logits(ll, y, pos_weight=pw)
