@@ -53,7 +53,9 @@ def run(cmd, env=None, prefix=""):
 def fetch(url, dest):
     for i in range(4):
         try:
-            with urllib.request.urlopen(url, timeout=600) as r:
+            # Cloudflare (R2's r2.dev) answers 403 to Python-urllib's default User-Agent
+            req = urllib.request.Request(url, headers={"User-Agent": "wid-distill/1.0"})
+            with urllib.request.urlopen(req, timeout=600) as r:
                 Path(dest).write_bytes(r.read())
             return
         except Exception as e:  # noqa: BLE001
@@ -76,7 +78,8 @@ def build_data(dest):
     xs, ys = [], []
     with ProcessPoolExecutor(os.cpu_count()) as ex:
         for k in range(13):
-            raw = urllib.request.urlopen(AFHQ.format(k), timeout=900).read()
+            req = urllib.request.Request(AFHQ.format(k), headers={"User-Agent": "wid-distill/1.0"})
+            raw = urllib.request.urlopen(req, timeout=900).read()
             tab = pq.read_table(io.BytesIO(raw)).to_pydict()
             xs += list(ex.map(_shrink, [d["bytes"] for d in tab["image"]], chunksize=32))
             ys += tab["label"]
