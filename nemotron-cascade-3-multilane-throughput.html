@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nemotron-Labs Cascade-3 30B-A3B on an M5 Max: multi-lane throughput</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface: #ffffff; --text: #191919; --text2: #666666;
+    --grid: #e8e8e8; --axis: #c8c8c8;
+    --s1: #257de0;   /* Nemotron, mlx_lm.server */
+    --s2: #0f9d76;   /* Nemotron, engine only */
+    --s3: #f47230;   /* Glimmer 1.5 */
+    --s4: #8a5cd0;   /* Inkling 2 Mini */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface: #191919; --text: #efefef; --text2: #9c9c9c;
+      --grid: #2c2c2c; --axis: #484848;
+      --s1: #338ced; --s2: #2bb58c; --s3: #e76624; --s4: #a07be0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 40px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; font-weight: 650; }
+  .sub { color: var(--text2); margin: 0 0 20px; max-width: 80ch; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; margin: 0 0 14px; font-size: 14px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { display: inline-block; width: 22px; height: 0; border-top: 2px solid; border-radius: 2px; }
+  .legend i.dash { border-top: 2px dashed; }
+  .legend .ref i { border-top: 1.5px dashed var(--text2); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); gap: 28px 32px; }
+  figure { margin: 0; }
+  figcaption { font-weight: 600; margin: 0 0 2px; }
+  figcaption small { display: block; font-weight: 400; color: var(--text2); font-size: 13px; }
+  .chart { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--text2); }
+  svg text.strong { fill: var(--text); font-weight: 600; }
+  svg:focus { outline: none; }
+  svg:focus-visible { outline: 2px solid var(--text2); outline-offset: 4px; border-radius: 4px; }
+  .tip { position: absolute; pointer-events: none; opacity: 0; transition: opacity .08s;
+         background: var(--surface); border: 1px solid var(--axis); border-radius: 8px;
+         padding: 8px 10px; font-size: 13px; min-width: 200px;
+         box-shadow: 0 4px 14px rgba(0,0,0,.14); z-index: 2; }
+  .tip.on { opacity: 1; }
+  .tip .hd { color: var(--text2); margin-bottom: 4px; }
+  .tip .row { display: flex; align-items: baseline; gap: 8px; margin-top: 3px; }
+  .tip .key { width: 14px; height: 0; border-top: 2px solid; align-self: center; flex: none; }
+  .tip .val { font-weight: 650; color: var(--text); font-variant-numeric: tabular-nums; }
+  .tip .nm { color: var(--text2); }
+  .tip .sec { color: var(--text2); font-size: 12px; margin-left: 22px; }
+  h2 { font-size: 17px; margin: 36px 0 4px; }
+  table { border-collapse: collapse; font-size: 14px; width: 100%; }
+  th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; color: var(--text); border-bottom-color: var(--axis); }
+  td { font-variant-numeric: tabular-nums; }
+  .agent { max-width: 900px; }
+  .note { color: var(--text2); font-size: 13px; margin: 8px 0 0; max-width: 80ch; }
+  details { margin-top: 28px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details table { margin-top: 10px; max-width: 1100px; }
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--axis);
+           color: var(--text2); font-size: 13px; line-height: 1.55; }
+  footer dl { display: grid; grid-template-columns: 112px 1fr; gap: 6px 14px; margin: 0; }
+  footer dt { color: var(--text); font-weight: 600; }
+  footer dd { margin: 0; }
+  code { font-size: 0.92em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nemotron Cascade-3 on an M5 Max: 200 tok/s with two lanes, saturating near 1.2K through a server and 2K engine-only</h1>
+  <p class="sub">The 4-bit model decodes at 144 tok/s on one lane through <code>mlx_lm.server</code>, so the 200 tok/s aggregate target is met at 2 lanes (204). Adding lanes keeps paying: 608 tok/s at 64 lanes, then the server flattens near 1,100&ndash;1,200 by 192&ndash;384 lanes and fails with a GPU out-of-memory at 512. Driving the batched engine directly reaches 2,038 tok/s at 768 lanes (+2% over 512) before 1,024 lanes runs out of memory. At 64 lanes the server result is about equal to Glimmer 1.5's (608 vs 634); the gap opens at low lane counts and above 96.</p>
+
+  <div class="legend" aria-label="Legend">
+    <span><i style="border-color: var(--s1)"></i>Nemotron via mlx_lm.server (HTTP, temp 1.0, top-p 0.95)</span>
+    <span><i style="border-color: var(--s2)"></i>Nemotron engine only (no HTTP, same sampling)</span>
+    <span><i class="dash" style="border-color: var(--s2)"></i>Nemotron engine only, greedy</span>
+    <span><i style="border-color: var(--s3)"></i>Glimmer 1.5 (DFlash off)</span>
+    <span><i style="border-color: var(--s4)"></i>Inkling 2 Mini</span>
+    <span class="ref"><i></i>Target ~200 tok/s</span>
+  </div>
+
+  <div class="grid2">
+    <figure>
+      <figcaption>Aggregate decode throughput
+        <small>Tokens per second summed across all concurrent requests</small></figcaption>
+      <div class="chart" id="c1"></div>
+    </figure>
+    <figure>
+      <figcaption>Decode speed per request
+        <small>Tokens per second seen by one request</small></figcaption>
+      <div class="chart" id="c2"></div>
+    </figure>
+    <figure>
+      <figcaption>Gain from each doubling of lanes
+        <small>Aggregate throughput at 2N lanes divided by aggregate at N lanes (2.0 would be perfect scaling)</small></figcaption>
+      <div class="chart" id="c3"></div>
+    </figure>
+    <figure>
+      <figcaption>Wait for the first token
+        <small>Median seconds from request start to first streamed token, server test</small></figcaption>
+      <div class="chart" id="c4"></div>
+    </figure>
+  </div>
+
+  
+  <h2>Where it saturates</h2>
+  <p class="note" style="margin-top:4px">Two ceilings showed up, and they are different. Through <code>mlx_lm.server</code> the curve flattens at about 1.1&ndash;1.2K tok/s: 1,077 at 192 lanes, 1,133 at 256 and 1,217 at 384, a gain of 13% for the last doubling that fit. At 512 lanes the server died with a Metal out-of-memory error ("generation thread died"), so 384 is the last valid point. With the HTTP layer removed (the batched engine driven directly, same temperature 1.0 and top-p 0.95 sampling) throughput keeps climbing to 1,707 at 256 lanes, 1,991 at 512 and 2,038 at 768, which is 2% over 512 for 50% more lanes. At 1,024 lanes the engine also ran out of GPU memory (about 120 GB peak against the 115.4 GB working-set limit Metal reports). Greedy sampling is about 9% faster than top-p at the top end (2,231 vs 2,038 at 768 lanes).</p>
+  <table class='agent' style='max-width:560px'><thead><tr><th>Lanes</th><th>Server</th><th>Engine only</th></tr></thead><tbody><tr><td>1 &rarr; 2</td><td>1.42x</td><td>1.45x</td></tr><tr><td>2 &rarr; 4</td><td>1.50x</td><td>1.42x</td></tr><tr><td>4 &rarr; 8</td><td>1.23x</td><td>1.25x</td></tr><tr><td>8 &rarr; 16</td><td>1.30x</td><td>1.33x</td></tr><tr><td>16 &rarr; 32</td><td>1.12x</td><td>1.18x</td></tr><tr><td>32 &rarr; 64</td><td>1.10x</td><td>1.11x</td></tr><tr><td>64 &rarr; 128</td><td>1.48x</td><td>1.66x</td></tr><tr><td>128 &rarr; 256</td><td>1.26x</td><td>1.28x</td></tr><tr><td>256 &rarr; 512</td><td>&mdash;</td><td>1.17x</td></tr><tr><td>384 &rarr; 768</td><td>&mdash;</td><td>1.07x</td></tr></tbody></table>
+  <p class="note">Gain from doubling the lane count. 2.0x would be perfect scaling. Both curves have a step between 64 and 96 lanes (engine top-p: 800 to 1,159 tok/s; server: 608 to 837) that we did not investigate; at lower lane counts, gains per doubling were 1.1&ndash;1.5x. Single-lane speed was 144 tok/s through the server and 179 (top-p) to 186 (greedy) engine-only.</p>
+
+  <h2>Server overhead</h2>
+  <p class="note" style="margin-top:4px">The server delivered 81% of the engine-only throughput at 1 lane, 76% at 64 lanes and 64% at 384 lanes (the last valid server point), so the gap widens with lanes. We did not profile it; <code>mlx_lm.server</code> is a single Python process that streams every token over its own thread, which is a plausible cause but unconfirmed. It also holds more memory than the bare engine (it failed at 512 lanes where the engine ran 768), and a 64-lane agent run died where the engine had room, so numbers above about 128 lanes are a property of this server as much as of the model.</p>
+
+  <h2>Long context, engine only</h2>
+  <p class="note" style="margin-top:4px">Every lane holds the same ~17.9K-token agent prompt (prefilled once, cache copied into each lane, 128 tokens decoded each, top-p sampling). One lane decodes at 164 tok/s, 92% of its short-context speed, so long context costs little for a single lane, as expected with only 6 attention layers. The cost grows with lanes: 65% of short-context throughput at 64 lanes and 40% at 256, where peak GPU memory reaches 98 GB and 384 lanes ran out of memory. Aggregate throughput levels off near 690 tok/s.</p>
+  <table class='agent' style='max-width:760px'><thead><tr><th>Lanes</th><th>17.9K-token context, tok/s</th><th>Short context, tok/s</th><th>Ratio</th><th>Peak GPU memory, GB</th></tr></thead><tbody><tr><td>1</td><td>164</td><td>178</td><td>92%</td><td>19</td></tr><tr><td>4</td><td>309</td><td>369</td><td>84%</td><td>19</td></tr><tr><td>8</td><td>377</td><td>460</td><td>82%</td><td>20</td></tr><tr><td>16</td><td>472</td><td>610</td><td>77%</td><td>21</td></tr><tr><td>32</td><td>504</td><td>718</td><td>70%</td><td>24</td></tr><tr><td>64</td><td>523</td><td>800</td><td>65%</td><td>35</td></tr><tr><td>128</td><td>662</td><td>1331</td><td>50%</td><td>56</td></tr><tr><td>256</td><td>691</td><td>1707</td><td>40%</td><td>98</td></tr></tbody></table>
+  <p class="note">Prefilling one 17.9K-token prompt ran at about 3,000 tok/s on a single stream.</p>
+
+  <h2>Against the roofline estimate</h2>
+  <p class="note" style="margin-top:4px">An estimate for this model was written before any run (roofline from the config, by another analysis). Measured results against it:</p>
+  <table class="agent" style="max-width:1000px">
+    <thead><tr><th>Estimate</th><th style='text-align:left'>Measured</th></tr></thead>
+    <tbody>
+      <tr><td style="text-align:left">One lane, 4-bit: 150&ndash;200 tok/s</td><td style="text-align:left">144 (server), 179&ndash;186 (engine). Inside the range.</td></tr>
+      <tr><td style="text-align:left">Many lanes, short context: ~1,000&ndash;2,000 tok/s aggregate</td><td style="text-align:left">1,077&ndash;1,217 through the server (192&ndash;384 lanes); 1,331 at 128 lanes and 1,991&ndash;2,038 at 512&ndash;768 engine-only. Inside the range.</td></tr>
+      <tr><td style="text-align:left">64 lanes at 20K context: ~1,100 tok/s</td><td style="text-align:left">523 tok/s at 64 lanes with 17.9K-token contexts, engine-only (about half). The server could not complete 48 or 64 agent sessions.</td></tr>
+      <tr><td style="text-align:left">Full expert weights read from about 64 lanes</td><td style="text-align:left">Not tested directly. Throughput gains do not flatten at 64 lanes; they step up between 64 and 96.</td></tr>
+      <tr><td style="text-align:left">Cartridge-style prefilled state (attention KV and Mamba transfer), looping</td><td style="text-align:left">Not tested.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Correctness under load</h2>
+  <p class="note" style="margin-top:4px">At 128 and at 384 concurrent requests, no output was empty, looped or garbled, and a checkable question (17 times 23) returned 391 in 128 of 128 and 384 of 384 requests. Temperature-0 replies were not identical to a solo run: at 128 lanes none matched exactly (median first difference at character 129); at 384 lanes 42 of 384 matched. We have not measured answer quality beyond this check, on this quantization or on the full-precision model.</p>
+
+
+  <h2>Agent-style load</h2>
+  <p class="sub" style="margin-bottom:10px">Same prompt construction as the Glimmer test: about 18K tokens (Nemotron tokenizer; the Glimmer test counted 16.5K for the same text) of generated code plus a short system block, then a second turn that appends a tool result. One session per lane, so every lane holds a ~18K-token context at once.</p>
+  <table class='agent'><thead><tr><th rowspan='2'></th><th colspan='2'>8 lanes</th><th colspan='2'>32 lanes</th></tr><tr><th>Turn 1 (cold)</th><th>Turn 2</th><th>Turn 1 (cold)</th><th>Turn 2</th></tr></thead><tbody><tr><td>Prompt tokens per request</td><td>18.0K</td><td>18.7K</td><td>18.0K</td><td>18.7K</td></tr><tr><td>Prompt served from cache</td><td>0%</td><td>96%</td><td>0%</td><td>96%</td></tr><tr><td>Decode per request, mean (slowest), tok/s</td><td>39.1 (38.9)</td><td>44.8 (37.0)</td><td>4.9 (1.2)</td><td>12.6 (7.1)</td></tr><tr><td>Time to first token, median (max), s</td><td>57.61 (57.61)</td><td>2.99 (3.0)</td><td>148.4 (231.87)</td><td>3.12 (3.48)</td></tr><tr><td>Completion tokens</td><td>3,051</td><td>2,506</td><td>11,843</td><td>10,669</td></tr><tr><td>Wall time, both turns</td><td colspan='2'>79 s (8 sessions)</td><td colspan='2'>296 s (32 sessions)</td></tr></tbody></table>
+  <p class="note">Cold prompts are prefill-bound: 8 sessions took 58 s to first token and 32 sessions a median of 148 s (up to 232 s), which is about 2.5K prompt tokens per second across all lanes; the second turn reused about 96% of its prompt from the server's cache and started in about 3 s. At 8 lanes a lane decoded at 39&ndash;45 tok/s with an 18K context, against 47 at the same lane count with a short prompt. The 32-lane run used a prefill batch of 8 and step 2048. Runs at 48 and 64 lanes (prefill batch 4, step 1024 after a first attempt at 8 and 2048 also failed at 64) died with a Metal out-of-memory error as turn 2 began; the prompt cache then held 13&ndash;15 GB, far under the GPU limit, so the cause was not isolated. They are not in the table.</p>
+
+  <details>
+    <summary>Data table</summary>
+    <table id="dt"></table>
+  </details>
+
+  <footer>
+    <dl>
+      <dt>Model</dt>
+      <dd>nvidia/Nemotron-Labs-Cascade-3-30B-A3B (<code>nemotron_h</code>: 52 layers = 23 Mamba2, 23 MoE with 128 routed experts and 6 active plus one shared, 6 attention; about 31.6B parameters, about 3B active). Official BF16 weights, quantized here with <code>mlx_lm convert</code> to 4-bit, group size 64 (4.503 bits per weight, 17 GB). Thinking mode left at the chat-template default. OpenMDW 1.1 license.</dd>
+      <dt>Engines</dt>
+      <dd>MLX 0.33.0 and mlx-lm 0.32.2 (Metal). <em>Server:</em> <code>mlx_lm.server</code> with continuous batching, one server restart per lane count (<code>--decode-concurrency</code> = lanes), launched through a 3-line wrapper that raises the listen backlog from 5 to 1,024 (the stock value reset connections above about 16 simultaneous clients). <em>Engine only:</em> <code>BatchGenerator</code> driven directly, no HTTP, one process per batch size, decode throughput timed from when the last prompt finished prefill. llama.cpp was built (Metal) but not used: its GGUF converter needs PyTorch, which was not installed.</dd>
+      <dt>Hardware</dt>
+      <dd>Apple M5 Max, 128 GB unified memory, macOS 27.3. Metal reports a 115.4 GB recommended working set.</dd>
+      <dt>Short test</dt>
+      <dd>Same 12 rotating &ldquo;explain this topic&rdquo; prompts and 384-token cap as the Glimmer 1.5 test, sampled at temperature 1.0 and top-p 0.95. Up to 128 lanes: two requests per lane. From 192 lanes: one request per lane, with random start delays of up to 0.02 s per lane (10 s cap) because bursts of 192 or more simultaneous connects overflow the macOS accept queue. &ldquo;All lanes&rdquo; = mean per-request decode speed (completion tokens divided by first-to-last streamed chunk) &times; concurrency, the Glimmer definition. The data table also lists end-to-end and steady-window figures. Prompt cache limited to 8 entries (each holds a ~50 MB Mamba state).</dd>
+      <dt>Agent test</dt>
+      <dd>Identical prompt construction to the Glimmer test (generated filler code, not a real repository; output quality not evaluated), one session per lane, two turns, 384-token cap.</dd>
+      <dt>References</dt>
+      <dd>Glimmer 1.5 (muse-inference, INT4, DFlash off) and Inkling 2 Mini (Q4_K_M, thinking off, 300 tokens per lane, a different prompt and engine) are copied from their earlier results, run on the same machine on 2026-12-18 and 2026-11-28. They are context, not a controlled comparison.</dd>
+      <dt>Caveats</dt>
+      <dd>One run per point, no repeats. Server points at 512 lanes and above, agent points at 48 and 64 lanes, and engine points at 1,024 lanes crashed with Metal out-of-memory errors; their partial numbers are excluded (kept in <code>results/aborted/</code>). An earlier attempt with the server prompt cache sized at two entries per lane also failed at 384 lanes and above. Short prompts with warm kernels are the best case for throughput. A separate idle <code>mlx_lm.server</code> from another project was running during the tests and was left alone. Measured 2026-12-19.</dd>
+    </dl>
+  </footer>
+</main>
+
+<script>
+const D = {"server": {"1": {"agg": 143.7, "per": 143.7, "e2e": 140.0, "steady": 140, "peak": 139.4, "ttft": 0.07, "ttft_max": 0.07, "reqs": 4, "valid": true, "toks": 1536, "rss": 16.9}, "2": {"agg": 203.7, "per": 101.9, "e2e": 198.0, "steady": 197.0, "peak": 188.9, "ttft": 0.11, "ttft_max": 0.12, "reqs": 4, "valid": true, "toks": 1536, "rss": 16.9}, "4": {"agg": 306.1, "per": 76.5, "e2e": 285.6, "steady": 295.5, "peak": 285.5, "ttft": 0.05, "ttft_max": 0.6, "reqs": 8, "valid": true, "toks": 3072, "rss": 16.9}, "8": {"agg": 377.3, "per": 47.2, "e2e": 361.4, "steady": 362, "peak": 361.8, "ttft": 0.16, "ttft_max": 0.55, "reqs": 16, "valid": true, "toks": 6144, "rss": 16.9}, "16": {"agg": 491.3, "per": 30.7, "e2e": 480.7, "steady": 473.5, "peak": 481.7, "ttft": 0.27, "ttft_max": 0.33, "reqs": 32, "valid": true, "toks": 12288, "rss": 16.9}, "24": {"agg": 508.6, "per": 21.2, "e2e": 484.5, "steady": 497.0, "peak": 513.7, "ttft": 0.48, "ttft_max": 1.55, "reqs": 48, "valid": true, "toks": 18432, "rss": 16.9}, "32": {"agg": 551.9, "per": 17.2, "e2e": 535.1, "steady": 535.5, "peak": 555.9, "ttft": 0.69, "ttft_max": 0.9, "reqs": 64, "valid": true, "toks": 24576, "rss": 16.9}, "48": {"agg": 583.5, "per": 12.2, "e2e": 560.6, "steady": 568, "peak": 588.0, "ttft": 0.9, "ttft_max": 1.87, "reqs": 96, "valid": true, "toks": 36864, "rss": 16.9}, "64": {"agg": 607.5, "per": 9.5, "e2e": 587.9, "steady": 591, "peak": 618.0, "ttft": 1.11, "ttft_max": 1.54, "reqs": 128, "valid": true, "toks": 49088, "rss": 16.9}, "96": {"agg": 837.3, "per": 8.7, "e2e": 802.9, "steady": 842.0, "peak": 855.5, "ttft": 1.5, "ttft_max": 2.85, "reqs": 192, "valid": true, "toks": 73728, "rss": 16.9}, "128": {"agg": 900.7, "per": 7.0, "e2e": 862.4, "steady": 882, "peak": 939.1, "ttft": 1.97, "ttft_max": 3.35, "reqs": 256, "valid": true, "toks": 98242, "rss": 16.8}, "192": {"agg": 1077.2, "per": 5.6, "e2e": 1016.0, "steady": 1098, "peak": 1078.3, "ttft": 3.13, "ttft_max": 4.89, "reqs": 192, "valid": true, "toks": 73728, "rss": 16.9}, "256": {"agg": 1133.1, "per": 4.4, "e2e": 1053.6, "steady": 1136, "peak": 1155.5, "ttft": 4.75, "ttft_max": 8.93, "reqs": 256, "valid": true, "toks": 97957, "rss": 16.9}, "384": {"agg": 1217.4, "per": 3.2, "e2e": 1127.6, "steady": 1138.0, "peak": 1251.2, "ttft": 5.2, "ttft_max": 14.17, "reqs": 384, "valid": true, "toks": 147191, "rss": 17.0}}, "engine_greedy": {"1": {"agg": 186.2, "per": 186.2, "e2e": 179.9, "mem": 18.0}, "2": {"agg": 266.7, "per": 133.3, "e2e": 257.8, "mem": 18.1}, "4": {"agg": 378.0, "per": 94.5, "e2e": 369.0, "mem": 18.4}, "8": {"agg": 484.8, "per": 60.6, "e2e": 474.9, "mem": 19.0}, "16": {"agg": 656.4, "per": 41.0, "e2e": 642.7, "mem": 19.6}, "24": {"agg": 685.7, "per": 28.6, "e2e": 672.2, "mem": 20.0}, "32": {"agg": 738.5, "per": 23.1, "e2e": 723.8, "mem": 20.5}, "48": {"agg": 802.2, "per": 16.7, "e2e": 784.0, "mem": 21.3}, "64": {"agg": 838.4, "per": 13.1, "e2e": 819.6, "mem": 23.2}, "96": {"agg": 1249.9, "per": 13.0, "e2e": 1206.6, "mem": 26.7}, "128": {"agg": 1435.0, "per": 11.2, "e2e": 1377.0, "mem": 30.3}, "192": {"agg": 1669.2, "per": 8.7, "e2e": 1587.3, "mem": 37.5}, "256": {"agg": 1848.6, "per": 7.2, "e2e": 1742.7, "mem": 44.7}, "384": {"agg": 2069.6, "per": 5.4, "e2e": 1921.9, "mem": 59.1}, "512": {"agg": 2165.5, "per": 4.2, "e2e": 1988.7, "mem": 73.5}, "768": {"agg": 2231.4, "per": 2.9, "e2e": 2013.8, "mem": 100.5}}, "engine_topp": {"1": {"agg": 178.5, "per": 178.5, "e2e": 173.7, "mem": 18.0}, "2": {"agg": 259.7, "per": 129.8, "e2e": 252.3, "mem": 18.2}, "4": {"agg": 368.8, "per": 92.2, "e2e": 361.2, "mem": 18.6}, "8": {"agg": 459.5, "per": 57.4, "e2e": 450.8, "mem": 19.5}, "16": {"agg": 610.0, "per": 38.1, "e2e": 598.1, "mem": 20.5}, "24": {"agg": 651.0, "per": 27.1, "e2e": 637.6, "mem": 21.3}, "32": {"agg": 717.6, "per": 22.4, "e2e": 701.2, "mem": 22.2}, "48": {"agg": 766.2, "per": 16.0, "e2e": 748.8, "mem": 21.4}, "64": {"agg": 799.6, "per": 12.5, "e2e": 781.4, "mem": 23.2}, "96": {"agg": 1159.3, "per": 12.1, "e2e": 1118.2, "mem": 26.8}, "128": {"agg": 1330.7, "per": 10.4, "e2e": 1275.9, "mem": 30.5}, "192": {"agg": 1547.5, "per": 8.1, "e2e": 1470.7, "mem": 37.7}, "256": {"agg": 1707.3, "per": 6.7, "e2e": 1609.7, "mem": 44.8}, "384": {"agg": 1902.3, "per": 5.0, "e2e": 1770.8, "mem": 59.1}, "512": {"agg": 1990.8, "per": 3.9, "e2e": 1836.5, "mem": 73.5}, "768": {"agg": 2037.6, "per": 2.7, "e2e": 1850.5, "mem": 100.5}}, "glimmer": {"1": {"agg": 29.3, "per": 29.3}, "2": {"agg": 53.4, "per": 26.7}, "4": {"agg": 87.7, "per": 21.9}, "8": {"agg": 157.7, "per": 19.7}, "16": {"agg": 278.7, "per": 17.4}, "32": {"agg": 415.3, "per": 13.0}, "48": {"agg": 535.5, "per": 11.2}, "64": {"agg": 634.2, "per": 9.9}, "128": {"agg": 726.6, "per": 5.7}}, "inkling": {"1": {"agg": 38, "per": 38.0}, "4": {"agg": 115, "per": 28.8}, "8": {"agg": 195, "per": 24.4}, "16": {"agg": 331, "per": 20.7}, "32": {"agg": 525, "per": 16.4}, "64": {"agg": 827, "per": 12.9}}};
+const TICKS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
+const SERIES = [
+  { id: 'server', name: 'Nemotron server', color: 'var(--s1)', pts: D.server, w: 2.4 },
+  { id: 'etop', name: 'Nemotron engine', color: 'var(--s2)', pts: D.engine_topp, w: 2.4 },
+  { id: 'egr', name: 'engine, greedy', color: 'var(--s2)', pts: D.engine_greedy, dash: '5 4', w: 1.5, nolabel: true, small: true },
+  { id: 'glim', name: 'Glimmer 1.5', color: 'var(--s3)', pts: D.glimmer, w: 2 },
+  { id: 'ink', name: 'Inkling 2 Mini', color: 'var(--s4)', pts: D.inkling, w: 2 },
+];
+
+const LANES = [...new Set(SERIES.flatMap(s => Object.keys(s.pts).map(Number)))].sort((a, b) => a - b);
+const W = 660, H = 380, ml = 54, mr = 112, mt = 14, mb = 50;
+const pw = W - ml - mr, ph = H - mt - mb;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}, t) => { const e = document.createElementNS(NS, n);
+  for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
+const X = l => ml + (Math.log2(l) / 10) * pw;
+const fmt = (v, d) => v.toFixed(d).replace(/\.0$/, '');
+
+// o: {key, max, ticks, dec, yLabel, target?, aria, unit, fn?(series,lane)->value|null, series ids}
+function chart(host, o) {
+  const Y = v => mt + ph - (v / o.max) * ph;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: 'img', 'aria-label': o.aria });
+  for (const t of o.ticks) {
+    svg.append(el('line', { x1: ml, x2: ml + pw, y1: Y(t), y2: Y(t),
+      stroke: t === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }));
+    svg.append(el('text', { x: ml - 10, y: Y(t) + 4, 'text-anchor': 'end' }, t));
+  }
+  for (const l of TICKS) svg.append(el('text', { x: X(l), y: mt + ph + 20, 'text-anchor': 'middle' }, l));
+  svg.append(el('text', { x: ml + pw / 2, y: H - 6, 'text-anchor': 'middle' }, 'Concurrent lanes (log scale)'));
+  svg.append(el('text', { x: 0, y: 0, transform: `translate(14 ${mt + ph / 2}) rotate(-90)`, 'text-anchor': 'middle' }, o.yLabel));
+  if (o.target) {
+    svg.append(el('line', { x1: ml, x2: ml + pw, y1: Y(o.target.v), y2: Y(o.target.v),
+      stroke: 'var(--text2)', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
+    svg.append(el('text', { x: ml + 8, y: Y(o.target.v) - 6 }, o.target.label));
+  }
+  const use = SERIES.filter(s => !o.skip || !o.skip.includes(s.id));
+  const val = (s, l) => { const p = s.pts[l]; if (!p) return null; return o.fn ? o.fn(s, l) : p[o.key]; };
+  const lastLabelY = [];
+  for (const s of use) {
+    const ls = LANES.filter(l => val(s, l) != null);
+    if (!ls.length) continue;
+    const d = ls.map((l, i) => `${i ? 'L' : 'M'}${X(l)},${Y(val(s, l))}`).join(' ');
+    svg.append(el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': s.w || 2, 'stroke-dasharray': s.dash || '',
+      'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    for (const l of ls) svg.append(el('circle', { cx: X(l), cy: Y(val(s, l)), r: s.small ? 2.5 : 3.6,
+      fill: s.color, stroke: 'var(--surface)', 'stroke-width': 1.5 }));
+    if (!s.nolabel) {
+      const last = ls[ls.length - 1], lx = X(last) + 10;
+      let ly = Y(val(s, last)) + 4;
+      for (const y of lastLabelY) if (Math.abs(y - ly) < 14) ly = y + (ly >= y ? 14 : -14);
+      lastLabelY.push(ly);
+      const lab = el('text', { x: lx, y: ly });
+      lab.append(el('tspan', { class: 'strong' }, fmt(val(s, last), o.dec)));
+      lab.append(el('tspan', { dx: 5 }, s.name));
+      svg.append(lab);
+    }
+  }
+  const cross = el('line', { y1: mt, y2: mt + ph, stroke: 'var(--text2)', 'stroke-width': 1, visibility: 'hidden' });
+  svg.append(cross);
+  const hit = el('rect', { x: ml - 12, y: mt, width: pw + 24, height: ph, fill: 'transparent' });
+  svg.append(hit);
+  host.append(svg);
+  const tip = document.createElement('div'); tip.className = 'tip'; host.append(tip);
+  let cur = -1;
+  function show(i) {
+    cur = Math.max(0, Math.min(LANES.length - 1, i));
+    const l = LANES[cur], x = X(l);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+    tip.replaceChildren();
+    const hd = document.createElement('div'); hd.className = 'hd';
+    hd.textContent = `${l} concurrent ${l === 1 ? 'lane' : 'lanes'}`; tip.append(hd);
+    for (const s of use) {
+      const v = val(s, l);
+      const row = document.createElement('div'); row.className = 'row';
+      const k = document.createElement('span'); k.className = 'key'; k.style.borderColor = s.color;
+      const vv = document.createElement('span'); vv.className = 'val';
+      vv.textContent = v == null ? 'not run' : `${fmt(v, o.dec)} ${o.unit}`;
+      const n = document.createElement('span'); n.className = 'nm'; n.textContent = s.name;
+      row.append(k, vv, n); tip.append(row);
+      if (v != null && o.key === 'agg' && s.id === 'server') {
+        const p = s.pts[l];
+        const sec = document.createElement('div'); sec.className = 'sec';
+        sec.textContent = `${fmt(p.e2e, 1)} end to end incl. prefill; ${p.steady != null ? fmt(p.steady, 0) : 'n/a'} median steady window`;
+        tip.append(sec);
+      }
+    }
+    const r = svg.getBoundingClientRect();
+    const px = (x / W) * r.width;
+    tip.style.left = (px > r.width * 0.5 ? px - tip.offsetWidth - 14 : px + 14) + 'px';
+    tip.style.top = ((mt / H) * r.height + 8) + 'px';
+    tip.classList.add('on');
+  }
+  function hide() { cross.setAttribute('visibility', 'hidden'); tip.classList.remove('on'); }
+  hit.addEventListener('pointermove', e => {
+    const r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W;
+    let best = 0; LANES.forEach((l, i) => { if (Math.abs(X(l) - x) < Math.abs(X(LANES[best]) - x)) best = i; });
+    show(best);
+  });
+  hit.addEventListener('pointerleave', hide);
+  svg.addEventListener('focus', () => show(cur < 0 ? 0 : cur));
+  svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { show(cur + 1); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { show(cur - 1); e.preventDefault(); }
+  });
+}
+
+const aggMax = Math.ceil(Math.max(...Object.values(D.engine_greedy).map(p => p.agg), ...Object.values(D.server).map(p => p.agg)) / 500) * 500;
+const aggTicks = []; for (let t = 0; t <= aggMax; t += aggMax > 2000 ? 500 : 250) aggTicks.push(t);
+chart(document.getElementById('c1'), { key: 'agg', max: aggMax, ticks: aggTicks, dec: 0, unit: 'tok/s',
+  yLabel: 'Tokens per second, all lanes', target: { v: 200, label: 'Target ~200 tok/s' }, aria: 'Line chart of aggregate decode throughput against lane count on a log axis. Through the server it rises from 144 tokens per second at 1 lane to 608 at 64 and 1,217 at 384. Engine only it rises from 179 to 2,038 at 768 lanes. Glimmer 1.5 reaches 727 at 128 lanes and Inkling 827 at 64.' });
+chart(document.getElementById('c2'), { key: 'per', max: 200, ticks: [0, 50, 100, 150, 200], dec: 1, unit: 'tok/s',
+  yLabel: 'Tokens per second, one request', aria: 'Line chart of decode speed per request against lane count. Through the server it falls from 144 tokens per second at 1 lane to 9.5 at 64 and 3.2 at 384 lanes.' });
+// doubling gain, only where both N and 2N exist
+chart(document.getElementById('c3'), { key: 'agg', max: 2.2, ticks: [0, 0.5, 1, 1.5, 2], dec: 2, unit: 'x',
+  yLabel: 'Gain from doubling lanes (x)', skip: ['egr'], target: { v: 1.0, label: 'No gain from doubling' },
+  fn: (s, l) => { const a = s.pts[l], b = s.pts[l * 2]; return a && b ? b.agg / a.agg : null; },
+  aria: 'Line chart of the throughput gain from doubling lanes, by starting lane count.' });
+// TTFT: server only
+SERIES.forEach(s => { if (s.id !== 'server') s.hideTtft = true; });
+chart(document.getElementById('c4'), { key: 'ttft', max: Math.ceil(Math.max(...Object.values(D.server).map(p => p.ttft)) / 5) * 5 || 5,
+  ticks: (() => { const m = Math.ceil(Math.max(...Object.values(D.server).map(p => p.ttft)) / 5) * 5 || 5; const a = []; for (let t = 0; t <= m; t += m / 5) a.push(t); return a; })(),
+  dec: 1, unit: 's', yLabel: 'Seconds to first token (median)', skip: ['egr', 'etop', 'glim', 'ink'],
+  aria: 'Line chart of median time to first token against lane count for the Nemotron server test.' });
+
+(function () {
+  const t = document.getElementById('dt');
+  const head = document.createElement('thead'), hr = document.createElement('tr');
+  ['Lanes', 'Server: all lanes', 'Server: per request', 'Server: end to end', 'Server: steady median', 'Server: TTFT s',
+   'Engine top-p: all lanes', 'Engine top-p: peak GB', 'Engine greedy: all lanes', 'Glimmer: all lanes', 'Inkling: all lanes'].forEach(h => {
+    const th = document.createElement('th'); th.textContent = h; hr.append(th); });
+  head.append(hr); t.append(head);
+  const body = document.createElement('tbody');
+  const cell = (tr, v) => { const td = document.createElement('td'); td.textContent = v == null ? '\u2014' : v; tr.append(td); };
+  const all = LANES;
+  for (const l of all) {
+    const s = D.server[l], et = D.engine_topp[l], eg = D.engine_greedy[l], g = D.glimmer[l], i = D.inkling[l];
+    if (!s && !et && !eg && !g && !i) continue;
+    const tr = document.createElement('tr');
+    cell(tr, l);
+    cell(tr, s && fmt(s.agg, 1)); cell(tr, s && fmt(s.per, 1)); cell(tr, s && fmt(s.e2e, 1));
+    cell(tr, s && s.steady != null ? fmt(s.steady, 0) : null); cell(tr, s && fmt(s.ttft, 2));
+    cell(tr, et && fmt(et.agg, 1)); cell(tr, et && fmt(et.mem, 1)); cell(tr, eg && fmt(eg.agg, 1));
+    cell(tr, g && fmt(g.agg, 1)); cell(tr, i && fmt(i.agg, 1));
+    body.append(tr);
+  }
+  t.append(body);
+})();
+</script>
+</body>
+</html>
