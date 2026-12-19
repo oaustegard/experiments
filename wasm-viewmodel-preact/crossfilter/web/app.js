@@ -265,7 +265,7 @@ function Header() {
     <header class="top">
       <div class="brand">
         <h1>Cross<span>filter</span></h1>
-        <p>91,054 accounts, linked charts. Each drag is one Rust pass.</p>
+        <p>Linked charts over 91,054 made-up sales accounts. Drag or click in any chart and Rust recounts the others.</p>
       </div>
       <${Hud} />
       <div class="actions">
@@ -287,7 +287,7 @@ function Hud() {
   return html`
     <div class="hud" role="status" aria-live="off">
       <span class="pill" title="vm_refresh: the one pass over 91,054 rows that counts every chart">ViewModel <b>${c.ran ? ms(c.vm) : "idle"}</b></span>
-      <span class="pill" title="vm_snapshot in Rust, then TextDecoder and JSON.parse in JS">crossing <b>${(c.bytes / 1000).toFixed(1)} KB</b> in <b>${ms(c.serialize + c.decode + c.parse)}</b></span>
+      <span class="pill" title="The snapshot handed from Rust to JavaScript: its size, and the time for vm_snapshot in Rust plus TextDecoder and JSON.parse in JS"><b>${(c.bytes / 1000).toFixed(1)} KB</b> in <b>${ms(c.serialize + c.decode + c.parse)}</b></span>
       <span class="pill" title="Preact render plus the canvas charts, synchronous">render <b>${ms(c.render)}</b></span>
       <span class=${"pill fps" + (r.live ? " hot" : "")} title="Updates rendered per second while a brush moves"><b>${r.fps ? Math.round(r.fps) : "–"}</b> fps${r.live ? "" : r.fps ? " last brush" : ""}</span>
     </div>`;
@@ -452,7 +452,7 @@ function MapCard({ s }) {
   const sel = s.sel.city.length;
   return html`
     <section class="card mapcard">
-      <h2>Where they are<small>${sel ? `${sel} selected` : html`area = accounts<span class="wide"> · colour = over or under-represented</span>`}</small></h2>
+      <h2>Accounts by city<small>${sel ? `${sel} selected` : html`size: accounts<span class="wide"> · colour: more or fewer of its accounts pass the filters than overall</span>`}</small></h2>
       <div class="maps">
         <${MapView} s=${s} name="world" />
         <${MapView} s=${s} name="europe" labelAll=${true} />
@@ -489,7 +489,7 @@ function FeedCard({ s }) {
   const b = boot.value;
   return html`
     <section class="card feed">
-      <h2>Other users, live<small>${num.format(s.deltas)} edits from the worker</small></h2>
+      <h2>Edits by other users<small>${num.format(s.deltas)} so far</small></h2>
       <ul>
         ${s.feed.slice(0, 5).map((f) => {
           const [seq, , name, city, kind, by, v0, v1, st0, st1] = f;
@@ -512,7 +512,7 @@ function App() {
         <${Kpis} s=${s} />
         <${Chips} s=${s} />
         <section class="card histocard">
-          <h2>Account value<small>stacked by stage<span class="wide"> · the brush filters everything else</span></small></h2>
+          <h2>Account value<small>stacked by stage<span class="wide"> · drag to filter the other charts</span></small></h2>
           <${Histogram} s=${s} />
         </section>
         <${MapCard} s=${s} />
@@ -534,9 +534,9 @@ function Foot() {
   if (!b.ready) return null;
   return html`
     <footer class="foot">
-      ${b.wasm.replace(".wasm", "")} · ${num.format(b.n)} rows in ${(b.heap.live / 1048576).toFixed(0)} MB of Rust heap · the book crossed once
-      (${(b.bookBytes / 1e6).toFixed(1)} MB, ${(b.bookGzip / 1e6).toFixed(1)} MB gzipped) · 0 HTTP requests per update ·
-      <a href="https://github.com/oaustegard/experiments/blob/main/wasm-viewmodel-preact/RESULTS.md">the first prototype</a>
+      ${b.wasm === "vm-simd.wasm" ? "SIMD build" : "build without SIMD"} · ${num.format(b.n)} rows in ${(b.heap.live / 1048576).toFixed(0)} MB of Rust heap · loaded once from the worker
+      (${(b.bookBytes / 1e6).toFixed(1)} MB, ${(b.bookGzip / 1e6).toFixed(1)} MB gzipped) · no network request per update ·
+      <a href="https://github.com/oaustegard/experiments/blob/main/wasm-viewmodel-preact/RESULTS.md">write-up</a>
     </footer>`;
 }
 

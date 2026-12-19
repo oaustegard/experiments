@@ -8,6 +8,13 @@ and stands in for the server. It applies a command only if `transition` accepts 
 exactly what `offer`, the function that drew the buttons, enables. The page changes only when the worker confirms.
 The page is at <https://experiments.austegard.com/wasm-viewmodel-preact/web/>.
 
+Three other pages use the same split, each with a Rust crate, a worker and a Preact view of its own design. A
+seat drop sells 60,834 seats at a made-up concert while simulated buyers take them
+(<https://experiments.austegard.com/wasm-viewmodel-preact/seats/web/>). A crossfilter dashboard shows linked charts
+over the same 91,054 accounts, where dragging across one chart recounts the others
+(<https://experiments.austegard.com/wasm-viewmodel-preact/crossfilter/web/>). An agent board is a kanban worked by
+eight simulated agents while the user approves their work (<https://experiments.austegard.com/wasm-viewmodel-preact/kanban/web/>).
+
 ## Answer
 
 After dj.kz's [You Don't Need React](https://dj.kz/posts/you-dont-need-react/), Oskar proposed WebAssembly as the
@@ -66,7 +73,7 @@ mostly because V8 shares this data's repeated strings. Phones and unique real na
    and the module's linear memory, which grows in 64 KiB pages and is never returned, stays at 27.5 MB, <!-- @evidence[[results/summary.json#memory_mb.wasm_memory]] -->
    while the heap in use falls to 18.0 MB. <!-- @evidence[[results/summary.json#memory_mb.rust_live]] -->
    Parsing in a streaming pass should lower that peak; it was not tried.
-6. **The client never writes ahead of the server, and a stale click is refused.**
+6. **The page waits for the worker, and each account's version number stops a click on out-of-date data.**
    In the race test, another user edits the account and the user clicks before the change arrives. The worker
    answers "Reopen refused: Changed since you looked (v1 is now v2)", <!-- @evidence[[results/summary.json#race.outcome]] -->
    and every button for that account is disabled while the command is in flight. A Rust test checks that
@@ -94,26 +101,30 @@ mostly because V8 shares this data's repeated strings. Phones and unique real na
    that runs the same rule before it commits, and it measures the boundary and the search against JavaScript. Three
    web searches found no published Preact shell for a WebAssembly view model.
 
-10. **Three richer pages use the same split: a seat map, linked charts and an agent board.**
-   Each has its own Rust crate, a worker that runs the same `.wasm` as the server, and a Preact view; none commits a
-   change before the worker confirms it. The seat drop draws 60,834 seats <!-- @evidence[[seats/results/bench.json#seats]] -->
-   on a canvas that reads three per-seat byte arrays straight from WebAssembly memory, so the seat states never
-   cross as JSON. A filter keystroke re-decides every seat in a median 0.4 ms of Rust <!-- @evidence[[seats/results/bench.json#filter_keystrokes.rust_refresh_ms_median]] -->
+10. **The seat drop, the crossfilter dashboard and the agent board each send one snapshot per update too.**
+   In each, a worker loads that page's `.wasm` and stands in for the server, and the page applies no change until
+   the worker confirms it. The seat drop draws 60,834 seats <!-- @evidence[[seats/results/bench.json#seats]] -->
+   on a canvas that reads three per-seat byte arrays (sale state, price tier and a glow value) directly from
+   WebAssembly memory, so the seat states never cross as JSON. After each keystroke in the section filter, Rust
+   rechecks every seat in a median 0.4 ms <!-- @evidence[[seats/results/bench.json#filter_keystrokes.rust_refresh_ms_median]] -->
    and the canvas draws a frame in 1.6 ms. <!-- @evidence[[seats/results/bench.json#canvas_render_ms_median]] -->
-   The crossfilter page recounts every chart in one Rust pass per brush step, a median 0.7 ms in the page, <!-- @evidence[[crossfilter/results/bench.json#brushSweep.viewModelMs.median]] -->
-   and sends a snapshot of 2,937 bytes. <!-- @evidence[[crossfilter/results/bench.json#brushSweep.snapshotBytes.median]] -->
-   On the agent board, the green or red verdict for every column during a drag costs 0.003 ms. <!-- @evidence[[kanban/results/bench.json#offersForDragMsMedian]] -->
-11. **For counting, Rust in WebAssembly was 1.8 times as fast as JavaScript over typed arrays, not ten.**
-   The crossfilter aggregation over 91,054 rows took a median 0.6 ms in Rust <!-- @evidence[[crossfilter/results/bench.json#javascriptComparison.rustWasm.median]] -->
+   The crossfilter page recounts every chart in one Rust pass for each step of a drag across the value histogram.
+   In the page that took a median 0.7 ms, <!-- @evidence[[crossfilter/results/bench.json#brushSweep.viewModelMs.median]] -->
+   and the snapshot it sends is 2,937 bytes. <!-- @evidence[[crossfilter/results/bench.json#brushSweep.snapshotBytes.median]] -->
+   On the agent board, working out which of the five columns would take a dragged card, and why the others would
+   not, takes 0.003 ms. <!-- @evidence[[kanban/results/bench.json#offersForDragMsMedian]] -->
+11. **For the crossfilter counts, Rust in WebAssembly was 1.8 times as fast as JavaScript over typed arrays.**
+   In a benchmark loop run apart from the page's own updates, the crossfilter aggregation over 91,054 rows took a median 0.6 ms in Rust <!-- @evidence[[crossfilter/results/bench.json#javascriptComparison.rustWasm.median]] -->
    and 1.1 ms in JavaScript over typed arrays, <!-- @evidence[[crossfilter/results/bench.json#javascriptComparison.jsTypedArrays.median]] -->
    with identical counts in all 14 filter cases checked. <!-- @evidence[[crossfilter/results/bench.json#javascriptComparison.casesChecked]] -->
-   Rows as JavaScript objects were no slower than typed arrays here. The loop is integer comparisons and increments,
-   which V8 compiles well; the search scan gained more from SIMD (finding 2).
-12. **The server's version check is what a user sees when a bot wins a race.**
-   On the seat map, at 600 ms latency, a bot took a seat while the click was in flight and the worker answered
-   "Held by another buyer", marked stale. <!-- @evidence[[seats/results/bench.json#refusal.text]] -->
-   On the agent board the refusal names both versions: "Atlas got there first: it is now In progress (you saw v3, it is v4)". <!-- @evidence[[kanban/results/bench.json#race.refusalText]] -->
-   The page's own rule had offered both moves, so only the server could refuse them.
+   Rows as JavaScript objects were no slower than typed arrays here. WebAssembly sped up the search scan far more
+   (finding 2). The likely reason is that the counting loop only compares and increments integers, which V8 also
+   compiles well, and it has no string search for SIMD to speed up. That explanation was not tested.
+12. **Seats and cards carry version numbers too, and they catch the simulated buyers and agents.**
+   The page runs the same rule as the worker, but on its own copy of the data, which can be out of date while a
+   click is on its way. With 600 ms of simulated network delay, a bot took a seat during the user's click; the
+   seat's version had moved on, and the worker answered "Held by another buyer". <!-- @evidence[[seats/results/bench.json#refusal.text]] -->
+   On the agent board, where Atlas is one of the agents, the message names both versions: "Atlas got there first: it is now In progress (you saw v3, it is v4)". <!-- @evidence[[kanban/results/bench.json#race.refusalText]] -->
 
 ## Method
 
@@ -188,16 +199,15 @@ node --expose-gc bench/intern.js > results/intern.json
 
 The page also accepts `?n=` for the account count, `?seed=`, and `?wasm=vm.wasm` to force the build without SIMD.
 
-**The three richer pages.** `seats/`, `crossfilter/` and `kanban/` each hold `vm/` (a Rust crate with its own
-tests), `build.sh`, `web/` and `bench/measure.cjs`, which serves the repository root, drives the page in headless
-Chromium and writes `results/bench.json` and two screenshots. The seat drop's rule is in `seats/vm/src/rule.rs`
-(sold, held, presale tier until 20:00 on the sale clock, accessible seats, 4 per buyer, N side by side in one row),
+**The other three pages.** `seats/`, `crossfilter/` and `kanban/` each hold `vm/` (a Rust crate with tests), `build.sh`, `web/` and `bench/measure.cjs`. The bench script serves the repository root, drives the page in
+headless Chromium and writes `results/bench.json` and two screenshots. The seat drop's rule is in `seats/vm/src/rule.rs`
+(sold, held, presale tier until 20:00 on the page's simulated sale clock, accessible seats, 4 per buyer, N side by side in one row),
 and `transition` calls `offer` before it writes. The crossfilter page reuses the first page's generator and SIMD
 scan, and its bench times the same aggregation in JavaScript over typed arrays and over row objects. The agent
-board's rule (WIP limits per column and per agent, only the claimer starts and submits, only the Lead approves,
-Done is final, dependencies first) is in `kanban/vm/src/lib.rs`. To reproduce one: `cd seats && (cd vm && cargo
-test --release) && ./build.sh && NODE_PATH=$(npm root -g) node bench/measure.cjs`; the bench starts its own
-server on port 8781, 8782 or 8783.
+board's rule is in `kanban/vm/src/lib.rs`: work-in-progress (WIP) limits per column and per agent, only the
+agent that claimed a card starts and submits it, only the Lead (the user) approves, Done is final, and a card's dependency must be done first. To reproduce one: `cd seats && (cd vm && cargo
+test --release) && ./build.sh && NODE_PATH=$(npm root -g) node bench/measure.cjs`; the bench starts a
+server on port 8781 (seats), 8782 (crossfilter) or 8783 (kanban).
 
 ## Log
 
@@ -228,8 +238,8 @@ the snapshot carries 26 rows, not 40, and that SIMD also beats `includes` per ro
 ### Round 3 — 2026-12-19: a seat map, linked charts and an agent board
 
 Oskar found the first page unconvincing ("a list with a preview. Yawn") and asked for all three of the richer demos
-proposed: a seat drop, a crossfilter dashboard and an agent kanban. Three builders worked in parallel, one crate and
-page each. The crossfilter comparison came out at 1.8 times, well below the search's 10.8 times, because the
-counting loop has no string work for SIMD to speed up. The crossfilter sweep held 54 fps rather than 60 while the
+proposed: a seat drop, a crossfilter dashboard and an agent kanban. Three subagents built them in parallel, one crate
+and page each. The crossfilter comparison came out at 1.8 times, well below the search's 10.8 times, probably because
+the counting loop has no string work for SIMD to speed up. The crossfilter sweep held 54 fps rather than 60 while the
 other two benches ran on the same four CPUs. The seat page dropped CSS `backdrop-filter` and `mix-blend-mode` over
-the canvas, which cost it about two thirds of its frame rate in headless software rendering.
+the canvas. In headless software rendering they had cost it about two thirds of its frame rate.

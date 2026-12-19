@@ -492,7 +492,7 @@ function Header() {
         <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
         <div>
           <h1>Agent Board</h1>
-          <p><span class="d">Drag a card: every column lights green or red, with the Rust rule's reason.</span><span class="t">Tap a card, then a lane. Red lanes say why.</span></p>
+          <p><span class="d">Drag a card. Each column turns green or red, and a red one shows the reason from a Rust rule.</span><span class="t">Tap a card, then a lane. Red lanes say why.</span></p>
         </div>
       </div>
       <dl class="kpis">
@@ -633,9 +633,9 @@ function Cost() {
   return html`
     <footer class="cost" aria-label="Cost of each update">
       <span title="Applying the server's reply and serializing the snapshot, inside WebAssembly">ViewModel <b>${ms(st.vm)}</b></span>
-      <span title="Decoding and parsing the snapshot in JavaScript">crossing <b>${ms(st.cross)}</b></span>
+      <span title="Decoding and parsing the snapshot in JavaScript">to JS <b>${ms(st.cross)}</b></span>
       <span title="Preact's synchronous render, including the move animations' setup">render <b>${ms(st.render)}</b></span>
-      <span class="opt" title="The held card's offers against all five columns: one call">drag offers <b>${st.offers === null ? "none yet" : ms(st.offers)}</b></span>
+      <span class="opt" title="One Rust call that checks the held card against all five columns">drag check <b>${st.offers === null ? "none yet" : ms(st.offers)}</b></span>
       <span class="opt">snapshot <b>${(st.bytes / 1024).toFixed(1)} KB</b></span>
       <span class="opt">${num.format(st.updates)} updates</span>
       <span class="quiet">mean of the last 60 updates, 0 HTTP per update${b.wasmMemory ? ` · ${(b.wasmMemory / 1048576).toFixed(0)} MB wasm memory` : ""}</span>
@@ -655,7 +655,7 @@ function PickBar() {
   const card = s.cols.flatMap((c) => c.cards).find((c) => c.id === s.held);
   return html`
     <div class="pickbar" role="status">
-      <div><b>Moving #${s.held}</b> ${card ? card.title : ""}<small>Tap a column to place it. Green accepts, red says why not. Keys 1 to 5 also place.</small></div>
+      <div><b>Moving #${s.held}</b> ${card ? card.title : ""}<small>Tap a column to move the card there. Green columns take it; red ones show why not. Keys 1 to 5 also work.</small></div>
       <button onClick=${() => cancelHold("cancel button")}>Cancel</button>
     </div>`;
 }

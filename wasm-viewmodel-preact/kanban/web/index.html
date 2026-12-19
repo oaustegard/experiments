@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080b16">
-<title>Agent Board: eight simulated agents work a kanban; drag a card to see which columns take it</title>
-<meta name="description" content="Eight simulated agents work a kanban board while you act as the Lead. A Rust ViewModel compiled to WebAssembly decides every move; Preact only draws what it hands over. Drag a card and every column lights green or red, with the rule's reason.">
+<title>Agent Board: a kanban worked by eight simulated agents</title>
+<meta name="description" content="Eight simulated agents claim, start and submit cards on a kanban board, and you are the Lead who approves their work. While you drag a card, each column turns green or red, and a red column shows the reason from a Rust rule compiled to WebAssembly: the column is at its work-in-progress limit, only the card's claimer may submit it, only the Lead may approve it, a card it depends on is not done, or the card is already Done.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script src="../../../gpu-bridge/web/relay.js"></script>
@@ -22,7 +22,7 @@
 </script>
 <script>
 "use strict";
-window.KB_BUILD = "2026-12-19-a";   // keep equal to build.json
+window.KB_BUILD = "2026-12-19-b";   // keep equal to build.json
 window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
   .start({ page: "wasm-viewmodel-kanban", build: window.KB_BUILD }) || { log() {} };
 fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {

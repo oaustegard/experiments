@@ -183,7 +183,7 @@ function onServer(msg) {
     openFired = false; firstTick = true;
     banner.value = null;
     update(null, "reset");
-    announce("NEW DROP", "Same arena, a new crowd");
+    announce("NEW DROP", "Every seat is free again, with new buyers");
   } else if (msg.type === "error") {
     boot.value = { ...boot.value, error: msg.message };
     relay.log("server error", { message: msg.message });
@@ -288,7 +288,7 @@ function Filters({ s }) {
   const quick = [["Floor", "floor"], ["100s", "100s"], ["200s", "200s"], ["300s", "300s"]];
   return html`
     <aside class=${"panel filters" + (u.filters ? " open" : "")}>
-      <h2>Find seats <small>${num.format(f.lit)} light up${f.lit ? ` · ${money(f.lit_min)}–${money(f.lit_max)}` : ""}</small></h2>
+      <h2>Find seats <small>${num.format(f.lit)} seats match${f.lit ? ` · ${money(f.lit_min)}–${money(f.lit_max)}` : ""}</small></h2>
       <label class="field"><span>Section</span>
         <input ref=${textRef} type="text" id="section" placeholder="200s, floor, 214 …" autocomplete="off" autocapitalize="off" spellcheck="false"
           onInput=${(e) => setFilter(() => vm.setText(e.currentTarget.value))} />
@@ -310,7 +310,7 @@ function Filters({ s }) {
         <label class="check"><input type="checkbox" checked=${f.access} onChange=${(e) => setFilter(() => vm.setAccessOnly(e.currentTarget.checked))} /> Accessible</label>
       </div>
       <button class="cta" onClick=${grabBest}>Grab the best ${f.n === 1 ? "seat" : f.n + " together"}</button>
-      <button class="more" onClick=${() => ui.value = { ...u, more: !u.more }}>${u.more ? "Fewer settings" : "Who you are, and the network"}</button>
+      <button class="more" onClick=${() => ui.value = { ...u, more: !u.more }}>${u.more ? "Fewer settings" : "Buyer group, access code and network delay"}</button>
       ${u.more ? html`
         <div class="settings">
           <div class="seg wide" role="group" aria-label="Presale group">
@@ -343,7 +343,7 @@ function SeatCard({ s }) {
   if (!d) {
     return html`<section class="card seatcard empty">
       <h3>Pick a seat</h3>
-      <p>Hover or tap a seat. What its button says, and why it is off, is one Rust function that also runs on the server before it commits.</p>
+      <p>Hover or tap a seat to see whether you can take it. The button and the reason it is disabled come from a Rust function, and the server runs the same function before it sells the seat.</p>
     </section>`;
   }
   return html`
@@ -355,7 +355,7 @@ function SeatCard({ s }) {
       </div>
       <p class=${"status " + d.status}>${STATUS[d.status]} <small>v${d.ver}</small></p>
       ${d.offers.map((o) => html`<${OfferButton} o=${o} seat=${d.id} />`)}
-      <button class="ghost" onClick=${() => worker.postMessage({ type: "snipe", seat: d.id })}>Make a bot grab this seat (try to beat it)</button>
+      <button class="ghost" onClick=${() => worker.postMessage({ type: "snipe", seat: d.id })}>Send a bot for this seat, then try to take it first</button>
     </section>`;
 }
 
@@ -378,7 +378,7 @@ function Feed({ s }) {
   if (!s.events.length) return null;
   return html`
     <section class="card feed">
-      <h3>What the server said</h3>
+      <h3>Server replies</h3>
       <ul>${s.events.slice(0, 5).map((e) => html`<li class=${e.kind}>${e.text}</li>`)}</ul>
     </section>`;
 }
@@ -410,7 +410,7 @@ function Metrics({ s }) {
         <span title="Rust: refresh the state bytes, serialize the snapshot, decode and parse it">ViewModel <b>${u ? ms(u.vm) : "–"}</b> ms${u ? html` <em>(${u.why})</em>` : null}</span>
         <span title="Preact rendering the panels from the snapshot">Preact <b>${u ? ms(u.render) : "–"}</b> ms</span>
         <span title="One frame of the map: ${num.format(s.n)} seats read from WASM memory, median of the last 60 frames">Canvas <b>${ms(c.ms)}</b> ms · ${c.fps.toFixed(0)} fps</span>
-        <span class="hide-sm" title="The refresh the bots' deltas cause every frame">bot deltas <b>${t ? ms(t.vm) : "–"}</b> ms</span>
+        <span class="hide-sm" title="Rust time to apply the bots' changes, per frame">bot changes <b>${t ? ms(t.vm) : "–"}</b> ms</span>
       </div>
     </footer>`;
 }
