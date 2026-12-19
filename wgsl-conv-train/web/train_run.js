@@ -97,6 +97,7 @@ export async function train(device, io, cfg) {
     }
     const l = await tr.read(tr.LOSS, nb * nm);
     for (let k = 0; k < nb; k++) { let s = 0; for (let m = 0; m < nm; m++) s += l[k * nm + m]; loss.push(s); }
+    cfg.progress?.(Math.min(0.99, Math.max((t - t0step) / (end - t0step), (performance.now() - T0) / (minutes * 60000))), `step ${t}/${end}`);
     io.log?.(`step ${t}/${end} loss ${loss[loss.length - 1].toFixed(6)} ${((performance.now() - T0) / loss.length).toFixed(0)} ms/step`);
     if (evalEvery && holdout && Math.floor(t / evalEvery) > Math.floor((t - nb) / evalEvery)) await doEval();
   }
