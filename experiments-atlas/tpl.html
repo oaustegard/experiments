@@ -152,11 +152,12 @@ const chips=d3.select('#chips').selectAll('button').data(ORDER).join('button').a
 const svg=d3.select('#map').insert('svg',':first-child').attr('role','img').attr('aria-label','Radial mind map of experiments by cluster');
 const g=svg.append('g');const zoom=d3.zoom().scaleExtent([.1,8]).on('zoom',e=>{g.attr('transform',e.transform);lod(e.transform.k)});svg.call(zoom);
 // Level of detail: labels fade out when they would draw under 4px, and dots keep a tappable size on screen.
-// Cluster names keep at least 11px on screen, and hide only when the whole map is squeezed onto a phone.
+// Cluster names keep at least 11px on screen while leaves are shown (the leaves then set the fit), and hide only when
+// the whole map is squeezed onto a phone. With every cluster folded the names set the fit, so they scale with it.
 function lod(k){const fs=narrow()?12:10.5;svg.classed('far',k*fs<4).classed('vfar',k<.3);
  g.selectAll('.node.leaf circle').attr('r',Math.max(3.4,1.6/k));
  g.selectAll('.node.cl circle').attr('r',function(){return Math.max(+this.dataset.r||7,5/k)});
- g.selectAll('.node.cl text').style('font-size',Math.max(15,11/k)+'px').attr('x',n=>(n.x<Math.PI?1:-1)*Math.max(11,9/k)).style('stroke-width',Math.max(4,3/k)+'px');
+ const fl=open.size?11:0;g.selectAll('.node.cl text').style('font-size',Math.max(15,fl/k)+'px').attr('x',n=>(n.x<Math.PI?1:-1)*Math.max(11,9/k)).style('stroke-width',Math.max(4,3/k)+'px');
  g.select('.root text').style('font-size',Math.max(16,12/k)+'px')}
 let fitT=null,POS={};
 function zoomTo(c){const pts=Object.values(POS).filter(o=>o.c===c).map(o=>o.p);if(!pts.length)return fit();
@@ -165,9 +166,9 @@ function zoomTo(c){const pts=Object.values(POS).filter(o=>o.c===c).map(o=>o.p);i
  svg.transition().call(zoom.transform,d3.zoomIdentity.translate(w/2-k*(x0+x1)/2,h/2-k*(y0+y1)/2).scale(k))}
 const narrow=()=>innerWidth<=860;
 // Labels are sized for the zoom (lod), so measure, size them for that zoom, and measure again.
-function fit(){const w=svg.node().clientWidth,h=svg.node().clientHeight,pad=18;let b,k;
+function fit(){const w=svg.node().clientWidth,top=narrow()?48:0,h=svg.node().clientHeight-top,pad=18;let b,k; // top: room for the zoom buttons on phones
  for(let i=0;i<3;i++){b=g.node().getBBox();k=Math.min(w/(b.width+pad*2),h/(b.height+pad*2),2.5);lod(k)}
- fitT=d3.zoomIdentity.translate(w/2-k*(b.x+b.width/2),h/2-k*(b.y+b.height/2)).scale(k);svg.call(zoom.transform,fitT)}
+ fitT=d3.zoomIdentity.translate(w/2-k*(b.x+b.width/2),top+h/2-k*(b.y+b.height/2)).scale(k);svg.call(zoom.transform,fitT)}
 d3.select('#zi').on('click',()=>svg.transition().call(zoom.scaleBy,1.5));
 d3.select('#zo').on('click',()=>svg.transition().call(zoom.scaleBy,1/1.5));
 d3.select('#zf').on('click',fit);
@@ -227,7 +228,7 @@ function draw(){
  root.children.forEach((n,i)=>{n.y=R*(open.size?(i%2?0.30:0.50):0.62)});
  // Folded overview on a phone: a fan opening to the right, so the cluster names stack instead of colliding around a small ring.
  const fan=narrow()&&!open.size;
- if(fan)root.children.forEach((n,i,a)=>{const y=(i/(a.length-1)-.5)*380;n.x=Math.PI/2+Math.asin(y/205);n.y=205});
+ if(fan)root.children.forEach((n,i,a)=>{const t=i/(a.length-1)-.5,y=t*520,x=150-60*(2*t)**2;n.x=Math.PI/2+Math.atan2(y,x);n.y=Math.hypot(x,y)});
  const pt=(x,y)=>[Math.cos(x-Math.PI/2)*y,Math.sin(x-Math.PI/2)*y];
  POS={};root.descendants().forEach(n=>{POS[n.depth===1?'c:'+n.data.cl:n.depth===2?'l:'+n.data.name:'r']={p:pt(n.x,n.y),c:n.depth===1?n.data.cl:n.depth===2?n.data.d.c:null}});
  g.selectAll('*').remove();
@@ -237,7 +238,7 @@ function draw(){
  const nodes=g.append('g').selectAll('g').data(root.descendants()).join('g')
   .attr('class',n=>n.depth===0?'root':n.depth===1?'node cl':'node leaf'+(match(n.data.d)?(q?' hit':''):' dim')+(sel===n.data.name?' sel':''))
   .attr('transform',n=>`translate(${pt(n.x,n.y)})`);
- nodes.filter(n=>n.depth===0).append('text').attr('text-anchor',fan?'end':'middle').attr('x',fan?-8:0).attr('dy','.35em').text('Experiments');
+ nodes.filter(n=>n.depth===0).append('text').attr('text-anchor','middle').attr('y',fan?-18:0).attr('dy','.35em').text('Experiments');
  const cl=nodes.filter(n=>n.depth===1);
  cl.append('circle').attr('r',7).attr('fill',n=>COL[n.data.cl]);
  cl.append('text').attr('dy','.35em').attr('x',n=>n.x<Math.PI?11:-11).attr('text-anchor',n=>n.x<Math.PI?'start':'end').attr('fill',n=>COL[n.data.cl])
