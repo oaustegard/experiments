@@ -8,7 +8,7 @@ per judge-eval-discipline. The judge sees the agent's intent, the numbered
 output, and what the agent did next (hindsight); the student model later sees
 only the intent and the output.
 """
-import argparse, gzip, json, random, sys
+import argparse, gzip, json, random, re, sys
 from pathlib import Path
 
 SYS = """You label tool output from a coding agent's session, to train a filter that hides unneeded lines from the agent.
@@ -32,8 +32,10 @@ SCHEMA = {"type": "object", "properties": {"critique": {"type": "string"},
 
 
 def prompt(s):
+    # "thought:" fields read to Sonnet as a request for its own reasoning (pilot refusal); rename them
+    q = re.sub(r"(?m)^thought:", "note:", s["query"]); fut = re.sub(r"(?m)^thought:", "note:", s["future"][:4000])
     out = "\n".join(f"{i+1:>4} | {l[:400]}" for i, l in enumerate(s["lines"]))
-    return f"INTENT:\n{s['query']}\n\nOUTPUT:\n{out}\n\nNEXT:\n{s['future'][:4000]}\n"
+    return f"INTENT:\n{q}\n\nOUTPUT:\n{out}\n\nNEXT:\n{fut}\n"
 
 
 def load(p):
@@ -44,8 +46,9 @@ def load(p):
 def build(a):
     S = load(a.inp)
     if a.ids:
-        want = set(Path(a.ids).read_text().split())
-        pick = [s for s in S if s["id"] in want]
+        order = Path(a.ids).read_text().split()          # keep the file's order: any prefix is a random sample
+        byid = {s["id"]: s for s in S}
+        pick = [byid[i] for i in order if i in byid]
     else:
         rng = random.Random(a.seed)
         pick = rng.sample(S, a.n)
