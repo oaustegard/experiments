@@ -6,7 +6,7 @@ Copies each listed file, or each listed directory's web files, to the same
 relative path under OUT, so a page keeps working with its relative links. Writes
 OUT/index.html (the listing), OUT/sitemap.xml and OUT/pages.json (every listed
 page with its title and blurb, read by the austegard.com search crawler) and
-OUT/404.html. Exits 1 when a listed path does not exist or an entry has neither
+OUT/404.html, and copies the site icons in _lib/site-icons/ to OUT. Exits 1 when a listed path does not exist or an entry has neither
 `path` nor `url`, so a stale manifest fails CI instead of shipping a dead link.
 
 Coverage: every experiment directory named `web` that holds an HTML file must be
@@ -191,6 +191,8 @@ def build(out):
     if errors:
         print("pages: manifest errors\n  " + "\n  ".join(errors), file=sys.stderr)
         raise SystemExit(1)
+    for icon in (ROOT / "_lib" / "site-icons").iterdir():  # favicon.ico at the root also serves pages that link none
+        shutil.copy2(icon, out / icon.name)
     # Without a top-level 404.html, Cloudflare Pages serves index.html with status 200 for every missing path.
     (out / "404.html").write_text(NOT_FOUND, encoding="utf-8")
     (out / "index.html").write_text(index_html(rows), encoding="utf-8")
@@ -242,8 +244,9 @@ def index_html(rows):
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f0f1eb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12140f" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="{HOME}/favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="{HOME}/images/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="{HOME}/fonts/fraunces-roman.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{HOME}/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{HOME}/styles/style.css">
@@ -301,6 +304,7 @@ NOT_FOUND = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Not found | Experiments</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem}</style>
 </head>
 <body>
