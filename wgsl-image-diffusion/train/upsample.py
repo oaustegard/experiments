@@ -158,6 +158,11 @@ def main():
     ap.add_argument("--gan-start", type=int, default=2000)
     ap.add_argument("--r1", type=float, default=1.0)
     ap.add_argument("--r1-every", type=int, default=4)
+    ap.add_argument("--r1-mode", default="exact", choices=["exact", "fd"],
+                    help="fd: estimate |grad_x D|^2 as (D(x + s e) - D(x))^2 / s^2 with e ~ N(0, I), in f32; its "
+                         "gradient needs only first-order backward, which the browser trainer has")
+    ap.add_argument("--r1-sigma", type=float, default=0.02, help="step s of --r1-mode fd")
+    ap.add_argument("--seed", type=int, default=17)
     ap.add_argument("--ada-target", type=float, default=0.6)
     ap.add_argument("--ada-kimg", type=float, default=100)
     ap.add_argument("--ema", type=float, default=0.999)
@@ -212,7 +217,7 @@ def main():
         step, ada_p = s["step"], s["ada_p"]
         if D.rank == 0:
             print(f"resumed at {step}", flush=True)
-    gen = torch.Generator().manual_seed(17 + 1000 * D.rank + 7919 * step)
+    gen = torch.Generator().manual_seed(a.seed + 1000 * D.rank + 7919 * step)
     amp = dict(device_type="cuda", dtype=torch.float16, enabled=cuda)
     B = a.bs if not a.smoke else 2
 
@@ -255,17 +260,29 @@ def main():
             real = augment(hi, ada_p)
             fake = augment(sr.detach().float(), ada_p)
             do_r1 = a.r1 > 0 and step % a.r1_every == 0
-            if do_r1:
+            if do_r1 and a.r1_mode == "exact":
                 real = real.detach().requires_grad_(True)
             with torch.autocast(**amp):
                 dr, df = Dn(real).float(), Dn(fake).float()
             ld = F.softplus(-dr).mean() + F.softplus(df).mean()
             lossd = ld
-            if do_r1:
+            if do_r1 and a.r1_mode == "exact":
                 g1, = torch.autograd.grad(sc_d.scale(dr.sum()), real, create_graph=True)
                 g1 = g1 / sc_d.get_scale()
                 r1 = g1.float().square().sum(dim=(1, 2, 3)).mean()
                 lossd = ld + 0.5 * a.r1 * a.r1_every * r1
+            elif do_r1:
+                # E_e[(D(x + s e) - D(x))^2] / s^2 -> |grad_x D|^2 as s -> 0; both passes in f32, since the
+                # difference is ~s |grad D| and f16 would round it away
+                e = torch.randn(real.shape, generator=gen).to(dev)
+                d0 = Dn(real.float()).float()
+                d1 = Dn(real.float() + a.r1_sigma * e).float()
+                r1 = ((d1 - d0) / a.r1_sigma).square().mean()
+                lossd = ld + 0.5 * a.r1 * a.r1_every * r1
+                if step % (a.r1_every * 25) == 0 and D.rank == 0:   # monitor: the exact norm, no graph
+                    xr = real.detach().float().requires_grad_(True)
+                    gx, = torch.autograd.grad(Dn(xr).float().sum(), xr)
+                    acc.setdefault("r1_exact", []).append(float(gx.square().sum(dim=(1, 2, 3)).mean()))
             opt_d.zero_grad(set_to_none=True)
             sc_d.scale(lossd).backward()
             D.avg_grads(list(Dn.parameters()))

@@ -202,6 +202,8 @@ def upsample(C, find, ngpu):
     else:
         build_data(data, with256=True)
     say("data ready", data.stat().st_size)
+    if C.get("arms"):
+        return upsample_arms(C, data)
     out = W / "uprun"
     out.mkdir(exist_ok=True)
     ck = find("ckpt.pt") if find("up_ema.pt") else None
@@ -228,6 +230,39 @@ def upsample(C, find, ngpu):
         raise SystemExit(rc)
 
 
+def upsample_arms(C, data):
+    """A/B: one upsample.py process per GPU, each from scratch with the shared args plus its own, run at once."""
+    procs = []
+    for i, arm in enumerate(C["arms"]):
+        out = W / f"uprun_{arm['label']}"
+        out.mkdir(exist_ok=True)
+        args = ["--data", data, "--out", out, "--steps", C["steps"], "--time-budget", C["budget"],
+                *C.get("args", []), *arm["args"]]
+        env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(i)}
+        f = open(W / f"arm_{arm['label']}.log", "w")  # noqa: SIM115 -- closed after wait
+        say("arm", arm["label"], "GPU", i, " ".join(map(str, args)))
+        procs.append((arm, out, f, subprocess.Popen([sys.executable, "-u", CODE / "upsample.py", *map(str, args)],
+                                                     env=env, stdout=f, stderr=subprocess.STDOUT)))
+    while any(p.poll() is None for *_, p in procs):
+        time.sleep(60)
+        for arm, out, f, p in procs:
+            lg = out / "log.jsonl"
+            if lg.exists():
+                last = lg.read_text().strip().splitlines()[-1:]
+                say(arm["label"], last[0][:300] if last else "")
+    summary = {"config": C, "total_s": time.time() - T0, "arms": {}}
+    for arm, out, f, p in procs:
+        f.close()
+        r = {"rc": p.returncode}
+        if (out / "eval.json").exists():
+            r["eval"] = json.loads((out / "eval.json").read_text())
+        summary["arms"][arm["label"]] = r
+        if p.returncode != 0:
+            say("arm", arm["label"], "failed; tail:", (W / f"arm_{arm['label']}.log").read_text()[-3000:])
+    (W / "summary.json").write_text(json.dumps(summary, indent=1))
+    say("SUMMARY", json.dumps(summary))
+
+
 def make(argv):
     import argparse
     ap = argparse.ArgumentParser()
@@ -242,10 +277,13 @@ def make(argv):
     ap.add_argument("--label", default="")
     ap.add_argument("--args", default="", help="extra distill.py / upsample.py args, one string")
     ap.add_argument("--task", default="distill", choices=["distill", "upsample"])
+    ap.add_argument("--arm", action="append", default=[], help="upsample A/B: LABEL=ARGS, one per GPU")
     a = ap.parse_args(argv)
     cfg = {"sha": a.sha, "steps": a.steps, "budget": a.budget, "fid_n": a.fid_n, "teacher_fid": a.teacher_fid,
            "train": not a.no_train, "student_fid": not a.no_student_fid, "label": a.label,
            "args": a.args.split(), "task": a.task}
+    if a.arm:
+        cfg["arms"] = [{"label": x.split("=", 1)[0], "args": x.split("=", 1)[1].split()} for x in a.arm]
     src = Path(__file__).read_text()
     src = src.replace("CONFIG = {}  # filled in by `make`", f"CONFIG = {cfg!r}", 1)
     Path(a.out).write_text(src)
