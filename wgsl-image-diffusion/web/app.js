@@ -1,12 +1,13 @@
 import { ImageDiffusion, Viewer } from "./diffusion.js";
+import { createUpsampler } from "./sr/upsampler.js";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("c"), ov = $("ov"), status = $("status"), bar = $("bar").firstElementChild;
-const S = 64;
+const S = 64, HI = 256;
 const SRC = '<a href="https://github.com/oaustegard/experiments/tree/main/wgsl-image-diffusion">Source</a>';
-const TAIL = "It makes 64×64 images; the large square shows one scaled up. ";
+const TAIL = "It draws 64×64 pictures; a small second network enlarges each to 256×256. ";
 const MODELS = {
-  animals: { dir: "./model", title: "Animal Diffusion", label: "Animal", what: "animal",
+  animals: { dir: "./model", student: "./model-student", title: "Animal Diffusion", label: "Animal", what: "animal",
     sub: "A 23M-parameter diffusion model with self-attention, in hand-written WGSL, running on your GPU. " +
       'It was trained on the 15,803 close-up animal-face photos of <a href="https://github.com/clovaai/stargan-v2#animal-faces-hq-dataset-afhq">AFHQv2</a> ' +
       "(cats, dogs, and wild animals such as lions, tigers, foxes and wolves). " },
@@ -21,7 +22,13 @@ const M = MODELS[MK];
 
 // Weights are too big for the Pages bundle; they live on R2 (CORS allows austegard.com). Manifests stay next to the page.
 const WEIGHTS_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/wgsl-image-diffusion";
+const log = (msg, attrs) => { if (window.Relay) Relay.log(msg, attrs); };
+// teacher: the diffusion model; student: distilled from it to sample in 1, 2 or 4 steps with guidance built in
+let net = "teacher", kSteps = 2, models = {}, studentOk = false;
 let model, viewer, device, names, running = false, cancel = false, autoTimer = null;
+// Upsampler: a small conv net that turns the 64x64 result into 256x256. up: its runner (null until loaded);
+// upFresh: its output matches the picture in model.dBuf; size: what the stage shows (64 or 256).
+let up = null, upFresh = false, size = 256;
 let cls = 0, seed = (Math.random() * 1e9) | 0, shown = false;
 // Picture mode: start from a picture (src) instead of pure noise. mask marks the pixels to regenerate.
 let mode = "noise", tool = "paint", hasPicture = false, editing = false;
@@ -47,7 +54,8 @@ function draw() {
   frameQueued = true;
   requestAnimationFrame(() => {
     frameQueued = false;
-    viewer.draw(model.dBuf, S, S, canvas.width / S, $("smooth").checked);
+    if (showsHi()) viewer.draw(up.out.buf, HI, HI, canvas.width / HI, $("smooth").checked);
+    else viewer.draw(model.dBuf, S, S, canvas.width / S, $("smooth").checked);
   });
 }
 
@@ -98,11 +106,15 @@ function label() {
   return b < 0 || b === cls || a === 0 ? names[cls] : `${names[cls]} + ${Math.round(a * 100)}% ${names[b]}`;
 }
 
-async function pixels() {
-  const d = await model.read(model.dBuf, 3 * S * S);
-  const img = new ImageData(S, S);
-  for (let i = 0; i < S * S; i++) {
-    for (let k = 0; k < 3; k++) img.data[4 * i + k] = Math.round(Math.min(1, Math.max(0, (d[k * S * S + i] + 1) / 2)) * 255);
+const showsHi = () => !!up && upFresh && size === HI;
+
+// The picture on the stage (hi: the 256x256 one) as ImageData.
+async function pixels(hi = false) {
+  const n = hi ? HI : S;
+  const d = hi ? await up.read(up.out.buf, 3 * n * n) : await model.read(model.dBuf, 3 * n * n);
+  const img = new ImageData(n, n);
+  for (let i = 0; i < n * n; i++) {
+    for (let k = 0; k < 3; k++) img.data[4 * i + k] = Math.round(Math.min(1, Math.max(0, (d[k * n * n + i] + 1) / 2)) * 255);
     img.data[4 * i + 3] = 255;
   }
   return img;
@@ -187,11 +199,13 @@ async function generate() {
   if (picture && !hasPicture) { status.textContent = "Upload a photo, start a sketch, or use the current result first"; return; }
   running = true; cancel = false;
   $("go").textContent = "Stop";
-  const steps = +$("steps").value, cfg = +$("cfg").value, strength = +$("strength").value;
-  const rec = { label: label(), seed, steps, cfg };
+  const stu = net === "student";
+  const steps = stu ? kSteps : +$("steps").value, cfg = stu ? 1 : +$("cfg").value, strength = +$("strength").value;
+  const rec = { label: label() + (stu ? " · student" : ""), seed, steps, cfg };
   const opts = { cls: classArg(), H: S, W: S, steps, cfg, seed };
   if (picture) Object.assign(opts, pictureArrays(), { strength });
   showPicture(false);
+  upFresh = false;
   const t0 = performance.now();
   try {
     const done = await model.sample({ ...opts,
@@ -206,6 +220,8 @@ async function generate() {
     await device.queue.onSubmittedWorkDone();
     draw();
     const ms = performance.now() - t0;
+    log("sample", { net, steps, cfg, ms: Math.round(ms * 10) / 10, picture, done });
+    if (done) await upscale();
     if (done) {
       status.textContent = `${rec.label} · ${(ms / 1000).toFixed(2)} s · seed ${seed}` + (picture ? ` · strength ${strength}` : "");
       await addToHistory(rec);
@@ -213,6 +229,7 @@ async function generate() {
   } catch (e) {
     status.textContent = `Error: ${e.message}`;
     console.error(e);
+    if (window.Relay) Relay.error(`sample: ${e.message}`, { net });
   }
   running = false;
   $("go").textContent = mode === "picture" ? "Transform" : "Generate";
@@ -226,13 +243,95 @@ async function generate() {
 
 async function save() {
   if (!shown) return;
+  const hi = showsHi(), n = hi ? HI : S;
   const c = document.createElement("canvas");
-  c.width = S; c.height = S;
-  c.getContext("2d").putImageData(await pixels(), 0, 0);
+  c.width = n; c.height = n;
+  c.getContext("2d").putImageData(await pixels(hi), 0, 0);
   const a = document.createElement("a");
-  a.download = `${names[cls]}-${seed}.png`;
+  a.download = `${names[cls]}-${seed}${hi ? "-256" : ""}.png`;
   a.href = c.toDataURL("image/png");
   a.click();
+}
+
+// Run the upsampler on the picture in model.dBuf (3 x 64 x 64, [-1, 1]); the result is up.out.buf.
+async function upscale() {
+  if (!up) return;
+  const t0 = performance.now();
+  try {
+    const enc = device.createCommandEncoder();
+    enc.copyBufferToBuffer(model.dBuf, 0, up.X, 0, 3 * S * S * 4);
+    device.queue.submit([enc.finish()]);
+    up.recordForward();
+    await up.flush();
+    await device.queue.onSubmittedWorkDone();
+    upFresh = true;
+    log("upscale", { ms: Math.round((performance.now() - t0) * 10) / 10 });
+    draw();
+  } catch (e) {
+    upFresh = false;
+    log("upscale failed", { error: e.message });
+    if (window.Relay) Relay.error(`upscale: ${e.message}`);
+  }
+}
+
+function setSize(v) {
+  size = v === 64 ? 64 : HI;
+  for (const b of $("size").children) b.setAttribute("aria-pressed", +b.dataset.v === size);
+  draw();
+}
+
+// Fetch the upsampler weights from R2, check the parameter count, and switch the stage to 256.
+async function loadUpsampler() {
+  const t0 = performance.now();
+  try {
+    const base = `${WEIGHTS_BASE}/upsampler`;
+    const [meta, buf] = await Promise.all([fetch(`${base}/upsampler.json`).then((r) => r.json()),
+      fetch(`${base}/weights.bin`).then((r) => { if (!r.ok) throw new Error(`weights ${r.status}`); return r.arrayBuffer(); })]);
+    const tr = await createUpsampler(device, { N: 1, train: false });
+    if (buf.byteLength !== 4 * tr.nParams || meta.n_params !== tr.nParams)
+      throw new Error(`upsampler has ${buf.byteLength / 4} weights (file says ${meta.n_params}), the page expects ${tr.nParams}`);
+    tr.setParams(new Float32Array(buf), { ema: false });
+    up = tr;
+    log("upsampler loaded", { bytes: buf.byteLength, ms: Math.round(performance.now() - t0) });
+    for (const b of $("size").children) b.disabled = false;
+    setSize(HI);
+    if (shown && !running) await upscale();
+  } catch (e) {
+    $("size").title = "The enlarger could not load";
+    log("upsampler load failed", { error: e.message });
+    if (window.Relay) Relay.error(`upsampler: ${e.message}`);
+  }
+}
+
+async function loadNet(which) {
+  if (!models[which]) {
+    status.textContent = which === "student" ? "Loading student (46 MB)…" : "Loading model (46 MB)…";
+    const dir = which === "student" ? M.student : M.dir;
+    const t0 = performance.now();
+    models[which] = await ImageDiffusion.create(device, dir, {}, `${WEIGHTS_BASE}/${dir.replace('./', '')}`);
+    log("loaded", { net: which, ms: Math.round(performance.now() - t0) });
+  }
+  return models[which];
+}
+
+async function setNet(which) {
+  if (which === "student" && !studentOk) which = "teacher";
+  if (running) return;
+  model = await loadNet(which);
+  net = which;
+  for (const b of $("net").children) b.setAttribute("aria-pressed", b.dataset.v === net);
+  const stu = net === "student";
+  $("stepsRow").hidden = stu; $("kRow").hidden = !stu; $("cfgRow").hidden = stu; $("kHint").hidden = !stu; $("tHint").hidden = stu;
+  const u = new URL(location.href);
+  if (stu) { u.searchParams.set("net", "student"); u.searchParams.set("steps", kSteps); }
+  else { u.searchParams.delete("net"); if (u.searchParams.get("steps") && +u.searchParams.get("steps") <= 4) u.searchParams.delete("steps"); }
+  history.replaceState(null, "", u);
+}
+
+function setK(k) {
+  kSteps = [1, 2, 4].includes(k) ? k : 2;
+  for (const b of $("ksteps").children) b.setAttribute("aria-pressed", +b.dataset.v === kSteps);
+  if (net === "student") { const u = new URL(location.href); u.searchParams.set("steps", kSteps); history.replaceState(null, "", u); }
 }
 
 async function main() {
@@ -254,11 +353,20 @@ async function main() {
   if (!adapter) return fail();
   device = await adapter.requestDevice({ requiredLimits: {
     maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
-    maxBufferSize: adapter.limits.maxBufferSize } });
+    maxBufferSize: adapter.limits.maxBufferSize,
+    maxStorageBuffersPerShaderStage: adapter.limits.maxStorageBuffersPerShaderStage,
+    maxComputeWorkgroupStorageSize: adapter.limits.maxComputeWorkgroupStorageSize } });
   device.lost.then((i) => { status.textContent = `GPU device lost: ${i.message}`; });
   viewer = new Viewer(device, canvas, navigator.gpu.getPreferredCanvasFormat());
-  model = await ImageDiffusion.create(device, M.dir, {}, `${WEIGHTS_BASE}/${M.dir.replace('./', '')}`);
+  model = await loadNet("teacher");
   names = model.man.names;
+  loadUpsampler();
+  log("start", { m: MK, adapter: adapter.info ? `${adapter.info.vendor} ${adapter.info.architecture}` : "" });
+  // the student switch shows only when this model has a published student
+  if (M.student) {
+    studentOk = await fetch(`${M.student}/manifest.json`, { method: "HEAD" }).then((r) => r.ok).catch(() => false);
+    $("netRow").hidden = !studentOk;
+  }
   const cap = (n) => n[0].toUpperCase() + n.slice(1);
   for (const [i, n] of names.entries()) {
     const b = document.createElement("button");
@@ -270,13 +378,32 @@ async function main() {
   // shareable settings: ?m=faces&a=man,%20smiling&steps=24&cfg=2&seed=123 (m: animals or faces; a: a class name)
   const q = q0;
   if (q.has("a") && names.includes(q.get("a"))) setCls(names.indexOf(q.get("a")));
-  for (const k of ["steps", "cfg"]) if (q.has(k)) { $(k).value = q.get(k); $(`${k}V`).textContent = $(k).value; }
+  // ?net=student&steps=1|2|4 opens the distilled student; otherwise steps and cfg set the teacher's sliders
+  const wantStudent = q.get("net") === "student" && studentOk;
+  setK(wantStudent && q.has("steps") ? +q.get("steps") : 2);
+  if (!wantStudent) for (const k of ["steps", "cfg"]) if (q.has(k)) { $(k).value = q.get(k); $(`${k}V`).textContent = $(k).value; }
+  await setNet(wantStudent ? "student" : "teacher");
+  $("net").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b || running || b.dataset.v === net) return;
+    try { await setNet(b.dataset.v); status.textContent = "Ready"; if (mode === "noise") generate(); }
+    catch (err) { status.textContent = `Error: ${err.message}`; if (window.Relay) Relay.error(`load: ${err.message}`); }
+  });
+  $("ksteps").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    setK(+b.dataset.v);
+    if (!running && mode === "noise") generate();
+  });
   if (q.has("seed")) seed = +q.get("seed");
   addEventListener("resize", resize);
   resize();
   for (const id of ["steps", "cfg", "strength", "brush", "blendAmt"]) {
     $(id).addEventListener("input", () => { $(`${id}V`).textContent = $(id).value; });
   }
+  $("size").addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    setSize(+b.dataset.v);
+    if (size === HI && !upFresh && shown && !running) await upscale();
+  });
   $("smooth").addEventListener("change", () => { draw(); ov.style.imageRendering = $("smooth").checked ? "auto" : "pixelated"; });
   $("cls").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
