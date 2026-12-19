@@ -66,6 +66,8 @@ def embed(ms: list[dict]) -> np.ndarray:
 FANOUT = Path("/mnt/skills/user/dispatching-subagents/scripts/headless_fanout.py")
 PAGE_PREFIX = "CODEX PAGE:"
 CITE = re.compile(r"\[([ms]):([0-9a-f]{8})\]")
+# Body text cites as [m:id]; the timeline, open and contradictions lists hold bare "m:id" strings.
+CITE_ANY = re.compile(r"\b([ms]):([0-9a-f]{8})\b")
 OVERSIZE_CHARS = 200_000
 TODAY = tasks.TODAY
 
@@ -176,7 +178,7 @@ def bootstrap(hub: Path, site_path: Path) -> int:
         blob = json.dumps({k: p.get(k) for k in ("summary", "body", "timeline", "open", "contradictions")})
         topics[p["topic"]] = {"title": p["title"], "section": p["section"], "related": p.get("related") or [],
                               "terms": p.get("terms") or [], "ids": ids,
-                              "sessions": sorted({i for k, i in CITE.findall(blob) if k == "s"}),
+                              "sessions": sorted({i for k, i in CITE_ANY.findall(blob) if k == "s"}),
                               "page_memory": pm.get(p["topic"]), "built": site["meta"].get("built", "2026-10-11"),
                               "dirty_since": None, "pending": 0}
     all_ids = [i for t in topics.values() for i in t["ids"]]
@@ -353,7 +355,7 @@ def assemble(hub: Path, work: Path) -> dict:
         text = store.compact(pd, {})
         blob = json.dumps({k: p.get(k) for k in ("summary", "body", "timeline", "open", "contradictions")})
         full = {i[:8]: i for i in t["ids"]}
-        refs = sorted({full[i] for k, i in CITE.findall(blob) if k == "m" and i in full})
+        refs = sorted({full[i] for k, i in CITE_ANY.findall(blob) if k == "m" and i in full})
         if t.get("page_memory"):
             old = _q("SELECT tags FROM memories WHERE id = ?", [t["page_memory"]])
             tg = tags(old[0]) if old else ["codex"]
@@ -366,7 +368,7 @@ def assemble(hub: Path, work: Path) -> dict:
         full_mid = next((x["id"] for x in _q("SELECT id FROM memories WHERE id LIKE ?", [mid[:8] + "%"])), mid)
         _q("UPDATE memories SET refs = ? WHERE id = ?", [json.dumps(refs), full_mid])
         t.update(title=p["title"], section=p["section"], terms=p.get("terms") or [], page_memory=full_mid,
-                 sessions=sorted({i for k, i in CITE.findall(blob) if k == "s" and i in cards}),
+                 sessions=sorted({i for k, i in CITE_ANY.findall(blob) if k == "s" and i in cards}),
                  built=TODAY, dirty_since=None, pending=0)
         assembled[n] = dict(pd, related=t.get("related") or [], mem_ids=[i[:8] for i in t["ids"]], verified=True)
         done.append(n)
@@ -388,7 +390,7 @@ def site(hub: Path, work: Path, site_in: Path, site_out: Path) -> dict:
     want = set()
     for n, p in assembled.items():
         blob = json.dumps({k: p.get(k) for k in ("summary", "body", "timeline", "open", "contradictions")})
-        want |= {f"{k}:{i}" for k, i in CITE.findall(blob)} | {f"m:{i}" for i in p["mem_ids"]}
+        want |= {f"{k}:{i}" for k, i in CITE_ANY.findall(blob)} | {f"m:{i}" for i in p["mem_ids"]}
         keep = {k: data["pages"][pages[n]].get(k) for k in ("draft_words",)} if n in pages else {}
         page = {k: v for k, v in p.items() if k not in ("n_mem",)} | {"n_mem": p["n_mem"]} | keep
         if n in pages:

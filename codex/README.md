@@ -65,21 +65,28 @@ prompt files, one Agent call per freed slot, cap 20.
 Steps 9 and 10 run their task files through headless `claude -p` children with
 `dispatching-subagents/scripts/headless_fanout.py` (claude-skills).
 
-## Rebuilding one page
+## Weekly update
 
-The 2026-12-19 rebuild of t036 and t141 is the procedure for refreshing a page without a full build.
-The build data in `.codex/` does not outlive its container, so the topic's sources are taken from the page itself:
-each `[m:...]` it cites, followed through `superseded_by` to the live memory, plus any new memory the
-change is about. Cards for cited `[s:...]` sessions are rewritten from the hub's session index
-(`scripts/sessions.py`, `.sessions/index.db`). The writer and verifier prompts in `tasks.py` run once per page,
-with the previous title passed in so the page keeps its subject. The markdown keeps the page's `Related:` line,
-and the stored `CODEX PAGE:` memory is superseded with `store.compact()`. One Haiku writer and one Haiku verifier per
-page, plus one call for the session cards.
+`update.py` keeps the topics fixed and rebuilds only the pages whose memories changed. A superseded member is
+replaced by its successor in the same topic. A deleted member leaves. Every live memory no topic holds joins the
+topic with the nearest centroid. The changed pages, oldest backlog first, go through the writer and verifier prompts
+above on headless Haiku children; each verified page replaces its hub markdown and supersedes its stored page memory.
+State (members, centroids, cited sessions, session cards) is private and lives in the hub under `codex/state/`.
+
+    python3 update.py run --hub /home/user/claude-workspace --max-pages 60 --max-usd 5 --commit
+    python3 update.py site --work W --site codex.json --out new.json    # then upload new.json to the site artifact
+
+A scheduled task runs it every Sunday at 23:59 New York time. The 2026-12-19 pilot rebuilt five of the largest
+topics (100K-250K characters of sources each) for $0.85 of Haiku, about $0.17 a page, in about six minutes. The first
+scan found 1,677 memories written since the October build; 457 of them were weak fits (further from every centroid
+than 95% of members are from their own), and 124 pages needed rebuilding. New subjects only join the nearest
+existing topic, so a run's weak-fit count and the oversize topics it reports say when a full rebuild is due. New
+work sessions get no cards.
 
 ## Not done
 
-- A monthly rebuild routine. The build is repeatable (`codex_export.py` then
-  steps 2–8) but not scheduled.
+- A scheduled full rebuild. The weekly update keeps pages current within the October topics; re-clustering
+  (`codex_export.py` then steps 2–8) is still run by hand.
 - Duplicate subjects. Clustering split remex across five pages and world news
   across several; a merge pass before writing would cut the
   three-pages-per-query case.
