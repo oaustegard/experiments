@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a17">
+<title>Crossfilter: brush one chart of 91,054 made-up sales accounts and every chart re-filters</title>
+<meta name="description" content="Six linked charts over 91,054 CRM accounts. A Rust ViewModel compiled to WebAssembly recounts every chart in one pass on each brush step, and Preact draws the snapshot. A worker plays the server and streams other users' edits.">
+<link rel="stylesheet" href="style.css">
+<script src="../../../gpu-bridge/web/relay.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "preact": "./vendor/preact.mjs",
+    "preact/hooks": "./vendor/hooks.mjs",
+    "@preact/signals-core": "./vendor/signals-core.mjs",
+    "@preact/signals": "./vendor/signals.mjs",
+    "htm": "./vendor/htm.mjs"
+  }
+}
+</script>
+<script>
+"use strict";
+window.CF_BUILD = "2026-12-19-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
+  .start({ page: "wasm-viewmodel-crossfilter", build: window.CF_BUILD }) || { log() {} };
+window.relay.log("page loaded", { ua: navigator.userAgent, w: innerWidth, h: innerHeight, dpr: devicePixelRatio });
+fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
+  if (!b || !b.build || b.build === window.CF_BUILD) return;
+  let tried = null;
+  try { tried = sessionStorage.getItem("cf:reloaded-for"); sessionStorage.setItem("cf:reloaded-for", b.build); } catch (e) {}
+  if (tried === b.build) return;
+  const url = new URL(location.href); url.searchParams.set("b", b.build); location.replace(url.href);
+}).catch(() => {});
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="app"><div class="boot"><div class="spin"></div><p>Loading…</p></div></div>
+<noscript><p class="boot error">This page needs JavaScript and WebAssembly.</p></noscript>
+</body>
+</html>

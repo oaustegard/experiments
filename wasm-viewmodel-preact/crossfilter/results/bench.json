@@ -1,0 +1,349 @@
+{
+ "label": "crossfilter",
+ "date": "2026-12-19T18:44:43.693Z",
+ "url": "http://127.0.0.1:8782/wasm-viewmodel-preact/crossfilter/web/",
+ "serverStartedByBench": true,
+ "wasm": {
+  "vm.wasm": {
+   "bytes": 209010,
+   "gzipBytes": 83649
+  },
+  "vm-simd.wasm": {
+   "bytes": 210929,
+   "gzipBytes": 84850
+  },
+  "pageFiles": {
+   "app.js": 25563,
+   "charts.js": 13703,
+   "vm.js": 3706,
+   "server-worker.js": 1829,
+   "world.js": 19234,
+   "style.css": 13607,
+   "index.html": 2025
+  },
+  "vendorBytes": 28283
+ },
+ "chromium": "158.0.8127.88",
+ "alive": {
+  "pageTimeMs": 2016.6,
+  "firstAutoplayFrameAtMs": 461.2,
+  "autoplayUpdatesBy2s": 75,
+  "brushNow": [
+   107000,
+   176000
+  ],
+  "feedEditsBy2s": 4,
+  "feedPulsesSeen": 4,
+  "autoplayButtonPressed": "true"
+ },
+ "timeToFirstFrameMs": 456.5,
+ "timeToFirstPaintMs": 494.2,
+ "boot": {
+  "wasm": "vm-simd.wasm",
+  "wasmInstantiateMs": 11.5,
+  "serverGenerateAndSerializeMs": 66,
+  "bookBytes": 3351465,
+  "bookGzipBytes": 928354,
+  "vmLoadMs": 43.4,
+  "rustHeapBytes": {
+   "live": 7265910,
+   "peak": 10617311
+  },
+  "wasmMemoryBytes": 11862016
+ },
+ "feed": {
+  "editsIn2sWithNoInteraction": 6,
+  "histogramChangedByFeed": true
+ },
+ "rafIdleFps": 60.004,
+ "loadAverageBefore": [
+  3.81,
+  1.71,
+  0.83
+ ],
+ "loadAverageAfter": [
+  4.38,
+  1.9,
+  0.9
+ ],
+ "cpuCount": 4,
+ "brushSweep": {
+  "durationMs": 3000,
+  "updates": 162,
+  "fps": 54,
+  "fpsFromFrameSpacing": 53.969,
+  "worstFrameGapMs": 33.5,
+  "viewModelMs": {
+   "n": 162,
+   "median": 0.7,
+   "p95": 1.2,
+   "max": 10.2,
+   "mean": 0.891
+  },
+  "snapshotBytes": {
+   "n": 162,
+   "median": 2937,
+   "p95": 2950,
+   "max": 2960,
+   "mean": 2936.198
+  },
+  "crossingMs": {
+   "n": 162,
+   "median": 0.1,
+   "p95": 0.2,
+   "max": 0.5,
+   "mean": 0.095
+  },
+  "renderMs": {
+   "n": 162,
+   "median": 2.2,
+   "p95": 6.7,
+   "max": 14,
+   "mean": 2.935
+  },
+  "updateTotalMs": {
+   "n": 162,
+   "median": 3.1,
+   "p95": 9.8,
+   "max": 14.9,
+   "mean": 3.931
+  },
+  "note": "frames are rAF-driven; each runs setBrush, the counting pass, the JSON snapshot, JSON.parse and a synchronous Preact render with the histogram and both maps redrawn. The feed keeps delivering edits during the sweep.",
+  "allThreeSweeps": [
+   {
+    "fps": 54,
+    "worstFrameGapMs": 33.5,
+    "viewModelMedianMs": 0.7,
+    "viewModelP95Ms": 1.2,
+    "renderMedianMs": 2.2,
+    "renderP95Ms": 6.7
+   },
+   {
+    "fps": 52.333,
+    "worstFrameGapMs": 33.4,
+    "viewModelMedianMs": 0.7,
+    "viewModelP95Ms": 1.4,
+    "renderMedianMs": 1.9,
+    "renderP95Ms": 7.6
+   },
+   {
+    "fps": 54,
+    "worstFrameGapMs": 50,
+    "viewModelMedianMs": 0.7,
+    "viewModelP95Ms": 1.9,
+    "renderMedianMs": 2.3,
+    "renderP95Ms": 7.4
+   }
+  ]
+ },
+ "javascriptComparison": {
+  "rows": 91054,
+  "resultsAgree": true,
+  "casesChecked": 14,
+  "disagreements": [],
+  "stepsTimed": 300,
+  "rustWasm": {
+   "n": 300,
+   "median": 0.6,
+   "p95": 0.7,
+   "max": 5.4,
+   "mean": 0.684,
+   "batchMeanMs": 0.609
+  },
+  "jsTypedArrays": {
+   "n": 300,
+   "median": 1.1,
+   "p95": 1.2,
+   "max": 1.8,
+   "mean": 1.099,
+   "batchMeanMs": 1.12
+  },
+  "jsRowObjects": {
+   "n": 300,
+   "median": 1.1,
+   "p95": 1.2,
+   "max": 1.4,
+   "mean": 1.068,
+   "batchMeanMs": 1.066
+  },
+  "rustWasmWithChartFilters": {
+   "n": 300,
+   "median": 0.3,
+   "p95": 0.4,
+   "max": 0.6,
+   "mean": 0.333,
+   "batchMeanMs": 0.332
+  },
+  "jsTypedArraysWithChartFilters": {
+   "n": 300,
+   "median": 1,
+   "p95": 1.1,
+   "max": 2.4,
+   "mean": 0.967,
+   "batchMeanMs": 1.014
+  },
+  "speedupMedianVsTypedArrays": 1.833,
+  "speedupBatchMeanVsTypedArrays": 1.839,
+  "speedupBatchMeanVsRowObjects": 1.75,
+  "textSearch": [
+   {
+    "q": "oslo",
+    "hits": 2937,
+    "jsHits": 2937,
+    "rustScanPlusPassMs": 0.88,
+    "jsScanMs": 2.075
+   },
+   {
+    "q": "berg",
+    "hits": 5104,
+    "jsHits": 5104,
+    "rustScanPlusPassMs": 0.97,
+    "jsScanMs": 1.3
+   },
+   {
+    "q": "ada berg",
+    "hits": 104,
+    "jsHits": 104,
+    "rustScanPlusPassMs": 1.2,
+    "jsScanMs": 3.105
+   },
+   {
+    "q": "graniteworks",
+    "hits": 238,
+    "jsHits": 238,
+    "rustScanPlusPassMs": 0.74,
+    "jsScanMs": 1.62
+   },
+   {
+    "q": "zzz",
+    "hits": 0,
+    "jsHits": 0,
+    "rustScanPlusPassMs": 0.615,
+    "jsScanMs": 0.32
+   },
+   {
+    "q": "a",
+    "hits": 86705,
+    "jsHits": 86705,
+    "rustScanPlusPassMs": 1.575,
+    "jsScanMs": 1.17
+   }
+  ],
+  "note": "performance.now() steps of 0.1 ms in a page that is not cross-origin isolated; batchMeanMs divides 300 steps by 300, so it is not limited by that resolution"
+ },
+ "checks": {
+  "brushedChartsAgree": {
+   "matched": 25521,
+   "stage": 25521,
+   "owner": 25521,
+   "city": 25521,
+   "histogram": 91054,
+   "histogramInsideBrush": 25521
+  },
+  "stageClick": {
+   "stageBarsUnchanged": true,
+   "selected": [
+    4
+   ],
+   "matched": 3036,
+   "wonRowsInBrush": 3036,
+   "histogramOnlyWon": true,
+   "ownerSum": 3036
+  },
+  "cityClick": {
+   "selected": [
+    0
+   ],
+   "matched": 94,
+   "cityBarsStillShowEveryCity": 32
+  },
+  "search": {
+   "query": "berg",
+   "queryHits": 5104,
+   "matched": 2,
+   "topRows": 2,
+   "everyTopRowMatches": true
+  },
+  "clearAll": {
+   "brush": null,
+   "sel": {
+    "stage": [],
+    "owner": [],
+    "city": []
+   },
+   "query": "",
+   "matched": 91054
+  }
+ },
+ "desktopScreenshot": {
+  "size": "1280x860",
+  "deviceScaleFactor": 1,
+  "brush": [
+   150000,
+   295000
+  ]
+ },
+ "autoplaySamples": [
+  [
+   0,
+   120000
+  ],
+  [
+   0,
+   128000
+  ],
+  [
+   25000,
+   131000
+  ],
+  [
+   104000,
+   174000
+  ],
+  [
+   195000,
+   237000
+  ],
+  [
+   275000,
+   316000
+  ]
+ ],
+ "autoplayStopsOnTouch": {
+  "autoplayPressed": "false",
+  "brush": [
+   146000,
+   276000
+  ]
+ },
+ "consoleErrors": [],
+ "pageErrors": [],
+ "failedRequests": [],
+ "phone": {
+  "viewport": "390x844",
+  "deviceScaleFactor": 1,
+  "autoplayWasPlaying": true,
+  "autoplayStoppedByATap": true,
+  "touchBrush": {
+   "whileDragging": [
+    114000,
+    332000
+   ],
+   "afterRelease": [
+    114000,
+    332000
+   ],
+   "afterDraggingRightHandle": [
+    114000,
+    409000
+   ],
+   "rightEdgeMovedByValue": 77000
+  },
+  "tapStageBarSelected": [
+   3
+  ],
+  "horizontalOverflow": false,
+  "pageHeightPx": 2376,
+  "consoleErrors": []
+ }
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070f">
+<title>Seat drop: buy concert seats against a crowd of bots</title>
+<meta name="description" content="A concert on sale: 60,834 seats on a canvas map, a crowd of simulated buyers, and one Rust rule compiled to WebAssembly that decides what you may click and why not. The stand-in server runs the same rule before it commits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230a0b1c%27/%3E%3Ccircle cx=%2710%27 cy=%2711%27 r=%273%27 fill=%27%23ff3d8f%27/%3E%3Ccircle cx=%2722%27 cy=%2711%27 r=%273%27 fill=%27%23c24dff%27/%3E%3Ccircle cx=%2710%27 cy=%2722%27 r=%273%27 fill=%27%2318d4f2%27/%3E%3Ccircle cx=%2722%27 cy=%2722%27 r=%273%27 fill=%27%232ee6a8%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="../../../gpu-bridge/web/relay.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "preact": "./vendor/preact.mjs",
+    "preact/hooks": "./vendor/hooks.mjs",
+    "@preact/signals-core": "./vendor/signals-core.mjs",
+    "@preact/signals": "./vendor/signals.mjs",
+    "htm": "./vendor/htm.mjs"
+  }
+}
+</script>
+<script>
+"use strict";
+window.SD_BUILD = "2026-12-19-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
+  .start({ page: "wasm-viewmodel-seats", build: window.SD_BUILD }) || { log() {} };
+fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
+  if (!b || !b.build || b.build === window.SD_BUILD) return;
+  let tried = null;
+  try { tried = sessionStorage.getItem("sd:reloaded-for"); sessionStorage.setItem("sd:reloaded-for", b.build); } catch (e) {}
+  if (tried === b.build) return;
+  const url = new URL(location.href); url.searchParams.set("b", b.build); location.replace(url.href);
+}).catch(() => {});
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="app"><div class="boot"><p>Loading the seat map…</p></div></div>
+<noscript><p class="boot error">This page needs JavaScript and WebAssembly.</p></noscript>
+</body>
+</html>

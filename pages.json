@@ -703,6 +703,30 @@
       "added": "2026-12-19",
       "path": "wasm-viewmodel-preact/web",
       "blurb": "A CRM of 91,054 made-up accounts where a Rust ViewModel compiled to WebAssembly runs every search, filter and sort and decides each button, and Preact only draws the snapshot it is handed. A Web Worker loads the same .wasm as a stand-in server and checks every command with the same Rust rule, so a stale click is refused. Each update crosses the boundary as one 4.5 KB snapshot in under 0.05 ms; a keystroke takes about 3 ms end to end. WebAssembly beat JavaScript only with SIMD and a one-buffer scan (0.63 ms against 2.21 ms for the same algorithm in JS), and the Rust rows weighed 1.8 times the JS copy."
+    },
+    {
+      "title": "Seat drop",
+      "experiment": "wasm-viewmodel-preact",
+      "added": "2026-12-19",
+      "slug": "wasm-viewmodel-seats",
+      "path": "wasm-viewmodel-preact/seats/web",
+      "blurb": "A made-up concert goes on sale: 60,834 seats on a canvas map and a crowd of simulated buyers grabbing them from the moment the page opens. A Rust rule compiled to WebAssembly decides every seat you may click and says why not (sold, held, presale tier, limit 4, not N together), and a Web Worker running the same .wasm as the server refuses the seat a bot took first. A filter keystroke re-lights the whole map in about 0.5 ms of Rust; the canvas reads seat states straight from WebAssembly memory."
+    },
+    {
+      "title": "Crossfilter",
+      "experiment": "wasm-viewmodel-preact",
+      "added": "2026-12-19",
+      "slug": "wasm-viewmodel-crossfilter",
+      "path": "wasm-viewmodel-preact/crossfilter/web",
+      "blurb": "91,054 made-up sales accounts in linked charts: brush the value histogram, click a stage, owner or city, or type a search, and every other chart re-counts. Each step is one Rust pass in WebAssembly (about 0.6 ms) and a 3 KB snapshot to Preact, while a worker streams other users' edits. The same counting in plain typed-array JavaScript took 1.1 ms, so Rust is about 1.8 times faster here, not ten."
+    },
+    {
+      "title": "Agent Board",
+      "experiment": "wasm-viewmodel-preact",
+      "added": "2026-12-19",
+      "slug": "wasm-viewmodel-kanban",
+      "path": "wasm-viewmodel-preact/kanban/web",
+      "blurb": "Eight simulated agents claim, start and submit cards on a kanban board while you act as the Lead. Drag a card and every column lights green or red with the reason from a Rust rule in WebAssembly (WIP limits, only the claimer submits, only the Lead approves, Done is final, dependencies first). A Web Worker running the same rule commits each move, so a drop a bot beat you to is refused with the versions you saw and it had."
     }
   ],
   "unlisted": {

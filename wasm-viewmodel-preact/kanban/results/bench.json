@@ -1,0 +1,177 @@
+{
+ "page": "wasm-viewmodel-preact/kanban",
+ "chromium": "158.0.8127.88",
+ "date": "2026-12-19T18:49:16.974Z",
+ "cpus": 4,
+ "cards": 345,
+ "agents": 8,
+ "columns": 5,
+ "wasmBytes": 246873,
+ "wasmGzipBytes": 93915,
+ "bookBytes": 50538,
+ "bookGzipBytes": 4619,
+ "timeToFirstFrameMs": 195,
+ "timeToRenderedMs": 176.2,
+ "serverBootMs": 16.4,
+ "firstBotMoveMs": 401.5,
+ "steady": {
+  "seconds": 12,
+  "botCommandsPerSecond": 7.08,
+  "botColumnMovesPerSecond": 2.08,
+  "updatesPerSecond": 7.66
+ },
+ "botMovesPerSecond": 2.08,
+ "updates": {
+  "n": 85,
+  "viewModelMsMedian": 0.1,
+  "viewModelMsMean": 0.141,
+  "crossingMsMedian": 0.1,
+  "crossingMsMean": 0.073,
+  "renderMsMedian": 1.3,
+  "renderMsMean": 1.674,
+  "totalMsMedian": 1.5,
+  "totalMsP95": 3.5,
+  "snapshotBytesMedian": 7073,
+  "note": "performance.now() in Chromium is coarsened to 0.1 ms with jitter, so a median of per-update values below 0.1 ms is a quantisation artefact; the means and the amortised numbers below are the reliable ones"
+ },
+ "amortised": {
+  "snapshotCallMsMedian": 0.033,
+  "offersCallMsMedian": 0.003
+ },
+ "offersForDragMsMedian": 0.003,
+ "dragVerdicts": [
+  {
+   "column": "Backlog",
+   "state": "no",
+   "text": "Review ends in Done, or back to In progress"
+  },
+  {
+   "column": "Claimed",
+   "state": "no",
+   "text": "Review ends in Done, or back to In progress"
+  },
+  {
+   "column": "In progress",
+   "state": "ok",
+   "text": "Sends it back to Halo"
+  },
+  {
+   "column": "Review",
+   "state": "here",
+   "text": ""
+  },
+  {
+   "column": "Done",
+   "state": "ok",
+   "text": "Approves it: Done is final"
+  }
+ ],
+ "drag": {
+  "firstPickRenderMs": 2.2,
+  "green": 2,
+  "red": 2,
+  "updatesWhileHolding": 8,
+  "renderMsMedian": 2.2,
+  "totalMsMedian": 2.5,
+  "offersMsMedianInPage": 0,
+  "offersMsMeanInPage": 0.025
+ },
+ "confirmedDrop": {
+  "card": 75,
+  "from": 3,
+  "targetColumn": 4,
+  "stayedUntilServerAnswered": true,
+  "afterConfirm": 4,
+  "answer": "confirmed",
+  "roundTripMs": 605.7,
+  "refusedInstead": null
+ },
+ "race": {
+  "attempts": [
+   {
+    "card": 99,
+    "stale": "Atlas changed it while you held it: it is now In progress (v3 to v4)",
+    "refusal": "Atlas got there first: it is now In progress (you saw v3, it is v4)",
+    "local": false
+   }
+  ],
+  "refusalText": "Atlas got there first: it is now In progress (you saw v3, it is v4)",
+  "heldBannerText": "Atlas changed it while you held it: it is now In progress (v3 to v4)",
+  "toastText": "Refused: Parse checkout flow (#99) to BacklogAtlas got there first: it is now In progress (you saw v3, it is v4)"
+ },
+ "refusalExample": "Atlas got there first: it is now In progress (you saw v3, it is v4)",
+ "speed8x": {
+  "updatesPerSecond": 59.8,
+  "columnMovesPerSecond": 21.3,
+  "renderMsMedian": 1.5,
+  "totalMsMedian": 1.7
+ },
+ "finalCards": 397,
+ "phone": {
+  "movesInFirst2_5s": 7,
+  "tapPick": {
+   "held": 100,
+   "lanes": [
+    {
+     "column": "Backlog",
+     "state": "no",
+     "text": "Review ends in Done, or back to In progress"
+    },
+    {
+     "column": "Claimed",
+     "state": "no",
+     "text": "Review ends in Done, or back to In progress"
+    },
+    {
+     "column": "In progress",
+     "state": "no",
+     "text": "In progress is full (6/6)"
+    },
+    {
+     "column": "Review",
+     "state": "here",
+     "text": ""
+    },
+    {
+     "column": "Done",
+     "state": "ok",
+     "text": "Approves it: Done is final"
+    }
+   ]
+  },
+  "tapPlace": {
+   "answer": "confirmed",
+   "roundTripMs": 605.5,
+   "nowIn": 4
+  },
+  "tapRed": [
+   {
+    "card": 81,
+    "to": 2,
+    "reason": "Only Delta, who claimed it, can start it",
+    "local": true
+   }
+  ],
+  "touchDrag": {
+   "card": 106,
+   "midDrag": {
+    "held": 106,
+    "dragging": true,
+    "ok": 1,
+    "no": 3
+   },
+   "answered": true,
+   "answer": "confirmed"
+  },
+  "touchDragSurvivesRemount": {
+   "card": 98,
+   "cardMovedWhileHeld": true,
+   "endedCleanly": true,
+   "refusalsAdded": 0
+  }
+ },
+ "consoleErrors": [],
+ "requestHosts": [
+  "127.0.0.1:8783"
+ ]
+}

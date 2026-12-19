@@ -6835,3 +6835,13 @@ Measured on 91,054 synthetic CRM accounts (search text of about 36 bytes per row
   [`kokoro-web`](kokoro-web/RESULTS.md) found for onnxruntime-web.
 
 See [`wasm-viewmodel-preact/RESULTS.md`](wasm-viewmodel-preact/RESULTS.md).
+- **For integer counting over typed rows, expect WebAssembly to gain less than for search.** A crossfilter pass that
+  recounts a histogram, stage, owner and city bars over 91,054 rows took a median 0.6 ms in Rust and 1.1 ms in
+  JavaScript over typed arrays (1.8 times), with JavaScript row objects about as fast as the typed arrays. The search
+  scan gained more from SIMD (10.8 times over per-row `includes`); a loop of comparisons and increments leaves SIMD
+  little to do, and V8 compiles it well.
+- **Let a canvas read per-item state straight from WebAssembly memory.** For 60,834 seats, the ViewModel keeps one
+  byte of state per seat and exports its pointer and length; the canvas wraps that as a `Uint8Array` each frame,
+  and only the panels go through a JSON snapshot. Recreate the view after `memory.grow`, which detaches the old
+  buffer. A filter keystroke re-decided every seat in 0.4 ms and a frame drew in 1.6 ms
+  (`wasm-viewmodel-preact/seats/`).

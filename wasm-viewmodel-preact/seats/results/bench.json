@@ -1,0 +1,120 @@
+{
+ "label": "seats",
+ "url": "http://127.0.0.1:8781/wasm-viewmodel-preact/seats/web/",
+ "chromium": "158.0.8127.88",
+ "date": "2026-12-19T18:55:23.012Z",
+ "seats": 60834,
+ "wasm_bytes": 275788,
+ "wasm_gzip_bytes": 108194,
+ "time_to_first_frame_ms": 82.2,
+ "wasm_instantiate_ms": 14.6,
+ "alive_2s_after_first_frame": {
+  "sale_clock_ms": 1920,
+  "sold": 634,
+  "held": 1197,
+  "buyers_active": 568
+ },
+ "presale_offer": {
+  "seat": "Sec 334 · Row N · Seat 27",
+  "offer": "Add 2 together · $75",
+  "state": "disabled",
+  "reason": "Presale: your tier opens at 20:00"
+ },
+ "filter_keystrokes": {
+  "n": 102,
+  "viewmodel_ms_median": 0.5,
+  "viewmodel_ms_p95": 0.7,
+  "viewmodel_ms_max": 0.9,
+  "rust_refresh_ms_median": 0.4,
+  "rust_refresh_ms_p95": 0.6,
+  "snapshot_bytes_median": 604,
+  "preact_render_ms_median": 0.4,
+  "preact_render_ms_p95": 0.6,
+  "lit_after_typing": {
+   "214": 663,
+   "floor": 6450,
+   "200s": 16883,
+   "100s floor": 16024,
+   "3xx": 24736,
+   "zzz": 0
+  },
+  "lit_with_no_filter": 57468,
+  "what": "ViewModel ms = vm_refresh (recompute the state byte of every seat) + vm_snapshot (serde_json in Rust) + decode + JSON.parse, per input event"
+ },
+ "canvas_render_ms_median": 1.6,
+ "canvas_render_ms_p95": 2.3,
+ "canvas_fps_median": 59.996,
+ "canvas_what": "bg + seats (pixel blocks into one Uint32Array) + glow + overlay, per requestAnimationFrame, measured inside map.frame()",
+ "vm_refresh_for_bot_deltas_ms_median": 0.4,
+ "offer_reasons_seen": [
+  "Accessible seat: needs an access code",
+  "Held by another buyer",
+  "Limit 4 per buyer (you have 2)",
+  "Not N together in this row (only k side by side)",
+  "Presale: your tier opens at 20:00",
+  "Sold"
+ ],
+ "confirmed": [
+  {
+   "action": "take",
+   "kind": "ok",
+   "round_trip_ms": 143
+  },
+  {
+   "action": "buy",
+   "kind": "ok",
+   "round_trip_ms": 143.4
+  }
+ ],
+ "cart_after": {
+  "bought": [
+   "Floor B · Row 26 · Seat 33",
+   "Floor B · Row 26 · Seat 34"
+  ],
+  "owned": 2
+ },
+ "refusal": {
+  "text": "Held by another buyer",
+  "version_stale": true,
+  "how": "a bot took the seat while the click was in flight (600 ms latency); the page's rule had offered it"
+ },
+ "refusals_all": [
+  "Held by another buyer"
+ ],
+ "sold_pct_in_desktop_screenshot": 30.118,
+ "desktop_fps_at_screenshot": 60.008,
+ "bot_commits": {
+  "live_mean_per_s": 784.744,
+  "live_peak_per_s_1s_window": 2050,
+  "live_window_sale_clock_s": [
+   0,
+   25.8
+  ],
+  "commits_total": 20216,
+  "refused_by_the_rule_total": 12145,
+  "ceiling_per_s": 6654489.796,
+  "ceiling_run": {
+   "attempts": 150000,
+   "landed": 195642,
+   "ms": 29.4
+  }
+ },
+ "phone": {
+  "viewport": "390x844 @1x, touch",
+  "first_frame_ms": 68.4,
+  "sold_pct_in_screenshot": 34.188,
+  "tapped_seat_card": [
+   "×",
+   "Sec 218 · Row U · Seat 5",
+   "Club 200s · $107",
+   "Held by another buyer v1",
+   "Add 2 together · $107",
+   "Held by another buyer",
+   "Make a bot grab this seat (try to beat it)"
+  ],
+  "map_zoom_after_tap": 6.5,
+  "fps": 59.996,
+  "note": "this page ran with ?pace=2 so the sale reached 30% in about half the time"
+ },
+ "console_errors": []
+}

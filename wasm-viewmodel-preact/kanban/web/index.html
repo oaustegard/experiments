@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b16">
+<title>Agent Board: eight simulated agents work a kanban; drag a card to see which columns take it</title>
+<meta name="description" content="Eight simulated agents work a kanban board while you act as the Lead. A Rust ViewModel compiled to WebAssembly decides every move; Preact only draws what it hands over. Drag a card and every column lights green or red, with the rule's reason.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="../../../gpu-bridge/web/relay.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "preact": "./vendor/preact.mjs",
+    "preact/hooks": "./vendor/hooks.mjs",
+    "@preact/signals-core": "./vendor/signals-core.mjs",
+    "@preact/signals": "./vendor/signals.mjs",
+    "htm": "./vendor/htm.mjs"
+  }
+}
+</script>
+<script>
+"use strict";
+window.KB_BUILD = "2026-12-19-a";   // keep equal to build.json
+window.relay = (window.Relay && typeof Relay.start === "function" ? Relay : { start() { return this; }, log() {} })
+  .start({ page: "wasm-viewmodel-kanban", build: window.KB_BUILD }) || { log() {} };
+fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
+  if (!b || !b.build || b.build === window.KB_BUILD) return;
+  let tried = null;
+  try { tried = sessionStorage.getItem("kb:reloaded-for"); sessionStorage.setItem("kb:reloaded-for", b.build); } catch (e) {}
+  if (tried === b.build) return;
+  const url = new URL(location.href); url.searchParams.set("b", b.build); location.replace(url.href);
+}).catch(() => {});
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="app"><div class="boot"><i></i><p>Starting the board…</p></div></div>
+<noscript><p class="boot error">This page needs JavaScript and WebAssembly.</p></noscript>
+<div id="fly" aria-hidden="true"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+</body>
+</html>

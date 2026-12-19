@@ -94,6 +94,27 @@ mostly because V8 shares this data's repeated strings. Phones and unique real na
    that runs the same rule before it commits, and it measures the boundary and the search against JavaScript. Three
    web searches found no published Preact shell for a WebAssembly view model.
 
+10. **Three richer pages use the same split: a seat map, linked charts and an agent board.**
+   Each has its own Rust crate, a worker that runs the same `.wasm` as the server, and a Preact view; none commits a
+   change before the worker confirms it. The seat drop draws 60,834 seats <!-- @evidence[[seats/results/bench.json#seats]] -->
+   on a canvas that reads three per-seat byte arrays straight from WebAssembly memory, so the seat states never
+   cross as JSON. A filter keystroke re-decides every seat in a median 0.4 ms of Rust <!-- @evidence[[seats/results/bench.json#filter_keystrokes.rust_refresh_ms_median]] -->
+   and the canvas draws a frame in 1.6 ms. <!-- @evidence[[seats/results/bench.json#canvas_render_ms_median]] -->
+   The crossfilter page recounts every chart in one Rust pass per brush step, a median 0.7 ms in the page, <!-- @evidence[[crossfilter/results/bench.json#brushSweep.viewModelMs.median]] -->
+   and sends a snapshot of 2,937 bytes. <!-- @evidence[[crossfilter/results/bench.json#brushSweep.snapshotBytes.median]] -->
+   On the agent board, the green or red verdict for every column during a drag costs 0.003 ms. <!-- @evidence[[kanban/results/bench.json#offersForDragMsMedian]] -->
+11. **For counting, Rust in WebAssembly was 1.8 times as fast as JavaScript over typed arrays, not ten.**
+   The crossfilter aggregation over 91,054 rows took a median 0.6 ms in Rust <!-- @evidence[[crossfilter/results/bench.json#javascriptComparison.rustWasm.median]] -->
+   and 1.1 ms in JavaScript over typed arrays, <!-- @evidence[[crossfilter/results/bench.json#javascriptComparison.jsTypedArrays.median]] -->
+   with identical counts in all 14 filter cases checked. <!-- @evidence[[crossfilter/results/bench.json#javascriptComparison.casesChecked]] -->
+   Rows as JavaScript objects were no slower than typed arrays here. The loop is integer comparisons and increments,
+   which V8 compiles well; the search scan gained more from SIMD (finding 2).
+12. **The server's version check is what a user sees when a bot wins a race.**
+   On the seat map, at 600 ms latency, a bot took a seat while the click was in flight and the worker answered
+   "Held by another buyer", marked stale. <!-- @evidence[[seats/results/bench.json#refusal.text]] -->
+   On the agent board the refusal names both versions: "Atlas got there first: it is now In progress (you saw v3, it is v4)". <!-- @evidence[[kanban/results/bench.json#race.refusalText]] -->
+   The page's own rule had offered both moves, so only the server could refuse them.
+
 ## Method
 
 **Fixture.** `generate(seed 20261219, 91,054)` in `vm/src/lib.rs` builds each account from 40 first names, 40 last
@@ -167,6 +188,17 @@ node --expose-gc bench/intern.js > results/intern.json
 
 The page also accepts `?n=` for the account count, `?seed=`, and `?wasm=vm.wasm` to force the build without SIMD.
 
+**The three richer pages.** `seats/`, `crossfilter/` and `kanban/` each hold `vm/` (a Rust crate with its own
+tests), `build.sh`, `web/` and `bench/measure.cjs`, which serves the repository root, drives the page in headless
+Chromium and writes `results/bench.json` and two screenshots. The seat drop's rule is in `seats/vm/src/rule.rs`
+(sold, held, presale tier until 20:00 on the sale clock, accessible seats, 4 per buyer, N side by side in one row),
+and `transition` calls `offer` before it writes. The crossfilter page reuses the first page's generator and SIMD
+scan, and its bench times the same aggregation in JavaScript over typed arrays and over row objects. The agent
+board's rule (WIP limits per column and per agent, only the claimer starts and submits, only the Lead approves,
+Done is final, dependencies first) is in `kanban/vm/src/lib.rs`. To reproduce one: `cd seats && (cd vm && cargo
+test --release) && ./build.sh && NODE_PATH=$(npm root -g) node bench/measure.cjs`; the bench starts its own
+server on port 8781, 8782 or 8783.
+
 ## Log
 
 ### Round 1 — 2026-12-19: prototype and the first comparison
@@ -192,3 +224,12 @@ the snapshot carries 26 rows, not 40, and that SIMD also beats `includes` per ro
 | per-row `contains` / `includes` | 9.20 | 9.44 | 6.78 |
 | per-row `Finder` | 3.36 | 8.22 | n/a |
 | one-buffer scan | 0.63 | 3.53 | 2.21 |
+
+### Round 3 — 2026-12-19: a seat map, linked charts and an agent board
+
+Oskar found the first page unconvincing ("a list with a preview. Yawn") and asked for all three of the richer demos
+proposed: a seat drop, a crossfilter dashboard and an agent kanban. Three builders worked in parallel, one crate and
+page each. The crossfilter comparison came out at 1.8 times, well below the search's 10.8 times, because the
+counting loop has no string work for SIMD to speed up. The crossfilter sweep held 54 fps rather than 60 while the
+other two benches ran on the same four CPUs. The seat page dropped CSS `backdrop-filter` and `mix-blend-mode` over
+the canvas, which cost it about two thirds of its frame rate in headless software rendering.
