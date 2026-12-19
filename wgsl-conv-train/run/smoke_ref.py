@@ -13,7 +13,7 @@ import torch  # noqa: E402
 import reference as R  # noqa: E402
 
 OUT = R.HERE / "fixtures" / "smoke"
-STEPS, BS, SEED, LIM, NHOLD = 3, 8, 0, 800, 5
+STEPS, BS, SEED, LIM, NHOLD = 3, 2, 0, 800, 3
 
 
 def main():
@@ -23,6 +23,11 @@ def main():
     small = train[train < LIM]
     idx, flip, sigma, blur = R.make_schedule(SEED, STEPS, BS)
     idx = small[idx.astype(np.int64) % len(small)].astype(np.uint32)
+    # Step 1 is clean (no noise, no blur): its Adam step is sign-like on zero-initialized layers, and L1's sign(Y - T)
+    # flips on pixels where the 1-ulp-different blur/noise (GPU vs numpy) lands |Y - T| ~ 0, which then flips a weight by
+    # 2 lr and moves later losses by 1e-4. The degradation itself is checked on the batch below instead.
+    sigma[0] = 0
+    blur[0] = 0
     for nm, v in (("idx", idx), ("flip", flip), ("sigma", sigma), ("blur", blur)):
         v.tofile(OUT / f"{nm}.bin")
     print("flip", flip.tolist(), "\nsigma", np.round(sigma, 4).tolist(), "\nblur", blur.tolist())
@@ -45,7 +50,13 @@ def main():
         torch.nn.utils.clip_grad_norm_(G.parameters(), R.CLIP)
         opt.step()
         losses.append(float(loss))
+        if t == 0:
+            R.to_flat(ent, torch.float32).numpy().tofile(OUT / "params_step1.f32.bin")
         print("step", t + 1, losses[-1])
+    # the degraded step-2 batch (noise + blur) as numpy builds it, to check the GPU data path elementwise
+    lo1, hi1 = R.plan_batch(data, (idx, flip, sigma, blur), 1, SEED)
+    lo1.numpy().tofile(OUT / "batch1_lo.f32.bin")
+    hi1.numpy().tofile(OUT / "batch1_hi.f32.bin")
     # holdout PSNR of params0 (upsample.py's psnr: clamp, mse over CHW, 10 log10(4 / mse), mean over images)
     hids = hold[hold < LIM][:NHOLD]
     G0 = R.Upsampler().eval().requires_grad_(False)

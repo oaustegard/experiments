@@ -457,7 +457,7 @@ class Data:
             man = SHARDS / "manifest.json"
             if man.exists():
                 m = json.loads(man.read_text())
-                files = [f["name"] if isinstance(f, dict) else f for f in m["shards"]] if "shards" in m else None
+                files = [f["file"] if isinstance(f, dict) else f for f in m["shards"]] if "shards" in m else None
                 if files and all((SHARDS / f).exists() for f in files):
                     self.kind, self.m, self.files = "shards", m, files
                     self.per = m["per_shard"]

@@ -1,0 +1,133 @@
+// Time-boxed training loop and holdout evaluation on ConvTrainer, plus the headless smoke (train_run:smoke).
+//
+//   train(device, io, cfg) -> { state, loss[], ms_per_step, steps_done, evals[] }
+//   evalHoldout(trainer, params, holdoutIdx, ctx) -> mean PSNR (dB) of the net on holdout images
+//
+// cfg: { schedule: { idx, flip, sigma, blur } (typed arrays [steps_total * bs], or { dir } of idx/flip/sigma/blur .bin
+//        files read through io.fetchBytes), seed (noise seed of the schedule), bs, micro (images per micro-batch,
+//        divides bs), lr, steps (to run), minutes (wall-clock box), params0 | state { params, m, v, ema, step },
+//        readEvery (steps per loss readback, default 16), evalEvery + holdout (idx array) + evalN, evalOn
+//        ("ema" | "params"), cache (Map from loadShards, reused across calls), shardBase, manifest }
+// A step is global: state.step is the schedule row the next step uses and Adam's step count, so a returned state
+// resumes the same trajectory. Per step: zero grads, micro-batches accumulate (loss and gradient scaled by the
+// full batch), clip + Adam, EMA with d = min(0.999, (1 + t) / (10 + t)), as run/reference.py traj.
+import { createUpsampler } from "./upsampler.js";
+import { ConvTrainer } from "./convnet.js";
+import { loadShards, shardsFor, BatchAssembler } from "./data.js";
+
+async function scheduleArrays(io, sch) {
+  if (!sch.dir) return sch;
+  const get = async (n, T) => new T(await io.fetchBytes(`${sch.dir}/${n}.bin`));
+  return { idx: await get("idx", Uint32Array), flip: await get("flip", Uint32Array),
+    sigma: await get("sigma", Float32Array), blur: await get("blur", Uint32Array) };
+}
+
+// Mean PSNR over holdoutIdx (global image indices; their shards must be loaded in ctx.cache). The trainer's N is
+// the chunk size; the last chunk is padded by repeating its first image and the padding is ignored.
+// ctx: { cache, assembler? }. PSNR as upsample.py: clamp to [-1, 1], mse over CHW, 10 log10(4 / mse), mean over images.
+export async function evalHoldout(trainer, params, holdoutIdx, ctx) {
+  const N = trainer.N, CHW = 3 * 256 * 256;
+  const asm = ctx.assembler?.bs === N ? ctx.assembler : new BatchAssembler(trainer, ctx.cache, { bs: N });
+  trainer.setParams(params, { ema: false });
+  const OUT = trainer.buf("psnr", N);
+  const zeros = new Uint32Array(N), sig = new Float32Array(N);
+  const psnr = [];
+  for (let s = 0; s < holdoutIdx.length; s += N) {
+    const ids = Array.from({ length: N }, (_, i) => holdoutIdx[Math.min(s + i, holdoutIdx.length - 1)]);
+    const valid = Math.min(N, holdoutIdx.length - s);
+    await asm.assemble({ ids, flip: zeros, sigma: sig, blur: zeros, degrade: false });
+    await asm.toTrainer(trainer, 0, N);
+    trainer.recordForward();
+    trainer.op("sqdiff_img", [trainer.out.buf, trainer.T, OUT], { N, CHW }, N);
+    const sq = await trainer.read(OUT, N);
+    for (let i = 0; i < valid; i++) psnr.push(10 * Math.log10(4 / (sq[i] / CHW)));
+  }
+  OUT.destroy();
+  return psnr.reduce((a, b) => a + b, 0) / psnr.length;
+}
+
+export async function train(device, io, cfg) {
+  const { bs, micro = bs, lr = 2e-4, steps, minutes = Infinity, seed = 0, evalEvery = 0, holdout = null, evalN = 4,
+    evalOn = "ema", shardBase = "fixtures/shards" } = cfg;
+  if (bs % micro) throw new Error(`micro ${micro} does not divide bs ${bs}`);
+  const nm = bs / micro;
+  const sch = await scheduleArrays(io, cfg.schedule);
+  const st = cfg.state ?? { params: cfg.params0, step: 0 };
+  if (!st.params) throw new Error("train: params0 or state.params");
+  const t0step = st.step ?? 0, end = t0step + steps;
+  if (sch.idx.length < end * bs) throw new Error(`schedule has ${sch.idx.length / bs} steps, need ${end}`);
+  const cache = cfg.cache ?? new Map();
+  const used = new Set();
+  for (let i = t0step * bs; i < end * bs; i++) used.add(sch.idx[i]);
+  const { manifest } = await loadShards(device, io, { ids: shardsFor(cache.manifest ?? cfg.manifest ?? await io.fetchJson(`${shardBase}/manifest.json`), used),
+    base: shardBase, manifest: cfg.manifest ?? null, cache });
+  if (evalEvery && holdout) await loadShards(device, io, { ids: shardsFor(manifest, holdout), base: shardBase, manifest, cache });
+
+  const tr = await createUpsampler(device, { N: micro });
+  const asm = new BatchAssembler(tr, cache, { bs });
+  tr.setParams(st.params, { ema: false });
+  const wb = (b, a) => device.queue.writeBuffer(b, 0, a);
+  wb(tr.EMA, st.ema ?? st.params);
+  if (st.m) { wb(tr.AM, st.m); wb(tr.AV, st.v); }
+  const readEvery = Math.max(1, Math.min(cfg.readEvery ?? 16, Math.floor(64 / nm)));
+  const inv = 1 / (bs * 3 * 256 * 256);
+  const loss = [], evals = [];
+  let evalTr = null, t = t0step;
+  const T0 = performance.now();
+  const doEval = async () => {
+    evalTr ??= await createUpsampler(device, { N: evalN, train: false });
+    const p = await tr.read(evalOn === "ema" ? tr.EMA : tr.PRM);
+    const psnr = await evalHoldout(evalTr, p, holdout, { cache });
+    evals.push({ step: t, psnr, on: evalOn });
+    io.log?.(`eval step ${t}: ${psnr.toFixed(3)} dB`);
+  };
+  while (t < end && performance.now() - T0 < minutes * 60000) {
+    const nb = Math.min(readEvery, end - t);
+    for (let k = 0; k < nb; k++) {
+      const rows = (a) => a.subarray(t * bs, (t + 1) * bs);
+      tr.zeroGrad();
+      await asm.assemble({ ids: rows(sch.idx), flip: rows(sch.flip), sigma: rows(sch.sigma), blur: rows(sch.blur), seed, step: t });
+      for (let m = 0; m < nm; m++) {
+        await asm.toTrainer(tr, m * micro, micro);
+        tr.recordAccumulate({ inv, slot: k * nm + m });
+      }
+      tr.adamStep({ lr, step: t + 1 });
+      tr.recordEma(ConvTrainer.emaDecay(t));
+      t++;
+    }
+    const l = await tr.read(tr.LOSS, nb * nm);
+    for (let k = 0; k < nb; k++) { let s = 0; for (let m = 0; m < nm; m++) s += l[k * nm + m]; loss.push(s); }
+    io.log?.(`step ${t}/${end} loss ${loss[loss.length - 1].toFixed(6)} ${((performance.now() - T0) / loss.length).toFixed(0)} ms/step`);
+    if (evalEvery && holdout && Math.floor(t / evalEvery) > Math.floor((t - nb) / evalEvery)) await doEval();
+  }
+  const state = { params: await tr.read(tr.PRM), m: await tr.read(tr.AM), v: await tr.read(tr.AV), ema: await tr.read(tr.EMA), step: t };
+  return { state, loss, ms_per_step: (performance.now() - T0) / Math.max(1, loss.length), steps_done: loss.length, evals, cache };
+}
+
+// ---- headless smoke: fixtures/smoke (run/smoke_ref.py) + fixtures/shards 0-1 + fixtures/traj/params0 -----------------
+export async function smoke(device, io) {
+  const sch = await io.fetchJson("fixtures/smoke/schedule.json"), exp = await io.fetchJson("fixtures/smoke/expected.json");
+  const params0 = new Float32Array(await io.fetchBytes("fixtures/traj/params0.f32.bin"));
+  const cache = new Map();
+  const r = await train(device, io, { schedule: { dir: "fixtures/smoke" }, seed: sch.seed, bs: sch.bs, micro: sch.bs / 2,
+    steps: sch.steps, params0, cache, readEvery: 1 });
+  // the GPU data path against numpy's on step 2 (noise on both images, blur on one): elementwise
+  const bs = sch.bs, ids = Array.from(new Uint32Array(await io.fetchBytes("fixtures/smoke/idx.bin"))).slice(bs, 2 * bs);
+  const col = async (n, T) => Array.from(new T(await io.fetchBytes(`fixtures/smoke/${n}.bin`))).slice(bs, 2 * bs);
+  const dtr = await createUpsampler(device, { N: bs, train: false });
+  const asm = new BatchAssembler(dtr, cache, { bs });
+  await asm.assemble({ ids, flip: await col("flip", Uint32Array), sigma: await col("sigma", Float32Array), blur: await col("blur", Uint32Array), seed: sch.seed, step: 1 });
+  const gl = await dtr.read(asm.LO), gh = await dtr.read(asm.TGT);
+  const nl = new Float32Array(await io.fetchBytes("fixtures/smoke/batch1_lo.f32.bin")), nh = new Float32Array(await io.fetchBytes("fixtures/smoke/batch1_hi.f32.bin"));
+  const maxd = (a, b) => a.reduce((m, v, i) => Math.max(m, Math.abs(v - b[i])), 0);
+  const dataLo = maxd(gl, nl), dataHi = maxd(gh, nh);
+  const rel = r.loss.map((l, i) => Math.abs(l - exp.loss[i]) / Math.abs(exp.loss[i]));
+  // holdout eval on params0 (the same params torch scored), chunks of 2 so the last chunk is padded
+  const tr = await createUpsampler(device, { N: 2, train: false });
+  await loadShards(device, io, { ids: [0, 1], cache });
+  const psnr = await evalHoldout(tr, params0, exp.holdout, { cache });
+  const dPsnr = Math.abs(psnr - exp.psnr);
+  const ok = rel.every((x) => x <= 1e-5) && dPsnr <= 0.01 && dataLo <= 1e-5 && dataHi <= 1e-6 && r.state.step === sch.steps && r.state.params.every(Number.isFinite);
+  return { ok, dataLo, dataHi, loss: r.loss, torch_loss: exp.loss, rel, psnr, torch_psnr: exp.psnr, dPsnr, ms_per_step: r.ms_per_step,
+    steps_done: r.steps_done };
+}
