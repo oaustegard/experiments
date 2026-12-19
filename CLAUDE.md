@@ -192,13 +192,15 @@ other 86 predate the rule and fail the lint until retrofitted.
    hand. The deploy needs the repo secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`; a
    failed run shows its error in the "Deploy changed files to Cloudflare Pages" step. A file over 25 MiB fails the
    build (Cloudflare's per-file limit), so weights go to R2 (step 5).
-   The index also lists the 2027 set: `pages_site.py` merges the `pages.json` that oaustegard/experiment27 commits
-   (its pages live at experiment27.austegard.com), and the workflow runs hourly to pick up new ones.
+   Experiments started in 2027 or later live in oaustegard/experiment27, whose pages are served at
+   experiment27.austegard.com. The index here lists them too, marked 2027: `pages_site.py` merges the
+   `pages.json` that experiment27 commits to its `main`, and `pages.yml` also runs hourly to pick up new ones. If
+   that file cannot be read, the build warns and the index says the 2027 list is unavailable.
    **Links:** write a page's links relative to the page. A root-relative `/x` means experiments.austegard.com/x;
    austegard.com's own pages and assets need the full `https://austegard.com/...` URL. Pages written before
-   2026-12-19 name `https://austegard.com/experiments/...` or `/experiments/...`; the build rewrites those to this
-   site, and those old addresses redirect here. Do not run `pages-legacy.yml`: it rebuilds those redirects and
-   was needed once. The generated `https://experiments.austegard.com/` is the site's one
+   2026-12-19 name `https://austegard.com/experiments/...` or `/experiments/...`; the build rewrites those to
+   experiments.austegard.com, and the old addresses redirect to it. `pages-legacy.yml` rebuilds those frozen
+   redirects at the old address; never run it. The generated `https://experiments.austegard.com/` is the site's one
    Experiments page (the old hand-picked Lab district redirects there), and the Experiments card on austegard.com's
    home page and `/tools.html` is synced from it daily. Give every entry `added` (YYYY-MM-DD, the day the page first
    shipped): both lists are newest first, and `test_every_page_has_an_added_date` fails without it. Listing is opt-in: a file, a list
