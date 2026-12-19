@@ -11,6 +11,9 @@ Firefox 141+. Pick an animal (or a kind of face) and press Generate to watch the
 "Start from: A picture" lets you upload a photo, start a sketch, or reuse the result; Strength sets how far
 the result may move from that picture (low stays close, 1 keeps only the rough layout). The "Mark to redo"
 brush paints the part to regenerate while the rest stays fixed, and "Blend with" mixes two classes. The
+Speed "Fast" switches the animal model to a distilled student that draws in 1, 2 or 4 steps
+(`?net=student&steps=2`), Size 256×256 enlarges every picture with a small upsampler, and Live animates
+one animal morphing into the next (`?net=student&steps=1&live=1`). The
 page downloads the trained weights, 46.5 MB per model, from Cloudflare R2:
 `https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/wgsl-image-diffusion/model/weights.bin` (animals) and
 `.../model-faces/weights.bin` (faces). Each model's tensor names, offsets and shapes are in `web/model/manifest.json` and
@@ -20,21 +23,17 @@ page downloads the trained weights, 46.5 MB per model, from Cloudflare R2:
 
 ## Answer
 
-Oskar Austegard, who runs this repo, asked whether the earlier `wgsl-diffusion` experiment, a small
-model that makes seamless textures in the browser, could make images instead, and what that would take.
-It can. Textures repeat, so a network that sees only nearby pixels suffices; a face needs distant parts to
-agree (left eye with right), which takes self-attention, more channels and 3 to 30 times its 5,640 training
-images; the runtime needed little beyond an attention kernel.
+Oskar Austegard, who runs this repo, asked whether the earlier `wgsl-diffusion` experiment, which makes
+seamless textures in the browser, could make images, and later whether the result could be distilled to
+1–4 steps and enlarged. Both work; faces needed self-attention, and the runtime little beyond an attention kernel.
 
-A 23.2M-parameter U-Net with attention at 16×16 and 8×8, trained for 60,000 steps (about 4 hours and 27
-Colab compute units per model), draws a 64×64 animal face in 401 ms for 24 guided denoising steps on a Mac. <!-- @evidence[[results/mac_afhq.json#outputs.runs.1.total_ms]] -->
-A fixed-noise sample there matches PyTorch's at 77.5 dB PSNR. <!-- @evidence[[results/mac_vs_torch_afhq.json#psnr_db]] -->
-FID-5k (how far 5,000 samples sit from the training set in an image classifier's feature space; lower is
-better) is 7.66 for the animals <!-- @evidence[[results/afhq_eval.jsonl#5.fid]] -->
-and 8.85 for the faces at 48 steps, <!-- @evidence[[results/celeba_eval.jsonl#4.fid]] -->
-against floors of 1.45 and 2.55 (5,000 real images: the best possible), <!-- @evidence[[results/afhq_floor.json#fid]] --> <!-- @evidence[[results/celeba_floor.json#fid]] -->
-and neither model copies training photos. The page steers without retraining: start from a
-picture, redo a painted-over part, blend classes.
+A 23.2M-parameter U-Net draws a 64×64 animal face in 401 ms for 24 guided steps on a Mac, matching PyTorch at 77.5 dB PSNR. <!-- @evidence[[results/mac_afhq.json#outputs.runs.1.total_ms]] --> <!-- @evidence[[results/mac_vs_torch_afhq.json#psnr_db]] -->
+FID-5k (lower is better) is 7.66 for animals and 8.85 for faces, against floors of 1.45 and 2.55, with no copied training photos. <!-- @evidence[[results/afhq_eval.jsonl#5.fid]] --> <!-- @evidence[[results/celeba_eval.jsonl#4.fid]] -->
+
+A distilled student draws in 1, 2 or 4 steps at FID-2k 11.20, 9.22 and 10.84, against 11.32 for the 24-step teacher; <!-- @evidence[[results/distill/fid_b2.jsonl#1.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#3.fid]] -->
+on the Mac that is 14 to 43 ms instead of 404. <!-- @evidence[[results/demo_mac_final.json#runs.3.median_ms]] -->
+A 0.64M-parameter upsampler enlarges to 256×256 at LPIPS 0.094 (bicubic: 0.414), <!-- @evidence[[results/upsampler/eval_up1.json#upsampler.lpips]] -->
+and the page animates one animal morphing into the next at 53 frames a second. <!-- @evidence[[results/live_mac.json#1.fps]] -->
 
 ## Findings
 
@@ -46,6 +45,13 @@ picture, redo a painted-over part, blend classes.
 6. **The animal model does not copy training photos.** In Inception feature space the median sample is 7.13 from its nearest training image, against 6.41 between a training image and its nearest other one, and none of 1,000 samples is closer to a training image than the closest 1% of real pairs (Round 3, `results/afhq_copy_check.json`; the 24 closest pairs are in `results/afhq_copy_check.png`). <!-- @evidence[[results/afhq_copy_check.json#gen_nn_median]] --> <!-- @evidence[[results/afhq_copy_check.json#real_nn_median]] -->
 7. **Face quality, FID-5k against all 162,770 training images:** 8.85 at guidance 2 with 48 steps, against 13.36 with 24 steps (no 12-step run); 13.19 at guidance 1.5 and 14.47 at 3 with 24 steps (Round 4, `results/celeba_eval.jsonl`). The floor is 2.55. Doubling the steps helps the faces far more than the animals (13.36 to 8.85 against 8.50 to 7.66), so the page's default went from 24 to 40 steps (about 0.67 s on the Mac, by the measured 16.7 ms per step). No copying either: median nearest-training distance 8.55 against 8.32 for real pairs, and no sample nearer than the closest 1% of real pairs (`results/celeba_copy_check.json`). <!-- @evidence[[results/celeba_eval.jsonl#4.fid]] --> <!-- @evidence[[results/celeba_eval.jsonl#2.fid]] --> <!-- @evidence[[results/celeba_floor.json#fid]] --> <!-- @evidence[[results/celeba_copy_check.json#gen_nn_median]] -->
 8. **Steering needs no retraining.** Three changes to the sampler alone: start part-way through denoising from your picture with noise added (how far is the strength); after every step, put the unmarked pixels back to your picture with the matching amount of noise, so only the marked part is generated; and average two classes' embeddings. The network is untouched; a case with all three matches PyTorch at 2e-6 relative error in f32 (Round 5, `web/_test.html`, `run/test_gpu.mjs`).
+
+9. **The distilled student beats its 24-step teacher at every step count.** FID-2k, 2,000 class-balanced samples from each against all 15,803 training images, in the same Kaggle run: student 11.20 at 1 step, 9.22 at 2 and 10.84 at 4; teacher 11.32 at 24 steps with guidance 1.5 (Round 6, `results/distill/fid_b2.jsonl`). Two steps is the best setting; four are no better. <!-- @evidence[[results/distill/fid_b2.jsonl#0.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#1.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#2.fid]] --> <!-- @evidence[[results/distill/fid_b2.jsonl#3.fid]] -->
+10. **A stronger GAN term and faster learning rates won at equal training.** After about 3,100 generator steps each, the default settings (GAN weight 3e-3, learning rates 1e-5) gave 13.58, 10.79 and 11.64 at 1, 2 and 4 steps; GAN weight 1e-2 with learning rates 2e-5 gave 12.46, 9.85 and 10.32 (Round 6, `results/distill/fid_a1.jsonl`, `fid_b1.jsonl`). The final student is the second run continued to 6,060 steps. <!-- @evidence[[results/distill/fid_a1.jsonl#0.fid]] --> <!-- @evidence[[results/distill/fid_b1.jsonl#0.fid]] --> <!-- @evidence[[results/distill/fid_b1.jsonl#2.fid]] -->
+11. **On the Mac the student takes 13.8, 23.4 and 43.4 ms at 1, 2 and 4 steps, against 403.6 ms for the teacher's 24 guided steps,** running the page's own `diffusion.js` (Round 8, `bridge/demo_job.js`, `results/demo_mac_final.json`). From the same noise its 2-step sample matches PyTorch at 66.1 dB PSNR. <!-- @evidence[[results/demo_mac_final.json#runs.0.median_ms]] --> <!-- @evidence[[results/demo_mac_final.json#runs.3.median_ms]] --> <!-- @evidence[[results/demo_mac_final.json#student2_psnr_db]] -->
+12. **The upsampler trades a little PSNR for far lower LPIPS.** On 500 held-out AFHQ photos (64×64 in, the real 256×256 as target), L1 + LPIPS + GAN training gives PSNR 26.92 and LPIPS 0.094; bicubic gives 26.94 and 0.414 (Round 7, `results/upsampler/eval_up1.json`). Trained on L1 alone, the same network reaches 28.37 dB but LPIPS 0.299, sharper numbers on a blurrier picture (`../wgsl-conv-train/results/eval_mac_long_ema_30000.json`). <!-- @evidence[[results/upsampler/eval_up1.json#upsampler.psnr]] --> <!-- @evidence[[results/upsampler/eval_up1.json#bicubic.psnr]] --> <!-- @evidence[[../wgsl-conv-train/results/eval_mac_long_ema_30000.json#upsampler.psnr]] --> <!-- @evidence[[../wgsl-conv-train/results/eval_mac_long_ema_30000.json#upsampler.lpips]] -->
+13. **The upscale costs 6.6 ms on the Mac and matches PyTorch to 9.1e-7** (largest absolute pixel difference, values in [-1, 1]) on the student's own 64×64 output (Round 8, `results/demo_mac_final.json`). <!-- @evidence[[results/demo_mac_final.json#runs.1.upscale_median_ms]] --> <!-- @evidence[[results/demo_mac_final.json#upscale_max_abs]] -->
+14. **Live mode's frame loop runs at 82 frames/s at one step and 64×64, 53 with the upscale to 256, 33 at two steps and 20 at four** (Round 8, `bridge/live_job.js`, `results/live_mac.json`; the GPU work of a frame, without drawing to the screen). The background and pose move smoothly between keyframes, but the species changes within a frame or two near the midpoint: a blend of two class embeddings gives one animal or the other, rarely a hybrid (`results/live_morph_strip.jpg`). <!-- @evidence[[results/live_mac.json#0.fps]] --> <!-- @evidence[[results/live_mac.json#1.fps]] --> <!-- @evidence[[results/live_mac.json#3.fps]] --> <!-- @evidence[[results/live_mac.json#5.fps]] -->
 
 ## Method
 
@@ -100,6 +106,33 @@ packed-f16 activations, liveness-based buffer reuse) plus:
   than the FID-50k papers report; compare it with the floor here, not with published numbers.
 - **The page:** `run/ui_check.mjs` drives the steering controls in headless Chromium.
 
+**Distillation** (`train/distill.py`, run on Kaggle through `run/kaggle_distill.py`). DMD2 with a GAN
+head. Three copies of the teacher's U-Net: the teacher itself, frozen, as the real score (guidance 1.5);
+the student, which takes x_t at t in {1, 0.75, 0.5, 0.25} and returns v, so the page's Euler sampler runs
+it unchanged with steps = 1, 2 or 4 and guidance 1; and a fake score trained with the teacher's loss on the
+student's samples. The student's loss is the DMD gradient (fake score's x₀ minus the real score's, per
+sample normalised) plus a non-saturating GAN term from a head on the fake score's 256×8×8 bottleneck. The
+head is built from magnitude-preserving layers (arXiv 2612.25388: centred, l2-normalised weights
+renormalised after every update, MP leaky ReLU, MP residual sums), with R1 and ADA-style augmentation whose
+probability adapts to keep the head's real-image sign near 0.6, since AFHQ is only 15,803 images. Batch 32
+per GPU on Kaggle's two T4s in fp16, two fake-score updates per student update, EMA 0.999. A 300-step pilot
+ran every stage including checkpoint and FID; each later leg ran 2.5 hours and resumed the last.
+FID-2k uses clean-fid's Inception features with a Fréchet distance computed here (clean-fid's own sqrtm
+call fails on current scipy). The student keeps the teacher's architecture, so it needed no new kernels.
+
+**Upsampler** (`train/upsample.py`, `web/sr/`). 64×64 in, 256×256 out: a 3→64 conv, six residual blocks at
+64×64, nearest 2× upsampling, two blocks at 128×128, another 2×, blocks of 64→32 and 32 at 256×256, then
+GroupNorm, SiLU and a conv to 3 channels added to the input upsampled 4× (nearest), so it learns only the
+missing detail; 644,227 parameters. Trained on AFHQ's 512×512 photos reduced to 64 and 256 (the 64 with
+mild noise or blur half the time, since it will be fed generated pictures), with L1 + LPIPS (AlexNet) and,
+after 800 steps, a GAN term from the same kind of MP head. On the page it runs on the conv kernels of
+`oaustegard/webgpu-kit` v0.3.0 (vendored in `web/webgpu-kit/`) through `wgsl-conv-train`'s `ConvTrainer`;
+`run/sr_check.mjs` checks it against PyTorch on SwiftShader.
+
+**Live** (`web/app.js`, `toggleLive`). Redraws the student every frame from noise that moves along a great
+circle between random keyframes (spherical interpolation keeps it the size of real noise) and from class
+weights that ease from one class to the next, one keyframe every 4 seconds.
+
 **Prior art.** Three searches found [web-stable-diffusion](https://github.com/mlc-ai/web-stable-diffusion)
 (Stable Diffusion in the browser from TVM-generated shaders) and a
 [CIFAR-10 DDPM](https://huggingface.co/PeterRabbit/cifar10-ddpm) run through ONNX on WebGPU. They did not
@@ -108,12 +141,14 @@ networks trained on hundreds of millions of images ([VCDM](https://arxiv.org/pdf
 [GDD](https://arxiv.org/pdf/2405.20750)). Image to image is SDEdit, and the masked step is the usual
 replacement method of diffusion inpainting.
 
-**Not done.** No phone timing (the animal page was reported working on an iPhone), no 128×128 model,
+**Not done.** No FID-5k or face model for the student (FID-2k only, animals only), no phone timing (the animal page was reported working on an iPhone), no 128×128 model,
 no text prompts (that needs a text encoder and captioned data), and no ablation without attention.
 
 **Cost.** About 4.1 A100 hours per model at 6.73 compute units per hour, plus about an hour for
 evaluation, restarts and 19 minutes when a forgotten first training run shared the GPU (ERRORS.md #1):
-about 63 units in all.
+about 63 units in all. Distillation and upsampler training ran on
+Kaggle's free 2×T4 sessions: about 10.5 hours of the 30-hour weekly quota (four distillation legs, two
+upsampler legs), and no Modal spend.
 
 **Reproducing.**
 
@@ -165,3 +200,27 @@ mask that redoes only the marked area, and class blending, all in the sampler. I
 marked strip of fur changed it by 3.4 levels per pixel on average and the unmarked part by 0.15: the
 surrounding fur leaves the model little choice, so the redone strip looks much like the old one;
 marking the eyes or a whole head gives visibly different results.
+
+### Round 6 — distillation (2026-12-19)
+
+Oskar asked for a 1–4 step student by adversarial distillation, DMD2-style with the GAN head built from
+magnitude-preserving layers and ADA, on free Kaggle GPUs first and Modal only if needed. The 300-step pilot
+ran every stage (FID-1k: student 33.1, 21.1 and 21.2 at 1, 2 and 4 steps; teacher 16.5) and its Mac run
+matched PyTorch. Two 2.5-hour legs from the pilot compared the default settings (A1) with a stronger GAN
+term and doubled learning rates (B1); B1 won (Finding 10) and B2 continued it, ending below the teacher
+(Finding 9). Modal was never needed.
+
+### Round 7 — upsampler (2026-12-19)
+
+Oskar: "Can we make the images larger?" He picked a separate 64→256 upsampler over a larger diffusion
+model. A 2,298-step Kaggle pilot reached LPIPS 0.112, and a 2-hour leg continued it to 15,748 steps and
+0.094 (Finding 12). In parallel, `wgsl-conv-train` trained the same network with L1 alone on Oskar's Mac
+in the browser, as a test of training on the GPU bridge: 30,000 steps at about 200 ms each.
+
+### Round 8 — the page: Fast, Size, Live (2026-12-19)
+
+The page gained the student (Speed: Standard or Fast, with 1, 2 or 4 steps) and the upsampler (Size), and
+`bridge/demo_job.js` ran the page's modules from the live site on the Mac (Findings 11 and 13). Headless
+Chromium's software WebGPU here loses the device on this page, the version from before these changes
+included, so the Mac is the only check of the page's GPU path. After seeing it, Oskar: "Well that was
+boring." Live mode followed (Finding 14).

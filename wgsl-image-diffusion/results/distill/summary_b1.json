@@ -1,0 +1,24 @@
+{
+ "config": {
+  "sha": "b0609131e7d176be6334aa9f0648a87c316e3862",
+  "steps": 100000,
+  "budget": 9000,
+  "fid_n": 2000,
+  "teacher_fid": null,
+  "train": true,
+  "student_fid": true,
+  "label": "B1",
+  "args": [
+   "--gan-g",
+   "1e-2",
+   "--lr-g",
+   "2e-5",
+   "--lr-f",
+   "2e-5"
+  ]
+ },
+ "resumed_from": "/kaggle/input/notebooks/austegard/wid-distill-0/run/ckpt.pt",
+ "gpus": 2,
+ "train_s": 9014.750920295715,
+ "fid_s": 153.68536114692688
+}
