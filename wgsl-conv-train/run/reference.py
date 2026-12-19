@@ -500,7 +500,23 @@ def plan_batch(data, sched, t, seed):
 
 
 # ---------------------------------------------------------------- traj
+def load_lpips():
+    """The `lpips` package's AlexNet LPIPS (version 0.1), frozen, as run/lpips_ref.py loads it: its linear-layer
+    weights are in torch's legacy format, which torch >= 2.6 refuses under the default weights_only."""
+    import lpips
+    _load = torch.load
+    torch.load = lambda *x, **k: _load(*x, **{**k, "weights_only": False})
+    try:
+        return lpips.LPIPS(net="alex", version="0.1", verbose=False).eval().requires_grad_(False)
+    finally:
+        torch.load = _load
+
+
 def cmd_traj(a):
+    """L1 (+ w * LPIPS) trajectory of the upsampler: bs images a step, Adam + clip + EMA as upsample.py. With --lpips W the
+    loss is l1 + W * lpips(sr.clamp(-1, 1), hi).mean(). --lo 16 runs the 16 -> 64 net on the plan's batches box-averaged
+    down by 4 (fast), and --dump saves those batches (fixtures/traj/<tag>/lo.f32.bin, hi.f32.bin, [steps, bs, 3, h, h])
+    for the WGSL side (web/lpips_check.js traj16). --tag names the outputs (results/torch_traj_<tag>.json, params_<tag>...)."""
     steps = 3 if a.smoke else a.steps
     torch.set_num_threads(4)
     nth = torch.get_num_threads()
@@ -517,11 +533,20 @@ def cmd_traj(a):
     data = Data(wait=a.wait)
     print("data:", data.kind, flush=True)
     opt = torch.optim.Adam(G.parameters(), lr=LR, betas=BETAS, eps=EPS)
-    losses, ms, gn = [], [], []
+    lp = load_lpips() if a.lpips > 0 else None
+    losses, l1s, lps, ms, gn, dump = [], [], [], [], [], ([], [])
     for t in range(steps):
         lo, hi = plan_batch(data, sched, t, a.seed)
+        if a.lo != 64:
+            f = 64 // a.lo
+            lo, hi = F.avg_pool2d(lo, f), F.avg_pool2d(hi, f)
+        if a.dump:
+            dump[0].append(lo.numpy()); dump[1].append(hi.numpy())
         t0 = time.time()
-        loss = (G(lo) - hi).abs().mean()
+        sr = G(lo)
+        l1 = (sr - hi).abs().mean()
+        lpv = lp(sr.clamp(-1, 1), hi).mean() if lp is not None else None
+        loss = l1 if lp is None else l1 + a.lpips * lpv
         opt.zero_grad(set_to_none=True)
         loss.backward()
         gn.append(float(torch.nn.utils.clip_grad_norm_(G.parameters(), CLIP)))
@@ -531,19 +556,28 @@ def cmd_traj(a):
             torch._foreach_lerp_(list(Gema.parameters()), list(G.parameters()), 1 - d)
         ms.append((time.time() - t0) * 1000)
         losses.append(float(loss))
+        l1s.append(float(l1))
+        lps.append(float(lpv) if lp is not None else 0.0)
         if t % 20 == 0 or a.smoke:
-            print(f"step {t + 1} loss {losses[-1]:.6f} {ms[-1]:.0f} ms", flush=True)
-    name = "smoke" if a.smoke else "final"
+            print(f"step {t + 1} loss {losses[-1]:.6f} (l1 {l1s[-1]:.6f} lpips {lps[-1]:.6f}) {ms[-1]:.0f} ms", flush=True)
+    name = a.tag or ("smoke" if a.smoke else "final")
+    if a.dump:
+        d = TRAJ / name
+        d.mkdir(parents=True, exist_ok=True)
+        np.stack(dump[0]).astype("<f4").tofile(d / "lo.f32.bin")
+        np.stack(dump[1]).astype("<f4").tofile(d / "hi.f32.bin")
     to_flat(ent, torch.float32).numpy().tofile(TRAJ / f"params_{name}.f32.bin")
     to_flat(entries_of(Gema), torch.float32).numpy().tofile(TRAJ / f"ema_{name}.f32.bin")
-    res = {"loss": losses, "grad_norm": gn, "steps": steps, "bs": a.bs, "seed": a.seed, "dtype": "f32",
+    res = {"loss": losses, "l1": l1s, "lpips": lps, "lpips_w": a.lpips, "lo": a.lo, "hi": 4 * a.lo,
+           "grad_norm": gn, "steps": steps, "bs": a.bs, "seed": a.seed, "dtype": "f32",
            "ms_per_step_mean": float(np.mean(ms)), "ms_per_step": ms, "torch_threads": nth,
            "torch": torch.__version__, "data": data.kind,
            "optim": {"lr": LR, "betas": list(BETAS), "eps": EPS, "clip": CLIP, "ema": "min(0.999,(1+t)/(10+t)), t from 0"},
            "files": {"params0": "fixtures/traj/params0.f32.bin", "params": f"fixtures/traj/params_{name}.f32.bin",
                      "ema": f"fixtures/traj/ema_{name}.f32.bin"}}
-    (RES / ("torch_traj_smoke.json" if a.smoke else "torch_traj.json")).write_text(json.dumps(res))
-    print("wrote", RES / ("torch_traj_smoke.json" if a.smoke else "torch_traj.json"), "mean ms", res["ms_per_step_mean"])
+    out = RES / (f"torch_traj_{a.tag}.json" if a.tag else "torch_traj_smoke.json" if a.smoke else "torch_traj.json")
+    out.write_text(json.dumps(res))
+    print("wrote", out, "mean ms", res["ms_per_step_mean"])
 
 
 # ---------------------------------------------------------------- eval
@@ -590,6 +624,10 @@ def main():
     t.add_argument("--steps", type=int, default=400); t.add_argument("--bs", type=int, default=8)
     t.add_argument("--seed", type=int, default=0); t.add_argument("--smoke", action="store_true")
     t.add_argument("--wait", type=int, default=3600)
+    t.add_argument("--lpips", type=float, default=0.0, help="weight of the LPIPS(alex) term; 0 = L1 only")
+    t.add_argument("--lo", type=int, default=64, choices=(16, 32, 64), help="input size; 16 and 32 run the net on box-averaged batches")
+    t.add_argument("--tag", default=None, help="name for the outputs instead of final/smoke")
+    t.add_argument("--dump", action="store_true", help="write the (lo, hi) batches to fixtures/traj/<tag>/")
     e = sp.add_parser("eval")
     e.add_argument("--params", required=True); e.add_argument("--name", default=None)
     e.add_argument("--wait", type=int, default=3600)

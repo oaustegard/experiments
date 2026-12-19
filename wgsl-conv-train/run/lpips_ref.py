@@ -7,6 +7,7 @@ Writes fixtures/lpips/:
                      lpips linear layers (1x1 conv, no bias) as [C] vectors
   alex_layout.json   name, shapes, element offsets of every tensor, plus the ScalingLayer shift/scale
   pairs.npz          x [2,3,256,256] (s256 holdout images in [-1,1]), y (bicubic up of s64, clamped to [-1,1]), as f32
+  x.f32.bin, y.f32.bin  the same two arrays as raw little-endian f32
   fixture.json/.bin  float64 torch LPIPS value per pair and d value / d x, d value / d y (f64 .bin: grad_x, grad_y)
 Holdout = default_rng(0).permutation(15803)[:500] as in upsample.py; the first two pairs are used.
 """
@@ -71,6 +72,8 @@ def main():
     lo = torch.from_numpy(d["s64"][idx]).permute(0, 3, 1, 2).double() / 127.5 - 1
     y = F.interpolate(lo, scale_factor=4, mode="bicubic", align_corners=False).clamp(-1, 1)
     np.savez(OUT / "pairs.npz", x=x.float().numpy(), y=y.float().numpy(), idx=idx)
+    x.float().numpy().astype("<f4").tofile(OUT / "x.f32.bin")      # the same pairs as raw f32, for web/lpips_check.js
+    y.float().numpy().astype("<f4").tofile(OUT / "y.f32.bin")
 
     lp = lp.double()
     vals, gx, gy = [], [], []

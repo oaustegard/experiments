@@ -15,6 +15,7 @@ export function upsampleLayout() {
 export const upsamplerParams = () => paramLayout(upsampleLayout());
 
 // N images per micro-batch at `lo` x `lo` input (64 -> 256, or 16 -> 64 for quick checks); output is 4 lo.
-export function createUpsampler(device, { N, lo = 64, train = true }) {
-  return ConvTrainer.create(device, { ops: upsampleLayout(), N, res: lo, train });
+// lpips: { w, weights, layout } adds the LPIPS term to the training loss (web/lpips.js); null = L1 only.
+export function createUpsampler(device, { N, lo = 64, train = true, lpips = null }) {
+  return ConvTrainer.create(device, { ops: upsampleLayout(), N, res: lo, train, lpips });
 }

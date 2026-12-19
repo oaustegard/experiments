@@ -1,13 +1,17 @@
 // Time-boxed training loop and holdout evaluation on ConvTrainer, plus the headless smoke (train_run:smoke).
 //
-//   train(device, io, cfg) -> { state, loss[], ms_per_step, steps_done, evals[] }
+//   train(device, io, cfg) -> { state, loss[], l1[], lpips[], ms_per_step, steps_done, evals[] }
 //   evalHoldout(trainer, params, holdoutIdx, ctx) -> mean PSNR (dB) of the net on holdout images
 //
 // cfg: { schedule: { idx, flip, sigma, blur } (typed arrays [steps_total * bs], or { dir } of idx/flip/sigma/blur .bin
 //        files read through io.fetchBytes), seed (noise seed of the schedule), bs, micro (images per micro-batch,
 //        divides bs), lr, steps (to run), minutes (wall-clock box), params0 | state { params, m, v, ema, step },
 //        readEvery (steps per loss readback, default 16), evalEvery + holdout (idx array) + evalN, evalOn
-//        ("ema" | "params"), cache (Map from loadShards, reused across calls), shardBase, manifest }
+//        ("ema" | "params"), cache (Map from loadShards, reused across calls), shardBase, manifest,
+//        lpips (weight w: loss = L1 + w * LPIPS(clamp(sr), hi), as upsample.py; 0 or absent = L1 only, as before),
+//        lpips_url (directory holding alex_weights.bin and alex_layout.json, read through io; default fixtures/lpips),
+//        lpips_data ({ weights: Float32Array, layout } already loaded, e.g. cached by a bridge job; wins over lpips_url) }
+// loss[] is the step's total (L1 + w * LPIPS); l1[] and lpips[] are its parts (lpips[] unweighted, [] without LPIPS).
 // A step is global: state.step is the schedule row the next step uses and Adam's step count, so a returned state
 // resumes the same trajectory. Per step: zero grads, micro-batches accumulate (loss and gradient scaled by the
 // full batch), clip + Adam, EMA with d = min(0.999, (1 + t) / (10 + t)), as run/reference.py traj.
@@ -63,7 +67,9 @@ export async function train(device, io, cfg) {
     base: shardBase, manifest: cfg.manifest ?? null, cache });
   if (evalEvery && holdout) await loadShards(device, io, { ids: shardsFor(manifest, holdout), base: shardBase, manifest, cache });
 
-  const tr = await createUpsampler(device, { N: micro });
+  const lw = cfg.lpips > 0 ? cfg.lpips : 0;
+  const lpdata = lw ? (cfg.lpips_data ?? await (await import("./lpips.js")).loadLpipsWeights(io, cfg.lpips_url ?? "fixtures/lpips")) : null;
+  const tr = await createUpsampler(device, { N: micro, lpips: lw ? { w: lw, ...lpdata } : null });
   const asm = new BatchAssembler(tr, cache, { bs });
   tr.setParams(st.params, { ema: false });
   const wb = (b, a) => device.queue.writeBuffer(b, 0, a);
@@ -71,7 +77,7 @@ export async function train(device, io, cfg) {
   if (st.m) { wb(tr.AM, st.m); wb(tr.AV, st.v); }
   const readEvery = Math.max(1, Math.min(cfg.readEvery ?? 16, Math.floor(64 / nm)));
   const inv = 1 / (bs * 3 * 256 * 256);
-  const loss = [], evals = [];
+  const loss = [], l1s = [], lps = [], evals = [];
   let evalTr = null, t = t0step;
   const T0 = performance.now();
   const doEval = async () => {
@@ -89,20 +95,24 @@ export async function train(device, io, cfg) {
       await asm.assemble({ ids: rows(sch.idx), flip: rows(sch.flip), sigma: rows(sch.sigma), blur: rows(sch.blur), seed, step: t });
       for (let m = 0; m < nm; m++) {
         await asm.toTrainer(tr, m * micro, micro);
-        tr.recordAccumulate({ inv, slot: k * nm + m });
+        tr.recordAccumulate({ inv, slot: k * nm + m, invImg: 1 / bs });
       }
       tr.adamStep({ lr, step: t + 1 });
       tr.recordEma(ConvTrainer.emaDecay(t));
       t++;
     }
-    const l = await tr.read(tr.LOSS, nb * nm);
-    for (let k = 0; k < nb; k++) { let s = 0; for (let m = 0; m < nm; m++) s += l[k * nm + m]; loss.push(s); }
+    const l = await tr.read(tr.LOSS, nb * nm), lp = lw ? await tr.read(tr.LPLOSS, nb * nm) : null;
+    for (let k = 0; k < nb; k++) {
+      let s = 0, q = 0;
+      for (let m = 0; m < nm; m++) { s += l[k * nm + m]; if (lp) q += lp[k * nm + m]; }
+      if (lp) { l1s.push(s); lps.push(q); loss.push(s + lw * q); } else loss.push(s);
+    }
     cfg.progress?.(Math.min(0.99, Math.max((t - t0step) / (end - t0step), (performance.now() - T0) / (minutes * 60000))), `step ${t}/${end}`);
-    io.log?.(`step ${t}/${end} loss ${loss[loss.length - 1].toFixed(6)} ${((performance.now() - T0) / loss.length).toFixed(0)} ms/step`);
+    io.log?.(`step ${t}/${end} loss ${loss[loss.length - 1].toFixed(6)}${lw ? ` (l1 ${l1s[l1s.length - 1].toFixed(6)} lpips ${lps[lps.length - 1].toFixed(6)})` : ""} ${((performance.now() - T0) / loss.length).toFixed(0)} ms/step`);
     if (evalEvery && holdout && Math.floor(t / evalEvery) > Math.floor((t - nb) / evalEvery)) await doEval();
   }
   const state = { params: await tr.read(tr.PRM), m: await tr.read(tr.AM), v: await tr.read(tr.AV), ema: await tr.read(tr.EMA), step: t };
-  return { state, loss, ms_per_step: (performance.now() - T0) / Math.max(1, loss.length), steps_done: loss.length, evals, cache };
+  return { state, loss, l1: l1s, lpips: lps, ms_per_step: (performance.now() - T0) / Math.max(1, loss.length), steps_done: loss.length, evals, cache };
 }
 
 // ---- headless smoke: fixtures/smoke (run/smoke_ref.py) + fixtures/shards 0-1 + fixtures/traj/params0 -----------------
@@ -131,4 +141,18 @@ export async function smoke(device, io) {
   const ok = rel.every((x) => x <= 1e-5) && dPsnr <= 0.01 && dataLo <= 1e-5 && dataHi <= 1e-6 && r.state.step === sch.steps && r.state.params.every(Number.isFinite);
   return { ok, dataLo, dataHi, loss: r.loss, torch_loss: exp.loss, rel, psnr, torch_psnr: exp.psnr, dPsnr, ms_per_step: r.ms_per_step,
     steps_done: r.steps_done };
+}
+
+// ---- headless smoke with LPIPS: the same 3-step schedule through train() with cfg.lpips, against run/smoke_ref.py --lpips ----
+// (micro = bs / 2, so the LPIPS term is accumulated over two micro-batches per step; loss, L1 and LPIPS each within tol)
+export async function smokeLpips(device, io, { tol = 1e-4 } = {}) {
+  const sch = await io.fetchJson("fixtures/smoke/schedule.json"), exp = await io.fetchJson("fixtures/smoke/expected_lpips.json");
+  const params0 = new Float32Array(await io.fetchBytes("fixtures/traj/params0.f32.bin"));
+  const r = await train(device, io, { schedule: { dir: "fixtures/smoke" }, seed: sch.seed, bs: sch.bs, micro: sch.bs / 2,
+    steps: sch.steps, params0, cache: new Map(), readEvery: 1, lpips: exp.lpips_w, lpips_url: "fixtures/lpips" });
+  const rel = (a, b) => a.map((v, i) => Math.abs(v - b[i]) / Math.abs(b[i]));
+  const rl = rel(r.loss, exp.loss), r1 = rel(r.l1, exp.l1), rp = rel(r.lpips, exp.lpips);
+  const ok = [...rl, ...r1, ...rp].every((x) => x <= tol) && r.state.step === sch.steps && r.state.params.every(Number.isFinite);
+  return { ok, tol, lpips_w: exp.lpips_w, loss: r.loss, torch_loss: exp.loss, relLoss: rl, l1: r.l1, torch_l1: exp.l1, relL1: r1,
+    lpips: r.lpips, torch_lpips: exp.lpips, relLpips: rp, ms_per_step: r.ms_per_step, steps_done: r.steps_done };
 }

@@ -15,6 +15,11 @@
 // Parameters: one flat PRM (f32), layout from paramLayout(): conv weight as [Cin][K][K][Cout] then bias,
 // GroupNorm gamma then beta, in layout order, inside a block in forward order (n1, c1, n2, c2, skip).
 // Gradients: one flat GRD, same offsets.
+//
+// Optional LPIPS term (opts.lpips = { w, weights, layout }, training only; web/lpips.js, loaded on demand so a kit
+// without train/lpips.js still runs L1-only): loss = L1 + w * mean over the batch of LPIPS(clamp(out, -1, 1), target),
+// as upsample.py. Its gradient adds into the output gradient after the L1's, before the backward. LOSS holds the L1,
+// LPIPS the unweighted LPIPS mean, per slot.
 
 import { SpecRunner } from "./webgpu-kit/train/spec.js";
 import { kernels } from "./webgpu-kit/train/kernels.js";
@@ -59,8 +64,9 @@ export class ConvTrainer extends SpecRunner {
     return t;
   }
 
-  async #init({ ops, N, res, image = null, train = true }) {
-    await this.compile({ ...convKernels(), ...convNormKernels(), ...this.#kit() });
+  async #init({ ops, N, res, image = null, train = true, lpips = null }) {
+    const lpm = lpips && train ? await import("./lpips.js") : null;
+    await this.compile({ ...convKernels(), ...convNormKernels(), ...this.#kit(), ...(lpm ? lpm.lpipsKernels() : {}) });
     this.ops_ = ops; this.N = N; this.res = res; this.train = train;
     const pl = paramLayout(ops);
     this.layout = pl.layout; this.nParams = pl.n;
@@ -137,6 +143,12 @@ export class ConvTrainer extends SpecRunner {
       this.DA = f(maxG);
       this.DH = f(maxG);
     }
+    if (lpm) {
+      if (this.out.c !== 3) throw new Error(`lpips: the net output has ${this.out.c} channels, not an image`);
+      this.lpipsW = lpips.w;
+      this.lp = new lpm.Lpips(this, { N, res: this.out.res, weights: lpips.weights, layout: lpips.layout });
+      this.LPLOSS = f(64);
+    }
   }
 
   #kit() {
@@ -194,6 +206,17 @@ export class ConvTrainer extends SpecRunner {
     this.op("psum", [this.PL, this.LOSS], { n: nw, slot, scale: inv }, 1);
   }
 
+  // LPIPS term: LPLOSS[slot] = invImg * sum_n LPIPS(clamp(out[n]), T[n]); G[0] += w * invImg * dLPIPS/dout. Needs the
+  // forward and recordLoss's G[0] first. invImg = 1 / images in the full batch, as inv is for the L1.
+  recordLpips({ invImg, slot = 0 }) {
+    if (!this.lp) throw new Error("recordLpips: the trainer was created without opts.lpips");
+    if (!(invImg > 0)) throw new Error("recordLpips: invImg (1 / images in the full batch) is required");
+    this.lp.setScale(this.lpipsW * invImg);
+    this.lp.recordForward({ SR: this.out.buf, T: this.T });
+    this.op("psum", [this.lp.OUT, this.LPLOSS], { n: this.N, slot, scale: invImg }, 1);
+    this.lp.recordBackward({ SR: this.out.buf, DSR: this.G[0], acc: 1 });
+  }
+
   // ---- backward ------------------------------------------------------------------------------------
   #dw(s, pc, { X, GNS, DY }) {
     recordConvDw(this, { ...s, N: this.N, acc: 1 }, { X, GNS, DY, PART: this.DWP, GRD: this.GRD }, pc);
@@ -246,10 +269,12 @@ export class ConvTrainer extends SpecRunner {
   }
 
   // ---- steps ---------------------------------------------------------------------------------------
-  // One micro-batch: forward, loss, backward, accumulated into GRD (call zeroGrad() first for a step).
-  recordAccumulate({ inv, slot = 0 }) {
+  // One micro-batch: forward, loss, backward, accumulated into GRD (call zeroGrad() first for a step). invImg (needed
+  // with opts.lpips) is 1 / images in the full batch.
+  recordAccumulate({ inv, slot = 0, invImg = 0 }) {
     this.recordForward();
     this.recordLoss({ inv, slot });
+    if (this.lp) this.recordLpips({ invImg, slot });
     this.dXin = this.recordBackward();
   }
 
