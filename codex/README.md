@@ -65,6 +65,17 @@ prompt files, one Agent call per freed slot, cap 20.
 Steps 9 and 10 run their task files through headless `claude -p` children with
 `dispatching-subagents/scripts/headless_fanout.py` (claude-skills).
 
+## Rebuilding one page
+
+The 2026-12-19 rebuild of t036 and t141 is the procedure for refreshing a page without a full build.
+The build data in `.codex/` does not outlive its container, so the topic's sources are taken from the page itself:
+each `[m:...]` it cites, followed through `superseded_by` to the live memory, plus any new memory the
+change is about. Cards for cited `[s:...]` sessions are rewritten from the hub's session index
+(`scripts/sessions.py`, `.sessions/index.db`). The writer and verifier prompts in `tasks.py` run once per page,
+with the previous title passed in so the page keeps its subject. The markdown keeps the page's `Related:` line,
+and the stored `CODEX PAGE:` memory is superseded with `store.compact()`. One Haiku writer and one Haiku verifier per
+page, plus one call for the session cards.
+
 ## Not done
 
 - A monthly rebuild routine. The build is repeatable (`codex_export.py` then

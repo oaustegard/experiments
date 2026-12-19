@@ -100,3 +100,13 @@ in Python where SQLite reads them as 0; and in numpy `NaN x 0` stays NaN, so var
 also floated the bad-timestamp rows to the top. A check that "raw bm25" equals the `fts5` arm caught the second.
 
 Cost: four Haiku subagent runs to write 320 queries (about 0.9M subagent tokens), about 20 minutes of CPU.
+
+### 2026-12-19: shipped
+
+recall() and recall_batch() now rank by FTS5 BM25 times the confidence factor; the priority and age factors are
+gone (muninn-utilities 28517e2, release v5.23.0). muninn-mcp's TypeScript copy of the query got the same change
+(0df6b46), and the Worker was deployed the same day. A new test in muninn-utilities,
+`remembering/tests/test_ranking.py`, runs the generated SQL on a local FTS5 table; it fails on the old formula and
+passes on the new one. The three notes with text in the timestamp column were repaired: the text was appended to
+each note and the timestamp set to the note's creation time. After the deploy, a live search that one of them
+matches ranked it fifth behind closer matches instead of first.

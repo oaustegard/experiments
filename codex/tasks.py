@@ -12,7 +12,9 @@ read-only tools, writes only its OUTPUT file).
 
 from __future__ import annotations
 
+import datetime
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -22,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cluster import tags  # noqa: E402
 
 BATCH_CHARS = 100_000
-TODAY = "2026-10-11"
+TODAY = os.environ.get("CODEX_TODAY") or datetime.date.today().isoformat()  # 2026-10-11 for the first build
 SECTIONS = ["Muninn: identity, memory and operating rules",
             "Harness: Claude Code, containers, hooks, GitHub access",
             "Skills and tooling",
@@ -67,7 +69,7 @@ Input file: {inp}
 It holds {n} sources about one topic. Each starts with a header line:
 === MEMORY <8-char id> | <type> | created <YYYY-MM-DD> | tags: ...
 === SESSION <8-char id> | <date> | <title>   (a summary card of a work session)
-A memory that starts "[AUDIT 2026-10-09: ...] WAS: ... NOW: ..." was checked against live state: the NOW sentence is true today and the WAS sentence is not.
+A memory that starts "[AUDIT <date>: ...] WAS: ... NOW: ..." was checked against live state on that date: the NOW sentence is true and the WAS sentence is not. Where audits of different dates disagree, the later one wins.
 
 Read the whole file with the Read tool. If Read says the output was truncated, keep reading with offset until you have seen the last source, {last}.
 
