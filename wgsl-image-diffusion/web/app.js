@@ -349,6 +349,7 @@ async function upscale(quiet = false) {
 
 function setSize(v) {
   size = v === 64 ? 64 : HI;
+  if (up) setQ("size", size === 64 ? "64" : null);   // ?size=64 opens at 64x64; 256 is the default
   for (const b of $("size").children) b.setAttribute("aria-pressed", +b.dataset.v === size);
   draw();
 }
@@ -367,7 +368,7 @@ async function loadUpsampler() {
     up = tr;
     log("upsampler loaded", { bytes: buf.byteLength, ms: Math.round(performance.now() - t0) });
     for (const b of $("size").children) b.disabled = false;
-    setSize(HI);
+    setSize(q0.get("size") === "64" ? 64 : HI);
     if (shown && !running) await upscale();
   } catch (e) {
     $("size").title = "The enlarger could not load";

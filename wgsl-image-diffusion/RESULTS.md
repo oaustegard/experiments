@@ -11,17 +11,27 @@ Firefox 141+. Pick an animal (or a kind of face) and press Generate to watch the
 "Start from: A picture" lets you upload a photo, start a sketch, or reuse the result; Strength sets how far
 the result may move from that picture (low stays close, 1 keeps only the rough layout). The "Mark to redo"
 brush paints the part to regenerate while the rest stays fixed, and "Blend with" mixes two classes. The
-Speed "Fast" switches the animal model to a distilled student that draws in 1, 2 or 4 steps
-(`?net=student&steps=2`), Size 256×256 enlarges every picture with a small upsampler, and Live animates
-one animal morphing into the next (`?live=1`; `?auto=1` turns Auto-generate on). Both follow the controls, so the address bar always holds a shareable link. The
-page downloads the trained weights, 46.5 MB per model, from Cloudflare R2:
+Newer controls, each with an address parameter that the page keeps in step with the control, so the
+address bar is always a shareable link:
+
+- **Speed: Standard or Fast** (`?net=student&steps=1|2|4`). Standard runs the model itself, 24 or more
+  guided steps. Fast, for the animal model only, runs a second network trained to imitate it in 1, 2 or
+  4 steps (a distilled "student"; the original is its "teacher").
+- **Size: 64×64 or 256×256** (`?size=64`; 256 is the default). 256 enlarges each picture with a small
+  upsampler network trained on animal photos.
+- **Live** (`?live=1`) redraws with Fast many times a second while the noise and the animal drift, so one
+  animal morphs into another every few seconds; pressing an animal steers to it.
+- **Auto-generate** (`?auto=1`) starts a new picture shortly after each one finishes.
+
+The page downloads the trained weights from Cloudflare R2, 46.5 MB per model (and 46.5 MB more for the
+student, 2.6 MB for the upsampler):
 `https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/wgsl-image-diffusion/model/weights.bin` (animals) and
 `.../model-faces/weights.bin` (faces). Each model's tensor names, offsets and shapes are in `web/model/manifest.json` and
 `web/model-faces/manifest.json`.
 
-![24 samples from the animal model at 60k steps: cats, dogs, wild animals](results/samples_afhq_060000.png)
+![24 samples from the animal model after 60k training steps: cats, dogs, wild animals](results/samples_afhq_060000.png)
 
-![On the Mac, enlarged to 256×256: rows cat, dog, wild; columns the student at 1, 2 and 4 steps, then the 24-step model](results/demo_mac_final_grid256.jpg)
+![On Oskar's M5 Max, enlarged to 256×256: rows cat, dog, wild; columns Fast at 1, 2 and 4 steps, then Standard at 24 steps](results/demo_mac_final_grid256.jpg)
 
 ![Eight Live frames from a cat to a cheetah: the pose drifts smoothly, the species switches near the middle](results/live_morph_strip.jpg)
 
