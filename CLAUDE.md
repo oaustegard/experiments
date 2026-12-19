@@ -186,15 +186,17 @@ other 86 predate the rule and fail the lint until retrofitted.
    produced it? Would someone find it without knowing this experiment exists?
 4. **An interactive page goes in `pages.json`** at the root, and
    `.github/workflows/pages.yml` publishes it to
-   `https://experiments.austegard.com/<path>` on Cloudflare Pages, uploading only the files whose hash changed, so
-   a push is live in about a minute with no CDN delay. Every push to `main` deploys except one that touches only
-   `.md` files; `gh api -X POST repos/oaustegard/experiments/actions/workflows/pages.yml/dispatches -f ref=main`
-   redeploys by hand. Write a page's links relative to itself: the build rewrites the old origin
-   (`https://austegard.com/experiments/…`, and `/experiments/…` in a quoted URL) to the new one, but nothing else.
-   Until 2026-12-19 the site was GitHub Pages at austegard.com/experiments/; that address now holds frozen redirect
-   stubs (`_lib/pages_legacy.py`, `pages-legacy.yml`, run once) and is never redeployed. A file over 25 MiB fails
-   the build (Cloudflare's limit): weights go to R2. A page fetching from R2 works because the `austegard-media`
-   CORS rule lists `https://experiments.austegard.com`. The generated `https://experiments.austegard.com/` is the site's one
+   `https://experiments.austegard.com/<path>`, the Cloudflare Pages project `austegard-experiments`, within about a
+   minute of the push. Every push to `main` deploys except one that touches only `.md` files;
+   `gh api -X POST repos/oaustegard/experiments/actions/workflows/pages.yml/dispatches -f ref=main` redeploys by
+   hand. The deploy needs the repo secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`; a
+   failed run shows its error in the "Deploy changed files to Cloudflare Pages" step. A file over 25 MiB fails the
+   build (Cloudflare's per-file limit), so weights go to R2 (step 5).
+   **Links:** write a page's links relative to the page. A root-relative `/x` means experiments.austegard.com/x;
+   austegard.com's own pages and assets need the full `https://austegard.com/...` URL. Pages written before
+   2026-12-19 name `https://austegard.com/experiments/...` or `/experiments/...`; the build rewrites those to this
+   site, and those old addresses redirect here. Do not run `pages-legacy.yml`: it rebuilds those redirects and
+   was needed once. The generated `https://experiments.austegard.com/` is the site's one
    Experiments page (the old hand-picked Lab district redirects there), and the Experiments card on austegard.com's
    home page and `/tools.html` is synced from it daily. Give every entry `added` (YYYY-MM-DD, the day the page first
    shipped): both lists are newest first, and `test_every_page_has_an_added_date` fails without it. Listing is opt-in: a file, a list
@@ -227,7 +229,9 @@ other 86 predate the rule and fail the lint until retrofitted.
    `scripts/embstore.py` `_put(key, Path, ctype)`), and have the page read them from
    `https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/<experiment>/...`. This holds for every size,
    ONNX files, packs and JSON tables that belong to a model included; a licence file may stay in git beside the code.
-   The bucket's CORS allows only `https://austegard.com`, so a local or headless test adds the header with a
+   The bucket's CORS rule (`austegard-com-read`) allows `https://experiments.austegard.com`,
+   `https://austegard-experiments.pages.dev`, `https://austegard.com`, and `localhost`/`127.0.0.1` on ports 8000
+   and 8765 (and `localhost` on 8790 and 8791). A test served from any other origin adds the header with a
    Playwright route, or reads a local copy through a `?models=` style parameter. Keep that local copy out of git
    with the experiment's `.gitignore` and give the experiment a fetch script (`indra-tiny/run/fetch_models.sh`).
    `_lib/pages_site.py` does not ship `.onnx` at all. Before moving files out of git, search `pages.json` and other
