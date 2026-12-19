@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- Link-preview card for experiments-atlas: the real map (every experiment as a point, linked to its cluster) as a
+     night-sky starburst, the count, a legend, and a weekly stacked timeline. Data comes from data.js, written by
+     experiments-atlas/build.py. Render: NODE_PATH=$(npm root -g) node og/src/render.mjs $PWD/og/src/experiments-atlas/card.html og/experiments-atlas.jpg -->
+<html lang="en">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,800&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--c1:#6aaee6;--c2:#ec8a52;--c3:#62c48c;--c4:#e57aa0;--c5:#a98ee6;--c6:#d1b04a;--c7:#4cc3cc;--c8:#f07a72;--c9:#9cc55a;--c10:#d488cc;--c11:#86a3f0;--c12:#d49866;--c13:#a7b3c2;--c14:#f5c842}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:radial-gradient(circle at 862px 315px,#1d2e27 0,#121a17 330px,#0b100e 640px);color:#e9efeb;font-family:"IBM Plex Sans",sans-serif;position:relative}
+svg#sky{position:absolute;inset:0}
+.left{position:absolute;left:64px;top:50px;width:430px}
+.eyebrow{font:500 14px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#8fa198}
+h1{font:650 58px/1 Fraunces,serif;margin:14px 0 0;letter-spacing:-.015em}
+.big{display:flex;align-items:baseline;gap:14px;margin-top:10px}
+.big b{font:800 132px/1 Fraunces,serif;letter-spacing:-.03em;background:linear-gradient(100deg,var(--c1),var(--c5) 30%,var(--c4) 55%,var(--c2) 78%,var(--c14));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big span{font:500 24px/1.25 "IBM Plex Sans",sans-serif;color:#c5d1cb}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;margin-top:16px;font-size:13.5px;color:#c5d1cb}
+.legend div{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:0 0 6px currentColor}
+.legend em{font:500 12px "IBM Plex Mono",monospace;font-style:normal;color:#7f9189;margin-left:auto}
+#tl{position:absolute;left:64px;bottom:24px}
+</style>
+<svg id="sky" width="1200" height="630"></svg>
+<div class="left">
+  <div class="eyebrow">oaustegard / experiments</div>
+  <h1>Experiments Atlas</h1>
+  <div class="big"><b id="n"></b><span id="sub"></span></div>
+  <div class="legend" id="leg"></div>
+</div>
+<svg id="tl" width="430" height="64"></svg>
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+const {clusters,leaves}=ATLAS, COL=clusters.map((c,i)=>`var(--c${i+1})`);
+const cnt=clusters.map((c,i)=>leaves.filter(l=>l[0]===i).length);
+const days=leaves.map(l=>l[1]).sort(), mon=d=>new Date(d+'T00:00Z').toLocaleString('en-US',{month:'long',timeZone:'UTC'});
+document.getElementById('n').textContent=leaves.length;
+document.getElementById('sub').innerHTML=`experiments<br>in ${clusters.length} clusters`;
+document.getElementById('leg').innerHTML=clusters.map((c,i)=>`<div style="color:${COL[i]}"><i style="background:${COL[i]}"></i><span style="color:#c5d1cb">${c.replace(' and ',' & ')}</span><em>${cnt[i]}</em></div>`).join('');
+
+// The map, laid out as the page lays it out: d3.cluster over clusters, cluster nodes on two inner rings.
+const sky=d3.select('#sky'),cx=862,cy=315,R=262;
+const defs=sky.append('defs');
+const f=defs.append('filter').attr('id','glow').attr('x','-50%').attr('y','-50%').attr('width','200%').attr('height','200%');
+f.append('feGaussianBlur').attr('stdDeviation',3.2).attr('result','b');
+const m=f.append('feMerge');m.append('feMergeNode').attr('in','b');m.append('feMergeNode').attr('in','SourceGraphic');
+const tree={children:clusters.map((c,i)=>({ci:i,children:leaves.map((l,j)=>({l,j})).filter(x=>x.l[0]===i)}))};
+const root=d3.hierarchy(tree);
+d3.cluster().size([2*Math.PI,R]).separation((a,b)=>a.parent===b.parent?1:2.6)(root);
+root.children.forEach((n,i)=>n.y=R*(i%2?0.30:0.52));
+const pt=(a,r)=>[cx+Math.cos(a-Math.PI/2)*r,cy+Math.sin(a-Math.PI/2)*r];
+const G=sky.append('g');
+[0.30,0.52,1].forEach(k=>G.append('circle').attr('cx',cx).attr('cy',cy).attr('r',R*k).attr('fill','none').attr('stroke','#ffffff').attr('stroke-opacity',.06).attr('stroke-dasharray',k<1?'2 5':null));
+G.append('circle').attr('cx',cx).attr('cy',cy).attr('r',R+22).attr('fill','none').attr('stroke','#ffffff').attr('stroke-opacity',.05);
+const lr=d3.linkRadial().angle(d=>d.x).radius(d=>d.y);
+G.append('g').attr('transform',`translate(${cx},${cy})`).selectAll('path').data(root.links()).join('path')
+ .attr('d',lr).attr('fill','none').attr('stroke',l=>COL[(l.target.data.ci??l.target.parent.data.ci)]).attr('stroke-opacity',l=>l.target.depth===1?.55:.22).attr('stroke-width',l=>l.target.depth===1?1.6:.7);
+// Newer experiments glow a little brighter: the atlas is still growing.
+const t0=+new Date(days[0]),t1=+new Date(days.at(-1));
+const lf=root.leaves();
+G.append('g').attr('filter','url(#glow)').selectAll('circle').data(lf).join('circle')
+ .attr('cx',n=>pt(n.x,n.y)[0]).attr('cy',n=>pt(n.x,n.y)[1]).attr('r',n=>2.1+1.6*((+new Date(n.data.l[1])-t0)/(t1-t0))**2)
+ .attr('fill',n=>COL[n.data.l[0]]).attr('fill-opacity',n=>.55+.45*((+new Date(n.data.l[1])-t0)/(t1-t0)));
+G.append('g').attr('filter','url(#glow)').selectAll('circle').data(root.children).join('circle')
+ .attr('cx',n=>pt(n.x,n.y)[0]).attr('cy',n=>pt(n.x,n.y)[1]).attr('r',n=>4+Math.sqrt(cnt[n.data.ci])*1.15).attr('fill',n=>COL[n.data.ci]);
+G.append('circle').attr('cx',cx).attr('cy',cy).attr('r',5).attr('fill','#e9efeb').attr('filter','url(#glow)');
+
+// Weekly stacked timeline under the legend.
+const tl=d3.select('#tl'),W=430,H=46,DAY=864e5,wk=d=>Math.floor((+new Date(d)-t0)/DAY/7),NW=wk(days.at(-1))+1;
+const per=d3.range(NW).map(()=>clusters.map(()=>0));leaves.forEach(l=>per[wk(l[1])][l[0]]++);
+const mx=d3.max(per,w=>d3.sum(w)),bw=W/NW;
+per.forEach((w,i)=>{let y=H;w.forEach((c,ci)=>{if(!c)return;const h=c/mx*H;y-=h;tl.append('rect').attr('x',i*bw+.6).attr('width',bw-1.2).attr('y',y).attr('height',h).attr('fill',COL[ci])})});
+tl.append('line').attr('x1',0).attr('x2',W).attr('y1',H+.5).attr('y2',H+.5).attr('stroke','#ffffff').attr('stroke-opacity',.18);
+[[days[0],'start'],[days.at(-1),'end']].forEach(([d,a])=>tl.append('text').attr('x',a==='start'?0:W).attr('y',H+16).attr('text-anchor',a)
+ .attr('fill','#8fa198').attr('font-family','IBM Plex Mono').attr('font-size',12).text(new Date(d+'T00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})));
+tl.append('text').attr('x',W/2).attr('y',H+16).attr('text-anchor','middle').attr('fill','#8fa198').attr('font-family','IBM Plex Mono').attr('font-size',12).text('per week');
+</script>
+</html>
