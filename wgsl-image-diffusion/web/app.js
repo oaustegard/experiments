@@ -1,4 +1,4 @@
-import { ImageDiffusion, Viewer } from "./diffusion.js";
+import { ImageDiffusion, Viewer, gaussian } from "./diffusion.js";
 import { createUpsampler } from "./sr/upsampler.js";
 
 const $ = (id) => document.getElementById(id);
@@ -241,6 +241,70 @@ async function generate() {
   }, 1200);
 }
 
+// Live: the student redrawn every frame while its noise and class drift, so one animal morphs into the next.
+// The noise moves along a great circle between random keyframes (slerp keeps it the norm of real noise), and the
+// class weights ease from one class to the next, one keyframe every LIVE_PERIOD ms. A class button pressed while
+// live becomes the next target.
+const LIVE_PERIOD = 4000;
+let live = false, liveNext = null;
+
+function slerpInto(out, a, b, t) {
+  let dot = 0, na = 0, nb = 0;
+  for (let i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+  const th = Math.acos(Math.max(-1, Math.min(1, dot / Math.sqrt(na * nb)))), s = Math.sin(th);
+  const wa = s < 1e-6 ? 1 - t : Math.sin((1 - t) * th) / s, wb = s < 1e-6 ? t : Math.sin(t * th) / s;
+  for (let i = 0; i < a.length; i++) out[i] = wa * a[i] + wb * b[i];
+}
+
+async function toggleLive() {
+  if (live) { live = false; return; }
+  if (running || !studentOk) return;
+  clearTimeout(autoTimer); $("auto").checked = false;
+  if (net !== "student") await setNet("student");
+  setMode("noise");
+  live = true; running = true; liveNext = null;
+  $("live").textContent = "Stop live"; $("live").setAttribute("aria-pressed", true); $("go").disabled = true;
+  const n = 3 * S * S, noise = new Float32Array(n);
+  const pick = (c) => {
+    if (liveNext !== null) { const v = liveNext; liveNext = null; return v; }
+    const r = (Math.random() * (names.length - 1)) | 0;
+    return r >= c ? r + 1 : r;
+  };
+  const key = (c) => ({ c, eps: gaussian(n, (Math.random() * 1e9) | 0) });
+  let A = key(cls), B = key(pick(cls)), t0 = performance.now(), tf = t0, frames = 0, total = 0;
+  const tStart = t0;
+  try {
+    while (live) {
+      if (document.hidden) { const h = performance.now(); await new Promise((r) => setTimeout(r, 250)); t0 += performance.now() - h; continue; }
+      let u = (performance.now() - t0) / LIVE_PERIOD;
+      if (u >= 1) { A = B; B = key(pick(A.c)); t0 += LIVE_PERIOD; u = Math.min(1, (performance.now() - t0) / LIVE_PERIOD); }
+      slerpInto(noise, A.eps, B.eps, u);
+      const e = u * u * (3 - 2 * u), w = new Array(names.length + 1).fill(0);
+      w[A.c] += 1 - e; w[B.c] += e;
+      setCls(e < 0.5 ? A.c : B.c);
+      upFresh = false;
+      await model.sample({ cls: w, H: S, W: S, steps: kSteps, cfg: 1, noise });
+      if (size === HI && up) await upscale(true);
+      else await device.queue.onSubmittedWorkDone();
+      shown = true; draw();
+      frames++; total++;
+      const now = performance.now();
+      if (now - tf > 500) {
+        status.textContent = `Live · ${names[A.c]} → ${names[B.c]} · ${kSteps} step${kSteps > 1 ? "s" : ""} · ${(frames * 1000 / (now - tf)).toFixed(0)} frames/s`;
+        frames = 0; tf = now;
+      }
+    }
+    const sec = (performance.now() - tStart) / 1000;
+    log("live", { steps: kSteps, size, frames: total, fps: Math.round(total / sec * 10) / 10 });
+    status.textContent = "Stopped live";
+  } catch (err) {
+    status.textContent = `Error: ${err.message}`;
+    if (window.Relay) Relay.error(`live: ${err.message}`, { steps: kSteps, size });
+  }
+  live = false; running = false;
+  $("live").textContent = "Live"; $("live").setAttribute("aria-pressed", false); $("go").disabled = false;
+}
+
 async function save() {
   if (!shown) return;
   const hi = showsHi(), n = hi ? HI : S;
@@ -254,7 +318,7 @@ async function save() {
 }
 
 // Run the upsampler on the picture in model.dBuf (3 x 64 x 64, [-1, 1]); the result is up.out.buf.
-async function upscale() {
+async function upscale(quiet = false) {
   if (!up) return;
   const t0 = performance.now();
   try {
@@ -265,7 +329,7 @@ async function upscale() {
     await up.flush();
     await device.queue.onSubmittedWorkDone();
     upFresh = true;
-    log("upscale", { ms: Math.round((performance.now() - t0) * 10) / 10 });
+    if (!quiet) log("upscale", { ms: Math.round((performance.now() - t0) * 10) / 10 });
     draw();
   } catch (e) {
     upFresh = false;
@@ -366,6 +430,7 @@ async function main() {
   if (M.student) {
     studentOk = await fetch(`${M.student}/manifest.json`, { method: "HEAD" }).then((r) => r.ok).catch(() => false);
     $("netRow").hidden = !studentOk;
+    $("live").hidden = !studentOk;
   }
   const cap = (n) => n[0].toUpperCase() + n.slice(1);
   for (const [i, n] of names.entries()) {
@@ -407,10 +472,11 @@ async function main() {
   $("smooth").addEventListener("change", () => { draw(); ov.style.imageRendering = $("smooth").checked ? "auto" : "pixelated"; });
   $("cls").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
+    if (live) { liveNext = +b.dataset.v; return; }
     setCls(+b.dataset.v);
     if (!running && (mode === "noise" || hasPicture)) generate();
   });
-  $("mode").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.v); });
+  $("mode").addEventListener("click", (e) => { if (live) return; const b = e.target.closest("button"); if (b) setMode(b.dataset.v); });
   $("tool").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { setTool(b.dataset.v); showPicture(true); } });
   $("upBtn").addEventListener("click", () => $("file").click());
   $("file").addEventListener("change", () => { if ($("file").files[0]) upload($("file").files[0]); $("file").value = ""; });
@@ -422,11 +488,13 @@ async function main() {
   ov.addEventListener("pointermove", (e) => { if (drawing) stroke(e); });
   for (const ev of ["pointerup", "pointercancel"]) ov.addEventListener(ev, () => { drawing = false; last = null; });
   $("go").addEventListener("click", () => generate());
+  $("live").addEventListener("click", toggleLive);
   $("save").addEventListener("click", save);
   $("auto").addEventListener("change", () => { if ($("auto").checked && !running) generate(); });
   setMode("noise");
   status.textContent = "Ready";
-  generate();
+  // ?live=1 opens in live mode (student only)
+  if (q.get("live") === "1" && studentOk) toggleLive(); else generate();
 }
 
 main().catch((e) => { status.textContent = `Error: ${e.message}`; console.error(e); });

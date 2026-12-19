@@ -42,6 +42,7 @@
   .seg button:disabled { opacity: 0.35; cursor: not-allowed; }
   .seg button[aria-pressed=true] { background: var(--accent); color: #1b1309; border-color: var(--accent); }
   .btn { cursor: pointer; }
+  .btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
   .btn.go { background: var(--accent); color: #1b1309; border-color: var(--accent); font-weight: 600; flex: 1; }
   .checks { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--dim); }
   .checks input { accent-color: var(--accent); }
@@ -91,12 +92,13 @@
       <button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button></div></div>
     <div class="row" id="cfgRow"><label for="cfg">Guidance</label><input id="cfg" type="range" min="1" max="5" step="0.25" value="2"><output id="cfgV">2</output></div>
     <div class="hint" id="tHint">More steps: cleaner and slower. Higher guidance pulls the picture toward the chosen <span id="what">animal</span>: more typical, less varied. Guidance 1 turns that off.</div>
-    <div class="hint" id="kHint" hidden>Fast draws a picture in 1, 2 or 4 steps, ten to fifty times quicker than Standard, with somewhat lower quality. More steps: a little cleaner and slower. Guidance applies to Standard only.</div>
+    <div class="hint" id="kHint" hidden>Fast draws a picture in 1, 2 or 4 steps, ten to fifty times quicker than Standard, with somewhat lower quality. More steps: a little cleaner and slower. Guidance applies to Standard only. Live keeps drawing, so one animal slowly morphs into the next; pick an animal to steer to it.</div>
     <div class="checks">
       <label title="Start a new picture shortly after each one finishes"><input type="checkbox" id="auto"> Auto-generate</label>
       <label title="Display only: bilinear rather than blocky pixels"><input type="checkbox" id="smooth" checked> Smooth scaling</label>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn go" id="go">Generate</button>
+      <button class="btn" id="live" hidden aria-pressed="false" title="Keep drawing with Fast, every frame, while the noise and the animal drift: one animal morphs into the next. Pick an animal to steer to it.">Live</button>
       <button class="btn" id="save" title="Download the picture as a PNG, at the size picked under Size">Save PNG</button></div>
     <div id="bar"><i></i></div>
     <div id="status">Loading model (46 MB)…</div>
@@ -106,7 +108,7 @@
 <script src="../../gpu-bridge/web/relay.js"></script>
 <script>
   // Bump with build.json when the page changes: an open tab reloads itself when they differ.
-  window.BUILD = "2026-12-19-sr2";
+  window.BUILD = "2026-12-19-live";
   if (window.Relay) Relay.start({ page: "wgsl-image-diffusion", build: window.BUILD });
   // a cached copy of an older build reloads itself once
   fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
