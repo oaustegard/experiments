@@ -13,6 +13,10 @@ on:
     branches: [main]
     paths-ignore:
       - '**.md'
+  # The index also lists experiment27's pages (the 2027 set), read from that repo's pages.json at build time;
+  # the hourly run picks up its new pages. A run with nothing changed uploads nothing.
+  schedule:
+    - cron: '23 * * * *'
   workflow_dispatch:
 
 permissions:

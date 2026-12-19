@@ -192,6 +192,8 @@ other 86 predate the rule and fail the lint until retrofitted.
    hand. The deploy needs the repo secrets `CLOUDFLARE_API_TOKEN` (Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`; a
    failed run shows its error in the "Deploy changed files to Cloudflare Pages" step. A file over 25 MiB fails the
    build (Cloudflare's per-file limit), so weights go to R2 (step 5).
+   The index also lists the 2027 set: `pages_site.py` merges the `pages.json` that oaustegard/experiment27 commits
+   (its pages live at experiment27.austegard.com), and the workflow runs hourly to pick up new ones.
    **Links:** write a page's links relative to the page. A root-relative `/x` means experiments.austegard.com/x;
    austegard.com's own pages and assets need the full `https://austegard.com/...` URL. Pages written before
    2026-12-19 name `https://austegard.com/experiments/...` or `/experiments/...`; the build rewrites those to this

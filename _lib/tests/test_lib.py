@@ -256,6 +256,26 @@ def test_pages_rehost_points_old_location_at_site():
     assert "import('/x/y.js')" in out and "url(/z.png)" in out and " /experiments/ in prose" in out
 
 
+def test_pages_index_merges_2027_set(monkeypatch):
+    """experiment27's pages join the index and pages.json, marked 2027 and with their own absolute image."""
+    import _lib.pages_site as ps
+    e = {"title": "Z page", "blurb": "b", "experiment": "z", "added": "2027-01-02", "repo": "experiment27",
+         "url": "https://experiment27.austegard.com/z/", "image": "https://experiment27.austegard.com/z/og.jpg"}
+    monkeypatch.setattr(ps, "pages_2027", lambda: [e])
+    with tempfile.TemporaryDirectory() as d:
+        out = Path(d) / "site"
+        ps.build(out)
+        index = (out / "index.html").read_text(encoding="utf-8")
+        assert 'href="https://experiment27.austegard.com/z/"' in index and ">2027</span>" in index
+        assert "(1 so far)" in index
+        got = [x for x in json.loads((out / "pages.json").read_text())["pages"] if x["repo"] == "experiment27"]
+        assert got == [dict(got[0], url=e["url"], image=e["image"], external=True)]
+    monkeypatch.setattr(ps, "pages_2027", lambda: None)
+    with tempfile.TemporaryDirectory() as d:
+        ps.build(Path(d) / "site")
+        assert "could not be read" in (Path(d) / "site" / "index.html").read_text(encoding="utf-8")
+
+
 def test_pages_manifest_builds():
     """Every page pages.json lists exists and copies; a dead entry fails here before CI deploys."""
     from _lib.pages_site import build

@@ -15,7 +15,7 @@ listed (a `path` inside it or containing it, or a `url` entry with the same
 a page for readers. The build warns about the rest (a ::warning:: annotation in
 CI) and `test_every_web_dir_is_listed` fails on them.
 """
-import html, json, os, re, shutil, sys
+import html, json, os, re, shutil, sys, urllib.request
 from xml.sax.saxutils import escape as xml_escape
 from pathlib import Path
 
@@ -32,6 +32,10 @@ HOME = "https://austegard.com"  # the main site, whose CSS, fonts and scripts th
 # relay.js) or its root-relative path (the arcward player's Vite base), so the build points them at SITE.
 OLD_ABS = re.compile(r"https?://(?:www\.)?austegard\.com/experiments/")
 OLD_REL = re.compile(r"""(?<=["'`(])/experiments/""")
+# experiment27, the 2027 experiments repo, serves its own pages at experiment27.austegard.com. This site's index
+# lists both sets, so the build merges the pages.json that experiment27 commits to its main branch.
+SET_2027 = "https://experiment27.austegard.com/"
+SET_2027_PAGES = "https://raw.githubusercontent.com/oaustegard/experiment27/main/pages.json"
 TEXT = {".html", ".htm", ".js", ".mjs", ".css", ".json", ".webmanifest", ".svg", ".txt"}
 
 
@@ -137,6 +141,26 @@ def unlisted_web_dirs(manifest=None):
     return [w for w in web_dirs() if not covered(w)]
 
 
+def pages_2027():
+    """experiment27's listed pages (title, blurb, url, image, added), or None when its pages.json cannot be read:
+    the index then says so instead of showing an empty 2027 set."""
+    req = urllib.request.Request(SET_2027_PAGES, headers={"User-Agent": "experiments pages_site.py"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            pages = json.loads(r.read().decode("utf-8")).get("pages", [])
+    except Exception as e:  # noqa: BLE001
+        msg = f"cannot read {SET_2027_PAGES} ({e}); the index lists no 2027 pages"
+        print(f"::warning::{msg}" if os.environ.get("GITHUB_ACTIONS") else f"pages: warning: {msg}", file=sys.stderr)
+        return None
+    return [dict(e, repo="experiment27") for e in pages if e.get("url") and e.get("title")]
+
+
+def image_url(e):
+    """The entry's link-preview image as an absolute URL (experiment27 entries carry one already)."""
+    rel = og_rel(e)
+    return rel if rel.startswith("https://") else SITE + rel
+
+
 def sitemap_and_index(rows):
     """sitemap.xml of the HTML pages served here, and pages.json of every listed page with its title and blurb."""
     urls, pages = [SITE], []
@@ -149,7 +173,8 @@ def sitemap_and_index(rows):
             if not ext:
                 urls.append(u)
             pages.append({"url": u, "title": e["title"], "blurb": e.get("blurb", ""), "experiment": e.get("experiment", ""),
-                          "added": e.get("added"), "image": SITE + og_rel(e), "external": ext, "primary": i == 0})
+                          "added": e.get("added"), "image": image_url(e), "external": ext, "primary": i == 0,
+                          "repo": e.get("repo", "experiments")})
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     xml += [f"  <url><loc>{xml_escape(u)}</loc></url>" for u in dict.fromkeys(urls)]
     xml.append("</urlset>")
@@ -188,6 +213,8 @@ def build(out):
                 copy_file(src, out / rel, e); links.append(rel)
         if links:
             rows.append((e, links, False))
+    new = pages_2027()
+    rows += [(e, [e["url"]], True) for e in new or []]
     if errors:
         print("pages: manifest errors\n  " + "\n  ".join(errors), file=sys.stderr)
         raise SystemExit(1)
@@ -195,7 +222,7 @@ def build(out):
         shutil.copy2(icon, out / icon.name)
     # Without a top-level 404.html, Cloudflare Pages serves index.html with status 200 for every missing path.
     (out / "404.html").write_text(NOT_FOUND, encoding="utf-8")
-    (out / "index.html").write_text(index_html(rows), encoding="utf-8")
+    (out / "index.html").write_text(index_html(rows, new is not None), encoding="utf-8")
     sitemap, index = sitemap_and_index(rows)
     (out / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     (out / "pages.json").write_text(index, encoding="utf-8")
@@ -207,7 +234,7 @@ def build(out):
     print(f"pages: {len(rows)} entries, {files} files, {size / 1e6:.1f} MB -> {out}")
 
 
-def index_html(rows):
+def index_html(rows, have_2027=True):
     """The Experiments page, in austegard.com's own style (its CSS, fonts and scripts load from the same origin):
     every listed page newest first, with the order control of the site's district pages, then the experiments'
     directories on GitHub. This page is also the Experiments district of austegard.com; the site has no other."""
@@ -217,13 +244,21 @@ def index_html(rows):
 
     def item(e, links, ext):
         href = links[0]
-        mark = ' <span class="ext-mark" title="Hosted elsewhere on the site">&#8599;</span>' if ext else ""
+        if e.get("repo") == "experiment27":
+            mark = ' <span class="ext-mark" title="From experiment27, the 2027 set">2027</span>'
+        elif ext:
+            mark = ' <span class="ext-mark" title="Hosted elsewhere on the site">&#8599;</span>'
+        else:
+            mark = ""
         return (f'      <li data-added="{esc(e.get("added") or "")}"><a href="{esc(href)}">'
                 f'<img class="thumb" src="{esc(og_rel(e))}" alt="" width="1200" height="630" loading="lazy" decoding="async">'
                 f'<span class="nm">{esc(e["title"])}{mark}</span><span class="sub">{esc(e.get("blurb", ""))}</span></a></li>')
 
     items = "\n".join(item(*r) for r in rows)
-    dirs = sorted({r[0].get("experiment", "") for r in rows} - {""})
+    dirs = sorted({r[0].get("experiment", "") for r in rows if r[0].get("repo") != "experiment27"} - {""})
+    n27 = sum(1 for r in rows if r[0].get("repo") == "experiment27")
+    sets = (f'<a href="{SET_2027}">2027, from oaustegard/experiment27</a> ({n27} so far)' if have_2027 else
+            f'<a href="{SET_2027}">2027, from oaustegard/experiment27</a> (its list could not be read at this build)')
     writeups = "\n".join(f'      <li><a class="ext" rel="noopener" href="https://github.com/oaustegard/experiments/tree/main/{esc(d)}/">{esc(d)}</a></li>' for d in dirs)
     n = len(rows)
     return f"""<!DOCTYPE html>
@@ -267,9 +302,9 @@ def index_html(rows):
     <header class="page-head">
       <p class="kicker"><b lang="nb">Distrikt</b> &middot; District</p>
       <h1>Experiments</h1>
-      <p class="lede">Every interactive page from the experiments repo, newest first: {n} of them</p>
+      <p class="lede">Every interactive page from the experiments repos, newest first: {n} of them</p>
     </header>
-    <p class="measure">Pages from the <a class="ext" rel="noopener" href="https://github.com/oaustegard/experiments">oaustegard/experiments</a> repository: models running in the browser on hand-written WebGPU kernels, WebGPU toys, audio, SVG animation and math notes. This list is generated from the repository on each push. &#8599; marks a page that lives elsewhere on the site; each experiment&rsquo;s writeup, code and data are in its directory, listed under Writeups.</p>
+    <p class="measure">Two sets of experiments with Muninn: models running in the browser on hand-written WebGPU kernels, WebGPU toys, audio, SVG animation and math notes. They are {sets}, marked 2027 below, and 2026, from <a class="ext" rel="noopener" href="https://github.com/oaustegard/experiments">oaustegard/experiments</a>. This list is rebuilt on each push to the 2026 repository and every hour. &#8599; marks a page that lives elsewhere on austegard.com; the 2026 experiments&rsquo; writeups, code and data are in their directories, listed under Writeups.</p>
     <div class="sort-ctl" role="group" aria-label="Order of the experiments" hidden><span class="kicker">Order</span><button type="button" data-sort="new" aria-controls="tools-list" aria-pressed="true">Newest</button><button type="button" data-sort="az" aria-controls="tools-list" aria-pressed="false">A&ndash;Z</button></div>
     <ul class="place-list" id="tools-list">
 {items}
