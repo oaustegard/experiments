@@ -78,7 +78,7 @@ for (const e of manifest) {
 }
 // listing card: a mosaic of the other cards
 if (!only || only.includes('index')) {
-  const imgs = manifest.filter(e => existsSync(join(ROOT, e.image || `og/${slugOf(e)}.jpg`))).slice(0, 12)
+  const imgs = [...manifest].sort((a, b) => (b.added || '').localeCompare(a.added || '')).filter(e => existsSync(join(ROOT, e.image || `og/${slugOf(e)}.jpg`))).slice(0, 12)
     .map(e => 'data:image/' + ((e.image || '').endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + readFileSync(join(ROOT, e.image || `og/${slugOf(e)}.jpg`)).toString('base64'));
   const ctx = await browser.newContext({viewport: {width: 1200, height: 630}});
   const pg = await ctx.newPage();
@@ -86,8 +86,8 @@ if (!only || only.includes('index')) {
 .grid{position:absolute;right:-40px;top:-30px;width:760px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;transform:rotate(-6deg);transform-origin:center}
 .grid img{width:100%;border-radius:8px;border:1px solid #d5dad5;box-shadow:0 6px 18px rgba(20,30,25,.15)}
 .txt{width:430px}h1{font-size:64px}</style>
-<div class="eyebrow">oaustegard/experiments</div><div class="txt"><h1>Experiments</h1><p>Every interactive page from the experiments repo: ${manifest.length} of them, generated on each push.</p></div>
-<div class="grid">${imgs.map(s => `<img src="${s}">`).join('')}</div><div class="foot">austegard.com/experiments</div><div class="bar"></div>`, {waitUntil: 'networkidle'});
+<div class="eyebrow">oaustegard/experiments + experiment27</div><div class="txt"><h1>Experiments</h1><p>Every interactive page from Muninn's experiments, newest first: the 2026 set (${manifest.length} pages) and the 2027 set.</p></div>
+<div class="grid">${imgs.map(s => `<img src="${s}">`).join('')}</div><div class="foot">experiments.austegard.com</div><div class="bar"></div>`, {waitUntil: 'networkidle'});
   await pg.waitForTimeout(400);
   writeFileSync(join(ROOT, 'og/index.jpg'), await pg.screenshot({type: 'jpeg', quality: 86}));
   await ctx.close(); console.log('index: mosaic');

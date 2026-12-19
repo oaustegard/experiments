@@ -220,6 +220,12 @@ def build(out):
         raise SystemExit(1)
     for icon in (ROOT / "_lib" / "site-icons").iterdir():  # favicon.ico at the root also serves pages that link none
         shutil.copy2(icon, out / icon.name)
+    index_card = ROOT / "og" / "index.jpg"  # the index page's own link preview (node _lib/og_cards.mjs --only index)
+    if index_card.is_file():
+        copy_file(index_card, out / "og" / "index.jpg")
+    else:
+        raise SystemExit("pages: the index page has no link-preview image at og/index.jpg "
+                         "(NODE_PATH=$(npm root -g) node _lib/og_cards.mjs --only index)")
     # Without a top-level 404.html, Cloudflare Pages serves index.html with status 200 for every missing path.
     (out / "404.html").write_text(NOT_FOUND, encoding="utf-8")
     (out / "index.html").write_text(index_html(rows, new is not None), encoding="utf-8")
