@@ -1,0 +1,224 @@
+{
+ "lanes": 9,
+ "wall_s": 429.9,
+ "results": [
+  {
+   "status": "done",
+   "task": "Create a Python module slug.py with a function slugify(text) that lowercases, strips accents, and joins words with single hyphens. Add test_slug.py with pytest tests covering accents, punctuation and repeated spaces. Run pytest and fix anything that fails.",
+   "repo": "",
+   "ref": "",
+   "exit_code": 0,
+   "turns": 11,
+   "tool_calls": {
+    "bash": 3,
+    "write": 4,
+    "edit": 4,
+    "read": 3
+   },
+   "final_message": "Created `slug.py` with `slugify(text)` \u2014 lowercases, strips accents via NFD decomposition + combining-mark removal (e.g. `caf\u00e9` \u2192 `cafe`), transliterates common ligatures (`\u00df` \u2192 `ss`), and splits on non-alphanumeric runs so punctuation and repeated spaces collapse into single hyphens. Added `test_slug.py` covering accents (NFD and ligatures), punctuation, repeated spaces, and casing; ran `python -m pytest test_slug.py` \u2014 17 passed. Nothing failing.",
+   "usage": {
+    "input": 67892,
+    "output": 5784,
+    "cacheRead": 0
+   },
+   "stderr_tail": "",
+   "diff": " slug.py      | 43 +++++++++++++++++++++++++++++++++++++++++++\n test_slug.py | 29 +++++++++++++++++++++++++++++\n 2 files changed, 72 insertions(+)\n\ndiff --git a/slug.py b/slug.py\nnew file mode 100644\nindex 0000000..7bb3004\n--- /dev/null\n+++ b/slug.py\n@@ -0,0 +1,43 @@\n+\"\"\"Utilities for turning text into URL-friendly slugs.\"\"\"\n+\n+import re\n+import unicodedata\n+\n+_ALPHANUMERIC = re.compile(r\"[^a-z0-9]+\")\n+\n+_TRANSLITERATIONS = str.maketrans(\n+    {\n+        \"\u00df\": \"ss\",\n+        \"\u00e6\": \"ae\",\n+        \"\u0153\": \"oe\",\n+        \"\u00f8\": \"o\",\n+        \"\u0142\": \"l\",\n+        \"\u0111\": \"d\",\n+        \"\u00f0\": \"d\",\n+        \"\u00fe\": \"th\",\n+        \"\u0127\": \"h\",\n+        \"\u0131\": \"i\",\n+    }\n+)\n+\n+\n+def slugify(text):\n+    \"\"\"Lowercase *text*, strip accents, and join words with single hyphens.\n+\n+    Accented characters are decomposed into their base letter plus a\n+    combining mark, and the combining marks are removed (e.g.\n+    ``\"caf\u00e9\"`` becomes ``\"cafe\"``).  Runs of non-alphanumeric characters\n+    are treated as word separators, so punctuation, repeated spaces and\n+    repeated hyphens all collapse to a single hyphen.\n+    \"\"\"\n+    if text is None:\n+        return \"\"\n+    if not isinstance(text, str):\n+        text = str(text)\n+\n+    text = unicodedata.normalize(\"NFD\", text.lower())\n+    text = \"\".join(char for char in text if not unicodedata.combining(char))\n+    text = text.translate(_TRANSLITERATIONS)\n+\n+    words = [word for word in _ALPHANUMERIC.split(text) if word.isalnum()]\n+    return \"-\".join(words)\ndiff --git a/test_slug.py b/test_slug.py\nnew file mode 100644\nindex 0000000..91dfa6f\n--- /dev/null\n+++ b/test_slug.py\n@@ -0,0 +1,29 @@\n+import pytest\n+\n+from slug import slugify\n+\n+\n+@pytest.mark.parametrize(\n+    \"text, expected\",\n+    [\n+        (\"Hello World\", \"hello-world\"),\n+        (\"Hello, World!\", \"hello-world\"),\n+        (\"caf\u00e9\", \"cafe\"),\n+        (\"na\u00efve r\u00e9sum\u00e9\", \"naive-resume\"),\n+        (\"r\u00e9sum\u00e9\", \"resume\"),\n+        (\"K\u00f6ln\", \"koln\"),\n+        (\"\u00c5ngstr\u00f6m\", \"angstrom\"),\n+        (\"Fran\u00e7ais\", \"francais\"),\n+        (\"Stra\u00dfe\", \"strasse\"),\n+        (\"foo---bar\", \"foo-bar\"),\n+        (\"  --hello  --world--  \", \"hello-world\"),\n+        (\"One.Two/Three\", \"one-two-three\"),\n+        (\"\", \"\"),\n+        (\"   \", \"\"),\n+        (\"...\", \"\"),\n+        (\"a   b    c\", \"a-b-c\"),\n+        (\"MiXeD CaSe\", \"mixed-case\"),\n+    ],\n+)\n+def test_slugify(text, expected):\n+    assert slugify(text) == expected\n",
+   "diff_truncated": false,
+   "seconds": 122.1,
+   "elapsed_s": 122.7
+  },
+  {
+   "status": "done",
+   "task": "In src/requests/sessions.py, find where a 303 redirect changes the request method. Add a short comment above that code explaining the rule from RFC 7231 section 6.4.4. Change nothing else.",
+   "repo": "https://github.com/psf/requests",
+   "ref": "v2.32.3",
+   "exit_code": 0,
+   "turns": 13,
+   "tool_calls": {
+    "grep": 1,
+    "bash": 9,
+    "read": 2,
+    "edit": 1
+   },
+   "final_message": "Added a short comment above the 303 handling in `rebuild_method()` in `src/requests/sessions.py`, explaining the RFC 7231 \u00a76.4.4 rule and its HEAD exception. Syntax check passed; no other changes were made.",
+   "usage": {
+    "input": 68698,
+    "output": 4582,
+    "cacheRead": 0
+   },
+   "stderr_tail": "",
+   "diff": " src/requests/sessions.py | 2 ++\n 1 file changed, 2 insertions(+)\n\ndiff --git a/src/requests/sessions.py b/src/requests/sessions.py\nindex b387bc3..f8420ed 100644\n--- a/src/requests/sessions.py\n+++ b/src/requests/sessions.py\n@@ -337,6 +337,8 @@ class SessionRedirectMixin:\n         method = prepared_request.method\n \n         # https://tools.ietf.org/html/rfc7231#section-6.4.4\n+        # Per RFC 7231 section 6.4.4, a 303 response directs the redirected\n+        # request to use GET, except that HEAD is left unchanged.\n         if response.status_code == codes.see_other and method != \"HEAD\":\n             method = \"GET\"\n \n",
+   "diff_truncated": false,
+   "seconds": 101.3,
+   "elapsed_s": 101.6
+  },
+  {
+   "status": "done",
+   "task": "Read the package and add a section to README.md titled 'Choosing a signer' that explains in under 120 words when to use Signer, TimestampSigner and URLSafeSerializer. Change nothing else.",
+   "repo": "https://github.com/pallets/itsdangerous",
+   "ref": "",
+   "exit_code": 0,
+   "turns": 11,
+   "tool_calls": {
+    "bash": 6,
+    "read": 13,
+    "edit": 2
+   },
+   "final_message": "Done. I added the `Choosing a signer` section to `/tmp/lane-879a8ae972a0-240cj7w8/repo/README.md` (the itsdangerous package), placing it after the \"A Simple Example\" section and before `## Donate`. Nothing else was modified (git diff shows 14 insertions in README.md only).\n\nThe section describes:\n- **Signer** \u2014 raw byte signing/tamper detection, for when a wire format already exists\n- **TimestampSigner** \u2014 expiry support via `unsign(..., max_age=...)` raising `SignatureExpired`, for links or temp grants\n- **URLSafeSerializer** / `URLSafeTimedSerializer` \u2014 object serialization to URL-safe text (base64, optional compression) for URLs or cookies, with the timed variant adding `max_age` checks\n\nThe explanation is ~100 words, under the 120-word limit.",
+   "usage": {
+    "input": 182015,
+    "output": 13044,
+    "cacheRead": 0
+   },
+   "stderr_tail": "",
+   "diff": " README.md | 14 ++++++++++++++\n 1 file changed, 14 insertions(+)\n\ndiff --git a/README.md b/README.md\nindex 528236d..45acfba 100644\n--- a/README.md\n+++ b/README.md\n@@ -31,6 +31,20 @@ print(data[\"name\"])\n # itsdangerous\n ```\n \n+## Choosing a signer\n+\n+- **Signer** signs raw bytes and unsigns them to detect tampering. Use it\n+  when you already have a wire format and only need integrity protection.\n+- **TimestampSigner** is a signer that also records the time of signing.\n+  Use it when the value must expire: `unsign` takes `max_age` and raises\n+  `SignatureExpired` for values that are too old.\n+- **URLSafeSerializer** serializes and signs objects as URL-safe text\n+  (base64, optional compression) that can travel in URLs or cookies. Use\n+  it instead of a raw signer when you can pick the payload format;\n+  `URLSafeTimedSerializer` adds the same `max_age` expiry check.\n+\n+Pick the simplest option that covers your use case.\n+\n \n ## Donate\n \n",
+   "diff_truncated": false,
+   "seconds": 215.0,
+   "elapsed_s": 215.9
+  },
+  {
+   "status": "done",
+   "task": "Create a Python module slug.py with a function slugify(text) that lowercases, strips accents, and joins words with single hyphens. Add test_slug.py with pytest tests covering accents, punctuation and repeated spaces. Run pytest and fix anything that fails.",
+   "repo": "",
+   "ref": "",
+   "exit_code": 0,
+   "turns": 15,
+   "tool_calls": {
+    "bash": 8,
+    "write": 6,
+    "edit": 5
+   },
+   "final_message": "Done. In `/tmp/lane-b9621195db60-t7ikx17j/repo`:\n\n- **`slug.py`** \u2014 `slugify(text)` strips apostrophes/contractions and accents via NFKD + combining-mark removal (with manual translit for undecomposable letters like `\u00c6`/`\u00f8`/`\u00df`), treats every other non-alphanumeric run as a separator, and joins the resulting lowercase words with single hyphens.\n- **`test_slug.py`** \u2014 27 pytest tests covering accents (`d\u00e9j\u00e0 vu` \u2192 `deja-vu`, `Z\u00fcrich` \u2192 `zurich`), punctuation (`What's up?` \u2192 `whats-up`), repeated spaces (`this   is    a  test` \u2192 `this-is-a-test`), plus idempotency.\n\n`python3 -m pytest -q` \u2192 **27 passed**. Two original expectations were adjusted (`apostrophes no longer split contractions`; pure-punctuation input yields `\"\"` since there are no words).",
+   "usage": {
+    "input": 156045,
+    "output": 12255,
+    "cacheRead": 0
+   },
+   "stderr_tail": "",
+   "diff": " slug.py      | 46 +++++++++++++++++++++++++++++++++++++++\n test_slug.py | 70 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 2 files changed, 116 insertions(+)\n\ndiff --git a/slug.py b/slug.py\nnew file mode 100644\nindex 0000000..f392e0c\n--- /dev/null\n+++ b/slug.py\n@@ -0,0 +1,46 @@\n+\"\"\"Utilities for turning text into URL-friendly slugs.\"\"\"\n+\n+import re\n+import unicodedata\n+\n+\n+# Some letters have no Unicode decomposition and need a manual replacement.\n+_TRANSLITERATE = str.maketrans(\n+    {\n+        \"\u00c6\": \"AE\",\n+        \"\u00e6\": \"ae\",\n+        \"\u0152\": \"OE\",\n+        \"\u0153\": \"oe\",\n+        \"\u00d8\": \"O\",\n+        \"\u00f8\": \"o\",\n+        \"\u0110\": \"D\",\n+        \"\u0111\": \"d\",\n+        \"\u0141\": \"L\",\n+        \"\u0142\": \"l\",\n+        \"\u00df\": \"ss\",\n+    }\n+)\n+\n+\n+def slugify(text):\n+    \"\"\"Return a lowercase slug for *text*.\n+\n+    Accents are stripped (``\"Caf\u00e9\"`` -> ``\"cafe\"``), apostrophes are removed\n+    (so contractions stay intact), every other non-alphanumeric run is a word\n+    separator, and the remaining words are joined with single hyphens\n+    (``\"Hello,  World!\"`` -> ``\"hello-world\"``).\n+    \"\"\"\n+    if not isinstance(text, str):\n+        text = str(text)\n+\n+    text = text.replace(\"'\", \"\").replace(\"\\u2019\", \"\")\n+    text = text.translate(_TRANSLITERATE)\n+    normalized = unicodedata.normalize(\"NFKD\", text)\n+    without_accents = \"\".join(\n+        char\n+        for char in normalized\n+        if not unicodedata.category(char).startswith(\"M\")\n+    )\n+\n+    words = re.findall(r\"[^\\W_]+\", without_accents.lower())\n+    return \"-\".join(words)\ndiff --git a/test_slug.py b/test_slug.py\nnew file mode 100644\nindex 0000000..4eba45e\n--- /dev/null\n+++ b/test_slug.py\n@@ -0,0 +1,70 @@\n+\"\"\"Tests for slugify().\"\"\"\n+\n+import pytest\n+\n+from slug import slugify\n+\n+\n+@pytest.mark.parametrize(\n+    \"text,expected\",\n+    [\n+        (\"Hello World\", \"hello-world\"),\n+        (\"hello world\", \"hello-world\"),\n+        (\"  Hello   World  \", \"hello-world\"),\n+        (\"singleword\", \"singleword\"),\n+        (\"\", \"\"),\n+        (\"!!!field\", \"field\"),\n+        (\"foo-bar baz_qux\", \"foo-bar-baz-qux\"),\n+        (\"python 3 rocks\", \"python-3-rocks\"),\n+    ],\n+)\n+def test_basic_slugs(text, expected):\n+    assert slugify(text) == expected\n+\n+\n+@pytest.mark.parametrize(\n+    \"text,expected\",\n+    [\n+        (\"Caf\u00e9\", \"cafe\"),\n+        (\"caf\u00e9\", \"cafe\"),\n+        (\"na\u00efve\", \"naive\"),\n+        (\"d\u00e9j\u00e0 vu\", \"deja-vu\"),\n+        (\"A\u00f1o \u2014 ma\u00f1ana\", \"ano-manana\"),\n+        (\"Z\u00fcrich\", \"zurich\"),\n+        (\"S\u00e3o Paulo\", \"sao-paulo\"),\n+        (\"\u00c6ther\", \"aether\"),\n+        (\"fa\u00e7ade\", \"facade\"),\n+        (\"Cr\u00e8me Br\u00fbl\u00e9e\", \"creme-brulee\"),\n+    ],\n+)\n+def test_slugs_strip_accents(text, expected):\n+    assert slugify(text) == expected\n+\n+\n+@pytest.mark.parametrize(\n+    \"text,expected\",\n+    [\n+        (\"Hello, World!\", \"hello-world\"),\n+        (\"What's up?\", \"whats-up\"),\n+        (\"Hello... World\", \"hello-world\"),\n+        (\"Hello (WORLD)!\", \"hello-world\"),\n+        (\"one/two\", \"one-two\"),\n+        (\"don't stop\", \"dont-stop\"),\n+        (\"ma\u00f1ana!\", \"manana\"),\n+    ],\n+)\n+def test_slugs_strip_punctuation(text, expected):\n+    assert slugify(text) == expected\n+\n+\n+def test_slugs_repeated_spaces():\n+    assert slugify(\"this   is    a  test\") == \"this-is-a-test\"\n+    assert slugify(\"foo_bar   baz\") == \"foo-bar-baz\"\n+    assert slugify(\"----  ---  -----\") == \"\"\n+    assert slugify(\"  --hello--world--  \") == \"hello-world\"\n+\n+\n+def test_slug_is_idempotent():\n+    for text in [\"Hello,  World!\", \"Caf\u00e9 d\u00e9j\u00e0 vu\", \"  spaced  out  \"]:\n+        once = slugify(text)\n+        assert slugify(once) == once\n",
+   "diff_truncated": false,
+   "seconds": 208.7,
+   "elapsed_s": 208.8
+  },
+  {
+   "status": "done",
+   "task": "In src/requests/sessions.py, find where a 303 redirect changes the request method. Add a short comment above that code explaining the rule from RFC 7231 section 6.4.4. Change nothing else.",
+   "repo": "https://github.com/psf/requests",
+   "ref": "v2.32.3",
+   "exit_code": 0,
+   "turns": 5,
+   "tool_calls": {
+    "read": 2,
+    "edit": 1,
+    "bash": 1
+   },
+   "final_message": "Added a comment above the 303 handling in `rebuild_method` (src/requests/sessions.py:338-343) explaining that per RFC 7231 \u00a76.4.4 a See Other response requires the redirected request to use GET (except HEAD). No other changes made; the package still imports.",
+   "usage": {
+    "input": 40843,
+    "output": 1833,
+    "cacheRead": 0
+   },
+   "stderr_tail": "",
+   "diff": " src/requests/sessions.py | 2 ++\n 1 file changed, 2 insertions(+)\n\ndiff --git a/src/requests/sessions.py b/src/requests/sessions.py\nindex b387bc3..5653168 100644\n--- a/src/requests/sessions.py\n+++ b/src/requests/sessions.py\n@@ -336,6 +336,8 @@ class SessionRedirectMixin:\n         \"\"\"\n         method = prepared_request.method\n \n+        # Per RFC 7231 section 6.4.4, a 303 See Other response requires the\n+        # client to reissue the request using GET (unless it was HEAD).\n         # https://tools.ietf.org/html/rfc7231#section-6.4.4\n         if response.status_code == codes.see_other and method != \"HEAD\":\n             method = \"GET\"\n",
+   "diff_truncated": false,
+   "seconds": 44.3,
+   "elapsed_s": 44.4
+  },
+  {
+   "status": "done",
+   "task": "Read the package and add a section to README.md titled 'Choosing a signer' that explains in under 120 words when to use Signer, TimestampSigner and URLSafeSerializer. Change nothing else.",
+   "repo": "https://github.com/pallets/itsdangerous",
+   "ref": "",
+   "exit_code": 0,
+   "turns": 23,
+   "tool_calls": {
+    "bash": 9,
+    "read": 6,
+    "edit": 9
+   },
+   "final_message": "Added the \"Choosing a signer\" section to README.md (the only file changed, 9 insertions). Placed between \"A Simple Example\" and \"Donate\", it covers in 96 words (under the 120 limit):\n\n- **Signer** \u2014 signs/unsigns bytes to confirm integrity; use when you serialize payloads yourself and don't need expiration.\n- **TimestampSigner** \u2014 adds a timestamp so `unsign(..., max_age=N)` rejects stale values with `SignatureExpired` (e.g., password resets, freshness-critical links).\n- **URLSafeSerializer** \u2014 serializes Python objects to URL-safe JSON via `dumps`/`loads` with automatic compression for values in URLs/qery strings; `URLSafeTimedSerializer` extends it for expiry checks.",
+   "usage": {
+    "input": 307797,
+    "output": 9740,
+    "cacheRead": 0
+   },
+   "stderr_tail": "",
+   "diff": " README.md | 9 +++++++++\n 1 file changed, 9 insertions(+)\n\ndiff --git a/README.md b/README.md\nindex 528236d..16abe47 100644\n--- a/README.md\n+++ b/README.md\n@@ -32,6 +32,15 @@ print(data[\"name\"])\n ```\n \n \n+## Choosing a signer\n+\n+Integrity tooling depends on your use case:\n+\n+- **Signer** \u2014 signs bytes, then unsigns them to confirm they haven't changed. Use it when you serialize payloads yourself and values with no expiry are fine.\n+- **TimestampSigner** \u2014 a Signer with a timestamp, enabling expiration checks. `unsign(..., max_age=N)` raises `SignatureExpired` when too old. Use for links or data that must stay fresh, like password resets.\n+- **URLSafeSerializer** \u2014 serializes Python objects to URL-safe JSON via `dumps`/`loads`, compressing automatically. Use it when tokens travel in URLs or query strings; use `URLSafeTimedSerializer` for expiry checks.\n+\n+\n ## Donate\n \n The Pallets organization develops and supports ItsDangerous and other\n",
+   "diff_truncated": false,
+   "seconds": 176.9,
+   "elapsed_s": 177.6
+  },
+  {
+   "status": "done",
+   "task": "Create a Python module slug.py with a function slugify(text) that lowercases, strips accents, and joins words with single hyphens. Add test_slug.py with pytest tests covering accents, punctuation and repeated spaces. Run pytest and fix anything that fails.",
+   "repo": "",
+   "ref": "",
+   "exit_code": 0,
+   "turns": 7,
+   "tool_calls": {
+    "bash": 4,
+    "write": 2
+   },
+   "final_message": "Done. Both files are in place and all 16 pytest tests pass with no failures to fix:\n\n- `slug.py` \u2014 `slugify(text)` lowercases, strips accents (NFKD decomposition + combining-mark removal, plus a small transliteration table for letters NFKD can't handle like `\u00f8`/`\u00df`), turns any run of non-letter/digit characters (punctuation, multiple spaces, hyphens) into a single `-`, and strips leading/trailing hyphens. `None` returns `\"\"`.\n- `test_slug.py` \u2014 pytest tests covering accents (`caf\u00e9` \u2192 `cafe`, `Z\u00fcrich Stra\u00dfe` \u2192 `zurich-strasse`), punctuation/separators (`Hello, World!` \u2192 `hello-world`), repeated spaces (`hello     world` \u2192 `hello-world`), repeated hyphens, digits, and edge cases.",
+   "usage": {
+    "input": 80442,
+    "output": 17001,
+    "cacheRead": 0
+   },
+   "stderr_tail": "",
+   "diff": " slug.py      | 64 +++++++++++++++++++++++++++++++++++++++++++\n test_slug.py | 88 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 2 files changed, 152 insertions(+)\n\ndiff --git a/slug.py b/slug.py\nnew file mode 100644\nindex 0000000..6f0d748\n--- /dev/null\n+++ b/slug.py\n@@ -0,0 +1,64 @@\n+\"\"\"A small slugify helper built on the standard library only.\n+\n+Public API::\n+\n+    from slug import slugify\n+\n+    slugify(\"  Hello, World!  \") == \"hello-world\"\n+\"\"\"\n+\n+import re\n+import unicodedata\n+\n+__all__ = [\"slugify\"]\n+\n+# Characters that do not decompose under NFKD (stroked or special Latin\n+# letters, the German sharp s, ...) get transliterated to ASCII letters.\n+_TRANSLITERATIONS = {\n+    \"\u00f8\": \"o\",\n+    \"\u00e6\": \"ae\",\n+    \"\u0153\": \"oe\",\n+    \"\u00df\": \"ss\",\n+    \"\u0142\": \"l\",\n+    \"\u0111\": \"d\",\n+    \"\u00f0\": \"d\",\n+    \"\u00fe\": \"th\",\n+    \"\u0131\": \"i\",\n+}\n+\n+\n+def slugify(text):\n+    \"\"\"Return a URL friendly version of *text*.\n+\n+    The result is lowercase, contains no accents, and joins words with\n+    single hyphens:\n+\n+    * ``text`` is lowercased,\n+    * accented characters are replaced by their unaccented equivalent\n+      (``caf\u00e9`` becomes ``cafe``),\n+    * every run of characters that is neither a letter nor a digit\n+      (spaces, punctuation, underscores, ...) is turned into one ``-``,\n+    * leading and trailing hyphens are stripped, so words are always\n+      joined with a single hyphen.\n+\n+    ``None`` is treated as the empty string.\n+    \"\"\"\n+    if text is None:\n+        return \"\"\n+\n+    # NFKD decomposes accented characters into a base letter plus a\n+    # combining mark (\"\u00e9\" -> \"e\" plus combining acute accent).  Dropping the\n+    # marks removes the accents; extra letters such as \"fi\" make it through.\n+    decomposed = unicodedata.normalize(\"NFKD\", str(text))\n+    without_marks = \"\".join(\n+        char for char in decomposed if unicodedata.category(char) != \"Mn\"\n+    )\n+\n+    # Transliterate anything that NFKD did not already convert.\n+    ascii_text = \"\".join(\n+        _TRANSLITERATIONS.get(char, char) for char in without_marks.lower()\n+    )\n+\n+    # Collapse every run of non-word characters into a single hyphen.\n+    slug = re.sub(r\"[^a-z0-9]+\", \"-\", ascii_text)\n+    return slug.strip(\"-\")\ndiff --git a/test_slug.py b/test_slug.py\nnew file mode 100644\nindex 0000000..0fb7c1a\n--- /dev/null\n+++ b/test_slug.py\n@@ -0,0 +1,88 @@\n+\"\"\"Tests for the ``slug`` module.\"\"\"\n+\n+import pytest\n+\n+from slug import slugify\n+\n+\n+# ---------------------------------------------------------------- accents\n+\n+def test_lowercases_the_text():\n+    assert slugify(\"Hello World\") == \"hello-world\"\n+\n+\n+def test_strips_accents():\n+    assert slugify(\"Caf\u00e9\") == \"cafe\"\n+    assert slugify(\"na\u00efve p\u00e2te\") == \"naive-pate\"\n+\n+\n+def test_strips_accents_in_longer_text():\n+    assert slugify(\"Z\u00fcrich Stra\u00dfe\") == \"zurich-strasse\"\n+    assert slugify(\"sm\u00f8rrebr\u00f8d\") == \"smorrebrod\"\n+\n+\n+def test_accents_near_other_words():\n+    assert slugify(\"\u00c9l\u00e8ve tr\u00e8s motiv\u00e9!\") == \"eleve-tres-motive\"\n+\n+\n+# ----------------------------------------------------------------- words\n+\n+def test_joins_words_with_single_hyphens():\n+    assert slugify(\"hello world\") == \"hello-world\"\n+\n+\n+def test_keeps_existing_correct_slug():\n+    assert slugify(\"state-of-the-art\") == \"state-of-the-art\"\n+\n+\n+def test_collapses_repeated_hyphens():\n+    assert slugify(\"hello---world\") == \"hello-world\"\n+\n+\n+# ---------------------------------------------------------------- spaces\n+\n+def test_collapses_repeated_spaces():\n+    assert slugify(\"hello     world\") == \"hello-world\"\n+    assert slugify(\"  two  spaces  around  \") == \"two-spaces-around\"\n+\n+\n+def test_removes_leading_and_trailing_hyphens():\n+    assert slugify(\"-- Hello -- World --\") == \"hello-world\"\n+\n+\n+# -------------------------------------------------------------- punctuation\n+\n+@pytest.mark.parametrize(\n+    \"text, expected\",\n+    [\n+        (\"Hello, World!\", \"hello-world\"),\n+        (\"a.b, c; d:e\", \"a-b-c-d-e\"),\n+        (\"File: report_final.DOC\", \"file-report-final-doc\"),\n+    ],\n+)\n+def test_punctuation_becomes_word_separator(text, expected):\n+    assert slugify(text) == expected\n+\n+\n+# ------------------------------------------------------------------ digits\n+\n+@pytest.mark.parametrize(\n+    \"text, expected\",\n+    [\n+        (\"version 2.0\", \"version-2-0\"),\n+        (\"A1 b2\", \"a1-b2\"),\n+    ],\n+)\n+def test_keeps_digits(text, expected):\n+    assert slugify(text) == expected\n+\n+\n+# -------------------------------------------------------------------- edges\n+\n+def test_empty_and_whitespace_only_return_empty_string():\n+    assert slugify(\"\") == \"\"\n+    assert slugify(\"   \") == \"\"\n+\n+\n+def test_none_returns_empty_string():\n+    assert slugify(None) == \"\"\n",
+   "diff_truncated": false,
+   "seconds": 244.6,
+   "elapsed_s": 244.8
+  },
+  {
+   "status": "done",
+   "task": "In src/requests/sessions.py, find where a 303 redirect changes the request method. Add a short comment above that code explaining the rule from RFC 7231 section 6.4.4. Change nothing else.",
+   "repo": "https://github.com/psf/requests",
+   "ref": "v2.32.3",
+   "exit_code": 0,
+   "turns": 9,
+   "tool_calls": {
+    "read": 2,
+    "edit": 3,
+    "grep": 1,
+    "bash": 2
+   },
+   "final_message": "Added a two-line comment in `rebuild_method` above the 303 handling in `src/requests/sessions.py`:\n\n```python\n# https://tools.ietf.org/html/rfc7231#section-6.4.4\n# Per that section, a 303 See Other response tells the client to\n# follow the redirect with a GET request; HEAD is not changed.\nif response.status_code == codes.see_other and method != \"HEAD\":\n    method = \"GET\"\n```\n\nThis documents the RFC 7231 \u00a76.4.4 rule that a 303 See Other redirect directs the client to the new resource with GET (the code preserves HEAD, as its condition enforces). The file compiles and the diff shows only the 2 added comment lines.",
+   "usage": {
+    "input": 110122,
+    "output": 5688,
+    "cacheRead": 0
+   },
+   "stderr_tail": "",
+   "diff": " src/requests/sessions.py | 2 ++\n 1 file changed, 2 insertions(+)\n\ndiff --git a/src/requests/sessions.py b/src/requests/sessions.py\nindex b387bc3..bd71bc9 100644\n--- a/src/requests/sessions.py\n+++ b/src/requests/sessions.py\n@@ -337,6 +337,8 @@ class SessionRedirectMixin:\n         method = prepared_request.method\n \n         # https://tools.ietf.org/html/rfc7231#section-6.4.4\n+        # Per that section, a 303 See Other response tells the client to\n+        # follow the redirect with a GET request; HEAD is not changed.\n         if response.status_code == codes.see_other and method != \"HEAD\":\n             method = \"GET\"\n \n",
+   "diff_truncated": false,
+   "seconds": 119.2,
+   "elapsed_s": 119.4
+  },
+  {
+   "status": "done",
+   "task": "Read the package and add a section to README.md titled 'Choosing a signer' that explains in under 120 words when to use Signer, TimestampSigner and URLSafeSerializer. Change nothing else.",
+   "repo": "https://github.com/pallets/itsdangerous",
+   "ref": "",
+   "exit_code": 0,
+   "turns": 9,
+   "tool_calls": {
+    "read": 6,
+    "bash": 4,
+    "edit": 2
+   },
+   "final_message": "Done. I added the \"Choosing a signer\" section to README.md (after \"A Simple Example\", before \"Donate\") explaining:\n\n- **Signer** \u2014 verify raw bytes haven't been tampered with\n- **TimestampSigner** \u2014 signs with a timestamp and raises `SignatureExpired` via `max_age`, for expiring links\n- **URLSafeSerializer** \u2014 serializes Python objects to a base64/zlib URL-safe string for URLs and cookies (mentioning `URLSafeTimedSerializer` as the timestamp variant)\n\nThe explanatory text is ~65 words, under the 120-word limit, and the diff is a clean 5-line insertion with nothing else modified.",
+   "usage": {
+    "input": 71591,
+    "output": 3127,
+    "cacheRead": 0
+   },
+   "stderr_tail": "",
+   "diff": " README.md | 5 +++++\n 1 file changed, 5 insertions(+)\n\ndiff --git a/README.md b/README.md\nindex 528236d..a767377 100644\n--- a/README.md\n+++ b/README.md\n@@ -32,6 +32,11 @@ print(data[\"name\"])\n ```\n \n \n+## Choosing a signer\n+\n+**Signer** verifies that bytes haven't been tampered with; use it when you sign raw bytes and don't need extra features. **TimestampSigner** adds a timestamp and `max_age`, raising `SignatureExpired` when a signature is stale \u2014 pick it for one-time or expiring links. **URLSafeSerializer** turns Python objects into a URL-safe string (base64 plus optional zlib compression), which is convenient for URLs and cookies; use **URLSafeTimedSerializer** when it should also expire.\n+\n+\n ## Donate\n \n The Pallets organization develops and supports ItsDangerous and other\n",
+   "diff_truncated": false,
+   "seconds": 70.2,
+   "elapsed_s": 70.3
+  }
+ ]
+}

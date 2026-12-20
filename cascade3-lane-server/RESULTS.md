@@ -24,17 +24,22 @@ after the FP8 weights can hold (vLLM reported 509 cache blocks; this run did not
 
 ## Findings
 
-1. **Prefill is not the bottleneck on an L40S.** Cold turns at 1, 8 and 16 lanes read
+1. **The pi MCP server works with 9 lanes on one L40S.** `lanes.py` serves an MCP endpoint
+   whose tools start a pi coding-agent session in a fresh clone and return its diff. Nine
+   sessions at once (three tasks, three times each: write slugify with tests, comment a rule
+   in `requests`, add a README section to `itsdangerous`) all finished, each changing only the
+   files its task named, in 44 to 245 s after a 185 s cold start. (`results/lanes_test.json`)
+2. **Prefill is not the bottleneck on an L40S.** Cold turns at 1, 8 and 16 lanes read
    24,857 to 44,467 prompt tokens per second, against about 2,500 for the same model on an
    M5 Max (128 GB) under mlx_lm 0.32.2 on 2026-12-19 (`nemotron-cascade-3/web/`). Recomputing a 16K-token file set costs
    about half a second, so cartridges would save little here. (`results/bench.json` `agent`)
-2. **Prefix caching works for this Mamba-attention hybrid in vLLM 0.35.** Turn 2 found 0.81 to
+3. **Prefix caching works for this Mamba-attention hybrid in vLLM 0.35.** Turn 2 found 0.81 to
    0.86 of its prompt in cache. Its first token came after 0.13 s at one lane and 1.36 s at 16,
    against 0.45 s and 3.76 s (slowest session) for the cold turn 1. (`results/bench.json`)
-3. **Generation per lane falls from 143 to 29 tokens per second between 1 and 32 lanes**
+4. **Generation per lane falls from 143 to 29 tokens per second between 1 and 32 lanes**
    while the total rises to 799. (Per-lane speed excludes the wait for the first token, so
    at one lane it is slightly above the 140.1 total.) (`results/bench.json` `decode`)
-4. **Startup is the slow part: 228 s**, of which 114.5 s is vLLM's engine initialisation
+5. **Startup is the slow part: 228 s**, of which 114.5 s is vLLM's engine initialisation
    (memory profiling, KV allocation, warmup; 18.8 s of it compilation) and most of the rest
    is reading and converting the weights. (`results/bench.json` `vllm_log_tail`)
 
@@ -70,3 +75,16 @@ vLLM 0.35.0 exited at startup: `unrecognized arguments: --mamba-cache-mode align
 
 Completed; the numbers above. Turn-1 cache hits at 8 and 16 lanes (0.13, 0.43) come from the
 shared system prompt and sessions whose file orders begin alike.
+
+### Run 3, 2026-12-20: the pi MCP server
+
+`lanes.py` deployed as Modal app `pi-lanes`: vLLM as above plus an MCP endpoint (MCP SDK 2.x,
+which vLLM 0.35 requires; it renamed `FastMCP` to `MCPServer`). Tools `start_task` (returns a job
+id at once), `get_task` (long-polls up to 55 s) and `list_tasks`; a bearer token from the Modal
+secret `pi-lanes-auth` gates every call. Each task clones a public repository (or starts an
+empty one), runs `pi --mode json --no-session` against the local vLLM with thinking on, and
+returns `git diff`, the final message and turn, tool and token counts. `lanes_test.py` drives it
+through raw JSON-RPC from a Modal function. Three lanes: all correct in 118 to 166 s
+(`results/lanes_test_3.json`); that diff also contained `__pycache__` files, now excluded
+through `core.excludesFile`. Nine lanes: all correct, 44 to 245 s each, wall 429.9 s including the cold start. <!-- @evidence[[results/lanes_test.json#wall_s]] -->
+Input and output are text: a task and a public repository URL in, a text diff out.
