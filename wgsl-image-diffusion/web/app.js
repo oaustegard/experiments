@@ -1,5 +1,7 @@
 import { ImageDiffusion, Viewer, gaussian } from "./diffusion.js";
 import { createUpsampler } from "./sr/upsampler.js";
+import { loadIndex, weights, demoClass, count as tagCount, parseTags, formatTags } from "./tags/picker.js";
+import { mountPicker } from "./tags/picker_ui.js";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("c"), ov = $("ov"), status = $("status"), bar = $("bar").firstElementChild;
@@ -29,6 +31,10 @@ let model, viewer, device, names, running = false, cancel = false, autoTimer = n
 // Upsampler: a small conv net that turns the 64x64 result into 256x256. up: its runner (null until loaded);
 // upFresh: its output matches the picture in model.dBuf; size: what the stage shows (64 or 256).
 let up = null, upFresh = false, size = 256;
+// Tag prompt picker: tagIx is the loaded index (null when the picker is off), tagRows the chosen tags. The real tag
+// model (manifest "tags": true, more than 3 classes) takes them as class weights; ?tagsdemo=1 maps species to the
+// 3-class model instead.
+let tagIx = null, tagRows = [], tagReal = false;
 let cls = 0, seed = (Math.random() * 1e9) | 0, shown = false;
 // Picture mode: start from a picture (src) instead of pure noise. mask marks the pixels to regenerate.
 let mode = "noise", tool = "paint", hasPicture = false, editing = false;
@@ -94,6 +100,7 @@ function setCls(v) {
 
 // cls as the sampler takes it: an index, or weights over the classes when blending
 function classArg() {
+  if (tagIx) return tagReal ? weights(tagIx, tagRows) : demoClass(tagIx, tagRows);
   const b = +$("blend").value, a = +$("blendAmt").value;
   if (b < 0 || b === cls || a === 0) return cls;
   const w = new Array(names.length + 1).fill(0);
@@ -102,6 +109,7 @@ function classArg() {
 }
 
 function label() {
+  if (tagIx) return tagRows.length ? tagRows.map((r) => tagIx.names[r]).join(", ") : "any animal";
   const b = +$("blend").value, a = +$("blendAmt").value;
   return b < 0 || b === cls || a === 0 ? names[cls] : `${names[cls]} + ${Math.round(a * 100)}% ${names[b]}`;
 }
@@ -203,6 +211,7 @@ async function generate() {
   const steps = stu ? kSteps : +$("steps").value, cfg = stu ? 1 : +$("cfg").value, strength = +$("strength").value;
   const rec = { label: label() + (stu ? " · student" : ""), seed, steps, cfg };
   const opts = { cls: classArg(), H: S, W: S, steps, cfg, seed };
+  if (tagIx) log("prompt", { tags: tagRows.map((r) => tagIx.names[r]), count: tagCount(tagIx, tagRows), demo: !tagReal });
   if (picture) Object.assign(opts, pictureArrays(), { strength });
   showPicture(false);
   upFresh = false;
@@ -236,7 +245,7 @@ async function generate() {
   seed = (Math.random() * 1e9) | 0;
   if ($("auto").checked && !cancel) autoTimer = setTimeout(() => {
     if (!$("auto").checked) return;
-    if (mode === "noise") setCls((Math.random() * names.length) | 0);
+    if (mode === "noise" && !tagIx) setCls((Math.random() * names.length) | 0);
     generate();
   }, 1200);
 }
@@ -321,7 +330,7 @@ async function save() {
   c.width = n; c.height = n;
   c.getContext("2d").putImageData(await pixels(hi), 0, 0);
   const a = document.createElement("a");
-  a.download = `${names[cls]}-${seed}${hi ? "-256" : ""}.png`;
+  a.download = `${tagIx ? (tagRows.map((r) => tagIx.names[r]).join("-") || "any").replace(/ /g, "_") : names[cls]}-${seed}${hi ? "-256" : ""}.png`;
   a.href = c.toDataURL("image/png");
   a.click();
 }
@@ -408,6 +417,33 @@ function setK(k) {
   if (net === "student") { const u = new URL(location.href); u.searchParams.set("steps", kSteps); history.replaceState(null, "", u); }
 }
 
+// The prompt picker: shown for a tag model (manifest "tags": true with more than 3 classes), or with ?tagsdemo=1.
+async function setupTags() {
+  const real = !!(model.man.tags && model.man.nclass > 3), demo = q0.get("tagsdemo") === "1";
+  if (!real && !demo) return;
+  try {
+    const [buf, vocab] = await Promise.all([fetch("tags/tags.bin").then((r) => { if (!r.ok) throw new Error(`tags.bin ${r.status}`); return r.arrayBuffer(); }),
+      fetch("tags/vocab.json").then((r) => { if (!r.ok) throw new Error(`vocab.json ${r.status}`); return r.json(); })]);
+    const ix = loadIndex(buf, vocab);
+    if (real && ix.T !== model.man.nclass) throw new Error(`the model has ${model.man.nclass} tags, the index ${ix.T}`);
+    tagReal = real;
+    tagRows = parseTags(ix, q0.get("tags"));
+    tagIx = ix;
+    $("tagRow").hidden = false;
+    $("cls").closest(".row").hidden = true;
+    $("blend").closest(".row").hidden = true;
+    mountPicker(ix, { rows: tagRows, onChange: () => {
+      setQ("tags", tagRows.length ? formatTags(ix, tagRows) : null);
+      if (!running && (mode === "noise" || hasPicture)) generate();
+    } });
+    setQ("tags", tagRows.length ? formatTags(ix, tagRows) : null);
+    log("picker", { real, tags: ix.T, initial: formatTags(ix, tagRows) });
+  } catch (e) {
+    log("picker failed", { error: e.message });
+    if (window.Relay) Relay.error(`picker: ${e.message}`);
+  }
+}
+
 async function main() {
   $("title").textContent = M.title;
   $("sub").innerHTML = M.sub + TAIL + SRC;
@@ -442,6 +478,7 @@ async function main() {
     $("netRow").hidden = !studentOk;
     $("live").hidden = !studentOk;
   }
+  await setupTags();
   const cap = (n) => n[0].toUpperCase() + n.slice(1);
   for (const [i, n] of names.entries()) {
     const b = document.createElement("button");

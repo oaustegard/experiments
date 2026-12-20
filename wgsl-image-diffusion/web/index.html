@@ -53,6 +53,21 @@
   #hist { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; }
   #hist canvas { width: 100%; aspect-ratio: 1; border-radius: 6px; cursor: pointer; border: 1px solid var(--line); }
   #nogpu { display: none; padding: 24px; color: var(--dim); text-align: center; }
+  #tagRow { position: relative; }
+  #tagBox { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line); border-radius: 8px; padding: 4px 5px; cursor: text; }
+  #tagBox:focus-within { border-color: var(--accent); }
+  #tagChips { display: contents; }
+  .chip { background: var(--accent); color: #1b1309; border: 0; border-radius: 6px; padding: 2px 6px; font: inherit; font-size: 12px; cursor: pointer; }
+  #tagIn { flex: 1; min-width: 70px; background: none; border: 0; outline: 0; color: var(--fg); font: inherit; font-size: 13px; padding: 3px; }
+  #tagList { position: absolute; z-index: 5; left: 82px; right: 0; top: 100%; margin: -4px 0 0; padding: 4px; list-style: none; max-height: 220px;
+    overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+  #tagList li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  #tagList li small { color: var(--dim); font-size: 11px; }
+  #tagList li[aria-selected=true] { background: var(--accent); color: #1b1309; }
+  #tagList li[aria-selected=true] small { color: #1b1309; }
+  #tagList li.none { color: var(--dim); cursor: default; }
+  #tagCount { margin-left: 82px; }
   a { color: var(--accent); }
 </style>
 </head>
@@ -70,6 +85,12 @@
     <div class="row"><label>Size</label><div class="seg" id="size" title="Loading the enlarger…">
       <button data-v="64" aria-pressed="true" disabled>64×64</button><button data-v="256" disabled>256×256</button></div></div>
     <div class="hint" id="sizeHint">64×64 pixels is what the diffusion model draws. 256×256 enlarges that picture with a separate, much smaller network that invents plausible fine detail; it adds a few milliseconds. Save PNG saves the size picked here.</div>
+    <div id="tagRow" hidden>
+      <div class="row"><label for="tagIn">Prompt</label><div id="tagBox"><span id="tagChips"></span>
+        <input id="tagIn" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tagList" autocomplete="off" spellcheck="false" placeholder="type a word…"></div></div>
+      <ul id="tagList" role="listbox" aria-label="Words from the training photos" hidden></ul>
+      <div class="hint" id="tagCount" role="status" aria-live="polite"></div>
+    </div>
     <div class="row"><label id="clsLabel">Animal</label><div class="seg" id="cls"></div></div>
     <div class="row"><label for="blend">Blend with</label><select id="blend"><option value="-1">nothing</option></select>
       <input id="blendAmt" type="range" min="0" max="1" step="0.05" value="0.5"><output id="blendAmtV">0.5</output></div>
@@ -108,7 +129,7 @@
 <script src="../../gpu-bridge/web/relay.js"></script>
 <script>
   // Bump with build.json when the page changes: an open tab reloads itself when they differ.
-  window.BUILD = "2026-12-19-qs2";
+  window.BUILD = "2026-12-20-tags";
   if (window.Relay) Relay.start({ page: "wgsl-image-diffusion", build: window.BUILD });
   // a cached copy of an older build reloads itself once
   fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {
