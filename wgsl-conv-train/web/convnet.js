@@ -20,6 +20,13 @@
 // without train/lpips.js still runs L1-only): loss = L1 + w * mean over the batch of LPIPS(clamp(out, -1, 1), target),
 // as upsample.py. Its gradient adds into the output gradient after the L1's, before the backward. LOSS holds the L1,
 // LPIPS the unweighted LPIPS mean, per slot.
+//
+// Optional GAN term (opts.gan = { chans, params, r1_sigma }, training only; web/mpdisc.js, loaded on demand): a
+// magnitude-preserving discriminator D on the net output (a 4 x 2^k image), as upsample.py with --r1-mode fd, no ADA.
+// recordAccumulate({ gan }) adds gan.w * mean softplus(-D(out)) to the generator's output gradient once gan.ganOn, and
+// accumulates D's gradients (this.D.GE / GRD) from mean softplus(-D(real)) + mean softplus(D(out)) [+ the finite-difference
+// R1 term on a gan.doR1 step] when gan.dOn, real = the target. recordDStep() then clips, Adam-steps and renormalises D.
+// GLOSS[4 slot + {0, 1, 2}] = the micro-batch means gan_g, gan_d, r1 (unweighted).
 
 import { SpecRunner } from "./webgpu-kit/train/spec.js";
 import { kernels } from "./webgpu-kit/train/kernels.js";
@@ -64,9 +71,10 @@ export class ConvTrainer extends SpecRunner {
     return t;
   }
 
-  async #init({ ops, N, res, image = null, train = true, lpips = null }) {
+  async #init({ ops, N, res, image = null, train = true, lpips = null, gan = null }) {
     const lpm = lpips && train ? await import("./lpips.js") : null;
-    await this.compile({ ...convKernels(), ...convNormKernels(), ...this.#kit(), ...(lpm ? lpm.lpipsKernels() : {}) });
+    const mpd = gan && train ? await import("./mpdisc.js") : null;
+    await this.compile({ ...convKernels(), ...convNormKernels(), ...this.#kit(), ...(lpm ? lpm.lpipsKernels() : {}), ...(mpd ? mpd.mpganKernels() : {}) });
     this.ops_ = ops; this.N = N; this.res = res; this.train = train;
     const pl = paramLayout(ops);
     this.layout = pl.layout; this.nParams = pl.n;
@@ -149,6 +157,15 @@ export class ConvTrainer extends SpecRunner {
       this.lp = new lpm.Lpips(this, { N, res: this.out.res, weights: lpips.weights, layout: lpips.layout });
       this.LPLOSS = f(64);
     }
+    if (mpd) {
+      if (this.out.c !== 3) throw new Error(`gan: the net output has ${this.out.c} channels, not an image`);
+      this.D = new mpd.MPDisc(this, { N, res: this.out.res, chans: gan.chans ?? null, params: gan.params ?? null });
+      this.GLOSS = f(256);
+      this.DL = f(N); this.DLR = f(N); this.DLN = f(N); this.LGR = f(N); this.LGN = f(N);
+      this.XN = f(this.outN);
+      this.SIGR = this.buf("", N, new Float32Array(N).fill(gan.r1_sigma ?? 0.02));
+      this.r1Sigma = gan.r1_sigma ?? 0.02;
+    }
   }
 
   #kit() {
@@ -217,6 +234,42 @@ export class ConvTrainer extends SpecRunner {
     this.lp.recordBackward({ SR: this.out.buf, DSR: this.G[0], acc: 1 });
   }
 
+  // GAN pieces of one micro-batch; g = { w, ganOn, dOn, doR1, nm (micro-batches per step), slot, r1, r1_every, seed, noiseStep }.
+  // Generator side (after the forward, before the backward): G[0] += w / nm-scaled d mean softplus(-D(out)) / d out.
+  recordGanG(g) {
+    const D = this.D, N = this.N, o = 4 * g.slot;
+    D.recordForward({ X: this.out.buf, eff: false });
+    this.op("mp_softplus", [D.logits, this.GLOSS, this.DL], { n: N, sgn: 1, scale: g.w / g.nm, outIdx: o, accV: 0, accG: 0 }, 1);
+    D.recordBackward({ DL: this.DL, dX: this.G[0], accX: 1, dw: false });
+  }
+  // Discriminator side (after the generator's backward, which leaves out and the target alone): D's weight gradients into
+  // D.GE / D.GRD, the fake (out) pass, then the real one(s). The activations of a recordGanG forward are reused for the
+  // fake pass; a step without the generator's term runs that forward here.
+  recordGanD(g) {
+    const D = this.D, N = this.N, o = 4 * g.slot, sc = 1 / g.nm;
+    if (!g.ganOn) D.recordForward({ X: this.out.buf, eff: false });
+    this.op("mp_softplus", [D.logits, this.GLOSS, this.DL], { n: N, sgn: -1, scale: sc, outIdx: o + 1, accV: 0, accG: 0 }, 1);
+    D.recordBackward({ DL: this.DL, dw: true });
+    D.recordForward({ X: this.T, OUT: this.LGR, eff: false });
+    this.op("mp_softplus", [this.LGR, this.GLOSS, this.DLR], { n: N, sgn: 1, scale: sc, outIdx: o + 1, accV: 1, accG: 0 }, 1);
+    if (g.doR1) {
+      const CHW = this.outN / N;
+      this.op("noise", [this.T, this.SIGR, this.XN], { N, CHW, seed: g.seed, step: g.noiseStep }, g256(this.outN));
+      D.recordForward({ X: this.XN, OUT: this.LGN, eff: false });
+      this.clear(this.DLN);                                                  // mp_r1 adds to both gradients (DLR holds the real term's)
+      this.op("mp_r1", [this.LGR, this.LGN, this.GLOSS, this.DLR, this.DLN], { n: N, sigma: this.r1Sigma, scale: 0.5 * g.r1 * g.r1_every * sc, outIdx: o + 2, accV: 0, accG: 1 }, 1);
+      D.recordBackward({ DL: this.DLN, dw: true });                         // the noised pass's activations are current
+      D.recordForward({ X: this.T, OUT: this.LGR, eff: false });            // back to the real pass for its gradient
+    }
+    D.recordBackward({ DL: this.DLR, dw: true });
+  }
+  // after all micro-batches of a step: dL/dW, global-norm clip + Adam (step counts from 1 at the first D step), renorm; EFF for the next
+  recordDStep({ lr, step, ...adam }) {
+    this.D.recordGradW();
+    this.D.recordAdam({ lr, step, ...adam });
+    this.D.recordRenorm();
+  }
+
   // ---- backward ------------------------------------------------------------------------------------
   #dw(s, pc, { X, GNS, DY }) {
     recordConvDw(this, { ...s, N: this.N, acc: 1 }, { X, GNS, DY, PART: this.DWP, GRD: this.GRD }, pc);
@@ -271,11 +324,15 @@ export class ConvTrainer extends SpecRunner {
   // ---- steps ---------------------------------------------------------------------------------------
   // One micro-batch: forward, loss, backward, accumulated into GRD (call zeroGrad() first for a step). invImg (needed
   // with opts.lpips) is 1 / images in the full batch.
-  recordAccumulate({ inv, slot = 0, invImg = 0 }) {
+  recordAccumulate({ inv, slot = 0, invImg = 0, gan = null }) {
     this.recordForward();
     this.recordLoss({ inv, slot });
     if (this.lp) this.recordLpips({ invImg, slot });
+    if (gan && !this.D) throw new Error("recordAccumulate: gan needs a trainer created with opts.gan");
+    if (gan?.dOn && !gan.effDone) this.D.recordEff();
+    if (gan?.ganOn) this.recordGanG(gan);
     this.dXin = this.recordBackward();
+    if (gan?.dOn) this.recordGanD(gan);
   }
 
   // Adam with global-norm clipping (the kit's adamw, wd 0 as torch.optim.Adam). step counts from 1.

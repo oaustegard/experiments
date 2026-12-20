@@ -10,14 +10,27 @@
 //        ("ema" | "params"), cache (Map from loadShards, reused across calls), shardBase, manifest,
 //        lpips (weight w: loss = L1 + w * LPIPS(clamp(sr), hi), as upsample.py; 0 or absent = L1 only, as before),
 //        lpips_url (directory holding alex_weights.bin and alex_layout.json, read through io; default fixtures/lpips),
-//        lpips_data ({ weights: Float32Array, layout } already loaded, e.g. cached by a bridge job; wins over lpips_url) }
-// loss[] is the step's total (L1 + w * LPIPS); l1[] and lpips[] are its parts (lpips[] unweighted, [] without LPIPS).
+//        lpips_data ({ weights: Float32Array, layout } already loaded, e.g. cached by a bridge job; wins over lpips_url),
+//        gan (weight w > 0: adds w * mean softplus(-D(sr)) once step >= gan_start, and trains the MP discriminator of
+//        web/mpdisc.js on the batches as upsample.py with --r1-mode fd and no ADA; 0 or absent = no GAN, as before),
+//        gan_start (2000), r1 (1.0; 0 = no R1), r1_every (4), r1_sigma (0.02), lr_d (1e-3), d_chans (channel list; default
+//        by the output size, upsample.py's at 256), d_params0 (Float32Array, the D's flat initial weights, mpdisc_ref.py's
+//        layout) | state.d_params (+ d_m, d_v) }
+//        D trains from step gan_start - 500 with Adam (0, 0.99), clip 1, renorm; its Adam step count starts there.
+//        R1's e: the data noise kernel with seed (cfg.seed ^ R1_SEED_XOR), step t * nm + micro-batch index (R1_SEED_XOR below).
+// loss[] is the step's total (L1 + w * LPIPS + gan * gan_g); l1[] and lpips[] are its parts (lpips[] unweighted, [] without LPIPS);
+// with the GAN, gan_g[] (0 before gan_start), gan_d[] (0 before D starts) and r1[] (0 on steps without R1) are the unweighted
+// means over the batch (gan_d without the R1 term), and state also carries d_params, d_m, d_v.
 // A step is global: state.step is the schedule row the next step uses and Adam's step count, so a returned state
 // resumes the same trajectory. Per step: zero grads, micro-batches accumulate (loss and gradient scaled by the
 // full batch), clip + Adam, EMA with d = min(0.999, (1 + t) / (10 + t)), as run/reference.py traj.
 import { createUpsampler } from "./upsampler.js";
 import { ConvTrainer } from "./convnet.js";
 import { loadShards, shardsFor, BatchAssembler } from "./data.js";
+
+// R1's e ~ N(0, I) is the data noise kernel's with this seed (cfg.seed ^ R1_SEED_XOR) and step t * nm + micro-batch index;
+// run/reference.py traj --gan mirrors it.
+export const R1_SEED_XOR = 0x2545f491;
 
 async function scheduleArrays(io, sch) {
   if (!sch.dir) return sch;
@@ -69,15 +82,23 @@ export async function train(device, io, cfg) {
 
   const lw = cfg.lpips > 0 ? cfg.lpips : 0;
   const lpdata = lw ? (cfg.lpips_data ?? await (await import("./lpips.js")).loadLpipsWeights(io, cfg.lpips_url ?? "fixtures/lpips")) : null;
-  const tr = await createUpsampler(device, { N: micro, lpips: lw ? { w: lw, ...lpdata } : null });
+  const gw = cfg.gan > 0 ? cfg.gan : 0;
+  const gstart = cfg.gan_start ?? 2000, r1w = cfg.r1 ?? 1, r1e = cfg.r1_every ?? 4, r1s = cfg.r1_sigma ?? 0.02, lrd = cfg.lr_d ?? 1e-3;
+  const dBase = Math.max(0, gstart - 500);
+  const dp0 = gw ? (st.d_params ?? cfg.d_params0) : null;
+  if (gw && !dp0) throw new Error("train: cfg.gan needs d_params0 or state.d_params");
+  const tr = await createUpsampler(device, { N: micro, lpips: lw ? { w: lw, ...lpdata } : null,
+    gan: gw ? { chans: cfg.d_chans ?? null, params: dp0, r1_sigma: r1s } : null });
   const asm = new BatchAssembler(tr, cache, { bs });
   tr.setParams(st.params, { ema: false });
   const wb = (b, a) => device.queue.writeBuffer(b, 0, a);
   wb(tr.EMA, st.ema ?? st.params);
   if (st.m) { wb(tr.AM, st.m); wb(tr.AV, st.v); }
+  if (gw && st.d_m) { wb(tr.D.AM, st.d_m); wb(tr.D.AV, st.d_v); }
   const readEvery = Math.max(1, Math.min(cfg.readEvery ?? 16, Math.floor(64 / nm)));
   const inv = 1 / (bs * 3 * 256 * 256);
-  const loss = [], l1s = [], lps = [], evals = [];
+  const flags = [];
+  const loss = [], l1s = [], lps = [], ggs = [], gds = [], r1s_ = [], evals = [];
   let evalTr = null, t = t0step;
   const T0 = performance.now();
   const doEval = async () => {
@@ -92,27 +113,41 @@ export async function train(device, io, cfg) {
     for (let k = 0; k < nb; k++) {
       const rows = (a) => a.subarray(t * bs, (t + 1) * bs);
       tr.zeroGrad();
+      const dOn = gw > 0 && t >= dBase, ganOn = gw > 0 && t >= gstart, doR1 = dOn && r1w > 0 && t % r1e === 0;
+      if (dOn) tr.D.zeroGrad();
       await asm.assemble({ ids: rows(sch.idx), flip: rows(sch.flip), sigma: rows(sch.sigma), blur: rows(sch.blur), seed, step: t });
       for (let m = 0; m < nm; m++) {
         await asm.toTrainer(tr, m * micro, micro);
-        tr.recordAccumulate({ inv, slot: k * nm + m, invImg: 1 / bs });
+        tr.recordAccumulate({ inv, slot: k * nm + m, invImg: 1 / bs, gan: gw ? { w: gw, ganOn, dOn, doR1, nm, slot: k * nm + m,
+          r1: r1w, r1_every: r1e, seed: (seed ^ R1_SEED_XOR) >>> 0, noiseStep: t * nm + m } : null });
       }
       tr.adamStep({ lr, step: t + 1 });
       tr.recordEma(ConvTrainer.emaDecay(t));
+      if (dOn) tr.recordDStep({ lr: lrd, step: t - dBase + 1 });
+      flags.push({ ganOn, dOn, doR1 });
       t++;
     }
     const l = await tr.read(tr.LOSS, nb * nm), lp = lw ? await tr.read(tr.LPLOSS, nb * nm) : null;
+    const gl = gw ? await tr.read(tr.GLOSS, nb * nm * 4) : null;
     for (let k = 0; k < nb; k++) {
-      let s = 0, q = 0;
-      for (let m = 0; m < nm; m++) { s += l[k * nm + m]; if (lp) q += lp[k * nm + m]; }
-      if (lp) { l1s.push(s); lps.push(q); loss.push(s + lw * q); } else loss.push(s);
+      let s = 0, q = 0, gg = 0, gd = 0, r1 = 0;
+      for (let m = 0; m < nm; m++) {
+        s += l[k * nm + m]; if (lp) q += lp[k * nm + m];
+        if (gl) { const o = 4 * (k * nm + m); gg += gl[o] / nm; gd += gl[o + 1] / nm; r1 += gl[o + 2] / nm; }
+      }
+      const fl = flags[flags.length - nb + k];
+      if (gl) { ggs.push(fl.ganOn ? gg : 0); gds.push(fl.dOn ? gd : 0); r1s_.push(fl.doR1 ? r1 : 0); }
+      if (lp) { l1s.push(s); lps.push(q); loss.push(s + lw * q + (gl ? gw * ggs[ggs.length - 1] : 0)); }
+      else if (gl) { l1s.push(s); loss.push(s + gw * ggs[ggs.length - 1]); }
+      else loss.push(s);
     }
     cfg.progress?.(Math.min(0.99, Math.max((t - t0step) / (end - t0step), (performance.now() - T0) / (minutes * 60000))), `step ${t}/${end}`);
-    io.log?.(`step ${t}/${end} loss ${loss[loss.length - 1].toFixed(6)}${lw ? ` (l1 ${l1s[l1s.length - 1].toFixed(6)} lpips ${lps[lps.length - 1].toFixed(6)})` : ""} ${((performance.now() - T0) / loss.length).toFixed(0)} ms/step`);
+    io.log?.(`step ${t}/${end} loss ${loss[loss.length - 1].toFixed(6)}${lw ? ` (l1 ${l1s[l1s.length - 1].toFixed(6)} lpips ${lps[lps.length - 1].toFixed(6)})` : ""}${gw ? ` gan_g ${ggs[ggs.length - 1].toFixed(5)} gan_d ${gds[gds.length - 1].toFixed(5)} r1 ${r1s_[r1s_.length - 1].toFixed(4)}` : ""} ${((performance.now() - T0) / loss.length).toFixed(0)} ms/step`);
     if (evalEvery && holdout && Math.floor(t / evalEvery) > Math.floor((t - nb) / evalEvery)) await doEval();
   }
   const state = { params: await tr.read(tr.PRM), m: await tr.read(tr.AM), v: await tr.read(tr.AV), ema: await tr.read(tr.EMA), step: t };
-  return { state, loss, l1: l1s, lpips: lps, ms_per_step: (performance.now() - T0) / Math.max(1, loss.length), steps_done: loss.length, evals, cache };
+  if (gw) Object.assign(state, { d_params: await tr.read(tr.D.W), d_m: await tr.read(tr.D.AM), d_v: await tr.read(tr.D.AV) });
+  return { state, loss, l1: l1s, lpips: lps, ...(gw ? { gan_g: ggs, gan_d: gds, r1: r1s_ } : {}), ms_per_step: (performance.now() - T0) / Math.max(1, loss.length), steps_done: loss.length, evals, cache };
 }
 
 // ---- headless smoke: fixtures/smoke (run/smoke_ref.py) + fixtures/shards 0-1 + fixtures/traj/params0 -----------------

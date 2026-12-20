@@ -23,7 +23,9 @@ sys.path.insert(0, str(experiment("wgsl-image-diffusion") / "train"))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
-from upsample import Upsampler, SRRes, degrade, layout  # noqa: E402,F401  (degrade: used by traj, later)
+from upsample import Upsampler, SRRes, degrade, layout, MPDisc  # noqa: E402,F401  (degrade: used by traj, later)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mpdisc_ref import disc_chans, disc_flat, disc_modules  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1]
 OUT = HERE / "fixtures" / "gradcheck"
@@ -405,6 +407,7 @@ def cmd_schedule(a):
 
 
 U32 = np.uint32
+NOISE_XOR = 0x2545f491      # R1's e uses the WGSL noise kernel with seed (cfg.seed ^ NOISE_XOR); web/train_run.js R1_SEED_XOR
 
 
 def pcg(v):
@@ -516,7 +519,17 @@ def cmd_traj(a):
     """L1 (+ w * LPIPS) trajectory of the upsampler: bs images a step, Adam + clip + EMA as upsample.py. With --lpips W the
     loss is l1 + W * lpips(sr.clamp(-1, 1), hi).mean(). --lo 16 runs the 16 -> 64 net on the plan's batches box-averaged
     down by 4 (fast), and --dump saves those batches (fixtures/traj/<tag>/lo.f32.bin, hi.f32.bin, [steps, bs, 3, h, h])
-    for the WGSL side (web/lpips_check.js traj16). --tag names the outputs (results/torch_traj_<tag>.json, params_<tag>...)."""
+    for the WGSL side (web/lpips_check.js traj16). --tag names the outputs (results/torch_traj_<tag>.json, params_<tag>...).
+
+    --gan W adds upsample.py's GAN term (MPDisc on the output, --r1-mode fd, no ADA, all f32): once step >= --gan-start the
+    generator's loss gains W * mean softplus(-D(sr)); from step >= gan_start - 500 D trains on mean softplus(-D(real)) +
+    mean softplus(D(sr.detach())) (+ 0.5 * r1 * r1_every * mean(((D(real + s e) - D(real)) / s)^2) when step % r1_every == 0,
+    e from the WGSL noise kernel's hash: seed ^ NOISE_XOR, step t, image index), Adam(lr_d, betas (0, 0.99)) with clip 1 and
+    the MP renorm. D is built right after G and its initial weights are exported in the kit layout (the file named in
+    files.d_params0 of results/torch_traj_<tag>.json). Logged per step: gan_g, gan_d, r1 (unweighted; 0 when not computed).
+    --state-every K dumps the full training state (G and D params, Adam m, v; kit layout; 6 flat vectors) at every step
+    that is a multiple of K to fixtures/traj/<tag>/state_<t>.f32.bin, so a WGSL run can restart from torch's exact state
+    at those steps and be compared over K steps (a GAN trajectory amplifies f32 rounding: see web/mpdisc_check.js)."""
     steps = 3 if a.smoke else a.steps
     torch.set_num_threads(4)
     nth = torch.get_num_threads()
@@ -534,9 +547,40 @@ def cmd_traj(a):
     print("data:", data.kind, flush=True)
     opt = torch.optim.Adam(G.parameters(), lr=LR, betas=BETAS, eps=EPS)
     lp = load_lpips() if a.lpips > 0 else None
+    gan_on_any = a.gan > 0
+    Dn = opt_d = None
+    ggs, gds, r1s, dgn = [], [], [], []
+    if gan_on_any:
+        chans = disc_chans(4 * a.lo, [int(c) for c in a.d_chans.split(",")] if a.d_chans else None)
+        Dn = MPDisc(chans)
+        opt_d = torch.optim.Adam(Dn.parameters(), lr=a.lr_d, betas=(0.0, 0.99), eps=EPS)
+        d0 = TRAJ / f"d_params0_{a.tag or 'final'}.f32.bin"
+        disc_flat(Dn).numpy().tofile(d0)
+    def adam_flat(opt, tensors):
+        out = []
+        for key in ("exp_avg", "exp_avg_sq"):
+            parts = []
+            for p_ in tensors:
+                v = opt.state[p_][key] if p_ in opt.state else torch.zeros_like(p_)
+                parts.append((v.permute(1, 2, 3, 0) if v.ndim == 4 else v).reshape(-1))
+            out.append(torch.cat(parts))
+        return out
+
+    def dump_state(t):
+        d = TRAJ / name_
+        d.mkdir(parents=True, exist_ok=True)
+        gm, gv = adam_flat(opt, [e[1] for e in ent])
+        parts = [to_flat(ent, torch.float32), gm, gv]
+        if gan_on_any:
+            dm, dv = adam_flat(opt_d, [m.weight for _, m in disc_modules(Dn)] + [Dn.gain])
+            parts += [disc_flat(Dn), dm, dv]
+        torch.cat(parts).float().contiguous().numpy().tofile(d / f"state_{t}.f32.bin")
+    name_ = a.tag or ("smoke" if a.smoke else "final")
     losses, l1s, lps, ms, gn, dump = [], [], [], [], [], ([], [])
     for t in range(steps):
         lo, hi = plan_batch(data, sched, t, a.seed)
+        if a.state_every and t % a.state_every == 0:
+            dump_state(t)
         if a.lo != 64:
             f = 64 // a.lo
             lo, hi = F.avg_pool2d(lo, f), F.avg_pool2d(hi, f)
@@ -547,6 +591,12 @@ def cmd_traj(a):
         l1 = (sr - hi).abs().mean()
         lpv = lp(sr.clamp(-1, 1), hi).mean() if lp is not None else None
         loss = l1 if lp is None else l1 + a.lpips * lpv
+        gan_on = gan_on_any and t >= a.gan_start
+        lg = torch.zeros(())
+        if gan_on:
+            Dn.requires_grad_(False)
+            lg = F.softplus(-Dn(sr)).mean()
+            loss = loss + a.gan * lg
         opt.zero_grad(set_to_none=True)
         loss.backward()
         gn.append(float(torch.nn.utils.clip_grad_norm_(G.parameters(), CLIP)))
@@ -554,12 +604,34 @@ def cmd_traj(a):
         d = min(0.999, (1 + t) / (10 + t))
         with torch.no_grad():
             torch._foreach_lerp_(list(Gema.parameters()), list(G.parameters()), 1 - d)
+        ld, r1 = torch.zeros(()), torch.zeros(())
+        if gan_on_any:
+            Dn.requires_grad_(True)
+        if gan_on_any and t >= a.gan_start - 500:
+            real, fake = hi, sr.detach()
+            do_r1 = a.r1 > 0 and t % a.r1_every == 0
+            dr, df = Dn(real), Dn(fake)
+            ld = F.softplus(-dr).mean() + F.softplus(df).mean()
+            lossd = ld
+            if do_r1:
+                e = torch.from_numpy(add_noise(np.zeros(tuple(real.shape), np.float32), np.ones(real.shape[0], np.float32), (a.seed ^ NOISE_XOR), t))
+                d1 = Dn(real + a.r1_sigma * e)
+                r1 = ((d1 - dr) / a.r1_sigma).square().mean()
+                lossd = ld + 0.5 * a.r1 * a.r1_every * r1
+            opt_d.zero_grad(set_to_none=True)
+            lossd.backward()
+            dgn.append(float(torch.nn.utils.clip_grad_norm_(Dn.parameters(), CLIP)))
+            opt_d.step()
+            Dn.renorm()
+        if gan_on_any:
+            ggs.append(float(lg)); gds.append(float(ld)); r1s.append(float(r1))
         ms.append((time.time() - t0) * 1000)
         losses.append(float(loss))
         l1s.append(float(l1))
         lps.append(float(lpv) if lp is not None else 0.0)
-        if t % 20 == 0 or a.smoke:
-            print(f"step {t + 1} loss {losses[-1]:.6f} (l1 {l1s[-1]:.6f} lpips {lps[-1]:.6f}) {ms[-1]:.0f} ms", flush=True)
+        if t % 20 == 0 or a.smoke or (gan_on_any and t % 4 == 0):
+            print(f"step {t + 1} loss {losses[-1]:.6f} (l1 {l1s[-1]:.6f} lpips {lps[-1]:.6f}" + (
+                f" gan_g {ggs[-1]:.5f} gan_d {gds[-1]:.5f} r1 {r1s[-1]:.4f}" if gan_on_any else "") + f") {ms[-1]:.0f} ms", flush=True)
     name = a.tag or ("smoke" if a.smoke else "final")
     if a.dump:
         d = TRAJ / name
@@ -572,9 +644,14 @@ def cmd_traj(a):
            "grad_norm": gn, "steps": steps, "bs": a.bs, "seed": a.seed, "dtype": "f32",
            "ms_per_step_mean": float(np.mean(ms)), "ms_per_step": ms, "torch_threads": nth,
            "torch": torch.__version__, "data": data.kind,
+           **({"gan_g": ggs, "gan_d": gds, "r1": r1s, "d_grad_norm": dgn,
+               "gan": {"w": a.gan, "start": a.gan_start, "r1": a.r1, "r1_every": a.r1_every, "r1_sigma": a.r1_sigma,
+                       "lr_d": a.lr_d, "chans": list(chans), "state_every": a.state_every, "noise_seed": (a.seed ^ NOISE_XOR),
+                       "mode": "fd, ada off, f32; D from step gan_start - 500, Adam(0, 0.99) clip 1 + MP renorm"}} if gan_on_any else {}),
            "optim": {"lr": LR, "betas": list(BETAS), "eps": EPS, "clip": CLIP, "ema": "min(0.999,(1+t)/(10+t)), t from 0"},
            "files": {"params0": "fixtures/traj/params0.f32.bin", "params": f"fixtures/traj/params_{name}.f32.bin",
-                     "ema": f"fixtures/traj/ema_{name}.f32.bin"}}
+                     "ema": f"fixtures/traj/ema_{name}.f32.bin",
+                     **({"d_params0": f"fixtures/traj/{d0.name}"} if gan_on_any else {})}}
     out = RES / (f"torch_traj_{a.tag}.json" if a.tag else "torch_traj_smoke.json" if a.smoke else "torch_traj.json")
     out.write_text(json.dumps(res))
     print("wrote", out, "mean ms", res["ms_per_step_mean"])
@@ -626,6 +703,12 @@ def main():
     t.add_argument("--wait", type=int, default=3600)
     t.add_argument("--lpips", type=float, default=0.0, help="weight of the LPIPS(alex) term; 0 = L1 only")
     t.add_argument("--lo", type=int, default=64, choices=(16, 32, 64), help="input size; 16 and 32 run the net on box-averaged batches")
+    t.add_argument("--gan", type=float, default=0.0, help="weight of the GAN term (MPDisc, fd R1, no ADA, f32); 0 = none")
+    t.add_argument("--gan-start", type=int, default=2000); t.add_argument("--r1", type=float, default=1.0)
+    t.add_argument("--r1-every", type=int, default=4); t.add_argument("--r1-sigma", type=float, default=0.02)
+    t.add_argument("--lr-d", type=float, default=1e-3)
+    t.add_argument("--state-every", type=int, default=0, help="dump the full training state every K steps (needs --tag)")
+    t.add_argument("--d-chans", default=None, help="D channels, comma separated (levels + 1 of them); default upsample.py's cut to the size")
     t.add_argument("--tag", default=None, help="name for the outputs instead of final/smoke")
     t.add_argument("--dump", action="store_true", help="write the (lo, hi) batches to fixtures/traj/<tag>/")
     e = sp.add_parser("eval")
