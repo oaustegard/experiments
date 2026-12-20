@@ -1,6 +1,6 @@
 # lantern-maze
 
-Lantern Maze: a maze game lit by 2D radiance cascades. Started 2026-12-20; status: playable, [live](https://experiments.austegard.com/lantern-maze/web/).
+Lantern Maze: a maze game lit by 2D radiance cascades. Started 2026-12-20; status: playable, [live](https://austegard.com/games/lantern-maze/).
 
 You are in a maze in the dark with a torch and three lamps. The torch lights only what it points at, and light
 does not bounce, so a corridor you have not looked down stays black. You can put a lamp down to keep a junction lit,
@@ -85,6 +85,10 @@ NODE_PATH=$(npm root -g) node lantern-maze/run/ui_test.mjs
 ```bash
 NODE_PATH=$(npm root -g) node lantern-maze/run/still.mjs 512 768
 ```
+
+The game is served from austegard.com (`games/lantern-maze/` in oaustegard/oaustegard.github.io), which carries a
+copy of `web/game.js` and the engine in `engine/`. This directory keeps the source the tests run against; change
+both together.
 
 ## Files
 
