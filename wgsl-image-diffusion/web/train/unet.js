@@ -112,10 +112,10 @@ export class UNetTrainer extends SpecRunner {
     return t;
   }
 
-  async #init({ N, res, nclass = 3, train = true }) {
+  async #init({ N, res, nclass = 3, train = true, optim = false }) {
     if (res % 8 || res < 8) throw new Error("res must be a multiple of 8");
     const kk = kernels({ H: CH[3], NH: CH[3] / HEAD_DIM, D: HEAD_DIM, I: 64 });
-    const kit = {}; for (const k of ["mm", "sumz", "copy", "attn", "attn_bq", "attn_bkv"]) kit[k] = kk[k];
+    const kit = {}; for (const k of ["mm", "sumz", "copy", "attn", "attn_bq", "attn_bkv", "sqsum", "norm", "adamw"]) kit[k] = kk[k];
     await this.compile({ ...convKernels(), ...convNormKernels(), ...unetKernels(), ...kit });
     this.N = N; this.res = res; this.nclass = nclass; this.train = train;
     const pl = paramLayout(nclass);
@@ -130,7 +130,11 @@ export class UNetTrainer extends SpecRunner {
     this.DUMMY = f(16);
     this.PRM = f(this.nParams);
     if (train) this.GRD = f(this.nParams);
-    this.LOSS = f(16);
+    if (train && optim) {          // AdamW state, the EMA of the parameters and the clip's norm buffers (adamStep, recordEma)
+      this.AM = f(this.nParams); this.AV = f(this.nParams); this.EMA = f(this.nParams);
+      this.NPART = 256; this.PARTN = f(this.NPART); this.NRM = f(1);
+    }
+    this.LOSS = f(4096);          // one slot per micro-batch of the steps between readbacks
     this.TEMB = f(N * TDIM); this.WY = f(N * (nclass + 1));
     const fwd = [], bwd = [];     // closures recording each op's forward and (run in reverse) backward
     const grads = [];             // gradient buffers to clear before a backward
@@ -341,6 +345,18 @@ export class UNetTrainer extends SpecRunner {
     this.recordLoss({ inv, slot });
     this.recordBackward();
   }
+
+  // AdamW with global grad-norm clipping on GRD (the kit's sqsum, norm, adamw). step counts from 1.
+  adamStep({ lr, step, wd = 0, b1 = 0.9, b2 = 0.99, eps = 1e-8, clip = 1.0 }) {
+    const n = this.nParams;
+    this.op("sqsum", [this.GRD, this.PARTN], { n }, this.NPART);
+    this.op("norm", [this.PARTN, this.NRM], { n: this.NPART }, 1);
+    this.op("adamw", [this.PRM, this.GRD, this.AM, this.AV, this.NRM], { n, headOff: n, lr, lrHead: lr, wd, b1, b2, eps,
+      bc1: 1 - b1 ** step, bc2s: Math.sqrt(1 - b2 ** step), clip }, Math.ceil(n / 256));
+  }
+  // EMA = d EMA + (1 - d) PRM with d = min(max, (1 + s) / (10 + s)), s the 0-based step (train/tagtrain.py)
+  static emaDecay(step, max = 0.999) { return Math.min(max, (1 + step) / (10 + step)); }
+  recordEma(d) { this.op("ema", [this.PRM, this.EMA], { n: this.nParams, d }, Math.ceil(this.nParams / 256)); }
 
   async readOutput() { return this.read(this.out.buf); }
   async readLoss(slot = 0) { return (await this.read(this.LOSS))[slot]; }
