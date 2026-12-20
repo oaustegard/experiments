@@ -28,7 +28,11 @@ const ALLOWED = [
   "kokoro-web/kokoro-v1.0-web-20261113.onnx",              // Kokoro Voice, kokoro-web page
   "models/pandoc/pandoc-3.10-b47c9de52b5b.wasm",            // anything-to-text
   "ettin-native/leafirc-t4-w8L63/",                       // GitHub Nav extension (browser-extensions github-nav)
+  "models/wgsl-image-diffusion/",                           // wgsl-image-diffusion page: models, student, upsampler (replaced in place)
+  "data/wgsl-image-diffusion/", "data/wgsl-conv-train/",    // GPU-bridge training jobs (r2.dev rate-limits them)
 ];
+// Prefixes whose objects are replaced in place: short cache, and the query string (?v=) is part of the cache key.
+const MUTABLE = ["models/wgsl-image-diffusion/", "data/wgsl-image-diffusion/", "data/wgsl-conv-train/"];
 
 const allowed = (key) => !key.includes("..") &&
   ALLOWED.some((p) => (p.endsWith("/") ? key.startsWith(p) && key.length > p.length : key === p));
@@ -52,7 +56,8 @@ export default {
 
     // Edge cache for plain GETs (the full object, no validator): checked before touching R2.
     const plain = req.method === "GET" && !req.headers.has("Range") && !req.headers.has("If-None-Match");
-    const cacheKey = new Request(url.origin + url.pathname, { method: "GET" });
+    const mutable = MUTABLE.some((p) => key.startsWith(p));
+    const cacheKey = new Request(url.origin + url.pathname + (mutable ? url.search : ""), { method: "GET" });
     const cache = caches.default;
     if (plain) {
       const hit = await cache.match(cacheKey);
@@ -69,7 +74,7 @@ export default {
     const h = new Headers(CORS);
     head.writeHttpMetadata(h);
     h.set("ETag", head.httpEtag);
-    h.set("Cache-Control", "public, max-age=31536000, immutable");
+    h.set("Cache-Control", mutable ? "public, max-age=600" : "public, max-age=31536000, immutable");
     if (!encoded) h.set("Accept-Ranges", "bytes");
     if (req.method === "HEAD") {
       h.set("Content-Length", String(head.size));

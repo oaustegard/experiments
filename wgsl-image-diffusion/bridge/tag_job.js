@@ -19,7 +19,7 @@
 // return job, ema16 (Uint16Array, web/model's weights.bin layout) and manifest (names = the tag names). Resume from ema16 loads params =
 // EMA = the f16 weights with fresh Adam (the warmup and Adam's bias correction restart there).
 const { cfg } = ctx.inputs;
-const R2 = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev";
+const R2 = "https://model-packs.austegard.workers.dev";   // the R2 bucket through a Worker: r2.dev rate-limits the Mac
 if (!cfg || !cfg.sha) throw new Error("cfg.sha (a pushed experiments commit) is required");
 const base = `https://cdn.jsdelivr.net/gh/oaustegard/experiments@${cfg.sha}/wgsl-image-diffusion/`;
 const dataBase = (cfg.data_base ?? `${R2}/data/wgsl-image-diffusion/afhq64-v1`).replace(/\/$/, "");

@@ -22,8 +22,9 @@ const q0 = new URLSearchParams(location.search);
 const MK = MODELS[q0.get("m")] ? q0.get("m") : "animals";
 const M = MODELS[MK];
 
-// Weights are too big for the Pages bundle; they live on R2 (CORS allows austegard.com). Manifests stay next to the page.
-const WEIGHTS_BASE = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/wgsl-image-diffusion";
+// Weights are too big for the Pages bundle; they live on R2, served through the model-packs Worker
+// (sparseup-v2/pack/worker/), since the bucket's r2.dev address is rate-limited. Manifests stay next to the page.
+const WEIGHTS_BASE = "https://model-packs.austegard.workers.dev/models/wgsl-image-diffusion";
 const log = (msg, attrs) => { if (window.Relay) Relay.log(msg, attrs); };
 // teacher: the diffusion model; student: distilled from it to sample in 1, 2 or 4 steps with guidance built in
 let net = "teacher", kSteps = 2, models = {}, studentOk = false;

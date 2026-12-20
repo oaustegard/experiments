@@ -11,7 +11,7 @@
 // state_d_params, state_d_m, state_d_v (with state_params ...); the result then also carries d_params, d_m, d_v and per-step
 // gan_g, gan_d, r1 (unweighted); loss is the total including w * gan_g, and l1 is returned beside it.
 const { cfg } = ctx.inputs;
-const R2 = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/data/wgsl-conv-train/afhq256-v1";
+const R2 = "https://model-packs.austegard.workers.dev/data/wgsl-conv-train/afhq256-v1";   // R2 through a Worker (r2.dev rate-limits)
 const base = `https://cdn.jsdelivr.net/gh/oaustegard/experiments@${cfg.sha}/wgsl-conv-train/`;
 ctx.progress(0.01, "loading code");
 const { train } = await ctx.importModule(base + "web/train_run.js");
