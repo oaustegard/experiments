@@ -50,6 +50,37 @@ wall top is always lit, since the ray from it climbs over every other wall. The 
 the pole. The same pass keeps the brightest light each grid cell has had, which the display draws as the memory
 trail.
 
+## Monsters
+
+`M`, the Monsters button or `?mode=monsters` switches on a harder variant; switching restarts the maze. Holes open
+in the floor, and slow things live in some of them. A monster moves only while the spot it stands on is dark: light
+there freezes it. A lamp you put down therefore makes a safe zone, and anything behind your torch keeps coming.
+
+- **Dens.** Each maze has 1 + level dens, each a hole with one monster in it. They sit in dead ends at least 40% of
+  the corridor distance from the start, or in the farthest free cells when the lamp pickups have taken the dead ends.
+- **Movement.** A monster walks cell to cell at 0.5 cells a second, plus 0.1 per level. Within 5 cells of you, by
+  corridor distance, it follows the shortest path toward you. Otherwise it wanders and does not turn back.
+- **Pits.** About 8% of the cells hold a pit of radius 0.22 cells, never at the start, the exit or a pickup. Each
+  is pushed 0.18 cells toward a wall of its cell, so you can always step past it. A pit pushed into an open side
+  would leave only 0.197 cells beside it on the 17 × 17 maze, less than your 0.2-cell radius, so a pit always leans
+  against a wall, and a crossroads, which has no wall to lean on, gets none.
+- **Getting caught.** A monster within 0.35 cells of you, or your centre over a hole, costs one of three lives and
+  sends you back to the start. Lamps you placed stay where they are, and for 1.5 seconds after a respawn nothing can
+  catch you. With no lives left the maze ends on "Caught"; Try again (or `Enter`) restarts the same maze.
+- **Seeing them.** Monsters, dens and pits are drawn like the pickups, only where light falls. A monster is a dark
+  body with two slits that catch the light, and a hole is a black disc with a faint rim.
+
+The light that freezes a monster is the same light you see: HRC fluence divided by 2π plus the raised-lamp light
+from `lift`, taking the brightest channel. Above 0.02 the monster stops. The value comes from the GPU through a
+small compute pass, `probe`, which runs after `lift` and samples that light at up to 32 monster positions into a
+32-entry buffer. The buffer is copied into a mappable one and read with `mapAsync`. At most one readback is in flight,
+and the frame never waits for it: the monsters use the last values that arrived, about a frame old. A monster with no
+reading yet counts as lit, so every monster starts frozen until the first readback lands.
+
+The rules are plain functions in `web/monsters_place.js` and `web/monsters_move.js`, re-exported by
+`web/monsters.js`, with no DOM and no GPU; the maze generator moved from `game.js` to `web/maze.js` so that both the
+game and the tests can import it.
+
 ## Checks
 
 `run/ui_test.mjs` plays the page in headless Chromium with SwiftShader (a software WebGPU renderer). Walking, `Space`,
@@ -58,6 +89,14 @@ since the game loop runs slowly on a software renderer. It passes all twelve che
 lamps, walking onto the pole collects it, `R` needs a pole and plants a raised lamp, `Space` beside a raised lamp takes back both the lamp and its
 pole, reaching the exit wins and `Enter` starts the next maze (9 × 9), every cell of 15 generated mazes is reachable
 from the start, and no page errors occur.
+`run/monsters_test.mjs` checks the monster rules with plain `node` (4,337 checks): dens and pits stay out of the
+start, exit and pickup cells; for every pit, a flood fill over its cell shows the player can get from each open side
+to every other without touching a wall or putting its centre over the hole; a lit monster stays put and an unlit one
+moves; chasing shortens the corridor distance; a pit or a touch costs a life and resets you; and over 20 seeds at
+each level 1 to 6, no monster starts within 3 cells of the start. The flood fill catches the placement that pushes a
+pit into an open side. The monsters mode was also played in a desktop browser with WebGPU, through a script that sets
+the player's position: a monster next to a lamp read 3.6 and did not move while the others read 0 and walked, and
+the pit, contact, Caught and Try again paths all ran.
 `run/still.mjs` renders stills into `results/`: the torch alone, two dropped lamps, a raised lamp, and a walk
 along the solution path with lamps left behind (`results/journey.png`).
 
@@ -75,7 +114,7 @@ python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
 Then open `http://127.0.0.1:8765/lantern-maze/web/`. The URL takes `level` (1 is 7 × 7; 6 and above are 17 × 17), `seed` (the same seed
-gives the same maze, so a URL can be shared), `N` (the light grid: 128, 256 or 512) and `exp` (exposure). The
+gives the same maze, so a URL can be shared), `N` (the light grid: 128, 256 or 512), `exp` (exposure) and `mode=monsters`. The
 checks and stills run against the same server:
 
 ```bash
