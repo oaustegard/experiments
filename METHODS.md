@@ -3983,16 +3983,20 @@ Dev and test carry grades 1 and 2, train only 1. A pseudo-relevance feedback pas
 - **Print the arm's name on the line with its result, and tag smoke runs.** A `tail` of a multi-arm Kaggle log showed a 20-step
   smoke run's 0.46 as if it were the 20,000-output arm (which scored 0.626); caught only when the log was read in full.
 
-### NemotronH remote code: the plain-PyTorch Mamba path tiles B/C groups; serve with contiguous groups (cascade3-cartridges)
+### NemotronH remote code: the PyTorch fallback gives most Mamba heads the wrong B and C (cascade3-cartridges)
 
-`modeling_nemotron_h.py` in Nemotron-Labs Cascade-3 (and Cascade-2, Nano-4B, Nano-9B-v2, Nemotron-H 4B/8B/47B) expands
-B and C from `n_groups` to heads with `.repeat(1, 1, H // G, 1)`, so head h reads group h % G. The mamba_ssm kernels the
-models were trained with use group h // (H/G), and so does the file's own one-token decode branch. With 64 heads and 8
-groups, 56 heads read the wrong group: on 1,024 tokens of `requests/sessions.py` the path scores 11.48 nats per token
-against 2.09 with contiguous groups. The fix is `repeat_interleave(H // G, dim=2)`, which NVIDIA applied to
-Nemotron-3-Nano-30B on 2025-12-15. vLLM, SGLang, MLX and llama.cpp use contiguous groups. The same file also refuses to
-import without mamba_ssm, for one symbol (`rmsnorm_fn`); a stub package exporting mamba_ssm's `rms_norm_ref` lets it
-import on CPU (`cascade3-cartridges/stubs/`).
+NVIDIA ships Nemotron-H models with a `modeling_nemotron_h.py` that transformers loads with `trust_remote_code`. When
+the mamba_ssm CUDA kernels are not installed it runs a plain-PyTorch Mamba2 path. In each Mamba layer the heads share,
+in groups, the B and C vectors that write tokens into the state and read it out; the kernels the models were trained
+with give each group consecutive heads (head h uses group h // (H/G)), and so does the file's own one-token decode
+branch. The PyTorch prefill path instead repeats the group list (`.repeat(1, 1, H // G, 1)`, head h uses group h % G).
+In Nemotron-Labs Cascade-3-30B-A3B (64 heads, 8 groups) that gives 56 heads the wrong group: on the first 1,024 tokens
+of the `requests` library's `sessions.py`, the path scores 11.48 nats per token against 2.09 with the kernels'
+grouping. The fix is to edit the downloaded file to `repeat_interleave(H // G, dim=2)` for B and C, as NVIDIA did in
+Nemotron-3-Nano-30B's copy on 2025-12-15. The same `.repeat` line was found, by reading each repo's file, in
+Cascade-2, Nano-4B, Nano-9B-v2 and Nemotron-H 4B/8B/47B. vLLM, SGLang, MLX and llama.cpp use the kernels' grouping.
+The file also refuses to import without mamba_ssm, for one symbol (`rmsnorm_fn`); the stub package in
+`cascade3-cartridges/stubs/` supplies it so the file imports on CPU, and does not fix the grouping.
 
 ## Cache and measurement hygiene
 
@@ -6912,14 +6916,17 @@ See [`wasm-viewmodel-preact/RESULTS.md`](wasm-viewmodel-preact/RESULTS.md).
   buffer. After each filter keystroke, Rust rechecked every seat in 0.4 ms and a frame drew in 1.6 ms
   (`wasm-viewmodel-preact/seats/`).
 
-### Attention-only KV reuse on a Mamba2 hybrid loses the detail; composing per-file Mamba state recovers most of it (cascade3-cartridges)
+### Attention-only KV reuse on a Mamba2 hybrid loses exact detail; composing per-file Mamba state restores part of it (cascade3-cartridges)
 
-On Nemotron-Labs Cascade-3 (23 Mamba2, 6 NoPE attention layers), pasting only the attention KV of precompiled files,
-with the Mamba state left as if the files were absent, answered 16 of 54 questions about the files against 37 of 54
-after a real prefill. It kept which-file answers (8 of 12) and lost parameter lists (2 of 32) and constants (6 of 10).
-Adding a composed Mamba state per file, h <- exp(sum dt*A)*h + B_file with each file compiled after a fixed header,
-answered 28 of 54. Its state error grows with the number of files pasted (relative error 0.19 for two files, 0.44 for
-ten), because each file is compiled without its predecessors. Measure such reuse against a noise-floor arm, the same
-tokens prefilled in different chunks: in bf16 that arm alone moved the median answer KL to 0.0047 and flipped 2
-answers in 54. HyPIC (arXiv 2607.01299) uses the same composition; LinearKV (arXiv 2608.11231) reports that composing
-all cached states hurt on a Mamba-2 model.
+Nemotron-Labs Cascade-3-30B-A3B has 23 Mamba2 layers, 23 mixture-of-experts layers and 6 attention layers that use no
+position encoding, so a file's attention keys and values can be computed once and pasted at any offset. Pasting only
+those, with the Mamba state left as if the files were absent, answered 16 of 54 questions about the files, against
+37 of 54 after reading them normally and 7 of 54 with no files. It kept which-file answers (8 of 12) and lost
+parameter lists (2 of 32) and constants (6 of 10). Adding each file's effect on the Mamba state, composed per head as
+h <- exp(sum dt*A)*h + S_file (A the head's decay rate, dt the step sizes the file produced, S_file the state the file
+leaves from a zero start), answered 28 of 54: 12 of the 21 answers attention-only lost. That Mamba part costs a fixed
+46 MB per file in fp32, against 6 KB per token of attention KV. Its state error grows with the number of files pasted
+(relative error 0.19 for two files, 0.44 for ten), because each file is compiled without its predecessors. Compare
+such reuse with a noise floor: the same tokens prefilled in different chunks, exact in real arithmetic, flipped the
+grade of 4 of 54 answers in bf16 (net +2) at a median answer KL of 0.0047. HyPIC (arXiv 2607.01299) uses the same
+composition; LinearKV (arXiv 2608.11231) reports that composing all cached states lowered quality on a Mamba-2 model.
