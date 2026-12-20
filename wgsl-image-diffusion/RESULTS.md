@@ -22,6 +22,8 @@ address bar is always a shareable link:
 - **Live** (`?live=1`) redraws with Fast many times a second while the noise and the animal drift, so one
   animal morphs into another every few seconds; pressing an animal steers to it.
 - **Auto-generate** (`?auto=1`) starts a new picture shortly after each one finishes.
+- **Words** (`?m=words`, experimental): the animal model fine-tuned to take a prompt built only from words that
+  tag its training photos, picked one at a time from a list that shows each word's photo count.
 
 The page downloads the trained weights from Cloudflare R2, 46.5 MB per model (and 46.5 MB more for the
 student, 2.6 MB for the upsampler):
@@ -65,6 +67,8 @@ At one step the GPU work allows 53 animation frames a second, but blended classe
 12. **The upsampler trades a little PSNR for far lower LPIPS.** On 500 held-out AFHQ photos (64×64 in, the real 256×256 as target), L1 + LPIPS + GAN training gives PSNR 26.92 and LPIPS 0.094; bicubic gives 26.94 and 0.414 (Round 7, `results/upsampler/eval_up1.json`). Trained on L1 alone, the same network reaches 28.37 dB but LPIPS 0.299, sharper numbers on a blurrier picture (`../wgsl-conv-train/results/eval_mac_long_ema_30000.json`). <!-- @evidence[[results/upsampler/eval_up1.json#upsampler.psnr]] --> <!-- @evidence[[results/upsampler/eval_up1.json#bicubic.psnr]] --> <!-- @evidence[[../wgsl-conv-train/results/eval_mac_long_ema_30000.json#upsampler.psnr]] --> <!-- @evidence[[../wgsl-conv-train/results/eval_mac_long_ema_30000.json#upsampler.lpips]] -->
 13. **The upscale costs 6.6 ms on the Mac and matches PyTorch to 9.1e-7** (largest absolute pixel difference, values in [-1, 1]) on the student's own 64×64 output (Round 8, `results/demo_mac_final.json`). <!-- @evidence[[results/demo_mac_final.json#runs.1.upscale_median_ms]] --> <!-- @evidence[[results/demo_mac_final.json#upscale_max_abs]] -->
 14. **Live mode's frame loop (the GPU work only) runs at 82 frames/s at one step and 64×64, 53 with the upscale to 256, 33 at two steps and 20 at four** (Round 8, `bridge/live_job.js`, `results/live_mac.json`; the GPU work of a frame, without drawing to the screen). The background and pose move smoothly between keyframes, but the species changes within a frame or two near the midpoint: a blend of two class embeddings gives one animal or the other, rarely a hybrid (`results/live_morph_strip.jpg`). <!-- @evidence[[results/live_mac.json#0.fps]] --> <!-- @evidence[[results/live_mac.json#1.fps]] --> <!-- @evidence[[results/live_mac.json#3.fps]] --> <!-- @evidence[[results/live_mac.json#5.fps]] -->
+
+15. **Words: a prompt picker that cannot leave the corpus works for species, colour and background, not for details** (Round 9). Gemini tagged all 15,803 photos with 78 tags in eight slots; the animal model, with one embedding row per tag summed in place of its class, was fine-tuned for 10,296 steps on Oskar's Mac through the browser (1.4 s a step at batch 64, loss steady at 0.110). Sampling each tag against its base species from the same seeds, it follows species, fur colour, background and some dog breeds; eye colour, mouth, age and cat breeds barely change the picture at 64×64 (mean absolute pixel change, image range 2: ginger 0.137, adult 0.018; `results/tags/steer_scores_10296.json`, `results/tags/steer_sheet_10296.png`). The picker offers only the 29 tags that steer. <!-- @evidence[[results/tags/steer_scores_10296.json#ginger.diff]] --> <!-- @evidence[[results/tags/steer_scores_10296.json#adult.diff]] -->
 
 ## Method
 
@@ -237,3 +241,16 @@ The page gained the student (Speed: Standard or Fast, with 1, 2 or 4 steps) and 
 Chromium's software WebGPU here loses the device on this page, the version from before these changes
 included, so the Mac is the only check of the page's GPU path. After seeing it, Oskar: "Well that was
 boring." Live mode followed (Finding 14).
+
+### Round 9 — Words, a tag-conditioned model trained in the browser (2026-12-20)
+
+Oskar asked for text to image, limited, then for an autocomplete that only offers words in the corpus. Gemini
+3.5 Flash-Lite tagged every photo into fixed slots ($5.36 measured at the AI Gateway). The page's sampler already
+sums weighted class rows, so a tag model needed no new kernels to run, only to train: webgpu-kit v0.5.0 to
+v0.7.0 added the U-Net's missing backward kernels, and `web/train/` trains the whole 23.2M-parameter network in
+a browser tab, matching torch to 1.8e-7 per step over 10 steps (`run/tag_check.mjs`). On the Mac it ran eleven
+25-minute bridge jobs. Three mistakes cost most of the day: the tag rows started at zero and at the network's
+learning rate (1e-4) barely moved, so they got their own (kit `adamw_seg`, then 1e-2); the tab's cached
+session kept the trainer built by an older job's code, so the new rate first had no effect; and the bucket's
+r2.dev address rate-limited the Mac, so models and data now come through the model-packs Worker. Oskar called
+the polishing "polishing a turd" and set a budget of three more runs; the result is Finding 15.
