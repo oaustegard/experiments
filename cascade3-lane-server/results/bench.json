@@ -1,0 +1,80 @@
+{
+ "gpu": "L40S",
+ "quant": "fp8",
+ "phases": {},
+ "ready_s": 228.2,
+ "vllm_log_tail": " memory out of the KV cache. The extensible KV cache is sized from the memory measured after warmup and CUDA graph capture, so vLLM's own use needs no headroom below 1.0. Leave gpu_memory_utilization unset unless it leaves room for memory vLLM does not measure: other processes sharing the GPU (including ones that allocate on it later), the CPU on a unified-memory device, weight transfer buffers for weight updates, or a KV connector's own device buffers.\n(EngineCore pid=75) INFO 12-20 03:28:17 [extensible_kv_cache.py:710] Memory after warmup: 11.87 GiB free, 0.02 GiB committed to the KV cache, 1.82 GiB kept for transient activations (1.22 GiB allocated at peak, 1.82 GiB of torch reservation growth); 509 KV cache blocks (6.15 GiB) fit within the requested 40.0 GiB. Torch may reserve up to 36.79 GiB.\n(EngineCore pid=75) INFO 12-20 03:28:17 [kv_cache_utils.py:1218] GPU KV cache size: 889,541 tokens, Maximum concurrency for 131,072 tokens per request: 6.79x\n(EngineCore pid=75) INFO 12-20 03:28:17 [extensible_kv_cache.py:546] Extended KV cache to 509 blocks (6.15 GiB).\n(EngineCore pid=75) INFO 12-20 03:28:17 [core.py:445] init engine (profile, create kv cache, warmup model) took 114.54 s (compilation: 18.78 s)\n(EngineCore pid=75) INFO 12-20 03:28:19 [kernel.py:601] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['native'], rotary_embedding_query_only=['native'])\n(APIServer pid=4) INFO 12-20 03:28:19 [entry.py:135] Supported tasks: ['generate']\n(APIServer pid=4) INFO 12-20 03:28:19 [factories.py:109] Scale-out endpoints are disabled. Restart vllm serve with --enable-scale-out to enable them.\n(APIServer pid=4) INFO 12-20 03:28:19 [parser_manager.py:36] \"auto\" tool choice has been enabled.\n(APIServer pid=4) INFO 12-20 03:28:20 [hf.py:762] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.\n(APIServer pid=4) INFO 12-20 03:28:20 [entry.py:139] Starting vLLM server on http://127.0.0.1:8000\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:189] Available routes are:\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /openapi.json, Methods: GET, HEAD\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /docs, Methods: GET, HEAD\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /docs/oauth2-redirect, Methods: GET, HEAD\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /redoc, Methods: GET, HEAD\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /load, Methods: GET\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /version, Methods: GET\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /kv_event_sources, Methods: GET\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /health, Methods: GET\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /health_generate, Methods: GET\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /metrics, Methods: GET\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /tokenize, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /detokenize, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/models, Methods: GET\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/systemone, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/decisions, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /ping, Methods: GET\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /ping, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /invocations, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/chat/completions, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/chat/completions/batch, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/responses, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/responses/{response_id}, Methods: GET\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/responses/{response_id}/cancel, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/completions, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/messages, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/messages/count_tokens, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /generative_scoring, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /scale_elastic_ep, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /is_scaling_elastic_ep, Methods: POST\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/chat/completions/render, Methods: POST (disabled)\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/messages/render, Methods: POST (disabled)\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/completions/render, Methods: POST (disabled)\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/responses/render, Methods: POST (disabled)\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/chat/completions/derender, Methods: POST (disabled)\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /v1/completions/derender, Methods: POST (disabled)\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /inference/v1/generate, Methods: POST (disabled)\n(APIServer pid=4) INFO 12-20 03:28:20 [launcher.py:199] Route: /inference/v1/abort_requests, Methods: POST (disabled)\nINFO:     Started server process [4]\nINFO:     Waiting for application startup.\nINFO:     Application startup complete.\nINFO:     127.0.0.1:35512 - \"GET /health HTTP/1.1\" 200 OK\n",
+ "decode": {
+  "1": {
+   "aggregate_tok_s": 140.1,
+   "per_lane_mean_tok_s": 143.2,
+   "wall_s": 1.83
+  },
+  "8": {
+   "aggregate_tok_s": 278.7,
+   "per_lane_mean_tok_s": 57.9,
+   "wall_s": 7.35
+  },
+  "16": {
+   "aggregate_tok_s": 627.6,
+   "per_lane_mean_tok_s": 40.2,
+   "wall_s": 6.53
+  },
+  "32": {
+   "aggregate_tok_s": 798.7,
+   "per_lane_mean_tok_s": 28.5,
+   "wall_s": 10.26
+  }
+ },
+ "agent": {
+  "1": {
+   "prompt_tokens_turn1_mean": 11245,
+   "turn1_ttft_median_s": 0.45,
+   "turn1_ttft_max_s": 0.45,
+   "turn1_prefill_tok_s_aggregate": 24856.7,
+   "turn1_wall_s": 1.36,
+   "turn2_ttft_median_s": 0.13,
+   "turn2_ttft_max_s": 0.13,
+   "turn2_wall_s": 1.04,
+   "turn2_cached_tokens_mean": null,
+   "prefix_cache_hit_rate_turn1": 0.0,
+   "prefix_cache_hit_rate_turn2": 0.858
+  },
+  "8": {
+   "prompt_tokens_turn1_mean": 9966,
+   "turn1_ttft_median_s": 1.88,
+   "turn1_ttft_max_s": 2.68,
+   "turn1_prefill_tok_s_aggregate": 29707.9,
+   "turn1_wall_s": 5.04,
+   "turn2_ttft_median_s": 0.72,
+   "turn2_ttft_max_s": 0.72,
+   "turn2_wall_s": 3.14,
+   "turn2_cached_tokens_mean": null,
+   "prefix_cache_hit_rate_turn1": 0.132,
+   "prefix_cache_hit_rate_turn2": 0.814
+  },
+  "16": {
+   "prompt_tokens_turn1_mean": 10444,
+   "turn1_ttft_median_s": 0.73,
+   "turn1_ttft_max_s": 3.76,
+   "turn1_prefill_tok_s_aggregate": 44467.3,
+   "turn1_wall_s": 7.11,
+   "turn2_ttft_median_s": 1.36,
+   "turn2_ttft_max_s": 1.36,
+   "turn2_wall_s": 4.85,
+   "turn2_cached_tokens_mean": null,
+   "prefix_cache_hit_rate_turn1": 0.43,
+   "prefix_cache_hit_rate_turn2": 0.826
+  }
+ },
+ "tool_call": {
+  "calls": [
+   {
+    "name": "read_file",
+    "arguments": "{\"path\": \"requests/sessions.py\"}"
+   }
+  ],
+  "text": "I'll open the file and look at the `send` method.\n\n"
+ },
+ "total_s": 280.1
+}

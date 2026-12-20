@@ -26,6 +26,7 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 
 | Experiment | Started | Status | Results | Origin |
 |---|---|---|---|---|
+| [`cascade3-lane-server/`](cascade3-lane-server/RESULTS.md) | 2026-12-20 | in progress | [`RESULTS.md`](cascade3-lane-server/RESULTS.md) | Nemotron-Labs Cascade-3 served by vLLM 0.35 on one Modal L40S (FP8 at load) as a shared endpoint for many agent lanes. Cold 11K-token prompts reach first token in 0.45 s, 16 sessions prefill at 44K tokens/s, turn-2 prefix-cache hits are 0.81-0.86, decode is 140 tok/s solo and 799 across 32 lanes; startup takes 228 s. |
 | [`cascade3-cartridges/`](cascade3-cartridges/RESULTS.md) | 2026-12-20 | done | [`RESULTS.md`](cascade3-cartridges/RESULTS.md) + [`results/summary.json`](cascade3-cartridges/results/summary.json) | Per-file KV cartridges for the Mamba2 hybrid Nemotron-Labs Cascade-3-30B-A3B, on 54 questions about four file sets. Full cartridges (attention KV plus composed Mamba state) answered 28 of 54 against 37 of 54 after a real prefill; attention-only cartridges 16, no files 7. Also found that the model's plain-PyTorch Mamba path gives 56 of 64 Mamba heads the wrong parameters (11.5 vs 2.1 nats per token). |
 | [`tool-output-skimmer/`](tool-output-skimmer/RESULTS.md) | 2026-12-19 | **done — a 17M-parameter encoder (Ettin-17m) that scores which lines of a coding agent's tool output the agent needs, so the rest can be hidden (the job of Stencil's Spotlight). Trained on 1,099 outputs of public OpenHands runs labelled by Gemini 4 Helium: macro AUC 0.809 on held-out repositories against 0.509 for keyword matching (BM25); int8 ONNX model 19 MB, 42 ms per 512 tokens on 4 CPUs. It does not carry over to Claude Code sessions by other models (0.554, below SparseUp used as-is at 0.688) until about 75 labelled outputs from them are added (0.772). Helium labels beat flash-lite labels by 0.052 on the same outputs, scored on Helium's own labels. Agent solve rate with lines hidden is untested** | [`RESULTS.md`](tool-output-skimmer/RESULTS.md) + `run/` (`extract.py` `gemini_label.py` `train.py` `evaluate.py` `export_onnx.py` `skim.py`); weights on R2 under `models/tool-output-skimmer/`, `run/fetch_models.sh` | Oskar, on Spotlight: *"we HAVE TO build a version of this type of model on top of ettin17m -- or maybe sparseup?"* |
 | [`wgsl-conv-train/`](wgsl-conv-train/RESULTS.md) | 2026-12-19 | **done (L1 phase) — the 644k-parameter 64→256 upsampler of wgsl-image-diffusion trained in a browser tab on Oskar's Mac through the GPU bridge, on webgpu-kit v0.3.0's conv-training kernels. Gradients match float64 PyTorch to 1.4e-6 (PyTorch f32: 3.2e-5); a 400-step trajectory ends within 0.11% of PyTorch's parameters at 99 ms/step against 2,985 ms on 4 CPU threads; a 30,000-step L1 run reaches 28.37 dB PSNR (bicubic 26.94). LPIPS and GAN losses not yet in the browser** | [`RESULTS.md`](wgsl-conv-train/RESULTS.md) + `web/`, `bridge/`, `run/`, `results/` | another session, with Oskar's approval, 2026-12-19: use the GPU bridge as a training platform, starting with the upsampler |
@@ -353,6 +354,12 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 | [`snooker-break/`](snooker-break/snooker-break.html) | 2026-05-10 | done | [`snooker-break.html`](snooker-break/snooker-break.html) (interactive) | spike — apex vs Murphy break strike |
 
 ## Per-experiment notes
+
+### `cascade3-lane-server/` — Cascade-3 on one L40S as a multi-lane agent endpoint
+
+`bench.py` starts vLLM inside a Modal function with the model card's serving flags (adapted to vLLM 0.35 and a
+48 GB card) and measures startup, decode at 1-32 lanes, cold and cached agent turns, and a tool call. Next: a pi
+coding-agent harness behind an MCP tool that runs its sessions against this server.
 
 ### `tool-output-skimmer/` — which lines of a tool output does the agent need?
 
