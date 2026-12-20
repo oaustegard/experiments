@@ -130,7 +130,9 @@ class UNet(nn.Module):
                 nn.init.zeros_(self.conv_out.bias)
 
     def embed(self, t, y):
-        e = self.t2(F.silu(self.t1(timestep_embedding(t)))) + self.cls(y)
+        # y: class indices, or float weights over the nclass + 1 rows (a blend, or a set of tags summed)
+        c = y.to(self.cls.weight.dtype) @ self.cls.weight if y.is_floating_point() else self.cls(y)
+        e = self.t2(F.silu(self.t1(timestep_embedding(t)))) + c
         return F.silu(e)       # every consumer applies silu first, so do it once here
 
     def forward(self, x, t, y):
