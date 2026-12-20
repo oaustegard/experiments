@@ -9,14 +9,19 @@ export const TAU = Math.PI * 2;
 export const PAINT_N = 512;
 const OPAQUE = [1e9, 1e9, 1e9];
 const TYPE = { circle: 0, box: 1, ring: 2, seg: 3, wedge: 4, star: 5 };
-const BLEND = { over: 0, add: 1, filter: 2, cut: 3 };
+const BLEND = { over: 0, add: 1, filter: 2, cut: 3, glow: 4 };
 
 export const wall = () => ({ e: [0, 0, 0], s: OPAQUE });
+// a lamp is opaque. A transparent glow would not shadow other lamps, but this method counts emission per cell
+// crossed, not per distance, so a glow shows an X of brighter diagonals and axes
 export const lamp = (rgb, k = 1) => ({ e: rgb.map((c) => c * k), s: OPAQUE });
 // coloured glass passing `rgb` of the light through `depth` scene units of it
 export const glass = (rgb, depth = 0.05) => ({ e: [0, 0, 0], s: rgb.map((t) => -Math.log(Math.max(t, 1e-4)) / depth) });
 
-const S = (type, geo, mat, blend = "over") => ({ type: TYPE[type], blend: BLEND[blend], ...geo, ...mat });
+const S = (type, geo, mat, blend = "over") => mat.glow
+  // emission per scene unit, so a chord through the middle (2r) adds up to k
+  ? { type: TYPE[type], blend: BLEND.glow, ...geo, e: mat.e.map((v) => v / (2 * geo.p1)), s: mat.s }
+  : { type: TYPE[type], blend: BLEND[blend], ...geo, ...mat };
 export const circle = (x, y, r, mat, blend) => S("circle", { x, y, p1: r }, mat, blend);
 export const box = (x, y, w, h, mat, { rot = 0, round = 0, blend } = {}) => S("box", { x, y, p1: w / 2, p2: h / 2, p3: round, rot }, mat, blend);
 export const ring = (x, y, r, thick, mat, { start = 0, span = 0, rot = 0, blend } = {}) => S("ring", { x, y, p1: r, p2: thick / 2, p3: start, p4: span, rot }, mat, blend);
@@ -49,7 +54,7 @@ function rng(seed) {
 
 export const SCENES = [
   {
-    id: "rose", name: "Rose window", exposure: 0.40, animated: true,
+    id: "rose", name: "Rose window", exposure: 0.28, animated: true,
     blurb: "A lamp inside a ring of coloured glass panes separated by lead: each pane throws its own colour outward, and the lead throws spokes of shadow.",
     shapes(t, hero) {
       const out = [], c = 0.5, n = 12, spin = t * 0.08;
@@ -72,12 +77,12 @@ export const SCENES = [
     },
   },
   {
-    id: "stage", name: "Three spotlights", exposure: 0.3, animated: true,
+    id: "stage", name: "Three spotlights", exposure: 0.08, animated: true,
     blurb: "A red, a green and a blue lamp light the same pillars. Where one lamp is blocked you see the mix of the other two: cyan, magenta and yellow shadows; drag to move the big pillar.",
     shapes(t, hero) {
       const out = [];
-      const lamps = [[0.22, [1, 0.12, 0.08]], [0.5, [0.1, 1, 0.2]], [0.78, [0.15, 0.3, 1]]];
-      for (const [x, rgb] of lamps) out.push(circle(x, 0.12, 0.022, lamp(rgb, 70)));
+      const lamps = [[0.2, [1, 0.12, 0.08]], [0.5, [0.1, 1, 0.2]], [0.8, [0.15, 0.3, 1]]];
+      for (const [x, rgb] of lamps) out.push(circle(x, 0.035, 0.014, lamp(rgb, 120)));
       const h = hero || { x: 0.5 + 0.12 * Math.sin(t * 0.5), y: 0.42 };
       out.push(circle(h.x, h.y, 0.055, wall()));
       out.push(circle(0.3, 0.62, 0.022, wall()));
@@ -87,15 +92,15 @@ export const SCENES = [
     },
   },
   {
-    id: "obscura", name: "Camera obscura", exposure: 0.9, animated: true,
+    id: "obscura", name: "Camera obscura", exposure: 0.5, animated: true,
     blurb: "Three lamps on the left shine through one small hole in a wall. Their beams cross in the hole and land upside down on the back wall, red at the bottom and blue at the top: a pinhole camera. Drag to move the green lamp.",
     shapes(t, hero) {
       const out = [];
-      out.push(circle(0.12, 0.3 + 0.05 * Math.sin(t * 0.6), 0.035, lamp([1, 0.12, 0.08], 30)));
-      const g = hero || { x: 0.16, y: 0.5 };
-      out.push(circle(g.x, g.y, 0.035, lamp([0.12, 1, 0.2], 30)));
-      out.push(circle(0.12, 0.7 - 0.05 * Math.sin(t * 0.6), 0.035, lamp([0.12, 0.3, 1], 30)));
-      const hole = 0.022, x = 0.4;
+      out.push(circle(0.06, 0.3 + 0.05 * Math.sin(t * 0.6), 0.03, lamp([1, 0.12, 0.08], 40)));
+      const g = hero || { x: 0.09, y: 0.5 };
+      out.push(circle(g.x, g.y, 0.03, lamp([0.12, 1, 0.2], 40)));
+      out.push(circle(0.06, 0.7 - 0.05 * Math.sin(t * 0.6), 0.03, lamp([0.12, 0.3, 1], 40)));
+      const hole = 0.02, x = 0.25;
       out.push(box(x, (0.5 - hole / 2) / 2, 0.008, 0.5 - hole / 2, wall()));
       out.push(box(x, 1 - (0.5 - hole / 2) / 2, 0.008, 0.5 - hole / 2, wall()));
       out.push(box(0.97, 0.5, 0.02, 0.94, wall()));
@@ -125,24 +130,24 @@ export const SCENES = [
     },
   },
   {
-    id: "filters", name: "Colour filters", exposure: 0.5, animated: true,
+    id: "filters", name: "Colour filters", exposure: 0.2, animated: true,
     blurb: "White light from one lamp through overlapping cyan, magenta and yellow filters. Each filter takes out one primary, so the overlaps pass blue, red and green, and the light leaves as a full colour wheel.",
     shapes(t, hero) {
       const out = [];
-      const L = hero || { x: 0.5, y: 0.08 };
+      const L = hero || { x: 0.5, y: 0.035 };
       out.push(circle(L.x, L.y, 0.02, lamp([1, 1, 1], 70)));
       const cols = [[0.04, 1, 1], [1, 0.04, 1], [1, 1, 0.04], [0.04, 1, 1]];
       const bob = 0.01 * Math.sin(t * 0.5);
       cols.forEach((rgb, i) => {
         const x = 0.5 + (i - 1.5) * 0.105;
-        out.push(circle(x, 0.3 + (i % 2 ? bob : -bob), 0.075, glass(rgb, 0.03)));
+        out.push(circle(x, 0.24 + (i % 2 ? bob : -bob), 0.075, glass(rgb, 0.03)));
       });
       out.push(box(0.5, 0.975, 1, 0.03, wall()));
       return out;
     },
   },
   {
-    id: "orrery", name: "Two suns", exposure: 0.06, animated: true,
+    id: "orrery", name: "Two suns", exposure: 0.02, animated: true,
     blurb: "A warm sun and a cool sun, with planets and moons orbiting between them. Every body casts two shadows, each tinted by the other sun.",
     shapes(t, hero) {
       const out = [];
@@ -176,35 +181,33 @@ export const SCENES = [
     },
   },
   {
-    id: "blinds", name: "Venetian blinds", exposure: 0.45, animated: true,
+    id: "blinds", name: "Venetian blinds", exposure: 0.3, animated: true,
     blurb: "A low sun shines through a column of turning slats. As they close, the stripes of light thin out and swing across the floor.",
     shapes(t, hero) {
-      const sun = hero || { x: 0.06, y: 0.12 };
+      const sun = hero || { x: 0.035, y: 0.18 };
       const out = [circle(sun.x, sun.y, 0.03, lamp([1, 0.88, 0.7], 60))];
-      const ang = 0.75 * Math.sin(t * 0.35) + 0.15;
-      const n = 12;
-      for (let i = 0; i < n; i++) out.push(box(0.32, 0.22 + (i * 0.6) / (n - 1), 0.008, 0.05, wall(), { rot: ang + Math.PI / 2 }));
-      out.push(box(0.32, 0.1, 0.012, 0.2, wall()));
-      out.push(box(0.32, 0.92, 0.012, 0.16, wall()));
+      const ang = 0.55 * Math.sin(t * 0.35) + 0.25;
+      const n = 13;
+      for (let i = 0; i < n; i++) out.push(box(0.15, (i + 0.5) / n, 0.007, 0.05, wall(), { rot: ang + Math.PI / 2 }));
       out.push(circle(0.72, 0.62, 0.05, glass([0.2, 0.6, 1], 0.06)));
       out.push(star(0.62, 0.85, 0.045, 5, 2.6, glass([1, 0.45, 0.15], 0.05), { rot: -t * 0.15 }));
       return out;
     },
   },
   {
-    id: "kaleido", name: "Kaleidoscope", exposure: 0.3, animated: true,
+    id: "kaleido", name: "Kaleidoscope", exposure: 0.15, animated: true,
     blurb: "Six copies of a few glass shards and walls turning around a white lamp: the colours fan out into a six-fold mandala.",
     shapes(t, hero) {
       const out = [], c = 0.5, R = rng(19), k = 6;
       const parts = [];
-      for (let i = 0; i < 5; i++) parts.push({ r: 0.07 + 0.22 * R(), a: R() * TAU / k, w: 0.02 + 0.05 * R(), h: 0.01 + 0.03 * R(), rot: R() * TAU, col: hsl(R(), 1, 0.45), solid: i === 4 });
+      for (let i = 0; i < 5; i++) parts.push({ r: 0.07 + 0.22 * R(), a: R() * TAU / k, w: 0.02 + 0.05 * R(), h: 0.01 + 0.03 * R(), rot: R() * TAU, col: hsl(i / 4 * 0.8, 1, 0.45), solid: i === 4 });
       const spin = t * 0.1;
       for (let j = 0; j < k; j++) for (const p of parts) {
         const a = p.a + spin + (j * TAU) / k, x = c + p.r * Math.cos(a), y = c + p.r * Math.sin(a);
         out.push(box(x, y, p.w, p.h, p.solid ? wall() : glass(p.col.map((v) => 0.03 + 0.97 * v), 0.02), { rot: p.rot + a, round: 0.004 }));
       }
       const h = hero || { x: c, y: c };
-      out.push(circle(h.x, h.y, 0.03, lamp([1, 1, 1], 55)));
+      out.push(circle(h.x, h.y, 0.018, lamp([1, 1, 1], 100)));
       return out;
     },
   },
@@ -223,7 +226,7 @@ export const SCENES = [
     },
   },
   {
-    id: "blank", name: "Blank", exposure: 0.15, animated: false,
+    id: "blank", name: "Blank", exposure: 0.1, animated: false,
     blurb: "One lamp and nothing else: paint walls, lamps and glass, then drag the lamp around.",
     shapes(t, hero) {
       const h = hero || { x: 0.5, y: 0.5 };

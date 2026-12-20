@@ -3,7 +3,7 @@
 import { HRC } from "./hrc.js";
 import { SCENES, PAINT_N, encodeShapes, initialPaint } from "./scenes.js";
 
-const BUILD = "2026-12-20-a";   // keep equal to build.json
+const BUILD = "2026-12-20-b";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "reciprocal-hrc-wgsl", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -58,25 +58,29 @@ fn sdShape(s: Shape, pw: vec2f) -> f32 {
     default: { return 1e9; }
   }
 }
-struct Mat { e: vec3f, T: vec3f }
+struct Mat { e: vec3f, T: vec3f, edge: f32 }
 fn toT(sig: vec3f) -> vec3f { return exp(-sig * (0.5 / u.N)); }   // one half-pixel of the HRC grid
 fn material(p: vec2f, aa: f32) -> Mat {
-  var e = u.bgE.xyz; var T = toT(u.bgS.xyz);
+  var e = u.bgE.xyz; var T = toT(u.bgS.xyz); var edge = 1e9;
   for (var i = 0; i < i32(u.nShapes); i++) {
     let s = shapes[i];
-    let cov = clamp(0.5 - sdShape(s, p) / aa, 0.0, 1.0);
-    if (cov <= 0.0) { continue; }
+    let d = sdShape(s, p);
     let bl = i32(s.a.y);
+    let glass = s.d.x + s.d.y + s.d.z > 0.0 && min(s.d.x, min(s.d.y, s.d.z)) < 1e8;
+    if (glass) { edge = min(edge, abs(d)); }
+    let cov = clamp(0.5 - d / aa, 0.0, 1.0);
+    if (cov <= 0.0) { continue; }
     if (bl == 0) { e = mix(e, s.c.xyz, cov); T = mix(T, toT(s.d.xyz), cov); }
     else if (bl == 1) { e += cov * s.c.xyz * (256.0 / u.N); }
     else if (bl == 2) { e += cov * s.c.xyz; T *= mix(vec3f(1.0), toT(s.d.xyz), cov); }
+    else if (bl == 4) { e += cov * s.c.xyz * (0.5 / u.N); }   // glow: emission per half-cell, transparent
     else { e = mix(e, u.bgE.xyz, cov); T = mix(T, toT(u.bgS.xyz), cov); }
   }
   let q = clamp(vec2i(floor(p * u.PN)), vec2i(0), vec2i(i32(u.PN) - 1));
   let k = q.y * i32(u.PN) + q.x;
   let pe = paintE[k];
   if (pe.w > 0.0) { e = mix(e, pe.xyz, pe.w); T = mix(T, toT(paintS[k].xyz), pe.w); }
-  return Mat(e, T);
+  return Mat(e, T, edge / aa);
 }
 `;
 
@@ -101,7 +105,15 @@ const DISPLAY = MATERIAL + /* wgsl */ `
   return vec4f(p * 2.0 - 1.0, 0.0, 1.0);
 }
 fn G(x: i32, y: i32) -> vec3f { let n = i32(u.N); return grad[clamp(y, 0, n - 1) * n + clamp(x, 0, n - 1)].xyz; }
-fn aces(x: vec3f) -> vec3f { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), vec3f(0.0), vec3f(1.0)); }
+fn aces1(x: f32) -> f32 { return clamp(x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+// tone-map the brightest channel and scale the others with it, so a red lamp stays red; only very bright
+// cores drift toward white
+fn tonemap(x: vec3f) -> vec3f {
+  let L = max(x.x, max(x.y, x.z));
+  if (L <= 1e-6) { return vec3f(0.0); }
+  let t = aces1(L);
+  return mix(x * (t / L), vec3f(t), 0.55 * smoothstep(2.0, 16.0, L));
+}
 fn srgb(c: vec3f) -> vec3f { return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, 12.92 * c, c <= vec3f(0.0031308)); }
 fn hash(p: vec2f) -> f32 { return fract(sin(dot(p, vec2f(12.9898, 78.233))) * 43758.5453); }
 @fragment fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
@@ -115,7 +127,9 @@ fn hash(p: vec2f) -> f32 { return fract(sin(dot(p, vec2f(12.9898, 78.233))) * 43
   // glass: tint by what 0.03 scene units of it pass, so its outline and colour read
   let glassy = op.x + op.y + op.z > 0.0 && max(op.x, max(op.y, op.z)) < 0.99;
   if (glassy) { col *= mix(vec3f(1.0), pow(max(m.T, vec3f(1e-6)), vec3f(0.06 * u.N)), 0.6); }
-  col = srgb(aces(col * u.exposure));
+  col = srgb(tonemap(col * u.exposure));
+  let rim = 1.0 - smoothstep(0.0, 1.6, m.edge);        // glass outline, about a pixel wide
+  col = mix(col, min(col * 1.35 + vec3f(0.05), vec3f(1.0)), 0.7 * rim);
   col += (op - m.e * 0.0) * 0.07 * (1.0 - col) * select(1.0, 0.0, max(m.e.x, max(m.e.y, m.e.z)) > 0.0);   // walls: a dim slate, so they read on black
   col += (hash(pos.xy) - 0.5) / 255.0;
   return vec4f(col, 1.0);
@@ -188,7 +202,7 @@ function loadScene(i, keepT = true) {
   const sc = SCENES[i];
   if (!keepT) state.t = state.t || 0;
   state.exposure = state.exposure ?? sc.exposure;
-  $("exposure").value = state.exposure = sc.exposure;
+  $("exposure").value = state.exposure = +(qs.get("exp") || 0) * sc.exposure || sc.exposure;   // ?exp= scales it (tuning)
   initialPaint(sc.paint, pe, ps); paintDirty = [0, PAINT_N];
   $("blurb").textContent = sc.blurb;
   document.querySelectorAll("#scenes button").forEach((b, k) => b.classList.toggle("on", k === i));

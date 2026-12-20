@@ -18,13 +18,13 @@ page.on("pageerror", (e) => console.log("[pageerror]", e.message));
 page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("[page]", m.text().slice(0, 300)); });
 const all = ids.length ? ids : ["rose", "stage", "obscura", "lighthouse", "filters", "orrery", "forest", "blinds", "kaleido", "maze", "blank"];
 for (const spec of all) {
-  const [id, t = "3"] = spec.split("@");
+  const [id, t = "3", exp = ""] = spec.split("@");
   const t0 = Date.now();
-  await page.goto(`http://127.0.0.1:${port}/web/index.html?still=1&scene=${id}&t=${t}&N=${N}&res=${res}`);
+  await page.goto(`http://127.0.0.1:${port}/web/index.html?still=1&scene=${id}&t=${t}&N=${N}&res=${res}${exp ? "&exp=" + exp : ""}`);
   await page.waitForFunction(() => window.__ready, null, { timeout: 600000 });
   if ((await page.evaluate(() => window.__ready)) === "error") { console.log(id, "error", await page.textContent("#error")); continue; }
   const png = await page.evaluate(() => window.__png);
-  writeFileSync(join(out, `${id}${spec.includes("@") ? "-" + t : ""}.png`), Buffer.from(png.split(",")[1], "base64"));
+  writeFileSync(join(out, `${id}${spec.includes("@") ? "-" + t + (exp ? "-" + exp : "") : ""}.png`), Buffer.from(png.split(",")[1], "base64"));
   console.log(id, t, `${Date.now() - t0} ms`);
 }
 await browser.close();

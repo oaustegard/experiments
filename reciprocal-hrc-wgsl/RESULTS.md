@@ -90,6 +90,13 @@ iPad and Android.
    the one part no automated test covers. Opening the page with `?log=1` records the GPU, grid and frame time from
    a real browser in a log Claude sessions can read.
 
+7. **Lamps have to be opaque.** A lamp made as a transparent glow (emitting, no absorption) does not shadow other
+   lamps, but in this method each cell a ray crosses adds its emission, whatever the distance across it. A glowing
+   disc then shows an X of brighter axes and diagonals around it, plainly visible in a still and not measured. An
+   opaque lamp emits only from its surface and has no such pattern (finding 2). Opaque lamps do shadow each other:
+   the strip behind a lamp, seen from another, gets only the first lamp's colour, so the scenes keep lamps small and
+   out of each other's way. (`web/scenes.js`, `lamp`)
+
 ## Method
 
 - **Reference.** `run/reference.py` contains Orion's code. The copy pasted into the request had errors (`a[o]`
@@ -119,7 +126,8 @@ iPad and Android.
 - **Page.** A compute pass draws the scene, a list of signed-distance shapes plus a 512² paint layer, into the
   engine's emission and transmittance buffers. Glass is given as absorption per unit length, so it looks the same
   at every grid size. A render pass then redraws the shapes at screen resolution and lights them with the fluence,
-  sampled bilinearly, then ACES tone mapping. Walls get a dim slate tone, and glass is tinted by its transmittance.
+  sampled bilinearly. The tone map applies the ACES curve to the brightest channel and scales the other two
+  with it, so a red lamp stays red; only cores more than about 2 stops over white drift toward white. Walls get a dim slate tone, and glass is tinted by its transmittance.
 - **Checks.** `run/parity.mjs` and the bridge job compare the engine with the PyTorch fixtures.
   `run/isotropy.py` measures a small lamp against the exact far field. `run/leak.py` tests walls.
   `run/ui_test.mjs` drives the page itself. To run them (Python with PyTorch, Node with Playwright and its
@@ -163,3 +171,18 @@ which is collimation and correct, so the wall is now thin.
 The 128 posted-rule row ran first and carries warm-up time; the 128 tent row, run next, took 0.5 ms. At 128 and
 256 a frame is mostly the cost of its 34 dispatches. For scale only, the HRC paper reports 1.85 ms at 512 for plain
 HRC on an RTX 3080 laptop GPU, a different algorithm on different hardware. Cost: one session, no paid APIs. SwiftShader takes about 9 s to render a 512 still.
+
+### 2026-12-20: a second pass on the look
+
+Oskar: *"Most of these are 'off' in some way, don't look quite right from an aesthetic point."* Four causes, each
+seen in the stills. First, opaque lamps in a row shadowed each other, which drew coloured bars along the row of
+spotlights and from each of the two suns. Second, the ACES curve on each channel turned every bright lamp white.
+Third, glass had no visible edge. Fourth, the exposure was set per scene by eye, so half of the camera obscura
+was blown out.
+
+Making lamps transparent removed the bars and added the X of finding 7, so lamps are opaque again, smaller, and
+placed so the lines between them leave the scene quickly (spotlights along the top edge). The tone map now keeps
+hue, glass has a one-pixel bright rim, the obscura's pinhole wall moved to x = 0.25 so the lamps' corner is small,
+the blinds run the full height, the kaleidoscope's five shards take evenly spaced hues, and every exposure was
+picked from renders at three settings (`run/gallery.mjs` with `scene@t@exp`). The checks are unchanged: the light
+engine is untouched.
