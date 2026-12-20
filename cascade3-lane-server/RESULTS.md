@@ -31,10 +31,10 @@ after the FP8 weights can hold (vLLM reported 509 cache blocks; this run did not
    (result, SHA, diffstat, summary, a ready `fetch` command) and gets the work as branch
    `lanes/<job_id>` with one command, so it never types code or patches, and the server holds
    no credential that can write to GitHub.
-   Five lanes cost the caller 451 characters of tool arguments. <!-- @evidence[[results/branches_test.json#caller_sent_chars]] -->
+   Five lanes cost the caller 451 characters of tool arguments. <!-- @evidence[[results/branches_test_3.json#caller_sent_chars]] -->
    An optional check command, run by the harness, sets pass or fail: two fix attempts passed
    and two controls that changed only a comment failed; a fetched bundle of 684 bytes applied
-   cleanly to a fresh clone. (`results/branches_test.json`)
+   cleanly to a fresh clone. (`results/branches_test_3.json`, run 5)
 2. **Prefill is not the bottleneck on an L40S.** Cold turns at 1, 8 and 16 lanes read
    24,857 to 44,467 prompt tokens per second, against about 2,500 for the same model on an
    M5 Max (128 GB) under mlx_lm 0.32.2 on 2026-12-19 (`nemotron-cascade-3/web/`). Recomputing a 16K-token file set costs
