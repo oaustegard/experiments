@@ -14,7 +14,7 @@ import { HRC } from "../../web/hrc.js";
 import { SCENE, sceneLayout } from "../../web/raster.js";
 import { encodeShapes, circle, box, seg, wall, lamp } from "../../web/scenes.js";
 
-const BUILD = "2026-12-20-m4";   // keep equal to build.json
+const BUILD = "2026-12-20-m5";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "reciprocal-hrc-moon", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -359,7 +359,12 @@ async function main() {
     return;
   }
 
+  // Some phone browsers did not show the canvas until something else on the page repainted (the panel unfolding).
+  // Size it again on the next frames and after half a second, and keep a small live readout outside the panel.
   resize(); addEventListener("resize", resize);
+  visualViewport?.addEventListener("resize", resize);
+  requestAnimationFrame(() => requestAnimationFrame(resize));
+  setTimeout(resize, 500);
   let last = performance.now(), frames = 0, ms = 0;
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -372,6 +377,7 @@ async function main() {
     renderer.render(scene, camera);
     ms = 0.95 * ms + 0.05 * (performance.now() - t0);
     frames++;
+    if (frames % 15 === 0) $("live").textContent = `${frames}`;
     if (frames === 1) log("first frame submitted", { w: canvas.width, h: canvas.height });
     if (frames % 60 === 0) { $("ms").textContent = `${frames} frames, ${ms.toFixed(1)} ms each (CPU side)`; if (frames === 120) log("timing", { N, ms: +ms.toFixed(2) }); }
   });
