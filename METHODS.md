@@ -4053,6 +4053,13 @@ claude-workspace's `scripts/modal_relay.py` sends a job directory to a Cloudflar
 started within seconds of editing the job script failed with "`<script>` was modified during build process"; the same
 upload succeeded when retried about 20 s later.
 
+### A Modal redeploy leaves running containers on the old code (cascade3-lane-server)
+
+After `modal deploy`, a web function's container that is already running keeps serving the
+previous version: a new MCP tool did not appear in `tools/list` 30 s after a deploy that
+reported success. Stopping the container (`modal container stop --yes <id>`, ids from
+`modal container list`) made the next request start the new version.
+
 ## Cache and measurement hygiene
 
 - **A byte-matching decompilation runner has to compare relocations by target, and has to be

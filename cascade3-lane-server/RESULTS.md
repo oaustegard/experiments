@@ -125,3 +125,16 @@ optional read-only token for cloning private repositories. Run: fix attempts `pa
 `fail`, and the `requests` lane's bundle (684 bytes) fetched into a fresh clone of v2.32.3
 with exit code 0, giving `src/requests/hooks.py | 1 +`; wall 247.8 s including the cold
 start; the caller sent 451 characters and read 3,529 (`results/branches_test.json`).
+
+### Run 6, 2026-12-20: a CPU front door, MCP instructions and warm()
+
+Claude Code connects to its MCP servers when a session starts, which would have started the GPU
+for every session. The MCP endpoint now runs in `front`, a small CPU function that answers
+`initialize` with the workflow as MCP `instructions` and keeps job state in the Modal Dict
+`pi-lanes-jobs`; the GPU worker `Lanes` only starts when `start_tasks` spawns work or a caller
+runs `warm(hours)`. The front door answered from cold in 5 s with no GPU container running.
+Through it, the same trial as run 5 gave the same results: fixes `pass`, controls `fail`, a
+702-byte bundle fetched cleanly; lane times of about 200 s include the GPU cold start, and the
+caller polled `wait_all` 5 times while the GPU started (`results/branches_test.json`). A deploy
+does not replace a front-door container that is already running; stopping it
+(`modal container stop --yes <id>`) brought up the new code.

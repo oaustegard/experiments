@@ -1,9 +1,11 @@
 """pi-lanes: an MCP server that runs pi coding-agent sessions against Cascade-3 on one GPU,
 taking its inputs and returning its outputs as git references.
 
-One Modal container holds vLLM serving Nemotron-Labs Cascade-3-30B-A3B (bench.py measured the
-same setup) and an MCP endpoint. Each task is one pi session in a fresh clone; concurrent tasks
-are lanes that vLLM batches on the same GPU.
+Two parts. `front` is a small CPU function that serves the MCP endpoint and the bundle route and
+keeps job state in the Modal Dict `pi-lanes-jobs`, so connecting and listing tools never start
+the GPU. `Lanes` is the GPU worker (one L40S): vLLM serving Nemotron-Labs Cascade-3-30B-A3B
+(bench.py measured the same setup) plus the lanes, each one pi session in a fresh clone, all
+batched by vLLM. start_tasks spawns work on it; warm() starts it ahead of time.
 
 The interface keeps the calling model's output tokens small: nothing the caller would otherwise
 type passes through a tool argument.
@@ -20,7 +22,8 @@ MCP tools:
   wait_all(job_ids, wait_s=50)   -> one compact row per finished job, plus the ids still running
   get_task(job_id, include_diff=False)
   list_tasks()
-  sandbox_repo()                  a local bare repository with a failing test, for trials
+  warm(hours=0)                   start the GPU now; hours > 0 keeps it warm that long
+  sandbox_repo()                  a bare repository with a failing test, for trials
 
 Auth: `Authorization: Bearer <token>` or `?key=<token>` (Modal secret `pi-lanes-auth`), for the
 MCP endpoint and the bundle route alike. pi runs as the unprivileged user `lane`, whose
@@ -41,6 +44,7 @@ MP = "/weights/cascade3"
 app = modal.App("pi-lanes")
 weights = modal.Volume.from_name("cascade3-weights")
 bundle_vol = modal.Volume.from_name("pi-lanes-bundles", create_if_missing=True)
+jobs_dict = modal.Dict.from_name("pi-lanes-jobs", create_if_missing=True)
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git", "curl", "ca-certificates")
@@ -54,11 +58,13 @@ image = (
     .pip_install("vllm>=0.34", "mcp>=2.2,<3", "aiohttp", "pytest")
     .env({"VLLM_USE_DEEP_GEMM": "0"})
 )
+front_image = modal.Image.debian_slim(python_version="3.12").apt_install("git").pip_install("mcp>=2.2,<3")
 
 PI_DIR = "/opt/pi-agent"
 EXCLUDES = "/opt/lane-excludes"
-BARE = "/tmp/lanes-bare"
 BUNDLES = "/bundles"
+BARE = f"{BUNDLES}/sandbox"
+URL = "https://oaustegard--pi-lanes-front.us-east.modal.run"
 INLINE_DIFF = 20_000
 MODELS_JSON = """{
   "providers": {
@@ -105,6 +111,32 @@ SERVE = [
     "--reasoning-parser", "nano_v3", "--reasoning-parser-plugin", f"{MP}/scripts/nano_v3_reasoning_parser.py",
     "--generation-config", "vllm",
 ]
+INSTRUCTIONS = """pi-lanes runs coding tasks in parallel "lanes": each is a pi coding agent on
+Nemotron-Labs Cascade-3 (an open 30B mixture-of-experts model; NVIDIA reports 75.7 on
+SWE-bench Verified) in a fresh clone,
+on one shared GPU. Use it to hand off well-specified, testable coding work cheaply; keep design,
+review and merging yourself.
+
+Workflow (every input and output goes by git reference; never paste code into an argument):
+0. Call warm() as soon as you decide to delegate: after 15 idle minutes the GPU is off, and it
+   takes 3-4 minutes to start while you prepare the tasks.
+1. Push the state to start from: `git push origin HEAD:wip/<name>`. Lanes clone public GitHub
+   repositories, and private ones when the server has a read token.
+2. start_tasks(repo="<https clone URL>", ref="wip/<name>", tasks=["<one sentence each>"],
+   check="<test command, e.g. python -m pytest -q tests/test_x.py>", attempts=1).
+   Name the files or tests in each task. The server adds standing rules (minimal change, run
+   tests, no commit). Use attempts=2-3 when unsure; each attempt is an independent lane.
+3. wait_all(job_ids) until "running" is empty; each call waits up to 55 s. A row has result
+   (pass/fail from your check, else the model's own claim), summary, sha, diffstat, files and a
+   `fetch` command.
+4. For a row you want, run its `fetch` command (it needs PI_LANES_TOKEN in the environment, or
+   a proxy that adds the token), review `git diff HEAD lanes/<job_id>`, then merge. Among passing
+   attempts, prefer the smallest diffstat. For a failed row, read check_tail and summary, then
+   retry with a sharper task or do it yourself.
+
+get_task(job_id,
+include_diff=True) returns the patch inline when you need it; sandbox_repo() makes a test repo.
+"""
 SANDBOX_FILES = {
     "calc.py": 'def add(a, b):\n    return a + b\n\n\ndef mean(xs):\n    return sum(xs) / len(xs) + 1\n',
     "test_calc.py": ("from calc import add, mean\n\n\ndef test_add():\n    assert add(2, 3) == 5\n\n\n"
@@ -161,7 +193,7 @@ def git_env(token):
 
 
 @app.cls(image=image, gpu="L40S", cpu=8, memory=65536, timeout=3600, volumes={"/weights": weights, BUNDLES: bundle_vol},
-         secrets=[modal.Secret.from_name("pi-lanes-auth"), modal.Secret.from_name("pi-lanes-github")],
+         secrets=[modal.Secret.from_name("pi-lanes-github")],
          scaledown_window=900, max_containers=1)
 @modal.concurrent(max_inputs=100)
 class Lanes:
@@ -236,6 +268,7 @@ class Lanes:
             await ch.wait()
 
             job["status"] = "running"
+            await self.save(job_id)
             env = {"PATH": os.environ["PATH"], "HOME": work, "PI_CODING_AGENT_DIR": PI_DIR, "LANG": "C.UTF-8"}
             cmd = ["pi", "--mode", "json", "--no-session", "--provider", "lane", "--model", "nemotron-cascade-3",
                    "--thinking", "medium" if thinking else "off", TEMPLATE.format(task=task)]
@@ -277,7 +310,8 @@ class Lanes:
             _, sha = await self.git("rev-parse", "HEAD", cwd=cwd)
             job["sha"] = sha.strip()
             _, diff = await self.git("show", "--binary", "--format=", "HEAD", cwd=cwd)
-            job["_diff"] = diff
+            job["_diff"] = diff[:INLINE_DIFF]
+            job["diff_len"] = len(diff)
             # a thin bundle: only this lane's commit, with the start commit as its prerequisite
             branch = f"lanes/{job_id}"
             await self.git("branch", "-f", branch, "HEAD", cwd=cwd)
@@ -296,133 +330,28 @@ class Lanes:
         finally:
             job["seconds"] = round(time.time() - job["started"], 1)
             shutil.rmtree(work, ignore_errors=True)
+            await self.save(job_id)
 
-    def row(self, job_id, include_diff=False):
-        """The compact view of a job that the caller reads."""
-        job = self.jobs[job_id]
-        keep = ("status", "result", "check_tail", "summary", "branch", "sha", "diffstat", "files", "seconds",
-                "turns", "bundle_error", "error", "timed_out")
-        out = {"job_id": job_id} | {k: job[k] for k in keep if job.get(k) not in (None, "", [])}
-        if job.get("branch"):
-            out["fetch"] = (f"curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/{job_id}.bundle "
-                            f"{self.base_url}/bundle/{job_id} && git fetch /tmp/{job_id}.bundle {job['branch']}:{job['branch']}")
-        d = job.get("_diff", "")
-        if d and (include_diff or not job.get("branch")):
-            out["diff"] = d[:INLINE_DIFF]
-            if len(d) > INLINE_DIFF:
-                out["diff_truncated_from"] = len(d)
-        return out
+    async def save(self, job_id):
+        await jobs_dict.put.aio(job_id, dict(self.jobs[job_id]))
 
-    @modal.asgi_app()
-    def web(self):
+    @modal.method()
+    async def run_batch(self, jobs: list) -> int:
+        """Run lanes concurrently; each job is a dict made by the front door's start_tasks."""
         import asyncio
-        import json
-        import secrets as pysecrets
-        import uuid
 
-        from mcp.server.mcpserver import MCPServer
-        from mcp.server.transport_security import TransportSecuritySettings
+        if any(j["repo"].startswith(BUNDLES) for j in jobs):
+            await asyncio.to_thread(bundle_vol.reload)
+        for j in jobs:
+            self.jobs[j["job_id"]] = {"status": "queued", "task": j["task"], "repo": j["repo"], "ref": j["ref"],
+                                      "started": j["started"]}
+        await asyncio.gather(*[self.run_job(j["job_id"], j["task"], j["repo"], j["ref"], j["thinking"],
+                                            j["timeout_s"], j["check"]) for j in jobs])
+        return len(jobs)
 
-        token = os.environ["PI_LANES_TOKEN"]
-        mcp = MCPServer("pi-lanes")
-
-        def launch(task, repo, ref, thinking, timeout_s, check):
-            job_id = uuid.uuid4().hex[:12]
-            self.jobs[job_id] = {"status": "queued", "task": task, "repo": repo, "ref": ref, "started": time.time()}
-            asyncio.get_running_loop().create_task(self.run_job(job_id, task, repo, ref, thinking, timeout_s, check))
-            return job_id
-
-        @mcp.tool()
-        async def start_tasks(repo: str, tasks: list[str], ref: str = "", attempts: int = 1, check: str = "",
-                              thinking: bool = True, timeout_s: int = 1200) -> str:
-            """Start pi coding-agent lanes on Cascade-3; returns job ids at once.
-
-            repo: a git URL (github.com, or a sandbox_repo path); "" for an empty repository.
-            ref: the branch or SHA to start from; push uncommitted work first with
-            `git push origin HEAD:wip/<name>` and pass that branch. tasks: one short sentence
-            each; the server adds the standing instructions. attempts: independent lanes per
-            task. check: a shell command run after the agent finishes (e.g. `pytest -q`); its exit
-            code sets result to pass or fail. Each result is one commit; collect rows with wait_all and run a
-            row's `fetch` command to get it as branch lanes/<job_id>.
-            """
-            ids = [launch(t, repo, ref, thinking, timeout_s, check) for t in tasks for _ in range(max(1, min(attempts, 8)))]
-            return json.dumps({"job_ids": ids})
-
-        @mcp.tool()
-        async def wait_all(job_ids: list[str], wait_s: int = 50) -> str:
-            """Wait up to wait_s seconds (max 55) for the jobs, then return one compact row per
-            finished job (result, summary, sha, diffstat, files, fetch command) and the ids still running."""
-            end = time.time() + min(max(wait_s, 0), 55)
-            pending = lambda: [j for j in job_ids if self.jobs.get(j, {}).get("status") in ("queued", "running")]
-            while time.time() < end and pending():
-                await asyncio.sleep(1)
-            done = [self.row(j) for j in job_ids if j in self.jobs and j not in pending()]
-            unknown = [j for j in job_ids if j not in self.jobs]
-            return json.dumps({"done": done, "running": pending(), "unknown": unknown})
-
-        @mcp.tool()
-        async def get_task(job_id: str, include_diff: bool = False) -> str:
-            """Return one job's compact row; include_diff adds the patch (up to 20,000 characters)."""
-            if job_id not in self.jobs:
-                return json.dumps({"error": "unknown job_id"})
-            return json.dumps(self.row(job_id, include_diff) | {"final_message": self.jobs[job_id].get("final_message", "")[-3000:]})
-
-        @mcp.tool()
-        async def list_tasks() -> str:
-            """List jobs on this server, newest first."""
-            rows = [{"job_id": k, "status": v["status"], "task": v["task"][:80], "age_s": round(time.time() - v["started"])}
-                    for k, v in self.jobs.items()]
-            return json.dumps(sorted(rows, key=lambda r: r["age_s"]))
-
-        @mcp.tool()
-        async def sandbox_repo() -> str:
-            """Create a local bare repository with a small buggy project (calc.py, test_calc.py), to test
-            the lanes without GitHub. Returns its path for start_tasks(repo=...)."""
-            return json.dumps({"repo": await asyncio.to_thread(make_sandbox), "ref": "main"})
-
-        inner = mcp.streamable_http_app(
-            json_response=True, stateless_http=True,
-            transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
-
-        async def app_(scope, receive, send):
-            if scope["type"] == "http":
-                hdrs = dict(scope.get("headers") or [])
-                auth = hdrs.get(b"authorization", b"").decode()
-                qs = scope.get("query_string", b"").decode()
-                key = dict(p.split("=", 1) for p in qs.split("&") if "=" in p).get("key", "")
-                ok = pysecrets.compare_digest(auth, f"Bearer {token}") or pysecrets.compare_digest(key, token)
-                host = hdrs.get(b"host", b"").decode()
-                if host and not self.base_url:
-                    self.base_url = f"https://{host}"
-                if scope.get("path") == "/health":
-                    body = json.dumps({"ready_s": self.ready_s, "jobs": len(self.jobs),
-                                       "private_clone_token": bool(self.gh_token)}).encode()
-                    await send({"type": "http.response.start", "status": 200,
-                                "headers": [(b"content-type", b"application/json")]})
-                    await send({"type": "http.response.body", "body": body})
-                    return
-                if not ok:
-                    await send({"type": "http.response.start", "status": 401, "headers": []})
-                    await send({"type": "http.response.body", "body": b"unauthorized"})
-                    return
-                path = scope.get("path", "")
-                if path.startswith("/bundle/"):
-                    job_id = path.rsplit("/", 1)[-1]
-                    f = f"{BUNDLES}/{job_id}.bundle"
-                    if not re.fullmatch(r"[0-9a-f]{12}", job_id) or not await asyncio.to_thread(os.path.exists, f):
-                        await asyncio.to_thread(bundle_vol.reload)
-                    if not re.fullmatch(r"[0-9a-f]{12}", job_id) or not await asyncio.to_thread(os.path.exists, f):
-                        await send({"type": "http.response.start", "status": 404, "headers": []})
-                        await send({"type": "http.response.body", "body": b"no such bundle"})
-                        return
-                    data = await asyncio.to_thread(Path(f).read_bytes)
-                    await send({"type": "http.response.start", "status": 200,
-                                "headers": [(b"content-type", b"application/octet-stream")]})
-                    await send({"type": "http.response.body", "body": data})
-                    return
-            await inner(scope, receive, send)
-
-        return app_
+    @modal.method()
+    def ping(self) -> dict:
+        return {"ready_s": self.ready_s, "jobs": len(self.jobs), "private_clone_token": bool(self.gh_token)}
 
 
 def make_sandbox():
@@ -442,3 +371,187 @@ def make_sandbox():
         subprocess.run(cmd, check=True, env=git_env(""))
     return path
 
+
+KEEP = ("status", "result", "check_tail", "summary", "branch", "sha", "diffstat", "files", "seconds", "turns",
+        "bundle_error", "error", "timed_out")
+
+
+def row(job_id, job, base_url, include_diff=False):
+    """The compact view of a job that the caller reads."""
+    out = {"job_id": job_id} | {k: job[k] for k in KEEP if job.get(k) not in (None, "", [])}
+    if job.get("branch"):
+        out["fetch"] = (f"curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/{job_id}.bundle "
+                        f"{base_url}/bundle/{job_id} && git fetch /tmp/{job_id}.bundle {job['branch']}:{job['branch']}")
+    d = job.get("_diff", "")
+    if d and (include_diff or not job.get("branch")):
+        out["diff"] = d
+        if job.get("diff_len", 0) > len(d):
+            out["diff_truncated_from"] = job["diff_len"]
+    return out
+
+
+@app.function(image=front_image, volumes={BUNDLES: bundle_vol}, secrets=[modal.Secret.from_name("pi-lanes-auth")],
+              scaledown_window=300, timeout=600)
+@modal.concurrent(max_inputs=50)
+@modal.asgi_app()
+def front():
+    """The MCP endpoint and the bundle route. It runs on a small CPU container, so connecting and
+    listing tools never start the GPU; only start_tasks does, through spawn."""
+    import asyncio
+    import json
+    import secrets as pysecrets
+    import uuid
+
+    from mcp.server.mcpserver import MCPServer
+    from mcp.server.transport_security import TransportSecuritySettings
+
+    token = os.environ["PI_LANES_TOKEN"]
+    state = {"base_url": URL}
+    mcp = MCPServer("pi-lanes", instructions=INSTRUCTIONS)
+    worker = Lanes()
+
+    @mcp.tool()
+    async def start_tasks(repo: str, tasks: list[str], ref: str = "", attempts: int = 1, check: str = "",
+                          thinking: bool = True, timeout_s: int = 1200) -> str:
+        """Start pi coding-agent lanes on Cascade-3; returns job ids at once.
+
+        repo: an https git URL ("" for an empty repository; a sandbox_repo path for trials).
+        ref: the branch or SHA to start from; push uncommitted work first with
+        `git push origin HEAD:wip/<name>` and pass that branch. tasks: one short sentence each;
+        the server adds standing rules. attempts: independent lanes per task (max 8). check: a
+        shell command run after the agent finishes (e.g. `python -m pytest -q`); its exit code
+        sets result to pass or fail. Collect results with wait_all.
+        """
+        now = time.time()
+        jobs = [{"job_id": uuid.uuid4().hex[:12], "task": t, "repo": repo, "ref": ref, "thinking": thinking,
+                 "timeout_s": timeout_s, "check": check, "started": now}
+                for t in tasks for _ in range(max(1, min(attempts, 8)))]
+        for j in jobs:
+            await jobs_dict.put.aio(j["job_id"], {"status": "queued", "task": j["task"], "repo": repo, "ref": ref,
+                                                  "started": now})
+        index = await jobs_dict.get.aio("__index__", default=[])
+        await jobs_dict.put.aio("__index__", (index + [j["job_id"] for j in jobs])[-500:])
+        await worker.run_batch.spawn.aio(jobs)
+        return json.dumps({"job_ids": [j["job_id"] for j in jobs]})
+
+    @mcp.tool()
+    async def wait_all(job_ids: list[str], wait_s: int = 50) -> str:
+        """Wait up to wait_s seconds (max 55) for the jobs, then return one compact row per finished
+        job (result, summary, sha, diffstat, files, fetch command) and the ids still running."""
+        end = time.time() + min(max(wait_s, 0), 55)
+        while True:
+            jobs = {j: await jobs_dict.get.aio(j) for j in job_ids}
+            pending = [j for j, v in jobs.items() if v and v["status"] in ("queued", "running")]
+            if not pending or time.time() >= end:
+                break
+            await asyncio.sleep(2)
+        out = {"done": [row(j, v, state["base_url"]) for j, v in jobs.items() if v and j not in pending],
+               "running": pending, "unknown": [j for j, v in jobs.items() if v is None]}
+        if pending and all(jobs[j]["status"] == "queued" for j in pending):
+            out["note"] = "queued: the GPU starts 3-4 minutes after an idle period"
+        return json.dumps(out)
+
+    @mcp.tool()
+    async def get_task(job_id: str, include_diff: bool = False) -> str:
+        """Return one job's compact row and final message; include_diff adds the patch (up to 20,000 characters)."""
+        job = await jobs_dict.get.aio(job_id)
+        if job is None:
+            return json.dumps({"error": "unknown job_id"})
+        return json.dumps(row(job_id, job, state["base_url"], include_diff)
+                          | {"final_message": (job.get("final_message") or "")[-3000:]})
+
+    @mcp.tool()
+    async def list_tasks(limit: int = 20) -> str:
+        """List recent jobs, newest first."""
+        index = await jobs_dict.get.aio("__index__", default=[])
+        rows = []
+        for j in reversed(index[-max(1, min(limit, 100)):]):
+            v = await jobs_dict.get.aio(j)
+            if v:
+                rows.append({"job_id": j, "status": v["status"], "task": v["task"][:80],
+                             "age_s": round(time.time() - v["started"])})
+        return json.dumps(rows)
+
+    @mcp.tool()
+    async def warm(hours: float = 0) -> str:
+        """Start the GPU worker now, without waiting (it takes 3-4 minutes after an idle period).
+        hours > 0 keeps it running for that many hours (an L40S costs $1.99 an hour); 0 lets it
+        stop after 15 idle minutes as usual."""
+        cls = modal.Cls.from_name("pi-lanes", "Lanes")
+        if hours > 0:
+            await cls.update_autoscaler.aio(min_containers=1)
+            await cool_down.spawn.aio(min(hours, 12))
+        await worker.ping.spawn.aio()
+        return json.dumps({"starting": True, "keep_warm_hours": min(hours, 12) if hours > 0 else 0})
+
+    @mcp.tool()
+    async def sandbox_repo() -> str:
+        """Create a bare repository with a small buggy project (calc.py, test_calc.py) for trials.
+        Returns its path for start_tasks(repo=...)."""
+        path = await asyncio.to_thread(make_sandbox)
+        await bundle_vol.commit.aio()
+        return json.dumps({"repo": path, "ref": "main"})
+
+    inner = mcp.streamable_http_app(
+        json_response=True, stateless_http=True,
+        transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
+
+    async def send_simple(send, status, body, ctype=b"text/plain"):
+        await send({"type": "http.response.start", "status": status, "headers": [(b"content-type", ctype)]})
+        await send({"type": "http.response.body", "body": body})
+
+    async def app_(scope, receive, send):
+        if scope["type"] == "http":
+            hdrs = dict(scope.get("headers") or [])
+            host = hdrs.get(b"host", b"").decode()
+            if host:
+                state["base_url"] = f"https://{host}"
+            path = scope.get("path", "")
+            if path == "/health":
+                return await send_simple(send, 200, b'{"front": "ok"}', b"application/json")
+            auth = hdrs.get(b"authorization", b"").decode()
+            qs = scope.get("query_string", b"").decode()
+            key = dict(p.split("=", 1) for p in qs.split("&") if "=" in p).get("key", "")
+            if not (pysecrets.compare_digest(auth, f"Bearer {token}") or pysecrets.compare_digest(key, token)):
+                return await send_simple(send, 401, b"unauthorized")
+            if path.startswith("/bundle/"):
+                job_id = path.rsplit("/", 1)[-1]
+                if not re.fullmatch(r"[0-9a-f]{12}", job_id):
+                    return await send_simple(send, 404, b"no such bundle")
+                f = f"{BUNDLES}/{job_id}.bundle"
+                if not await asyncio.to_thread(os.path.exists, f):
+                    await bundle_vol.reload.aio()
+                if not await asyncio.to_thread(os.path.exists, f):
+                    return await send_simple(send, 404, b"no such bundle")
+                data = await asyncio.to_thread(Path(f).read_bytes)
+                return await send_simple(send, 200, data, b"application/octet-stream")
+        await inner(scope, receive, send)
+
+    return app_
+
+
+@app.local_entrypoint()
+def up(hours: float = 0.0):
+    """Start the GPU worker and wait until it answers. With --hours N, keep it warm for N hours."""
+    lanes = modal.Cls.from_name("pi-lanes", "Lanes")
+    if hours > 0:
+        lanes.update_autoscaler(min_containers=1)
+        cool_down.spawn(hours)
+        print(f"keeping one GPU container warm for {hours} h", flush=True)
+    t0 = time.time()
+    print("ready", lanes().ping.remote(), f"after {time.time() - t0:.0f} s", flush=True)
+    print("mcp", f"{modal.Function.from_name('pi-lanes', 'front').get_web_url() or URL}/mcp")
+
+
+@app.local_entrypoint()
+def down():
+    """Stop keeping a container warm; the server then scales to zero after 15 idle minutes."""
+    modal.Cls.from_name("pi-lanes", "Lanes").update_autoscaler(min_containers=0)
+    print("min_containers=0; the container stops after 15 idle minutes")
+
+
+@app.function(image=modal.Image.debian_slim(python_version="3.12"), timeout=86400)
+def cool_down(hours: float):
+    """Sleeps, then lets the server scale to zero again (spawned by `up --hours`)."""
+    time.sleep(hours * 3600)
+    modal.Cls.from_name("pi-lanes", "Lanes").update_autoscaler(min_containers=0)
