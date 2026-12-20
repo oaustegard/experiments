@@ -33,6 +33,14 @@ and leave a one-line pointer here.
 
 ## Cross-cutting principles
 
+- **A learned pruner is only as general as its labels: test it on a second domain against BM25 before calling it a
+  technique.** The tool-output skimmer (0.809 AUC on its own data) ranked HotpotQA supporting facts at 0.564, near
+  random, while BM25 with titles prefixed scored 0.881 and Provence 0.861. Whether the cause is the training domain
+  or its query format was not tested. (`skimmer-vs-provence/RESULTS.md` Finding 1)
+- **Provence runs without `trust_remote_code`.** It is a stock DebertaV2Model, a ContextPooler, a 1-output ranking
+  head and a 2-way token head; load them by name from `model.safetensors` and use `DebertaV2TokenizerFast`
+  directly (`AutoTokenizer` asks to run remote code because of `auto_map`). Reproduces the model card example.
+  (`skimmer-vs-provence/run/provence.py`)
 - **A tool-output cap tested on a small fixture never fires: the agent truncates for itself.** A Sonnet agent fixing a
   one-bug repo always ran `pytest -q 2>&1 | tail -30`, so no tool output passed 2,404 characters and a 7,000-character
   tool-output cap (about the 2,000 tokens HarnessTax, arXiv 2612.05657, used) cut nothing in 10 capped or skimmed runs. Log raw output sizes in a pilot and confirm the
