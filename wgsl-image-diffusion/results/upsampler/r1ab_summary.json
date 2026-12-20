@@ -1,0 +1,84 @@
+{
+ "config": {
+  "sha": "193826b2138dd9603392c77c51ce1f754fc7e3bf",
+  "steps": 100000,
+  "budget": 4200,
+  "fid_n": 1000,
+  "teacher_fid": null,
+  "train": true,
+  "student_fid": true,
+  "label": "r1ab",
+  "args": [
+   "--gan-start",
+   "800",
+   "--r1",
+   "1",
+   "--r1-every",
+   "4",
+   "--ckpt",
+   "1000",
+   "--seed",
+   "17"
+  ],
+  "task": "upsample",
+  "arms": [
+   {
+    "label": "exact",
+    "args": [
+     "--r1-mode",
+     "exact"
+    ]
+   },
+   {
+    "label": "fd",
+    "args": [
+     "--r1-mode",
+     "fd",
+     "--r1-sigma",
+     "0.02"
+    ]
+   }
+  ]
+ },
+ "total_s": 4283.241797685623,
+ "arms": {
+  "exact": {
+   "rc": 0,
+   "eval": {
+    "step": 8450,
+    "n": 500,
+    "nearest": {
+     "psnr": 24.816988945007324,
+     "lpips": 0.4635522812604904
+    },
+    "bicubic": {
+     "psnr": 26.935052490234376,
+     "lpips": 0.4144756019115448
+    },
+    "upsampler": {
+     "psnr": 27.053514862060545,
+     "lpips": 0.0917774721980095
+    }
+   }
+  },
+  "fd": {
+   "rc": 0,
+   "eval": {
+    "step": 7361,
+    "n": 500,
+    "nearest": {
+     "psnr": 24.816988945007324,
+     "lpips": 0.4635522812604904
+    },
+    "bicubic": {
+     "psnr": 26.935052490234376,
+     "lpips": 0.4144756019115448
+    },
+    "upsampler": {
+     "psnr": 27.058263206481932,
+     "lpips": 0.09246524274349213
+    }
+   }
+  }
+ }
+}
