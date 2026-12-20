@@ -56,6 +56,38 @@ export function offered(ix, rows, query = "") {
   return out.sort((a, b) => ix.slotOrder.indexOf(a.slot) - ix.slotOrder.indexOf(b.slot) || pre(a) - pre(b) || b.count - a.count || a.row - b.row);
 }
 
+// Typed text may hold several words, "cat ginger tongue out" or "cat, ginger": while the whole text matches no
+// offered tag, take the longest addable tag name it starts with (followed by a space or comma) as a chip and
+// continue with the rest. "golden" followed by "r" stays, since "golden retriever" still matches. Returns the
+// rows taken (in order) and the text left over.
+export function consume(ix, rows, text) {
+  const taken = [], cur = rows.slice();
+  let rest = text.replace(/^[\s,]+/, "");
+  for (;;) {
+    const q = rest.toLowerCase();
+    if (!q.trim()) break;
+    // a complete tag followed by a space or comma is taken unless a longer tag continues it ("golden " -> wait)
+    const m = /^(.*?)[\s,]+$/.exec(q);
+    if (m) {
+      const r = ix.names.indexOf(m[1]);
+      if (r >= 0 && canAdd(ix, cur, r) && !offered(ix, cur, m[1]).some((o) => o.name.startsWith(m[1] + " "))) {
+        cur.push(r); taken.push(r); rest = ""; break;
+      }
+    }
+    if (offered(ix, cur, q).length) break;
+    let best = -1;
+    for (let r = 0; r < ix.T; r++) {
+      const n = ix.names[r];
+      if (q.length > n.length && q.startsWith(n) && /[\s,]/.test(q[n.length]) && canAdd(ix, cur, r) &&
+          (best < 0 || n.length > ix.names[best].length)) best = r;
+    }
+    if (best < 0) break;
+    cur.push(best); taken.push(best);
+    rest = rest.slice(ix.names[best].length).replace(/^[\s,]+/, "");
+  }
+  return { taken, rest };
+}
+
 // Class weights as the sampler takes them: length T + 1, 1 at each chosen row; no tags: the null row (T).
 export function weights(ix, rows) {
   const w = new Array(ix.T + 1).fill(0);

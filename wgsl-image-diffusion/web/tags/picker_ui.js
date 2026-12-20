@@ -1,6 +1,6 @@
 // The prompt picker's DOM: an ARIA combobox (list autocomplete, APG pattern) with chips for the chosen tags.
 // Elements: input#tagIn (role=combobox), ul#tagList (role=listbox), #tagChips, #tagBox, #tagCount.
-import { offered, count, canAdd, formatTags } from "./picker.js";
+import { offered, count, canAdd, consume, formatTags } from "./picker.js";
 
 export function mountPicker(ix, { rows = [], onChange = () => {}, root = document } = {}) {
   const $ = (id) => root.getElementById(id);
@@ -30,7 +30,8 @@ export function mountPicker(ix, { rows = [], onChange = () => {}, root = documen
     if (!items.length) {
       const li = document.createElement("li");
       li.className = "none"; li.setAttribute("role", "presentation");
-      li.textContent = input.value.trim() ? "No photo has that" : "Nothing more fits";
+      li.textContent = input.value.trim() ? (rows.length ? "No photo has that together with the words chosen" : "No tag has that")
+        : "Nothing more fits";
       list.append(li);
     }
     setActive(items.length ? 0 : -1);
@@ -54,7 +55,12 @@ export function mountPicker(ix, { rows = [], onChange = () => {}, root = documen
   function add(r) { if (!canAdd(ix, rows, r)) return; rows.push(r); input.value = ""; changed(); }
   function remove(r) { const i = rows.indexOf(r); if (i < 0) return; rows.splice(i, 1); changed(); }
 
-  input.addEventListener("input", () => { renderList(); open(true); });
+  input.addEventListener("input", () => {
+    const { taken, rest } = consume(ix, rows, input.value);       // "cat ginger" -> chip "cat", text "ginger"
+    if (taken.length) { rows.push(...taken); input.value = rest; changed(); }
+    else renderList();
+    open(true);
+  });
   input.addEventListener("focus", () => { renderList(); open(true); });
   input.addEventListener("blur", () => open(false));
   input.addEventListener("click", () => open(true));
