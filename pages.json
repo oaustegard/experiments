@@ -754,6 +754,19 @@
         "gpu-bridge/web/relay.js"
       ],
       "blurb": "A moon base during the lunar night in three.js, its regolith lit by Reciprocal Holographic Radiance Cascades running on the same GPU device: floodlights, habitat windows and a rover's headlights throw black shadows, with no air to fill them. Drag the lamps, or bring the sun up. The light travels in the ground plane, so every footprint shadows like a full-height wall"
+    },
+    {
+      "title": "Lantern Maze: a maze in the dark, lit by radiance cascades",
+      "experiment": "lantern-maze",
+      "added": "2026-12-20",
+      "path": [
+        "lantern-maze/web",
+        "reciprocal-hrc-wgsl/web/hrc.js",
+        "reciprocal-hrc-wgsl/web/raster.js",
+        "reciprocal-hrc-wgsl/web/scenes.js",
+        "gpu-bridge/web/relay.js"
+      ],
+      "blurb": "Find the way out of a maze in the dark with a torch and three lamps to leave behind you. Light does not bounce, so a corridor you have not looked down stays black; find a pole and you can hoist a lamp above the walls to see over them. Lit every frame on your GPU by Reciprocal Holographic Radiance Cascades"
     }
   ],
   "unlisted": {

@@ -2097,6 +2097,15 @@ the result.
 
 - **In Holographic Radiance Cascades, do not tent the straight rays.** Averaging three bent paths (weights ⅛, ¾, ⅛) at even slopes evens out the spread of paths, but applied at slope 0 as well it made a small lamp 7.4% too bright, with 8.5% spread over angle against the exact far field. Restricted to 2 ≤ |D| ≤ L − 2, as Orion Reed's page does, it is within 0.02%. Check a GI change against W(θ)/r for a small opaque source, normalised by the source's projected width W, not against a ring of equal values. (`reciprocal-hrc-wgsl/run/isotropy.py`)
 
+- **In a 2D radiance-cascade game, light needs absorption and occluders need to be opaque.** Light in 2D spreads
+  around a circle, so it fades as 1/r: a lamp lit a maze corridor almost to its far end, and markers drawn as faint
+  lamps (the exit, pickups) each lit their whole corridor and gave themselves away. A background absorption of 0.3
+  per maze cell limited a lamp to a few cells. A part-transparent occluder leaks more along the diagonals, where a
+  ray crosses fewer grid cells of it (transmittance t becomes about t to the power 1/√2): a torch hood of glass
+  passing 2% drew a bright X around the player, and an opaque hood with one opening gave a clean beam. Markers that
+  should be found by lighting them belong in the display pass, drawn where light already falls, not in the light
+  scene. (`lantern-maze/README.md`)
+
 - **A DMD2 student can beat its teacher at 1–2 steps on a small dataset.** Distilling a 24-step, guidance-1.5
   rectified-flow model of AFHQ 64×64 with a GAN term on the fake score's bottleneck gave FID-2k 11.20 at 1 step
   and 9.22 at 2 against the teacher's 11.32, in about 7.5 hours on Kaggle's 2×T4; a GAN weight of 1e-2 with
