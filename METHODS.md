@@ -33,9 +33,9 @@ and leave a one-line pointer here.
 
 ## Cross-cutting principles
 
-- **An output cap tested on a small fixture never fires: the agent truncates for itself.** A Sonnet agent fixing a
+- **A tool-output cap tested on a small fixture never fires: the agent truncates for itself.** A Sonnet agent fixing a
   one-bug repo always ran `pytest -q 2>&1 | tail -30`, so no tool output passed 2,404 characters and a 7,000-character
-  cap (about HarnessTax's 2,000 tokens) cut nothing in 15 runs. Log raw output sizes in a pilot and confirm the
+  tool-output cap (about the 2,000 tokens HarnessTax, arXiv 2612.05657, used) cut nothing in 10 capped or skimmed runs. Log raw output sizes in a pilot and confirm the
   policy fires before comparing arms. (`tool-output-skimmer-agent-pilot/RESULTS.md` Finding 2)
 - **Set the task difficulty on a dev split before comparing methods, or every arm scores 100%.** Inkling 2 Mini answered "which candidate meets all the
   requirements" correctly in 100% of samples at 17K tokens when the requirements were stated as sentences, however many (4 or 8) and however many decoys. It
@@ -738,7 +738,8 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   (`~/.claude/projects/<slug>/<session_id>.jsonl`, session id from `--output-format json`) carries the `effort` it
   ran at. Compare it with the request and fail the call on a mismatch; set `EFFORT_ESCALATOR=off` and
   `MODEL_ADVISOR=off` in the child's environment. (`nda-z3-review/extract.py` `claude_call`)
-- **To run a `claude -p` child with none of the hub's mods, drop `CLAUDE_CODE_PLUGIN_DIRS` and user settings.** The
+- **To run a `claude -p` child with none of claude-workspace's mods, drop `CLAUDE_CODE_PLUGIN_DIRS` and user settings.**
+  This removes every mod, where the `EFFORT_ESCALATOR=off`/`MODEL_ADVISOR=off` route above turns off two. The
   mods load through `CLAUDE_CODE_PLUGIN_DIRS`, which `~/.claude/settings.json` sets and the parent's environment also
   carries; one appended its effort note to a Haiku child's one-word reply. Unset the variable in the child's
   environment and pass `--setting-sources local` with the cwd outside any repo; the reply then came back clean.
