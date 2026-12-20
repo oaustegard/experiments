@@ -13,7 +13,7 @@ from common import load, evaluate
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--ckpt", required=True); ap.add_argument("--model", default="jhu-clsp/ettin-encoder-17m")
-ap.add_argument("--out", required=True); ap.add_argument("--check", type=int, default=60)
+ap.add_argument("--out", required=True); ap.add_argument("--check", type=int, default=60); ap.add_argument("--max-len", type=int, default=512)
 ap.add_argument("--data", default="data/rg0.jsonl.gz"); ap.add_argument("--test", default="out/labels_helium_test.jsonl")
 a = ap.parse_args()
 out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -50,7 +50,7 @@ ids = [i for i in T if i in S][:a.check]
 res = {"torch": [], "fp32": [], "int8": []}; maxd = {"fp32": 0.0, "int8": 0.0}; S_ = []
 for i in ids:
     s = S[i]; sc = {k: np.zeros(len(s["lines"])) for k in res}
-    for wid, spans, idx in windows(s, tok, 1024):
+    for wid, spans, idx in windows(s, tok, a.max_len):
         t = torch.tensor([wid]); mk = torch.ones_like(t)
         with torch.no_grad():
             ref = m(t, mk)[0]

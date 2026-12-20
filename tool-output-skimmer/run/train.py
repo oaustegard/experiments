@@ -98,19 +98,22 @@ def main():
     AMP = dev.type == "cuda" and torch.cuda.get_device_capability()[0] >= 8      # bf16 autocast only where it is native (not a T4)
     if dev.type == "cpu":
         torch.set_num_threads(4)
-    S = {s["id"]: s for s in load(a.data)}
+    S = {}
+    for dp in a.data.split(","):                      # several data files may be merged (ids are unique across them)
+        S.update({s["id"]: s for s in load(dp)})
 
     def labelled(spec):
-        out = {}
+        out, rep = {}, {}
         for part in spec.split(","):
-            if part.startswith("silver:"):
-                for i in Path(part[7:]).read_text().split():
+            path, _, k = part.partition("@")          # "file@4" repeats that file's items 4 times
+            if path.startswith("silver:"):
+                for i in Path(path[7:]).read_text().split():
                     if i in S and i not in out:
-                        out[i] = S[i]["silver"]
+                        out[i] = S[i]["silver"]; rep[i] = int(k or 1)
             else:
-                for r in load(part):
-                    out[r["id"]] = r["needed"]
-        return [{**S[i], "y": y} for i, y in out.items() if i in S and len(y) == len(S[i]["lines"])]
+                for r in load(path):
+                    out[r["id"]] = r["needed"]; rep[r["id"]] = int(k or 1)
+        return [{**S[i], "y": y} for i, y in out.items() if i in S and len(y) == len(S[i]["lines"]) for _ in range(rep[i])]
     tr = labelled(a.train_labels)
     va = labelled(a.val_labels)[:a.val_n]
     te = labelled(a.test_labels)

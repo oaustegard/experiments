@@ -20,7 +20,7 @@ def load(onnx_path, tok_name="jhu-clsp/ettin-encoder-17m"):
     return ort.InferenceSession(onnx_path, so), AutoTokenizer.from_pretrained(tok_name)
 
 
-def score(sess, tok, query, lines, max_len=1024):
+def score(sess, tok, query, lines, max_len=512):
     from train import windows
     sc = np.full(len(lines), -1e9)
     for ids, spans, idx in windows({"query": query, "lines": lines}, tok, max_len):

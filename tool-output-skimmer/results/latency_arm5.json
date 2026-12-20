@@ -1,0 +1,22 @@
+{
+ "cpu": "x86_64",
+ "ort": "1.29.0",
+ "median_ms": {
+  "model_int8.onnx|4t|256tok": 18.1,
+  "model_int8.onnx|4t|512tok": 42.2,
+  "model_int8.onnx|4t|1024tok": 154.7,
+  "model_int8.onnx|4t|2048tok": 655.0,
+  "model_int8.onnx|1t|256tok": 28.6,
+  "model_int8.onnx|1t|512tok": 92.6,
+  "model_int8.onnx|1t|1024tok": 338.0,
+  "model_int8.onnx|1t|2048tok": 1314.2,
+  "model_fp32.onnx|4t|256tok": 17.7,
+  "model_fp32.onnx|4t|512tok": 47.4,
+  "model_fp32.onnx|4t|1024tok": 153.8,
+  "model_fp32.onnx|4t|2048tok": 665.2,
+  "model_fp32.onnx|1t|256tok": 38.7,
+  "model_fp32.onnx|1t|512tok": 107.7,
+  "model_fp32.onnx|1t|1024tok": 362.5,
+  "model_fp32.onnx|1t|2048tok": 1398.5
+ }
+}

@@ -2047,6 +2047,26 @@ the result.
   (or read bytes) whenever the child is not yours. PrBoom prints such a byte on a level change.
   (`doom-planner/play.py`)
 
+- **A Kaggle or Colab job that downloads a public R2 object with `urllib` gets 403.** Cloudflare refuses Python's default
+  `Python-urllib` agent on r2.dev; `curl` and any other `User-Agent` work. The job failed in its first seconds after waiting
+  in the queue. Fetch the URL once with the job's own client from the container before pushing. (`tool-output-skimmer/run/kaggle_job.py`)
+- **`git rebase origin/main` in a shallow, sparse clone replays commits that are already pushed.** After `git fetch --depth=5`
+  the rebase stopped on a conflict in an unrelated `repo-index` commit. Copy your directory out, `git reset --hard origin/main`,
+  copy it back, commit once. (`tool-output-skimmer`, 2026-12-19)
+- **Headless `claude -p` refused a judging job at scale that its pilot passed.** Labelling agent-trajectory text (a line-by-line
+  "needed" verdict with the agent's own reasoning in the prompt): the pilot passed 8 of 8 on Haiku and 7 of 9 on Sonnet; the batch
+  then failed 736 of 967 attempts on Haiku, 355 of 431 on Sonnet, 482 of 482 on Opus ("safeguards flagged this message"), $7.99
+  for 307 usable labels that were a self-selected subset. Pilot at 100 or more items drawn the way the batch is drawn, read the
+  ledger's `reason` column before scaling, and do not reword around a refusal. (`tool-output-skimmer/out/fan/*/ledger.jsonl`)
+- **The Cloudflare AI Gateway rate-limits Gemini calls with a 429, code 2003, about one call in five at 20 concurrent.** Two
+  models (Helium and flash-lite) managed about 240 calls a minute; calls that fail cost nothing, so a runner that skips ids
+  with a result file finishes on rerun. The log API (`.../ai-gateway/gateways/NAME/logs`) takes `start_date` and `per_page=50`
+  and returns `cost` per row; its `search` filter returned nothing. 6,000 rows took 120 pages. (`tool-output-skimmer/run/gemini_label.py`)
+- **A Kaggle T4 has no native bf16: choose autocast by compute capability, not by `cuda.is_available()`.** Capability 8 or higher
+  gets bf16; a T4 runs fp32, and a 17M encoder still trains 900 steps of 8 windows of 1,024 tokens in 3.5 to 4 minutes. The 2-GPU-session
+  limit counts jobs, not GPUs: a third push waits until one finishes. Do not copy the data into `/kaggle/working`; `pull` returns it all.
+  (`tool-output-skimmer/run/train.py`, `run/kaggle_job.py`)
+
 ## Numerical / ML gotchas
 
 - **A DMD2 student can beat its teacher at 1–2 steps on a small dataset.** Distilling a 24-step, guidance-1.5
@@ -3945,6 +3965,23 @@ ArguAna has 109 passage texts stored twice under different ids, so any text-only
 ### BEIR NFCorpus train qrels are all grade 1; tune on dev (handwritten-retrieval-fable)
 
 Dev and test carry grades 1 and 2, train only 1. A pseudo-relevance feedback pass tuned on train gained 0.9 there and nothing on dev; tuned on one half of dev it lost on the other half. The two dev halves score 37.9 and 31.1 with the same system, so a dev difference under half a point is noise. (`handwritten-retrieval-fable/second.py`)
+
+- **Labels from the agent's own later behaviour are a weak teacher for "which lines were needed".** Lines whose rare tokens the
+  agent reused in its next four turns agree with a Sonnet judge at F1 0.48 on 7 outputs, and a 17M encoder trained on them reaches
+  0.607 macro AUC on 1,500 outputs and 0.626 on 20,000, against 0.771 for flash-lite labels on the same 1,500. (`tool-output-skimmer`)
+- **For a small encoder, the judge's quality beat the label count.** On the same 700 outputs Gemini 4 Helium labels give 0.809
+  and Gemini 3.5 Flash-Lite labels 0.757 (paired +0.052 [0.037, 0.066]); the two judges agree at F1 0.57, and going from 300 to
+  1,500 flash-lite labels adds 0.010 [-0.003, 0.024]. Helium cost 6x per item. Buy the better label first. (`tool-output-skimmer/RESULTS.md`)
+- **A line scorer trained on one agent scaffold fails on another's output; about 75 labels from the target repair most of it.**
+  Trained on OpenHands runs: 0.815 held-out in-domain, 0.554 on Claude Code outputs by five other models, below BM25 (0.592) and
+  SparseUp zero-shot (0.688). Adding 75 task-disjoint labelled target outputs: 0.772. Test on a second agent's outputs before
+  claiming a skimmer or filter generalizes. (`tool-output-skimmer/run/kaggle_job4.py`)
+- **ModernBERT/Ettin ONNX runs its sliding-window layers as dense attention, so latency grows 3.4 to 4.3x per doubled length.**
+  Ettin-17m int8, 4 threads: 17 ms at 256 tokens, 42 ms at 512, 144 ms at 1,024, 614 ms at 2,048. Train and score in 512-token
+  windows (AUC -0.006 [-0.016, 0.005]) and the cost is linear. Dynamic int8 with the MLP output projections left in fp32 keeps
+  the ranking (0.8279 fp32, 0.8283 int8 on 100 outputs). (`tool-output-skimmer/run/export_onnx.py`, `run/bench_onnx.py`)
+- **Print the arm's name on the line with its result, and tag smoke runs.** A `tail` of a multi-arm Kaggle log showed a 20-step
+  smoke run's 0.46 as if it were the 20,000-output arm (which scored 0.626); caught only when the log was read in full.
 
 ## Cache and measurement hygiene
 

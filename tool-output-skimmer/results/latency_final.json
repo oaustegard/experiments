@@ -1,0 +1,14 @@
+{
+ "cpu": "x86_64",
+ "ort": "1.29.0",
+ "median_ms": {
+  "model_int8.onnx|4t|256tok": 16.9,
+  "model_int8.onnx|4t|512tok": 41.7,
+  "model_int8.onnx|4t|1024tok": 143.5,
+  "model_int8.onnx|4t|2048tok": 614.2,
+  "model_int8.onnx|1t|256tok": 28.3,
+  "model_int8.onnx|1t|512tok": 88.3,
+  "model_int8.onnx|1t|1024tok": 345.8,
+  "model_int8.onnx|1t|2048tok": 1298.2
+ }
+}

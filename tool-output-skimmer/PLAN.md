@@ -98,3 +98,7 @@ Total ≈ $47 list, capped at $55. Needs Oskar's go-ahead (over $5). Training: K
   head+tail 0.525, BM25 0.567 macro AUC.
 - CPU smoke test: Ettin-17m, 60 steps × 8 windows on silver labels, test macro AUC 0.750 against silver. This
   checks the pipeline, not the model: silver is not the evaluation.
+
+## Outcome (2026-12-20)
+
+Run to completion; see [RESULTS.md](RESULTS.md). Differences from this plan: the labels came from Gemini 4 Helium and Gemini 3.5 Flash-Lite, not Haiku, Sonnet and Opus (headless Claude refused the judging calls); the out-of-domain set is public CC-Bench Claude Code sessions, not this account's transcripts; the SparseUp arm scored lines from one pass over the output.
