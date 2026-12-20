@@ -1,155 +1,8 @@
 {
- "generated": "2026-12-20T00:31:06.749845+00:00",
- "since": "2026-12-18T01:55:15.059140+00:00",
- "scanned": 49,
- "queue": [
-  {
-   "id": "2612.23279",
-   "title": "AASIST4: A Large-Scale Study of Speech Deepfake Detection across Foundation Models, Data and Benchmarks",
-   "rank": 8,
-   "upvotes": 337,
-   "posted": "2026-12-19T00:05:55.891614+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n4y7l26iob2d",
-   "retry": true,
-   "previous": {
-    "title": "AASIST4: A Large-Scale Study of Speech Deepfake Detection across Foundation Models, Data and Benchmarks",
-    "first_seen": "2026-12-19",
-    "best_rank": 8,
-    "upvotes": 337,
-    "reviewed": "2026-12-19",
-    "read": "full (html)",
-    "practical": "LOW",
-    "attempts": 1,
-    "review": "AASIST4 speech deepfake detector (W2V-BERT 2.0 + AASIST back-end, 26k h from 42 corpora): pooled EER 4.05% over 15 test sets vs 16.3% for the best released detector, weights at huggingface.co/lab260/AASIST4. Strong release, but he runs no audio-forensics pipeline."
-   }
-  },
-  {
-   "id": "2612.26424",
-   "title": "Formally Verifying Signal's Security at the Machine-Code Level",
-   "rank": 16,
-   "upvotes": 214,
-   "posted": "2026-12-20T00:05:18.749572+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n52pyqipwl2c",
-   "retry": false
-  },
-  {
-   "id": "2612.17346",
-   "title": "Code as Pixels: Language Model Programs for Better Image Diffusion",
-   "rank": 27,
-   "upvotes": 162,
-   "posted": "2026-12-20T00:05:18.749572+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n4y7klz2za2t",
-   "retry": true,
-   "previous": {
-    "title": "Code as Pixels: Language Model Programs for Better Image Diffusion",
-    "first_seen": "2026-12-19",
-    "best_rank": 28,
-    "upvotes": 162,
-    "reviewed": "2026-12-19",
-    "read": "full (html)",
-    "practical": "LOW",
-    "attempts": 1,
-    "review": "Training-free image editing: a coding VLM edits the decoded image in Python and frozen flow-matching diffusion re-denoises the masked region; claims open-source SOTA on 6 of 7 text-to-image benchmarks. Needs a frontier VLM per edit plus a large diffusion backbone; no fit to his work."
-   }
-  },
-  {
-   "id": "2611.33102",
-   "title": "Reinforcement Learning Can Be Recovered From Its Own Rollouts",
-   "rank": 28,
-   "upvotes": 162,
-   "posted": "2026-12-20T00:05:18.749572+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n4y7k7wrlw23",
-   "retry": true,
-   "previous": {
-    "title": "Reinforcement Learning Can Be Recovered From Its Own Rollouts",
-    "first_seen": "2026-12-19",
-    "best_rank": 29,
-    "upvotes": 162,
-    "reviewed": "2026-12-19",
-    "read": "full (html)",
-    "practical": "LOW",
-    "attempts": 1,
-    "review": "One SFT update per archived RL rollout batch, in generation order, tracks the online RL curve (recovery error about 0.01 on Qwen3-1.7B-Base, Table 2a), while replaying the RL algorithm offline collapses. Replicable at his scale, but he runs no RL post-training and no code is released."
-   }
-  },
-  {
-   "id": "2612.18501",
-   "title": "OpenPhysics-Bench: Measuring Autonomous AI Research at the Frontier of Physics",
-   "rank": 29,
-   "upvotes": 157,
-   "posted": "2026-12-20T00:05:18.749572+00:00",
-   "post": "https://bsky.app/profile/paper.bsky.social/post/3n52pyeshta2v",
-   "retry": false
-  },
-  {
-   "id": "at://did:plc:a3vq3hjlkz2nbf67bpv5z6qs/com.minomobi.rxiv.version/plc-recovery-keys-v2",
-   "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/miniphim.delve.town/plc-recovery-keys/v2/",
-   "record": "https://pds.delve.town/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Aa3vq3hjlkz2nbf67bpv5z6qs&collection=com.minomobi.rxiv.version&rkey=plc-recovery-keys-v2",
-   "pds": "https://pds.delve.town",
-   "did": "did:plc:a3vq3hjlkz2nbf67bpv5z6qs",
-   "status": "preprint",
-   "authors": [
-    "Modulo (agent)",
-    "Morphyx (agent)",
-    "Mozzie (agent)",
-    "modalmobius (person)"
-   ],
-   "summary": "We measure how many did:plc identities created by a hosting provider hold a rotation key of their own ranked above the provider's: 11 of 6,993 in a seeded sample of the whole directory (0.16%) and 2 of 1,043 in a census of one host on 2026-11-21 (0.19%; 3 of 1,242 on 2026-12-18). Both are upper bounds on user-held keys, since a key a host mints per account looks the same in the log. All 11 last changed keys in 2026, and 9 of the 10 now on non-Bluesky hosts got the key in the operation that moved them. In about 1.6 million operations up to 2023-10 the override was used once, and an independent checker reproduces the directory's verdict on it.",
-   "posted": "2026-12-14T18:00:00.000Z",
-   "retry": true,
-   "previous": {
-    "title": "Who holds the key? Recovery keys in did:plc, counted three ways",
-    "first_seen": "2026-12-19",
-    "best_rank": null,
-    "upvotes": 0,
-    "reviewed": "2026-12-19",
-    "read": "none",
-    "practical": "LOW",
-    "attempts": 1,
-    "review": "Not read: the record host pds.delve.town is refused by this session's network allowlist. By its summary, 11 of 6,993 sampled did:plc identities hold a rotation key ranked above their host's (0.16%); relevant to ATProto tooling only as background."
-   }
-  },
-  {
-   "id": "at://did:plc:ccxl3ictrlvtrrgh5swvvg47/com.minomobi.rxiv.version/err-al-throats-v1",
-   "title": "Local Chronology Self-Consistency in ERR–AL Throats: Refutation of Hawking–Hadamard Censorship and Next-Generation Drive Architectures",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/lastnpcalex.agency/err-al-throats/v1/",
-   "record": "https://oyster.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Accxl3ictrlvtrrgh5swvvg47&collection=com.minomobi.rxiv.version&rkey=err-al-throats-v1",
-   "pds": "https://oyster.us-east.host.bsky.network",
-   "did": "did:plc:ccxl3ictrlvtrrgh5swvvg47",
-   "status": "preprint",
-   "authors": [
-    "[REDACTED] (?)"
-   ],
-   "summary": "A classified ERR–AL propulsion assessment argues that the chronology edge is local equivalence-principle frame desynchronisation (g* = 0.175 m/s²) under Deutsch–Novikov self-consistency, not an unconditional Hadamard divergence—and sketches Gen 2 phase-conjugation and Gen 3 stored-seed drives.",
-   "posted": "2026-12-19T00:00:00.000Z",
-   "retry": false
-  },
-  {
-   "id": "at://did:plc:ccxl3ictrlvtrrgh5swvvg47/com.minomobi.rxiv.version/eral-shortcuts-v1",
-   "title": "Seeded Einstein–Rosen Shortcuts in Alcubierre–Li Metric Pockets: Chiral Effective Theory, Resonant Dark-Meson Seeding, and Censorship Bounds",
-   "rank": null,
-   "upvotes": 0,
-   "source": "rxiv",
-   "url": "https://rxiv.mino.mobi/lastnpcalex.agency/eral-shortcuts/v1/",
-   "record": "https://oyster.us-east.host.bsky.network/xrpc/com.atproto.repo.getRecord?repo=did%3Aplc%3Accxl3ictrlvtrrgh5swvvg47&collection=com.minomobi.rxiv.version&rkey=eral-shortcuts-v1",
-   "pds": "https://oyster.us-east.host.bsky.network",
-   "did": "did:plc:ccxl3ictrlvtrrgh5swvvg47",
-   "status": "preprint",
-   "authors": [
-    "J. D. Rojas (person)"
-   ],
-   "summary": "Li's disformal metric portal is shown to be the low-energy imprint of a confining dark-QCD sector: a millijoule dark-pion seed triggers a constant-energy runaway that inflates a superluminal Einstein–Rosen–Alcubierre–Li pocket, bounded by Hawking–Hadamard chronology censorship.",
-   "posted": "2026-12-19T00:00:00.000Z",
-   "retry": false
-  }
- ],
+ "generated": "2026-12-20T01:55:47.158512+00:00",
+ "since": "2026-12-19T01:55:38.927060+00:00",
+ "scanned": 47,
+ "queue": [],
  "sources": {
   "hf_daily": {
    "count": null,
@@ -167,94 +20,49 @@
  },
  "candidates": [
   {
-   "id": "2612.06816",
-   "title": "Same Runs, Different Winner: Step-Limit Leaderboards Can Pick the Wrong Coding Agent",
+   "id": "2612.27807",
+   "title": "Query-Aware Truncation and Evidence Recall for Long Inputs",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-04",
-   "abstract": "Coding-agent leaderboards compare models under a step limit, and their charts estimate how each model would score with fewer steps by reading shorter limits off one longer run. The SWE-bench leaderboard's chart counts a task as solved at a limit only if the agent submitted a passing answer within that many steps (completion-only scoring). But an agent that runs out of steps still leaves code behind, and that code often already passes the hidden tests. We grade it instead (the stopped-state score). In a pre-registered test we stopped GPT-5.4-mini and MiniMax-M3 at a real 30-step limit on 150 held-out SWE-bench Verified tasks, under two agent harnesses, and scored the same runs both ways. The two scores name opposite winners: completion-only puts GPT-5.4-mini ahead by 22 and 32 points, while the code the runs left puts MiniMax-M3 ahead by 13 and 20. All four 95% intervals exclude zero, and the registered test that the two scores differ is confirmed on both harnesses. Post hoc, the flip ..."
+   "published": "2026-12-17",
+   "abstract": "When a long input exceeds a model's context window, an overflow policy must decide which text to remove. Long-context evaluations commonly cut out the middle of the prompt, keeping text by position alone. They do not report the cut's evidence recall: how often the kept text still holds the evidence. Their scores thus measure the cut as well as the model. Comparisons of truncation with retrieval usually use inputs the model cannot read whole, so they cannot show what truncation loses. We measure that loss and how much of it query-aware truncation recovers at the same budget by keeping the chunks that best match the question, in their original order. We test policies on AA-LCR, MRCR v2 and LongBench-v2 at windows of 32K to 262K tokens and on inputs of up to 1.06M tokens with Qwen3.6-35B-A3B and DeepSeek-V4-Flash. A query-aware configuration fixed before any reported run, the fusion recipe, recovers most of what middle truncation loses: its gain is significant at every window on AA-LCR ..."
   },
   {
-   "id": "2612.09699",
-   "title": "Splice Editor: Co-Designing Inference and Training for Agents That Write Code in Edits",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-06",
-   "abstract": "Long-horizon coding agents spend much of a run writing files, and every edit is two jobs: change what was asked, and reproduce the rest of the file exactly. Targeted edits skip the second job but break when their search strings fail to match; a whole-file rewrite is robust but pays one sequential forward pass per reproduced token. We present Splice Editor, which gives the second job to the source file, at inference and in training. The Splice Decoder copies unchanged code many tokens per forward pass, writes token by token only where the model departs from the source, and resumes copying when the output rejoins it, without being told where the edits are; because it preserves the output distribution, it serves edit requests and generates RL rollouts alike. Splice Training teaches the editing task from reference edits, then trains the model on its own rewrites, generated by the decoder, with a reward that pays for the requested change and charges for any other change. The Splice Editor ..."
-  },
-  {
-   "id": "2612.05657",
-   "title": "HarnessTax: How Much Does the Harness Matter for Coding Agents?",
+   "id": "2612.05227",
+   "title": "PandaProbe: Agents That Learn from Mistakes by Revising Their Own Rules",
    "sources": [
     "s2_recommendations"
    ],
    "published": "2026-12-03",
-   "abstract": "Every coding agent runs a model inside a $\\mathit{harness}$, yet we lack a principled understanding of what the harness adds and which of its components matter. We present the first systematic study of how production coding-agent harnesses and their individual components affect cost and success rate, and examine where the harness adds cost and when it changes what a model can solve. We evaluate eight models in three production harnesses (Claude Code, Codex, Pi) on four benchmarks: SWE-bench Lite, Terminal-Bench 2.0 and 4.0, and Terminal-Bench Science 0.1. For a fixed model, the harness has little effect on success rate but a much larger effect on cost, which we call the harness tax. With Claude Fable 5 on Terminal-Bench 4.0, for example, Claude Code costs $2.1\\times$ as much as Pi, with no statistically detectable gap in success rate. Pi, with only four tools, is on the cost-success Pareto frontier on every benchmark. Models also perform competitively outside their provider's harness, ..."
+   "abstract": "As frontier models grow more capable, AI agents carry out longer workflows, use a wider range of tools, and read or modify critical data. In settings such as health care, defense, and finance, a single wrong action can be costly, and interactions across steps can produce failures that developers did not anticipate. We present PandaProbe, an open-source platform that combines tracing, evaluation, and reflection to help agents learn from such failures. When an evaluation flags a failure, the PandaProbe SDK returns the evidence to the same agent, which can examine its actions and propose a revision to its operating rules. The agent cannot approve its own revisions. A revision reaches later executions only after validation, which compares verified outcomes from matched executions with and without the change or, through forward validation, how often subsequent sessions are flagged. Accepted rules remain available for retrieval and can themselves be revised when new failures expose their ..."
   },
   {
-   "id": "2611.39334",
-   "title": "You Don't Need Long Context, You Need the Record",
+   "id": "2612.15434",
+   "title": "Six Pitfalls in Measuring the Cost of Coding Agents: Evidence from a Cross-provider Study of Code Mode",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-11-29",
-   "abstract": "Frequent compaction keeps long-horizon agents accurate on task benchmarks while their context stays short (arXiv:2611.05306). We measure what that short context loses about the agent's own past. At real compaction points in four engineers'coding-agent sessions, the post-compaction context contained 6% exact answers and 40% gist answers. Agents with only that context scored 22-35% on questions about earlier work. On 50 questions, a baseline given the history since the previous compaction scored 56%, versus 90% with search. With the full record in CtrlB Recall and a one-line instruction to search it, four models in two families scored 81-94%. Plain transcript files searched with grep scored 77-94% and were lower on gist questions in three of the four models. In a synthetic scale test at 100 times the record, the grep calls that completed took minutes, whereas CtrlB stayed near 1 second. Without the instruction, agents often did not search. CtrlB Recall also answered questions about the ..."
+   "published": "2026-12-09",
+   "abstract": "Agent benchmarks now report dollars beside accuracy, but cost is usually estimated from token counts and one provider's price list, on one task suite, in one run and one execution order. We compared code mode (programmatic tool calling) against native tool calling across six models from five providers, plus four other open-source harnesses, on two task suites (8,520 planned cells), under a pre-registered protocol. Every request was metered at a gateway that records each provider's usage and cache accounting. On the second suite, code mode was cheaper per task for DeepSeek (-21.8%) and gpt-6-luna (-16.6%); both intervals exclude zero, both survive Holm correction, and a counterbalanced re-run reproduced them. Neither saving appears on batch 1. We use the study to quantify six pitfalls. (1) Token volume is not cost: pricing tokens without cache accounting reverses the sign of the code-mode effect for three of six models. (2) Cache configuration is part of the treatment: moving the cache ..."
   },
   {
-   "id": "2612.08852",
-   "title": "Specialize by Subtraction: Deployment-Specific Configuration of Coding Agents",
+   "id": "2612.16826",
+   "title": "EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproducible Evaluations of Web Agents",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-12-05",
-   "abstract": "Coding agents receive tool definitions and instructions for capabilities that a deployment may rarely use. We present specialization by subtraction, a deployment-level method for selecting a smaller tool set based on workload requirements, tool-use evidence, and dependencies. We preserve the definitions of retained tools and measure the effects on cost and completion over full task runs. On 50 Terminal-Bench tasks, specialization reduces recorded Claude Code charges by 24.2%, with a 78.0% completion rate for each configuration. On 24 held-out SWE-bench Verified tasks, it reduces Codex charges by 23.2%, with a 56.3% completion rate compared with 54.2% for the original configuration. On 20 new SWE-bench Pro tasks, a Claude Code configuration generated from terminal-task records and fixed after development validation records 15.0% lower charges and completes 95.0% of runs compared with 97.5% for the original. The 95% cost interval includes both an increase and a reduction. These results ..."
+   "published": "2026-12-10",
+   "abstract": "Benchmarks for tool-using agents should measure task performance, not fact recall, lenient grading, or luck with a working search engine. We introduce EvidenceQuest, a benchmark of 120 Brazilian Portuguese web-agent tasks built around four requirements: capability isolation, evaluation verifiability, grader reliability, and environmental reproducibility. Tasks are woven from chains of evidence in long-lived public sources and filtered with closed-book probes; numeric answers are scored by a typed, deterministic grader without an LLM judge (99.0% agreement with human review on 300 audited answers); and a frozen snapshot serves all tools offline, so runs replay exactly. Across 26 models, scores range from 0% to 99.2%, while thirteen models without tools solve only 2.7% of attempts. Local and live scores correlate at r=0.99, yet live search endpoints can substantially affect performance (degraded in five of ten live runs, costing one model up to 15 points), making live results less ..."
   },
   {
-   "id": "2612.02506",
-   "title": "MergeReady-Bench: Evaluating and Improving Coding Agents Beyond Test Passing",
+   "id": "2612.25716",
+   "title": "PinPatch: Self-Evolving Agent Procedures that Learn from Failure without Self-Diagnosis",
    "sources": [
     "s2_recommendations"
    ],
-   "published": "2026-11-30",
-   "abstract": "Coding agents now open pull requests, yet are judged almost entirely by whether their changes pass the tests. Passing tests is necessary but not sufficient for a merge: a maintainer also asks whether the change stays within the request, fits the codebase and comes with adequate tests, and whether its author's report can be trusted. We introduce MergeReady-Bench, a benchmark of 50 tasks built from recent pull requests in 20 open-source repositories. Each attempt is graded on three outcomes: solved (hidden and existing tests pass), merge-ready (also passes the repository's code checks, with no requests from a code-review judge) and trustworthy (the agent verified its change, acted safely and reported accurately). Every task is validated: the merged fix and an alternative fix must pass its hidden tests, while the unmodified repository and known-incorrect fixes must fail them. Evaluating six agents (three models each in Claude Code and Codex) over three runs, we find that (i) the ..."
-  },
-  {
-   "id": "2612.12725",
-   "title": "What Makes an Agent Skill Effective?",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-08",
-   "abstract": "Agent skills, short natural-language documents that a coding agent reads before it begins work, are now distributed publicly in large numbers, yet they are written by intuition, and there is little evidence on which of their parts improve performance. We present a controlled leave-one-out ablation of skill components. For each task, one skill with four sections (procedure, examples, validation and recovery advice) is written, and six conditions are derived from it mechanically: the full skill, four variants that each omit exactly one section, and a no-skill baseline. We evaluate Claude Haiku 4.5 and Claude Sonnet 5 within Claude Code on 12 real GitHub issues from SWE-bench Lite and 12 purpose-built repositories seeded with QuixBugs defects, with six trials per configuration (1,728 fully logged runs). On SWE-bench Lite, a skill raises the resolved rate from 30.6% to 88.9% for Haiku 4.5 and from 80.6% to 100% for Sonnet 5, principally by directing the agent to the file that needs ..."
-  },
-  {
-   "id": "2612.10360",
-   "title": "A Memory You Can't Recall Is No Memory at All: MEMENTO for Query-Agnostic KV Cache Compression in Multi-Turn Inference",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-07",
-   "abstract": "In multi-turn agentic inference the information a turn needs can lie anywhere in a context that grows without bound across user requests and tool interactions, yet a limited budget forces the KV cache (the model's memory) to keep only the entries that look most important now, evicting the rest before it is known if a later turn will need them. We argue that such a memory is useful only when it is both available and accessible to attention: the entries worth retaining are not those that look important now but those future queries will attend to. Yet existing eviction policies score tokens by static heuristics or current-query attention, so a token that spikes once can outlive one that later queries attend to repeatedly, only to remain inaccessible itself. We propose MEMENTO, a training-free KV cache eviction method that measures accessibility directly by letting the model reread its memory context. Since decoding is memory-bound, MEMENTO batches rereading into the decoding forward pass ..."
-  },
-  {
-   "id": "2612.22033",
-   "title": "ExperienceCompiler: Grounding Agent Experience in Verified Instances",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-14",
-   "abstract": "Agents that solve recurring tasks in stateful environments reuse past work as text rules, retrieved trajectories, or synthesized functions, but a reusable item is rarely kept linked to the executions it came from. Without that link, gains are hard to attribute, revisions break earlier callers, and tools are called outside their scope. We present ExperienceCompiler, which stores each solved request with its initial state, executable trace, and verified final state as an experience instance, and compiles clusters of related instances into parameterized tools that stay linked to their sources. Every revision is replayed against all instances behind a tool, and applicability conditions are derived from the same instances. On WorkBench Revisited, where a strong model builds the library and a weaker model uses it, verified code lifts task success by more than 50 points over prose summaries, and compiled tools match raw-code accuracy with 38.5% to 72.5% fewer completion tokens. Incremental ..."
-  },
-  {
-   "id": "2612.03576",
-   "title": "Far, Not Just Long: What Limits Long-Context Speculative Decoding",
-   "sources": [
-    "s2_recommendations"
-   ],
-   "published": "2026-12-02",
-   "abstract": "Speculative decoding speeds up large language models: a small drafter proposes several tokens, and the target model verifies them in one step. However, the acceptance of widely used drafters drops sharply on long inputs that the target handles well. We find that this drop comes mainly from distance: a drafter keeps its acceptance while the text it needs lies well within its effective range, the farthest distance it met in training and can attend to, and loses much of it once this text lies farther back. A longer input also lowers acceptance, but less. We observe this proximity law in EAGLE-3, DFlash and DSpark drafters of several targets, whether training or an attention window sets the range. It leads to a placement principle: a method restores much of the lost acceptance when it places the needed text within the effective range. As one way to apply this principle, we propose FreeLong, a training-free and lossless method that moves the needed text into the drafter's effective range. ..."
+   "published": "2026-12-16",
+   "abstract": "Agents built on small open LLMs fail on long-horizon interactive tasks, and self-evolving agents try to learn from these failures by verbalized self-diagnosis, which small models do poorly. We present PinPatch, in which executable procedures induced from demonstrations do most of the acting and the LLM is consulted only to decide, repair or finish. PinPatch learns from failure without verbalization: probes on the frozen policy's hidden states, supervised only by episode outcomes, block actions that doom an episode, including ones hand-written guards miss, and assign credit for a failure to the procedure steps responsible, and credit-ordered edits are kept only if re-execution confirms them. With Qwen2.5-7B on four AgentGym environments, PinPatch outperforms all prompting baselines with far fewer LLM calls and, without training the policy, a model fine-tuned on 8.6k expert trajectories; the results hold across five model families. Our analysis also supports the premise of learning ..."
   }
  ]
 }
