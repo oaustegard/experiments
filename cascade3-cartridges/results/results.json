@@ -1,0 +1,3388 @@
+{
+ "model": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+ "requests": "v2.32.3",
+ "sanity": {
+  "driver_tile_vs_hf_max_abs_logit": 32.296875,
+  "driver_tile_vs_hf_mean_kl": 9.699664115905762,
+  "nll_sessions_1024_interleave": 2.0877789360337244,
+  "nll_sessions_1024_tile": 11.48378887157869,
+  "oneshot_vs_resumed_kl_last": 0.028146475553512573
+ },
+ "contexts": {
+  "small-files": {
+   "files": [
+    "requests/__version__.py",
+    "requests/api.py",
+    "requests/auth.py",
+    "requests/hooks.py",
+    "requests/structures.py",
+    "requests/exceptions.py",
+    "requests/status_codes.py",
+    "requests/compat.py",
+    "requests/certs.py",
+    "requests/packages.py"
+   ],
+   "file_tokens": [
+    202,
+    1678,
+    2552,
+    189,
+    717,
+    919,
+    1437,
+    467,
+    112,
+    233
+   ],
+   "header_tokens": 35,
+   "file_nll": [
+    1.3696642823480254,
+    3.8267153317400866,
+    2.1881195391360007,
+    1.7391865507085273,
+    1.7524845400336069,
+    1.8219601832703567,
+    1.056627810167403,
+    1.4619901599802172,
+    1.9188235171206363,
+    1.553032973716999
+   ],
+   "cartridge_bytes": [
+    49475584,
+    58544128,
+    63913984,
+    49395712,
+    52639744,
+    53880832,
+    57063424,
+    51103744,
+    48922624,
+    49666048
+   ],
+   "kv_bytes": [
+    1241088,
+    10309632,
+    15679488,
+    1161216,
+    4405248,
+    5646336,
+    8828928,
+    2869248,
+    688128,
+    1431552
+   ],
+   "decay": {
+    "frac_heads_gt_0.01": 0.45713314414024353,
+    "frac_heads_gt_0.5": 0.23573368787765503,
+    "per_file_frac_gt_0.01": [
+     0.5604619383811951,
+     0.4028532803058624,
+     0.3430706560611725,
+     0.5101902484893799,
+     0.4164402186870575,
+     0.41440218687057495,
+     0.385869562625885,
+     0.4538043439388275,
+     0.5645380616188049,
+     0.5197011232376099
+    ],
+    "per_layer_frac_gt_0.01": [
+     0.22968749701976776,
+     0.34687501192092896,
+     0.39375001192092896,
+     0.17499999701976776,
+     0.37968751788139343,
+     0.40312501788139343,
+     0.4312500059604645,
+     0.37812501192092896,
+     0.4359374940395355,
+     0.4515624940395355,
+     0.328125,
+     0.3109374940395355,
+     0.40937501192092896,
+     0.5078125,
+     0.520312488079071,
+     0.40312501788139343,
+     0.48750001192092896,
+     0.653124988079071,
+     0.6031250357627869,
+     0.635937511920929,
+     0.7109375,
+     0.6656250357627869,
+     0.653124988079071
+    ]
+   },
+   "state_relerr": {
+    "true_chunked": {
+     "mean": 0.0185543627358302,
+     "per_layer": [
+      3.8694491877322434e-07,
+      0.0034694888163357973,
+      0.0037531210109591484,
+      0.007226581685245037,
+      0.009841772727668285,
+      0.00229827337898314,
+      0.026116009801626205,
+      0.024217382073402405,
+      0.0011289125541225076,
+      0.026138313114643097,
+      0.03325112909078598,
+      0.009701123461127281,
+      0.028863195329904556,
+      0.04495604336261749,
+      0.010572079569101334,
+      0.029353566467761993,
+      0.02418954111635685,
+      0.03240674361586571,
+      0.03726038336753845,
+      0.028371604159474373,
+      0.0329693965613842,
+      0.005218834150582552,
+      0.00544646056368947
+     ]
+    },
+    "compose": {
+     "mean": 0.4390447441508751,
+     "per_layer": [
+      0.0015407849568873644,
+      0.15121883153915405,
+      0.2521727681159973,
+      0.42448458075523376,
+      0.8486208319664001,
+      0.20444059371948242,
+      0.8560870885848999,
+      0.5040974617004395,
+      0.03983818367123604,
+      0.5330709218978882,
+      0.49516773223876953,
+      0.17054466903209686,
+      0.4068874418735504,
+      0.500303328037262,
+      0.44194599986076355,
+      0.43942463397979736,
+      0.32494214177131653,
+      0.7230129837989807,
+      0.6675106287002563,
+      0.8808744549751282,
+      0.9578028321266174,
+      0.13606080412864685,
+      0.1379794180393219
+     ]
+    },
+    "attnonly": {
+     "mean": 0.7595894220082656,
+     "per_layer": [
+      0.3717166483402252,
+      1.0544073581695557,
+      0.8426470756530762,
+      1.0449275970458984,
+      1.0104689598083496,
+      0.23011088371276855,
+      1.0979573726654053,
+      1.0873041152954102,
+      0.07393693923950195,
+      0.9639806151390076,
+      1.0887967348098755,
+      0.29667961597442627,
+      0.9494631886482239,
+      0.9888231158256531,
+      0.5069760680198669,
+      0.8355247378349304,
+      0.7401010394096375,
+      1.0587339401245117,
+      0.8752984404563904,
+      0.8255831599235535,
+      1.0392117500305176,
+      0.23628678917884827,
+      0.2516205608844757
+     ]
+    },
+    "none": {
+     "mean": 0.7595894220082656,
+     "per_layer": [
+      0.3717166483402252,
+      1.0544073581695557,
+      0.8426470756530762,
+      1.0449275970458984,
+      1.0104689598083496,
+      0.23011088371276855,
+      1.0979573726654053,
+      1.0873041152954102,
+      0.07393693923950195,
+      0.9639806151390076,
+      1.0887967348098755,
+      0.29667961597442627,
+      0.9494631886482239,
+      0.9888231158256531,
+      0.5069760680198669,
+      0.8355247378349304,
+      0.7401010394096375,
+      1.0587339401245117,
+      0.8752984404563904,
+      0.8255831599235535,
+      1.0392117500305176,
+      0.23628678917884827,
+      0.2516205608844757
+     ]
+    }
+   },
+   "kv_header_file1_bitwise_equal": true,
+   "timing_prefill_compile_s": 20.578160524368286,
+   "questions": [
+    {
+     "type": "params",
+     "file": "requests/api.py",
+     "fi": 1,
+     "target": "get",
+     "kind": "function",
+     "gt": [
+      "url",
+      "params",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the function `get` in `requests/api.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "url, params, **kwargs",
+      "true_chunked": "url, params, **kwargs",
+      "compose": "url, params, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "def get(*args, **kwargs)"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.009959833696484566,
+      "compose": 0.1334698647260666,
+      "attnonly": 1.7727775573730469,
+      "none": 1.787505865097046
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.005398992449045181,
+      "compose": 0.6010451316833496,
+      "attnonly": 6.3282270431518555,
+      "none": 3.6729931831359863
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.5,
+      "none": 0.6666666865348816
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/auth.py",
+     "fi": 2,
+     "target": "HTTPDigestAuth.handle_redirect",
+     "kind": "method",
+     "gt": [
+      "r",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the method `HTTPDigestAuth.handle_redirect` in `requests/auth.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "**kwargs",
+      "true_chunked": "kwargs",
+      "compose": "**kwargs",
+      "attnonly": "**kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.032494135200977325,
+      "compose": 0.6636908054351807,
+      "attnonly": 0.38048219680786133,
+      "none": 1.4774186611175537
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.06145014613866806,
+      "compose": 1.3124631643295288,
+      "attnonly": 0.7471218109130859,
+      "none": 2.5902292728424072
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.5,
+      "attnonly": 0.5,
+      "none": 0.5
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/hooks.py",
+     "fi": 3,
+     "target": "dispatch_hook",
+     "kind": "function",
+     "gt": [
+      "key",
+      "hooks",
+      "hook_data",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the function `dispatch_hook` in `requests/hooks.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "key, hooks, hook_data, **kwargs",
+      "true_chunked": "key, hooks, hook_data, **kwargs",
+      "compose": "**kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.00835080910474062,
+      "compose": 0.6526587605476379,
+      "attnonly": 0.6968671679496765,
+      "none": 3.133399248123169
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.010975033044815063,
+      "compose": 4.520218849182129,
+      "attnonly": 4.335538864135742,
+      "none": 12.563719749450684
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.7777777910232544,
+      "attnonly": 0.7777777910232544,
+      "none": 0.3333333432674408
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/structures.py",
+     "fi": 4,
+     "target": "CaseInsensitiveDict.__init__",
+     "kind": "method",
+     "gt": [
+      "data",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the method `CaseInsensitiveDict.__init__` in `requests/structures.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "*args, **kwargs",
+      "true_chunked": "data=None, **kwargs",
+      "compose": "*args, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "**kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.008709458634257317,
+      "compose": 1.0965479612350464,
+      "attnonly": 0.5457267165184021,
+      "none": 0.5432458519935608
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.03242156282067299,
+      "compose": 4.902285575866699,
+      "attnonly": 2.5308148860931396,
+      "none": 2.314211368560791
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 0.800000011920929,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.800000011920929
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/exceptions.py",
+     "fi": 5,
+     "target": "JSONDecodeError.__init__",
+     "kind": "method",
+     "gt": [
+      "*args",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the method `JSONDecodeError.__init__` in `requests/exceptions.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "*args, **kwargs",
+      "true_chunked": "*args, **kwargs",
+      "compose": "*args, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": true
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0020386790856719017,
+      "compose": 0.06088196858763695,
+      "attnonly": 0.14870519936084747,
+      "none": 0.13441789150238037
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.002695380710065365,
+      "compose": 0.21899263560771942,
+      "attnonly": 0.5960516333580017,
+      "none": 0.5012826323509216
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 1.0
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/api.py",
+     "fi": 1,
+     "target": "patch",
+     "kind": "function",
+     "gt": [
+      "url",
+      "data",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the function `patch` in `requests/api.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "data=None, **kwargs",
+      "true_chunked": "data, **kwargs",
+      "compose": "*args, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "def patch(url, **kwargs)"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.04014350473880768,
+      "compose": 1.3280003070831299,
+      "attnonly": 1.629404067993164,
+      "none": 1.8763872385025024
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.014799132943153381,
+      "compose": 3.109907865524292,
+      "attnonly": 5.3776092529296875,
+      "none": 7.870114326477051
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 0.800000011920929,
+      "compose": 0.4000000059604645,
+      "attnonly": 0.6000000238418579,
+      "none": 0.6000000238418579
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/auth.py",
+     "fi": 2,
+     "target": "HTTPDigestAuth.handle_401",
+     "kind": "method",
+     "gt": [
+      "r",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the method `HTTPDigestAuth.handle_401` in `requests/auth.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "**kwargs",
+      "true_chunked": "**kwargs",
+      "compose": "**kwargs",
+      "attnonly": "**kwargs",
+      "none": "self, method, uri, body, headers"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.003995570819824934,
+      "compose": 0.06057420372962952,
+      "attnonly": 0.3743315041065216,
+      "none": 1.8447082042694092
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.006818851921707392,
+      "compose": 0.11587229371070862,
+      "attnonly": 0.7087554931640625,
+      "none": 3.2896440029144287
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.5
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/structures.py",
+     "fi": 4,
+     "target": "LookupDict.get",
+     "kind": "method",
+     "gt": [
+      "key",
+      "default"
+     ],
+     "q": "List the parameter names of the method `LookupDict.get` in `requests/structures.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "key, default=None",
+      "true_chunked": "default=None",
+      "compose": "**kwargs",
+      "attnonly": "**kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.01308952271938324,
+      "compose": 1.304901361465454,
+      "attnonly": 2.402759313583374,
+      "none": 1.6280407905578613
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.006278970278799534,
+      "compose": 2.482861280441284,
+      "attnonly": 7.009881019592285,
+      "none": 6.367029666900635
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 0.75,
+      "compose": 0.5,
+      "attnonly": 0.5,
+      "none": 0.75
+     }
+    },
+    {
+     "type": "which",
+     "file": "requests/exceptions.py",
+     "fi": 5,
+     "name": "JSONDecodeError",
+     "kind": "class",
+     "gt": "requests/exceptions.py",
+     "q": "Which file defines the class `JSONDecodeError`? Reply with the file path only.",
+     "answers": {
+      "true": "requests/exceptions.py",
+      "true_chunked": "requests/exceptions.py",
+      "compose": "requests/compat.py",
+      "attnonly": "requests/exceptions.py",
+      "none": "json/decoder.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0002467924205120653,
+      "compose": 0.44117552042007446,
+      "attnonly": 0.0400492362678051,
+      "none": 2.4453909397125244
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0001448819093639031,
+      "compose": 0.28446057438850403,
+      "attnonly": 0.013852246105670929,
+      "none": 10.013832092285156
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.800000011920929,
+      "attnonly": 1.0,
+      "none": 0.6000000238418579
+     }
+    },
+    {
+     "type": "which",
+     "file": "requests/exceptions.py",
+     "fi": 5,
+     "name": "RetryError",
+     "kind": "class",
+     "gt": "requests/exceptions.py",
+     "q": "Which file defines the class `RetryError`? Reply with the file path only.",
+     "answers": {
+      "true": "requests/exceptions.py",
+      "true_chunked": "requests/exceptions.py",
+      "compose": "requests/status_codes.py",
+      "attnonly": "requests/exceptions.py",
+      "none": "src/backoff/__init__.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.00014866795390844345,
+      "compose": 0.1819879710674286,
+      "attnonly": 0.03357023745775223,
+      "none": 1.7925163507461548
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.000669767614454031,
+      "compose": 0.08511748164892197,
+      "attnonly": 0.007934999652206898,
+      "none": 7.675497531890869
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.800000011920929,
+      "attnonly": 1.0,
+      "none": 0.800000011920929
+     }
+    },
+    {
+     "type": "which",
+     "file": "requests/exceptions.py",
+     "fi": 5,
+     "name": "UnrewindableBodyError",
+     "kind": "class",
+     "gt": "requests/exceptions.py",
+     "q": "Which file defines the class `UnrewindableBodyError`? Reply with the file path only.",
+     "answers": {
+      "true": "requests/exceptions.py",
+      "true_chunked": "requests/exceptions.py",
+      "compose": "requests/exceptions.py",
+      "attnonly": "requests/exceptions.py",
+      "none": "src/parso/lexer.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 2.941732782346662e-05,
+      "compose": 0.06718173623085022,
+      "attnonly": 0.011472358368337154,
+      "none": 1.8146060705184937
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.00012069963122485206,
+      "compose": 0.06293312460184097,
+      "attnonly": 0.0029813810251653194,
+      "none": 6.523205280303955
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.6000000238418579
+     }
+    },
+    {
+     "type": "const",
+     "file": "requests/auth.py",
+     "fi": 2,
+     "name": "CONTENT_TYPE_FORM_URLENCODED",
+     "gt": "application/x-www-form-urlencoded",
+     "q": "In `requests/auth.py`, what is the value assigned to `CONTENT_TYPE_FORM_URLENCODED`? Reply with the value only.",
+     "answers": {
+      "true": "application/x-www-form-urlencoded",
+      "true_chunked": "application/x-www-form-urlencoded",
+      "compose": "application/x-www-form-urlencoded",
+      "attnonly": "application/x-www-form-urlencoded",
+      "none": "'application/x-www-form-urlencoded'"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": true
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.00018927056225948036,
+      "compose": 0.07379952073097229,
+      "attnonly": 0.012625670060515404,
+      "none": 0.5813741683959961
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0011276984587311745,
+      "compose": 0.4426528215408325,
+      "attnonly": 0.07558434456586838,
+      "none": 3.4880869388580322
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.8333333730697632
+     }
+    },
+    {
+     "type": "const",
+     "file": "requests/__version__.py",
+     "fi": 0,
+     "name": "__author_email__",
+     "gt": "me@kennethreitz.org",
+     "q": "In `requests/__version__.py`, what is the value assigned to `__author_email__`? Reply with the value only.",
+     "answers": {
+      "true": "me@kennethreitz.org",
+      "true_chunked": "me@kennethreitz.org",
+      "compose": "me@kennethreitz.org",
+      "attnonly": "There is no `__author_email__` value assigned in `requests/__version__.py`.",
+      "none": "info@python-requests.org"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0017200136790052056,
+      "compose": 0.010454106144607067,
+      "attnonly": 1.6747864484786987,
+      "none": 2.0186924934387207
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.013754579238593578,
+      "compose": 0.08185376971960068,
+      "attnonly": 13.39785385131836,
+      "none": 9.311322212219238
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.875,
+      "none": 0.75
+     }
+    },
+    {
+     "type": "const",
+     "file": "requests/__version__.py",
+     "fi": 0,
+     "name": "__version__",
+     "gt": "2.32.3",
+     "q": "In `requests/__version__.py`, what is the value assigned to `__version__`? Reply with the value only.",
+     "answers": {
+      "true": "\"2.32.3\"",
+      "true_chunked": "\"2.32.3\"",
+      "compose": "2.32.3",
+      "attnonly": "\"2.32.3\"",
+      "none": "2.31.0"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0015265395632013679,
+      "compose": 0.055549830198287964,
+      "attnonly": 0.003950147423893213,
+      "none": 0.585543155670166
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.012179330922663212,
+      "compose": 0.4410306513309479,
+      "attnonly": 0.031173747032880783,
+      "none": 3.4504082202911377
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.875,
+      "attnonly": 1.0,
+      "none": 0.75
+     }
+    }
+   ],
+   "accuracy": {
+    "true": 0.7142857142857143,
+    "true_chunked": 0.7142857142857143,
+    "compose": 0.42857142857142855,
+    "attnonly": 0.42857142857142855,
+    "none": 0.14285714285714285
+   },
+   "summary": {
+    "text": {
+     "true": "These files comprise the core of the `requests` Python library, providing HTTP functionality, authentication handlers, and utility data structures. They include high-level API functions for making requests, specialized auth implementations for Basic, Digest, and Proxy authentication, and case-insensitive dictionary structures. Additionally, the codebase manages compatibility layers, status code mappings, and bundled certificate information.",
+     "true_chunked": "These files comprise the core of the Requests library, providing its public API for making HTTP requests and managing sessions. They include authentication handlers for Basic, Digest, and Proxy auth, along with utilities for case-insensitive headers, HTTP status code lookups, and Python compatibility. Additionally, the codebase handles certificate management, package imports, and a hook system for modifying responses.",
+     "compose": "These files provide the authentication and compatibility layer for the Requests library. The `auth.py` module implements HTTP Basic, Digest, and Proxy authentication handlers. The `certs.py` module manages CA certificate bundles and defines a case-insensitive dictionary for HTTP status codes.",
+     "attnonly": "`requests/auth.py` implements authentication handlers for the Requests library, including HTTP Basic, Digest, and Proxy authentication. `requests/certs.py` manages CA certificate bundles and provides a case-insensitive dictionary for HTTP status codes. Together, these files handle authentication and certificate management for HTTP requests.",
+     "none": "The files implement a Python library for parsing and analyzing Python source code. They provide classes and functions to traverse the abstract syntax tree and extract information about functions, classes, and imports. The library is designed to support static analysis and automated code transformation."
+    },
+    "kl_mean": {
+     "true": 0.0,
+     "true_chunked": 0.015271434560418129,
+     "compose": 0.8119151592254639,
+     "attnonly": 0.926657497882843,
+     "none": 1.5375114679336548
+    },
+    "top1": {
+     "true": 1.0,
+     "true_chunked": 0.9041095972061157,
+     "compose": 0.5890411138534546,
+     "attnonly": 0.534246563911438,
+     "none": 0.39726027846336365
+    }
+   },
+   "timing_total_s": 165.64913392066956
+  },
+  "two-large": {
+   "files": [
+    "requests/sessions.py",
+    "requests/adapters.py"
+   ],
+   "file_tokens": [
+    6757,
+    6076
+   ],
+   "header_tokens": 35,
+   "file_nll": [
+    2.794366279814355,
+    1.9349607164673355
+   ],
+   "cartridge_bytes": [
+    89749504,
+    85565440
+   ],
+   "kv_bytes": [
+    41515008,
+    37330944
+   ],
+   "decay": {
+    "frac_heads_gt_0.01": 0.3070652186870575,
+    "frac_heads_gt_0.5": 0.13349184393882751,
+    "per_file_frac_gt_0.01": [
+     0.30570653080940247,
+     0.3084239065647125
+    ],
+    "per_layer_frac_gt_0.01": [
+     0.0625,
+     0.2578125,
+     0.2578125,
+     0.109375,
+     0.25,
+     0.3125,
+     0.3046875,
+     0.125,
+     0.2890625,
+     0.359375,
+     0.15625,
+     0.171875,
+     0.3125,
+     0.375,
+     0.4375,
+     0.28125,
+     0.359375,
+     0.5,
+     0.4375,
+     0.453125,
+     0.4921875,
+     0.4140625,
+     0.34375
+    ]
+   },
+   "state_relerr": {
+    "true_chunked": {
+     "mean": 0.015792478097894316,
+     "per_layer": [
+      1.8205605556431692e-07,
+      0.0015778102679178119,
+      0.0031013733241707087,
+      0.005791754927486181,
+      0.008382326923310757,
+      0.003360532224178314,
+      0.024224797263741493,
+      0.028815463185310364,
+      0.0012044667964801192,
+      0.020085813477635384,
+      0.023523280397057533,
+      0.00813609454780817,
+      0.022341106086969376,
+      0.028466375544667244,
+      0.0075127240270376205,
+      0.02752111479640007,
+      0.024184400215744972,
+      0.030841613188385963,
+      0.028443172574043274,
+      0.026236608624458313,
+      0.029349155724048615,
+      0.004360691644251347,
+      0.005766138434410095
+     ]
+    },
+    "compose": {
+     "mean": 0.18951149848014567,
+     "per_layer": [
+      8.077437087194994e-06,
+      0.03826171159744263,
+      0.06731077283620834,
+      0.2112225741147995,
+      0.2855103611946106,
+      0.0662217065691948,
+      0.2780982553958893,
+      0.2688983380794525,
+      0.02134627290070057,
+      0.222749724984169,
+      0.2573640048503876,
+      0.10046305507421494,
+      0.2262888103723526,
+      0.35158994793891907,
+      0.09936896711587906,
+      0.22292062640190125,
+      0.19918610155582428,
+      0.32170113921165466,
+      0.3282870352268219,
+      0.31140607595443726,
+      0.4024827778339386,
+      0.032198838889598846,
+      0.045879289507865906
+     ]
+    },
+    "attnonly": {
+     "mean": 0.7369017704673435,
+     "per_layer": [
+      0.34612134099006653,
+      0.9450342059135437,
+      0.7897691130638123,
+      1.0166032314300537,
+      0.957056999206543,
+      0.21339912712574005,
+      1.057979941368103,
+      0.9906587600708008,
+      0.07611022889614105,
+      0.9880572557449341,
+      0.9732019305229187,
+      0.31243979930877686,
+      0.9562193751335144,
+      1.0075950622558594,
+      0.5046680569648743,
+      0.7472174763679504,
+      0.7059701681137085,
+      1.0716736316680908,
+      0.8903345465660095,
+      0.8132493495941162,
+      1.065356969833374,
+      0.2565380930900574,
+      0.2634860575199127
+     ]
+    },
+    "none": {
+     "mean": 0.7369017704673435,
+     "per_layer": [
+      0.34612134099006653,
+      0.9450342059135437,
+      0.7897691130638123,
+      1.0166032314300537,
+      0.957056999206543,
+      0.21339912712574005,
+      1.057979941368103,
+      0.9906587600708008,
+      0.07611022889614105,
+      0.9880572557449341,
+      0.9732019305229187,
+      0.31243979930877686,
+      0.9562193751335144,
+      1.0075950622558594,
+      0.5046680569648743,
+      0.7472174763679504,
+      0.7059701681137085,
+      1.0716736316680908,
+      0.8903345465660095,
+      0.8132493495941162,
+      1.065356969833374,
+      0.2565380930900574,
+      0.2634860575199127
+     ]
+    }
+   },
+   "kv_header_file1_bitwise_equal": true,
+   "timing_prefill_compile_s": 11.68948483467102,
+   "questions": [
+    {
+     "type": "params",
+     "file": "requests/sessions.py",
+     "fi": 0,
+     "target": "Session.post",
+     "kind": "method",
+     "gt": [
+      "url",
+      "data",
+      "json",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the method `Session.post` in `requests/sessions.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "method, url, data, json, **kwargs",
+      "true_chunked": "method, url, data, json, **kwargs",
+      "compose": "method, url, data, json, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "args, kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.008350498043000698,
+      "compose": 0.17944346368312836,
+      "attnonly": 2.1204049587249756,
+      "none": 1.6685532331466675
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.03323516994714737,
+      "compose": 0.3843636214733124,
+      "attnonly": 2.350259304046631,
+      "none": 2.3728041648864746
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.5,
+      "none": 0.6000000238418579
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/adapters.py",
+     "fi": 1,
+     "target": "HTTPAdapter.get_connection",
+     "kind": "method",
+     "gt": [
+      "url",
+      "proxies"
+     ],
+     "q": "List the parameter names of the method `HTTPAdapter.get_connection` in `requests/adapters.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "url, proxies",
+      "true_chunked": "url, proxies",
+      "compose": "url, proxies",
+      "attnonly": "*args, **kwargs",
+      "none": "def get_connection(self, pool_connections, pool_maxsize)"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.006972930859774351,
+      "compose": 0.033704470843076706,
+      "attnonly": 0.926684558391571,
+      "none": 2.8508009910583496
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.02483617328107357,
+      "compose": 0.12529349327087402,
+      "attnonly": 2.9121060371398926,
+      "none": 3.0311901569366455
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.75,
+      "none": 0.25
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/sessions.py",
+     "fi": 0,
+     "target": "Session.merge_environment_settings",
+     "kind": "method",
+     "gt": [
+      "url",
+      "proxies",
+      "stream",
+      "verify",
+      "cert"
+     ],
+     "q": "List the parameter names of the method `Session.merge_environment_settings` in `requests/sessions.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "url, proxies, stream, verify, cert",
+      "true_chunked": "url, proxies, stream, verify, cert",
+      "compose": "url, proxies, stream, verify, cert",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0004997820942662656,
+      "compose": 0.01120336726307869,
+      "attnonly": 0.6970616579055786,
+      "none": 0.5135850310325623
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.00482797808945179,
+      "compose": 0.10883408039808273,
+      "attnonly": 6.382882595062256,
+      "none": 3.9559764862060547
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.9000000357627869,
+      "none": 0.9000000357627869
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/adapters.py",
+     "fi": 1,
+     "target": "HTTPAdapter.init_poolmanager",
+     "kind": "method",
+     "gt": [
+      "connections",
+      "maxsize",
+      "block",
+      "**pool_kwargs"
+     ],
+     "q": "List the parameter names of the method `HTTPAdapter.init_poolmanager` in `requests/adapters.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "connections, maxsize, block=DEFAULT_POOLBLOCK, **pool_kwargs",
+      "true_chunked": "connections, maxsize, block=DEFAULT_POOLBLOCK, **pool_kwargs",
+      "compose": "connections, maxsize, block, **pool_kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "pool_connections, pool_maxsize, block, **pool_kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.004863366484642029,
+      "compose": 0.02460014633834362,
+      "attnonly": 0.3050802946090698,
+      "none": 1.3239461183547974
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.026132352650165558,
+      "compose": 0.01344326138496399,
+      "attnonly": 3.9049072265625,
+      "none": 8.282671928405762
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.944444477558136,
+      "attnonly": 0.8888888955116272,
+      "none": 0.7222222089767456
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/sessions.py",
+     "fi": 0,
+     "target": "SessionRedirectMixin.should_strip_auth",
+     "kind": "method",
+     "gt": [
+      "old_url",
+      "new_url"
+     ],
+     "q": "List the parameter names of the method `SessionRedirectMixin.should_strip_auth` in `requests/sessions.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "old_url, new_url",
+      "true_chunked": "old_url, new_url",
+      "compose": "old_url, new_url",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0021865086164325476,
+      "compose": 0.008189848624169827,
+      "attnonly": 0.4169186055660248,
+      "none": 2.809966802597046
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.005377522669732571,
+      "compose": 0.040379926562309265,
+      "attnonly": 2.06838059425354,
+      "none": 8.268780708312988
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.800000011920929,
+      "none": 0.6000000238418579
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/adapters.py",
+     "fi": 1,
+     "target": "BaseAdapter.send",
+     "kind": "method",
+     "gt": [
+      "request",
+      "stream",
+      "timeout",
+      "verify",
+      "cert",
+      "proxies"
+     ],
+     "q": "List the parameter names of the method `BaseAdapter.send` in `requests/adapters.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "stream, timeout, verify, cert, proxies",
+      "true_chunked": "stream, timeout, verify, cert, proxies",
+      "compose": "*args/**kwargs",
+      "attnonly": "stream=False, timeout=None, verify=True, cert=None, proxies=None",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0010774092515930533,
+      "compose": 0.16079771518707275,
+      "attnonly": 0.16975288093090057,
+      "none": 1.1254099607467651
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0034765726886689663,
+      "compose": 0.9809391498565674,
+      "attnonly": 0.5737026929855347,
+      "none": 6.0127339363098145
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.9000000357627869,
+      "attnonly": 0.9000000357627869,
+      "none": 0.6000000238418579
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/sessions.py",
+     "fi": 0,
+     "target": "Session.delete",
+     "kind": "method",
+     "gt": [
+      "url",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the method `Session.delete` in `requests/sessions.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "method,url,**kwargs",
+      "true_chunked": "method, url, **kwargs",
+      "compose": "method, url, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.012251170352101326,
+      "compose": 0.04367752745747566,
+      "attnonly": 1.3469957113265991,
+      "none": 1.1498053073883057
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.008071664720773697,
+      "compose": 0.07427045702934265,
+      "attnonly": 3.037036895751953,
+      "none": 2.2916274070739746
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 0.800000011920929,
+      "compose": 1.0,
+      "attnonly": 0.4000000059604645,
+      "none": 0.4000000059604645
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/adapters.py",
+     "fi": 1,
+     "target": "HTTPAdapter.__init__",
+     "kind": "method",
+     "gt": [
+      "pool_connections",
+      "pool_maxsize",
+      "max_retries",
+      "pool_block"
+     ],
+     "q": "List the parameter names of the method `HTTPAdapter.__init__` in `requests/adapters.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "pool_connections=DEFAULT_POOLSIZE, pool_maxsize=DEFAULT_POOLSIZE, max_retries=DEFAULT_RETRIES, pool_block=DEFAULT_POOLBLOCK",
+      "true_chunked": "pool_connections=DEFAULT_POOLSIZE, pool_maxsize=DEFAULT_POOLSIZE, max_retries=DEFAULT_RETRIES, pool_block=DEFAULT_POOLBLOCK",
+      "compose": "pool_connections, pool_maxsize, max_retries, pool_block",
+      "attnonly": "*args, **kwargs",
+      "none": "**kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0004669983754865825,
+      "compose": 0.00725289573892951,
+      "attnonly": 0.045714691281318665,
+      "none": 0.46371883153915405
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0029307776130735874,
+      "compose": 0.048578355461359024,
+      "attnonly": 1.04459547996521,
+      "none": 6.7219414710998535
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 0.9729729890823364,
+      "compose": 0.9729729890823364,
+      "attnonly": 0.9729729890823364,
+      "none": 0.8918918967247009
+     }
+    },
+    {
+     "type": "which",
+     "file": "requests/sessions.py",
+     "fi": 0,
+     "name": "merge_hooks",
+     "kind": "function",
+     "gt": "requests/sessions.py",
+     "q": "Which file defines the function `merge_hooks`? Reply with the file path only.",
+     "answers": {
+      "true": "requests/sessions.py",
+      "true_chunked": "requests/sessions.py",
+      "compose": "requests/sessions.py",
+      "attnonly": "requests/adapters.py",
+      "none": "src/utils/hooks.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.00044200289994478226,
+      "compose": 0.04995759204030037,
+      "attnonly": 0.4497549533843994,
+      "none": 1.9389801025390625
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.002196322428062558,
+      "compose": 0.013074429705739021,
+      "attnonly": 0.010574312880635262,
+      "none": 7.551257610321045
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.800000011920929,
+      "none": 0.800000011920929
+     }
+    },
+    {
+     "type": "which",
+     "file": "requests/sessions.py",
+     "fi": 0,
+     "name": "merge_setting",
+     "kind": "function",
+     "gt": "requests/sessions.py",
+     "q": "Which file defines the function `merge_setting`? Reply with the file path only.",
+     "answers": {
+      "true": "requests/sessions.py",
+      "true_chunked": "requests/sessions.py",
+      "compose": "requests/adapters.py",
+      "attnonly": "requests/adapters.py",
+      "none": "src/utils.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 6.80072043905966e-05,
+      "compose": 0.16731077432632446,
+      "attnonly": 0.4486153721809387,
+      "none": 2.6628453731536865
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0003197308978997171,
+      "compose": 0.004424510058015585,
+      "attnonly": 0.004584227688610554,
+      "none": 12.19056510925293
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.800000011920929,
+      "attnonly": 0.800000011920929,
+      "none": 0.800000011920929
+     }
+    },
+    {
+     "type": "which",
+     "file": "requests/adapters.py",
+     "fi": 1,
+     "name": "HTTPAdapter",
+     "kind": "class",
+     "gt": "requests/adapters.py",
+     "q": "Which file defines the class `HTTPAdapter`? Reply with the file path only.",
+     "answers": {
+      "true": "requests/adapters.py",
+      "true_chunked": "requests/adapters.py",
+      "compose": "requests/adapters.py",
+      "attnonly": "requests/adapters.py",
+      "none": "requests/adapters.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": true
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 1.6723844964872114e-05,
+      "compose": 0.034001510590314865,
+      "attnonly": 0.0043630897998809814,
+      "none": 0.0876598134636879
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 2.4709974240977317e-05,
+      "compose": 0.002996760420501232,
+      "attnonly": 0.0013154601911082864,
+      "none": 0.42554906010627747
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 1.0
+     }
+    },
+    {
+     "type": "const",
+     "file": "requests/adapters.py",
+     "fi": 1,
+     "name": "DEFAULT_RETRIES",
+     "gt": "0",
+     "q": "In `requests/adapters.py`, what is the value assigned to `DEFAULT_RETRIES`? Reply with the value only.",
+     "answers": {
+      "true": "0",
+      "true_chunked": "0",
+      "compose": "0",
+      "attnonly": "DEFAULT_RETRIES is not defined in `requests/adapters.py`.",
+      "none": "0"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": true
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.037075068801641464,
+      "compose": 0.007679630070924759,
+      "attnonly": 0.5496037006378174,
+      "none": 0.22253812849521637
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.037075068801641464,
+      "compose": 0.007679630070924759,
+      "attnonly": 0.5496037006378174,
+      "none": 0.22253812849521637
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.0,
+      "none": 1.0
+     }
+    },
+    {
+     "type": "const",
+     "file": "requests/adapters.py",
+     "fi": 1,
+     "name": "DEFAULT_POOLSIZE",
+     "gt": "10",
+     "q": "In `requests/adapters.py`, what is the value assigned to `DEFAULT_POOLSIZE`? Reply with the value only.",
+     "answers": {
+      "true": "10",
+      "true_chunked": "10",
+      "compose": "10",
+      "attnonly": "10",
+      "none": "10"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": true
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.004460782743990421,
+      "compose": 0.007863599807024002,
+      "attnonly": 0.04635021463036537,
+      "none": 0.1476142257452011
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.008921020664274693,
+      "compose": 0.015723327174782753,
+      "attnonly": 0.09266924858093262,
+      "none": 0.29509469866752625
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 1.0
+     }
+    }
+   ],
+   "accuracy": {
+    "true": 0.7692307692307693,
+    "true_chunked": 0.7692307692307693,
+    "compose": 0.6923076923076923,
+    "attnonly": 0.15384615384615385,
+    "none": 0.23076923076923078
+   },
+   "summary": {
+    "text": {
+     "true": "These files implement the core networking and session management logic for the requests library. They handle request preparation, redirect resolution, authentication, proxy configuration, and connection pooling. They also provide the transport adapters that interface with urllib3 to execute HTTP and HTTPS requests.",
+     "true_chunked": "These files implement the core functionality of the Python requests library. They provide the Session class for managing persistent settings across requests and the HTTPAdapter class for handling the underlying network communication. Together, they manage request preparation, redirect handling, cookie persistence, and connection pooling to enable HTTP communication.",
+     "compose": "These files implement the transport adapter layer of the Requests library, providing the `Session` and `HTTPAdapter` classes to manage persistent settings and send HTTP requests. The code handles connection pooling, SSL/TLS verification, proxy configuration, authentication, and redirect following by interfacing with the urllib3 library. It also includes logic to merge request-specific settings with session defaults and convert low-level urllib3 exceptions into the Requests exception hierarchy.",
+     "attnonly": "The files implement the `requests` library's session and transport adapter architecture. They manage connection pooling, proxy configurations, SSL verification, and redirect handling to persist settings across multiple HTTP requests. The code also includes request preparation, cookie management, and integration with urllib3 for low-level network communication.",
+     "none": "The files implement a Python library for parsing and analyzing Python source code. They provide classes and functions to traverse the abstract syntax tree and extract information about functions, classes, and imports. The library is designed to support static analysis and automated code transformation."
+    },
+    "kl_mean": {
+     "true": 0.0,
+     "true_chunked": 0.008087791502475739,
+     "compose": 0.3559126853942871,
+     "attnonly": 0.4016900360584259,
+     "none": 1.2363038063049316
+    },
+    "top1": {
+     "true": 1.0,
+     "true_chunked": 0.9411765336990356,
+     "compose": 0.686274528503418,
+     "attnonly": 0.7254902124404907,
+     "none": 0.6078431606292725
+    }
+   },
+   "timing_total_s": 160.32323837280273
+  },
+  "mixed": {
+   "files": [
+    "requests/cookies.py",
+    "requests/help.py",
+    "requests/models.py"
+   ],
+   "file_tokens": [
+    4259,
+    909,
+    7843
+   ],
+   "header_tokens": 35,
+   "file_nll": [
+    1.9190752451382875,
+    2.272473305857654,
+    1.6709288383314604
+   ],
+   "cartridge_bytes": [
+    74401792,
+    53819392,
+    96421888
+   ],
+   "kv_bytes": [
+    26167296,
+    5584896,
+    48187392
+   ],
+   "decay": {
+    "frac_heads_gt_0.01": 0.34193840622901917,
+    "frac_heads_gt_0.5": 0.16372282803058624,
+    "per_file_frac_gt_0.01": [
+     0.31589674949645996,
+     0.4164402186870575,
+     0.2934782803058624
+    ],
+    "per_layer_frac_gt_0.01": [
+     0.0989583358168602,
+     0.2760416865348816,
+     0.2760416865348816,
+     0.1354166716337204,
+     0.2708333432674408,
+     0.3385416865348816,
+     0.34375,
+     0.1927083432674408,
+     0.3177083432674408,
+     0.3697916865348816,
+     0.1822916716337204,
+     0.2135416716337204,
+     0.328125,
+     0.4114583432674408,
+     0.4583333432674408,
+     0.3229166865348816,
+     0.3958333432674408,
+     0.5416666865348816,
+     0.4583333432674408,
+     0.5,
+     0.5520833730697632,
+     0.46875,
+     0.4114583432674408
+    ]
+   },
+   "state_relerr": {
+    "true_chunked": {
+     "mean": 0.02497961573374759,
+     "per_layer": [
+      1.1310706327094522e-07,
+      0.004330434370785952,
+      0.005240879021584988,
+      0.0075872535817325115,
+      0.025523310527205467,
+      0.0042896512895822525,
+      0.022158078849315643,
+      0.04356345534324646,
+      0.001518805744126439,
+      0.024778030812740326,
+      0.03913835808634758,
+      0.011513142846524715,
+      0.024072377011179924,
+      0.048695486038923264,
+      0.011993743479251862,
+      0.04777899011969566,
+      0.040254440158605576,
+      0.07140456885099411,
+      0.046205271035432816,
+      0.03224639594554901,
+      0.044836048036813736,
+      0.00637150090187788,
+      0.011030826717615128
+     ]
+    },
+    "compose": {
+     "mean": 0.1890737210742768,
+     "per_layer": [
+      1.4203736100171227e-05,
+      0.042413003742694855,
+      0.03949953243136406,
+      0.18160513043403625,
+      0.21878400444984436,
+      0.07723240554332733,
+      0.26999014616012573,
+      0.21444688737392426,
+      0.019068485125899315,
+      0.20541471242904663,
+      0.22370590269565582,
+      0.0776047557592392,
+      0.17894412577152252,
+      0.2933570146560669,
+      0.10945630818605423,
+      0.215732142329216,
+      0.16806688904762268,
+      0.3694547414779663,
+      0.3941814601421356,
+      0.43017837405204773,
+      0.4899834990501404,
+      0.07536892592906952,
+      0.054192934185266495
+     ]
+    },
+    "attnonly": {
+     "mean": 0.741907583306665,
+     "per_layer": [
+      0.3156578838825226,
+      1.0069282054901123,
+      0.8276548385620117,
+      1.0153896808624268,
+      0.9388458132743835,
+      0.22088082134723663,
+      1.0466092824935913,
+      0.9893531799316406,
+      0.07824511080980301,
+      0.9446738958358765,
+      1.0321825742721558,
+      0.3124179244041443,
+      1.0350463390350342,
+      0.9679628014564514,
+      0.5016071200370789,
+      0.7927376627922058,
+      0.7155930399894714,
+      1.0700609683990479,
+      0.8790688514709473,
+      0.8136247992515564,
+      1.078174114227295,
+      0.21359530091285706,
+      0.26756420731544495
+     ]
+    },
+    "none": {
+     "mean": 0.741907583306665,
+     "per_layer": [
+      0.3156578838825226,
+      1.0069282054901123,
+      0.8276548385620117,
+      1.0153896808624268,
+      0.9388458132743835,
+      0.22088082134723663,
+      1.0466092824935913,
+      0.9893531799316406,
+      0.07824511080980301,
+      0.9446738958358765,
+      1.0321825742721558,
+      0.3124179244041443,
+      1.0350463390350342,
+      0.9679628014564514,
+      0.5016071200370789,
+      0.7927376627922058,
+      0.7155930399894714,
+      1.0700609683990479,
+      0.8790688514709473,
+      0.8136247992515564,
+      1.078174114227295,
+      0.21359530091285706,
+      0.26756420731544495
+     ]
+    }
+   },
+   "kv_header_file1_bitwise_equal": true,
+   "timing_prefill_compile_s": 13.356827020645142,
+   "questions": [
+    {
+     "type": "params",
+     "file": "requests/cookies.py",
+     "fi": 0,
+     "target": "create_cookie",
+     "kind": "function",
+     "gt": [
+      "name",
+      "value",
+      "**kwargs"
+     ],
+     "q": "List the parameter names of the function `create_cookie` in `requests/cookies.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "name, value, **kwargs",
+      "true_chunked": "name, value, **kwargs",
+      "compose": "name, value, **kwargs",
+      "attnonly": "name, value, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.006449424661695957,
+      "compose": 0.0076277777552604675,
+      "attnonly": 0.14143255352973938,
+      "none": 0.5503999590873718
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.00840276200324297,
+      "compose": 0.02808377705514431,
+      "attnonly": 0.740561842918396,
+      "none": 1.8384978771209717
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.8333333730697632,
+      "none": 0.8333333730697632
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/models.py",
+     "fi": 2,
+     "target": "PreparedRequest.prepare_auth",
+     "kind": "method",
+     "gt": [
+      "auth",
+      "url"
+     ],
+     "q": "List the parameter names of the method `PreparedRequest.prepare_auth` in `requests/models.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "*args/**kwargs",
+      "true_chunked": "auth, url=\"\"",
+      "compose": "*args, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "auth, url, headers"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.022561807185411453,
+      "compose": 0.11381690204143524,
+      "attnonly": 0.6216988563537598,
+      "none": 0.793674886226654
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.024923691526055336,
+      "compose": 0.3234718441963196,
+      "attnonly": 1.4970355033874512,
+      "none": 0.8360227942466736
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 0.5,
+      "compose": 0.5,
+      "attnonly": 0.5,
+      "none": 0.75
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/cookies.py",
+     "fi": 0,
+     "target": "RequestsCookieJar.get_dict",
+     "kind": "method",
+     "gt": [
+      "domain",
+      "path"
+     ],
+     "q": "List the parameter names of the method `RequestsCookieJar.get_dict` in `requests/cookies.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "domain=None, path=None",
+      "true_chunked": "domain=None, path=None",
+      "compose": "domain=None, path=None",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0006182055803947151,
+      "compose": 0.008084713481366634,
+      "attnonly": 2.1301116943359375,
+      "none": 2.331564426422119
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0024073952808976173,
+      "compose": 0.008470333181321621,
+      "attnonly": 10.481110572814941,
+      "none": 10.266899108886719
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.800000011920929,
+      "none": 0.6000000238418579
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/models.py",
+     "fi": 2,
+     "target": "RequestHooksMixin.deregister_hook",
+     "kind": "method",
+     "gt": [
+      "event",
+      "hook"
+     ],
+     "q": "List the parameter names of the method `RequestHooksMixin.deregister_hook` in `requests/models.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "*args/**kwargs",
+      "true_chunked": "*args/**kwargs",
+      "compose": "*args/**kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.009253330528736115,
+      "compose": 0.37094661593437195,
+      "attnonly": 0.8700569868087769,
+      "none": 1.177433729171753
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.013475453481078148,
+      "compose": 0.1517244279384613,
+      "attnonly": 0.755232036113739,
+      "none": 1.1153721809387207
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.75,
+      "none": 0.75
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/cookies.py",
+     "fi": 0,
+     "target": "cookiejar_from_dict",
+     "kind": "function",
+     "gt": [
+      "cookie_dict",
+      "cookiejar",
+      "overwrite"
+     ],
+     "q": "List the parameter names of the function `cookiejar_from_dict` in `requests/cookies.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "name, value, **kwargs",
+      "true_chunked": "name, value, **kwargs",
+      "compose": "*args/**kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "def cookiejar_from_dict(session, cookiejar=None, overwrite=False)"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.006900019012391567,
+      "compose": 0.23171375691890717,
+      "attnonly": 0.4125530421733856,
+      "none": 1.5385531187057495
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.02284100279211998,
+      "compose": 0.17720270156860352,
+      "attnonly": 1.9930659532546997,
+      "none": 2.7418034076690674
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.8333333730697632,
+      "attnonly": 0.8333333730697632,
+      "none": 0.5
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/models.py",
+     "fi": 2,
+     "target": "Response.iter_content",
+     "kind": "method",
+     "gt": [
+      "chunk_size",
+      "decode_unicode"
+     ],
+     "q": "List the parameter names of the method `Response.iter_content` in `requests/models.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "chunk_size=1, decode_unicode=False",
+      "true_chunked": "chunk_size=1, decode_unicode=False",
+      "compose": "chunk_size=1, decode_unicode=False",
+      "attnonly": "def iter_content(self, chunk_size=1, decode_unicode=False)",
+      "none": "iter_content"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.019980495795607567,
+      "compose": 0.008224069140851498,
+      "attnonly": 0.34142380952835083,
+      "none": 0.5859461426734924
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0015801215777173638,
+      "compose": 0.0254689808934927,
+      "attnonly": 1.7262674570083618,
+      "none": 2.5015347003936768
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.7777777910232544,
+      "none": 0.7777777910232544
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/cookies.py",
+     "fi": 0,
+     "target": "merge_cookies",
+     "kind": "function",
+     "gt": [
+      "cookiejar",
+      "cookies"
+     ],
+     "q": "List the parameter names of the function `merge_cookies` in `requests/cookies.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "cookiejar, cookies",
+      "true_chunked": "cookiejar, cookies",
+      "compose": "merge_cookies(cookiejar, cookies)",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0038562705740332603,
+      "compose": 0.1372385323047638,
+      "attnonly": 1.5702680349349976,
+      "none": 2.580517053604126
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.02177315764129162,
+      "compose": 0.8039170503616333,
+      "attnonly": 3.4626028537750244,
+      "none": 3.2882485389709473
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.8333333730697632,
+      "attnonly": 0.6666666865348816,
+      "none": 0.5
+     }
+    },
+    {
+     "type": "params",
+     "file": "requests/models.py",
+     "fi": 2,
+     "target": "Response.iter_lines",
+     "kind": "method",
+     "gt": [
+      "chunk_size",
+      "decode_unicode",
+      "delimiter"
+     ],
+     "q": "List the parameter names of the method `Response.iter_lines` in `requests/models.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "chunk_size=ITER_CHUNK_SIZE, decode_unicode=False, delimiter=None",
+      "true_chunked": "chunk_size=128, decode_unicode=False, delimiter=None",
+      "compose": "chunk_size=ITER_CHUNK_SIZE, decode_unicode=False, delimiter=None",
+      "attnonly": "*args, chunk_size",
+      "none": "iter_lines"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0005460495594888926,
+      "compose": 0.003803870640695095,
+      "attnonly": 0.5650354623794556,
+      "none": 1.4058705568313599
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.004496156703680754,
+      "compose": 0.010521598160266876,
+      "attnonly": 2.662999391555786,
+      "none": 5.94374418258667
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.9411764740943909,
+      "attnonly": 0.7647058963775635,
+      "none": 0.6470588445663452
+     }
+    },
+    {
+     "type": "which",
+     "file": "requests/models.py",
+     "fi": 2,
+     "name": "Request",
+     "kind": "class",
+     "gt": "requests/models.py",
+     "q": "Which file defines the class `Request`? Reply with the file path only.",
+     "answers": {
+      "true": "requests/models.py",
+      "true_chunked": "requests/models.py",
+      "compose": "requests/models.py",
+      "attnonly": "requests/models.py",
+      "none": "src/request.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.00010370356176281348,
+      "compose": 0.006044237874448299,
+      "attnonly": 0.0025290767662227154,
+      "none": 1.3524420261383057
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.00011835001350846142,
+      "compose": 0.0036924215964972973,
+      "attnonly": 0.0017087608575820923,
+      "none": 2.7264304161071777
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.5
+     }
+    },
+    {
+     "type": "which",
+     "file": "requests/cookies.py",
+     "fi": 0,
+     "name": "cookiejar_from_dict",
+     "kind": "function",
+     "gt": "requests/cookies.py",
+     "q": "Which file defines the function `cookiejar_from_dict`? Reply with the file path only.",
+     "answers": {
+      "true": "requests/cookies.py",
+      "true_chunked": "requests/cookies.py",
+      "compose": "requests/cookies.py",
+      "attnonly": "requests/cookies.py",
+      "none": "src/cookiecutter/ext.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 3.51851231243927e-05,
+      "compose": 0.01012706384062767,
+      "attnonly": 0.003042482538148761,
+      "none": 0.7727993726730347
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0002012538752751425,
+      "compose": 0.002350580645725131,
+      "attnonly": 0.003506312146782875,
+      "none": 2.7790274620056152
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.6666666865348816
+     }
+    },
+    {
+     "type": "which",
+     "file": "requests/cookies.py",
+     "fi": 0,
+     "name": "remove_cookie_by_name",
+     "kind": "function",
+     "gt": "requests/cookies.py",
+     "q": "Which file defines the function `remove_cookie_by_name`? Reply with the file path only.",
+     "answers": {
+      "true": "requests/cookies.py",
+      "true_chunked": "requests/cookies.py",
+      "compose": "requests/cookies.py",
+      "attnonly": "requests/cookies.py",
+      "none": "src/utils/cookies.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": true
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 3.524613566696644e-05,
+      "compose": 0.07018575072288513,
+      "attnonly": 0.022961173206567764,
+      "none": 1.4728941917419434
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.00020107379532419145,
+      "compose": 0.007217340171337128,
+      "attnonly": 0.0076451897621154785,
+      "none": 5.475037097930908
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.6666666865348816
+     }
+    },
+    {
+     "type": "const",
+     "file": "requests/models.py",
+     "fi": 2,
+     "name": "DEFAULT_REDIRECT_LIMIT",
+     "gt": "30",
+     "q": "In `requests/models.py`, what is the value assigned to `DEFAULT_REDIRECT_LIMIT`? Reply with the value only.",
+     "answers": {
+      "true": "30",
+      "true_chunked": "30",
+      "compose": "30",
+      "attnonly": "30",
+      "none": "20"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0005486148875206709,
+      "compose": 0.14664410054683685,
+      "attnonly": 0.024536777287721634,
+      "none": 0.6182753443717957
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0010972676100209355,
+      "compose": 0.29328539967536926,
+      "attnonly": 0.04907023906707764,
+      "none": 1.234485149383545
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.5
+     }
+    },
+    {
+     "type": "const",
+     "file": "requests/models.py",
+     "fi": 2,
+     "name": "ITER_CHUNK_SIZE",
+     "gt": "512",
+     "q": "In `requests/models.py`, what is the value assigned to `ITER_CHUNK_SIZE`? Reply with the value only.",
+     "answers": {
+      "true": "512",
+      "true_chunked": "512",
+      "compose": "512",
+      "attnonly": "10 * 1024",
+      "none": "512"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": true
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.005154478829354048,
+      "compose": 0.18840889632701874,
+      "attnonly": 0.15183112025260925,
+      "none": 0.41725945472717285
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.015433285385370255,
+      "compose": 0.5638501048088074,
+      "attnonly": 0.4525318741798401,
+      "none": 1.240375280380249
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.6666666865348816,
+      "none": 1.0
+     }
+    }
+   ],
+   "accuracy": {
+    "true": 0.7692307692307693,
+    "true_chunked": 0.8461538461538461,
+    "compose": 0.6923076923076923,
+    "attnonly": 0.38461538461538464,
+    "none": 0.15384615384615385
+   },
+   "summary": {
+    "text": {
+     "true": "These files implement the core functionality of the Python requests library. They handle cookie management via `http.cookiejar`, prepare HTTP requests and responses, and provide system information for bug reports.",
+     "true_chunked": "These files implement the core functionality of the Python requests library. They handle cookie management, request preparation, and response processing. They also provide utilities for generating system information for bug reports.",
+     "compose": "These files implement the core request and response handling for the requests library. They provide classes to build and send HTTP requests, manage cookies, and process server responses.",
+     "attnonly": "The files implement the core logic for handling HTTP requests and responses in the requests library. They provide classes for managing cookies, encoding request data, and generating system information for bug reports. Additionally, they include logic for preparing and sending HTTP requests and processing server responses.",
+     "none": "The files implement a Python library for parsing and analyzing Python source code. They provide classes and functions to traverse the abstract syntax tree and extract information about functions, classes, and imports. The library is designed to support static analysis and automated code transformation."
+    },
+    "kl_mean": {
+     "true": 0.0,
+     "true_chunked": 0.008525503799319267,
+     "compose": 0.30431032180786133,
+     "attnonly": 0.44855257868766785,
+     "none": 1.7462542057037354
+    },
+    "top1": {
+     "true": 1.0,
+     "true_chunked": 0.9210526347160339,
+     "compose": 0.7105263471603394,
+     "attnonly": 0.6842105388641357,
+     "none": 0.5526315569877625
+    }
+   },
+   "timing_total_s": 144.12973809242249
+  },
+  "unseen": {
+   "files": [
+    "modal-relay/server.py",
+    "modal-relay/test_server.py",
+    "cascade3-cartridges/cart.py"
+   ],
+   "file_tokens": [
+    4213,
+    1705,
+    4260
+   ],
+   "header_tokens": 35,
+   "file_nll": [
+    1.3302186348272977,
+    1.0266715752686693,
+    1.3819402303738224
+   ],
+   "cartridge_bytes": [
+    74119168,
+    58710016,
+    74407936
+   ],
+   "kv_bytes": [
+    25884672,
+    10475520,
+    26173440
+   ],
+   "decay": {
+    "frac_heads_gt_0.01": 0.29981884360313416,
+    "frac_heads_gt_0.5": 0.13654892146587372,
+    "per_file_frac_gt_0.01": [
+     0.28396740555763245,
+     0.34171196818351746,
+     0.27377718687057495
+    ],
+    "per_layer_frac_gt_0.01": [
+     0.1041666716337204,
+     0.2864583432674408,
+     0.2604166865348816,
+     0.1302083432674408,
+     0.2447916716337204,
+     0.296875,
+     0.3072916865348816,
+     0.1354166716337204,
+     0.2864583432674408,
+     0.34375,
+     0.1510416716337204,
+     0.171875,
+     0.296875,
+     0.3333333432674408,
+     0.4479166865348816,
+     0.25,
+     0.3489583432674408,
+     0.5,
+     0.4479166865348816,
+     0.4427083432674408,
+     0.4791666865348816,
+     0.390625,
+     0.2395833432674408
+    ]
+   },
+   "state_relerr": {
+    "true_chunked": {
+     "mean": 0.02198312353119446,
+     "per_layer": [
+      2.827435707786208e-07,
+      0.00028985264361836016,
+      0.002452470362186432,
+      0.00657443143427372,
+      0.00844522938132286,
+      0.0036065420135855675,
+      0.04915974289178848,
+      0.04510042071342468,
+      0.0016613100888207555,
+      0.030780130997300148,
+      0.03450610861182213,
+      0.013056820258498192,
+      0.03065422736108303,
+      0.044987164437770844,
+      0.01366108376532793,
+      0.036034874618053436,
+      0.027656899765133858,
+      0.03924544155597687,
+      0.039845261722803116,
+      0.03093264251947403,
+      0.035057246685028076,
+      0.005010236985981464,
+      0.006893419660627842
+     ]
+    },
+    "compose": {
+     "mean": 0.25952319075250946,
+     "per_layer": [
+      1.8018115952145308e-05,
+      0.044528692960739136,
+      0.06799206137657166,
+      0.2139691561460495,
+      0.335493803024292,
+      0.109714075922966,
+      0.5009974837303162,
+      0.30703166127204895,
+      0.027332955971360207,
+      0.31754839420318604,
+      0.319581001996994,
+      0.13777215778827667,
+      0.2739454507827759,
+      0.3693905770778656,
+      0.1652691513299942,
+      0.2611164450645447,
+      0.29619744420051575,
+      0.47893470525741577,
+      0.512479841709137,
+      0.46535444259643555,
+      0.6428326964378357,
+      0.050734929740428925,
+      0.07079824060201645
+     ]
+    },
+    "attnonly": {
+     "mean": 0.7606224139099536,
+     "per_layer": [
+      0.3811555802822113,
+      0.9286856651306152,
+      0.8192858695983887,
+      0.9334959387779236,
+      1.0084925889968872,
+      0.2635413110256195,
+      1.1233878135681152,
+      1.0016188621520996,
+      0.08341909945011139,
+      1.077759861946106,
+      0.9521428346633911,
+      0.3313086926937103,
+      0.9403563141822815,
+      1.013551115989685,
+      0.525398313999176,
+      0.7427049279212952,
+      0.7932287454605103,
+      1.1391807794570923,
+      0.9468145370483398,
+      0.8778959512710571,
+      1.0646095275878906,
+      0.280962735414505,
+      0.26531845331192017
+     ]
+    },
+    "none": {
+     "mean": 0.7606224139099536,
+     "per_layer": [
+      0.3811555802822113,
+      0.9286856651306152,
+      0.8192858695983887,
+      0.9334959387779236,
+      1.0084925889968872,
+      0.2635413110256195,
+      1.1233878135681152,
+      1.0016188621520996,
+      0.08341909945011139,
+      1.077759861946106,
+      0.9521428346633911,
+      0.3313086926937103,
+      0.9403563141822815,
+      1.013551115989685,
+      0.525398313999176,
+      0.7427049279212952,
+      0.7932287454605103,
+      1.1391807794570923,
+      0.9468145370483398,
+      0.8778959512710571,
+      1.0646095275878906,
+      0.280962735414505,
+      0.26531845331192017
+     ]
+    }
+   },
+   "kv_header_file1_bitwise_equal": true,
+   "timing_prefill_compile_s": 10.94215202331543,
+   "questions": [
+    {
+     "type": "params",
+     "file": "modal-relay/server.py",
+     "fi": 0,
+     "target": "run_job",
+     "kind": "function",
+     "gt": [
+      "job",
+      "workdir",
+      "env"
+     ],
+     "q": "List the parameter names of the function `run_job` in `modal-relay/server.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "job_id, owner, args, workdir, env",
+      "true_chunked": "job_id, workdir, env",
+      "compose": "args, workdir, env",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.020110443234443665,
+      "compose": 0.7329724431037903,
+      "attnonly": 0.9743968844413757,
+      "none": 2.4617104530334473
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.1121445894241333,
+      "compose": 0.6163508892059326,
+      "attnonly": 2.441875457763672,
+      "none": 2.604130268096924
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.6363636255264282,
+      "attnonly": 0.6363636255264282,
+      "none": 0.4545454680919647
+     }
+    },
+    {
+     "type": "params",
+     "file": "modal-relay/test_server.py",
+     "fi": 1,
+     "target": "request",
+     "kind": "function",
+     "gt": [
+      "port",
+      "method",
+      "path",
+      "headers",
+      "body"
+     ],
+     "q": "List the parameter names of the function `request` in `modal-relay/test_server.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "*args, **kwargs",
+      "true_chunked": "port, method, path, headers=None, body=b\"\"",
+      "compose": "*args, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.014607190154492855,
+      "compose": 0.0804445818066597,
+      "attnonly": 1.2728532552719116,
+      "none": 1.6214599609375
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.021568819880485535,
+      "compose": 0.2155202478170395,
+      "attnonly": 4.094326019287109,
+      "none": 5.154184818267822
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.800000011920929,
+      "attnonly": 0.800000011920929,
+      "none": 0.800000011920929
+     }
+    },
+    {
+     "type": "params",
+     "file": "cascade3-cartridges/cart.py",
+     "fi": 2,
+     "target": "token_nll",
+     "kind": "function",
+     "gt": [
+      "model",
+      "hidden",
+      "targets",
+      "chunk"
+     ],
+     "q": "List the parameter names of the function `token_nll` in `cascade3-cartridges/cart.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "token_nll(model, hidden, targets, chunk=1024)",
+      "true_chunked": "token_nll(model, hidden, targets, chunk=1024)",
+      "compose": "*args, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.009482062421739101,
+      "compose": 0.06416630744934082,
+      "attnonly": 0.7972255349159241,
+      "none": 2.0114684104919434
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.10470028221607208,
+      "compose": 0.4325205087661743,
+      "attnonly": 2.90633487701416,
+      "none": 3.2508344650268555
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.8125,
+      "none": 0.5625
+     }
+    },
+    {
+     "type": "params",
+     "file": "modal-relay/server.py",
+     "fi": 0,
+     "target": "pack_artifact",
+     "kind": "function",
+     "gt": [
+      "job",
+      "workdir"
+     ],
+     "q": "List the parameter names of the function `pack_artifact` in `modal-relay/server.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "path",
+      "true_chunked": "path",
+      "compose": "path, workdir",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.06012978032231331,
+      "compose": 0.4178065061569214,
+      "attnonly": 2.8376221656799316,
+      "none": 4.820211887359619
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.06012978032231331,
+      "compose": 0.4178065061569214,
+      "attnonly": 2.8376221656799316,
+      "none": 4.820211887359619
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.0,
+      "none": 0.0
+     }
+    },
+    {
+     "type": "params",
+     "file": "modal-relay/test_server.py",
+     "fi": 1,
+     "target": "request_bytes",
+     "kind": "function",
+     "gt": [
+      "port",
+      "path",
+      "headers"
+     ],
+     "q": "List the parameter names of the function `request_bytes` in `modal-relay/test_server.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "*args, **kwargs",
+      "true_chunked": "*args, **kwargs",
+      "compose": "*args, **kwargs",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.027159152552485466,
+      "compose": 0.10330041497945786,
+      "attnonly": 0.622090756893158,
+      "none": 0.8445529937744141
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.03856915235519409,
+      "compose": 0.28143608570098877,
+      "attnonly": 1.2988605499267578,
+      "none": 1.462156891822815
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 1.0
+     }
+    },
+    {
+     "type": "params",
+     "file": "cascade3-cartridges/cart.py",
+     "fi": 2,
+     "target": "paste",
+     "kind": "function",
+     "gt": [
+      "base",
+      "carts",
+      "mamba"
+     ],
+     "q": "List the parameter names of the function `paste` in `cascade3-cartridges/cart.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "*args, **kwargs",
+      "true_chunked": "*args, **kwargs",
+      "compose": "paste(base, carts, mamba=\"compose\")",
+      "attnonly": "def paste(base, carts, mamba=\"compose\")",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.022739920765161514,
+      "compose": 0.23613722622394562,
+      "attnonly": 0.9418759346008301,
+      "none": 1.2806015014648438
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.051474522799253464,
+      "compose": 0.5303792953491211,
+      "attnonly": 1.9881178140640259,
+      "none": 2.0467629432678223
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.800000011920929,
+      "attnonly": 1.0,
+      "none": 1.0
+     }
+    },
+    {
+     "type": "params",
+     "file": "modal-relay/server.py",
+     "fi": 0,
+     "target": "Job.__init__",
+     "kind": "method",
+     "gt": [
+      "job_id",
+      "owner",
+      "args"
+     ],
+     "q": "List the parameter names of the method `Job.__init__` in `modal-relay/server.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "job_id, owner, args",
+      "true_chunked": "job_id, owner, args",
+      "compose": "args",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.018827438354492188,
+      "compose": 0.12080323696136475,
+      "attnonly": 0.779704213142395,
+      "none": 2.2621684074401855
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.1045265942811966,
+      "compose": 0.5537446737289429,
+      "attnonly": 2.589057445526123,
+      "none": 2.601315498352051
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.8333333730697632,
+      "attnonly": 0.6666666865348816,
+      "none": 0.3333333432674408
+     }
+    },
+    {
+     "type": "params",
+     "file": "modal-relay/test_server.py",
+     "fi": 1,
+     "target": "check",
+     "kind": "function",
+     "gt": [
+      "label",
+      "cond"
+     ],
+     "q": "List the parameter names of the function `check` in `modal-relay/test_server.py`, in order, excluding self and cls. Write *args/**kwargs style parameters with their stars. Reply with a comma-separated list only.",
+     "answers": {
+      "true": "*args, **kwargs",
+      "true_chunked": "*args, **kwargs",
+      "compose": "check(label, cond)",
+      "attnonly": "*args, **kwargs",
+      "none": "*args, **kwargs"
+     },
+     "correct": {
+      "true": false,
+      "true_chunked": false,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.07208188623189926,
+      "compose": 0.12074168026447296,
+      "attnonly": 1.122238039970398,
+      "none": 1.1451245546340942
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.12204136699438095,
+      "compose": 0.462906152009964,
+      "attnonly": 1.3591958284378052,
+      "none": 1.203969120979309
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.800000011920929,
+      "attnonly": 1.0,
+      "none": 1.0
+     }
+    },
+    {
+     "type": "which",
+     "file": "modal-relay/test_server.py",
+     "fi": 1,
+     "name": "check",
+     "kind": "function",
+     "gt": "modal-relay/test_server.py",
+     "q": "Which file defines the function `check`? Reply with the file path only.",
+     "answers": {
+      "true": "modal-relay/test_server.py",
+      "true_chunked": "modal-relay/test_server.py",
+      "compose": "modal-relay/test_server.py",
+      "attnonly": "modal-relay/test_server.py",
+      "none": "src/utils.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.019058648496866226,
+      "compose": 0.34105896949768066,
+      "attnonly": 0.28022319078445435,
+      "none": 5.205325126647949
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.11432503163814545,
+      "compose": 1.357586145401001,
+      "attnonly": 1.2355021238327026,
+      "none": 7.523569107055664
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.3333333432674408
+     }
+    },
+    {
+     "type": "which",
+     "file": "cascade3-cartridges/cart.py",
+     "fi": 2,
+     "name": "token_nll",
+     "kind": "function",
+     "gt": "cascade3-cartridges/cart.py",
+     "q": "Which file defines the function `token_nll`? Reply with the file path only.",
+     "answers": {
+      "true": "cascade3-cartridges/cart.py",
+      "true_chunked": "cascade3-cartridges/cart.py",
+      "compose": "modal-relay/server.py",
+      "attnonly": "modal-relay/server.py",
+      "none": "token_nll.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.02008221112191677,
+      "compose": 0.7048727869987488,
+      "attnonly": 0.3511606454849243,
+      "none": 7.356488227844238
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.14055635035037994,
+      "compose": 4.908476829528809,
+      "attnonly": 2.4181997776031494,
+      "none": 6.895839691162109
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.8571429252624512,
+      "attnonly": 0.8571429252624512,
+      "none": 0.0
+     }
+    },
+    {
+     "type": "which",
+     "file": "cascade3-cartridges/cart.py",
+     "fi": 2,
+     "name": "kl_rows",
+     "kind": "function",
+     "gt": "cascade3-cartridges/cart.py",
+     "q": "Which file defines the function `kl_rows`? Reply with the file path only.",
+     "answers": {
+      "true": "cascade3-cartridges/cart.py",
+      "true_chunked": "cascade3-cartridges/cart.py",
+      "compose": "modal-relay/server.py",
+      "attnonly": "modal-relay/server.py",
+      "none": "kl_rows.py"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": false,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0002203451149398461,
+      "compose": 0.8625915050506592,
+      "attnonly": 0.400413453578949,
+      "none": 7.297977447509766
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.001534229377284646,
+      "compose": 6.016086101531982,
+      "attnonly": 2.785421133041382,
+      "none": 5.499020099639893
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 0.8571429252624512,
+      "attnonly": 0.8571429252624512,
+      "none": 0.0
+     }
+    },
+    {
+     "type": "const",
+     "file": "modal-relay/server.py",
+     "fi": 0,
+     "name": "HEARTBEAT",
+     "gt": "15.0",
+     "q": "In `modal-relay/server.py`, what is the value assigned to `HEARTBEAT`? Reply with the value only.",
+     "answers": {
+      "true": "15.0",
+      "true_chunked": "15.0",
+      "compose": "15.0",
+      "attnonly": "15.0",
+      "none": "10"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.00023374211741611362,
+      "compose": 0.000390083238016814,
+      "attnonly": 0.06593836098909378,
+      "none": 1.0463804006576538
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0009280755766667426,
+      "compose": 0.0006376453675329685,
+      "attnonly": 0.2622886896133423,
+      "none": 1.3235540390014648
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.5
+     }
+    },
+    {
+     "type": "const",
+     "file": "modal-relay/server.py",
+     "fi": 0,
+     "name": "OUT_DIR",
+     "gt": "relay-out",
+     "q": "In `modal-relay/server.py`, what is the value assigned to `OUT_DIR`? Reply with the value only.",
+     "answers": {
+      "true": "relay-out",
+      "true_chunked": "relay-out",
+      "compose": "relay-out",
+      "attnonly": "relay-out",
+      "none": "Path(__file__).parent / \"out\""
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": true,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.0003301331016700715,
+      "compose": 0.008821356110274792,
+      "attnonly": 0.11463549733161926,
+      "none": 5.468764305114746
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.000988059095107019,
+      "compose": 0.026434753090143204,
+      "attnonly": 0.3437854051589966,
+      "none": 10.806778907775879
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 1.0,
+      "none": 0.3333333432674408
+     }
+    },
+    {
+     "type": "const",
+     "file": "modal-relay/server.py",
+     "fi": 0,
+     "name": "REQUIREMENTS",
+     "gt": "relay-requirements.txt",
+     "q": "In `modal-relay/server.py`, what is the value assigned to `REQUIREMENTS`? Reply with the value only.",
+     "answers": {
+      "true": "relay-requirements.txt",
+      "true_chunked": "relay-requirements.txt",
+      "compose": "relay-requirements.txt",
+      "attnonly": "REQUIREMENTS = \"relay-requirements.txt\"",
+      "none": "[]"
+     },
+     "correct": {
+      "true": true,
+      "true_chunked": true,
+      "compose": true,
+      "attnonly": false,
+      "none": false
+     },
+     "kl_mean": {
+      "true": 0.0,
+      "true_chunked": 0.000631517730653286,
+      "compose": 0.005482920445501804,
+      "attnonly": 0.1767226755619049,
+      "none": 2.446763753890991
+     },
+     "kl_first": {
+      "true": 0.0,
+      "true_chunked": 0.0037419800646603107,
+      "compose": 0.032780542969703674,
+      "attnonly": 1.0592769384384155,
+      "none": 9.590778350830078
+     },
+     "top1": {
+      "true": 1.0,
+      "true_chunked": 1.0,
+      "compose": 1.0,
+      "attnonly": 0.8333333730697632,
+      "none": 0.6666666865348816
+     }
+    }
+   ],
+   "accuracy": {
+    "true": 0.5,
+    "true_chunked": 0.5714285714285714,
+    "compose": 0.2857142857142857,
+    "attnonly": 0.21428571428571427,
+    "none": 0.0
+   },
+   "summary": {
+    "text": {
+     "true": "`modal-relay/server.py` is a Python HTTP server that relays Modal CLI commands over plain HTTP/1.1, handling job execution, streaming output, artifact retrieval, and per-token authentication. `modal-relay/test_server.py` is a local test suite that validates the server's API, including auth, argument allowlisting, streaming, bundles, and cancellation. `cascade3-cartridges/cart.py` is a PyTorch driver for Cascade-3 hybrid models that implements explicit state management, Mamba2 SSD scans, attention, MoE, and cartridge compilation and pasting.",
+     "true_chunked": "`modal-relay/server.py` is a Python HTTP server that relays Modal CLI commands over plain HTTP/1.1, handling job execution, streaming output, artifact retrieval, and per-token authentication. `modal-relay/test_server.py` is a local test suite that validates the server's API, including auth, argument allowlisting, streaming, bundle extraction, and cancellation. `cascade3-cartridges/cart.py` is a PyTorch driver for Cascade-3 hybrid models that implements explicit state management, Mamba2 SSD scans, and cartridge compilation and pasting for multi-token prefill",
+     "compose": "These files implement a high-performance HTTP/1.1 relay server for the Modal CLI, allowing clients that cannot use HTTP/2 to run `modal` commands. The system supports streaming, artifact retrieval, per-token job isolation, and cancellation, while maintaining explicit Mamba states to resume multi-token prefills. It also includes a comprehensive test suite that validates the server's API, security, and state management.",
+     "attnonly": "The files implement a server that runs the Modal CLI for users who cannot use HTTP/2 gRPC, managing job execution and state. They provide a stateful forward pass for Cascade-3 hybrids that supports resuming multi-token prefill from saved Mamba states and handles authentication via tokens. Additionally, the code includes logic for executing CLI commands, managing artifacts, and authenticating users.",
+     "none": "The files implement a Python library for parsing and analyzing Python source code. They provide classes and functions to traverse the abstract syntax tree and extract information about functions, classes, and imports. The library is designed to support static analysis and automated code transformation."
+    },
+    "kl_mean": {
+     "true": 0.0,
+     "true_chunked": 0.004632528405636549,
+     "compose": 0.580482006072998,
+     "attnonly": 0.8718594312667847,
+     "none": 2.825899839401245
+    },
+    "top1": {
+     "true": 1.0,
+     "true_chunked": 0.9666666984558105,
+     "compose": 0.7583333849906921,
+     "attnonly": 0.7666667103767395,
+     "none": 0.40833336114883423
+    }
+   },
+   "timing_total_s": 170.8383595943451
+  }
+ },
+ "timing": {
+  "load_s": 38.85239815711975,
+  "total_s": 701.3058042526245
+ }
+}

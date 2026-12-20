@@ -350,12 +350,22 @@ under five minutes. `remex-vs-higgs-ablation/` has all three.
 | [`haiku-swarm-poc/`](haiku-swarm-poc/RESULTS.md) | 2026-11-09 | done | [`RESULTS.md`](haiku-swarm-poc/RESULTS.md) + [`results/curves.png`](haiku-swarm-poc/results/curves.png) | [#111](https://github.com/oaustegard/experiments/issues/111). SwarmEvolve (arXiv 2611.08483) rebuilt as text for an API model: rounds of short Haiku 5.5 ideas feeding one Haiku writer, against stock OpenEvolve on Sonnet 5.5 at equal dollars, on circle, Heilbronn and hexagon packing. Against the best Sonnet effort level the swarm reaches 99% of the reference 17-33x cheaper on circle packing and 9-17x on hexagon, overlapping on Heilbronn; Sonnet matches its final scores by $3. A one-seed sample on Muse Ember (2026-11-10) lands beside the Haiku range. |
 | [`reviews/`](reviews/) | 2026-04-21 | done | the `.md` files are the results | freeform repo reviews |
 | [`snooker-break/`](snooker-break/snooker-break.html) | 2026-05-10 | done | [`snooker-break.html`](snooker-break/snooker-break.html) (interactive) | spike — apex vs Murphy break strike |
+| [`cascade3-cartridges/`](cascade3-cartridges/RESULTS.md) | 2026-12-20 | done | [`RESULTS.md`](cascade3-cartridges/RESULTS.md) + [`results/summary.json`](cascade3-cartridges/results/summary.json) | Per-file KV cartridges for the Mamba2 hybrid Nemotron-Labs Cascade-3-30B-A3B, on 54 questions about four file sets. Full cartridges (attention KV plus composed Mamba state) answered 28 of 54 against 37 of 54 after a real prefill; attention-only cartridges 16, no files 7. Also found that the model's plain-PyTorch Mamba path gives 56 of 64 Mamba heads the wrong parameters (11.5 vs 2.1 nats per token). |
 
 ## Per-experiment notes
 
 ### `tool-output-skimmer/` — which lines of a tool output does the agent need?
 
 Spotlight (Stencil, 2026-12-19) hides the lines of a coding agent's tool output that the agent does not need, using the attention heads of a 40-layer decoder. This is the same job on Ettin-17m: the agent's last message and command, then the output's lines, through one encoder pass, a line's score being the mean of its token logits. Trained on public OpenHands runs with Gemini 4 Helium as the judge, it ranks needed lines at 0.815 macro AUC on held-out repositories, but it does not carry over to Claude Code sessions without about 75 labelled outputs from them. `run/skim.py` hides the low-scoring lines of any output; `run/fetch_models.sh` pulls the int8 ONNX file from R2. Read RESULTS.md for the numbers and what was not tested.
+
+### `cascade3-cartridges/` — per-file KV cartridges for a Mamba2 hybrid
+
+Compiles each source file once into a cartridge (the KV of the 6 attention layers, which use no position encoding,
+plus each Mamba2 head's state transfer h <- exp(sum dt*A)*h + B) and pastes cartridges in place of reading the files, on Cascade-3
+in bf16 on a Modal A100-80GB. `cart.py` is a stateful forward built from the model's own modules, since the HF
+remote code cannot resume a multi-token prefill from a saved Mamba state; `test_cart.py` checks it on CPU against
+a tiny model built from the same remote code (run it inside the hub's `scripts/jail.sh`). A noise-floor arm (the
+same tokens prefilled in different chunks) separates bf16 noise from cartridge error.
 
 ### `wgsl-conv-train/` — training a conv net in a browser tab on WebGPU
 
