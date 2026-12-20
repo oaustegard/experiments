@@ -3998,15 +3998,20 @@ Cascade-2, Nano-4B, Nano-9B-v2 and Nemotron-H 4B/8B/47B. vLLM, SGLang, MLX and l
 The file also refuses to import without mamba_ssm, for one symbol (`rmsnorm_fn`); the stub package in
 `cascade3-cartridges/stubs/` supplies it so the file imports on CPU, and does not fix the grouping.
 
-### vLLM 0.35 dropped `--mamba-cache-mode`; list `EngineArgs` fields to find current flags (cascade3-lane-server)
+### Prefix caching for Nemotron Mamba hybrids in vLLM 0.35: `--enable-prefix-caching --enable-mamba-shared-prefix-checkpoint` (cascade3-lane-server)
 
-Model cards for Nemotron hybrids (Cascade-3, 3.5 Lightning) give `--mamba-cache-mode align` with `--enable-prefix-caching`;
-vLLM 0.35.0 exits on it with `unrecognized arguments`. Its Mamba prefix-cache options are now `EngineArgs` fields such as
-`enable_mamba_shared_prefix_checkpoint`, `mamba_block_size` and `prefix_match_unit`. `vllm serve --help=all` printed nothing
-in a Modal container; `dataclasses.fields(vllm.engine.arg_utils.EngineArgs)` lists them. With prefix caching and the
-shared-prefix checkpoint on, Cascade-3 hit 0.81-0.86 of a second-turn prompt in cache on an L40S. Separately, the hub's
-Modal relay twice rejected a run with "`job.py` was modified during build process" right after the file was edited; the
-same upload ran once retried about 20 s later.
+Nemotron-H models (Cascade-3, Nemotron 3.5 Lightning and relatives) mix Mamba2 layers, which keep a running state, with a
+few attention layers. Their model cards serve them with `--enable-prefix-caching --mamba-cache-mode align`; vLLM 0.35.0
+exits on the second flag with `unrecognized arguments`. In 0.35 the Mamba prefix-cache settings are
+`--enable-mamba-shared-prefix-checkpoint`, `--mamba-block-size` and `--prefix-match-unit` (the CLI spelling of
+`EngineArgs` fields). To list a vLLM version's options inside a container, print
+`dataclasses.fields(vllm.engine.arg_utils.EngineArgs)`; `vllm serve --help=all` printed nothing on Modal.
+
+### The Modal relay can reject a run right after its script is edited (cascade3-lane-server)
+
+claude-workspace's `scripts/modal_relay.py` sends a job directory to a Cloudflare-hosted Modal client. Twice, a run
+started within seconds of editing the job script failed with "`<script>` was modified during build process"; the same
+upload succeeded when retried about 20 s later.
 
 ## Cache and measurement hygiene
 
