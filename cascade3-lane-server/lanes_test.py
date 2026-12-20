@@ -1,11 +1,20 @@
-"""End-to-end test of the deployed pi-lanes MCP server, run as a Modal client function.
+"""Tests of the pi-lanes MCP server.
+
+Unit tests of the row, event, role and write-policy logic run locally without Modal credentials
+(they import lanes.py, which needs the modal package installed):
+
+  python3 -m pytest -q lanes_test.py
+
+End-to-end tests run as Modal client functions against the deployed server:
 
   python3 /home/user/claude-workspace/scripts/modal_relay.py --dir . --out results/ -- \
-      run lanes_test.py::main --url https://<workspace>--pi-lanes-lanes-web.modal.run --lanes 8
+      run lanes_test.py::branches --url https://oaustegard--pi-lanes-front.us-east.modal.run
+  python3 /home/user/claude-workspace/scripts/modal_relay.py --dir . --out results/ -- \
+      run lanes_test.py::feedback --url https://oaustegard--pi-lanes-front.us-east.modal.run
 
-Starts one task per lane at once through the MCP tools, long-polls them, and writes
-results/lanes_test.json: per task the status, seconds, turns, tool calls, tokens, the final
-message and the diff.
+`feedback` starts a lane that must fail, checks that get_task shows its stderr, tool calls, stop
+reason, check tail and event log, then runs review and test roles against it.
+(`main` predates start_tasks and calls the removed start_task tool.)
 """
 import json
 import os
@@ -157,3 +166,345 @@ def branches(url: str, attempts: int = 3):
     with open("relay-out/branches_test.json", "w") as f:
         json.dump(res, f, indent=1)
     print({k: res[k] for k in ("wall_s", "polls", "caller_sent_chars", "caller_received_chars")})
+
+
+FEEDBACK_KEYS = ("exit_code", "stderr_tail", "last_tool_error", "tool_calls", "stop_reason", "check_tail", "log")
+
+
+@app.function(image=image, timeout=3600, secrets=[modal.Secret.from_name("pi-lanes-auth")])
+async def run_feedback(url: str) -> dict:
+    """A lane that fails on purpose (its check always exits 3 after printing 25 lines), then a
+    review lane and a test lane that read its commit. Returns the rows and a list of problems."""
+    import time
+
+    import aiohttp
+
+    hdr = {"Authorization": f"Bearer {os.environ['PI_LANES_TOKEN']}",
+           "Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+
+    async def call(s, name, args):
+        body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}
+        async with s.post(f"{url}/mcp", json=body, headers=hdr) as r:
+            txt = await r.text()
+        return json.loads(json.loads(txt)["result"]["content"][0]["text"])
+
+    async def wait(s, ids):
+        done = {}
+        while len(done) < len(ids):
+            w = await call(s, "wait_all", {"job_ids": [j for j in ids if j not in done], "wait_s": 50})
+            done |= {r["job_id"]: r for r in w["done"]}
+        return done
+
+    problems = []
+    t0 = time.time()
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3000)) as s:
+        sb = await call(s, "sandbox_repo", {})
+        check = "for i in $(seq 1 25); do echo check line $i; done; echo deliberate failure >&2; exit 3"
+        a = await call(s, "start_tasks", {"repo": sb["repo"], "ref": "main", "check": check,
+                                          "tasks": ["make test_mean in test_calc.py pass by fixing calc.py"]})
+        fail_id = a["job_ids"][0]
+        rows = await wait(s, [fail_id])
+        full = await call(s, "get_task", {"job_id": fail_id})
+        for k in FEEDBACK_KEYS:
+            if k not in full:
+                problems.append(f"get_task lacks {k}")
+        if full.get("result") != "fail":
+            problems.append(f"result {full.get('result')} for a check that exits 3")
+        if "check line 25" not in full.get("check_tail", "") or "check line 6" not in full.get("check_tail", ""):
+            problems.append("check_tail does not hold the last 20 lines")
+        if "check line 5\n" in full.get("check_tail", "") + "\n":
+            problems.append("check_tail holds more than 20 lines")
+        if not full.get("tool_calls"):
+            problems.append("no tool calls recorded")
+        if "fail" in rows and "stderr_tail" not in rows[fail_id]:
+            problems.append("wait_all row of a failed lane lacks stderr_tail")
+        async with s.get(f"{url}/log/{fail_id}", headers=hdr) as r:
+            log = (await r.text()).splitlines() if r.status == 200 else []
+        if not log:
+            problems.append("no event log at /log/<job_id>")
+        else:
+            last = json.loads(log[-1])
+            if last.get("type") != "pi_lanes_harness" or "deliberate failure" not in last.get("check_output", ""):
+                problems.append(f"log does not end with the harness record: {log[-1][:200]}")
+            if not any('"message_end"' in ln for ln in log):
+                problems.append("log has no message_end events")
+
+        follow = []
+        if full.get("branch"):
+            r = await call(s, "start_tasks", {"repo": "", "role": "review", "target": fail_id,
+                                              "tasks": ["review the change to calc.py for correctness"]})
+            t = await call(s, "start_tasks", {"repo": "", "role": "test", "target": fail_id,
+                                              "check": "python3 -m pytest -q",
+                                              "tasks": ["add tests for mean() of one number and of negative numbers"]})
+            follow = r.get("job_ids", []) + t.get("job_ids", [])
+            if len(follow) != 2:
+                problems.append(f"role lanes did not start: {r} {t}")
+        else:
+            problems.append("the failing lane left no commit, so the role lanes were not run")
+        roles = await wait(s, follow) if follow else {}
+        for jid in list(roles):
+            full_r = await call(s, "get_task", {"job_id": jid})
+            roles[jid] = full_r
+            tools = set(full_r.get("tool_calls") or {})
+            if full_r.get("role") == "review":
+                if tools & {"edit", "write"}:
+                    problems.append(f"review lane used {tools}")
+                if full_r.get("branch") or not full_r.get("report"):
+                    problems.append("review lane made a commit or no report")
+            if full_r.get("role") == "test":
+                import re as _re
+                bad = [f for f in full_r.get("files", []) if not _re.search(r"(^|/)test_[^/]*$|(^|/)tests?/", f)]
+                if bad:
+                    problems.append(f"test lane committed non-test files {bad}")
+    return {"wall_s": round(time.time() - t0, 1), "failing": full, "roles": roles, "problems": problems}
+
+
+@app.local_entrypoint()
+def feedback(url: str):
+    res = run_feedback.remote(url)
+    os.makedirs("relay-out", exist_ok=True)
+    with open("relay-out/feedback_test.json", "w") as f:
+        json.dump(res, f, indent=1)
+    f = res["failing"]
+    print({k: f.get(k) for k in ("result", "exit_code", "stop_reason", "stop_reasons", "tool_calls", "tool_errors")})
+    print("stderr_tail:", (f.get("stderr_tail") or "")[-300:])
+    print("problems:", res["problems"] or "none")
+    if res["problems"]:
+        raise SystemExit(1)
+
+
+# ---- local unit tests: python3 -m pytest -q lanes_test.py ----
+
+def _ev(**kw):
+    return json.dumps(kw)
+
+
+def test_summarize_events_records_stops_errors_and_tools():
+    import lanes
+
+    lines = [
+        _ev(type="session", version=3),
+        _ev(type="tool_execution_end", toolName="read", isError=False, result={"content": []}),
+        _ev(type="message_end", message={"role": "assistant", "stopReason": "toolUse", "usage": {"input": 10, "output": 5},
+                                         "content": [{"type": "text", "text": "looking"}]}),
+        _ev(type="turn_end"),
+        _ev(type="tool_execution_end", toolName="write", isError=True,
+            result={"content": [{"type": "text", "text": "Validation failed: content is required"}]}),
+        _ev(type="message_end", message={"role": "assistant", "stopReason": "length",
+                                         "usage": {"input": 20, "output": 32768},
+                                         "content": [{"type": "toolCall", "name": "write"}]}),
+        _ev(type="turn_end"),
+        _ev(type="compaction_end", reason="overflow", aborted=False),
+        _ev(type="message_end", message={"role": "assistant", "stopReason": "error", "errorMessage": "400 context too long",
+                                         "content": []}),
+        "not json",
+        "[1, 2]",
+    ]
+    s = lanes.summarize_events(lines)
+    assert s["turns"] == 2
+    assert s["tool_calls"] == {"read": 1, "write": 1}
+    assert s["tool_errors"] == {"write": 1}
+    assert s["last_tool_error"] == "write: Validation failed: content is required"
+    assert s["stop_reason"] == "error" and s["error_message"] == "400 context too long"
+    assert s["stop_reasons"] == {"toolUse": 1, "length": 1, "error": 1}
+    assert s["compactions"] == 1
+    assert s["usage"] == {"input": 30, "output": 32773}
+    assert s["final_message"] == "looking"
+
+
+def test_summarize_events_failed_retry_sets_error():
+    import lanes
+
+    s = lanes.summarize_events([_ev(type="message_end", message={"role": "assistant", "stopReason": "stop", "content": []}),
+                                _ev(type="auto_retry_end", success=False, finalError="503")])
+    assert s["error_message"] == "retries failed: 503" and s["final_message"] == ""
+
+
+def test_tail_keeps_last_20_lines_capped():
+    import lanes
+
+    text = "\n".join(f"line {i}" for i in range(1, 31)) + "\n"
+    t = lanes.tail(text)
+    assert t.splitlines()[0] == "line 11" and t.splitlines()[-1] == "line 30"
+    assert len(lanes.tail("x" * 5000)) == 1500
+    assert lanes.tail("") == "" and lanes.tail(None) == ""
+
+
+def _failed_job(**kw):
+    return {"status": "done", "role": "implement", "result": "fail", "summary": "", "check_tail": "a\nb\nNode.js v22.24.0",
+            "exit_code": 0, "stop_reason": "length", "stop_reasons": {"toolUse": 5, "length": 1},
+            "tool_calls": {"read": 4, "write": 1}, "tool_errors": {"write": 1}, "last_tool_error": "write: cut off",
+            "stderr_tail": "Warning: x", "final_message": "", "usage": {"input": 1, "output": 2}, "turns": 6,
+            "compactions": 0, "files": [], "branch": None, "log_bytes": 100, "seconds": 3.0} | kw
+
+
+def test_row_of_failed_lane_carries_diagnostics():
+    import lanes
+
+    r = lanes.row("0123456789ab", _failed_job(), "https://h")
+    for k in ("stop_reason", "stop_reasons", "tool_calls", "tool_errors", "exit_code", "stderr_tail",
+              "last_tool_error", "usage", "turns", "log"):
+        assert k in r, k
+    assert r["check_tail"].endswith("Node.js v22.24.0") and r["check_tail"].startswith("a\n")
+    assert "compactions" not in r
+    assert r["log"].endswith("https://h/log/0123456789ab") and "$PI_LANES_TOKEN" in r["log"]
+
+
+def test_row_of_passing_lane_stays_compact():
+    import lanes
+
+    job = _failed_job(result="pass", stop_reason="stop", final_message="RESULT: pass - ok", check_tail="x\n1 passed",
+                      exit_code=0, branch="lanes/0123456789ab")
+    r = lanes.row("0123456789ab", job, "https://h")
+    assert "stderr_tail" not in r and "last_tool_error" not in r
+    assert r["check_tail"] == "1 passed" and "fetch" in r
+    full = lanes.row("0123456789ab", job | {"stderr_tail": ""}, "https://h", full=True)
+    assert full["stderr_tail"] == "" and full["exit_code"] == 0 and full["final_message"] == "RESULT: pass - ok"
+    assert full["check_tail"] == "x\n1 passed"
+
+
+def test_row_of_read_only_role_has_report_not_final_message():
+    import lanes
+
+    job = _failed_job(role="review", result="pass", stop_reason="stop", final_message="finding\nRESULT: pass - fine")
+    r = lanes.row("0123456789ab", job, "https://h", full=True)
+    assert r["report"].endswith("RESULT: pass - fine") and "final_message" not in r and r["role"] == "review"
+
+
+def test_token_budget_invariants():
+    import lanes
+
+    model = json.loads(lanes.MODELS_JSON)["providers"]["lane"]["models"][0]
+    reserve = json.loads(lanes.SETTINGS_JSON)["compaction"]["reserveTokens"]
+    assert model["maxTokens"] == lanes.MAX_OUT > 16384
+    assert reserve > lanes.MAX_OUT  # else a request can exceed the context window before compaction
+    assert model["contextWindow"] - reserve > 65536
+    assert str(lanes.MAX_OUT) in lanes.PARTS_RULE and str(lanes.MAX_OUT) in lanes.INSTRUCTIONS
+
+
+def test_roles_tools_and_templates():
+    import lanes
+
+    assert set(lanes.ROLES) == {"implement", "test", "review", "security", "ideate"}
+    for name, r in lanes.ROLES.items():
+        tools = set(r["tools"].split(","))
+        assert {"read", "bash", "grep", "find", "ls"} <= tools, name
+        assert r["writes"] in ("all", "tests", "none"), name
+        assert ("edit" in tools or "write" in tools) == (r["writes"] != "none"), name
+        assert "{task}" in r["template"] and "{context}" in r["template"], name
+        assert "RESULT:" in r["template"], name
+    p = lanes.build_prompt("review", "check {weird} braces", "The work to read is lane x.")
+    assert "Task: check {weird} braces" in p and "The work to read is lane x." in p and "{context}" not in p
+    assert "{context}" not in lanes.build_prompt("implement", "t") and "Task: t" in lanes.build_prompt("implement", "t")
+
+
+def test_is_test_path():
+    import lanes
+
+    yes = ["tests/test_a.py", "test_calc.py", "pkg/tests/x.py", "a/b_test.go", "src/x.test.ts", "web/a.spec.js",
+           "__tests__/a.js", "conftest.py", "src/FooTest.java", "spec/a_spec.rb"]
+    no = ["calc.py", "src/testing.py", "contest.py", "README.md", "src/latest.py", "attest/x.py"]
+    assert [p for p in yes if not lanes.is_test_path(p)] == []
+    assert [p for p in no if lanes.is_test_path(p)] == []
+
+
+def test_resolve_target():
+    import lanes
+
+    lane = {"status": "done", "repo": "https://github.com/o/r", "branch": "lanes/0123456789ab", "base_sha": "f" * 40}
+    f, e = lanes.resolve_target("0123456789ab", "", "", lambda _: lane)
+    assert e is None and f["repo"] == lane["repo"] and f["ref"] == "f" * 40
+    assert f["target_bundle"] == "/bundles/0123456789ab.bundle" and f["target_branch"] == "lanes/0123456789ab"
+    assert lanes.resolve_target("0123456789ab", "", "", lambda _: None)[1].startswith("unknown target")
+    assert "no commit" in lanes.resolve_target("0123456789ab", "", "", lambda _: lane | {"branch": None})[1]
+    assert "empty repository" in lanes.resolve_target("0123456789ab", "", "", lambda _: lane | {"repo": ""})[1]
+    assert lanes.resolve_target("wip/x", "https://github.com/o/r", "main", None) == (
+        {"target": "wip/x", "repo": "https://github.com/o/r", "ref": "main"}, None)
+    assert lanes.resolve_target("wip/x", "", "", None)[0] is None
+    assert lanes.resolve_target("", "r", "", None) == ({}, None)
+
+
+def _repo(tmp_path):
+    import subprocess
+
+    d = tmp_path / "r"
+    d.mkdir()
+    for name, body in {"calc.py": "a\n", "old.py": "o\n", "gone.py": "g\n", "test_calc.py": "t\n"}.items():
+        (d / name).write_text(body)
+    for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.email=a@b", "-c", "user.name=a", "commit", "-q", "-m", "s"]):
+        subprocess.run(["git", *cmd], cwd=d, check=True)
+    (d / "calc.py").write_text("changed\n")
+    (d / "new.py").write_text("n\n")
+    (d / "old.py").rename(d / "renamed.py")
+    (d / "gone.py").unlink()
+    (d / "test_calc.py").write_text("t2\n")
+    (d / "tests").mkdir()
+    (d / "tests" / "test_new.py").write_text("n\n")
+    return d
+
+
+async def _git(*args, cwd=None):
+    import asyncio
+
+    p = await asyncio.create_subprocess_exec("git", *args, cwd=cwd, stdout=asyncio.subprocess.PIPE,
+                                             stderr=asyncio.subprocess.STDOUT)
+    out, _ = await p.communicate()
+    return p.returncode, out.decode()
+
+
+def test_enforce_writes_tests_reverts_outside_test_paths(tmp_path):
+    import asyncio
+    import subprocess
+
+    import lanes
+
+    d = _repo(tmp_path)
+    got = asyncio.run(lanes.enforce_writes(_git, str(d), "tests"))
+    assert sorted(got["reverted"]) == ["calc.py", "gone.py", "new.py", "old.py", "renamed.py"]
+    staged = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=d, capture_output=True, text=True).stdout.split()
+    assert sorted(staged) == ["test_calc.py", "tests/test_new.py"]
+    assert (d / "calc.py").read_text() == "a\n" and (d / "old.py").exists() and (d / "gone.py").exists()
+    assert not (d / "new.py").exists() and not (d / "renamed.py").exists()
+
+
+def test_enforce_writes_none_discards_everything(tmp_path):
+    import asyncio
+    import subprocess
+
+    import lanes
+
+    d = _repo(tmp_path)
+    got = asyncio.run(lanes.enforce_writes(_git, str(d), "none"))
+    assert "calc.py" in got["stray_files"] and "tests/test_new.py" in got["stray_files"]
+    st = subprocess.run(["git", "status", "--porcelain"], cwd=d, capture_output=True, text=True).stdout
+    assert st == ""
+    assert asyncio.run(lanes.enforce_writes(_git, str(d), "none")) == {}
+    assert asyncio.run(lanes.enforce_writes(_git, str(d), "all")) == {}
+
+
+def test_write_log_ends_with_harness_record(tmp_path, monkeypatch):
+    import lanes
+
+    monkeypatch.setattr(lanes, "LOGS", str(tmp_path))
+    out = (_ev(type="message_update", d="x" * 50) + "\n" + _ev(type="message_end", message={}) + "\n").encode()
+    n = lanes.write_log("0123456789ab", out, b"boom on stderr", "check said no", {"role": "test", "exit_code": 1})
+    lines = (tmp_path / "0123456789ab.jsonl").read_text().splitlines()
+    assert n == (tmp_path / "0123456789ab.jsonl").stat().st_size and len(lines) == 3
+    last = json.loads(lines[-1])
+    assert last["type"] == "pi_lanes_harness" and last["stderr"] == "boom on stderr"
+    assert last["check_output"] == "check said no" and last["exit_code"] == 1
+    monkeypatch.setattr(lanes, "MAX_LOG", 60)  # over the cap, the deltas go first
+    lanes.write_log("0123456789ab", out, b"", "", {})
+    lines = (tmp_path / "0123456789ab.jsonl").read_text().splitlines()
+    assert [json.loads(ln)["type"] for ln in lines] == ["message_end", "pi_lanes_harness"]
+
+
+def test_write_log_cut_keeps_whole_lines(tmp_path, monkeypatch):
+    import lanes
+
+    monkeypatch.setattr(lanes, "LOGS", str(tmp_path))
+    monkeypatch.setattr(lanes, "MAX_LOG", 100)
+    out = "".join(_ev(type="tool_execution_end", n=i) + "\n" for i in range(20)).encode()
+    lanes.write_log("0123456789ab", out, b"", "", {})
+    lines = (tmp_path / "0123456789ab.jsonl").read_text().splitlines()
+    assert all(json.loads(ln) for ln in lines) and json.loads(lines[-2])["n"] == 19

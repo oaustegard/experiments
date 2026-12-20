@@ -18,15 +18,26 @@ read-only GITHUB_TOKEN (Modal secret `pi-lanes-github`) lets it clone private re
 Diffs come back inline only on request, or when no bundle could be made.
 
 MCP tools:
-  start_tasks(repo, tasks, ref="", attempts=1, check="")  -> job ids, one call for many lanes
+  start_tasks(repo, tasks, ref="", attempts=1, check="", role="implement", target="")
+                                  -> job ids, one call for many lanes
   wait_all(job_ids, wait_s=50)   -> one compact row per finished job, plus the ids still running
-  get_task(job_id, include_diff=False)
+  get_task(job_id, include_diff=False)   -> the row plus stderr, the last tool error, the final message
   list_tasks()
   warm(hours=0)                   start the GPU now; hours > 0 keeps it warm that long
   sandbox_repo()                  a bare repository with a failing test, for trials
 
+Roles (ROLES below; templates are written to /opt/pi-agent/roles/<role>.md): implement (the
+default) edits anything; test may only leave changes under test paths (the harness reverts the
+rest); review, security and ideate get read-only tools and return a report instead of a commit.
+`target` (a lane job id, or a git ref) is checked out for the lane to read.
+
+Failure feedback: each row carries the exit code, the stop reason of the last model reply
+(`length` means a reply hit maxTokens), tool-call and tool-error counts, and the last 20 lines of
+the check. Every lane's pi JSONL event stream, plus a closing `pi_lanes_harness` record with the
+full stderr and check output, is served at GET /log/<job_id>; the row's `log` command fetches it.
+
 Auth: `Authorization: Bearer <token>` or `?key=<token>` (Modal secret `pi-lanes-auth`), for the
-MCP endpoint and the bundle route alike. pi runs as the unprivileged user `lane`, whose
+MCP endpoint and the bundle and log routes alike. pi runs as the unprivileged user `lane`, whose
 environment holds no token; git runs in root-owned processes that get the read token through
 environment variables, never on a command line.
 
@@ -64,8 +75,16 @@ PI_DIR = "/opt/pi-agent"
 EXCLUDES = "/opt/lane-excludes"
 BUNDLES = "/bundles"
 BARE = f"{BUNDLES}/sandbox"
+LOGS = f"{BUNDLES}/logs"
 URL = "https://oaustegard--pi-lanes-front.us-east.modal.run"
 INLINE_DIFF = 20_000
+MAX_LOG = 32 * 1024 * 1024
+JOB_ID = r"[0-9a-f]{12}"
+# One reply (thinking included) may use MAX_OUT tokens. pi starts compacting when free context
+# falls below reserveTokens, so the reserve must exceed MAX_OUT or a long conversation sends a
+# request whose input plus max_tokens is over the 131072-token window, which vLLM rejects.
+MAX_OUT = 32768
+SETTINGS_JSON = '{"compaction": {"reserveTokens": 40960}}\n'
 MODELS_JSON = """{
   "providers": {
     "lane": {
@@ -76,7 +95,7 @@ MODELS_JSON = """{
         "id": "nemotron-cascade-3",
         "reasoning": true,
         "contextWindow": 131072,
-        "maxTokens": 16384,
+        "maxTokens": 32768,
         "compat": {
           "thinkingFormat": "chat-template",
           "chatTemplateKwargs": {"enable_thinking": "$thinking.enabled"},
@@ -88,20 +107,147 @@ MODELS_JSON = """{
   }
 }
 """
-TEMPLATE = """You are working in a git repository in the current directory.
-
-Task: {task}
+PARTS_RULE = f"""- Write a file longer than about 200 lines in parts: create it with the first part, then add
+  the rest with further edit calls. One reply, thinking included, is cut off at {MAX_OUT} tokens,
+  and a tool call cut off that way is lost."""
+READ_ONLY_RULE = """- You can read files and run commands, but do not change, create or delete any file, with
+  bash or otherwise; anything you leave in the working tree is discarded."""
+WRITE_TOOLS = "read,bash,edit,write,grep,find,ls"
+READ_TOOLS = "read,grep,find,ls,bash"
+# Each role is a prompt template ({task} and {context} are filled in per lane), a pi --tools
+# allowlist, and what the harness keeps of the working tree: "all", "tests" (changes outside test
+# paths are reverted) or "none" (a report only). The worker writes each template to
+# {PI_DIR}/roles/<role>.md, root-owned, for reading on the box; prompts are built from this dict.
+ROLES = {
+    "implement": {"tools": WRITE_TOOLS, "writes": "all", "template": f"""\
+You are working in a git repository in the current directory.
+{{context}}
+Task: {{task}}
 
 Rules:
 - Make the smallest change that does the task. Do not touch unrelated files.
 - If the repository has tests related to your change, run them; install a missing test
   dependency with pip if you need one. If the task names a test, make it pass.
 - Do not commit; the harness commits your working tree when you finish.
+{PARTS_RULE}
 - End your final message with one line of exactly this form:
   RESULT: <pass|fail|none> - <one sentence on what you changed and how you checked it>
   where pass means the relevant tests ran and passed, fail means they ran and failed,
   and none means there were no tests to run.
-"""
+"""},
+    "test": {"tools": WRITE_TOOLS, "writes": "tests", "template": f"""\
+You are writing tests in a git repository in the current directory.
+{{context}}
+Task: {{task}}
+
+Rules:
+- Write or change test files only: files under a tests/, test/, __tests__/ or spec/ directory,
+  or named like test_*.py, *_test.py, *_test.go, *.test.js, *.spec.ts or conftest.py. Do not
+  change the code under test; the harness reverts every change outside test paths.
+- Follow the repository's existing test layout and framework. Run the tests you wrote; install a
+  missing test dependency with pip if you need one.
+- A test that fails because the code is wrong is a finding, not something to fix: keep it,
+  and say which test fails and why.
+- Do not commit; the harness commits your working tree when you finish.
+{PARTS_RULE}
+- End your final message with one line of exactly this form:
+  RESULT: <pass|fail|none> - <one sentence on what the tests cover and how they ran>
+  where pass means the new tests ran and passed, fail means at least one ran and failed,
+  and none means they could not be run.
+"""},
+    "review": {"tools": READ_TOOLS, "writes": "none", "template": f"""\
+You are reviewing code in a git repository in the current directory.
+{{context}}
+Task: {{task}}
+
+Rules:
+{READ_ONLY_RULE}
+- Read the change and the code around it; run the tests if that helps you judge it.
+- Report only real problems, most severe first. For each: the file and line, what is wrong, and
+  a concrete case where it fails (this input or state gives this wrong result). Leave out style
+  and taste unless the task asks for them.
+- Say what must change, not a rewrite.
+- End your final message with one line of exactly this form:
+  RESULT: <pass|fail|none> - <one sentence verdict>
+  where pass means no blocking problem, fail means at least one blocking problem, and none
+  means there was nothing to review.
+"""},
+    "security": {"tools": READ_TOOLS, "writes": "none", "template": f"""\
+You are auditing the security of code in a git repository in the current directory.
+{{context}}
+Task: {{task}}
+
+Rules:
+{READ_ONLY_RULE}
+- Look for ways an attacker or a careless caller could cause harm: injection (shell, SQL, path,
+  template), secrets in code or logs, missing authentication or authorization checks, unsafe
+  deserialization, unbounded resource use, and trust in input that should be checked.
+- Report only issues you can tie to code, most severe first. For each: severity
+  (critical/high/medium/low), the file and line, and how it would be exploited, step by step.
+- End your final message with one line of exactly this form:
+  RESULT: <pass|fail|none> - <one sentence verdict>
+  where pass means no issue of medium severity or worse, fail means at least one, and none
+  means there was nothing to audit.
+"""},
+    "ideate": {"tools": READ_TOOLS, "writes": "none", "template": f"""\
+You are proposing ideas for a git repository in the current directory.
+{{context}}
+Task: {{task}}
+
+Rules:
+{READ_ONLY_RULE}
+- Read enough of the code to ground each idea in it.
+- Propose three to seven distinct ideas, best first. For each: what it is, the files it would
+  touch, a rough size (small, medium, large), and the main risk.
+- End your final message with one line of exactly this form:
+  RESULT: none - <one sentence naming the idea you would do first>
+"""},
+}
+# Paths the test role may change.
+TEST_PATH = re.compile(
+    r"(^|/)(tests?|__tests__|specs?|testdata|fixtures)/"
+    r"|(^|/)(test_[^/]*|[^/]*_test\.[^/]+|[^/]*\.(test|spec)\.[^/]+|conftest\.py|[^/]*Tests?\.(java|kt|cs|swift))$")
+
+
+def is_test_path(path):
+    return bool(TEST_PATH.search(path))
+
+
+def build_prompt(role, task, context="", template=None):
+    """The lane's first message: the role's template with the task and target context filled in.
+    Plain replacement, so braces in a task or an edited template file are safe."""
+    t = template if template is not None else ROLES[role]["template"]
+    return t.replace("{context}", f"\n{context}\n" if context else "").replace("{task}", task)
+
+
+async def enforce_writes(git, cwd, writes):
+    """Apply a role's write policy to the working tree, staged. `git(*args, cwd=)` returns
+    (returncode, output). "none" discards every change and reports it as stray_files; "tests"
+    reverts changes outside test paths and lists them as reverted; "all" leaves the tree alone.
+    Returns the fields to record."""
+    if writes == "all":
+        return {}
+    await git("add", "-A", cwd=cwd)
+    _, files = await git("-c", "core.quotePath=false", "diff", "--cached", "--no-renames", "--name-only", cwd=cwd)
+    files = files.splitlines()
+    if writes == "none":
+        await git("reset", "-q", "--hard", cwd=cwd)
+        await git("clean", "-qfdx", cwd=cwd)
+        return {"stray_files": files[:50]} if files else {}
+    if writes == "tests":
+        outside = [f for f in files if not is_test_path(f)]
+        for f in outside:
+            if (await git("cat-file", "-e", f"HEAD:{f}", cwd=cwd))[0] == 0:
+                await git("checkout", "-q", "HEAD", "--", f, cwd=cwd)  # modified or deleted
+            else:
+                await git("rm", "-q", "-f", "--", f, cwd=cwd)  # added
+        return {"reverted": outside[:50]} if outside else {}
+    return {}
+
+
+def tail(text, lines=20, chars=1500):
+    """The last `lines` lines of text, at most `chars` characters."""
+    return "\n".join((text or "").strip().splitlines()[-lines:])[-chars:]
 SERVE = [
     "vllm", "serve", MP, "--served-model-name", "nemotron-cascade-3", "--host", "127.0.0.1", "--port", "8000",
     "--dtype", "bfloat16", "--quantization", "fp8", "--gpu-memory-utilization", "0.90",
@@ -131,11 +277,22 @@ Workflow (every input and output goes by git reference; never paste code into an
    `fetch` command.
 4. For a row you want, run its `fetch` command (it needs PI_LANES_TOKEN in the environment, or
    a proxy that adds the token), review `git diff HEAD lanes/<job_id>`, then merge. Among passing
-   attempts, prefer the smallest diffstat. For a failed row, read check_tail and summary, then
-   retry with a sharper task or do it yourself.
+   attempts, prefer the smallest diffstat.
 
-get_task(job_id,
-include_diff=True) returns the patch inline when you need it; sandbox_repo() makes a test repo.
+Roles: start_tasks(role=...) picks a prompt and a tool set. implement (default) edits anything.
+test may only leave changes under test paths; the rest is reverted and listed in `reverted`.
+review, security and ideate get read-only tools (read, grep, find, ls, bash), make no commit and
+return their findings as `report`. Give them target="<job_id>" to read a lane's commit (diffed
+against its start), or target="<branch or SHA>" to read that ref (diffed against ref, if given).
+implement and test take a target too and build on it; fetch the target lane's branch before
+theirs, since their bundle starts from its commit.
+
+When a lane fails, the row says why: check_tail (last 20 lines of your check), exit_code,
+stop_reason of the model's last reply (length = cut off at the 32768-token reply cap; error =
+the request failed, see error_message), tool_calls and tool_errors by tool, and, when something
+looks wrong, stderr_tail and last_tool_error. get_task(job_id) always has those, plus the final
+message; include_diff=True adds the patch. Each row's `log` command downloads the lane's full pi
+event stream (JSONL). Retry with a sharper task, or do it yourself. sandbox_repo() makes a test repo.
 """
 SANDBOX_FILES = {
     "calc.py": 'def add(a, b):\n    return a + b\n\n\ndef mean(xs):\n    return sum(xs) / len(xs) + 1\n',
@@ -145,14 +302,18 @@ SANDBOX_FILES = {
 
 
 def summarize_events(lines):
-    """Turn pi's JSONL event stream into counts and the final assistant text."""
+    """Turn pi's JSONL event stream into counts, the stop reasons of the model's replies, the
+    last tool error and the final assistant text."""
     import json
 
-    turns, tools, final, usage = 0, {}, "", {"input": 0, "output": 0}
+    turns, tools, errs, final, usage = 0, {}, {}, "", {"input": 0, "output": 0}
+    stops, stop, err_msg, tool_err, compactions = {}, "", "", "", 0
     for ln in lines:
         try:
             ev = json.loads(ln)
         except ValueError:
+            continue
+        if not isinstance(ev, dict):
             continue
         t = ev.get("type")
         if t == "turn_end":
@@ -160,15 +321,33 @@ def summarize_events(lines):
         elif t == "tool_execution_end":
             name = ev.get("toolName", "?")
             tools[name] = tools.get(name, 0) + 1
+            if ev.get("isError"):
+                errs[name] = errs.get(name, 0) + 1
+                res = ev.get("result")
+                body = res.get("content") if isinstance(res, dict) else res
+                if isinstance(body, list):
+                    body = " ".join(c.get("text", "") for c in body if isinstance(c, dict))
+                tool_err = f"{name}: {body}"[:500]
         elif t == "message_end":
             msg = ev.get("message") or {}
             if msg.get("role") == "assistant":
                 for k in usage:
                     usage[k] += (msg.get("usage") or {}).get(k, 0) or 0
+                stop = msg.get("stopReason") or "?"
+                stops[stop] = stops.get(stop, 0) + 1
+                err_msg = (msg.get("errorMessage") or "")[:500]
                 text = [c.get("text", "") for c in msg.get("content") or [] if isinstance(c, dict) and c.get("type") == "text"]
                 if any(text):
                     final = "".join(text)
-    return {"turns": turns, "tool_calls": tools, "final_message": final, "usage": usage}
+        elif t == "auto_retry_end" and not ev.get("success"):
+            err_msg = f"retries failed: {ev.get('finalError') or ''}"[:500]
+        elif t == "compaction_end":
+            compactions += 1
+            if ev.get("errorMessage"):
+                err_msg = f"compaction failed: {ev['errorMessage']}"[:500]
+    return {"turns": turns, "tool_calls": tools, "tool_errors": errs, "last_tool_error": tool_err,
+            "stop_reason": stop, "stop_reasons": stops, "error_message": err_msg, "compactions": compactions,
+            "final_message": final, "usage": usage}
 
 
 def parse_result(final):
@@ -203,14 +382,22 @@ class Lanes:
         import subprocess
         import urllib.request
 
-        os.makedirs(PI_DIR, exist_ok=True)
+        os.makedirs(f"{PI_DIR}/roles", exist_ok=True)
         with open(f"{PI_DIR}/models.json", "w") as f:
             f.write(MODELS_JSON)
+        with open(f"{PI_DIR}/settings.json", "w") as f:
+            f.write(SETTINGS_JSON)
+        for name, r in ROLES.items():
+            with open(f"{PI_DIR}/roles/{name}.md", "w") as f:
+                f.write(r["template"])
         with open(EXCLUDES, "w") as f:
             f.write("__pycache__/\n*.pyc\n.pytest_cache/\n.venv/\nnode_modules/\n*.egg-info/\n")
+        # pi (user lane) owns its config dir; the role templates stay root's, so one lane cannot
+        # rewrite the prompt of the next
         shutil.chown(PI_DIR, "lane", "lane")
         for fn in os.listdir(PI_DIR):
-            shutil.chown(os.path.join(PI_DIR, fn), "lane", "lane")
+            if fn != "roles":
+                shutil.chown(os.path.join(PI_DIR, fn), "lane", "lane")
         tok = os.environ.get("GITHUB_TOKEN", "")
         self.gh_token = tok if tok.startswith(("github_pat_", "ghp_", "ghs_")) else ""
         self.t0 = time.time()
@@ -238,30 +425,63 @@ class Lanes:
         out, _ = await asyncio.wait_for(p.communicate(), timeout)
         return p.returncode, out.decode(errors="replace")
 
-    async def run_job(self, job_id, task, repo, ref, thinking, timeout_s, check=""):
+    async def run_job(self, spec):
+        """One lane: clone, check out ref (and target), run pi in its role, enforce the role's write
+        policy, run the check, commit, bundle, and save the event log. `spec` is a job dict made
+        by the front door's start_tasks."""
         import asyncio
         import shutil
         import tempfile
 
+        job_id, task, repo, ref = spec["job_id"], spec["task"], spec["repo"], spec["ref"]
+        role = spec.get("role") or "implement"
+        target, check = spec.get("target") or "", spec.get("check") or ""
         job = self.jobs[job_id]
         work = tempfile.mkdtemp(prefix=f"lane-{job_id}-")
         cwd = os.path.join(work, "repo")
+        out = err = b""
+        cout = ""
         try:
             if repo:
-                rc, out = await self.git("clone", "--depth", "50", "--no-single-branch", repo, cwd)
+                rc, o = await self.git("clone", "--depth", "50", "--no-single-branch", repo, cwd)
                 if rc:
-                    raise RuntimeError(f"git clone failed: {out[-1500:]}")
+                    raise RuntimeError(f"git clone failed: {o[-1500:]}")
                 if ref:
-                    rc, out = await self.git("fetch", "--depth", "50", "origin", ref, cwd=cwd)
-                    rc2, out2 = await self.git("checkout", "-q", "FETCH_HEAD" if rc == 0 else ref, cwd=cwd)
+                    rc, o = await self.git("fetch", "--depth", "50", "origin", ref, cwd=cwd)
+                    rc2, o2 = await self.git("checkout", "-q", "FETCH_HEAD" if rc == 0 else ref, cwd=cwd)
                     if rc2:
-                        raise RuntimeError(f"cannot check out {ref}: {(out + out2)[-1500:]}")
+                        raise RuntimeError(f"cannot check out {ref}: {(o + o2)[-1500:]}")
             else:
                 os.makedirs(cwd)
                 await self.git("init", "-q", cwd=cwd)
                 await self.git("commit", "-q", "--allow-empty", "-m", "empty", cwd=cwd)
             for k, v in (("user.email", "lane@pi-lanes"), ("user.name", "pi-lanes"), ("core.excludesFile", EXCLUDES)):
                 await self.git("config", k, v, cwd=cwd)
+            _, start = await self.git("rev-parse", "HEAD", cwd=cwd)
+            start = start.strip()
+            context = ""
+            if spec.get("target_bundle"):
+                # a lane's commit: fetch it from its bundle; its prerequisite is the commit checked out above
+                rc, o = await self.git("fetch", "-q", spec["target_bundle"], spec["target_branch"], cwd=cwd)
+                rc2, o2 = await self.git("checkout", "-q", "FETCH_HEAD", cwd=cwd) if rc == 0 else (rc, "")
+                if rc or rc2:
+                    raise RuntimeError(f"cannot read lane {target}: {(o + o2)[-1500:]}")
+                _, stat = await self.git("diff", "--shortstat", start, "HEAD", cwd=cwd)
+                context = (f"The work to read is lane {target}'s change, checked out here: run "
+                           f"`git diff {start[:12]} HEAD` to see it ({stat.strip() or 'no changes'}).")
+            elif target:
+                rc, o = await self.git("fetch", "--depth", "50", "origin", target, cwd=cwd)
+                rc2, o2 = await self.git("checkout", "-q", "FETCH_HEAD" if rc == 0 else target, cwd=cwd)
+                if rc2:
+                    raise RuntimeError(f"cannot check out target {target}: {(o + o2)[-1500:]}")
+                if ref:
+                    rc, mb = await self.git("merge-base", start, "HEAD", cwd=cwd)
+                    base = mb.strip() if rc == 0 else start
+                    _, stat = await self.git("diff", "--shortstat", base, "HEAD", cwd=cwd)
+                    context = (f"The work to read is `{target}`, checked out here: run `git diff {base[:12]} HEAD` "
+                               f"to see its changes against `{ref}` ({stat.strip() or 'no changes'}).")
+                else:
+                    context = f"The code to read is `{target}`, checked out here."
             _, base = await self.git("rev-parse", "HEAD", cwd=cwd)
             job["base_sha"] = base.strip()
             ch = await asyncio.create_subprocess_exec("chown", "-R", "lane:lane", work)
@@ -271,11 +491,12 @@ class Lanes:
             await self.save(job_id)
             env = {"PATH": os.environ["PATH"], "HOME": work, "PI_CODING_AGENT_DIR": PI_DIR, "LANG": "C.UTF-8"}
             cmd = ["pi", "--mode", "json", "--no-session", "--provider", "lane", "--model", "nemotron-cascade-3",
-                   "--thinking", "medium" if thinking else "off", TEMPLATE.format(task=task)]
+                   "--thinking", "medium" if spec.get("thinking", True) else "off", "--tools", ROLES[role]["tools"],
+                   build_prompt(role, task, context)]
             p = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, user="lane", group="lane",
                                                      stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
             try:
-                out, err = await asyncio.wait_for(p.communicate(), timeout_s)
+                out, err = await asyncio.wait_for(p.communicate(), spec.get("timeout_s", 1200))
                 job["exit_code"] = p.returncode
             except asyncio.TimeoutError:
                 p.kill()
@@ -284,25 +505,34 @@ class Lanes:
                 job["timed_out"] = True
             job.update(summarize_events(out.decode(errors="replace").splitlines()))
             job["result"], job["summary"] = parse_result(job["final_message"])
+            job["stderr_tail"] = tail(err.decode(errors="replace"), 30, 1500)
+
+            writes = ROLES[role]["writes"]
+            if writes != "all":
+                job.update(await enforce_writes(self.git, cwd, writes))
+                ch = await asyncio.create_subprocess_exec("chown", "-R", "lane:lane", work)  # root git wrote the index
+                await ch.wait()
             if check:
                 c = await asyncio.create_subprocess_exec("bash", "-lc", check, cwd=cwd, env=env, user="lane", group="lane",
                                                          stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
                 try:
-                    cout, _ = await asyncio.wait_for(c.communicate(), 600)
+                    co, _ = await asyncio.wait_for(c.communicate(), 600)
+                    cout = co.decode(errors="replace")
                     job["result"] = "pass" if c.returncode == 0 else "fail"
-                    job["check_tail"] = cout.decode(errors="replace").strip().splitlines()[-1:][0][:200] if cout.strip() else ""
+                    job["check_tail"] = tail(cout)
                 except asyncio.TimeoutError:
                     c.kill()
                     job["result"] = "fail"
                     job["check_tail"] = "check timed out after 600 s"
-            job["stderr_tail"] = err.decode(errors="replace")[-1500:]
+                if writes == "none":  # the check may have left files too
+                    await enforce_writes(self.git, cwd, writes)
 
             await self.git("add", "-A", cwd=cwd)
             _, stat = await self.git("diff", "--cached", "--shortstat", cwd=cwd)
             job["diffstat"] = stat.strip()
             _, files = await self.git("diff", "--cached", "--name-only", cwd=cwd)
-            job["files"] = files.split()
-            if not job["files"]:
+            job["files"] = files.splitlines()
+            if writes == "none" or not job["files"]:
                 job["status"] = "done"
                 job["branch"] = None
                 return
@@ -316,13 +546,12 @@ class Lanes:
             branch = f"lanes/{job_id}"
             await self.git("branch", "-f", branch, "HEAD", cwd=cwd)
             path = f"{BUNDLES}/{job_id}.bundle"
-            rc, out = await self.git("bundle", "create", path, branch, f"^{job['base_sha']}", cwd=cwd)
+            rc, o = await self.git("bundle", "create", path, branch, f"^{job['base_sha']}", cwd=cwd)
             if rc == 0:
-                await asyncio.to_thread(bundle_vol.commit)
                 job["branch"] = branch
                 job["bundle_bytes"] = os.path.getsize(path)
             else:
-                job["bundle_error"] = out[-800:]
+                job["bundle_error"] = o[-800:]
             job["status"] = "done"
         except Exception as e:  # noqa: BLE001 -- the job reports its own failure
             job["status"] = "error"
@@ -330,6 +559,11 @@ class Lanes:
         finally:
             job["seconds"] = round(time.time() - job["started"], 1)
             shutil.rmtree(work, ignore_errors=True)
+            try:
+                job["log_bytes"] = await asyncio.to_thread(write_log, job_id, out, err, cout, job)
+                await asyncio.to_thread(bundle_vol.commit)
+            except Exception as e:  # noqa: BLE001 -- a log that cannot be saved must not lose the row
+                job["log_error"] = repr(e)
             await self.save(job_id)
 
     async def save(self, job_id):
@@ -340,13 +574,11 @@ class Lanes:
         """Run lanes concurrently; each job is a dict made by the front door's start_tasks."""
         import asyncio
 
-        if any(j["repo"].startswith(BUNDLES) for j in jobs):
+        if any(j["repo"].startswith(BUNDLES) or j.get("target_bundle") for j in jobs):
             await asyncio.to_thread(bundle_vol.reload)
         for j in jobs:
-            self.jobs[j["job_id"]] = {"status": "queued", "task": j["task"], "repo": j["repo"], "ref": j["ref"],
-                                      "started": j["started"]}
-        await asyncio.gather(*[self.run_job(j["job_id"], j["task"], j["repo"], j["ref"], j["thinking"],
-                                            j["timeout_s"], j["check"]) for j in jobs])
+            self.jobs[j["job_id"]] = queued_record(j)
+        await asyncio.gather(*[self.run_job(j) for j in jobs])
         return len(jobs)
 
     @modal.method()
@@ -372,16 +604,92 @@ def make_sandbox():
     return path
 
 
-KEEP = ("status", "result", "check_tail", "summary", "branch", "sha", "diffstat", "files", "seconds", "turns",
-        "bundle_error", "error", "timed_out")
+def queued_record(spec):
+    """The first state of a job, as start_tasks stores it and the worker takes it over."""
+    return {"status": "queued", "task": spec["task"], "repo": spec["repo"], "ref": spec["ref"],
+            "role": spec.get("role") or "implement", "target": spec.get("target") or "", "started": spec["started"]}
 
 
-def row(job_id, job, base_url, include_diff=False):
-    """The compact view of a job that the caller reads."""
-    out = {"job_id": job_id} | {k: job[k] for k in KEEP if job.get(k) not in (None, "", [])}
+def resolve_target(target, repo, ref, lookup):
+    """Turn start_tasks' target into the fields a lane needs. A 12-hex target names a lane job
+    (`lookup` returns its record, or None); anything else is a git ref in `repo`.
+    Returns (fields, error); fields override repo and ref for a lane target."""
+    if not target:
+        return {}, None
+    if re.fullmatch(JOB_ID, target):
+        tj = lookup(target)
+        if tj is None:
+            return None, f"unknown target lane {target}"
+        if not tj.get("branch") or not tj.get("base_sha"):
+            return None, f"lane {target} left no commit to read (status {tj.get('status')}, files {tj.get('files') or []})"
+        if not tj.get("repo"):
+            return None, f"lane {target} started from an empty repository; there is nothing to clone under it"
+        return {"target": target, "repo": tj["repo"], "ref": tj["base_sha"], "target_branch": tj["branch"],
+                "target_bundle": f"{BUNDLES}/{target}.bundle"}, None
+    if not repo:
+        return None, "a ref target needs repo"
+    return {"target": target, "repo": repo, "ref": ref}, None
+
+
+def write_log(job_id, out, err, check_out, job):
+    """Save a lane's pi JSONL event stream to the bundles volume, closed by one pi_lanes_harness
+    record that holds the full stderr and check output. Returns the file size."""
+    import json
+
+    os.makedirs(LOGS, exist_ok=True)
+    if len(out) > MAX_LOG:  # message_end carries every complete message; the deltas can go
+        out = b"\n".join(ln for ln in out.split(b"\n") if not re.match(rb'\{\s*"type"\s*:\s*"message_update"', ln))
+        if len(out) > MAX_LOG:  # still too big: keep the newest whole lines
+            out = out[-MAX_LOG:].split(b"\n", 1)[-1]
+    rec = {"type": "pi_lanes_harness", "job_id": job_id, "role": job.get("role"), "status": job.get("status"),
+           "exit_code": job.get("exit_code"), "timed_out": job.get("timed_out", False), "error": job.get("error"),
+           "stderr": err.decode(errors="replace")[-200_000:], "check_output": (check_out or "")[-200_000:]}
+    path = f"{LOGS}/{job_id}.jsonl"
+    with open(path, "wb") as f:
+        if out:
+            f.write(out if out.endswith(b"\n") else out + b"\n")
+        f.write((json.dumps(rec) + "\n").encode())
+    return os.path.getsize(path)
+
+
+# Row fields, in the order a caller reads them. Every row has these when they are set.
+KEEP = ("role", "target", "status", "result", "summary", "check_tail", "stop_reason", "error_message", "exit_code",
+        "timed_out", "turns", "tool_calls", "tool_errors", "stop_reasons", "compactions", "usage", "branch", "sha",
+        "diffstat", "files", "reverted", "stray_files", "seconds", "bundle_error", "error", "log_error")
+# Diagnostics added to a row that looks wrong, and always to get_task.
+DIAG = ("stderr_tail", "last_tool_error")
+READ_ONLY_REPORT = 8000
+
+
+def looks_wrong(job):
+    """True when a lane's row should carry its diagnostics: it failed, errored, was cut off or
+    killed, or ended without a word."""
+    return (job.get("status") == "error" or job.get("result") in ("fail", "unknown") or job.get("timed_out")
+            or job.get("exit_code") not in (0, None) or job.get("stop_reason") in ("length", "error", "aborted")
+            or not job.get("final_message"))
+
+
+def row(job_id, job, base_url, include_diff=False, full=False):
+    """The view of a job that the caller reads: compact in wait_all, full (diagnostics and the
+    final message) in get_task."""
+    out = {"job_id": job_id} | {k: job[k] for k in KEEP if job.get(k) not in (None, "", [], {})}
+    if not out.get("compactions"):
+        out.pop("compactions", None)
+    if out.get("check_tail") and job.get("result") == "pass" and not full:
+        out["check_tail"] = out["check_tail"].splitlines()[-1][:200]
+    if full or (job.get("status") in ("done", "error") and looks_wrong(job)):
+        out |= {k: job.get(k) or "" for k in DIAG}
+        out["exit_code"] = job.get("exit_code")
+    curl = 'curl -sfH "Authorization: Bearer $PI_LANES_TOKEN"'
     if job.get("branch"):
-        out["fetch"] = (f"curl -sfH \"Authorization: Bearer $PI_LANES_TOKEN\" -o /tmp/{job_id}.bundle "
+        out["fetch"] = (f"{curl} -o /tmp/{job_id}.bundle "
                         f"{base_url}/bundle/{job_id} && git fetch /tmp/{job_id}.bundle {job['branch']}:{job['branch']}")
+    if job.get("log_bytes"):
+        out["log"] = f"{curl} -o /tmp/{job_id}.jsonl {base_url}/log/{job_id}"
+    if ROLES.get(job.get("role") or "implement", {}).get("writes") == "none" and job.get("final_message"):
+        out["report"] = job["final_message"][-READ_ONLY_REPORT:]
+    elif full:
+        out["final_message"] = (job.get("final_message") or "")[-3000:]
     d = job.get("_diff", "")
     if d and (include_diff or not job.get("branch")):
         out["diff"] = d
@@ -395,7 +703,7 @@ def row(job_id, job, base_url, include_diff=False):
 @modal.concurrent(max_inputs=50)
 @modal.asgi_app()
 def front():
-    """The MCP endpoint and the bundle route. It runs on a small CPU container, so connecting and
+    """The MCP endpoint and the bundle and log routes. It runs on a small CPU container, so connecting and
     listing tools never start the GPU; only start_tasks does, through spawn."""
     import asyncio
     import json
@@ -412,7 +720,8 @@ def front():
 
     @mcp.tool()
     async def start_tasks(repo: str, tasks: list[str], ref: str = "", attempts: int = 1, check: str = "",
-                          thinking: bool = True, timeout_s: int = 1200) -> str:
+                          thinking: bool = True, timeout_s: int = 1200, role: str = "implement",
+                          target: str = "") -> str:
         """Start pi coding-agent lanes on Cascade-3; returns job ids at once.
 
         repo: an https git URL ("" for an empty repository; a sandbox_repo path for trials).
@@ -420,15 +729,25 @@ def front():
         `git push origin HEAD:wip/<name>` and pass that branch. tasks: one short sentence each;
         the server adds standing rules. attempts: independent lanes per task (max 8). check: a
         shell command run after the agent finishes (e.g. `python -m pytest -q`); its exit code
-        sets result to pass or fail. Collect results with wait_all.
+        sets result to pass or fail. role: implement (default), test (changes only under test
+        paths), or review, security, ideate (read-only tools; a report, no commit). target: a lane
+        job id whose commit the lane reads (repo and ref then come from that lane), or a branch
+        or SHA of repo to check out and read, diffed against ref when ref is given.
+        Collect results with wait_all.
         """
+        if role not in ROLES:
+            return json.dumps({"error": f"unknown role {role!r}; one of {sorted(ROLES)}"})
+        tj = await jobs_dict.get.aio(target) if re.fullmatch(JOB_ID, target or "") else None
+        tgt, problem = resolve_target(target, repo, ref, lambda _: tj)
+        if problem:
+            return json.dumps({"error": problem})
         now = time.time()
-        jobs = [{"job_id": uuid.uuid4().hex[:12], "task": t, "repo": repo, "ref": ref, "thinking": thinking,
-                 "timeout_s": timeout_s, "check": check, "started": now}
+        base = {"repo": repo, "ref": ref, "thinking": thinking, "timeout_s": timeout_s, "check": check,
+                "role": role, "started": now} | tgt
+        jobs = [base | {"job_id": uuid.uuid4().hex[:12], "task": t}
                 for t in tasks for _ in range(max(1, min(attempts, 8)))]
         for j in jobs:
-            await jobs_dict.put.aio(j["job_id"], {"status": "queued", "task": j["task"], "repo": repo, "ref": ref,
-                                                  "started": now})
+            await jobs_dict.put.aio(j["job_id"], queued_record(j))
         index = await jobs_dict.get.aio("__index__", default=[])
         await jobs_dict.put.aio("__index__", (index + [j["job_id"] for j in jobs])[-500:])
         await worker.run_batch.spawn.aio(jobs)
@@ -437,7 +756,9 @@ def front():
     @mcp.tool()
     async def wait_all(job_ids: list[str], wait_s: int = 50) -> str:
         """Wait up to wait_s seconds (max 55) for the jobs, then return one compact row per finished
-        job (result, summary, sha, diffstat, files, fetch command) and the ids still running."""
+        job (result, summary, stop_reason, tool_calls, sha, diffstat, files, fetch and log commands;
+        a report for read-only roles; stderr_tail and last_tool_error when a lane looks wrong)
+        and the ids still running."""
         end = time.time() + min(max(wait_s, 0), 55)
         while True:
             jobs = {j: await jobs_dict.get.aio(j) for j in job_ids}
@@ -453,12 +774,12 @@ def front():
 
     @mcp.tool()
     async def get_task(job_id: str, include_diff: bool = False) -> str:
-        """Return one job's compact row and final message; include_diff adds the patch (up to 20,000 characters)."""
+        """Return one job in full: its row plus exit_code, stderr_tail, last_tool_error and the final
+        message (or report); include_diff adds the patch (up to 20,000 characters)."""
         job = await jobs_dict.get.aio(job_id)
         if job is None:
             return json.dumps({"error": "unknown job_id"})
-        return json.dumps(row(job_id, job, state["base_url"], include_diff)
-                          | {"final_message": (job.get("final_message") or "")[-3000:]})
+        return json.dumps(row(job_id, job, state["base_url"], include_diff, full=True))
 
     @mcp.tool()
     async def list_tasks(limit: int = 20) -> str:
@@ -468,7 +789,8 @@ def front():
         for j in reversed(index[-max(1, min(limit, 100)):]):
             v = await jobs_dict.get.aio(j)
             if v:
-                rows.append({"job_id": j, "status": v["status"], "task": v["task"][:80],
+                rows.append({"job_id": j, "status": v["status"], "role": v.get("role", "implement"),
+                             "task": v["task"][:80],
                              "age_s": round(time.time() - v["started"])})
         return json.dumps(rows)
 
@@ -514,17 +836,20 @@ def front():
             key = dict(p.split("=", 1) for p in qs.split("&") if "=" in p).get("key", "")
             if not (pysecrets.compare_digest(auth, f"Bearer {token}") or pysecrets.compare_digest(key, token)):
                 return await send_simple(send, 401, b"unauthorized")
-            if path.startswith("/bundle/"):
-                job_id = path.rsplit("/", 1)[-1]
-                if not re.fullmatch(r"[0-9a-f]{12}", job_id):
-                    return await send_simple(send, 404, b"no such bundle")
-                f = f"{BUNDLES}/{job_id}.bundle"
+            for prefix, kind, fmt, ctype in (("/bundle/", "bundle", f"{BUNDLES}/{{}}.bundle", b"application/octet-stream"),
+                                             ("/log/", "log", f"{LOGS}/{{}}.jsonl", b"application/x-ndjson")):
+                if not path.startswith(prefix):
+                    continue
+                job_id = path[len(prefix):]
+                if not re.fullmatch(JOB_ID, job_id):
+                    return await send_simple(send, 404, f"no such {kind}".encode())
+                f = fmt.format(job_id)
                 if not await asyncio.to_thread(os.path.exists, f):
                     await bundle_vol.reload.aio()
                 if not await asyncio.to_thread(os.path.exists, f):
-                    return await send_simple(send, 404, b"no such bundle")
+                    return await send_simple(send, 404, f"no such {kind}".encode())
                 data = await asyncio.to_thread(Path(f).read_bytes)
-                return await send_simple(send, 200, data, b"application/octet-stream")
+                return await send_simple(send, 200, data, ctype)
         await inner(scope, receive, send)
 
     return app_
