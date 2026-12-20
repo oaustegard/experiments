@@ -64,7 +64,8 @@ Where the sample has labels from the judge model used for training and testing, 
 
 <div class="note">
 <b>What this shows, and what it does not.</b> It ranks lines. Whether an agent still solves its task when low-scoring lines are
-hidden is not tested. The model was trained on 1,099 outputs from OpenHands runs on Python repositories, labelled by Gemini 4 Helium;
+hidden has had one small test so far (<a href="https://github.com/oaustegard/experiments/blob/main/tool-output-skimmer-agent-pilot/RESULTS.md">agent pilot</a>): a Claude Code agent fixed a one-bug repository in every run, including
+the five where the skimmer hid lines, but it kept its own outputs short, so only one output per run was trimmed. The model was trained on 1,099 outputs from OpenHands runs on Python repositories, labelled by Gemini 4 Helium;
 on outputs from other agents it is much weaker until it gets a few labelled examples from them (the last sample is one such case).
 <a href="https://github.com/oaustegard/experiments/tree/main/tool-output-skimmer">Write-up and code</a>.
 </div>
@@ -74,7 +75,7 @@ on outputs from other agents it is much weaker until it gets a few labelled exam
 <script type="module">
 import { loadSkimmer } from "./skimmer.js";
 
-const BUILD = "2026-12-20-1";   // keep equal to build.json
+const BUILD = "2026-12-20-2";   // keep equal to build.json
 window.Relay?.start?.({ page: "tool-output-skimmer", build: BUILD });
 const rlog = (...a) => window.Relay?.log?.(...a);
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {

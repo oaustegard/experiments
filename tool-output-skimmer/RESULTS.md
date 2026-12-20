@@ -19,7 +19,7 @@ One pass reads the agent's last message and command, then the output's lines. Ge
 
 On 150 Claude Code outputs by other models it falls to 0.554 <!-- @evidence[[results/eval_ood_final.json#arms.hall17_w512.main.macro_auc]] -->, below SparseUp, a 150M retrieval encoder used as-is, at 0.688. About 75 labelled outputs from that setting lift it to 0.772 <!-- @evidence[[results/ood_adaptation.json#arms.adapt_17m.macro_auc]] -->; they reach 0.751 alone. Helium labels beat flash-lite labels by 0.052 on the same 700 outputs, scored on Helium's own labels.
 
-Not tested: whether hiding lines keeps an agent's solve rate. Helium both trains and scores the model; Sonnet cross-checked 76 outputs.
+Agent solve rate with lines hidden: one small pilot (`tool-output-skimmer-agent-pilot`). Helium both trains and scores the model; Sonnet cross-checked 76 outputs.
 
 ## Findings
 
