@@ -1,0 +1,70 @@
+{
+ "wall_s": 193.2,
+ "polls": 1,
+ "caller_sent_chars": 549,
+ "caller_received_chars": 3222,
+ "rows": [
+  {
+   "job_id": "d277ebbcd818",
+   "status": "done",
+   "result": "unknown",
+   "summary": "Removed the erroneous `+ 1` offset from `mean()` in calc.py. `test_calc.py` now has both tests passing (2 passed).",
+   "branch": "lanes/d277ebbcd818",
+   "sha": "2cbee9c30f737f73709d0ce6d17b6aff66f26c19",
+   "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)",
+   "files": [
+    "calc.py"
+   ],
+   "seconds": 13.8,
+   "turns": 9
+  },
+  {
+   "job_id": "cb15ea455be8",
+   "status": "done",
+   "result": "unknown",
+   "summary": "Fixed `calc.py` by removing the erroneous `+ 1` from `mean`, so it returns the true average. All tests in `test_calc.py` pass (2 passed).",
+   "branch": "lanes/cb15ea455be8",
+   "sha": "8babaf26866b3950acefe88d35768bb490b3f883",
+   "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)",
+   "files": [
+    "calc.py"
+   ],
+   "seconds": 16.5,
+   "turns": 6
+  },
+  {
+   "job_id": "d764064cbab3",
+   "status": "done",
+   "result": "unknown",
+   "summary": "Both tests pass (`test_add` and `test_mean`). The only change: removed the erroneous `+ 1` offset in `mean()` in calc.py, so it now computes the actual average (`sum(xs) / len(xs)`).",
+   "branch": "lanes/d764064cbab3",
+   "sha": "69c97abdb3436de7b49341f09f580773a16f809f",
+   "diffstat": "1 file changed, 1 insertion(+), 1 deletion(-)",
+   "files": [
+    "calc.py"
+   ],
+   "seconds": 14.6,
+   "turns": 7
+  },
+  {
+   "job_id": "5eebbcd05346",
+   "status": "done",
+   "result": "unknown",
+   "summary": "Done. Added a one-line docstring to `default_hooks()` in `src/requests/hooks.py`; `tests/test_hooks.py` passes (3 passed) and the docstring is importable from the repo source.",
+   "sha": "2c6e7888a7c569afacbf703f0e46c7b97dcf9b13",
+   "diffstat": "1 file changed, 1 insertion(+)",
+   "files": [
+    "src/requests/hooks.py"
+   ],
+   "seconds": 19.0,
+   "turns": 11,
+   "push_error": "not pushed: no GitHub token configured, or not a github.com repository",
+   "diff": "diff --git a/src/requests/hooks.py b/src/requests/hooks.py\nindex d181ba2e..52238f81 100644\n--- a/src/requests/hooks.py\n+++ b/src/requests/hooks.py\n@@ -13,6 +13,7 @@ HOOKS = [\"response\"]\n \n \n def default_hooks():\n+    \"\"\"Return the initial hooks mapping for every registered hook event.\"\"\"\n     return {event: [] for event in HOOKS}\n \n \n"
+  }
+ ],
+ "sandbox_logs": {
+  "d277ebbcd818": "2cbee9c30f737f73709d0ce6d17b6aff66f26c19 lane d277ebbcd818: make test_mean pass\n\n calc.py | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n69a2e798c17141a982d5eed0b78c1cbc6cdecda2 seed\n\n calc.py      | 6 ++++++\n test_calc.py | 9 +++++++++\n 2 files changed, 15 insertions(+)\n",
+  "cb15ea455be8": "8babaf26866b3950acefe88d35768bb490b3f883 lane cb15ea455be8: make test_mean pass\n\n calc.py | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n69a2e798c17141a982d5eed0b78c1cbc6cdecda2 seed\n\n calc.py      | 6 ++++++\n test_calc.py | 9 +++++++++\n 2 files changed, 15 insertions(+)\n",
+  "d764064cbab3": "69c97abdb3436de7b49341f09f580773a16f809f lane d764064cbab3: make test_mean pass\n\n calc.py | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\n69a2e798c17141a982d5eed0b78c1cbc6cdecda2 seed\n\n calc.py      | 6 ++++++\n test_calc.py | 9 +++++++++\n 2 files changed, 15 insertions(+)\n"
+ }
+}

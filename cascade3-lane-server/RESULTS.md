@@ -24,11 +24,15 @@ after the FP8 weights can hold (vLLM reported 509 cache blocks; this run did not
 
 ## Findings
 
-1. **The pi MCP server works with 9 lanes on one L40S.** `lanes.py` serves an MCP endpoint
-   whose tools start a pi coding-agent session in a fresh clone and return its diff. Nine
-   sessions at once (three tasks, three times each: write slugify with tests, comment a rule
-   in `requests`, add a README section to `itsdangerous`) all finished, each changing only the
-   files its task named, in 44 to 245 s after a 185 s cold start. (`results/lanes_test.json`)
+1. **The pi MCP server runs coding-agent lanes that take and return git branches.** `lanes.py`
+   serves MCP tools that start pi coding-agent sessions in fresh clones of a repository and
+   branch the caller names, then commit each result and push it as `lanes/<job_id>`. The
+   caller reads a short row per lane (result, branch, SHA, diffstat, two-line summary) and
+   merges with git, so it never types code or patches.
+   Five lanes cost the caller 595 characters of tool arguments. <!-- @evidence[[results/branches_test.json#caller_sent_chars]] -->
+   An optional check command, run by the harness, sets pass or fail: two fix attempts passed
+   and two controls that changed only a comment failed. Nine plain lanes earlier all produced
+   correct diffs in 44 to 245 s. (`results/branches_test.json`, `results/lanes_test.json`)
 2. **Prefill is not the bottleneck on an L40S.** Cold turns at 1, 8 and 16 lanes read
    24,857 to 44,467 prompt tokens per second, against about 2,500 for the same model on an
    M5 Max (128 GB) under mlx_lm 0.32.2 on 2026-12-19 (`nemotron-cascade-3/web/`). Recomputing a 16K-token file set costs
@@ -88,3 +92,22 @@ through raw JSON-RPC from a Modal function. Three lanes: all correct in 118 to 1
 (`results/lanes_test_3.json`); that diff also contained `__pycache__` files, now excluded
 through `core.excludesFile`. Nine lanes: all correct, 44 to 245 s each, wall 429.9 s including the cold start. <!-- @evidence[[results/lanes_test.json#wall_s]] -->
 Input and output are text: a task and a public repository URL in, a text diff out.
+
+### Run 4, 2026-12-20: inputs and outputs as branches
+
+To keep the calling model's output tokens down, `lanes.py` now takes `repo` and `ref` (a branch
+or SHA the caller pushed) and returns references, not text. Tools: `start_tasks(repo, tasks,
+ref, attempts, check)` starts every lane in one call, `wait_all(job_ids)` returns a compact row
+per finished lane, `get_task(job_id, include_diff)` adds the patch on request. The harness wraps
+each one-line task in fixed instructions, commits the working tree and pushes `lanes/<job_id>`;
+without a GitHub token (the Modal secret `pi-lanes-github`) or for a repository it cannot push
+to, the diff comes back inline. pi runs as the unprivileged user `lane`, whose environment holds
+no token; git gets the token through environment variables in root-owned processes. A
+`sandbox_repo` tool makes a local bare repository to test the push path.
+
+First branch run: three attempts at "make test_mean pass" pushed three one-commit branches;
+the `requests` task came back inline. The model did not write the requested `RESULT:` line,
+so every result read `unknown` (`results/branches_test_1.json`). Second run, with
+`check: python3 -m pytest -q` run by the harness: both fix attempts `pass` (2 passed), both
+comment-only controls `fail` (1 failed, 1 passed); wall 187 s including the cold start; the
+caller sent 595 characters and read 3,702 (`results/branches_test.json`).

@@ -83,3 +83,61 @@ def main(url: str, lanes: int = 3):
         json.dump(res, f, indent=1)
     for r in res["results"]:
         print(r.get("status"), r.get("seconds"), r.get("turns"), r.get("tool_calls"), (r.get("final_message") or "")[:200])
+
+
+@app.function(image=image, timeout=3600, secrets=[modal.Secret.from_name("pi-lanes-auth")])
+async def run_branches(url: str, attempts: int) -> dict:
+    """Branch mode: a sandbox repo with a failing test, `attempts` lanes on one task, plus one
+    public-repo task that cannot be pushed (its diff should come back inline). Records the
+    characters the caller sends (a proxy for its output tokens) and receives."""
+    import time
+
+    import aiohttp
+
+    hdr = {"Authorization": f"Bearer {os.environ['PI_LANES_TOKEN']}",
+           "Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+    sent = received = 0
+
+    async def call(s, name, args):
+        nonlocal sent, received
+        body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}}
+        sent += len(json.dumps(args))
+        async with s.post(f"{url}/mcp", json=body, headers=hdr) as r:
+            txt = await r.text()
+        text = json.loads(txt)["result"]["content"][0]["text"]
+        received += len(text)
+        return json.loads(text)
+
+    t0 = time.time()
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=1800)) as s:
+        sb = await call(s, "sandbox_repo", {})
+        a = await call(s, "start_tasks", {"repo": sb["repo"], "ref": "main", "attempts": attempts,
+                                          "check": "python3 -m pytest -q",
+                                          "tasks": ["make test_mean pass",
+                                                    "only add a one-line comment at the top of calc.py; change no code"]})
+        b = await call(s, "start_tasks", {"repo": "https://github.com/psf/requests", "ref": "v2.32.3",
+                                          "tasks": ["add a one-line docstring to the hooks.default_hooks function"]})
+        ids = a["job_ids"] + b["job_ids"]
+        print("started", ids, round(time.time() - t0, 1), flush=True)
+        done, polls = {}, 0
+        while len(done) < len(ids):
+            w = await call(s, "wait_all", {"job_ids": [j for j in ids if j not in done], "wait_s": 50})
+            polls += 1
+            for row in w["done"]:
+                done[row["job_id"]] = row
+                print("done", json.dumps(row)[:300], flush=True)
+        logs = {}
+        for j in a["job_ids"][:2]:
+            if done[j].get("branch"):
+                logs[j] = (await call(s, "sandbox_log", {"path": sb["repo"], "branch": done[j]["branch"]}))["log"][:600]
+    return {"wall_s": round(time.time() - t0, 1), "polls": polls, "caller_sent_chars": sent,
+            "caller_received_chars": received, "rows": list(done.values()), "sandbox_logs": logs}
+
+
+@app.local_entrypoint()
+def branches(url: str, attempts: int = 3):
+    res = run_branches.remote(url, attempts)
+    os.makedirs("relay-out", exist_ok=True)
+    with open("relay-out/branches_test.json", "w") as f:
+        json.dump(res, f, indent=1)
+    print({k: res[k] for k in ("wall_s", "polls", "caller_sent_chars", "caller_received_chars")})
