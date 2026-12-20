@@ -27,6 +27,7 @@ const ALLOWED = [
   "models/cohere-transcribe-pack/nano-g128/",               // anything-to-text, cohere-transcribe-pack page
   "kokoro-web/kokoro-v1.0-web-20261113.onnx",              // Kokoro Voice, kokoro-web page
   "models/pandoc/pandoc-3.10-b47c9de52b5b.wasm",            // anything-to-text
+  "models/skimmer-vs-provence/web/mix-squad-hotpot-v1/",    // page-skimmer extension (browser-extensions)
   "ettin-native/leafirc-t4-w8L63/",                       // GitHub Nav extension (browser-extensions github-nav)
   "models/wgsl-image-diffusion/",                           // wgsl-image-diffusion page: models, student, upsampler (replaced in place)
   "data/wgsl-image-diffusion/", "data/wgsl-conv-train/",    // GPU-bridge training jobs (r2.dev rate-limits them)
