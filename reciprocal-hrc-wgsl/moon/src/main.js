@@ -14,7 +14,7 @@ import { HRC } from "../../web/hrc.js";
 import { SCENE, sceneLayout } from "../../web/raster.js";
 import { encodeShapes, circle, box, seg, wall, lamp } from "../../web/scenes.js";
 
-const BUILD = "2026-12-20-m1";   // keep equal to build.json
+const BUILD = "2026-12-20-m2";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "reciprocal-hrc-moon", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -24,6 +24,21 @@ fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
 const qs = new URLSearchParams(location.search);
 const STILL = qs.get("still") === "1";
 const $ = (id) => document.getElementById(id);
+
+// every error shows on the page (and goes to the agent log with ?log=1): three.js reports GPU validation errors
+// through console.error, and an uncaught one would otherwise leave a black canvas with no word why
+const seen = [];
+function report(kind, msg) {
+  const line = `${kind}: ${String(msg).slice(0, 400)}`;
+  if (seen.includes(line)) return;
+  seen.push(line);
+  const el = $("error"); if (el) { el.textContent = seen.slice(-6).join("\n"); el.hidden = false; }
+  log(kind, { msg: line });
+}
+const consoleError = console.error.bind(console);
+console.error = (...a) => { consoleError(...a); report("console.error", a.map((x) => (x && x.message) || String(x)).join(" ")); };
+addEventListener("error", (e) => report("error", e.message));
+addEventListener("unhandledrejection", (e) => report("unhandled rejection", e.reason?.stack || e.reason));
 const S = 128;                                   // metres across the lit square
 const N = +(qs.get("N") || (/iPhone|iPad|Android/.test(navigator.userAgent) ? 256 : 512));
 const TAU = Math.PI * 2;
@@ -100,6 +115,10 @@ async function main() {
   await renderer.init();
   if (!renderer.backend?.isWebGPUBackend) throw new Error("three.js fell back to WebGL 2; this page needs WebGPU.");
   const device = renderer.backend.device;
+  device.lost.then((i) => report("GPU device lost", i.message));
+  device.addEventListener?.("uncapturederror", (e) => report("WebGPU error", e.error?.message));
+  const info = renderer.backend.adapter?.info || {};
+  log("renderer ready", { vendor: info.vendor, architecture: info.architecture, N, dpr: devicePixelRatio, w: innerWidth, h: innerHeight });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true;
@@ -345,7 +364,9 @@ async function main() {
     controls.update();
     renderer.render(scene, camera);
     ms = 0.95 * ms + 0.05 * (performance.now() - t0);
-    if (++frames % 60 === 0) { $("ms").textContent = `${ms.toFixed(1)} ms a frame (CPU side)`; if (frames === 120) log("timing", { N, ms: +ms.toFixed(2) }); }
+    frames++;
+    if (frames === 1) log("first frame submitted", { w: canvas.width, h: canvas.height });
+    if (frames % 60 === 0) { $("ms").textContent = `${frames} frames, ${ms.toFixed(1)} ms each (CPU side)`; if (frames === 120) log("timing", { N, ms: +ms.toFixed(2) }); }
   });
 }
 
