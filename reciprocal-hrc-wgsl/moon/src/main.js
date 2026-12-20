@@ -14,7 +14,7 @@ import { HRC } from "../../web/hrc.js";
 import { SCENE, sceneLayout } from "../../web/raster.js";
 import { encodeShapes, circle, box, seg, wall, lamp } from "../../web/scenes.js";
 
-const BUILD = "2026-12-20-m3";   // keep equal to build.json
+const BUILD = "2026-12-20-m4";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "reciprocal-hrc-moon", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -77,6 +77,9 @@ function rover(t) {   // a slow loop around the base
   return { x, z, heading: Math.atan2(dz, dx) };
 }
 
+let baseScale = 1;   // the brightness slider: floodlights and windows only; the rover's headlights stay full
+const glows = [];    // [mesh, rgb, strength] of the lamp heads and windows, dimmed with them
+
 function shapes(t) {
   const out = [];
   for (const b of boulders) out.push(circle(U(b.x), U(b.z), M(b.r * 0.8), wall()));
@@ -89,10 +92,10 @@ function shapes(t) {
     const nx = -Math.sin(h.ang) * side, nz = Math.cos(h.ang) * side;
     for (const s of [-0.25, 0.25]) {
       const cx = h.x + Math.cos(h.ang) * s * h.len + nx * (h.r + 0.12), cz = h.z + Math.sin(h.ang) * s * h.len + nz * (h.r + 0.12);
-      out.push(box(U(cx), U(cz), M(1.2), M(0.25), lamp([1, 0.78, 0.5], 260), { rot: -h.ang }));
+      out.push(box(U(cx), U(cz), M(1.2), M(0.25), lamp([1, 0.78, 0.5], 260 * baseScale), { rot: -h.ang }));
     }
   }
-  for (const L of lamps) out.push(circle(U(L.x), U(L.z), M(0.45), lamp(L.col, L.k)));
+  for (const L of lamps) out.push(circle(U(L.x), U(L.z), M(0.45), lamp(L.col, L.k * baseScale)));
   // rover: body plus two headlights, each between two flaring baffles (a ~50 degree cone)
   const r = rover(t), c = Math.cos(r.heading), s = Math.sin(r.heading);
   const at = (f, l) => [r.x + c * f - s * l, r.z + s * f + c * l];
@@ -216,6 +219,7 @@ async function main() {
     m.rotation.set(0, -h.ang, Math.PI / 2); m.position.set(h.x, h.r, h.z);
     for (const side of [-1, 1]) for (const s of [-0.25, 0.25]) {     // window panes
       const w = add(new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.6, 0.05), new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(1, 0.75, 0.45).multiplyScalar(2.2) })));
+      glows.push([w, [1, 0.75, 0.45], 2.2]);
       const nx = -Math.sin(h.ang) * side, nz = Math.cos(h.ang) * side;
       w.position.set(h.x + Math.cos(h.ang) * s * h.len + nx * h.r * 0.98, h.r, h.z + Math.sin(h.ang) * s * h.len + nz * h.r * 0.98);
       w.rotation.y = -h.ang; w.castShadow = false;
@@ -240,6 +244,7 @@ async function main() {
   for (const L of lamps) {
     const pole = add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, L.h, 8), postMat)); pole.position.set(L.x, L.h / 2, L.z);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 8), new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(...L.col).multiplyScalar(1.6) }));
+    glows.push([head, L.col, 1.6]);
     head.position.set(L.x, L.h, L.z); scene.add(head); lampMeshes.push({ pole, head, L });
   }
   // rover
@@ -311,8 +316,9 @@ async function main() {
   const state = { t: +(qs.get("t") || 20), driving: !STILL, sunrise: qs.get("sun") === "1", sunT: qs.get("sun") === "1" ? 1 : 0 };
   $("drive").onclick = () => { state.driving = !state.driving; $("drive").textContent = state.driving ? "Park the rover" : "Drive the rover"; };
   $("sun").onclick = () => { state.sunrise = !state.sunrise; $("sun").textContent = state.sunrise ? "Back to night" : "Sunrise"; };
-  $("gain").oninput = (e) => { gain.value = 0.0022 * 2 ** +e.target.value; };
-  if (qs.get("gain")) gain.value = 0.0022 * 2 ** +qs.get("gain");
+  const setBase = (v) => { baseScale = 2 ** v; for (const [m, c, k] of glows) m.material.color.setRGB(...c.map((x) => x * k * Math.min(1, baseScale ** 0.5))); };
+  $("gain").oninput = (e) => setBase(+e.target.value);
+  if (qs.get("gain")) setBase(+qs.get("gain"));
   $("mem").textContent = `${N} × ${N} light grid, ${(hrc.bytes / 2 ** 20).toFixed(0)} MB`;
 
   function place(t) {

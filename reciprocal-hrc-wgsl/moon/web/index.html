@@ -28,7 +28,7 @@
   <summary>Moon base at night</summary>
   <p>Floodlights, habitat windows and a rover's headlights light the regolith. With no air, nothing scatters into the shadows, so they are black. Drag a lamp by its foot; drag elsewhere to orbit.</p>
   <button id="drive">Park the rover</button><button id="sun">Sunrise</button>
-  <div class="small">Lamp brightness</div><input id="gain" type="range" min="-3" max="3" step="0.1" value="0">
+  <div class="small">Base lights (the rover&rsquo;s headlights stay full)</div><input id="gain" type="range" min="-3" max="3" step="0.1" value="0">
   <div class="small" id="stats"><span id="ms"></span> · <span id="mem"></span></div>
   <p id="more" class="small">The ground light is <a href="https://orionreed.github.io/radiance/reciprocal-hrc/">Reciprocal HRC</a>, computed in the floor plane on the same GPU device three.js draws with, so every footprint casts a shadow as if it were a full-height wall. The sunrise is three.js's own shadowed sun.
   <a href="../web/">The 2D page</a> · <a href="https://github.com/oaustegard/experiments/tree/main/reciprocal-hrc-wgsl">code and write-up</a></p>
