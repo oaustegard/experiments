@@ -43,7 +43,7 @@ and leave a one-line pointer here.
   (`skimmer-vs-provence/run/provence.py`)
 - **A tool-output cap tested on a small fixture never fires: the agent truncates for itself.** A Sonnet agent fixing a
   one-bug repo always ran `pytest -q 2>&1 | tail -30`, so no tool output passed 2,404 characters and a 7,000-character
-  tool-output cap (about the 2,000 tokens HarnessTax, arXiv 2612.05657, used) cut nothing in 10 capped or skimmed runs. Log raw output sizes in a pilot and confirm the
+  tool-output cap (about the 2,000 tokens HarnessTax, arXiv 2612.05657, used) cut nothing in the 10 runs where a cap or the skimmer could have cut (5 runs each). Log raw output sizes in a pilot and confirm the
   policy fires before comparing arms. (`tool-output-skimmer-agent-pilot/RESULTS.md` Finding 2)
 - **Set the task difficulty on a dev split before comparing methods, or every arm scores 100%.** Inkling 2 Mini answered "which candidate meets all the
   requirements" correctly in 100% of samples at 17K tokens when the requirements were stated as sentences, however many (4 or 8) and however many decoys. It

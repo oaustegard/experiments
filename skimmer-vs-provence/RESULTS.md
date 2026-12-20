@@ -11,7 +11,7 @@ Wikipedia paragraphs are needed to answer each question.
 
 Does the tool-output skimmer, used unchanged, rank the sentences that answer a question as well as a pruner built
 for question answering? No. On 500 HotpotQA questions, how often a pruner ranks a needed sentence above an
-unneeded one (ROC AUC, 0.5 = chance) is 0.564 for the skimmer, <!-- @evidence[[results/metrics.json#arms.skimmer.auc.0]] -->
+unneeded one (ROC AUC per question, averaged; 0.5 = chance) is 0.564 for the skimmer, <!-- @evidence[[results/metrics.json#arms.skimmer.auc.0]] -->
 0.502 for random order, <!-- @evidence[[results/metrics.json#arms.random.auc.0]] -->
 0.861 for Provence, <!-- @evidence[[results/metrics.json#arms.provence.auc.0]] -->
 and 0.881 for keyword matching (BM25). <!-- @evidence[[results/metrics.json#arms.bm25.auc.0]] -->
@@ -26,8 +26,8 @@ Only ranking against human labels was measured; no question-answering model read
 1. The skimmer ranks needed sentences only a little better than chance (Round 1).
    Its per-question AUC is 0.564, against 0.502 for random. <!-- @evidence[[results/metrics.json#arms.skimmer.auc.0]] -->
    It is below BM25 on 455 of 500 questions. <!-- @evidence[[results/metrics.json#paired_auc.skimmer_minus_bm25.4]] -->
-   Within the paragraphs that hold a supporting fact it scores 0.549 (Provence 0.796, BM25 0.822), so it fails
-   both to pick the paragraph and to pick the sentence inside it (805 paragraphs with both kinds of sentence, recounted from `out/scores_*.json`).
+   Within the 805 paragraphs that mix supporting and other sentences it scores 0.549 (Provence 0.796, BM25 0.822),
+   so it also fails at choosing the sentence inside the right paragraph (`run/score.py` outputs, recounted).
 2. Keeping the top third of sentences, the skimmer keeps every supporting fact for few questions (Round 1).
    That share is 14% for the skimmer, <!-- @evidence[[results/metrics.json#arms.skimmer.all_facts_at_33pct]] -->
    against 69% for Provence and 73% for BM25.
