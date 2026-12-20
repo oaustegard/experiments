@@ -45,6 +45,13 @@ const teacherManifest = (cache.get("tagTeacherManifest") ?? (cache.set("tagTeach
 // ---- the state: the cache's, else the returned f16 weights, else the teacher -----------------------------
 let S = cache.get(key), how = "cache";
 if (S && (S.device !== device || S.res !== res || S.bs !== bs || S.micro !== micro)) { ctx.log("cached session does not match this device or cfg; dropping it"); S = null; }
+// cfg.reset drops the cached session: its trainer object was built by the code of the job that created it, so a
+// change to the trainer (e.g. lr_emb, 2026-12-20) only takes effect in a session rebuilt from ema16
+if (S && cfg.reset) {
+  if (!ctx.inputs.ema16) throw new Error("cfg.reset needs an ema16 input to rebuild the session from");
+  ctx.log(`cfg.reset: dropping the cached session at step ${S.step}`);
+  S = null;
+}
 if (S && wantStep !== null && S.step !== wantStep) {
   if (!ctx.inputs.ema16) throw new Error(`cached state is at step ${S.step}, cfg.step is ${wantStep}, and no ema16 input to resume from`);
   ctx.log(`cached state is at step ${S.step}, cfg.step is ${wantStep}: resuming from ema16 instead`);
