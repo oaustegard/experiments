@@ -5,7 +5,7 @@
 
 train/tagtrain.py is the reference semantics (UNet with the T tag rows plus a null row, conditioning = float weights over the
 rows; each tag slot kept with prob keep, all dropped with prob 0.1 or when nothing is kept; flip; t = sigmoid(N(0,1));
-x_t = (1-t) x0 + t eps; loss mse(v, eps - x0); AdamW lr 1e-4 betas (0.9, 0.99) wd 0 with linear warmup, global grad-norm clip 1,
+x_t = (1-t) x0 + t eps; loss mse(v, eps - x0); AdamW lr 1e-4 (cls.weight: lr_emb) betas (0.9, 0.99) wd 0 with linear warmup, global grad-norm clip 1,
 EMA min(0.999, (1+s)/(10+s))). tagtrain.py draws its randomness from one torch generator; here every per-step random quantity is a
 function of (seed, step, image-in-batch) so the browser can reproduce it:
   schedule files (numpy default_rng(2000 + seed)): idx u32 [steps,bs], flip u8 [steps,bs], kept u8 [steps,bs,S] (slot kept?),
@@ -136,7 +136,10 @@ def replay(sd, T, cfg, sched, M, slot_of, shard_u8, log=print):
     model.load_state_dict(sd)
     ema = UNetT(T).requires_grad_(False)
     ema.load_state_dict(sd)
-    opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], betas=(0.9, 0.99), eps=1e-8, weight_decay=0.0)
+    # two groups: cls.weight (the class-embedding rows) at lr_emb, everything else at lr
+    others = [p for n, p in model.named_parameters() if n != "cls.weight"]
+    opt = torch.optim.AdamW([{"params": others, "lr": cfg["lr"]}, {"params": [model.cls.weight], "lr": cfg["lr_emb"]}],
+                            betas=(0.9, 0.99), eps=1e-8, weight_decay=0.0)
     chw = 3 * res * res
     losses, gns = [], []
     for s in range(steps):
@@ -148,8 +151,9 @@ def replay(sd, T, cfg, sched, M, slot_of, shard_u8, log=print):
         t = torch.from_numpy(t32)
         w = torch.from_numpy(cond_weights(M, slot_of, idx[s], kept[s], dropped[s]))
         xt = (1 - t)[:, None, None, None] * x0 + t[:, None, None, None] * eps
-        for g in opt.param_groups:
-            g["lr"] = cfg["lr"] * min(1.0, (s + 1) / cfg["warmup"])
+        wu = min(1.0, (s + 1) / cfg["warmup"])
+        opt.param_groups[0]["lr"] = cfg["lr"] * wu
+        opt.param_groups[1]["lr"] = cfg["lr_emb"] * wu
         v = model(xt, torch.from_numpy(temb_np(t32)), w)
         loss = F.mse_loss(v, eps - x0)
         opt.zero_grad(set_to_none=True)
@@ -166,7 +170,8 @@ def replay(sd, T, cfg, sched, M, slot_of, shard_u8, log=print):
 
 
 def fixture(a):
-    out = HERE / "fixtures" / f"tag{a.res}"
+    lr_emb = a.lr_emb if a.lr_emb > 0 else 1e-4                  # default: lr_emb == lr, the old trajectory (fixtures/tag<res>)
+    out = HERE / "fixtures" / (f"tag{a.res}" if a.lr_emb <= 0 else f"tag{a.res}_emb")
     out.mkdir(parents=True, exist_ok=True)
     man = json.loads(get(DATA + "/manifest.json"))
     names, slots, T = man["names"], man["slots"], len(man["names"])
@@ -189,7 +194,7 @@ def fixture(a):
     tw = out / "teacher.bin"
     if not tw.exists():
         tw.write_bytes(get(TEACHER))
-    cfg = {"res": a.res, "bs": a.bs, "micro": a.micro or a.bs, "steps": a.steps, "seed": a.seed, "lr": 1e-4, "warmup": a.warmup, "ema": 0.999,
+    cfg = {"res": a.res, "bs": a.bs, "micro": a.micro or a.bs, "steps": a.steps, "seed": a.seed, "lr": 1e-4, "lr_emb": lr_emb, "warmup": a.warmup, "ema": 0.999,
            "keep": 0.5, "drop": 0.1, "T": T}
     sched = write_schedule(out / "schedule", a.seed, a.steps, a.bs, n)
     slot_ids = sorted(set(slots), key=slots.index)
@@ -218,6 +223,7 @@ if __name__ == "__main__":
     ap.add_argument("--warmup", type=int, default=2)
     ap.add_argument("--n", type=int, default=64)
     ap.add_argument("--out", default="")
+    ap.add_argument("--lr-emb", dest="lr_emb", type=float, default=0, help="cls.weight learning rate; 0 (default) = same as lr, fixture in fixtures/tag<res>; else fixtures/tag<res>_emb")
     a = ap.parse_args()
     if a.cmd == "schedule":
         write_schedule(Path(a.out), a.seed, a.steps, a.bs, a.n if a.n != 64 else 15803)

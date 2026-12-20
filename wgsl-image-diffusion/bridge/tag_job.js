@@ -5,7 +5,7 @@
 //   sha            experiments commit that holds web/train/tag_train.js and a vendored kit with train/unet.js (required)
 //   steps (100000) upper bound for this job; minutes (25) wall-clock box; res (64); bs (64); micro (16)
 //   step           the global step this job must start at (the previous job's result.step); default 0. Checked against the cache.
-//   seed (0), lr (1e-4), warmup (200), ema (0.999), readEvery (8)
+//   seed (0), lr (1e-4), lr_emb (3e-3: cls.weight only; warmup applies to both), warmup (200), ema (0.999), readEvery (8)
 //   sched_base (0) the global step of the first schedule row the inputs hold
 //   job            this job's number in the chain (1, 2, ...); default: counted in the tab's cache
 //   return_every (4) return the EMA weights every this many jobs; final (false) return them now regardless
@@ -73,7 +73,7 @@ ctx.log(`state: ${how} at step ${S.step} (adamBase ${S.adamBase}); tab cache per
 const schedule = { idx: view("idx", Uint32Array), flip: view("flip", Uint8Array), kept: view("kept", Uint8Array), drop: view("drop", Uint8Array), base: cfg.sched_base ?? 0 };
 const t0 = performance.now();
 const r = await M.train(device, io, { session: S, schedule, dataBase, cache: (S.dataCache ??= new Map()), seed: cfg.seed ?? 0, steps: cfg.steps ?? 100000, minutes,
-  lr: cfg.lr ?? 1e-4, warmup: cfg.warmup ?? 200, ema: cfg.ema ?? 0.999, readEvery: cfg.readEvery ?? 8, progress: (f, l) => ctx.progress(0.05 + 0.9 * f, l) });
+  lr: cfg.lr ?? 1e-4, lr_emb: cfg.lr_emb ?? 3e-3, warmup: cfg.warmup ?? 200, ema: cfg.ema ?? 0.999, readEvery: cfg.readEvery ?? 8, progress: (f, l) => ctx.progress(0.05 + 0.9 * f, l) });
 const jobNo = cfg.job ?? ((cache.get("tagJobs") ?? 0) + 1);
 cache.set("tagJobs", jobNo);
 const out = { how, step: r.step, steps_done: r.steps_done, ms_per_step: r.ms_per_step, wall_ms: performance.now() - t0, losses: r.losses,

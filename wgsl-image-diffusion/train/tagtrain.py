@@ -12,7 +12,7 @@ with probability --keep and drops all of them 10% of the time (the null row, for
 some slots chosen is in distribution. Starts from the teacher's exported weights (R2): every layer copied, the
 species rows from the old cat / dog / wild rows, the other tag rows zero, the null row from the old null row.
 
-cfg.json: {minutes (default 25), bs (64), lr (1e-4), ema (0.999), keep (0.5), steps (stop at this step), export
+cfg.json: {minutes (default 25), bs (64), lr (1e-4), lr_emb (3e-3, cls.weight only), ema (0.999), keep (0.5), steps (stop at this step), export
 (write weights.bin + manifest.json to the result), fresh (ignore the saved state)}. Writes result.json (step,
 loss, s/step, device) and samples.png: rows of fixed prompts, 20 guided steps at guidance 2 from the EMA weights.
 """
@@ -72,12 +72,23 @@ def main():
 
     model = UNet(T).to(dev)
     ema = UNet(T).to(dev).requires_grad_(False)
-    opt = torch.optim.AdamW(model.parameters(), lr=cfg.get("lr", 1e-4), betas=(0.9, 0.99), weight_decay=0.0)
+    # two parameter groups: the class-embedding rows (cls.weight) at lr_emb, everything else at lr
+    others = [p for n, p in model.named_parameters() if n != "cls.weight"]
+    opt = torch.optim.AdamW([{"params": others, "lr": cfg.get("lr", 1e-4)}, {"params": [model.cls.weight], "lr": cfg.get("lr_emb", 3e-3)}],
+                            betas=(0.9, 0.99), weight_decay=0.0)
     state = CACHE / "state.pt"
     step = 0
     if state.exists() and not cfg.get("fresh"):
         s = torch.load(state, map_location=dev, weights_only=False)
-        model.load_state_dict(s["model"]); ema.load_state_dict(s["ema"]); opt.load_state_dict(s["opt"])
+        model.load_state_dict(s["model"]); ema.load_state_dict(s["ema"])
+        if len(s["opt"]["param_groups"]) == len(opt.param_groups):
+            opt.load_state_dict(s["opt"])
+        else:                                                    # state saved with one group: move its moments across by parameter
+            old = torch.optim.AdamW(model.parameters(), lr=1e-4, betas=(0.9, 0.99), weight_decay=0.0)
+            old.load_state_dict(s["opt"])
+            for p_ in model.parameters():
+                if p_ in old.state:
+                    opt.state[p_] = old.state[p_]
         step = s["step"]
         print(f"resumed at {step}", flush=True)
     else:
@@ -112,9 +123,9 @@ def main():
         t = torch.sigmoid(torch.randn(bs, generator=gen)).to(dev)
         eps = torch.randn(x0.shape, generator=gen).to(dev)
         xt = (1 - t)[:, None, None, None] * x0 + t[:, None, None, None] * eps
-        lr = cfg.get("lr", 1e-4) * min(1.0, (step + 1) / 200)
-        for g in opt.param_groups:
-            g["lr"] = lr
+        wu = min(1.0, (step + 1) / 200)
+        opt.param_groups[0]["lr"] = cfg.get("lr", 1e-4) * wu
+        opt.param_groups[1]["lr"] = cfg.get("lr_emb", 3e-3) * wu
         loss = F.mse_loss(model(xt, t, w), eps - x0)
         opt.zero_grad(set_to_none=True)
         loss.backward()

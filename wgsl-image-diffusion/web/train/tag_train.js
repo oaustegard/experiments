@@ -160,12 +160,12 @@ function stagingFor(S) {
 }
 
 // cfg: { session, schedule: { idx u32, flip u8, kept u8, drop u8 [, base] } typed arrays over global steps (row r of the schedule is step
-//   base + r), dataBase (io path of the shard directory), cache (Map), seed, steps (to run), minutes (time box), lr (1e-4), warmup (200),
+//   base + r), dataBase (io path of the shard directory), cache (Map), seed, steps (to run), minutes (time box), lr (1e-4), lr_emb (3e-3, cls.weight only; both warmed up), warmup (200),
 //   ema (0.999), readEvery (8), progress(f, label) }
 // -> { step, losses: Float32Array (one per step run), steps_done, ms_per_step, wall_ms }
 export async function train(device, io, cfg) {
   const S = cfg.session, { tr, bs, micro, T, res } = S, nm = bs / micro, chw = 3 * res * res;
-  const { schedule: sch, seed = 0, lr = 1e-4, warmup = 200, ema = 0.999, minutes = Infinity } = cfg;
+  const { schedule: sch, seed = 0, lr = 1e-4, lr_emb = 3e-3, warmup = 200, ema = 0.999, minutes = Infinity } = cfg;
   const base = sch.base ?? 0, nsteps = sch.idx.length / bs, end = Math.min(S.step + cfg.steps, base + nsteps);
   const cache = cfg.cache ?? (S.cache ??= new Map());
   const need = new Set();
@@ -212,7 +212,8 @@ export async function train(device, io, cfg) {
       tr.recordAccumulate({ inv, slot: slot0 + m });
     }
     const rel = s - S.adamBase;
-    tr.adamStep({ lr: lr * Math.min(1, (rel + 1) / warmup), step: rel + 1 });
+    const wu = Math.min(1, (rel + 1) / warmup);
+    tr.adamStep({ lr: lr * wu, lrEmb: lr_emb * wu, step: rel + 1 });
     tr.recordEma(UNetTrainer.emaDecay(s, ema));
   };
   let s = S.step; const start = s;

@@ -6,8 +6,8 @@ import { paramLayout } from "./unet.js";
 
 const relL2 = (a, b, c = null) => { let n = 0, d = 0; for (let i = 0; i < b.length; i++) { const e = a[i] - b[i]; n += e * e; const r = c ? b[i] - c[i] : b[i]; d += r * r; } return Math.sqrt(n) / Math.max(Math.sqrt(d), 1e-30); };
 
-export async function check(device, io, { res = 32, lossTol = 1e-3, emaTol = 1e-3 } = {}) {
-  const dir = `fixtures/tag${res}`, lines = [], say = (s) => { lines.push(s); io.log(s); };
+export async function check(device, io, { res = 32, dirSuffix = "", lossTol = 1e-3, emaTol = 1e-3 } = {}) {
+  const dir = `fixtures/tag${res}${dirSuffix}`, lines = [], say = (s) => { lines.push(s); io.log(s); };
   const ref = await io.fetchJson(`${dir}/ref.json`), cfg = ref.cfg;
   const man = await io.fetchJson(`${dir}/manifest.json`), teacherManifest = await io.fetchJson("web/model/manifest.json");
   const weights = new Uint16Array(await io.fetchBytes(`${dir}/teacher.bin`));
@@ -19,7 +19,7 @@ export async function check(device, io, { res = 32, lossTol = 1e-3, emaTol = 1e-
   const S = await createSession(device, { res: cfg.res, bs: cfg.bs, micro: cfg.micro, T, init: { teacher: { weights, manifest: teacherManifest, vocab } } });
   say(`tag${res}: T=${T}, batch ${cfg.bs} as ${cfg.bs / cfg.micro} micro-batch(es) of ${cfg.micro}, ${cfg.steps} steps, init "${S.how}", compiled in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   const init = teacherInit(weights, teacherManifest, vocab);
-  const r = await train(device, io, { session: S, schedule: sch, dataBase: dir, cache: new Map(), seed: cfg.seed, steps: cfg.steps, lr: cfg.lr, warmup: cfg.warmup, ema: cfg.ema, readEvery: 5 });
+  const r = await train(device, io, { session: S, schedule: sch, dataBase: dir, cache: new Map(), seed: cfg.seed, steps: cfg.steps, lr: cfg.lr, lr_emb: cfg.lr_emb ?? cfg.lr, warmup: cfg.warmup, ema: cfg.ema, readEvery: 5 });
   say(`trained ${r.steps_done} steps in ${(r.wall_ms / 1000).toFixed(1)} s (SwiftShader, not a speed number)`);
   let sum = 0, worst = 0;
   say("step  wgsl loss   torch loss   rel diff");

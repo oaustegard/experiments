@@ -245,6 +245,21 @@ export function unetKernels() {
   let t = TT[e / p.CHW];
   XT[e] = (1.0 - t) * X0[e] + t * EPS[e];
   TGT[e] = EPS[e] - X0[e];` };
+  // AdamW over the range lo <= e < hi only: the maths of kernels.js's adamw (same clip from NRM, same bias corrections), one learning rate
+  // lr for the range. Dispatch it over the whole of n (or just the range's workgroups, with an e offset of gi * 256 as in adamw).
+  K.adamw_seg = { u: ["n", "lo", "hi", "lr:f", "wd:f", "b1:f", "b2:f", "eps:f", "bc1:f", "bc2s:f", "clip:f"],
+    b: [["P", "rw", "f32"], ["G", "r", "f32"], ["M", "rw", "f32"], ["V", "rw", "f32"], ["NRM", "r", "f32"]], wg: 256, body: `
+  let e = gi * 256u + lid.x;
+  if (e >= p.n || e < p.lo || e >= p.hi) { return; }
+  let cf = min(1.0, p.clip / (NRM[0] + 1e-6));
+  let g = G[e] * cf;
+  let lr = p.lr;
+  let w = P[e] * (1.0 - lr * p.wd);
+  let m = p.b1 * M[e] + (1.0 - p.b1) * g;
+  let v = p.b2 * V[e] + (1.0 - p.b2) * g * g;
+  M[e] = m;
+  V[e] = v;
+  P[e] = w - (lr / p.bc1) * m / (sqrt(v) / p.bc2s + p.eps);` };
   return K;
 }
 

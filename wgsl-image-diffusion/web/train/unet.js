@@ -115,7 +115,7 @@ export class UNetTrainer extends SpecRunner {
   async #init({ N, res, nclass = 3, train = true, optim = false }) {
     if (res % 8 || res < 8) throw new Error("res must be a multiple of 8");
     const kk = kernels({ H: CH[3], NH: CH[3] / HEAD_DIM, D: HEAD_DIM, I: 64 });
-    const kit = {}; for (const k of ["mm", "sumz", "copy", "attn", "attn_bq", "attn_bkv", "sqsum", "norm", "adamw"]) kit[k] = kk[k];
+    const kit = {}; for (const k of ["mm", "sumz", "copy", "attn", "attn_bq", "attn_bkv", "sqsum", "norm"]) kit[k] = kk[k];
     await this.compile({ ...convKernels(), ...convNormKernels(), ...unetKernels(), ...kit });
     this.N = N; this.res = res; this.nclass = nclass; this.train = train;
     const pl = paramLayout(nclass);
@@ -346,13 +346,17 @@ export class UNetTrainer extends SpecRunner {
     this.recordBackward();
   }
 
-  // AdamW with global grad-norm clipping on GRD (the kit's sqsum, norm, adamw). step counts from 1.
-  adamStep({ lr, step, wd = 0, b1 = 0.9, b2 = 0.99, eps = 1e-8, clip = 1.0 }) {
-    const n = this.nParams;
+  // AdamW with global grad-norm clipping on GRD (the kit's sqsum, norm, adamw_seg). step counts from 1. cls.weight (the class-embedding rows)
+  // takes lrEmb, every other parameter lr; lrEmb == lr gives the same update as one plain adamw over everything.
+  adamStep({ lr, lrEmb = lr, step, wd = 0, b1 = 0.9, b2 = 0.99, eps = 1e-8, clip = 1.0 }) {
+    const n = this.nParams, lo = this.off["cls.weight"], hi = lo + (this.nclass + 1) * EMB;
     this.op("sqsum", [this.GRD, this.PARTN], { n }, this.NPART);
     this.op("norm", [this.PARTN, this.NRM], { n: this.NPART }, 1);
-    this.op("adamw", [this.PRM, this.GRD, this.AM, this.AV, this.NRM], { n, headOff: n, lr, lrHead: lr, wd, b1, b2, eps,
-      bc1: 1 - b1 ** step, bc2s: Math.sqrt(1 - b2 ** step), clip }, Math.ceil(n / 256));
+    for (const [a, b, r] of [[0, lo, lr], [lo, hi, lrEmb], [hi, n, lr]]) {
+      if (b <= a) continue;
+      this.op("adamw_seg", [this.PRM, this.GRD, this.AM, this.AV, this.NRM], { n, lo: a, hi: b, lr: r, wd, b1, b2, eps,
+        bc1: 1 - b1 ** step, bc2s: Math.sqrt(1 - b2 ** step), clip }, Math.ceil(n / 256));
+    }
   }
   // EMA = d EMA + (1 - d) PRM with d = min(max, (1 + s) / (10 + s)), s the 0-based step (train/tagtrain.py)
   static emaDecay(step, max = 0.999) { return Math.min(max, (1 + step) / (10 + step)); }

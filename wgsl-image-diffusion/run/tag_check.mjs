@@ -1,7 +1,7 @@
 // Replay check of the browser tag trainer (web/train/tag_train.js) against torch (run/tag_ref.py), in headless Chromium on SwiftShader WebGPU.
 //
 //   python3 -I run/tag_ref.py fixture --res 32 --steps 10 --bs 4 --micro 2 --warmup 2     (once: fixtures/tag32/)
-//   cd /home/user/experiments/wgsl-image-diffusion && NODE_PATH=$(npm root -g) node run/tag_check.mjs [--res 32] [--kit PATH]
+//   cd /home/user/experiments/wgsl-image-diffusion && NODE_PATH=$(npm root -g) node run/tag_check.mjs [--res 32] [--kit PATH] [--lr-emb]
 //
 // Fresh from the teacher-derived init, same schedule: prints the per-step loss against torch and the EMA parameters' relative L2 against
 // torch after the run, and exits 0 only if the mean per-step relative loss difference and the EMA relative L2 are both <= 1e-3.
@@ -18,6 +18,7 @@ const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf(k); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
 const res = Number(opt("--res", 32));
+const embCase = argv.includes("--lr-emb"); if (embCase) argv.splice(argv.indexOf("--lr-emb"), 1);   // the lr_emb 3e-3 case (fixtures/tag<res>_emb); default: lr_emb == lr
 const KIT = path.resolve(opt("--kit", "/home/user/webgpu-kit"));
 const VENDORED = path.join(HERE, "web/train/webgpu-kit");
 const PFX = "/exp/web/train/webgpu-kit/";
@@ -27,7 +28,11 @@ const server = http.createServer((req, res_) => {
   const u = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (u === "/") { res_.writeHead(200, { "content-type": "text/html" }); return res_.end("<!doctype html><title>tag check</title>"); }
   let f;
-  if (u.startsWith(PFX)) { f = path.join(VENDORED, u.slice(PFX.length)); if (!fs.existsSync(f)) f = path.join(KIT, u.slice(PFX.length)); }
+  if (u.startsWith(PFX)) {
+    const rel = u.slice(PFX.length);
+    f = path.join(VENDORED, rel);                       // train/unet.js comes from the --kit checkout even when a release is vendored (the released one may lack newer kernels)
+    if (rel === "train/unet.js" || !fs.existsSync(f)) f = path.join(KIT, rel);
+  }
   else if (u.startsWith("/exp/")) f = path.join(HERE, u.slice(5));
   else { res_.writeHead(404); return res_.end(); }
   const ok = [VENDORED, KIT, HERE].some((d) => f.startsWith(d + path.sep));
@@ -46,7 +51,7 @@ page.setDefaultTimeout(60 * 60 * 1000);
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 let result;
 try {
-  result = await page.evaluate(async ([res]) => {
+  result = await page.evaluate(async ([res, sfx]) => {
     const adapter = await navigator.gpu.requestAdapter();
     if (!adapter) return { error: "no WebGPU adapter" };
     const L = adapter.limits;
@@ -57,8 +62,8 @@ try {
     const fetchBytes = async (p) => { const r = await fetch("/exp/" + p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.arrayBuffer(); };
     const fetchJson = async (p) => { const r = await fetch("/exp/" + p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); };
     const mod = await import("/exp/web/train/tag_check.js");
-    try { return await mod.check(device, { fetchBytes, fetchJson, log: () => {} }, { res }); } catch (e) { return { error: String(e.stack || e) }; }
-  }, [res]);
+    try { return await mod.check(device, { fetchBytes, fetchJson, log: () => {} }, { res, dirSuffix: sfx }); } catch (e) { return { error: String(e.stack || e) }; }
+  }, [res, embCase ? "_emb" : ""]);
 } finally {
   await browser.close();
   server.close();
