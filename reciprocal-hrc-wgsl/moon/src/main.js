@@ -14,7 +14,7 @@ import { HRC } from "../../web/hrc.js";
 import { SCENE, sceneLayout } from "../../web/raster.js";
 import { encodeShapes, circle, box, seg, wall, lamp } from "../../web/scenes.js";
 
-const BUILD = "2026-12-20-m2";   // keep equal to build.json
+const BUILD = "2026-12-20-m3";   // keep equal to build.json
 const relay = window.Relay?.start?.({ page: "reciprocal-hrc-moon", build: BUILD }) ?? null;
 const log = (m, a) => { try { relay?.log?.(m, a); } catch {} };
 fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
@@ -33,6 +33,7 @@ function report(kind, msg) {
   if (seen.includes(line)) return;
   seen.push(line);
   const el = $("error"); if (el) { el.textContent = seen.slice(-6).join("\n"); el.hidden = false; }
+  if ($("panel")) $("panel").open = true;   // an error unfolds the panel so it is seen
   log(kind, { msg: line });
 }
 const consoleError = console.error.bind(console);
@@ -371,7 +372,7 @@ async function main() {
 }
 
 main().catch((err) => {
-  $("error").textContent = String(err.message || err); $("error").hidden = false;
+  $("error").textContent = String(err.message || err); $("error").hidden = false; $("panel").open = true;
   log("init failed", { error: String(err.stack || err) });
   window.__ready = "error";
 });
