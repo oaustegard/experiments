@@ -5,7 +5,7 @@ const cfg = ctx.inputs.cfg;
 if (!cfg || !cfg.kit_sha) throw new Error("cfg.kit_sha is required");
 const base = `https://cdn.jsdelivr.net/gh/oaustegard/webgpu-kit@${cfg.kit_sha}/`;
 const runners = { lpips: ["tests/lpips_ops.js", "runLpipsOps"], mpgan: ["tests/mpgan_ops.js", "runMpganOps"],
-                  conv: ["tests/conv_ops.js", "runConvOps"], convnorm: ["tests/convnorm_ops.js", "runConvNormOps"] };
+                  unet: ["tests/unet_ops.js", "runUnetOps"], conv: ["tests/conv_ops.js", "runConvOps"], convnorm: ["tests/convnorm_ops.js", "runConvNormOps"] };
 const device = await ctx.gpu();
 const out = { kit_sha: cfg.kit_sha, suites: {} };
 const suites = cfg.suites || ["lpips", "mpgan"];
