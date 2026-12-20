@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=JetBrains+Mono:wght@500&display=block" rel="stylesheet">
+<style>
+html,body{margin:0}
+.c{width:1200px;height:630px;position:relative;overflow:hidden;background:#050505}
+.hero{position:absolute;left:0;top:0;width:630px;height:630px;object-fit:cover}
+.grid{position:absolute;left:640px;top:10px;display:grid;grid-template-columns:270px 270px;gap:10px}
+.grid img{width:270px;height:270px;display:block;object-fit:cover}
+.shade{position:absolute;left:0;bottom:0;width:630px;height:230px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.82))}
+.name{position:absolute;left:34px;bottom:62px;font-family:'Fraunces',serif;font-weight:900;font-size:76px;line-height:1;color:#fff8ec;letter-spacing:-1.5px;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.name span{color:#ffcf7a}
+.tag{position:absolute;left:38px;bottom:28px;font-family:'JetBrains Mono',monospace;font-size:19px;color:#ffcf7a;letter-spacing:.4px}
+.cap{position:absolute;left:640px;bottom:12px;width:550px;font-family:'JetBrains Mono',monospace;font-size:15px;color:#bdb6a8;text-align:right}
+</style></head><body><div class="c">
+<img class="hero" src="rose.jpg">
+<div class="shade"></div>
+<div class="name">Light <span>&amp;</span> Shadow</div>
+<div class="tag">Reciprocal HRC · WGSL · your GPU</div>
+<div class="grid"><img src="obscura.jpg"><img src="filters.jpg"><img src="stage.jpg"><img src="lighthouse.jpg"></div>
+<div class="cap">rendered by the page itself</div>
+</div></body></html>

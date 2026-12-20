@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light and Shadow: Reciprocal HRC in WebGPU</title>
+<meta name="description" content="2D light and shadow on your GPU: lamps, walls and coloured glass lit by Reciprocal Holographic Radiance Cascades, a port of Orion Reed's PyTorch code to WGSL, checked against it to 2e-7.">
+<style>
+  :root { color-scheme: dark; --ink: #e9e4da; --dim: #9a958c; --line: #2a2926; --bg: #0b0b0a; --accent: #ffcf7a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; max-width: 1240px; margin: 0 auto; padding: 18px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  #stage { position: relative; }
+  canvas { width: 100%; aspect-ratio: 1; display: block; border-radius: 6px; background: #000; touch-action: none; cursor: crosshair; }
+  h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: 0.01em; }
+  h1 span { color: var(--accent); }
+  p { margin: 6px 0 10px; color: var(--dim); }
+  #blurb { color: var(--ink); min-height: 4.4em; }
+  .group { border-top: 1px solid var(--line); padding: 10px 0 8px; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); margin-bottom: 6px; }
+  button, select { font: inherit; font-size: 13px; color: var(--ink); background: #1a1917; border: 1px solid #34322e; border-radius: 5px; padding: 5px 9px; margin: 0 4px 5px 0; cursor: pointer; }
+  button.on { border-color: var(--accent); color: var(--accent); }
+  #swatches button { width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid transparent; }
+  #swatches button.on { border-color: var(--ink); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #stats { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  #error { background: #3a1410; color: #ffb4a8; padding: 10px; border-radius: 6px; margin-top: 10px; }
+  a { color: var(--accent); }
+  footer { font-size: 13px; color: var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <div id="stage">
+    <canvas id="view" width="768" height="768"></canvas>
+    <div id="error" hidden></div>
+  </div>
+  <div>
+    <h1>Light <span>&amp;</span> Shadow</h1>
+    <p>Lamps, walls and coloured glass in 2D, lit on your GPU. The light is computed exactly, with no random sampling, so there is no noise. It travels in straight lines and does not bounce, so a corner no lamp can see is black. Pick a scene, then drag in it.</p>
+    <div class="group"><div class="label">Scene</div><div id="scenes"></div><p id="blurb"></p></div>
+    <div class="group">
+      <div class="label">Drag to</div>
+      <div id="tools">
+        <button data-tool="move" class="on" title="move the scene's main lamp or object">Move</button><button data-tool="wall">Wall</button><button data-tool="light">Lamp</button><button data-tool="glass">Glass</button><button data-tool="erase">Erase</button>
+      </div>
+      <div class="row" id="swatches"></div>
+      <div class="row"><span class="label" style="margin:0">Brush</span><input id="brush" type="range" min="0.003" max="0.05" step="0.001" value="0.012" style="flex:1"></div>
+      <button id="clear">Reset paint</button><button id="save">Save PNG</button><button id="play">Pause</button>
+    </div>
+    <div class="group">
+      <div class="label">Exposure</div><input id="exposure" type="range" min="0.2" max="6" step="0.05" value="1.6">
+      <div class="row" style="margin-top:8px">
+        <select id="res" title="how many light cells across: sharper shadows at 512, less memory at 256"><option value="128">128 × 128 light</option><option value="256">256 × 256 light</option><option value="512">512 × 512 light</option></select>
+        <select id="method" title="Smoother: the refinement Orion uses on his page against faint spokes at some angles. As posted: his PyTorch code exactly."><option value="1">Smoother rays</option><option value="0">Rays as posted</option></select>
+      </div>
+      <div id="stats" title="time for the GPU to light and draw one frame, and the memory the light takes"><span id="ms"></span> · <span id="mem"></span></div>
+    </div>
+    <footer class="group">
+      The light is <a href="https://orionreed.github.io/radiance/reciprocal-hrc/">Reciprocal HRC</a> by Orion Reed, built on
+      <a href="https://arxiv.org/abs/2505.02041">Holographic Radiance Cascades</a> (Freeman, Sannikov and Margel, 2025): it adds up the light between every pair of
+      points along a hierarchy of short ray pieces, and a pixel's brightness is how much that total changes when the pixel glows.
+      This page runs a port of his method to WGSL: his posted PyTorch code, plus the smoother ray rule from his page, which is the default. It matches PyTorch to 2&times;10<sup>-7</sup>, float32 rounding.
+      It needs a browser with WebGPU: a recent Chrome or Edge on a desktop, or Safari 26 and later. The light grid starts at 512 &times; 512 on a desktop and 256 &times; 256 on a phone.
+      <a href="https://github.com/oaustegard/experiments/tree/main/reciprocal-hrc-wgsl">Code and write-up</a>.
+    </footer>
+  </div>
+</main>
+<script src="../../gpu-bridge/web/relay.js" onerror="void 0"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

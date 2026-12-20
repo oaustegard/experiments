@@ -721,6 +721,7 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
 | DMD2 distillation of a rectified-flow U-Net with a magnitude-preserving GAN head (arXiv 2612.25388) and adaptive ADA, multi-GPU by one gradient all_reduce per step instead of DDP (the three nets share modules across passes); the student keeps the teacher's sampler, so the runtime needs no change | `wgsl-image-diffusion/train/distill.py` | moderate |
 | Self-attention for a diffusion U-Net in WGSL compute: one thread per query keeps q and its output accumulator (head dim 64) in registers, streams K and V through workgroup memory 16 keys at a time with a one-pass softmax (running max and sum), and writes f32 because packed-f16 pairs written by two threads would race. Plus every block's FiLM vector for every sampling step in one kernel: in JS they cost ~12 ms per step and were more than half of a 64² guided step (937 → 402 ms for 24 steps on a Mac). Matches PyTorch to 3e-6 (f32), 77–84 dB on trained models | `wgsl-image-diffusion/web/diffusion.js` (`WGSL_ATTN`, `WGSL_FILM`; check: `run/test_gpu.mjs`, `bridge/bench_job.js`) | small |
 | Steering a trained diffusion model with no retraining, in the sampler alone: start at t = strength from a picture noised to that time (SDEdit), reset unmasked pixels after each step to the picture noised to the new time with the starting noise (inpainting by replacement; the last step lands on the picture), and condition on a weighted sum of class embeddings. Done inside the WGSL Euler step | `wgsl-image-diffusion/web/diffusion.js` (`WGSL_STEP`, `sample`), `train/model.py` (`sample`, the PyTorch reference) | trivial |
+| Reciprocal Holographic Radiance Cascades (2D light: a pair-sum energy over a hierarchy of rays, each pixel's fluence its gradient) in WGSL compute: `up` per level builds rays of length L from two halves (F, B, T in RGB), `down` is the exact gradient as a gather, `pixels` sums leaf adjoints; two orientations. The general move: when the objective is quadratic in the input, `torch.func.grad` ports as the transpose of the forward pass, and writing it as a gather (each child enumerates the at most five parents that read it) needs no float atomics. Matches PyTorch to 2e-7; 3.6 ms at 512² on an Apple GPU, 228 MB of stored rays | `reciprocal-hrc-wgsl/web/hrc.js` (`HRC`; reference `run/reference.py`, check `run/parity.mjs`) | small |
 ---
 
 ## Environment gotchas (this container)
@@ -1099,6 +1100,7 @@ same-size edit within one coarse mtime tick keeps the key unchanged.
   `--use-vulkan=swiftshader` fixes it; `WebGPUService`, `--headless=new` and
   `--enable-unsafe-swiftshader` do not. Listen on `device.lost`, or a dead device reads as a page
   that renders nothing. (`navier-stokes-explainer/run/verify.mjs`)
+- **Since Playwright's Chromium 158.0.8127.88, `--use-vulkan=swiftshader` no longer saves a WebGPU canvas.** On 2026-12-20 the first present still lost the device ("A valid external Instance reference no longer exists") with every flag above, in the headless shell and in `channel: "chromium"`; compute, and rendering into a texture, kept working. Render frames into an offscreen texture and read them back (`copyTextureToBuffer` → `ImageData` → 2D canvas), and give the page a mode that runs its real loop that way so a test can drive it. The canvas present itself is then untested headless; have the page log its frame times from a real browser. (`reciprocal-hrc-wgsl/web/app.js` `snapshot`, `?offscreen=1`; `run/ui_test.mjs`, `run/gallery.mjs`)
 - **A Bevy (wgpu) page loses the device in headless Chromium even with `--use-vulkan=swiftshader`; run it
   headful under Xvfb.** Bevy 0.20 on WebGPU logged "A valid external Instance reference no longer exists" and
   quit on `DeviceLost` before its first frame in headless mode, with every flag above. The same Chromium and
@@ -2084,6 +2086,8 @@ the result.
   (`tool-output-skimmer/run/train.py`, `run/kaggle_job.py`)
 
 ## Numerical / ML gotchas
+
+- **In Holographic Radiance Cascades, do not tent the straight rays.** Averaging three bent paths (weights ⅛, ¾, ⅛) at even slopes evens out the spread of paths, but applied at slope 0 as well it made a small lamp 7.4% too bright, with 8.5% spread over angle against the exact far field. Restricted to 2 ≤ |D| ≤ L − 2, as Orion Reed's page does, it is within 0.02%. Check a GI change against W(θ)/r for a small opaque source, normalised by the source's projected width W, not against a ring of equal values. (`reciprocal-hrc-wgsl/run/isotropy.py`)
 
 - **A DMD2 student can beat its teacher at 1–2 steps on a small dataset.** Distilling a 24-step, guidance-1.5
   rectified-flow model of AFHQ 64×64 with a GAN term on the fake score's bottleneck gave FID-2k 11.20 at 1 step

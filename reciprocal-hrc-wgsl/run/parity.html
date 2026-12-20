@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>hrc parity</title>
+<pre id="out"></pre>
+<script type="module">
+import { HRC } from "../web/hrc.js";
+const out = document.getElementById("out");
+const say = (s) => { out.textContent += s + "\n"; };
+async function bin(name) { return new Float32Array(await (await fetch(`../results/fixtures/${name}`)).arrayBuffer()); }
+const pad4 = (a, n) => { const o = new Float32Array(n * 4); for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) o[i * 4 + c] = a[i * 3 + c]; return o; };
+try {
+  const adapter = await navigator.gpu.requestAdapter();
+  const device = await adapter.requestDevice();
+  const info = adapter.info || {};
+  const index = await (await fetch("../results/fixtures/index.json")).json();
+  const results = [];
+  for (const fx of index) {
+    const N = fx.N, n = N * N;
+    const [e, T, G] = await Promise.all(["e", "T", "G"].map((t) => bin(`${fx.name}.${t}.bin`)));
+    const hrc = new HRC(device, N, { mode: fx.mode === "tent" ? 1 : 0 });
+    hrc.setScene(pad4(e, n), pad4(T, n));
+    hrc.run();
+    const g = await hrc.readGrad();
+    let maxd = 0, maxref = 0;
+    for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) {
+      maxd = Math.max(maxd, Math.abs(g[i * 4 + c] - G[i * 3 + c]));
+      maxref = Math.max(maxref, Math.abs(G[i * 3 + c]));
+    }
+    const r = { name: fx.name, N, mode: fx.mode, max_abs_diff: maxd, max_abs_ref: maxref, rel: maxd / maxref };
+    results.push(r); say(JSON.stringify(r));
+    hrc.destroy();
+  }
+  window.__result = { ok: true, adapter: { vendor: info.vendor, architecture: info.architecture, description: info.description }, results };
+} catch (err) {
+  say("ERROR " + (err.stack || err));
+  window.__result = { ok: false, error: String(err.stack || err) };
+}
+</script>

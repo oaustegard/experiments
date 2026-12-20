@@ -1,0 +1,60 @@
+{
+ "ok": true,
+ "adapter": {
+  "vendor": "google",
+  "architecture": "swiftshader",
+  "description": ""
+ },
+ "results": [
+  {
+   "name": "n8-ref",
+   "N": 8,
+   "mode": "ref",
+   "max_abs_diff": 4.76837158203125e-7,
+   "max_abs_ref": 5.334300994873047,
+   "rel": 8.939074841510203e-8
+  },
+  {
+   "name": "n8-tent",
+   "N": 8,
+   "mode": "tent",
+   "max_abs_diff": 4.76837158203125e-7,
+   "max_abs_ref": 5.3081841468811035,
+   "rel": 8.983056069810563e-8
+  },
+  {
+   "name": "n32-ref",
+   "N": 32,
+   "mode": "ref",
+   "max_abs_diff": 0.00000286102294921875,
+   "max_abs_ref": 14.152741432189941,
+   "rel": 2.0215326923951624e-7
+  },
+  {
+   "name": "n32-tent",
+   "N": 32,
+   "mode": "tent",
+   "max_abs_diff": 0.00000286102294921875,
+   "max_abs_ref": 14.095688819885254,
+   "rel": 2.0297148906853068e-7
+  },
+  {
+   "name": "n64-ref",
+   "N": 64,
+   "mode": "ref",
+   "max_abs_diff": 0.000003814697265625,
+   "max_abs_ref": 20.44072151184082,
+   "rel": 1.8662243714906233e-7
+  },
+  {
+   "name": "n64-tent",
+   "N": 64,
+   "mode": "tent",
+   "max_abs_diff": 0.000003814697265625,
+   "max_abs_ref": 20.730581283569336,
+   "rel": 1.8401303916395517e-7
+  }
+ ],
+ "worst_rel": 2.0297148906853068e-7,
+ "date": "2026-12-20"
+}
