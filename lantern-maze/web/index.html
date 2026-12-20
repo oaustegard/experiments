@@ -43,19 +43,19 @@
   </div>
   <div>
     <h1>Lantern <span>Maze</span></h1>
-    <p>Find the way out of a maze in the dark. Your torch lights only what it points at, and light here does not bounce: a corridor you have not looked down stays black. The exit glows green, if you can see it.</p>
+    <p>Find the way out of a maze in the dark. Your torch lights only what it points at, and light does not bounce off the walls: a corridor you have not looked down stays black. The exit is a green square on the floor, and like everything else you see it only once your light reaches it.</p>
     <div class="group">
       <div class="label">Play</div>
       <ul>
-        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk; the torch points at the mouse. On a phone, hold a finger where you want to go.</li>
-        <li><kbd>Space</kbd> puts a lamp down, or picks up the one you stand by. You start with three.</li>
-        <li>Find a <span style="color:#8cc8ff">blue glint</span> to get a pole: <kbd>R</kbd> hoists a lamp above the walls, where it lights the wall tops for a few cells around and the floors the walls do not hide.</li>
-        <li>Amber glints are spare lamps. <kbd>F</kbd> switches the torch off.</li>
+        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk; the torch points at the mouse. On a phone, hold a finger where you want to go, and the torch points there too.</li>
+        <li><kbd>Space</kbd> or the Lamp button puts a lamp down, or picks up the one you stand by. You start with three.</li>
+        <li>Find a <span style="color:#8cc8ff">blue glint</span> to get a pole: <kbd>R</kbd> or Raise hoists the lamp you stand by onto it, or plants a new one, above the walls. From there it lights the wall tops for a few cells around and the floors the walls do not hide. The pole comes back when you pick the lamp up.</li>
+        <li>Amber glints are spare lamps. <kbd>F</kbd> or Torch switches the torch off. Out of the maze, <kbd>Enter</kbd> or Next maze takes you to a bigger one.</li>
       </ul>
       <p>The faint grey you leave behind is memory: where light has fallen, you can still make out the floor.</p>
     </div>
     <footer class="group">
-      The light is <a href="https://orionreed.github.io/radiance/reciprocal-hrc/">Reciprocal HRC</a> by Orion Reed, from the WGSL port in
+      The light is <a href="https://orionreed.github.io/radiance/reciprocal-hrc/">Reciprocal Holographic Radiance Cascades</a> by Orion Reed, from the WGSL port in
       <a href="../../reciprocal-hrc-wgsl/web/">Light &amp; Shadow</a>: walls, lamps and the torch's hood are a 2D scene lit on a 512 &times; 512 grid every frame
       (256 on phones). A lamp on a pole is lit in a separate pass, since it shines from above the plane: a floor point is dark when a wall stands within
       a quarter of the way from it to the pole. Needs WebGPU: a recent Chrome or Edge, or Safari 26 and later.
