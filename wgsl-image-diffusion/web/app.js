@@ -13,6 +13,11 @@ const MODELS = {
     sub: "A 23M-parameter diffusion model with self-attention, in hand-written WGSL, running on your GPU. " +
       'It was trained on the 15,803 close-up animal-face photos of <a href="https://github.com/clovaai/stargan-v2#animal-faces-hq-dataset-afhq">AFHQv2</a> ' +
       "(cats, dogs, and wild animals such as lions, tigers, foxes and wolves). " },
+  words: { dir: "./model-tags", title: "Animal Diffusion from words (experimental)", label: "Animal", what: "animal",
+    sub: "The animal model, fine-tuned in a browser tab (WebGPU, on a laptop) to take words instead of three classes: every " +
+      "training photo was tagged (species, breed, colour, pattern, background), and you build a prompt only from those " +
+      "tags, each offered with the number of photos that carry it. At 64×64 it follows species, fur colour and " +
+      "background, and some dog breeds; eyes, mouths and most breeds it did not learn, so they are not offered. " },
   faces: { dir: "./model-faces", title: "Face Diffusion", label: "Face", what: "kind of face",
     sub: "The same 23M-parameter diffusion model with self-attention, in hand-written WGSL, running on your GPU, " +
       'trained on the 162,770 aligned celebrity photos of <a href="https://mmlab.ie.cuhk.edu.hk/projects/CelebA.html">CelebA</a>. ' +

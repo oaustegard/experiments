@@ -9,6 +9,7 @@ import { loadIndex, count, offered, canAdd, weights, demoClass, parseTags, forma
 const here = dirname(fileURLToPath(import.meta.url));
 const buf = readFileSync(join(here, "tags.bin"));
 const vocab = JSON.parse(readFileSync(join(here, "vocab.json"), "utf8"));
+delete vocab.offer;   // the logic over the whole vocabulary; consume_test.mjs checks the offer filter
 const ix = loadIndex(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length), vocab);
 let fails = 0, checks = 0;
 const ok = (c, m) => { checks++; if (!c) { fails++; console.log("FAIL", m); } };

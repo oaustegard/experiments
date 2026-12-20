@@ -79,7 +79,7 @@
     <h1 id="title">Animal Diffusion</h1>
     <div class="sub" id="sub"></div>
     <div class="row"><label>Model</label><div class="seg" id="mdl">
-      <button data-v="animals">Animals</button><button data-v="faces">Faces</button></div></div>
+      <button data-v="animals">Animals</button><button data-v="words" title="Experimental: build a prompt from words">Words</button><button data-v="faces">Faces</button></div></div>
     <div class="row" id="netRow" hidden><label>Speed</label><div class="seg" id="net">
       <button data-v="teacher" title="The diffusion model itself: many guided steps">Standard</button><button data-v="student" title="A version of the model retrained to draw in 1, 2 or 4 steps">Fast (1, 2 or 4 steps)</button></div></div>
     <div class="row"><label>Size</label><div class="seg" id="size" title="Loading the enlarger…">
@@ -129,7 +129,7 @@
 <script src="../../gpu-bridge/web/relay.js"></script>
 <script>
   // Bump with build.json when the page changes: an open tab reloads itself when they differ.
-  window.BUILD = "2026-12-20-worker";
+  window.BUILD = "2026-12-20-words";
   if (window.Relay) Relay.start({ page: "wgsl-image-diffusion", build: window.BUILD });
   // a cached copy of an older build reloads itself once
   fetch("build.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((b) => {

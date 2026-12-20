@@ -9,7 +9,10 @@ export function loadIndex(buf, vocab) {
   const bits = new Uint32Array(buf);           // little-endian hosts only; every browser that has WebGPU is
   const T = vocab.names.length, W = vocab.words;
   if (bits.length !== T * W) throw new Error(`index has ${bits.length} words, vocab expects ${T * W}`);
-  return { names: vocab.names, slots: vocab.slots, slotOrder: vocab.slot_order, photos: vocab.photos, T, W, bits,
+  // vocab.offer, when present, limits what the picker offers to the tags the trained model actually follows; the
+  // model still has a row for every tag
+  const offer = vocab.offer ? new Set(vocab.offer.map((n) => vocab.names.indexOf(n))) : null;
+  return { names: vocab.names, slots: vocab.slots, slotOrder: vocab.slot_order, photos: vocab.photos, T, W, bits, offer,
     row: new Map(vocab.names.map((n, i) => [n, i])) };
 }
 
@@ -36,7 +39,7 @@ export const slotFull = (ix, rows, slot) => rows.filter((r) => ix.slots[r] === s
 
 // May tag row r join rows? Not already there, its slot has room, and the combination reaches MIN photos.
 export function canAdd(ix, rows, r) {
-  return !rows.includes(r) && !slotFull(ix, rows, ix.slots[r]) && count(ix, [...rows, r]) >= MIN;
+  return !rows.includes(r) && (!ix.offer || ix.offer.has(r)) && !slotFull(ix, rows, ix.slots[r]) && count(ix, [...rows, r]) >= MIN;
 }
 
 // The tags to offer after rows, filtered by what was typed: [{row, name, slot, count}], in slot order then by count
@@ -47,6 +50,7 @@ export function offered(ix, rows, query = "") {
   const out = [];
   for (let r = 0; r < ix.T; r++) {
     if (rows.includes(r) || slotFull(ix, rows, ix.slots[r])) continue;
+    if (ix.offer && !ix.offer.has(r)) continue;
     const name = ix.names[r];
     if (q && !name.includes(q)) continue;
     const c = count(ix, [...rows, r]);

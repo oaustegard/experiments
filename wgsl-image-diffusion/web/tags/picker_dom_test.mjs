@@ -74,7 +74,7 @@ try {
   ok(role.join() === "combobox,false,tagList", "combobox roles " + role);
   await page.click("#tagIn");
   let o = await opts(page);
-  ok(o[0] === "cat (5546)species" && o.length === 78 && (await page.$eval("#tagList", (e) => !e.hidden)), "dropdown opens with species first: " + o.slice(0, 3));
+  ok(o[0] === "cat (5546)species" && o.length === 29 && (await page.$eval("#tagList", (e) => !e.hidden)), "dropdown opens with species first, the 29 offered tags: " + o.slice(0, 3));
   await page.keyboard.type("gin");
   o = await opts(page);
   ok(o.length === 1 && o[0] === "ginger (1741)colors", "typing 'gin' narrows to " + o);
@@ -91,14 +91,14 @@ try {
   await page.keyboard.press("Tab");
   ok((await chips(page)).join() === "ginger,cat", "Tab adds the highlighted tag");
   ok(!(await opts(page)).some((t) => /^(dog|tiger) /.test(t)), "species slot closed after cat");
-  await page.keyboard.type("tongue");
+  await page.keyboard.type("grass");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
-  ok((await chips(page)).join() === "ginger,cat,tongue out", "arrow + Enter; chips " + (await chips(page)));
+  ok((await chips(page)).join() === "ginger,cat,grass", "arrow + Enter; chips " + (await chips(page)));
   const cs = await calls(page);
   ok(cs.length >= 1 && cs[cs.length - 1].cls === 0, "demo maps cat to class 0: " + JSON.stringify(cs.map((c) => c.cls)));
   const lg = await page.evaluate(() => window.__logs.filter((l) => l[0] === "prompt"));
-  ok(lg.length >= 1 && lg[lg.length - 1][1].tags.join() === "ginger,cat,tongue out" && lg[lg.length - 1][1].count > 0, "relay logged prompts: " + JSON.stringify(lg[lg.length - 1]));
+  ok(lg.length >= 1 && lg[lg.length - 1][1].tags.join() === "ginger,cat,grass" && lg[lg.length - 1][1].count > 0, "relay logged prompts: " + JSON.stringify(lg[lg.length - 1]));
   // every offered option is >= 10 photos
   await page.fill("#tagIn", "");
   const all = await opts(page);
@@ -110,9 +110,9 @@ try {
   await page.click('#tagChips .chip[data-name="ginger"]');
   ok((await chips(page)).join() === "cat", "clicking a chip removes it");
   // click an option
-  await page.fill("#tagIn", "blue");
+  await page.fill("#tagIn", "whi");
   await page.click("#tagList li[role=option]");
-  ok((await chips(page)).includes("blue eyes") || (await chips(page)).length === 2, "click adds option: " + (await chips(page)));
+  ok((await chips(page)).includes("white") || (await chips(page)).length === 2, "click adds option: " + (await chips(page)));
   // Escape closes
   await page.click("#tagIn");
   await page.keyboard.press("Escape");
