@@ -8,18 +8,27 @@ glass. The method is his Reciprocal Holographic Radiance Cascades, a variant of 
 pair of points a and b, of emission(a) × emission(b) × the fraction of light that gets from a to b. The derivative
 of E with respect to one pixel's emission is twice the light arriving at that pixel (its fluence), so the program
 gets every pixel's brightness at once from `torch.func.grad`. To make E cheap, it builds every ray of length L from
-two rays of length L/2, the way radiance cascades do. The question was whether this can be written in WGSL, the
-shader language of WebGPU, and Oskar then asked for it to be built and played with.
+two rays of length L/2, the way radiance cascades do. Oskar Austegard asked whether this can be written in WGSL,
+the shader language of WebGPU, and then asked for it to be built and played with.
 
 Terms used below:
-- A ray of length L cells climbs D cells across it, its rise, with |D| ≤ L.
-- The *posted rule* is Orion's code as written. It builds a ray of odd D from two bent paths of ½ weight each.
-- The *tent rule* is the refinement on his page: rays of even D, 2 ≤ |D| ≤ L − 2, are a ⅛, ¾, ⅛ blend of three
-  bent paths.
+- A ray that crosses L columns of cells moves up or down D rows on the way: D is its *rise* (slope D/L), with
+  |D| ≤ L. Rays come in *levels* L = 1, 2, 4, …, and each level's rays are joined from two halves of the level below.
+- Joining two halves whose rises add up to D can split D between them in more than one way; each split is a
+  *bent path*.
+- The *posted rule* is Orion's code as written: a ray of odd D averages its two bent paths, a ray of even D uses
+  the one straight split. It is `mode="ref"` in the code and "Rays as posted" on the page.
+- The *tent rule* is the refinement on his page: rays of even D with 2 ≤ |D| ≤ L − 2 blend three bent paths with
+  weights ⅛, ¾, ⅛. It is "Smoother rays (tent)" on the page and its default.
+- Everything runs twice, once with rays along the rows and once along the columns (two *orientations*), and adds up.
 - A *fixture* is a random test scene with PyTorch's answer stored beside it.
 - A grid of 512 means 512 × 512 light cells.
 
 Page: https://experiments.austegard.com/reciprocal-hrc-wgsl/web/
+
+![Camera obscura](results/gallery/obscura.jpg) ![Colour filters](results/gallery/filters.jpg) ![Rose window](results/gallery/rose.jpg)
+
+The camera obscura, colour filters and rose window scenes as the page renders them; `results/gallery/` has seven more.
 
 ## Answer
 
@@ -28,13 +37,12 @@ with its gradient checked against PyTorch and a page of paintable scenes. The gr
 GPU. E is quadratic in the emission, so its gradient is the ray-building pass run backwards (its transpose): each ray
 collects its share from the at most five longer rays it was built into, and no thread writes where another does.
 The port matches PyTorch's autograd to a worst relative error of 2.0e-7 on 6 fixtures in software WebGPU (SwiftShader), <!-- @evidence[[results/summary.json#swiftshader_worst_rel]] -->
-and to 1.4e-7 on 4 fixtures on a Mac's Apple GPU, which is float32 rounding. <!-- @evidence[[results/summary.json#mac_worst_rel]] -->
+and to 1.4e-7 on the 4 larger fixtures on a Mac's Apple GPU, which is float32 rounding. <!-- @evidence[[results/summary.json#mac_worst_rel]] -->
 On that Mac one frame of light takes 3.6 ms at a 512 grid, <!-- @evidence[[results/summary.json#mac_ms_512_tent]] -->
 and 1.1 ms at 256. <!-- @evidence[[results/summary.json#mac_ms_256_tent]] -->
 It stores every level's rays, which comes to 228 MB at 512. <!-- @evidence[[results/summary.json#mb_512]] -->
 
-The page has eleven paintable scenes, among them a camera obscura, a rose window and a maze. Light does not bounce,
-as in the original, so a shadow that no lamp sees is black.
+The page has eleven paintable scenes, among them a camera obscura, a rose window and a maze. Light does not bounce (neither does it in the original), so a shadow that no lamp sees is black.
 
 Untested: phones. Neither memory nor speed has been measured on one, so the page starts at the 256 grid on iPhone,
 iPad and Android.
@@ -44,7 +52,8 @@ iPad and Android.
 1. **The WGSL port reproduces the PyTorch gradient.** The fixtures are grids of 8, 32 and 64 with coloured walls,
    glass and lamps, under both path rules.
    In SwiftShader, run in headless Chromium, the worst relative error is 2.0e-7 over 6 fixtures. <!-- @evidence[[results/summary.json#swiftshader_worst_rel]] -->
-   On the Mac's Apple GPU it is 1.4e-7 over 4 fixtures. <!-- @evidence[[results/summary.json#mac_worst_rel]] -->
+   The 32 and 64 fixtures also ran on Oskar's Mac through the GPU bridge, a page open there that runs WebGPU jobs
+   pushed from a session. On its Apple GPU the worst error is 1.4e-7. <!-- @evidence[[results/summary.json#mac_worst_rel]] -->
    Breaking one term of the reverse pass raised the error on every fixture, to at least 0.28 <!-- @evidence[[results/summary.json#bug_injection_best_rel]] -->
    and at most 0.62, <!-- @evidence[[results/summary.json#bug_injection_worst_rel]] -->
    so the check can fail. (`run/parity.mjs`, `bridge/make_job.py`, job `hrc-mac-2`)
@@ -55,17 +64,17 @@ iPad and Android.
    The spread over angle is 1.5% under the posted rule <!-- @evidence[[results/summary.json#far_field.ref.std]] -->
    and 1.3% under the tent. <!-- @evidence[[results/summary.json#far_field.tent.std]] -->
    (`run/isotropy.py`)
-3. **The tent must skip slope 0.** The tent averages three bent paths at even slopes. Orion's page applies it only
-   for 2 ≤ |D| ≤ L − 2. My first version also applied it to the straight rays (D = 0),
+3. **The tent rule's lower limit, |D| ≥ 2, matters.** Applying the tent to the straight rays (D = 0) as well,
+   mode `tent0` in `run/reference.py`,
    which made the lamp 7.4% too bright <!-- @evidence[[results/summary.json#tent0_bias_pct]] -->
    with an 8.5% spread over angle. <!-- @evidence[[results/summary.json#far_field.tent0.std]] -->
-   (`run/isotropy.py`, mode `tent0`)
+      (`run/isotropy.py`)
 4. **Thin walls do not leak.** The test put a lamp behind a straight wall 1 or 2 cells thick, at 0°, 10°, 22.5°,
    30° and 45°, and ran each of those 10 walls under both rules. The 45° wall 1 cell thick has cells that touch
    only at their corners.
-   The fraction of light past the wall was exactly 0.0 in all 10 cases. <!-- @evidence[[results/summary.json#leak_max]] -->
+   The fraction of light past the wall was exactly 0.0 in every one of the 20 runs. <!-- @evidence[[results/summary.json#leak_max]] -->
    (`run/leak.py`)
-5. **Speed and memory on the Mac.** A frame here is both orientations and every level, timed to completion.
+5. **Speed and memory on the Mac.** A frame is both orientations and every level, timed until the GPU finishes.
    One frame at the 512 grid takes 3.4 ms with the posted rule <!-- @evidence[[results/summary.json#mac_ms_512_ref]] -->
    and 3.6 ms with the tent. <!-- @evidence[[results/summary.json#mac_ms_512_tent]] -->
    Frames submitted back to back take 3.3 ms each at 512 <!-- @evidence[[results/summary.json#mac_pipelined_512_tent]] -->
@@ -73,43 +82,55 @@ iPad and Android.
    The stored rays of every level take 228 MB at 512 <!-- @evidence[[results/summary.json#mb_512]] -->
    and 53 MB at 256, <!-- @evidence[[results/summary.json#mb_256]] -->
    the O(N² log N) memory that the HRC paper names as its main limit. (`results/mac.json`)
-6. **Headless Chromium 158 here cannot present a WebGPU canvas.** The first present loses the device, even with
-   `--use-vulkan=swiftshader`, the flag that fixed this before. The page therefore draws stills to an offscreen
-   texture and reads them back. That path drives `run/gallery.mjs`, the page's Save PNG button, and `?offscreen=1`,
-   under which `run/ui_test.mjs` paints, drags lamps and switches scenes in the page's real loop. Presenting to a
-   canvas, the path every visitor uses, is the one part no test here covers; the page's agent log (`?log=1`)
-   records the adapter, grid and frame time from a real browser.
+6. **The cloud container's headless Chromium 158 cannot draw a WebGPU canvas to the screen.** The first present
+   loses the GPU device, even with `--use-vulkan=swiftshader`, which METHODS.md gives as the fix. So the page can
+   draw a frame into an offscreen texture and read it back: `run/gallery.mjs` saves the scene stills in
+   `results/gallery/` that way, the Save PNG button uses it, and under `?offscreen=1` `run/ui_test.mjs` paints,
+   drags lamps and switches scenes in the page's normal loop. Drawing to the screen, which every visitor uses, is
+   the one part no automated test covers. Opening the page with `?log=1` records the GPU, grid and frame time from
+   a real browser in a log Claude sessions can read.
 
 ## Method
 
-- **Reference.** `run/reference.py` contains Orion's code as posted, with the copy errors repaired: `over(p, q)` returns
+- **Reference.** `run/reference.py` contains Orion's code. The copy pasted into the request had errors (`a[o]`
+  for `q[0]`, a missing bracket), repaired here. `over(p, q)` joins a first half p and a second half q, each a
+  triple (F, B, T) defined under Engine, and returns
   `[q0 + q2·p0, p1 + p2·q1, p2·q2]`. It also contains a general form that the shaders follow line for line: each parent
   ray of rise D is built from a first half of rise a and a second half of rise D − a, written as a bend
   β = D − 2a with a weight. Under the posted rule an odd D gets two paths
   at ½ each and an even D one path. The tent rule (`mode="tent"`) gives an even D with 2 ≤ |D| ≤ L − 2 the weights
   ⅛, ¾, ⅛ at β = −2, 0, 2. In mode `ref` the general form equals the posted code to 1.2e-16. `grad_field` returns
-  dE/de / 2 for every pixel and RGB channel, without the reference's `where(opacity > 0, 2π·emission, …)`.
+  dE/de / 2 for every pixel and RGB channel. Orion's `fluence` then shows 2π × emission in place of that for any
+  cell with opacity above 0; the comparison skips that display step so that every cell's computed value is checked,
+  and the page draws opaque cells from their emission in its own display pass.
 - **Engine.** `web/hrc.js` makes one pass per level and orientation:
-  - `up` builds the rays of length L = 1, 2, …, N/2. Each ray stores F (light leaving its far end), B (light
+  - `up` builds the rays of length L = 1, 2, 4, …, N/2 on an N × N grid. Each ray stores F (light leaving its far end), B (light
     leaving its near end) and T (transmittance), RGB each.
   - `down` runs from the longest level to the shortest and computes, for every ray, g = ∂E/∂F and h = ∂E/∂B
     (the adjoints, in autodiff terms). A ray of rise a is a first half only of parents with D in 2a − 2 … 2a + 2,
-    which is where "at most five" comes from. A first
-    child collects `g += w(cone·q.B + q.T·g_parent)` and `h += w·h_parent`; a second child collects
+    which is where "at most five" comes from. With p and q a parent's first and second halves, w the bend's weight
+    and cone(L, D) the angle of directions the parent stands for, a first half collects `g += w(cone·q.B + q.T·g_parent)` and `h += w·h_parent`; a second half collects
     `g += w·g_parent` and `h += w(cone·p.F + p.T·h_parent)`.
   - `pixels` sums each pixel's leaf adjoints.
 
   Every pass gathers, each thread writing only its own output, so no float atomic adds are needed. Each level's rays live in their own f32 buffer, nine floats
-  per ray. The shaders live in the page, not in webgpu-kit: the kit contains neural-network kernels, and this engine
-  uses none of them.
+  per ray. This repo normally takes WGSL from webgpu-kit, a library of neural-network kernels; none of them apply
+  here, so the shaders live in the page.
 - **Page.** A compute pass draws the scene, a list of signed-distance shapes plus a 512² paint layer, into the
   engine's emission and transmittance buffers. Glass is given as absorption per unit length, so it looks the same
   at every grid size. A render pass then redraws the shapes at screen resolution and lights them with the fluence,
-  sampled bilinearly, then ACES tone mapping. Walls get a dim slate tone, and glass is tinted by its own
-  transmittance.
+  sampled bilinearly, then ACES tone mapping. Walls get a dim slate tone, and glass is tinted by its transmittance.
 - **Checks.** `run/parity.mjs` and the bridge job compare the engine with the PyTorch fixtures.
   `run/isotropy.py` measures a small lamp against the exact far field. `run/leak.py` tests walls.
-  `run/ui_test.mjs` drives the page itself.
+  `run/ui_test.mjs` drives the page itself. To run them (Python with PyTorch, Node with Playwright and its
+  Chromium), from this directory:
+
+  ```bash
+  python3 run/reference.py check && python3 run/reference.py fixtures
+  python3 run/isotropy.py && python3 run/leak.py && python3 run/summarize.py
+  python3 -m http.server 8765 --bind 127.0.0.1 &
+  NODE_PATH=$(npm root -g) node run/parity.mjs        # also run/ui_test.mjs, run/gallery.mjs 512 768
+  ```
 
 ## Log
 

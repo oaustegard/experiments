@@ -1,6 +1,8 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>hrc parity</title>
+<p>Runs <code>web/hrc.js</code> on each PyTorch fixture in <code>results/fixtures/</code> (written by <code>run/reference.py fixtures</code>)
+and prints the worst relative error of the fluence against PyTorch's. <code>run/parity.mjs</code> opens this page headless and passes below 1e-4.</p>
 <pre id="out"></pre>
 <script type="module">
 import { HRC } from "../web/hrc.js";
