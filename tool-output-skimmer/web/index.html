@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool-output skimmer</title>
+<meta name="description" content="A 17M-parameter model on WebGPU that scores which lines of a coding agent's tool output the agent needs, so the rest can be hidden.">
+<style>
+  :root { --bg:#fbfaf7; --panel:#fff; --fg:#1d1c19; --muted:#6e6c64; --line:#e4e2db; --acc:#2f6db3; --ok:#2e7d4f; --bad:#b3452f; --code:#f3f1ec; --heat:47,109,179; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#171715; --panel:#201f1c; --fg:#efede7; --muted:#a6a39a; --line:#34322d; --acc:#6aa5e8; --ok:#5cc28a; --bad:#e07a63; --code:#2a2925; --heat:106,165,232; } }
+  :root[data-theme="dark"] { --bg:#171715; --panel:#201f1c; --fg:#efede7; --muted:#a6a39a; --line:#34322d; --acc:#6aa5e8; --ok:#5cc28a; --bad:#e07a63; --code:#2a2925; --heat:106,165,232; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:24px; margin:0 0 6px; } h2 { font-size:16px; margin:26px 0 8px; } p { margin:6px 0; }
+  .muted { color:var(--muted); } a { color:var(--acc); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; }
+  select, button, textarea, input { font:inherit; color:var(--fg); background:var(--panel); border:1px solid var(--line); border-radius:6px; }
+  select, button { padding:6px 10px; } button { cursor:pointer; }
+  label.k { display:flex; gap:8px; align-items:center; }
+  input[type=range] { width:220px; accent-color:var(--acc); padding:0; }
+  .stats { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 12px; min-width:130px; }
+  .stat b { display:block; font-size:18px; font-variant-numeric:tabular-nums; } .stat span { color:var(--muted); font-size:12px; }
+  textarea { width:100%; padding:8px; background:var(--code); font:12px/1.45 ui-monospace,Menlo,monospace; }
+  #view { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 0; font:12px/1.5 ui-monospace,Menlo,monospace; overflow:auto; }
+  .ln { display:grid; grid-template-columns:22px 38px 1fr; white-space:pre-wrap; word-break:break-word; padding:0 8px 0 0; background:rgba(var(--heat),var(--h,0)); }
+  .ln .g { text-align:center; } .ln .n { color:var(--muted); text-align:right; padding-right:8px; user-select:none; }
+  .ln.hid { opacity:.45; background:none; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  .run { display:block; width:100%; text-align:left; border:0; border-radius:0; background:var(--code); color:var(--muted); padding:2px 8px 2px 60px; font:12px/1.5 ui-monospace,Menlo,monospace; }
+  #msg { color:var(--muted); } #err { color:var(--bad); white-space:pre-wrap; }
+  .note { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 14px; font-size:13px; margin-top:22px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Tool-output skimmer</h1>
+<p>A coding agent reads the output of every command it runs: test logs, search hits, whole files. Most lines are noise.
+This model reads what the agent is doing and the output, and scores each line for how much the agent needs it, so the
+low-scoring lines can be hidden. It is a 17M-parameter encoder (Ettin-17m, 11 MB), running on your GPU in this tab in hand-written
+WGSL. Nothing is sent anywhere.</p>
+<p class="muted">Pick a sample or paste your own output. Blue shading is the model's score; the slider sets how many lines to keep.
+Where the sample has labels from the judge model used for training and testing, a dot marks each line the judge said was needed
+(green: kept, red: hidden).</p>
+
+<p id="msg">Loading the model…</p><p id="err"></p>
+
+<div class="row">
+  <label class="k">Sample <select id="sample"></select></label>
+  <label class="k">Keep <input id="keep" type="range" min="10" max="100" step="5" value="35"><b id="keepv">35%</b></label>
+  <label class="k"><input id="dots" type="checkbox" checked> mark the judge's needed lines</label>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<label class="muted" for="query">What the agent is doing (its last message and command)</label>
+<textarea id="query" rows="3"></textarea>
+<label class="muted" for="text">Tool output</label>
+<textarea id="text" rows="8"></textarea>
+
+<h2>What the agent would see</h2>
+<div id="view"></div>
+
+<div class="note">
+<b>What this shows, and what it does not.</b> It ranks lines. Whether an agent still solves its task when low-scoring lines are
+hidden is not tested. The model was trained on 1,099 outputs from OpenHands runs on Python repositories, labelled by Gemini 4 Helium;
+on outputs from other agents it is much weaker until it gets a few labelled examples from them (the last sample is one such case).
+<a href="https://github.com/oaustegard/experiments/tree/main/tool-output-skimmer">Write-up and code</a>.
+</div>
+</main>
+
+<script src="../../gpu-bridge/web/relay.js" onerror="void 0"></script>
+<script type="module">
+import { loadSkimmer } from "./skimmer.js";
+
+const BUILD = "2026-12-20-1";   // keep equal to build.json
+window.Relay?.start?.({ page: "tool-output-skimmer", build: BUILD });
+const rlog = (...a) => window.Relay?.log?.(...a);
+fetch("build.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((b) => {
+  if (b && b.build !== BUILD && !sessionStorage.getItem("tos-reloaded")) { sessionStorage.setItem("tos-reloaded", "1"); location.reload(); }
+}).catch(() => {});
+
+const Q = new URLSearchParams(location.search);
+const MODEL = Q.get("models") || "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/tool-output-skimmer/web/";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const stat = (label, value) => `<div class="stat"><b>${value}</b><span>${label}</span></div>`;
+
+let sk = null, samples = [], cur = null, last = null, timer = 0;
+const open = new Set();
+
+function select(keepFrac, lines, scores) {
+  const nb = lines.map((l, i) => i).filter((i) => lines[i].trim());
+  const n = Math.max(1, Math.round(keepFrac * nb.length));
+  const order = [...nb].sort((a, b) => scores[b] - scores[a]);
+  const rank = new Map(order.map((i, r) => [i, r]));
+  const kept = new Set(order.slice(0, n));
+  kept.add(0); kept.add(lines.length - 1);
+  return { kept, rank, nb: nb.length };
+}
+
+function render() {
+  if (!last) return;
+  const { lines, scores, ms, windows } = last;
+  const keepFrac = +$("keep").value / 100;
+  $("keepv").textContent = `${$("keep").value}%`;
+  const { kept, rank, nb } = select(keepFrac, lines, scores);
+  const needed = $("dots").checked && cur?.needed && cur.needed.length === lines.length ? cur.needed : null;
+  let html = "", i = 0;
+  const row = (k, hid) => {
+    const heat = lines[k].trim() ? (0.06 + 0.5 * Math.pow(1 - (rank.get(k) ?? nb) / nb, 2)).toFixed(2) : 0;
+    const dot = needed && needed[k] ? `<span class="${kept.has(k) ? "ok" : "bad"}">●</span>` : "";
+    return `<div class="ln${hid ? " hid" : ""}" style="--h:${hid ? 0 : heat}"><span class="g">${dot}</span><span class="n">${k + 1}</span><span>${esc(lines[k]) || " "}</span></div>`;
+  };
+  while (i < lines.length) {
+    if (kept.has(i)) { html += row(i, false); i++; continue; }
+    let j = i;
+    while (j < lines.length && !kept.has(j)) j++;
+    if (open.has(i)) { html += `<button class="run" data-a="${i}">▾ ${j - i} lines hidden (click to fold)</button>`; for (let k = i; k < j; k++) html += row(k, true); }
+    else html += `<button class="run" data-a="${i}">▸ ${j - i} line${j - i > 1 ? "s" : ""} hidden</button>`;
+    i = j;
+  }
+  $("view").innerHTML = html;
+  $("view").querySelectorAll(".run").forEach((b) => b.addEventListener("click", () => { const a = +b.dataset.a; open.has(a) ? open.delete(a) : open.add(a); render(); }));
+  const keptLines = [...kept].sort((a, b) => a - b).map((k) => lines[k]);
+  const tAll = sk.countTokens(lines), tKept = sk.countTokens(keptLines);
+  let s = stat("lines shown", `${kept.size} of ${lines.length}`) + stat("tokens shown", `${tKept} of ${tAll} (−${Math.round(100 * (1 - tKept / tAll))}%)`) +
+          stat("scored in", `${ms.toFixed(0)} ms`) ;
+  if (needed) {
+    const tot = needed.reduce((a, b) => a + b, 0), got = needed.reduce((a, v, k) => a + (v && kept.has(k) ? 1 : 0), 0);
+    s += stat("judge's needed lines kept", `${got} of ${tot}`);
+  }
+  $("stats").innerHTML = s;
+}
+
+async function run() {
+  if (!sk) return;
+  const lines = $("text").value.replace(/\n$/, "").split("\n");
+  if (!lines.join("").trim()) { $("view").innerHTML = ""; $("stats").innerHTML = ""; return; }
+  const r = await sk.score($("query").value, lines);
+  last = { lines, scores: r.scores, ms: r.ms, windows: r.windows };
+  open.clear();
+  rlog("scored", { lines: lines.length, windows: r.windows, ms: Math.round(r.ms) });
+  render();
+}
+
+function load(i) {
+  cur = i >= 0 ? samples[i] : null;
+  if (cur) { $("query").value = cur.query; $("text").value = cur.lines.join("\n"); }
+  run();
+}
+
+(async () => {
+  try {
+    const t = performance.now();
+    [sk, samples] = await Promise.all([loadSkimmer(MODEL), fetch("samples.json").then((r) => r.json())]);
+    $("msg").textContent = `Model ready: ${(sk.info.weightBytes / 1e6).toFixed(1)} MB, fetched in ${(sk.info.fetchMs / 1000).toFixed(1)} s, GPU init ${sk.info.initMs.toFixed(0)} ms.`;
+    rlog("model ready", { ms: Math.round(performance.now() - t), weightMB: +(sk.info.weightBytes / 1e6).toFixed(1) });
+    $("sample").innerHTML = samples.map((s, i) => `<option value="${i}">${esc(s.title)}</option>`).join("") + `<option value="-1">Your own (paste below)</option>`;
+    $("sample").addEventListener("change", () => load(+$("sample").value));
+    $("keep").addEventListener("input", render);
+    $("dots").addEventListener("change", render);
+    for (const id of ["query", "text"]) $(id).addEventListener("input", () => { cur = null; $("sample").value = "-1"; clearTimeout(timer); timer = setTimeout(run, 400); });
+    load(0);
+  } catch (e) {
+    $("msg").textContent = "";
+    $("err").textContent = String(e.message || e) + (navigator.gpu ? "" : "\nThis page needs WebGPU: current Chrome, Edge or Safari.");
+    rlog("error", String(e.stack || e));
+  }
+})();
+</script>
+</body>
+</html>
