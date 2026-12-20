@@ -51,3 +51,29 @@ sentence).
 
 Decision rule: the technique counts as general if the skimmer lands within 0.05 AUC of Provence, or at least 0.03
 above BM25, without retraining. Below BM25 means the skimmer learned tool output, not relevance.
+
+## Round 2: retrain on mixed-domain data (written before the runs)
+
+Oskar, after round 1: retrain the skimmer on mixed-domain data and rerun.
+
+**Arms** (same trainer, recipe and tool-output data as the shipped skimmer: Ettin-17m, 512-token windows, batch 8,
+Helium labels on 1,099 OpenHands outputs, the same 200 early-stopping outputs held out; `run/train_mixed.sh`):
+- `mix_squad`: plus 3,000 SQuAD v1.1 train paragraphs (1,500 questions, each with its own paragraph labelled at the
+  answer sentence and one other paragraph of the same article as an all-negative), 2,000 steps. It never sees
+  multi-hop questions, so HotpotQA and 2WikiMultihopQA are both out of domain for it.
+- `mix_squad_hotpot`: plus 2,997 HotpotQA distractor train paragraphs (750 questions, each with its 2 gold and 2
+  distractor paragraphs), 3,000 steps. HotpotQA is then in domain, 2WikiMultihopQA still held out.
+Steps keep tool-output exposure close to the shipped model's (about 7,900 tool windows against 7,200).
+
+**Tests:** HotpotQA (the same 500 questions as round 1); 2WikiMultihopQA validation (500 questions, seed 0, same
+layout; Provence, BM25 and the shipped skimmer also scored); tool-output retention on tool-output-skimmer's 400
+held-out OpenHands outputs and 150 Claude Code outputs (`run/eval_tool.py`).
+
+**Predictions:**
+- `mix_squad`: HotpotQA 0.78, 2Wiki 0.75; tool test 0.80 (shipped 0.809), Claude Code 0.57 (shipped 0.554).
+- `mix_squad_hotpot`: HotpotQA 0.86, 2Wiki 0.80; tool test 0.80.
+- 2Wiki: Provence 0.84, BM25 0.82, shipped skimmer 0.56.
+
+**Decision rule:** the technique counts as general if `mix_squad`, which saw no multi-hop data, comes within 0.05
+AUC of Provence on both HotpotQA and 2Wiki while its tool-test AUC stays within 0.02 of 0.809. One seed per arm;
+seed-to-seed spread on the tool test was about 0.015 in tool-output-skimmer.

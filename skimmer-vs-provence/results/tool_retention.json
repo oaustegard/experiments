@@ -1,0 +1,110 @@
+{
+ "shipped_fp32": {
+  "helium_test": {
+   "macro_auc": 0.8092,
+   "n_outputs_auc": 375,
+   "pooled_auc": 0.7846,
+   "recall@keep30": 0.6522,
+   "recall@keep50": 0.8154,
+   "n": 400
+  },
+  "cc150": {
+   "macro_auc": 0.5544,
+   "n_outputs_auc": 145,
+   "pooled_auc": 0.6226,
+   "recall@keep30": 0.3636,
+   "recall@keep50": 0.5293,
+   "n": 150
+  }
+ },
+ "mix_squad": {
+  "helium_test": {
+   "macro_auc": 0.8174,
+   "n_outputs_auc": 375,
+   "pooled_auc": 0.7769,
+   "recall@keep30": 0.6563,
+   "recall@keep50": 0.8304,
+   "n": 400
+  },
+  "cc150": {
+   "macro_auc": 0.5375,
+   "n_outputs_auc": 145,
+   "pooled_auc": 0.605,
+   "recall@keep30": 0.375,
+   "recall@keep50": 0.5253,
+   "n": 150
+  }
+ },
+ "mix_squad_hotpot": {
+  "helium_test": {
+   "macro_auc": 0.8271,
+   "n_outputs_auc": 375,
+   "pooled_auc": 0.7908,
+   "recall@keep30": 0.682,
+   "recall@keep50": 0.8219,
+   "n": 400
+  },
+  "cc150": {
+   "macro_auc": 0.5418,
+   "n_outputs_auc": 145,
+   "pooled_auc": 0.6197,
+   "recall@keep30": 0.3861,
+   "recall@keep50": 0.5476,
+   "n": 150
+  }
+ },
+ "shipped_fp32_max": {
+  "helium_test": {
+   "macro_auc": 0.7906,
+   "n_outputs_auc": 375,
+   "pooled_auc": 0.7696,
+   "recall@keep30": 0.6323,
+   "recall@keep50": 0.8056,
+   "n": 400
+  },
+  "cc150": {
+   "macro_auc": 0.567,
+   "n_outputs_auc": 145,
+   "pooled_auc": 0.6162,
+   "recall@keep30": 0.3674,
+   "recall@keep50": 0.5471,
+   "n": 150
+  }
+ },
+ "mix_squad_max": {
+  "helium_test": {
+   "macro_auc": 0.7971,
+   "n_outputs_auc": 375,
+   "pooled_auc": 0.7572,
+   "recall@keep30": 0.6498,
+   "recall@keep50": 0.807,
+   "n": 400
+  },
+  "cc150": {
+   "macro_auc": 0.5335,
+   "n_outputs_auc": 145,
+   "pooled_auc": 0.6005,
+   "recall@keep30": 0.3585,
+   "recall@keep50": 0.5316,
+   "n": 150
+  }
+ },
+ "mix_squad_hotpot_max": {
+  "helium_test": {
+   "macro_auc": 0.8174,
+   "n_outputs_auc": 375,
+   "pooled_auc": 0.7748,
+   "recall@keep30": 0.6797,
+   "recall@keep50": 0.8201,
+   "n": 400
+  },
+  "cc150": {
+   "macro_auc": 0.5519,
+   "n_outputs_auc": 145,
+   "pooled_auc": 0.6087,
+   "recall@keep30": 0.3755,
+   "recall@keep50": 0.5456,
+   "n": 150
+  }
+ }
+}

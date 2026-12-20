@@ -35,8 +35,19 @@ and leave a one-line pointer here.
 
 - **A learned pruner is only as general as its labels: test it on a second domain against BM25 before calling it a
   technique.** The tool-output skimmer (0.809 AUC on its own data) ranked HotpotQA supporting facts at 0.564, near
-  random, while BM25 with titles prefixed scored 0.881 and Provence 0.861. Whether the cause is the training domain
-  or its query format was not tested. (`skimmer-vs-provence/RESULTS.md` Finding 1)
+  random, while BM25 with titles prefixed scored 0.881 and Provence 0.861. Retraining
+  closed most of the gap: the same trainer with 6,000 SQuAD and HotpotQA paragraphs added scored 0.906 on HotpotQA
+  and kept its tool-output AUC (0.827), but on unseen 2WikiMultihopQA it reached 0.776 against Provence's 0.836,
+  and with SQuAD alone 0.673 on 2Wiki. One seed per arm. Train on the question shape you test. (`skimmer-vs-provence/RESULTS.md` Findings 1-5)
+- **To find where a document supports a sentence of its own summary, use BM25, not a question-trained relevance
+  model.** With each arXiv abstract sentence as the query, a blind model judge rated BM25's top sentence as full
+  support 61% of the time and the 17M skimmer's (trained on questions) 31%; fusing the two rankings gave 51%. One
+  model, one judge, 120 claims; Provence was not tried on this task. (`abstract-coverage/RESULTS.md` Finding 1)
+- **On papers, the opening is the baseline any sentence picker must beat, and it rarely loses.** Covering the
+  abstract (ROUGE-2 at 250-1,000 words), only Provence with five fixed questions beat the first sentences, by 0.028
+  at 250 words; a 17M skimmer, BM25, and extracts that start with the opening and fill the rest by question tied or
+  lost. `ccdv/arxiv-summarization` keeps the abstract out of the article, so the opening's strength is not a leak.
+  (`abstract-coverage/RESULTS.md` Findings 3-6)
 - **Provence runs without `trust_remote_code`.** It is a stock DebertaV2Model, a ContextPooler, a 1-output ranking
   head and a 2-way token head; load them by name from `model.safetensors` and use `DebertaV2TokenizerFast`
   directly (`AutoTokenizer` asks to run remote code because of `auto_map`). Reproduces the model card example.
