@@ -743,6 +743,17 @@
         "gpu-bridge/web/relay.js"
       ],
       "blurb": "Lamps, walls and coloured glass in 2D, lit on your GPU: a camera obscura, a rose window, colour filters, a lighthouse, a maze and more, all repaintable. The light is Orion Reed's Reciprocal Holographic Radiance Cascades, ported from his PyTorch code to WGSL and matching its gradient to 2e-7; 3.6 ms a frame at a 512 grid on a Mac"
+    },
+    {
+      "title": "Moon Base at Night: radiance cascades lighting a three.js scene",
+      "experiment": "reciprocal-hrc-wgsl",
+      "slug": "reciprocal-hrc-moon",
+      "added": "2026-12-20",
+      "path": [
+        "reciprocal-hrc-wgsl/moon/web",
+        "gpu-bridge/web/relay.js"
+      ],
+      "blurb": "A moon base during the lunar night in three.js, its regolith lit by Reciprocal Holographic Radiance Cascades running on the same GPU device: floodlights, habitat windows and a rover's headlights throw black shadows, with no air to fill them. Drag the lamps, or bring the sun up. The light travels in the ground plane, so every footprint shadows like a full-height wall"
     }
   ],
   "unlisted": {

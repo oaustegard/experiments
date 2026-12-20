@@ -210,14 +210,16 @@ function grid(count) {
 
 export class HRC {
   // N: grid size, a power of two. mode: 0 = the posted reference (two bent paths at odd slopes), 1 = tent.
-  constructor(device, N, { mode = 1 } = {}) {
+  // gradBuffer: an existing STORAGE buffer of N*N vec4f to write the fluence into (another renderer's), else one is made
+  constructor(device, N, { mode = 1, gradBuffer = null } = {}) {
     if (N & (N - 1)) throw new Error("N must be a power of two");
     this.device = device; this.N = N; this.R = N + 1; this.mode = mode;
     const S = GPUBufferUsage.STORAGE, CD = GPUBufferUsage.COPY_DST, CS = GPUBufferUsage.COPY_SRC;
     const buf = (bytes, usage = S) => device.createBuffer({ size: Math.max(16, bytes), usage });
     this.emis = buf(N * N * 16, S | CD | CS);
     this.trans = buf(N * N * 16, S | CD | CS);
-    this.grad = buf(N * N * 16, S | CS | CD);
+    this.ownGrad = !gradBuffer;
+    this.grad = gradBuffer || buf(N * N * 16, S | CS | CD);
     this.levels = [];                 // C = 1, 2, ..., N/2 : stored rays
     for (let C = 1; C <= N / 2; C *= 2) {
       const rays = (2 * C + 1) * (N / C) * this.R;
@@ -316,6 +318,6 @@ export class HRC {
   }
 
   destroy() {
-    for (const b of [this.emis, this.trans, this.grad, this.dummy, ...this.adj, ...this.levels.map((l) => l.buf)]) b.destroy();
+    for (const b of [this.emis, this.trans, ...(this.ownGrad ? [this.grad] : []), this.dummy, ...this.adj, ...this.levels.map((l) => l.buf)]) b.destroy();
   }
 }

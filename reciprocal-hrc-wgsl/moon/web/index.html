@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moon Base at Night: radiance cascades lighting a three.js scene</title>
+<meta name="description" content="A moon base during the lunar night, drawn by three.js and lit on your GPU by Reciprocal Holographic Radiance Cascades: floodlights, habitat windows and rover headlights throw black shadows across the regolith. Drag the lamps.">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #000; color: #e8e4da; font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #panel { position: fixed; left: 14px; top: 14px; max-width: 340px; background: rgba(8, 8, 10, 0.72); border: 1px solid #26252a; border-radius: 8px; padding: 12px 14px; backdrop-filter: blur(4px); }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { margin: 4px 0 8px; color: #a8a398; }
+  button { font: inherit; font-size: 13px; color: #e8e4da; background: #1a191d; border: 1px solid #36343a; border-radius: 5px; padding: 5px 9px; margin: 0 4px 6px 0; cursor: pointer; }
+  input[type=range] { width: 100%; accent-color: #ffcf7a; }
+  .small { font-size: 12px; color: #8d887e; }
+  a { color: #ffcf7a; }
+  #error { background: #3a1410; color: #ffb4a8; padding: 8px; border-radius: 6px; margin-top: 8px; }
+  @media (max-width: 600px) { #panel { right: 14px; max-width: none; } #more { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="panel">
+  <h1>Moon base at night</h1>
+  <p>Floodlights, habitat windows and a rover's headlights light the regolith. With no air, nothing scatters into the shadows, so they are black. Drag a lamp by its foot; drag elsewhere to orbit.</p>
+  <button id="drive">Park the rover</button><button id="sun">Sunrise</button>
+  <div class="small">Lamp brightness</div><input id="gain" type="range" min="-3" max="3" step="0.1" value="0">
+  <div class="small" id="stats"><span id="ms"></span> · <span id="mem"></span></div>
+  <p id="more" class="small">The ground light is <a href="https://orionreed.github.io/radiance/reciprocal-hrc/">Reciprocal HRC</a>, computed in the floor plane on the same GPU device three.js draws with, so every footprint casts a shadow as if it were a full-height wall. The sunrise is three.js's own shadowed sun.
+  <a href="../web/">The 2D page</a> · <a href="https://github.com/oaustegard/experiments/tree/main/reciprocal-hrc-wgsl">code and write-up</a></p>
+  <div id="error" hidden></div>
+</div>
+<script src="../../gpu-bridge/web/relay.js" onerror="void 0"></script>
+<script type="module" src="bundle.js"></script>
+</body>
+</html>

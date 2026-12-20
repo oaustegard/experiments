@@ -24,7 +24,7 @@ Terms used below:
 - A *fixture* is a random test scene with PyTorch's answer stored beside it.
 - A grid of 512 means 512 × 512 light cells.
 
-Page: https://experiments.austegard.com/reciprocal-hrc-wgsl/web/
+Page: https://experiments.austegard.com/reciprocal-hrc-wgsl/web/ · in 3D: https://experiments.austegard.com/reciprocal-hrc-wgsl/moon/web/
 
 ![Camera obscura](results/gallery/obscura.jpg) ![Colour filters](results/gallery/filters.jpg) ![Rose window](results/gallery/rose.jpg)
 
@@ -96,6 +96,15 @@ iPad and Android.
    opaque lamp emits only from its surface and has no such pattern (finding 2). Opaque lamps do shadow each other:
    the strip behind a lamp, seen from another, gets only the first lamp's colour, so the scenes keep lamps small and
    out of each other's way. (`web/scenes.js`, `lamp`)
+
+8. **It can light a three.js scene, with one visible limit.** `moon/` is a moon base at night: three.js r187's
+   WebGPU renderer draws it, and HRC runs on the same GPUDevice, writing its fluence straight into a
+   `StorageBufferAttribute` that the ground and wall materials read in TSL, with no copy back to the CPU. Walls take
+   the light that reaches their base and fade it with height. The light travels only in the ground plane, so every
+   footprint shadows like a wall taller than the lamps: a 1 m boulder under a 6 m floodlight throws a shadow to the
+   edge of the lit area where the real one would be about a fifth of the distance to the lamp. Tall structures
+   (habitats, the dome, the mast) look right, and the low-sun sunrise uses three.js's own shadow map, which gets the
+   rocks right. (`moon/src/main.js`, stills in `results/moon/`)
 
 ## Method
 
@@ -186,3 +195,15 @@ hue, glass has a one-pixel bright rim, the obscura's pinhole wall moved to x = 0
 the blinds run the full height, the kaleidoscope's five shards take evenly spaced hues, and every exposure was
 picked from renders at three settings (`run/gallery.mjs` with `scene@t@exp`). The checks are unchanged: the light
 engine is untouched.
+
+### 2026-12-20: the moon base, a three.js scene
+
+Oskar asked about lighting a three.js scene, then suggested a moon, "something without atmosphere". The lunar
+night fits: the light comes from the base's own lamps near the ground, and with no air there are no lit beams in
+space and no fill in the shadows, so the page shows light only where it lands. `web/raster.js` now holds the shape
+rasteriser both pages use, and `HRC` takes a `gradBuffer` so it can write into a buffer three.js created
+(`renderer.backend.createStorageAttribute`, then `renderer.backend.get(attr).buffer`). Headless stills render to a
+half-float target (float32 cannot be multisampled) and are tone-mapped on readback. A rover's headlights are a lamp
+between two flaring wall segments, which makes a cone with no special code. The infinite-wall shadows of finding 8
+were plain in the first still. Height slices would not fix them, because the ground itself sits in the lowest
+slice; the physically right fix for objects lower than the lamps is a shadow map per lamp, which three.js has.
